@@ -143,6 +143,7 @@ struct TrayCommitBar: View {
             Text(commitLabel)
                 .cardTitle()
                 .multilineTextAlignment(.center)
+                .contentTransition(.numericText(value: Double(model.staged.count)))
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: DoseTrayMetrics.controlHeight)
                 .skinProminentFill(in: skinChipShape())
@@ -152,17 +153,11 @@ struct TrayCommitBar: View {
         .opacity(model.isCommittable ? 1 : 0.5)
     }
 
-    /// The CTA echoes a backdate ("Log 2 · 1h ago") so a stale time can't be
+    /// The CTA echoes a backdate ("Log 2 entries · 1h ago") so a stale time can't be
     /// committed blind, and names the person when the For chip picked someone
     /// other than the active profile.
     private var commitLabel: String {
-        let count = model.staged.count
-        let base = switch (model.recipientID.flatMap(directory.profile(id:)), count == 1) {
-        case let (recipient?, true): String(localized: "Record for \(recipient.name)")
-        case let (recipient?, false): String(localized: "Record \(count) Entries for \(recipient.name)")
-        case (nil, true): String(localized: "Record an Entry")
-        case (nil, false): String(localized: "Record \(count) Entries")
-        }
+        let base = model.commitTitle(for: model.recipientID.flatMap(directory.profile(id:))?.name)
         return model.time.isNow ? base : "\(base) · \(model.time.chipLabel)"
     }
 }
@@ -360,7 +355,7 @@ struct TrayRowContextMenu: View {
 
     var body: some View {
         Button {
-            withAnimation(.snappy) { _ = model.expandedItemIDs.insert(item.id) }
+            withAnimation(.snappy) { model.openForEditing(item.id, focusesAmount: false) }
         } label: {
             Label("Edit", systemImage: "slider.horizontal.3")
         }

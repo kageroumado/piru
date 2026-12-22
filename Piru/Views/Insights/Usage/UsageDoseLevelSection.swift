@@ -3,12 +3,12 @@ import SwiftUI
 
 /// §4 — where the period's doses sat on each substance's own ladder, over time.
 ///
-/// Two honesty rules from the spec are load-bearing here:
+/// Two rules from the spec are load-bearing here:
 ///
-/// - The footnote always states **how many** of the period's entries could be
-///   placed on a ladder. A dose logged in mL against a ladder written in mg is
-///   not comparable, and neither is a substance the catalog doesn't carry; those
-///   entries are excluded rather than guessed at.
+/// - Only entries that can be placed on a ladder are drawn. A dose logged in
+///   mL against a ladder written in mg is not comparable, and neither is a
+///   substance the catalog doesn't carry; those entries are excluded rather
+///   than guessed at.
 /// - Below 30% coverage the whole section demotes itself to a collapsed
 ///   disclosure, because a chart built from a minority of the data reads as if
 ///   it described all of it.
@@ -59,18 +59,6 @@ private struct UsageDoseLevelContent: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
     @Environment(\.colorScheme) private var colorScheme
 
-    private struct Slice: Identifiable {
-        let date: Date
-        let levelIndex: Int
-        /// The level's display name — Swift Charts stacks by the plottable it is
-        /// styled by, so the band identity has to be this string.
-        let levelName: String
-        let value: Double
-        var id: String {
-            "\(date.timeIntervalSince1970)-\(levelIndex)"
-        }
-    }
-
     private var buckets: [UsageDoseLevelBucket] {
         guard let selectedSubstance else { return breakdown.overall }
         return breakdown.bySubstance[selectedSubstance] ?? []
@@ -88,95 +76,30 @@ private struct UsageDoseLevelContent: View {
             substancePicker
             chart
             legend
-            footnote
         }
     }
 
     private var substancePicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Spacing.md) {
-                chip(title: String(localized: "All"), isSelected: selectedSubstance == nil, color: Theme.accent) {
-                    selectedSubstance = nil
-                }
-                ForEach(breakdown.selectableSubstances, id: \.self) { index in
-                    chip(title: style.name(index), isSelected: selectedSubstance == index, color: style.color(index)) {
-                        selectedSubstance = selectedSubstance == index ? nil : index
-                    }
-                }
-            }
-            .padding(.horizontal, 1)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-    }
-
-    private func chip(title: String, isSelected: Bool, color: Color, action: @escaping () -> Void) -> some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) { action() }
-        } label: {
-            HStack(spacing: Spacing.xs) {
-                DifferentiatedSelectionMark(isSelected: isSelected)
-                Text(title)
-                    .font(.caption2.weight(.medium))
-            }
-            .usageFilterPill(isSelected: isSelected, color: color)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+        UsageChipPicker(chips: style.chips(breakdown.selectableSubstances), allTitle: "All", selection: $selectedSubstance)
     }
 
     private var chart: some View {
-        Chart(slices) { slice in
-            // Stacked columns, not a stacked area: dose counts per bucket are
-            // discrete, so a smooth interpolation between them would cross its
-            // own bands into a tangle. One column per bucket reads cleanly.
-            BarMark(
-                x: .value("Date", slice.date, unit: weekly ? .weekOfYear : .day),
-                y: .value(showsPercentages ? "Share" : "Entries", slice.value),
-                stacking: .standard,
-            )
-            .foregroundStyle(by: .value("Level", slice.levelName))
-            .opacity(highlightedLevel == nil || highlightedLevel == slice.levelIndex ? 1 : 0.18)
-        }
-        .chartForegroundStyleScale(domain: styleDomain, range: styleRange)
-        .frame(height: 170)
-        .chartXScale(domain: axis.domain)
-        .chartXScrollWindow(fullLength: axis.length, window: usageChartWindowSeconds, initialX: axis.windowStart)
-        .chartYAxis {
-            AxisMarks(position: .leading) { value in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
-                    .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.dimmed))
-                AxisValueLabel {
-                    if showsPercentages, let fraction = value.as(Double.self) {
-                        Text("\(Int(fraction * 100))%")
-                            .font(.caption2)
-                    } else {
-                        Text(value.as(Double.self)?.formatted(.number.precision(.fractionLength(0))) ?? "")
-                            .font(.caption2)
-                    }
-                }
-            }
-        }
-        .chartXAxis {
-            AxisMarks(preset: .aligned, values: .automatic(desiredCount: 4)) { _ in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
-                    .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.dimmed))
-                AxisValueLabel(format: axis.tickFormat)
-                    .font(.caption2)
-            }
-        }
-        .chartLegend(.hidden)
-        .chartSummaryAccessibility(label: Text("Dose levels over time"), value: Text(summary))
+        UsageStackedColumns(
+            slices: slices, series: series, weekly: weekly, axis: axis,
+            showsPercentages: showsPercentages, highlighted: highlightedLevel,
+            summaryLabel: Text("Dose levels over time"), summary: summary,
+        )
     }
 
-    private var slices: [Slice] {
-        buckets.flatMap { bucket -> [Slice] in
+    private var slices: [UsageStackSlice] {
+        buckets.flatMap { bucket -> [UsageStackSlice] in
             let total = max(bucket.total, 1)
             return UsageAxes.doseLevelOrder.compactMap { level in
                 guard let count = bucket.counts[level], count > 0 else { return nil }
-                return Slice(
+                return UsageStackSlice(
                     date: bucket.date,
-                    levelIndex: level,
-                    levelName: levelName(level),
+                    series: level,
+                    name: levelName(level),
                     value: showsPercentages ? Double(count) / Double(total) : Double(count),
                 )
             }
@@ -188,49 +111,25 @@ private struct UsageDoseLevelContent: View {
     }
 
     /// Lightest → heaviest, which is also the order the bands stack in.
-    private var styleDomain: [String] {
-        UsageAxes.doseLevelOrder.map(levelName)
-    }
-
-    private var styleRange: [AnyShapeStyle] {
-        UsageAxes.doseLevelOrder.map(fill)
+    private var series: [UsageStackSeries] {
+        UsageAxes.doseLevelOrder.map { UsageStackSeries(id: $0, name: levelName($0), style: fill($0)) }
     }
 
     /// A level's band fill: its color, textured under Differentiate Without Color.
     private func fill(_ level: Int) -> AnyShapeStyle {
-        let color = UsageAxes.doseLevel(level).swiftUIColor
+        let color = UsageAxes.doseLevelChartColor(level, colorScheme: colorScheme)
         guard differentiate else { return AnyShapeStyle(color) }
         return DoseLevelTexture.style(level: level, color: color, colorScheme: colorScheme)
     }
 
     private var legend: some View {
-        FlowLayout(spacing: Spacing.md) {
-            ForEach(presentLevels, id: \.self) { level in
-                let doseLevel = UsageAxes.doseLevel(level)
-                let isDimmed = highlightedLevel != nil && highlightedLevel != level
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        highlightedLevel = highlightedLevel == level ? nil : level
-                    }
-                } label: {
-                    HStack(spacing: Spacing.xs) {
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(fill(level))
-                            .frame(width: differentiate ? 13 : 9, height: differentiate ? 13 : 9)
-                        Text(doseLevel.displayName)
-                            .font(.caption2)
-                        Text("\(count(of: level))")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(Theme.secondaryLabel)
-                    }
-                    .opacity(isDimmed ? 0.4 : 1)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(doseLevel.displayName))
-                .accessibilityValue(Text("\(count(of: level)) entries"))
-                .accessibilityAddTraits(highlightedLevel == level ? [.isSelected] : [])
-            }
-        }
+        UsageStackLegend(
+            series: series.filter { presentLevels.contains($0.id) },
+            figures: Dictionary(uniqueKeysWithValues: presentLevels.map { ($0, "\(count(of: $0))") }),
+            spoken: Dictionary(uniqueKeysWithValues: presentLevels.map { ($0, String(localized: "\(count(of: $0)) entries")) }),
+            highlighted: $highlightedLevel,
+            swatchSize: differentiate ? 13 : 9,
+        )
     }
 
     private var presentLevels: [Int] {
@@ -239,12 +138,6 @@ private struct UsageDoseLevelContent: View {
 
     private func count(of level: Int) -> Int {
         buckets.reduce(0) { $0 + ($1.counts[level] ?? 0) }
-    }
-
-    private var footnote: some View {
-        Text("Based on \(breakdown.resolvedEntries) of \(breakdown.totalEntries) entries with dose data")
-            .font(.caption2)
-            .foregroundStyle(Theme.secondaryLabel)
     }
 
     private var summary: String {

@@ -239,6 +239,15 @@ struct PairingImportTests {
     }
 
     @Test
+    func `A picture of a sync join code reads as its link, and never as a pairing link`() async throws {
+        let url = SyncJoinCode.random().url
+        let file = try Self.file(#require(Self.png(qr: url.absoluteString)))
+        defer { try? FileManager.default.removeItem(at: file) }
+        #expect(await PairingImageReader.links(at: file) == [url])
+        #expect(await PairingImageReader.link(at: file) == nil)
+    }
+
+    @Test
     func `A picture of more pixels than the limit is not read`() async throws {
         let url = code.url
         let file = try Self.file(#require(Self.png(qr: url.absoluteString)))
@@ -472,6 +481,19 @@ struct PairingLinkTrustTests {
         #expect(PairingCode.cleanName(hindi) == hindi)
         #expect(PairingCode.cleanName("🐱\u{202E}\u{200E}Ely") == "🐱Ely")
         #expect(PairingCode.cleanName("\u{200D}Ely\u{200C}") == "Ely")
+    }
+
+    @Test
+    func `A cleaned name cleans to itself, whatever the cut left at its end`() {
+        // The cut falls after a joiner that sat between two letters, and after a space.
+        let joined = String(repeating: "a", count: 59) + "a\u{200C}b"
+        #expect(joined.count == 61)
+        let spaced = String(repeating: "a", count: 59) + " b"
+        for name in [joined, spaced, "Ely 🏳️‍🌈", "\u{200D} Ely \u{2066}", String(repeating: "\u{20000}", count: 64)] {
+            let cleaned = PairingCode.cleanName(name)
+            #expect(PairingCode.cleanName(cleaned) == cleaned)
+        }
+        #expect(PairingCode.cleanName(joined).unicodeScalars.last != "\u{200C}")
     }
 
     @Test

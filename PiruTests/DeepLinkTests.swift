@@ -161,6 +161,17 @@ struct DeepLinkTests {
         #expect(decode("piru://entry/not-a-number") == nil)
     }
 
+    @Test(arguments: ["nan", "inf", "-inf", "1e300", "-1e300", "64092211201"])
+    func `piru://entry with a timestamp outside the range returns nil`(timestamp: String) {
+        #expect(decode("piru://entry/\(timestamp)") == nil)
+    }
+
+    @Test
+    func `piru://entry keeps a timestamp before 1970`() {
+        let outcome = decode("piru://entry/-86400.0")
+        #expect(outcome?.sheet == .entryDetail(timestamp: Date(timeIntervalSince1970: -86_400), id: nil))
+    }
+
     // MARK: - Medications
 
     @Test
@@ -337,6 +348,20 @@ struct DeepLinkTests {
         #expect(prefill(of: decode("piru://quicklog?substance=MDMA&time=2025-10-18T11:30:00%2B02:00"))?.time == expected)
         #expect(prefill(of: decode("piru://quicklog?substance=MDMA&time=2025-10-18T09:30:00.250Z"))?.time
             == expected.addingTimeInterval(0.25))
+    }
+
+    /// Far enough past the range, a saved dose traps the session timer's
+    /// `Duration` and stalls the Journal's hour ticks.
+    @Test(arguments: ["1e300", "1e19", "inf", "nan", "64092211201", "4001-01-01T00:00:01Z", "99999-01-01T00:00:00Z"])
+    func `A time= outside the range is dropped, not the link`(time: String) {
+        #expect(decode("piru://quicklog?substance=MDMA&time=\(time)")?.sheet == .quickLog(routine: nil, prefillSubstance: "MDMA"))
+    }
+
+    @Test
+    func `time= keeps both ends of the range`() {
+        #expect(prefill(of: decode("piru://quicklog?substance=MDMA&time=64092211200"))?.time == .distantFuture)
+        #expect(prefill(of: decode("piru://quicklog?substance=MDMA&time=4001-01-01T00:00:00Z"))?.time == .distantFuture)
+        #expect(prefill(of: decode("piru://quicklog?substance=MDMA&time=0001-01-01T00:00:00Z"))?.time == .distantPast)
     }
 
     @Test

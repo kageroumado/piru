@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+    import UIKit
+#endif
 
 // MARK: - Pinned commit bar
 
@@ -6,7 +9,8 @@ import SwiftUI
 /// with the soft edge effect.
 ///
 /// The bar stays mounted at its intrinsic height for the dock's whole lifetime
-/// and is only *faded* out while the tray is empty. Structurally removing it
+/// and is only *faded* out while the tray is empty, during search, or while a
+/// software keyboard is covering the bottom edge. Structurally removing it
 /// (or collapsing it to zero height) unregisters the scroll pocket, and
 /// re-registering a pocket on a live sheet corrupts UIKit's scroll-edge-effect
 /// layout: the bottom effect view inflates to cover the entire scroll view (a
@@ -18,11 +22,14 @@ struct DockCommitBarArea: View {
     var tray: DoseTrayModel
     var content: QuickLogContentModel
     let isBare: Bool
+    let searchActive: Bool
     @Binding var commitBarHeight: CGFloat
     let onCommit: () -> Void
 
+    @State private var keyboardVisible = false
+
     var body: some View {
-        let visible = !tray.isEmpty && !isBare
+        let visible = !tray.isEmpty && !isBare && !searchActive && !keyboardVisible
         return TrayCommitBar(
             model: tray,
             content: content,
@@ -41,5 +48,14 @@ struct DockCommitBarArea: View {
         .opacity(visible ? 1 : 0)
         .allowsHitTesting(visible)
         .accessibilityHidden(!visible)
+        .animation(.snappy, value: visible)
+        #if canImport(UIKit)
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                keyboardVisible = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                keyboardVisible = false
+            }
+        #endif
     }
 }

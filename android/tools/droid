@@ -12,6 +12,7 @@
     droid type TEXT               type into the focused field
     droid back | home             system navigation
     droid logs                    this process's fatal and Swift lines since launch
+    droid args [ARG ...]          launch arguments a debug build reads from then on (none: clear)
 
 Labels come from Compose's semantics (the SwiftUI accessibility labels): an exact
 case-insensitive match wins, then a unique substring. An ambiguous label is refused with the
@@ -179,6 +180,20 @@ def command_logs(_):
     print("\n".join(lines[-40:]))
 
 
+def command_args(values):
+    """Writes the launch-arguments file a debug build appends to its process arguments
+    (LaunchArguments+Android.swift), one per line; with none, removes it. Takes effect on the
+    next launch."""
+    path = "files/launch-arguments"
+    if not values:
+        adb("shell", "run-as", PACKAGE, "rm", "-f", path)
+        return
+    if any("\n" in value or "'" in value for value in values):
+        sys.exit("an argument may hold neither a newline nor a single quote")
+    text = "\n".join(values) + "\n"
+    adb("shell", f"run-as {PACKAGE} sh -c 'mkdir -p files && printf %s \"$0\" > {path}' '{text}'")
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -201,6 +216,11 @@ def main():
     scroll.add_argument("direction", choices=["up", "down"])
     typing = sub.add_parser("type")
     typing.add_argument("text")
+    # Read before argparse, which takes an argument like -piruRelayURL for an option of its own.
+    if sys.argv[1:2] == ["args"]:
+        command_args(sys.argv[2:])
+        return
+    sub.add_parser("args")
     for name in ["back", "home", "restart", "logs"]:
         sub.add_parser(name)
     args = parser.parse_args()

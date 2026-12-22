@@ -118,6 +118,10 @@ extension View {
         self
     }
 
+    func readableColumn(maxWidth: CGFloat, alignment: Alignment = .center) -> some View {
+        AndroidReadableColumn(content: self, maxWidth: maxWidth, alignment: alignment)
+    }
+
     func pagedTabViewStyle() -> some View {
         tabViewStyle(.page(indexDisplayMode: .never))
     }
@@ -125,6 +129,21 @@ extension View {
     /// Compose draws no context-menu preview, so there is no shape to lift.
     func contextMenuPreviewShape(_: some Shape) -> some View {
         self
+    }
+}
+
+/// Skip lays a numeric `maxWidth` out as a required width, so on a screen narrower than the
+/// column the content runs off both sides. A compact window (under 600 dp) takes the full width.
+struct AndroidReadableColumn<Content: View>: View {
+    let content: Content
+    let maxWidth: CGFloat
+    let alignment: Alignment
+    @Environment(\.horizontalSizeClass) var sizeClass
+
+    var body: some View {
+        content
+            .frame(maxWidth: sizeClass == .regular ? maxWidth : .infinity, alignment: alignment)
+            .frame(maxWidth: .infinity)
     }
 }
 

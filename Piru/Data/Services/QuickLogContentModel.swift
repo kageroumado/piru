@@ -76,6 +76,9 @@ final class QuickLogContentModel {
     private(set) var cachedFavoriteLibrarySubstances: [Substance] = []
 
     private(set) var cachedDailyGroups: [DailyCategoryGroup] = []
+    /// The substances on the My Meds list, by PSID and by lowercased name: what
+    /// a search result is matched against for its badge.
+    private(set) var myMedIdentities: Set<String> = []
 
     /// Gates the empty-state placeholder: it must not show until the first
     /// rebuild has actually run, or the sheet briefly flashes "No Previous
@@ -220,8 +223,7 @@ final class QuickLogContentModel {
         cachedTagSuggestions = Array((used + extras).prefix(8))
         // `makeDailyGroups` reads `cachedTodayEntries` (the "done" and "due"
         // checks), so it must rebuild after that's assigned above.
-        cachedDailyGroups = makeDailyGroups(dailyDoseItems: dailyDoseItems)
-        refreshJournalEmptiness()
+        rebuildDailyGroups(dailyDoseItems: dailyDoseItems)
     }
 
     /// The title a card shows when it names more than the plain substance —
@@ -363,10 +365,15 @@ final class QuickLogContentModel {
         refreshJournalEmptiness()
     }
 
-    /// Rebuild only the routine-pill groups (the settings sheet edited a routine
+    /// Rebuild only what comes from My Meds: the pills and the search badge (the settings sheet edited a routine
     /// row or daily item, but history is unchanged).
     func rebuildDailyGroups(dailyDoseItems: [DailyDoseItem]) {
         cachedDailyGroups = makeDailyGroups(dailyDoseItems: dailyDoseItems)
+        let identities = Set(
+            dailyDoseItems.filter { !$0.isDeleted }
+                .flatMap { [$0.substance.lowercased(), $0.substanceUID].compactMap(\.self) },
+        )
+        if identities != myMedIdentities { myMedIdentities = identities }
         refreshJournalEmptiness()
     }
 

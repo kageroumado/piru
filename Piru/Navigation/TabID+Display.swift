@@ -61,7 +61,7 @@ extension PinnedScreen {
         case .insightGroup(.toleranceReceptors): "Modeled Tolerance & Receptors"
         case .myMeds: "My Meds"
         case .timeline: "Timeline"
-        case .dataStorage: "Data & Backup"
+        case .dataStorage: "Devices & Backup"
         }
     }
 

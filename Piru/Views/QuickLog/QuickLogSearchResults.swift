@@ -13,6 +13,9 @@ enum QuickLogSearchResult: Identifiable {
     /// A combination product (co-codamol): its own case because picking it
     /// stages one dose per component, not a single substance.
     case combination(CustomSubstanceEntry)
+    /// Something people name by what it is ("vape", "joint"), staged by the
+    /// piece or by level.
+    case everyday(EverydayDose, Substance)
 
     var id: String {
         switch self {
@@ -20,6 +23,7 @@ enum QuickLogSearchResult: Identifiable {
         case let .library(match): "library|\(match.substance.name.lowercased())"
         case let .custom(substance): "custom|\(substance.name.lowercased())"
         case let .combination(entry): "combination|\(entry.id.uuidString)"
+        case let .everyday(dose, _): "everyday|\(dose.id)"
         }
     }
 }
@@ -64,6 +68,8 @@ struct QuickLogStagePayload {
 /// inline mini-editor: the staged card's editor is the one editing surface.
 struct QuickLogSearchResults: View {
     let results: [QuickLogSearchResult]
+    /// ``QuickLogContentModel/myMedIdentities``, for the "My Med" badge.
+    let myMeds: Set<String>
     /// Stage a complete dose.
     let onAdd: (QuickLogStagePayload) -> Void
     /// Stage a draft that opens the full editor in the tray.
@@ -111,7 +117,7 @@ struct QuickLogSearchResults: View {
             resultRow(
                 result: result,
                 name: card.title ?? customSubstanceStore.displayName(for: card.substanceName),
-                source: String(localized: "Recent"),
+                badge: medBadge(uid: card.substanceUID, name: card.substanceName),
                 tint: card.tint?.color ?? .gray,
                 detail: card.routes.first?.librarySubstance.flatMap { substanceDetail($0) }
                     ?? card.routes.first.map { String(localized: $0.route.localizedName) },
@@ -120,7 +126,7 @@ struct QuickLogSearchResults: View {
             resultRow(
                 result: result,
                 name: match.displayName,
-                source: String(localized: "Library"),
+                badge: medBadge(uid: match.substance.substanceUID, name: match.substance.name),
                 tint: match.substance.category.color,
                 detail: substanceDetail(match.substance, matchedAlias: match.matchedAlias),
             )
@@ -128,7 +134,7 @@ struct QuickLogSearchResults: View {
             resultRow(
                 result: result,
                 name: substance.name,
-                source: String(localized: "Custom"),
+                badge: medBadge(uid: nil, name: substance.name) ?? String(localized: "Custom"),
                 tint: substance.category.color,
                 detail: substanceDetail(substance),
             )
@@ -136,11 +142,26 @@ struct QuickLogSearchResults: View {
             resultRow(
                 result: result,
                 name: entry.resolvedDisplayName,
-                source: String(localized: "Combination"),
+                badge: String(localized: "Combination"),
                 tint: entry.category.color,
                 detail: entry.componentsListing,
             )
+        case let .everyday(dose, substance):
+            resultRow(
+                result: result,
+                name: String(localized: dose.form.title),
+                badge: nil,
+                tint: substance.category.color,
+                detail: substance.displayTitle,
+            )
         }
+    }
+
+    /// "My Med" for a substance on the My Meds list. A catalog hit off the list
+    /// carries no badge: only what is the user's own is marked.
+    private func medBadge(uid: String?, name: String) -> String? {
+        let isMyMed = uid.map(myMeds.contains) == true || myMeds.contains(name.lowercased())
+        return isMyMed ? String(localized: "My Med") : nil
     }
 
     /// "Psychedelic · Common 75–150 µg" — class plus the default route's
@@ -184,7 +205,7 @@ struct QuickLogSearchResults: View {
     private func resultRow(
         result: QuickLogSearchResult,
         name: String,
-        source: String,
+        badge: String?,
         tint: Color,
         detail: String?,
     ) -> some View {
@@ -206,8 +227,10 @@ struct QuickLogSearchResults: View {
                             .foregroundStyle(.primary)
                             .lineLimit(1)
                         Spacer(minLength: 0)
-                        Text(source)
-                            .captionSecondary()
+                        if let badge {
+                            Text(badge)
+                                .captionSecondary()
+                        }
                     }
                     // The detail line always renders (a space when absent),
                     // so the title sits at the same height in every row.
@@ -236,7 +259,8 @@ struct QuickLogSearchResults: View {
         }
         guard let payload = payload(for: result) else { return }
         let hasRecordedDrink = payload.volumeML != nil && payload.abv != nil && payload.amount > 0
-        if (payload.librarySubstance?.byVolumeDosing != nil && !hasRecordedDrink) || payload.amount <= 0 {
+        let isLevel = EverydayForm(unit: payload.unit)?.measure == .level
+        if (payload.librarySubstance?.byVolumeDosing != nil && !hasRecordedDrink) || (payload.amount <= 0 && !isLevel) {
             onAddDraft(payload)
         } else {
             onAdd(payload)
@@ -285,7 +309,20 @@ struct QuickLogSearchResults: View {
             // A combination has no single substance to stage; `add` hands it to
             // `onAddCombination`, which stages one row per component.
             return nil
+        case let .everyday(dose, substance):
+            return payload(for: substance, as: dose.form)
         }
+    }
+
+    private func payload(for substance: Substance, as form: EverydayForm) -> QuickLogStagePayload {
+        QuickLogStagePayload(
+            substance: substance.name,
+            route: .inhalation,
+            unit: form.unit,
+            amount: form.measure == .count ? 1 : 0,
+            tint: nil,
+            librarySubstance: substance,
+        )
     }
 
     private func payload(for substance: Substance, productName: String?, saltForm: String? = nil) -> QuickLogStagePayload {
@@ -294,6 +331,10 @@ struct QuickLogSearchResults: View {
         // a depot ester by mouth is meaningless.
         let named = NamedSubstance(substance: substance, productName: productName, saltForm: saltForm)
         let route = named.esterRoute ?? substance.defaultRoute
+        // Something smoked opens on its usual form: one cigarette, one joint.
+        if productName == nil, saltForm == nil, let form = EverydayForm.forms(of: substance.name, route: route).first {
+            return payload(for: substance, as: form)
+        }
         let unit = substance.unit(for: route, saltForm: saltForm, isomer: nil)
         return QuickLogStagePayload(
             // Canonical, always — `substance` is the lookup key every downstream

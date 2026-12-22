@@ -111,7 +111,7 @@
         /// Returns the pages moved, or a note when there is nothing to scroll.
         func scrollEndToEnd(budget seconds: Double = 12, pause: Double = 0.12, stride: Double = 0.9) async -> String {
             #if canImport(UIKit)
-                guard let view = mainScrollView() else { return "no scroll view" }
+                guard let view = mainScrollView() else { return scrollSearchSummary() }
                 let deadline = Date.now.addingTimeInterval(seconds)
                 var pages = 0
                 var lastExtent: CGFloat = -1
@@ -142,7 +142,7 @@
         /// Flings down three pages and reverses halfway through, `times` over.
         func reversedFlings(_ times: Int) async -> String {
             #if canImport(UIKit)
-                guard let view = mainScrollView() else { return "no scroll view" }
+                guard let view = mainScrollView() else { return scrollSearchSummary() }
                 for _ in 0 ..< times {
                     let down = view.contentOffset.y + view.bounds.height * 3
                     view.setContentOffset(CGPoint(x: view.contentOffset.x, y: down), animated: true)
@@ -205,9 +205,14 @@
                 return controller.view
             }
 
-            /// The largest vertically scrollable view on screen.
+            /// The largest vertically scrollable view on screen: under the frontmost presented
+            /// controller, or anywhere in a visible window when that controller's view holds none.
             private func mainScrollView() -> UIScrollView? {
-                guard let root = frontView() else { return nil }
+                if let root = frontView(), let found = largestScrollView(under: [root]) { return found }
+                return largestScrollView(under: windows().sorted { $0.windowLevel > $1.windowLevel })
+            }
+
+            private func largestScrollView(under roots: [UIView]) -> UIScrollView? {
                 var best: (view: UIScrollView, area: CGFloat)?
                 func visit(_ view: UIView) {
                     if let scroll = view as? UIScrollView, !(view is UITextView), scroll.window != nil, !scroll.isHidden,
@@ -218,8 +223,20 @@
                     }
                     view.subviews.forEach(visit)
                 }
-                visit(root)
+                roots.forEach(visit)
                 return best?.view
+            }
+
+            /// What the search saw, for the note of a step that found nothing to scroll.
+            private func scrollSearchSummary() -> String {
+                var scrolls = 0
+                func count(_ view: UIView) {
+                    if view is UIScrollView { scrolls += 1 }
+                    view.subviews.forEach(count)
+                }
+                windows().forEach(count)
+                let front = frontView().map { String(describing: Swift.type(of: $0)) } ?? "none"
+                return "no scroll view (\(windows().count) windows, \(scrolls) scroll views of any size, front \(front))"
             }
 
             private func textField() -> UITextField? {

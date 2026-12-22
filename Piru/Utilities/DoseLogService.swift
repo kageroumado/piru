@@ -32,6 +32,12 @@ final class DoseLogService {
     /// per commit, and no per-field Observation subscriptions on the models themselves.
     private(set) var revision = 0
 
+    /// ``revision`` for the journal on screen alone: its own commits and a switch of store. A
+    /// commit to another journal (a sharer's journal arriving, a dose logged for someone else)
+    /// leaves it. The Journal's list and timeline, which rebuild the whole journal on screen from
+    /// their key, read this one.
+    private(set) var shownRevision = 0
+
     /// Counts the batches logged from this device's own screens, the moments a rating may be asked.
     /// Doses from the Watch and from Shortcuts arrive with nobody looking at the phone and are left out.
     private(set) var dosesLogged = 0
@@ -79,8 +85,10 @@ final class DoseLogService {
     func log(_ entry: DoseEntry, in context: ModelContext, recentEntries: [DoseEntry] = []) {
         context.insert(entry)
         SessionService.assignSession(for: entry, in: context)
-        let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
-        SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context)
+        if !JournalEditor.of().isLinked {
+            let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
+            SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context)
+        }
         try? context.save()
         DoseNotificationManager.doseLogged(entry: entry, recentEntries: recentEntries)
         CheckInScheduler.dosesLogged(in: [entry.session].compactMap(\.self))
@@ -99,6 +107,12 @@ final class DoseLogService {
     /// invalidation storm fires once. `deferredBookkeeping` carries per-entry notification work into
     /// ``scheduleDeferredBookkeeping(forSubstances:in:bookkeeping:)``'s post-dismissal flush. An empty
     /// batch is a complete no-op — no save, no signal.
+    /// Whether a dose logged into `profileID`'s store schedules check-ins, notifications and
+    /// inventory: every local profile's does, a linked mirror's never.
+    nonisolated static func takesBookkeeping(_ profileID: UUID) -> Bool {
+        !SyncLinkedSharers.all.contains(profileID)
+    }
+
     func logBatch(
         _ doses: [(entry: DoseEntry, substance: Substance?)],
         colors: [SubstanceColor],
@@ -109,13 +123,25 @@ final class DoseLogService {
     ) {
         guard !doses.isEmpty else { return }
         var colors = colors
+        let linkedAuthor = SyncLinkedSharers.me(for: ProfileScope.currentID)
+        // A linked journal's colors are the sharer's: a first-time substance mints no row there.
+        let mintsColors = !JournalEditor.of().isLinked
         for (entry, _) in doses {
+            if let linkedAuthor, !SyncAuthorship.isBound(entry.id, to: linkedAuthor) {
+                entry.id = SyncAuthorship.id(for: linkedAuthor)
+            }
             context.insert(entry)
             SessionService.assignSession(for: entry, in: context)
+            // A session this dose opened is the linked author's too: bound to them, so the sharer's
+            // devices accept it from their device and Stop Sharing moves it with their doses.
+            if let linkedAuthor, let session = entry.session, !SyncAuthorship.isBound(session.id, to: linkedAuthor),
+               context.insertedModelsArray.contains(where: { $0.persistentModelID == session.persistentModelID }) {
+                session.id = SyncAuthorship.id(for: linkedAuthor)
+            }
             // A brand-new substance gets its class-color row up front, tracked
             // in the local snapshot so the live session picks it up without a
             // store round-trip.
-            if let newColor = SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context) {
+            if mintsColors, let newColor = SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context) {
                 colors.append(newColor)
             }
         }
@@ -132,10 +158,18 @@ final class DoseLogService {
             Logger.doseLog.fault("Batch dose commit save failed for \(doses.count) dose(s): \(error)")
         }
         if fromThisScreen { dosesLogged += 1 }
+        // A journal shared with the owner (a linked mirror) takes the dose and nothing else: no
+        // live session, Live Activity, check-in, reminder or inventory of the owner's answers to
+        // it, whether it was picked with the For chip or is on screen as a linked profile.
+        let takesBookkeeping = Self.takesBookkeeping(ProfileScope.currentID)
         // The live session and its Live Activity are the journal on screen; a
         // dose logged for someone else stays in their store.
-        if ProfileScope.isActive {
+        if ProfileScope.isActive, takesBookkeeping {
             ActiveSessionManager.shared.addDoses(entries: doses, allColors: colors)
+        }
+        guard takesBookkeeping else {
+            changed()
+            return
         }
         CheckInScheduler.dosesLogged(in: doses.compactMap(\.entry.session))
         changed()
@@ -180,6 +214,7 @@ final class DoseLogService {
     /// another store now, and every change-stream subscriber re-reads.
     func storeSwitched() {
         revision += 1
+        shownRevision += 1
         for continuation in changeContinuations.values {
             continuation.yield(())
         }
@@ -194,6 +229,7 @@ final class DoseLogService {
 
     func changed() {
         revision += 1
+        if ProfileScope.isActive { shownRevision += 1 }
         if let defaults = UserDefaults(suiteName: AppIdentity.appGroup) {
             defaults.set(defaults.integer(forKey: Self.storeGenerationKey) + 1, forKey: Self.storeGenerationKey)
         }
@@ -230,6 +266,8 @@ final class DoseLogService {
         // The profile whose store this is, so work that runs after a switch
         // still schedules under that profile's notification identifiers.
         let profile = ProfileScope.currentID
+        // A linked mirror keeps no inventory, meds or reminders of its own (``takesBookkeeping(_:)``).
+        guard Self.takesBookkeeping(profile) else { return }
         if let index = pendingStores.firstIndex(where: { $0.context === context }) {
             pendingStores[index].substances.formUnion(substances)
         } else {

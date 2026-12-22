@@ -122,4 +122,119 @@ struct StagedDoseEntryTests {
         #expect(injected.makeEntry(timestamp: time).injectionSite == site)
         #expect(oral.makeEntry(timestamp: time).injectionSite == nil)
     }
+
+    @Test
+    func `Count units commit as counted doses and format singular or plural`() {
+        let puff = staged("Nicotine", amount: 1, unit: "puffs", route: .inhalation)
+        #expect(puff.amountLabel == "1 puff")
+        let entry = puff.makeEntry(timestamp: time)
+        #expect(entry.amount == 1)
+        #expect(entry.unit == "puffs")
+
+        let cigs = staged("Nicotine", amount: 2, unit: "cigarettes", route: .inhalation)
+        #expect(cigs.amountLabel == "2 cigarettes")
+    }
+
+    @Test
+    func `An estimate in a colloquial unit converts its spread with its amount`() {
+        var dose = staged("Alcohol", amount: 2, unit: "drink")
+        dose.librarySubstance = Substance(
+            name: "Alcohol", aliases: [], category: .depressant, defaultRoute: .oral, routes: [], effects: [],
+        )
+        dose.isApproximate = true
+        dose.amountDeviation = 1
+
+        let entry = dose.makeEntry(timestamp: time)
+
+        #expect(entry.amount == 28)
+        #expect(entry.unit == "g")
+        #expect(entry.amountDeviation == 14)
+    }
+
+    @Test
+    func `A form taken by level commits its level and no number`() {
+        var dose = staged("Nicotine", amount: 4, route: .inhalation)
+        dose.isApproximate = true
+        dose.measure(as: .vape)
+        #expect(dose.amountLabel == "Usual vape")
+        dose.relativeAmount = .more
+
+        let entry = dose.makeEntry(timestamp: time)
+
+        #expect(entry.isUnknownDose)
+        #expect(entry.amount == 0)
+        #expect(entry.unit == "vape")
+        #expect(entry.relativeAmount == .more)
+        #expect(!entry.isApproximate)
+    }
+
+    @Test
+    func `Giving a row a number drops its level`() {
+        var dose = staged("Cannabis", route: .inhalation)
+        dose.measure(as: .hookah)
+        dose.measure(as: .joint)
+        #expect(dose.relativeAmount == nil)
+        #expect(dose.amountLabel == "1 joint")
+
+        dose.measure(inMass: "mg")
+        #expect(dose.totalAmount == 0)
+        #expect(!dose.isUnknownAmount)
+    }
+
+    @Test
+    func `A second tap on a level chip adds nothing to it`() {
+        let tray = DoseTrayModel()
+        for _ in 0 ..< 2 {
+            tray.stage(substance: "Nicotine", route: .inhalation, amount: 0, unit: "vape", tint: nil, librarySubstance: nil)
+        }
+        #expect(tray.staged.count == 1)
+        #expect(tray.staged.first?.relativeAmount == .usual)
+        #expect(tray.staged.first?.components.count == 1)
+        #expect(tray.isCommittable)
+    }
+}
+
+@Suite("Everyday forms")
+struct EverydayFormTests {
+    @Test
+    func `Search finds a form by its name and lists each thing it can hold`() {
+        #expect(EverydayDose.matching("vap").map(\.substance) == ["Nicotine", "Cannabis"])
+        #expect(EverydayDose.matching("cigarettes").map(\.form) == [.cigarette])
+        #expect(EverydayDose.matching("bong").map(\.form) == [.bowl])
+        #expect(EverydayDose.matching("v").isEmpty)
+    }
+
+    @Test
+    func `Forms are offered on the inhaled route only`() {
+        #expect(EverydayForm.forms(of: "Nicotine", route: .inhalation) == [.cigarette, .vape, .hookah])
+        #expect(EverydayForm.forms(of: "Nicotine", route: .buccal).isEmpty)
+        #expect(EverydayForm.forms(of: "Caffeine", route: .inhalation).isEmpty)
+    }
+
+    @Test @MainActor
+    func `Correcting a weight's unit keeps the number, leaving a count or a level drops it`() {
+        let model = StagedDoseEditorModel()
+        var dose = StagedDose(substanceName: "Nicotine", amount: 2, unit: "mg", route: .inhalation)
+
+        model.setUnit("g", item: &dose)
+        #expect(dose.amount == 2)
+        #expect(dose.unit == "g")
+
+        model.setUnit(EverydayForm.cigarette.unit, item: &dose)
+        #expect(dose.amount == 1)
+        #expect(model.amountText == "1")
+
+        model.setUnit("mg", item: &dose)
+        #expect(dose.amount == 0)
+        #expect(model.amountText.isEmpty)
+
+        model.setUnit(EverydayForm.vape.unit, item: &dose)
+        #expect(dose.isUnknownAmount)
+        #expect(dose.relativeAmount == .usual)
+
+        model.setUnit("mg", item: &dose)
+        #expect(!dose.isUnknownAmount)
+        #expect(dose.amount == 0)
+        #expect(dose.makeEntry(timestamp: .now, tags: [], meal: nil, location: nil).relativeAmount == nil)
+    }
 }

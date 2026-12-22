@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The adaptive icon's monochrome layer, which themed-icon launchers tint to the wallpaper's
+     palette: the notification glyph inset in the 108 dp canvas so the pill stands 52 dp tall,
+     as heavy as the round glyphs beside it. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_notification"
+    android:inset="23.8%" />

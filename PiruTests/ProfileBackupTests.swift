@@ -25,6 +25,25 @@ struct ProfileBackupTests {
     }
 
     @Test
+    func `A backup made with several profiles replaces the owner's journal whichever profile is open`() throws {
+        let (directory, _) = try makeScratchProfileDirectory()
+        let context = directory.activeContainer.mainContext
+        let single = try DataExportImport.exportBackupJSON(context: context, directory: directory)
+        #expect(BackupManager.replacesOwnerJournal(single, strategy: .replace, directory: directory))
+        #expect(!BackupManager.replacesOwnerJournal(single, strategy: .merge, directory: directory))
+
+        let alice = try directory.addProfile(name: "Alice")
+        let several = try DataExportImport.exportBackupJSON(context: context, directory: directory)
+        _ = try #require(directory.activate(alice.id))
+        #expect(!directory.activeProfile.isOwner)
+        // One journal goes into the open profile's; several bring the owner's back with them.
+        #expect(!BackupManager.replacesOwnerJournal(single, strategy: .replace, directory: directory))
+        #expect(!BackupManager.replacesOwnerJournal(nil, strategy: .replace, directory: directory))
+        #expect(BackupManager.replacesOwnerJournal(several, strategy: .replace, directory: directory))
+        #expect(!BackupManager.replacesOwnerJournal(several, strategy: .merge, directory: directory))
+    }
+
+    @Test
     func `Only journals Piru's own backup carries leave device backups, so what paired people share stays in`() throws {
         let (directory, _) = try makeScratchProfileDirectory()
         let alice = try directory.addProfile(name: "Alice")

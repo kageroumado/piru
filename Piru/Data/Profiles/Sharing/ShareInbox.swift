@@ -13,12 +13,14 @@ final class ShareInbox {
         /// A pairing code waiting for a yes; `scanned` when it came from the
         /// in-app camera, in person.
         case pairing(PairingCode, scanned: Bool)
-        /// Paired with `person`, and how far: whether they already hold this
-        /// side's key, so neither needs to scan again.
-        case paired(PiruPerson, reach: ShareReceiver.Reach)
+        /// Someone took the owner's invite and said hello: their invite, as if they had sent
+        /// one, waiting for a yes.
+        case introduction(PairingCode)
         /// A share that opened, waiting for a yes.
         case share(ShareReceiver.Opened)
-        case received(ShareReceiver.Outcome)
+        /// The share went in. `asksSwitch` is set when its sender was new and Send & Receive
+        /// Journal was left off for the owner to turn on.
+        case received(ShareReceiver.Outcome, asksSwitch: Bool)
         case failed(String)
     }
 
@@ -67,22 +69,26 @@ final class ShareInbox {
         return true
     }
 
-    func accept(_ opened: ShareReceiver.Opened) {
+    /// Files `opened`. A sender who was new is someone added, which turns Send & Receive Journal
+    /// on, or asks to while the inbox still shows this share.
+    func accept(_ opened: ShareReceiver.Opened) async {
+        let outcome: ShareReceiver.Outcome
         do {
-            let outcome = try ShareReceiver.accept(opened)
-            item = .received(outcome)
+            outcome = try ShareReceiver.accept(opened)
         } catch {
             item = .failed(error.localizedDescription)
+            return
         }
+        item = .received(outcome, asksSwitch: false)
+        guard opened.sender == .new, await SyncPeopleModel.shared.personAdded(),
+              case let .received(shown, _) = item, shown == outcome
+        else { return }
+        item = .received(outcome, asksSwitch: true)
     }
 
-    func pair(_ code: PairingCode, scanned: Bool, replacingKey: Bool = false) {
-        do {
-            let person = try ShareReceiver.pair(with: code, replacingKey: replacingKey, scanned: scanned)
-            item = .paired(person, reach: ShareReceiver.reach(of: code, scanned: scanned))
-        } catch {
-            item = .failed(error.localizedDescription)
-        }
+    /// Raises the question whether to add the person `code` names, who took the owner's invite.
+    func introduce(_ code: PairingCode) {
+        show(.introduction(code))
     }
 
     private func show(_ item: Item) {

@@ -5,6 +5,10 @@
 # The iOS entry point; app/Sources/Piru/Android/PiruAndroidApp.swift replaces it.
 Piru/PiruApp.swift
 
+# The APNs app delegate behind sync's push; only PiruApp.swift installs it. Android registers no
+# SyncPushHost.provider, so it syncs only while open.
+Piru/App/RemoteWake.swift
+
 # macOS-only companions (the iOS target excludes these the same way).
 *+macOS.swift
 
@@ -49,13 +53,16 @@ Piru/Intents/*
 # The folder copy holds a security-scoped bookmark, which Android has no form of; Android backs
 # up to a folder through its own grant (Android/Backup/FolderBackup+Android.swift).
 Piru/Views/Settings/FolderCopySection.swift
+# The Backup screen's Apple sections: device backup, iCloud Drive and the folder copy above. Android's
+# Backup screen shows FolderBackupSection in their place.
+Piru/Views/Settings/DevicesBackup/BackupSections.swift
 
 # Profile photos: PhotosPicker, Vision and ImageIO, none of which SkipUI has. The editor offers
 # Letters and Emoji on Android, and a restored photo draws its monogram.
 Piru/Views/Profiles/ProfilePhoto*.swift
 Piru/Data/Profiles/ProfilePhotoImporter.swift
 
-# The pairing screen's Scan from Photo: PhotosPicker and Core Image's QR detector.
+# Add Someone's Choose a Photo of Their Invite: PhotosPicker and Core Image's QR detector.
 # Android/Views/PairingPhotoScan+Android.swift reads a picked image with ZXing.
 Piru/Views/Profiles/Sharing/PairingPhotoScan.swift
 
@@ -66,3 +73,6 @@ Piru/Utilities/Perf/*
 # The Kaleidoscope skin's controls on the Skins page. Android wears no skin, so they never show;
 # Android/Views/Kaleidoscope+Android.swift stands in the two rows the page names.
 Piru/Views/Settings/KaleidoscopeControls.swift
+
+# Two-pane split Quick Log for macOS, iPad, and unfolded iPhone Duo; Android uses the inline dock.
+Piru/Views/QuickLog/QuickLogSplitLayout.swift

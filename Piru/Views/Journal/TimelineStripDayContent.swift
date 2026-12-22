@@ -12,6 +12,7 @@ struct TimelineStripDayContent: View {
     let onSessionTap: (UUID) -> Void
     @Environment(\.appNavigator) private var navigator
     @Environment(\.selectedRecord) private var selectedRecord
+    @Environment(\.profileDirectory) private var directory
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     /// The hour pills' text size, which the canvas cannot scale itself.
     @ScaledMetric(relativeTo: .footnote) private var hourMarkFontSize = TimelineGutterFont.primary.size
@@ -135,6 +136,7 @@ struct TimelineStripDayContent: View {
                 mark: mark,
                 textWidth: TimelineNoteLane.textWidth(glyphX: x, bubbleLeft: bubbleLeft),
             ) {
+                guard directory.canEditShown(mark.id) else { return }
                 navigator.present(.sessionNoteEditor(sessionID: mark.sessionID, noteID: mark.id))
             }
             .offset(x: x, y: mark.y - TimelineNoteLane.glyphSize / 2)

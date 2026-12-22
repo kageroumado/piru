@@ -36,6 +36,9 @@ import Foundation
 /// - `piru://profiles` → present `.profiles` (Settings ▸ Profiles)
 /// - `piru://skins` → present `.skins`
 /// - `piru://help` → present `.help`
+/// - `piru://sync-join?code=<n word word word>[&relay=<host>]#k=<secret>` → present `.syncJoin`
+///   with the code filled in, the scan secret kept and the server the code is for (the QR code
+///   Connect with a Code shows)
 ///
 /// **Entry-flow sheets** (select journal, then present):
 /// - `piru://day` → present `.sessionDetail`
@@ -187,6 +190,14 @@ nonisolated enum DeepLink {
         case "help":
             return DeepLinkOutcome(tab: overrideTab, sheet: .help)
 
+        case SyncJoinCode.urlHost:
+            // The QR code Connect with a Code shows. A code that does not parse still opens the
+            // screen, empty, so the person can type it.
+            let invite = SyncJoinInvite(parsing: url.absoluteString)
+            return DeepLinkOutcome(sheet: .syncJoin(
+                code: invite?.code.text, secret: invite?.secret, relay: invite.flatMap { _ in query[SyncJoinInvite.serverItem] },
+            ))
+
         case "day":
             // Journal-flow routes implicitly land on the journal tab since the
             // sheet makes no sense in any other context.
@@ -194,8 +205,8 @@ nonisolated enum DeepLink {
 
         case "entry":
             guard let tsString = pathSegments.first,
-                  let ts = TimeInterval(tsString) else { return nil }
-            let timestamp = Date(timeIntervalSince1970: ts)
+                  let ts = TimeInterval(tsString),
+                  let timestamp = inRange(Date(timeIntervalSince1970: ts)) else { return nil }
             // `id` is optional: pre-V4 URLs and the Live Activity's
             // timestamp-only links omit it, and the route's lookup falls back
             // to the ±2 s window.
@@ -332,12 +343,22 @@ nonisolated enum DeepLink {
     /// seconds (`2026-10-18T09:30:00Z`, `…09:30:00+02:00`), or Unix epoch seconds.
     private static func date(named value: String) -> Date? {
         if let date = try? Date(value, strategy: .iso8601) {
-            return date
+            return inRange(date)
         }
-        if let seconds = Double(value), seconds.isFinite, seconds > 0 {
-            return Date(timeIntervalSince1970: seconds)
+        if let seconds = Double(value), seconds > 0 {
+            return inRange(Date(timeIntervalSince1970: seconds))
         }
         return nil
+    }
+
+    /// A date a link wrote, or `nil` outside `Date.distantPast ... .distantFuture`.
+    /// Epoch seconds can name a moment the journal cannot do arithmetic on: far
+    /// enough out, a timestamp traps `Int(_:)` and `Duration`, and an hour added
+    /// to it changes nothing, so a loop stepping by hours never ends. A `nan`
+    /// is no date either: a route carrying one is unequal to itself, and the
+    /// same link opened twice stacks its sheet twice.
+    private static func inRange(_ date: Date) -> Date? {
+        date >= .distantPast && date <= .distantFuture ? date : nil
     }
 
     /// The `time=` form the encoder writes: UTC ISO 8601 to the second. A date
@@ -580,8 +601,17 @@ nonisolated enum DeepLink {
              .addPeople,
              .shareSession,
              .pairing,
-             .shareInbox:
+             .shareInbox,
+             .linkedJournal,
+             .syncAddDevice,
+             .syncAccountMerge:
             return nil
+
+        case let .syncJoin(code, secret, relay):
+            guard let code = code.flatMap(SyncJoinCode.init(parsing:)),
+                  case let .server(server) = SyncJoinInvite.namedServer(relay)
+            else { return nil }
+            return SyncJoinInvite(code: code, secret: secret, server: server).url
         }
 
         // Preserve the tab if it isn't the default (.journal) so the encoded

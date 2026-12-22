@@ -30,6 +30,7 @@ enum PiruSchema {
             NotificationPreferences.self,
             RoutineOccurrence.self,
             SessionNote.self,
+            SessionAudienceMember.self,
             LabMeasurement.self,
         ]
     }

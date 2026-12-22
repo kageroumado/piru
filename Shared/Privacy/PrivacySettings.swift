@@ -12,7 +12,7 @@ nonisolated enum JournalLens: String, Sendable {
 /// defaults so the widgets and the Live Activity agree with the app.
 ///
 /// The choices a person holding the phone can change from the Privacy page
-/// (``hidesDetails``, ``blursAppSwitcher``) are kept once per ``JournalLens``:
+/// (``hidesDetails``, ``blursAppSwitcher``, ``hidesReminderNames``) are kept once per ``JournalLens``:
 /// a change made while the decoy shows stays with the decoy. Which journal
 /// shows, and every choice the decoy keeps, live on this device alone
 /// (``DeviceOnlyDefaults``), so a device backup says nothing of a decoy.
@@ -21,6 +21,7 @@ nonisolated enum PrivacySettings {
     static let appLockEnabledKey = "privacy.appLock.enabled"
     static let hidesDetailsKey = "privacy.hidesDetails"
     static let blursAppSwitcherKey = "privacy.blursAppSwitcher"
+    static let hidesReminderNamesKey = "privacy.hidesReminderNames"
     static let sealsWhenLockedKey = "privacy.sealsWhenLocked"
 
     static var defaults: UserDefaults {
@@ -88,6 +89,17 @@ nonisolated enum PrivacySettings {
 
     static func setHidesDetails(_ hides: Bool, defaults: UserDefaults = defaults) {
         journalChoices(defaults: defaults).set(hides, forKey: hidesDetailsKey)
+    }
+
+    /// A medication reminder reads "Time for your dose", naming neither the
+    /// medication nor the amount. Off until chosen; ``hidesDetails`` hides more
+    /// and wins over it.
+    static func hidesReminderNames(defaults: UserDefaults = defaults) -> Bool {
+        journalChoices(defaults: defaults).bool(forKey: hidesReminderNamesKey)
+    }
+
+    static func setHidesReminderNames(_ hides: Bool, defaults: UserDefaults = defaults) {
+        journalChoices(defaults: defaults).set(hides, forKey: hidesReminderNamesKey)
     }
 
     /// The app-switcher card is blurred. On for everyone until switched off.

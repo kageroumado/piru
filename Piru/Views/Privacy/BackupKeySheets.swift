@@ -42,7 +42,7 @@ struct BackupKeySheet: View {
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(role: .confirm) { dismiss() }
                 }
             }
         }
@@ -84,7 +84,7 @@ struct EnterBackupKeySheet: View {
                     } else {
                         switch purpose {
                         case .thisDevice:
-                            Text("The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are sealed with it from then on.")
+                            Text("The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are encrypted with it from then on.")
                         case .backupFile:
                             Text("This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.")
                         }

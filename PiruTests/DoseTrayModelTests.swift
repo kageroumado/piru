@@ -42,6 +42,36 @@ struct DoseTrayModelTests {
         #expect(tray.staged[0].amountLabel == "? mg")
     }
 
+    @Test
+    func `The Log button names a lone cigarette or drink and counts the rest`() {
+        let tray = DoseTrayModel()
+        stage(tray, "Caffeine", amount: 100)
+        #expect(tray.commitTitle(for: nil) == "Log 1 entry")
+        #expect(tray.commitTitle(for: "Ely") == "Log for Ely")
+
+        stage(tray, "Nicotine", amount: 2, route: .inhalation, unit: "cigarettes")
+        #expect(tray.commitTitle(for: nil) == "Log 2 entries")
+        #expect(tray.commitTitle(for: "Ely") == "Log 2 entries for Ely")
+
+        tray.remove(tray.staged[0])
+        #expect(tray.commitTitle(for: nil) == "Log 2 cigarettes")
+
+        // A level has no count to print.
+        tray.staged[0].measure(as: .vape)
+        #expect(tray.commitTitle(for: nil) == "Log 1 entry")
+    }
+
+    @Test
+    func `The Log button calls a drink logged by the glass a drink`() {
+        let tray = DoseTrayModel()
+        stage(tray, "Alcohol", amount: 13, unit: "g")
+        #expect(tray.commitTitle(for: nil) == "Log 1 entry")
+
+        tray.staged[0].drinkName = "Beer"
+        tray.staged[0].volumeML = 330
+        #expect(tray.commitTitle(for: nil) == "Log 1 drink")
+    }
+
     /// The crux of the perf fix: editing a staged dose's *amount* (stepping it up
     /// or down) must not flip `isEmpty` — it's the stored flag staying put through
     /// in-place edits that keeps `QuickLogView.body` from re-running per step.
@@ -144,6 +174,25 @@ struct DoseTrayModelTests {
         tray.stageDraft(substance: "Caffeine", route: .oral, unit: "mg", tint: nil, librarySubstance: nil, focusesAmount: false)
         #expect(tray.expandedItemIDs == [draft.id])
         #expect(!tray.staged[0].wantsAmountFocus)
+    }
+
+    @Test
+    func `Opening a second row collapses the first (single-open accordion)`() {
+        let tray = DoseTrayModel()
+        stage(tray, "Caffeine", amount: 100)
+        stage(tray, "Memantine", amount: 20)
+        let first = tray.staged[0]
+        let second = tray.staged[1]
+
+        tray.openForEditing(first.id)
+        #expect(tray.expandedItemIDs == [first.id])
+
+        tray.openForEditing(second.id)
+        #expect(tray.expandedItemIDs == [second.id])
+
+        tray.stageDraft(substance: "Melatonin", route: .oral, unit: "mg", tint: nil, librarySubstance: nil)
+        let third = tray.staged[2]
+        #expect(tray.expandedItemIDs == [third.id])
     }
 
     /// Two different substances are two rows, each visible to the card snapshot —

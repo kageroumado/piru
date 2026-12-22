@@ -79,36 +79,6 @@ struct UsageTimeAxis {
     }
 }
 
-// MARK: - Common-dose coverage
-
-/// How much of the range the common-dose lens can weigh. An entry whose
-/// substance has no common dose counts for nothing in that lens, so each
-/// common-dose chart says how many it stands on.
-struct UsageCommonDoseCoverage {
-    let metric: UsageRankMetric
-    let covered: Int
-    let total: Int
-
-    /// Whether the active lens leaves entries out.
-    var isPartial: Bool {
-        metric == .commonDoses && covered < total
-    }
-}
-
-/// The line under a common-dose chart that is drawn from part of the range's
-/// entries. Draws nothing when every entry is counted.
-struct UsageCommonDoseCoverageNote: View {
-    let coverage: UsageCommonDoseCoverage
-
-    var body: some View {
-        if coverage.isPartial {
-            Text("Based on \(coverage.covered) of \(coverage.total) entries with a common dose")
-                .font(.caption2)
-                .foregroundStyle(Theme.secondaryLabel)
-        }
-    }
-}
-
 // MARK: - Index ↔ enum
 
 /// Maps the plain indices the off-main aggregation works in back to the
@@ -139,6 +109,17 @@ enum UsageAxes {
 
     /// Dose levels lightest → heaviest, the stacking order §4 draws bottom-up.
     static let doseLevelOrder: [Int] = [0, 1, 2, 3, 4, 5]
+
+    /// A dose level's color where the levels are bands or columns of one
+    /// chart: the level's own hue, with lightness stepped from one level to
+    /// the next, since neighbors that touch need to differ by more than hue.
+    /// The heavier the level, the stronger it stands against the card.
+    static func doseLevelChartColor(_ index: Int, colorScheme: ColorScheme) -> Color {
+        let steps: [(c: Double, h: Double)] = [(0.02, 248), (0.10, 263), (0.14, 292), (0.19, 320), (0.21, 351), (0.19, 31)]
+        let step = min(max(index, 0), steps.count - 1)
+        let lightness = colorScheme == .dark ? 0.42 + 0.08 * Double(step) : 0.84 - 0.084 * Double(step)
+        return Oklch(l: lightness, c: steps[step].c, h: steps[step].h).displayP3.color
+    }
 }
 
 // MARK: - Substance labeling

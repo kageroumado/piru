@@ -36,7 +36,7 @@ struct TrayProductCell: View {
             .contextMenuPreviewShape(Rectangle())
             .contextMenu {
                 Button {
-                    withAnimation(.snappy) { _ = model.expandedItemIDs.insert(leadID) }
+                    withAnimation(.snappy) { model.openForEditing(leadID, focusesAmount: product.isLiquidCombination) }
                 } label: {
                     Label("Edit", systemImage: "slider.horizontal.3")
                 }

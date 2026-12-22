@@ -4,6 +4,28 @@ struct DurationRange: Codable, Hashable {
     let min: Double
     let max: Double
 
+    /// The longest a phase may be stated to last, in minutes: a century, past
+    /// any effect a substance has, and well inside the range the minute
+    /// formatters and the curve arithmetic handle.
+    nonisolated static let maximumMinutes: Double = 52_596_000
+
+    /// Bounds are held to `0…maximumMinutes` and a non-finite one reads as 0,
+    /// so a stored row or an imported file stating a duration outside that
+    /// never reaches `Int(_:)` or the curve arithmetic as written.
+    nonisolated init(min: Double, max: Double) {
+        self.min = Self.clamped(min)
+        self.max = Self.clamped(max)
+    }
+
+    nonisolated init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(min: c.decode(Double.self, forKey: .min), max: c.decode(Double.self, forKey: .max))
+    }
+
+    private nonisolated static func clamped(_ minutes: Double) -> Double {
+        minutes.isFinite ? Swift.min(Swift.max(minutes, 0), maximumMinutes) : 0
+    }
+
     var midpoint: Double {
         (min + max) / 2
     }

@@ -35,4 +35,9 @@ struct ProductRelease: Hashable {
     }
 
     let inputs: [Input]
+    /// The product's plasma exposure per logged milligram, relative to the parent's
+    /// plain oral form: 0.75 for Azstarys, whose prodrug share is converted
+    /// incompletely. The effect model multiplies the dose by it; the amount-in-body
+    /// figures count the dose as logged.
+    var relativeBioavailability: Double = 1
 }

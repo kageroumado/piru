@@ -84,15 +84,17 @@ LOCALES = {
     "zh-Hant": "zh_TW",
     "es": "es_ES",
     "ko": "ko_KR",
+    "ja": "ja_JP",
     "fr": "fr_FR",
     "pt-BR": "pt_BR",
     "ru": "ru_RU",
     "tr": "tr_TR",
 }
 TOUR_SOURCE = REPO / "Piru/Utilities/ScreenshotTour.swift"
-# Fixed so the Mac build never races the IDE's DerivedData; the internal disk
-# holds source only, so it goes on the build SSD when that is mounted.
-MAC_DERIVED_DATA = Path("/Volumes/Ugreen/Build/piru-mac")
+# Builds go on the build SSD when it is mounted: the repo's shared folder,
+# whose numbered DerivedData slots let parallel builds stay warm. Without it
+# (the MacBook) xcodebuild keeps its default under ~/Library.
+BUILD_ROOT = Path("/Volumes/Ugreen/Build/piru")
 MAC_WINDOW = "1280x820"
 # Device Hub's button for each `--pose`, and the display that pose lights:
 # `primary` is an iPhone Duo's outer screen, `primary-1` its inner one.
@@ -281,16 +283,52 @@ def quiet_keyboard(udid: str) -> None:
 # MARK: - Build
 
 
+def busy_slots() -> set[Path]:
+    """DerivedData folders a running xcodebuild holds; a second build there
+    fails with "database is locked"."""
+    busy = set()
+    for line in run("ps", "-axo", "args=").splitlines():
+        args = line.split()
+        if not args or not args[0].endswith("xcodebuild") or "-derivedDataPath" not in args:
+            continue
+        index = args.index("-derivedDataPath") + 1
+        if index < len(args):
+            busy.add(Path(args[index]))
+    return busy
+
+
+def build_location() -> list[str]:
+    """xcodebuild arguments for the first free slot on the build SSD."""
+    if not BUILD_ROOT.parent.is_dir():
+        return []
+    busy = busy_slots()
+    number = 1
+    while (
+        slot := BUILD_ROOT / ("DerivedData" if number == 1 else f"DerivedData-{number}")
+    ) in busy:
+        number += 1
+    return [
+        "-derivedDataPath", str(slot),
+        "-clonedSourcePackagesDirPath", str(BUILD_ROOT / "SourcePackages"),
+        "COMPILATION_CACHE_ENABLE_CACHING=YES",
+        f"COMPILATION_CACHE_CAS_PATH={BUILD_ROOT / 'CompilationCache'}",
+    ]  # fmt: skip
+
+
 def derived_data_roots() -> list[Path]:
-    """Every DerivedData built from THIS checkout — worktrees build their own."""
+    """Every DerivedData whose last build came from THIS checkout (worktrees
+    are checkouts of their own)."""
+    candidates = sorted(BUILD_ROOT.glob("DerivedData*")) + sorted(
+        Path.home().glob("Library/Developer/Xcode/DerivedData/Piru-*")
+    )
     roots = []
-    for candidate in sorted(Path.home().glob("Library/Developer/Xcode/DerivedData/Piru-*")):
+    for candidate in candidates:
         info = candidate / "info.plist"
         if not info.exists():
             continue
         with info.open("rb") as handle:
             workspace = plistlib.load(handle).get("WorkspacePath", "")
-        if workspace.startswith(str(REPO) + "/"):
+        if Path(workspace).parent == REPO:
             roots.append(candidate)
     return roots
 
@@ -298,17 +336,10 @@ def derived_data_roots() -> list[Path]:
 def build_app(udid: str) -> None:
     print("▸ building Piru (Debug, simulator)")
     run(
-        "xcodebuild",
-        "-scheme",
-        SCHEME,
-        "-configuration",
-        "Debug",
-        "-destination",
-        f"platform=iOS Simulator,id={udid}",
-        "-quiet",
-        "build",
+        "xcodebuild", "-scheme", SCHEME, "-configuration", "Debug",
+        "-destination", f"platform=iOS Simulator,id={udid}", *build_location(), "-quiet", "build",
         capture=False,
-    )
+    )  # fmt: skip
 
 
 def find_app() -> Path:
@@ -319,7 +350,8 @@ def find_app() -> Path:
     ]
     if not apps:
         sys.exit("✗ no Debug simulator build of this checkout — drop --no-build")
-    return max(apps, key=lambda app: app.stat().st_mtime)
+    # The binary, since an incremental build leaves the bundle folder's mtime alone.
+    return max(apps, key=lambda app: (app / "Piru").stat().st_mtime)
 
 
 # MARK: - Capture
@@ -395,26 +427,21 @@ def capture_pass(
 # MARK: - macOS
 
 
-def mac_derived_data() -> list[str]:
-    return ["-derivedDataPath", str(MAC_DERIVED_DATA)] if MAC_DERIVED_DATA.parent.is_dir() else []
-
-
 def build_mac_app() -> None:
     print("▸ building Piru (Debug, macOS)")
     run(
         "xcodebuild", "-scheme", SCHEME, "-configuration", "Debug",
-        "-destination", "platform=macOS,arch=arm64", *mac_derived_data(), "-quiet", "build",
+        "-destination", "platform=macOS,arch=arm64", *build_location(), "-quiet", "build",
         capture=False,
     )  # fmt: skip
 
 
 def find_mac_app() -> Path:
-    roots = [MAC_DERIVED_DATA] if mac_derived_data() else derived_data_roots()
-    apps = [root / "Build/Products/Debug/Piru.app" for root in roots]
+    apps = [root / "Build/Products/Debug/Piru.app" for root in derived_data_roots()]
     apps = [app for app in apps if app.exists()]
     if not apps:
         sys.exit("✗ no Debug macOS build of this checkout — drop --no-build")
-    return max(apps, key=lambda app: app.stat().st_mtime)
+    return max(apps, key=lambda app: (app / "Contents/MacOS/Piru").stat().st_mtime)
 
 
 def capture_window(pid: int, target: Path) -> None:
@@ -502,7 +529,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--locales",
         default="en,zh-Hans",
-        help="comma list of en, zh-Hans, zh-Hant, es, ko, fr, pt-BR, ru, tr",
+        help="comma list of en, zh-Hans, zh-Hant, es, ko, ja, fr, pt-BR, ru, tr",
     )
     parser.add_argument("--appearance", choices=["light", "dark", "both"], default="light")
     parser.add_argument(

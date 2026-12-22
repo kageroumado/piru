@@ -809,127 +809,6 @@ struct UsageAnalyticsTests {
         #expect(pairs[0].days == 2)
     }
 
-    // MARK: - Regularity (§7)
-
-    @Test
-    func `Interval statistics report the median gap and the spread around it`() {
-        let stats = UsageAnalytics.intervalStatistics([1, 1, 1, 1])
-        #expect(stats?.median == 1)
-        #expect(stats?.variation == 0)
-
-        // Median 2; each gap is 1 away from it, half the median.
-        let uneven = UsageAnalytics.intervalStatistics([1, 3])
-        #expect(uneven?.median == 2)
-        #expect(uneven?.variation == 0.5)
-
-        #expect(UsageAnalytics.intervalStatistics([]) == nil)
-        #expect(UsageAnalytics.intervalStatistics([0, 0]) == nil)
-    }
-
-    @Test
-    func `A daily med with one long pause still reads as very regular, every day`() {
-        // Sixty mornings, three weeks off, sixty more: 118 one-day gaps and one
-        // of 22 days. Standard deviation over mean grades this "Sporadic".
-        let start = date(2_026, 1, 1, 9)
-        let days = Array(0 ..< 60) + Array(81 ..< 141)
-        let entries = days.map { snapshot(at: start.addingTimeInterval(Double($0) * 86_400)) }
-        let rows = UsageAnalytics.regularity(
-            dayIndex: UsageAnalytics.groupByDay(entries, calendar: utc),
-            counts: [(substanceIndex: 0, count: entries.count)],
-        )
-
-        #expect(rows[0].typicalIntervalDays == 1)
-        #expect(abs(rows[0].gapVariation - 21.0 / 119.0) < 0.0001)
-        #expect(rows[0].tier == .veryRegular)
-    }
-
-    @Test
-    func `A daily habit reads as very regular at one day apart`() {
-        let entries = (1 ... 8).map { snapshot(at: date(2_026, 6, $0, 9)) }
-        let rows = UsageAnalytics.regularity(
-            dayIndex: UsageAnalytics.groupByDay(entries, calendar: utc),
-            counts: [(substanceIndex: 0, count: 8)],
-        )
-
-        #expect(rows.count == 1)
-        #expect(abs(rows[0].typicalIntervalDays - 1) < 0.0001)
-        #expect(rows[0].gapVariation == 0)
-        #expect(rows[0].tier == .veryRegular)
-        #expect(rows[0].fill == 1)
-    }
-
-    @Test
-    func `Several doses in one day do not make a routine look sporadic`() {
-        // Three doses a day, every day: dose-level gaps would be 8 h / 8 h / 8 h
-        // then a jump, but the question §7 asks is about days.
-        var entries: [UsageEntrySnapshot] = []
-        for day in 1 ... 6 {
-            for hour in [8, 13, 20] {
-                entries.append(snapshot(at: date(2_026, 6, day, hour)))
-            }
-        }
-        let rows = UsageAnalytics.regularity(
-            dayIndex: UsageAnalytics.groupByDay(entries, calendar: utc),
-            counts: [(substanceIndex: 0, count: 18)],
-        )
-
-        #expect(rows[0].tier == .veryRegular)
-        #expect(abs(rows[0].typicalIntervalDays - 1) < 0.0001)
-    }
-
-    @Test
-    func `A bursty history reads as sporadic`() {
-        // Bursts and droughts in turn: gaps of 1, 1, 12, 1, 15, 2 days.
-        let days = [1, 2, 3, 15, 16, 31, 33]
-        let start = date(2_026, 6, 1, 9)
-        let entries = days.map { snapshot(at: start.addingTimeInterval(Double($0) * 86_400)) }
-        let rows = UsageAnalytics.regularity(
-            dayIndex: UsageAnalytics.groupByDay(entries, calendar: utc),
-            counts: [(substanceIndex: 0, count: 7)],
-        )
-
-        // Median gap 1.5 days; the gaps sit 26 days from it in all, 4.33 each.
-        #expect(rows[0].typicalIntervalDays == 1.5)
-        #expect(rows[0].gapVariation > 1)
-        #expect(rows[0].tier == .sporadic)
-        #expect(rows[0].fill < 0.35)
-    }
-
-    @Test
-    func `Too few entries or too few days produce no regularity row`() {
-        let sparse = (1 ... 4).map { snapshot(at: date(2_026, 6, $0, 9)) }
-        #expect(
-            UsageAnalytics.regularity(
-                dayIndex: UsageAnalytics.groupByDay(sparse, calendar: utc),
-                counts: [(substanceIndex: 0, count: 4)],
-            ).isEmpty,
-        )
-
-        // Five entries but only two distinct days — one interval is not a
-        // spread.
-        let clustered = [
-            snapshot(at: date(2_026, 6, 1, 8)), snapshot(at: date(2_026, 6, 1, 12)),
-            snapshot(at: date(2_026, 6, 1, 18)), snapshot(at: date(2_026, 6, 2, 8)),
-            snapshot(at: date(2_026, 6, 2, 18)),
-        ]
-        #expect(
-            UsageAnalytics.regularity(
-                dayIndex: UsageAnalytics.groupByDay(clustered, calendar: utc),
-                counts: [(substanceIndex: 0, count: 5)],
-            ).isEmpty,
-        )
-    }
-
-    @Test
-    func `Regularity tiers follow the spec's cut points`() {
-        #expect(UsageRegularityTier(gapVariation: 0.2) == .veryRegular)
-        #expect(UsageRegularityTier(gapVariation: 0.3) == .somewhatRegular)
-        #expect(UsageRegularityTier(gapVariation: 0.59) == .somewhatRegular)
-        #expect(UsageRegularityTier(gapVariation: 0.6) == .irregular)
-        #expect(UsageRegularityTier(gapVariation: 0.99) == .irregular)
-        #expect(UsageRegularityTier(gapVariation: 1.0) == .sporadic)
-    }
-
     // MARK: - Routes (§5)
 
     @Test
@@ -972,7 +851,6 @@ struct UsageAnalyticsTests {
         // Route 0 carries 3.0 of it, route 3 the remaining 0.5.
         #expect(row.byRoute.first { $0.routeIndex == 0 }?.common == 3.0)
         #expect(row.byRoute.first { $0.routeIndex == 3 }?.common == 0.5)
-        #expect(breakdown.commonDoseSubstances == 1)
     }
 
     @Test
@@ -984,7 +862,6 @@ struct UsageAnalyticsTests {
 
         #expect(row.total == 3)
         #expect(row.commonTotal == nil)
-        #expect(breakdown.commonDoseSubstances == 0)
     }
 
     @Test
@@ -1100,29 +977,7 @@ struct UsageAnalyticsTests {
         #expect(profile.byDay[day]?.total[22] == 1)
     }
 
-    // MARK: - Weekdays (§8)
-
-    @Test
-    func `Weekday buckets are ordered by the calendar's first weekday`() {
-        let window = bounds(date(2_026, 6, 1, 0), date(2_026, 6, 14, 23))
-        let entries = [
-            snapshot(at: date(2_026, 6, 1, 9)), // Monday, no common-dose value
-            snapshot(at: date(2_026, 6, 8, 9)), // Monday, no common-dose value
-            snapshot(commonDoses: 2.5, at: date(2_026, 6, 6, 9)), // Saturday
-        ]
-        let buckets = UsageAnalytics.weekdayBreakdown(entries, bounds: window, calendar: utc)
-
-        #expect(buckets.map(\.weekday) == [1, 2, 3, 4, 5, 6, 7])
-        let monday = buckets.first { $0.weekday == 2 }
-        #expect(monday?.total == 2)
-        #expect(monday?.occurrences == 2)
-        #expect(monday?.average == 1)
-        // No common-dose value on either Monday entry — nil, not zero.
-        #expect(monday?.commonTotal == nil)
-        let saturday = buckets.first { $0.weekday == 7 }
-        #expect(saturday?.total == 1)
-        #expect(saturday?.commonTotal == 2.5)
-    }
+    // MARK: - Weekdays
 
     @Test
     func `A partial range divides by the weekdays it actually contains`() {
@@ -1133,21 +988,6 @@ struct UsageAnalyticsTests {
         #expect(occurrences.values.reduce(0, +) == 10)
         #expect(occurrences[2] == 2) // Mondays: the 1st and the 8th
         #expect(occurrences[5] == 1) // Thursday: only the 4th
-    }
-
-    @Test
-    func `A journal younger than the range averages each weekday over the ones it has seen`() {
-        // A 30-day range over a journal that began on Monday June 8: one Monday so far.
-        let window = UsageAnalytics.Bounds(
-            start: date(2_026, 5, 10, 12), end: date(2_026, 6, 9, 12), lengthDays: 30,
-            hasPreviousPeriod: true, loggedStart: date(2_026, 6, 8, 9),
-        )
-        let entries = [snapshot(at: date(2_026, 6, 8, 9)), snapshot(at: date(2_026, 6, 8, 18))]
-        let buckets = UsageAnalytics.weekdayBreakdown(entries, bounds: window, calendar: utc)
-        let monday = buckets.first { $0.weekday == 2 }
-
-        #expect(monday?.occurrences == 1)
-        #expect(monday?.average == 2)
     }
 
     // MARK: - End to end
@@ -1179,8 +1019,6 @@ struct UsageAnalyticsTests {
         #expect(result.routes.routesAreMeaningful)
         #expect(result.coUse.count == 1)
         #expect(result.coUse[0].days == 7)
-        #expect(result.regularity.count == 2)
-        #expect(result.weekdays.count == 7)
         #expect(result.categories.map(\.categoryIndex) == [0, 4])
         #expect(result.heatmap.maxCount == 2)
     }
@@ -1206,8 +1044,6 @@ struct UsageAnalyticsTests {
         #expect(result.overview.uniqueSubstances == 1)
         #expect(result.categories.map(\.categoryIndex) == [0])
         #expect(result.leftOutCategories.map(\.categoryIndex) == [4])
-        // A pill's coverage note counts its own class, the left-out ones too.
-        #expect(result.commonDoseEntriesByCategory == [0: 1, 4: 2])
         let shared = result.heatmap.cellByDate[utc.sessionDayStart(for: date(2_026, 6, 10, 9))]
         #expect(shared?.total == 1)
         #expect(shared?.commonTotal == 1)
@@ -1250,8 +1086,6 @@ struct UsageAnalyticsTests {
         #expect(result.overview.doseIntensity == nil)
         #expect(result.trends.isEmpty)
         #expect(result.coUse.isEmpty)
-        #expect(result.regularity.isEmpty)
-        #expect(result.weekdays.count == 7)
         #expect(!result.routes.routesAreMeaningful)
     }
 }

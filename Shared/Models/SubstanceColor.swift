@@ -35,6 +35,9 @@ final class SubstanceColor {
     var blue: Double = 0
     /// Whether the components are the generator's output for this substance.
     var usesDefault: Bool = true
+    /// Which life of this record's key it is, counted by sync: it rises when the record is made again
+    /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).
+    var syncGeneration: Int = 0
 
     init(substance: String, tint: P3Color, usesDefault: Bool) {
         self.substance = substance

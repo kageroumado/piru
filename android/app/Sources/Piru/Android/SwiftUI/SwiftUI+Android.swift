@@ -344,6 +344,13 @@ extension DatePicker where Label == Text {
     init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeThrough<Date>) {
         self.init(titleKey, selection: selection, in: Date.distantPast ... range.upperBound)
     }
+
+    init(
+        _ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeThrough<Date>,
+        displayedComponents: DatePickerComponents,
+    ) {
+        self.init(titleKey, selection: selection, in: Date.distantPast ... range.upperBound, displayedComponents: displayedComponents)
+    }
 }
 
 extension Shape {
@@ -366,6 +373,25 @@ extension Text {
         }
         self.init(verbatim: amount)
     }
+
+    /// `Text(timerInterval:countsDown: true)`: the time left in the range when the view is
+    /// evaluated, as m:ss or h:mm:ss. The substitution that writes it puts it in a one-second
+    /// TimelineView, which is what keeps it counting down.
+    init(androidTimerInterval range: ClosedRange<Date>) {
+        let left = max(0, Int(range.upperBound.timeIntervalSince(max(Date(), range.lowerBound)).rounded(.up)))
+        let (hours, minutes, seconds) = (left / 3600, left / 60 % 60, left % 60)
+        let text = hours > 0
+            ? String(format: "%d:%02d:%02d", hours, minutes, seconds)
+            : String(format: "%d:%02d", minutes, seconds)
+        self.init(verbatim: text)
+    }
+}
+
+/// What an optional `@AppStorage` string reads while its key is unset. SkipFuseUI's AppStorage
+/// has no optional values, so substitutions.txt stores the string under this default and reads
+/// it back as nil.
+nonisolated enum AndroidAppStorage {
+    static let absent = "\u{1}piru.unset"
 }
 
 // MARK: - ContentUnavailableView

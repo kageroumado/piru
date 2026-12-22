@@ -276,7 +276,7 @@ enum ShareSheetPresenter {
     }
 }
 
-// MARK: - ShareLink (Piru/Views/Profiles/Sharing/ShareSessionView.swift, PairingView.swift)
+// MARK: - ShareLink (Piru/Views/Profiles/Sharing/ShareSessionView.swift)
 
 /// A button that opens the share chooser with `item`: a file as itself, a content:// URI, and
 /// any other link as text. SkipFuseUI's ShareLink sends every URL as text, which for a file

@@ -32,7 +32,7 @@ struct SessionNoteDisplay: Equatable, Identifiable {
                 energy: note.energy,
                 social: note.social,
                 worked: note.worked,
-                heartRate: note.heartRate.map { Int($0.rounded()) },
+                heartRate: note.heartRate.map(\.roundedForDisplay),
                 descriptors: note.descriptors.compactMap(ontology.name(for:)),
             )
         }
@@ -51,6 +51,7 @@ struct SessionNoteRow: View, Equatable {
     let showRelativeTime: Bool
 
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
 
     static func == (lhs: SessionNoteRow, rhs: SessionNoteRow) -> Bool {
         lhs.display == rhs.display && lhs.showRelativeTime == rhs.showRelativeTime && lhs.sessionID == rhs.sessionID
@@ -75,26 +76,35 @@ struct SessionNoteRow: View, Equatable {
             }
         }
         .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
+        // A sharer's note in a linked profile is read only (``JournalEditor``).
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-            Button(role: .destructive) {
-                withAnimation { SessionNoteService.delete(note) }
-            } label: {
-                Label("Delete", systemImage: "trash")
+            if editable {
+                Button(role: .destructive) {
+                    withAnimation { SessionNoteService.delete(note) }
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
             }
         }
         .contextMenu {
-            Button {
-                navigator.present(.sessionNoteEditor(sessionID: sessionID, noteID: display.id))
-            } label: {
-                Label("Edit Note", systemImage: "pencil")
-            }
-            Divider()
-            Button(role: .destructive) {
-                withAnimation { SessionNoteService.delete(note) }
-            } label: {
-                Label("Delete Note", systemImage: "trash")
+            if editable {
+                Button {
+                    navigator.present(.sessionNoteEditor(sessionID: sessionID, noteID: display.id))
+                } label: {
+                    Label("Edit Note", systemImage: "pencil")
+                }
+                Divider()
+                Button(role: .destructive) {
+                    withAnimation { SessionNoteService.delete(note) }
+                } label: {
+                    Label("Delete Note", systemImage: "trash")
+                }
             }
         }
+    }
+
+    private var editable: Bool {
+        directory.canEditShown(display.id)
     }
 
     /// The one link from the record to the interpretation, and it points that
@@ -135,8 +145,8 @@ struct SessionNoteRow: View, Equatable {
                 .background(Theme.accent, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                if display.kind != .observation {
-                    Text(display.kind == .summary ? "Summary" : "Check-in")
+                if display.kind == .checkIn {
+                    Text("Check-in")
                         .font(.caption2.weight(.semibold))
                         .textCase(.uppercase)
                         .foregroundStyle(Theme.secondaryLabel)
@@ -175,7 +185,10 @@ struct SessionNoteRow: View, Equatable {
             .layoutPriority(1)
         }
         .contentShape(.rect)
-        .onTapGesture { navigator.present(.sessionNoteEditor(sessionID: sessionID, noteID: display.id)) }
+        .onTapGesture {
+            guard editable else { return }
+            navigator.present(.sessionNoteEditor(sessionID: sessionID, noteID: display.id))
+        }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityHint(Text("Edits the note"))
@@ -188,7 +201,7 @@ struct SessionNoteRow: View, Equatable {
 /// The toggle is `.borderless`, like ``SessionNoteRow``'s worked link: the rest
 /// of the row is a tap gesture that opens the editor, and a List row hands every
 /// tap to the single row-activated control it finds.
-private struct ExpandableNoteText: View {
+struct ExpandableNoteText: View {
     let text: String
 
     @State private var isExpanded = false

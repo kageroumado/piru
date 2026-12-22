@@ -164,6 +164,15 @@ PortableData must preserve these SwiftData behaviors. Tests use Piru's real `@Mo
   journal. On the emulator, `-camera-back imagefile:<png>` feeds the scanner a code: the
   emulator draws a 480×640 image rotated and cut off, so a code reads when it sits centered
   at x 128, y 320, about 260 px across.
+- **Sync.** The relay sync is the iOS code, compiled unchanged: swift-crypto seals the same
+  HPKE, Ed25519 and ChaChaPoly bytes, `RawDeflate` the same raw DEFLATE, and URLSession runs
+  over libcurl. `PiruTests/Fixtures/sync-interop-vectors.json` pins an envelope from each side;
+  `tools/sync-vectors.sh` checks it on the emulator and `SyncInteropVectorTests` on iOS. Android
+  has no push yet (FCM needs a Firebase project), so sync polls and long-polls while the app is
+  open. It joins by code only: the admission key stays on the device, since Block Store restores
+  to a new phone rather than syncing between two in use, and would put the key in Google's
+  backup. A debug build reaches a local relay through `droid args -piruRelayURL
+  http://10.0.2.2:<port>`.
 - **Migration.** Import accepts every format iOS does, including PsychonautWiki Journal's
   (PsyLog), through the Storage Access Framework.
 

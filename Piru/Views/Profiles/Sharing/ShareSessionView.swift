@@ -1,10 +1,16 @@
 import SwiftData
 import SwiftUI
 
-/// Session menu ▸ Share With: choose paired people, then send the sealed file
+/// Share Session ▸ Share With: choose paired people, then send the sealed file
 /// through the share sheet (AirDrop, Messages, any app).
 struct ShareSessionView: View {
     let sessionID: UUID
+
+    /// Whether the share sheet offers sending session `id`: the owner's own session, which this
+    /// device may change, with someone paired to send it to.
+    static func isOffered(for id: UUID, directory: ProfileDirectory) -> Bool {
+        !directory.showsLinkedProfile && directory.canEditShown(id) && !directory.people.isEmpty
+    }
 
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
@@ -20,7 +26,7 @@ struct ShareSessionView: View {
             }
             if directory.people.isEmpty {
                 Section {
-                    Text("Pair with someone first: you each scan the other's code, once, in person.")
+                    Text("Add someone first: you each scan the other's invite, once.")
                         .foregroundStyle(Theme.secondaryLabel)
                 }
                 .listRowBackground(CardBackground())
@@ -36,7 +42,7 @@ struct ShareSessionView: View {
                         }
                     }
                 } footer: {
-                    Text("Sends your doses, notes and body weight from this session, sealed so only they can open it.")
+                    Text("Sends your doses, notes and body weight from this session, encrypted so only they can open it.")
                 }
                 .listRowBackground(CardBackground())
             }
@@ -45,7 +51,7 @@ struct ShareSessionView: View {
                 Button {
                     navigator.present(.pairing())
                 } label: {
-                    Label("Pair with Someone", systemImage: "qrcode")
+                    Label("Add Someone", systemImage: "qrcode")
                 }
             }
             .listRowBackground(CardBackground())
@@ -124,7 +130,7 @@ private struct ShareRecipientRow: View {
                     Text(verbatim: person.profile.name)
                         .foregroundStyle(.primary)
                     if sharesName {
-                        Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: .shortened))")
+                        Text("Added \(person.pairedAt.formatted(date: .abbreviated, time: .shortened))")
                             .captionSecondary()
                     }
                 }
@@ -137,65 +143,5 @@ private struct ShareRecipientRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isChosen ? .isSelected : [])
-    }
-}
-
-/// Settings ▸ Profiles ▸ People: everyone paired from another phone, each
-/// opening their check code, and the way to pair with someone new.
-struct PeopleSection: View {
-    @Environment(\.profileDirectory) private var directory
-    @Environment(\.appNavigator) private var navigator
-    @State private var unpairing: PiruPerson?
-
-    var body: some View {
-        Section {
-            let shared = ShareSessionView.sharedNames(directory.people)
-            ForEach(directory.people) { person in
-                let time: Date.FormatStyle.TimeStyle = shared.contains(person.id) ? .shortened : .omitted
-                NavigationLink {
-                    PairedPersonView(person: person)
-                } label: {
-                    HStack(spacing: Spacing.lg) {
-                        ProfileAvatarView(person.profile, diameter: 36)
-                        VStack(alignment: .leading, spacing: Spacing.xxs) {
-                            Text(verbatim: person.profile.name)
-                            Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: time))")
-                                .captionSecondary()
-                        }
-                    }
-                    .padding(.vertical, Spacing.xxs)
-                }
-                .swipeActions {
-                    Button("Unpair", role: .destructive) { unpairing = person }
-                }
-                .contextMenu {
-                    Button("Unpair", role: .destructive) { unpairing = person }
-                }
-            }
-            Button {
-                navigator.present(.pairing())
-            } label: {
-                Label("Pair with Someone", systemImage: "qrcode")
-            }
-        } header: {
-            Text("People")
-        } footer: {
-            Text("People on other phones you share sessions with. Unpairing removes the sessions they sent.")
-        }
-        .listRowBackground(CardBackground())
-        .confirmationDialog(
-            Text("Unpair \(unpairing?.profile.name ?? "")?"),
-            isPresented: Binding(get: { unpairing != nil }, set: { if !$0 { unpairing = nil } }),
-            titleVisibility: .visible,
-            presenting: unpairing,
-        ) { person in
-            Button("Unpair", role: .destructive) {
-                try? directory.removePerson(id: person.id)
-                SharedExperienceStore.shared.invalidate()
-                DoseLogService.shared.changed()
-            }
-        } message: { person in
-            Text("The sessions \(person.profile.name) sent are removed from this phone.")
-        }
     }
 }

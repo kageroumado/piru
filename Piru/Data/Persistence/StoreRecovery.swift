@@ -24,10 +24,17 @@ nonisolated enum StoreRecovery {
     /// them would undo an intentional delete. They remain visible for *manual*
     /// recovery in the Data & Storage screen. Everything else (``corrupt``,
     /// ``empty-before-recovery``) is an unintended quarantine and IS auto-recovered.
-    static let intentionalReasons: Set<String> = ["predelete", "prerestore", "prepsid", profileDeleteReason]
+    static let intentionalReasons: Set<String> = [
+        "predelete", "prerestore", "prepsid", mergeReason, mergeUndoReason,
+    ]
 
-    /// The sidecar reason a deleted profile's store is moved aside under.
-    static let profileDeleteReason = "profiledelete"
+    /// The sidecar reason of the copy set aside before another journal merges into this one
+    /// through sync.
+    static let mergeReason = "premerge"
+
+    /// The sidecar reason the merged journal is moved aside under when a merge is undone: it
+    /// holds what was logged since the merge.
+    static let mergeUndoReason = "preundo"
 
     // MARK: - Schema-migration policy
 
@@ -247,21 +254,38 @@ nonisolated enum StoreRecovery {
     static func backfillDuplicateEntryIDs(container: ModelContainer) {
         let context = container.mainContext
         do {
-            let entries = try context.fetch(FetchDescriptor<DoseEntry>())
-            var seen = Set<UUID>()
-            seen.reserveCapacity(entries.count)
             var reassigned = 0
-            for entry in entries where !seen.insert(entry.id).inserted {
-                entry.id = UUID()
-                seen.insert(entry.id)
-                reassigned += 1
-            }
+            reassigned += try uniquify(DoseEntry.self, id: \.id, in: context)
+            reassigned += try uniquify(DailyDoseItem.self, id: \.syncID, in: context)
+            reassigned += try uniquify(QuickLogDose.self, id: \.syncID, in: context)
+            reassigned += try uniquify(CustomDrinkPreset.self, id: \.syncID, in: context)
+            reassigned += try uniquify(CustomUnitPreset.self, id: \.syncID, in: context)
+            reassigned += try uniquify(InventoryItem.self, id: \.id, in: context)
+            reassigned += try uniquify(CustomSubstanceRecord.self, id: \.id, in: context)
+            reassigned += try uniquify(LabMeasurement.self, id: \.id, in: context)
             guard reassigned > 0 else { return }
             try context.save()
-            Logger.storeRecovery.notice("Backfilled \(reassigned, privacy: .public) duplicate DoseEntry ids")
+            Logger.storeRecovery.notice("Backfilled \(reassigned, privacy: .public) duplicate record sync ids")
         } catch {
-            Logger.storeRecovery.error("DoseEntry id backfill failed: \(error.localizedDescription, privacy: .public)")
+            Logger.storeRecovery.error("Record id backfill failed: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    @MainActor
+    private static func uniquify<M: PersistentModel>(
+        _: M.Type, id keyPath: ReferenceWritableKeyPath<M, UUID>, in context: ModelContext,
+    ) throws -> Int {
+        let rows = try context.fetch(FetchDescriptor<M>())
+        var seen = Set<UUID>()
+        seen.reserveCapacity(rows.count)
+        var reassigned = 0
+        for row in rows where !seen.insert(row[keyPath: keyPath]).inserted {
+            let fresh = UUID()
+            row[keyPath: keyPath] = fresh
+            seen.insert(fresh)
+            reassigned += 1
+        }
+        return reassigned
     }
 
     /// The data-bearing recovery candidate with the most rows, or `nil` if none
@@ -378,6 +402,36 @@ nonisolated enum StoreRecovery {
             }
         }
         Logger.storeRecovery.notice("Snapshot taken before \(reason, privacy: .public)")
+    }
+
+    /// Copies the owner's store and its siblings to a timestamped sidecar as
+    /// ``snapshotStore(reason:at:)`` does, for a caller that must not go on without the copy:
+    /// throws when a file cannot be copied or there is no store, after taking away what it copied.
+    /// Answers the copy of the store file itself.
+    @discardableResult
+    static func setAside(reason: String, at store: URL = ownerStoreURL()) throws -> URL {
+        let fm = FileManager.default
+        let dir = store.deletingLastPathComponent()
+        let base = store.lastPathComponent
+        let stamp = Int(Date().timeIntervalSince1970)
+        var copied: [URL] = []
+        do {
+            for suffix in storeSuffixes {
+                let src = dir.appendingPathComponent(base + suffix)
+                guard fm.fileExists(atPath: src.path) else { continue }
+                let dst = dir.appendingPathComponent("\(base).\(reason)-\(stamp)\(suffix)")
+                try fm.copyItem(at: src, to: dst)
+                copied.append(dst)
+            }
+            guard !copied.isEmpty else { throw CocoaError(.fileNoSuchFile) }
+        } catch {
+            for url in copied {
+                try? fm.removeItem(at: url)
+            }
+            throw error
+        }
+        Logger.storeRecovery.notice("Copy set aside before \(reason, privacy: .public)")
+        return dir.appendingPathComponent("\(base).\(reason)-\(stamp)")
     }
 
     // MARK: - Helpers
@@ -497,14 +551,23 @@ nonisolated enum StoreRecovery {
             let config = probeConfiguration(at: url, allowsSave: allowsSave)
             let container = try ModelContainer(for: Schema(PiruSchema.models), configurations: config)
             let context = ModelContext(container)
-            return userDataModels.reduce(0) { $0 + rowCount(of: $1, in: context) }
+            var total = 0
+            for model in userDataModels {
+                guard let count = rowCount(of: model, in: context) else { return nil }
+                total += count
+            }
+            return total
         } catch {
             return nil
         }
     }
 
-    private static func rowCount<Model: PersistentModel>(of _: Model.Type, in context: ModelContext) -> Int {
-        (try? context.fetchCount(FetchDescriptor<Model>())) ?? 0
+    /// A table's row count, or `nil` when the store failed underneath the read. Core Data answers
+    /// a count that hit an I/O error with `NSNotFound` rather than throwing, and summing that
+    /// overflowed and crashed recovery.
+    private static func rowCount<Model: PersistentModel>(of _: Model.Type, in context: ModelContext) -> Int? {
+        let count = (try? context.fetchCount(FetchDescriptor<Model>())) ?? 0
+        return count == NSNotFound || count < 0 ? nil : count
     }
 
     private static func anyFileExists(at storeURL: URL) -> Bool {
@@ -579,13 +642,18 @@ nonisolated enum StoreRecovery {
             .sorted { ($0.timestamp ?? .distantPast) > ($1.timestamp ?? .distantPast) }
     }
 
-    /// Restore a specific sidecar into the canonical slot, snapshotting the
-    /// current canonical aside first (never destructive). The app must be
+    /// Restore a specific sidecar into the canonical slot, moving the
+    /// current canonical aside first under `reason` (never destructive). The app must be
     /// relaunched afterwards so a fresh `ModelContainer` opens the restored store.
-    static func restore(from sidecar: URL) throws {
-        let canonical = ownerStoreURL()
+    static func restore(from sidecar: URL, to canonical: URL = ownerStoreURL(), settingAsideAs reason: String = "before-manual-restore") throws {
+        // Checked before the store in place moves: a copy that is gone must leave it where it is.
+        guard anyFileExists(at: sidecar) else { throw CocoaError(.fileNoSuchFile) }
+        // Only the owner's store syncs.
+        if canonical.path == ownerStoreURL().path {
+            SyncCoordinator.journalWillBeReplaced(.replace)
+        }
         if anyFileExists(at: canonical) {
-            backUpStore(at: canonical, reason: "before-manual-restore")
+            backUpStore(at: canonical, reason: reason)
         }
         try copyStore(from: sidecar, to: canonical)
         Logger.storeRecovery.notice("Manually restored canonical store from \(sidecar.lastPathComponent, privacy: .public)")

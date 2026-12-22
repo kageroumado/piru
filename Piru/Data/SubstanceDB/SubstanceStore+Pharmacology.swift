@@ -196,7 +196,7 @@ extension SubstanceStore {
             SubstanceReadModel.referenceDoseMg(substanceID: $0, db: substancesDB, order: enabledSourceOrder)
         }
         let categoryClasses = loggedID.map {
-            SubstanceReadModel.toleranceCategoryClasses(substanceID: $0, db: substancesDB)
+            SubstanceReadModel.toleranceCategoryClasses(substanceID: $0, db: substancesDB, order: enabledSourceOrder)
         } ?? []
         // Reference-substance borrow (the derivation layer): a substance with no citeable PK of its own
         // (2-MMC) inherits a flagged surrogate's kinetics (mephedrone) via its `pk_reference` pointer.
@@ -305,7 +305,7 @@ extension SubstanceStore {
                 SubstanceReadModel.referenceDoseMg(substanceID: $0, db: queue, order: order)
             }
             let categoryClasses = loggedID.map {
-                SubstanceReadModel.toleranceCategoryClasses(substanceID: $0, db: queue)
+                SubstanceReadModel.toleranceCategoryClasses(substanceID: $0, db: queue, order: order)
             } ?? []
             // Reference-substance borrow (the derivation layer), off-main: same single-hop borrow as the
             // interactive path, resolving the surrogate's id on the batch connection.

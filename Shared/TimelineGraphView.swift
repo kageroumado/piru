@@ -124,6 +124,7 @@ struct TimelineGraphView: View, Equatable {
         maxDoseBySubstance: [:],
         stackedGroups: [],
         stackedAmplitudeFactors: [],
+        drawnPeaks: [],
         peakCurveValue: 0.0001,
         yNormalization: 20,
         rawDataTail: 1,
@@ -365,10 +366,12 @@ struct TimelineGraphView: View, Equatable {
         return min(max(maxEnd, 1), displayCapMinutes)
     }
 
-    /// Effective ceiling for the axis window. A day-bounded host (journal card,
-    /// day detail) clamps to 24h; everything else keeps the 48h default.
+    /// Effective ceiling for the axis window
+    /// (``TimelineCurveModel/displayCap(substances:markers:earliestDose:dayBounded:)``).
     private var displayCapMinutes: Double {
-        dayBounded ? 24 * 60 : TimelineCurveModel.maxDisplayMinutes
+        TimelineCurveModel.displayCap(
+            substances: substances, markers: markers, earliestDose: earliestDose, dayBounded: dayBounded,
+        )
     }
 
     /// Above this many duration-less doses, the compact baseline dots stop
@@ -483,7 +486,7 @@ struct TimelineGraphView: View, Equatable {
             parts.append(String(localized: "Nothing active now"))
         }
         parts += samples.prefix(4).map { sample in
-            let percent = Int((sample.value * 100).rounded())
+            let percent = Int((sample.shareOfPeak * 100).rounded())
             if let phase = sample.phase {
                 return String(localized: "\(sample.name) in \(String(localized: phase)) at \(percent) percent")
             }
@@ -705,8 +708,9 @@ struct TimelineGraphView: View, Equatable {
             .onChanged { lastTouchX = $0.location.x }
     }
 
-    /// The floating readout above the scrub rule: scrubbed clock time plus each
-    /// present curve's name and intensity, and the heart rate. SwiftUI (not Canvas
+    /// The floating readout above the scrub rule: scrubbed clock time, the time
+    /// since the first dose, each present curve's name and how far up its own
+    /// peak it stands, and the heart rate. SwiftUI (not Canvas
     /// text) so it localizes and respects Dynamic Type. Non-interactive; clamped.
     @ViewBuilder
     private func scrubCallout(geom: TimelineGraphRenderer.GraphGeometry) -> some View {
@@ -719,8 +723,8 @@ struct TimelineGraphView: View, Equatable {
                 let maxLeft = max(4, geom.width + geom.inset * 2 - calloutWidth - 4)
                 let left = min(max(scrubX - calloutWidth / 2, 4), maxLeft)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(renderer.scrubClockTime(atMinute: minute))
-                        .font(.caption2.weight(.semibold))
+                    Text(verbatim: "\(renderer.scrubClockTime(atMinute: minute))  ·  \(TimelineGraphRenderer.scrubElapsed(atMinute: minute))")
+                        .font(.caption2.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.secondary)
                     ForEach(samples.prefix(4)) { sample in
                         HStack(spacing: 5) {
@@ -732,7 +736,7 @@ struct TimelineGraphView: View, Equatable {
                                 .lineLimit(1)
                             Spacer(minLength: 6)
                             VStack(alignment: .trailing, spacing: 0) {
-                                Text(verbatim: "\(Int((sample.value * 100).rounded()))%")
+                                Text(verbatim: "\(Int((sample.shareOfPeak * 100).rounded()))%")
                                     .font(.caption2.weight(.medium).monospacedDigit())
                                     .foregroundStyle(.secondary)
                                 if let phase = sample.phase {

@@ -26,8 +26,8 @@ enum SessionSharingError: Error, LocalizedError, Equatable {
         case .newerVersion: String(localized: "This share was made by a newer Piru. Update to open it.")
         case .fromYourself: String(localized: "This share came from one of your own journals.")
         case let .keyChanged(name):
-            String(localized: "\(name)'s code has changed since you paired. Scan their code again to keep sharing.")
-        case .ownCode: String(localized: "That's your own code. Scan the other person's.")
+            String(localized: "\(name)'s invite has changed since you added them. Scan their invite again to keep sharing.")
+        case .ownCode: String(localized: "That's your own invite. Scan theirs.")
         }
     }
 }
@@ -184,8 +184,11 @@ enum ShareReceiver {
         guard let container = directory.container(for: person.id, writable: true) else {
             throw SessionSharingError.damaged
         }
-        try ProfileScope.$pinned.withValue(person.id) {
-            try store(opened.share.side, in: container.mainContext)
+        // A person whose journal is shared with this device's owner fills their store through sync.
+        if !SyncLinkedSharers.all.contains(person.id) {
+            try ProfileScope.$pinned.withValue(person.id) {
+                try store(opened.share.side, in: container.mainContext)
+            }
         }
         DoseLogService.shared.changed(in: person.id)
         let linked = try link(opened.share.side, directory: directory)
@@ -325,15 +328,17 @@ enum ShareReceiver {
     }
 
     /// Someone already paired whom a newcomer could pass for: the same name
-    /// to the eye, the same emoji in any skin tone or presentation, or the
-    /// same key. A pairing link or a share from someone unpaired carries
-    /// whatever name and emoji its sender chose.
+    /// to the eye as theirs or as the one this device shows them under, the
+    /// same emoji in any skin tone or presentation, or the same key. A
+    /// pairing link or a share from someone unpaired carries whatever name
+    /// and emoji its sender chose.
     static func lookalike(
         name: String, avatar: ProfileAvatar, key: Data, directory: ProfileDirectory = .shared,
     ) -> PiruPerson? {
         let emoji = avatar.kind == .emoji ? PairingCode.emojiSkeleton(avatar.text) : nil
         return directory.people.first { person in
-            PairingCode.namesLookAlike(person.profile.name, name)
+            PairingCode.namesLookAlike(person.theirName, name)
+                || PairingCode.namesLookAlike(person.profile.name, name)
                 || person.publicKey == key
                 || (person.profile.avatar.kind == .emoji && PairingCode.emojiSkeleton(person.profile.avatar.text) == emoji)
         }
@@ -347,13 +352,31 @@ enum ShareReceiver {
     ///
     /// `scanned` is a camera scan in person; only then does a code shown back
     /// to one of this phone's profiles say which profile they paired with.
+    /// `localName` is the name the user gave someone new on this device.
     @discardableResult
     static func pair(
         with code: PairingCode,
         replacingKey: Bool = false,
         scanned: Bool = false,
+        localName: String? = nil,
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
+    ) throws -> PiruPerson {
+        let person = try file(
+            code, replacingKey: replacingKey, scanned: scanned, localName: localName, directory: directory, identities: identities,
+        )
+        // The mailboxes shared with them are derived from the identity of the profile paired as,
+        // which someone who opened an invite link has not made an invite from yet.
+        if let pairedAs = person.pairedAs {
+            _ = try? identities.identity(for: pairedAs)
+        }
+        return person
+    }
+
+    /// Files the person `code` names, or the one already filed for it.
+    private static func file(
+        _ code: PairingCode, replacingKey: Bool, scanned: Bool, localName: String?,
+        directory: ProfileDirectory, identities: ShareIdentityStore,
     ) throws -> PiruPerson {
         let own = directory.profiles.contains { identities.existingIdentity(for: $0.id)?.personID == code.personID }
         guard !own else { throw SessionSharingError.ownCode }
@@ -363,14 +386,14 @@ enum ShareReceiver {
         if let existing = directory.person(id: code.personID), existing.publicKey == code.publicKey {
             guard let shownTo, shownTo != existing.pairedAs else { return existing }
             return try directory.savePerson(
-                personID: existing.id, name: existing.profile.name, avatar: existing.profile.avatar,
+                personID: existing.id, name: existing.theirName, avatar: existing.profile.avatar,
                 publicKey: existing.publicKey, pairedAs: shownTo,
             )
         }
-        let profile = directory.person(id: code.personID)?.profile
+        let known = directory.person(id: code.personID)
         return try directory.savePerson(
-            personID: code.personID, name: profile?.name ?? code.name, avatar: profile?.avatar ?? code.avatar,
-            publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey,
+            personID: code.personID, name: known?.theirName ?? code.name, avatar: known?.profile.avatar ?? code.avatar,
+            publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey, localName: localName,
         )
     }
 }

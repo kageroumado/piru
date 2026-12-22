@@ -48,7 +48,8 @@ enum QuickLogManager {
         var groupMeta: [String: GroupMeta] = [:]
         var groupMeasures: [String: [String: Measure]] = [:]
 
-        for entry in history {
+        // An unknown amount is no chip to tap again, unless it was taken by level.
+        for entry in history where !entry.isUnknownDose || entry.relativeAmount != nil {
             // Group by substance *identity* + route so a Concerta history seeds a
             // distinct chip from a Ritalin one (both canonical Methylphenidate).
             let groupKey = "\(entry.identityKey)|\(entry.route.rawValue)"
@@ -180,8 +181,10 @@ enum QuickLogManager {
     /// `save: false` for a caller that owns the commit (the quick-log tray):
     /// every `save()` synchronously re-runs each live `@Query`, so a commit
     /// that saves twice pays the whole invalidation storm twice.
+    ///
+    /// A linked journal's list is the sharer's, so a dose logged into one curates nothing (``JournalEditor``).
     static func record(_ doses: [LoggedDose], fixedOrder: Bool, context: ModelContext, save: Bool = true) {
-        guard !doses.isEmpty else { return }
+        guard !doses.isEmpty, !JournalEditor.of().isLinked else { return }
         var all = (try? context.fetch(FetchDescriptor<QuickLogDose>())) ?? []
         for dose in doses {
             apply(dose, fixedOrder: fixedOrder, all: &all, context: context)

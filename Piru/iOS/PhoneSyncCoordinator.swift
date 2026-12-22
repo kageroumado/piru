@@ -23,6 +23,9 @@ final class PhoneSyncCoordinator: NSObject {
     private var changeObserver: Task<Void, Never>?
     /// A push is asked for and not yet built (see `pushManifest`).
     private var pushPending = false
+    /// A push was asked for while a linked profile showed, and waits for the
+    /// owner's journal to be bound again (see `pushNow`).
+    private var pushHeldForLinkedProfile = false
 
     /// Bind the coordinator to `journal`'s store and activate the session. No-op on devices
     /// without WatchConnectivity (iPad, Mac), and on the launch's temporary store: the watch
@@ -42,7 +45,7 @@ final class PhoneSyncCoordinator: NSObject {
         // (the other journal was bound, or it was sealed on a locked phone)
         // are logged now.
         logHeld()
-        if changed {
+        if changed || pushHeldForLinkedProfile {
             // The watch keeps the last manifest it was sent: it gets this
             // journal's.
             pushManifest()
@@ -77,6 +80,14 @@ final class PhoneSyncCoordinator: NSObject {
     /// a newer context silently replaces an undelivered one, which is exactly right for a
     /// snapshot of "your current favorites/recents."
     private func pushNow() {
+        // While a linked profile shows, the catalog overlay and the labels are
+        // the sharer's: the watch keeps the owner's manifest, and gets a fresh
+        // one when the owner's journal is bound again (`configure`).
+        guard ProfileScope.linkedProfile == nil else {
+            pushHeldForLinkedProfile = true
+            return
+        }
+        pushHeldForLinkedProfile = false
         // The manifest resolves reference doses and favorite defaults from the
         // batch cache; the watch session can activate before the launch prewarm
         // lands, and a cold build here stalled the main actor. Defer once.

@@ -131,7 +131,7 @@ extension BackupManager {
         // Only photos a profile takes from the backup, at a photo's size.
         let named = Set(plan.steps.filter(\.takesDetails).compactMap(\.incoming.avatar.photo))
         for (name, data) in section.photos ?? [:] where named.contains(name) && data.count <= PiruProfilesSection.maxPhotoBytes {
-            try? ProfilePhotoStore.write(data, named: name, in: directory.containerURL)
+            try? directory.writeRestoredPhoto(data, named: name)
         }
         for step in plan.steps {
             try directory.restoreProfile(step.incoming, as: step.target, takingDetails: step.takesDetails)
@@ -140,7 +140,11 @@ extension BackupManager {
         var journals = [(plan.ownerTarget ?? directory.owner.id, top)]
         for journal in section.journals {
             guard let target = targets[journal.profileID] else { continue }
-            journals.append((target, journal.file))
+            var file = journal.file
+            // A journal's preferences are never applied: app preferences travel
+            // once, with the top level, where a picked file is asked about them.
+            file.settings = nil
+            journals.append((target, file))
         }
         for (target, file) in journals {
             guard let profile = directory.profile(id: target) else { continue }

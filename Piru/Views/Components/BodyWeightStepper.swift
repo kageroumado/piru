@@ -34,11 +34,16 @@ struct BodyWeightStepper: View {
     static func symbol(of unit: UnitMass, locale: Locale) -> String {
         let key = "\(locale.identifier) \(unit.symbol)"
         if let cached = symbols[key] { return cached }
-        let formatter = MeasurementFormatter()
-        formatter.locale = locale
-        formatter.unitStyle = .short
-        formatter.unitOptions = .providedUnit
-        let symbol = formatter.string(from: unit)
+        #if os(Android)
+            // Android's Foundation has no MeasurementFormatter: the unit's own symbol.
+            let symbol = unit.symbol
+        #else
+            let formatter = MeasurementFormatter()
+            formatter.locale = locale
+            formatter.unitStyle = .short
+            formatter.unitOptions = .providedUnit
+            let symbol = formatter.string(from: unit)
+        #endif
         symbols[key] = symbol
         return symbol
     }

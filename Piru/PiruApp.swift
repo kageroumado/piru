@@ -45,6 +45,12 @@ struct PiruApp: App {
     /// here, so a profile switch rebuilds the tree on the new one.
     private let profiles = ProfileDirectory.shared
     @Environment(\.scenePhase) private var scenePhase
+    // Receives the push token and the relay's silent pushes (RemoteWake).
+    #if canImport(UIKit)
+        @UIApplicationDelegateAdaptor(PiruAppDelegate.self) private var appDelegate
+    #else
+        @NSApplicationDelegateAdaptor(PiruAppDelegate.self) private var appDelegate
+    #endif
 
     init() {
         if Self.isRunningUnitTests {
@@ -85,6 +91,7 @@ struct PiruApp: App {
         // link). The center holds its delegate weakly — the shared instance
         // keeps it alive.
         UNUserNotificationCenter.current().delegate = DoseNotificationDelegate.shared
+        RemoteWake.install()
 
         #if os(iOS)
             BGTaskScheduler.shared.register(
@@ -97,6 +104,17 @@ struct PiruApp: App {
             DoseNotificationManager.registerReminderResync()
         #endif
     }
+
+    #if os(iOS)
+        /// Returns once the app is active: at once if it is.
+        private static func untilActive() async {
+            let activations = NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification)
+            guard UIApplication.shared.applicationState != .active else { return }
+            for await _ in activations {
+                return
+            }
+        }
+    #endif
 
     /// Everything that reads what the app keeps on disk, run once it can be
     /// read: the language and skin choices, the legacy handoff, the journal
@@ -168,6 +186,16 @@ struct PiruApp: App {
                 .statusBarHidden(ScreenshotTour.wantsWallpapers)
                 #endif
                 .task {
+                    #if os(iOS)
+                        // A push or background task woke the app: its own handler does that
+                        // work with background time to cover it. The launch passes write the
+                        // journal and sync files with none, and a write still running when iOS
+                        // suspends the app is a 0xdead10cc kill, so they wait for the user.
+                        if DatabaseSuspension.launchedInBackground() {
+                            await Self.untilActive()
+                            guard !Task.isCancelled else { return }
+                        }
+                    #endif
                     await ProtectedData.shared.waitUntilAvailable()
                     guard !AppIdentity.isLegacy, let container = profiles.openedActiveContainer else { return }
                     WidgetCenter.shared.reloadAllTimelines()
@@ -247,19 +275,25 @@ struct PiruApp: App {
             )
         #endif
         Self.publishLegacyHandoff(backgrounding: true)
+        // The owner's journal is the one backed up, and the one every
+        // shortcut and wake finds bound while the app is out of sight.
+        let leaving = ProfileSwitcher.leaveLinkedProfile(directory: profiles)
         // A journal never opened has nothing to back up.
         guard let container = profiles.openedActiveContainer else { return }
         // Hold a background-execution assertion across the await so
         // iOS can't suspend the process mid-write; ended on completion
-        // or expiration, whichever comes first.
+        // or expiration, whichever comes first. The owner's journal
+        // finishes opening first, so its passes write before the seal.
         #if canImport(UIKit)
             let assertion = BackgroundTaskAssertion(name: "AutomaticBackup")
             Task {
                 defer { assertion.end() }
+                await leaving?.value
                 await AppLaunch.enteredBackground(container: container)
             }
         #else
             Task {
+                await leaving?.value
                 await AppLaunch.enteredBackground(container: container)
             }
         #endif

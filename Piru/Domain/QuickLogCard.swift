@@ -204,6 +204,13 @@ struct DoseChip: Identifiable, Equatable {
         amount.doseFormatted
     }
 
+    /// The chip's face: "20 mg", "2 cigarettes", or "Usual vape" for a form
+    /// taken by level, whose chip holds no amount.
+    var title: String {
+        if EverydayForm(unit: unit)?.measure == .level { return RelativeAmount.usual.text(unit: unit) }
+        return "\(formattedAmount) \(unit.unitDisplay(for: amount))"
+    }
+
     /// Subtitle for a detailed by-volume chip: "330 mL · 6% · 16 g" for alcohol,
     /// "1 mL · 40 mg/mL · 40 mg" for an injectable ester (volume/strength only
     /// shown when known); falls back to just the amount.

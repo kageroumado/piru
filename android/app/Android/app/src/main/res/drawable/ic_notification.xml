@@ -2,7 +2,8 @@
 <!-- The status-bar icon of every notification; SkipUI's NotificationWorker looks it up by this
      name. Android draws a small icon by its alpha alone, so this is the app icon's pill in one
      color with the heart, the seam and the face cut out, in Piru/Piru.icon's 1024-point
-     coordinates cropped to the 880-point square around the pill. -->
+     coordinates cropped to the 880-point square around the pill. ic_launcher_monochrome insets
+     it as the themed launcher icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

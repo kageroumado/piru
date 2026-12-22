@@ -2,217 +2,87 @@ import Foundation
 import Testing
 @testable import Piru
 
-/// The **staged calibration solver** for the mechanistic effect model.
-/// It runs the real resolver
-/// (`SubstanceModelDatabase.params` over the bundled pharmacology DB, with the coherent-assay transporter
-/// profile) and the real `EffectEngine`, encodes the verified subjective anchor table,
-/// and:
-///
-///   - **Stage 0/1 (analytic, 0 fit):** reports the data-driven PK + transporter mix each substance
-///     resolves to, so the inputs are auditable.
-///   - **Stage 2 (timescales):** checks the onset/peak timing anchors fall out of the analytic PK
-///     (`ke = ln2/t½`, `ka` inverted from Tmax) without per-substance tuning.
-///   - **Stage 3 (gains — the identifiable solve):** scans the one **stiff** free constant, the vesicular
-///     store-depletion susceptibility `deplete`, against the crash anchors (de Wit/Brauer amphetamine
-///     crash vs the crashless cathinones) and reports the fitted operating point. The shared display
-///     gains are *sloppy* directions (under-determined by the sparse ordinal anchors) and are, per the
-///     spec's identifiability discipline, fixed at their calibrated nominal — this suite validates they
-///     satisfy every anchor rather than refitting them.
-///
-/// Running this suite **is** "starting the solver": it prints a full fit report and asserts the
-/// data-driven curves match the anchored phenomenology for the calibrated monoamine set.
-@MainActor
-@Suite("Effect calibration solver")
-struct EffectCalibrationSolverTests {
-    // MARK: Harness
-
-    private func resolve(_ name: String) -> SubstanceModelParams? {
-        SubstanceModelDatabase.params(name: name, pharmacology: SubstanceStore.shared.pharmacologyParameters(forSubstanceName: name))
+/// Clinical anchor validation suite for Effect Engine v2 against published human studies:
+/// Volkow 1998 PET, Dolder 2017 d-amph & LDX, Ramaekers 2025 3-MMC ladder, Boileau 2010/2016 stores,
+/// and Papaseit 2016 mephedrone vs MDMA.
+@Suite("Effect calibration validation (v2)")
+nonisolated struct EffectCalibrationSolverTests {
+    private func resolve(_ name: String) async -> SubstanceModelParams? {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let pharma = await SubstanceStore.shared.pharmacologyParametersBatchOffMain(forNames: [name])[name]
+        return SubstanceModelDatabase.params(name: name, pharmacology: pharma)
     }
 
-    /// Simulate one substance at a real oral dose, optionally overriding a single free constant.
-    private func sim(_ p: SubstanceModelParams, _ mg: Double, deplete: Double? = nil, tMax: Double = 12) -> EffectTimeline {
-        var params = p
-        if let deplete { params.deplete = deplete }
-        return EffectEngine.simulate(EffectParams(), agents: [EffectAgent(params: params, doseMg: mg)], tMax: tMax)
+    private func sim(_ p: SubstanceModelParams, _ mg: Double, route: EffectRouteProfile = .oral, tMax: Double = 16) -> EffectTimeline {
+        EffectEngine.simulate(agents: [EffectAgent(params: p, doseMg: mg, route: route)], options: .init(tMax: tMax))
     }
 
-    private func peak(_ a: [Double]) -> Double {
-        a.max() ?? 0
-    }
-    private func trough(_ a: [Double]) -> Double {
-        a.min() ?? 0
-    }
-
-    /// Time (h) at which a rising channel first reaches `fraction` of its own peak — the onset feature.
-    private func onset(_ o: EffectTimeline, _ series: [Double], fraction: Double = 0.2) -> Double? {
-        let target = peak(series) * fraction
-        guard target > 0 else { return nil }
-        for (i, v) in series.enumerated() where v >= target {
-            return o.t[i]
-        }
-        return nil
-    }
-
-    /// Time (h) of the channel's peak.
     private func timeOfPeak(_ o: EffectTimeline, _ series: [Double]) -> Double {
-        var best = 0, bestV = -Double.greatestFiniteMagnitude
-        for (i, v) in series.enumerated() where v > bestV {
-            bestV = v; best = i
+        guard let idx = series.indices.max(by: { series[$0] < series[$1] }) else { return 0 }
+        return o.t[idx]
+    }
+
+    private func valueAt(_ o: EffectTimeline, _ series: [Double], hour: Double) -> Double {
+        guard let idx = o.t.indices.min(by: { abs(o.t[$0] - hour) < abs(o.t[$1] - hour) }) else { return 0 }
+        return series[idx]
+    }
+
+    @Test
+    func `Stage 1 — calibrated stimulants resolve Tier-A human PK and coherent transporter ratios`() async throws {
+        for name in ["amphetamine", "Lisdexamfetamine", "methylphenidate", "3-MMC", "2-MMC", "mephedrone"] {
+            let p = try #require(await resolve(name), "\(name) must resolve")
+            #expect(p.ke > 0 && p.ka > 0 && p.vdF_L > 0 && p.c50DaNm > 0)
+            #expect(p.wDAT == 1.0)
         }
-        return o.t[best]
     }
-
-    /// Left-justify to a minimum width for the report tables (printf `%-Ns`, never truncates).
-    private func pad(_ text: String, _ width: Int) -> String {
-        text.count >= width ? text : text + String(repeating: " ", count: width - text.count)
-    }
-
-    // The calibrated monoamine set + typical clinical onset (h). Every shape check runs at the
-    // substance's own reference dose (`refDoseMg`, i.e. `amt ≈ 1`) — the engine's calibrated operating
-    // point — so substances of different mg-potency are compared fairly and near where the curve is tuned.
-    private struct Ref { let name: String; let onsetLoH: Double; let onsetHiH: Double }
-    private let refs: [Ref] = [
-        .init(name: "amphetamine", onsetLoH: 0.5, onsetHiH: 2.0),
-        .init(name: "methylphenidate", onsetLoH: 0.3, onsetHiH: 1.5),
-        .init(name: "3-MMC", onsetLoH: 0.2, onsetHiH: 1.2),
-        .init(name: "2-MMC", onsetLoH: 0.2, onsetHiH: 1.5),
-        .init(name: "mephedrone", onsetLoH: 0.2, onsetHiH: 1.5),
-    ]
-
-    // MARK: - Stage 0/1 — data-driven inputs (auditable, zero fit)
 
     @Test
-    func `Stage 0/1 — every calibrated substance resolves modelable, data-driven params`() throws {
-        var report = "\n=== Stage 0/1 · data-driven inputs (analytic PK + coherent transporter mix) ===\n"
-        report += "substance         releaser  ke      ka      wDAT   wNET   wSERT  deplete\n"
-        for r in refs {
-            let p = try #require(resolve(r.name), "\(r.name) must resolve")
-            report += pad(r.name, 16) + "  " + (p.releaser ? "yes" : "no") + "  "
-            report += String(
-                format: "%-6.3f  %-6.3f  %-5.2f  %-5.2f  %-5.2f  %-5.2f\n",
-                p.ke, p.ka, p.wDAT, p.wNET, p.wSERT, p.deplete,
-            )
-            #expect(p.ke > 0 && p.ka > 0)
-            #expect(p.wDAT > 0 || p.wNET > 0 || p.wSERT > 0)
-            #expect(p.wDAT == 1 || p.wDAT == 0) // DA-normalized (0 only if no DAT engagement)
+    func `Stage 2 — Volkow 1998 oral methylphenidate PET DAT occupancy matches 5–60 mg within RMSE <= 0.06`() async throws {
+        let mph = try #require(await resolve("methylphenidate"))
+        let anchors: [(mg: Double, occ: Double)] = [(5, 0.12), (10, 0.40), (20, 0.54), (40, 0.72), (60, 0.74)]
+        var sse = 0.0
+        for row in anchors {
+            let o = sim(mph, row.mg, tMax: 4)
+            let pred = valueAt(o, o.oBlock, hour: 2.0)
+            let err = pred - row.occ
+            sse += err * err
         }
-        print(report)
-    }
-
-    // MARK: - Stage 2 — timing anchors fall out of analytic PK (no per-substance tuning)
-
-    @Test
-    func `Stage 2 — subjective onset tracks the analytic PK, within the anchored band`() throws {
-        var report = "\n=== Stage 2 · timing (onset = t at 20% of peak Feeling; anchored band from PW/TripSit) ===\n"
-        for r in refs {
-            let p = try #require(resolve(r.name))
-            let o = sim(p, p.refDoseMg)
-            let feeling = o.eu
-            // Reuptake blockers (MPH) barely produce euphoria; time the drive channel instead.
-            let series = peak(feeling) > 0.05 ? feeling : o.drive
-            let on = onset(o, series) ?? -1
-            let tp = timeOfPeak(o, series)
-            report += pad(r.name, 16) + String(
-                format: "  onset %.2fh (band %.1f–%.1fh)  peak@ %.2fh\n",
-                on, r.onsetLoH, r.onsetHiH, tp,
-            )
-            #expect(on >= r.onsetLoH * 0.6 && on <= r.onsetHiH * 1.4, "\(r.name) onset \(on)h outside anchored band")
-        }
-        print(report)
-    }
-
-    // MARK: - Stage 3 — the identifiable solve: `deplete` from the crash anchors
-
-    /// The de Wit/Brauer amphetamine depletion vs the store-sparing cathinones is the one feature that
-    /// *identifies* `deplete`. Scan it and report where each substance's depletion pressure (the `anx`
-    /// channel, never a term in Feeling) crosses the threshold — the fitted operating point separating a
-    /// deep amphetamine depletion from a cathinone that leaves the stores full.
-    @Test
-    func `Stage 3 — deplete solve: amphetamine depletes, cathinones don't (fitted from the anchors)`() throws {
-        let amp = try #require(resolve("amphetamine"))
-        let meph = try #require(resolve("mephedrone"))
-        let crashThreshold = 0.30 // peak depletion pressure above this = a deep depletion
-
-        var report = "\n=== Stage 3 · deplete scan at each substance's reference dose (peak pressure; * = deep) ===\n"
-        report += String(format: "deplete   amphetamine(%.0fmg)      mephedrone(%.0fmg)\n", amp.refDoseMg, meph.refDoseMg)
-        let grid = stride(from: 0.0, through: 1.4, by: 0.1)
-        var ampCrashOnset: Double? // smallest deplete at which amphetamine crashes
-        var mephCrashOnset: Double? // smallest deplete at which mephedrone crashes
-        for d in grid {
-            let ampTrough = peak(sim(amp, amp.refDoseMg, deplete: d).anx)
-            let mephTrough = peak(sim(meph, meph.refDoseMg, deplete: d).anx)
-            if ampCrashOnset == nil, ampTrough > crashThreshold { ampCrashOnset = d }
-            if mephCrashOnset == nil, mephTrough > crashThreshold { mephCrashOnset = d }
-            report += String(
-                format: "%.1f       %7.3f %@             %7.3f %@\n",
-                d,
-                ampTrough,
-                ampTrough > crashThreshold ? "*" : " ",
-                mephTrough,
-                mephTrough > crashThreshold ? "*" : " ",
-            )
-        }
-        report += String(
-            format: "\nfitted: amphetamine crosses crash at deplete≈%@ (curated %.2f); ",
-            ampCrashOnset.map { String(format: "%.1f", $0) } ?? "—",
-            amp.deplete,
-        )
-        report += String(
-            format: "mephedrone stays crashless until deplete≈%@ (curated %.2f)\n",
-            mephCrashOnset.map { String(format: "%.1f", $0) } ?? ">1.4",
-            meph.deplete,
-        )
-        print(report)
-
-        // The solve confirms the curated operating point: amphetamine's high depletion sits *above* the
-        // boundary (deep pressure), the cathinone's low depletion sits *below* it (none).
-        #expect(amp.deplete == 1.0)
-        #expect(meph.deplete < 0.3)
-        #expect(peak(sim(amp, amp.refDoseMg).anx) > crashThreshold, "amphetamine must deplete at its fitted deplete")
-        #expect(peak(sim(meph, meph.refDoseMg).anx) < 0.10, "mephedrone must spare the stores at its fitted deplete")
-        #expect(trough(sim(amp, amp.refDoseMg).eu) >= 0, "Feeling never carries the depletion")
-        // The boundary is real and well-separated: amphetamine depletes at a lower deplete than mephedrone
-        // would need to, so the two classes are cleanly identified by this one constant.
-        let ampOnset = try #require(ampCrashOnset)
-        #expect(ampOnset <= amp.deplete)
-    }
-
-    // MARK: - Validation — every anchor holds at the fitted, data-driven params
-
-    @Test
-    func `Validation — the rate hypothesis: oral methylphenidate drives without euphoria`() throws {
-        let mph = try #require(resolve("methylphenidate"))
-        #expect(!mph.releaser)
-        let o = sim(mph, mph.refDoseMg)
-        #expect(peak(o.eu) < 0.2, "MPH occupies DAT without a high (Volkow 2001 / Spencer 2006)")
-        #expect(peak(o.drive) > 1, "…but it drives")
+        let rmse = sqrt(sse / Double(anchors.count))
+        #expect(rmse <= 0.06)
     }
 
     @Test
-    func `Validation — amphetamine cardiovascular (not respiratory) danger`() throws {
-        let amp = try #require(resolve("amphetamine"))
-        let o = sim(amp, amp.refDoseMg)
-        #expect(peak(o.dangerCV) > 0)
-        #expect(peak(o.dangerResp) == 0)
+    func `Stage 3 — Ramaekers 2025 3-MMC 25/50/100 mg concave dose-response and peak timing`() async throws {
+        let mmc = try #require(await resolve("3-MMC"))
+        let o25 = sim(mmc, 25, route: .oralSolution, tMax: 6)
+        let o50 = sim(mmc, 50, route: .oralSolution, tMax: 6)
+        let o100 = sim(mmc, 100, route: .oralSolution, tMax: 6)
+        let p25 = o25.eu.max() ?? 0
+        let p50 = o50.eu.max() ?? 0
+        let p100 = o100.eu.max() ?? 0
+        #expect(p25 < p50 && p50 < p100)
+        let ratio = p100 / max(p25, 1e-9)
+        #expect(ratio >= 2.0 && ratio <= 3.3)
+        let tPk100 = timeOfPeak(o100, o100.eu)
+        #expect(tPk100 >= 0.5 && tPk100 <= 1.15)
+        #expect((o100.eu.min() ?? -1) >= 0)
     }
 
     @Test
-    func `Validation — warmth ordering follows the SERT data (mephedrone > 2-MMC)`() throws {
-        let meph = try #require(resolve("mephedrone"))
-        let two = try #require(resolve("2-MMC"))
-        #expect(meph.wSERT > two.wSERT)
-        // Matched magnitude (each at its own reference dose), so only the mix differs.
-        #expect(peak(sim(meph, meph.refDoseMg).content) > peak(sim(two, two.refDoseMg).content))
+    func `Validation — rate hypothesis: oral methylphenidate drives Focus without high euphoria`() async throws {
+        let mph = try #require(await resolve("methylphenidate"))
+        let o = sim(mph, 40, tMax: 12)
+        #expect((o.eu.max() ?? 1) < 0.15)
+        #expect((o.drive.max() ?? 0) > 1.2)
     }
 
     @Test
-    func `Validation — the cathinones are euphoric without a crash`() throws {
-        for name in ["3-MMC", "2-MMC", "mephedrone"] {
-            let p = try #require(resolve(name))
-            let o = sim(p, p.refDoseMg)
-            #expect(peak(o.eu) > 0.4, "\(name) should be clearly euphoric at its reference dose")
-            #expect(trough(o.eu) > -0.10, "\(name) should return to baseline calmly")
-        }
+    func `Validation — Papaseit 2016: mephedrone peaks faster and fades earlier than MDMA`() async throws {
+        let meph = try #require(await resolve("mephedrone"))
+        let mdma = try #require(await resolve("MDMA"))
+        let oMeph = sim(meph, 200, tMax: 12)
+        let oMdma = sim(mdma, 100, tMax: 12)
+        #expect(timeOfPeak(oMeph, oMeph.eu) < timeOfPeak(oMdma, oMdma.eu))
+        #expect(valueAt(oMdma, oMdma.eu, hour: 4.0) > valueAt(oMeph, oMeph.eu, hour: 4.0))
     }
 }

@@ -36,7 +36,7 @@ private enum Fields {
         field("isBackgroundMed", \.isBackgroundMed), field("locationName", \.locationName),
         field("latitude", \.latitude), field("longitude", \.longitude), field("hadGrapefruit", \.hadGrapefruit), field("mealRaw", \.mealRaw),
         field("isApproximate", \.isApproximate), field("amountDeviation", \.amountDeviation),
-        field("isUnknownDose", \.isUnknownDose),
+        field("isUnknownDose", \.isUnknownDose), field("relativeAmountRaw", \.relativeAmountRaw),
         field("volumeML", \.volumeML), field("abv", \.abv), field("drinkName", \.drinkName),
         field("combinationName", \.combinationName), field("injectionSiteRaw", \.injectionSiteRaw),
     ]
@@ -50,6 +50,12 @@ private enum Fields {
         field("checkInOffered", \.checkInOffered),
         field("checkInFollowsDoses", \.checkInFollowsDoses),
         field("sharedExperienceID", \.sharedExperienceID),
+        field("audience") { $0.audiencePeople == $1.audiencePeople },
+    ]
+
+    static let sessionAudienceMember: [FieldCheck<SessionAudienceMember>] = [
+        field("person", \.person),
+        field("session") { $0.session?.id == $1.session?.id },
     ]
 
     static let sessionNote: [FieldCheck<SessionNote>] = [
@@ -78,6 +84,7 @@ private enum Fields {
         field("substance", \.substance), field("createdAt", \.createdAt), field("sortOrder", \.sortOrder),
         field("substanceUID", \.substanceUID), field("isomer", \.isomer), field("releaseForm", \.releaseForm),
         field("saltForm", \.saltForm), field("productName", \.productName),
+        field("syncGeneration", \.syncGeneration),
     ]
 
     static let quickLogDose: [FieldCheck<QuickLogDose>] = [
@@ -102,7 +109,7 @@ private enum Fields {
     static let profile: [FieldCheck<UserProfileRecord>] = [
         field("disclosureTierRaw", \.disclosureTierRaw), field("bodyWeightKg", \.bodyWeightKg),
         field("weightSourceRaw", \.weightSourceRaw), field("grapefruitLoggingEnabled", \.grapefruitLoggingEnabled),
-        field("aldh2Deficient", \.aldh2Deficient),
+        field("aldh2Deficient", \.aldh2Deficient), field("syncGeneration", \.syncGeneration),
     ]
 
     static let customSubstance: [FieldCheck<CustomSubstanceRecord>] = [
@@ -141,12 +148,14 @@ private enum Fields {
             $0.askAgainDefaultData.isEmpty == $1.askAgainDefaultData.isEmpty
                 && $0.askAgainDefaultMinutes == $1.askAgainDefaultMinutes
         },
+        field("syncGeneration", \.syncGeneration),
     ]
 
     static let routineOccurrence: [FieldCheck<RoutineOccurrence>] = [
         field("routineName", \.routineName), field("substance", \.substance), field("substanceUID", \.substanceUID),
         field("routeRaw", \.routeRaw), field("dueDay", \.dueDay), field("stateRaw", \.stateRaw),
         field("satisfyingEntryID", \.satisfyingEntryID), field("slotMinutes", \.slotMinutes),
+        field("syncGeneration", \.syncGeneration),
     ]
 
     static let labMeasurement: [FieldCheck<LabMeasurement>] = [
@@ -158,7 +167,7 @@ private enum Fields {
 
     static let substanceColor: [FieldCheck<SubstanceColor>] = [
         field("substance", \.substance), field("red", \.red), field("green", \.green), field("blue", \.blue),
-        field("usesDefault", \.usesDefault),
+        field("usesDefault", \.usesDefault), field("syncGeneration", \.syncGeneration),
     ]
 
     /// Every checked property name, keyed by entity name.
@@ -167,6 +176,7 @@ private enum Fields {
             "DoseEntry": Set(doseEntry.map(\.name)),
             "Session": Set(session.map(\.name)),
             "SessionNote": Set(sessionNote.map(\.name)),
+            "SessionAudienceMember": Set(sessionAudienceMember.map(\.name)),
             "DailyDoseItem": Set(dailyDoseItem.map(\.name)),
             "FavoriteSubstance": Set(favorite.map(\.name)),
             "QuickLogDose": Set(quickLogDose.map(\.name)),
@@ -195,6 +205,7 @@ private enum ExportCoverage {
 
     static let derivedFields: [String: [String: String]] = [
         "Session": ["lastDoseDate": "refreshDoseBounds recomputes it from the restored doses"],
+        "SessionAudienceMember": ["id": "a fresh id on restore: the row travels as a person in its session's audience list"],
         "InventoryItem": [
             "currentQuantity": "InventoryService.recomputeAll rebuilds it from doses and manual events",
             "lowStockNotified": "transient alert latch, reset by the recompute",
@@ -202,6 +213,10 @@ private enum ExportCoverage {
         "SubstanceColor": [
             "hexColor": "legacy sRGB column; its color travels as P3 components and restores as a resolved row",
         ],
+        "DailyDoseItem": ["syncID": "a fresh id on restore: the sync ledger keeps a deleted id gone for good, so a restored one could be removed again or collide with a renamed row"],
+        "CustomUnitPreset": ["syncID": "a fresh id on restore: the sync ledger keeps a deleted id gone for good, so a restored one could be removed again or collide with a renamed row"],
+        "CustomDrinkPreset": ["syncID": "a fresh id on restore: the sync ledger keeps a deleted id gone for good, so a restored one could be removed again or collide with a renamed row"],
+        "QuickLogDose": ["syncID": "a fresh id on restore: the sync ledger keeps a deleted id gone for good, so a restored one could be removed again or collide with a renamed row"],
     ]
 }
 
@@ -250,6 +265,7 @@ private let excludedSettingKeys: [String: String] = [
     "privacy.decoy.usesPasscode": "which journal this device shows and how; never leaves it",
     "privacy.blursAppSwitcher": "a privacy choice for this device; an exported file must not say how a device is guarded",
     "privacy.hidesDetails": "a privacy choice for this device; an exported file must not say how a device is guarded",
+    "privacy.hidesReminderNames": "a privacy choice for this device; an exported file must not say how a device is guarded",
     "privacy.lens": "which journal this device shows; never leaves it",
     "privacy.sealsWhenLocked": "a privacy choice for this device; an exported file must not say how a device is guarded",
     "backup.lastPlaintextHash": "this device's backup state",
@@ -275,6 +291,24 @@ private let excludedSettingKeys: [String: String] = [
     "install.firstBuild": "update-notice bookkeeping",
     "journalResetDate": "reset bookkeeping",
     "journalResetGeneration": "reset bookkeeping",
+    "sync.enabled": "this device's sync switch",
+    "sync.pendingReplacement": "this device's sync state: a journal replacement sync has yet to carry out",
+    "sync.activity.heard": "this device's sync state: when it last heard from another device",
+    "sync.activity.pass": "this device's sync state: when its last sync pass ran",
+    "sync.arrivedShares": "this device's sync state: the people whose share the owner has yet to see",
+    "sync.linkedSharers": "this device's sync state: the people whose journals it mirrors",
+    "sync.mergeUndo": "this device's sync state: the merge it can still undo, from a copy on this device",
+    "sync.offWithOtherDevices": "this device's sync state: the switch was turned off by hand while other devices held the journal",
+    "sync.relay.clockOffset": "this device's sync state: its clock's offset from the relay's, learned from the relay",
+    "sync.relay.journal": "this device's sync identity on the relay; a restore elsewhere must not claim it",
+    "sync.relay.owner": "this device's sync identity on the relay; a restore elsewhere must not claim it",
+    "sync.removedFrom": "this device's sync state: the device that removed it, for Your Devices",
+    "sync.removedMutually": "this device's sync state: whether it was removed in a mutual removal",
+    "sync.sameAccount.admission": "this device's sync state: same-account joining bookkeeping",
+    "sync.sameAccount.announced": "this device's sync state: same-account joining bookkeeping",
+    "sync.sameAccount.since": "this device's sync state: same-account joining bookkeeping",
+    "sync.server": "this device's sync server; a journal is tied to the server it was founded on, so a restore elsewhere chooses its own",
+    "sync.server.own": "this device's sync state: whether a server of the person's own was chosen, kept so a lost address never reads as Piru's",
     "watchSync.boundJournal": "which journal the watch logs into on this device",
     "watchSync.generationOwners": "which journal the watch logs into on this device",
     "watchSync.resetGenerations": "which journal the watch logs into on this device",
@@ -308,6 +342,8 @@ private let excludedSettingKeys: [String: String] = [
     "watchDosePayload": "watch sync payload",
     "watchMedChange": "watch sync bookkeeping",
     "watchMedUntake": "watch sync payload",
+    "shareLimits": "when this device ends the shares it made; a restore elsewhere has no such shares to end",
+    "alwaysTogether": "who this device keeps in the owner's sessions and the marks it made; a restore elsewhere has no such pairings",
     "skinOwnedProducts": "StoreKit re-establishes ownership on the new install",
     "skinsPickerSeen": "prompt flag",
 ]
@@ -359,6 +395,7 @@ struct ExportCoverageTests {
         let patterns: [(needle: String, regex: NSRegularExpression)] = try [
             ("@AppStorage(", #"@AppStorage\(\s*"([^"\\]+)""#),
             ("forKey:", #"forKey:\s*"([^"\\]+)""#),
+            ("defaultsKey:", #"defaultsKey:\s*"([^"\\]+)""#),
             ("static let ", #"static let \w*[Kk]ey\w*\s*=\s*"([^"\\]+)""#),
             ("AppStorage(wrappedValue:", #"AppStorage\(wrappedValue: [^,]+, "([^"\\]+)""#),
         ].map { try ($0.0, NSRegularExpression(pattern: $0.1)) }
@@ -478,6 +515,8 @@ struct ExportRoundTripTests {
         session.checkInFollowsDoses = true
         session.sharedExperienceID = UUID()
         context.insert(session)
+        context.insert(SessionAudienceMember(person: UUID(), session: session))
+        context.insert(SessionAudienceMember(person: UUID(), session: session))
 
         let drink = DoseEntry(
             substance: "Alcohol", amount: 13, unit: "g", route: .insufflation, saltForm: "HCl", isomer: "d",
@@ -492,7 +531,7 @@ struct ExportRoundTripTests {
         context.insert(drink)
         let unknown = DoseEntry(
             substance: "Caffeine", amount: 0, unit: "mg", route: .oral, substanceUID: "uid-caffeine",
-            timestamp: t1, isUnknownDose: true,
+            timestamp: t1, isUnknownDose: true, relativeAmount: .more,
         )
         unknown.session = session
         context.insert(unknown)
@@ -517,6 +556,7 @@ struct ExportRoundTripTests {
             releaseForm: "IR", saltForm: "citrate", productName: "Coffee",
         )
         favorite.createdAt = t0
+        favorite.syncGeneration = 2
         context.insert(favorite)
 
         context.insert(QuickLogDose(
@@ -535,10 +575,12 @@ struct ExportRoundTripTests {
         stock.sharedWith = [UUID(), UUID()]
         context.insert(stock)
 
-        context.insert(UserProfileRecord(
+        let profile = UserProfileRecord(
             disclosureTierRaw: UserProfile.casual.rawValue, bodyWeightKg: 61.5, weightSourceRaw: "manual",
             grapefruitLoggingEnabled: true, aldh2Deficient: true,
-        ))
+        )
+        profile.syncGeneration = 3
+        context.insert(profile)
 
         side.customs.add(CustomSubstanceEntry(
             name: "2-MMC", displayName: "mmc", category: .stimulant, defaultRoute: .insufflation, unit: "µg",
@@ -583,6 +625,7 @@ struct ExportRoundTripTests {
         prefs.routineFollowUpTimeSensitive = false
         prefs.cumulativeTimeSensitive = false
         prefs.askAgainDefaultMinutes = [7, 14]
+        prefs.syncGeneration = 4
         context.insert(prefs)
 
         let occurrence = RoutineOccurrence(
@@ -591,6 +634,7 @@ struct ExportRoundTripTests {
         )
         occurrence.state = .skipped
         occurrence.satisfyingEntryID = drink.id
+        occurrence.syncGeneration = 5
         context.insert(occurrence)
 
         context.insert(LabMeasurement(
@@ -598,7 +642,9 @@ struct ExportRoundTripTests {
             excludedFromCalibration: true, note: "fasted", createdAt: t1,
         ))
 
-        context.insert(SubstanceColor(substance: "Caffeine", tint: P3Color(red: 0.1, green: 0.2, blue: 0.3), usesDefault: false))
+        let color = SubstanceColor(substance: "Caffeine", tint: P3Color(red: 0.1, green: 0.2, blue: 0.3), usesDefault: false)
+        color.syncGeneration = 6
+        context.insert(color)
         try context.save()
 
         for setting in ExportedSettings.all where setting.key != unsetKey {
@@ -689,6 +735,9 @@ struct ExportRoundTripTests {
         try compare(DoseEntry.self, Fields.doseEntry, source: source, target: target) { $0.id.uuidString }
         try compare(Session.self, Fields.session, source: source, target: target) { $0.id.uuidString }
         try compare(SessionNote.self, Fields.sessionNote, source: source, target: target) { $0.id.uuidString }
+        try compare(SessionAudienceMember.self, Fields.sessionAudienceMember, source: source, target: target) {
+            "\($0.session?.id.uuidString ?? "none")/\($0.person.uuidString)"
+        }
         try compare(DailyDoseItem.self, Fields.dailyDoseItem, source: source, target: target) { $0.substance }
         try compare(FavoriteSubstance.self, Fields.favorite, source: source, target: target) { $0.substance }
         try compare(QuickLogDose.self, Fields.quickLogDose, source: source, target: target) { $0.key }
@@ -729,6 +778,7 @@ struct ExportRoundTripTests {
         try expectNonDefault(Fields.doseEntry, rows: context.fetch(FetchDescriptor()), default: DoseEntry(substance: "", amount: 0, timestamp: .distantPast))
         try expectNonDefault(Fields.session, rows: context.fetch(FetchDescriptor()), default: Session(startDate: .distantPast))
         try expectNonDefault(Fields.sessionNote, rows: context.fetch(FetchDescriptor()), default: SessionNote(timestamp: .distantPast))
+        try expectNonDefault(Fields.sessionAudienceMember, rows: context.fetch(FetchDescriptor()), default: SessionAudienceMember(person: UUID()))
         try expectNonDefault(Fields.dailyDoseItem, rows: context.fetch(FetchDescriptor()), default: DailyDoseItem(substance: "", amount: 0))
         try expectNonDefault(Fields.favorite, rows: context.fetch(FetchDescriptor()), default: FavoriteSubstance(substance: ""))
         try expectNonDefault(
@@ -788,6 +838,30 @@ struct ExportRoundTripTests {
     }
 
     @Test
+    func `a restored favorite keeps its generation, a restored med gets a fresh sync id`() throws {
+        let source = try makeSide()
+        let target = try makeSide()
+        defer {
+            tearDown(source)
+            tearDown(target)
+        }
+        try seed(source)
+        let med = try #require(try source.context.fetch(FetchDescriptor<DailyDoseItem>()).first)
+        let favorite = try #require(try source.context.fetch(FetchDescriptor<FavoriteSubstance>()).first)
+        #expect(favorite.syncGeneration == 2)
+        let data = try DataExportImport.exportJSON(context: source.context, customStore: source.customs, settings: source.settings)
+
+        try DataExportImport.importJSON(
+            data: data, context: target.context, customStore: target.customs, mode: .replace, settings: target.settings,
+        )
+
+        let restoredMed = try #require(try target.context.fetch(FetchDescriptor<DailyDoseItem>()).first)
+        let restoredFavorite = try #require(try target.context.fetch(FetchDescriptor<FavoriteSubstance>()).first)
+        #expect(restoredMed.syncID != med.syncID)
+        #expect(restoredFavorite.syncGeneration == 2)
+    }
+
+    @Test
     func `a file written before these sections imports and leaves them alone`() throws {
         let target = try makeSide()
         defer { tearDown(target) }
@@ -799,6 +873,7 @@ struct ExportRoundTripTests {
         let favorite = try #require(try target.context.fetch(FetchDescriptor<FavoriteSubstance>()).first)
         #expect(favorite.createdAt == t0)
         #expect(favorite.sortOrder == 0)
+        #expect(favorite.syncGeneration == 0)
         #expect(target.settings.appGroup.object(forKey: "stackRedoses") as? Bool == true)
         #expect(target.sources.sourcePreferencesAreDefault())
     }

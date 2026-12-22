@@ -200,6 +200,49 @@
             #expect(WatchJournalBinding.route(inFlight, bound: owner, sealed: false, defaults: defaults) == .refuse)
         }
 
+        @Test
+        func `A deleted journal takes its held doses with it, and one still on its way is refused`() throws {
+            let defaults = try bindingDefaults()
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("held-watch-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let real = UUID()
+            let decoy = UUID()
+            WatchJournalBinding.note(real, defaults: defaults)
+            let own = WatchMessage.dose(payload("2C-B", generation: JournalResetGeneration.current(in: defaults)))
+            WatchJournalBinding.note(decoy, defaults: defaults)
+            let late = WatchMessage.dose(payload("Caffeine", generation: JournalResetGeneration.current(in: defaults)))
+
+            // Made from the decoy's list, it arrives once the real journal is back.
+            WatchJournalBinding.note(real, defaults: defaults)
+            #expect(WatchJournalBinding.route(late, bound: real, sealed: false, defaults: defaults) == .hold(decoy))
+            WatchJournalBinding.hold(late, for: decoy, in: folder, sealed: false)
+            WatchJournalBinding.hold(own, for: real, in: folder, sealed: false)
+
+            // The decoy journal is removed.
+            WatchJournalBinding.forget(decoy, in: folder, defaults: defaults)
+            #expect(WatchJournalBinding.heldFiles(for: decoy, in: folder).isEmpty)
+            #expect(WatchJournalBinding.route(late, bound: real, sealed: false, defaults: defaults) == .refuse)
+            // The real journal's doses are still its own.
+            #expect(WatchJournalBinding.heldFiles(for: real, in: folder).count == 1)
+            let current = JournalResetGeneration.current(in: defaults)
+            #expect(WatchJournalBinding.route(own, bound: real, sealed: false, defaults: defaults) == .apply(stamped(own, current)))
+        }
+
+        @Test
+        func `Removing the decoy journal deletes the doses held for it`() throws {
+            let fixture = try LensFixture()
+            let owner = fixture.directory.owner
+            let decoy = try fixture.directory.addDecoyProfile()
+            for journal in [owner.id, decoy.id] {
+                WatchJournalBinding.hold(.dose(payload("Caffeine", generation: 1)), for: journal, in: fixture.folder, sealed: false)
+            }
+
+            try fixture.directory.removeDecoyJournal()
+            #expect(WatchJournalBinding.heldFiles(for: decoy.id, in: fixture.folder).isEmpty)
+            #expect(WatchJournalBinding.heldFiles(for: owner.id, in: fixture.folder).count == 1)
+        }
+
         private func stamped(_ message: WatchMessage, _ generation: Int) -> WatchMessage {
             var message = message
             message.journalGeneration = generation

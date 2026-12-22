@@ -242,9 +242,11 @@ extension ByVolumeDosing {
 
     /// Trim a numeric value for display/storage: integer when whole, else one
     /// decimal. Shared by the input field, the presets, and the breadcrumb.
+    /// Every double past 2^53 is whole and `Int(_:)` traps past 2^63, so only
+    /// a value under 1e15 takes the integer form.
     nonisolated static func formatTrimmed(_ value: Double) -> String {
         guard value.isFinite else { return "0" }
-        if value.rounded() == value {
+        if value.rounded() == value, abs(value) < 1e15 {
             return String(Int(value))
         }
         return String(format: "%.1f", value)

@@ -144,11 +144,11 @@ func inventorySupplyLine(for item: InventoryItem, runOut: InventoryMath.RunOut?)
 /// Humanize a days-left figure: `< 14` → days, `< 60` → weeks, else months.
 func inventoryHumanizeDays(_ days: Double) -> String {
     if days < 14 {
-        return String(localized: "~\(Int(days.rounded())) days")
+        return String(localized: "~\(days.roundedForDisplay) days")
     } else if days < 60 {
-        return String(localized: "~\(Int((days / 7).rounded())) weeks")
+        return String(localized: "~\((days / 7).roundedForDisplay) weeks")
     }
-    return String(localized: "~\(Int((days / 30).rounded())) months")
+    return String(localized: "~\((days / 30).roundedForDisplay) months")
 }
 
 // MARK: - Supply bar

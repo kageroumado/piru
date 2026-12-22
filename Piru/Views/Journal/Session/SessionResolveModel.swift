@@ -112,19 +112,23 @@ enum SessionResolveModel {
         }
         return entries.compactMap { entry in
             guard inLibrary(entry.substance) else { return nil }
-            // The effect engine models absorption from the route's profile, which
-            // is the immediate-release one — so an extended-release dose would be
-            // simulated as if it landed all at once, and the whole session's
-            // estimate would inherit that. A dose whose form we decline to model
-            // is left out rather than modeled wrong.
-            guard !entry.namesUnmodeledForm else { return nil }
+            let release = entry.productRelease
+            // Extended-release products with an authored `product_release` schedule (Concerta, Adderall XR,
+            // Metadate CD, Ritalin LA, Mydayis, …) are modeled directly via mass-conserving convolution;
+            // unauthored non-base forms (depot injections, patches) stay omitted.
+            guard !entry.namesUnmodeledForm || release != nil else { return nil }
             // Only a known mass drives the model: no amount, or an mL / IU amount, is no simulated dose.
             guard case let .mass(dose)? = entry.quantity else { return nil }
             return MechanisticSessionModel.DoseInput(
                 name: entry.substance,
+                isomer: entry.isomer,
                 dose: dose,
                 route: entry.route,
                 hours: entry.timestamp.timeIntervalSince(startDate) / 3_600,
+                productName: entry.productName,
+                releaseInputs: MechanisticSessionModel.releaseInputs(from: release, productName: entry.productName),
+                relativeBioavailability: release?.relativeBioavailability ?? 1,
+                mealLagHours: (entry.meal?.fedFraction ?? 0) * 0.9,
             )
         }
     }
@@ -166,6 +170,7 @@ enum SessionResolveModel {
             hasher.combine(entry.releaseForm)
             hasher.combine(entry.productName)
             hasher.combine(entry.mealRaw)
+            hasher.combine(entry.notes)
         }
         hasher.combine(colorSignature)
         hasher.combine(startDate)
@@ -222,10 +227,11 @@ enum SessionResolveModel {
         for (entry, display) in zip(entries, titles) {
             guard seen.insert(display.lowercased()).inserted else { continue }
             let key = SubstanceModelDatabase.normalize(entry.substance)
-            // "Modeled" == what `compute` actually simulates: any substance whose params
-            // resolve (DB-derived or curated-override-only, e.g. PPAP/BPAP), not just those
-            // with a DB pharmacology row.
-            if SubstanceModelDatabase.params(name: entry.substance, pharmacology: pharmacology[key]) != nil {
+            let formSupported = !entry.namesUnmodeledForm || entry.productRelease != nil
+            // "Modeled" == what `computeMechanisticDoses` + `compute` actually simulate:
+            // supported formulation AND resolvable params (DB-derived or curated override).
+            if formSupported,
+               SubstanceModelDatabase.params(name: entry.substance, isomer: entry.isomer, pharmacology: pharmacology[key]) != nil {
                 modeled.append(display)
             } else {
                 ignored.append(display)
@@ -249,8 +255,8 @@ enum SessionResolveModel {
         return result
     }
 
-    /// The session's notes as graph markers. The summary sits at the session start
-    /// and carries no rating, so it is left off the axis — the row list shows it.
+    /// The session's notes as graph markers. The summary is about the whole session
+    /// and has no moment on the axis; ``SessionSummaryCard`` shows it.
     static func noteMarkers(notes: [SessionNote]) -> [NoteMarker] {
         notes
             .filter { $0.kind != .summary }

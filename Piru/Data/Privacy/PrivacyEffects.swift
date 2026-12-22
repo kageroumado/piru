@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import UserNotifications
 import WidgetKit
 
@@ -9,6 +10,10 @@ enum PrivacyEffects {
     /// Wire the effects to the stores. Called once, as the store opens.
     static func install() {
         PrivacyStore.shared.detailsVisibilityChanged = { applyDetailsVisibility() }
+        PrivacyStore.shared.reminderNamesChanged = {
+            guard let container = DoseNotificationManager.modelContainer else { return }
+            DoseNotificationManager.syncMedReminders(in: container.mainContext)
+        }
         PrivacyStore.shared.sealChanged = { applySeal() }
         DecoyEffects.install()
         let lock = AppLockStore.shared
@@ -41,13 +46,21 @@ enum PrivacyEffects {
     /// for. Runs when the choice changes, at every store open and on every
     /// move to the background: SQLite's sidecars are made again unsealed.
     static func applySeal() {
+        Task.detached(name: "Apply journal file protection", priority: .utility) {
+            await applySealNow()
+        }
+    }
+
+    /// Awaited variant used at the end of background sync/backup so SQLite WAL/SHM sidecars
+    /// created during those passes are sealed before suspension.
+    static func applySealNow() async {
         let sealed = PrivacySettings.sealsWhenLocked()
         let container = ProfileDirectory.shared.containerURL
-        Task.detached(name: "Apply journal file protection", priority: .utility) {
+        await Task.detached(name: "Apply journal file protection", priority: .utility) {
             StoreSeal.apply(
                 sealed: sealed, container: container, caches: JournalCacheFile.folder, backup: BackupManager.localBackupURL,
             )
-        }
+        }.value
     }
 
     /// The phone unlocked: a journal that was sealed shut at launch opens
@@ -114,7 +127,11 @@ enum PrivacyEffects {
             // again, in the form the choice asks for.
             if !removed.isEmpty, let container = ProfileDirectory.shared.openedActiveContainer {
                 await SubstanceStore.shared.ensureAllLoaded()
-                await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
+                // A linked profile's store is the sharer's mirror; the owner's
+                // reminders are rolled with every other profile's below.
+                if !ProfileDirectory.shared.showsLinkedProfile {
+                    await DoseNotificationManager.syncMedRemindersIfNeeded(container: container)
+                }
                 await AppLaunch.syncOtherProfilesReminders()
             }
         }

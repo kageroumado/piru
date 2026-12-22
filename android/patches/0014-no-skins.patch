@@ -1,4 +1,4 @@
-Android ships without skins for now: no Skins menu entries, Tools card or piru://skins link, and every screen wears the piru skin; onboarding leaves out the skins step
+Android ships without skins for now: no Skins menu entries, Tools card or piru://skins link, and every screen wears the piru skin
 
 diff --git a/Piru/Data/Services/SkinStore.swift b/Piru/Data/Services/SkinStore.swift
 index eaf56959..8a737479 100644
@@ -69,22 +69,6 @@ index 4923386d..564bb37a 100644
                  actionRow(.settings, title: Text("Settings"), systemImage: "gearshape")
              }
              .padding(.bottom, Spacing.md)
-diff --git a/Piru/Views/Onboarding/OnboardingView.swift b/Piru/Views/Onboarding/OnboardingView.swift
-index ed17b0ec..3a5affd6 100644
---- a/Piru/Views/Onboarding/OnboardingView.swift
-+++ b/Piru/Views/Onboarding/OnboardingView.swift
-@@ -127,7 +127,11 @@ enum OnboardingStep: Int, CaseIterable {
-     }
- 
-     /// This device's flow.
-+    #if os(Android)
-+        static let deviceFlow = flow(healthAvailable: HealthKitBodyMass.shared.isAvailable).filter { $0 != .skins }
-+    #else
-     static let deviceFlow = flow(healthAvailable: HealthKitBodyMass.shared.isAvailable)
-+    #endif
- 
-     /// The step after this one in `flow`, or `nil` at the end.
-     func next(in flow: [OnboardingStep] = deviceFlow) -> OnboardingStep? {
 diff --git a/Piru/Views/Tools/ToolsView.swift b/Piru/Views/Tools/ToolsView.swift
 index 2411f5d1..73921c05 100644
 --- a/Piru/Views/Tools/ToolsView.swift

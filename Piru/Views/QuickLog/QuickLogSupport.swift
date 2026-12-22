@@ -46,8 +46,6 @@ struct DockSheetHost: View {
     /// fit-to-content once doses are staged. ``QuickLogDock`` owns the swaps.
     @State private var detents: Set<PresentationDetent> = QuickLogDockMetrics.emptyDetents
 
-    @State private var pendingCustomPrefill: EntryPrefillPayload?
-
     var body: some View {
         QuickLogDock(
             tray: tray,
@@ -59,33 +57,18 @@ struct DockSheetHost: View {
             detent: $detent,
             detents: $detents,
             onCreateCustom: { showCustomForm = true },
+            onScan: LabelScannerSupport.isAvailable ? { showScanner = true } : nil,
             onCommit: onCommit,
         )
-        .sheet(isPresented: $showCustomForm, onDismiss: onCustomFormDismiss) {
-            CustomSubstanceFormView(initialName: searchText.trimmingCharacters(in: .whitespaces)) { saved in
-                pendingCustomPrefill = EntryPrefillPayload(
-                    substance: saved.name,
-                    route: saved.defaultRoute,
-                    unit: saved.unit,
-                )
-            }
-        }
-        .sheet(isPresented: $showEditSheet) {
-            QuickLogEditSheet()
-        }
-        // The label scanner stacks on the dock (the cover's slot is taken), like
-        // the sheets above — full-screen for the live camera.
-        #if os(iOS)
-        .fullScreenCover(isPresented: $showScanner) {
-            LabelScannerView(
-                onResolved: stageScanned,
-                onSearch: { text in
-                    searchText = text
-                    searchActive = true
-                },
-            )
-        }
-        #endif
+        .modifier(QuickLogNestedSheets(
+            tray: tray,
+            content: content,
+            searchText: $searchText,
+            searchActive: $searchActive,
+            showCustomForm: $showCustomForm,
+            showEditSheet: $showEditSheet,
+            showScanner: $showScanner,
+        ))
         // Navigator sheets launched from quick log (Manage Routines, Edit
         // Routine…) present here, stacked on the dock — the dock occupies
         // the cover's only presentation slot, so they can't present there.
@@ -103,42 +86,6 @@ struct DockSheetHost: View {
         )
         .presentationBackground { Color.clear }
         .interactiveDismissDisabled()
-    }
-
-    /// Stage a scanned label as a complete dose — the strength read off the box
-    /// pre-fills the amount, so it lands like a tapped chip. The scanned brand
-    /// rides along as `productName` (canonical name stays the substance's own),
-    /// exactly as a search hit does.
-    private func stageScanned(_ resolved: ResolvedDrug) {
-        withAnimation(.snappy) {
-            tray.stage(
-                substance: resolved.canonicalName,
-                route: resolved.stagingRoute,
-                amount: resolved.stagingAmount,
-                unit: resolved.stagingUnit,
-                tint: SubstancePalette.tint(for: resolved.canonicalName, tintMap: content.cachedColorLookup),
-                librarySubstance: resolved.substance,
-                productName: resolved.brandName,
-            )
-            searchActive = false
-            searchText = ""
-        }
-    }
-
-    private func onCustomFormDismiss() {
-        guard let prefill = pendingCustomPrefill else { return }
-        pendingCustomPrefill = nil
-        withAnimation(.snappy) {
-            tray.stageDraft(
-                substance: prefill.substance,
-                route: prefill.route,
-                unit: prefill.unit,
-                tint: SubstancePalette.tint(for: prefill.substance, tintMap: content.cachedColorLookup),
-                librarySubstance: SubstanceLibrary.lookup(prefill.substance.lowercased()),
-            )
-            searchActive = false
-            searchText = ""
-        }
     }
 }
 
@@ -221,6 +168,7 @@ struct QuickLogCardList: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
 
     @Query private var quickLogDoses: [QuickLogDose]
     @Query(sort: [SortDescriptor(\FavoriteSubstance.sortOrder), SortDescriptor(\FavoriteSubstance.createdAt, order: .reverse)]) private var favorites: [FavoriteSubstance]
@@ -275,7 +223,10 @@ struct QuickLogCardList: View {
         // Whose journal this log goes into leads the sheet, before anything is
         // staged, once there is more than one profile.
         TrayRecipientRow(model: tray)
-        dailySection()
+        // In a linked profile the section holds their meds to log, and nothing to manage.
+        if !directory.showsLinkedProfile || !content.cachedDailyGroups.isEmpty {
+            dailySection()
+        }
 
         let products = customSubstanceStore.all.filter(\.isCombination)
         let medAmounts = productMedAmounts
@@ -353,7 +304,10 @@ struct QuickLogCardList: View {
                 ForEach(content.cachedDailyGroups) { group in
                     routinePill(group)
                 }
-                manageMedsPill
+                // My Meds is the owner's to manage, in their own journal.
+                if !directory.showsLinkedProfile {
+                    manageMedsPill
+                }
             }
         }
     }
@@ -475,6 +429,7 @@ struct QuickLogCardList: View {
 
     // MARK: - Quick-log list curation
 
+    // A linked journal's curated list is the sharer's, so none of these edits reach it (``JournalEditor``).
     /// The curated row backing a chip, matched by substance + route + measurement.
     private func quickLogDose(for group: SubstanceGroup, chip: DoseChip) -> QuickLogDose? {
         let key = QuickLogDose.makeKey(
@@ -496,12 +451,13 @@ struct QuickLogCardList: View {
     /// Remove a whole substance from the quick-log list — every chip on every
     /// route, in one action, and it stays removed across the history re-seed.
     private func removeCard(_ card: SubstanceCard) {
+        guard !JournalEditor.of().isLinked else { return }
         QuickLogManager.removeFromRecents(identityKey: card.id, context: modelContext)
         content.rebuildCards(quickLogDoses: quickLogDoses, favorites: favorites)
     }
 
     private func removeChip(group: SubstanceGroup, chip: DoseChip) {
-        guard let dose = quickLogDose(for: group, chip: chip) else { return }
+        guard !JournalEditor.of().isLinked, let dose = quickLogDose(for: group, chip: chip) else { return }
         modelContext.delete(dose)
         try? modelContext.save()
         withAnimation(.snappy) { content.rebuildCards(quickLogDoses: quickLogDoses, favorites: favorites) }
@@ -510,7 +466,7 @@ struct QuickLogCardList: View {
     /// Move a chip to the front (or back) of its (substance, route) group by
     /// rewriting its `sortOrder` just past the current min/max.
     private func moveChip(group: SubstanceGroup, chip: DoseChip, toFront: Bool) {
-        guard let dose = quickLogDose(for: group, chip: chip) else { return }
+        guard !JournalEditor.of().isLinked, let dose = quickLogDose(for: group, chip: chip) else { return }
         // Reorder within the same (identity, route) group — a Concerta chip floats
         // past its Concerta siblings, not Ritalin's.
         let siblings = quickLogDoses.filter { $0.identityKey == group.cardKey && $0.route == group.route }

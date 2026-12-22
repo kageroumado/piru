@@ -182,6 +182,10 @@ private struct OutsidePiruSection: View {
             .tint(Theme.accent)
             .disabled(privacy.sealsWhenLocked)
 
+            HideReminderNamesToggle {
+                Label("Hide Names in Reminders", systemImage: "bell.slash")
+            }
+
             #if os(iOS)
                 Toggle(isOn: Binding(
                     get: { privacy.blursAppSwitcher },
@@ -202,7 +206,6 @@ private struct OutsidePiruSection: View {
 // MARK: - Files
 
 private struct FilesSection: View {
-    @State private var backups = BackupManager.shared
     @State private var privacy = PrivacyStore.shared
 
     var body: some View {
@@ -223,12 +226,13 @@ private struct FilesSection: View {
         #endif
         Section {
             NavigationLink {
-                DeviceBackupsView()
+                BackupView()
             } label: {
                 HStack {
-                    Label("Device Backups", systemImage: "externaldrive")
+                    Label("Backup", systemImage: "icloud")
                     Spacer()
-                    DeviceBackupChoiceValue(backups: backups)
+                    BackupRowValue()
+                        .foregroundStyle(Theme.secondaryLabel)
                 }
             }
         } header: {
@@ -257,25 +261,3 @@ private struct FilesSection: View {
         }
     }
 #endif
-
-/// What device backups carry now, as the Device Backups row's value.
-struct DeviceBackupChoiceValue: View {
-    let backups: BackupManager
-
-    var body: some View {
-        Group {
-            if backups.deviceBackupChoice == .nothing {
-                if backups.keepsSettingsInDeviceBackups {
-                    Text("Settings Only")
-                } else {
-                    Text("Nothing Included")
-                }
-            } else if backups.journalExcludedFromDeviceBackups {
-                Text("Journal Left Out")
-            } else {
-                Text("Journal Included")
-            }
-        }
-        .foregroundStyle(Theme.secondaryLabel)
-    }
-}

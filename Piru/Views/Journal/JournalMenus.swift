@@ -102,6 +102,7 @@ struct JournalOptionsMenu: View {
                 // exists once meds do, so before the first med this row is the
                 // only way in from the Journal.
                 actionRow(.myMeds, title: Text("My Meds"), systemImage: "pills")
+                    .ownRecordsOnly()
             }
 
             sectionDivider

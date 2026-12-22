@@ -284,6 +284,13 @@ nonisolated struct GraphicsContext {
         try content(&layer)
     }
 
+    /// A layer filter. Only skins use one, and Android wears no skin, so nothing is drawn through it.
+    struct Filter {
+        static func blur(radius _: CGFloat) -> Filter { Filter() }
+    }
+
+    func addFilter(_: Filter) {}
+
     // MARK: Drawing
 
     func fill(_ path: Path, with shading: Shading, style: FillStyle = FillStyle()) {

@@ -15,6 +15,9 @@ struct DockSearchBar: View {
     @Binding var searchText: String
     let searchActive: Bool
     @FocusState.Binding var searchFocused: Bool
+    /// Box-label scanner grouped inside the search capsule on supported iOS
+    /// devices; `nil` hides the scan button (macOS or unsupported hardware).
+    var onScan: (() -> Void)?
     let onCancel: () -> Void
 
     @Environment(\.colorSchemeContrast) private var contrast
@@ -40,6 +43,16 @@ struct DockSearchBar: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear search")
+                } else if let onScan {
+                    Button(action: onScan) {
+                        Image(systemName: "camera.viewfinder")
+                            .font(.body)
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .frame(minWidth: 30, minHeight: 30)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Scan a label")
                 }
             }
             .padding(.horizontal, 14)
@@ -69,10 +82,14 @@ struct DockSearchBar: View {
         .animation(.snappy, value: searchText.isEmpty)
     }
 
-    /// "Search" is the field's only visible label, and the system placeholder
+    /// Names the scan button beside it while the field is idle, and what the
+    /// field searches once it is in use.
+    ///
+    /// The prompt is the field's only visible label, and the system placeholder
     /// gray is under 2:1 on this fill — so under Increase Contrast it takes the
     /// secondary label color.
     private var prompt: Text {
-        contrast == .increased ? Text("Search").foregroundStyle(Theme.secondaryLabel) : Text("Search")
+        let text = onScan != nil && !searchActive ? Text("Search or scan a box") : Text("Search substances")
+        return contrast == .increased ? text.foregroundStyle(Theme.secondaryLabel) : text
     }
 }

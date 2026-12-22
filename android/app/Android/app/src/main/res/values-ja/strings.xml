@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_shortcut_short">報告</string>
+    <string name="report_shortcut_long">問題を報告する</string>
+    <string name="report_failed">レポートを書き出せませんでした。</string>
+</resources>

@@ -12,6 +12,9 @@ final class FavoriteSubstance {
     /// User-defined position in the Favorites section (lower = first). New
     /// favorites append at the end; reorder via the quick-log Edit sheet.
     var sortOrder: Int = 0
+    /// Which life of this record's key it is, counted by sync: it rises when the record is made again
+    /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).
+    var syncGeneration: Int = 0
 
     /// The PSID identity this favorite pins, so it matches the recents card of
     /// the same form — a Concerta favorite (Methylphenidate·XR) highlights the

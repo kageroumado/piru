@@ -323,6 +323,12 @@ extension View {
             self
         #endif
     }
+
+    /// A column no wider than `maxWidth`, centered in the space around it.
+    func readableColumn(maxWidth: CGFloat, alignment: Alignment = .center) -> some View {
+        frame(maxWidth: maxWidth, alignment: alignment)
+            .frame(maxWidth: .infinity)
+    }
 }
 
 // MARK: - Appearance of presented sheets

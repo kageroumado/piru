@@ -1,8 +1,11 @@
 import SwiftUI
 
 /// The active profile's avatar at the leading edge of every tab root once a
-/// second profile exists. Its menu lists everyone, the active one
-/// checked, then Manage Profiles.
+/// second profile exists or someone shares their journal with the owner. Its
+/// menu lists the profiles, the active one checked, the people whose journals
+/// are shared with the owner among them; then Manage Profiles. On Android, which
+/// keeps one journal, the shared journals follow the profiles, each opening on a
+/// tap.
 struct ProfileMenuButton: View {
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
@@ -11,7 +14,7 @@ struct ProfileMenuButton: View {
         let active = directory.activeProfile
         Menu {
             Picker(selection: selection) {
-                ForEach(directory.profiles) { profile in
+                ForEach(choices) { profile in
                     Label {
                         Text(verbatim: profile.name)
                     } icon: {
@@ -23,18 +26,50 @@ struct ProfileMenuButton: View {
                 Text("Profiles")
             }
             .pickerStyle(.inline)
-            Section {
-                Button("Manage Profiles…") {
-                    guard navigator.sheetStack.isEmpty else { return }
-                    navigator.present(.profiles)
+            #if os(Android)
+                let shared = directory.linkedMirrors
+                if !shared.isEmpty {
+                    Section {
+                        ForEach(shared) { sharer in
+                            Button {
+                                guard navigator.sheetStack.isEmpty else { return }
+                                navigator.present(.linkedJournal(sharer: sharer.id))
+                            } label: {
+                                Label {
+                                    Text("\(sharer.name)'s Journal")
+                                } icon: {
+                                    ProfileAvatarImage.image(for: sharer)
+                                }
+                            }
+                        }
+                    } header: {
+                        Text("Shared with You")
+                    }
                 }
-            }
+            #else
+                Section {
+                    Button("Manage Profiles…") {
+                        guard navigator.sheetStack.isEmpty else { return }
+                        navigator.present(.profiles)
+                    }
+                }
+            #endif
         } label: {
             ProfileGlassAvatar(profile: active)
         }
         .menuOrder(.fixed)
         .accessibilityLabel(Text("Profile: \(active.name)"))
         .accessibilityInputLabels([Text(verbatim: active.name), Text("Profile")])
+    }
+
+    /// The profiles the picker switches between: the owner's own, then, except on Android, the
+    /// linked profiles (``ProfileDirectory/switchableLinkedProfiles``).
+    private var choices: [PiruProfile] {
+        #if os(Android)
+            directory.profiles
+        #else
+            directory.profiles + directory.switchableLinkedProfiles
+        #endif
     }
 
     private var selection: Binding<UUID> {
@@ -49,7 +84,8 @@ struct ProfileMenuButton: View {
 /// apart from the screen's trailing controls.
 struct ProfileToolbarItem: ToolbarContent {
     var body: some ToolbarContent {
-        if ProfileDirectory.shared.hasMultipleProfiles {
+        let directory = ProfileDirectory.shared
+        if directory.hasMultipleProfiles || !directory.switchableLinkedProfiles.isEmpty {
             #if os(macOS)
                 // The avatar draws its own glass (``ProfileGlassAvatar``), so the
                 // toolbar's shared capsule stays off.

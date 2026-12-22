@@ -306,7 +306,7 @@ nonisolated enum PDFReportGenerator {
             let pct = Int((clinical.holidays.fractionUsed * 100).rounded())
             stats.append("\(pct)% days used")
             if let mme = clinical.opioidPeakDayMME {
-                stats.append("\(Int(mme.rounded())) peak MME/day")
+                stats.append("\(mme.roundedForDisplay) peak MME/day")
             }
             if let de = clinical.benzoDiazepamPerDay {
                 stats.append(String(format: "%.1f mg DE/day", de))

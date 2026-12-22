@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-10.3 → `Piru/Data/piru-substances.sqlite` (22,061,056 bytes, sha256 `aaab5b036ba03c6809af0678127775cc8124f2c0c7b4f3c356f71f65a55cf4c0`)
+Built 2026-12-17.0 → `Piru/Data/piru-substances.sqlite` (22,093,824 bytes, sha256 `a8541ff9e54ac81749999cef6943b7c772002179398f26d8a5533816771f4d0d`)
 
 ## Row counts
 
@@ -24,7 +24,7 @@ Built 2026-12-10.3 → `Piru/Data/piru-substances.sqlite` (22,061,056 bytes, sha
 | subjective_effect_concept_aliases | 1,178 |
 | tolerance | 0 |
 | diazepam_equivalents | 32 |
-| bindings | 1,470 |
+| bindings | 1,471 |
 | functional_assays | 178 |
 | biased_agonism | 23 |
 | receptor_oligomers | 8 |
@@ -43,17 +43,17 @@ Built 2026-12-10.3 → `Piru/Data/piru-substances.sqlite` (22,061,056 bytes, sha
 | molecule_shapes | 976 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
-| substance_flags | 13 |
+| substance_flags | 14 |
 | regional_names | 6 |
-| localized_names | 4,761 |
+| localized_names | 5,030 |
 | opioid_mme | 11 |
 | interaction_rules | 96 |
 | substance_interaction_classes | 227 |
 | category_interaction_classes | 29 |
 | category_mechanisms | 92 |
 | category_mechanism_bindings | 2 |
-| model_overrides | 17 |
-| model_alias | 18 |
+| model_overrides | 19 |
+| model_alias | 24 |
 | tolerance_modulation | 0 |
 | enzyme_modulators | 12 |
 | combination_metabolites | 2 |
@@ -155,7 +155,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
 | piru-curated | 150 | 457 | 673 | 2,334 |
-| peer-review-primary | 0 | 1,001 | 0 | 1,580 |
+| peer-review-primary | 0 | 1,002 | 0 | 1,580 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |
 | psychonautwiki | 376 | 0 | 63 | 316 |

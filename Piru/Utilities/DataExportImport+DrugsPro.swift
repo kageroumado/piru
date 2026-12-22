@@ -65,7 +65,7 @@ nonisolated struct DrugsProSubstance: Decodable {
     var doseMult: Double?
     /// Minutes after the experience's zero point. It runs past midnight
     /// (`timeHHMM` "02:23" at 719 minutes after "14:24"), so it is what says
-    /// which day a dose fell on.
+    /// which day a dose fell on. Held to ``maximumMinutesAhead`` either way.
     var minutesAhead: Int
     /// Local wall-clock time, `HH:mm`.
     var timeHHMM: String?
@@ -88,17 +88,27 @@ nonisolated struct DrugsProSubstance: Decodable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         name = try c.decode(String.self, forKey: .name)
         doseMult = Self.lenientNumber(c, .doseMult)
-        minutesAhead = try c.decodeIfPresent(Int.self, forKey: .minutesAhead) ?? 0
+        let ahead = try c.decodeIfPresent(Int.self, forKey: .minutesAhead) ?? 0
+        minutesAhead = min(max(ahead, -Self.maximumMinutesAhead), Self.maximumMinutesAhead)
         timeHHMM = try c.decodeIfPresent(String.self, forKey: .timeHHMM)
         roaName = try c.decodeIfPresent(String.self, forKey: .roaName)
         tag = try c.decodeIfPresent(String.self, forKey: .tag) ?? ""
         goal = try c.decodeIfPresent(String.self, forKey: .goal) ?? ""
     }
 
-    /// A number, or one written as a string; anything else reads as no number.
+    /// The furthest a dose may sit from its experience's zero point: a year of
+    /// minutes, past any experience, and far inside what the clock and day
+    /// arithmetic in ``DataExportImport/importDrugsPro(data:context:)`` can
+    /// add without overflowing.
+    static let maximumMinutesAhead = 525_600
+
+    /// A number, or a finite one written as a string; anything else reads as
+    /// no number. `Double("inf")` parses, and an infinite amount is one no
+    /// later export can encode.
     private static func lenientNumber(_ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) -> Double? {
         if let number = try? c.decodeIfPresent(Double.self, forKey: key) { return number }
-        return (try? c.decodeIfPresent(String.self, forKey: key)).flatMap { $0.flatMap { Double($0) } }
+        let spelled = (try? c.decodeIfPresent(String.self, forKey: key)).flatMap { $0.flatMap { Double($0) } }
+        return spelled.flatMap { $0.isFinite ? $0 : nil }
     }
 }
 
@@ -182,8 +192,11 @@ extension DataExportImport {
                 // `timeHHMM` by a minute.
                 let dayOffset = Int((Double(elapsed - clock) / 1440).rounded())
                 guard let doseDay = calendar.date(byAdding: .day, value: dayOffset, to: day),
-                      let timestamp = calendar.date(bySettingHour: clock / 60, minute: clock % 60, second: 0, of: doseDay)
+                      let wallClock = calendar.date(bySettingHour: clock / 60, minute: clock % 60, second: 0, of: doseDay)
                 else { continue }
+                // Held where a file's millisecond timestamps are: `Calendar`
+                // takes a year tens of thousands past that range.
+                let timestamp = Date(ms: wallClock.msSince1970)
 
                 let row = ledger.take(day: doseDay, name: substance.name, amount: substance.doseMult)
                 let routeName = row?.roa ?? substance.roaName

@@ -56,8 +56,7 @@ final class AppNavigator {
     @ObservationIgnored
     private let storage: UserDefaults
 
-    @ObservationIgnored
-    private static let selectedTabKey = "AppNavigator.selectedTab"
+    nonisolated static let selectedTabKey = "AppNavigator.selectedTab"
 
     /// The user's tab bar — what a "land me here" request resolves against.
     @ObservationIgnored
@@ -114,6 +113,7 @@ final class AppNavigator {
     /// actions. `home` is the tab the route belongs to; where it actually
     /// lands depends on the user's bar (`TabRouting`).
     func open(_ route: PushRoute, home: AppTab) {
+        guard opens(route) else { return }
         switch TabRouting.target(for: route, home: home, visible: layout.layout.visible) {
         case let .pinned(tab):
             selectedTab = tab
@@ -133,6 +133,7 @@ final class AppNavigator {
     /// sheet is on top (`SheetRoute.supportsPushNavigation`), the route goes
     /// to *that sheet's* path — the visible stack — not the tab behind it.
     func push(_ route: PushRoute, in tab: TabID? = nil) {
+        guard opens(route) else { return }
         if tab == nil, let top = sheetStack.last, top.supportsPushNavigation {
             sheetPaths[sheetStack.count - 1, default: []].append(route)
             return
@@ -141,10 +142,17 @@ final class AppNavigator {
         paths[target, default: []].append(route)
     }
 
+    /// Whether `route` may open with the profile on screen: a linked profile opens nothing of the
+    /// owner's own records (``PushRoute/keepsOwnRecords``).
+    private func opens(_ route: PushRoute) -> Bool {
+        !(route.keepsOwnRecords && ProfileScope.linkedProfile != nil)
+    }
+
     /// Opens a route from a tab's root list: beside the list in a split tab, pushed otherwise.
     /// When the record beside the list is being edited, it waits for ``resolvePendingRecordChange(discard:)``.
     func openRecord(_ route: PushRoute, besideList: Bool) {
         guard besideList else { return push(route) }
+        guard opens(route) else { return }
         guard !isEditingRecord(in: selectedTab) else {
             pendingRecordChange = PendingRecordChange(tab: selectedTab, opening: route)
             return
@@ -203,7 +211,7 @@ final class AppNavigator {
 
     /// Cuts every tab's and every sheet's path at its first route naming a
     /// journal row (``PushRoute/namesJournalRow``), for a wipe or a restore
-    /// that replaces the journal: the screens before it, Data & Backup
+    /// that replaces the journal: the screens before it, Devices & Backup
     /// included, stay where they are.
     func closeJournalRecords() {
         for (tab, path) in paths {
@@ -216,6 +224,32 @@ final class AppNavigator {
                 sheetPaths[depth] = Array(path[..<first])
             }
         }
+    }
+
+    /// Closes every screen showing one of `ids`, for records another device deleted: each path is
+    /// cut at its first route opening one, and the sheet stack at its first sheet showing one, with
+    /// everything over it. Also dismisses `.sessionDetail` when `currentSessionID` was deleted,
+    /// and clears deleted records from `recordsBeingEdited`.
+    func closeJournalRecords(naming ids: Set<UUID>, currentSessionID: UUID? = nil) {
+        if let depth = sheetStack.firstIndex(where: { sheet in
+            if !sheet.journalRecordIDs.isDisjoint(with: ids) { return true }
+            if sheet == .sessionDetail, let currentSessionID, ids.contains(currentSessionID) { return true }
+            return false
+        }) {
+            truncateSheetStack(to: depth)
+        }
+        let names = { (route: PushRoute) in route.journalRecordID.map(ids.contains) ?? false }
+        for (tab, path) in paths {
+            if let first = path.firstIndex(where: names) {
+                paths[tab] = Array(path[..<first])
+            }
+        }
+        for (depth, path) in sheetPaths {
+            if let first = path.firstIndex(where: names) {
+                sheetPaths[depth] = Array(path[..<first])
+            }
+        }
+        recordsBeingEdited = recordsBeingEdited.filter { key, _ in !ids.contains(key) }
     }
 
     /// Whether the record open beside a tab's list has an edit in progress.
@@ -282,6 +316,29 @@ final class AppNavigator {
     ///
     /// Quick log presents only at the root: see ``presentAtRoot(_:)``.
     func present(_ sheet: SheetRoute, replacingTop: Bool = false) {
+        switch sheet {
+        case .syncJoin, .syncAddDevice, .syncAccountMerge:
+            // Never open sync sheets inside the Decoy journal or a secondary profile.
+            guard ProfileDirectory.shared.showsSyncedOwnerJournal else { return }
+        case .dailyDoseLog, .dailyDoseSettings, .inventoryItemForm, .inventoryItemEdit, .spreadsheetImport,
+             .psyLogImport, .profileRestoreChoices, .checkInSchedule, .addPeople, .shareSession,
+             .personalizeSubstance:
+            // Meds, inventory, imports, check-ins, a session's people and personalized substances
+            // are the owner's own journals' to keep: a linked profile mirrors someone else's.
+            guard ProfileScope.linkedProfile == nil else { return }
+        case .pairing, .shareInbox:
+            // Pairing and an arriving code act as the owner: they open over the owner's journal,
+            // once a linked profile on screen has left for it.
+            if let leaving = ProfileSwitcher.leaveLinkedProfile() {
+                Task(name: "Present as the owner") {
+                    await leaving.value
+                    present(sheet, replacingTop: replacingTop)
+                }
+                return
+            }
+        default:
+            break
+        }
         if sheet.presentsAsFullScreenCover {
             presentAtRoot(sheet)
         } else if replacingTop, !sheetStack.isEmpty {

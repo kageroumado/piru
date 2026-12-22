@@ -49,6 +49,17 @@ final class ProfileDirectory {
     /// (``reopenAfterUnlock()``), so the root rebuilds on it.
     private(set) var storeEpoch = 0
     private(set) var activeProfileID: UUID
+    /// Whether a linked profile is the one on screen (``activeLinkedPerson``), as a value of
+    /// its own: a view that only hides what a linked profile has no part in reads this, and is
+    /// left alone when a person's name or photo changes.
+    private(set) var showsLinkedProfile = false
+    /// Which rows of the journal on screen this device may change (``JournalEditor``), held in
+    /// memory as a value of its own. A row asks it in its body: ``JournalEditor/of(_:)`` reads
+    /// the profile registry's files on every call, which a scrolling list cannot afford.
+    private(set) var shownJournalEditor = JournalEditor.everything
+    /// Moves when the people who share their journal with the owner change
+    /// (``SyncLinkedSharers``, kept in UserDefaults): what lists them reads it to redraw.
+    private(set) var linkedSharersRevision = 0
 
     /// Every profile of the journal that is showing, its owner first.
     var profiles: [PiruProfile] {
@@ -57,8 +68,9 @@ final class ProfileDirectory {
 
     /// People on other devices this one has paired with, in the journal that
     /// is showing. Their profiles hold what they share and draw like anyone's
-    /// on a shared session, but they are no journal here: the switcher, quick
-    /// log and inventory list ``profiles``.
+    /// on a shared session. One who shares their journal with the owner opens
+    /// as a linked profile (``linkedMirrors``, ``activeLinkedPerson``); the
+    /// rest are no journal here.
     var people: [PiruPerson] {
         let shown = profiles.first?.lens ?? .real
         return pairedPeople.filter { $0.profile.lens == shown }
@@ -68,6 +80,11 @@ final class ProfileDirectory {
     private(set) var openedActiveContainer: ModelContainer?
 
     @ObservationIgnored private var openContainers: [OpenKey: ModelContainer] = [:]
+    /// The photos written ahead of the profile that will name them: one picked in an editor that
+    /// has yet to save, a backup's while its profiles are restored one by one. The sweep keeps
+    /// each until a profile or person names it, so a registry write in between (a paired
+    /// person's card arriving under an open editor) leaves the file in place.
+    @ObservationIgnored private var heldPhotos: Set<String> = []
     @ObservationIgnored private let directory: URL
 
     /// The folder holding `profiles.json`, every store and the photos.
@@ -77,6 +94,9 @@ final class ProfileDirectory {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let identities: ShareIdentityStore
     @ObservationIgnored private let opener: (PiruProfile, URL) -> ModelContainer
+    /// What ``removePerson(id:)`` asks of sync while the person is still
+    /// paired (``SyncPeopleModel/unpair(_:)``).
+    @ObservationIgnored private let unpairing: @MainActor (UUID) async throws -> Void
     /// Whether the registry and the stores can be read yet. While they can't,
     /// the directory lists the owner alone and opens no store.
     @ObservationIgnored let protectedData: ProtectedData
@@ -95,7 +115,8 @@ final class ProfileDirectory {
 
     /// `opener` opens a profile's store for writing; the default runs the
     /// owner's recovery first and publishes an open failure the way launch
-    /// always has. Tests pass a directory and defaults of their own, and a
+    /// always has. `unpairing` runs before a person is removed, and a throw
+    /// keeps the person; the default is sync's. Tests pass a directory and defaults of their own, and a
     /// `protectedData` they can hold locked.
     init(
         directory: URL = ProfileRegistry.containerURL,
@@ -103,6 +124,7 @@ final class ProfileDirectory {
         identities: ShareIdentityStore = .shared,
         protectedData: ProtectedData = .shared,
         opener: ((PiruProfile, URL) -> ModelContainer)? = nil,
+        unpairing: (@MainActor (UUID) async throws -> Void)? = nil,
     ) {
         self.directory = directory
         self.defaults = defaults
@@ -111,6 +133,7 @@ final class ProfileDirectory {
         self.identities = identities
         self.protectedData = protectedData
         self.opener = opener ?? Self.openStore
+        self.unpairing = unpairing ?? { try await SyncPeopleModel.shared.unpair($0) }
         let standIn = PiruProfile.defaultOwner(name: ProfileRegistry.defaultOwnerName)
         registry = [standIn]
         pairedPeople = []
@@ -126,10 +149,13 @@ final class ProfileDirectory {
         guard !registryLoaded, protectedData.isAvailable else { return }
         Self.migrateLegacyOwner(in: directory, defaults: defaults, identities: identities)
         Self.moveDeviceOnlyEntries(in: directory, defaults: defaults)
+        Self.deleteSetAsideStores(in: directory)
         registry = ProfileRegistry.loadAll(from: directory)
         pairedPeople = PeopleRegistry.load(from: directory)
         lens = PrivacySettings.lens(defaults: defaults)
         activeProfileID = ProfileRegistry.activeProfileID(defaults: defaults, directory: directory)
+        showsLinkedProfile = false
+        shownJournalEditor = .everything
         registryLoaded = true
     }
 
@@ -173,10 +199,57 @@ final class ProfileDirectory {
         ProfileRegistry.moveDeviceOnlyActiveProfile(defaults: defaults, directory: directory)
     }
 
+    /// Deletes the stores of deleted profiles and unpaired people that a
+    /// build which moved them aside left in the folder
+    /// (`<store>.profiledelete-<time>`), with the external-storage folder each
+    /// left under its old name while no store of that name is back. They are
+    /// told by that name alone, never by which stores the registry lists: a
+    /// registry that failed to decode reads as the owner alone.
+    private static func deleteSetAsideStores(in directory: URL) {
+        let marker = ".profiledelete-"
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        let stores = Set(names.compactMap { name -> String? in
+            guard let range = name.range(of: ".store\(marker)") else { return nil }
+            return String(name[..<range.lowerBound]) + ".store"
+        })
+        let orphanedSupport = Set(stores.filter { !names.contains($0) }.map(externalStorageFolder(ofStore:)))
+        deleteFiles(in: directory) { $0.contains(".store\(marker)") || orphanedSupport.contains($0) }
+    }
+
+    /// The folder SwiftData keeps a store's `.externalStorage` values in, beside
+    /// the store: `.<name>_SUPPORT` for `<name>.store`.
+    nonisolated static func externalStorageFolder(ofStore storeName: String) -> String {
+        let stem = storeName.hasSuffix(".store") ? String(storeName.dropLast(".store".count)) : storeName
+        return ".\(stem)_SUPPORT"
+    }
+
+    /// Delete every file in `directory` whose name `matches`.
+    private static func deleteFiles(in directory: URL, where matches: (String) -> Bool) {
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [] where matches(name) {
+            do {
+                try FileManager.default.removeItem(at: directory.appendingPathComponent(name))
+            } catch {
+                Logger.storeRecovery.error("\(name, privacy: .public) not deleted: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
     // MARK: - Reading
 
+    /// The profile on screen: a journal of this device's, or the linked
+    /// profile while one shows (``activeLinkedPerson``).
     var activeProfile: PiruProfile {
-        profiles.first { $0.id == activeProfileID } ?? owner
+        profiles.first { $0.id == activeProfileID } ?? activeLinkedPerson?.profile ?? owner
+    }
+
+    /// The paired person whose journal shows as the active profile: a linked
+    /// profile, opened with ``activate(_:)`` from ``linkedMirrors``. The
+    /// choice lives in this process alone, so a launch, the widgets, the
+    /// watch and the extensions keep the journal `profiles.json` names.
+    /// `nil` while a journal of this device's shows.
+    var activeLinkedPerson: PiruPerson? {
+        guard !profiles.contains(where: { $0.id == activeProfileID }) else { return nil }
+        return people.first { $0.id == activeProfileID }
     }
 
     /// Whose device this is, in the journal that is showing: the owner, or
@@ -249,6 +322,8 @@ final class ProfileDirectory {
         // launch opens.
         if openedActiveContainer == nil {
             activeProfileID = ProfileRegistry.activeProfileID(defaults: defaults, directory: directory)
+            showsLinkedProfile = false
+            shownJournalEditor = .everything
         }
     }
 
@@ -324,28 +399,26 @@ final class ProfileDirectory {
         decoyProfile.map(writableContainer(for:))
     }
 
-    /// Remove the decoy journal and everything in its lens, deleting the
-    /// store files outright: unlike a deleted profile's, they hold nothing
-    /// worth setting aside. The user's own journal must be showing.
-    func removeDecoyJournal() throws {
+    /// Remove the decoy journal and everything in its lens, with their
+    /// stores. The user's own journal must be showing.
+    /// Returns the ids of the journals it deleted.
+    @discardableResult
+    func removeDecoyJournal() throws -> [UUID] {
         precondition(lens == .real, "Show the real journal before removing the decoy")
         let decoys = registry.filter(\.isDecoy) + pairedPeople.map(\.profile).filter(\.isDecoy)
-        for profile in decoys {
-            for writable in [true, false] {
-                openContainers.removeValue(forKey: OpenKey(id: profile.id, writable: writable))
-            }
-        }
         let people = pairedPeople.filter { !$0.profile.isDecoy }
         try PeopleRegistry.save(people, to: directory)
         pairedPeople = people
         try save(registry.filter { !$0.isDecoy })
-        for profile in decoys {
-            let store = storeURL(for: profile)
-            for name in (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
-                where name.hasPrefix(store.lastPathComponent) {
-                try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
+        decoys.forEach(deleteJournal(of:))
+        #if os(iOS)
+            // The watch logs into the decoy's own profile while the decoy
+            // shows: the first of them, as ``decoyProfile`` is.
+            if let decoy = decoys.first {
+                WatchJournalBinding.forget(decoy.id, in: directory, defaults: defaults)
             }
-        }
+        #endif
+        return decoys.map(\.id)
     }
 
     // MARK: - Opening stores
@@ -489,19 +562,31 @@ final class ProfileDirectory {
     /// `nil` when `id` is already active or unknown, or the files can't be read
     /// yet. Binding the singletons and running the store's passes is
     /// ``ProfileSwitcher``'s.
+    ///
+    /// `id` is a journal of this device's, recorded in `profiles.json`, or a
+    /// linked profile (one of ``linkedMirrors``), which is recorded in this
+    /// process alone (``ProfileScope/linkedProfile``): `profiles.json` keeps
+    /// the journal it named.
     func activate(_ id: UUID) -> ModelContainer? {
         guard protectedData.isAvailable else { return nil }
         loadRegistryIfReadable()
         let id = canonical(id)
-        guard id != activeProfileID, let profile = profiles.first(where: { $0.id == id }) else { return nil }
+        guard id != activeProfileID else { return nil }
+        let linked = switchableLinkedProfiles.first { $0.id == id }
+        guard let profile = profiles.first(where: { $0.id == id }) ?? linked else { return nil }
         if let previous = openedActiveContainer {
             try? previous.mainContext.save()
             openContainers[OpenKey(id: activeProfileID, writable: true)] = previous
         }
         let container = writableContainer(for: profile)
-        ProfileRegistry.setActiveProfileID(id, defaults: defaults, directory: directory)
+        if linked == nil {
+            ProfileRegistry.setActiveProfileID(id, defaults: defaults, directory: directory)
+        }
+        ProfileScope.linkedProfile = linked
         openedActiveContainer = container
         activeProfileID = id
+        showsLinkedProfile = linked != nil
+        refreshShownJournalEditor()
         return container
     }
 
@@ -532,27 +617,39 @@ final class ProfileDirectory {
         updated.role = registry[index].role
         guard !updated.name.isEmpty else { throw DirectoryError.emptyName }
         var next = registry
+        let previous = next[index]
         next[index] = updated
         try save(next)
+        ownerCardChanged(from: previous, to: updated)
     }
 
-    /// Remove a person and set their journal aside. The store file is moved to
-    /// `<file>.profiledelete-<time>`, an intentional sidecar that recovery
-    /// never brings back, so the bytes stay on the device without ever
-    /// reappearing as a profile. The active profile must be switched away
-    /// from first.
+    /// Remove a person and delete their journal. The active profile must be
+    /// switched away from first.
     func deleteProfile(id: UUID) throws {
         guard let profile = profiles.first(where: { $0.id == canonical(id) }) else { throw DirectoryError.unknownProfile }
         guard profile.id != owner.id else { throw DirectoryError.ownerCannotBeDeleted }
         precondition(id != activeProfileID, "Switch away from a profile before deleting it")
-        for writable in [true, false] {
-            if let container = openContainers.removeValue(forKey: OpenKey(id: id, writable: writable)) {
-                try? container.mainContext.save()
-            }
-        }
         try save(registry.filter { $0.id != id })
-        StoreRecovery.backUpStore(at: storeURL(for: profile), reason: StoreRecovery.profileDeleteReason)
-        Logger.storeRecovery.notice("Deleted a profile; its store was set aside")
+        deleteJournal(of: profile)
+        Logger.storeRecovery.notice("Deleted a profile")
+    }
+
+    /// Let go of `profile`'s store and delete what this device keeps for its
+    /// journal: the store and whatever sits beside it under its name, its
+    /// `-wal` and `-shm` among them, the folder its external-storage values
+    /// are kept in, and the keys kept under its id. A journal the user
+    /// deleted is never moved aside: nothing lists such a copy, so nothing
+    /// would ever remove it.
+    private func deleteJournal(of profile: PiruProfile) {
+        for writable in [true, false] {
+            openContainers.removeValue(forKey: OpenKey(id: profile.id, writable: writable))
+        }
+        let store = storeURL(for: profile).lastPathComponent
+        let support = Self.externalStorageFolder(ofStore: store)
+        Self.deleteFiles(in: directory) { $0.hasPrefix(store) || $0 == support }
+        for domain in [defaults, UserDefaults.standard] {
+            ProfileScope.removeKeys(for: profile.id, from: domain)
+        }
     }
 
     /// Put a backup's profile in place as `id`. An existing profile with that
@@ -577,8 +674,26 @@ final class ProfileDirectory {
 
     // MARK: - People
 
+    /// Whether `name` reads as a name someone added already shows under, theirs or the one
+    /// given them here. A second person is added only under a name this is false for, and a
+    /// person's card renames them only to one (`besides` is that person).
+    func isPersonNameTaken(_ name: String, besides person: UUID? = nil) -> Bool {
+        people.contains {
+            $0.id != person
+                && (PairingCode.namesLookAlike($0.profile.name, name) || PairingCode.namesLookAlike($0.theirName, name))
+        }
+    }
+
+    /// Whether `name` reads as the name of a profile kept on this device, the owner's included,
+    /// whatever journal shows. A card never renames a person to one: the switcher lists them
+    /// beside those profiles, and two entries that read alike would let one pass for the other.
+    func isLocalProfileName(_ name: String) -> Bool {
+        registry.contains { PairingCode.namesLookAlike($0.name, name) }
+    }
+
     /// Pair with someone, or take a newer name and avatar for someone already
-    /// paired. A person keeps the color this device gave them.
+    /// paired. A person keeps the color this device gave them, and the name
+    /// the user gave them here (``PiruPerson/localName``).
     ///
     /// A paired person's key changes only with `replacingKey`: anyone can make
     /// a code or a share that claims someone's person id, so a new key for a
@@ -587,18 +702,22 @@ final class ProfileDirectory {
     /// `pairedAs` is the local profile known to hold the key they have for
     /// this phone; `nil` keeps the one already recorded, or for someone new,
     /// takes the active profile, whose code is the one shown back to them.
+    ///
+    /// `localName` shows them under a name of the user's on this device from this save on
+    /// (``PiruPerson/localName``); `nil` leaves the name they show under as it is.
     @discardableResult
     func savePerson(
         personID: UUID, name: String, avatar: ProfileAvatar, publicKey: Data, pairedAs: UUID? = nil,
-        replacingKey: Bool = false,
+        replacingKey: Bool = false, localName: String? = nil,
     ) throws -> PiruPerson {
         let trimmed = PairingCode.cleanName(name)
         guard !trimmed.isEmpty else { throw DirectoryError.emptyName }
         guard personID != PiruProfile.legacyOwnerID, !registry.contains(where: { $0.id == personID }) else {
             throw DirectoryError.unknownProfile
         }
+        let shownAs = localName.map(PairingCode.cleanName).flatMap { $0.isEmpty ? nil : $0 }
         var next = pairedPeople
-        let person: PiruPerson
+        var person: PiruPerson
         if let index = next.firstIndex(where: { $0.id == personID }) {
             // Paired in the other journal: no person here.
             guard next[index].profile.lens == owner.lens else { throw DirectoryError.unknownProfile }
@@ -606,12 +725,14 @@ final class ProfileDirectory {
                 throw SessionSharingError.keyChanged(name: next[index].profile.name)
             }
             var updated = next[index]
-            updated.profile.name = trimmed
-            updated.profile.avatar = PairingCode.cleanAvatar(avatar, name: trimmed)
+            updated.take(theirName: trimmed)
+            // The photo comes only with the person's card (``take(_:photo:from:key:)``).
+            updated.profile.avatar = PairingCode.cleanAvatar(avatar, name: trimmed).withPhoto(updated.profile.avatar.photo)
             person = PiruPerson(
-                profile: updated.profile, publicKey: publicKey, pairedAt: updated.pairedAt,
+                profile: updated.profile, ownName: updated.ownName, publicKey: publicKey, pairedAt: updated.pairedAt,
                 pairedAs: pairedAs ?? updated.pairedAs,
             )
+            if let shownAs { person.setLocalName(shownAs) }
             next[index] = person
         } else {
             var paired = PiruPerson.new(
@@ -623,40 +744,133 @@ final class ProfileDirectory {
             )
             // A person belongs to the journal they were paired in.
             paired.profile.role = owner.role
-            paired.pairedAs = pairedAs ?? activeProfileID
+            paired.pairedAs = pairedAs ?? (activeLinkedPerson == nil ? activeProfileID : owner.id)
+            if let shownAs { paired.setLocalName(shownAs) }
             person = paired
             next.append(person)
         }
         try PeopleRegistry.save(next, to: directory)
         pairedPeople = next
+        refreshLinkedScope()
         return person
     }
 
-    /// Unpair someone and set aside what they shared, the way a deleted
-    /// profile's store is set aside.
-    func removePerson(id: UUID) throws {
-        guard let person = person(id: id) else { throw DirectoryError.unknownProfile }
-        for writable in [true, false] {
-            if let container = openContainers.removeValue(forKey: OpenKey(id: id, writable: writable)) {
-                try? container.mainContext.save()
-            }
+    func linkedSharersChanged() {
+        linkedSharersRevision &+= 1
+        refreshShownJournalEditor()
+    }
+
+    /// Brings ``shownJournalEditor`` in line with the profile on screen and the sharers on record.
+    private func refreshShownJournalEditor() {
+        let next = SyncLinkedSharers.me(for: activeProfileID).map(JournalEditor.authoredBy)
+            ?? (showsLinkedProfile ? .nothing : .everything)
+        if next != shownJournalEditor { shownJournalEditor = next }
+    }
+
+    /// Keeps ``ProfileScope/linkedProfile`` in step with the linked profile on screen after its
+    /// person record changed: notification titles and anything else that names it read it there.
+    private func refreshLinkedScope() {
+        guard let linked = activeLinkedPerson, ProfileScope.linkedProfile?.id == linked.id else { return }
+        ProfileScope.linkedProfile = linked.profile
+    }
+
+    /// Shows `id` under `name` on this device, whatever they call themselves;
+    /// `nil` or an empty name shows them under their own again.
+    func setLocalName(_ name: String?, forPerson id: UUID) throws {
+        guard let index = pairedPeople.firstIndex(where: { $0.id == id }), person(id: id) != nil else {
+            throw DirectoryError.unknownProfile
         }
+        let cleaned = name.map(PairingCode.cleanName) ?? ""
+        var next = pairedPeople
+        next[index].setLocalName(cleaned.isEmpty ? nil : cleaned)
+        guard next[index] != pairedPeople[index] else { return }
+        try PeopleRegistry.save(next, to: directory)
+        pairedPeople = next
+        refreshLinkedScope()
+    }
+
+    /// Names person `id` `name` on this device; emptied, they show under their own name. Saves
+    /// nothing when the name shown would read as someone else's here: a name like another
+    /// person's, or none while their own name is like another person's. `true` when it saved.
+    @discardableResult
+    func renamePerson(id: UUID, to name: String) -> Bool {
+        guard let person = person(id: id) else { return false }
+        let cleaned = PairingCode.cleanName(name)
+        guard !isPersonNameTaken(cleaned.isEmpty ? person.theirName : cleaned, besides: id) else { return false }
+        do {
+            try setLocalName(cleaned.isEmpty ? nil : cleaned, forPerson: id)
+        } catch {
+            return false
+        }
+        return true
+    }
+
+    /// Unpair someone and delete what they shared. Sync first stops sharing the owner's
+    /// journal with them and leaves any journal they share, while they are
+    /// still paired. Their linked profile must be switched away from first
+    /// (``ProfileSwitcher/leaveLinkedProfile(_:directory:)``).
+    func removePerson(id: UUID) async throws {
+        guard person(id: id) != nil else { throw DirectoryError.unknownProfile }
+        if !owner.isDecoy {
+            try await unpairing(id)
+        }
+        guard let person = person(id: id) else { return }
+        // Their journal on screen is a store in use: it is left before its person goes, never
+        // deleted under the screen.
+        guard id != activeProfileID else { throw CancellationError() }
         let next = pairedPeople.filter { $0.id != id }
         try PeopleRegistry.save(next, to: directory)
         pairedPeople = next
-        StoreRecovery.backUpStore(at: storeURL(for: person.profile), reason: StoreRecovery.profileDeleteReason)
+        AlwaysTogether.stop(id, directory: self)
+        AlwaysTogetherStore.shared.forget(id)
+        SyncHelloStore.shared.forget(id)
+        sweepPhotos()
+        deleteJournal(of: person.profile)
+    }
+
+    /// Puts `person` in place of the paired person with their id, as it stands.
+    func replacePerson(_ person: PiruPerson) throws {
+        guard let index = pairedPeople.firstIndex(where: { $0.id == person.id }) else { throw DirectoryError.unknownProfile }
+        var next = pairedPeople
+        next[index] = person
+        try PeopleRegistry.save(next, to: directory)
+        pairedPeople = next
+        refreshLinkedScope()
+        sweepPhotos()
     }
 
     private func save(_ next: [PiruProfile]) throws {
         try ProfileRegistry.save(next, to: directory)
         registry = ProfileRegistry.normalized(next)
-        // Only after a write: a registry that failed to decode reads as the
-        // owner alone, and a sweep then would take everyone else's photo.
-        // Every profile's photo is kept, whatever the lens shows.
-        ProfilePhotoStore.sweep(keeping: registry, in: directory)
+        sweepPhotos()
+    }
+
+    /// Writes a photo picked in an editor and answers its file name, which the profile takes on
+    /// Save. Until then the sweep keeps the file (``heldPhotos``).
+    func writePickedPhoto(_ data: Data, fileExtension: String) throws -> String {
+        let name = try ProfilePhotoStore.write(data, fileExtension: fileExtension, in: directory)
+        heldPhotos.insert(name)
+        return name
+    }
+
+    /// Writes a backup's photo under the name its profile carries. The sweep keeps the file
+    /// until that profile is restored (``heldPhotos``).
+    func writeRestoredPhoto(_ data: Data, named name: String) throws {
+        try ProfilePhotoStore.write(data, named: name, in: directory)
+        heldPhotos.insert(name)
+    }
+
+    /// Removes the photos no profile or person names and none is held for (``heldPhotos``).
+    /// Runs only after a write: a registry that failed to decode reads as the owner alone, and
+    /// a sweep then would take everyone else's photo. Every profile's and person's photo is
+    /// kept, whatever the lens shows.
+    private func sweepPhotos() {
+        let everyone = registry + pairedPeople.map(\.profile)
+        heldPhotos.subtract(everyone.compactMap(\.avatar.photo))
+        ProfilePhotoStore.sweep(keeping: everyone, and: heldPhotos, in: directory)
         // A photo only the decoy journal names would be a file no profile in
         // a device backup names.
-        for name in registry.filter(\.isDecoy).compactMap(\.avatar.photo) {
+        for name in everyone.filter(\.isDecoy).compactMap(\.avatar.photo) {
             var url = ProfilePhotoStore.url(named: name, in: directory)
             var values = URLResourceValues()
             values.isExcludedFromBackup = true

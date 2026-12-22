@@ -27,6 +27,12 @@
             "value" : "%1$@ %2$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +95,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ à %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@"
           }
         },
         "ko" : {
@@ -155,6 +167,12 @@
             "value" : "%@ à %lld pour cent"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%lldパーセント"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -214,6 +232,12 @@
             "value" : "%@ jours"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@日"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -271,6 +295,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ h"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@時間"
           }
         },
         "ko" : {
@@ -337,6 +367,12 @@
             "value" : "%@ en %@, à %lld pour cent"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@、%lldパーセント"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -396,6 +432,12 @@
             "value" : "%@ min"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@分"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -449,6 +491,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld"
@@ -512,6 +560,12 @@
             "value" : "%lld actifs"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効 %lld件"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -565,6 +619,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bpm"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld bpm"
@@ -635,6 +695,12 @@
             "value" : "%lld dose%@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服用 %lld回%@"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -692,6 +758,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld entrées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録 %lld件"
           }
         },
         "ko" : {
@@ -752,6 +824,12 @@
             "value" : "%lld éléments"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld項目"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -810,6 +888,12 @@
             "value" : "%lld sur %lld aujourd’hui"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日 %lld/%lld"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -866,6 +950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld h"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld時間"
           }
         },
         "ko" : {
@@ -932,6 +1022,12 @@
             "value" : "%lld h %lld min"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld時間%lld分"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -990,6 +1086,12 @@
             "value" : "%lld min"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld分"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1046,6 +1148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "^[%lld entrée](inflect: true)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録 %lld件"
           }
         },
         "ko" : {
@@ -1130,6 +1238,12 @@
             "value" : "+%lld autres"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか%lld件"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1168,6 +1282,262 @@
         }
       }
     },
+    "A bit less" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo menos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo menos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu moins"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少なめ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소보다 적게"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um pouco menos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуть меньше"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biraz daha az"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少一些"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少一些"
+          }
+        }
+      }
+    },
+    "A bit more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo más"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu plus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多め"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소보다 많이"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um pouco mais"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чуть больше"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biraz daha çok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多一些"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多一些"
+          }
+        }
+      }
+    },
+    "A little" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조금"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um pouco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немного"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一点点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一點點"
+          }
+        }
+      }
+    },
+    "A lot" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mucho"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mucho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beaucoup"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "たくさん"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "많이"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muito"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Много"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很多"
+          }
+        }
+      }
+    },
     "A night sky, five suits, fireworks" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1187,6 +1557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un ciel nocturne, cinq couleurs de cartes, des feux d’artifice"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夜空、5つのスート、花火"
           }
         },
         "ko" : {
@@ -1248,6 +1624,12 @@
             "value" : "Un ciel qui suit la journée"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昼の移ろいに合わせて変わる空"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1304,6 +1686,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comme d’habitude"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつも通り"
           }
         },
         "ko" : {
@@ -1364,6 +1752,12 @@
             "value" : "Afterglow"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "余韻"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1402,6 +1796,78 @@
         }
       }
     },
+    "alcohol.strength" : {
+      "comment" : "Alcohol drink: percentage of alcohol by volume",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Strength"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentración"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Degré d’alcool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "度数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함량"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentração"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крепость"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浓度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濃度"
+          }
+        }
+      }
+    },
     "All taken" : {
       "localizations" : {
         "es" : {
@@ -1420,6 +1886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes prises"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて服用済み"
           }
         },
         "ko" : {
@@ -1480,6 +1952,12 @@
             "value" : "et %lld de plus"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか%lld件"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1538,6 +2016,12 @@
             "value" : "À tout moment"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指定なし"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1591,6 +2075,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aurora"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aurora"
@@ -1654,6 +2144,12 @@
             "value" : "Bière"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビール"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1710,6 +2206,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toutes les deux semaines"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2週間ごと"
           }
         },
         "ko" : {
@@ -1771,6 +2273,12 @@
             "value" : "Laque noire, feuille d’or, une ville la nuit"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黒漆と金箔、夜の街"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1828,6 +2336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noir, papier et cyan signal, tirés de l’index des effets"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黒、紙の白、効果一覧のシグナルシアン"
           }
         },
         "ko" : {
@@ -1888,6 +2402,12 @@
             "value" : "Pression artérielle"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血圧"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1926,6 +2446,136 @@
         }
       }
     },
+    "bowl" : {
+      "comment" : "Count unit after a number: one bowl of a pipe or bong",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipa"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボウル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "볼"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipe"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "трубка"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斗"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斗"
+          }
+        }
+      }
+    },
+    "bowls" : {
+      "comment" : "Count unit after a number: bowls of a pipe or bong",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボウル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "볼"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "трубки"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斗"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斗"
+          }
+        }
+      }
+    },
     "Buccal" : {
       "localizations" : {
         "es" : {
@@ -1944,6 +2594,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buccale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頬粘膜"
           }
         },
         "ko" : {
@@ -2004,6 +2660,12 @@
             "value" : "Par masse"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "質量で入力"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2060,6 +2722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Par volume"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "容量で入力"
           }
         },
         "ko" : {
@@ -2121,6 +2789,12 @@
             "value" : "gélule"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カプセル"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2180,6 +2854,12 @@
             "value" : "gélules"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カプセル"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2218,6 +2898,136 @@
         }
       }
     },
+    "cigarette" : {
+      "comment" : "Count unit after a number: one cigarette",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cigarrillo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cigarrillo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cigarette"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개비"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cigarro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сигарета"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sigara"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支香烟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支香菸"
+          }
+        }
+      }
+    },
+    "cigarettes" : {
+      "comment" : "Count unit after a number: cigarettes",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cigarrillos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cigarrillos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cigarettes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개비"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cigarros"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сиг."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sigara"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支香烟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支香菸"
+          }
+        }
+      }
+    },
     "Combine Repeated Entries" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2237,6 +3047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fusionner les entrées répétées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ記録をまとめる"
           }
         },
         "ko" : {
@@ -2297,6 +3113,12 @@
             "value" : "Montée"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上昇期"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2355,6 +3177,12 @@
             "value" : "Ça monte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "効き始め中"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2411,6 +3239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Concentration"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濃度"
           }
         },
         "ko" : {
@@ -2472,6 +3306,12 @@
             "value" : "Gris-bleu froid, discret"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静かな青みのグレー"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2528,6 +3368,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte à rebours jusqu’à ton prochain médicament programmé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次に予定されている服用までのカウントダウン。"
           }
         },
         "ko" : {
@@ -2588,6 +3434,12 @@
             "value" : "Session en cours"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のセッション"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2644,6 +3496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours personnalisés"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曜日を指定"
           }
         },
         "ko" : {
@@ -2704,6 +3562,12 @@
             "value" : "Intervalle personnalisé"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "間隔を指定"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2762,6 +3626,12 @@
             "value" : "Tous les jours"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2818,6 +3688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mode sombre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダークモード"
           }
         },
         "ko" : {
@@ -2879,6 +3755,12 @@
             "value" : "Nuit d’un violet profond, une lune endormie"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深い紫の夜、眠る月"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2938,6 +3820,12 @@
             "value" : "Eaux profondes, bioluminescence, méduses"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海、発光するクラゲ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2991,6 +3879,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dose.wiki"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "dose.wiki"
@@ -3055,6 +3949,12 @@
             "value" : "goutte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滴"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3112,6 +4012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "gouttes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滴"
           }
         },
         "ko" : {
@@ -3172,6 +4078,12 @@
             "value" : "À prendre"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3228,6 +4140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À prendre · %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定 · %@"
           }
         },
         "ko" : {
@@ -3288,6 +4206,12 @@
             "value" : "À prendre maintenant"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服用時刻です"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3346,6 +4270,12 @@
             "value" : "fin des effets vers %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "効果終了の目安 %@"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3399,6 +4329,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ely.pink"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ely.pink"
@@ -3463,6 +4399,12 @@
             "value" : "Velours émeraude, feuille d’or, rouge, or et vert"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エメラルドのベルベット、金箔、赤と金と緑"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3519,6 +4461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À jeun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空腹時"
           }
         },
         "ko" : {
@@ -3580,6 +4528,12 @@
             "value" : "Or gravé, une nuit prune, une roue qui tourne"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "彫刻した金、梅色の夜、回る輪"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3637,6 +4591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録"
           }
         },
         "ko" : {
@@ -3697,6 +4657,12 @@
             "value" : "Tous les %lld jours"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld日ごと"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3753,6 +4719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les 2 jours"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2日ごと"
           }
         },
         "ko" : {
@@ -3813,6 +4785,12 @@
             "value" : "Toutes les 2 semaines"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2週間ごと"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3871,6 +4849,12 @@
             "value" : "Tous les deux jours"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日おき"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3927,6 +4911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À jeun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空腹時"
           }
         },
         "ko" : {
@@ -3988,6 +4978,12 @@
             "value" : "Des lucioles sur une prairie sombre"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗い草原を飛ぶ蛍"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4044,6 +5040,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suivre le système"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定に従う"
           }
         },
         "ko" : {
@@ -4104,6 +5106,12 @@
             "value" : "Repas complet"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "しっかりした食事"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4157,6 +5165,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gatsby"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gatsby"
@@ -4220,6 +5234,12 @@
             "value" : "Glyphe"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glyph"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4273,6 +5293,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Graphite"
@@ -4336,6 +5362,12 @@
             "value" : "Hanabi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanabi"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4392,6 +5424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fréquence cardiaque"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍数"
           }
         },
         "ko" : {
@@ -4452,6 +5490,12 @@
             "value" : "très forte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非常に強い"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4505,6 +5549,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hebi Arcade"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hebi Arcade"
@@ -4568,6 +5618,12 @@
             "value" : "Confiance élevée"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信頼度: 高"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4606,6 +5662,201 @@
         }
       }
     },
+    "hit" : {
+      "comment" : "Count unit after a number: one hit",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "calada"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "calada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "taffe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヒット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모금"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tragada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "затяжка"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nefes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口"
+          }
+        }
+      }
+    },
+    "hits" : {
+      "comment" : "Count unit after a number: hits",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caladas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caladas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "taffes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヒット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모금"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tragadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "затяж."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nefes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口"
+          }
+        }
+      }
+    },
+    "hookah" : {
+      "comment" : "After a level, as in 'A little hookah': a water-pipe session",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "narguile"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "narguile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chicha"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水たばこ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "후카"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "narguilé"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "кальян"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nargile"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水烟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水菸"
+          }
+        }
+      }
+    },
     "Inhalation" : {
       "localizations" : {
         "es" : {
@@ -4624,6 +5875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inhalation"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "吸入"
           }
         },
         "ko" : {
@@ -4684,6 +5941,12 @@
             "value" : "Voie nasale"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鼻腔吸入"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4740,6 +6003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intensité"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強さ"
           }
         },
         "ko" : {
@@ -4800,6 +6069,12 @@
             "value" : "Intramusculaire"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "筋肉注射"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4856,6 +6131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intraveineuse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静脈注射"
           }
         },
         "ko" : {
@@ -4916,6 +6197,12 @@
             "value" : "Stock"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残量"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4969,6 +6256,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irie"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Irie"
@@ -5032,6 +6325,12 @@
             "value" : "Méduse"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jellyfish"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5070,6 +6369,136 @@
         }
       }
     },
+    "joint" : {
+      "comment" : "Count unit after a number: one joint (cannabis cigarette)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "porro"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "porro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "joint"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ジョイント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조인트"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "baseado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "косяк"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "joint"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支大麻卷烟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支大麻捲菸"
+          }
+        }
+      }
+    },
+    "joints" : {
+      "comment" : "Count unit after a number: joints (cannabis cigarettes)",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "porros"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "porros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "joints"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ジョイント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조인트"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "baseados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "косяка"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "joint"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支大麻卷烟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支大麻捲菸"
+          }
+        }
+      }
+    },
     "Kaleidoscope" : {
       "localizations" : {
         "es" : {
@@ -5088,6 +6517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaléidoscope"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaleidoscope"
           }
         },
         "ko" : {
@@ -5143,6 +6578,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kumo"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kumo"
@@ -5206,6 +6647,12 @@
             "value" : "Dernière entrée"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の記録"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5262,6 +6709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière entrée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の記録"
           }
         },
         "ko" : {
@@ -5322,6 +6775,12 @@
             "value" : "Abdomen gauche"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左腹部"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5378,6 +6837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bras gauche"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左腕"
           }
         },
         "ko" : {
@@ -5438,6 +6903,12 @@
             "value" : "Fessier gauche"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左臀部"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5494,6 +6965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hanche gauche (ventro-glutéale)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左腰（中殿筋部）"
           }
         },
         "ko" : {
@@ -5554,6 +7031,12 @@
             "value" : "Cuisse gauche"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左太もも"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5610,6 +7093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moins"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "弱い"
           }
         },
         "ko" : {
@@ -5670,6 +7159,12 @@
             "value" : "Moins que d’habitude"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつもより弱い"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5726,6 +7221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mode clair"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライトモード"
           }
         },
         "ko" : {
@@ -5786,6 +7287,12 @@
             "value" : "En-cas léger"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "軽食"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5842,6 +7349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linen"
           }
         },
         "ko" : {
@@ -5902,6 +7415,12 @@
             "value" : "Note une dose d’un médicament programmé."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定している薬の1回分を記録します。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5958,6 +7477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note tes compléments restants pour aujourd’hui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日まだ記録していないサプリメントを記録します。"
           }
         },
         "ko" : {
@@ -6018,6 +7543,12 @@
             "value" : "Confiance faible"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信頼度: 低"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6074,6 +7605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分"
           }
         },
         "ko" : {
@@ -6134,6 +7671,12 @@
             "value" : "Repas"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食事"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6190,6 +7733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Identité du médicament"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "薬の識別情報"
           }
         },
         "ko" : {
@@ -6250,6 +7799,12 @@
             "value" : "Confiance moyenne"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "信頼度: 中"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6306,6 +7861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Médicaments"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "薬"
           }
         },
         "ko" : {
@@ -6366,6 +7927,12 @@
             "value" : "Mensuel"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎月"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6424,6 +7991,12 @@
             "value" : "Plus"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多い"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6480,6 +8053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus que d’habitude"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつもより多い"
           }
         },
         "ko" : {
@@ -6541,6 +8120,12 @@
             "value" : "Ville néon sur écran CRT"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CRTに映るネオンの街"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6598,6 +8183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gris neutres, rien ne bouge"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動きのないニュートラルグレー"
           }
         },
         "ko" : {
@@ -6658,6 +8249,12 @@
             "value" : "Prochaine dose"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の服用"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6714,6 +8311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prochain rappel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のリマインダー"
           }
         },
         "ko" : {
@@ -6775,6 +8378,12 @@
             "value" : "Nuit et rose, autocollants et pixels"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夜とピンク、ステッカーとピクセル"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6831,6 +8440,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune session active"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進行中のセッションはありません"
           }
         },
         "ko" : {
@@ -6891,6 +8506,12 @@
             "value" : "Pas encore d’entrées"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録はまだありません"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6947,6 +8568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun médicament aujourd’hui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の服薬予定はありません"
           }
         },
         "ko" : {
@@ -7007,6 +8634,12 @@
             "value" : "Aucune entrée récente"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近の記録はありません"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7063,6 +8696,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモ"
           }
         },
         "ko" : {
@@ -7123,6 +8762,12 @@
             "value" : "Rien d’actif"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作用中のものはありません"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7179,6 +8824,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien d’actif maintenant"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在作用中のものはありません"
           }
         },
         "ko" : {
@@ -7239,6 +8890,12 @@
             "value" : "Rien à prendre"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定はありません"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7295,6 +8952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien de suivi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録対象はありません"
           }
         },
         "ko" : {
@@ -7355,6 +9018,12 @@
             "value" : "Descente"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切れ始め"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7411,6 +9080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Début"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "効き始め"
           }
         },
         "ko" : {
@@ -7471,6 +9146,12 @@
             "value" : "Voie orale"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "経口"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7527,6 +9208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
           }
         },
         "ko" : {
@@ -7587,6 +9274,12 @@
             "value" : "Épuisé"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残りなし"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7645,6 +9338,12 @@
             "value" : "Jardin de papier"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paper Garden"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7701,6 +9400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pic"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ピーク"
           }
         },
         "ko" : {
@@ -7767,6 +9472,12 @@
             "value" : "pic de %@ à %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ピーク %@〜%@"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7824,6 +9535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pervenche, neige et givre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペリウィンクル、雪と霜"
           }
         },
         "ko" : {
@@ -7884,6 +9601,12 @@
             "value" : "Pinte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パイント"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7937,6 +9660,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru"
@@ -8001,6 +9730,12 @@
             "value" : "Prune et fuchsia, de l’encyclopédie ouverte"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オープン百科事典のプラムとフューシャ"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8039,6 +9774,266 @@
         }
       }
     },
+    "pouch" : {
+      "comment" : "Count unit after a number: one pouch",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bolsita"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bolsita"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sachet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パウチ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파우치"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sachê"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пакетик"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poşet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "袋"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "袋"
+          }
+        }
+      }
+    },
+    "pouches" : {
+      "comment" : "Count unit after a number: pouches",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bolsitas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bolsitas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sachets"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パウチ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파우치"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sachês"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пак."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poşet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "袋"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "袋"
+          }
+        }
+      }
+    },
+    "puff" : {
+      "comment" : "Count unit after a number: one puff",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "calada"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "calada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bouffée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パフ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모금"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tragada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "затяжка"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nefes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口"
+          }
+        }
+      }
+    },
+    "puffs" : {
+      "comment" : "Count unit after a number: puffs",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caladas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caladas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bouffées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パフ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모금"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tragadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "затяж."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nefes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口"
+          }
+        }
+      }
+    },
     "Record %lld Entries" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -8058,6 +10053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter %lld entrées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件を記録"
           }
         },
         "ko" : {
@@ -8118,6 +10119,12 @@
             "value" : "Rectal"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直腸"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8156,6 +10163,78 @@
         }
       }
     },
+    "relativeAmount.form" : {
+      "comment" : "A dose nobody measured: its level, then what it was. Usual vape",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ · %1$@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ · %1$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ · %1$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@・%1$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ · %1$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ · %1$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ · %1$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ · %1$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ · %1$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ · %1$@"
+          }
+        }
+      }
+    },
     "Right abdomen" : {
       "localizations" : {
         "es" : {
@@ -8174,6 +10253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abdomen droit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右腹部"
           }
         },
         "ko" : {
@@ -8234,6 +10319,12 @@
             "value" : "Bras droit"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右腕"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8290,6 +10381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fesse droite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右臀部"
           }
         },
         "ko" : {
@@ -8350,6 +10447,12 @@
             "value" : "Hanche droite (ventro-glutéale)"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右腰（中殿筋部）"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8406,6 +10509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuisse droite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右太もも"
           }
         },
         "ko" : {
@@ -8466,6 +10575,12 @@
             "value" : "Vois combien il te reste de ce que tu suis."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録している物質の残量を確認できます。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8522,6 +10637,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Consulte les entrées de ta session en cours."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のセッションの記録を確認できます。"
           }
         },
         "ko" : {
@@ -8582,6 +10703,12 @@
             "value" : "Consulte le programme de médicaments du jour et note une dose depuis l’écran d’accueil."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の服薬予定を確認し、ホーム画面から服用を記録できます。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8640,6 +10767,12 @@
             "value" : "Consulte ta dernière entrée et l’heure à laquelle elle a été notée."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近の記録と記録時刻を確認できます。"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8693,6 +10826,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selenia"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selenia"
@@ -8756,6 +10895,12 @@
             "value" : "Session"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッション"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8814,6 +10959,12 @@
             "value" : "Shot"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショット"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8857,19 +11008,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde las %@"
+            "value" : "Desde %@"
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde las %@"
+            "value" : "Desde %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Depuis %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@から"
           }
         },
         "ko" : {
@@ -8930,6 +11087,12 @@
             "value" : "Ardoise"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slate"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8986,6 +11149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En-cas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "軽食"
           }
         },
         "ko" : {
@@ -9047,6 +11216,12 @@
             "value" : "Rose doux, rose vif, Liquid Glass"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡いピンク、鮮やかなピンク、Liquid Glass"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9105,6 +11280,12 @@
             "value" : "Jours précis"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曜日を指定"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9161,6 +11342,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Champ d’étoiles"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfield"
           }
         },
         "ko" : {
@@ -9222,6 +11409,12 @@
             "value" : "Bleu acier et or sous mille étoiles"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無数の星の下のスチールブルーと金"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9261,6 +11454,7 @@
       }
     },
     "Strength" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -9278,6 +11472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dosage"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濃度"
           }
         },
         "ko" : {
@@ -9338,6 +11538,12 @@
             "value" : "Sous-cutanée"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "皮下"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9396,6 +11602,12 @@
             "value" : "Sublinguale"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "舌下"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9449,6 +11661,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "substance.wiki"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "substance.wiki"
@@ -9512,6 +11730,12 @@
             "value" : "Compléments"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サプリメント"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9569,6 +11793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "comprimé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錠"
           }
         },
         "ko" : {
@@ -9630,6 +11860,12 @@
             "value" : "comprimés"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錠"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9686,6 +11922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prendre %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を服用"
           }
         },
         "ko" : {
@@ -9746,6 +11988,12 @@
             "value" : "Prendre tous les compléments"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サプリメントをすべて服用"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9802,6 +12050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prendre le médicament"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "薬を服用"
           }
         },
         "ko" : {
@@ -9862,6 +12116,12 @@
             "value" : "Prendre les compléments"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サプリメントを服用"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9918,6 +12178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "C’est tout pour aujourd’hui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日は以上です。"
           }
         },
         "ko" : {
@@ -9978,6 +12244,12 @@
             "value" : "Cette courbe atteint la fourchette de doses très fortes"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この曲線は「非常に強い」用量の範囲に達しています"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10034,6 +12306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chronologie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイムライン"
           }
         },
         "ko" : {
@@ -10095,6 +12373,12 @@
             "value" : "Aujourd’hui"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10151,6 +12435,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Médicaments du jour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の薬"
           }
         },
         "ko" : {
@@ -10211,6 +12501,12 @@
             "value" : "Transdermique"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "経皮"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10264,6 +12560,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tsuki"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tsuki"
@@ -10328,6 +12630,12 @@
             "value" : "unité"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単位"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10385,6 +12693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "unités"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単位"
           }
         },
         "ko" : {
@@ -10445,6 +12759,12 @@
             "value" : "Non vérifié"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未確認"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10483,6 +12803,135 @@
         }
       }
     },
+    "Usual" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo de siempre"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo de siempre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme d’habitude"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつもの量"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소만큼"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O de sempre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как обычно"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her zamanki kadar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和平时一样"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和平時一樣"
+          }
+        }
+      }
+    },
+    "vape" : {
+      "comment" : "After a level, as in 'A little vape': an e-cigarette session",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vapeo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vapeo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vape"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベイプ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전자담배"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vape"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вейп"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vape"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电子烟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電子菸"
+          }
+        }
+      }
+    },
     "Warm paper and charcoal, quiet" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -10502,6 +12951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Papier chaud et fusain, calme"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温かみのある紙と木炭色、静けさ"
           }
         },
         "ko" : {
@@ -10563,6 +13018,12 @@
             "value" : "Washi, sable ratissé, sakura"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和紙、砂紋、桜"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10619,6 +13080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "S’estompe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切れ始め"
           }
         },
         "ko" : {
@@ -10679,6 +13146,12 @@
             "value" : "Hebdomadaire"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎週"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10737,6 +13210,12 @@
             "value" : "Vin"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワイン"
+          }
+        },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10790,6 +13269,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuki"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yuki"

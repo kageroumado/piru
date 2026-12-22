@@ -71,6 +71,9 @@ nonisolated struct PiruRoutineOccurrenceData: Codable {
     var state: String
     var satisfyingEntryID: UUID?
     var slotMinutes: Int?
+    /// Which life of this record's key it is, so a restore keeps the sync id
+    /// derived from it. Optional on decode, so an older file imports at 0.
+    var syncGeneration: Int?
 }
 
 /// The profile singleton (``UserProfileRecord``).
@@ -80,6 +83,9 @@ nonisolated struct PiruProfileData: Codable, Equatable {
     var weightSource: String
     var grapefruitLoggingEnabled: Bool
     var aldh2Deficient: Bool
+    /// Which life of this record's key it is, so a restore keeps the sync id
+    /// derived from it. Optional on decode, so an older file imports at 0.
+    var syncGeneration: Int?
 }
 
 /// The notification-preferences singleton (``NotificationPreferences``).
@@ -102,6 +108,9 @@ nonisolated struct PiruNotificationPreferencesData: Codable, Equatable {
     /// `nil` when the cadence was never edited, so the importing install keeps
     /// reading the built-in default rather than a frozen copy of it.
     var askAgainDefaultMinutes: [Int]?
+    /// Which life of this record's key it is, so a restore keeps the sync id
+    /// derived from it. Optional on decode, so an older file imports at 0.
+    var syncGeneration: Int?
 }
 
 // MARK: - Mapping
@@ -113,6 +122,7 @@ extension PiruProfileData {
         weightSource = record.weightSourceRaw
         grapefruitLoggingEnabled = record.grapefruitLoggingEnabled
         aldh2Deficient = record.aldh2Deficient
+        syncGeneration = record.syncGeneration
     }
 
     func apply(to record: UserProfileRecord) {
@@ -121,6 +131,7 @@ extension PiruProfileData {
         record.weightSourceRaw = weightSource
         record.grapefruitLoggingEnabled = grapefruitLoggingEnabled
         record.aldh2Deficient = aldh2Deficient
+        if let syncGeneration { record.syncGeneration = syncGeneration }
     }
 }
 
@@ -142,6 +153,7 @@ extension PiruNotificationPreferencesData {
         routineFollowUpTimeSensitive = record.routineFollowUpTimeSensitive
         cumulativeTimeSensitive = record.cumulativeTimeSensitive
         askAgainDefaultMinutes = record.askAgainDefaultData.isEmpty ? nil : record.askAgainDefaultMinutes
+        syncGeneration = record.syncGeneration
     }
 
     func apply(to record: NotificationPreferences) {
@@ -161,10 +173,11 @@ extension PiruNotificationPreferencesData {
         record.routineFollowUpTimeSensitive = routineFollowUpTimeSensitive
         record.cumulativeTimeSensitive = cumulativeTimeSensitive
         if let askAgainDefaultMinutes {
-            record.askAgainDefaultMinutes = askAgainDefaultMinutes
+            record.askAgainDefaultMinutes = DataExportImport.importedCadence(askAgainDefaultMinutes)
         } else {
             record.askAgainDefaultData = Data()
         }
+        if let syncGeneration { record.syncGeneration = syncGeneration }
     }
 }
 
@@ -226,6 +239,7 @@ extension DataExportImport {
                     routineName: $0.routineName, substance: $0.substance, substanceUID: $0.substanceUID,
                     route: $0.routeRaw, dueDay: $0.dueDay.msSince1970, state: $0.stateRaw,
                     satisfyingEntryID: $0.satisfyingEntryID, slotMinutes: $0.slotMinutes,
+                    syncGeneration: $0.syncGeneration,
                 )
             },
             profile: profile.map(PiruProfileData.init),
@@ -334,18 +348,20 @@ extension DataExportImport {
         })
         for data in list {
             let day = Date(ms: data.dueDay)
+            let slot = data.slotMinutes.flatMap(importedSlot)
             let occurrenceKey = key(
                 routine: data.routineName, substance: data.substance, uid: data.substanceUID,
-                route: data.route, day: day, slot: data.slotMinutes,
+                route: data.route, day: day, slot: slot,
             )
             guard seen.insert(occurrenceKey).inserted else { continue }
             let occurrence = RoutineOccurrence(
                 routineName: data.routineName, substance: data.substance, substanceUID: data.substanceUID,
-                route: .oral, dueDay: day, slotMinutes: data.slotMinutes,
+                route: .oral, dueDay: day, slotMinutes: slot,
             )
             occurrence.routeRaw = data.route
             occurrence.stateRaw = data.state
             occurrence.satisfyingEntryID = data.satisfyingEntryID
+            if let syncGeneration = data.syncGeneration { occurrence.syncGeneration = syncGeneration }
             context.insert(occurrence)
         }
     }

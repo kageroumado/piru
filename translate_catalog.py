@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Apply zh-Hans, zh-Hant, es, ko, fr, pt-BR and ru translations to the string catalogs.
+"""Apply zh-Hans, zh-Hant, es, ko, ja, fr, pt-BR, ru and tr translations to the string catalogs.
 
 Chinese lives in `T` below (English -> (Simplified, Traditional)); Spanish lives in
 `localization/es_translations.py` (English -> Spanish), Korean in
-`localization/ko_translations.py`, French in `localization/fr_translations.py`,
-Brazilian Portuguese in `localization/pt_br_translations.py` and Russian in
-`localization/ru_translations.py`, each applied to every catalog key it covers by
-the same pass. The Korean, French, Portuguese and Russian tables' registers and
-glossaries are in `localization/KO_STYLE.md`, `FR_STYLE.md`, `PT_BR_STYLE.md` and
-`RU_STYLE.md`.
+`localization/ko_translations.py`, Japanese in `localization/ja_translations.py`,
+French in `localization/fr_translations.py`, Brazilian Portuguese in
+`localization/pt_br_translations.py`, Russian in `localization/ru_translations.py`,
+and Turkish in `localization/tr_translations.py`. Each table applies to the
+catalog keys it covers. See the corresponding style guides in `localization/`.
 """
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -20,6 +20,316 @@ from pathlib import Path
 
 # Translations: English -> (Simplified, Traditional)
 T = {
+    "To share your journal, open someone you've paired with in Profiles.": (
+        "要共享你的日记，请在“个人资料”中打开一位已配对的人。",
+        "要共享你的日記，請在「個人檔案」中打開一位已配對的人。",
+    ),
+    "That didn't work. Check your connection and try again.": (
+        "未成功。请检查网络连接后重试。",
+        "未成功。請檢查網路連線後再試一次。",
+    ),
+    "Leave Journal": (
+        "退出日记",
+        "退出日記",
+    ),
+    "Leave %@'s Journal?": (
+        "要退出%@的日记吗？",
+        "要退出%@的日記嗎？",
+    ),
+    "Their journal is removed from this device. Entries you logged in it stay, in a new profile.": (
+        "对方的日记会从这台设备上移除。你在其中记录的内容会保留在一个新的个人资料里。",
+        "對方的日記會從這台裝置上移除。你在其中記錄的內容會保留在一個新的個人檔案裡。",
+    ),
+    "Your journal and its settings sync between your devices. People you share with get your doses, sessions and notes only.": (
+        "你的日记及其设置会在你的设备之间同步。你共享的对象只能看到你的剂量、会话和备注。",
+        "你的日記及其設定會在你的裝置之間同步。你分享的對象只會拿到你的劑量、工作階段和備註。",
+    ),
+    "This device already has entries. Joining adds them, with this device's meds, stock and settings, to %@'s journal, and its devices get them.": (
+        "这台设备上已有记录。加入后，这些记录以及这台设备的药物、库存和设置都会并入“%@”的日记，它的设备也会收到。",
+        "這台裝置上已有紀錄。加入後，這些紀錄以及這台裝置的藥物、庫存和設定都會併入「%@」的日記，它的裝置也會收到。",
+    ),
+    # Sync: the Sharing screen
+    "Share My Journal": (
+        "共享我的日记",
+        "共享我的日記",
+    ),
+    "Everything": (
+        "全部",
+        "全部",
+    ),
+    "Sessions together": (
+        "一起的会话",
+        "一起的工作階段",
+    ),
+    "%@ sees": (
+        "%@ 能看到",
+        "%@ 能看到",
+    ),
+    "They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.": (
+        "从你轻点“共享”的那一刻起，对方就能看到你共享的内容。停止共享后，对方的 Piru 会在下次同步时移除你的日记，对方在其中添加的记录会留在对方那里。",
+        "從你點一下「共享」的那一刻起，對方就能看到你共享的內容。停止共享後，對方的 Piru 會在下次同步時移除你的日記，對方在其中加入的記錄會留在對方那裡。",
+    ),
+    "Couldn't share. Check your connection and try again.": (
+        "无法共享。请检查网络连接后重试。",
+        "無法共享。請檢查網路連線後再試一次。",
+    ),
+    "Since": (
+        "开始于",
+        "開始於",
+    ),
+    "Waiting for %@ to open Piru.": (
+        "正在等待 %@ 打开 Piru。",
+        "正在等待 %@ 打開 Piru。",
+    ),
+    "Stop Sharing": (
+        "停止共享",
+        "停止共享",
+    ),
+    "Stop Sharing?": (
+        "停止共享？",
+        "停止共享？",
+    ),
+    "Their Piru removes your journal the next time it syncs. Entries they added to it stay with them.": (
+        "对方的 Piru 会在下次同步时移除你的日记。对方在其中添加的记录会留在对方那里。",
+        "對方的 Piru 會在下次同步時移除你的日記。對方在其中加入的記錄會留在對方那裡。",
+    ),
+    "Nothing here yet.": (
+        "这里还没有内容。",
+        "這裡還沒有內容。",
+    ),
+    "%@'s Journal": (
+        "%@的日记",
+        "%@的日記",
+    ),
+    "%@ · Logged by you": (
+        "%@ · 由你记录",
+        "%@ · 由你記錄",
+    ),
+    "%@ shares their journal with you": (
+        "%@与你共享其日记",
+        "%@與你共享其日記",
+    ),
+    "Shares their journal with you": (
+        "与你共享其日记",
+        "與你共享其日記",
+    ),
+    "To share your journal, open someone you've paired with in People.": (
+        "要共享你的日记，请在“人”中打开一位已配对的人。",
+        "要共享你的日記，請在「人」中打開一位已配對的人。",
+    ),
+    "%@ · since %@": (
+        "%1$@ · 自 %2$@ 起",
+        "%1$@ · 自 %2$@ 起",
+    ),
+    "On %lld devices · shared with %@": (
+        "在 %1$lld 台设备上 · 已与%2$@共享",
+        "在 %1$lld 台裝置上 · 已與%2$@共享",
+    ),
+    "On this device · shared with %@": (
+        "在这台设备上 · 已与%@共享",
+        "在這台裝置上 · 已與%@共享",
+    ),
+    "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.": (
+        "有设备被移除，自动加入已暂停。请确认它已退出你的 Apple 账户，然后重新开启。",
+        "有裝置被移除，自動加入已暫停。請確認它已登出你的 Apple 帳號，然後重新開啟。",
+    ),
+    "Turn On Automatic Joining": ("开启自动加入", "開啟自動加入"),
+    "Your journal is on one other device.": (
+        "你的日记已在另一台设备上。",
+        "你的日記已在另一台裝置上。",
+    ),
+    "Your journal is on %lld other devices.": (
+        "你的日记已在另外 %lld 台设备上。",
+        "你的日記已在另外 %lld 台裝置上。",
+    ),
+    "Waiting for your other device. Open Piru there.": (
+        "正在等待你的另一台设备。请在那台设备上打开 Piru。",
+        "正在等待你的另一台裝置。請在那台裝置上打開 Piru。",
+    ),
+    "Joining your journal…": ("正在加入你的日记…", "正在加入你的日記…"),
+    "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.": (
+        "这台设备的记录，以及之后在这里记下的一切，都会进入%@的日记和它的设备。",
+        "這台裝置的紀錄，以及之後在這裡記下的一切，都會進入%@的日記和它的裝置。",
+    ),
+    "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.": (
+        "%@ 之前已被移出这本日记。请在 %@ 上前往 设置 ▸ 共享，轻点“重置同步”，然后用新代码重新添加。",
+        "%@ 之前已被移出這本日記。請在 %@ 上前往 設定 ▸ 共享，點一下「重設同步」，然後用新代碼重新加入。",
+    ),
+    "This device was removed from its journal.": (
+        "这台设备已被移出它的日记。",
+        "這台裝置已被移出它的日記。",
+    ),
+    "This device was removed from %@'s journal.": (
+        "这台设备已被移出%@的日记。",
+        "這台裝置已被移出%@的日記。",
+    ),
+    "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device.": (
+        "同步已关闭，因为你移除的设备也移除了这台设备。你的记录仍保留在这台设备上。要再次同步，请用另一台设备上的代码加入。",
+        "同步已關閉，因為你移除的裝置也移除了這台裝置。你的紀錄仍保留在這台裝置上。要再次同步，請用另一台裝置上的代碼加入。",
+    ),
+    "Its entries are still here.": ("它的记录仍在这里。", "它的紀錄仍在這裡。"),
+    "Sharing": ("共享", "共享"),
+    "Keep your journal on your other devices.": (
+        "让你的其他设备也有这本日记。",
+        "讓你的其他裝置也有這本日記。",
+    ),
+    "On %lld devices": ("已在 %lld 台设备上", "已在 %lld 台裝置上"),
+    "On this device only": ("仅在本设备上", "僅在本裝置上"),
+    "Synced %@": ("%@同步", "%@同步"),
+    "Your Devices": ("你的设备", "你的裝置"),
+    "Only your devices have this journal.": (
+        "只有你的设备有这本日记。",
+        "只有你的裝置有這本日記。",
+    ),
+    "Turn Off Sync": ("关闭同步", "關閉同步"),
+    "Turn Off Sync?": ("要关闭同步吗？", "要關閉同步嗎？"),
+    "This device stops syncing. Your journal stays here and on your other devices.": (
+        "这台设备会停止同步。你的日记仍留在这里和你的其他设备上。",
+        "這台裝置會停止同步。你的日記仍留在這裡和你的其他裝置上。",
+    ),
+    "Added": ("添加时间", "加入時間"),
+    "Last Synced": ("上次同步", "上次同步"),
+    "%@ is in People now. Nothing was joined.": (
+        "“%@”现已在“其他人”中。没有设备加入。",
+        "「%@」現已在「其他人」中。沒有裝置加入。",
+    ),
+    "%@ wants to share journals instead": (
+        "“%@”想改为共享日记",
+        "「%@」想改為共享日記",
+    ),
+    "Before a Merge": (
+        "合并前",
+        "合併前",
+    ),
+    "Before a Merge Was Undone": (
+        "撤销合并前",
+        "還原合併前",
+    ),
+    "Don't Share": (
+        "不共享",
+        "不共享",
+    ),
+    "No device joins. You each keep your own journal.": (
+        "不会有设备加入。你们各自保留自己的日记。",
+        "不會有裝置加入。你們各自保留自己的日記。",
+    ),
+    "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again.": (
+        "Piru 无法先保存这台设备日记的副本，因此没有合并任何内容。请释放存储空间后重试。",
+        "Piru 無法先儲存這台裝置日記的副本，因此沒有合併任何內容。請釋出儲存空間後再試一次。",
+    ),
+    "Share with %@": (
+        "与“%@”共享",
+        "與「%@」共享",
+    ),
+    "Sharing Instead": (
+        "改为共享",
+        "改為共享",
+    ),
+    "Waiting for %@ to accept…": (
+        "正在等待 %@ 接受…",
+        "正在等待 %@ 接受…",
+    ),
+    "Waiting for %@ to add this device.": (
+        "正在等待“%@”添加这台设备。",
+        "正在等待「%@」加入這台裝置。",
+    ),
+    "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.": (
+        "在已有你的日记的设备上，前往“设置”▸“共享”▸“添加设备”获取代码。",
+        "在已有你的日記的裝置上，前往「設定」▸「共享」▸「加入裝置」取得代碼。",
+    ),
+    # Sync: joining a device and the device list
+    "This Device": ("本设备", "本裝置"),
+    "Added %@": ("添加于 %@", "加入於 %@"),
+    "Add a Device": ("添加设备", "加入裝置"),
+    "Keep Add a Device open on your other device.": (
+        "请在另一台设备上保持“添加设备”打开。",
+        "請在另一部裝置上保持「加入裝置」開啟。",
+    ),
+    "Add a device to start syncing.": ("添加设备后开始同步。", "加入裝置後開始同步。"),
+    "Paste": ("粘贴", "貼上"),
+    "Point the Camera app at the code instead. It opens in Piru.": (
+        "请改用“相机”App 对准该代码，它会在 Piru 中打开。",
+        "請改用「相機」App 對準該代碼，它會在 Piru 中打開。",
+    ),
+    "Join with a Code": ("用代码加入", "用代碼加入"),
+    "Remove %@?": ("要移除“%@”吗？", "要移除「%@」嗎？"),
+    "It stops getting changes from this journal. What's already on it stays there.": (
+        "它将不再收到这本日记的更改，已有的内容仍留在上面。",
+        "它將不再收到這本日記的更改，已有的內容仍留在上面。",
+    ),
+    "Device Added": ("已添加设备", "已加入裝置"),
+    "%@ is getting your journal now.": ("%@ 正在接收你的日记。", "%@ 正在接收你的日記。"),
+    "Not Added": ("未添加", "未加入"),
+    "Nothing was shared with the other device. To add it, start again with a new code.": (
+        "没有与另一台设备共享任何内容。要添加它，请用新代码重新开始。",
+        "沒有與另一台裝置分享任何內容。要加入它，請用新代碼重新開始。",
+    ),
+    "Join code": ("加入代码", "加入代碼"),
+    "Expires in %@": ("%@ 后过期", "%@ 後過期"),
+    "On the new device, choose Join with a Code in Piru and type this code, or scan it.": (
+        "在新设备上打开 Piru，选择“用代码加入”，然后输入或扫描这个代码。",
+        "在新裝置上打開 Piru，選擇「用代碼加入」，然後輸入或掃描這個代碼。",
+    ),
+    "They Match": ("一致", "一致"),
+    "They Don't Match": ("不一致", "不一致"),
+    "Add %@?": ("要添加“%@”吗？", "要加入「%@」嗎？"),
+    "Reset Sync": ("重置同步", "重設同步"),
+    "Reset Sync?": ("要重置同步吗？", "要重設同步嗎？"),
+    "This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device.": (
+        "这台设备无法读取它的设备列表，因此同步已关闭。重置同步会用这台设备上的内容开始一本新日记。",
+        "這台裝置無法讀取它的裝置列表，因此同步已關閉。重設同步會用這台裝置上的內容開始一本新日記。",
+    ),
+    "This device starts a new journal from what's on it. Your other devices will need to join again with a code. Nothing on this device is deleted.": (
+        "这台设备会用它上面的内容开始一本新日记。你的其他设备需要用代码重新加入。这台设备上的内容不会被删除。",
+        "這台裝置會用它上面的內容開始一本新日記。你的其他裝置需要用代碼重新加入。這台裝置上的內容不會被刪除。",
+    ),
+    "Join %@'s journal?": ("要加入“%@”的日记吗？", "要加入「%@」的日記嗎？"),
+    "Check that %@ shows these three words.": (
+        "确认“%@”显示的是这三个词。",
+        "確認「%@」顯示的是這三個詞。",
+    ),
+    "Joining…": ("加入中…", "加入中…"),
+    "Waiting for %@ to confirm the same words.": (
+        "正在等待“%@”确认同样的三个词。",
+        "正在等待「%@」確認同樣的三個詞。",
+    ),
+    "Nothing was joined or shared. To join, start again with a new code.": (
+        "没有加入，也没有共享任何内容。要加入，请用新代码重新开始。",
+        "沒有加入，也沒有分享任何內容。要加入，請用新代碼重新開始。",
+    ),
+    "Check that the new device shows these three words.": (
+        "确认新设备显示的是这三个词。",
+        "確認新裝置顯示的是這三個詞。",
+    ),
+    "Sync couldn't start on this device. Unlock it and try again.": (
+        "同步无法在本设备上启动。请解锁设备后重试。",
+        "同步無法在本裝置上啟動。請解鎖裝置後重試。",
+    ),
+    "A code is a number and three words, like 4 orange tiger lemon.": (
+        "代码由一个数字和三个英文单词组成，例如 4 orange tiger lemon。",
+        "代碼由一個數字和三個英文單字組成，例如 4 orange tiger lemon。",
+    ),
+    "The code expired. Start again with a new code.": (
+        "代码已过期。请用新代码重新开始。",
+        "代碼已過期。請用新代碼重新開始。",
+    ),
+    "The code didn't work. Start again with a new code.": (
+        "代码无效。请用新代码重新开始。",
+        "代碼無效。請用新代碼重新開始。",
+    ),
+    "The other device's answer didn't check out. Start again with a new code.": (
+        "另一台设备的回应未通过验证。请用新代码重新开始。",
+        "另一台裝置的回應未通過驗證。請用新代碼重新開始。",
+    ),
+    "Joined": ("已加入", "已加入"),
+    "Your journal is coming over from your other devices.": (
+        "你的日记正在从其他设备传过来。",
+        "你的日記正在從其他裝置傳過來。",
+    ),
+    "Not Joined": ("未加入", "未加入"),
+    "Code": ("代码", "代碼"),
+    "Join": ("加入", "加入"),
+    "Scan Code": ("扫描代码", "掃描代碼"),
     "library.common": ("中等", "中等"),
     "alcohol.strength": ("浓度", "濃度"),
     "In parentheses: estimated blood alcohol, based on %@": (
@@ -1775,10 +2085,6 @@ T = {
         "未定义中等剂量",
         "未定義中等劑量",
     ),
-    "Common-dose units count each dose as a multiple of its common dose. %lld of %lld substances have one.": (
-        "中等剂量单位将每次剂量按其中等剂量的倍数计。已定义：%lld / %lld 种物质。",
-        "中等劑量單位將每次劑量按其中等劑量的倍數計。已定義：%lld / %lld 種物質。",
-    ),
     "%@ common-dose units across %lld entries": (
         "%@ 个中等剂量单位，共 %lld 条目",
         "%@ 個中等劑量單位，共 %lld 條目",
@@ -1790,10 +2096,6 @@ T = {
     "at common or above · %lld heavy": (
         "达到中等或以上 · %lld 次大剂量",
         "達到中等或以上 · %lld 次大劑量",
-    ),
-    "Based on %lld of %lld entries with dose data": (
-        "基于 %2$lld 条条目中有剂量数据的 %1$lld 条",
-        "基於 %2$lld 筆條目中有劑量資料的 %1$lld 筆",
     ),
     "No dose ladders matched": ("没有匹配的剂量阶梯", "沒有匹配的劑量階梯"),
     "No dose levels resolved": ("未能解析出剂量档位", "未能解析出劑量檔位"),
@@ -2167,6 +2469,50 @@ T = {
     "Synced from Apple Health. Check the number looks right.": (
         "已从“健康”同步。请确认数值无误。",
         "已從「健康」同步。請確認數值無誤。",
+    ),
+    "Sync your journal": (
+        "同步你的日记",
+        "同步你的日記",
+    ),
+    "Keep your journal on your other devices, and share it with people you choose. Sync stays off until you turn it on.": (
+        "让日记出现在你的其他设备上，并分享给你选择的人。在你开启之前，同步一直保持关闭。",
+        "讓日記出現在你的其他裝置上，並分享給你選擇的人。在你開啟之前，同步一直保持關閉。",
+    ),
+    "Sealed on this device": (
+        "在本设备上加密封存",
+        "在本裝置上加密封存",
+    ),
+    "Each change is encrypted here and sealed to your other devices and the people you share with.": (
+        "每项更改都在本设备上加密，并封存为只有你的其他设备和你分享的对象才能打开。",
+        "每項更改都在本裝置上加密，並封存為只有你的其他裝置和你分享的對象才能打開。",
+    ),
+    "Deleted once delivered": (
+        "送达即删除",
+        "送達即刪除",
+    ),
+    "Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.": (
+        "Piru 的中继服务器只负责转发封存的更改，每项更改送达后即删除，因此 Piru 和任何中间方都无法读取或修改它们。",
+        "Piru 的中繼伺服器只負責轉送封存的更改，每項更改送達後即刪除，因此 Piru 和任何中間方都無法讀取或修改它們。",
+    ),
+    "You choose who": (
+        "由你决定分享给谁",
+        "由你決定分享給誰",
+    ),
+    "Your other devices join once sync is on there too. A person sees your journal only after you share it with them.": (
+        "你的其他设备在也开启同步后加入。只有在你分享给某人之后，对方才能看到你的日记。",
+        "你的其他裝置在也開啟同步後加入。只有在你分享給某人之後，對方才能看到你的日記。",
+    ),
+    "Turn On Sync": (
+        "开启同步",
+        "開啟同步",
+    ),
+    "Sync": (
+        "同步",
+        "同步",
+    ),
+    "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.": (
+        "每项更改都用 Ed25519 签名，并用它自己的 ChaCha20-Poly1305 密钥加密；该密钥用 HPKE（X25519）为每台接收设备封存。设备的密钥从不离开该设备。",
+        "每項更改都用 Ed25519 簽署，並用它自己的 ChaCha20-Poly1305 金鑰加密；該金鑰用 HPKE（X25519）為每台接收裝置封存。裝置的金鑰從不離開該裝置。",
     ),
     "Couldn't read a weight from Health. Set it above instead.": (
         "无法从“健康”读取体重，请在上方手动设置。",
@@ -3658,6 +4004,7 @@ T = {
     "%lld records": ("%lld 条记录", "%lld 筆記錄"),
     "Auto-recovered Data": ("自动恢复的数据", "自動還原的資料"),
     "Before a Restore": ("恢复前", "還原前"),
+    "Before an Update": ("更新前", "更新前"),
     "Before You Deleted Everything": ("删除全部数据前", "刪除全部資料前"),
     "Checking for recoverable copies…": ("正在检查可恢复的副本…", "正在檢查可還原的副本…"),
     "Couldn't Prepare Logs": ("无法准备日志", "無法準備記錄檔"),
@@ -5671,9 +6018,9 @@ T = {
         "同一个 App，同一本日记。从 App Store 安装后会替换掉这个版本，你记录的一切都会保留。",
         "同一個 App，同一本日記。從 App Store 安裝後會取代這個版本，你記錄的一切都會保留。",
     ),
-    "TestFlight still gets new versions first, so stay if you like trying them.": (
-        "TestFlight 仍会最先收到新版本，喜欢抢先试用的话就留下吧。",
-        "TestFlight 仍會最先收到新版本，喜歡搶先試用的話就留下吧。",
+    "From now on, updates come mainly through the App Store.": (
+        "今后的更新主要通过 App Store 发布。",
+        "今後的更新主要透過 App Store 發布。",
     ),
     "Open App Store": (
         "打开 App Store",
@@ -8065,9 +8412,9 @@ T = {
         "這是你自己的配對碼。請掃描對方的。",
     ),
     "Your pairing code": ("你的配对码", "你的配對碼"),
-    "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.": (
-        "对方扫描这个码，你扫描对方的码。之后你们就能互相发送场次。在你选择发送之前，什么都不会发出。",
-        "對方掃描這個碼，你掃描對方的碼。之後你們就能互相傳送場次。在你選擇傳送之前，什麼都不會送出。",
+    "They scan this code, and you scan theirs.": (
+        "对方扫描这个码，你扫描对方的码。",
+        "對方掃描這個碼，你掃描對方的碼。",
     ),
     "Scan Their Code": ("扫描对方的配对码", "掃描對方的配對碼"),
     "Scan from Photo": ("从照片扫描", "從照片掃描"),
@@ -8246,10 +8593,6 @@ T = {
     "%@ runs past the chart, to ~%@.": ("%@ 超出图表范围，约至 %@。", "%@ 超出圖表範圍，約至 %@。"),
     "%lld%% eliminated in model": ("模型中已清除 %lld%%", "模型中已清除 %lld%%"),
     "%lld%% of %@ %@ left": ("%3$@ 剩余 %1$lld%%（共 %2$@）", "%3$@ 剩餘 %1$lld%%（共 %2$@）"),
-    "Based on %lld of %lld entries with a common dose": (
-        "基于 %2$lld 条记录中有常用剂量的 %1$lld 条",
-        "基於 %2$lld 筆記錄中有常用劑量的 %1$lld 筆",
-    ),
     "Blood level, in multiples of the peak after %@": (
         "血药浓度，以 %@ 后峰值的倍数表示",
         "血中濃度，以 %@ 後峰值的倍數表示",
@@ -8345,7 +8688,7 @@ T = {
     ),
     "common or more": ("中等或以上", "中等或以上"),
     "Shows today's meds": ("显示今天的药物", "顯示今天的藥物"),
-    # UI review fixes, 2026-11-23 (Specs/ui-review-2026-11-20).
+    # UI review fixes, 2026-11-23 (Specs/archive/ui-review-2026-11-20).
     "Entries recorded per day": ("每天添加的记录", "每天新增的記錄"),
     "substances": ("物质", "物質"),
     "per day": ("每日", "每日"),
@@ -8893,6 +9236,16 @@ T = {
         "请解锁 iPhone 以备份 Piru。",
         "請解鎖 iPhone 以備份 Piru。",
     ),
+    # A plain import that would personalize library substances or change the source priority asks first
+    "Import This File?": ("导入此文件？", "匯入此檔案？"),
+    "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.": (
+        "这个文件为 %@ 带有自己的名称、剂量、持续时间或半衰期。Piru 会显示它们，而不是物质库中的数值。",
+        "這個檔案為 %@ 帶有自己的名稱、劑量、持續時間或半衰期。Piru 會顯示它們，而不是物質庫中的數值。",
+    ),
+    "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.": (
+        "这个文件带有自己的来源优先级。Piru 显示的剂量、持续时间、类别和相互作用可能随之改变。",
+        "這個檔案帶有自己的來源優先順序。Piru 顯示的劑量、持續時間、類別和相互作用可能隨之改變。",
+    ),
     "On My iPhone": ("我的 iPhone", "我的 iPhone"),
     "On My iPad": ("我的 iPad", "我的 iPad"),
     # What device backups carry: the journal, the encrypted backup, or nothing
@@ -8934,6 +9287,1847 @@ T = {
         "Piru 在這部裝置的 App 裡儲存的一切。",
     ),
     "Unavailable": ("不可用", "無法使用"),
+    # Effect Engine v2: Sleep Horizon, uncertainty bands, tolerance & updated story
+    "Sleep Horizon": ("预计入睡时间", "預計入睡時間"),
+    "+%@ later": ("推迟 %@", "推遲 %@"),
+    "Near habitual bedtime": ("接近平时就寝时间", "接近平時就寢時間"),
+    "Typical range %@": ("常见范围 %@", "常見範圍 %@"),
+    "Wakefulness stays active about %@ after Feeling settles.": (
+        "在感受回落后，清醒感仍会持续约 %@。",
+        "在感受回落後，清醒感仍會持續約 %@。",
+    ),
+    "Tolerance applied": ("已纳入耐受", "已納入耐受"),
+    "Curves reflect your recent dose history.": (
+        "曲线已结合你近期的用药记录。",
+        "曲線已結合你近期的用藥記錄。",
+    ),
+    "Baseline": ("基线", "基線"),
+    "Wakefulness": ("清醒感", "清醒感"),
+    "Energy & Focus": ("精力与专注", "精力與專注"),
+    "Dopamine & Stores": ("多巴胺与储备", "多巴胺與儲備"),
+    "Calibration & Formulations": ("校准与剂型", "校準與劑型"),
+    "Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking.": (
+        "感受追踪细胞外多巴胺与快速适应设定点之间的差值，并按上升速度加权，同时计入释放剂的血清素暖意与阿片类愉悦感。",
+        "感受追蹤細胞外多巴胺與快速適應設定點之間的差值，並依上升速度加權，同時計入釋放劑的血清素暖意與鴉片類愉悅感。",
+    ),
+    "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.": (
+        "单次兴奋剂剂量会平稳回到基线，不会出现负向跌落。阴影带表示不同人群代谢与敏感度差异下的典型 80% 区间。",
+        "單次興奮劑劑量會平穩回到基線，不會出現負向跌落。陰影帶表示不同人群代謝與敏感度差異下的典型 80% 區間。",
+    ),
+    "Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily.": (
+        "精力随皮层多巴胺与去甲肾上腺素变化，其适应速度慢于感受，因此缓释剂型的治疗性专注得以维持并平缓回落。",
+        "精力隨皮層多巴胺與去甲腎上腺素變化，其適應速度慢於感受，因此緩釋劑型的治療性專注得以維持並平緩回落。",
+    ),
+    "Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and circadian rhythm) against autonomic wakefulness drive. Because wakefulness adapts far less than Feeling, sleep can stay pushed back hours after Feeling settles.": (
+        "预计入睡时间将 Borbély 双过程睡眠模型（稳态睡眠压力与昼夜节律）与自主神经清醒驱动配对。由于清醒感的适应远弱于感受，即使感受已回落，入睡仍可能推迟数小时。",
+        "預計入睡時間將 Borbély 雙過程睡眠模型（穩態睡眠壓力與晝夜節律）與自主神經清醒驅動配對。由於清醒感的適應遠弱於感受，即使感受已回落，入睡仍可能推遲數小時。",
+    ),
+    "Amphetamine-type releasers move dopamine out of storage vesicles into the cell and push it out through the dopamine transporter running in reverse, while reuptake blockers hold dopamine in the synapse without emptying stores.": (
+        "苯丙胺类释放剂会将多巴胺从储存囊泡移入细胞内，再经反向运转的多巴胺转运体推出；而再摄取抑制剂则将多巴胺留在突触间隙，不会排空储存。",
+        "苯丙胺類釋放劑會將多巴胺從儲存囊泡移入細胞內，再經反向運轉的多巴胺轉運體推出；而再攝取抑制劑則將多巴胺留在突觸間隙，不會排空儲存。",
+    ),
+    "Single clinical doses leave vesicular stores mostly full; sustained multi-day heavy dosing draws down a slower synthesis reserve.": (
+        "单次临床剂量后囊泡储备大多仍充盈；持续多日大剂量用药才会消耗较慢的合成储备。",
+        "單次臨床劑量後囊泡儲備大多仍充盈；持續多日大劑量用藥才會消耗較慢的合成儲備。",
+    ),
+    "The model is calibrated on human clinical curves for amphetamine, lisdexamfetamine, methylphenidate, 3-MMC, 2-MMC, and mephedrone, and incorporates manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) plus adaptive tolerance from your logged history.": (
+        "模型基于苯丙胺、利右苯丙胺、哌甲酯、3-MMC、2-MMC 与甲氧麻黄酮的人体临床曲线校准，并结合药厂缓释释放方案（Concerta、Adderall XR、Metadate CD、Ritalin LA、Mydayis）以及你记录的适应性耐受。",
+        "模型基於苯丙胺、利右苯丙胺、哌甲酯、3-MMC、2-MMC 與甲氧麻黃酮的人體臨床曲線校準，並結合藥廠緩釋釋放方案（Concerta、Adderall XR、Metadate CD、Ritalin LA、Mydayis）以及你記錄的適應性耐受。",
+    ),
+    "These curves illustrate model estimates. They do not measure your feelings, focus, sleep, impairment, or physical safety. Individual metabolism and combinations vary substantially.": (
+        "这些曲线仅展示模型估算结果，不能测量你的感受、专注度、睡眠、受损程度或身体安全。个体代谢与联合用药差异很大。",
+        "這些曲線僅展示模型估算結果，不能測量你的感受、專注度、睡眠、受損程度或身體安全。個體代謝與聯合用藥差異很大。",
+    ),
+    "An example: one 40 mg dose of amphetamine by mouth at 08:00, as the model estimates it.": (
+        "示例：按模型估算，08:00 口服一次 40 mg 苯丙胺。",
+        "範例：依模型估算，08:00 口服一次 40 mg 苯丙胺。",
+    ),
+    "One dose, as the model draws it. Feeling peaks around hour %lld, while wakefulness delays sleep by about %@.": (
+        "模型绘制的单次剂量过程。感受大约在第 %lld 小时达到峰值，而清醒感会让入睡推迟约 %@。",
+        "模型繪製的單次劑量過程。感受大約在第 %lld 小時達到峰值，而清醒感會讓入睡推遲約 %@。",
+    ),
+    "You take a dose. Dopamine rises and stays elevated for hours.": (
+        "服下一次剂量后，多巴胺升高并持续高位达数小时。",
+        "服下一次劑量後，多巴胺升高並持續高位達數小時。",
+    ),
+    "Your brain adapts toward that higher level.": (
+        "大脑会逐渐向这个更高水平适应。",
+        "大腦會逐漸向這個更高水準適應。",
+    ),
+    "Feeling tracks the gap above what your brain has adapted to.": (
+        "感受追踪高于大脑已适应水平的那部分差值。",
+        "感受追蹤高於大腦已適應水準的那部分差值。",
+    ),
+    "So it feels strongest on the way up. 2 hours after the peak, dopamine is down %@ while Feeling is down %@.": (
+        "因此在上升阶段感觉最强。峰值后 2 小时，多巴胺下降了 %@，而感受已下降了 %@。",
+        "因此在上升階段感覺最強。峰值後 2 小時，多巴胺下降了 %@，而感受已下降了 %@。",
+    ),
+    "Energy and focus follow a slower clock, declining steadily and outlasting Feeling.": (
+        "精力与专注遵循更慢的节律，回落更平缓，也比感受持续更久。",
+        "精力與專注遵循更慢的節律，回落更平緩，也比感受持續更久。",
+    ),
+    "Body wakefulness adapts least of all, staying active about %@ after Feeling settles and setting your Sleep Horizon.": (
+        "身体清醒感的适应最弱，在感受回落后仍持续约 %@，并决定你的预计入睡时间。",
+        "身體清醒感的適應最弱，在感受回落後仍持續約 %@，並決定你的預計入睡時間。",
+    ),
+    "The same dose again at hour %lld: dopamine climbs %@ higher, the second Feeling peak is %@ smaller, and sleep shifts %@ later.": (
+        "在第 %lld 小时再服同剂量：多巴胺高出 %@，第二次感受峰值低了 %@，入睡再推迟 %@。",
+        "在第 %lld 小時再服同劑量：多巴胺高出 %@，第二次感受峰值低了 %@，入睡再推遲 %@。",
+    ),
+    "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling rises %@ above the first peak, and sleep shifts %@ later.": (
+        "在第 %lld 小时再服同剂量：多巴胺高出 %@，感受比首次峰值高出 %@，入睡再推迟 %@。",
+        "在第 %lld 小時再服同劑量：多巴胺高出 %@，感受比首次峰值高出 %@，入睡再推遲 %@。",
+    ),
+    "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling matches the first peak, and sleep shifts %@ later.": (
+        "在第 %lld 小时再服同剂量：多巴胺高出 %@，感受与首次峰值相当，入睡再推迟 %@。",
+        "在第 %lld 小時再服同劑量：多巴胺高出 %@，感受與首次峰值相當，入睡再推遲 %@。",
+    ),
+    # 1.17: Your Devices, Sharing, Devices & Backup
+    "“%@” on their phone": (
+        "对方手机上的“%@”",
+        "對方手機上的「%@」",
+    ),
+    "%@ · added by you": (
+        "%@ · 由你添加",
+        "%@ · 由你加入",
+    ),
+    "New Profile on This iPhone": (
+        "在这台 iPhone 上新建个人资料",
+        "在這支 iPhone 上新增個人檔案",
+    ),
+    "New Profile on This iPad": (
+        "在这台 iPad 上新建个人资料",
+        "在這部 iPad 上新增個人檔案",
+    ),
+    "New Profile on This Mac": (
+        "在这台 Mac 上新建个人资料",
+        "在這部 Mac 上新增個人檔案",
+    ),
+    "New Profile on This Phone": (
+        "在这部手机上新建个人资料",
+        "在這支手機上新增個人檔案",
+    ),
+    "Someone with Their Own Device": (
+        "有自己设备的人",
+        "有自己裝置的人",
+    ),
+    "Their Own Devices": (
+        "在各自的设备上",
+        "在各自的裝置上",
+    ),
+    "%@ is in Profiles already.": (
+        "“%@”已在“个人资料”中。",
+        "「%@」已在「個人檔案」中。",
+    ),
+    "%@ is in Profiles now. No device was added.": (
+        "“%@”现已在“个人资料”中。没有添加任何设备。",
+        "「%@」現已在「個人檔案」中。沒有加入任何裝置。",
+    ),
+    "%@ isn't in Profiles yet. Adding this adds them, so you can share back.": (
+        "“%@”还不在“个人资料”中。添加后，你也能向对方共享。",
+        "「%@」還不在「個人檔案」中。加入後，你也能分享給對方。",
+    ),
+    "Sees nothing of your journal": (
+        "看不到你的日记",
+        "看不到你的日記",
+    ),
+    "Only in Your Journal": (
+        "仅在你的日记中",
+        "僅在你的日記中",
+    ),
+    "%@ needs your invite to add you back.": (
+        "“%@”需要你的邀请才能添加你。",
+        "「%@」需要你的邀請才能加入你。",
+    ),
+    "%@ is in Sharing already.": (
+        "“%@”已在“共享”中。",
+        "「%@」已在「共享」中。",
+    ),
+    "%@ is on a new phone or reinstalled Piru": (
+        "“%@”换了新手机或重装了 Piru",
+        "「%@」換了新手機或重新安裝了 Piru",
+    ),
+    "%@ is under Sharing now. No device was added.": (
+        "“%@”现已在“共享”中。没有添加任何设备。",
+        "「%@」現已在「共享」中。沒有加入任何裝置。",
+    ),
+    "%@ isn't in Sharing yet. Adding this adds them, so you can share back.": (
+        "“%@”还不在“共享”中。添加后，你也能向对方共享。",
+        "「%@」還不在「共享」中。加入後，你也能分享給對方。",
+    ),
+    "%@ removed this device": (
+        "“%@”移除了此设备",
+        "「%@」移除了此裝置",
+    ),
+    "%@ Sees": (
+        "“%@”可见的内容",
+        "「%@」可看到的內容",
+    ),
+    "%@ Shares with You": (
+        "“%@”与你共享的内容",
+        "「%@」分享給你的內容",
+    ),
+    "%@ undid the merge": (
+        "“%@”撤销了合并",
+        "「%@」還原了合併",
+    ),
+    "%@ was removed from your devices earlier. On %@, open Settings ▸ Devices & Backup ▸ Your Devices in Piru, open its own page and choose Remove This Device. Then connect it again with a new code.": (
+        "“%@”之前已从你的设备中移除。请在“%@”上打开 Piru 的“设置 ▸ 设备与备份 ▸ 你的设备”，进入它自己的页面并选择“移除此设备”，然后用新代码重新连接。",
+        "「%@」之前已從你的裝置中移除。請在「%@」上打開 Piru 的「設定 ▸ 裝置與備份 ▸ 你的裝置」，進入它自己的頁面並選擇「移除此裝置」，然後用新代碼重新連線。",
+    ),
+    "%@. To undo, first remove %@ from your devices.": (
+        "%@。如需撤销，请先从你的设备中移除 %@。",
+        "%@。如要還原，請先從你的裝置中移除 %@。",
+    ),
+    "%@. You can undo until %@.": (
+        "%@。%@ 前可以撤销。",
+        "%@。%@ 前都可以還原。",
+    ),
+    "%@'s invite": (
+        "“%@”的邀请",
+        "「%@」的邀請",
+    ),
+    "%@'s invite has changed": (
+        "“%@”的邀请已变更",
+        "「%@」的邀請已變更",
+    ),
+    "%@'s invite has changed since you added them. Scan their invite again to keep sharing.": (
+        "添加“%@”后，对方的邀请已变更。请重新扫描对方的邀请以继续共享。",
+        "加入「%@」後，對方的邀請已變更。請重新掃描對方的邀請以繼續分享。",
+    ),
+    "%@'s journal is removed from this device. Entries you added to it stay, in a new profile.": (
+        "“%@”的日记将从此设备移除。你添加到其中的记录会保留在一个新的个人资料中。",
+        "「%@」的日記將從此裝置移除。你加入其中的記錄會保留在一個新的個人檔案中。",
+    ),
+    "^[%lld device](inflect: true)": (
+        "%lld 台设备",
+        "%lld 部裝置",
+    ),
+    "^[%lld medication](inflect: true)": (
+        "%lld 项用药",
+        "%lld 項用藥",
+    ),
+    "^[%lld session](inflect: true)": (
+        "%lld 个场次",
+        "%lld 個場次",
+    ),
+    "A backup is already in iCloud Drive": (
+        "iCloud 云盘中已有备份",
+        "iCloud 雲碟中已有備份",
+    ),
+    "A person sees your journal only after you share it with them.": (
+        "只有在你与某人共享后，对方才能看到你的日记。",
+        "只有在你分享給某人後，對方才能看到你的日記。",
+    ),
+    "A Piru file, spreadsheet, or encrypted backup": (
+        "Piru 文件、电子表格或加密备份",
+        "Piru 檔案、試算表或加密備份",
+    ),
+    "Add %@ Again": (
+        "再次添加“%@”",
+        "再次加入「%@」",
+    ),
+    "Add %@ again only if %@ is with you and you scanned it from their phone. An invite sent to you could be someone else's.": (
+        "只有在“%@”就在你身边、且你是从对方手机上扫描的情况下，才再次添加“%@”。发给你的邀请可能来自别人。",
+        "只有在「%@」就在你身邊、且你是從對方手機上掃描的情況下，才再次加入「%@」。傳給你的邀請可能來自別人。",
+    ),
+    "Add %@ to your devices?": (
+        "要将“%@”添加到你的设备吗？",
+        "要將「%@」加入你的裝置嗎？",
+    ),
+    "Add as %@": (
+        "添加为“%@”",
+        "加入為「%@」",
+    ),
+    "Add Someone": (
+        "添加某人",
+        "加入某人",
+    ),
+    "Add someone first: you each scan the other's invite, once.": (
+        "请先添加某人：你们各自扫描一次对方的邀请。",
+        "請先加入某人：你們各自掃描一次對方的邀請。",
+    ),
+    "Add someone to share with": (
+        "添加要共享的对象",
+        "加入要分享的對象",
+    ),
+    "Add Them Automatically Again": (
+        "重新自动添加",
+        "重新自動加入",
+    ),
+    "Add This iPad": (
+        "添加这台 iPad",
+        "加入這部 iPad",
+    ),
+    "Add This iPhone": (
+        "添加这台 iPhone",
+        "加入這支 iPhone",
+    ),
+    "Add This Mac": (
+        "添加这台 Mac",
+        "加入這部 Mac",
+    ),
+    "Add This Phone": (
+        "添加这部手机",
+        "加入這支手機",
+    ),
+    "Added Already": (
+        "已添加",
+        "已加入",
+    ),
+    "Added just now": (
+        "刚刚添加",
+        "剛剛加入",
+    ),
+    "Adding someone turns on Send & Receive Journal, so what they share can arrive.": (
+        "添加某人会开启“收发日记”，这样对方共享的内容才能送达。",
+        "加入某人會開啟「收發日記」，這樣對方分享的內容才能送達。",
+    ),
+    "All substance data ships with the app.": (
+        "所有物质资料都随 App 提供。",
+        "所有物質資料都隨 App 提供。",
+    ),
+    "Also Saved Copies and the encrypted backup in iCloud Drive. Encrypted in a Folder turns off, and its last file stays in the folder. Your Watch clears its copy when it reconnects.": (
+        "还包括已保存的副本和 iCloud 云盘中的加密备份。“加密存于文件夹”会关闭，最后一个文件留在文件夹中。Watch 会在重新连接后清除其副本。",
+        "還包括已儲存的副本和 iCloud 雲碟中的加密備份。「加密存於資料夾」會關閉，最後一個檔案留在資料夾中。Watch 會在重新連線後清除其副本。",
+    ),
+    "Anyone who can read the backup can read it.": (
+        "任何能读取该备份的人都能读取它。",
+        "任何能讀取該備份的人都能讀取它。",
+    ),
+    "Apart": (
+        "不在身边",
+        "不在身邊",
+    ),
+    "Apple backs up this device to iCloud or to a computer. Apple can read an iCloud backup unless Advanced Data Protection is on.": (
+        "Apple 会将此设备备份到 iCloud 或电脑。除非开启了“高级数据保护”，否则 Apple 可以读取 iCloud 备份。",
+        "Apple 會將此裝置備份到 iCloud 或電腦。除非開啟了「進階資料保護」，否則 Apple 可以讀取 iCloud 備份。",
+    ),
+    "Are both of these yours?": (
+        "这两台设备都是你的吗？",
+        "這兩部裝置都是你的嗎？",
+    ),
+    "Back Up To": (
+        "备份到",
+        "備份到",
+    ),
+    "Backed up %@": (
+        "已于 %@ 备份",
+        "已於 %@ 備份",
+    ),
+    "Backed up today, %@": (
+        "今天 %@ 已备份",
+        "今天 %@ 已備份",
+    ),
+    "Backed up yesterday, %@": (
+        "昨天 %@ 已备份",
+        "昨天 %@ 已備份",
+    ),
+    "Backups, export & import are under Tools › Devices & Backup; preferences are under Settings.": (
+        "备份、导出与导入在“工具 › 设备与备份”；偏好设置在“设置”。",
+        "備份、匯出與匯入在「工具 › 裝置與備份」；偏好設定在「設定」。",
+    ),
+    "Check that %@ shows these three words. It gets your journal and can change it.": (
+        "确认“%@”显示的是这三个词。它会获得你的日记，并且可以修改。",
+        "確認「%@」顯示的是這三個詞。它會取得你的日記，並且可以修改。",
+    ),
+    "Checking for saved copies…": (
+        "正在查找已保存的副本…",
+        "正在尋找已儲存的副本…",
+    ),
+    "Choose a Photo of Their Invite": (
+        "选择对方邀请的照片",
+        "選擇對方邀請的照片",
+    ),
+    "Choose first whether this device's journal merges with the one on your Apple Account.": (
+        "请先选择此设备的日记是否与你 Apple 账户上的日记合并。",
+        "請先選擇此裝置的日記是否與你 Apple 帳號上的日記合併。",
+    ),
+    "Choose What %@ Sees": (
+        "选择“%@”可见的内容",
+        "選擇「%@」可看到的內容",
+    ),
+    "Choose…": (
+        "选择…",
+        "選擇…",
+    ),
+    "Close Piru and open it again to see the journal from before the merge.": (
+        "关闭 Piru 再重新打开，即可看到合并前的日记。",
+        "關閉 Piru 再重新打開，即可看到合併前的日記。",
+    ),
+    "Compare this with the code on %@'s phone, in person or on a call. If they match, nobody swapped your invites on the way.": (
+        "当面或通话时，将它与“%@”手机上的代码对照。一致就说明你们的邀请在途中没有被调换。",
+        "當面或通話時，將它與「%@」手機上的代碼對照。一致就表示你們的邀請在途中沒有被調換。",
+    ),
+    "Connect": (
+        "连接",
+        "連線",
+    ),
+    "Connect to %@?": (
+        "要连接到“%@”吗？",
+        "要連線到「%@」嗎？",
+    ),
+    "Connect with a Code": (
+        "用代码连接",
+        "用代碼連線",
+    ),
+    "Connected": (
+        "已连接",
+        "已連線",
+    ),
+    "Delete everything on this device?": (
+        "要删除此设备上的所有数据吗？",
+        "要刪除此裝置上的所有資料嗎？",
+    ),
+    "Delete Everything…": (
+        "删除所有数据…",
+        "刪除所有資料…",
+    ),
+    "Deleted on This Device": (
+        "将从此设备删除",
+        "將從此裝置刪除",
+    ),
+    "Device Backup": (
+        "设备备份",
+        "裝置備份",
+    ),
+    "Device backups bring back nothing of Piru.": (
+        "设备备份不会恢复任何 Piru 内容。",
+        "裝置備份不會還原任何 Piru 內容。",
+    ),
+    "Devices & Backup": (
+        "设备与备份",
+        "裝置與備份",
+    ),
+    "Don't Add": (
+        "不添加",
+        "不加入",
+    ),
+    "Don't use their code. A code merges their journal into yours.": (
+        "不要使用对方的代码。代码会把对方的日记合并到你的日记中。",
+        "不要使用對方的代碼。代碼會把對方的日記合併到你的日記中。",
+    ),
+    "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is encrypted to every receiving device with HPKE (X25519). A device's keys never leave it.": (
+        "每项更改都用 Ed25519 签名，并用其专属的 ChaCha20-Poly1305 密钥加密；该密钥再通过 HPKE (X25519) 为每台接收设备加密。设备的密钥从不离开设备。",
+        "每項變更都用 Ed25519 簽署，並用其專屬的 ChaCha20-Poly1305 金鑰加密；該金鑰再透過 HPKE (X25519) 為每部接收裝置加密。裝置的金鑰從不離開裝置。",
+    ),
+    "One of you scans the other's invite. Nothing is shared until you choose what.": (
+        "一方扫描另一方的邀请即可。在你选择共享什么之前，不会共享任何内容。",
+        "一方掃描另一方的邀請即可。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "They scan your invite. Nothing is shared until you choose what.": (
+        "对方扫描你的邀请。在你选择共享什么之前，不会共享任何内容。",
+        "對方掃描你的邀請。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "Send your invite, or add theirs. Nothing is shared until you choose what.": (
+        "发送你的邀请，或添加对方的邀请。在你选择共享什么之前，不会共享任何内容。",
+        "傳送你的邀請，或加入對方的邀請。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "%@ opened your invite. Nothing is shared until you choose what.": (
+        "%@打开了你的邀请。在你选择共享什么之前，不会共享任何内容。",
+        "%@打開了你的邀請。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "Opened your invite": (
+        "已打开你的邀请",
+        "已打開你的邀請",
+    ),
+    "Each of you adds the other with their invite. Nothing is shared until you choose what.": (
+        "你们各自用对方的邀请添加对方。在你选择共享什么之前，不会共享任何内容。",
+        "你們各自用對方的邀請加入對方。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "Each of you chooses what the other sees.": (
+        "你们各自选择对方能看到什么。",
+        "你們各自選擇對方能看到什麼。",
+    ),
+    "Each profile is a separate journal on this device, and deleting one deletes its journal. People with their own phone are in %@.": (
+        "每个个人资料都是此设备上的一本独立日记，删除个人资料会删除其日记。使用自己手机的人在“%@”中。",
+        "每個個人檔案都是此裝置上的一本獨立日記，刪除個人檔案會刪除其日記。使用自己手機的人在「%@」中。",
+    ),
+    "Encrypt It in Device Backup": (
+        "在设备备份中加密",
+        "在裝置備份中加密",
+    ),
+    "Encrypted backups open only with your Backup Key.": (
+        "加密备份只能用你的备份密钥打开。",
+        "加密備份只能用你的備份金鑰打開。",
+    ),
+    "Encrypted backups open only with your passphrase.": (
+        "加密备份只能用你的口令打开。",
+        "加密備份只能用你的通行碼打開。",
+    ),
+    "Encrypted end to end": (
+        "端到端加密",
+        "端對端加密",
+    ),
+    "Encrypted end to end.": (
+        "端到端加密。",
+        "端對端加密。",
+    ),
+    "Encrypted in %@ and %@.": (
+        "已加密保存在 %@ 和 %@。",
+        "已加密儲存在 %@ 和 %@。",
+    ),
+    "Encrypted in %@.": (
+        "已加密保存在 %@。",
+        "已加密儲存在 %@。",
+    ),
+    "Encrypted in a Folder": (
+        "加密存于文件夹",
+        "加密存於資料夾",
+    ),
+    "Encrypted in iCloud Drive": (
+        "加密存于 iCloud 云盘",
+        "加密存於 iCloud 雲碟",
+    ),
+    "Encrypted Journal": (
+        "加密日记",
+        "加密日記",
+    ),
+    "Encrypted with AES-256-GCM. Tampering is detected and refused.": (
+        "采用 AES-256-GCM 加密。任何篡改都会被检测并拒绝。",
+        "採用 AES-256-GCM 加密。任何竄改都會被偵測並拒絕。",
+    ),
+    "Encrypted. Only your Backup Key opens it.": (
+        "已加密。只有你的备份密钥能打开。",
+        "已加密。只有你的備份金鑰能打開。",
+    ),
+    "Encrypted. Only your passphrase opens it.": (
+        "已加密。只有你的口令能打开。",
+        "已加密。只有你的通行碼能打開。",
+    ),
+    "Ends sharing both ways and removes the sessions %@ sent you.": (
+        "双向停止共享，并移除“%@”发给你的场次。",
+        "雙向停止分享，並移除「%@」傳給你的場次。",
+    ),
+    "Every entry, session, and note.": (
+        "每条记录、每个场次和每条备注。",
+        "每筆記錄、每個場次和每則備註。",
+    ),
+    "Every entry, session, and note. %@ can add entries.": (
+        "每条记录、每个场次和每条备注。“%@”可以添加记录。",
+        "每筆記錄、每個場次和每則備註。「%@」可以加入記錄。",
+    ),
+    "Everything you log here from now on goes to the journal on %@ and its other devices.": (
+        "从现在起，你在这里记录的所有内容都会进入“%@”及其其他设备上的日记。",
+        "從現在起，你在這裡記錄的所有內容都會進入「%@」及其其他裝置上的日記。",
+    ),
+    "Exported files, Apple Health records, and Device Backup": (
+        "已导出的文件、Apple 健康记录和设备备份",
+        "已匯出的檔案、Apple 健康記錄和裝置備份",
+    ),
+    "For an Android phone, or a device on another Apple Account.": (
+        "用于 Android 手机，或其他 Apple 账户上的设备。",
+        "用於 Android 手機，或其他 Apple 帳號上的裝置。",
+    ),
+    "For another phone, a tablet, or a computer of yours.": (
+        "用于你的另一部手机、平板或电脑。",
+        "用於你的另一支手機、平板或電腦。",
+    ),
+    "Getting your journal…": (
+        "正在获取你的日记…",
+        "正在取得你的日記…",
+    ),
+    "Go Back to Before the Merge": (
+        "回到合并之前",
+        "回到合併之前",
+    ),
+    "Going back moves the entries logged since the merge to Saved Copies.": (
+        "回到之前后，合并以来记录的内容会移到已保存的副本中。",
+        "回到之前後，合併以來記錄的內容會移到已儲存的副本中。",
+    ),
+    "Hasn't opened it yet": (
+        "尚未打开",
+        "尚未打開",
+    ),
+    "Have Piru on another device?": (
+        "在其他设备上也有 Piru？",
+        "在其他裝置上也有 Piru？",
+    ),
+    "How Your Journal Is Protected": (
+        "你的日记如何受到保护",
+        "你的日記如何受到保護",
+    ),
+    "iCloud Drive": (
+        "iCloud 云盘",
+        "iCloud 雲碟",
+    ),
+    "In Device Backup": (
+        "在设备备份中",
+        "在裝置備份中",
+    ),
+    "Include in Device Backup": (
+        "包含在设备备份中",
+        "包含在裝置備份中",
+    ),
+    "Is this someone else's device?": (
+        "这是别人的设备吗？",
+        "這是別人的裝置嗎？",
+    ),
+    "It gets your journal and can change it.": (
+        "它会获得你的日记，并且可以修改。",
+        "它會取得你的日記，並且可以修改。",
+    ),
+    "It goes wherever this device backs up, and can be read there.": (
+        "它会随此设备一起备份到任何地方，并可在那里被读取。",
+        "它會隨此裝置一起備份到任何地方，並可在那裡被讀取。",
+    ),
+    "It stops getting changes to your journal. Entries already on it stay there.": (
+        "它不再接收你日记的更改。已在其上的记录会保留。",
+        "它不再接收你日記的變更。已在其上的記錄會保留。",
+    ),
+    "It went back to the journal it had before, and this device is no longer one of its devices.": (
+        "它已回到之前的日记，此设备也不再属于它的设备。",
+        "它已回到之前的日記，此裝置也不再屬於它的裝置。",
+    ),
+    "It's on this device and your ^[%lld other device](inflect: true).": (
+        "它在此设备和你的另外 %lld 台设备上。",
+        "它在此裝置和你的另外 %lld 部裝置上。",
+    ),
+    "It's only on this device.": (
+        "它只在此设备上。",
+        "它只在此裝置上。",
+    ),
+    "Journals Merged": (
+        "日记已合并",
+        "日記已合併",
+    ),
+    "Your Apple Account has another journal": (
+        "你的 Apple 账户里还有另一份日记",
+        "你的 Apple 帳號裡還有另一份日記",
+    ),
+    "On %@ since %@.": ("在 %1$@ 上，自 %2$@ 起。", "在 %1$@ 上，自 %2$@ 起。"),
+    "On %@.": ("在 %@ 上。", "在 %@ 上。"),
+    "Waiting for your answer about the journal on your Apple Account.": (
+        "正在等你决定如何处理 Apple 账户里的日记。",
+        "正在等你決定如何處理 Apple 帳號裡的日記。",
+    ),
+    "Just the sessions you add %@ to.": (
+        "仅限你添加了“%@”的场次。",
+        "僅限你加入了「%@」的場次。",
+    ),
+    "Just the sessions you add %@ to. %@ can add entries to them.": (
+        "仅限你添加了“%@”的场次。“%@”可以在其中添加记录。",
+        "僅限你加入了「%@」的場次。「%@」可以在其中加入記錄。",
+    ),
+    "Keep the code open on your other device.": (
+        "请在另一台设备上保持代码显示。",
+        "請在另一部裝置上保持代碼顯示。",
+    ),
+    "Keep the Merged Journal": (
+        "保留合并后的日记",
+        "保留合併後的日記",
+    ),
+    "Keep Them Separate": (
+        "保持分开",
+        "保持分開",
+    ),
+    "Keeping them separate turns Send & Receive Journal off on this device.": (
+        "保持分开会关闭此设备上的“收发日记”。",
+        "保持分開會關閉此裝置上的「收發日記」。",
+    ),
+    "Last Update": (
+        "上次更新",
+        "上次更新",
+    ),
+    "Leave %@'s Journal": (
+        "退出“%@”的日记",
+        "退出「%@」的日記",
+    ),
+    "Let %@ scan your invite too.": (
+        "也让“%@”扫描你的邀请。",
+        "也讓「%@」掃描你的邀請。",
+    ),
+    "Let %@ See Your Journal?": (
+        "要让“%@”看到你的日记吗？",
+        "要讓「%@」看到你的日記嗎？",
+    ),
+    "Makes an encrypted backup of your journal, encrypted with the same key as your iCloud backup, for the shortcut to save wherever you choose.": (
+        "为你的日记制作一份加密备份，使用与 iCloud 备份相同的密钥加密，交由快捷指令保存到你选择的任何位置。",
+        "為你的日記製作一份加密備份，使用與 iCloud 備份相同的金鑰加密，交由捷徑儲存到你選擇的任何位置。",
+    ),
+    "Medications, inventory, and shortcuts that are on both will appear twice. Each device keeps a copy from before in Saved Copies.": (
+        "两边都有的用药、库存和快捷项会出现两次。每台设备都会在已保存的副本中保留一份之前的副本。",
+        "兩邊都有的用藥、庫存和快捷項目會出現兩次。每部裝置都會在已儲存的副本中保留一份之前的副本。",
+    ),
+    "Merge Both Journals": (
+        "合并两本日记",
+        "合併兩本日記",
+    ),
+    "Merge keeps your current entries and adds the backup's. Replace puts your current journal in Saved Copies, then restores only the backup.": (
+        "合并会保留你当前的记录并加入备份中的记录。替换会先把你当前的日记放入已保存的副本，然后仅恢复备份内容。",
+        "合併會保留你目前的記錄並加入備份中的記錄。取代會先把你目前的日記放入已儲存的副本，然後僅還原備份內容。",
+    ),
+    "Merge or Keep Separate…": (
+        "合并或保持分开…",
+        "合併或保持分開…",
+    ),
+    "Merge Undone": (
+        "已撤销合并",
+        "已還原合併",
+    ),
+    "Merged with %@": (
+        "已与 %@ 合并",
+        "已與 %@ 合併",
+    ),
+    "Name for the new one": (
+        "给新的取个名字",
+        "為新的取個名字",
+    ),
+    "Name on This iPad": (
+        "在这台 iPad 上的名称",
+        "在這部 iPad 上的名稱",
+    ),
+    "Name on This iPhone": (
+        "在这台 iPhone 上的名称",
+        "在這支 iPhone 上的名稱",
+    ),
+    "Name on This Mac": (
+        "在这台 Mac 上的名称",
+        "在這部 Mac 上的名稱",
+    ),
+    "Name on This Phone": (
+        "在这部手机上的名称",
+        "在這支手機上的名稱",
+    ),
+    "New devices need a code for now": (
+        "新设备目前需要代码",
+        "新裝置目前需要代碼",
+    ),
+    "No Invite Found": (
+        "未找到邀请",
+        "找不到邀請",
+    ),
+    "No other devices yet": (
+        "还没有其他设备",
+        "還沒有其他裝置",
+    ),
+    "No saved copies on this device.": (
+        "此设备上没有已保存的副本。",
+        "此裝置上沒有已儲存的副本。",
+    ),
+    "Not Affected": (
+        "不受影响",
+        "不受影響",
+    ),
+    "Sharing Ends With": ("将停止与以下用户共享", "將停止與以下使用者共享"),
+    "Not backed up": (
+        "未备份",
+        "未備份",
+    ),
+    "Not backed up yet": (
+        "尚未备份",
+        "尚未備份",
+    ),
+    "Not Connected": (
+        "未连接",
+        "未連線",
+    ),
+    "Not Mine: Share Instead": (
+        "不是我的：改为共享",
+        "不是我的：改為分享",
+    ),
+    "Nothing is deleted. This device keeps its journal and stops exchanging it with your other devices. To use it with them again, add it back.": (
+        "不会删除任何内容。此设备保留自己的日记，并停止与你的其他设备交换。要再次与它们一起使用，请重新添加它。",
+        "不會刪除任何內容。此裝置保留自己的日記，並停止與你的其他裝置交換。要再次與它們一起使用，請重新加入它。",
+    ),
+    "Nothing is deleted. This device keeps its journal, and your other devices are added back with a code.": (
+        "不会删除任何内容。此设备保留自己的日记，你的其他设备需用代码重新添加。",
+        "不會刪除任何內容。此裝置保留自己的日記，你的其他裝置需用代碼重新加入。",
+    ),
+    "Nothing is shared until you choose what.": (
+        "在你选择共享什么之前，不会共享任何内容。",
+        "在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "Nothing shared": (
+        "未共享任何内容",
+        "未分享任何內容",
+    ),
+    "Nothing was added or shared. To connect, start again with a new code.": (
+        "没有添加或共享任何内容。要连接，请用新代码重新开始。",
+        "沒有加入或分享任何內容。要連線，請用新代碼重新開始。",
+    ),
+    "On a device that has your journal, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.": (
+        "在已有你的日记的设备上，打开 Piru 的“设置 ▸ 设备与备份 ▸ 你的设备”，然后选择“用代码连接”。",
+        "在已有你的日記的裝置上，打開 Piru 的「設定 ▸ 裝置與備份 ▸ 你的裝置」，然後選擇「用代碼連線」。",
+    ),
+    "On this device and %@. To undo, open Your Devices.": (
+        "在此设备和 %@ 上。如需撤销，请打开“你的设备”。",
+        "在此裝置和 %@ 上。如要還原，請打開「你的裝置」。",
+    ),
+    "On your other device, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.": (
+        "在你的另一台设备上，打开 Piru 的“设置 ▸ 设备与备份 ▸ 你的设备”，然后选择“用代码连接”。",
+        "在你的另一部裝置上，打開 Piru 的「設定 ▸ 裝置與備份 ▸ 你的裝置」，然後選擇「用代碼連線」。",
+    ),
+    "Only for your own devices. The device gets your whole journal and can change it.": (
+        "仅限你自己的设备。该设备会获得你的整本日记，并且可以修改。",
+        "僅限你自己的裝置。該裝置會取得你的整本日記，並且可以修改。",
+    ),
+    "Only Sessions with %@": (
+        "仅与“%@”的场次",
+        "僅與「%@」的場次",
+    ),
+    "Only you see it. It stays even if %@ changes their own name.": (
+        "只有你能看到。即使“%@”更改了自己的名字，它也会保留。",
+        "只有你看得到。即使「%@」更改了自己的名字，它也會保留。",
+    ),
+    "Only your Backup Key opens it.": (
+        "只有你的备份密钥能打开它。",
+        "只有你的備份金鑰能打開它。",
+    ),
+    "Only your devices and the people you share with can read your journal.": (
+        "只有你的设备和你共享的对象才能读取你的日记。",
+        "只有你的裝置和你分享的對象才能讀取你的日記。",
+    ),
+    "Only your passphrase opens it.": (
+        "只有你的口令能打开它。",
+        "只有你的通行碼能打開它。",
+    ),
+    "Opens Sharing": (
+        "打开“共享”",
+        "打開「共享」",
+    ),
+    "Or type the code": (
+        "或输入代码",
+        "或輸入代碼",
+    ),
+    "Paste Their Invite": (
+        "粘贴对方的邀请",
+        "貼上對方的邀請",
+    ),
+    "Piru couldn't make your invite: the Keychain is locked or unavailable.": (
+        "Piru 无法生成你的邀请：钥匙串已锁定或不可用。",
+        "Piru 無法產生你的邀請：鑰匙圈已鎖定或無法使用。",
+    ),
+    "Piru couldn't start sending and receiving on this device. Unlock it and try again.": (
+        "Piru 无法在此设备上开始收发。请解锁后重试。",
+        "Piru 無法在此裝置上開始收發。請解鎖後再試一次。",
+    ),
+    "Piru keeps a copy of your journal before it restores, merges or replaces it, and when it recovers a damaged file.": (
+        "Piru 会在恢复、合并或替换日记之前，以及修复损坏的文件时，保留一份日记副本。",
+        "Piru 會在還原、合併或取代日記之前，以及修復損壞的檔案時，保留一份日記副本。",
+    ),
+    "Piru, PsychonautWiki, spreadsheet, or encrypted backup": (
+        "Piru、PsychonautWiki、电子表格或加密备份",
+        "Piru、PsychonautWiki、試算表或加密備份",
+    ),
+    "Point the Camera app at their invite instead. It opens in Piru.": (
+        "请改用“相机”App 对准对方的邀请，它会在 Piru 中打开。",
+        "請改用「相機」App 對準對方的邀請，它會在 Piru 中打開。",
+    ),
+    "Remove %@…": (
+        "移除“%@”…",
+        "移除「%@」…",
+    ),
+    "Remove This Device": (
+        "移除此设备",
+        "移除此裝置",
+    ),
+    "Remove this device from your devices?": (
+        "要将此设备从你的设备中移除吗？",
+        "要將此裝置從你的裝置中移除嗎？",
+    ),
+    "Remove This Device…": (
+        "移除此设备…",
+        "移除此裝置…",
+    ),
+    "Replace %@": (
+        "替换“%@”",
+        "取代「%@」",
+    ),
+    "Replace on This Device Only": (
+        "仅在此设备上替换",
+        "僅在此裝置上取代",
+    ),
+    "Replace only if %@ is with you.": (
+        "只有在“%@”就在你身边时才替换。",
+        "只有在「%@」就在你身邊時才取代。",
+    ),
+    "Replacing your journal on a restore puts the current one in Saved Copies first.": (
+        "恢复时替换日记，会先把当前日记放入已保存的副本。",
+        "還原時取代日記，會先把目前的日記放入已儲存的副本。",
+    ),
+    "Restore from iCloud Drive…": (
+        "从 iCloud 云盘恢复…",
+        "從 iCloud 雲碟還原…",
+    ),
+    "Restores keep a copy": (
+        "恢复时会保留副本",
+        "還原時會保留副本",
+    ),
+    "Same backup, encrypted.": (
+        "同一份备份，已加密。",
+        "同一份備份，已加密。",
+    ),
+    "Saved Copies": (
+        "已保存的副本",
+        "已儲存的副本",
+    ),
+    "Saved each time you leave the app, encrypted with your Backup Key. Turning this off leaves the last backup in the folder. The **Back Up Piru** shortcut makes the same file for an automation.": (
+        "每次离开 App 时保存，用你的备份密钥加密。关闭后，最后一份备份会留在文件夹中。**备份 Piru** 快捷指令会为自动化生成同一个文件。",
+        "每次離開 App 時儲存，用你的備份金鑰加密。關閉後，最後一份備份會留在資料夾中。**備份 Piru** 捷徑會為自動化產生同一個檔案。",
+    ),
+    "Scan each other's invite. Nothing is shared until you choose what.": (
+        "互相扫描对方的邀请。在你选择共享什么之前，不会共享任何内容。",
+        "互相掃描對方的邀請。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "Scan or Type a Code Instead": (
+        "改为扫描或输入代码",
+        "改為掃描或輸入代碼",
+    ),
+    "Scan Their Invite": (
+        "扫描对方的邀请",
+        "掃描對方的邀請",
+    ),
+    "Sees everything": (
+        "可看到全部",
+        "可看到全部",
+    ),
+    "Sees sessions with them": (
+        "可看到与对方的场次",
+        "可看到與對方的場次",
+    ),
+    "Send & Receive Journal": (
+        "收发日记",
+        "收發日記",
+    ),
+    "Send & Receive Journal is off or couldn't start on this device.": (
+        "此设备上的“收发日记”已关闭或无法启动。",
+        "此裝置上的「收發日記」已關閉或無法啟動。",
+    ),
+    "Send & Receive Journal is off, so what %@ shares can't arrive.": (
+        "“收发日记”已关闭，因此“%@”共享的内容无法送达。",
+        "「收發日記」已關閉，因此「%@」分享的內容無法送達。",
+    ),
+    "Send My Invite": (
+        "发送我的邀请",
+        "傳送我的邀請",
+    ),
+    "Sends your doses, notes and body weight from this session, encrypted so only they can open it.": (
+        "发送你在此场次中的剂量、备注和体重，经过加密，只有对方能打开。",
+        "傳送你在此場次中的劑量、備註和體重，經過加密，只有對方能打開。",
+    ),
+    "Setting up another device of yours? %@": (
+        "要设置你的另一台设备？%@",
+        "要設定你的另一部裝置？%@",
+    ),
+    "Share Everything": (
+        "共享全部",
+        "分享全部",
+    ),
+    "Share Only Sessions with %@": (
+        "仅共享与“%@”的场次",
+        "僅分享與「%@」的場次",
+    ),
+    "Share with Someone Else": (
+        "与其他人共享",
+        "與其他人分享",
+    ),
+    "Shared with You": (
+        "与你共享",
+        "分享給你",
+    ),
+    "Sharing since %@. %@ can add entries to what you share.": (
+        "自 %@ 起共享。“%@”可以在你共享的内容中添加记录。",
+        "自 %@ 起分享。「%@」可以在你分享的內容中加入記錄。",
+    ),
+    "Show %@ My Invite": (
+        "向“%@”出示我的邀请",
+        "向「%@」出示我的邀請",
+    ),
+    "Show This Device's Code Instead": (
+        "改为显示此设备的代码",
+        "改為顯示此裝置的代碼",
+    ),
+    "Since a device was removed, devices on your Apple Account are no longer added automatically.": (
+        "由于有设备被移除，你 Apple 账户上的设备不再自动添加。",
+        "由於有裝置被移除，你 Apple 帳號上的裝置不再自動加入。",
+    ),
+    "Someone here already shows under that name.": (
+        "这里已经有人使用这个名称。",
+        "這裡已經有人使用這個名稱。",
+    ),
+    "Start Over": (
+        "重新开始",
+        "重新開始",
+    ),
+    "Start over on this device?": (
+        "要在此设备上重新开始吗？",
+        "要在此裝置上重新開始嗎？",
+    ),
+    "Start Over on This Device…": (
+        "在此设备上重新开始…",
+        "在此裝置上重新開始…",
+    ),
+    "Stop sharing with %@?": (
+        "要停止与“%@”共享吗？",
+        "要停止與「%@」分享嗎？",
+    ),
+    "That didn't work. Try again.": (
+        "未成功。请重试。",
+        "未成功。請再試一次。",
+    ),
+    "That didn't work. Unlock this device, check your connection and try again.": (
+        "未成功。请解锁此设备、检查网络连接后重试。",
+        "未成功。請解鎖此裝置、檢查網路連線後再試一次。",
+    ),
+    "That's your own invite. Scan theirs.": (
+        "这是你自己的邀请。请扫描对方的。",
+        "這是你自己的邀請。請掃描對方的。",
+    ),
+    "The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are encrypted with it from then on.": (
+        "也就是你的另一台设备在“显示备份密钥”中显示的 64 个字符。此后，这台设备上的 Piru 备份将用它加密。",
+        "也就是你的另一部裝置在「顯示備份金鑰」中顯示的 64 個字元。此後，這部裝置上的 Piru 備份將用它加密。",
+    ),
+    "The backup in iCloud Drive will be permanently deleted. This cannot be undone.": (
+        "iCloud 云盘中的备份将被永久删除。此操作无法撤销。",
+        "iCloud 雲碟中的備份將被永久刪除。此操作無法復原。",
+    ),
+    "The check code shows here once %@ has your invite.": (
+        "“%@”收到你的邀请后，校验码会显示在这里。",
+        "「%@」收到你的邀請後，檢查碼會顯示在這裡。",
+    ),
+    "The copied text has no Piru invite in it.": (
+        "复制的文本中没有 Piru 邀请。",
+        "拷貝的文字中沒有 Piru 邀請。",
+    ),
+    "The device you removed also removed this one": (
+        "你移除的设备也移除了这一台",
+        "你移除的裝置也移除了這一部",
+    ),
+    "The journal on your Apple Account": (
+        "你 Apple 账户上的日记",
+        "你 Apple 帳號上的日記",
+    ),
+    "The Words Don't Match": (
+        "这三个词不一致",
+        "這三個詞不一致",
+    ),
+    "Theirs": (
+        "对方的",
+        "對方的",
+    ),
+    "They scan your invite. Add theirs under Apart. Nothing is shared until you choose what.": (
+        "对方扫描你的邀请。在“不在身边”下添加对方的邀请。在你选择共享什么之前，不会共享任何内容。",
+        "對方掃描你的邀請。在「不在身邊」下加入對方的邀請。在你選擇分享什麼之前，不會分享任何內容。",
+    ),
+    "This device can't read its list of devices, so nothing is sent or received.": (
+        "此设备无法读取它的设备列表，因此不会发送或接收任何内容。",
+        "此裝置無法讀取它的裝置列表，因此不會傳送或接收任何內容。",
+    ),
+    "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.": (
+        "这台设备还没有这份备份的密钥。iCloud 钥匙串会从你的其他设备送来，你也可以在“设置 ▸ 设备与备份 ▸ 备份 ▸ 备份密钥”中输入。",
+        "這部裝置還沒有這份備份的金鑰。iCloud 鑰匙圈會從你的其他裝置送來，你也可以在「設定 ▸ 裝置與備份 ▸ 備份 ▸ 備份金鑰」中輸入。",
+    ),
+    "This device goes back to the journal it had before the merge, and leaves your other devices. Entries logged since then go to Saved Copies.": (
+        "此设备将回到合并前的日记，并离开你的其他设备。此后记录的内容会移到已保存的副本中。",
+        "此裝置將回到合併前的日記，並離開你的其他裝置。此後記錄的內容會移到已儲存的副本中。",
+    ),
+    "This device has entries of its own, so nothing is sent until you choose.": (
+        "此设备有自己的记录，因此在你选择之前不会发送任何内容。",
+        "此裝置有自己的記錄，因此在你選擇之前不會傳送任何內容。",
+    ),
+    "This device is no longer one of your devices. Connect it again in Your Devices.": (
+        "此设备已不再是你的设备之一。请在“你的设备”中重新连接。",
+        "此裝置已不再是你的裝置之一。請在「你的裝置」中重新連線。",
+    ),
+    "This device is signed in to the same Apple Account.": (
+        "此设备登录的是同一个 Apple 账户。",
+        "此裝置登入的是同一個 Apple 帳號。",
+    ),
+    "This device stops exchanging journals with %@. Nothing is deleted. Turn it back on anytime to catch up.": (
+        "此设备将停止与“%@”交换日记。不会删除任何内容。随时重新开启即可跟上最新内容。",
+        "此裝置將停止與「%@」交換日記。不會刪除任何內容。隨時重新開啟即可趕上最新內容。",
+    ),
+    "This device stops sending to them first. Exported files, Apple Health records, and Device Backup stay too.": (
+        "此设备会先停止向对方发送。已导出的文件、Apple 健康记录和设备备份也会保留。",
+        "此裝置會先停止傳送給對方。已匯出的檔案、Apple 健康記錄和裝置備份也會保留。",
+    ),
+    "This device was removed from your devices": (
+        "此设备已从你的设备中移除",
+        "此裝置已從你的裝置中移除",
+    ),
+    "This invite comes from a different phone. Add it only if this %@ gave it to you.": (
+        "这份邀请来自另一部手机。只有在这位“%@”亲自给你的情况下才添加。",
+        "這份邀請來自另一支手機。只有在這位「%@」親自給你的情況下才加入。",
+    ),
+    "This iPad": (
+        "这台 iPad",
+        "這部 iPad",
+    ),
+    "This iPad only": (
+        "仅这台 iPad",
+        "僅這部 iPad",
+    ),
+    "This iPhone": (
+        "这台 iPhone",
+        "這支 iPhone",
+    ),
+    "This iPhone only": (
+        "仅这台 iPhone",
+        "僅這支 iPhone",
+    ),
+    "This is a different phone. Give the new one a name you can tell apart.": (
+        "这是另一部手机。请给新手机起一个你能区分的名字。",
+        "這是另一支手機。請給新手機取一個你能分辨的名字。",
+    ),
+    "This is an encrypted Piru backup. Import it from Tools → Devices & Backup, which asks for its passphrase.": (
+        "这是加密的 Piru 备份。请在“工具 → 设备与备份”中导入，届时会要求输入其密码短语。",
+        "這是加密的 Piru 備份。請在「工具 → 裝置與備份」中匯入，屆時會要求輸入其密碼短語。",
+    ),
+    "This Mac": (
+        "这台 Mac",
+        "這部 Mac",
+    ),
+    "This Mac only": (
+        "仅这台 Mac",
+        "僅這部 Mac",
+    ),
+    "This Phone": (
+        "这部手机",
+        "這支手機",
+    ),
+    "This Phone only": (
+        "仅这部手机",
+        "僅這支手機",
+    ),
+    "This picture has no Piru invite in it.": (
+        "这张图片中没有 Piru 邀请。",
+        "這張圖片中沒有 Piru 邀請。",
+    ),
+    "This replaces your current data with the %@ in this copy. Your current journal goes to Saved Copies first. Restart Piru afterwards to load it.": (
+        "这将用此副本中的 %@ 替换你当前的数据。你当前的日记会先放入已保存的副本。之后请重新启动 Piru 以加载。",
+        "這會用此副本中的 %@ 取代你目前的資料。你目前的日記會先放入已儲存的副本。之後請重新啟動 Piru 以載入。",
+    ),
+    "To add an iPhone, iPad, or Mac, open Piru on it. It finds this journal through your Apple Account.": (
+        "要添加 iPhone、iPad 或 Mac，请在其上打开 Piru。它会通过你的 Apple 账户找到这本日记。",
+        "要加入 iPhone、iPad 或 Mac，請在其上打開 Piru。它會透過你的 Apple 帳號找到這本日記。",
+    ),
+    "To add another device, use Connect with a Code.": (
+        "要添加其他设备，请使用“用代码连接”。",
+        "要加入其他裝置，請使用「用代碼連線」。",
+    ),
+    "To go back here too, first remove %@ from your devices.": (
+        "要让这里也回到之前，请先从你的设备中移除 %@。",
+        "要讓這裡也回到之前，請先從你的裝置中移除 %@。",
+    ),
+    "To let them see your journal, use Sharing.": (
+        "要让对方看到你的日记，请使用“共享”。",
+        "要讓對方看到你的日記，請使用「共享」。",
+    ),
+    "Today, %@": (
+        "今天 %@",
+        "今天 %@",
+    ),
+    "Together": (
+        "在身边",
+        "在身邊",
+    ),
+    "Turn Off": (
+        "关闭",
+        "關閉",
+    ),
+    "Turn off Send & Receive Journal?": (
+        "要关闭“收发日记”吗？",
+        "要關閉「收發日記」嗎？",
+    ),
+    "Turn On Send & Receive Journal": (
+        "开启“收发日记”",
+        "開啟「收發日記」",
+    ),
+    "Turns Send & Receive Journal off. This device keeps only the file's entries, and your current journal goes to Saved Copies first. Your other devices keep theirs, and turning it back on brings their entries back.": (
+        "这会关闭“收发日记”。此设备只保留文件中的记录，你当前的日记会先放入已保存的副本。你的其他设备会保留它们的日记，重新开启后，它们的记录会回来。",
+        "這會關閉「收發日記」。此裝置只保留檔案中的記錄，你目前的日記會先放入已儲存的副本。你的其他裝置會保留它們的日記，重新開啟後，它們的記錄會回來。",
+    ),
+    "Undo Merge": (
+        "撤销合并",
+        "還原合併",
+    ),
+    "Undo the merge with %@?": (
+        "要撤销与 %@ 的合并吗？",
+        "要還原與 %@ 的合併嗎？",
+    ),
+    "Updated %@": (
+        "%@更新",
+        "%@更新",
+    ),
+    "Verify %@": (
+        "验证“%@”",
+        "驗證「%@」",
+    ),
+    "Where": (
+        "在哪里",
+        "在哪裡",
+    ),
+    "Yesterday, %@": (
+        "昨天 %@",
+        "昨天 %@",
+    ),
+    "You already have a %@": (
+        "你已经有一位“%@”",
+        "你已經有一位「%@」",
+    ),
+    "You already share with someone called %@": (
+        "你已经在与名为“%@”的人共享",
+        "你已經在與名為「%@」的人分享",
+    ),
+    "You see their journal": (
+        "你可以看到对方的日记",
+        "你可以看到對方的日記",
+    ),
+    "You see what %@ shared with you.": (
+        "你可以看到“%@”与你共享的内容。",
+        "你可以看到「%@」分享給你的內容。",
+    ),
+    "You share your journal with %@, and see what %@ shared with you.": (
+        "你与“%@”共享你的日记，也能看到“%@”与你共享的内容。",
+        "你與「%@」分享你的日記，也能看到「%@」分享給你的內容。",
+    ),
+    "You share your journal with %@.": (
+        "你与“%@”共享你的日记。",
+        "你與「%@」分享你的日記。",
+    ),
+    "You still get what %@ shares with you.": (
+        "你仍会收到“%@”与你共享的内容。",
+        "你仍會收到「%@」分享給你的內容。",
+    ),
+    "Your ^[%lld other device](inflect: true)": (
+        "你的另外 %lld 台设备",
+        "你的另外 %lld 部裝置",
+    ),
+    "Your devices": (
+        "你的设备",
+        "你的裝置",
+    ),
+    "Your entries are still here, and new ones stay on this device.": (
+        "你的记录仍在这里，新记录会保留在此设备上。",
+        "你的記錄仍在這裡，新記錄會保留在此裝置上。",
+    ),
+    "Your invite": (
+        "你的邀请",
+        "你的邀請",
+    ),
+    "Your journal is also on %@": (
+        "你的日记也在 %@ 上",
+        "你的日記也在 %@ 上",
+    ),
+    "Your journal is also on your other devices": (
+        "你的日记也在你的其他设备上",
+        "你的日記也在你的其他裝置上",
+    ),
+    "Your journal is in Device Backup": (
+        "你的日记在设备备份中",
+        "你的日記在裝置備份中",
+    ),
+    "Your journal is not backed up": (
+        "你的日记没有备份",
+        "你的日記沒有備份",
+    ),
+    "Your journal is on your other devices": (
+        "你的日记在你的其他设备上",
+        "你的日記在你的其他裝置上",
+    ),
+    "Your journal is only on this device. Nothing is sent.": (
+        "你的日记只在此设备上。不会发送任何内容。",
+        "你的日記只在此裝置上。不會傳送任何內容。",
+    ),
+    "Your journal is removed from %@'s devices the next time %@ opens Piru. Entries %@ added stay with %@, and you still see %@'s journal.": (
+        "“%@”下次打开 Piru 时，你的日记会从“%@”的设备上移除。“%@”添加的记录仍归“%@”所有，你也仍能看到“%@”的日记。",
+        "「%@」下次打開 Piru 時，你的日記會從「%@」的裝置上移除。「%@」加入的記錄仍歸「%@」所有，你也仍能看到「%@」的日記。",
+    ),
+    "Your journal is removed from %@'s devices the next time %@ opens Piru. Entries %@ added stay with %@.": (
+        "“%@”下次打开 Piru 时，你的日记会从“%@”的设备上移除。“%@”添加的记录仍归“%@”所有。",
+        "「%@」下次打開 Piru 時，你的日記會從「%@」的裝置上移除。「%@」加入的記錄仍歸「%@」所有。",
+    ),
+    "Your journal is shared with as many people as it can be.": (
+        "你的日记已与尽可能多的人共享。",
+        "你的日記已分享給盡可能多的人。",
+    ),
+    "Your journal stays the same on this device and your ^[%lld other device](inflect: true).": (
+        "你的日记在此设备和你的另外 %lld 台设备上保持不变。",
+        "你的日記在此裝置和你的另外 %lld 部裝置上保持不變。",
+    ),
+    "Your journal, profiles, medications, inventory, and quick-log shortcuts": (
+        "你的日记、个人资料、用药、库存和快捷记录快捷项",
+        "你的日記、個人檔案、用藥、庫存和快捷記錄快捷項目",
+    ),
+    "Your other devices' entries are coming over. To undo, open Your Devices.": (
+        "你其他设备上的记录正在传过来。如需撤销，请打开“你的设备”。",
+        "你其他裝置上的記錄正在傳過來。如要還原，請打開「你的裝置」。",
+    ),
+    "Your preferences, without the journal.": (
+        "你的偏好设置，不含日记。",
+        "你的偏好設定，不含日記。",
+    ),
+    # Sharing: reminders to check on the people in a shared session
+    "Check on Friends": ("确认朋友状态", "確認朋友狀態"),
+    "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.": (
+        "在共享场次中，在每个人所记录内容的转折点提醒你看看对方的状态。“状态确认提醒”和“勿扰时段”同样适用。",
+        "在共享場次中，在每個人所記錄內容的轉折點提醒你看看對方的狀態。「狀態確認提醒」和「勿擾時段」同樣適用。",
+    ),
+    "Check on %@": ("确认%@的状态", "確認%@的狀態"),
+    "You are in a session together. A moment to see how they are doing.": (
+        "你们正在同一个场次中。花一点时间看看他们的状态。",
+        "你們正在同一個場次中。花一點時間看看他們的狀態。",
+    ),
+    "Next reminder at %@.": ("下次提醒时间：%@。", "下次提醒時間：%@。"),
+    "No reminders left for this session.": ("此场次没有后续提醒了。", "此場次沒有後續提醒了。"),
+    # Sharing: Sharing Duration, a share that ends by itself
+    "Sharing Duration": ("共享时长", "共享時長"),
+    "Until Turned Off": ("直到关闭", "直到關閉"),
+    "6 Hours": ("6 小时", "6 小時"),
+    "12 Hours": ("12 小时", "12 小時"),
+    "1 Day": ("1 天", "1 天"),
+    "3 Days": ("3 天", "3 天"),
+    "1 Week": ("1 周", "1 週"),
+    "Until %@": ("直到 %@", "直到 %@"),
+    "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.": (
+        "与“%@”的共享将于 %@ 自行结束。届时由本设备在下次打开 Piru 时结束共享。",
+        "與「%@」的共享將於 %@ 自行結束。屆時由本裝置在下次打開 Piru 時結束共享。",
+    ),
+    "Someone added for a set time leaves this session by itself when the time is up.": (
+        "限时加入的成员会在时间到后自行离开此场次。",
+        "限時加入的成員會在時間到後自行離開此場次。",
+    ),
+    # Sharing: who a session is with, from the log sheet
+    "With": ("和", "和"),
+    "Who's With You": ("谁和你在一起", "誰和你在一起"),
+    "Ask About Sessions Together": ("询问是否一起的场次", "詢問是否一起的場次"),
+    "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.": (
+        "有人在你当前场次的同一时间前后记录，且你们都记录了地点时地点相近，日记就会问你们是否在一起。",
+        "有人在你目前場次的同一時間前後記錄，且你們都記錄了地點時地點相近，日記就會問你們是否在一起。",
+    ),
+    # Sharing: who a session was with
+    "Is your current session with %@?": (
+        "你当前的场次是和%@一起吗？",
+        "你目前的場次是和%@一起嗎？",
+    ),
+    "Yes": ("是", "是"),
+    "No": ("否", "否"),
+    "What they logged around this time shows on the session's graph.": (
+        "对方在这段时间前后记录的内容会显示在此场次的图表上。",
+        "對方在這段時間前後記錄的內容會顯示在此場次的圖表上。",
+    ),
+    "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.": (
+        "对方在这段时间前后记录的内容会显示在此场次的图表上。限时加入的成员会在时间到后自行离开此场次。",
+        "對方在這段時間前後記錄的內容會顯示在此場次的圖表上。限時加入的成員會在時間到後自行離開此場次。",
+    ),
+    # Sharing: everyone on the session graph
+    "Show Everyone on Graph": ("在图表上显示所有人", "在圖表上顯示所有人"),
+    "Shows or hides their curves on the graph": (
+        "在图表上显示或隐藏对方的曲线",
+        "在圖表上顯示或隱藏對方的曲線",
+    ),
+    # Sharing: Always Together
+    "Always Together": (
+        "始终在一起",
+        "始終在一起",
+    ),
+    "Every entry, session, and note, and %@'s doses show in your sessions from the same time.": (
+        "每条记录、每个场次和每条备注，且“%@”同一时间的剂量会显示在你的场次中。",
+        "每筆記錄、每個場次和每則備註，且「%@」同一時間的劑量會顯示在你的場次中。",
+    ),
+    "%@'s doses show in your sessions once %@'s journal is shared with you.": (
+        "“%@”的日记共享给你后，“%@”的剂量就会显示在你的场次中。",
+        "「%@」的日記分享給你後，「%@」的劑量就會顯示在你的場次中。",
+    ),
+    "Always together": (
+        "始终在一起",
+        "始終在一起",
+    ),
+    # Devices & Backup ▸ Server: Piru's server or your own
+    "Server": ("服务器", "伺服器"),
+    "Your Own": ("你自己的", "你自己的"),
+    "Not Set": ("未设置", "未設定"),
+    "Address": ("地址", "位址"),
+    "Checking…": ("正在检查…", "正在檢查…"),
+    "Another Server": ("另一台服务器", "另一台伺服器"),
+    "Server: %@": ("服务器：%@", "伺服器：%@"),
+    "This device's server address was lost. Enter it again, or choose Piru.": (
+        "此设备的服务器地址已丢失。请重新输入，或选择 Piru。",
+        "此裝置的伺服器位址已遺失。請重新輸入，或選擇 Piru。",
+    ),
+    "The server passes your journal between your devices and to the people you share with. Your journal is encrypted before it leaves this device, and no server can read it.": (
+        "服务器在你的设备之间传递你的日记，并把它传给你共享的对象。日记在离开此设备前就已加密，任何服务器都无法读取。",
+        "伺服器在你的裝置之間傳遞你的日記，並把它傳給你分享的對象。日記在離開此裝置前就已加密，任何伺服器都無法讀取。",
+    ),
+    "Connected to %@. On your own server, changes arrive when you open Piru. Your other devices need the same server.": (
+        "已连接到 %@。使用你自己的服务器时，更改会在你打开 Piru 时送达。你的其他设备需要使用同一台服务器。",
+        "已連線到 %@。使用你自己的伺服器時，更改會在你打開 Piru 時送達。你的其他裝置需要使用同一台伺服器。",
+    ),
+    "The name of a server that runs Piru's relay, like relay.example.org.": (
+        "运行 Piru 中继程序的服务器的名称，例如 relay.example.org。",
+        "執行 Piru 中繼程式的伺服器的名稱，例如 relay.example.org。",
+    ),
+    "To change the server, turn off Send & Receive Journal first. Your entries stay.": (
+        "要更换服务器，请先关闭“收发日记”。你的记录会保留。",
+        "要更換伺服器，請先關閉「收發日記」。你的記錄會保留。",
+    ),
+    "To change the server, stop sharing with %@ first. Sharing works between people on the same server.": (
+        "要更换服务器，请先停止与 %@ 共享。共享只能在使用同一台服务器的人之间进行。",
+        "要更換伺服器，請先停止與 %@ 分享。共享只能在使用同一台伺服器的人之間進行。",
+    ),
+    "Use the server's name. Piru can't check the certificate of an IP address.": (
+        "请使用服务器的名称。Piru 无法验证 IP 地址的证书。",
+        "請使用伺服器的名稱。Piru 無法驗證 IP 位址的憑證。",
+    ),
+    "Enter the server's name, like relay.example.org.": (
+        "请输入服务器的名称，例如 relay.example.org。",
+        "請輸入伺服器的名稱，例如 relay.example.org。",
+    ),
+    "Nothing answered at %@. Check the address and that the server is running.": (
+        "%@ 没有响应。请检查地址，并确认服务器正在运行。",
+        "%@ 沒有回應。請檢查位址，並確認伺服器正在執行。",
+    ),
+    "%@ has a certificate this device doesn't trust.": (
+        "%@ 的证书不受此设备信任。",
+        "%@ 的憑證不受此裝置信任。",
+    ),
+    "%@ is not a Piru server.": ("%@ 不是 Piru 服务器。", "%@ 不是 Piru 伺服器。"),
+    "The server at %@ is too old for this version of Piru. Update it, then connect again.": (
+        "%@ 上的服务器版本太旧，无法配合当前版本的 Piru 使用。请先更新它，然后重新连接。",
+        "%@ 上的伺服器版本太舊，無法搭配目前版本的 Piru 使用。請先更新它，然後重新連線。",
+    ),
+    "The server at %@ is set up under another address.": (
+        "%@ 上的服务器是按另一个地址设置的。",
+        "%@ 上的伺服器是以另一個位址設定的。",
+    ),
+    "The server wasn't changed. Try again.": (
+        "服务器未更换。请重试。",
+        "伺服器未更換。請再試一次。",
+    ),
+    "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.": (
+        "这个代码来自一台使用 Piru 服务器的设备。要连接这两台设备，请在两台设备的“设置 ▸ 设备与备份 ▸ 服务器”中选择同一台服务器。",
+        "這個代碼來自一部使用 Piru 伺服器的裝置。要連線這兩部裝置，請在兩部裝置的「設定 ▸ 裝置與備份 ▸ 伺服器」中選擇同一台伺服器。",
+    ),
+    "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.": (
+        "这个代码来自一台使用自己服务器的设备。要连接这两台设备，请在两台设备的“设置 ▸ 设备与备份 ▸ 服务器”中选择同一台服务器。另一台设备会在代码下方显示它的服务器。",
+        "這個代碼來自一部使用自己伺服器的裝置。要連線這兩部裝置，請在兩部裝置的「設定 ▸ 裝置與備份 ▸ 伺服器」中選擇同一台伺服器。另一部裝置會在代碼下方顯示它的伺服器。",
+    ),
+    "This invite is from someone who uses another server. Sharing works between people on the same server.": (
+        "这份邀请来自使用另一台服务器的人。共享只能在使用同一台服务器的人之间进行。",
+        "這份邀請來自使用另一台伺服器的人。共享只能在使用同一台伺服器的人之間進行。",
+    ),
+    "Change the server?": ("要更换服务器吗？", "要更換伺服器嗎？"),
+    "Change Server": ("更换服务器", "更換伺服器"),
+    "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.": (
+        "此设备将离开它与你其他设备共用的日记。它的记录会保留。要重新连接它，请在其他设备上选择同一台服务器，然后使用代码。",
+        "此裝置將離開它與你其他裝置共用的日記。它的記錄會保留。要重新連線，請在其他裝置上選擇同一台伺服器，然後使用代碼。",
+    ),
+    # Usage: sections, their groups and Edit Sections
+    "Avg.": ("平均", "平均"),
+    "Longest break %@": ("最长间断 %@", "最長間斷 %@"),
+    "Apple Health, last %@": ("Apple 健康，最近 %@", "Apple 健康，最近 %@"),
+    "How long the breaks between uses run": (
+        "各次使用之间的间断有多长",
+        "各次使用之間的間斷有多長",
+    ),
+    "Hour by weekday": ("各星期的时段分布", "各星期的時段分佈"),
+    "Hours by substance": ("各物质的时段分布", "各物質的時段分佈"),
+    "First and last dose": ("首次与末次剂量", "首次與末次劑量"),
+    "Substance timeline": ("物质时间轴", "物質時間軸"),
+    "Time between": ("使用间隔", "使用間隔"),
+    "Days in a row": ("连续天数", "連續天數"),
+    "Classes over time": ("类别随时间变化", "類別隨時間變化"),
+    "Amounts": ("摄入量", "攝入量"),
+    "Doses in a day": ("每日剂量次数", "每日劑量次數"),
+    "What comes first": ("先后顺序", "先後順序"),
+    "Substances in a day": ("每日物质数", "每日物質數"),
+    "How sessions felt": ("场次感受", "場次感受"),
+    "Heart rate after a dose": ("用药后心率", "用藥後心率"),
+    "With food": ("进食状态", "進食狀態"),
+    "Places": ("地点", "地點"),
+    "Injection sites": ("注射部位", "注射部位"),
+    "Entries, substances and the daily average": ("条目、物质与日均值", "條目、物質與日均值"),
+    "Which days and hours held entries": ("哪些日期和时段有条目", "哪些日期和時段有條目"),
+    "Which hours of which weekdays": ("星期几的哪些时段", "星期幾的哪些時段"),
+    "The hours each substance is logged at": ("各物质的记录时段", "各物質的記錄時段"),
+    "When a day with a substance starts and ends": (
+        "使用某物质的一天从何时开始、到何时结束",
+        "使用某物質的一天從何時開始、到何時結束",
+    ),
+    "When each substance was in use": ("各物质的使用时期", "各物質的使用時期"),
+    "How often each substance is logged, over time": (
+        "各物质记录频率随时间的变化",
+        "各物質記錄頻率隨時間的變化",
+    ),
+    "The longest stretch of consecutive days": ("最长的连续天数", "最長的連續天數"),
+    "How the mix of classes shifts": ("各类别占比的变化", "各類別占比的變化"),
+    "Where doses sit on each substance's ladder": (
+        "各次剂量在各物质剂量阶梯上的位置",
+        "各次劑量在各物質劑量階梯上的位置",
+    ),
+    "The amounts actually taken": ("实际摄入的量", "實際攝入的量"),
+    "How many doses in a day, and the wait between": (
+        "一天几次剂量，以及两次之间的间隔",
+        "一天幾次劑量，以及兩次之間的間隔",
+    ),
+    "The most-logged substances and their routes": (
+        "记录最多的物质及其给药途径",
+        "記錄最多的物質及其給藥途徑",
+    ),
+    "Which substances share a day": ("哪些物质出现在同一天", "哪些物質出現在同一天"),
+    "Which of a pair is taken first": ("两种物质中哪种先用", "兩種物質中哪種先用"),
+    "How many substances share a day": ("同一天有几种物质", "同一天有幾種物質"),
+    "How long sessions run": ("场次持续多久", "場次持續多久"),
+    "Check-in mood and energy by hours in": (
+        "状态确认中的心情与精力，按场次进行时长",
+        "狀態確認中的心情與精力，按場次進行時長",
+    ),
+    "How heart rate moves after a dose": ("用药后心率的变化", "用藥後心率的變化"),
+    "The tags doses carry": ("剂量所带的标签", "劑量所帶的標籤"),
+    "Doses on an empty stomach or with a meal": ("空腹或随餐的剂量", "空腹或隨餐的劑量"),
+    "Where doses were logged": ("剂量的记录地点", "劑量的記錄地點"),
+    "Which injection sites were used": ("用过哪些注射部位", "用過哪些注射部位"),
+    "How often": ("频率", "頻率"),
+    "How much": ("用量", "用量"),
+    "Logged with": ("一并记录", "一併記錄"),
+    "Needs 2 substances with 5 entries each": (
+        "需要 2 种物质各有 5 条条目",
+        "需要 2 種物質各有 5 筆條目",
+    ),
+    "Needs a substance logged on 5 days": (
+        "需要某种物质有 5 天的记录",
+        "需要某種物質有 5 天的記錄",
+    ),
+    "Needs 2 substances and a range of 7 days": (
+        "需要 2 种物质和 7 天的时间范围",
+        "需要 2 種物質和 7 天的時間範圍",
+    ),
+    "Needs a substance logged on 4 days": (
+        "需要某种物质有 4 天的记录",
+        "需要某種物質有 4 天的記錄",
+    ),
+    "Needs a substance logged 3 days in a row": (
+        "需要某种物质连续 3 天有记录",
+        "需要某種物質連續 3 天有記錄",
+    ),
+    "Needs entries in 2 classes": ("需要 2 个类别的条目", "需要 2 個類別的條目"),
+    "Needs a dose of a substance with known dose levels": (
+        "需要有已知剂量档位的物质的剂量记录",
+        "需要有已知劑量檔位的物質的劑量記錄",
+    ),
+    "Needs 5 doses of a substance with an amount": (
+        "需要某种物质有 5 次带用量的剂量",
+        "需要某種物質有 5 次帶用量的劑量",
+    ),
+    "Needs a substance logged twice a day on 3 days": (
+        "需要某种物质有 3 天一天记录 2 次",
+        "需要某種物質有 3 天一天記錄 2 次",
+    ),
+    "Needs 2 substances logged on the same day": (
+        "需要同一天记录 2 种物质",
+        "需要同一天記錄 2 種物質",
+    ),
+    "Needs 2 substances logged within 6 hours of each other on 5 days": (
+        "需要有 5 天，2 种物质的记录相隔不超过 6 小时",
+        "需要有 5 天，2 種物質的記錄相隔不超過 6 小時",
+    ),
+    "Needs 7 days with entries": ("需要 7 天有条目", "需要 7 天有條目"),
+    "Needs 5 sessions": ("需要 5 个场次", "需要 5 個場次"),
+    "Needs 6 check-ins rating mood or energy after one substance": (
+        "需要在使用某种物质后有 6 次带心情或精力评分的状态确认",
+        "需要在使用某種物質後有 6 次帶心情或精力評分的狀態確認",
+    ),
+    "Needs Apple Health heart rate around 5 doses of a substance": (
+        "需要某种物质 5 次剂量前后的 Apple 健康心率数据",
+        "需要某種物質 5 次劑量前後的 Apple 健康心率資料",
+    ),
+    "Needs 5 entries with a tag": ("需要 5 条带标签的条目", "需要 5 筆帶標籤的條目"),
+    "Needs 5 entries with a meal state": ("需要 5 条带进食状态的条目", "需要 5 筆帶進食狀態的條目"),
+    "Needs 5 entries with a place": ("需要 5 条带地点的条目", "需要 5 筆帶地點的條目"),
+    "Needs 5 entries with an injection site": (
+        "需要 5 条带注射部位的条目",
+        "需要 5 筆帶注射部位的條目",
+    ),
+    "%@ to %@": ("%@ 至 %@", "%@ 至 %@"),
+    "%@ bpm": ("%@ bpm", "%@ bpm"),
+    "Show %lld of %lld": ("显示 %lld / %lld", "顯示 %lld / %lld"),
+    "No entries in this class": ("此类别下没有条目", "此類別下沒有條目"),
+    "Busiest: %@": ("最密集：%@", "最密集：%@"),
+    "%@ mostly around %@": ("%@ 多在 %@前后", "%@ 多在 %@前後"),
+    "Around %@": ("约 %@", "約 %@"),
+    "%@, from %@ to %@": ("%@，从 %@ 至 %@", "%@，從 %@ 至 %@"),
+    "Every day": ("每天", "每天"),
+    "Every %@": ("每 %@", "每 %@"),
+    "%@ · running now": ("%@ · 仍在持续", "%@ · 仍在持續"),
+    "%@ · ended %@": ("%@ · 结束于 %@", "%@ · 結束於 %@"),
+    "Usually %@": ("通常 %@", "通常 %@"),
+    "4 in 5 doses were this amount": (
+        "每 5 次剂量中有 4 次是这个用量",
+        "每 5 次劑量中有 4 次是這個用量",
+    ),
+    "4 in 5 doses between %@ and %@": (
+        "每 5 次剂量中有 4 次在 %@ 至 %@ 之间",
+        "每 5 次劑量中有 4 次在 %@ 至 %@ 之間",
+    ),
+    "1 dose on a typical day": ("一般每天 1 次剂量", "一般每天 1 次劑量"),
+    "%lld doses on a typical day": ("一般每天 %lld 次剂量", "一般每天 %lld 次劑量"),
+    "Days by number of doses": ("按剂量次数统计的天数", "按劑量次數統計的天數"),
+    "1 dose": ("1 次剂量", "1 次劑量"),
+    "2 doses": ("2 次剂量", "2 次劑量"),
+    "3 doses": ("3 次剂量", "3 次劑量"),
+    "4 or more": ("4 次或更多", "4 次或更多"),
+    "Wait before the next dose": ("距下一次剂量的间隔", "距下一次劑量的間隔"),
+    "The next one usually %@ later": ("下一次通常在 %@ 后", "下一次通常在 %@ 後"),
+    "%@ later · %lld of %lld days": ("%@ 后 · %lld / %lld 天", "%@ 後 · %lld / %lld 天"),
+    "%@, then %@": ("先 %@，再 %@", "先 %@，再 %@"),
+    "%@ later, on %lld of %lld days": (
+        "%1$@ 后，%3$lld 天中有 %2$lld 天",
+        "%1$@ 後，%3$lld 天中有 %2$lld 天",
+    ),
+    "1 substance on a typical day": ("一般每天 1 种物质", "一般每天 1 種物質"),
+    "%lld substances on a typical day": ("一般每天 %lld 种物质", "一般每天 %lld 種物質"),
+    "Most in one day: %lld · %@": ("单日最多：%lld 种 · %@", "單日最多：%lld 種 · %@"),
+    "sessions": ("场次", "場次"),
+    "typical length": ("一般时长", "一般時長"),
+    "doses each": ("每场次剂量次数", "每場次劑量次數"),
+    "Under 1 hour": ("不到 1 小时", "不到 1 小時"),
+    "1 to 3 hours": ("1 至 3 小时", "1 至 3 小時"),
+    "3 to 6 hours": ("3 至 6 小时", "3 至 6 小時"),
+    "6 to 12 hours": ("6 至 12 小时", "6 至 12 小時"),
+    "Over 12 hours": ("超过 12 小时", "超過 12 小時"),
+    "Longest: %@ · %@": ("最长：%@ · %@", "最長：%@ · %@"),
+    "%lld check-ins, by hours after the first dose": (
+        "%lld 次状态确认，按首次剂量后的小时数",
+        "%lld 次狀態確認，按首次劑量後的小時數",
+    ),
+    "Sessions by their highest Shulgin rating": (
+        "按最高舒尔金评级统计的场次",
+        "按最高舒爾金評級統計的場次",
+    ),
+    "Rating": ("评分", "評分"),
+    "Series": ("系列", "數列"),
+    "%@ typical · %lld doses": ("一般 %@ · %lld 次剂量", "一般 %@ · %lld 次劑量"),
+    "Edit Sections": ("编辑板块", "編輯區塊"),
+    "Mood highest %@ after the first dose": (
+        "心情在首次剂量后 %@ 最高",
+        "心情在首次劑量後 %@ 最高",
+    ),
+    "Energy highest %@ after the first dose": (
+        "精力在首次剂量后 %@ 最高",
+        "精力在首次劑量後 %@ 最高",
+    ),
+    "Last logged %@ ago": ("上次记录于 %@前", "上次記錄於 %@前"),
+    "Half the days start within %@ of it": (
+        "半数的日子在其前后 %@ 内开始",
+        "半數的日子在其前後 %@ 內開始",
+    ),
+    "Presets": ("预设", "預設"),
+    "Daily meds": ("日常用药", "日常用藥"),
+    "Every section the journal can fill": ("日记能填满的所有板块", "日記能填滿的所有區塊"),
+    "Timing, days in a row, breaks, amounts and food": (
+        "时间、连续天数、间隔、用量和饮食",
+        "時間、連續天數、間隔、用量和飲食",
+    ),
+    "Combinations, order, length, mood and heart rate": (
+        "组合、先后顺序、时长、心情和心率",
+        "組合、先後順序、時長、心情和心率",
+    ),
+    "relativeAmount.form": ("%2$@ · %1$@", "%2$@ · %1$@"),
+    "2 Hours Ago": ("2 小时前", "2 小時前"),
+    "An Hour Ago": ("1 小时前", "1 小時前"),
+    "Just Now": ("刚刚", "剛剛"),
+    "Another Time": ("其他时间", "其他時間"),
+    "A Cup": ("一杯", "一杯"),
+    "A Drink": ("一杯酒", "一杯酒"),
+    "A Piru Backup": ("Piru 备份", "Piru 備份"),
+    "A little": ("一点点", "一點點"),
+    "A bit less": ("少一些", "少一些"),
+    "Usual": ("和平时一样", "和平時一樣"),
+    "A bit more": ("多一些", "多一些"),
+    "A lot": ("很多", "很多"),
+    "A day, cigarette by cigarette": ("一天里的每一支烟", "一天裡的每一支菸"),
+    "A day, cup by cup": ("一天里的每一杯", "一天裡的每一杯"),
+    "A day, in two entries": ("用两条记录写下一天", "用兩筆記錄寫下一天"),
+    "An evening": ("一个晚上", "一個晚上"),
+    "An evening, glass by glass": ("一个晚上的每一杯", "一個晚上的每一杯"),
+    "A morning, one tap each": ("早晨，每项点一下", "早晨，每項點一下"),
+    "A reminder, if you want one": ("需要的话，可以设提醒", "需要的話，可以設提醒"),
+    "About %@ %@": ("约 %@ %@", "約 %@ %@"),
+    "of caffeine": ("咖啡因", "咖啡因"),
+    "of alcohol": ("酒精", "酒精"),
+    "Add Another": ("再添加一项", "再新增一項"),
+    "Add “%@”": ("添加“%@”", "新增「%@」"),
+    "All Here": ("都在这里了", "都在這裡了"),
+    "Another File": ("其他文件", "其他檔案"),
+    "Choose Another File": ("选择其他文件", "選擇其他檔案"),
+    "Choose the File": ("选择文件", "選擇檔案"),
+    "Come back and choose the file": ("回到这里，选择该文件", "回到這裡，選擇該檔案"),
+    "Importing…": ("正在导入…", "正在匯入…"),
+    "No entries in that file": ("该文件中没有记录", "該檔案中沒有記錄"),
+    "Black Tea": ("红茶", "紅茶"),
+    "Green Tea": ("绿茶", "綠茶"),
+    "Espresso": ("浓缩咖啡", "濃縮咖啡"),
+    "Latte": ("拿铁", "拿鐵"),
+    "Drip Coffee": ("滴滤咖啡", "濾滴咖啡"),
+    "Spirit": ("烈酒", "烈酒"),
+    "Single": ("单份", "單份"),
+    "Double": ("双份", "雙份"),
+    "Size": ("杯量", "杯量"),
+    "Coffee & Tea": ("咖啡和茶", "咖啡和茶"),
+    "Medication": ("药物", "藥物"),
+    "Hormones": ("激素", "荷爾蒙"),
+    "Everything Else": ("其他一切", "其他一切"),
+    "Something Else": ("其他", "其他"),
+    "Cigarette": ("香烟", "香菸"),
+    "Cigarettes": ("香烟", "香菸"),
+    "Vape": ("电子烟", "電子菸"),
+    "Joint": ("大麻卷烟", "大麻捲菸"),
+    "Bowl or Bong": ("烟斗或水烟壶", "菸斗或水菸壺"),
+    "Hookah": ("水烟", "水菸"),
+    "Log a Cigarette": ("记录香烟", "記錄香菸"),
+    "Log a Vape": ("记录电子烟", "記錄電子菸"),
+    "Log a Joint": ("记录大麻卷烟", "記錄大麻捲菸"),
+    "Log a Bowl": ("记录一斗", "記錄一斗"),
+    "Log a Hookah": ("记录水烟", "記錄水菸"),
+    "Log a Cup": ("记录一杯", "記錄一杯"),
+    "Log a Drink": ("记录一杯酒", "記錄一杯酒"),
+    "Log %lld": ("记录 %lld 项", "記錄 %lld 項"),
+    "Logged": ("已记录", "已記錄"),
+    "cigarette": ("支香烟", "支香菸"),
+    "cigarettes": ("支香烟", "支香菸"),
+    "joint": ("支大麻卷烟", "支大麻捲菸"),
+    "joints": ("支大麻卷烟", "支大麻捲菸"),
+    "bowl": ("斗", "斗"),
+    "bowls": ("斗", "斗"),
+    "hit": ("口", "口"),
+    "hits": ("口", "口"),
+    "puff": ("口", "口"),
+    "puffs": ("口", "口"),
+    "pouch": ("袋", "袋"),
+    "pouches": ("袋", "袋"),
+    "vape": ("电子烟", "電子菸"),
+    "hookah": ("水烟", "水菸"),
+    "Common in France": ("法国常见药", "法國常見藥"),
+    "Common in the US": ("美国常见药", "美國常見藥"),
+    "DrugsPRO": ("DrugsPRO", "DrugsPRO"),
+    "PsyLog": ("PsyLog", "PsyLog"),
+    "PsychonautWiki Journal": ("PsychonautWiki Journal", "PsychonautWiki Journal"),
+    "Piru on Another Device": ("另一台设备上的 Piru", "另一台裝置上的 Piru"),
+    "From DrugsPRO": ("来自 DrugsPRO", "來自 DrugsPRO"),
+    "From PsyLog": ("来自 PsyLog", "來自 PsyLog"),
+    "From PsychonautWiki Journal": ("来自 PsychonautWiki Journal", "來自 PsychonautWiki Journal"),
+    "From Your Other Device": ("来自你的另一台设备", "來自你的另一台裝置"),
+    "From a File": ("来自文件", "來自檔案"),
+    "From a Piru Backup": ("来自 Piru 备份", "來自 Piru 備份"),
+    "Every few days": ("每隔几天", "每隔幾天"),
+    "When needed": ("需要时", "需要時"),
+    "How Often": ("频率", "頻率"),
+    "Taken At": ("服用时间", "服用時間"),
+    "Remove Time": ("移除时间", "移除時間"),
+    "Example": ("示例", "範例"),
+    "Example data. Not medical advice.": (
+        "示例数据，不构成医疗建议。",
+        "範例資料，不構成醫療建議。",
+    ),
+    "Export your journal and save the file": ("导出你的日记并保存文件", "匯出你的日記並儲存檔案"),
+    "Export your journal in DrugsPRO": ("在 DrugsPRO 中导出你的日记", "在 DrugsPRO 中匯出你的日記"),
+    "Save the file": ("保存文件", "儲存檔案"),
+    "In Piru, open Settings, then Devices & Backup": (
+        "在 Piru 中打开“设置”，然后进入“设备与备份”",
+        "在 Piru 中開啟「設定」，然後進入「裝置與備份」",
+    ),
+    "Open Settings in PsyLog": ("打开 PsyLog 的设置", "開啟 PsyLog 的設定"),
+    "Open the Journal app, then Settings": (
+        "打开 Journal 应用，然后进入设置",
+        "開啟 Journal App，然後進入設定",
+    ),
+    "Tap Export Data, then Save": (
+        "轻点 Export Data，然后点 Save",
+        "點一下 Export Data，然後點 Save",
+    ),
+    "Piru reads JSON from the apps in this list": (
+        "Piru 可读取列表中各应用的 JSON 文件",
+        "Piru 可讀取清單中各 App 的 JSON 檔案",
+    ),
+    "It also reads a spreadsheet saved as CSV": (
+        "也可读取存为 CSV 的电子表格",
+        "也可讀取存為 CSV 的試算表",
+    ),
+    "Find a substance": ("查找物质", "尋找物質"),
+    "Free. No account. Local storage.": (
+        "免费。无需账号。本地存储。",
+        "免費。無需帳號。本機儲存。",
+    ),
+    "Hide Names in Reminders": ("在提醒中隐藏名称", "在提醒中隱藏名稱"),
+    "Hide Substance Name": ("隐藏物质名称", "隱藏物質名稱"),
+    "Import My Journal": ("导入我的日记", "匯入我的日記"),
+    "Just Look Around": ("先随便看看", "先隨便看看"),
+    "Open My Journal": ("打开我的日记", "開啟我的日記"),
+    "Kept as you wrote them": ("按你写的原样保留", "依你寫的原樣保留"),
+    "Name on the box": ("药盒上的名称", "藥盒上的名稱"),
+    "No Reminder": ("不设提醒", "不設提醒"),
+    "Notifications are off for Piru. You can turn them on in Settings.": (
+        "Piru 的通知已关闭。你可以在“设置”中打开。",
+        "Piru 的通知已關閉。你可以在「設定」中開啟。",
+    ),
+    "Open Piru on your other device": (
+        "在你的另一台设备上打开 Piru",
+        "在你的另一台裝置上開啟 Piru",
+    ),
+    "Settings, Devices & Backup, Your Devices shows a code there.": (
+        "在那台设备上，“设置”>“设备与备份”>“你的设备”会显示一个代码。",
+        "在那台裝置上，「設定」>「裝置與備份」>「你的裝置」會顯示一組代碼。",
+    ),
+    "Remind Me %lld Times a Day": ("每天提醒我 %lld 次", "每天提醒我 %lld 次"),
+    "Remind Me Once": ("提醒我一次", "提醒我一次"),
+    "Remind Me at %@": ("%@ 提醒我", "%@ 提醒我"),
+    "Remind Me at %@ and %@": ("%@ 和 %@ 提醒我", "%@ 和 %@ 提醒我"),
+    "Remind Me on Dose Days": ("在用药日提醒我", "在用藥日提醒我"),
+    "Route: %@": ("给药途径：%@", "給藥途徑：%@"),
+    "Switches between logged routes for this substance": (
+        "在该物质已记录过的给药途径之间切换",
+        "在該物質已記錄過的給藥途徑之間切換",
+    ),
+    "Scan the Box": ("扫描药盒", "掃描藥盒"),
+    "Set Up %@": ("设置 %@", "設定 %@"),
+    "Set for tomorrow, once": ("已设为明天提醒一次", "已設為明天提醒一次"),
+    "Show tray": ("显示暂存", "顯示暫存"),
+    "Measure by volume…": ("按体积计量…", "按體積計量…"),
+    "Since %@": ("自 %@", "自 %@ 起"),
+    "Still need to log it?": ("还需要记录吗？", "還需要記錄嗎？"),
+    "Time for your dose": ("到用药时间了", "到用藥時間了"),
+    "The only notification Piru sends is the one you set.": (
+        "Piru 只会发送你自己设置的通知。",
+        "Piru 只會傳送你自己設定的通知。",
+    ),
+    "Weight": ("按重量", "按重量"),
+    "What do you usually log?": ("你平时会记录什么？", "你平時會記錄什麼？"),
+    "Where is your journal?": ("你的日记在哪里？", "你的日記在哪裡？"),
+    "Which medication?": ("哪种药物？", "哪種藥物？"),
+    "Which of these?": ("是哪一种？", "是哪一種？"),
+    "Which one?": ("哪一种？", "哪一種？"),
+    "Which strength?": ("哪种规格？", "哪種規格？"),
+    "Which supplement?": ("哪种补充剂？", "哪種補充劑？"),
+    "Yesterday, in one picture": ("昨天，一图看全", "昨天，一圖看全"),
+    "Your Piru backup is in iCloud": ("你的 Piru 备份在 iCloud 中", "你的 Piru 備份在 iCloud 中"),
+    "^[%lld name](inflect: true) Piru doesn't know": (
+        "Piru 不认识的名称：%lld 个",
+        "Piru 不認識的名稱：%lld 個",
+    ),
+    "^[%lld note](inflect: true)": ("%lld 条备注", "%lld 則備註"),
+    "Log an Entry": ("添加记录", "新增記錄"),
+    "Log %lld Entries": ("添加 %lld 条记录", "新增 %lld 筆記錄"),
+    "Log for %@": ("为%@添加记录", "為%@新增記錄"),
+    "Log %lld Entries for %@": ("为%2$@添加 %1$lld 条记录", "為%2$@新增 %1$lld 筆記錄"),
+    "Choose a Strength": ("选择规格", "選擇規格"),
+    "Enter the Amount": ("输入用量", "輸入用量"),
+    "Log 1 entry": ("添加 1 条记录", "新增 1 筆記錄"),
+    "Log 1 drink": ("记录 1 杯", "記錄 1 杯"),
+    "Search or scan a box": ("搜索或扫描药盒", "搜尋或掃描藥盒"),
+    "My Med": ("我的用药", "我的用藥"),
+    "Log %lld entries": ("添加 %lld 条记录", "新增 %lld 筆記錄"),
+    "Log %lld entries for %@": ("为%2$@添加 %1$lld 条记录", "為%2$@新增 %1$lld 筆記錄"),
+    "in %@": ("%@ 后", "%@ 後"),
+    "Gabapentinoid": ("加巴喷丁类", "加巴噴丁類"),
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": (
+        "α2δ 配体：加巴喷丁、普瑞巴林、菲尼布特。",
+        "α2δ 配體：加巴噴丁、普瑞巴林、菲尼布特。",
+    ),
+    "Shown with this correction in the item's history.": (
+        "会与这次更正一起显示在该物品的历史记录中。",
+        "會與這次更正一起顯示在該物品的歷史紀錄中。",
+    ),
 }
 
 # Widget translations
@@ -9147,7 +11341,7 @@ def apply_translations(
     return translated_count, added, missing
 
 
-CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "fr", "pt-BR", "ru", "tr")
+CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "ja", "fr", "pt-BR", "ru", "tr")
 
 
 def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
@@ -9175,6 +11369,17 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
         print("  (skipped canonicalize: no xcodebuild — leaving the script's order)")
         return False
 
+    # Both steps compile the project to read its strings. With DERIVED_DATA set (the variable
+    # pipeline/run-tests.sh reads), they reuse that folder's modules and packages; without it
+    # xcodebuild starts a cold folder keyed to the checkout's path, and each import rebuilds it.
+    # xcodebuild takes -derivedDataPath only beside a scheme.
+    shared: list[str] = []
+    if derived := os.environ.get("DERIVED_DATA"):
+        shared += ["-scheme", "Piru", "-derivedDataPath", derived]
+        packages = Path(derived).parent / "SourcePackages"
+        if packages.is_dir():
+            shared += ["-clonedSourcePackagesDirPath", str(packages)]
+
     with tempfile.TemporaryDirectory(prefix="piru-loc-") as tmp:
         tmp_path = Path(tmp)
         export = [
@@ -9184,6 +11389,7 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
             str(project_path),
             "-localizationPath",
             str(tmp_path),
+            *shared,
         ]
         for lang in languages:
             export += ["-exportLanguage", lang]
@@ -9211,6 +11417,7 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
                     str(project_path),
                     "-localizationPath",
                     str(xcloc),
+                    *shared,
                 ],
                 capture_output=True,
                 text=True,
@@ -9224,6 +11431,9 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "localization"))
+from ja_moa_translations import JA_MOA  # noqa: E402
+from ja_translations import JA  # noqa: E402
+
 try:
     from moa_translations import MOA_DESCRIPTIONS, MOA_SUMMARIES
 
@@ -9278,6 +11488,7 @@ EXTRA_LANGUAGES = {
     "es": ES,
     "es-ES": {**ES, **ES_ES},
     "ko": KO,
+    "ja": JA,
     "fr": FR,
     "pt-BR": PT_BR,
     "ru": {**RU, **RU_PLURALS},
@@ -9291,6 +11502,18 @@ if __name__ == "__main__":
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
     NEW_KEYS: set[str] = {
+        "%@ needs your invite to add you back.",
+        "Only in Your Journal",
+        "Sees nothing of your journal",
+        "New Profile on This iPhone",
+        "New Profile on This iPad",
+        "New Profile on This Mac",
+        "New Profile on This Phone",
+        "Someone with Their Own Device",
+        "Their Own Devices",
+        "%@ is in Profiles already.",
+        "%@ is in Profiles now. No device was added.",
+        "%@ isn't in Profiles yet. Adding this adds them, so you can share back.",
         "library.common",
         "alcohol.strength",
         "Delete Med and %@",
@@ -10073,7 +12296,7 @@ if __name__ == "__main__":
         "Nothing was charged. You can try again.",
         "Piru is on the App Store",
         "It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.",
-        "TestFlight still gets new versions first, so stay if you like trying them.",
+        "From now on, updates come mainly through the App Store.",
         "Open App Store",
         "Stay on TestFlight",
         "Your TestFlight skins stayed behind",
@@ -10108,7 +12331,6 @@ if __name__ == "__main__":
         "Common doses/wk",
         "No common dose defined for these substances",
         "No common dose defined",
-        "Common-dose units count each dose as a multiple of its common dose. %lld of %lld substances have one.",
         "%@ common-dose units across %lld entries",
         "Common doses per week, 7-day rolling average",
         "Common doses per week, 4-week rolling average",
@@ -10411,6 +12633,15 @@ if __name__ == "__main__":
             "One standard drink",
         }
     )
+    NEW_KEYS.update(
+        {
+            "One of you scans the other's invite. Nothing is shared until you choose what.",
+            "They scan your invite. Nothing is shared until you choose what.",
+            "Send your invite, or add theirs. Nothing is shared until you choose what.",
+            "%@ opened your invite. Nothing is shared until you choose what.",
+            "Opened your invite",
+        }
+    )
     NEW_KEYS.add("^[%lld result](inflect: true)")
     NEW_KEYS.add("Bar: participant range; dot: mean.")
     NEW_KEYS.update(
@@ -10422,7 +12653,6 @@ if __name__ == "__main__":
             "%@ runs past the chart, to ~%@.",
             "%lld%% eliminated in model",
             "%lld%% of %@ %@ left",
-            "Based on %lld of %lld entries with a common dose",
             "Blood level, in multiples of the peak after %@",
             "by %@",
             "Ceiling",
@@ -10887,7 +13117,7 @@ if __name__ == "__main__":
             "%@'s code has changed since you paired. Scan their code again to keep sharing.",
             "That's your own code. Scan the other person's.",
             "Your pairing code",
-            "They scan this code, and you scan theirs. After that you can send each other sessions. Nothing is sent until you choose to.",
+            "They scan this code, and you scan theirs.",
             "Scan Their Code",
             "Scan from Photo",
             "Paste Link",
@@ -11237,6 +13467,141 @@ if __name__ == "__main__":
             "Piru is free, with no ads, no account and no subscription. If it's useful to you, you can help keep it going.",
         }
     )
+    # Sync: the onboarding step, Settings ▸ Data and How Encryption Works
+    NEW_KEYS.update(
+        {
+            "Sync your journal",
+            "Keep your journal on your other devices, and share it with people you choose. Sync stays off until you turn it on.",
+            "Sealed on this device",
+            "Each change is encrypted here and sealed to your other devices and the people you share with.",
+            "Deleted once delivered",
+            "Piru's relay only passes sealed changes along and deletes each one once it's delivered, so neither Piru nor anyone in between can read or change them.",
+            "You choose who",
+            "Your other devices join once sync is on there too. A person sees your journal only after you share it with them.",
+            "Turn On Sync",
+            "Sync",
+            "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is sealed to every receiving device with HPKE (X25519). A device's keys never leave it.",
+        }
+    )
+    # Sync: joining a device and the device list
+    NEW_KEYS.update(
+        {
+            "Sharing",
+            "Keep your journal on your other devices.",
+            "Automatic joining is paused because a device was removed. Make sure it's signed out of your Apple Account, then turn it back on.",
+            "Turn On Automatic Joining",
+            "This device's entries, and everything you log here from now on, go to %@'s journal and its devices.",
+            "%@ was removed from this journal earlier. On %@, go to Settings ▸ Sharing and tap Reset Sync, then add it again with a new code.",
+            "This device was removed from its journal.",
+            "This device was removed from %@'s journal.",
+            "Its entries are still here.",
+            "Sync was turned off because the device you removed also removed this one. Your entries are kept on this device. To sync again, join with a code from another device.",
+            "Your journal is on one other device.",
+            "Your journal is on %lld other devices.",
+            "Waiting for your other device. Open Piru there.",
+            "Joining your journal…",
+            "On %lld devices",
+            "On this device only",
+            "Synced %@",
+            "Your Devices",
+            "Only your devices have this journal.",
+            "Share My Journal",
+            "Everything",
+            "Sessions together",
+            "%@ sees",
+            "They see what you share from the moment you tap Share. When you stop sharing, their Piru removes your journal the next time it syncs. Entries they added to it stay with them.",
+            "Couldn't share. Check your connection and try again.",
+            "Since",
+            "Waiting for %@ to open Piru.",
+            "Stop Sharing",
+            "Stop Sharing?",
+            "Their Piru removes your journal the next time it syncs. Entries they added to it stay with them.",
+            "Nothing here yet.",
+            "%@'s Journal",
+            "%@ · Logged by you",
+            "Shares their journal with you",
+            "%@ shares their journal with you",
+            "To share your journal, open someone you've paired with in People.",
+            "%@ · since %@",
+            "On %lld devices · shared with %@",
+            "On this device · shared with %@",
+            "Turn Off Sync",
+            "Turn Off Sync?",
+            "This device stops syncing. Your journal stays here and on your other devices.",
+            "Added",
+            "Last Synced",
+            "%@ is in People now. Nothing was joined.",
+            "%@ wants to share journals instead",
+            "Before a Merge",
+            "Before a Merge Was Undone",
+            "Before an Update",
+            "Sharing Ends With",
+            "Your Apple Account has another journal",
+            "On %@ since %@.",
+            "On %@.",
+            "Waiting for your answer about the journal on your Apple Account.",
+            "Don't Share",
+            "No device joins. You each keep your own journal.",
+            "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again.",
+            "Share with %@",
+            "Sharing Instead",
+            "Waiting for %@ to accept…",
+            "Waiting for %@ to add this device.",
+            "On a device that has your journal, go to Settings ▸ Sharing ▸ Add a Device to get a code.",
+            "This Device",
+            "Added %@",
+            "Add a Device",
+            "Join with a Code",
+            "Keep Add a Device open on your other device.",
+            "Add a device to start syncing.",
+            "Paste",
+            "Point the Camera app at the code instead. It opens in Piru.",
+            "Remove %@?",
+            "It stops getting changes from this journal. What's already on it stays there.",
+            "Device Added",
+            "%@ is getting your journal now.",
+            "Not Added",
+            "Nothing was shared with the other device. To add it, start again with a new code.",
+            "Join code",
+            "Expires in %@",
+            "On the new device, choose Join with a Code in Piru and type this code, or scan it.",
+            "They Match",
+            "They Don't Match",
+            "Add %@?",
+            "Reset Sync",
+            "Reset Sync?",
+            "This device can't read its list of devices, so sync is off. Reset Sync starts a new journal from what's on this device.",
+            "This device starts a new journal from what's on it. Your other devices will need to join again with a code. Nothing on this device is deleted.",
+            "Join %@'s journal?",
+            "Check that %@ shows these three words.",
+            "Joining…",
+            "Waiting for %@ to confirm the same words.",
+            "Nothing was joined or shared. To join, start again with a new code.",
+            "Check that the new device shows these three words.",
+            "Sync couldn't start on this device. Unlock it and try again.",
+            "A code is a number and three words, like 4 orange tiger lemon.",
+            "The code expired. Start again with a new code.",
+            "The code didn't work. Start again with a new code.",
+            "The other device's answer didn't check out. Start again with a new code.",
+            "Joined",
+            "Your journal is coming over from your other devices.",
+            "Not Joined",
+            "Code",
+            "Join",
+            "Scan Code",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "To share your journal, open someone you've paired with in Profiles.",
+            "That didn't work. Check your connection and try again.",
+            "Leave Journal",
+            "Leave %@'s Journal?",
+            "Their journal is removed from this device. Entries you logged in it stay, in a new profile.",
+            "Your journal and its settings sync between your devices. People you share with get your doses, sessions and notes only.",
+            "This device already has entries. Joining adds them, with this device's meds, stock and settings, to %@'s journal, and its devices get them.",
+        }
+    )
     NEW_KEYS.update(
         {
             "In parentheses: estimated blood alcohol, based on %@",
@@ -11245,6 +13610,418 @@ if __name__ == "__main__":
             "Blood alcohol uses the average %@ until you do.",
             "%@ of %@ %@ remaining, estimated blood alcohol %@",
             "Use the average (%@)",
+            "Sleep Horizon",
+            "+%@ later",
+            "Near habitual bedtime",
+            "Typical range %@",
+            "Wakefulness stays active about %@ after Feeling settles.",
+            "Tolerance applied",
+            "Curves reflect your recent dose history.",
+            "Baseline",
+            "Wakefulness",
+            "Energy & Focus",
+            "Dopamine & Stores",
+            "Calibration & Formulations",
+            "Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking.",
+            "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.",
+            "Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily.",
+            "Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and circadian rhythm) against autonomic wakefulness drive. Because wakefulness adapts far less than Feeling, sleep can stay pushed back hours after Feeling settles.",
+            "Amphetamine-type releasers move dopamine out of storage vesicles into the cell and push it out through the dopamine transporter running in reverse, while reuptake blockers hold dopamine in the synapse without emptying stores.",
+            "Single clinical doses leave vesicular stores mostly full; sustained multi-day heavy dosing draws down a slower synthesis reserve.",
+            "The model is calibrated on human clinical curves for amphetamine, lisdexamfetamine, methylphenidate, 3-MMC, 2-MMC, and mephedrone, and incorporates manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) plus adaptive tolerance from your logged history.",
+            "These curves illustrate model estimates. They do not measure your feelings, focus, sleep, impairment, or physical safety. Individual metabolism and combinations vary substantially.",
+            "An example: one 40 mg dose of amphetamine by mouth at 08:00, as the model estimates it.",
+            "One dose, as the model draws it. Feeling peaks around hour %lld, while wakefulness delays sleep by about %@.",
+            "You take a dose. Dopamine rises and stays elevated for hours.",
+            "Your brain adapts toward that higher level.",
+            "Feeling tracks the gap above what your brain has adapted to.",
+            "So it feels strongest on the way up. 2 hours after the peak, dopamine is down %@ while Feeling is down %@.",
+            "Energy and focus follow a slower clock, declining steadily and outlasting Feeling.",
+            "Body wakefulness adapts least of all, staying active about %@ after Feeling settles and setting your Sleep Horizon.",
+            "The same dose again at hour %lld: dopamine climbs %@ higher, the second Feeling peak is %@ smaller, and sleep shifts %@ later.",
+            "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling rises %@ above the first peak, and sleep shifts %@ later.",
+            "The same dose again at hour %lld: dopamine climbs %@ higher, Feeling matches the first peak, and sleep shifts %@ later.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Import This File?",
+            "This file has its own name, doses, duration or half-life for %@. Piru will show those in place of the library's.",
+            "This file sets its own source priority. The doses, durations, classes and interactions Piru shows can change with it.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Check on Friends",
+            "In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.",
+            "Check on %@",
+            "You are in a session together. A moment to see how they are doing.",
+            "Next reminder at %@.",
+            "No reminders left for this session.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Sharing Duration",
+            "Until Turned Off",
+            "6 Hours",
+            "12 Hours",
+            "1 Day",
+            "3 Days",
+            "1 Week",
+            "Until %@",
+            "Sharing with %@ ends by itself on %@. This device ends it, the next time Piru is open after that.",
+            "Someone added for a set time leaves this session by itself when the time is up.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Show Everyone on Graph",
+            "Shows or hides their curves on the graph",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Always Together",
+            "Every entry, session, and note, and %@'s doses show in your sessions from the same time.",
+            "%@'s doses show in your sessions once %@'s journal is shared with you.",
+            "Always together",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Is your current session with %@?",
+            "Yes",
+            "No",
+            "What they logged around this time shows on the session's graph.",
+            "What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "With",
+            "Who's With You",
+            "Ask About Sessions Together",
+            "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.",
+        }
+    )
+    # Devices & Backup ▸ Server.
+    NEW_KEYS.update(
+        {
+            "Server",
+            "Your Own",
+            "Not Set",
+            "Address",
+            "Checking…",
+            "Another Server",
+            "Server: %@",
+            "This device's server address was lost. Enter it again, or choose Piru.",
+            "The server passes your journal between your devices and to the people you share with. Your journal is encrypted before it leaves this device, and no server can read it.",
+            "Connected to %@. On your own server, changes arrive when you open Piru. Your other devices need the same server.",
+            "The name of a server that runs Piru's relay, like relay.example.org.",
+            "To change the server, turn off Send & Receive Journal first. Your entries stay.",
+            "To change the server, stop sharing with %@ first. Sharing works between people on the same server.",
+            "Use the server's name. Piru can't check the certificate of an IP address.",
+            "Enter the server's name, like relay.example.org.",
+            "Nothing answered at %@. Check the address and that the server is running.",
+            "%@ has a certificate this device doesn't trust.",
+            "%@ is not a Piru server.",
+            "The server at %@ is too old for this version of Piru. Update it, then connect again.",
+            "The server at %@ is set up under another address.",
+            "The server wasn't changed. Try again.",
+            "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server.",
+            "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code.",
+            "This invite is from someone who uses another server. Sharing works between people on the same server.",
+            "Change the server?",
+            "Change Server",
+            "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Avg.",
+            "Longest break %@",
+            "Apple Health, last %@",
+            "How long the breaks between uses run",
+            "Hour by weekday",
+            "Hours by substance",
+            "First and last dose",
+            "Substance timeline",
+            "Time between",
+            "Days in a row",
+            "Classes over time",
+            "Amounts",
+            "Doses in a day",
+            "What comes first",
+            "Substances in a day",
+            "How sessions felt",
+            "Heart rate after a dose",
+            "With food",
+            "Places",
+            "Injection sites",
+            "Entries, substances and the daily average",
+            "Which days and hours held entries",
+            "Which hours of which weekdays",
+            "The hours each substance is logged at",
+            "When a day with a substance starts and ends",
+            "When each substance was in use",
+            "How often each substance is logged, over time",
+            "The longest stretch of consecutive days",
+            "How the mix of classes shifts",
+            "Where doses sit on each substance's ladder",
+            "The amounts actually taken",
+            "How many doses in a day, and the wait between",
+            "The most-logged substances and their routes",
+            "Which substances share a day",
+            "Which of a pair is taken first",
+            "How many substances share a day",
+            "How long sessions run",
+            "Check-in mood and energy by hours in",
+            "How heart rate moves after a dose",
+            "The tags doses carry",
+            "Doses on an empty stomach or with a meal",
+            "Where doses were logged",
+            "Which injection sites were used",
+            "How often",
+            "How much",
+            "Logged with",
+            "Needs 2 substances with 5 entries each",
+            "Needs a substance logged on 5 days",
+            "Needs 2 substances and a range of 7 days",
+            "Needs a substance logged on 4 days",
+            "Needs a substance logged 3 days in a row",
+            "Needs entries in 2 classes",
+            "Needs a dose of a substance with known dose levels",
+            "Needs 5 doses of a substance with an amount",
+            "Needs a substance logged twice a day on 3 days",
+            "Needs 2 substances logged on the same day",
+            "Needs 2 substances logged within 6 hours of each other on 5 days",
+            "Needs 7 days with entries",
+            "Needs 5 sessions",
+            "Needs 6 check-ins rating mood or energy after one substance",
+            "Needs Apple Health heart rate around 5 doses of a substance",
+            "Needs 5 entries with a tag",
+            "Needs 5 entries with a meal state",
+            "Needs 5 entries with a place",
+            "Needs 5 entries with an injection site",
+            "%@ to %@",
+            "%@ bpm",
+            "Show %lld of %lld",
+            "No entries in this class",
+            "Busiest: %@",
+            "%@ mostly around %@",
+            "Around %@",
+            "%@, from %@ to %@",
+            "Every day",
+            "Every %@",
+            "%@ · running now",
+            "%@ · ended %@",
+            "Usually %@",
+            "4 in 5 doses were this amount",
+            "4 in 5 doses between %@ and %@",
+            "1 dose on a typical day",
+            "%lld doses on a typical day",
+            "Days by number of doses",
+            "1 dose",
+            "2 doses",
+            "3 doses",
+            "4 or more",
+            "Wait before the next dose",
+            "The next one usually %@ later",
+            "%@ later · %lld of %lld days",
+            "%@, then %@",
+            "%@ later, on %lld of %lld days",
+            "1 substance on a typical day",
+            "%lld substances on a typical day",
+            "Most in one day: %lld · %@",
+            "sessions",
+            "typical length",
+            "doses each",
+            "Under 1 hour",
+            "1 to 3 hours",
+            "3 to 6 hours",
+            "6 to 12 hours",
+            "Over 12 hours",
+            "Longest: %@ · %@",
+            "%lld check-ins, by hours after the first dose",
+            "Sessions by their highest Shulgin rating",
+            "Rating",
+            "Series",
+            "%@ typical · %lld doses",
+            "Edit Sections",
+            "Mood highest %@ after the first dose",
+            "Energy highest %@ after the first dose",
+            "Last logged %@ ago",
+            "Half the days start within %@ of it",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Presets",
+            "Daily meds",
+            "Every section the journal can fill",
+            "Timing, days in a row, breaks, amounts and food",
+            "Combinations, order, length, mood and heart rate",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "relativeAmount.form",
+            "2 Hours Ago",
+            "An Hour Ago",
+            "Just Now",
+            "Another Time",
+            "A Cup",
+            "A Drink",
+            "A Piru Backup",
+            "A little",
+            "A bit less",
+            "Usual",
+            "A bit more",
+            "A lot",
+            "A day, cigarette by cigarette",
+            "A day, cup by cup",
+            "A day, in two entries",
+            "An evening",
+            "An evening, glass by glass",
+            "A morning, one tap each",
+            "A reminder, if you want one",
+            "About %@ %@",
+            "of caffeine",
+            "of alcohol",
+            "Add Another",
+            "Add “%@”",
+            "All Here",
+            "Another File",
+            "Choose Another File",
+            "Choose the File",
+            "Come back and choose the file",
+            "Importing…",
+            "No entries in that file",
+            "Black Tea",
+            "Green Tea",
+            "Espresso",
+            "Latte",
+            "Drip Coffee",
+            "Spirit",
+            "Single",
+            "Double",
+            "Size",
+            "Coffee & Tea",
+            "Medication",
+            "Hormones",
+            "Everything Else",
+            "Something Else",
+            "Cigarette",
+            "Cigarettes",
+            "Vape",
+            "Joint",
+            "Bowl or Bong",
+            "Hookah",
+            "Log a Cigarette",
+            "Log a Vape",
+            "Log a Joint",
+            "Log a Bowl",
+            "Log a Hookah",
+            "Log a Cup",
+            "Log a Drink",
+            "Log %lld",
+            "Logged",
+            "cigarette",
+            "cigarettes",
+            "joint",
+            "joints",
+            "bowl",
+            "bowls",
+            "hit",
+            "hits",
+            "puff",
+            "puffs",
+            "pouch",
+            "pouches",
+            "vape",
+            "hookah",
+            "Common in France",
+            "Common in the US",
+            "DrugsPRO",
+            "PsyLog",
+            "PsychonautWiki Journal",
+            "Piru on Another Device",
+            "From DrugsPRO",
+            "From PsyLog",
+            "From PsychonautWiki Journal",
+            "From Your Other Device",
+            "From a File",
+            "From a Piru Backup",
+            "Every few days",
+            "When needed",
+            "How Often",
+            "Taken At",
+            "Remove Time",
+            "Example",
+            "Example data. Not medical advice.",
+            "Export your journal and save the file",
+            "Export your journal in DrugsPRO",
+            "Save the file",
+            "In Piru, open Settings, then Devices & Backup",
+            "Open Settings in PsyLog",
+            "Open the Journal app, then Settings",
+            "Tap Export Data, then Save",
+            "Piru reads JSON from the apps in this list",
+            "It also reads a spreadsheet saved as CSV",
+            "Find a substance",
+            "Free. No account. Local storage.",
+            "Hide Names in Reminders",
+            "Hide Substance Name",
+            "Import My Journal",
+            "Just Look Around",
+            "Open My Journal",
+            "Kept as you wrote them",
+            "Name on the box",
+            "No Reminder",
+            "Notifications are off for Piru. You can turn them on in Settings.",
+            "Open Piru on your other device",
+            "Settings, Devices & Backup, Your Devices shows a code there.",
+            "Remind Me %lld Times a Day",
+            "Remind Me Once",
+            "Remind Me at %@",
+            "Remind Me at %@ and %@",
+            "Remind Me on Dose Days",
+            "Route: %@",
+            "Switches between logged routes for this substance",
+            "Scan the Box",
+            "Set Up %@",
+            "Set for tomorrow, once",
+            "Show tray",
+            "Measure by volume…",
+            "Since %@",
+            "Still need to log it?",
+            "Time for your dose",
+            "The only notification Piru sends is the one you set.",
+            "Weight",
+            "What do you usually log?",
+            "Where is your journal?",
+            "Which medication?",
+            "Which of these?",
+            "Which one?",
+            "Which strength?",
+            "Which supplement?",
+            "Yesterday, in one picture",
+            "Your Piru backup is in iCloud",
+            "^[%lld name](inflect: true) Piru doesn't know",
+            "^[%lld note](inflect: true)",
+            "Log an Entry",
+            "Log %lld Entries",
+            "Log for %@",
+            "Log %lld Entries for %@",
+            "Choose a Strength",
+            "Enter the Amount",
+            "Log 1 entry",
+            "Log 1 drink",
+            "Search or scan a box",
+            "My Med",
+            "Log %lld entries",
+            "Log %lld entries for %@",
         }
     )
     print("--- Piru main app catalog ---")
@@ -11325,7 +14102,26 @@ if __name__ == "__main__":
     for a in added:
         print(f"  + {a!r}")
 
-    # Hand all three catalogs back to Xcode to re-collate every key into its
+    # DB text is read at runtime, so Xcode cannot extract these keys.
+    print()
+    print("--- Mechanism of action catalog ---")
+    mechanism_catalog = {
+        "sourceLanguage": "en",
+        "strings": {
+            source: {
+                "extractionState": "manual",
+                "localizations": {"ja": {"stringUnit": {"state": "translated", "value": text}}},
+            }
+            for source, text in sorted(JA_MOA.items(), key=lambda pair: pair[0].casefold())
+        },
+        "version": "1.0",
+    }
+    (project_root / "Piru/MechanismOfAction.xcstrings").write_text(
+        serialize_catalog(mechanism_catalog), encoding="utf-8"
+    )
+    print(f"Japanese mechanism strings: {len(JA_MOA)}")
+
+    # Hand the catalogs back to Xcode to re-collate every key into its
     # canonical order, which stops the IDE from churning the file on the next
     # build. Runs last so the export captures the inserted keys. Skipped if
     # xcodebuild is unavailable (the Python serialization above is still valid,

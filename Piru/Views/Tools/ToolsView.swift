@@ -104,7 +104,7 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
 struct ToolsView: View {
     /// Tools rendered as half-width compact cards, in order (left-to-right,
     /// top-to-bottom). Education sub-tools, Inventory, My Meds, Interactions,
-    /// and Data & Backup have their own full-width cards above the grid.
+    /// and Devices & Backup have their own full-width cards above the grid.
     private let compactTools: [Tool] = [
         .identify, .calculator,
         .steadyState, .injectionLevels,
@@ -202,7 +202,7 @@ private struct DataBackupToolCard: View {
     @State private var lastBackup: Date?
 
     var body: some View {
-        GlanceCard(icon: "externaldrive", title: Text("Data & Backup"), route: .dataStorage) {
+        GlanceCard(icon: "laptopcomputer.and.iphone", title: Text("Devices & Backup"), route: .dataStorage) {
             Group {
                 if let lastBackup {
                     Text("Backed up to iCloud \(lastBackup.formatted(.relative(presentation: .named)))")
@@ -214,6 +214,7 @@ private struct DataBackupToolCard: View {
             .foregroundStyle(Theme.secondaryLabel)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .ownRecordsOnly()
         .task {
             let manager = BackupManager.shared
             lastBackup = manager.autoICloudEnabled ? manager.lastBackupDate : nil
@@ -280,7 +281,7 @@ private struct MyMedsToolCard: View {
                     if let nextSlot, let time = nextSlot.time {
                         footerLine(
                             systemImage: "clock",
-                            text: Text("Next: \(displayName(for: nextSlot.med)) at \(Self.timeText(time))"),
+                            text: Text("Next: \(displayName(for: nextSlot.med)) at \(ClockTime.text(time))"),
                         )
                     }
                 }
@@ -290,6 +291,7 @@ private struct MyMedsToolCard: View {
             await SubstanceStore.shared.ensureAllLoaded()
             warmed = true
         }
+        .ownRecordsOnly()
     }
 
     /// The first scheduled med due after today and its day ("Memantine,
@@ -325,7 +327,7 @@ private struct MyMedsToolCard: View {
                     .font(.footnote.monospacedDigit())
                 if let time = slot.time {
                     Text("·")
-                    Text(Self.timeText(time))
+                    Text(ClockTime.text(time))
                         .font(.footnote.monospacedDigit())
                 }
             }
@@ -359,12 +361,5 @@ private struct MyMedsToolCard: View {
         } else {
             item.productName ?? item.substance
         }
-    }
-
-    private static func timeText(_ minutes: Int) -> String {
-        let date = Calendar.current.date(
-            bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now,
-        ) ?? .now
-        return date.formatted(date: .omitted, time: .shortened)
     }
 }

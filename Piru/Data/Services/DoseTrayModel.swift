@@ -38,6 +38,13 @@ struct StagedChipCounts: Equatable {
     func count(route: RouteOfAdministration, amount: Double, unit: String) -> Int {
         counts[StagedChipKey(route: route, unit: unit, amountKey: DoseTrayModel.displayKey(amount))] ?? 0
     }
+
+    /// Total staged chip count across all doses on `route`.
+    func totalCount(for route: RouteOfAdministration) -> Int {
+        counts.reduce(0) { sum, entry in
+            entry.key.route == route ? sum + entry.value : sum
+        }
+    }
 }
 
 // MARK: - Tray Model
@@ -58,8 +65,14 @@ final class DoseTrayModel {
     /// one (the For chip); `nil` logs into the active profile's journal. Lasts
     /// one log: ``takeRecipient()`` clears it at commit.
     var recipientID: UUID?
-    /// Every staged dose the user has opened inline — multiple can stay
-    /// expanded at once, so a complex stack can be composed in one pass.
+    /// The linked people picked with the With chip, marked as with the owner in the session this
+    /// log's doses join (``SessionAudience``). Lasts one log: ``takeTogether()`` clears it at commit.
+    var together: Set<UUID> = []
+    /// The people already marked in the live session, which a log at ``time`` joins: the With chip
+    /// shows them checked, and a log that opens a session of its own marks them there too.
+    var inSession: Set<UUID> = []
+    /// The staged dose currently open inline for editing — at most one row
+    /// stays expanded at a time so the dock never overflows with stacked editors.
     var expandedItemIDs: Set<UUID> = []
 
     /// Haptic triggers — bumped on discrete staging events so the view can
@@ -93,6 +106,13 @@ final class DoseTrayModel {
         return recipientID
     }
 
+    /// The people to mark in the session: the ones picked and the ones the chip showed as already
+    /// in it. Handed to the commit and cleared with it.
+    func takeTogether() -> Set<UUID> {
+        defer { together = [] }
+        return together.union(inSession)
+    }
+
     /// Re-sync the stored ``isEmpty`` after a count change, notifying only on a
     /// real flip (an `@Observable` set always notifies, even for an equal value).
     private func syncEmptiness() {
@@ -103,6 +123,24 @@ final class DoseTrayModel {
     /// Every staged dose carries a number, or has declared it has none.
     var isCommittable: Bool {
         !staged.isEmpty && staged.allSatisfy { $0.isUnknownAmount || $0.totalAmount > 0 }
+    }
+
+    /// The Log button's title. A lone cigarette, joint or drink is named, since
+    /// that is what the user would call it; anything else is counted. `recipient`
+    /// is the person a log for someone else is going to.
+    func commitTitle(for recipient: String?) -> String {
+        let count = staged.count
+        if let recipient {
+            return count == 1
+                ? String(localized: "Log for \(recipient)")
+                : String(localized: "Log \(count) entries for \(recipient)")
+        }
+        guard count == 1, let dose = staged.first else { return String(localized: "Log \(count) entries") }
+        if dose.everydayForm?.measure == .count, dose.totalAmount > 0 {
+            return String(localized: "Log \(dose.amountLabel)")
+        }
+        if dose.drinkName != nil, dose.volumeML != nil { return String(localized: "Log 1 drink") }
+        return String(localized: "Log 1 entry")
     }
 
     /// How many of a given chip are staged (drives the chip's count badge).
@@ -357,7 +395,10 @@ final class DoseTrayModel {
         combinationName: String? = nil,
     ) {
         let identity = Self.stagedIdentity(substance: substance, productName: productName, librarySubstance: librarySubstance, route: route, saltForm: saltForm)
+        let isLevel = EverydayForm(unit: unit)?.measure == .level
         if let index = stagedIndex(identity: identity, route: route, unit: unit, combinationName: combinationName) {
+            // A level is one answer about one session, so a second tap adds nothing to it.
+            guard !isLevel else { return }
             if let componentIndex = staged[index].components.firstIndex(where: { Self.sameAmount($0.amount, amount) }) {
                 staged[index].components[componentIndex].count += count
             } else {
@@ -384,6 +425,10 @@ final class DoseTrayModel {
             dose.drinkName = drinkName
             dose.emoji = emoji
             dose.combinationName = combinationName
+            if isLevel {
+                dose.isUnknownAmount = true
+                dose.relativeAmount = .usual
+            }
             staged.append(dose)
             stageTick += 1
             syncEmptiness()
@@ -612,14 +657,14 @@ final class DoseTrayModel {
         )
     }
 
-    /// Open a staged row for editing on the user's behalf: expands it and, with
-    /// `focusesAmount`, asks the editor to focus the amount field (see
-    /// ``StagedDose/wantsAmountFocus``).
+    /// Open a staged row for editing on the user's behalf: collapses any
+    /// sibling editor so one row is open at a time, and with `focusesAmount`
+    /// asks the editor to focus the amount field (see ``StagedDose/wantsAmountFocus``).
     func openForEditing(_ id: UUID, focusesAmount: Bool = true) {
         if focusesAmount, let index = staged.firstIndex(where: { $0.id == id }) {
             staged[index].wantsAmountFocus = true
         }
-        expandedItemIDs.insert(id)
+        expandedItemIDs = [id]
     }
 
     /// Stage a draft (from search / the sliders pill) and open it for editing.
@@ -673,7 +718,7 @@ final class DoseTrayModel {
         )
         draft.wantsAmountFocus = focusesAmount
         staged.append(draft)
-        expandedItemIDs.insert(draft.id)
+        expandedItemIDs = [draft.id]
         stageTick += 1
         syncEmptiness()
     }

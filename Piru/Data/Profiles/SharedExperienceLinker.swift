@@ -19,21 +19,22 @@ enum SharedExperienceLinker {
     /// clustering always joins doses across.
     static let tolerance = SessionClustering.Constants.floor
 
+    /// ``tolerance`` and the session horizon, for the readers off the main actor.
+    static var reach: ExperienceReach {
+        ExperienceReach(tolerance: tolerance, horizon: SessionClustering.Constants.horizon)
+    }
+
     // MARK: - Matching
 
     /// The time a session covers: its first dose to its last.
     static func window(of session: Session) -> DateInterval {
-        let end = max(session.lastDoseDate ?? session.startDate, session.startDate)
-        return DateInterval(start: session.startDate, end: end)
+        ExperienceReach.window(of: session)
     }
 
     /// The candidate whose doses fall within ``tolerance`` of `window`,
     /// preferring the one that started closest to it; `nil` when none does.
     static func overlapping(_ window: DateInterval, in candidates: [Session]) -> Session? {
-        let reach = DateInterval(start: window.start.addingTimeInterval(-tolerance), end: window.end.addingTimeInterval(tolerance))
-        return candidates
-            .filter { reach.intersects(self.window(of: $0)) }
-            .min { abs($0.startDate.timeIntervalSince(window.start)) < abs($1.startDate.timeIntervalSince(window.start)) }
+        reach.closest(to: window, in: candidates.map(self.window(of:))).map { candidates[$0] }
     }
 
     /// `context`'s sessions near enough to `window` to overlap it. A session
@@ -127,7 +128,10 @@ enum SharedExperienceLinker {
             guard profile.id != active, let container = directory.container(for: profile.id, writable: false) else { return false }
             return !sessions(in: experienceID, context: container.mainContext).isEmpty
         }
-        if !othersRemain {
+        // People marked as with the owner stay in the experience by time, with no session of theirs
+        // carrying it.
+        let marked = sessions(in: experienceID, context: directory.activeContainer.mainContext).contains { !$0.audiencePeople.isEmpty }
+        if !othersRemain, !marked {
             let context = directory.activeContainer.mainContext
             let mine = sessions(in: experienceID, context: context)
             if !mine.isEmpty {

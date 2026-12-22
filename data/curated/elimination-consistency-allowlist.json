@@ -14,6 +14,12 @@
       "note": "Deliberate prodrug felt-duration half-life (data/curated/prodrugs.json): the resolved 581 min is d-amphetamine's, the active moiety; the 25 min pk_routes value is intact lisdexamfetamine, the inactive prodrug (PMID 18285619)."
     },
     {
+      "name": "lisdexamfetamine",
+      "pair": "override",
+      "observedRatio": 20.4,
+      "note": "Deliberate prodrug active-moiety half-life: the 510 min (8.5 h) override is d-amphetamine's elimination in Dolder 2017 (doi:10.3389/fphar.2017.00617); the 25 min pk_routes value is intact lisdexamfetamine before RBC enzymatic hydrolysis (PMID 18285619)."
+    },
+    {
       "name": "adrafinil",
       "pair": "halflife-pk",
       "observedRatio": 15.0,

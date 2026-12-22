@@ -38,6 +38,14 @@ nonisolated enum AndroidPlatform {
         try? kotlin?.uses24HourClock() as Bool?
     }
 
+    /// The country the device is set to, read once per process. It decides the emergency
+    /// numbers, a substance's local name and the first run's list, all of which ask
+    /// `Locale.current.region`, which is "001" on every Android device.
+    static let deviceRegion: Locale.Region? = {
+        guard let code = try? kotlin?.regionCode() as String?, !code.isEmpty else { return nil }
+        return Locale.Region(code)
+    }()
+
     /// The locale of the user's first language ("fr-FR") with the device's 12/24-hour
     /// clock, read once per process, so a region's date, time and number conventions
     /// apply and every "j" hour follows the clock setting. swift-foundation fixes
@@ -86,12 +94,12 @@ private nonisolated extension Date.FormatStyle {
 extension Bundle {
     /// `preferredLocalizations` on Android: the user's languages the app ships, in the user's
     /// order, as iOS intersects the preferred languages with the bundle's localizations. The
-    /// app's localizations are English, French, Spanish, Chinese, Korean, Brazilian Portuguese,
-    /// Russian and Turkish; English when none of the user's languages is among them.
+    /// app's localizations are English, French, Spanish, Chinese, Japanese, Korean, Brazilian
+    /// Portuguese, Russian and Turkish; English when none of the user's languages is among them.
     nonisolated static var androidPreferredLocalizations: [String] {
         let shipped = AndroidPlatform.languageTags.filter { tag in
             let language = tag.lowercased().split(separator: "-").first.map(String.init) ?? ""
-            return ["en", "es", "fr", "ko", "pt", "ru", "tr", "zh"].contains(language)
+            return ["en", "es", "fr", "ja", "ko", "pt", "ru", "tr", "zh"].contains(language)
         }
         return shipped.isEmpty ? ["en"] : shipped
     }

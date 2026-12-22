@@ -107,6 +107,11 @@ final class Session {
     /// the same night out. `nil` for a session only this profile had.
     var sharedExperienceID: UUID?
 
+    /// The linked people the owner shared this session with (``SessionAudienceMember``).
+    /// Cascade: an audience has no meaning outside its session.
+    @Relationship(deleteRule: .cascade, inverse: \SessionAudienceMember.session)
+    var audience: [SessionAudienceMember]?
+
     init(id: UUID = UUID(), startDate: Date, title: String? = nil, note: String? = nil) {
         self.id = id
         self.startDate = startDate
@@ -124,9 +129,10 @@ final class Session {
     }
 
     /// The session's notes in ascending time order (the relationship array is
-    /// unordered).
+    /// unordered). A note deleted in the context is left out for the reason a
+    /// deleted dose is.
     var orderedNotes: [SessionNote] {
-        (notes ?? []).sorted { $0.timestamp < $1.timestamp }
+        (notes ?? []).filter { !$0.isDeleted }.sorted { $0.timestamp < $1.timestamp }
     }
 
     /// `true` when every dose is a background medication, so the session should

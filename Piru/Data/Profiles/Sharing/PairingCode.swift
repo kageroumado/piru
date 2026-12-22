@@ -14,27 +14,67 @@ nonisolated struct PairingCode: Hashable, Sendable {
     /// the pairing both ways. `nil` for a first scan. An app that predates the
     /// field ignores the query item.
     let shownTo: UUID?
+    /// The relay mailbox this person reads hellos from (``SyncPersonLink/helloMailbox(of:)``):
+    /// a phone that takes the code says hello there, and its owner is offered to this person to
+    /// add, with no code going back. `nil` in a code from a profile that exchanges nothing, or
+    /// from an app that predates the field.
+    let hello: String?
+    /// The server this person shares through, as ``serverMark(_:)`` gives it: `nil` for Piru's,
+    /// and in a code from an app that predates the field. A link is passed around, and a home
+    /// server's address is not for everyone who sees it; a mark is enough to tell the same server
+    /// from another.
+    let server: Data?
+
+    /// The first 8 bytes of SHA-256 over `"glass.kagerou.piru.pair.server.v1\n"` and the
+    /// server's address, or `nil` for Piru's server.
+    ///
+    /// With the server's address lost (`nil`) the mark is empty, which matches no server.
+    static func serverMark(_ server: SyncServerChoice?) -> Data? {
+        guard let server else { return Data() }
+        guard case let .own(host) = server else { return nil }
+        return Data(SHA256.hash(data: Data("glass.kagerou.piru.pair.server.v1\n\(host.name)".utf8)).prefix(8))
+    }
+
+    /// Whether this person shares through `server`, the only server a hello to them is sent on.
+    func isOn(_ server: SyncServerChoice) -> Bool {
+        self.server == Self.serverMark(server)
+    }
 
     private static let host = "pair"
     private static let webHost = "kagerou.glass"
     private static let webPath = "/piru/pair"
 
-    init(personID: UUID, publicKey: Data, name: String, avatar: ProfileAvatar, shownTo: UUID? = nil) {
+    init(
+        personID: UUID, publicKey: Data, name: String, avatar: ProfileAvatar, shownTo: UUID? = nil, hello: String? = nil,
+        server: Data? = nil,
+    ) {
         self.personID = personID
         self.publicKey = publicKey
         self.name = name
         self.avatar = avatar
         self.shownTo = shownTo
+        self.hello = hello
+        self.server = server
     }
 
-    init(identity: ShareIdentity, profile: PiruProfile, shownTo: UUID? = nil) {
+    init(
+        identity: ShareIdentity, profile: PiruProfile, shownTo: UUID? = nil, hello: String? = nil,
+        server: SyncServerChoice? = .piru,
+    ) {
         self.init(
             personID: identity.personID,
             publicKey: identity.publicKey.rawRepresentation,
             name: profile.name,
             avatar: profile.avatar.withPhoto(nil),
             shownTo: shownTo,
+            hello: hello,
+            server: Self.serverMark(server),
         )
+    }
+
+    /// Whether `text` reads as a relay mailbox id: base64url of 32 bytes, as the relay names one.
+    static func isMailbox(_ text: String) -> Bool {
+        text.utf8.count == 43 && Data(base64URLEncoded: text)?.count == 32
     }
 
     /// The shared link: the code's fields in the fragment of the web page, so
@@ -68,6 +108,12 @@ nonisolated struct PairingCode: Hashable, Sendable {
         items.append(URLQueryItem(name: avatar.kind == .emoji ? "e" : "m", value: avatar.text))
         if let shownTo {
             items.append(URLQueryItem(name: "p", value: shownTo.uuidString.lowercased()))
+        }
+        if let hello {
+            items.append(URLQueryItem(name: "h", value: hello))
+        }
+        if let server {
+            items.append(URLQueryItem(name: "r", value: server.base64URLEncoded))
         }
         var fields = URLComponents()
         fields.queryItems = items
@@ -117,6 +163,9 @@ nonisolated struct PairingCode: Hashable, Sendable {
         self.init(
             personID: id, publicKey: key, name: name, avatar: avatar,
             shownTo: value("p").flatMap(UUID.init(uuidString:)),
+            hello: value("h").flatMap { Self.isMailbox($0) ? $0 : nil },
+            // An item that is no mark still says "a server other than Piru's": it matches none.
+            server: value("r").map { Data(base64URLEncoded: $0).flatMap { $0.count == 8 ? $0 : nil } ?? Data() },
         )
     }
 
@@ -130,7 +179,16 @@ nonisolated struct PairingCode: Hashable, Sendable {
     /// default-ignorable characters, Hangul fillers and the blank braille
     /// cell, except a zero-width joiner or non-joiner between two letters,
     /// which Persian and Indic names spell with.
+    ///
+    /// Cleaning a cleaned name changes nothing, so `name == cleanName(name)` tells whether a
+    /// received name is one a device sends.
     static func cleanName(_ raw: String) -> String {
+        // Cutting a long name can leave a joiner at its end with no letter after it, which
+        // the second pass drops.
+        cleanedOnce(cleanedOnce(raw))
+    }
+
+    private static func cleanedOnce(_ raw: String) -> String {
         let all = Array(raw.unicodeScalars)
         var offset = 0
         var kept = String.UnicodeScalarView()

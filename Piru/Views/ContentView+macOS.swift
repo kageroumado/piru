@@ -86,8 +86,10 @@ private struct MacToolbarActions: View {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.modelContext) private var modelContext
     @State private var preferences = DockPreferences.shared
+    @Environment(\.profileDirectory) private var directory
 
     var body: some View {
+        let shortcuts = preferences.shownShortcuts(linkedProfile: directory.showsLinkedProfile)
         if ActiveSessionManager.shared.hasActiveSession {
             Button(action: showSession) {
                 MacSessionPill()
@@ -95,9 +97,9 @@ private struct MacToolbarActions: View {
             .accessibilityLabel(Text("Session"))
         }
 
-        if !preferences.shortcuts.isEmpty {
+        if !shortcuts.isEmpty {
             Menu {
-                ForEach(preferences.shortcuts) { shortcut in
+                ForEach(shortcuts) { shortcut in
                     MacShortcutButton(shortcut: shortcut)
                 }
             } label: {

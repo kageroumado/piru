@@ -15,10 +15,14 @@ extension StagedDose {
         meal: MealState? = nil,
         location: PickedLocation? = nil,
     ) -> DoseEntry {
-        DoseEntry(
+        // A colloquial unit ("drink") commits as the mass it stands for, and an
+        // estimate's spread is in the same unit, so both take the same factor.
+        let alias = librarySubstance?.unitAliases.first { $0.label == unit }
+        let factor = alias?.amountPerUnit ?? 1
+        return DoseEntry(
             substance: substanceName,
-            amount: isUnknownAmount ? 0 : totalAmount,
-            unit: unit,
+            amount: isUnknownAmount ? 0 : totalAmount * factor,
+            unit: isUnknownAmount ? unit : alias?.unit ?? unit,
             route: route,
             saltForm: saltForm,
             isomer: isomer,
@@ -36,8 +40,9 @@ extension StagedDose {
             hadGrapefruit: hadGrapefruit ? true : nil,
             meal: route == .oral ? meal : nil,
             isApproximate: isApproximate,
-            amountDeviation: isApproximate ? amountDeviation : nil,
+            amountDeviation: isApproximate ? amountDeviation.map { $0 * factor } : nil,
             isUnknownDose: isUnknownAmount,
+            relativeAmount: relativeAmount,
             volumeML: isUnknownAmount ? nil : volumeML,
             abv: isUnknownAmount ? nil : abv,
             drinkName: isUnknownAmount ? nil : drinkName,
@@ -49,5 +54,17 @@ extension StagedDose {
     /// `tags` trimmed of surrounding spaces, blanks dropped, order kept.
     static func cleanedTags(_ tags: [String]) -> [String] {
         tags.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+}
+
+extension QuickLogManager.LoggedDose {
+    /// The chip a committed dose leaves in the quick-log list, for `amount` of it.
+    init(_ dose: StagedDose, amount: Double) {
+        self.init(
+            substance: dose.substanceName, route: dose.route, amount: amount, unit: dose.unit,
+            volumeML: dose.volumeML, abv: dose.abv, drinkName: dose.drinkName, emoji: dose.emoji,
+            substanceUID: dose.substanceUID, isomer: dose.isomer,
+            releaseForm: dose.releaseForm, saltForm: dose.saltForm, productName: dose.productName,
+        )
     }
 }

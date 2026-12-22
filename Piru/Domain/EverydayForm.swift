@@ -1,0 +1,65 @@
+import Foundation
+
+/// The everyday thing a dose came in when nobody weighed it: a cigarette, a
+/// vape, a joint. Each is logged the way people talk about it, by the piece or
+/// by how much next to their usual, and never as a guessed milligram figure.
+nonisolated enum EverydayForm: String, CaseIterable, Identifiable, Hashable, Codable, Sendable {
+    case cigarette
+    case vape
+    case joint
+    case bowl
+    case hookah
+
+    /// How this form is measured.
+    enum Measure: Hashable, Sendable {
+        /// By the piece, halves included: two cigarettes, half a joint.
+        case count
+        /// By how much next to the person's own usual (``RelativeAmount``).
+        case level
+    }
+
+    /// The pieces offered as one-tap chips; the stepper covers the rest.
+    static let countChoices: [Double] = [0.5, 1, 2, 3]
+
+    var id: String {
+        rawValue
+    }
+
+    var measure: Measure {
+        switch self {
+        case .cigarette, .joint, .bowl: .count
+        case .vape, .hookah: .level
+        }
+    }
+
+    /// The unit the dose is stored in, as ``Swift/String/unitDisplay(for:)`` reads it.
+    var unit: String {
+        switch self {
+        case .cigarette: "cigarettes"
+        case .vape: "vape"
+        case .joint: "joints"
+        case .bowl: "bowls"
+        case .hookah: "hookah"
+        }
+    }
+
+    /// What it can hold, by canonical name, the usual one first.
+    var substances: [String] {
+        switch self {
+        case .cigarette, .hookah: ["Nicotine"]
+        case .joint, .bowl: ["Cannabis"]
+        case .vape: ["Nicotine", "Cannabis"]
+        }
+    }
+
+    init?(unit: String) {
+        guard let form = Self.allCases.first(where: { $0.unit == unit }) else { return nil }
+        self = form
+    }
+
+    /// The forms `substance` is inhaled in, in the order the unit menu lists them.
+    static func forms(of substance: String, route: RouteOfAdministration) -> [Self] {
+        guard route == .inhalation else { return [] }
+        return allCases.filter { $0.substances.contains(substance) }
+    }
+}

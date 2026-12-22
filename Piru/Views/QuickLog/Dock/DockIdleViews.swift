@@ -12,12 +12,14 @@ struct DockShortcutSlots: View {
     let controlSide: CGFloat
 
     @State private var preferences = DockPreferences.shared
+    @Environment(\.profileDirectory) private var directory
     @Query private var substanceColors: [SubstanceColor]
 
     var body: some View {
         let tints = Array(substanceColors).tintMap
+        let shortcuts = preferences.shownShortcuts(linkedProfile: directory.showsLinkedProfile)
         HStack(spacing: 0) {
-            ForEach(preferences.shortcuts.prefix(Self.visibleCount(of: preferences.shortcuts.count, compact: compact))) { shortcut in
+            ForEach(shortcuts.prefix(Self.visibleCount(of: shortcuts.count, compact: compact))) { shortcut in
                 DockShortcutButton(
                     shortcut: shortcut,
                     compact: compact,

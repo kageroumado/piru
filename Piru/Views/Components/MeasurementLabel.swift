@@ -30,6 +30,9 @@ struct MeasurementLabel: View {
     /// reads "unknown amount". Takes precedence over ``isApproximate`` and
     /// ``deviation``.
     var isUnknown: Bool = false
+    /// The level an unknown amount was given in words (``DoseEntry/relativeAmount``),
+    /// printed in place of the `?`: "Usual vape".
+    var relative: RelativeAmount?
     /// The numeral's text style — the tunable "size" of the readout.
     var numberStyle: Font.TextStyle = .title3
     var numberWeight: Font.Weight = .semibold
@@ -52,7 +55,7 @@ struct MeasurementLabel: View {
     }
 
     private var numeral: String {
-        if isUnknown { return "?" }
+        if isUnknown { return relative.map { String(localized: $0.label) } ?? "?" }
         return "\(isApproximate && shownDeviation == nil ? "~" : "")\(amount.doseFormatted)"
     }
 
@@ -66,7 +69,7 @@ struct MeasurementLabel: View {
     }
 
     private var accessibilityText: Text {
-        if isUnknown { return Text("unknown amount") }
+        if isUnknown { return relative.map { Text($0.text(unit: unit)) } ?? Text("unknown amount") }
         return Text(Self.spoken(amount: amount, unit: displayUnit, isApproximate: isApproximate, deviation: shownDeviation))
     }
 
@@ -83,6 +86,6 @@ struct MeasurementLabel: View {
     /// "1 units" → "1 unit" and any other singular/plural fixups the shared helper
     /// applies; every other unit passes through untouched.
     private var displayUnit: String {
-        unit.unitDisplay(for: amount)
+        unit.unitDisplay(for: relative == nil ? amount : 1)
     }
 }

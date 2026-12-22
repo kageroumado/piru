@@ -11,11 +11,39 @@ import SwiftData
 /// same chip curation and notification bookkeeping as the tray's Log button.
 @MainActor
 enum DoseIntentLogger {
-    /// The app's container, set by `PiruApp.init` right after it opens the
-    /// store. An intent runs in the app process with no view hierarchy to pull
-    /// a context from; App Intents launch the app in the background first, so
-    /// the store is open before `perform()` runs.
-    static var modelContainer: ModelContainer?
+    /// The store of the journal on screen, set on every profile switch
+    /// (``StoreBinding``). An intent runs in the app process with no view
+    /// hierarchy to pull a context from; App Intents launch the app in the
+    /// background first, so the store is open before `perform()` runs.
+    static var boundContainer: ModelContainer?
+
+    /// The store an action that writes or opens a screen works in: the journal
+    /// on screen, which is one of this device's own. A linked profile on
+    /// screen is left first (``ProfileSwitcher/leaveLinkedProfile(directory:)``),
+    /// so a shortcut never logs into another person's journal. Called from
+    /// `perform()` alone: the system runs entity queries while Piru is in
+    /// front, and a query reads ``readableJournal()``.
+    static func ownJournal() -> ModelContainer? {
+        ProfileSwitcher.leaveLinkedProfile()
+        return boundContainer
+    }
+
+    /// The store an entity query reads, leaving the screen as it is: the
+    /// journal on screen, or the owner's while a linked profile shows
+    /// (``ProfileDirectory/syncContainer``), the journal ``ownJournal()``
+    /// would switch to.
+    static func readableJournal(directory: ProfileDirectory = .shared) -> ModelContainer? {
+        directory.showsLinkedProfile ? directory.syncContainer : boundContainer
+    }
+
+    /// The custom substances of ``readableJournal()``. While a linked profile
+    /// shows, the shared store holds the sharer's, so the owner's are read
+    /// from the owner's store.
+    static func readableCustoms(directory: ProfileDirectory = .shared) -> [CustomSubstanceEntry] {
+        guard directory.showsLinkedProfile else { return CustomSubstanceStore.shared.all }
+        guard let owner = directory.syncContainer else { return [] }
+        return CustomSubstanceStore.inactiveProfile(container: owner).all
+    }
 
     /// Whoever runs a shortcut may read and write the journal: the device is
     /// unlocked, and so is Piru. Siri answers queries and suggestions on the
@@ -80,7 +108,7 @@ enum DoseIntentLogger {
     /// compound, one per component for a combination product.
     static func log(_ request: Request) async throws -> [DoseEntry] {
         await SubstanceStore.shared.ensureAllLoaded()
-        guard let container = modelContainer else { throw Failure.storeUnavailable }
+        guard let container = ownJournal() else { throw Failure.storeUnavailable }
         return try await logAll(request, in: container.mainContext)
     }
 

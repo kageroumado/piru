@@ -59,12 +59,12 @@ nonisolated enum ProfileRegistry {
     }
 
     /// The App Group container, with the fallbacks the store uses so a
-    /// misconfigured entitlement still launches.
-    static var containerURL: URL {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppIdentity.appGroup)
-            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? URL(fileURLWithPath: NSTemporaryDirectory())
-    }
+    /// misconfigured entitlement still launches. Looked up once: the system
+    /// answers each lookup through its container service, and every read of
+    /// the registry starts here.
+    static let containerURL: URL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: AppIdentity.appGroup)
+        ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        ?? URL(fileURLWithPath: NSTemporaryDirectory())
 
     /// The App Group defaults the app, the widgets and the Live Activity
     /// share. One instance for the process: the journal lens is read from it
@@ -315,11 +315,45 @@ nonisolated enum ProfileRegistry {
 /// Everything keyed per profile goes through here: notification identifiers,
 /// the dose log's store generation, launch-pass tokens and caches. The owner's
 /// keys are unscoped, so an owner's existing identifiers and caches keep working.
+///
+/// While the app shows a linked profile (a paired person's journal, mirrored
+/// here), ``linkedProfile`` names it, and it is the active profile for the
+/// code running in the app's process. The app sets it on every switch; the
+/// widgets, the Live Activity and the other extensions never do, so they keep
+/// the journal `profiles.json` names.
 nonisolated enum ProfileScope {
     @TaskLocal static var pinned: UUID?
 
+    /// Where the linked profile on screen is kept.
+    final nonisolated class LinkedSlot: Sendable {
+        private let profile = Mutex<PiruProfile?>(nil)
+
+        fileprivate var value: PiruProfile? {
+            get { profile.withLock { $0 } }
+            set { profile.withLock { $0 = newValue } }
+        }
+    }
+
+    /// The slot the running code reads: the app has one for the process. A
+    /// test binds its own, so the linked profile it shows stays out of the
+    /// scope every other test reads.
+    @TaskLocal static var linkedSlot: LinkedSlot = .init()
+
+    /// The linked profile the app shows, or `nil` while it shows a journal of
+    /// its own. Set by the app's profile switch alone.
+    static var linkedProfile: PiruProfile? {
+        get { linkedSlot.value }
+        set { linkedSlot.value = newValue }
+    }
+
+    /// The profile on screen: the linked profile while one shows, else the
+    /// one `profiles.json` records.
+    static var activeID: UUID {
+        linkedProfile?.id ?? ProfileRegistry.activeProfileID()
+    }
+
     static var currentID: UUID {
-        pinned ?? ProfileRegistry.activeProfileID()
+        pinned ?? activeID
     }
 
     static var isOwner: Bool {
@@ -329,11 +363,14 @@ nonisolated enum ProfileScope {
     /// Whether the code running now works in the journal on screen, as
     /// opposed to writing into someone else's (a dose logged for them).
     static var isActive: Bool {
-        pinned.map { $0 == ProfileRegistry.activeProfileID() } ?? true
+        guard let pinned else { return true }
+        let active = activeID
+        return pinned == active || (ProfileRegistry.isOwner(pinned) && ProfileRegistry.isOwner(active))
     }
 
     static var current: PiruProfile {
-        ProfileRegistry.profile(id: currentID) ?? .defaultOwner(name: ProfileRegistry.defaultOwnerName)
+        if let linkedProfile, linkedProfile.id == currentID { return linkedProfile }
+        return ProfileRegistry.profile(id: currentID) ?? .defaultOwner(name: ProfileRegistry.defaultOwnerName)
     }
 
     /// `key` for the owner; `key.<uuid>` for anyone else.
@@ -343,6 +380,15 @@ nonisolated enum ProfileScope {
 
     static func key(_ base: String, for id: UUID) -> String {
         ProfileRegistry.isOwner(id) ? base : "\(base).\(id.uuidString.lowercased())"
+    }
+
+    /// Remove every key kept for `id` from `defaults`, once its profile is
+    /// deleted. The owner's keys are unscoped, and the owner is never deleted.
+    static func removeKeys(for id: UUID, from defaults: UserDefaults) {
+        let suffix = ".\(id.uuidString.lowercased())"
+        for key in defaults.dictionaryRepresentation().keys where key.hasSuffix(suffix) {
+            defaults.removeObject(forKey: key)
+        }
     }
 
     /// The segment after `piru.notif.` that keeps one profile's requests apart

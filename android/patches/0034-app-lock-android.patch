@@ -1,10 +1,10 @@
 App Lock on Android: the Keystore key a fingerprint or face opens stands in for the biometry-bound Keychain item; the app-switcher choice is the recent-apps card; and the Privacy page drops what Android has none of (widgets, the Live Activity, device backups)
 
 diff --git a/Piru/Data/Privacy/AppLockStore.swift b/Piru/Data/Privacy/AppLockStore.swift
-index 93d7cb2f..14cccd6a 100644
+index 5c62f21..4945ca4 100644
 --- a/Piru/Data/Privacy/AppLockStore.swift
 +++ b/Piru/Data/Privacy/AppLockStore.swift
-@@ -139,6 +139,10 @@ final class AppLockStore {
+@@ -147,6 +147,10 @@ final class AppLockStore {
      /// The Keychain-held key for each journal. Two keys, so a face added with
      /// the device passcode and the decoy passcode never opens the real journal.
      nonisolated static func keychainBiometrics(_ lens: JournalLens) -> (any BiometricUnlocking)? {
@@ -15,7 +15,7 @@ index 93d7cb2f..14cccd6a 100644
          #if canImport(LocalAuthentication)
              KeychainBiometricUnlock(
                  service: "\(AppIdentity.bundleID).applock",
-@@ -147,6 +151,7 @@ final class AppLockStore {
+@@ -155,6 +159,7 @@ final class AppLockStore {
          #else
              nil
          #endif
@@ -24,12 +24,12 @@ index 93d7cb2f..14cccd6a 100644
  
      private var lens: JournalLens {
 diff --git a/Piru/Views/Privacy/PrivacySettingsView.swift b/Piru/Views/Privacy/PrivacySettingsView.swift
-index edeffced..82ec3630 100644
+index b21c946..1cb7170 100644
 --- a/Piru/Views/Privacy/PrivacySettingsView.swift
 +++ b/Piru/Views/Privacy/PrivacySettingsView.swift
-@@ -182,6 +182,17 @@ private struct OutsidePiruSection: View {
-             .tint(Theme.accent)
-             .disabled(privacy.sealsWhenLocked)
+@@ -186,6 +186,17 @@ private struct OutsidePiruSection: View {
+                 Label("Hide Names in Reminders", systemImage: "bell.slash")
+             }
  
 +            #if os(Android)
 +                // Android's app switcher is the recent-apps screen, and the card there is
@@ -45,7 +45,7 @@ index edeffced..82ec3630 100644
              #if os(iOS)
                  Toggle(isOn: Binding(
                      get: { privacy.blursAppSwitcher },
-@@ -191,10 +202,21 @@ private struct OutsidePiruSection: View {
+@@ -195,10 +206,21 @@ private struct OutsidePiruSection: View {
                  }
                  .tint(Theme.accent)
              #endif
@@ -67,7 +67,7 @@ index edeffced..82ec3630 100644
          }
      }
  }
-@@ -221,6 +243,11 @@ private struct FilesSection: View {
+@@ -224,6 +246,11 @@ private struct FilesSection: View {
                  Text(SealNote.footer)
              }
          #endif
@@ -78,8 +78,8 @@ index edeffced..82ec3630 100644
 +        #else
          Section {
              NavigationLink {
-                 DeviceBackupsView()
-@@ -237,6 +264,7 @@ private struct FilesSection: View {
+                 BackupView()
+@@ -240,6 +267,7 @@ private struct FilesSection: View {
                  Text("Files")
              #endif
          }

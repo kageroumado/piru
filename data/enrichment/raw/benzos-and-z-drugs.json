@@ -2113,6 +2113,23 @@
       "primary_targets": [
         "GABA-A α1βγ2 (highly preferring)"
       ],
+      "binding": [
+        {
+          "target": "GABA-A α1β2γ2",
+          "ki_nm": null,
+          "ki_ci_nm": null,
+          "kd_nm": null,
+          "ec50_nm": 169,
+          "ic50_nm": null,
+          "intrinsic_activity_pct": null,
+          "reference_agonist": null,
+          "action": "positiveAllostericModulator",
+          "species": "human",
+          "tissue_or_cell": "Recombinant α1β2γ2L in Xenopus oocytes",
+          "radioligand_or_probe": null,
+          "reference": "pmid:12231378"
+        }
+      ],
       "functional": [],
       "biased_agonism": [],
       "receptor_oligomerisation": [],
@@ -2181,6 +2198,7 @@
     "confidence": "high",
     "data_gaps_remaining": [],
     "references_consulted": [
+      "pmid:12231378",
       "Sonata (zaleplon) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43ac81cb-1e3f-4d44-86bd-13db2721d060"
     ]
   },

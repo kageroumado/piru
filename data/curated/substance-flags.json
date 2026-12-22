@@ -12,6 +12,12 @@
         "note": "Stoops 2004 gave d-amphetamine at three ascending oral doses against placebo in 10 subjects, which is the dose-response ladder the VAS anchors are fitted to."
       }
     },
+    "Lisdexamfetamine": {
+      "model-calibrated": {
+        "citation": "pmid:18285619",
+        "note": "Krishnan 2008 established fasted/fed prodrug-to-d-amphetamine conversion kinetics; Dolder 2017 (doi:10.3389/fphar.2017.00617) validated the full 24-hour PD and cardiovascular time courses head-to-head against d-amphetamine in 24 healthy subjects."
+      }
+    },
     "Methylphenidate": {
       "model-calibrated": {
         "citation": "pmid:15582920",

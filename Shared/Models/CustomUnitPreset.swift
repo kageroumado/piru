@@ -15,6 +15,9 @@ import SwiftData
 /// that open the same store.
 @Model
 final class CustomUnitPreset {
+    /// Stable identity for sync across devices. Defaulted and non-unique for lightweight
+    /// migration; `StoreRecovery.backfillDuplicateEntryIDs` uniquifies pre-existing rows.
+    var syncID: UUID = UUID()
     /// Canonical substance this unit belongs to, lowercased for matching. A
     /// custom unit is scoped to one substance — a "capsule" of Lisdexamfetamine
     /// is not a "capsule" of anything else.

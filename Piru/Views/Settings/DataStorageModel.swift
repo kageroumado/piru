@@ -1,9 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// Every piece of work behind **Data & Backup** that takes time or can fail:
-/// generating an export, validating a picked file, enumerating the recoverable
-/// stores on disk, and running a restore or a delete.
+/// Every piece of work behind **Devices & Backup** that takes time or can fail:
+/// generating an export, validating a picked file, enumerating the saved
+/// copies on disk, and running a restore or a delete.
 ///
 /// The view keeps the presentation toggles; this keeps the results. Nothing here
 /// presents anything — a method that needs a follow-up sheet says so in its
@@ -42,7 +42,7 @@ final class DataStorageModel {
     private(set) var plainExportContentType = ExportFormat.piru.contentType
     private(set) var generatingFormat: ExportFormat?
 
-    /// Recoverable copies — loaded async (enumerating sidecars opens each store).
+    /// Saved copies — loaded async (enumerating sidecars opens each store).
     private(set) var recoverable: [RecoverableStore] = []
     private(set) var loadingRecoverable = true
 
@@ -99,16 +99,50 @@ final class DataStorageModel {
         }
     }
 
-    /// Imports a picked file, returning the backup to unlock when it is encrypted.
-    func importPickedFile(_ result: Result<URL, Error>, context: ModelContext) async -> BackupFileImport.LockedBackup? {
-        switch await BackupFileImport.importPicked(result, context: context) {
+    /// Where a picked file goes next.
+    enum ImportStep {
+        /// A CSV, TSV or plain-text file: the spreadsheet import takes it.
+        case spreadsheet(URL)
+        /// An encrypted backup this device can't open by itself: its passphrase or key first.
+        case locked(BackupFileImport.LockedBackup)
+        /// A plain file that would personalize library substances or change the source priority:
+        /// the user agrees to it first.
+        case overridesLibrary(BackupFileImport.LibraryOverrides)
+        /// A backup to restore: the merge-or-replace choice comes next.
+        case asksStrategy
+        /// Imported, cancelled or failed; ``notice`` says which when there is anything to say.
+        case done
+    }
+
+    /// Routes a picked file: a spreadsheet goes to the spreadsheet import, and every other file
+    /// is read as a Piru, PsychonautWiki or DrugsPRO file or an encrypted backup.
+    func route(picked result: Result<URL, Error>, context: ModelContext) async -> ImportStep {
+        if case let .success(url) = result, Self.isSpreadsheet(url) {
+            return .spreadsheet(url)
+        }
+        return await finishImport(BackupFileImport.importPicked(result, context: context))
+    }
+
+    /// Imports a file the user agreed may personalize library substances or change the source
+    /// priority.
+    func importAgreed(_ overrides: BackupFileImport.LibraryOverrides, context: ModelContext) async -> ImportStep {
+        await finishImport(BackupFileImport.importAgreed(overrides, context: context))
+    }
+
+    private func finishImport(_ outcome: BackupFileImport.Outcome) -> ImportStep {
+        switch outcome {
         case .imported:
             notice = Notice(
                 title: String(localized: "Import Complete"),
                 message: String(localized: "Your data was imported."),
             )
         case let .locked(backup):
-            return backup
+            return .locked(backup)
+        case let .overridesLibrary(overrides):
+            return .overridesLibrary(overrides)
+        case let .asksStrategy(data):
+            pendingRestore = data
+            return .asksStrategy
         case let .needsPeople(pending):
             PsyLogImportRequest.present(pending) { [weak self] outcome in
                 self?.finishPeopleImport(outcome)
@@ -118,7 +152,11 @@ final class DataStorageModel {
         case let .failed(message):
             notice = Notice(title: String(localized: "Import Failed"), message: message)
         }
-        return nil
+        return .done
+    }
+
+    private static func isSpreadsheet(_ url: URL) -> Bool {
+        ["csv", "tsv", "tab", "txt"].contains(url.pathExtension.lowercased())
     }
 
     private func finishPeopleImport(_ outcome: PsyLogImportRequest.Outcome) {
@@ -187,11 +225,25 @@ final class DataStorageModel {
         }
     }
 
-    func executeRestore(_ strategy: BackupManager.RestoreStrategy, context: ModelContext) async {
+    /// Replacing from the pending backup would reach the owner's other
+    /// devices, so the replace is offered as Replace on This Device Only.
+    var replaceTurnsSyncOff: Bool {
+        BackupManager.replaceReachesOtherDevices(of: pendingRestore)
+    }
+
+    /// Runs the pending restore. A replace with `turningSyncOff` turns sync
+    /// off on this device first.
+    func executeRestore(_ strategy: BackupManager.RestoreStrategy, context: ModelContext, turningSyncOff: Bool = false) async {
         guard let pending = pendingRestore else { return }
         pendingRestore = nil
         do {
-            guard try await manager.restore(plaintext: pending, strategy: strategy, context: context) else { return }
+            guard try await manager.restore(
+                plaintext: pending, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+            ) else { return }
+            if turningSyncOff {
+                await SyncDevicesModel.shared.load()
+                await SyncPeopleModel.shared.load()
+            }
             DataExportImport.refreshLiveStores(container: context.container)
             notice = Notice(
                 title: String(localized: "Restore Complete"),
@@ -206,7 +258,7 @@ final class DataStorageModel {
         pendingRestore = nil
     }
 
-    // MARK: - Recoverable copies
+    // MARK: - Saved copies
 
     func loadRecoverable() async {
         loadingRecoverable = true
@@ -217,7 +269,7 @@ final class DataStorageModel {
         loadingRecoverable = false
     }
 
-    /// Swaps one recoverable copy into place. `true` means the caller should
+    /// Swaps one saved copy into place. `true` means the caller should
     /// raise the "restart Piru" confirmation.
     func restoreRecoverable(_ store: RecoverableStore) -> Bool {
         guard ProfileDirectory.shared.lens == .real else { return false }
@@ -238,6 +290,7 @@ final class DataStorageModel {
         guard !isDeleting else { return }
         isDeleting = true
         defer { isDeleting = false }
+        await AllDataDeletion.endSharing()
         do {
             try AllDataDeletion.deleteJournal(context: context)
         } catch {

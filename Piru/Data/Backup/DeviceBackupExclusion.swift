@@ -139,7 +139,7 @@ nonisolated enum DeviceBackupExclusion {
         /// caches iOS never backs up, and files their owners keep out of device
         /// backups whatever the user chooses.
         private static func isKeptOutAlways(_ name: String) -> Bool {
-            name == "Library" || name == "Caches" || name == "tmp"
+            name == "Library" || name == "Caches" || name == "tmp" || name == "Sync"
                 || name == ProfileRegistry.deviceOnlyFolderName || name == ShareInbox.heldFolderName
                 || name.hasPrefix("held-") || JournalCacheFile.isCacheFile(name)
         }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The dock at its smallest stop while doses are staged: the staged substances'
-/// colors, their count, and Record, in the space the search pill takes. It frees
+/// colors, their count, and Log, in the space the search pill takes. It frees
 /// the cards behind for browsing a long list of favorites; tapping the summary
 /// opens the tray again.
 struct DockSummaryBar: View {
@@ -18,7 +18,7 @@ struct DockSummaryBar: View {
             Button(action: onExpand) {
                 HStack(spacing: Spacing.md) {
                     dots
-                    Text("^[\(tray.staged.count) dose](inflect: true)")
+                    Text("\(tray.staged.count) staged")
                         .font(.body.weight(.semibold))
                         .lineLimit(1)
                     if !tray.time.isNow {
@@ -48,7 +48,7 @@ struct DockSummaryBar: View {
                     if let recipient = tray.recipientID.flatMap(directory.profile(id:)) {
                         ProfileAvatarView(recipient, diameter: 18)
                     }
-                    Text("Record")
+                    Text("Log \(tray.staged.count)")
                 }
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, Spacing.xxl)

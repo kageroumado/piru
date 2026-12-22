@@ -162,6 +162,9 @@ nonisolated struct PiruSessionData: Codable {
     /// (``Session/sharedExperienceID``); absent for a session only this
     /// profile had, and in files written before profiles.
     var sharedExperienceID: UUID?
+    /// The linked people the session is shared with (``Session/audiencePeople``),
+    /// by pairing id; absent when it is shared with nobody.
+    var audience: [UUID]?
 }
 
 /// Wire shape of one ``SessionNote``. `kind` is the raw `SessionNote.Kind`;
@@ -241,6 +244,9 @@ nonisolated struct PiruDoseData: Codable {
     /// ``DoseEntry/amountDeviation``: the ± on an estimated amount. Optional on
     /// both sides: omitted for a dose without one, absent from older files.
     var amountDeviation: Double?
+    /// ``RelativeAmount`` raw value of an unmeasured dose. Optional on both
+    /// sides: omitted for a dose without one, absent from older files.
+    var relativeAmount: Int?
     /// The grapefruit flag and a by-volume drink's detail. Optional on both
     /// sides: omitted for an ordinary dose, absent from older files.
     var hadGrapefruit: Bool?
@@ -293,6 +299,9 @@ nonisolated struct PiruColorData: Codable {
     var substance: String
     var p3: P3Color?
     var hexColor: String?
+    /// Which life of this color's key it is, so a restore keeps the sync id
+    /// derived from it. Optional on decode, so an older file imports at 0.
+    var syncGeneration: Int?
 
     var tint: P3Color? {
         p3 ?? hexColor.map(LegacyColorImport.p3(fromSRGBHex:))
@@ -309,6 +318,9 @@ nonisolated struct PiruFavoriteData: Codable {
     var releaseForm: String?
     var saltForm: String?
     var productName: String?
+    /// Which life of this favorite's key it is, so a restore keeps the sync id
+    /// derived from it. Optional on decode, so an older file imports at 0.
+    var syncGeneration: Int?
 }
 
 /// Everything needed to reconstruct an inventory item's stock. `currentQuantity`
@@ -347,6 +359,31 @@ nonisolated struct PiruManualEventData: Codable {
     var date: Int64
     var note: String?
     var setsBaseline: Bool
+}
+
+// MARK: - Imported Number Rules
+
+/// What a number in a file must be before it is stored, for the fields whose
+/// readers add to it with no check of their own.
+extension DataExportImport {
+    /// A reminder slot in minutes from midnight; `nil` for a minute no day
+    /// has. The schedule, the slot matching and the notification requests all
+    /// add to a slot.
+    nonisolated static func importedSlot(_ minutes: Int) -> Int? {
+        (0 ..< 1_440).contains(minutes) ? minutes : nil
+    }
+
+    /// An Ask Again cadence, keeping the re-asks within a day of their
+    /// reminder: each is added to the reminder's slot.
+    nonisolated static func importedCadence(_ minutes: [Int]) -> [Int] {
+        minutes.filter { (0 ... 1_440).contains($0) }
+    }
+
+    /// A list position, at most a million so the next row's `max + 1` cannot
+    /// overflow.
+    nonisolated static func importedPosition(_ sortOrder: Int?) -> Int {
+        min(sortOrder ?? 0, 1_000_000)
+    }
 }
 
 // MARK: - Piru Native Export / Import
@@ -391,7 +428,7 @@ extension DataExportImport {
                 isBackgroundMed: e.isBackgroundMed,
                 locationName: e.locationName, latitude: e.latitude, longitude: e.longitude,
                 isApproximate: e.isApproximate, isUnknownDose: e.isUnknownDose,
-                amountDeviation: e.amountDeviation,
+                amountDeviation: e.amountDeviation, relativeAmount: e.relativeAmount?.rawValue,
                 hadGrapefruit: e.hadGrapefruit, meal: e.mealRaw,
                 volumeML: e.volumeML, abv: e.abv, drinkName: e.drinkName,
                 combinationName: e.combinationName, injectionSite: e.injectionSiteRaw,
@@ -409,6 +446,7 @@ extension DataExportImport {
                 checkInOffered: session.checkInOffered,
                 checkInFollowsDoses: session.checkInFollowsDoses,
                 sharedExperienceID: session.sharedExperienceID,
+                audience: session.audiencePeople.isEmpty ? nil : session.audiencePeople.sorted { $0.uuidString < $1.uuidString },
             )
         }
         let orphans = allEntries
@@ -441,12 +479,12 @@ extension DataExportImport {
             dailyDoseItems: daily,
             substanceColors: colors
                 .filter { !$0.usesDefault || $0.isLegacy }
-                .map { PiruColorData(substance: $0.substance, p3: $0.tint) },
+                .map { PiruColorData(substance: $0.substance, p3: $0.tint, syncGeneration: $0.syncGeneration) },
             favorites: favorites.map {
                 PiruFavoriteData(
                     substance: $0.substance, createdAt: $0.createdAt.msSince1970, sortOrder: $0.sortOrder,
                     substanceUID: $0.substanceUID, isomer: $0.isomer, releaseForm: $0.releaseForm,
-                    saltForm: $0.saltForm, productName: $0.productName,
+                    saltForm: $0.saltForm, productName: $0.productName, syncGeneration: $0.syncGeneration,
                 )
             },
             customSubstances: stores.customSubstances,
@@ -554,6 +592,7 @@ extension DataExportImport {
                 meal: d.meal.flatMap(MealState.init(rawValue:)),
                 isApproximate: d.isApproximate ?? false, amountDeviation: d.amountDeviation,
                 isUnknownDose: d.isUnknownDose ?? false,
+                relativeAmount: d.relativeAmount.flatMap(RelativeAmount.init(rawValue:)),
                 volumeML: d.volumeML, abv: d.abv, drinkName: d.drinkName,
                 combinationName: d.combinationName,
                 injectionSite: d.injectionSite.flatMap(InjectionSite.init(rawValue:)),
@@ -576,6 +615,7 @@ extension DataExportImport {
         for sessionData in file.sessions {
             let doses = sessionData.doses.compactMap(makeDose)
             let session: Session
+            let heldHere = sessionsByID[sessionData.id] != nil
             if let existing = sessionsByID[sessionData.id] {
                 session = existing
                 if session.title == nil { session.title = sessionData.title }
@@ -606,6 +646,13 @@ extension DataExportImport {
             if session.sharedExperienceID == nil {
                 session.sharedExperienceID = sessionData.sharedExperienceID
             }
+            // A file never widens who sees a session this install already holds: its audience is
+            // the one chosen here. Only a session the file brings comes with the file's audience.
+            if !heldHere {
+                for person in sessionData.audience ?? [] {
+                    session.addToAudience(person)
+                }
+            }
         }
 
         // Session-less doses (defensive) are left unassigned; importJSON's
@@ -618,18 +665,21 @@ extension DataExportImport {
         var importedColors = Set(((try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []).map { $0.substance.lowercased() })
         for color in file.substanceColors {
             guard let tint = color.tint, importedColors.insert(color.substance.lowercased()).inserted else { continue }
-            context.insert(SubstanceColor(substance: color.substance, tint: tint, usesDefault: false))
+            let record = SubstanceColor(substance: color.substance, tint: tint, usesDefault: false)
+            if let generation = color.syncGeneration { record.syncGeneration = generation }
+            context.insert(record)
         }
 
         // Favorites — dedup by substance.
         let existingFavs = Set(((try? context.fetch(FetchDescriptor<FavoriteSubstance>())) ?? []).map { $0.substance.lowercased() })
         for fav in file.favorites where !existingFavs.contains(fav.substance.lowercased()) {
             let favorite = FavoriteSubstance(
-                substance: fav.substance, sortOrder: fav.sortOrder ?? 0,
+                substance: fav.substance, sortOrder: importedPosition(fav.sortOrder),
                 substanceUID: fav.substanceUID, isomer: fav.isomer, releaseForm: fav.releaseForm,
                 saltForm: fav.saltForm, productName: fav.productName,
             )
             favorite.createdAt = Date(ms: fav.createdAt)
+            if let generation = fav.syncGeneration { favorite.syncGeneration = generation }
             context.insert(favorite)
         }
 
@@ -646,10 +696,10 @@ extension DataExportImport {
                 isBackgroundMed: item.isBackgroundMed,
                 substanceUID: item.substanceUID, isomer: item.isomer, releaseForm: item.releaseForm,
                 saltForm: item.saltForm, productName: item.productName,
-                reminderTimesMinutes: item.reminderTimesMinutes ?? [], remind: item.remind ?? true,
+                reminderTimesMinutes: (item.reminderTimesMinutes ?? []).compactMap(importedSlot), remind: item.remind ?? true,
                 isQuiet: item.isQuiet ?? item.isBackgroundMed, isAsNeeded: item.isAsNeeded ?? false, maxPerDay: item.maxPerDay,
             )
-            med.askAgainOverrideMinutes = item.askAgainOverrideMinutes
+            med.askAgainOverrideMinutes = item.askAgainOverrideMinutes.map(importedCadence)
             context.insert(med)
         }
 
@@ -709,7 +759,7 @@ extension DataExportImport {
                         unitStrengthMG: inv.unitStrengthMG,
                         manualEvents: importedEvents,
                         createdAt: Date(ms: inv.createdAt),
-                        sortOrder: inv.sortOrder ?? 0,
+                        sortOrder: importedPosition(inv.sortOrder),
                     )
                     item.sharedWith = inv.sharedWith ?? []
                     context.insert(item)

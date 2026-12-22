@@ -7,6 +7,7 @@ struct SessionDetailView: View {
     @Environment(\.sessionEditingService) private var editing
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
     let session: Session
     @Query private var substanceColors: [SubstanceColor]
 
@@ -39,8 +40,16 @@ struct SessionDetailView: View {
     /// Journal settings.
     @AppStorage(SessionGraphDefaults.enlargedKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
     private var timelineEnlarged = SessionGraphDefaults.enlargedDefault
+    /// Session menu ▸ Show Everyone on Graph: the other people in a shared
+    /// session draw on this graph beside the owner, each under their name.
+    @AppStorage(SessionGraphDefaults.everyoneKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite))
+    private var graphShowsEveryone = SessionGraphDefaults.everyoneDefault
+    /// The people switched off on the graph while it shows everyone.
+    @State private var hiddenLanes: Set<SharedTimelineMix.Lane> = []
     /// Presents the consolidated "Share Session" sheet (image / PDF / Markdown).
     @State private var showShareSession = false
+    /// The share sheet's Share With was tapped: the people picker opens once that sheet is gone.
+    @State private var sendsToPeopleAfterShare = false
 
     /// Opt-in: overlay Apple Health heart rate / blood pressure on the session.
     /// Stored in the app-group suite so it's consistent app-wide. Drives the vitals
@@ -118,9 +127,10 @@ struct SessionDetailView: View {
     /// because a `.task(id:)` already owns this fetch: returning to the app is
     /// just another reason the answer went stale. There is no HealthKit observer
     /// query anywhere in the app, so a reading taken on the Watch while Piru was
-    /// backgrounded has no other way in.
+    /// backgrounded has no other way in. A linked profile's session is the sharer's, so the
+    /// device owner's Health is read for none of it.
     private var vitalsTaskKey: String {
-        "\(session.id.uuidString)-\(showSessionVitals)-\(scenePhase == .active)"
+        "\(session.id.uuidString)-\(showSessionVitals)-\(scenePhase == .active)-\(directory.showsLinkedProfile)"
     }
 
     /// End of the window to read vitals over: the latest effect end, extended to
@@ -172,6 +182,11 @@ struct SessionDetailView: View {
                         description: Text("No substances logged in this session."),
                     )
                 } else {
+                    let orderedNotes = session.orderedNotes
+                    if let summary = orderedNotes.first(where: { $0.kind == .summary }), !summary.text.isEmpty {
+                        SessionSummaryCard(note: summary, noteID: summary.id, text: summary.text, sessionID: session.id)
+                    }
+
                     if let experienceID = session.sharedExperienceID {
                         SharedSessionHeader(experienceID: experienceID, participants: model.sharedParticipants)
                     }
@@ -179,18 +194,33 @@ struct SessionDetailView: View {
                     // Timeline graph — only when at least one dose draws a curve.
                     // A day of nothing but markers (long-acting meds, duration-less
                     // doses) would render an empty axis, so we drop the whole
-                    // section and let the entry list speak for itself.
-                    if !day.states.isEmpty {
+                    // section and let the entry list speak for itself. Showing
+                    // everyone adds the other people's curves, and a session whose
+                    // only curves are theirs draws for them.
+                    let people = graphShowsEveryone ? model.sharedTimeline : []
+                    let ownHasCurves = !day.states.isEmpty || !day.markers.isEmpty
+                    let mix = SharedTimelineMix.mix(
+                        ownStates: day.states, ownMarkers: day.markers, people: people, hidden: hiddenLanes,
+                    )
+                    if !mix.states.isEmpty {
                         SessionTimelineSection(
-                            states: day.states,
-                            markers: day.markers,
-                            curveLaneCount: day.curveLaneCount,
-                            markerLaneCount: day.markerLaneCount,
+                            states: mix.states,
+                            markers: mix.markers,
+                            curveLaneCount: mix.curveLaneCount,
+                            markerLaneCount: mix.markerLaneCount,
                             timelineEnlarged: $timelineEnlarged,
                             hasOngoingDose: ongoing,
                             vitals: model.sessionVitals,
-                            noteMarkers: SessionResolveModel.noteMarkers(notes: session.orderedNotes),
-                            onNoteTap: { id in navigator.present(.sessionNoteEditor(sessionID: session.id, noteID: id)) },
+                            noteMarkers: SessionResolveModel.noteMarkers(notes: orderedNotes),
+                            onNoteTap: { id in
+                                guard directory.canEditShown(id) else { return }
+                                navigator.present(.sessionNoteEditor(sessionID: session.id, noteID: id))
+                            },
+                            people: people,
+                            ownHasCurves: ownHasCurves,
+                            ownDrawsCurve: !day.states.isEmpty,
+                            drawsOthers: mix.drawsOthers,
+                            hiddenLanes: $hiddenLanes,
                         )
                     }
 
@@ -216,20 +246,28 @@ struct SessionDetailView: View {
                         )
                     }
 
-                    if shouldOfferVitals(day.states) {
+                    // A linked profile's session is the sharer's: Health, check-ins and their
+                    // schedule are the owner's own journal's.
+                    let linked = directory.showsLinkedProfile
+                    if !linked, shouldOfferVitals(day.states) {
                         VitalsOfferBanner()
                     }
 
-                    let notes = session.orderedNotes
+                    let notes = orderedNotes.filter { $0.kind != .summary }
                     SessionEntryListSection(
                         entries: entries, displays: entryDisplays(day),
                         notes: notes, noteDisplays: SessionNoteDisplay.make(from: notes),
                         sessionID: session.id, isRecentDay: isRecentDay,
                     )
 
-                    // Who else was here: their doses and curves, never in yours.
+                    // Who else was here: their doses and curves, never in your
+                    // entries, totals or interactions.
                     if let experienceID = session.sharedExperienceID {
                         SharedSessionSection(experienceID: experienceID, participants: model.sharedParticipants)
+                        // Reminders about them are the owner's own journal's, like its check-ins.
+                        if !directory.showsLinkedProfile, let participants = model.sharedParticipants, !participants.isEmpty {
+                            FriendCheckInSection(participants: participants)
+                        }
                     }
 
                     // In Your Body — per-substance session totals merged with the
@@ -240,14 +278,14 @@ struct SessionDetailView: View {
 
                     // Check-ins after the doses and their totals: they are about
                     // what comes next, which matters less than what was taken.
-                    if CheckInScheduler.shouldOffer(session: session, hasOngoingDose: ongoing) {
+                    if !linked, CheckInScheduler.shouldOffer(session: session, hasOngoingDose: ongoing) {
                         CheckInOfferBanner(session: session)
                     }
 
                     // The schedule, once there is one — the offer above and this
                     // are mutually exclusive, since `shouldOffer` requires that
                     // the session runs none.
-                    if session.checkInIntervalMinutes != nil {
+                    if !linked, session.checkInIntervalMinutes != nil {
                         SessionCheckInSection(session: session)
                     }
 
@@ -290,6 +328,7 @@ struct SessionDetailView: View {
                 await model.loadVitals(
                     session: session, entries: entries,
                     windowEnd: vitalsWindowEnd(resolvedDay.states), showSessionVitals: showSessionVitals,
+                    readsHealth: !directory.showsLinkedProfile,
                 )
             }
             .task(id: mechanisticSignature) {
@@ -299,6 +338,7 @@ struct SessionDetailView: View {
                     supported: resolved.mechanisticSupported,
                     doses: resolved.mechanisticDoses,
                     pharmacology: resolved.mechanisticPharmacology,
+                    startDate: session.startDate,
                     signature: mechanisticSignature,
                 )
             }
@@ -321,6 +361,7 @@ struct SessionDetailView: View {
                     SessionMenu(
                         session: session,
                         hasCurves: !day.states.isEmpty,
+                        hasSharedCurves: model.sharedTimeline.contains { !$0.states.isEmpty },
                         isToday: isToday,
                         hasOngoingDose: ongoing,
                         longestBreakPivot: SessionMenu.longestBreakPivot(in: entries),
@@ -336,6 +377,9 @@ struct SessionDetailView: View {
                 }
             }
             .task { await OnboardingTips.retireDataTipAfterSessionMenuTip() }
+            .screenshotShareOffer(isEnabled: !entries.isEmpty && !showShareSession) {
+                showShareSession = true
+            }
             // The primary "Record an Entry" action lives in the tab bar's bottom accessory
             // (always on screen beneath this detail), so the day view floats no add
             // button of its own.
@@ -354,7 +398,11 @@ struct SessionDetailView: View {
                 MoveToSessionView(dose: entry)
                     .presentationDetents([.medium, .large])
             }
-            .sheet(isPresented: $showShareSession) {
+            .sheet(isPresented: $showShareSession, onDismiss: {
+                guard sendsToPeopleAfterShare else { return }
+                sendsToPeopleAfterShare = false
+                navigator.present(.shareSession(sessionID: session.id))
+            }) {
                 SessionShareSheet(
                     title: session.title ?? "",
                     dateText: SessionDateTitle.full(date),
@@ -363,6 +411,10 @@ struct SessionDetailView: View {
                     stackRedoses: stackRedoses,
                     doseHR: model.doseHR,
                     session: session,
+                    onSendToPeople: !ShareSessionView.isOffered(for: session.id, directory: directory) ? nil : {
+                        sendsToPeopleAfterShare = true
+                        showShareSession = false
+                    },
                 )
             }
             .sheet(item: $editing.recolorRequest) { request in

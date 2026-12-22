@@ -2,8 +2,11 @@ import SwiftUI
 import Vision
 import VisionKit
 
-/// The camera, reading QR codes until one is a Piru pairing link.
+/// The camera, reading QR codes until one is a link `accepts` takes: a Piru pairing link unless
+/// the caller says otherwise. The title says whose code: a person's invite by default.
 struct PairingScannerSheet: View {
+    var title: LocalizedStringKey = "Scan Their Invite"
+    var accepts: (URL) -> Bool = { PairingCode(url: $0) != nil }
     let onScan: (URL) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -12,21 +15,21 @@ struct PairingScannerSheet: View {
         NavigationStack {
             Group {
                 if DataScannerViewController.isSupported, DataScannerViewController.isAvailable {
-                    PairingScanner(onScan: onScan)
+                    PairingScanner(accepts: accepts, onScan: onScan)
                         .ignoresSafeArea()
                 } else {
                     ContentUnavailableView(
                         "Scanner Unavailable",
                         systemImage: "camera",
-                        description: Text("Point the Camera app at their code instead. It opens in Piru."),
+                        description: Text("Point the Camera app at their invite instead. It opens in Piru."),
                     )
                 }
             }
-            .navigationTitle("Scan Their Code")
+            .navigationTitle(title)
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
         }
@@ -34,6 +37,7 @@ struct PairingScannerSheet: View {
 }
 
 private struct PairingScanner: UIViewControllerRepresentable {
+    let accepts: (URL) -> Bool
     let onScan: (URL) -> Void
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
@@ -54,14 +58,16 @@ private struct PairingScanner: UIViewControllerRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onScan: onScan)
+        Coordinator(accepts: accepts, onScan: onScan)
     }
 
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let accepts: (URL) -> Bool
         let onScan: (URL) -> Void
         private var done = false
 
-        init(onScan: @escaping (URL) -> Void) {
+        init(accepts: @escaping (URL) -> Bool, onScan: @escaping (URL) -> Void) {
+            self.accepts = accepts
             self.onScan = onScan
         }
 
@@ -69,7 +75,7 @@ private struct PairingScanner: UIViewControllerRepresentable {
             guard !done else { return }
             for case let .barcode(barcode) in items {
                 guard let text = barcode.payloadStringValue, let url = URL(string: text),
-                      PairingCode(url: url) != nil else { continue }
+                      accepts(url) else { continue }
                 done = true
                 onScan(url)
                 return

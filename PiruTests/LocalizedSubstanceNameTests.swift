@@ -5,7 +5,7 @@ import Testing
 @Suite("LocalizedSubstanceName")
 struct LocalizedSubstanceNameTests {
     private let names: [String: [String: String]] = [
-        "ketamine": ["es": "Ketamina", "zh-Hans": "氯胺酮", "zh-Hant": "愷他命"],
+        "ketamine": ["es": "Ketamina", "ja": "ケタミン", "zh-Hans": "氯胺酮", "zh-Hant": "愷他命"],
         "caffeine": ["es": "Cafeína"],
     ]
 
@@ -22,6 +22,7 @@ struct LocalizedSubstanceNameTests {
         #expect(tag("zh-TW") == "zh-Hant")
         #expect(tag("ko") == "ko")
         #expect(tag("ko-KR") == "ko")
+        #expect(tag("ja-JP") == "ja")
         #expect(tag("pt-BR") == "pt-BR")
         #expect(tag("pt-PT") == "pt-BR")
         #expect(tag("ru") == "ru")
@@ -41,6 +42,7 @@ struct LocalizedSubstanceNameTests {
     @Test
     func `Each language gets its own name`() {
         #expect(LocalizedSubstanceName.resolve(canonicalName: "Ketamine", language: "es", in: names) == "Ketamina")
+        #expect(LocalizedSubstanceName.resolve(canonicalName: "Ketamine", language: "ja", in: names) == "ケタミン")
         #expect(LocalizedSubstanceName.resolve(canonicalName: "Ketamine", language: "zh-Hans", in: names) == "氯胺酮")
         #expect(LocalizedSubstanceName.resolve(canonicalName: "Ketamine", language: "zh-Hant", in: names) == "愷他命")
     }

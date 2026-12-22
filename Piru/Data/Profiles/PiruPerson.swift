@@ -5,18 +5,62 @@ import Foundation
 /// profile that holds what they share. The profile's id is their person id,
 /// and its store holds only their shared sessions, written by
 /// ``ShareReceiver`` and never logged into here.
+///
+/// `profile.name` is the name this device shows for them everywhere: the one
+/// they chose on their own device, or the one the user gave them here
+/// (``localName``), which nothing they send changes.
 nonisolated struct PiruPerson: Codable, Hashable, Identifiable, Sendable {
     var profile: PiruProfile
+    /// The name they chose on their own device, kept while the user's name
+    /// for them stands in `profile.name`. `nil` while the two are the same.
+    var ownName: String?
     /// Their X25519 public key, raw.
     let publicKey: Data
     let pairedAt: Date
     /// The local profile whose key they hold: the one whose code they were
     /// shown back, or that their shares are sealed to. `nil` in a record
-    /// written before it was kept, read as the active profile.
+    /// written before it was kept, read as the active profile. A person filed
+    /// from a pairing another of the owner's devices made holds that pairing's
+    /// key, and this is its person id, which names no local profile
+    /// (``SyncAdoptedPairings``).
     var pairedAs: UUID?
 
     var id: UUID {
         profile.id
+    }
+
+    /// The name they go by on their own device, as their codes and shares carry it.
+    var theirName: String {
+        ownName ?? profile.name
+    }
+
+    /// The name the user gave them on this device, or `nil` when they show
+    /// under their own.
+    var localName: String? {
+        ownName == nil ? nil : profile.name
+    }
+
+    /// Takes the name they now go by. With a local name it changes only
+    /// ``theirName``.
+    mutating func take(theirName name: String) {
+        if ownName == nil {
+            profile.name = name
+        } else {
+            ownName = name
+        }
+    }
+
+    /// Gives them `name` on this device, or with `nil` shows them under
+    /// their own again.
+    mutating func setLocalName(_ name: String?) {
+        let own = theirName
+        if let name, name != own {
+            ownName = own
+            profile.name = name
+        } else {
+            profile.name = own
+            ownName = nil
+        }
     }
 
     var key: Curve25519.KeyAgreement.PublicKey? {

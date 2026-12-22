@@ -151,6 +151,8 @@ struct EntryEditContent: View {
                         .accessibilityHidden(true)
                 }
             }
+            // Substance colors are the owner's own journals' to keep.
+            .ownRecordsOnly()
         }
 
         Section("Location") {

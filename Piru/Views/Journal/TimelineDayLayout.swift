@@ -132,6 +132,8 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
         let unit: String
         /// Whether the dose has no amount — the bubble prints `?` for it.
         let isUnknownDose: Bool
+        /// The level an unknown amount was given in words, printed in place of `?`.
+        let relativeAmount: RelativeAmount?
         /// Whether the amount is an estimate, and how far off it may be — the
         /// bubble prints `~10` or `10 ± 1` for it.
         let isApproximate: Bool
@@ -157,6 +159,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             amount = entry.amount
             unit = entry.unit
             isUnknownDose = entry.isUnknownDose
+            relativeAmount = entry.relativeAmount
             isApproximate = entry.isApproximate
             amountDeviation = entry.amountDeviation
             route = entry.route
@@ -173,6 +176,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             case amount
             case unit
             case isUnknownDose
+            case relativeAmount
             case isApproximate
             case amountDeviation
             case route
@@ -190,6 +194,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             amount = try c.decode(Double.self, forKey: .amount)
             unit = try c.decode(String.self, forKey: .unit)
             isUnknownDose = try c.decodeIfPresent(Bool.self, forKey: .isUnknownDose) ?? false
+            relativeAmount = try c.decodeIfPresent(RelativeAmount.self, forKey: .relativeAmount)
             isApproximate = try c.decodeIfPresent(Bool.self, forKey: .isApproximate) ?? false
             amountDeviation = try c.decodeIfPresent(Double.self, forKey: .amountDeviation)
             route = try c.decode(RouteOfAdministration.self, forKey: .route)
@@ -207,6 +212,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             try c.encode(amount, forKey: .amount)
             try c.encode(unit, forKey: .unit)
             try c.encode(isUnknownDose, forKey: .isUnknownDose)
+            try c.encodeIfPresent(relativeAmount, forKey: .relativeAmount)
             try c.encode(isApproximate, forKey: .isApproximate)
             try c.encodeIfPresent(amountDeviation, forKey: .amountDeviation)
             try c.encode(route, forKey: .route)
@@ -471,11 +477,34 @@ nonisolated struct TimelineOpeningTarget: Equatable {
     /// Where to cut the slice holding Now into two rows, in slice coordinates:
     /// ``screenFraction`` of a screen above Now, so opening at the lower row's
     /// top lands Now there. `nil` when the strip opens at its top.
+    ///
+    /// The cut moves up into the gap above a session envelope or a stack of bubbles it would run
+    /// through: each row draws its own copy of what it cuts, and glass and material cut in two
+    /// render as two halves that differ. It stays put when that gap is more than
+    /// ``furthestCut`` of a screen above Now, which would open with Now off the screen.
     static func split(_ days: [TimelineDayLayout], viewportHeight: CGFloat) -> (id: Date, y: CGFloat)? {
         guard let (index, nowY) = now(in: days, viewportHeight: viewportHeight) else { return nil }
-        let y = (nowY - screenFraction * viewportHeight).rounded()
+        let ideal = (nowY - screenFraction * viewportHeight).rounded()
+        guard ideal > 0 else { return nil }
+        let clear = clearOfBubbles(ideal, in: days[index])
+        let y = clear > 0 && nowY - clear <= furthestCut * viewportHeight ? clear : ideal
         guard y > 0 else { return nil }
         return (days[index].id, y)
+    }
+
+    /// How far above Now a cut may move to clear the bubbles, as a fraction of the screen.
+    static let furthestCut: CGFloat = 0.7
+    /// Room kept between a cut and the bubbles beside it, for their shadows.
+    private static let cutMargin: CGFloat = 8
+
+    /// `y`, or the top of the nearest gap above it when it falls on an envelope or a stack of bubbles.
+    private static func clearOfBubbles(_ y: CGFloat, in day: TimelineDayLayout) -> CGFloat {
+        let spans = day.envelopes.map { ($0.yStart, $0.yEnd) } + day.cardGroups.map { ($0.topY, $0.bottomY) }
+        var cut = y
+        while let span = spans.first(where: { $0.0 - cutMargin < cut && cut < $0.1 + cutMargin }) {
+            cut = (span.0 - cutMargin).rounded(.down)
+        }
+        return cut
     }
 
     /// The slice holding Now and Now's height in it, when Now sits further

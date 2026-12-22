@@ -212,7 +212,7 @@ nonisolated enum PushRoute: Hashable, Codable {
     /// the Library's Yours card.
     case libraryColors
     case tool(Tool)
-    /// Data & Backup (`DataStorageView`): export, import, encrypted backups,
+    /// Devices & Backup (`DataStorageView`): export, import, encrypted backups,
     /// and recovery snapshots. Pushed from the Tools hub.
     case dataStorage
     /// One pharmacological class's write-up, by `class_contexts.slug`. Reached
@@ -249,6 +249,15 @@ nonisolated enum PushRoute: Hashable, Codable {
 }
 
 extension PushRoute {
+    /// The journal record this route opens, when it opens one by id.
+    nonisolated var journalRecordID: UUID? {
+        switch self {
+        case let .session(id): id
+        case let .entry(_, id): id
+        default: nil
+        }
+    }
+
     /// Whether the route shows one row of the journal store (a session, a
     /// dose, a med, an inventory item), which a wipe or a restore deletes.
     nonisolated var namesJournalRow: Bool {
@@ -258,6 +267,20 @@ extension PushRoute {
         case .comedownGuide, .timeline, .substance, .libraryCategory, .libraryTag, .libraryFavorites,
              .libraryCustom, .libraryUnits, .libraryColors, .tool, .dataStorage, .drugClass, .drugClassGroup,
              .insight, .insightGroup, .myMeds, .substanceData:
+            false
+        }
+    }
+
+    /// Whether the route shows what only the owner's own journals keep: meds, inventory, custom
+    /// substances, units and colors, and the owner's devices and backups. A linked profile, whose
+    /// store mirrors someone else's journal, opens none of them (``AppNavigator``).
+    nonisolated var keepsOwnRecords: Bool {
+        switch self {
+        case .myMeds, .medDetail, .inventoryItem, .tool(.inventory), .dataStorage, .libraryCustom, .libraryUnits,
+             .libraryColors:
+            true
+        case .session, .entry, .comedownGuide, .timeline, .substance, .libraryCategory, .libraryTag,
+             .libraryFavorites, .tool, .drugClass, .drugClassGroup, .insight, .insightGroup, .substanceData:
             false
         }
     }
@@ -408,17 +431,30 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     /// A read-only look at another profile's side of a shared experience,
     /// from the session screen's "With …" section.
     case sharedSessionPeek(experienceID: UUID, profileID: UUID)
-    /// Session menu ▸ Add People: link other profiles' sessions from the same
-    /// time into this session's shared experience.
+    /// Session menu ▸ Add People: link other local profiles' sessions from the
+    /// same time into this session's shared experience, and add linked
+    /// profiles to its audience.
     case addPeople(sessionID: UUID)
-    /// Session menu ▸ Share With: seal this session to paired people as a
+    /// Share Session ▸ Share With: seal this session to paired people as a
     /// file for the share sheet.
     case shareSession(sessionID: UUID)
-    /// Your pairing code and the scanner for someone else's. `shownTo` is the
-    /// person just paired from their code, whom this code is shown back to.
+    /// Add Someone: this side's invite and the ways to take theirs. `shownTo` is someone added
+    /// already, whom the invite is shown back to: it tells their phone this side holds theirs.
     case pairing(shownTo: UUID? = nil)
     /// A share or pairing code that just arrived, held by ``ShareInbox``.
     case shareInbox
+    /// The journal `sharer` shares with the owner, from the Journal's notice that it arrived.
+    case linkedJournal(sharer: UUID)
+    /// Your Devices ▸ Connect with a Code, opening on the face that fits this device: its own
+    /// code when it holds a journal, the camera when it is empty.
+    case syncAddDevice
+    /// The question before this device's journal and the Apple Account's become one.
+    case syncAccountMerge
+    /// Connect with a Code, opening on the side that takes a code. `code` and `secret` come from
+    /// a scanned or tapped `piru://sync-join` link (``SyncJoinInvite``).
+    /// `relay` is the link's `relay` item as it came (``SyncJoinInvite/namedServer(_:)``), absent
+    /// for Piru's server.
+    case syncJoin(code: String? = nil, secret: Data? = nil, relay: String? = nil)
     /// Entry detail sheet. Carries the entry's stable `id` with `timestamp`
     /// as the resolution fallback (see `PushRoute` — same compatibility
     /// contract for pre-V4 payloads and id-less `piru://entry/<ts>` URLs).
@@ -549,5 +585,17 @@ nonisolated struct NavigatorSnapshot: Hashable, Codable {
         self.selectedTab = selectedTab
         self.paths = paths
         self.sheetStack = sheetStack
+    }
+}
+
+extension SheetRoute {
+    /// The journal records this sheet shows or edits, by id.
+    nonisolated var journalRecordIDs: Set<UUID> {
+        switch self {
+        case let .sessionNoteEditor(sessionID, noteID, _, _): Set([sessionID] + [noteID].compactMap(\.self))
+        case let .checkInSchedule(sessionID), let .addPeople(sessionID), let .shareSession(sessionID): [sessionID]
+        case let .entryDetail(_, id): Set([id].compactMap(\.self))
+        default: []
+        }
     }
 }

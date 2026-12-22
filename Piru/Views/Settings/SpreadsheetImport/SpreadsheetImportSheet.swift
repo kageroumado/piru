@@ -26,6 +26,7 @@ struct SpreadsheetImportSheet: View {
         ) { result in
             Task { await model.load(result) }
         }
+        .task { await model.loadPendingFile() }
         .alert("Import Failed", isPresented: errorBinding, presenting: model.errorMessage) { _ in
             Button("OK", role: .cancel) {}
         } message: { message in
@@ -105,7 +106,7 @@ struct SpreadsheetImportSheet: View {
                 Button("Import") { model.commit(context: modelContext) }
                     .disabled(model.isWorking || (model.conversion?.drafts.count ?? 0) <= model.duplicateCount)
             case .done:
-                Button("Done") { navigator.dismiss() }
+                Button(role: .confirm) { navigator.dismiss() }
             }
         }
     }

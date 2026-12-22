@@ -73,25 +73,64 @@ nonisolated enum SubstanceModelDatabase {
         var cae: Double = 0
         var resp: Double = 0
         var rec: ReceptorAffinities?
+        // PopPK-PD calibration fields read from `model_overrides` (nil ⇒ derive from general DB rows).
+        var activeMW: Double?
+        var freebaseFraction: Double?
+        var fu: Double?
+        var vdF_L: Double?
+        var tLagHours: Double?
+        var mealLagScale: Double?
+        var isProdrug: Bool?
+        var prodrugLagHours: Double?
+        var kConvPerHour: Double?
+        var c50DaNm: Double?
+        var wDAT: Double?
+        var wNET: Double?
+        var wSERT: Double?
+        var releaser: Bool?
+        var omegaCL: Double?
+        var omegaLag: Double?
+        var omegaEC50: Double?
     }
 
     /// The override layer and its PD-inheritance relation, loaded from the bundled DB at index build
-    /// (``loadOverrides(_:)`` / ``loadModelAliases(_:)``). Held in locks because the builder and the
-    /// elimination gate run from `nonisolated` code with no store reference; empty before the load,
-    /// which simply leaves every substance on the classic timeline until the store is open.
-    private static let overridesTable = OSAllocatedUnfairLock<[String: Overrides]>(initialState: [:])
-    private static let aliasTable = OSAllocatedUnfairLock<[String: String]>(initialState: [:])
+    /// (``loadOverrides(_:)`` / ``loadModelAliases(_:)``). Held in one lock because the builder and
+    /// the elimination gate run from `nonisolated` code with no store reference; empty before the
+    /// load, which simply leaves every substance on the classic timeline until the store is open.
+    private struct Tables {
+        /// Folded key → the row for the substance's default form (the racemate, where there is one).
+        var defaults: [String: Overrides] = [:]
+        /// Folded key → stereo code → the complete row for that enantiomer.
+        var isomers: [String: [String: Overrides]] = [:]
+        /// Folded alias → the canonical key whose rows it inherits.
+        var aliases: [String: String] = [:]
+        /// Folded alias → the stereo code the name itself states (`focalin` → `D`).
+        var aliasIsomers: [String: String] = [:]
+    }
+
+    private static let tables = OSAllocatedUnfairLock<Tables>(initialState: Tables())
+
+    /// A stored stereo code as the tables key it: trimmed and uppercased, `nil` when the dose
+    /// states none.
+    private static func stereoCode(_ isomer: String?) -> String? {
+        guard let code = isomer?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), !code.isEmpty else {
+            return nil
+        }
+        return code
+    }
 
     /// Install the override rows read from `model_overrides`, converting each to an ``Overrides`` —
     /// the felt-effect `felt_half_life_minutes` (per minute) becomes the per-hour `ke` the engine
     /// works in, which is the one place that conversion happens. Called once per store init.
-    static func loadOverrides(_ rows: [String: SubstanceReadModel.ModelOverrideRow]) {
-        let table = rows.mapValues { row -> Overrides in
+    static func loadOverrides(_ rows: [SubstanceReadModel.ModelOverrideRow]) {
+        var defaults: [String: Overrides] = [:]
+        var isomers: [String: [String: Overrides]] = [:]
+        for row in rows {
             let rec: ReceptorAffinities? = {
                 guard row.recH1 != nil || row.recA2 != nil || row.rec2C != nil || row.rec2A != nil else { return nil }
                 return ReceptorAffinities(h1: row.recH1, a2: row.recA2, c2C: row.rec2C, c2A: row.rec2A)
             }()
-            return Overrides(
+            let overrides = Overrides(
                 ke: row.feltHalfLifeMinutes.map { ln2 / ($0 / 60) },
                 ka: row.kaPerHour,
                 refDose: row.referenceDoseMg.map { .mg($0) },
@@ -103,25 +142,94 @@ nonisolated enum SubstanceModelDatabase {
                 cae: row.cae ?? 0,
                 resp: row.resp ?? 0,
                 rec: rec,
+                activeMW: row.activeMW,
+                freebaseFraction: row.freebaseFraction,
+                fu: row.fu,
+                vdF_L: row.vdF_L,
+                tLagHours: row.tLagHours,
+                mealLagScale: row.mealLagScale,
+                isProdrug: row.isProdrug,
+                prodrugLagHours: row.prodrugLagHours,
+                kConvPerHour: row.kConvPerHour,
+                c50DaNm: row.c50DaNm,
+                wDAT: row.wDAT,
+                wNET: row.wNET,
+                wSERT: row.wSERT,
+                releaser: row.releaser,
+                omegaCL: row.omegaCL,
+                omegaLag: row.omegaLag,
+                omegaEC50: row.omegaEC50,
             )
+            if let code = stereoCode(row.isomer) {
+                isomers[row.modelKey, default: [:]][code] = overrides
+            } else {
+                defaults[row.modelKey] = overrides
+            }
         }
-        overridesTable.withLock { $0 = table }
+        tables.withLock { [defaults, isomers] in
+            $0.defaults = defaults
+            $0.isomers = isomers
+        }
     }
 
     /// Install the PD-inheritance relation read from `model_alias`. Called once per store init.
-    static func loadModelAliases(_ aliases: [String: String]) {
-        aliasTable.withLock { $0 = aliases }
+    static func loadModelAliases(_ aliases: [String: SubstanceReadModel.ModelAliasTarget]) {
+        tables.withLock {
+            $0.aliases = aliases.mapValues(\.canonicalKey)
+            $0.aliasIsomers = aliases.compactMapValues { stereoCode($0.isomer) }
+        }
     }
 
-    private static func overrides(for name: String) -> Overrides? {
-        let table = overridesTable.withLock { $0 }
-        let aliases = aliasTable.withLock { $0 }
-        return PharmacologyNameKey.resolve(name, in: table, aliases: aliases)
+    /// The rows a dose of `name` logged as `isomer` is modeled on.
+    private struct Resolution {
+        /// The substance's default-form row.
+        let parent: Overrides
+        /// The enantiomer's own row and its stereo code, when the substance has one for the dose.
+        let isomer: (code: String, overrides: Overrides)?
+
+        var overrides: Overrides {
+            isomer?.overrides ?? parent
+        }
+    }
+
+    /// Direct key first, then one alias hop (``PharmacologyNameKey/resolve(_:in:aliases:)``'s order).
+    /// The stereo code is the one the name states (`focalin` is D whatever the dose carries), else
+    /// the dose's own; a code the substance has no row for is modeled on the default form.
+    private static func resolution(for name: String, isomer: String?) -> Resolution? {
+        let folded = PharmacologyNameKey.fold(name)
+        let stated = stereoCode(isomer)
+        return tables.withLock { state -> Resolution? in
+            let key = state.defaults[folded] != nil ? folded : state.aliases[folded]
+            guard let key, let parent = state.defaults[key] else { return nil }
+            let code = (key == folded ? nil : state.aliasIsomers[folded]) ?? stated
+            let row = code.flatMap { code in state.isomers[key]?[code].map { (code: code, overrides: $0) } }
+            return Resolution(parent: parent, isomer: row)
+        }
+    }
+
+    /// The stereo code of the enantiomer row a dose of `name` logged as `isomer` is modeled on, or
+    /// `nil` when it is modeled on the substance's default form. Doses that differ here are different
+    /// agents to the engine.
+    static func modeledIsomer(name: String, isomer: String?) -> String? {
+        resolution(for: name, isomer: isomer)?.isomer?.code
+    }
+
+    /// Milligrams of the substance's default form that put as much active moiety into the same
+    /// volume as one milligram of `isomer` (2 for dexmethylphenidate against racemic
+    /// methylphenidate). The tolerance replay runs on the default form's pharmacology, so it scales
+    /// an enantiomer's dose by this. 1 for a dose modeled on the default form.
+    static func defaultFormEquivalent(name: String, isomer: String?) -> Double {
+        guard let resolved = resolution(for: name, isomer: isomer), let own = resolved.isomer?.overrides,
+              let ownFraction = own.freebaseFraction, let ownVolume = own.vdF_L,
+              let parentFraction = resolved.parent.freebaseFraction, let parentVolume = resolved.parent.vdF_L,
+              ownVolume > 0, parentVolume > 0, parentFraction > 0
+        else { return 1 }
+        return (ownFraction / ownVolume) / (parentFraction / parentVolume)
     }
 
     /// Names carrying a curated override, for the elimination-consistency gate.
     static var curatedOverrideNames: [String] {
-        Array(overridesTable.withLock { $0 }.keys)
+        Array(tables.withLock { $0.defaults }.keys)
     }
 
     /// The felt-effect half-life a curated `ke` patch encodes, in **minutes**.
@@ -130,7 +238,7 @@ nonisolated enum SubstanceModelDatabase {
     /// boundary — never expose the raw `ke`. `nil` when the override trusts
     /// the DB's PK.
     static func curatedHalfLifeMinutes(for name: String) -> Double? {
-        overrides(for: name)?.ke.map { 60 * ln2 / $0 }
+        resolution(for: name, isomer: nil)?.overrides.ke.map { 60 * ln2 / $0 }
     }
 
     // MARK: - DB → params
@@ -146,16 +254,22 @@ nonisolated enum SubstanceModelDatabase {
         let kind: PharmacologyParameters.HalfMaxKind
         let confidence: ConfidenceTier
         let assayKey: String
+        let species: String?
     }
 
     private static func transporterHits(_ p: PharmacologyParameters) -> [TransporterHit] {
         p.targets.compactMap { t in
             let up = t.target.uppercased()
             guard let symbol = transporterSymbols.first(where: { up.contains($0) }), t.halfMaxNanomolar > 0 else { return nil }
-            // Prefer the specific paper (doi/pmid) as the assay identity; fall back to source+species,
-            // which still separates, e.g., a human HEK IC₅₀ set from a rat-synaptosome Kᵢ set.
             let assayKey = t.citationKey ?? "\(t.sourceSlug)|\(t.species ?? "")"
-            return TransporterHit(symbol: symbol, halfMax: t.halfMaxNanomolar, kind: t.kind, confidence: t.confidence, assayKey: assayKey)
+            return TransporterHit(
+                symbol: symbol,
+                halfMax: t.halfMaxNanomolar,
+                kind: t.kind,
+                confidence: t.confidence,
+                assayKey: assayKey,
+                species: t.species,
+            )
         }
     }
 
@@ -182,10 +296,8 @@ nonisolated enum SubstanceModelDatabase {
         func tightest(_ group: [TransporterHit], _ symbol: String) -> Double? {
             group.filter { $0.symbol == symbol }.map(\.halfMax).min()
         }
-        /// Confidence-weighted coverage: a graded transporter is worth more than an ungraded one, so a
-        /// two-transporter HIGH assay outranks a three-transporter unverified one. This matters because the
-        /// resolver pre-collapses each (target, action, kind) to its tightest row, which can strand a
-        /// transporter's provenance in a low-confidence assay and inflate a raw coverage count.
+        /// Confidence-weighted coverage: a coherent multi-transporter assay outranks a 1-row fragment,
+        /// and human assays get a tie-breaking preference over rodent assays.
         func confidenceWeight(_ tier: ConfidenceTier) -> Double {
             switch tier {
             case .high: 3
@@ -195,10 +307,20 @@ nonisolated enum SubstanceModelDatabase {
             }
         }
         func score(_ group: [TransporterHit]) -> Double {
-            transporterSymbols.reduce(0) { total, symbol in
-                let best = group.filter { $0.symbol == symbol }.map(\.confidence).max()
-                return total + (best.map(confidenceWeight) ?? 0)
+            var presentCount = 0
+            var hasDAT = false
+            var total = 0.0
+            for symbol in transporterSymbols {
+                let hitsForSymbol = group.filter { $0.symbol == symbol }
+                if let best = hitsForSymbol.map(\.confidence).max() {
+                    presentCount += 1
+                    if symbol == "DAT" { hasDAT = true }
+                    total += confidenceWeight(best)
+                }
             }
+            if presentCount >= 2, hasDAT { total += 2.0 }
+            if group.contains(where: { $0.species?.lowercased() == "human" }) { total += 0.75 }
+            return total
         }
         // Pick the assay with the best coverage score, breaking ties toward the more potent (smaller
         // half-max) tightest site; scoring each assay once. Then read its DAT/NET/SERT triple.
@@ -238,11 +360,11 @@ nonisolated enum SubstanceModelDatabase {
         return (weight(datKd), weight(netKd), weight(sertKd), releaser)
     }
 
-    /// Build the engine's per-substance parameters from resolved pharmacology + the curated overlay.
-    /// `nil` when the substance has neither modelable DB data nor an override — the caller then leaves
-    /// it on the classic duration timeline.
-    static func params(name: String, pharmacology: PharmacologyParameters?) -> SubstanceModelParams? {
-        let ov = overrides(for: name)
+    /// Build the engine's parameters for a dose of `name` logged as `isomer` from the bundled
+    /// pharmacology DB plus the curated `model_overrides` layer. `nil` when the substance has neither
+    /// modelable data nor an override.
+    static func params(name: String, isomer: String? = nil, pharmacology: PharmacologyParameters?) -> SubstanceModelParams? {
+        let ov = resolution(for: name, isomer: isomer)?.overrides
 
         // Elimination: patched felt-effect ke wins; else the measured half-life; else nothing.
         let ke: Double
@@ -263,33 +385,72 @@ nonisolated enum SubstanceModelDatabase {
             PKModel.defaultKa(ke: ke)
         }
 
-        // Transporter mix + releaser/blocker classification from a single coherent assay (see
-        // `transporterProfile`): DA-normalized so DAT = 1 (the scale the engine's dopamine/reward stage is
-        // tuned to) and NET/SERT scale by their potency ratio to DAT, capped. So the felt mix (DA vs NE vs
-        // 5-HT) follows the data — a serotonin-dominant releaser (MDMA) reads warmth-led, a DA-selective
-        // blocker (MDPV) reward-led — while amphetamine keeps its wDAT ≈ 1 (and thus its store-depletion
-        // crash). A substance with no DAT normalizes to its most potent transporter instead.
         let profile = pharmacology.flatMap { transporterProfile($0) }
-        let releaser = profile?.releaser ?? false
-        let wDAT = profile?.wDAT ?? 0, wNET = profile?.wNET ?? 0, wSERT = profile?.wSERT ?? 0
-
-        // Reference dose: curated anchor wins (preserves the calibrated magnitudes), else the DB's
-        // heavy-dose ladder, else a neutral default.
+        let releaser = ov?.releaser ?? profile?.releaser ?? false
+        let wDAT = ov?.wDAT ?? profile?.wDAT ?? 0
+        let wNET = ov?.wNET ?? profile?.wNET ?? 0
+        let wSERT = ov?.wSERT ?? profile?.wSERT ?? 0
         let refDoseMg = ov?.refDose?.value(in: .milligrams) ?? pharmacology?.referenceDoseMg ?? 50
 
         let hasMechanism = wDAT > 0 || wNET > 0 || wSERT > 0
             || (ov?.mu ?? 0) > 0 || (ov?.gaba ?? 0) > 0 || (ov?.cae ?? 0) > 0 || ov?.rec != nil
-        guard hasMechanism else { return nil } // inert (e.g. a supplement) ⇒ not modelable
+        guard hasMechanism else { return nil }
+
+        let mw = ov?.activeMW ?? pharmacology?.molarMassGramsPerMole ?? 250.0
+        let freebaseFraction = ov?.freebaseFraction ?? 0.85
+        let fu = ov?.fu ?? pharmacology?.fractionUnbound ?? 0.50
+        let vdL = ov?.vdF_L ?? max(
+            35.0,
+            (pharmacology?.vdLPerKg ?? 4.0) * 70.0 / max(pharmacology?.bioavailabilityFraction ?? 0.7, 0.05),
+        )
+        let baseUnboundAtRef = max(
+            1.0,
+            (refDoseMg * freebaseFraction / vdL) * 1000.0 * 0.65 * (fu / max(mw, 1.0)) * 1000.0,
+        )
+        let c50DaNm = ov?.c50DaNm ?? baseUnboundAtRef
+        let scaledRec = ov?.rec.map { r in
+            ReceptorAffinities(
+                h1: r.h1.map { $0 * baseUnboundAtRef },
+                a2: r.a2.map { $0 * baseUnboundAtRef },
+                c2C: r.c2C.map { $0 * baseUnboundAtRef },
+                c2A: r.c2A.map { $0 * baseUnboundAtRef },
+            )
+        }
+        let iiv = InterIndividualVariability(
+            omegaCL: ov?.omegaCL ?? 0.28,
+            omegaLag: ov?.omegaLag ?? 0.25,
+            omegaEC50: ov?.omegaEC50 ?? 0.28,
+        )
 
         return SubstanceModelParams(
-            ke: ke, ka: ka, refDoseMg: refDoseMg,
-            wDAT: wDAT, wNET: wNET, wSERT: wSERT,
+            ke: ke,
+            ka: ka,
+            refDoseMg: refDoseMg,
+            mw: mw,
+            freebaseFraction: freebaseFraction,
+            fu: fu,
+            vdF_L: vdL,
+            tLagHours: ov?.tLagHours ?? 0.25,
+            mealLagScale: ov?.mealLagScale ?? 1.0,
+            isProdrug: ov?.isProdrug ?? false,
+            prodrugLagHours: ov?.prodrugLagHours ?? 0.0,
+            kConvPerHour: ov?.kConvPerHour ?? 0.0,
+            c50DaNm: c50DaNm,
+            wDAT: wDAT,
+            wNET: wNET,
+            wSERT: wSERT,
             deplete: ov?.deplete ?? (releaser ? 0.1 : 0),
             releaser: releaser,
             koff: ov?.koff,
-            mu: ov?.mu ?? 0, muEff: ov?.muEff ?? 1,
-            gaba: ov?.gaba ?? 0, cae: ov?.cae ?? 0, resp: ov?.resp ?? 0,
-            rec: ov?.rec,
+            mu: ov?.mu ?? 0,
+            muEff: ov?.muEff ?? 1,
+            c50MuNm: baseUnboundAtRef,
+            gaba: ov?.gaba ?? 0,
+            c50GabaNm: baseUnboundAtRef,
+            cae: ov?.cae ?? 0,
+            resp: ov?.resp ?? 0,
+            rec: scaledRec,
+            iiv: iiv,
         )
     }
 
@@ -328,6 +489,6 @@ nonisolated enum SubstanceModelDatabase {
     /// Whether `name` — after normalization and alias resolution — is one of the calibrated trigger
     /// substances (``calibratedTriggerSet``). e.g. "Ritalin" → `methylphenidate`, "4-MMC" → `mephedrone`.
     static func isCalibratedTrigger(_ name: String) -> Bool {
-        calibratedTriggerSet.contains(PharmacologyNameKey.canonical(name, aliases: aliasTable.withLock { $0 }))
+        calibratedTriggerSet.contains(PharmacologyNameKey.canonical(name, aliases: tables.withLock { $0.aliases }))
     }
 }

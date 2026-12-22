@@ -58,6 +58,9 @@ final class DecoyJournal {
     /// Ends every Live Activity, the first step of a profile switch. A launch
     /// that opens the decoy takes it here, since it flips the lens with no switch.
     @ObservationIgnored private let endLiveActivities: @MainActor () -> Void
+    /// Forgets what the device keeps for a deleted decoy journal outside its
+    /// store (``ProfileSwitcher/forgetDeletedJournal(_:)``).
+    @ObservationIgnored private let forgetJournal: @MainActor (UUID) async -> Void
     @ObservationIgnored private let now: () -> Date
 
     init(
@@ -66,6 +69,7 @@ final class DecoyJournal {
         defaults: UserDefaults = PrivacySettings.defaults,
         switchTo: @escaping @MainActor (UUID, ProfileDirectory) async -> Void = { await ProfileSwitcher.switchTo($0, directory: $1) },
         endLiveActivities: @escaping @MainActor () -> Void = { LiveActivityManager.shared.endForProfileSwitch() },
+        forgetJournal: @escaping @MainActor (UUID) async -> Void = { await ProfileSwitcher.forgetDeletedJournal($0) },
         now: @escaping () -> Date = Date.init,
     ) {
         self.directory = directory
@@ -74,6 +78,7 @@ final class DecoyJournal {
         choices = DeviceOnlyDefaults.beside(defaults)
         self.switchTo = switchTo
         self.endLiveActivities = endLiveActivities
+        self.forgetJournal = forgetJournal
         self.now = now
         isEnabled = directory.decoyProfile != nil
         usesPasscode = choices.bool(forKey: Self.passcodeKey)
@@ -132,7 +137,9 @@ final class DecoyJournal {
     func turnOff() async throws {
         guard !isShowing, isEnabled else { return }
         try await vault.setDecoyPasscode(nil)
-        try directory.removeDecoyJournal()
+        for id in try directory.removeDecoyJournal() {
+            await forgetJournal(id)
+        }
         for key in [
             Self.passcodeKey, Self.shortcutKey, Self.everyLaunchKey, Self.seedKey, Self.filledThroughKey,
             Self.returnProfileKey, Self.slotClearedKey,

@@ -49,6 +49,7 @@ struct SubstanceCardView: View, Equatable {
     }
 
     @State private var customSubstanceStore = CustomSubstanceStore.shared
+    @Environment(\.profileDirectory) private var directory
     /// Tracked inventory items — drives the passive "X left" hint. A `@Query`
     /// here re-renders only this card when stock changes, never the whole list.
     @Query(sort: \InventoryItem.createdAt) private var inventoryItems: [InventoryItem]
@@ -57,6 +58,9 @@ struct SubstanceCardView: View, Equatable {
     /// (substance|route) groups showing their full chip set instead of the
     /// single folded row.
     @State private var expandedGroups: Set<String> = []
+    /// Active route on multi-route cards; defaults to `card.routes.first` (most
+    /// recently used) so each card renders one chip row at a time.
+    @State private var selectedRoute: RouteOfAdministration?
 
     private var color: Color {
         card.tint?.color ?? .gray
@@ -134,6 +138,8 @@ struct SubstanceCardView: View, Equatable {
             }
             .accessibilityLabel("More actions")
             .accessibilityInputLabels([Text("More actions"), Text("More")])
+            // The quick-log list of a linked profile is the sharer's.
+            .ownRecordsOnly()
         }
     }
 
@@ -170,7 +176,7 @@ struct SubstanceCardView: View, Equatable {
 
             inventoryHint
 
-            ForEach(card.routes) { group in
+            if let group = activeRouteGroup {
                 routeSection(group)
             }
         }
@@ -215,9 +221,16 @@ struct SubstanceCardView: View, Equatable {
         return "\(SharedOwnerTag.attribution(for: owner)) · \(amount)"
     }
 
+    private var activeRouteGroup: SubstanceGroup? {
+        if let selectedRoute, let match = card.routes.first(where: { $0.route == selectedRoute }) {
+            return match
+        }
+        return card.routes.first
+    }
+
     private func routeSection(_ group: SubstanceGroup) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            if showsRouteLabel(group) {
+            if card.routes.count == 1, showsRouteLabel(group) {
                 Text(group.route.localizedName)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Theme.secondaryLabel)
@@ -228,12 +241,55 @@ struct SubstanceCardView: View, Equatable {
         }
     }
 
-    /// The route earns its line only when it tells the reader something: the
-    /// card holds more than one route, or its one route isn't the substance's
-    /// usual one. "Oral" over every alcohol and supplement card said nothing and
-    /// cost a line per favorite.
+    /// The route switcher leading a multi-route card's chip row, which keeps the
+    /// card to one row while flagging any staged doses on sibling routes.
+    private func routeSwitcher(active: SubstanceGroup) -> some View {
+        let otherStaged = card.routes
+            .filter { $0.route != active.route }
+            .reduce(0) { $0 + stagedCounts.totalCount(for: $1.route) }
+        return Menu {
+            ForEach(card.routes) { option in
+                let routeCount = stagedCounts.totalCount(for: option.route)
+                Button {
+                    withAnimation(.snappy) { selectedRoute = option.route }
+                } label: {
+                    let routeTitle = String(localized: option.route.localizedName)
+                    let labelText = routeCount > 0 ? "\(routeTitle) (\(routeCount))" : routeTitle
+                    if option.route == active.route {
+                        Label(labelText, systemImage: "checkmark")
+                    } else {
+                        Text(labelText)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Text(active.route.localizedName)
+                if otherStaged > 0 {
+                    Circle()
+                        .fill(color)
+                        .frame(width: 6, height: 6)
+                        .accessibilityHidden(true)
+                }
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .font(OneRowChipMetrics.font)
+            .foregroundStyle(Theme.secondaryLabel)
+            .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
+            .padding(.vertical, OneRowChipMetrics.verticalPadding)
+            .background(Color.platformSecondarySystemFill, in: skinChipShape())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Route: \(String(localized: active.route.localizedName))")
+        .accessibilityHint("Switches between logged routes for this substance")
+    }
+
+    /// A single route earns its line only when it isn't the substance's usual
+    /// one: "Oral" over an alcohol or supplement card tells the reader nothing.
     private func showsRouteLabel(_ group: SubstanceGroup) -> Bool {
-        guard card.routes.count == 1, let substance = group.librarySubstance else { return true }
+        guard let substance = group.librarySubstance else { return true }
         return group.route != substance.defaultRoute
     }
 
@@ -244,7 +300,11 @@ struct SubstanceCardView: View, Equatable {
             onExpand: {
                 withAnimation(.snappy) { _ = expandedGroups.insert(group.id) }
             },
-        ) { chip in
+        ) {
+            if card.routes.count > 1 {
+                routeSwitcher(active: group)
+            }
+        } chip: { chip in
             doseChip(chip, group: group)
         } trailing: {
             Button {
@@ -261,19 +321,18 @@ struct SubstanceCardView: View, Equatable {
                     )
                 }
             } label: {
-                // The symbol inside `Text`, so it takes the dose chips' text line
-                // box and the pill comes out the same height as its neighbors.
-                // Worded, because every chip is editable once staged: this is
-                // the one that stages an amount of your own. The word goes in
-                // translated: Skip drops an interpolated system image from the
-                // catalog key, so "%@ Custom" would miss on Android.
-                Text("\(Image(systemName: "pencil")) \(String(localized: "Custom"))")
-                    .font(OneRowChipMetrics.font)
-                    .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
-                    .padding(.vertical, OneRowChipMetrics.verticalPadding)
-                    .background(.tint.opacity(Theme.Opacity.tint))
-                    .foregroundStyle(.tint)
-                    .clipShape(skinChipShape())
+                // The blank text gives the pill the dose chips' line height. Never
+                // a symbol inside `Text`: Skip draws nothing for it.
+                ZStack {
+                    Text(verbatim: " ")
+                    Image(systemName: "plus")
+                }
+                .font(OneRowChipMetrics.font)
+                .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
+                .padding(.vertical, OneRowChipMetrics.verticalPadding)
+                .background(Color.platformSecondarySystemFill)
+                .foregroundStyle(Theme.secondaryLabel)
+                .clipShape(skinChipShape())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Custom dose of \(customSubstanceStore.displayName(for: group.substanceName))")
@@ -333,16 +392,18 @@ struct SubstanceCardView: View, Equatable {
         .accessibilityValue(stagedCount > 0 ? Text("\(stagedCount) staged") : Text(verbatim: ""))
         .accessibilityAddTraits(stagedCount > 0 ? [.isSelected] : [])
         .contextMenu {
-            Button {
-                onMoveChip(group, chip, true)
-            } label: { Label("Move to Front", systemImage: "arrow.up.to.line") }
-            Button {
-                onMoveChip(group, chip, false)
-            } label: { Label("Move to Back", systemImage: "arrow.down.to.line") }
-            Divider()
-            Button(role: .destructive) {
-                onRemoveChip(group, chip)
-            } label: { Label("Remove from Quick Log", systemImage: "trash") }
+            if !directory.showsLinkedProfile {
+                Button {
+                    onMoveChip(group, chip, true)
+                } label: { Label("Move to Front", systemImage: "arrow.up.to.line") }
+                Button {
+                    onMoveChip(group, chip, false)
+                } label: { Label("Move to Back", systemImage: "arrow.down.to.line") }
+                Divider()
+                Button(role: .destructive) {
+                    onRemoveChip(group, chip)
+                } label: { Label("Remove from Quick Log", systemImage: "trash") }
+            }
         }
     }
 
@@ -358,14 +419,14 @@ struct SubstanceCardView: View, Equatable {
                     if let name = chip.drinkName, !name.isEmpty {
                         Text(name).fontWeight(.semibold)
                     } else {
-                        Text("\(chip.formattedAmount) \(chip.unit.unitDisplay(for: chip.amount))").fontWeight(.semibold)
+                        Text(verbatim: chip.title).fontWeight(.semibold)
                     }
                 }
                 Text(chip.detailLine)
                     .font(.caption.weight(.semibold))
             }
         } else {
-            Text("\(chip.formattedAmount) \(chip.unit.unitDisplay(for: chip.amount))")
+            Text(verbatim: chip.title)
         }
     }
 
@@ -375,7 +436,7 @@ struct SubstanceCardView: View, Equatable {
     private func chipAccessibilityLabel(_ chip: DoseChip, group: SubstanceGroup) -> Text {
         let substance = customSubstanceStore.displayName(for: group.substanceName)
         guard chip.hasDrinkDetail else {
-            return Text("Log \(chip.formattedAmount) \(chip.unit.unitDisplay(for: chip.amount)) of \(substance)")
+            return Text("Log \(chip.title) of \(substance)")
         }
         if let name = chip.drinkName, !name.isEmpty {
             return Text("Log \(name), \(chip.detailLine)")
@@ -387,7 +448,7 @@ struct SubstanceCardView: View, Equatable {
         if chip.hasDrinkDetail, let name = chip.drinkName, !name.isEmpty {
             return Text(verbatim: name)
         }
-        return Text("\(chip.formattedAmount) \(chip.unit.unitDisplay(for: chip.amount))")
+        return Text(verbatim: chip.title)
     }
 
     private func chipCountBadge(_ count: Int) -> some View {

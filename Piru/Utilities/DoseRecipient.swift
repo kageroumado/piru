@@ -16,6 +16,9 @@ struct DoseRecipient {
     /// The recipient's own recent doses, which their dose notifications weigh.
     let recentEntries: [DoseEntry]
     let isActive: Bool
+    /// The profiles the recipient is one of, which say whether a linked profile joins the live
+    /// session's audience.
+    var directory: ProfileDirectory = .shared
 
     /// How far back another profile's doses are read, as the quick log reads
     /// the active profile's (``QuickLogContentModel/recentEntriesSpan``).
@@ -44,6 +47,7 @@ struct DoseRecipient {
             colors: (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? [],
             recentEntries: recentDoses(in: context),
             isActive: false,
+            directory: directory,
         )
     }
 
@@ -66,10 +70,16 @@ struct DoseRecipient {
 
     /// Logs `batch` into this journal. For someone else, the sessions their
     /// doses join or open are linked to `liveSession` (the active profile's
-    /// running session, if any) as one shared experience.
+    /// running session, if any) as one shared experience, and a linked profile
+    /// joins the live session's audience (``SessionAudience``), so the session
+    /// is shared with them under Only Sessions with them by either route.
+    ///
+    /// `together`, the With chip's people, are marked in the sessions the active profile's doses
+    /// join, which shares those sessions with them as Add People does.
     func log(
         _ batch: [(entry: DoseEntry, substance: Substance?)],
         liveSession: Session?,
+        together: Set<UUID> = [],
         beforeSave: @escaping () -> Void = {},
         deferredBookkeeping: @escaping @MainActor () -> Void = {},
     ) {
@@ -80,18 +90,43 @@ struct DoseRecipient {
                 in: context,
                 beforeSave: {
                     beforeSave()
+                    if isActive {
+                        markTogether(together, in: batch.compactMap(\.entry.session))
+                    }
                     if !isActive, let liveSession {
-                        SharedExperienceLink.link(batch.compactMap(\.entry.session), to: liveSession)
+                        SharedExperienceLink.link(
+                            batch.compactMap(\.entry.session),
+                            to: liveSession,
+                            adopting: directory.person(id: profileID) == nil,
+                        )
                     }
                 },
                 deferredBookkeeping: deferredBookkeeping,
             )
         }
-        guard !isActive else { return commit() }
+        guard !isActive else {
+            commit()
+            // The batch's one save carried the marks; the shared graph and the Journal's marks re-read.
+            if !together.isEmpty { SharedExperienceStore.shared.invalidate() }
+            return
+        }
         ProfileScope.$pinned.withValue(profileID, operation: commit)
-        // The link set on the live session lives in the active store, which the
-        // commit above did not save.
-        try? liveSession?.modelContext?.save()
+        guard let liveSession else { return }
+        if SessionAudience.canHold(profileID, directory: directory) {
+            SessionAudience.mark(profileID, in: liveSession, directory: directory)
+        }
+        // The link and the audience set on the live session live in the active
+        // store, which the commit above did not save.
+        try? SessionAudience.save(liveSession, directory: directory)
+    }
+
+    /// Marks `people` in each of `sessions`, for the batch's save to commit.
+    private func markTogether(_ people: Set<UUID>, in sessions: [Session]) {
+        for session in Set(sessions) {
+            for person in people {
+                SessionAudience.mark(person, in: session, directory: directory)
+            }
+        }
     }
 }
 
@@ -100,11 +135,15 @@ struct DoseRecipient {
 @MainActor
 enum SharedExperienceLink {
     /// Joins `sessions` to `live`: they take its shared experience, which is
-    /// minted (or taken from one of them) when it has none yet. A session
-    /// already part of another shared experience keeps that one.
-    static func link(_ sessions: [Session], to live: Session) {
+    /// minted when it has none yet, or taken from one of them when `adopting`.
+    /// A session already part of another shared experience keeps that one.
+    ///
+    /// Never adopt from a linked person's journal: their id also marks sessions
+    /// of people the owner never chose, and the owner's session would sync to them.
+    static func link(_ sessions: [Session], to live: Session, adopting: Bool) {
         guard !sessions.isEmpty else { return }
-        let shared = live.sharedExperienceID ?? sessions.lazy.compactMap(\.sharedExperienceID).first ?? UUID()
+        let theirs = adopting ? sessions.lazy.compactMap(\.sharedExperienceID).first : nil
+        let shared = live.sharedExperienceID ?? theirs ?? UUID()
         if live.sharedExperienceID == nil { live.sharedExperienceID = shared }
         for session in sessions where session.sharedExperienceID == nil {
             session.sharedExperienceID = shared

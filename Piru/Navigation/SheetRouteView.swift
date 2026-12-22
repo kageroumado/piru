@@ -77,7 +77,7 @@ struct SheetRouteView: View {
 
         case let .pairing(shownTo):
             NavigationStack {
-                PairingView(shownTo: shownTo)
+                AddSomeoneSheet(shownTo: shownTo)
                     .withCancellationCloseButton()
             }
 
@@ -86,7 +86,33 @@ struct SheetRouteView: View {
                 ShareInboxView()
                     .withCancellationCloseButton()
             }
-            .presentationDetents([.medium, .large])
+
+        case let .linkedJournal(sharer):
+            NavigationStack {
+                LinkedJournalSheet(sharer: sharer)
+                    .withCancellationCloseButton()
+            }
+
+        case .syncAddDevice:
+            NavigationStack {
+                SyncConnectView()
+            }
+
+        case .syncAccountMerge:
+            NavigationStack {
+                SyncAccountMergeView()
+            }
+
+        case let .syncJoin(code, secret, relay):
+            NavigationStack {
+                SyncConnectView(invite: code.flatMap(SyncJoinCode.init(parsing:)).map { code in
+                    // A route comes from a link: one that names no server is for Piru's.
+                    switch SyncJoinInvite.namedServer(relay) {
+                    case let .server(server): SyncJoinInvite(code: code, secret: secret, server: server)
+                    case .unreadable: SyncJoinInvite(code: code, secret: nil)
+                    }
+                })
+            }
 
         case let .entryDetail(timestamp, id):
             EntryLookupView(id: id, timestamp: timestamp) { entry in
@@ -202,7 +228,8 @@ private struct EntryLookupView<Content: View>: View {
 }
 
 /// Resolves a canonical substance name to its library substance + any existing
-/// personal override, then hosts the personalize form.
+/// personal override, then hosts the personalize form. A substance the person
+/// made themselves has no library row, so it opens in its own editor.
 private struct PersonalizeSubstanceHost: View {
     let name: String
     @State private var customStore = CustomSubstanceStore.shared
@@ -213,6 +240,8 @@ private struct PersonalizeSubstanceHost: View {
         // cold-cache synchronous batch build behind it.
         if let base = SubstanceLibrary.shell(name) {
             CustomSubstanceFormView(existing: customStore.first(whereName: name), personalizing: base)
+        } else if let custom = customStore.first(whereName: name) {
+            CustomSubstanceFormView(existing: custom)
         } else {
             UnmigratedRoutePlaceholder(route: .personalizeSubstance(name: name))
         }

@@ -232,7 +232,7 @@ struct MechanisticChartView: View {
         )
         let window = visibleWindow
         let axis = SessionHourAxis(rect: rect, start: window.start, width: window.width, startDate: startDate)
-        return Geometry(axis: axis, range: range, signed: lens.isSigned)
+        return Geometry(axis: axis, range: range, signed: lens.isSigned && range.lo < 0)
     }
 
     private func indexRange(_ geo: Geometry) -> (Int, Int) {
@@ -294,6 +294,23 @@ struct MechanisticChartView: View {
         let (i0, i1) = indexRange(geo)
         guard i1 > i0, series.count == t.count else { return }
 
+        // 80% inter-individual prediction ribbon (10th–90th percentile) behind the median curve.
+        if let band = result.bands[lens.rawValue], band.p10.count == t.count, band.p90.count == t.count {
+            func clampedY(_ v: Double) -> CGFloat {
+                geo.y(min(max(v, geo.range.lo), geo.range.hi))
+            }
+            var ribbon = Path()
+            ribbon.move(to: CGPoint(x: geo.x(t[i0]), y: clampedY(band.p90[i0])))
+            for i in (i0 + 1) ... i1 {
+                ribbon.addLine(to: CGPoint(x: geo.x(t[i]), y: clampedY(band.p90[i])))
+            }
+            for i in stride(from: i1, through: i0, by: -1) {
+                ribbon.addLine(to: CGPoint(x: geo.x(t[i]), y: clampedY(band.p10[i])))
+            }
+            ribbon.closeSubpath()
+            context.fill(ribbon, with: .color(lens.color.opacity(0.14)))
+        }
+
         var posArea = Path()
         posArea.move(to: CGPoint(x: geo.x(t[i0]), y: geo.zeroY))
         for i in i0 ... i1 {
@@ -302,7 +319,7 @@ struct MechanisticChartView: View {
         posArea.addLine(to: CGPoint(x: geo.x(t[i1]), y: geo.zeroY))
         posArea.closeSubpath()
         context.fill(posArea, with: .linearGradient(
-            Gradient(colors: [lens.color.opacity(0.34), lens.color.opacity(0.05)]),
+            Gradient(colors: [lens.color.opacity(0.24), lens.color.opacity(0.03)]),
             startPoint: CGPoint(x: 0, y: geo.rect.minY),
             endPoint: CGPoint(x: 0, y: geo.zeroY),
         ))

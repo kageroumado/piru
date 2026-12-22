@@ -104,6 +104,10 @@ final class DailyDoseItem {
     // Every daily-dose surface (settings, quick-log, the item form) fetches sorted by `sortOrder`.
     #Index<DailyDoseItem>([\.sortOrder])
 
+    /// Stable identity for sync across devices. Defaulted and non-unique for lightweight
+    /// migration; `StoreRecovery.backfillDuplicateEntryIDs` uniquifies pre-existing rows.
+    var syncID: UUID = UUID()
+
     /// The substance's display name.
     var substance: String
     /// Quantity of one dose in ``unit``.
@@ -326,6 +330,9 @@ final class DoseRoutine {
     var timeMinutes: Int?
     /// Schedule a repeating daily reminder notification at ``timeMinutes``.
     var remind: Bool = false
+    /// Which life of this record's key it is, counted by sync: it rises when the record is made again
+    /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).
+    var syncGeneration: Int = 0
     /// JSON-encoded backing storage for ``followUpMinutes`` — same idiom as
     /// ``DailyDoseItem/frequencyDaysData`` (a raw `[Int]` attribute traps
     /// SwiftData when the model is built in the test process).

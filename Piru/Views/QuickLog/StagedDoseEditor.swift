@@ -42,15 +42,18 @@ struct StagedDoseEditor: View {
         return byVolumeCapability?.isMassPerVolume == true ? esterByVolume : alcoholByVolume
     }
 
-    private var byDrinkBinding: Binding<Bool> {
-        Binding(
-            get: { byDrinkPreferred },
-            set: { newValue in
-                if isSolution { solutionByVolume = newValue }
-                else if byVolumeCapability?.isMassPerVolume == true { esterByVolume = newValue }
-                else { alcoholByVolume = newValue }
-            },
-        )
+    /// Switches this dose between volume and mass. The unit menus offer it, so
+    /// the editor opens on one way of measuring with the other a tap away.
+    private func measure(byVolume: Bool) {
+        withAnimation(.snappy) {
+            if isSolution {
+                solutionByVolume = byVolume
+            } else if byVolumeCapability?.isMassPerVolume == true {
+                esterByVolume = byVolume
+            } else {
+                alcoholByVolume = byVolume
+            }
+        }
     }
 
     @FocusState private var amountFocused: Bool
@@ -210,23 +213,29 @@ struct StagedDoseEditor: View {
         }
     }
 
-    /// The amount surface: the alcohol logger, the branded-pill picker, or the
-    /// plain −/+ stepper. An unknown amount is a state *of* the stepper's field —
-    /// emptied text, an "Unknown" placeholder — not a surface of its own.
+    /// The amount surface: the alcohol/ester/solution logger, the branded-pill
+    /// picker, or the plain −/+ stepper. A dose that can be measured by volume or
+    /// by mass opens on its usual one and switches from the unit menu.
     @ViewBuilder
     private var inputBlock: some View {
-        if let capability = byVolumeCapability {
-            // The concentration+volume logger vs the plain mass stepper: one
-            // label pair for a drink and a vial alike.
-            let modes = ByVolumeDosing.modeLabels
-            Picker("Input", selection: byDrinkBinding) {
-                Text(modes.volume).tag(true)
-                Text(modes.mass).tag(false)
+        let forms = EverydayForm.forms(of: item.substanceName, route: item.route)
+        if !forms.isEmpty {
+            StagedDoseFormChips(forms: forms, selection: item.everydayForm, pillHeight: pillHeight) { form in
+                withAnimation(.snappy) { model.measure(as: form, item: &item) }
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-
+        }
+        if item.everydayForm?.measure == .level {
+            StagedDoseLevelBlock(item: $item)
+        } else if let capability = byVolumeCapability {
             if byDrinkPreferred {
+                if !capability.isMassPerVolume {
+                    DrinkPresetChips(
+                        substanceName: item.substanceName,
+                        selectedName: item.drinkName,
+                        pillHeight: pillHeight,
+                        onSelect: apply(preset:),
+                    )
+                }
                 StagedDoseByDrinkBlock(
                     model: model,
                     capability: capability,
@@ -234,6 +243,7 @@ struct StagedDoseEditor: View {
                     level: item.doseLevel,
                     abvFocus: $abvFocused,
                     volumeFocus: $volumeFocused,
+                    onMeasureByMass: { measure(byVolume: false) },
                 )
             } else {
                 StagedDoseStepperBlock(
@@ -241,6 +251,7 @@ struct StagedDoseEditor: View {
                     model: model,
                     namespace: namespace,
                     amountFocus: $amountFocused,
+                    onMeasureByVolume: { measure(byVolume: true) },
                 )
             }
         } else if let product = tabletProduct {
@@ -259,6 +270,11 @@ struct StagedDoseEditor: View {
                 namespace: namespace,
                 amountFocus: $amountFocused,
             )
+            if let form = item.everydayForm {
+                StagedDoseCountChips(form: form, amount: item.totalAmount, pillHeight: pillHeight) { count in
+                    model.setAmount(count, item: &item)
+                }
+            }
         }
     }
 
@@ -451,6 +467,40 @@ struct StagedDoseEditor: View {
 /// sheet. Same affordance as the route pill beside it, so no bespoke inline
 /// surface to discover. Copy is kind-aware: alcohol saves *drinks*, an injectable
 /// ester saves *concentrations*, so the placeholder and edit item read accordingly.
+/// The saved drinks as one-tap chips above the strength and volume steppers.
+private struct DrinkPresetChips: View {
+    let selectedName: String?
+    let pillHeight: CGFloat
+    let onSelect: (CustomDrinkPreset) -> Void
+
+    @Query private var presets: [CustomDrinkPreset]
+
+    init(substanceName: String, selectedName: String?, pillHeight: CGFloat, onSelect: @escaping (CustomDrinkPreset) -> Void) {
+        self.selectedName = selectedName
+        self.pillHeight = pillHeight
+        self.onSelect = onSelect
+        let lower = substanceName.lowercased()
+        _presets = Query(
+            filter: #Predicate { $0.substanceName == lower },
+            sort: [SortDescriptor(\.sortOrder), SortDescriptor(\.createdAt)],
+        )
+    }
+
+    var body: some View {
+        StagedDoseChipRow {
+            ForEach(presets) { preset in
+                StagedDoseValueChip(
+                    title: Text(verbatim: "\(preset.emoji) \(preset.name)"),
+                    isSelected: selectedName?.caseInsensitiveCompare(preset.name) == .orderedSame,
+                    pillHeight: pillHeight,
+                ) { onSelect(preset) }
+                    .accessibilityLabel(Text(verbatim: preset.name))
+                    .accessibilityHint(Text(verbatim: preset.detailLabel))
+            }
+        }
+    }
+}
+
 private struct DrinkPresetMenu: View {
     let selectedName: String?
     let currentName: String

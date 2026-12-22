@@ -1,5 +1,6 @@
-// PairingView's scanner on Android, standing in for Piru/Views/Profiles/Sharing/PairingScanner+iOS.swift:
-// the same `PairingScannerSheet(onScan:)`, reading QR codes until one is a Piru pairing link.
+// The add screen's scanner on Android, standing in for Piru/Views/Profiles/Sharing/PairingScanner+iOS.swift:
+// the same `PairingScannerSheet(accepts:onScan:)`, reading QR codes until one is a link `accepts`
+// takes: a Piru pairing link unless the caller says otherwise.
 // The camera and the QR reading are Skip/AndroidQRScanner.kt (CameraX and ZXing). Scan asks for
 // the camera when it opens; a refusal says so and offers the app's settings, and the scanner
 // checks again when Piru returns to the foreground.
@@ -52,6 +53,8 @@ enum AndroidCamera {
 }
 
 struct PairingScannerSheet: View {
+    var title: LocalizedStringKey = "Scan Their Invite"
+    var accepts: (URL) -> Bool = { PairingCode(url: $0) != nil }
     let onScan: (URL) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -101,11 +104,11 @@ struct PairingScannerSheet: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle("Scan Their Code")
+            .navigationTitle(title)
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
         }
@@ -123,7 +126,7 @@ struct PairingScannerSheet: View {
     private func start() {
         let results = AndroidCameraResults.shared
         results.onScan = { text in
-            guard !scanned, let url = URL(string: text), PairingCode(url: url) != nil else { return }
+            guard !scanned, let url = URL(string: text), accepts(url) else { return }
             scanned = true
             onScan(url)
         }

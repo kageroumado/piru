@@ -389,12 +389,34 @@ extension SubstanceReadModel {
     }
 
     /// The tolerance classes a substance's **pharmacological categories** imply (benzodiazepine → GABA,
-    /// opioid → μ, …), read from the `categories` table for one substance id. `nonisolated static` so the
-    /// off-main batch resolve can run it on the dedicated batch connection. Drives the category fallback
-    /// that rescues categorized-but-untargeted RC substances.
-    nonisolated static func toleranceCategoryClasses(substanceID id: Int64, db queue: DatabaseQueue) -> Set<ReceptorClasses.ReceptorClass> {
+    /// opioid → μ, …): its priority-resolved category, ranked as `resolvedCategory` ranks it, plus its
+    /// curated `browse_extra_categories`. `nonisolated static` so the off-main batch resolve can run it on
+    /// the dedicated batch connection. Drives the category fallback that rescues categorized-but-untargeted
+    /// RC substances.
+    ///
+    /// Only the resolved winner counts. The fallback models a substance AS its class representative, so a
+    /// category a lower-priority source assigned (erowid-tihkal's Psychedelic on melatonin) would put the
+    /// substance in a pool its pharmacology never enters.
+    nonisolated static func toleranceCategoryClasses(
+        substanceID id: Int64, db queue: DatabaseQueue, order: [String],
+    ) -> Set<ReceptorClasses.ReceptorClass> {
+        let enabled = enabledSourceListSQL(order)
+        let priority = priorityCaseSQL(order)
         let raws: [String] = (try? queue.read { db in
-            try String.fetchAll(db, sql: "SELECT category FROM categories WHERE substance_id = ?", arguments: [id])
+            let primary = try String.fetchOne(db, sql: """
+                SELECT c.category
+                  FROM categories c
+                  JOIN sources src ON src.id = c.source_id
+                 WHERE c.substance_id = ?
+                   AND src.slug IN (\(enabled))
+                 ORDER BY (c.category = 'Other' AND src.slug != 'piru-curated') ASC,
+                          \(priority) ASC
+                 LIMIT 1
+            """, arguments: [id])
+            let extras = try String.fetchAll(
+                db, sql: "SELECT category FROM browse_extra_categories WHERE substance_id = ?", arguments: [id],
+            )
+            return (primary.map { [$0] } ?? []) + extras
         }) ?? []
         var classes: Set<ReceptorClasses.ReceptorClass> = []
         for raw in raws {
@@ -715,11 +737,14 @@ extension SubstanceReadModel {
         return out
     }
 
-    /// One `model_overrides` row, verbatim from the DB — the engine's folded lookup key plus the
-    /// nullable override fields. Converted to ``SubstanceModelDatabase/Overrides`` by that type's
-    /// loader, which owns the felt-half-life → per-hour-ke conversion.
+    /// One `model_overrides` row, verbatim from the DB — the engine's folded lookup key, the isomer
+    /// the row models, and the nullable override fields. Converted to
+    /// ``SubstanceModelDatabase/Overrides`` by that type's loader, which owns the
+    /// felt-half-life → per-hour-ke conversion.
     nonisolated struct ModelOverrideRow: Sendable {
         let modelKey: String
+        /// The stereo code the row models (`"D"`), or empty for the substance's default form.
+        let isomer: String
         let feltHalfLifeMinutes: Double?
         let kaPerHour: Double?
         let referenceDoseMg: Double?
@@ -734,24 +759,47 @@ extension SubstanceReadModel {
         let recA2: Double?
         let rec2C: Double?
         let rec2A: Double?
+        let activeMW: Double?
+        let freebaseFraction: Double?
+        let fu: Double?
+        let vdF_L: Double?
+        let tLagHours: Double?
+        let mealLagScale: Double?
+        let isProdrug: Bool?
+        let prodrugLagHours: Double?
+        let kConvPerHour: Double?
+        let c50DaNm: Double?
+        let wDAT: Double?
+        let wNET: Double?
+        let wSERT: Double?
+        let releaser: Bool?
+        let omegaCL: Double?
+        let omegaLag: Double?
+        let omegaEC50: Double?
     }
 
-    /// The whole `model_overrides` table, keyed by the engine's folded lookup name. Read once at index
+    /// The whole `model_overrides` table, one row per (folded lookup name, isomer). Read once at index
     /// build and installed into ``SubstanceModelDatabase``, which resolves it from `nonisolated` code
     /// with no store reference (the elimination gate runs there).
-    nonisolated static func modelOverrides(db queue: DatabaseQueue) -> [String: ModelOverrideRow] {
+    nonisolated static func modelOverrides(db queue: DatabaseQueue) -> [ModelOverrideRow] {
         let rows = (try? queue.read { db in
             try Row.fetchAll(db, sql: """
-                SELECT model_key, felt_half_life_minutes, ka_per_hour, reference_dose_mg, deplete, koff,
-                       mu, mu_eff, gaba, cae, resp, rec_h1, rec_a2, rec_2c, rec_2a
+                SELECT model_key, isomer, felt_half_life_minutes, ka_per_hour, reference_dose_mg, deplete, koff,
+                       mu, mu_eff, gaba, cae, resp, rec_h1, rec_a2, rec_2c, rec_2a,
+                       active_mw, freebase_fraction, fu, vdf_l, t_lag_hours, meal_lag_scale,
+                       is_prodrug, prodrug_lag_hours, k_conv_per_hour, c50_da_nm,
+                       w_dat, w_net, w_sert, releaser, omega_cl, omega_lag, omega_ec50
                   FROM model_overrides
             """)
         }) ?? []
-        var out: [String: ModelOverrideRow] = [:]
+        var out: [ModelOverrideRow] = []
         for row in rows {
             guard let key: String = row["model_key"] else { continue }
-            out[key] = ModelOverrideRow(
+            let isProdrugInt: Int? = row["is_prodrug"]
+            let releaserInt: Int? = row["releaser"]
+            out.append(ModelOverrideRow(
                 modelKey: key,
+                isomer: row["isomer"] ?? "",
                 feltHalfLifeMinutes: row["felt_half_life_minutes"],
                 kaPerHour: row["ka_per_hour"],
                 referenceDoseMg: row["reference_dose_mg"],
@@ -766,22 +814,47 @@ extension SubstanceReadModel {
                 recA2: row["rec_a2"],
                 rec2C: row["rec_2c"],
                 rec2A: row["rec_2a"],
-            )
+                activeMW: row["active_mw"],
+                freebaseFraction: row["freebase_fraction"],
+                fu: row["fu"],
+                vdF_L: row["vdf_l"],
+                tLagHours: row["t_lag_hours"],
+                mealLagScale: row["meal_lag_scale"],
+                isProdrug: isProdrugInt.map { $0 != 0 },
+                prodrugLagHours: row["prodrug_lag_hours"],
+                kConvPerHour: row["k_conv_per_hour"],
+                c50DaNm: row["c50_da_nm"],
+                wDAT: row["w_dat"],
+                wNET: row["w_net"],
+                wSERT: row["w_sert"],
+                releaser: releaserInt.map { $0 != 0 },
+                omegaCL: row["omega_cl"],
+                omegaLag: row["omega_lag"],
+                omegaEC50: row["omega_ec50"],
+            ))
         }
         return out
     }
 
-    /// The `model_alias` PD-inheritance relation, folded alias key → folded canonical key. A separate
+    /// The override row a name inherits (`model_alias`): the folded canonical key and, for a name
+    /// that is one enantiomer of it (`focalin`), that enantiomer's stereo code.
+    nonisolated struct ModelAliasTarget: Sendable {
+        let canonicalKey: String
+        /// Empty for the canonical substance's default form.
+        let isomer: String
+    }
+
+    /// The `model_alias` PD-inheritance relation, folded alias key → the row it inherits. A separate
     /// relation from the naming `aliases` table (lisdexamfetamine is its own substance for naming but
     /// amphetamine for the model); never merge the two.
-    nonisolated static func modelAliases(db queue: DatabaseQueue) -> [String: String] {
+    nonisolated static func modelAliases(db queue: DatabaseQueue) -> [String: ModelAliasTarget] {
         let rows = (try? queue.read { db in
-            try Row.fetchAll(db, sql: "SELECT alias_key, canonical_key FROM model_alias")
+            try Row.fetchAll(db, sql: "SELECT alias_key, canonical_key, canonical_isomer FROM model_alias")
         }) ?? []
-        var out: [String: String] = [:]
+        var out: [String: ModelAliasTarget] = [:]
         for row in rows {
             guard let alias: String = row["alias_key"], let canonical: String = row["canonical_key"] else { continue }
-            out[alias] = canonical
+            out[alias] = ModelAliasTarget(canonicalKey: canonical, isomer: row["canonical_isomer"] ?? "")
         }
         return out
     }

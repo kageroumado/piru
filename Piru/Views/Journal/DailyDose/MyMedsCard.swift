@@ -292,7 +292,7 @@ struct MyMedsCard: View {
         SlotRowView(
             title: slot.med.displayName,
             subtitle: "\(slot.med.amount.doseFormatted) \(slot.med.unit.unitDisplay(for: slot.med.amount))",
-            timeText: slot.time.map(Self.timeText),
+            timeText: slot.time.map(ClockTime.text),
             slotState: slot.state,
             due: slot.isDueNow,
             asksWhenTaken: slot.isLate,
@@ -392,13 +392,6 @@ struct MyMedsCard: View {
         item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
     }
 
-    private static func timeText(_ minutes: Int) -> String {
-        let date = Calendar.current.date(
-            bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now,
-        ) ?? .now
-        return date.formatted(date: .omitted, time: .shortened)
-    }
-
     // MARK: Info lines
 
     /// The two-at-most facts under the rows, chosen by ``MyMedsInfo/select``.
@@ -438,7 +431,7 @@ struct MyMedsCard: View {
                 navigator.present(.inventoryItemForm(id: itemID))
             }
         case let .nextDue(name, minutes):
-            NextDueInfoLine(name: name, timeText: Self.timeText(minutes % 1_440)) {
+            NextDueInfoLine(name: name, timeText: ClockTime.text(minutes % 1_440)) {
                 navigator.openRecord(.myMeds, besideList: opensRecordsBesideList)
             }
         case let .missedYesterday(notice):

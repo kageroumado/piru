@@ -441,7 +441,9 @@ nonisolated enum SpreadsheetDoseParser {
         closeTerm()
         let combined = combine(terms)
         dose.unit = combined?.unit ?? terms.lazy.compactMap(\.unit).first
-        if !unreadable, let amount = combined?.amount, amount > 0 { dose.amount = amount }
+        // A run of digits long enough parses to infinity, which is no amount
+        // and which no later export can encode.
+        if !unreadable, let amount = combined?.amount, amount > 0, amount.isFinite { dose.amount = amount }
         dose.leftover = leftover.isEmpty ? nil : leftover.joined(separator: " ")
         return dose
     }

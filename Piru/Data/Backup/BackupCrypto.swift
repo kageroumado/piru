@@ -102,7 +102,7 @@ nonisolated enum BackupCrypto {
             #if os(Android)
                 return String(localized: "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.")
             #else
-                return String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Privacy ▸ Device Backups.")
+                return String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.")
             #endif
         }
     }

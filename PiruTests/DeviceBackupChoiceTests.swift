@@ -103,6 +103,53 @@ extension BackupFolderTests {
         }
 
         @Test
+        func `A fresh install starts with settings only, and an install with a choice keeps it`() async throws {
+            let fresh = try Self.setUp()
+            fresh.manager.startFreshInstall()
+            #expect(fresh.manager.deviceBackupContents == .settingsOnly)
+            await fresh.manager.deviceBackupExclusionSettled()
+            #expect(DeviceBackupExclusion.isExcluded(fresh.store))
+            // A relaunch reads the same choice back.
+            let relaunched = BackupManager(
+                defaults: fresh.fixture.defaults, directory: fresh.fixture.directory, localBackup: fresh.sealedFile,
+                appFolders: [fresh.documents, fresh.library], minInterval: 0,
+            )
+            #expect(relaunched.deviceBackupContents == .settingsOnly)
+
+            // The journal was put back by hand: the start of a fresh install leaves it.
+            let chosen = try Self.setUp()
+            await chosen.manager.setDeviceBackupContents(.nothing, context: chosen.context)
+            await chosen.manager.setDeviceBackupContents(.journal, context: chosen.context)
+            chosen.manager.startFreshInstall()
+            #expect(chosen.manager.deviceBackupContents == .journal)
+        }
+
+        @Test
+        func `The four contents map onto the choice and the settings flag`() async throws {
+            let setup = try Self.setUp()
+            #expect(setup.manager.deviceBackupContents == .journal)
+
+            await setup.manager.setDeviceBackupContents(.settingsOnly, context: setup.context)
+            #expect(setup.manager.deviceBackupChoice == .nothing)
+            #expect(setup.manager.keepsSettingsInDeviceBackups)
+            #expect(setup.manager.deviceBackupContents == .settingsOnly)
+
+            await setup.manager.setDeviceBackupContents(.nothing, context: setup.context)
+            #expect(setup.manager.deviceBackupChoice == .nothing)
+            #expect(!setup.manager.keepsSettingsInDeviceBackups)
+            #expect(setup.manager.deviceBackupContents == .nothing)
+
+            await setup.manager.setDeviceBackupContents(.encryptedJournal, context: setup.context)
+            #expect(setup.manager.deviceBackupChoice == .encryptedBackup)
+            #expect(setup.manager.deviceBackupContents == .encryptedJournal)
+            #expect(FileManager.default.fileExists(atPath: setup.sealedFile.path))
+
+            await setup.manager.setDeviceBackupContents(.journal, context: setup.context)
+            #expect(setup.manager.deviceBackupContents == .journal)
+            #expect(!DeviceBackupExclusion.isExcluded(setup.store))
+        }
+
+        @Test
         func `Nothing takes the journal out at once and writes no copy`() async throws {
             let setup = try Self.setUp()
             await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)

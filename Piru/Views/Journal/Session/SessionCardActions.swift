@@ -14,6 +14,9 @@ final class SessionCardActionModel {
     /// A session's only dose — goes straight to the move picker.
     var moveDose: DoseEntry?
     var shareTarget: Session?
+    /// The share sheet's Share With was tapped for this session: the people picker opens once
+    /// that sheet is gone.
+    var sendTarget: UUID?
 
     func rename(_ session: Session) {
         renameDraft = session.title ?? ""
@@ -40,24 +43,30 @@ struct SessionCardContextMenu: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.sessionEditingService) private var editing
+    @Environment(\.profileDirectory) private var directory
 
     var body: some View {
-        Button {
-            actions.rename(session)
-        } label: {
-            Label(session.title == nil ? "Add Title…" : "Rename…", systemImage: "pencil")
-        }
-        if let pivot = SessionMenu.longestBreakPivot(in: session.orderedDoses) {
+        // A sharer's session in a linked profile is read, never changed (``JournalEditor``).
+        if directory.canEditShown(session.id) {
             Button {
-                editing.split(at: pivot.dose, in: modelContext)
+                actions.rename(session)
             } label: {
-                Label("Split at Longest Break (\(pivot.gapText))", systemImage: "scissors")
+                Label(session.title == nil ? "Add Title…" : "Rename…", systemImage: "pencil")
             }
         }
-        Button {
-            actions.moveDoses(of: session)
-        } label: {
-            Label("Move Entries…", systemImage: "arrow.right.arrow.left")
+        if directory.canEditShownThroughout(session) {
+            if let pivot = SessionMenu.longestBreakPivot(in: session.orderedDoses) {
+                Button {
+                    editing.split(at: pivot.dose, in: modelContext)
+                } label: {
+                    Label("Split at Longest Break (\(pivot.gapText))", systemImage: "scissors")
+                }
+            }
+            Button {
+                actions.moveDoses(of: session)
+            } label: {
+                Label("Move Entries…", systemImage: "arrow.right.arrow.left")
+            }
         }
         Button {
             actions.shareTarget = session
@@ -78,6 +87,9 @@ extension View {
 private struct SessionCardActionsModifier: ViewModifier {
     @Bindable var model: SessionCardActionModel
     let colors: [SubstanceColor]
+
+    @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
 
     @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
 
@@ -103,13 +115,21 @@ private struct SessionCardActionsModifier: ViewModifier {
                 MoveDosesSheet(session: session)
                     .presentationDetents([.medium, .large])
             }
-            .sheet(item: $model.shareTarget) { session in
+            .sheet(item: $model.shareTarget, onDismiss: {
+                guard let id = model.sendTarget else { return }
+                model.sendTarget = nil
+                navigator.present(.shareSession(sessionID: id))
+            }) { session in
                 SessionShareSheet(
                     title: session.title ?? "",
                     dateText: SessionDateTitle.full(session.startDate),
                     entries: session.orderedDoses,
                     colors: colors,
                     stackRedoses: stackRedoses,
+                    onSendToPeople: !ShareSessionView.isOffered(for: session.id, directory: directory) ? nil : {
+                        model.sendTarget = session.id
+                        model.shareTarget = nil
+                    },
                 )
             }
     }

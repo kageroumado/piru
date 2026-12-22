@@ -25,7 +25,13 @@ struct PairingCheckSection: View {
     }
 
     var body: some View {
-        if check != .none {
+        if check == .none {
+            Section {
+                Text("The check code shows here once \(person.profile.name) has your invite.")
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
+            .listRowBackground(CardBackground())
+        } else {
             Section {
                 Group {
                     switch check {
@@ -45,7 +51,7 @@ struct PairingCheckSection: View {
                 Text("Check Code")
             } footer: {
                 if case .code = check {
-                    Text("Compare this with the code on \(person.profile.name)'s phone, in person or on a call. If they match, nobody swapped your codes on the way.")
+                    Text("Compare this with the code on \(person.profile.name)'s phone, in person or on a call. If they match, nobody swapped your invites on the way.")
                 }
             }
             .listRowBackground(CardBackground())
@@ -117,32 +123,5 @@ private struct PairingCheckGrid: View {
         #else
             Text(verbatim: groups.joined(separator: ", ")).speechSpellsOutCharacters()
         #endif
-    }
-}
-
-/// Settings ▸ People ▸ someone: who they are and the check code for the
-/// pairing, to compare again at any time.
-struct PairedPersonView: View {
-    let person: PiruPerson
-
-    var body: some View {
-        List {
-            Section {
-                VStack(spacing: Spacing.md) {
-                    ProfileAvatarView(person.profile, diameter: 64)
-                    Text(verbatim: person.profile.name)
-                        .font(.title3.weight(.semibold))
-                    Text("Paired \(person.pairedAt.formatted(date: .abbreviated, time: .omitted))")
-                        .captionSecondary()
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Spacing.md)
-            }
-            .listRowBackground(Color.clear)
-            PairingCheckSection(person: person)
-        }
-        .themedPage()
-        .navigationTitle(Text(verbatim: person.profile.name))
-        .inlineNavigationTitle()
     }
 }

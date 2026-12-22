@@ -9,6 +9,13 @@ nonisolated enum TimelineZoom {
     /// Pinch-to-zoom bounds; the top preset sits at the ceiling.
     static let range: ClosedRange<Double> = 0.5 ... 5.0
 
+    /// `factor` held to ``range``, for a pinch and for laying the strip out.
+    /// The stored factor is a default a restored backup can set to anything,
+    /// and the strip's height and its tile count grow with it.
+    static func clamped(_ factor: Double) -> Double {
+        factor.isFinite ? min(max(factor, range.lowerBound), range.upperBound) : 1
+    }
+
     static func label(_ value: Double) -> String {
         "\(value.formatted(.number.precision(.fractionLength(0 ... 1))))×"
     }

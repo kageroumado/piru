@@ -45,7 +45,7 @@ struct AddSessionNoteIntent: AppIntent {
     // state; the framework hops here for an async witness.
     @MainActor
     func perform() async throws -> some IntentResult {
-        try Self.open(kind, navigator: .shared, lock: .shared) { DoseIntentLogger.modelContainer }
+        try Self.open(kind, navigator: .shared, lock: .shared) { DoseIntentLogger.ownJournal() }
         return .result()
     }
 

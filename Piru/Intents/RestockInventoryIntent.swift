@@ -37,7 +37,7 @@ struct RestockInventoryIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<[InventoryItemEntity]> & ProvidesDialog {
         await SubstanceStore.shared.ensureAllLoaded()
-        guard let container = DoseIntentLogger.modelContainer else { throw DoseIntentLogger.Failure.storeUnavailable }
+        guard let container = DoseIntentLogger.ownJournal() else { throw DoseIntentLogger.Failure.storeUnavailable }
         let report = try InventoryRestocker.restock(
             ids: items.map(\.id), amount: amount, marksFull: marksFull, in: container.mainContext,
         )
@@ -73,7 +73,7 @@ struct RestockAllInventoryIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<[InventoryItemEntity]> & ProvidesDialog {
         await SubstanceStore.shared.ensureAllLoaded()
-        guard let container = DoseIntentLogger.modelContainer else { throw DoseIntentLogger.Failure.storeUnavailable }
+        guard let container = DoseIntentLogger.ownJournal() else { throw DoseIntentLogger.Failure.storeUnavailable }
         let report = try InventoryRestocker.restockAll(marksFull: marksFull, in: container.mainContext)
         return .result(
             value: report.restocked.map { InventoryItemEntity($0) },

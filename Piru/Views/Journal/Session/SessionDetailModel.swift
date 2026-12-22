@@ -30,18 +30,33 @@ final class SessionDetailModel {
     /// read, empty when the session is not shared.
     var sharedParticipants: [SharedParticipant]?
 
+    /// The same people as the session graph draws them when it shows
+    /// everyone: built once per read, not per body pass.
+    var sharedTimeline: [SharedTimelinePerson] = []
+
     /// Read the shared experience's other people, then again after every
     /// dose-log commit for as long as the screen is open.
     func followSharedExperience(_ experienceID: UUID?) async {
         guard let experienceID else {
-            sharedParticipants = []
+            setParticipants([])
             return
         }
         let changes = DoseLogService.shared.changeStream()
-        sharedParticipants = await SharedExperienceStore.shared.participants(for: experienceID)
+        await setParticipants(SharedExperienceStore.shared.participants(for: experienceID))
         for await _ in changes {
-            sharedParticipants = await SharedExperienceStore.shared.participants(for: experienceID)
+            await setParticipants(SharedExperienceStore.shared.participants(for: experienceID))
         }
+    }
+
+    private func setParticipants(_ participants: [SharedParticipant]) {
+        sharedParticipants = participants
+        let timeline = participants.compactMap { participant -> SharedTimelinePerson? in
+            guard let profile = ProfileDirectory.shared.profile(id: participant.id),
+                  !participant.personStates.isEmpty || !participant.personMarkers.isEmpty
+            else { return nil }
+            return SharedTimelineMix.person(from: participant, name: profile.name, color: profile.color)
+        }
+        if timeline != sharedTimeline { sharedTimeline = timeline }
     }
 
     func loadColorMap(colors: [SubstanceColor]) {
@@ -52,11 +67,14 @@ final class SessionDetailModel {
     /// Fetch Health vitals for this session and derive the chart overlay, the
     /// per-dose row chips, and the summary — or clear them when disabled. Attempts
     /// the read unconditionally (iOS never reports read access); an empty result
-    /// simply leaves everything nil, so nothing about vitals shows.
-    func loadVitals(session: Session, entries: [DoseEntry], windowEnd: Date, showSessionVitals: Bool) async {
+    /// simply leaves everything nil, so nothing about vitals shows. Without `readsHealth` (a
+    /// linked profile's session, the sharer's) everything clears.
+    func loadVitals(session: Session, entries: [DoseEntry], windowEnd: Date, showSessionVitals: Bool, readsHealth: Bool) async {
         let start = session.startDate.addingTimeInterval(-VitalsAnalysis.baselineLookback)
         let end = windowEnd
-        let fetched = await fetchVitals(session: session, entries: entries, from: start, to: end, showSessionVitals: showSessionVitals)
+        let fetched = readsHealth
+            ? await fetchVitals(session: session, entries: entries, from: start, to: end, showSessionVitals: showSessionVitals)
+            : .empty
         guard !Task.isCancelled else { return }
 
         sessionVitals = fetched.isEmpty ? nil : fetched
@@ -103,29 +121,45 @@ final class SessionDetailModel {
         return await HealthKitVitals.shared.vitals(from: start, to: end)
     }
 
-    /// Resolve + simulate the session off the main actor, memoized. Runs on any
-    /// change to the dose signature.
+    /// Resolve + simulate the session off the main actor, memoized. Connects `ToleranceStore`
+    /// slow layers (`sAdaptive + sDeep`, never `sAcute`) and builds a `SleepHorizon.Profile`
+    /// anchored to `startDate`.
     func computeMechanistic(
         supported: Bool,
         doses: [MechanisticSessionModel.DoseInput],
         pharmacology: [String: PharmacologyParameters],
+        startDate: Date,
         signature: Int,
     ) async {
         guard supported else {
             mechanisticResult = nil
             return
         }
-        if let cached = MechanisticModelCache.shared.cached(signature) {
+        let tolerance = MechanisticSessionModel.toleranceInput(from: ToleranceStore.shared.states)
+        let sleepProfile = SleepHorizon.Profile(sessionStart: startDate)
+        var hasher = Hasher()
+        hasher.combine(signature)
+        hasher.combine(tolerance)
+        hasher.combine(sleepProfile)
+        let cacheKey = hasher.finalize()
+
+        if let cached = MechanisticModelCache.shared.cached(cacheKey) {
             mechanisticResult = cached
             return
         }
         let last = doses.map(\.hours).max() ?? 0
-        let tMax = min(48, max(12, last + 12))
-        let result = await Task.detached { MechanisticSessionModel.compute(doses: doses, pharmacology: pharmacology, tMax: tMax) }.value
-        // `.task(id:)` cancels this on a signature change — don't let a stale
-        // simulation land after the newer task has already assigned its result.
+        let tMax = min(48, max(16, last + 16))
+        let result = await Task.detached {
+            MechanisticSessionModel.compute(
+                doses: doses,
+                pharmacology: pharmacology,
+                tMax: tMax,
+                tolerance: tolerance,
+                sleepProfile: sleepProfile,
+            )
+        }.value
         guard !Task.isCancelled else { return }
-        if let result { MechanisticModelCache.shared.insert(signature, result) }
+        if let result { MechanisticModelCache.shared.insert(cacheKey, result) }
         mechanisticResult = result
     }
 }

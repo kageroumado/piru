@@ -448,7 +448,7 @@ struct TimelineStripBuilder {
         // (unless compression is off) and every curve's active span left at
         // the uniform scale. Every slice boundary, group anchor, curve edge,
         // and "now" is a breakpoint.
-        let ppm = TimelineDayLayout.basePointsPerMinute * CGFloat(zoom)
+        let ppm = TimelineDayLayout.basePointsPerMinute * CGFloat(TimelineZoom.clamped(zoom))
         map = TimelineTimeMap(
             start: globalStart,
             end: globalEnd,

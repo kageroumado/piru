@@ -76,6 +76,7 @@ enum ExportedSettings {
         .init(key: "stackRedoses", domain: .appGroup, kind: .bool),
         .init(key: "showSessionVitals", domain: .appGroup, kind: .bool),
         .init(key: CheckInScheduler.everySessionKey, domain: .appGroup, kind: .bool),
+        .init(key: FriendCheckInScheduler.enabledKey, domain: .appGroup, kind: .bool),
         .init(key: "timelineZoom", domain: .appGroup, kind: .double),
         .init(key: "timelineCompression", domain: .appGroup, kind: .bool),
         .init(key: "timelinePKCurves", domain: .appGroup, kind: .bool),
@@ -90,12 +91,14 @@ enum ExportedSettings {
         .init(key: LaneModeDefaults.enabledKey, domain: .appGroup, kind: .bool),
         .init(key: LaneModeDefaults.thresholdKey, domain: .appGroup, kind: .int),
         .init(key: SessionGraphDefaults.enlargedKey, domain: .appGroup, kind: .bool),
+        .init(key: SessionGraphDefaults.everyoneKey, domain: .appGroup, kind: .bool),
         .init(key: DoseTimeDefaults.choicesKey, domain: .appGroup, kind: .string),
         .init(key: SearchHistoryStore.storageKey, domain: .appGroup, kind: .data, perProfile: true),
     ]
 
     static let standard: [ExportedSetting] = [
         .init(key: SkinGridLayout.storageKey, domain: .standard, kind: .string),
+        .init(key: TogetherQuestion.enabledKey, domain: .standard, kind: .bool),
         .init(key: "injLevelsPersonalMultiplier", domain: .standard, kind: .double),
         .init(key: "injLevelsAutoCalibrate", domain: .standard, kind: .bool),
         .init(key: "injLevelsFitRates", domain: .standard, kind: .bool),
@@ -118,8 +121,16 @@ enum ExportedSettings {
         .init(key: "inventory.categoryOrder", domain: .standard, kind: .strings),
         .init(key: "usageSection.coUse", domain: .standard, kind: .bool),
         .init(key: "usageSection.doseLevels", domain: .standard, kind: .bool),
-        .init(key: "usageSection.regularity", domain: .standard, kind: .bool),
         .init(key: "usageSection.routes", domain: .standard, kind: .bool),
+        .init(key: "usageSection.hourRows", domain: .standard, kind: .bool),
+        .init(key: "usageSection.runs", domain: .standard, kind: .bool),
+        .init(key: "usageSection.dayStack", domain: .standard, kind: .bool),
+        .init(key: "usageSection.tags", domain: .standard, kind: .bool),
+        .init(key: "usageSection.meals", domain: .standard, kind: .bool),
+        .init(key: "usageSection.places", domain: .standard, kind: .bool),
+        .init(key: "usageSection.sites", domain: .standard, kind: .bool),
+        .init(key: UsageLayoutStore.orderKey, domain: .standard, kind: .strings),
+        .init(key: UsageLayoutStore.hiddenKey, domain: .standard, kind: .strings),
         .init(key: ArcadeCabinet.bestKey, domain: .standard, kind: .int),
     ]
 }
@@ -320,6 +331,30 @@ extension DataExportImport {
                 PiruSourcePreferenceData(slug: $0.slug, priority: $0.priority, enabled: $0.enabled)
             },
         )
+    }
+
+    /// The source priority a Piru file carries at its top level, where an
+    /// import reads app preferences from; empty for any other file and for one
+    /// without the table.
+    nonisolated static func sourcePreferences(in data: Data) -> [SubstanceStore.SourcePreference] {
+        guard case .piruNative = try? classify(data) else { return [] }
+        let table = (try? JSONDecoder().decode(PiruFile.self, from: data))?.settings?.sourcePreferences ?? []
+        return table.map { SubstanceStore.SourcePreference(slug: $0.slug, priority: $0.priority, enabled: $0.enabled) }
+    }
+
+    /// Whether importing `table` could leave `sources` different. A merge takes
+    /// it only over an untouched table and a replace over any table
+    /// (``applySettings(_:mode:to:)``), so `mayReplace` counts a file the
+    /// Merge or Replace question will be asked about. Each source the file
+    /// does not name keeps its own rank and state
+    /// (``SubstanceStore/restoreSourcePreferences(_:)``).
+    static func sourcePriority(
+        of sources: SubstanceStore = .shared, changedBy table: [SubstanceStore.SourcePreference], mayReplace: Bool = false,
+    ) -> Bool {
+        guard mayReplace || sources.sourcePreferencesAreDefault() else { return false }
+        let current = sources.sourcePreferences()
+        let named = Dictionary(table.map { ($0.slug, $0) }, uniquingKeysWith: { _, last in last })
+        return current.map { named[$0.slug] ?? $0 } != current
     }
 
     /// Applies an exported settings section. A replace restores every listed

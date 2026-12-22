@@ -735,16 +735,20 @@ enum InteractionChecker {
 
     /// Memoized drug-class lookups, keyed by the lowercased typed name. Filled on
     /// first lookup via ``SubstanceLibrary``, which applies the user's relabels and
-    /// custom substances, so ``CustomSubstanceStore`` clears it on every reload
-    /// through ``invalidateClassCache()``. `OSAllocatedUnfairLock` owns the dictionary,
-    /// so it can only be touched inside `withLock` — safe from the parallel
-    /// contexts this `nonisolated` static is called from (notably Swift Testing's
-    /// concurrent tasks, where an unsynchronized static `Dictionary` mutation
-    /// crashes with a spurious "index out of range").
+    /// custom substances and resolves the category by source priority, so
+    /// ``CustomSubstanceStore`` clears it on every reload and ``SubstanceStore``
+    /// on every change of source order, through ``invalidateClassCache()``.
+    /// `OSAllocatedUnfairLock` owns the dictionary, so it can only be touched
+    /// inside `withLock` — safe from the parallel contexts this `nonisolated`
+    /// static is called from (notably Swift Testing's concurrent tasks, where an
+    /// unsynchronized static `Dictionary` mutation crashes with a spurious
+    /// "index out of range").
     private static let drugClassCache = OSAllocatedUnfairLock<[String: [DrugClass]]>(initialState: [:])
 
     /// Drop every memoized class. Called whenever the custom-substance overlay
-    /// changes, since a relabel or custom entry can change what a name resolves to.
+    /// changes, since a relabel or custom entry can change what a name resolves to,
+    /// and whenever the source order does, since it can change the category a
+    /// class falls back to.
     static func invalidateClassCache() {
         drugClassCache.withLock { $0.removeAll() }
     }

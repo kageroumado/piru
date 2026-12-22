@@ -19,6 +19,9 @@ import SwiftData
 final class RoutineOccurrence {
     /// The owning routine, string-joined like `DailyDoseItem.category`.
     var routineName: String = ""
+    /// Which life of this record's key it is, counted by sync: it rises when the record is made again
+    /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).
+    var syncGeneration: Int = 0
     /// The item's substance name at materialization time.
     var substance: String = ""
     /// The item's PSID identity, when resolved — the preferred join key, so a

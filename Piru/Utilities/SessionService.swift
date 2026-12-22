@@ -70,7 +70,10 @@ enum SessionService {
             sortBy: [SortDescriptor(\.startDate, order: .reverse)],
         )
         descriptor.relationshipKeyPathsForPrefetching = [\.doses]
-        let sessions = (try? context.fetch(descriptor)) ?? []
+        // In a linked journal a dose joins only a session of the owner's own: joining the
+        // sharer's would rewrite its bounds, a change their devices refuse.
+        let editor = JournalEditor.of()
+        let sessions = ((try? context.fetch(descriptor)) ?? []).filter { editor.canEdit($0.id) }
 
         // Each session's doses (minus the entry being (re)assigned) and time
         // span, computed once in a single unsorted pass — min/max need no sort —
@@ -192,9 +195,11 @@ enum SessionService {
     /// Move the source session's doses and notes to the target, then delete
     /// the source. The user's explicit say-so, so no
     /// heuristic re-evaluation beyond ``canMerge(_:_:)``, which the caller checks
-    /// before offering it. No-op if they're the same session.
+    /// before offering it. No-op if they're the same session, or when either
+    /// holds a row this device may not change (``JournalEditor``).
     static func merge(_ source: Session, into target: Session, in context: ModelContext) {
-        guard source.persistentModelID != target.persistentModelID else { return }
+        guard source.persistentModelID != target.persistentModelID, source.isEditableThroughout,
+              target.isEditableThroughout else { return }
         for dose in source.orderedDoses {
             dose.session = target
         }
@@ -211,39 +216,81 @@ enum SessionService {
             }
             note.session = target
         }
+        // The merged session is shared with the people the target was: taking the source's
+        // audience too would show them the target's entries, which nobody chose to share.
+        // The merged session keeps asking when either half did: the target's schedule, else the source's.
+        if target.checkInIntervalMinutes == nil, source.checkInIntervalMinutes != nil {
+            target.checkInIntervalMinutes = source.checkInIntervalMinutes
+            target.checkInOffsetMinutes = source.checkInOffsetMinutes
+            target.checkInFollowsDoses = source.checkInFollowsDoses
+        }
+        endCheckIns(of: source)
         context.delete(source)
         target.refreshDoseBounds()
+        if target.checkInIntervalMinutes != nil {
+            CheckInScheduler.sync(session: target)
+        }
         DoseLogService.shared.changed()
     }
 
     /// Split `session` so that `pivot` and every later dose move into a new
     /// session, returned. No-op (returns `nil`) if `pivot` is the first dose —
-    /// there'd be nothing left in the original.
+    /// there'd be nothing left in the original, or when the session holds a
+    /// row this device may not change (``JournalEditor``).
     @discardableResult
     static func split(_ session: Session, at pivot: DoseEntry, in context: ModelContext) -> Session? {
+        guard session.isEditableThroughout else { return nil }
         let doses = session.orderedDoses
         guard let index = doses.firstIndex(where: { $0 === pivot }), index > 0 else { return nil }
         let moving = Array(doses[index...])
-        let newSession = Session(startDate: pivot.timestamp)
+        let newSession = Session(id: JournalEditor.of().newID(), startDate: pivot.timestamp)
         context.insert(newSession)
         for dose in moving {
             dose.session = newSession
         }
+        // Both halves were spent with the same people: the later half, often the live one, stays
+        // shared with them, in a shared experience of its own for its graph to find theirs by.
+        let people = session.audiencePeople
+        for person in people {
+            newSession.addToAudience(person)
+        }
+        if !people.isEmpty {
+            newSession.sharedExperienceID = UUID()
+            TogetherQuestion.carryAnswers(from: session.id, to: newSession.id)
+        }
         session.refreshDoseBounds()
         newSession.refreshDoseBounds()
+        if !people.isEmpty {
+            // The shared index reads committed rows: saved before it re-reads, or it caches the
+            // new half without its people until the next change.
+            try? context.save()
+            SharedExperienceStore.shared.invalidate()
+        }
         DoseLogService.shared.changed()
         return newSession
     }
 
+    /// Stop a session's check-ins and remove the ones pending. For a session that is about to
+    /// be deleted or holds no dose: nothing in the journal shows it, so its prompts could be
+    /// turned off from nowhere but Settings.
+    static func endCheckIns(of session: Session) {
+        guard session.checkInIntervalMinutes != nil else { return }
+        session.checkInIntervalMinutes = nil
+        CheckInScheduler.sync(session: session)
+    }
+
     /// Move a single `dose` to `target`. The source session is deleted if it
-    /// becomes empty, otherwise its `startDate` is refreshed.
+    /// becomes empty, otherwise its `startDate` is refreshed. No-op unless this
+    /// device may change the dose and both sessions (``JournalEditor``).
     static func move(_ dose: DoseEntry, to target: Session, in context: ModelContext) {
         let source = dose.session
-        guard source?.persistentModelID != target.persistentModelID else { return }
+        guard source?.persistentModelID != target.persistentModelID, dose.isEditableHere, target.isEditableHere,
+              source?.isEditableHere ?? true else { return }
         dose.session = target
         target.refreshDoseBounds()
         if let source {
             if (source.doses ?? []).isEmpty {
+                endCheckIns(of: source)
                 context.delete(source)
             } else {
                 source.refreshDoseBounds()
@@ -258,7 +305,7 @@ enum SessionService {
     static func setTitle(_ title: String, for session: Session) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let value = trimmed.isEmpty ? nil : trimmed
-        guard session.title != value else { return }
+        guard session.title != value, session.isEditableHere else { return }
         session.title = value
         DoseLogService.shared.changed()
     }

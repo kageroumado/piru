@@ -625,7 +625,9 @@ struct DoseSnapshot {
         }
 
         private func startActivity(state: PiruActivityAttributes.ContentState) {
-            guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+            // The Lock Screen shows the owner's journal: a linked profile on
+            // screen is the sharer's mirror, and starts none.
+            guard ActivityAuthorizationInfo().areActivitiesEnabled, ProfileScope.linkedProfile == nil else { return }
 
             let attributes = PiruActivityAttributes()
             let content = ActivityContent(state: state, staleDate: Self.staleDate(for: state))

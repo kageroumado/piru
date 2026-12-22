@@ -35,7 +35,7 @@ nonisolated struct QRCodeTests {
         return detector?.features(in: CIImage(cgImage: image)).compactMap { ($0 as? CIQRCodeFeature)?.messageString }.first
     }
 
-    /// Core Image's code for `text` at level M, as PairingView makes it on iOS: one pixel a module.
+    /// Core Image's code for `text` at level M, as the invite's QR code is made on iOS: one pixel a module.
     static func coreImageModules(_ text: String) -> (size: Int, dark: (Int, Int) -> Bool) {
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(text.utf8)

@@ -79,7 +79,13 @@ struct StagedDose: Identifiable, Equatable {
     /// kept (toggling back restores them) but the row reads `?`, no level or
     /// breakdown is shown, and the dose commits as ``DoseEntry/isUnknownDose``
     /// with `amount = 0`.
-    var isUnknownAmount = false
+    var isUnknownAmount = false {
+        didSet { if !isUnknownAmount { relativeAmount = nil } }
+    }
+    /// How much an unmeasured dose was next to the person's usual, set by the
+    /// editor's level dial and carried onto the committed entry
+    /// (``DoseEntry/relativeAmount``). Cleared the moment the row gets a number.
+    var relativeAmount: RelativeAmount?
     /// The amount is the user's estimate, set by the editor's Approximate pill
     /// and carried onto the committed entry (``DoseEntry/isApproximate``).
     var isApproximate = false
@@ -158,10 +164,11 @@ struct StagedDose: Identifiable, Equatable {
         components.reduce(0) { $0 + $1.amount * Double($1.count) }
     }
 
-    /// The amount as the tray row prints it: "? mg" for an unknown amount,
-    /// "10 ± 1 mg" or "~10 mg" for an estimate, else the bare figure.
+    /// The amount as the tray row prints it: "Usual vape" for a level, "? mg"
+    /// for an unknown amount, "10 ± 1 mg" or "~10 mg" for an estimate, else the
+    /// bare figure.
     var amountLabel: String {
-        if isUnknownAmount { return "? \(unit)" }
+        if isUnknownAmount { return relativeAmount?.text(unit: unit) ?? "? \(unit)" }
         return DoseReadout.text(
             amount: totalAmount, unit: unit.unitDisplay(for: totalAmount),
             isApproximate: isApproximate, deviation: isApproximate ? amountDeviation : nil,
@@ -173,6 +180,40 @@ struct StagedDose: Identifiable, Equatable {
     var amount: Double {
         get { totalAmount }
         set { components = [Component(amount: newValue)] }
+    }
+
+    /// The everyday form this dose is measured in, `nil` for a weighed one.
+    var everydayForm: EverydayForm? {
+        EverydayForm(unit: unit)
+    }
+
+    /// Measure this dose as `form`: one piece, or the usual amount of a form
+    /// taken by level. A weighed amount is dropped, since 20 mg says nothing
+    /// about how many cigarettes.
+    mutating func measure(as form: EverydayForm) {
+        guard unit != form.unit else { return }
+        unit = form.unit
+        isApproximate = false
+        amountDeviation = nil
+        switch form.measure {
+        case .count:
+            amount = 1
+            isUnknownAmount = false
+        case .level:
+            amount = 0
+            isUnknownAmount = true
+            relativeAmount = .usual
+        }
+    }
+
+    /// Go back to weighing the dose in `unit`: a piece count or a level has no
+    /// equivalent in it, so the amount starts empty.
+    mutating func measure(inMass unit: String) {
+        let leavesForm = everydayForm != nil
+        self.unit = unit
+        guard leavesForm else { return }
+        amount = 0
+        isUnknownAmount = false
     }
 
     /// "2 × 150" / "150 + 182" — shown wherever the merged total alone would

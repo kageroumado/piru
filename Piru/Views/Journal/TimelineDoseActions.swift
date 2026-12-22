@@ -14,24 +14,31 @@ struct TimelineDoseMenu: View {
     @Environment(\.opensRecordsBesideList) private var opensRecordsBesideList
     @Environment(\.modelContext) private var modelContext
     @Environment(\.sessionEditingService) private var editing
+    @Environment(\.profileDirectory) private var directory
 
     var body: some View {
-        Button {
-            editing.pendingEditEntryID = item.id
-            navigator.openRecord(.entry(timestamp: item.timestamp, id: item.id), besideList: opensRecordsBesideList)
-        } label: {
-            Label("Edit", systemImage: "pencil")
+        // A sharer's dose in a linked profile offers no edit (``JournalEditor``).
+        let editable = directory.canEditShown(item.id)
+        if editable {
+            Button {
+                editing.pendingEditEntryID = item.id
+                navigator.openRecord(.entry(timestamp: item.timestamp, id: item.id), besideList: opensRecordsBesideList)
+            } label: {
+                Label("Edit", systemImage: "pencil")
+            }
         }
         Button {
             navigator.openRecord(.substance(name: item.substance), besideList: opensRecordsBesideList)
         } label: {
             Label("Substance Info", systemImage: "info.circle")
         }
-        Divider()
-        Button(role: .destructive) {
-            TimelineDoseDeletion.delete(item, in: modelContext, editing: editing)
-        } label: {
-            Label("Delete", systemImage: "trash")
+        if editable {
+            Divider()
+            Button(role: .destructive) {
+                TimelineDoseDeletion.delete(item, in: modelContext, editing: editing)
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
         }
     }
 }
@@ -47,7 +54,8 @@ enum TimelineDoseDeletion {
 }
 
 extension View {
-    /// On iOS, swipe-left-to-delete on a timeline dose bubble.
+    /// On iOS, swipe-left-to-delete on a timeline dose bubble this device may
+    /// change (``JournalEditor``).
     @ViewBuilder
     func timelineDoseSwipe(_ item: TimelineDayLayout.CardItem, bubbleWidth: CGFloat) -> some View {
         #if os(iOS)
@@ -65,11 +73,16 @@ extension View {
 
         @Environment(\.modelContext) private var modelContext
         @Environment(\.sessionEditingService) private var editing
+        @Environment(\.profileDirectory) private var directory
 
         func body(content: Content) -> some View {
-            content.modifier(TimelineBubbleSwipe(width: bubbleWidth) {
-                TimelineDoseDeletion.delete(item, in: modelContext, editing: editing)
-            })
+            if directory.canEditShown(item.id) {
+                content.modifier(TimelineBubbleSwipe(width: bubbleWidth) {
+                    TimelineDoseDeletion.delete(item, in: modelContext, editing: editing)
+                })
+            } else {
+                content
+            }
         }
     }
 #endif

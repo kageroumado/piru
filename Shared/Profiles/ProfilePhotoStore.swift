@@ -37,10 +37,12 @@ nonisolated enum ProfilePhotoStore {
         try data.write(to: url(named: name, in: container), options: .atomic)
     }
 
-    /// Removes every photo no profile names: the one a profile replaced, a
-    /// deleted profile's, and one picked in an editor that was cancelled.
-    static func sweep(keeping profiles: [PiruProfile], in container: URL = ProfileRegistry.containerURL) {
-        let kept = Set(profiles.compactMap(\.avatar.photo))
+    /// Removes every photo that no profile names and `names` leaves out: the one a profile
+    /// replaced, a deleted profile's, and one picked in an editor that was cancelled.
+    static func sweep(
+        keeping profiles: [PiruProfile], and names: Set<String> = [], in container: URL = ProfileRegistry.containerURL,
+    ) {
+        let kept = names.union(profiles.compactMap(\.avatar.photo))
         let files = (try? FileManager.default.contentsOfDirectory(atPath: folder(in: container).path)) ?? []
         for file in files where !kept.contains(file) {
             try? FileManager.default.removeItem(at: url(named: file, in: container))

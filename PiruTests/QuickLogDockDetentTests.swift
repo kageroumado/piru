@@ -89,4 +89,63 @@ struct QuickLogDockDetentTests {
         )
         #expect(selection == current)
     }
+
+    /// Collapsing the last open editor at medium or large settles back down to
+    /// compact so the dock doesn't strand empty space below the collapsed card.
+    @Test(arguments: [PresentationDetent.medium, .large])
+    func `collapsing the last open editor settles to compact`(current: PresentationDetent) {
+        let selection = DockDetentPolicy.stagedSelection(
+            current: current, wasCompact: false, compact: compact, hasExpandedRows: false,
+            settleWhenCollapsed: true,
+        )
+        #expect(selection == compact)
+    }
+
+    /// Deleting the last staged dose at medium or large collapses to the bare
+    /// search pill rather than stranding the user in full-screen browse.
+    @Test(arguments: [PresentationDetent.medium, .large])
+    func `emptying the tray collapses to peek outside search`(current: PresentationDetent) {
+        let selection = DockDetentPolicy.emptySelection(
+            current: current, searchActive: false, collapseToPeek: true,
+        )
+        #expect(selection == peek)
+    }
+
+    /// An active search stays at large even when the tray empties.
+    @Test
+    func `emptying the tray during search stays at large`() {
+        let selection = DockDetentPolicy.emptySelection(
+            current: .large, searchActive: true, collapseToPeek: true,
+        )
+        #expect(selection == .large)
+    }
+
+    // MARK: Overflow under the commit bar
+
+    /// The bare search pill already overflows its region, so an editor opening
+    /// over it is the only thing that changes: the overflow has to count then,
+    /// or the dock never grows and the bar covers the editor's last rows.
+    @Test
+    func `overflow seen before an editor opens counts once it opens`() {
+        let geometry = DockSheetGeometry()
+        geometry.setRegionOverflows(true)
+        #expect(!geometry.contentOverflows)
+
+        geometry.setHasOpenEditor(true)
+        #expect(geometry.contentOverflows)
+
+        geometry.setHasOpenEditor(false)
+        #expect(!geometry.contentOverflows)
+    }
+
+    @Test
+    func `an editor that fits does not overflow`() {
+        let geometry = DockSheetGeometry()
+        geometry.setHasOpenEditor(true)
+        #expect(!geometry.contentOverflows)
+
+        geometry.setRegionOverflows(true)
+        geometry.setRegionOverflows(false)
+        #expect(!geometry.contentOverflows)
+    }
 }

@@ -21,6 +21,9 @@ final class LaunchPick {
     static let shared = LaunchPick()
 
     private(set) var isTaken = false
+    /// Whether the launch task has run to its end, whatever it raised. Until
+    /// then the first activation is the launch's to handle.
+    var launchTurnEnded = false
     /// Whether this launch raised something, so the rating prompt stays off a launch that already asked.
     var raisedSheet = false
 
@@ -36,7 +39,9 @@ final class LaunchPick {
 /// Candidates are tried in priority order — an update notice, the Skins picker,
 /// then the Discord invite — and at most one is shown per launch, so they never
 /// stack or race each other's presentation. Nothing shows until onboarding is
-/// done.
+/// done. A notice that repeats daily also rises when the app comes back to the
+/// front on a day it has not been shown, since an app left running may not be
+/// launched again for days.
 ///
 /// The Skins picker and the Discord invite each show a single time, never in
 /// the first sessions and only to someone with a dose logged. The picker comes
@@ -49,6 +54,7 @@ struct LaunchSheetModifier: ViewModifier {
     @AppStorage("appLaunchCount") private var appLaunchCount = 0
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.scenePhase) private var scenePhase
     @State private var sheet: LaunchSheet?
     /// Set by a notice that hands over to the Skins picker, which can only
     /// rise once this sheet is gone.
@@ -72,6 +78,16 @@ struct LaunchSheetModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .task(id: scenePhase) {
+                // The launch's own pick covers the first activation.
+                guard scenePhase == .active, LaunchPick.shared.launchTurnEnded, hasCompletedOnboarding else { return }
+                try? await Task.sleep(for: Self.settleDelay)
+                await SkinShop.shared.handoverResolved()
+                guard !Task.isCancelled, sheet == nil, navigator.sheetStack.isEmpty else { return }
+                if let notice = UpdateNotice.nextDaily(in: modelContext) {
+                    sheet = .updateNotice(notice)
+                }
+            }
             .sheet(item: $sheet, onDismiss: openSkinsIfAsked) { sheet in
                 switch sheet {
                 case let .updateNotice(notice): UpdateNoticeView(notice: notice, openSkins: handOverToSkins)
@@ -79,6 +95,7 @@ struct LaunchSheetModifier: ViewModifier {
                 }
             }
             .task {
+                defer { LaunchPick.shared.launchTurnEnded = true }
                 InstallRecord.recordIfNeeded(hasCompletedOnboarding: hasCompletedOnboarding)
                 guard hasCompletedOnboarding else { return }
                 try? await Task.sleep(for: Self.settleDelay)

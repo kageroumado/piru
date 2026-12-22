@@ -122,7 +122,7 @@ struct TripReport {
                 energy: note.energy,
                 social: note.social,
                 worked: note.worked,
-                heartRate: note.heartRate.map { Int($0.rounded()) },
+                heartRate: note.heartRate.map(\.roundedForDisplay),
                 descriptors: note.descriptors.compactMap { id in
                     ontology.concept(id: id).map { Descriptor(id: id, name: $0.name, domain: $0.domain) }
                 },
@@ -230,7 +230,7 @@ struct TripReport {
         let structure = structureLine(
             shulgin: note.shulgin, mood: note.mood, energy: note.energy,
             social: note.social, worked: note.worked,
-            heartRate: note.heartRate.map { Int($0.rounded()) },
+            heartRate: note.heartRate.map(\.roundedForDisplay),
         )
         if !structure.isEmpty { pieces.append("[\(structure)]") }
         let descriptors = note.descriptors.compactMap(ontology.name(for:))

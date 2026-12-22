@@ -193,10 +193,12 @@ def p3_to_srgb(components: str) -> tuple[int, int, int, int]:
 def stage_launcher_icon(tree: Path):
     """The Android launcher icon from the iOS icon's Icon Composer layers (Piru/Piru.icon),
     as adaptive layers: the icon.json gradient is the background, and the artwork layers
-    composited in icon.json order are the foreground, scaled so the pill stays inside the
-    72 dp every launcher mask shows. The rendered iOS icon cannot serve: its squircle rim
-    shows as a ring inside a round mask. No monochrome layer: without one Android shows the
-    icon itself. Needs rsvg-convert (librsvg)."""
+    composited in icon.json order are the foreground, scaled so the pill stands 54 dp tall,
+    inside the 66 dp no launcher mask cuts. The rendered iOS icon cannot serve: its squircle
+    rim shows as a ring inside a round mask. The drop shadow goes in the legacy bitmap alone.
+    The monochrome layer is the template's drawable/ic_launcher_monochrome: a launcher with
+    themed icons on tints an icon that lacks one into a pale blur of the color artwork.
+    Needs rsvg-convert (librsvg)."""
     from PIL import Image
 
     bundle = REPO / "Piru/Piru.icon"
@@ -214,6 +216,7 @@ def stage_launcher_icon(tree: Path):
         return image
 
     artwork = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+    adaptive = artwork
     with tempfile.TemporaryDirectory() as scratch:
         for group in reversed(spec["groups"]):
             for layer in reversed(group["layers"]):
@@ -233,16 +236,19 @@ def stage_launcher_icon(tree: Path):
                 placed = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
                 placed.paste(image, ((1024 - size) // 2, (1024 - size) // 2))
                 artwork = Image.alpha_composite(artwork, placed)
+                if source.name != "shadow.png":
+                    adaptive = Image.alpha_composite(adaptive, placed)
 
     res = tree / "Android/app/src/main/res"
     for folder, scale in DENSITIES:
         out = res / f"mipmap-{folder}"
         out.mkdir(parents=True, exist_ok=True)
         canvas = round(108 * scale)
-        inner = round(88 * scale)
+        # The pill spans 810 units of the 1024-unit source. Center on whole pixels.
+        inner = 2 * round(54 * scale * 1024 / 810 / 2)
         foreground = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
         offset = (canvas - inner) // 2
-        foreground.paste(artwork.resize((inner, inner), Image.LANCZOS), (offset, offset))
+        foreground.paste(adaptive.resize((inner, inner), Image.LANCZOS), (offset, offset))
         foreground.save(out / "ic_launcher_foreground.png", optimize=True)
         gradient(canvas).save(out / "ic_launcher_background.png", optimize=True)
         legacy = round(48 * scale)
@@ -263,6 +269,7 @@ def stage_launcher_icon(tree: Path):
         '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
         '<background android:drawable="@mipmap/ic_launcher_background" />\n'
         '<foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
+        '<monochrome android:drawable="@drawable/ic_launcher_monochrome" />\n'
         "</adaptive-icon>\n"
     )
 

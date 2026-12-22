@@ -39,6 +39,15 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
     var components: [CombinationComponent]?
     var createdAt: Date
 
+    /// The longest half-life an entry may state, in minutes: a century, the
+    /// bound ``DurationRange/maximumMinutes`` puts on a phase. The half-life
+    /// formatters convert it to `Int`, and the elimination chart and the
+    /// projected clear date step out to a multiple of it.
+    static let maximumHalfLifeMinutes = DurationRange.maximumMinutes
+
+    /// Every entry the store hands out is built here (``CustomSubstanceRecord/asEntry``),
+    /// as is every entry a file carries, so this is where a half-life is held
+    /// to ``maximumHalfLifeMinutes``.
     init(
         id: UUID = UUID(),
         name: String,
@@ -62,7 +71,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         self.notes = notes
         self.doses = doses
         self.duration = duration
-        self.halfLifeMinutes = halfLifeMinutes
+        self.halfLifeMinutes = halfLifeMinutes.map { min($0, Self.maximumHalfLifeMinutes) }
         self.components = components
         self.createdAt = createdAt
     }
@@ -304,12 +313,26 @@ final class CustomSubstanceStore {
     /// widget display-name mirror — never as the substances' system of record.
     private let mirrorDefaults: UserDefaults
 
-    private init(mirrorDefaults: UserDefaults) {
+    /// Whether ``mirrorDefaults`` is the App Group the widgets, the Live
+    /// Activity and the watch read: the shared store's alone.
+    private let mirrorsToAppGroup: Bool
+
+    private init(mirrorDefaults: UserDefaults, mirrorsToAppGroup: Bool = false) {
         self.mirrorDefaults = mirrorDefaults
+        self.mirrorsToAppGroup = mirrorsToAppGroup
     }
 
     private convenience init() {
-        self.init(mirrorDefaults: UserDefaults(suiteName: Self.appGroupID) ?? .standard)
+        self.init(mirrorDefaults: UserDefaults(suiteName: Self.appGroupID) ?? .standard, mirrorsToAppGroup: true)
+    }
+
+    /// Whether this store may write its mirrors. The App Group belongs to the
+    /// owner's journal, which the widgets, the Live Activity and the watch
+    /// always read: while a linked profile shows (``ProfileScope/linkedProfile``)
+    /// the store holds the sharer's entries, and the App Group keeps the
+    /// owner's until the owner's journal is bound again and republishes them.
+    private var publishesMirror: Bool {
+        !mirrorsToAppGroup || ProfileScope.linkedProfile == nil
     }
 
     /// Bind to the app's shared container at launch (before any view reads
@@ -467,7 +490,9 @@ final class CustomSubstanceStore {
             }
         }
         productMedCache = (revision, map)
-        mirrorDefaults.set(MedSchedule.encodeProductMeds(map), forKey: MedSchedule.productMedMapKey)
+        if publishesMirror {
+            mirrorDefaults.set(MedSchedule.encodeProductMeds(map), forKey: MedSchedule.productMedMapKey)
+        }
         return map
     }
 
@@ -632,6 +657,7 @@ final class CustomSubstanceStore {
     /// Mirror the personal display names into a plain `[String: String]` map the
     /// widget/Live-Activity targets can read without the full model.
     private func writeMirror() {
+        guard publishesMirror else { return }
         let displayMap = Dictionary(
             all.compactMap { entry -> (String, String)? in
                 guard let dn = entry.displayName?.trimmingCharacters(in: .whitespaces), !dn.isEmpty else { return nil }
@@ -650,7 +676,8 @@ final class CustomSubstanceStore {
     /// is *kept* so the next launch retries — data is never lost to a half-done
     /// migration. Idempotent: a no-op once the blob is gone.
     private func migrateFromDefaultsIfNeeded() {
-        guard let context, let data = mirrorDefaults.data(forKey: Self.legacyStorageKey) else { return }
+        // The legacy blob is the owner's: it never moves into a linked profile's store.
+        guard publishesMirror, let context, let data = mirrorDefaults.data(forKey: Self.legacyStorageKey) else { return }
 
         guard let entries = try? JSONDecoder().decode([CustomSubstanceEntry].self, from: data),
               !entries.isEmpty

@@ -57,3 +57,11 @@ excluded:
   - .build
   - .claude
   - DerivedData
+
+custom_rules:
+  # A row's body runs for every row on every scroll frame that shows it.
+  journal_editor_in_journal_view:
+    included: "Piru/Views/Journal/.*\\.swift"
+    regex: "JournalEditor\\.of\\(|\\.isEditable(Here|Throughout)\\b"
+    message: "A journal view asks directory.canEditShown(_:), held in memory. JournalEditor.of() reads the profile registry's files on every call."
+    severity: error

@@ -81,7 +81,7 @@ struct PharmacologyCard: View {
 
     @ViewBuilder private var summaryText: some View {
         if !moa.summary.isEmpty {
-            Text(moa.summary)
+            Text(moa.displaySummary)
                 .font(summaryIsHeadline ? .subheadline.weight(.semibold) : .subheadline)
                 .foregroundStyle(summaryIsHeadline ? Color.primary : Theme.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
@@ -90,7 +90,7 @@ struct PharmacologyCard: View {
 
     @ViewBuilder private var descriptionText: some View {
         if !moa.description.isEmpty {
-            Text(moa.description)
+            Text(moa.displayDescription)
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)

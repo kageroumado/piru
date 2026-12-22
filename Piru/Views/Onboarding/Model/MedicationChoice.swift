@@ -1,0 +1,145 @@
+import Foundation
+
+/// A medication, supplement or hormone picked in the first run, by the name on
+/// its box where it has one.
+nonisolated struct MedicationChoice: Hashable, Identifiable {
+    /// The canonical catalog name.
+    let substance: String
+    var productName: String?
+    /// What the box holds, where the catalog doesn't list the brand under that
+    /// form: Seroplex is escitalopram, filed with citalopram.
+    var soldAs: String?
+    var saltForm: String?
+    var route = RouteOfAdministration.oral
+    /// The unit its amount is written in, `nil` for the catalog's.
+    var unit: String?
+    var rhythm = Rhythm.daily(minutes: Rhythm.morning)
+    /// A strength the scanner read off the box.
+    var scannedAmount: Double?
+
+    /// How it is usually taken, which the setup screen starts from.
+    enum Rhythm: Hashable {
+        case daily(minutes: Int)
+        case everyDays(Int)
+        case asNeeded
+
+        static let morning = 8 * 60
+        static let night = 22 * 60
+    }
+
+    var id: String {
+        [productName ?? substance, saltForm ?? "", route.rawValue].joined(separator: "|")
+    }
+
+    /// The single isomer it is, when it is one.
+    @MainActor var isomer: String? {
+        SubstanceLibrary.isomer(for: productName ?? substance) ?? soldAs.flatMap(SubstanceLibrary.isomer(for:))
+    }
+
+    /// What the app calls it: the box's name, else the catalog's title with an
+    /// ester folded in.
+    @MainActor var title: String {
+        DoseTitle.resolve(
+            substance: substance, productName: productName, namesForm: false,
+            isomer: nil, releaseForm: nil, saltForm: saltForm,
+        )
+    }
+
+    /// The substance under a brand's name, by the form the brand sells
+    /// (escitalopram under Lexapro). A hormone says how it is taken, since the
+    /// same one comes as a tablet, a patch and an injection.
+    @MainActor
+    func detail(for kind: LogKind) -> String? {
+        guard productName != nil else { return kind == .hormones ? route.displayName : nil }
+        return DoseTitle.resolve(
+            substance: substance, productName: nil, namesForm: isomer != nil,
+            isomer: isomer, releaseForm: nil, saltForm: saltForm,
+        )
+    }
+}
+
+extension MedicationChoice {
+    /// A search result, under the name it was found by when that is a brand.
+    @MainActor
+    init(_ match: SubstanceMatch, kind: LogKind) {
+        self.init(
+            substance: match.substance.name, productName: match.matchedBrand, route: match.substance.defaultRoute,
+            rhythm: kind == .hormones && InjectionSite.applies(to: match.substance.defaultRoute)
+                ? .everyDays(7) : .daily(minutes: Rhythm.morning),
+        )
+    }
+
+    /// A box the camera read.
+    @MainActor
+    init(_ drug: ResolvedDrug) {
+        self.init(
+            substance: drug.substance.name, productName: drug.brandName, route: drug.stagingRoute,
+            unit: drug.unit, scannedAmount: drug.strength,
+        )
+    }
+}
+
+/// The short list each kind opens with: names people read off the box in their
+/// country, and the plain name everywhere else. Names only; strengths and units
+/// come from the catalog.
+nonisolated enum StarterList {
+    static func choices(for kind: LogKind, region: String?) -> [MedicationChoice] {
+        switch kind {
+        case .medication: medication(region: region)
+        case .supplements: supplements
+        case .hormones: hormones
+        case .hotDrinks, .drinks, .everythingElse: []
+        }
+    }
+
+    /// The heading over ``choices(for:region:)``, naming the country whose
+    /// brands it lists.
+    static func title(for kind: LogKind, region: String?) -> LocalizedStringResource {
+        switch (kind, region) {
+        case (.medication, "US"): "Common in the US"
+        case (.medication, "FR"): "Common in France"
+        default: "Common"
+        }
+    }
+
+    private static func medication(region: String?) -> [MedicationChoice] {
+        func box(
+            _ name: String?, _ substance: String, soldAs: String? = nil, unit: String? = nil,
+            _ rhythm: MedicationChoice.Rhythm = .daily(minutes: MedicationChoice.Rhythm.morning),
+        ) -> MedicationChoice {
+            MedicationChoice(substance: substance, productName: name, soldAs: soldAs, unit: unit, rhythm: rhythm)
+        }
+        return switch region {
+        case "US": [
+                box("Concerta", "Methylphenidate"), box("Zoloft", "Sertraline"), box("Lexapro", "Citalopram"),
+                box("Synthroid", "Levothyroxine", unit: "µg"), box("Tylenol", "Acetaminophen", .asNeeded),
+                box("Advil", "Ibuprofen", .asNeeded), box("Zyrtec", "Cetirizine"),
+            ]
+        case "FR": [
+                box("Concerta", "Methylphenidate"), box("Zoloft", "Sertraline"), box("Seroplex", "Citalopram", soldAs: "Escitalopram"),
+                box("Levothyrox", "Levothyroxine", unit: "µg"), box("Doliprane", "Acetaminophen", .asNeeded),
+                box("Nurofen", "Ibuprofen", .asNeeded), box("Zyrtec", "Cetirizine"),
+            ]
+        default: [
+                box(nil, "Methylphenidate"), box(nil, "Sertraline"), box(nil, "Levothyroxine", unit: "µg"),
+                box(nil, "Acetaminophen", .asNeeded), box(nil, "Ibuprofen", .asNeeded), box(nil, "Cetirizine"),
+            ]
+        }
+    }
+
+    private static let supplements = [
+        MedicationChoice(substance: "Vitamin D3", unit: "IU"),
+        MedicationChoice(substance: "Magnesium"),
+        MedicationChoice(substance: "Omega-3 Fatty Acids"),
+        MedicationChoice(substance: "Creatine Monohydrate"),
+        MedicationChoice(substance: "Melatonin", rhythm: .daily(minutes: MedicationChoice.Rhythm.night)),
+    ]
+
+    private static let hormones = [
+        MedicationChoice(substance: "Estradiol", unit: "mg"),
+        MedicationChoice(substance: "Estradiol", route: .transdermal),
+        MedicationChoice(substance: "Estradiol", saltForm: "Valerate", route: .intramuscular, unit: "mg", rhythm: .everyDays(7)),
+        MedicationChoice(substance: "Progesterone", rhythm: .daily(minutes: MedicationChoice.Rhythm.night)),
+        MedicationChoice(substance: "Testosterone", saltForm: "Cypionate", route: .intramuscular, unit: "mg", rhythm: .everyDays(7)),
+    ]
+}

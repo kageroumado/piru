@@ -36,6 +36,9 @@ final class UserProfileRecord {
     /// defaulted so the migration stays additive/lightweight. A genuine physiological flag, not a
     /// presentation preference.
     var aldh2Deficient: Bool = false
+    /// Which life of this record's key it is, counted by sync: it rises when the record is made again
+    /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).
+    var syncGeneration: Int = 0
 
     init(
         disclosureTierRaw: String = "harm-reduction",

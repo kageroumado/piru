@@ -202,6 +202,11 @@ public final class ModelContext: @unchecked Sendable {
         detach((Array(registry.values) + Array(deleted.values)).map(\.model))
     }
 
+    /// The models inserted and yet to be saved.
+    public var insertedModelsArray: [any PersistentModel] {
+        inserted.compactMap { registry[$0]?.model }
+    }
+
     public var hasChanges: Bool {
         if !inserted.isEmpty || !deleted.isEmpty { return true }
         return ModelObservation.traversing {

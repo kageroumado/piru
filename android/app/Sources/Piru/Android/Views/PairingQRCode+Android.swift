@@ -1,4 +1,4 @@
-// The pairing QR code on Android (patch 0031 calls it from PairingView's PairingQRCode): the
+// The invite QR code on Android (patch 0031 calls it from PairingQRCode.swift's PairingQRCode): the
 // modules of QRCodeMatrix as black squares, where iOS scales up Core Image's bitmap. Each row's
 // dark runs are one rectangle, and all of them one path, so adjacent modules meet without seams.
 

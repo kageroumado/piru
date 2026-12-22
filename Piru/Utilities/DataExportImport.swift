@@ -7,11 +7,17 @@ import WidgetKit
 // MARK: - Millisecond Timestamps
 
 extension Date {
+    /// Whole milliseconds since 1970, at the nearest end of `Int64` for a time
+    /// past it: `Int64(_:)` traps there, and a stored date can be that far out.
     nonisolated var msSince1970: Int64 {
-        Int64(timeIntervalSince1970 * 1_000)
+        Int64(saturating: timeIntervalSince1970 * 1_000)
     }
+
+    /// A file's millisecond timestamp, held to `distantPast ... distantFuture`.
+    /// That keeps `.distantPast`, which a model stores for "no date", exactly
+    /// as written, and every date inside it converts back to milliseconds.
     nonisolated init(ms: Int64) {
-        self.init(timeIntervalSince1970: Double(ms) / 1_000.0)
+        self = min(max(Date(timeIntervalSince1970: Double(ms) / 1_000.0), .distantPast), .distantFuture)
     }
 }
 
@@ -126,6 +132,9 @@ enum DataExportImport {
             throw ImportFileError.notJSON
         }
         guard let object = json as? [String: Any] else { throw ImportFileError.unrecognized }
+        // First, so the keys of a plain shape beside a sealed payload never
+        // send the file to an importer that would read them and skip the seal.
+        if object["sealed"] != nil, object["kind"] != nil { throw ImportFileError.encrypted }
         if object["piruExportVersion"] != nil {
             guard let version = object["piruExportVersion"] as? Int else { throw ImportFileError.unrecognized }
             let appVersion = object["appVersion"] as? String
@@ -137,7 +146,6 @@ enum DataExportImport {
         if object["experiences"] != nil { return .psyLog }
         if object["doseEntries"] != nil { return .legacy }
         if isDrugsPro(object) { return .drugsPro }
-        if object["sealed"] != nil, object["kind"] != nil { throw ImportFileError.encrypted }
         throw ImportFileError.unrecognized
     }
 
@@ -257,6 +265,7 @@ enum DataExportImport {
         SkinStore.shared.reloadFromDefaults()
         DockPreferences.shared.reloadFromDefaults()
         TabLayoutStore.shared.reloadFromDefaults()
+        UsageLayoutStore.shared.reloadFromDefaults()
         SearchHistoryStore.shared.reloadFromDefaults()
         DoseNotificationManager.syncMedReminders(in: container.mainContext)
         Task(name: "Rewarm substance catalog") { await SubstanceStore.shared.ensureAllLoaded() }
@@ -276,7 +285,7 @@ enum DataExportImport {
         case ImportFileError.unrecognized:
             String(localized: "This file isn't a Piru export or a PsychonautWiki journal.")
         case ImportFileError.encrypted:
-            String(localized: "This is an encrypted Piru backup. Import it from Tools → Data & Backup, which asks for its passphrase.")
+            String(localized: "This is an encrypted Piru backup. Import it from Tools → Devices & Backup, which asks for its passphrase.")
         case let ImportFileError.newerFormat(version, appVersion):
             writtenBy(
                 appVersion,
@@ -326,6 +335,44 @@ enum DataExportImport {
             }
         }
         return rendered
+    }
+
+    /// Every custom substance a Piru file carries, in each of its profiles'
+    /// journals, or an older Piru PsychonautWiki-format export does; empty for
+    /// any other file.
+    nonisolated static func customSubstances(in data: Data) -> [PiruCustomSubstanceData] {
+        switch try? classify(data) {
+        case .piruNative:
+            guard let file = try? JSONDecoder().decode(PiruFile.self, from: data) else { return [] }
+            return file.customSubstances + (file.profiles?.journals ?? []).flatMap(\.file.customSubstances)
+        case .psyLog:
+            return (try? JSONDecoder().decode(PsyLogFile.self, from: data))?.piruCustomSubstances ?? []
+        default:
+            return []
+        }
+    }
+
+    /// The library substances `customs` would personalize, by title: each one
+    /// an entry names, by its name or an alias, and has a name, doses, a
+    /// duration or a half-life to show in place of the library's
+    /// (``Substance/applyingOverride(from:)``), and each one a combination
+    /// product names or is labeled as, since a dose logged under that name
+    /// stages the product before the library is asked
+    /// (``CustomSubstanceStore/combination(named:in:)``).
+    static func librarySubstances(personalizedBy customs: [PiruCustomSubstanceData]) -> [String] {
+        var titles: [String] = []
+        for custom in customs {
+            let entry = custom.asEntry
+            let names = entry.isCombination ? [entry.name, entry.displayName].compactMap(\.self) : [entry.name]
+            for name in names {
+                guard let row = SubstanceStore.shared.timelineRow(CustomSubstanceStore.canonicalKey(name)),
+                      entry.isCombination
+                      || row.applyingOverride(from: entry).sources.contains(CustomSubstanceEntry.userDefinedSource),
+                      !titles.contains(row.displayTitle) else { continue }
+                titles.append(row.displayTitle)
+            }
+        }
+        return titles
     }
 
     /// Merge imported custom substances into the store: add new ones, update

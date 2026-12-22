@@ -1,6 +1,5 @@
 import SwiftData
 import SwiftUI
-import VisionKit
 import WidgetKit
 
 #if canImport(UIKit)
@@ -71,6 +70,10 @@ struct QuickLogView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.profileDirectory) private var directory
+    #if os(iOS)
+        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
 
     /// Recent dose history only (since ``historyCutoff``), newest-first — every
     /// consumer (`rebuildEntryDerived`, the notification check) relies on the
@@ -223,48 +226,57 @@ struct QuickLogView: View {
                 .background(QuickLogCombinationObserver(content: content))
             #endif
         }
-        #if os(iOS)
-        // The staging dock: a native detented sheet over this cover, mounted
-        // for the cover's whole lifetime (never dismissible — it's the
-        // staging basket). Sheets launched from quick log (custom-substance
-        // form, favorites editor) stack *on the dock*, not on the cover: the
-        // dock permanently occupies the cover's presentation slot, so a
-        // sibling sheet here would never present.
-        .onGeometryChange(for: CGFloat.self, of: \.size.height) { newValue in
-            containerHeight = newValue
-        }
-        .sheet(isPresented: $dockPresented) {
-            DockSheetHost(
+    }
+
+    private var usesSplitLayout: Bool {
+        #if os(macOS)
+            true
+        #elseif os(iOS)
+            horizontalSizeClass == .regular
+        #else
+            false
+        #endif
+    }
+
+    /// The screen under the shared data plumbing: in compact width the card list
+    /// a detented dock floats over; on wide surfaces (macOS, iPad regular width,
+    /// unfolded iPhone Duo) one two-pane layout holding the cards, search, and
+    /// staged tray side by side (``QuickLogSplitLayout``).
+    @ViewBuilder
+    private var page: some View {
+        #if os(macOS)
+            QuickLogSplitLayout(
                 tray: tray,
                 content: content,
-                containerHeight: containerHeight,
-                geometry: dockGeometry,
                 searchText: $searchText,
-                searchActive: $searchActive,
                 showCustomForm: $showCustomForm,
                 showEditSheet: $showEditSheet,
                 showScanner: $showScanner,
                 onCommit: commitTray,
             )
-        }
+        #else
+            #if os(iOS)
+                if usesSplitLayout {
+                    QuickLogSplitLayout(
+                        tray: tray,
+                        content: content,
+                        searchText: $searchText,
+                        showCustomForm: $showCustomForm,
+                        showEditSheet: $showEditSheet,
+                        showScanner: $showScanner,
+                        onCommit: commitTray,
+                    )
+                } else {
+                    compactPage
+                }
+            #else
+                compactPage
+            #endif
         #endif
     }
 
-    /// The screen under the shared data plumbing: on iOS the card list a
-    /// detented dock floats over; on macOS one two-pane window that holds the
-    /// cards, search and the staged tray side by side (``QuickLogMacLayout``).
-    @ViewBuilder
-    private var page: some View {
-        #if os(macOS)
-            QuickLogMacLayout(
-                tray: tray,
-                content: content,
-                searchText: $searchText,
-                showCustomForm: $showCustomForm,
-                showEditSheet: $showEditSheet,
-                onCommit: commitTray,
-            )
-        #else
+    #if !os(macOS)
+        private var compactPage: some View {
             ScrollView {
                 // The scroll content is a closure-free child, so a re-run of
                 // this body doesn't cascade into every card.
@@ -309,31 +321,40 @@ struct QuickLogView: View {
                     // One standard Edit action, text-labeled per the HIG ("Edit"
                     // is the canonical hard-to-symbolize action) — one sheet for
                     // everything editable here: routines & prescriptions, the
-                    // favorites order, and the "Keep Order" toggle.
-                    ToolbarItem(placement: .platformTopBarTrailing) {
-                        Button("Edit") {
-                            showEditSheet = true
-                        }
-                        .accessibilityLabel("Edit routines and favorites")
-                    }
-                    // The label scanner, split into its own glass group — point the
-                    // camera at a medication box to stage its substance and strength.
-                    #if canImport(UIKit)
-                        if DataScannerViewController.isSupported {
-                            ToolbarSpacer(.fixed, placement: .platformTopBarTrailing)
-                            ToolbarItem(placement: .platformTopBarTrailing) {
-                                Button {
-                                    showScanner = true
-                                } label: {
-                                    Image(systemName: "camera")
-                                }
-                                .accessibilityLabel("Scan a label")
+                    // favorites order, and the "Keep Order" toggle. Those are the
+                    // owner's own journals' to keep, never a linked profile's.
+                    if !directory.showsLinkedProfile {
+                        ToolbarItem(placement: .platformTopBarTrailing) {
+                            Button("Edit") {
+                                showEditSheet = true
                             }
+                            .accessibilityLabel("Edit routines and favorites")
                         }
-                    #endif
+                    }
                 }
-        #endif
-    }
+            #if os(iOS)
+                // The staging dock: a native detented sheet over compact covers
+                // only (regular width uses ``QuickLogSplitLayout`` instead).
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { newValue in
+                    containerHeight = newValue
+                }
+                .sheet(isPresented: $dockPresented) {
+                    DockSheetHost(
+                        tray: tray,
+                        content: content,
+                        containerHeight: containerHeight,
+                        geometry: dockGeometry,
+                        searchText: $searchText,
+                        searchActive: $searchActive,
+                        showCustomForm: $showCustomForm,
+                        showEditSheet: $showEditSheet,
+                        showScanner: $showScanner,
+                        onCommit: commitTray,
+                    )
+                }
+            #endif
+        }
+    #endif
 
     // MARK: - Daily routine
 
@@ -494,7 +515,9 @@ struct QuickLogView: View {
                     librarySubstance: group.librarySubstance,
                     productName: group.stageProductName,
                 )
-                tray.expandedItemIDs = Set(tray.staged.map(\.id))
+                if let newest = tray.staged.last {
+                    tray.expandedItemIDs = [newest.id]
+                }
             }
             searchText = query
         }
@@ -527,6 +550,11 @@ struct QuickLogView: View {
         let recentEntries = Array(allEntries)
         let colors = Array(substanceColors)
         let recipientID = tray.takeRecipient()
+        // Who is in the live session now, not when the sheet opened: a session can end while it is open.
+        tray.inSession = TrayCompanions.inSession(at: tray.time, context: context)
+        // The With chip shows only while the doses go into the journal on screen (no recipient);
+        // picks made before For named someone else were hidden, even if that journal can't be opened.
+        let together = recipientID == nil ? tray.takeTogether() : []
 
         // The success haptic + dismiss fire *first*, on this runloop, so the
         // sheet starts sliding away immediately. (Haptic played directly
@@ -545,7 +573,9 @@ struct QuickLogView: View {
             // doses join a session linked to the live one here.
             let recipient = recipientID.flatMap { DoseRecipient.other($0) }
                 ?? .active(context: context, colors: colors, recentEntries: recentEntries)
-            let liveSession = recipient.isActive ? nil : ActiveSessionManager.shared.liveSession(in: context)
+            // Only a session this device may change takes the link: in a linked profile, the owner's own.
+            let liveSession = recipient.isActive
+                ? nil : ActiveSessionManager.shared.liveSession(in: context).flatMap { $0.isEditableHere ? $0 : nil }
             var batch: [(entry: DoseEntry, substance: Substance?)] = []
             var curation: [QuickLogManager.LoggedDose] = []
 
@@ -557,18 +587,12 @@ struct QuickLogView: View {
                 // the curated list floats the chips the user actually tapped,
                 // without minting a chip for every sum. Daily routine items keep
                 // their own surface and don't mint quick-log chips; an unknown
-                // amount tapped no chip and mints none. A combination product's
-                // components mint none either: the product has its own card.
-                if !item.isFromDailySet, !item.isUnknownAmount, item.combinationName == nil {
+                // amount tapped no chip and mints none, unless it was taken by
+                // level ("Usual vape"). A combination product's components mint
+                // none either: the product has its own card.
+                if !item.isFromDailySet, !item.isUnknownAmount || item.relativeAmount != nil, item.combinationName == nil {
                     for component in item.components {
-                        curation.append(QuickLogManager.LoggedDose(
-                            substance: item.substanceName, route: item.route, amount: component.amount, unit: item.unit,
-                            volumeML: item.volumeML,
-                            abv: item.abv,
-                            drinkName: item.drinkName, emoji: item.emoji,
-                            substanceUID: item.substanceUID, isomer: item.isomer,
-                            releaseForm: item.releaseForm, saltForm: item.saltForm, productName: item.productName,
-                        ))
+                        curation.append(QuickLogManager.LoggedDose(item, amount: component.amount))
                     }
                 }
             }
@@ -577,6 +601,7 @@ struct QuickLogView: View {
             recipient.log(
                 batch,
                 liveSession: liveSession,
+                together: recipient.isActive ? together : [],
                 beforeSave: {
                     // Curated-list maintenance is a site-specific immediate bit
                     // (it records the chips the user actually tapped), kept

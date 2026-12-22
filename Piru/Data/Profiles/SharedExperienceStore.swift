@@ -50,6 +50,7 @@ final class SharedExperienceStore {
     @ObservationIgnored private let generation: (UUID) -> Int
     @ObservationIgnored private var experiences: [UUID: CachedExperience] = [:]
     @ObservationIgnored private var linksByProfile: [UUID: CachedLinks] = [:]
+    @ObservationIgnored private var windows: [WindowsKey: [DateInterval]] = [:]
     @ObservationIgnored private var indexKey: IndexKey?
 
     private struct Member: Hashable {
@@ -59,7 +60,7 @@ final class SharedExperienceStore {
     }
 
     private struct ExperienceKey: Hashable {
-        let active: UUID
+        let active: Member
         let others: [Member]
     }
 
@@ -70,7 +71,15 @@ final class SharedExperienceStore {
 
     private struct CachedLinks {
         let generation: Int
+        /// Whether the read included each session's audience, which only the active profile's needs.
+        let withPeople: Bool
         let links: [SharedExperienceReader.LinkedSession]
+    }
+
+    private struct WindowsKey: Hashable {
+        let person: UUID
+        let generation: Int
+        let around: DateInterval
     }
 
     private struct IndexKey: Hashable {
@@ -95,16 +104,24 @@ final class SharedExperienceStore {
         return cached.participants
     }
 
-    /// The other people in `experienceID` who logged a dose, in profile order.
+    /// The other people in `experienceID` who logged a dose, in profile order: each whose session
+    /// carries it, and each the active profile marked as with them in it
+    /// (``Session/audiencePeople``) who logged a session around the same time.
     func participants(for experienceID: UUID) async -> [SharedParticipant] {
         let key = experienceKey()
         if let cached = experiences[experienceID], cached.key == key { return cached.participants }
+        let own = await SharedExperienceReader.ownSide(experienceID: experienceID, in: directory.activeContainer)
+        let reach = SharedExperienceLinker.reach
         var snapshots: [SharedSessionSnapshot] = []
         for member in key.others {
             guard let container = directory.container(for: member.id, writable: false) else { continue }
-            if let snapshot = await SharedExperienceReader.session(
-                experienceID: experienceID, profileID: member.id, in: container,
-            ), !snapshot.doses.isEmpty {
+            var snapshot = await SharedExperienceReader.session(experienceID: experienceID, profileID: member.id, in: container)
+            if snapshot == nil, let own, own.people.contains(member.id) {
+                snapshot = await SharedExperienceReader.session(
+                    overlapping: own.window, reach: reach, profileID: member.id, in: container,
+                )
+            }
+            if let snapshot, !snapshot.doses.isEmpty {
                 snapshots.append(snapshot)
             }
         }
@@ -120,10 +137,10 @@ final class SharedExperienceStore {
     }
 
     private func experienceKey() -> ExperienceKey {
-        let active = directory.activeProfileID
+        let active = directory.activeProfile
         return ExperienceKey(
-            active: active,
-            others: directory.everyone.filter { $0.id != active }.map {
+            active: Member(id: active.id, generation: generation(active.id), color: active.color),
+            others: directory.everyone.filter { $0.id != active.id }.map {
                 Member(id: $0.id, generation: generation($0.id), color: $0.color)
             },
         )
@@ -170,30 +187,64 @@ final class SharedExperienceStore {
 
         var links: [UUID: [SharedExperienceReader.LinkedSession]] = [:]
         for member in members {
-            if let cached = linksByProfile[member.id], cached.generation == member.generation {
+            let withPeople = member.id == active
+            if let cached = linksByProfile[member.id], cached.generation == member.generation,
+               cached.withPeople || !withPeople {
                 links[member.id] = cached.links
                 continue
             }
             guard let container = directory.container(for: member.id, writable: false) else { continue }
-            let read = await SharedExperienceReader.linkedSessions(in: container)
-            linksByProfile[member.id] = CachedLinks(generation: member.generation, links: read)
+            let read = await SharedExperienceReader.linkedSessions(in: container, withPeople: withPeople)
+            linksByProfile[member.id] = CachedLinks(generation: member.generation, withPeople: withPeople, links: read)
             links[member.id] = read
         }
         guard directory.activeProfileID == active else { return }
 
-        var peopleByExperience: [UUID: [UUID]] = [:]
+        let marked = await markedPeople(members: members, own: links[active] ?? [])
+        guard directory.activeProfileID == active else { return }
+
+        var peopleByExperience: [UUID: Set<UUID>] = [:]
         for member in members where member.id != active {
             let experiences = Set((links[member.id] ?? []).filter(\.hasDoses).map(\.experienceID))
             for experience in experiences {
-                peopleByExperience[experience, default: []].append(member.id)
+                peopleByExperience[experience, default: []].insert(member.id)
             }
         }
         var index: [UUID: [UUID]] = [:]
         for link in links[active] ?? [] {
-            if let people = peopleByExperience[link.experienceID] { index[link.sessionID] = people }
+            let linked = peopleByExperience[link.experienceID] ?? []
+            // Someone marked as with the owner counts once they logged a session around then.
+            let together = marked[link.sessionID] ?? []
+            let people = members.map(\.id).filter { linked.contains($0) || together.contains($0) }
+            if !people.isEmpty { index[link.sessionID] = people }
         }
         indexKey = key
         if index != participantsBySession { participantsBySession = index }
+    }
+
+    /// For each of the owner's sessions with someone marked in it, the people marked who logged a
+    /// session around then. Each person's sessions are read around each marked session alone, and
+    /// again only when their store or that session's time moved.
+    private func markedPeople(members: [Member], own: [SharedExperienceReader.LinkedSession]) async -> [UUID: Set<UUID>] {
+        let generations = Dictionary(uniqueKeysWithValues: members.map { ($0.id, $0.generation) })
+        let reach = SharedExperienceLinker.reach
+        var current: [WindowsKey: [DateInterval]] = [:]
+        var people: [UUID: Set<UUID>] = [:]
+        for link in own where !link.people.isEmpty {
+            for person in link.people {
+                guard let generation = generations[person] else { continue }
+                let key = WindowsKey(person: person, generation: generation, around: link.window)
+                var read = current[key] ?? windows[key]
+                if read == nil, let container = directory.container(for: person, writable: false) {
+                    read = await SharedExperienceReader.sessionWindows(in: container, around: link.window, reach: reach)
+                }
+                guard let read else { continue }
+                current[key] = read
+                if reach.closest(to: link.window, in: read) != nil { people[link.sessionID, default: []].insert(person) }
+            }
+        }
+        windows = current
+        return people
     }
 
     /// Drop every cached read: a link changed in a way no dose generation
@@ -201,6 +252,7 @@ final class SharedExperienceStore {
     func invalidate() {
         experiences = [:]
         linksByProfile = [:]
+        windows = [:]
         indexKey = nil
     }
 

@@ -27,6 +27,17 @@ final class SpreadsheetImportModel {
     /// Files past this size are refused rather than parsed on the main actor.
     private static let maxBytes = 20 * 1_024 * 1_024
 
+    /// A spreadsheet picked by Devices & Backup's one Import… picker, read by
+    /// the sheet that picker opens.
+    static var pendingFile: URL?
+
+    /// Reads ``pendingFile``, if one waits, and clears it.
+    func loadPendingFile() async {
+        guard let url = Self.pendingFile else { return }
+        Self.pendingFile = nil
+        await load(.success(url))
+    }
+
     // MARK: - Reading the file
 
     func load(_ result: Result<URL, Error>) async {
