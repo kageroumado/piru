@@ -2,14 +2,15 @@ import SwiftData
 import SwiftUI
 
 /// Insights → Usage. A thin coordinator: it owns the time range, the metric
-/// lens, the substance filter, and the analytics model, and hands each section
-/// its own slice of the result.
+/// lens, the substance filter, and the analytics model, and draws the sections
+/// the user's ``UsageLayout`` shows, group by group, through
+/// ``UsageSectionView``.
 ///
 /// The controls live in one toolbar filter menu rather than inline above the
 /// charts, so the screen leads with data. Each section that has churning UI
-/// state (the heatmap's day/category selection, the trend legend, the dose-level
-/// substance picker) still owns that state itself, so a tap in one section
-/// doesn't re-evaluate the others.
+/// state (the heatmap's day/category selection, the trend legend, a picked
+/// substance) owns that state itself, so a tap in one section doesn't
+/// re-evaluate the others.
 struct UsageStatsView: View {
     @Environment(\.modelContext) private var modelContext
     /// Every dose, newest first, current for the dose log's revision
@@ -22,8 +23,13 @@ struct UsageStatsView: View {
     /// Journal hides, Usage leaves out of its counts. On the view, as in the
     /// Journal, so Android observes it.
     @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
+    /// Whether Apple Health is switched on for sessions: Heart rate after a
+    /// dose reads Health only then.
+    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore) private var showsVitals = false
 
     @State private var model = UsageAnalyticsModel()
+    @State private var heart = UsageHeartModel()
+    @State private var layoutStore = UsageLayoutStore.shared
     @State private var range: UsageTimeRange = .opening
     /// Entries vs common-dose units: one global lens for every card that has
     /// one. Common doses by default: it weighs each dose by its typical size,
@@ -34,6 +40,7 @@ struct UsageStatsView: View {
     /// report) and read the rest. Edited in ``SubstanceFilterSheet``.
     @State private var selectedSubstances: Set<String> = []
     @State private var showingSubstanceSheet = false
+    @State private var showingSectionsEditor = false
 
     var body: some View {
         ScrollView {
@@ -68,19 +75,25 @@ struct UsageStatsView: View {
         .sheet(isPresented: $showingSubstanceSheet) {
             SubstanceFilterSheet(substances: model.allSubstances, selection: $selectedSubstances)
         }
+        .sheet(isPresented: $showingSectionsEditor) {
+            UsageSectionsEditor(unfilled: unfilledSections)
+        }
         .task(id: refreshToken) {
             await SubstanceStore.shared.ensureAllLoaded()
             await model.refresh(
                 entries: allEntries, colors: substanceColors,
                 range: range, substanceFilter: selectedSubstances,
                 leavingOut: JournalVisibility.leftOutOfUsage(hidingMeds: hidesMeds),
+                sections: layoutStore.layout.shown, context: modelContext,
             )
+            await loadHeart()
         }
         #if DEBUG
         .task {
             range = ScreenshotTour.takeStagedChart(\.usageRange) ?? range
             metric = ScreenshotTour.takeStagedChart(\.usageMetric) ?? metric
             selectedSubstances = ScreenshotTour.takeStagedChart(\.usageSubstances) ?? selectedSubstances
+            showingSectionsEditor = ScreenshotTour.takeStagedChart(\.usageEditsSections) ?? showingSectionsEditor
         }
         #endif
     }
@@ -97,7 +110,48 @@ struct UsageStatsView: View {
         hasher.combine(range)
         hasher.combine(selectedSubstances.sorted().joined(separator: "\u{1}"))
         hasher.combine(hidesMeds)
+        hasher.combine(layoutStore.layout.shown)
+        hasher.combine(showsVitals)
         return hasher.finalize()
+    }
+
+    /// Reads heart rate for the range the model just finished, when its
+    /// section is shown and Apple Health is on.
+    private func loadHeart() async {
+        guard let result = model.result, !Task.isCancelled else { return }
+        let bounds = result.timeAxis
+        var hasher = Hasher()
+        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(bounds)
+        hasher.combine(showsVitals)
+        await heart.load(
+            entries: allEntries, rowIndices: model.rowIndices, bounds: bounds,
+            isOn: layoutStore.layout.shown.contains(.heart) && HealthKitVitals.shared.isOn(overlay: showsVitals),
+            key: hasher.finalize(),
+        )
+    }
+
+    /// The heart rows of the substances the filter keeps.
+    private func heartRows(_ result: UsageAnalyticsResult) -> [UsageHeartRow] {
+        guard !selectedSubstances.isEmpty else { return heart.rows }
+        return heart.rows.filter { row in
+            result.substances.indices.contains(row.substanceIndex)
+                && selectedSubstances.contains(result.substances[row.substanceIndex].name)
+        }
+    }
+
+    private func context(_ result: UsageAnalyticsResult) -> UsageSectionContext {
+        UsageSectionContext(
+            result: result, insights: model.insights, colorMap: model.colorMap,
+            metric: metric, heartRows: heartRows(result), heartDays: heart.days,
+        )
+    }
+
+    /// Shown sections the range can't fill, for Edit Sections to explain.
+    private var unfilledSections: Set<UsageSectionID> {
+        guard let result = model.result else { return [] }
+        let context = context(result)
+        return layoutStore.layout.shown.filter { !context.fills($0) }
     }
 
     // MARK: - Toolbar filter
@@ -112,6 +166,11 @@ struct UsageStatsView: View {
             Picker("Measure", selection: $metric) {
                 Text("Common doses").tag(UsageRankMetric.commonDoses)
                 Text("Entries").tag(UsageRankMetric.entries)
+            }
+            Button {
+                showingSectionsEditor = true
+            } label: {
+                Text(verbatim: String(localized: "Edit Sections") + "\u{2026}")
             }
         }
     }
@@ -129,55 +188,22 @@ struct UsageStatsView: View {
         .padding(.top, 40)
     }
 
-    /// Activity's pills: the counted classes, then the left-out ones, and
-    /// Supplement, never counted, last.
-    private func activityCategories(_ result: UsageAnalyticsResult) -> [(categoryIndex: Int, count: Int)] {
-        let supplement = SubstanceCategory.allCases.firstIndex(of: .supplement)
-        return result.categories
-            + result.leftOutCategories.filter { $0.categoryIndex != supplement }
-            + result.leftOutCategories.filter { $0.categoryIndex == supplement }
-    }
-
     @ViewBuilder
     private func sections(_ result: UsageAnalyticsResult) -> some View {
-        let style = UsageSubstanceStyle(substances: result.substances, colorMap: model.colorMap)
-        // A range where no entry has a common dose reads in entries: weighed
-        // by common doses, every chart on the screen would be empty.
-        let metric: UsageRankMetric = result.commonDoseEntryCount == 0 ? .entries : self.metric
-        let coverage = UsageCommonDoseCoverage(
-            metric: metric, covered: result.commonDoseEntryCount, total: result.entryCount,
-        )
-
-        UsageOverviewSection(overview: result.overview, range: result.range)
-
-        UsageHeatmapSection(
-            heatmap: result.heatmap,
-            hours: result.hours,
-            categories: activityCategories(result),
-            metric: metric,
-            range: result.range,
-            coverage: coverage,
-            commonDoseEntriesByCategory: result.commonDoseEntriesByCategory,
-        )
-
-        UsageTrendsSection(
-            trends: result.trends, style: style, range: result.range, metric: metric,
-            timeAxis: result.timeAxis, coverage: coverage,
-        )
-
-        UsageWeekdaySection(buckets: result.weekdays, metric: metric, coverage: coverage)
-
-        UsageDoseLevelSection(
-            breakdown: result.doseLevels,
-            style: style,
-            weekly: result.range.usesWeeklyBuckets,
-            timeAxis: result.timeAxis,
-        )
-
-        UsageCoUseSection(pairs: result.coUse, style: style, categories: result.categories)
-
-        UsageRegularitySection(rows: result.regularity, style: style)
-
-        UsageRouteSection(breakdown: result.routes, style: style, metric: metric)
+        let context = context(result)
+        let layout = layoutStore.layout
+        ForEach(UsageSectionGroup.allCases) { group in
+            UsageGroupView(group: group, sections: layout.shown(in: group), context: context)
+        }
+        Button {
+            showingSectionsEditor = true
+        } label: {
+            Text("Edit Sections")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Theme.accent)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

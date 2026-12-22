@@ -121,8 +121,16 @@ enum ExportedSettings {
         .init(key: "inventory.categoryOrder", domain: .standard, kind: .strings),
         .init(key: "usageSection.coUse", domain: .standard, kind: .bool),
         .init(key: "usageSection.doseLevels", domain: .standard, kind: .bool),
-        .init(key: "usageSection.regularity", domain: .standard, kind: .bool),
         .init(key: "usageSection.routes", domain: .standard, kind: .bool),
+        .init(key: "usageSection.hourRows", domain: .standard, kind: .bool),
+        .init(key: "usageSection.runs", domain: .standard, kind: .bool),
+        .init(key: "usageSection.dayStack", domain: .standard, kind: .bool),
+        .init(key: "usageSection.tags", domain: .standard, kind: .bool),
+        .init(key: "usageSection.meals", domain: .standard, kind: .bool),
+        .init(key: "usageSection.places", domain: .standard, kind: .bool),
+        .init(key: "usageSection.sites", domain: .standard, kind: .bool),
+        .init(key: UsageLayoutStore.orderKey, domain: .standard, kind: .strings),
+        .init(key: UsageLayoutStore.hiddenKey, domain: .standard, kind: .strings),
         .init(key: ArcadeCabinet.bestKey, domain: .standard, kind: .int),
     ]
 }

@@ -15,6 +15,9 @@ struct UsageCoUseSection: View {
     let categories: [(categoryIndex: Int, count: Int)]
 
     @State private var categoryFilter: Int?
+    @State private var isExpanded = false
+
+    private static let collapsedRows = 5
 
     private var filtered: [UsageCoUsePair] {
         guard let categoryFilter else { return pairs }
@@ -46,9 +49,12 @@ struct UsageCoUseSection: View {
                         // counts draw equal bars.
                         let mostDays = filtered.map(\.days).max() ?? 1
                         VStack(spacing: Spacing.lg) {
-                            ForEach(filtered) { pair in
+                            ForEach(filtered.shown(expanded: isExpanded, collapsed: Self.collapsedRows)) { pair in
                                 UsageCoUseRow(pair: pair, mostDays: mostDays, style: style)
                             }
+                        }
+                        if filtered.count > Self.collapsedRows {
+                            UsageShowAllButton(total: filtered.count, isExpanded: $isExpanded)
                         }
                     }
                 }

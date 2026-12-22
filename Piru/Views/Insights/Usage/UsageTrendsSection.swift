@@ -18,7 +18,6 @@ struct UsageTrendsSection: View {
     let metric: UsageRankMetric
     /// The selected range's span, which the x axis draws in full.
     let timeAxis: ClosedRange<Date>
-    let coverage: UsageCommonDoseCoverage
 
     /// Substance indices the user has hidden by tapping the legend.
     @State private var hidden: Set<Int> = []
@@ -86,7 +85,6 @@ struct UsageTrendsSection: View {
                         UsageTrendsReadout(series: visibleSeries, style: style, markers: markers, metric: metric, perWeek: range.trendPerWeek, date: selectedDate)
                     }
                     legend
-                    UsageCommonDoseCoverageNote(coverage: coverage)
                 }
             }
         }

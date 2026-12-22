@@ -129,7 +129,7 @@ extension DoseLevel {
     /// Mark color — dots, discs, bar fills. Text uses ``labelColor``.
     ///
     /// The one scale for a dose level: every surface reads its color here, and
-    /// the levels run gray → green → gold → orange → red.
+    /// the levels run slate → blue → violet → magenta → pink → red.
     var swiftUIColor: Color {
         switch self {
         case .sub: .Dose.Sub.accent
