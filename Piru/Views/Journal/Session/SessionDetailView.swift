@@ -372,6 +372,9 @@ struct SessionDetailView: View {
                 }
             }
             .task { await OnboardingTips.retireDataTipAfterSessionMenuTip() }
+            .screenshotShareOffer(isEnabled: !entries.isEmpty && !showShareSession) {
+                showShareSession = true
+            }
             // The primary "Record an Entry" action lives in the tab bar's bottom accessory
             // (always on screen beneath this detail), so the day view floats no add
             // button of its own.

@@ -142,6 +142,8 @@ private struct SyncJoinEntrySection: View {
     let joinScanned: (SyncJoinInvite) -> Void
     /// A photo or paste held no code.
     @State private var noCode = false
+    /// The server this device uses, read once when the section appears.
+    @State private var server: SyncServerChoice?
 
     var body: some View {
         Section {
@@ -180,9 +182,14 @@ private struct SyncJoinEntrySection: View {
                     .foregroundStyle(.red)
             } else {
                 Text("On a device that has your journal, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.")
+                // A typed code finds a device only on this device's own server.
+                if case let .own(host) = server {
+                    Text("Server: \(host.name)")
+                }
             }
         }
         .listRowBackground(CardBackground())
+        .task { server = SyncServerChoice.inUse }
 
         if model.isWorking {
             Section {

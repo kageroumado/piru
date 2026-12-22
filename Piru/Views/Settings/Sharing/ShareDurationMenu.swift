@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Synchronize For: the row that says how long a share lasts and lets it be
+/// Sharing Duration: the row that says how long a share lasts and lets it be
 /// changed, wherever a share is made or shown (a person's page, What They See,
 /// Add People). The caller holds what is chosen (``ShareLimitStore`` for a
 /// share in force, its own state for one about to be made).
@@ -22,7 +22,7 @@ struct ShareDurationMenu: View {
             LabeledContent {
                 value
             } label: {
-                Text("Synchronize For")
+                Text("Sharing Duration")
                     .foregroundStyle(Color.primary)
             }
             .contentShape(.rect)

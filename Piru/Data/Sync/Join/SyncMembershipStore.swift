@@ -33,6 +33,29 @@ nonisolated struct SyncMembershipStore: Sendable {
         directory.appending(path: "\(journal.uuidString).json")
     }
 
+    private struct Server: Codable {
+        let host: String
+    }
+
+    private var serverFile: URL {
+        directory.appending(path: "server.json")
+    }
+
+    /// The relay this device's journal syncs through, once sync has run on it
+    /// (``SyncServerChoice/bind(to:settings:defaults:)``). Wiped with the sync state, so a journal
+    /// founded afterwards takes the setting.
+    var server: SyncServerChoice? {
+        guard let data = try? Data(contentsOf: serverFile), let kept = try? JSONDecoder().decode(Server.self, from: data),
+              let host = RelayHost(canonicalizing: kept.host), host.name == kept.host
+        else { return nil }
+        return SyncServerChoice(host)
+    }
+
+    func record(server: SyncServerChoice) throws {
+        try prepareDirectory()
+        try JSONEncoder().encode(Server(host: server.host.name)).write(to: serverFile, options: .atomic)
+    }
+
     /// The journal this device joined with a code, if it joined one.
     var joinedJournal: UUID? {
         (try? Data(contentsOf: joinedFile)).flatMap { try? JSONDecoder().decode(Joined.self, from: $0) }?.journal

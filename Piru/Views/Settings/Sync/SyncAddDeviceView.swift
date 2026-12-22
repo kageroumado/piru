@@ -124,6 +124,13 @@ private struct SyncJoinCodeSection: View {
                 Text("Expires in \(Text(timerInterval: Date.now ... max(expires, .now), countsDown: true))")
                     .monospacedDigit()
                     .captionSecondary()
+                // Typed words carry no server, so the person reads it here and sets the same
+                // one on the other device.
+                if case let .own(host) = invite.server {
+                    Text("Server: \(host.name)")
+                        .captionSecondary()
+                        .textSelection(.enabled)
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.lg)
@@ -277,6 +284,11 @@ extension SyncJoinProblem {
         case .notAdmitted: "The other device's answer didn't check out. Start again with a new code."
         case .noCopy: "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again."
         case .accountQuestion: "Choose first whether this device's journal merges with the one on your Apple Account."
+        case .otherServer(.piru):
+            "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server."
+        // The address a link names is never shown: the person reads it on their other device.
+        case .otherServer(.own):
+            "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code."
         case let .removedBefore(name):
             "\(name) was removed from your devices earlier. On \(name), open Settings ▸ Devices & Backup ▸ Your Devices in Piru, open its own page and choose Remove This Device. Then connect it again with a new code."
         }

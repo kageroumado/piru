@@ -24,8 +24,9 @@ nonisolated struct SyncJoinLink: Sendable {
     let delivery: any SyncJoinWelcomeDelivery
     let inbox: any SyncJoinWelcomeInbox
 
-    /// The link for this device's mailbox: the relay whenever this build has one
-    /// (``SyncCoordinator/relayURL``), the development folder otherwise.
+    /// The link for this device's mailbox: the relay this device uses
+    /// (``SyncCoordinator/relayURL``), the development folder when a debug launch names one, and
+    /// `nil` while the address of the person's own server is lost.
     static func current(identity: SyncIdentity) -> Self? {
         if let base = SyncCoordinator.relayURL {
             let relay = SyncRelayJoin(base: base, identity: identity)

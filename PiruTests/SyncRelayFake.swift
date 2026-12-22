@@ -9,8 +9,8 @@ import Foundation
 ///
 /// Its clock is ``clock``, this machine's unless a test sets it, and it refuses a signed time as the Go relay does
 /// (`internal/relay/server.go`, `authed`): more than 300 s behind or 2 s ahead answers 401
-/// `{"error":"clock"}` with `Piru-Server-Time`; a bad signature answers 401
-/// `{"error":"unauthorized"}`. ``refusePolls(_:retryAfter:)`` makes long-polls that find nothing
+/// `{"error":"clock"}` with `Piru-Server-Time`; a request signed for another relay's name answers
+/// 401 `{"error":"host"}`; a bad signature answers 401 `{"error":"unauthorized"}`. ``refusePolls(_:retryAfter:)`` makes long-polls that find nothing
 /// answer 503 `{"error":"busy"}` with `Retry-After`, as the relay does when it has no poll slot.
 final nonisolated class FakeRelay: @unchecked Sendable {
     struct Item {
@@ -237,13 +237,16 @@ final nonisolated class FakeRelay: @unchecked Sendable {
     /// Answers `request` as the relay does: the signature and clock first, then the route. A
     /// join-slot read may answer later; everything else answers at once.
     private func respond(_ request: RelayStub.Recorded, _ answer: @escaping @Sendable (RelayStub.Answer) -> Void) {
+        guard let host = RelayHost(base: base), request.headers["Piru-Host"] == host.name else {
+            return answer((401, Self.json(["error": "host"]), [:]))
+        }
         guard let key = request.headers["Piru-Key"].flatMap(Data.init(base64URLEncoded:)),
               let publicKey = try? Curve25519.Signing.PublicKey(rawRepresentation: key),
               let time = request.headers["Piru-Time"].flatMap(Int64.init),
               let nonce = request.headers["Piru-Nonce"],
               let signature = request.headers["Piru-Signature"].flatMap(Data.init(base64URLEncoded:)),
               publicKey.isValidSignature(signature, for: RelayRequestSigner.signingString(
-                  method: request.method, target: request.target, time: time, nonce: nonce, body: request.body,
+                  method: request.method, target: request.target, time: time, nonce: nonce, host: host, body: request.body,
               ))
         else { return answer((401, Self.json(["error": "unauthorized"]), [:])) }
         let now = Int64(clock().timeIntervalSince1970)

@@ -103,9 +103,15 @@ struct SheetRouteView: View {
                 SyncAccountMergeView()
             }
 
-        case let .syncJoin(code, secret):
+        case let .syncJoin(code, secret, relay):
             NavigationStack {
-                SyncConnectView(invite: code.flatMap(SyncJoinCode.init(parsing:)).map { SyncJoinInvite(code: $0, secret: secret) })
+                SyncConnectView(invite: code.flatMap(SyncJoinCode.init(parsing:)).map { code in
+                    // A route comes from a link: one that names no server is for Piru's.
+                    switch SyncJoinInvite.namedServer(relay) {
+                    case let .server(server): SyncJoinInvite(code: code, secret: secret, server: server)
+                    case .unreadable: SyncJoinInvite(code: code, secret: nil)
+                    }
+                })
             }
 
         case let .entryDetail(timestamp, id):

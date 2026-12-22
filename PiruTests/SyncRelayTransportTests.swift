@@ -48,6 +48,11 @@ final nonisolated class RelayStub: URLProtocol, @unchecked Sendable {
         return URL(string: "http://\(host)")!
     }
 
+    /// Registers `handler` under a host the test chose, for a caller that dials `https://<host>`.
+    static func register(host: String, _ handler: @escaping Handler) {
+        hosts.withLock { $0[host] = Host(responder: { request, answer in answer(handler(request)) }) }
+    }
+
     static func session() -> URLSession {
         shared
     }
@@ -138,9 +143,20 @@ struct SyncRelayTransportTests {
         let body_base64url: String
         let time: Int64
         let nonce_base64url: String
+        let host: String
         let body_sha256_hex: String
         let signing_string_hex: String
         let headers: [String: String]
+    }
+
+    private struct CanonicalHosts: Decodable {
+        struct Accepted: Decodable {
+            let input: String
+            let canonical: String
+        }
+
+        let accepted: [Accepted]
+        let rejected: [String]
     }
 
     private struct VectorFile: Decodable {
@@ -149,11 +165,12 @@ struct SyncRelayTransportTests {
         let ed25519_public_key_base64url: String
         let mailbox: String
         let vectors: [Vector]
+        let canonical_host: CanonicalHosts
     }
 
     private static func fixture(file: StaticString = #filePath) throws -> VectorFile {
         let url = URL(fileURLWithPath: "\(file)").deletingLastPathComponent()
-            .appending(path: "Fixtures").appending(path: "relay-auth-vector.json")
+            .appending(path: "Fixtures").appending(path: "relay-auth-v2-vector.json")
         return try JSONDecoder().decode(VectorFile.self, from: Data(contentsOf: url))
     }
 
@@ -205,9 +222,11 @@ struct SyncRelayTransportTests {
         RelayRequestSigner.mailbox(of: identity.signingKey.publicKey.rawRepresentation)
     }
 
-    /// Checks a recorded request's four headers the way the relay does.
+    /// Checks a recorded request's five headers the way a relay of the name it was signed for does.
     private static func verifies(_ request: RelayStub.Recorded, signedBy identity: SyncIdentity) -> Bool {
-        guard let key = request.headers["Piru-Key"].flatMap(Data.init(base64URLEncoded:)),
+        guard let host = request.headers["Piru-Host"].flatMap(RelayHost.init(canonicalizing:)),
+              host.name == request.headers["Piru-Host"],
+              let key = request.headers["Piru-Key"].flatMap(Data.init(base64URLEncoded:)),
               key == identity.signingKey.publicKey.rawRepresentation,
               let time = request.headers["Piru-Time"].flatMap(Int64.init),
               let nonce = request.headers["Piru-Nonce"],
@@ -215,7 +234,7 @@ struct SyncRelayTransportTests {
               let signature = request.headers["Piru-Signature"].flatMap(Data.init(base64URLEncoded:))
         else { return false }
         let signed = RelayRequestSigner.signingString(
-            method: request.method, target: request.target, time: time, nonce: nonce, body: request.body,
+            method: request.method, target: request.target, time: time, nonce: nonce, host: host, body: request.body,
         )
         return identity.signingKey.publicKey.isValidSignature(signature, for: signed)
     }
@@ -234,22 +253,132 @@ struct SyncRelayTransportTests {
         for vector in file.vectors {
             let body = try #require(Data(base64URLEncoded: vector.body_base64url))
             #expect(Self.hex(Data(SHA256.hash(data: body))) == vector.body_sha256_hex)
+            let host = try #require(RelayHost(canonicalizing: vector.host))
+            #expect(host.name == vector.host)
             let signed = RelayRequestSigner.signingString(
-                method: vector.method, target: vector.target, time: vector.time, nonce: vector.nonce_base64url, body: body,
+                method: vector.method, target: vector.target, time: vector.time, nonce: vector.nonce_base64url,
+                host: host, body: body,
             )
             #expect(Self.hex(signed) == vector.signing_string_hex)
             let signature = try #require(vector.headers["Piru-Signature"].flatMap(Data.init(base64URLEncoded:)))
             #expect(key.publicKey.isValidSignature(signature, for: signed))
             let nonce = try #require(Data(base64URLEncoded: vector.nonce_base64url))
             let headers = try RelayRequestSigner(key: key).headers(
-                method: vector.method, target: vector.target, body: body, time: vector.time, nonce: nonce,
+                method: vector.method, target: vector.target, host: host, body: body, time: vector.time, nonce: nonce,
             )
+            #expect(headers["Piru-Host"] == vector.headers["Piru-Host"])
             #expect(headers["Piru-Key"] == vector.headers["Piru-Key"])
             #expect(headers["Piru-Time"] == vector.headers["Piru-Time"])
             #expect(headers["Piru-Nonce"] == vector.headers["Piru-Nonce"])
             let ours = try #require(headers["Piru-Signature"].flatMap(Data.init(base64URLEncoded:)))
             #expect(key.publicKey.isValidSignature(ours, for: signed))
         }
+    }
+
+    /// The relay name a request to `address` is signed for.
+    private static func hostName(of address: String) -> String? {
+        URL(string: address).flatMap(RelayHost.init(base:))?.name
+    }
+
+    @Test
+    func `A relay's name has one spelling, the same under every locale`() throws {
+        let cases = try Self.fixture().canonical_host
+        #expect(!cases.accepted.isEmpty && !cases.rejected.isEmpty)
+        for accepted in cases.accepted {
+            #expect(RelayHost(canonicalizing: accepted.input)?.name == accepted.canonical, "\(accepted.input)")
+        }
+        for rejected in cases.rejected {
+            #expect(RelayHost(canonicalizing: rejected) == nil, "\(rejected)")
+        }
+        // The name signed for is the address dialed, with its port over plain http.
+        #expect(Self.hostName(of: "https://Relay.Example.org:443/v1/health") == "relay.example.org")
+        #expect(Self.hostName(of: "https://relay.example.org:8443") == "relay.example.org:8443")
+        #expect(Self.hostName(of: "http://relay.lan") == "relay.lan:80")
+        #expect(Self.hostName(of: "ftp://relay.example.org") == nil)
+        #expect(Self.hostName(of: "https://[::1]:8787") == nil)
+        #expect(RelayHost(base: SyncRelayTransport.defaultBaseURL) == .piru)
+        #expect(RelayHost.piru.url == URL(string: "https://relay.kagerou.glass"))
+    }
+
+    @Test
+    func `A request is signed for the relay it is sent to`() async throws {
+        let me = try identity()
+        let transport = makeTransport(me, others: []) { _ in (204, Data(), [:]) }
+        try await transport.unregisterPush()
+        let request = try #require(RelayStub.requests(for: transport.base).first)
+        #expect(request.headers["Piru-Host"] == RelayHost(base: transport.base)?.name)
+        #expect(Self.verifies(request, signedBy: me))
+        // The same bytes signed for another relay's name do not verify.
+        let other = try #require(RelayHost(canonicalizing: "relay.other.test"))
+        let time = try #require(request.headers["Piru-Time"].flatMap(Int64.init))
+        let signature = try #require(request.headers["Piru-Signature"].flatMap(Data.init(base64URLEncoded:)))
+        let elsewhere = RelayRequestSigner.signingString(
+            method: request.method, target: request.target, time: time, nonce: request.headers["Piru-Nonce"] ?? "",
+            host: other, body: request.body,
+        )
+        #expect(!me.signingKey.publicKey.isValidSignature(signature, for: elsewhere))
+    }
+
+    @Test
+    func `An answer longer than its endpoint sends is refused`() async throws {
+        let me = try identity()
+        let long = makeTransport(me, others: []) { _ in
+            (200, Data(count: SyncRelayTransport.AnswerLimit.other + 1), [:])
+        }
+        await #expect(throws: SyncRelayError.badAnswer) { try await long.request("GET", "/v1/anything") }
+        #expect(RelayStub.requests(for: long.base).count == 1)
+        let fits = makeTransport(me, others: []) { _ in (200, Data(count: SyncRelayTransport.AnswerLimit.other), [:]) }
+        #expect(try await fits.request("GET", "/v1/anything").count == SyncRelayTransport.AnswerLimit.other)
+    }
+
+    @Test
+    func `An inbox page with more items than a page holds, or a malformed id or sender, is refused`() async throws {
+        let me = try identity()
+        let sender = Self.mailbox(me)
+        let item: @Sendable (String, String) -> [String: Any] = { id, from in ["id": id, "blob": "AA", "from": from] }
+        let pages: [[[String: Any]]] = [
+            (0 ... SyncRelayTransport.AnswerLimit.inboxItems).map { item(String($0), sender) },
+            [item("", sender)],
+            [item("1&after=2", sender)],
+            [item(String(repeating: "1", count: 65), sender)],
+            [item("1", "short")],
+            [item("1", sender + "A")],
+        ]
+        for page in pages {
+            let body = Self.json(["items": page])
+            let transport = makeTransport(me, others: []) { _ in (200, body, [:]) }
+            await #expect(throws: SyncRelayError.badAnswer) { try await transport.inbox(after: nil, wait: 0) }
+        }
+        let full = Self.json(["items": (1 ... SyncRelayTransport.AnswerLimit.inboxItems).map { item(String($0), sender) }])
+        let transport = makeTransport(me, others: []) { _ in (200, full, [:]) }
+        #expect(try await transport.inbox(after: nil, wait: 0).count == SyncRelayTransport.AnswerLimit.inboxItems)
+    }
+
+    @Test
+    func `A Retry-After longer than five minutes is taken as five minutes`() async throws {
+        let me = try identity()
+        let transport = makeTransport(me, others: []) { _ in (503, Data(), ["Retry-After": "86400"]) }
+        await #expect(throws: SyncRelayError.unavailable(status: 503, retryAfter: .seconds(300))) {
+            try await transport.deleteMailbox()
+        }
+    }
+
+    @Test
+    func `A redirect is never followed`() async throws {
+        let delegate = SyncRelayTransport.sharedSession.delegate
+        #expect(delegate is RelayRedirectRefusal)
+        let asked = try #require(URL(string: "https://relay.example.org/v1/inbox"))
+        let answer = try #require(HTTPURLResponse(
+            url: asked, statusCode: 307, httpVersion: nil,
+            headerFields: ["Location": "https://elsewhere.example/v1/inbox"],
+        ))
+        let followed: URLRequest? = await withCheckedContinuation { continuation in
+            RelayRedirectRefusal().urlSession(
+                .shared, task: URLSession.shared.dataTask(with: URL(string: "https://relay.example.org")!),
+                willPerformHTTPRedirection: answer, newRequest: URLRequest(url: URL(string: "https://elsewhere.example")!),
+            ) { continuation.resume(returning: $0) }
+        }
+        #expect(followed == nil)
     }
 
     @Test

@@ -18,7 +18,7 @@ struct DataStorageView: View {
             SyncAccountOfferSection()
             WhereSection(storage: storage, offersSync: directory.showsSyncedOwnerJournal)
             JournalFilesSection(model: model)
-            ProtectionSection(model: model)
+            ProtectionSection(model: model, offersServer: directory.showsSyncedOwnerJournal && SyncCoordinator.relayShips)
             DeleteEverythingRow(onDelete: { showingDelete = true })
                 .disabled(model.isDeleting || model.isGenerating)
         }
@@ -83,6 +83,8 @@ private struct WhereSection: View {
 
 private struct ProtectionSection: View {
     let model: DataStorageModel
+    /// The owner's synced journal is on screen, so the server it syncs through is theirs to choose.
+    let offersServer: Bool
 
     var body: some View {
         Section {
@@ -102,6 +104,10 @@ private struct ProtectionSection: View {
                 JournalProtectionView()
             } label: {
                 Label("How Your Journal Is Protected", systemImage: "lock.shield")
+            }
+
+            if offersServer {
+                SyncServerLink()
             }
         }
         .listRowBackground(CardBackground())

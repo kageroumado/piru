@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// "What they see", right after someone is added, with nothing chosen: Share Everything, Share
-/// Only Sessions, or Not Now. Each row is the whole step, so adding someone only to see their
+/// "What they see", right after someone is added, with nothing chosen: Always Together, Share
+/// Everything, Share Only Sessions, or Not Now. Each row is the whole step, so adding someone only to see their
 /// journal never shares the owner's.
 struct WhatTheySeeView: View {
     let person: PiruPerson
@@ -114,13 +114,13 @@ private struct InviteBackSection: View {
     }
 }
 
-/// Let <Name> See Your Journal?: the two ways to share and Not Now.
+/// Let <Name> See Your Journal?: the three ways to share and Not Now.
 private struct ShareChoiceSection: View {
     let personID: UUID
     let name: String
     let onDone: () -> Void
     @State private var model = SyncPeopleModel.shared
-    @State private var choosing: SyncShareScope?
+    @State private var choosing: PersonSeesSection.Choice?
     @State private var duration = ShareDuration.untilOff
 
     private var isWorking: Bool {
@@ -130,19 +130,23 @@ private struct ShareChoiceSection: View {
     var body: some View {
         Section {
             ShareChoiceRow(
+                title: "Always Together",
+                detail: "Every entry, session, and note, and \(name)'s doses show in your sessions from the same time.",
+                isAccented: true, isWorking: isWorking && choosing == .together,
+            ) { share(.everything, together: true) }
+            ShareChoiceRow(
                 title: "Share Everything", detail: "Every entry, session, and note. \(name) can add entries.",
-                isAccented: true, isWorking: isWorking && choosing == .everything,
+                isAccented: true, isWorking: isWorking && choosing == .share(.everything),
             ) { share(.everything) }
             ShareChoiceRow(
                 title: "Share Only Sessions with \(name)",
                 detail: "Just the sessions you add \(name) to. \(name) can add entries to them.",
-                isAccented: true, isWorking: isWorking && choosing == .sessions,
+                isAccented: true, isWorking: isWorking && choosing == .share(.sessions),
             ) { share(.sessions) }
             ShareChoiceRow(
                 title: "Not Now", detail: "You still get what \(name) shares with you.",
                 isAccented: false, isWorking: false, action: onDone,
             )
-            ShareDurationMenu(value: Text(duration.title)) { duration = $0 }
         } header: {
             Text("Let \(name) See Your Journal?")
         } footer: {
@@ -152,14 +156,20 @@ private struct ShareChoiceSection: View {
         }
         .listRowBackground(CardBackground())
         .disabled(isWorking)
+        Section {
+            ShareDurationMenu(value: Text(duration.title)) { duration = $0 }
+        }
+        .listRowBackground(CardBackground())
+        .disabled(isWorking)
     }
 
-    private func share(_ scope: SyncShareScope) {
-        choosing = scope
+    private func share(_ scope: SyncShareScope, together: Bool = false) {
+        choosing = together ? .together : .share(scope)
         Task(name: "Share my journal") {
             if await model.share(with: personID, scope: scope) {
                 ShareLimitStore.shared.setJournalEnd(duration.end(from: .now), for: personID)
                 ShareLimitSweeper.refresh()
+                if together { AlwaysTogether.start(personID) }
                 onDone()
             }
         }

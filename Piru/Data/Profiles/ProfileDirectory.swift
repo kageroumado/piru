@@ -821,6 +821,8 @@ final class ProfileDirectory {
         let next = pairedPeople.filter { $0.id != id }
         try PeopleRegistry.save(next, to: directory)
         pairedPeople = next
+        AlwaysTogether.stop(id, directory: self)
+        AlwaysTogetherStore.shared.forget(id)
         SyncHelloStore.shared.forget(id)
         sweepPhotos()
         deleteJournal(of: person.profile)
