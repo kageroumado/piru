@@ -41,6 +41,7 @@ from pathlib import Path
 # suite loads this file via importlib spec (where it is not).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from drug_community_timelines import reference_timelines, snapshot_binding  # noqa: E402
+from routes import _ROUTE_ALIASES, normalise_route  # noqa: E402, F401
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # pipeline/ — shared modules
 
@@ -5946,53 +5947,8 @@ def split_compound_name(name: str) -> tuple[str, list[str]]:
 # the label (PsychonautWiki "smoked", TripSit "inhalation", others "vaped"),
 # which split the resolver and caused Cannabis to lose its 2–4 mg common
 # dose data under "smoked" in favour of TripSit's 20–60 mg under "inhalation".
-# Map everything in this family to `inhalation`.
-_ROUTE_ALIASES = {
-    "insufflated": "insufflation",
-    "insufflated*": "insufflation",
-    "snorted": "insufflation",
-    "snorting": "insufflation",
-    "nasal": "insufflation",
-    "intranasal": "insufflation",
-    "intra-nasal": "insufflation",
-    "inhaled": "inhalation",
-    "smoked": "inhalation",
-    "smoke": "inhalation",
-    "smoking": "inhalation",
-    "vaped": "inhalation",
-    "vaping": "inhalation",
-    "vape": "inhalation",
-    "vaped / smoked": "inhalation",
-    "vaporized": "inhalation",
-    "vaporised": "inhalation",
-    "vapourized": "inhalation",
-    "vapourised": "inhalation",
-    "vaporization": "inhalation",
-    "nebulised": "inhalation",
-    "nebulized": "inhalation",
-    "plugged": "rectal",
-    "iv": "intravenous",
-    "i.v.": "intravenous",
-    "im": "intramuscular",
-    "i.m.": "intramuscular",
-    "sc": "subcutaneous",
-    "subq": "subcutaneous",
-    "sublingually": "sublingual",
-    "buccally": "buccal",
-    "rectally": "rectal",
-    "po": "oral",
-    "by mouth": "oral",
-    "in": "",
-    # Eye drops: no dedicated route in the 10-value enum — surface as "other"
-    # rather than leaking a non-enum "ophthalmic" string the app decodes to .other anyway.
-    "ophthalmic": "other",
-    "ocular": "other",
-}
-
-
-def normalise_route(route: str) -> str:
-    r = (route or "").strip().lower()
-    return _ROUTE_ALIASES.get(r, r)
+# Route alias table and `normalise_route` live in `routes.py` so both `sqlite.py`
+# and `validate_curated.py` share one source of truth without a circular import.
 
 
 # Name remap: when a source uses an alternate name for an existing canonical

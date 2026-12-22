@@ -1,0 +1,69 @@
+Pharma table: one lazy stack of whole rows on Android, because Skip gives each LazyVStack its own vertical scrolling, and with a stack per column the names scroll away from their data. The rows' data cells and the header's share one horizontal offset (AndroidSyncedHorizontalScroll).
+
+diff --git a/Piru/Views/Tools/PharmaTableView.swift b/Piru/Views/Tools/PharmaTableView.swift
+index d350ff25..c2c71369 100644
+--- a/Piru/Views/Tools/PharmaTableView.swift
++++ b/Piru/Views/Tools/PharmaTableView.swift
+@@ -201,6 +201,9 @@ private struct PharmaTableGrid: View {
+                     dataViewportWidth: dataViewportWidth,
+                 )
+             }
++            #if os(Android)
++                .androidSyncedScrollGroup()
++            #endif
+         }
+     }
+ }
+@@ -214,9 +217,16 @@ private struct PharmaHeaderRow: View {
+     var body: some View {
+         HStack(spacing: 0) {
+             PharmaSubstanceHeaderCell(model: model)
++            #if os(Android)
++                AndroidSyncedHorizontalScroll {
++                    PharmaDataHeaderCells(model: model, columns: columns)
++                }
++                .frame(width: dataViewportWidth, alignment: .leading)
++            #else
+             HeaderPan(model: headerOffset, width: dataViewportWidth) {
+                 PharmaDataHeaderCells(model: model, columns: columns)
+             }
++            #endif
+         }
+         .frame(height: PharmaTableMetrics.headerHeight)
+         .background(Theme.background)
+@@ -325,6 +335,27 @@ private struct PharmaBodyRows: View {
+ 
+     var body: some View {
+         ScrollView(.vertical) {
++            #if os(Android)
++                // One lazy stack of whole rows, because Skip gives each lazy stack its own vertical
++                // scrolling, and with a stack per column the names scroll away from their data.
++                LazyVStack(spacing: 0) {
++                    ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
++                        HStack(spacing: 0) {
++                            PharmaNameCell(row: row, index: index)
++                            AndroidSyncedHorizontalScroll {
++                                PharmaDataRow(
++                                    row: row,
++                                    index: index,
++                                    columns: columns,
++                                    params: model.pharmacologyByName[row.name],
++                                    resolving: model.resolvingPharma,
++                                )
++                            }
++                            .frame(width: dataViewportWidth, alignment: .leading)
++                        }
++                    }
++                }
++            #else
+             HStack(alignment: .top, spacing: 0) {
+                 // Frozen left column — outside any horizontal scroll.
+                 LazyVStack(spacing: 0) {
+@@ -357,6 +388,7 @@ private struct PharmaBodyRows: View {
+                     headerOffset.value = max(0, newValue)
+                 }
+             }
++            #endif
+         }
+     }
+ }
