@@ -125,6 +125,24 @@ final class DoseTrayModel {
         !staged.isEmpty && staged.allSatisfy { $0.isUnknownAmount || $0.totalAmount > 0 }
     }
 
+    /// The Log button's title. A lone cigarette, joint or drink is named, since
+    /// that is what the user would call it; anything else is counted. `recipient`
+    /// is the person a log for someone else is going to.
+    func commitTitle(for recipient: String?) -> String {
+        let count = staged.count
+        if let recipient {
+            return count == 1
+                ? String(localized: "Log for \(recipient)")
+                : String(localized: "Log \(count) entries for \(recipient)")
+        }
+        guard count == 1, let dose = staged.first else { return String(localized: "Log \(count) entries") }
+        if dose.everydayForm?.measure == .count, dose.totalAmount > 0 {
+            return String(localized: "Log \(dose.amountLabel)")
+        }
+        if dose.drinkName != nil, dose.volumeML != nil { return String(localized: "Log 1 drink") }
+        return String(localized: "Log 1 entry")
+    }
+
     /// How many of a given chip are staged (drives the chip's count badge).
     func quantity(substance: String, productName: String? = nil, route: RouteOfAdministration, amount: Double, unit: String) -> Int {
         // Resolve the library record the same way the daily-item staging does, so a

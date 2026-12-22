@@ -151,9 +151,26 @@ final class DockSheetGeometry {
     /// Whether an open editor, with the commit bar's inset under it, is taller
     /// than the region showing it at the current height. The content then
     /// scrolls, so its last rows can be brought out from under the bar.
+    ///
+    /// Kept as two inputs because they arrive separately: the bare search pill
+    /// already overflows its region, so an editor opening over it changes the
+    /// second input and never the first.
     private(set) var contentOverflows = false
+    @ObservationIgnored private var regionOverflows = false
+    @ObservationIgnored private var hasOpenEditor = false
 
-    func setContentOverflows(_ overflows: Bool) {
+    func setRegionOverflows(_ overflows: Bool) {
+        regionOverflows = overflows
+        refreshContentOverflows()
+    }
+
+    func setHasOpenEditor(_ isOpen: Bool) {
+        hasOpenEditor = isOpen
+        refreshContentOverflows()
+    }
+
+    private func refreshContentOverflows() {
+        let overflows = regionOverflows && hasOpenEditor
         guard contentOverflows != overflows else { return }
         contentOverflows = overflows
         Logger.dockGeometry.debug("contentOverflows=\(overflows, privacy: .public)")
@@ -404,13 +421,21 @@ struct QuickLogDock: View {
                 detent != .large && !dynamicTypeSize.isAccessibilitySize
                     && !geometry.compactOverflows && !geometry.contentOverflows,
             )
-            // The commit bar's height is part of the content inset, so content
-            // that reaches under it counts as overflow. See ``scheduleFitCheck()``.
+            // `containerSize` is what the insets leave free, and the commit bar is
+            // one of them, so content that reaches under the bar counts as
+            // overflow. Adding the insets again would count the bar twice. See
+            // ``scheduleFitCheck()``.
             .onScrollGeometryChange(for: Bool.self) { scroll in
-                scroll.contentSize.height + scroll.contentInsets.top + scroll.contentInsets.bottom
-                    > scroll.containerSize.height + 1
+                scroll.contentSize.height > scroll.containerSize.height + 1
             } action: { _, overflows in
-                geometry.setContentOverflows(overflows && !tray.expandedItemIDs.isEmpty)
+                geometry.setRegionOverflows(overflows)
+            }
+            // An open editor that gains rows (a drink measured by volume, a
+            // note) can outgrow the region it fitted when it opened.
+            .onScrollGeometryChange(for: CGFloat.self) { scroll in
+                scroll.contentSize.height.rounded()
+            } action: { oldHeight, newHeight in
+                if newHeight > oldHeight { scheduleFitCheck() }
             }
             .scrollDismissesKeyboard(.interactively)
             // The commit bar lives in the scroll's bottom safe-area bar with
@@ -564,14 +589,18 @@ struct QuickLogDock: View {
     /// and the commit bar don't both fit — the bar's warning lines arriving
     /// after the row opened, say — so the editor never opens with its last rows
     /// under the bar. Armed only by what the dock changes itself (a row
-    /// opening, the bar re-measuring), never by a drag, so pulling the dock
+    /// opening or growing, the bar re-measuring), never by a drag, so pulling the dock
     /// back down to `.medium` sticks; the content scrolls there instead.
-    /// Checked once the sheet has settled.
+    ///
+    /// Checked once the sheet has settled. The overflow flips twice in the half
+    /// second an editor takes to open (the scroll region is measured after the
+    /// sheet, the commit bar after that), so an earlier look sends an editor
+    /// that fits to `.large`.
     private func scheduleFitCheck() {
         bookkeeping.fitCheckGeneration &+= 1
         let generation = bookkeeping.fitCheckGeneration
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(250))
+            try? await Task.sleep(for: .milliseconds(600))
             guard generation == bookkeeping.fitCheckGeneration,
                   detent == .medium, !searchActive, !tray.expandedItemIDs.isEmpty,
                   geometry.contentOverflows
@@ -581,6 +610,7 @@ struct QuickLogDock: View {
     }
 
     private func handleExpandedItemsChanged() {
+        geometry.setHasOpenEditor(!tray.expandedItemIDs.isEmpty)
         guard !tray.isEmpty else { return }
         if !tray.expandedItemIDs.isEmpty {
             guard detent == QuickLogDockMetrics.peekDetent || detent == bookkeeping.compactDetent else { return }
@@ -602,6 +632,7 @@ struct QuickLogDock: View {
     }
 
     private func handleAppear() {
+        geometry.setHasOpenEditor(!tray.expandedItemIDs.isEmpty)
         guard !tray.isEmpty else { return }
         refreshDetents()
         if tray.expandedItemIDs.isEmpty, let compactDetent = bookkeeping.compactDetent {

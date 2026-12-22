@@ -11112,6 +11112,12 @@ T = {
     "Log %lld Entries for %@": ("为%2$@添加 %1$lld 条记录", "為%2$@新增 %1$lld 筆記錄"),
     "Choose a Strength": ("选择规格", "選擇規格"),
     "Enter the Amount": ("输入用量", "輸入用量"),
+    "Log 1 entry": ("添加 1 条记录", "新增 1 筆記錄"),
+    "Log 1 drink": ("记录 1 杯", "記錄 1 杯"),
+    "Search or scan a box": ("搜索或扫描药盒", "搜尋或掃描藥盒"),
+    "My Med": ("我的用药", "我的用藥"),
+    "Log %lld entries": ("添加 %lld 条记录", "新增 %lld 筆記錄"),
+    "Log %lld entries for %@": ("为%2$@添加 %1$lld 条记录", "為%2$@新增 %1$lld 筆記錄"),
 }
 
 # Widget translations
@@ -14000,6 +14006,12 @@ if __name__ == "__main__":
             "Log %lld Entries for %@",
             "Choose a Strength",
             "Enter the Amount",
+            "Log 1 entry",
+            "Log 1 drink",
+            "Search or scan a box",
+            "My Med",
+            "Log %lld entries",
+            "Log %lld entries for %@",
         }
     )
     print("--- Piru main app catalog ---")

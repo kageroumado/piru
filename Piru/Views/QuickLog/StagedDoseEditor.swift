@@ -42,19 +42,18 @@ struct StagedDoseEditor: View {
         return byVolumeCapability?.isMassPerVolume == true ? esterByVolume : alcoholByVolume
     }
 
-    private var byDrinkBinding: Binding<Bool> {
-        Binding(
-            get: { byDrinkPreferred },
-            set: { newValue in
-                if isSolution {
-                    solutionByVolume = newValue
-                } else if byVolumeCapability?.isMassPerVolume == true {
-                    esterByVolume = newValue
-                } else {
-                    alcoholByVolume = newValue
-                }
-            },
-        )
+    /// Switches this dose between volume and mass. The unit menus offer it, so
+    /// the editor opens on one way of measuring with the other a tap away.
+    private func measure(byVolume: Bool) {
+        withAnimation(.snappy) {
+            if isSolution {
+                solutionByVolume = byVolume
+            } else if byVolumeCapability?.isMassPerVolume == true {
+                esterByVolume = byVolume
+            } else {
+                alcoholByVolume = byVolume
+            }
+        }
     }
 
     @FocusState private var amountFocused: Bool
@@ -215,10 +214,8 @@ struct StagedDoseEditor: View {
     }
 
     /// The amount surface: the alcohol/ester/solution logger, the branded-pill
-    /// picker, or the plain −/+ stepper. Generic solutions hide the segmented
-    /// mode picker while in mass mode (discoverable inside the unit menu) and
-    /// surface it whenever volume mode is active or the substance has native
-    /// by-volume dosing (alcohol, injectable esters).
+    /// picker, or the plain −/+ stepper. A dose that can be measured by volume or
+    /// by mass opens on its usual one and switches from the unit menu.
     @ViewBuilder
     private var inputBlock: some View {
         let forms = EverydayForm.forms(of: item.substanceName, route: item.route)
@@ -230,17 +227,6 @@ struct StagedDoseEditor: View {
         if item.everydayForm?.measure == .level {
             StagedDoseLevelBlock(item: $item)
         } else if let capability = byVolumeCapability {
-            let showsModePicker = !isSolution || solutionByVolume
-            if showsModePicker {
-                let modes = ByVolumeDosing.modeLabels
-                Picker("Input", selection: byDrinkBinding) {
-                    Text(modes.volume).tag(true)
-                    Text(modes.mass).tag(false)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-            }
-
             if byDrinkPreferred {
                 if !capability.isMassPerVolume {
                     DrinkPresetChips(
@@ -257,6 +243,7 @@ struct StagedDoseEditor: View {
                     level: item.doseLevel,
                     abvFocus: $abvFocused,
                     volumeFocus: $volumeFocused,
+                    onMeasureByMass: { measure(byVolume: false) },
                 )
             } else {
                 StagedDoseStepperBlock(
@@ -264,9 +251,7 @@ struct StagedDoseEditor: View {
                     model: model,
                     namespace: namespace,
                     amountFocus: $amountFocused,
-                    onMeasureByVolume: isSolution ? {
-                        withAnimation(.snappy) { solutionByVolume = true }
-                    } : nil,
+                    onMeasureByVolume: { measure(byVolume: true) },
                 )
             }
         } else if let product = tabletProduct {

@@ -56,6 +56,7 @@ struct DockMiddleContent: View {
                         DockGroupedCard {
                             QuickLogSearchResults(
                                 results: results,
+                                myMeds: content.myMedIdentities,
                                 onAdd: stagePayload,
                                 onAddDraft: stageDraftPayload,
                                 onCreateCustom: onCreateCustom,
@@ -128,6 +129,7 @@ struct DockMiddleContent: View {
             selectedFamilyID: $selectedFamilyID,
             browseResults: $browseResults,
             recents: recentSubstances,
+            myMeds: content.myMedIdentities,
             onStage: stagePayload,
             onStageDraft: stageDraftPayload,
         )

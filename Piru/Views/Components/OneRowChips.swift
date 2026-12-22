@@ -3,9 +3,9 @@ import SwiftUI
 // MARK: - Chip metrics
 
 /// The one line box every quick-log chip shares — a dose amount, the "+N"
-/// fold, the sliders pill. Same text style, same padding, so a row of them is
+/// fold, the route switcher, the plus pill. Same text style, same padding, so a row of them is
 /// one height whether a member holds a number or a symbol (a symbol goes
-/// through `Text(Image)` to take the text's line box rather than its own).
+/// inside a `Text` to take the text's line box rather than its own).
 enum OneRowChipMetrics {
     static var font: Font {
         .subheadline.weight(.medium)
@@ -23,16 +23,18 @@ enum OneRowChipMetrics {
 ///
 /// Implemented with `ViewThatFits`: candidate rows from "all chips" down to
 /// "one chip + fold" are proposed in order and the widest that fits wins.
-struct OneRowChips<Item: Identifiable, ChipView: View, TrailingView: View>: View {
+struct OneRowChips<Item: Identifiable, LeadingView: View, ChipView: View, TrailingView: View>: View {
     let items: [Item]
     let isExpanded: Bool
     let onExpand: () -> Void
+    @ViewBuilder let leading: () -> LeadingView
     @ViewBuilder let chip: (Item) -> ChipView
     @ViewBuilder let trailing: () -> TrailingView
 
     var body: some View {
         if isExpanded || items.count <= 1 {
             FlowLayout(spacing: Spacing.sm) {
+                leading()
                 ForEach(items) { item in
                     chip(item)
                 }
@@ -49,9 +51,11 @@ struct OneRowChips<Item: Identifiable, ChipView: View, TrailingView: View>: View
 
     private func candidateRow(visibleCount: Int) -> some View {
         // Every member keeps its own height and sits on the row's midline: a
-        // two-line drink chip is taller than the fold and the sliders pill
+        // two-line drink chip is taller than the fold and the plus pill
         // beside it, and the visible capsule is exactly the frame it gets.
         HStack(spacing: Spacing.sm) {
+            leading()
+                .fixedSize(horizontal: true, vertical: false)
             ForEach(items.prefix(visibleCount)) { item in
                 chip(item)
                     // Chips must not compress, otherwise every candidate

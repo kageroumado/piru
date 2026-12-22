@@ -119,4 +119,33 @@ struct QuickLogDockDetentTests {
         )
         #expect(selection == .large)
     }
+
+    // MARK: Overflow under the commit bar
+
+    /// The bare search pill already overflows its region, so an editor opening
+    /// over it is the only thing that changes: the overflow has to count then,
+    /// or the dock never grows and the bar covers the editor's last rows.
+    @Test
+    func `overflow seen before an editor opens counts once it opens`() {
+        let geometry = DockSheetGeometry()
+        geometry.setRegionOverflows(true)
+        #expect(!geometry.contentOverflows)
+
+        geometry.setHasOpenEditor(true)
+        #expect(geometry.contentOverflows)
+
+        geometry.setHasOpenEditor(false)
+        #expect(!geometry.contentOverflows)
+    }
+
+    @Test
+    func `an editor that fits does not overflow`() {
+        let geometry = DockSheetGeometry()
+        geometry.setHasOpenEditor(true)
+        #expect(!geometry.contentOverflows)
+
+        geometry.setRegionOverflows(true)
+        geometry.setRegionOverflows(false)
+        #expect(!geometry.contentOverflows)
+    }
 }

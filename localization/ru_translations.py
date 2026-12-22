@@ -2564,7 +2564,7 @@ RU = {
     "%@ %@ total · est. ~%lld%% remaining": "всего %@ %@ · оцен. осталось ~%lld%%",
     "Taken %@": "Принято %@",
     "%lld/%lld taken": "принято %lld/%lld",
-    "Log %@": "Записать %@",
+    "Log %@": "Записать: %@",
     'Use "%@"': "Использовать «%@»",
     'A custom substance named "%@" already exists.': "Своё вещество с названием «%@» уже существует.",
     'No substances match "%@"': "Нет веществ, соответствующих «%@»",
@@ -4757,6 +4757,12 @@ RU = {
     "Log %lld Entries for %@": "Сохранить записи (%lld) для %@",
     "Choose a Strength": "Выбрать дозировку",
     "Enter the Amount": "Ввести количество",
+    "Log 1 entry": "Добавить 1 запись",
+    "Log 1 drink": "Записать 1 напиток",
+    "Search or scan a box": "Поиск или скан упаковки",
+    "My Med": "Мой препарат",
+    "Log %lld entries": "Сохранить записи (%lld)",
+    "Log %lld entries for %@": "Сохранить записи (%lld) для %@",
 }
 
 

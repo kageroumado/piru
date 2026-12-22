@@ -4934,6 +4934,12 @@ ES = {
     "Log %lld Entries for %@": "Agregar %1$lld registros para %2$@",
     "Choose a Strength": "Elegir concentración",
     "Enter the Amount": "Ingresar la cantidad",
+    "Log 1 entry": "Agregar 1 registro",
+    "Log 1 drink": "Registrar 1 bebida",
+    "Search or scan a box": "Buscar o escanear una caja",
+    "My Med": "Mi medicamento",
+    "Log %lld entries": "Agregar %lld registros",
+    "Log %lld entries for %@": "Agregar %1$lld registros para %2$@",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

@@ -21,6 +21,8 @@ struct DockSuggestions: View {
     @Binding var browseResults: [Substance]
     /// Recently-logged substances, already resolved by the caller.
     let recents: [Substance]
+    /// ``QuickLogContentModel/myMedIdentities``, passed on to the rows.
+    let myMeds: Set<String>
     let onStage: (QuickLogStagePayload) -> Void
     let onStageDraft: (QuickLogStagePayload) -> Void
 
@@ -34,6 +36,7 @@ struct DockSuggestions: View {
                     // Browsing a family names no product — there's no query to
                     // have matched an alias with, so these rows title canonically.
                     results: browseResults.map { .library(SubstanceMatch(substance: $0, matchedAlias: nil)) },
+                    myMeds: myMeds,
                     onAdd: onStage,
                     onAddDraft: onStageDraft,
                     onCreateCustom: nil,
@@ -44,6 +47,7 @@ struct DockSuggestions: View {
             DockGroupedCard {
                 QuickLogSearchResults(
                     results: recents.map { .library(SubstanceMatch(substance: $0, matchedAlias: nil)) },
+                    myMeds: myMeds,
                     onAdd: onStage,
                     onAddDraft: onStageDraft,
                     onCreateCustom: nil,

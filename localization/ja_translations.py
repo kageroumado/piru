@@ -4901,4 +4901,10 @@ JA: dict[str, str] = {
     "Log %lld Entries for %@": "%2$@の%1$lld件を記録",
     "Choose a Strength": "規格を選択",
     "Enter the Amount": "量を入力",
+    "Log 1 entry": "1件を記録",
+    "Log 1 drink": "1杯を記録",
+    "Search or scan a box": "検索または箱をスキャン",
+    "My Med": "服用中の薬",
+    "Log %lld entries": "%lld件を記録",
+    "Log %lld entries for %@": "%2$@の%1$lld件を記録",
 }

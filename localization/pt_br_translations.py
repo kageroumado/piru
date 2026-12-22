@@ -4908,4 +4908,10 @@ PT_BR: dict[str, str] = {
     "Log %lld Entries for %@": "Adicionar %lld registros para %@",
     "Choose a Strength": "Escolher concentração",
     "Enter the Amount": "Informar a quantidade",
+    "Log 1 entry": "Adicionar 1 registro",
+    "Log 1 drink": "Registrar 1 bebida",
+    "Search or scan a box": "Buscar ou escanear uma caixa",
+    "My Med": "Meu medicamento",
+    "Log %lld entries": "Adicionar %lld registros",
+    "Log %lld entries for %@": "Adicionar %lld registros para %@",
 }

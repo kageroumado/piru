@@ -230,9 +230,7 @@ struct SubstanceCardView: View, Equatable {
 
     private func routeSection(_ group: SubstanceGroup) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            if card.routes.count > 1 {
-                routeSwitcher(active: group)
-            } else if showsRouteLabel(group) {
+            if card.routes.count == 1, showsRouteLabel(group) {
                 Text(group.route.localizedName)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Theme.secondaryLabel)
@@ -243,8 +241,8 @@ struct SubstanceCardView: View, Equatable {
         }
     }
 
-    /// Compact inline route switcher for multi-route cards, keeping the card to
-    /// one chip row while flagging any staged doses on sibling routes.
+    /// The route switcher leading a multi-route card's chip row, which keeps the
+    /// card to one row while flagging any staged doses on sibling routes.
     private func routeSwitcher(active: SubstanceGroup) -> some View {
         let otherStaged = card.routes
             .filter { $0.route != active.route }
@@ -277,10 +275,10 @@ struct SubstanceCardView: View, Equatable {
                     .font(.caption2.weight(.semibold))
                     .accessibilityHidden(true)
             }
-            .font(.subheadline.weight(.medium))
+            .font(OneRowChipMetrics.font)
             .foregroundStyle(Theme.secondaryLabel)
-            .padding(.horizontal, Spacing.lg)
-            .padding(.vertical, Spacing.xs)
+            .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
+            .padding(.vertical, OneRowChipMetrics.verticalPadding)
             .background(Color.platformSecondarySystemFill, in: skinChipShape())
         }
         .buttonStyle(.plain)
@@ -288,12 +286,10 @@ struct SubstanceCardView: View, Equatable {
         .accessibilityHint("Switches between logged routes for this substance")
     }
 
-    /// The route earns its line only when it tells the reader something: the
-    /// card holds more than one route, or its one route isn't the substance's
-    /// usual one. "Oral" over every alcohol and supplement card said nothing and
-    /// cost a line per favorite.
+    /// A single route earns its line only when it isn't the substance's usual
+    /// one: "Oral" over an alcohol or supplement card tells the reader nothing.
     private func showsRouteLabel(_ group: SubstanceGroup) -> Bool {
-        guard card.routes.count == 1, let substance = group.librarySubstance else { return true }
+        guard let substance = group.librarySubstance else { return true }
         return group.route != substance.defaultRoute
     }
 
@@ -304,7 +300,11 @@ struct SubstanceCardView: View, Equatable {
             onExpand: {
                 withAnimation(.snappy) { _ = expandedGroups.insert(group.id) }
             },
-        ) { chip in
+        ) {
+            if card.routes.count > 1 {
+                routeSwitcher(active: group)
+            }
+        } chip: { chip in
             doseChip(chip, group: group)
         } trailing: {
             Button {
@@ -323,11 +323,8 @@ struct SubstanceCardView: View, Equatable {
             } label: {
                 // The symbol inside `Text`, so it takes the dose chips' text line
                 // box and the pill comes out the same height as its neighbors.
-                // Worded, because every chip is editable once staged: this is
-                // the one that stages an amount of your own. The word goes in
-                // translated: Skip drops an interpolated system image from the
-                // catalog key, so "%@ Custom" would miss on Android.
-                Text("\(Image(systemName: "slider.horizontal.3")) \(String(localized: "Custom"))")
+                // Interpolated: Skip has no `Text(Image)`.
+                Text("\(Image(systemName: "plus"))")
                     .font(OneRowChipMetrics.font)
                     .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
                     .padding(.vertical, OneRowChipMetrics.verticalPadding)

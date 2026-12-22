@@ -4950,4 +4950,10 @@ KO = {
     "Log %lld Entries for %@": "%2$@ 기록 %1$lld개 남기기",
     "Choose a Strength": "함량 선택",
     "Enter the Amount": "양 입력",
+    "Log 1 entry": "기록 1개 남기기",
+    "Log 1 drink": "음료 1잔 기록",
+    "Search or scan a box": "검색하거나 상자 스캔",
+    "My Med": "내 약",
+    "Log %lld entries": "기록 %lld개 남기기",
+    "Log %lld entries for %@": "%2$@ 기록 %1$lld개 남기기",
 }

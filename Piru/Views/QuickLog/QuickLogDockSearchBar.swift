@@ -82,10 +82,14 @@ struct DockSearchBar: View {
         .animation(.snappy, value: searchText.isEmpty)
     }
 
-    /// "Search" is the field's only visible label, and the system placeholder
+    /// Names the scan button beside it while the field is idle, and what the
+    /// field searches once it is in use.
+    ///
+    /// The prompt is the field's only visible label, and the system placeholder
     /// gray is under 2:1 on this fill — so under Increase Contrast it takes the
     /// secondary label color.
     private var prompt: Text {
-        contrast == .increased ? Text("Search").foregroundStyle(Theme.secondaryLabel) : Text("Search")
+        let text = onScan != nil && !searchActive ? Text("Search or scan a box") : Text("Search substances")
+        return contrast == .increased ? text.foregroundStyle(Theme.secondaryLabel) : text
     }
 }

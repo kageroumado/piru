@@ -114,8 +114,8 @@ struct StagedDoseStepperBlock: View {
     @Bindable var model: StagedDoseEditorModel
     let namespace: Namespace.ID
     var amountFocus: FocusState<Bool>.Binding
-    /// Switches a generic mass dose into volumetric solution entry from inside
-    /// the unit menu; `nil` when native by-volume controls or non-solution units apply.
+    /// Switches the dose to volume entry from inside the unit menu; `nil` when
+    /// its unit can't be drawn by volume.
     var onMeasureByVolume: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -279,7 +279,11 @@ struct StagedDoseUnitMenu: View {
                 if let onMeasureByVolume {
                     Section {
                         Button(action: onMeasureByVolume) {
-                            Label("Measure by volume…", systemImage: "drop")
+                            Label {
+                                Text(ByVolumeDosing.modeLabels.volume)
+                            } icon: {
+                                Image(systemName: "drop")
+                            }
                         }
                     }
                 }
@@ -320,6 +324,8 @@ struct StagedDoseByDrinkBlock: View {
     let level: DoseLevel?
     var abvFocus: FocusState<Bool>.Binding
     var volumeFocus: FocusState<Bool>.Binding
+    /// Switches the dose to its weighed amount from inside the volume unit menu.
+    let onMeasureByMass: () -> Void
 
     private var strengthStep: Double {
         capability.isMassPerVolume ? 5 : 0.5
@@ -343,7 +349,9 @@ struct StagedDoseByDrinkBlock: View {
                 label: Text("Volume"),
                 text: $model.volumeText,
                 focus: volumeFocus,
-                trailing: StagedDoseVolumeUnitMenu(unit: $model.volumeUnit),
+                trailing: StagedDoseVolumeUnitMenu(
+                    unit: $model.volumeUnit, massUnit: capability.canonicalUnit, onMeasureByMass: onMeasureByMass,
+                ),
                 onDec: { model.adjustVolume(-1, capability: capability) },
                 onInc: { model.adjustVolume(1, capability: capability) },
                 decLabel: "Lower volume",
@@ -435,12 +443,19 @@ struct StagedDoseByDrinkRow<Trailing: View>: View {
 
 struct StagedDoseVolumeUnitMenu: View {
     @Binding var unit: UnitVolume
+    /// The unit the dose is weighed in, listed under the volumes: picking it
+    /// switches the dose to its weighed amount.
+    let massUnit: String
+    let onMeasureByMass: () -> Void
 
     var body: some View {
         Menu {
             Picker("Volume unit", selection: $unit) {
                 Text(verbatim: "mL").tag(UnitVolume.milliliters)
                 Text(verbatim: "fl oz").tag(UnitVolume.fluidOunces)
+            }
+            Section {
+                Button(massUnit.unitChoiceLabel, action: onMeasureByMass)
             }
         } label: {
             HStack(spacing: Spacing.xxs) {

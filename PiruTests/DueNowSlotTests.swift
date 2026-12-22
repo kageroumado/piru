@@ -122,6 +122,20 @@ struct DueNowSlotTests {
         #expect(tray.staged.count == 1)
     }
 
+    /// The search badge reads this list, so a med off its schedule today still
+    /// counts, though it has no pill.
+    @Test
+    func `My Meds are known by lowercased name and by PSID`() {
+        let item = med("Methylphenidate", times: [480])
+        item.substanceUID = "PSID-1"
+        let content = QuickLogContentModel()
+        content.rebuildDailyGroups(dailyDoseItems: [item, med("Melatonin")])
+        #expect(content.myMedIdentities == ["methylphenidate", "PSID-1", "melatonin"])
+
+        content.rebuildDailyGroups(dailyDoseItems: [])
+        #expect(content.myMedIdentities.isEmpty)
+    }
+
     // MARK: Deleted meds
 
     private func makeContainer() throws -> ModelContainer {

@@ -68,6 +68,8 @@ struct QuickLogStagePayload {
 /// inline mini-editor: the staged card's editor is the one editing surface.
 struct QuickLogSearchResults: View {
     let results: [QuickLogSearchResult]
+    /// ``QuickLogContentModel/myMedIdentities``, for the "My Med" badge.
+    let myMeds: Set<String>
     /// Stage a complete dose.
     let onAdd: (QuickLogStagePayload) -> Void
     /// Stage a draft that opens the full editor in the tray.
@@ -115,7 +117,7 @@ struct QuickLogSearchResults: View {
             resultRow(
                 result: result,
                 name: card.title ?? customSubstanceStore.displayName(for: card.substanceName),
-                source: String(localized: "Recent"),
+                badge: medBadge(uid: card.substanceUID, name: card.substanceName),
                 tint: card.tint?.color ?? .gray,
                 detail: card.routes.first?.librarySubstance.flatMap { substanceDetail($0) }
                     ?? card.routes.first.map { String(localized: $0.route.localizedName) },
@@ -124,7 +126,7 @@ struct QuickLogSearchResults: View {
             resultRow(
                 result: result,
                 name: match.displayName,
-                source: nil,
+                badge: medBadge(uid: match.substance.substanceUID, name: match.substance.name),
                 tint: match.substance.category.color,
                 detail: substanceDetail(match.substance, matchedAlias: match.matchedAlias),
             )
@@ -132,7 +134,7 @@ struct QuickLogSearchResults: View {
             resultRow(
                 result: result,
                 name: substance.name,
-                source: String(localized: "Custom"),
+                badge: medBadge(uid: nil, name: substance.name) ?? String(localized: "Custom"),
                 tint: substance.category.color,
                 detail: substanceDetail(substance),
             )
@@ -140,7 +142,7 @@ struct QuickLogSearchResults: View {
             resultRow(
                 result: result,
                 name: entry.resolvedDisplayName,
-                source: String(localized: "Combination"),
+                badge: String(localized: "Combination"),
                 tint: entry.category.color,
                 detail: entry.componentsListing,
             )
@@ -148,11 +150,18 @@ struct QuickLogSearchResults: View {
             resultRow(
                 result: result,
                 name: String(localized: dose.form.title),
-                source: nil,
+                badge: nil,
                 tint: substance.category.color,
                 detail: substance.displayTitle,
             )
         }
+    }
+
+    /// "My Med" for a substance on the My Meds list. A catalog hit off the list
+    /// carries no badge: only what is the user's own is marked.
+    private func medBadge(uid: String?, name: String) -> String? {
+        let isMyMed = uid.map(myMeds.contains) == true || myMeds.contains(name.lowercased())
+        return isMyMed ? String(localized: "My Med") : nil
     }
 
     /// "Psychedelic · Common 75–150 µg" — class plus the default route's
@@ -196,7 +205,7 @@ struct QuickLogSearchResults: View {
     private func resultRow(
         result: QuickLogSearchResult,
         name: String,
-        source: String?,
+        badge: String?,
         tint: Color,
         detail: String?,
     ) -> some View {
@@ -218,8 +227,8 @@ struct QuickLogSearchResults: View {
                             .foregroundStyle(.primary)
                             .lineLimit(1)
                         Spacer(minLength: 0)
-                        if let source {
-                            Text(source)
+                        if let badge {
+                            Text(badge)
                                 .captionSecondary()
                         }
                     }

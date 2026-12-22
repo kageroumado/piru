@@ -4912,4 +4912,10 @@ FR: dict[str, str] = {
     "Log %lld Entries for %@": "Noter %lld entrées pour %@",
     "Choose a Strength": "Choisir un dosage",
     "Enter the Amount": "Saisir la quantité",
+    "Log 1 entry": "Noter 1 entrée",
+    "Log 1 drink": "Noter 1 verre",
+    "Search or scan a box": "Rechercher ou scanner une boîte",
+    "My Med": "Mon médicament",
+    "Log %lld entries": "Noter %lld entrées",
+    "Log %lld entries for %@": "Noter %lld entrées pour %@",
 }

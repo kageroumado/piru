@@ -4834,4 +4834,10 @@ TR: dict[str, str] = {
     "Log %lld Entries for %@": "%2$@ için %1$lld kayıt ekle",
     "Choose a Strength": "Doz seç",
     "Enter the Amount": "Miktarı gir",
+    "Log 1 entry": "1 kayıt ekle",
+    "Log 1 drink": "1 içki kaydet",
+    "Search or scan a box": "Ara veya kutu tara",
+    "My Med": "İlacım",
+    "Log %lld entries": "%lld kayıt ekle",
+    "Log %lld entries for %@": "%2$@ için %1$lld kayıt ekle",
 }
