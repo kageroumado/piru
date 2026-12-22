@@ -396,7 +396,7 @@ private struct HistoryRowLabel: View {
                 if let note, !note.isEmpty {
                     Text(note)
                         .captionSecondary()
-                        .lineLimit(1)
+                        .lineLimit(3)
                 }
                 Text(date.formatted(.dateTime.month().day().hour().minute()))
                     .font(.caption2)

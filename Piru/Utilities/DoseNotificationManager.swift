@@ -998,7 +998,7 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
                 // tap waits for the unlock, and a profile the journal on
                 // screen then does not hold is not opened.
                 ProfileSwitcher.open(DeepLink.tagging(url, profile: profile)) { _ in
-                    AppNavigator.shared.apply(outcome)
+                    CheckInScheduler.land(outcome, in: ProfileDirectory.shared.activeContainer.mainContext)
                 }
             default:
                 break

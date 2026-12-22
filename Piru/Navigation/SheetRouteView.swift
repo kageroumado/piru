@@ -228,7 +228,8 @@ private struct EntryLookupView<Content: View>: View {
 }
 
 /// Resolves a canonical substance name to its library substance + any existing
-/// personal override, then hosts the personalize form.
+/// personal override, then hosts the personalize form. A substance the person
+/// made themselves has no library row, so it opens in its own editor.
 private struct PersonalizeSubstanceHost: View {
     let name: String
     @State private var customStore = CustomSubstanceStore.shared
@@ -239,6 +240,8 @@ private struct PersonalizeSubstanceHost: View {
         // cold-cache synchronous batch build behind it.
         if let base = SubstanceLibrary.shell(name) {
             CustomSubstanceFormView(existing: customStore.first(whereName: name), personalizing: base)
+        } else if let custom = customStore.first(whereName: name) {
+            CustomSubstanceFormView(existing: custom)
         } else {
             UnmigratedRoutePlaceholder(route: .personalizeSubstance(name: name))
         }

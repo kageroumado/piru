@@ -83,6 +83,12 @@ struct SubstanceDetailView: View {
         customStore.first(whereName: baseSubstance.name)
     }
 
+    /// A substance the person made themselves: the library has no row behind it,
+    /// so there is nothing to personalize or reset, only the entry to edit.
+    private var isUserMade: Bool {
+        baseSubstance.sources == [CustomSubstanceEntry.userDefinedSource]
+    }
+
     /// The substance with any personal override applied — display name, dose
     /// ladder, duration, and half-life. Used throughout the view so the detail
     /// reflects the user's customizations and updates live when they change.
@@ -325,11 +331,11 @@ struct SubstanceDetailView: View {
                             navigator.present(.personalizeSubstance(name: baseSubstance.name))
                         } label: {
                             Label(
-                                personalOverride != nil ? "Edit Personalization…" : "Personalize Substance…",
+                                isUserMade ? "Edit Substance" : personalOverride != nil ? "Edit Personalization…" : "Personalize Substance…",
                                 systemImage: "slider.horizontal.3",
                             )
                         }
-                        if let override = personalOverride {
+                        if let override = personalOverride, !isUserMade {
                             Button(role: .destructive) {
                                 customStore.delete(override)
                             } label: {
@@ -339,17 +345,17 @@ struct SubstanceDetailView: View {
                     }
                 }
 
-                Section("Detail Level") {
-                    Picker("Detail level", selection: Binding(
-                        get: { profile },
-                        set: { profileStore.setDisclosureTier($0) },
-                    )) {
-                        ForEach(UserProfile.allCases) { tier in
-                            Label(tier.displayName, systemImage: tier.icon).tag(tier)
-                        }
+                // No Section around it: the picker carries its own title, and
+                // Android draws a section's as a second, dead row.
+                Picker("Detail Level", selection: Binding(
+                    get: { profile },
+                    set: { profileStore.setDisclosureTier($0) },
+                )) {
+                    ForEach(UserProfile.allCases) { tier in
+                        Label(tier.displayName, systemImage: tier.icon).tag(tier)
                     }
-                    .pickerStyle(.inline)
                 }
+                .pickerStyle(.inline)
             } label: {
                 Image(systemName: "ellipsis")
                     .foregroundStyle(Theme.accent)

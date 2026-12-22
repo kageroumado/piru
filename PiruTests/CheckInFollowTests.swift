@@ -227,4 +227,71 @@ struct CheckInFollowTests {
         let gone = Set(times(of: session).filter { $0 <= now })
         #expect(gone.allSatisfy { !pending.contains($0) })
     }
+
+    // MARK: - Following a prompt that outlived its session
+
+    @Test
+    func `A check-in tap lands on a session that still holds a dose`() throws {
+        let context = try makeContext()
+        let session = try session([lsd(at: t0)], in: context)
+        let navigator = try AppNavigator(
+            selectedTab: .journal,
+            storage: #require(UserDefaults(suiteName: "piru.tests.checkin-land.\(UUID().uuidString)")),
+            layout: TabLayoutStore(defaults: #require(UserDefaults(suiteName: "piru.tests.checkin-land-layout.\(UUID().uuidString)"))),
+        )
+        let outcome = DeepLinkOutcome(sheet: .sessionNoteEditor(sessionID: session.id, checkIn: true))
+
+        CheckInScheduler.land(outcome, in: context, navigator: navigator)
+
+        #expect(navigator.sheetStack == [.sessionNoteEditor(sessionID: session.id, checkIn: true)])
+    }
+
+    @Test
+    func `A check-in tap opens nothing once the session's last dose is gone`() throws {
+        let context = try makeContext()
+        let dose = lsd(at: t0)
+        let session = try session([dose], in: context)
+        context.delete(dose)
+        try context.save()
+        let navigator = try AppNavigator(
+            selectedTab: .journal,
+            storage: #require(UserDefaults(suiteName: "piru.tests.checkin-gone.\(UUID().uuidString)")),
+            layout: TabLayoutStore(defaults: #require(UserDefaults(suiteName: "piru.tests.checkin-gone-layout.\(UUID().uuidString)"))),
+        )
+
+        CheckInScheduler.land(
+            DeepLinkOutcome(sheet: .sessionNoteEditor(sessionID: session.id, checkIn: true)),
+            in: context, navigator: navigator,
+        )
+        #expect(navigator.sheetStack.isEmpty)
+
+        // A session that was deleted outright is the same story.
+        context.delete(session)
+        try context.save()
+        CheckInScheduler.land(
+            DeepLinkOutcome(sheet: .sessionNoteEditor(sessionID: session.id, checkIn: true)),
+            in: context, navigator: navigator,
+        )
+        #expect(navigator.sheetStack.isEmpty)
+    }
+
+    @Test
+    func `A link that is not a check-in is followed whatever the session holds`() throws {
+        let context = try makeContext()
+        let dose = lsd(at: t0)
+        let session = try session([dose], in: context)
+        context.delete(dose)
+        try context.save()
+        let navigator = try AppNavigator(
+            selectedTab: .journal,
+            storage: #require(UserDefaults(suiteName: "piru.tests.checkin-note.\(UUID().uuidString)")),
+            layout: TabLayoutStore(defaults: #require(UserDefaults(suiteName: "piru.tests.checkin-note-layout.\(UUID().uuidString)"))),
+        )
+
+        CheckInScheduler.land(
+            DeepLinkOutcome(sheet: .sessionNoteEditor(sessionID: session.id)),
+            in: context, navigator: navigator,
+        )
+        #expect(navigator.sheetStack == [.sessionNoteEditor(sessionID: session.id)])
+    }
 }

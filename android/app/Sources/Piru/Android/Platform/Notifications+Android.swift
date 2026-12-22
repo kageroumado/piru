@@ -4,6 +4,7 @@
 // receiver this build does not ship; and the completion-handler calls, which SkipFuseUI has only in
 // async form, applied in the order they were made.
 
+import SwiftData
 import SwiftUI
 import Synchronization
 
@@ -224,6 +225,8 @@ final class AndroidNotificationDelegate: UNUserNotificationCenterDelegate, @unch
     func userNotificationCenter(_: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let link = response.notification.request.content.userInfo[DoseNotificationManager.deepLinkUserInfoKey] as? String
         guard let link, let url = URL(string: link), let outcome = DeepLink.decode(url) else { return }
-        await MainActor.run { AppNavigator.shared.apply(outcome) }
+        await MainActor.run {
+            CheckInScheduler.land(outcome, in: ProfileDirectory.shared.activeContainer.mainContext)
+        }
     }
 }
