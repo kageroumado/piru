@@ -44,16 +44,14 @@ struct OnboardingPage<Content: View, Footer: View>: View {
             }
             .padding(.horizontal, Spacing.xxl)
             .padding(.vertical, Spacing.md)
-            .frame(maxWidth: OnboardingMetrics.columnWidth, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            .readableColumn(maxWidth: OnboardingMetrics.columnWidth, alignment: .leading)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaBar(edge: .bottom) {
             VStack(spacing: Spacing.xs) { footer }
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.vertical, Spacing.md)
-                .frame(maxWidth: OnboardingMetrics.columnWidth)
-                .frame(maxWidth: .infinity)
+                .readableColumn(maxWidth: OnboardingMetrics.columnWidth)
         }
         .skinBackdrop()
         .inlineNavigationTitle()

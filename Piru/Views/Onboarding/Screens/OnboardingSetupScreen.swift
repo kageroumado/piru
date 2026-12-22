@@ -125,6 +125,7 @@ private struct SetupAmountField: View {
             Text("Dose")
             Spacer()
             TextField("Amount", text: $setup.amountText)
+                .textFieldStyle(.plain)
                 .decimalKeyboard()
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()

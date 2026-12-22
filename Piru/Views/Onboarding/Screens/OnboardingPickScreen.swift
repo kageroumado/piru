@@ -98,6 +98,7 @@ private struct MedicationSearchField: View {
                     .foregroundStyle(Theme.secondaryLabel)
                     .accessibilityHidden(true)
                 TextField(prompt, text: $text)
+                    .textFieldStyle(.plain)
                     .autocorrectionDisabled()
                     .submitLabel(.search)
                     .focused($isFocused)

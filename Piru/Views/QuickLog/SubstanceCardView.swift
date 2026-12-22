@@ -321,16 +321,18 @@ struct SubstanceCardView: View, Equatable {
                     )
                 }
             } label: {
-                // The symbol inside `Text`, so it takes the dose chips' text line
-                // box and the pill comes out the same height as its neighbors.
-                // Interpolated: Skip has no `Text(Image)`.
-                Text("\(Image(systemName: "plus"))")
-                    .font(OneRowChipMetrics.font)
-                    .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
-                    .padding(.vertical, OneRowChipMetrics.verticalPadding)
-                    .background(Color.platformSecondarySystemFill)
-                    .foregroundStyle(Theme.secondaryLabel)
-                    .clipShape(skinChipShape())
+                // The blank text gives the pill the dose chips' line height. Never
+                // a symbol inside `Text`: Skip draws nothing for it.
+                ZStack {
+                    Text(verbatim: " ")
+                    Image(systemName: "plus")
+                }
+                .font(OneRowChipMetrics.font)
+                .padding(.horizontal, OneRowChipMetrics.horizontalPadding)
+                .padding(.vertical, OneRowChipMetrics.verticalPadding)
+                .background(Color.platformSecondarySystemFill)
+                .foregroundStyle(Theme.secondaryLabel)
+                .clipShape(skinChipShape())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Custom dose of \(customSubstanceStore.displayName(for: group.substanceName))")

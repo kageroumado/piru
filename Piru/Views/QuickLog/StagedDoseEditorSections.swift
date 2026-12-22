@@ -189,6 +189,7 @@ struct StagedDoseStepperBlock: View {
     /// overlay so it never shifts the number off-center.
     private var amountField: some View {
         TextField(text: $model.amountText, prompt: prompt) { Text("Amount") }
+            .textFieldStyle(.plain)
             .decimalKeyboard()
             .focused(amountFocus)
             .multilineTextAlignment(.center)
@@ -420,6 +421,7 @@ struct StagedDoseByDrinkRow<Trailing: View>: View {
                 StagedDoseStepButton(systemImage: "minus", action: onDec)
                     .accessibilityLabel(decLabel)
                 TextField("0", text: $text)
+                    .textFieldStyle(.plain)
                     .decimalKeyboard()
                     .focused(focus)
                     .multilineTextAlignment(.center)
@@ -883,6 +885,7 @@ struct StagedDoseNoteEditor: View {
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.md) {
             TextField("Add note…", text: $note, axis: .vertical)
+                .textFieldStyle(.plain)
                 .accessibilityLabel(Text("Note"))
                 .font(.footnote.weight(.medium))
                 .lineLimit(1 ... 6)
