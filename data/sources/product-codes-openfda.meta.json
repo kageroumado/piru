@@ -2,9 +2,9 @@
   "source": "openFDA NDC directory (bulk download)",
   "url": "https://download.open.fda.gov/drug/ndc/drug-ndc-0001-of-0001.json.zip",
   "license": "https://open.fda.gov/license/",
-  "fetched_at": "2026-10-17T23:51:35+00:00",
-  "products_total": 138319,
-  "products_kept": 42516,
-  "packages": 95238,
-  "upcs": 2025
+  "fetched_at": "2026-12-22T23:14:56+00:00",
+  "products_total": 139050,
+  "products_kept": 42964,
+  "packages": 96081,
+  "upcs": 2204
 }

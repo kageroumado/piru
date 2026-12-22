@@ -1,3 +1,33 @@
 {
-  "name": "Hydromorphone"
+  "name": "Hydromorphone",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 10,
+          "max": 20
+        },
+        "comeup": {
+          "min": 15,
+          "max": 30
+        },
+        "peak": {
+          "min": 45,
+          "max": 90
+        },
+        "offset": {
+          "min": 90,
+          "max": 150
+        },
+        "total": {
+          "min": 180,
+          "max": 300
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6b40e39-a57e-402c-b4f6-7041e832f837",
+      "durationReason": "Dilaudid IR label (12.3) reports oral Tmax within 0.5-1 h (mean 0.74 h) and t1/2 2.6 h; the scraped 60-120 min comeup lagged plasma peak."
+    }
+  ]
 }

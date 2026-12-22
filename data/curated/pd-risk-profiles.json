@@ -2599,5 +2599,149 @@
     "source_slug": "kiesel-2018",
     "citation_url": "https://doi.org/10.1186/s12877-018-0929-6",
     "notes": "Kiesel et al. 2018 ACB score = 3 (CC BY 4.0)"
+  },
+  {
+    "canonical_name": "Riociguat",
+    "piru_substance_id": null,
+    "trait": "sgc_stimulator",
+    "grade": 3,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b57509a-3d5d-41d4-8fed-1471e26372a3",
+    "notes": "Adempas FDA label (4 Contraindications): contraindicated with nitrates/NO donors and PDE5 inhibitors."
+  },
+  {
+    "canonical_name": "Vericiguat",
+    "piru_substance_id": null,
+    "trait": "sgc_stimulator",
+    "grade": 3,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=17056d73-1b1b-4bf2-9c07-b7a9367f0d6d",
+    "notes": "Verquvo FDA label (4 Contraindications & 7): contraindicated with other sGC stimulators; avoid with nitrates/PDE5 inhibitors due to hypotension."
+  },
+  {
+    "canonical_name": "Zinc Picolinate",
+    "piru_substance_id": null,
+    "trait": "polyvalent_cation",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "notes": "Divalent zinc cation chelates fluoroquinolones, tetracyclines (non-doxycycline), and penicillamine in the GI tract."
+  },
+  {
+    "canonical_name": "Calcium",
+    "piru_substance_id": null,
+    "trait": "polyvalent_cation",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "notes": "Divalent calcium chelates fluoroquinolones, tetracyclines, and penicillamine in the GI tract."
+  },
+  {
+    "canonical_name": "Magnesium",
+    "piru_substance_id": null,
+    "trait": "polyvalent_cation",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "notes": "Divalent magnesium chelates fluoroquinolones, tetracyclines, and penicillamine in the GI tract."
+  },
+  {
+    "canonical_name": "Iron Bisglycinate",
+    "piru_substance_id": null,
+    "trait": "polyvalent_cation",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "notes": "Iron cations chelate fluoroquinolones, tetracyclines, and penicillamine in the GI tract."
+  },
+  {
+    "canonical_name": "Aluminum hydroxide",
+    "piru_substance_id": null,
+    "trait": "polyvalent_cation",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "notes": "Trivalent aluminum chelates fluoroquinolones, tetracyclines, and penicillamine in the GI tract."
+  },
+  {
+    "canonical_name": "Ciprofloxacin",
+    "piru_substance_id": null,
+    "trait": "chelating_antibiotic",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "notes": "Ciprofloxacin FDA label (7): multivalent cations (Mg, Al, Ca, Fe, Zn) markedly reduce absorption; space 2 h before or 6 h after."
+  },
+  {
+    "canonical_name": "Levofloxacin",
+    "piru_substance_id": null,
+    "trait": "chelating_antibiotic",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=794d69ae-5e24-49c5-a9ba-096e9128e8ca",
+    "notes": "Levofloxacin FDA label (7.1): chelated by Mg, Al, Fe, Zn, and sucralfate; administer at least 2 h before or 2 h after."
+  },
+  {
+    "canonical_name": "Ofloxacin",
+    "piru_substance_id": null,
+    "trait": "chelating_antibiotic",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "notes": "Fluoroquinolone class chelation by polyvalent cations (Al, Mg, Ca, Fe, Zn); space doses >=2 h."
+  },
+  {
+    "canonical_name": "Norfloxacin",
+    "piru_substance_id": null,
+    "trait": "chelating_antibiotic",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "notes": "Fluoroquinolone class chelation by polyvalent cations (Al, Mg, Ca, Fe, Zn); space doses >=2 h."
+  },
+  {
+    "canonical_name": "Moxifloxacin",
+    "piru_substance_id": null,
+    "trait": "chelating_antibiotic",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "notes": "Fluoroquinolone class chelation by polyvalent cations (Al, Mg, Fe, Zn); space 4 h before or 8 h after."
+  },
+  {
+    "canonical_name": "Tetracycline",
+    "piru_substance_id": null,
+    "trait": "chelating_antibiotic",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664",
+    "notes": "Tetracycline FDA label: absorption impaired by Al, Ca, Mg, Fe, and Zn preparations; separate doses by >=2-3 h."
+  },
+  {
+    "canonical_name": "Minocycline",
+    "piru_substance_id": null,
+    "trait": "chelating_antibiotic",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664",
+    "notes": "Tetracycline class chelation by polyvalent cations (Al, Ca, Mg, Fe, Zn); separate doses."
+  },
+  {
+    "canonical_name": "Doxycycline",
+    "piru_substance_id": null,
+    "trait": "chelating_antibiotic",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664",
+    "notes": "Tetracycline class chelation by Al, Ca, Mg, and Fe antacids/supplements (Zinc suppressed via pair-interaction-overrides.json)."
+  },
+  {
+    "canonical_name": "Penicillamine",
+    "piru_substance_id": null,
+    "trait": "chelating_antibiotic",
+    "grade": 2,
+    "source_slug": "dailymed-label",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01e79d8f-8c74-4f48-b761-9f225fabf93d",
+    "notes": "Penicillamine FDA label (Cuprimine): iron, zinc, and antacids containing Al/Mg reduce absorption; separate doses by at least 1-2 h."
   }
 ]

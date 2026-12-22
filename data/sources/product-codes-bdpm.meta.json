@@ -2,8 +2,8 @@
   "source": "ANSM Base de données publique des médicaments (BDPM)",
   "url": "https://base-donnees-publique.medicaments.gouv.fr/download/file/",
   "license": "Licence Ouverte / Open Licence (Etalab)",
-  "fetched_at": "2026-10-17T23:51:35+00:00",
-  "products_total": 15883,
-  "products_kept": 4525,
-  "presentations": 6555
+  "fetched_at": "2026-12-22T23:14:56+00:00",
+  "products_total": 15884,
+  "products_kept": 4647,
+  "presentations": 6715
 }

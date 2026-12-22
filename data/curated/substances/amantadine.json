@@ -1,0 +1,48 @@
+{
+  "name": "Amantadine",
+  "aliases": [
+    "Symmetrel",
+    "Gocovri",
+    "Osmolex ER",
+    "金刚烷胺"
+  ],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 60
+        },
+        "comeup": {
+          "min": 60,
+          "max": 120
+        },
+        "peak": {
+          "min": 180,
+          "max": 360
+        },
+        "offset": {
+          "min": 360,
+          "max": 600
+        },
+        "total": {
+          "min": 720,
+          "max": 1080
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0f70c79a-92a4-4a38-bbdd-900adc4c2e93",
+      "durationReason": "Amantadine HCl FDA label (12.3) reports oral Tmax 3.3 ± 1.5 h (range 1.5-8 h) and elimination half-life 17 ± 4 h (range 10-25 h) in healthy young adults; once- or twice-daily dosing window fits within 12-18 h."
+    }
+  ],
+  "halfLifeMinutes": 1020,
+  "halfLifeMinutesMin": 600,
+  "halfLifeMinutesMax": 1500,
+  "halfLifeSource": "DailyMed: Amantadine Hydrochloride label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0f70c79a-92a4-4a38-bbdd-900adc4c2e93",
+  "halfLifeNotes": "Amantadine HCl FDA label (12.3): mean elimination half-life 17 ± 4 h (range 10-25 h) in healthy young adults; excreted mostly unchanged in urine so half-life lengthens substantially in renal impairment.",
+  "sources": [
+    "Amantadine Hydrochloride label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0f70c79a-92a4-4a38-bbdd-900adc4c2e93",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/2130"
+  ]
+}

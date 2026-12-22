@@ -169,6 +169,43 @@
         "tmax_min": "SPL 80b01182-dc94-4990-8ebb-55c306d7e536 (12.3): 'the median time to peak plasma concentrations for bupropion was approximately 5 hours under fasted conditions, and 12 hours under fed conditions'"
       },
       "check": "SPL 80b01182: median Tmax about 5 h fasted, 12 h fed; the fasted value is authored, and food leaves Cmax unchanged"
+    },
+    {
+      "parent": "Metoprolol",
+      "product": "Toprol-XL",
+      "inputs": [
+        { "fraction": 1.0, "kind": "zero_order", "lag_min": 0, "duration_min": 1200 }
+      ],
+      "relative_bioavailability": 0.77,
+      "sources": {
+        "duration_min": "SPL 496ddfaa-7c9c-4888-b747-a210249b367a (11 Description & 12.3): metoprolol succinate pellets provide 'continuous delivery of metoprolol for approximately 20 hours' at a near-constant zero-order rate",
+        "relative_bioavailability": "SPL 496ddfaa-7c9c-4888-b747-a210249b367a (12.3): 'relative to an immediate-release tablet, the plasma metoprolol levels following administration of TOPROL-XL are characterized by lower peaks, longer time to peak and significantly lower peak to trough variation. The peak plasma levels following once-daily administration of TOPROL-XL average one-fourth to one-half the peak plasma levels obtained following a corresponding dose of conventional metoprolol, administered once daily or in divided doses. At steady state the average bioavailability of metoprolol following administration of TOPROL-XL, across the dosage range of 50 to 400 mg once daily, was 77% relative to the corresponding single or divided doses of conventional metoprolol'"
+      },
+      "check": "SPL 496ddfaa: continuous zero-order release over ~20 h (1200 min) across once-daily 24 h dosing interval; catalog half-life 210 min"
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Daytrana",
+      "inputs": [
+        { "fraction": 1.0, "kind": "zero_order", "lag_min": 120, "duration_min": 540 }
+      ],
+      "sources": {
+        "lag_min": "SPL 2c312c31-3198-4775-91ab-294e0b4b9e7f (12.3): 'Following application of the first Daytrana patch, there was a delay of, on average, 2 hours before d-methylphenidate was detectable in the plasma'",
+        "duration_min": "SPL 2c312c31-3198-4775-91ab-294e0b4b9e7f (2.1 & 12.3): recommended 9-hour wear time (540 min) delivering continuous transdermal release; concentrations peak around 8-10 h and decline rapidly after patch removal (t1/2 ~3-4 h)"
+      },
+      "check": "SPL 2c312c31: 2 h lag + 9 h continuous transdermal wear; plasma peak ~8-10 h post-application"
+    },
+    {
+      "parent": "Amphetamine",
+      "product": "Xelstrym",
+      "inputs": [
+        { "fraction": 1.0, "kind": "zero_order", "lag_min": 60, "duration_min": 540 }
+      ],
+      "sources": {
+        "lag_min": "SPL 0862f02a-72a8-41cc-8845-57cf4974bb6f (12.3): median plasma levels become measurable ~1-2 h after application before rising continuously through the 9-hour wear period",
+        "duration_min": "SPL 0862f02a-72a8-41cc-8845-57cf4974bb6f (2.1 & 12.3): labeled 9-hour wear time (540 min) with ~90% of nominal dose delivered over 9 h; median Tmax 9 h after single application and 6 h at steady state"
+      },
+      "check": "SPL 0862f02a: 9 h continuous transdermal delivery; median Tmax 6-9 h"
     }
   ]
 }

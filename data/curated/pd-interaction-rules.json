@@ -185,5 +185,38 @@
     "mechanism": "seizure",
     "is_persistent": 1,
     "note": "Additive lowering of seizure threshold; avoid combining high-risk agents."
+  },
+  {
+    "rule_key": "pd_sgc_nitrate",
+    "trait_a": "sgc_stimulator",
+    "min_grade_a": 3,
+    "trait_b": "nitrate",
+    "min_grade_b": 2,
+    "severity": "dangerous",
+    "mechanism": "cardiovascular",
+    "is_persistent": 1,
+    "note": "Severe, potentially fatal hypotension from synergistic soluble guanylate cyclase / cGMP vasodilation (FDA Contraindication for riociguat and vericiguat with nitrates or nitric oxide donors)."
+  },
+  {
+    "rule_key": "pd_sgc_pde5",
+    "trait_a": "sgc_stimulator",
+    "min_grade_a": 3,
+    "trait_b": "pde5_inhibitor",
+    "min_grade_b": 2,
+    "severity": "dangerous",
+    "mechanism": "cardiovascular",
+    "is_persistent": 1,
+    "note": "Severe hypotension from additive cGMP accumulation (FDA Contraindication for riociguat with PDE5 inhibitors; avoid concomitant vericiguat + PDE5 inhibitors)."
+  },
+  {
+    "rule_key": "pd_cation_chelation",
+    "trait_a": "polyvalent_cation",
+    "min_grade_a": 2,
+    "trait_b": "chelating_antibiotic",
+    "min_grade_b": 2,
+    "severity": "caution",
+    "mechanism": "absorption",
+    "is_persistent": 0,
+    "note": "Polyvalent metal cations (zinc, calcium, magnesium, iron, aluminum) chelate fluoroquinolones, tetracyclines, and penicillamine in the gut and substantially reduce absorption; separate doses by at least 2 to 6 hours per the antibiotic label."
   }
 ]

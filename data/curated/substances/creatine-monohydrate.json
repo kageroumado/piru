@@ -7,14 +7,59 @@
   ],
   "category": "Supplement",
   "defaultRoute": "oral",
-  "routes": [],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "g",
+      "doses": {},
+      "protocolDosing": {
+        "lowAmount": 3,
+        "highAmount": 5,
+        "frequency": "once daily",
+        "titration": [
+          {
+            "amount": 20,
+            "label": "loading (4 x 5 g/day, days 1-5)"
+          },
+          {
+            "amount": 3,
+            "label": "maintenance (low)"
+          },
+          {
+            "amount": 5,
+            "label": "maintenance (standard)"
+          }
+        ],
+        "notes": "ISSN 2017 position stand: 0.3 g/kg/day (~20 g/day split as 4 x 5 g) for 5-7 days saturates muscle stores rapidly; 3-5 g/day reaches saturation in ~28 days without loading.",
+        "source": "pmid:28615996"
+      },
+      "source": "pmid:28615996"
+    }
+  ],
+  "mechanismOfAction": {
+    "summary": "Phosphocreatine Energy Buffer; ATP Regeneration Substrate",
+    "description": "Creatine enters skeletal muscle and brain via the sodium-dependent creatine transporter (SLC6A8) and is phosphorylated by creatine kinase to phosphocreatine, which rapidly donates a phosphate group to ADP to regenerate ATP during brief high-intensity effort.",
+    "primaryTargets": [
+      "Creatine kinase / phosphocreatine system (substrate)",
+      "SLC6A8 creatine transporter (substrate)"
+    ],
+    "references": [
+      "pmid:28615996",
+      "doi:10.1186/s12970-017-0173-z"
+    ]
+  },
+  "description": "Creatine monohydrate is the standard supplemental form of creatine, an endogenous nitrogenous compound synthesized in the liver, kidneys, and pancreas from glycine, arginine, and methionine and obtained from meat and fish. Skeletal muscle stores roughly 95% of body creatine as free creatine and phosphocreatine, serving as a rapid ATP buffer during repeated high-intensity exercise. In the 2017 International Society of Sports Nutrition position stand, oral supplementation at 0.3 g/kg/day (commonly 20 g/day split into four 5 g doses) for 5 to 7 days raises intramuscular creatine stores by 20 to 40%, followed by 3 to 5 g/day to maintain saturation; taking 3 to 5 g/day without loading achieves comparable saturation over roughly 28 days. Supplementation consistently increases intracellular water retention by 1 to 2 kg during initial loading and can modestly elevate serum creatinine on routine lab panels because creatinine is a non-enzymatic breakdown product of creatine.",
+  "descriptionReferences": [
+    "pmid:28615996",
+    "doi:10.1186/s12970-017-0173-z"
+  ],
   "effects": [
     "Phosphocreatine replenishment — ATP regeneration during high-intensity effort",
-    "One of the most studied and effective sports supplements",
-    "Cognitive benefit investigated — NMDA co-agonist properties; benefits brain energy metabolism",
-    "Water retention of 1-2 kg during loading (intramuscular)",
-    "Loading protocol (20g/day for 5 days) saturates faster; 3-5g/day reaches saturation in ~28 days",
-    "Creatinine elevation on labs — not indicative of kidney damage in healthy individuals"
+    "Improves repeated sprint, power, and resistance-training work capacity",
+    "Supports brain phosphocreatine pools during sleep deprivation or high metabolic demand",
+    "Intramuscular water retention of 1-2 kg during initial saturation",
+    "Loading protocol (20 g/day for 5-7 days) saturates rapidly; 3-5 g/day saturates in ~28 days",
+    "Serum creatinine can rise on lab panels from non-enzymatic creatine turnover"
   ],
   "halfLifeMinutes": 180,
   "halfLifeSource": "Wikipedia: Creatine (revision 1382626796); https://en.wikipedia.org/w/index.php?title=Creatine&oldid=1382626796",
@@ -27,15 +72,14 @@
     "via": "haiku-assisted 2026-10-30"
   },
   "sources": [
-    "https://pubchem.ncbi.nlm.nih.gov/compound/586",
-    "https://en.wikipedia.org/wiki/Creatine",
-    "https://examine.com/supplements/creatine/"
+    "Kreider RB, Kalman DS, Antonio J, et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18; pmid:28615996",
+    "doi:10.1186/s12970-017-0173-z",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/586"
   ],
   "tags": [
     "supplement",
     "OTC",
     "amino-acid-derivative",
-    "NMDA-modulator",
     "athletic-performance",
     "nootropic",
     "energy-metabolism"

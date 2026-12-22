@@ -52,6 +52,8 @@ def curated_blocks() -> list[tuple[str, bool, dict]]:
                 if not route.get(block):
                     continue
                 key = f"{fp.name} | {route.get('route')} | {route.get('unit')} | {block}"
+                if route.get("saltForm"):
+                    key = f"{key} | {route['saltForm']}"
                 out.append((key, bool(route.get(cite) or route.get(why)), route))
     return out
 

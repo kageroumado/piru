@@ -3002,6 +3002,7 @@
       "Visual haze"
     ],
     "references": [
+      "Papaseit E, Farré M, Pérez-Mañá C, et al. Acute pharmacological effects of 2C-B in humans: an observational study. Front Pharmacol 2018;9:206",
       "https://en.wikipedia.org/wiki/2C-B",
       "https://erowid.org/library/books_online/pihkal/pihkal020.shtml"
     ],
@@ -3985,7 +3986,7 @@
       "Tesseract",
       "超立方体"
     ],
-    "category": "Empathogen",
+    "category": "Psychedelic",
     "display_class": "recreational",
     "tags": [
       "2C-x",
@@ -3993,6 +3994,7 @@
       "PIHKAL",
       "no-human-data",
       "phenethylamine",
+      "psychedelic",
       "research-chemical",
       "tentative"
     ],
@@ -14126,12 +14128,15 @@
       "DOT",
       "para-DOT"
     ],
-    "category": "Empathogen",
+    "category": "Psychedelic",
     "display_class": "recreational",
     "tags": [
+      "DOx",
       "PIHKAL",
+      "amphetamine",
       "no-human-data",
       "phenethylamine",
+      "psychedelic",
       "research-chemical",
       "tentative"
     ],
@@ -15435,7 +15440,7 @@
       "AMANTADINE LEVEL",
       "Amantix",
       "Dinetrel",
-      "GOCOVRI",
+      "Gocovri",
       "Lysovir",
       "Mantadan",
       "Mantadix",
@@ -15443,6 +15448,7 @@
       "Midantan",
       "Neomidantan",
       "ODAN-AMANTADINE",
+      "Osmolex ER",
       "PK-Merz",
       "Parkadin",
       "Parkadina",
@@ -15471,14 +15477,13 @@
     "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
-    "half_life_minutes": null,
+    "half_life_minutes": 1020.0,
     "mechanism_summary": "Amantadine is a weak NMDA receptor antagonist (Ki = 10 µM) that increases dopamine release and blocks dopamine reuptake. It also inhibits nicotinic acetylcholine receptors (nAChRs).\n\nAmantadine has been found to bind to and act as an agonist at the σ1 receptor (Ki = 7.44 µM), and activation of the σ1 receptor has been implicated in the dopaminergic effects.\n\nThe antiviral and psychoactive mechanisms of action of amantadine are unrelated. The mechanism underlying amantadine's antiviral activity involves interference with the viral protein M2, a proton channel.",
     "effects": [],
-    "references": [],
-    "data_gaps": [
-      "half_life_minutes",
-      "references"
-    ]
+    "references": [
+      "DailyMed: Amantadine Hydrochloride label"
+    ],
+    "data_gaps": []
   },
   {
     "name": "AMB-CHMICA",
@@ -30883,7 +30888,6 @@
     "category": "Supplement",
     "display_class": "recreational",
     "tags": [
-      "NMDA-modulator",
       "OTC",
       "amino-acid-derivative",
       "athletic-performance",
@@ -30900,18 +30904,17 @@
     ],
     "has_dose_data": true,
     "has_duration_data": false,
-    "has_protocol_dosing": false,
+    "has_protocol_dosing": true,
     "half_life_minutes": 180.0,
-    "mechanism_summary": "Creatine is an endogenous molecule that stores high-energy phosphate groups in the form of phosphocreatine (creatine phosphate). During periods of stress or intense physical exertion, phosphocreatine releases energy to help cells maintain function. This is the mechanism underlying the strength increases observed with creatine supplementation, and the same mechanism similarly benefits the brain, skeletal muscle, and liver. The majority of creatine's benefits are produced through this mechanism.",
+    "mechanism_summary": "Phosphocreatine Energy Buffer; ATP Regeneration Substrate",
     "effects": [],
     "references": [
+      "PMID 28615996",
       "Wikipedia: Creatine (revision 1382626796)",
-      "https://en.wikipedia.org/wiki/Creatine",
-      "https://examine.com/supplements/creatine/"
+      "Kreider RB, Kalman DS, Antonio J, et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18; pmid:28615996",
+      "10.1186/s12970-017-0173-z"
     ],
-    "data_gaps": [
-      "duration_by_route"
-    ]
+    "data_gaps": []
   },
   {
     "name": "Crizotinib",
@@ -50074,11 +50077,12 @@
     "aliases": [
       "hot7"
     ],
-    "category": "Empathogen",
+    "category": "Psychedelic",
     "display_class": "recreational",
     "tags": [
       "PIHKAL",
       "phenethylamine",
+      "psychedelic",
       "research-chemical",
       "tentative"
     ],
@@ -63250,6 +63254,46 @@
       "half_life_minutes",
       "mechanism_of_action",
       "references"
+    ]
+  },
+  {
+    "name": "Methoxyflurane",
+    "display_name": "",
+    "aliases": [
+      "Green Whistle",
+      "Penthrane",
+      "Penthrox",
+      "メトキシフルラン",
+      "甲氧氟烷"
+    ],
+    "category": "Depressant",
+    "display_class": "recreational",
+    "tags": [
+      "analgesic",
+      "anesthetic",
+      "prescription-only"
+    ],
+    "default_route": "inhalation",
+    "all_routes": [
+      "inhalation"
+    ],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": true,
+    "has_protocol_dosing": true,
+    "half_life_minutes": null,
+    "mechanism_summary": "Volatile Halogenated Ether Analgesic & General Anesthetic; GABA-A / Glycine Positive Allosteric Modulator",
+    "effects": [],
+    "references": [
+      "PMID 30410414",
+      "Porter KM, Dayan AD, Dickerson S, Middleton PM. The role of inhaled methoxyflurane in acute pain management. Open Access Emerg Med 2018;10:149-164; pmid:30410414",
+      "10.2147/oaem.s181222",
+      "Dayan AD. Analgesic use of inhaled methoxyflurane: evaluation of its potential nephrotoxicity. Hum Exp Toxicol 2016;35(1):91-100; pmid:25926525",
+      "10.1177/0960327115578743",
+      "PMID 25926525"
+    ],
+    "data_gaps": [
+      "half_life_minutes"
     ]
   },
   {
@@ -81755,16 +81799,16 @@
     "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
-    "half_life_minutes": null,
+    "half_life_minutes": 420.0,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b57509a-3d5d-41d4-8fed-1471e26372a3"
+    ],
     "data_gaps": [
       "dose_ranges_by_route",
       "duration_by_route",
-      "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -82993,6 +83037,47 @@
     ]
   },
   {
+    "name": "Saffron",
+    "display_name": "",
+    "aliases": [
+      "Affron",
+      "Crocin",
+      "Crocus sativus",
+      "Saffron Extract",
+      "Safranal",
+      "サフラン",
+      "番红花",
+      "西红花"
+    ],
+    "category": "Supplement",
+    "display_class": "otc",
+    "tags": [
+      "OTC",
+      "botanical",
+      "nootropic",
+      "supplement"
+    ],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": true,
+    "half_life_minutes": null,
+    "mechanism_summary": "Botanical Extract (Crocin, Safranal, Crocetin); Monoaminergic & Antioxidant Modulator",
+    "effects": [],
+    "references": [
+      "PMID 31135916",
+      "Marx W, Lane M, Rocks T, et al. Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis. Nutr Rev 2019;77(8):557-571; pmid:31135916",
+      "10.1093/nutrit/nuz023"
+    ],
+    "data_gaps": [
+      "half_life_minutes"
+    ]
+  },
+  {
     "name": "Salbutamol",
     "display_name": "",
     "aliases": [
@@ -84202,12 +84287,13 @@
     "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
-    "half_life_minutes": 9900.0,
+    "half_life_minutes": 10080.0,
     "mechanism_summary": "Activates GLP-1 receptors, increasing glucose-dependent insulin secretion and slowing gastric emptying.",
     "effects": [],
     "references": [
-      "Ozempic (oral semaglutide) label",
-      "https://en.wikipedia.org/wiki/Semaglutide"
+      "DailyMed: Ozempic (semaglutide) label",
+      "https://en.wikipedia.org/wiki/Semaglutide",
+      "DailyMed: OZEMPIC (semaglutide) label"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -93750,16 +93836,16 @@
     "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
-    "half_life_minutes": null,
+    "half_life_minutes": 1800.0,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=17056d73-1b1b-4bf2-9c07-b7a9367f0d6d"
+    ],
     "data_gaps": [
       "dose_ranges_by_route",
       "duration_by_route",
-      "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {

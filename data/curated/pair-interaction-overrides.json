@@ -86,5 +86,13 @@
     "mechanism": "cardiovascular",
     "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
     "note": "Additive alpha-blocker + PDE5i vasodilation can cause symptomatic orthostatic hypotension."
+  },
+  {
+    "substance_a": "Doxycycline",
+    "substance_b": "Zinc Picolinate",
+    "verdict": "suppress",
+    "mechanism": "none",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "note": "Doxycycline FDA labels name aluminum, calcium, magnesium, and iron antacids/preparations for chelation but do not list zinc as a clinically significant chelation restriction."
   }
 ]

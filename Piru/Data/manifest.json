@@ -1,6 +1,6 @@
 {
-  "content_version": "2026-12-22.8",
-  "generated_at": "2026-12-22T11:45:08.355494+00:00",
+  "content_version": "2026-12-22.12",
+  "generated_at": "2026-12-22T23:26:45.940671+00:00",
   "generator_version": "pipeline/build/sqlite.py",
   "schema_version": 7,
   "sources": {
@@ -51,7 +51,7 @@
     },
     "erowid-pihkal": {
       "bindings": 0,
-      "categories": 168,
+      "categories": 165,
       "dose_ranges": 93
     },
     "erowid-tihkal": {
@@ -126,8 +126,8 @@
     },
     "piru-curated": {
       "bindings": 469,
-      "categories": 651,
-      "dose_ranges": 150
+      "categories": 656,
+      "dose_ranges": 156
     },
     "psychonautwiki": {
       "bindings": 0,
@@ -161,7 +161,7 @@
     }
   },
   "sqlite_path": "piru-substances.sqlite",
-  "sqlite_sha256": "003db94742465f773a9277a7cdc9986d9276901592abdc6401842250c0d47bbc",
-  "sqlite_size_bytes": 29917184,
-  "substance_count": 2286
+  "sqlite_sha256": "3cd52a33ec068d9d85df2351c5c8d9281aa4bd8fa1198aac6993aae96e03aaa3",
+  "sqlite_size_bytes": 29945856,
+  "substance_count": 2288
 }

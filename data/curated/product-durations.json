@@ -210,6 +210,51 @@
         "offset": { "min": 300, "max": 420 },
         "total": { "min": 900, "max": 960 }
       }
+    },
+    {
+      "parent": "Metoprolol",
+      "product": "Toprol-XL",
+      "route": "oral",
+      "basis": "label",
+      "source": "496ddfaa-7c9c-4888-b747-a210249b367a",
+      "note": "Metoprolol succinate ER pellets provide continuous zero-order release over ~20 h for 24 h once-daily beta-1 blockade (SPL 11 & 12.3).",
+      "duration": {
+        "onset": { "min": 60, "max": 120 },
+        "comeup": { "min": 120, "max": 240 },
+        "peak": { "min": 360, "max": 600 },
+        "offset": { "min": 360, "max": 480 },
+        "total": { "min": 1200, "max": 1440 }
+      }
+    },
+    {
+      "parent": "Methylphenidate",
+      "product": "Daytrana",
+      "route": "transdermal",
+      "basis": "label",
+      "source": "2c312c31-3198-4775-91ab-294e0b4b9e7f",
+      "note": "Transdermal methylphenidate patch worn 9 h: onset ~2 h after application, clinical efficacy maintained through 12 h (3 h post-removal, SPL 12.3 & 14).",
+      "duration": {
+        "onset": { "min": 90, "max": 120 },
+        "comeup": { "min": 60, "max": 120 },
+        "peak": { "min": 360, "max": 480 },
+        "offset": { "min": 120, "max": 180 },
+        "total": { "min": 660, "max": 720 }
+      }
+    },
+    {
+      "parent": "Amphetamine",
+      "product": "Xelstrym",
+      "route": "transdermal",
+      "basis": "label",
+      "source": "0862f02a-72a8-41cc-8845-57cf4974bb6f",
+      "note": "Transdermal dextroamphetamine patch worn 9 h: onset ~2 h after application, clinical efficacy demonstrated from 2 to 12 h post-application (SPL 12.3 & 14).",
+      "duration": {
+        "onset": { "min": 60, "max": 120 },
+        "comeup": { "min": 120, "max": 180 },
+        "peak": { "min": 300, "max": 420 },
+        "offset": { "min": 180, "max": 240 },
+        "total": { "min": 660, "max": 780 }
+      }
     }
   ]
 }

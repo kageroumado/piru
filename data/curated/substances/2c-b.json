@@ -2,9 +2,104 @@
   "name": "2C-B",
   "category": "Psychedelic",
   "defaultRoute": "oral",
-  "routes": [],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "saltForm": "Hydrochloride",
+      "doses": {
+        "threshold": 5,
+        "light": {
+          "lower": 5,
+          "upper": 15
+        },
+        "common": {
+          "lower": 15,
+          "upper": 25
+        },
+        "strong": {
+          "lower": 25,
+          "upper": 45
+        },
+        "heavy": 45
+      },
+      "notes": "2C-B HCl (MW 296.59 g/mol; freebase 260.13 g/mol) is the salt used in Shulgin PiHKAL #20 (12-24 mg) and the Papaseit et al. 2018 human pharmacokinetic study (20 mg oral).",
+      "doseSource": "doi:10.3389/fphar.2018.00206"
+    },
+    {
+      "route": "oral",
+      "unit": "mg",
+      "saltForm": "Hydrobromide",
+      "doses": {
+        "threshold": 6,
+        "light": {
+          "lower": 6,
+          "upper": 17
+        },
+        "common": {
+          "lower": 17,
+          "upper": 29
+        },
+        "strong": {
+          "lower": 29,
+          "upper": 52
+        },
+        "heavy": 52
+      },
+      "notes": "Molar-mass conversion from 2C-B HCl (MW 296.59 g/mol) to 2C-B HBr (MW 341.04 g/mol; ratio 1.150x): each milligram of HBr delivers ~13% less 2C-B base than HCl.",
+      "doseSource": "doi:10.3389/fphar.2018.00206"
+    },
+    {
+      "route": "insufflation",
+      "unit": "mg",
+      "saltForm": "Hydrochloride",
+      "doses": {
+        "threshold": 1,
+        "light": {
+          "lower": 5,
+          "upper": 8
+        },
+        "common": {
+          "lower": 8,
+          "upper": 12
+        },
+        "strong": {
+          "lower": 12,
+          "upper": 23
+        },
+        "heavy": 23
+      },
+      "notes": "2C-B HCl (MW 296.59 g/mol) insufflation reference range.",
+      "doseSource": "doi:10.3389/fphar.2018.00206"
+    },
+    {
+      "route": "insufflation",
+      "unit": "mg",
+      "saltForm": "Hydrobromide",
+      "doses": {
+        "threshold": 1,
+        "light": {
+          "lower": 6,
+          "upper": 9
+        },
+        "common": {
+          "lower": 9,
+          "upper": 14
+        },
+        "strong": {
+          "lower": 14,
+          "upper": 26
+        },
+        "heavy": 26
+      },
+      "notes": "Molar-mass conversion from 2C-B HCl (296.59 g/mol) to 2C-B HBr (341.04 g/mol; ratio 1.150x).",
+      "doseSource": "doi:10.3389/fphar.2018.00206"
+    }
+  ],
   "effects": [],
   "sources": [
+    "Papaseit E, Farré M, Pérez-Mañá C, et al. Acute pharmacological effects of 2C-B in humans: an observational study. Front Pharmacol 2018;9:206; doi:10.3389/fphar.2018.00206",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/98527",
     "https://en.wikipedia.org/wiki/2C-B"
   ],
   "tags": [

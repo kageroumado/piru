@@ -3246,6 +3246,10 @@ _SALT_FORM_CANON: dict[str, str] = {
     "sulfate": "Sulfate",
     "sulphate": "Sulfate",
     "hydrobromide": "Hydrobromide",
+    "hydrochloride": "Hydrochloride",
+    "hcl": "Hydrochloride",
+    "freebase": "Freebase",
+    "base": "Freebase",
 }
 
 
@@ -8604,6 +8608,7 @@ class Build:
                 strong=doses.get("strong"),
                 heavy=doses.get("heavy"),
                 notes=r.get("notes"),
+                salt_form=canonical_salt_form(r.get("saltForm")),
                 citation=dose_ref,
             )
             if r.get("duration"):
@@ -11514,6 +11519,14 @@ class Build:
             "Sodium": (0, None),
             "Sulfate": (1, None),
         },
+        "2C-B": {
+            "Hydrochloride": (0, None),
+            "Hydrobromide": (1, None),
+        },
+        "Dextromethorphan": {
+            "Hydrobromide": (0, None),
+            "Freebase": (1, None),
+        },
     }
 
     # ---- PSID facet code maps --------------------------------------------------
@@ -11537,6 +11550,8 @@ class Build:
         "Sulfate": "SO4",
         "Hydroxide": "OH",
         "Hydrobromide": "HBR",
+        "Hydrochloride": "HCL",
+        "Freebase": "BASE",
     }
 
     @staticmethod

@@ -9,6 +9,36 @@
     "Roxy",
     "Percocet"
   ],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 10,
+          "max": 20
+        },
+        "comeup": {
+          "min": 20,
+          "max": 45
+        },
+        "peak": {
+          "min": 60,
+          "max": 90
+        },
+        "offset": {
+          "min": 90,
+          "max": 150
+        },
+        "total": {
+          "min": 180,
+          "max": 360
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5a8157d3-ba20-4abf-b0d4-6ad141b31d63",
+      "durationReason": "Roxicodone IR label (12.3 Table 2) reports oral Tmax of 1.4 ± 0.7 h (15 mg tablet) and 1.25 ± 0.5 h (10 mg solution) with t1/2 3.55 ± 1.0 h and q4-6 h analgesic dosing; the scraped 60-120 min comeup shifted the modeled peak to ~3 h."
+    }
+  ],
   "combinations": [
     {
       "severity": "danger",

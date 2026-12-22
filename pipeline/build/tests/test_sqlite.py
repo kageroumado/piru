@@ -5300,6 +5300,122 @@ class TestModelOverridesAndFloor(unittest.TestCase):
             self.assertNotIn(" system", row["target"], row["category"])
             self.assertNotEqual("Various", row["target"], row["category"])
 
+    def test_part2_data_pass_fixes_present(self):
+        """Regression guard for the 2026-12 Part 2 data-pass fixes: oral opioid
+        Tmax, weekly GLP-1 SC PK, Toprol-XL/Daytrana/Xelstrym release & duration
+        rows, 2C-B/DXM salt ladders, Amantadine half-life, F259 categories and
+        sGC rules, F070 cation chelation rules, and Methoxyflurane/Saffron/Creatine."""
+        # Oral opioid Tmax (F286)
+        for name, expected_tmax in (
+            ("Oxycodone", 84.0),
+            ("Hydromorphone", 44.0),
+            ("Codeine", 60.0),
+        ):
+            row = self.db.execute(
+                "SELECT pk.tmax_min FROM pk_routes pk JOIN substances s ON s.id = pk.substance_id "
+                "WHERE s.canonical_name = ? AND pk.route = 'oral' AND pk.tmax_min IS NOT NULL",
+                (name,),
+            ).fetchone()
+            self.assertIsNotNone(row, f"{name}: missing oral tmax_min")
+            self.assertAlmostEqual(row["tmax_min"], expected_tmax, places=1)
+
+        # Weekly GLP-1 SC PK (F298)
+        for name, min_hl in (
+            ("Semaglutide", 9000.0),
+            ("Tirzepatide", 7000.0),
+            ("Retatrutide", 8000.0),
+        ):
+            row = self.db.execute(
+                "SELECT pk.tmax_min, pk.half_life_min FROM pk_routes pk "
+                "JOIN substances s ON s.id = pk.substance_id "
+                "WHERE s.canonical_name = ? AND pk.route = 'subcutaneous'",
+                (name,),
+            ).fetchone()
+            self.assertIsNotNone(row, f"{name}: missing SC pk_routes row")
+            self.assertGreaterEqual(row["tmax_min"], 1440.0)
+            self.assertGreaterEqual(row["half_life_min"], min_hl)
+
+        # Toprol-XL (F009) and transdermal patches Daytrana/Xelstrym (F029)
+        for prod in ("toprol-xl", "daytrana", "xelstrym"):
+            rel = self.db.execute(
+                "SELECT kind, duration_min FROM product_release WHERE product_normalized = ?",
+                (prod,),
+            ).fetchone()
+            self.assertIsNotNone(rel, f"{prod}: missing product_release row")
+            self.assertEqual(rel["kind"], "zero_order")
+            dur = self.db.execute(
+                "SELECT total_max FROM product_durations WHERE product_normalized = ?",
+                (prod,),
+            ).fetchone()
+            self.assertIsNotNone(dur, f"{prod}: missing product_durations row")
+
+        # 2C-B and DXM molar-mass salt ladders (F014)
+        for name, salts in (
+            ("2C-B", {"Hydrochloride", "Hydrobromide"}),
+            ("Dextromethorphan", {"Hydrobromide", "Freebase"}),
+        ):
+            found = {
+                r["salt_form"]
+                for r in self.db.execute(
+                    "SELECT DISTINCT d.salt_form FROM dose_ranges d "
+                    "JOIN substances s ON s.id = d.substance_id "
+                    "WHERE s.canonical_name = ? AND d.salt_form IS NOT NULL",
+                    (name,),
+                )
+            }
+            self.assertEqual(found, salts, f"{name}: expected salt ladders {salts}, got {found}")
+
+        # Amantadine half-life (F096)
+        am_hl = self.db.execute(
+            "SELECT h.half_life_minutes FROM half_lives h "
+            "JOIN substances s ON s.id = h.substance_id WHERE s.canonical_name = 'Amantadine'"
+        ).fetchone()
+        self.assertIsNotNone(am_hl, "Amantadine missing half_lives row")
+        self.assertAlmostEqual(am_hl["half_life_minutes"], 1020.0, places=0)
+
+        # F259 top category for 2C-T / ALEPH / HOT-7
+        for name in ("2C-T", "ALEPH", "HOT-7"):
+            top_cat = self.db.execute(
+                "SELECT c.category FROM categories c JOIN sources src ON src.id = c.source_id "
+                "JOIN substances s ON s.id = c.substance_id "
+                "WHERE s.canonical_name = ? ORDER BY src.default_priority ASC LIMIT 1",
+                (name,),
+            ).fetchone()
+            self.assertIsNotNone(top_cat)
+            self.assertEqual(top_cat["category"], "Psychedelic", name)
+
+        # F259 sGC rules & F070 cation chelation rule + Doxycycline/Zinc suppression
+        rules = {
+            r["rule_key"] for r in self.db.execute("SELECT rule_key FROM pd_interaction_rules")
+        }
+        for key in ("pd_sgc_nitrate", "pd_sgc_pde5", "pd_cation_chelation"):
+            self.assertIn(key, rules)
+        suppressed = self.db.execute(
+            "SELECT o.verdict FROM pair_interaction_overrides o "
+            "JOIN substances a ON a.id = o.substance_id_a "
+            "JOIN substances b ON b.id = o.substance_id_b "
+            "WHERE (a.canonical_name = 'Doxycycline' AND b.canonical_name = 'Zinc Picolinate') "
+            "   OR (b.canonical_name = 'Doxycycline' AND a.canonical_name = 'Zinc Picolinate')"
+        ).fetchone()
+        self.assertIsNotNone(suppressed)
+        self.assertEqual(suppressed["verdict"], "suppress")
+
+        # F233 Methoxyflurane, F185 Saffron, F200 Creatine protocol dosing
+        for name in ("Methoxyflurane", "Saffron", "Creatine Monohydrate"):
+            row = self.db.execute(
+                "SELECT p.citation_id FROM protocol_dosing p "
+                "JOIN substances s ON s.id = p.substance_id WHERE s.canonical_name = ?",
+                (name,),
+            ).fetchone()
+            self.assertIsNotNone(row, f"{name}: missing protocol_dosing row")
+            self.assertIsNotNone(row["citation_id"], f"{name}: uncited protocol_dosing row")
+
+        # Barcode refresh expanded openFDA + BDPM product codes
+        n_codes = self.db.execute("SELECT count(*) FROM product_codes").fetchone()[0]
+        self.assertGreater(
+            n_codes, 40000, f"expected >40k product codes after refresh, got {n_codes}"
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

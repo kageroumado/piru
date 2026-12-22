@@ -226,7 +226,9 @@
         "bioavailability_pct": 75,
         "half_life_min": 210,
         "confidence": "HIGH",
-        "reference": "10.1016/j.yrtph.2010.12.007"
+        "reference": "10.1016/j.yrtph.2010.12.007",
+        "tmax_min": 84,
+        "notes": "Oral IR oxycodone Tmax 1.4 ± 0.7 h (84 min, 15 mg tablet) and 1.25 ± 0.5 h (10 mg solution), t1/2 3.55 ± 1.0 h, oral F 60-87% (Roxicodone FDA label 12.3 Table 2, SPL 5a8157d3-ba20-4abf-b0d4-6ad141b31d63)."
       }
     ],
     "bindings": [
@@ -1247,6 +1249,118 @@
         "confidence": "MEDIUM",
         "reference": "pmid:21233690",
         "notes": "Absolute F by simultaneous oral dose plus stable-labelled parenteral phenytoin in steady-state epilepsy patients — the method that sidesteps the nonlinear kinetics an AUC ratio cannot handle here. 86.4 ± 19.4% in patients 21–49 and 92.5 ± 25.2% in patients 65–93; the spread between patients is wider than the difference between the strata. One value serves every oral form: formulation changes absorption RATE, not extent (Doak 1998, acid suspension 0.88 ± 0.15 vs sodium solution 0.91 ± 0.7), and no FDA label states an absolute F at all."
+      }
+    ]
+  },
+  {
+    "name": "Hydromorphone",
+    "pk_routes": [
+      {
+        "route": "oral",
+        "bioavailability_pct": 24,
+        "tmax_min": 44,
+        "half_life_min": 156,
+        "confidence": "HIGH",
+        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6b40e39-a57e-402c-b4f6-7041e832f837",
+        "notes": "Dilaudid IR FDA label (12.3): mean oral Tmax 0.74 h (0.5-1 h), mean t1/2 2.6 h, mean oral bioavailability 24%."
+      }
+    ]
+  },
+  {
+    "name": "Codeine",
+    "pk_routes": [
+      {
+        "route": "oral",
+        "tmax_min": 60,
+        "half_life_min": 180,
+        "vd_l_per_kg": 4.5,
+        "confidence": "HIGH",
+        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=010905f9-3bcb-4b50-9fe8-a3ad0010f14c",
+        "notes": "Codeine Sulfate FDA label (12.3): peak plasma concentration at ~60 min, t1/2 ~3 h, apparent Vd 3-6 L/kg."
+      }
+    ]
+  },
+  {
+    "name": "Semaglutide",
+    "pk_routes": [
+      {
+        "route": "subcutaneous",
+        "bioavailability_pct": 89,
+        "tmax_min": 2880,
+        "half_life_min": 10080,
+        "confidence": "HIGH",
+        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=42bdd912-2393-44c4-b7e0-47672ca28991",
+        "notes": "Ozempic FDA label (12.3): SC bioavailability 89%, Tmax 1-3 days (midpoint 48 h = 2880 min), elimination half-life ~1 week (10080 min); steady state reached in 4-5 weeks."
+      }
+    ]
+  },
+  {
+    "name": "Tirzepatide",
+    "pk_routes": [
+      {
+        "route": "subcutaneous",
+        "bioavailability_pct": 80,
+        "tmax_min": 1440,
+        "half_life_min": 7200,
+        "vd_l_per_kg": 0.15,
+        "confidence": "HIGH",
+        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0818426a-53eb-4db7-9609-bbae1e7a3964",
+        "notes": "Mounjaro FDA label (12.3): SC bioavailability ~80%, Tmax 8-72 h (24 h = 1440 min), elimination half-life ~5 days (7200 min), apparent steady-state Vd ~10.3 L (~0.15 L/kg)."
+      }
+    ]
+  },
+  {
+    "name": "Retatrutide",
+    "pk_routes": [
+      {
+        "route": "subcutaneous",
+        "tmax_min": 1440,
+        "half_life_min": 8640,
+        "confidence": "MEDIUM",
+        "reference": "PMID 36354040",
+        "notes": "Urva et al., Lancet 2022 Phase 1b MAD trial (PMID 36354040): SC Tmax 12-48 h (midpoint 24 h = 1440 min), mean elimination half-life ~6 days (8640 min); investigational triple agonist."
+      }
+    ]
+  },
+  {
+    "name": "Amantadine",
+    "pk_routes": [
+      {
+        "route": "oral",
+        "bioavailability_pct": 86,
+        "tmax_min": 198,
+        "half_life_min": 1020,
+        "confidence": "HIGH",
+        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0f70c79a-92a4-4a38-bbdd-900adc4c2e93",
+        "notes": "Amantadine HCl FDA label (12.3): oral Tmax 3.3 ± 1.5 h (198 min; range 1.5-8 h), elimination half-life 17 ± 4 h (1020 min; range 10-25 h) in healthy young adults."
+      }
+    ]
+  },
+  {
+    "name": "Riociguat",
+    "pk_routes": [
+      {
+        "route": "oral",
+        "bioavailability_pct": 94,
+        "tmax_min": 90,
+        "half_life_min": 420,
+        "confidence": "HIGH",
+        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b57509a-3d5d-41d4-8fed-1471e26372a3",
+        "notes": "Adempas FDA label (12.3): absolute oral bioavailability 94%, Tmax 1.5 h (90 min), terminal half-life ~7 h in healthy subjects (~12 h in PAH/CTEPH patients)."
+      }
+    ]
+  },
+  {
+    "name": "Vericiguat",
+    "pk_routes": [
+      {
+        "route": "oral",
+        "bioavailability_pct": 93,
+        "tmax_min": 240,
+        "half_life_min": 1800,
+        "confidence": "HIGH",
+        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=17056d73-1b1b-4bf2-9c07-b7a9367f0d6d",
+        "notes": "Verquvo FDA label (12.3): absolute bioavailability 93% with food, median Tmax 4 h (240 min) with food, elimination half-life ~30 h (1800 min) in heart failure patients."
       }
     ]
   }

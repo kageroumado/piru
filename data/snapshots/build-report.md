@@ -1,23 +1,23 @@
 # Piru SQLite build report
 
-Built 2026-12-22.8 → `Piru/Data/piru-substances.sqlite` (29,917,184 bytes, sha256 `003db94742465f773a9277a7cdc9986d9276901592abdc6401842250c0d47bbc`)
+Built 2026-12-22.12 → `Piru/Data/piru-substances.sqlite` (29,945,856 bytes, sha256 `3cd52a33ec068d9d85df2351c5c8d9281aa4bd8fa1198aac6993aae96e03aaa3`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
-| substances | 2,286 |
-| aliases | 23,051 |
+| substances | 2,288 |
+| aliases | 23,065 |
 | sources | 31 |
 | source_field_priority | 2 |
-| citations | 2,962 |
-| categories | 2,439 |
-| tags | 7,122 |
-| dose_ranges | 2,725 |
-| durations | 10,486 |
+| citations | 2,983 |
+| categories | 2,441 |
+| tags | 7,136 |
+| dose_ranges | 2,731 |
+| durations | 10,506 |
 | drug_community_timelines | 755 |
-| half_lives | 713 |
-| mechanisms_summary | 1,251 |
+| half_lives | 716 |
+| mechanisms_summary | 1,254 |
 | effects | 2,952 |
 | subjective_effects | 23,653 |
 | subjective_effect_concepts | 506 |
@@ -30,7 +30,7 @@ Built 2026-12-22.8 → `Piru/Data/piru-substances.sqlite` (29,917,184 bytes, sha
 | receptor_oligomers | 8 |
 | downstream_signalling | 677 |
 | neuroimaging | 52 |
-| pk_routes | 432 |
+| pk_routes | 440 |
 | concentration_effects | 25 |
 | metabolism | 561 |
 | drug_interactions_pk | 205 |
@@ -40,7 +40,7 @@ Built 2026-12-22.8 → `Piru/Data/piru-substances.sqlite` (29,917,184 bytes, sha
 | substance_classes | 676 |
 | class_warnings | 5 |
 | class_warning_exclusions | 8 |
-| molecule_shapes | 1,496 |
+| molecule_shapes | 1,497 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
 | substance_flags | 47 |
@@ -69,17 +69,17 @@ Built 2026-12-22.8 → `Piru/Data/piru-substances.sqlite` (29,917,184 bytes, sha
 | saturable_kinetics | 6 |
 | bioavailability_by_dose | 10 |
 | attenuation_bands | 1 |
-| coded_products | 15,822 |
-| product_codes | 103,391 |
+| coded_products | 15,905 |
+| product_codes | 104,212 |
 | substance_atc | 2,277 |
 | substance_regulatory | 22,808 |
 | combination_products | 2,040 |
 | combination_components | 4,471 |
 | combination_product_aliases | 2,112 |
 | enzyme_transporter_roles | 396 |
-| pd_risk_profiles | 288 |
-| pd_interaction_rules | 17 |
-| pair_interaction_overrides | 11 |
+| pd_risk_profiles | 304 |
+| pd_interaction_rules | 20 |
+| pair_interaction_overrides | 12 |
 | common_medications_by_country | 218 |
 
 ## Identifier corrections
@@ -164,14 +164,14 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 150 | 457 | 651 | 2,334 |
+| piru-curated | 156 | 457 | 656 | 2,348 |
 | peer-review-primary | 0 | 1,002 | 0 | 1,578 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 826 | 0 | 0 | 126 |
 | psychonautwiki | 376 | 0 | 63 | 316 |
 | tripsit | 573 | 0 | 409 | 1,267 |
 | dailymed | 0 | 0 | 0 | 0 |
-| erowid-pihkal | 93 | 0 | 168 | 430 |
+| erowid-pihkal | 93 | 0 | 165 | 430 |
 | erowid-tihkal | 37 | 0 | 47 | 119 |
 | pdsp | 0 | 0 | 0 | 0 |
 | pubchem | 0 | 0 | 0 | 0 |

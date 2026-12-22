@@ -1,0 +1,92 @@
+{
+  "name": "Methoxyflurane",
+  "aliases": [
+    "Penthrox",
+    "Penthrane",
+    "Green Whistle",
+    "甲氧氟烷",
+    "メトキシフルラン"
+  ],
+  "category": "Depressant",
+  "defaultRoute": "inhalation",
+  "routes": [
+    {
+      "route": "inhalation",
+      "unit": "mL",
+      "doses": {},
+      "protocolDosing": {
+        "lowAmount": 3,
+        "highAmount": 6,
+        "frequency": "self-administered via handheld inhaler; max 6 mL/24 h and 15 mL/week",
+        "notes": "Low-dose analgesic Penthrox inhaler: one 3 mL bottle provides ~25-30 min continuous or ~60 min intermittent analgesia; maximum 2 bottles (6 mL) in 24 h and 15 mL/week to avoid inorganic fluoride nephrotoxicity (Porter et al. 2018; Dayan 2016).",
+        "source": "pmid:30410414"
+      },
+      "duration": {
+        "onset": {
+          "min": 1,
+          "max": 5
+        },
+        "comeup": {
+          "min": 3,
+          "max": 10
+        },
+        "peak": {
+          "min": 15,
+          "max": 30
+        },
+        "offset": {
+          "min": 15,
+          "max": 30
+        },
+        "total": {
+          "min": 30,
+          "max": 60
+        }
+      },
+      "source": "pmid:30410414",
+      "durationSource": "pmid:30410414"
+    }
+  ],
+  "pubchemCID": 4116,
+  "inchikey": "RFKMCNOHBTXSMU-UHFFFAOYSA-N",
+  "smiles": "COC(C(Cl)Cl)(F)F",
+  "cas": "76-38-0",
+  "formula": "C3H4Cl2F2O",
+  "molarMass": 164.96,
+  "mechanismOfAction": {
+    "summary": "Volatile Halogenated Ether Analgesic & General Anesthetic; GABA-A / Glycine Positive Allosteric Modulator",
+    "description": "Methoxyflurane is a volatile fluorinated ether that potentiates inhibitory GABA-A and glycine receptors and inhibits excitatory ion channels in the central nervous system. At sub-anesthetic inhaled concentrations (3 mL handheld inhaler), it produces rapid somatic analgesia with minimal hemodynamic depression; hepatic CYP-mediated O-demethylation releases inorganic fluoride ions.",
+    "primaryTargets": [
+      "GABA-A receptor (positive allosteric modulator)",
+      "Glycine receptor (positive allosteric modulator)"
+    ],
+    "references": [
+      "pmid:30410414",
+      "pmid:25926525"
+    ]
+  },
+  "description": "Methoxyflurane (Penthrox, the 'green whistle') is a volatile halogenated ether originally introduced as a general anesthetic and discontinued for surgical anesthesia after dose-dependent high-output nephrotoxicity linked to inorganic fluoride release at anesthetic exposures. At sub-anesthetic doses via a 3 mL handheld inhaler, it remains approved in Australia, New Zealand, Europe, and the UK for emergency relief of moderate-to-severe trauma pain in conscious adults. Analgesia begins within 6 to 10 breaths (1 to 5 minutes) and lasts roughly 25 to 30 minutes continuously or up to an hour intermittently from a single 3 mL bottle, with strict label ceilings of 6 mL per 24 hours and 15 mL per week.",
+  "descriptionReferences": [
+    "pmid:30410414",
+    "pmid:25926525"
+  ],
+  "effects": [
+    "Rapid-onset emergency trauma analgesia within 1-5 minutes via handheld inhaler",
+    "Lightheadedness, dizziness, drowsiness, and mild euphoria at analgesic doses",
+    "Dose-dependent nephrotoxicity risk from inorganic fluoride metabolism — never exceed 6 mL/24 h or 15 mL/week",
+    "Contraindicated in significant renal impairment or malignant hyperthermia susceptibility"
+  ],
+  "sources": [
+    "Porter KM, Dayan AD, Dickerson S, Middleton PM. The role of inhaled methoxyflurane in acute pain management. Open Access Emerg Med 2018;10:149-164; pmid:30410414",
+    "doi:10.2147/OAEM.S181222",
+    "Dayan AD. Analgesic use of inhaled methoxyflurane: evaluation of its potential nephrotoxicity. Hum Exp Toxicol 2016;35(1):91-100; pmid:25926525",
+    "doi:10.1177/0960327115578743",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/4116"
+  ],
+  "tags": [
+    "anesthetic",
+    "inhalant",
+    "analgesic",
+    "prescription-only"
+  ]
+}

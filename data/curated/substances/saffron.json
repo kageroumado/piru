@@ -1,0 +1,64 @@
+{
+  "name": "Saffron",
+  "aliases": [
+    "Crocus sativus",
+    "Saffron Extract",
+    "Affron",
+    "Safranal",
+    "Crocin",
+    "西红花",
+    "番红花",
+    "サフラン"
+  ],
+  "category": "Supplement",
+  "defaultRoute": "oral",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {},
+      "protocolDosing": {
+        "lowAmount": 28,
+        "highAmount": 30,
+        "frequency": "once daily (or 15 mg twice daily)",
+        "notes": "Standardized Crocus sativus stigma extract (typically standardized to crocin/safranal); randomized controlled trials for mood and anxiety symptoms predominantly evaluate 28-30 mg/day over 6-8 weeks (Marx et al., Nutr Rev 2019).",
+        "source": "pmid:31135916"
+      },
+      "source": "pmid:31135916"
+    }
+  ],
+  "mechanismOfAction": {
+    "summary": "Botanical Extract (Crocin, Safranal, Crocetin); Monoaminergic & Antioxidant Modulator",
+    "description": "Saffron stigma extracts contain water-soluble apocarotenoids (crocins and crocetin) and the volatile monoterpene aldehyde safranal. Preclinical models suggest weak modulation of serotonin, dopamine, and norepinephrine reuptake alongside NMDA and GABA-A activity and anti-inflammatory antioxidant signaling.",
+    "primaryTargets": [
+      "Monoaminergic reuptake (weak preclinical modulation)",
+      "Antioxidant and neuroinflammatory pathways"
+    ],
+    "references": [
+      "pmid:31135916",
+      "doi:10.1093/nutrit/nuz023"
+    ]
+  },
+  "description": "Saffron is the dried stigma of Crocus sativus. Supplemental standardized extracts are typically dosed at 28 to 30 mg/day (often split as 15 mg twice daily) in randomized clinical trials evaluating mild-to-moderate depressive and anxiety symptoms. In a 2019 systematic review and meta-analysis of 23 randomized controlled trials (Marx et al., Nutrition Reviews), standardized saffron extract outperformed placebo on depressive and anxiety symptom scales with a favorable short-term adverse-event profile, though trial sample sizes were small and heterogeneity across extracts was high. High culinary or supplemental doses above 1.5 g/day carry uterine-stimulant and toxic risks and are avoided in pregnancy.",
+  "descriptionReferences": [
+    "pmid:31135916",
+    "doi:10.1093/nutrit/nuz023"
+  ],
+  "effects": [
+    "Mild mood and anxiety symptom support in 6-8 week clinical trials (28-30 mg/day standardized extract)",
+    "Active constituents include crocin, crocetin, and safranal",
+    "Generally well tolerated at 30 mg/day; occasional mild nausea, dry mouth, or sedation",
+    "Avoid high doses (>1.5 g/day) and use during pregnancy"
+  ],
+  "sources": [
+    "Marx W, Lane M, Rocks T, et al. Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis. Nutr Rev 2019;77(8):557-571; pmid:31135916",
+    "doi:10.1093/nutrit/nuz023",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/61041"
+  ],
+  "tags": [
+    "supplement",
+    "OTC",
+    "botanical",
+    "nootropic"
+  ]
+}

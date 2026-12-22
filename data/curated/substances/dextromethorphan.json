@@ -1,0 +1,55 @@
+{
+  "name": "Dextromethorphan",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "saltForm": "Hydrobromide",
+      "doses": {
+        "threshold": 75,
+        "light": {
+          "lower": 100,
+          "upper": 200
+        },
+        "common": {
+          "lower": 200,
+          "upper": 400
+        },
+        "strong": {
+          "lower": 400,
+          "upper": 700
+        },
+        "heavy": 700
+      },
+      "notes": "Dextromethorphan hydrobromide monohydrate (MW 370.32 g/mol; 73.3% dextromethorphan base) is the standard salt in OTC antitussive syrups and tablets (clinical antitussive dose 10-30 mg).",
+      "doseSource": "https://pubchem.ncbi.nlm.nih.gov/compound/5464006"
+    },
+    {
+      "route": "oral",
+      "unit": "mg",
+      "saltForm": "Freebase",
+      "doses": {
+        "threshold": 55,
+        "light": {
+          "lower": 75,
+          "upper": 145
+        },
+        "common": {
+          "lower": 145,
+          "upper": 295
+        },
+        "strong": {
+          "lower": 295,
+          "upper": 515
+        },
+        "heavy": 515
+      },
+      "notes": "Molar-mass conversion from dextromethorphan HBr monohydrate (MW 370.32 g/mol) to dextromethorphan freebase (MW 271.40 g/mol; ratio 0.733x): freebase tablets deliver ~1.36x more active base per milligram than HBr monohydrate.",
+      "doseSource": "https://pubchem.ncbi.nlm.nih.gov/compound/5360696"
+    }
+  ],
+  "sources": [
+    "https://pubchem.ncbi.nlm.nih.gov/compound/5360696",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/5464006"
+  ]
+}

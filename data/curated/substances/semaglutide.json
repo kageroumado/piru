@@ -105,9 +105,10 @@
     "Contraindicated in personal/family history of medullary thyroid carcinoma or MEN2",
     "Cardioprotective benefit in T2DM (SUSTAIN-6, PIONEER-6 trials)"
   ],
-  "halfLifeMinutes": 9900,
+  "halfLifeMinutes": 10080,
+  "halfLifeSource": "DailyMed: Ozempic (semaglutide) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=42bdd912-2393-44c4-b7e0-47672ca28991",
   "sources": [
-    "Ozempic (oral semaglutide) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27f15fac-7d98-4114-a2ec-92494a91da98",
+    "Ozempic (semaglutide) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=42bdd912-2393-44c4-b7e0-47672ca28991",
     "https://en.wikipedia.org/wiki/Semaglutide",
     "https://pubchem.ncbi.nlm.nih.gov/compound/56843331"
   ],
