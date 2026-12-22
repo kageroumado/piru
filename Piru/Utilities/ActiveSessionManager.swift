@@ -40,13 +40,13 @@ final class ActiveSessionManager {
 
     // MARK: - Computed State
 
-    /// Whether any tracked substances are still within their duration window.
+    /// Whether any tracked dose has started and is still within its duration
+    /// window. A dose logged for later is tracked but counts only once its time comes.
     var hasActiveSession: Bool {
         let now = Date.now
         return activeEntries.contains { item in
-            guard let duration = item.duration else { return false }
-            let endTime = item.snapshot.timestamp.addingTimeInterval(duration.estimatedTotalMinutes * 60)
-            return now <= endTime
+            guard let duration = item.duration, item.snapshot.timestamp <= now else { return false }
+            return now <= item.snapshot.timestamp.addingTimeInterval(duration.estimatedTotalMinutes * 60)
         }
     }
 
@@ -91,13 +91,19 @@ final class ActiveSessionManager {
         return nil
     }
 
-    /// Active substance states for UI display (e.g. session accessory view).
+    /// Active substance states for UI display (e.g. session accessory view):
+    /// the doses that have started. One logged for later joins at its time.
     var activeSubstanceStates: [ActiveSubstanceState] {
         let weightKg = UserProfileStore.shared.effectiveWeightKg
-        if let statesMemo, statesMemo.weightKg == weightKg { return statesMemo.states }
-        let states = buildSubstanceStates(colorMap: cachedColorMap)
-        statesMemo = (weightKg, states)
-        return states
+        let tracked: [ActiveSubstanceState]
+        if let statesMemo, statesMemo.weightKg == weightKg {
+            tracked = statesMemo.states
+        } else {
+            tracked = buildSubstanceStates(colorMap: cachedColorMap)
+            statesMemo = (weightKg, tracked)
+        }
+        let now = Date.now
+        return tracked.filter { $0.doseTimestamp <= now }
     }
 
     // MARK: - Session Recovery
@@ -471,22 +477,27 @@ final class ActiveSessionManager {
         }
     }
 
-    /// Sleep until the earliest entry expires, then prune and re-schedule.
+    /// Sleep until the next dose starts or expires, then prune and re-schedule.
+    /// Reassigning `activeEntries` on waking is what tells its observers that a
+    /// dose logged for later has started: nothing else changes at that moment.
     private func scheduleNextPrune() {
         pruneTask?.cancel()
         pruneTask = nil
 
         let now = Date.now
-        guard let nextExpiry = activeEntries.compactMap({ item -> Date? in
+        guard let nextChange = activeEntries.compactMap({ item -> Date? in
             guard let duration = item.duration else { return nil }
-            let end = item.snapshot.timestamp.addingTimeInterval(duration.estimatedTotalMinutes * 60)
+            let start = item.snapshot.timestamp
+            if start > now { return start }
+            let end = start.addingTimeInterval(duration.estimatedTotalMinutes * 60)
             return end > now ? end : nil
         }).min() else { return }
 
-        let delay = nextExpiry.timeIntervalSince(now)
+        let delay = nextChange.timeIntervalSince(now)
         pruneTask = Task {
             try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled else { return }
+            activeEntries = activeEntries
             pruneCompleted()
         }
     }

@@ -40,7 +40,7 @@ struct DayEntryRow: View, Equatable {
         Button {
             navigator.push(.entry(timestamp: display.core.timestamp, id: display.core.entryID))
         } label: {
-            EntryRowView(display: display, showRelativeTime: showRelativeTime)
+            EntryRowView(display: display, showRelativeTime: showRelativeTime, showsNote: true)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
