@@ -1,6 +1,6 @@
 // Device settings the Swift side reads from Java (Android/Platform/Locale+Android.swift): the
-// time zone by its IANA identifier, the language list, the 12/24-hour clock, and a listener for
-// zone changes; which store installed the app (Android/Views/Support+Android.swift); and the
+// time zone by its IANA identifier, the language list, the country, the 12/24-hour clock, and a
+// listener for zone changes; which store installed the app (Android/Views/Support+Android.swift); and the
 // name the device goes by (Android/Platform/DeviceName+Android.swift).
 package piru.module
 
@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
@@ -33,6 +34,14 @@ class AndroidPlatform {
         fun languageTags(): String {
             val app = AppCompatDelegate.getApplicationLocales()
             return if (!app.isEmpty) app.toLanguageTags() else LocaleList.getAdjustedDefault().toLanguageTags()
+        }
+
+        /// The country of the device's first language that names one ("US"), empty when none does.
+        /// Read from the system's list: a per-app language often carries no country.
+        @JvmStatic
+        fun regionCode(): String {
+            val locales = Resources.getSystem().configuration.locales
+            return (0 until locales.size()).map { locales[it].country }.firstOrNull { it.isNotEmpty() } ?: ""
         }
 
         /// The name the user gave the device (Settings ▸ About phone ▸ Device name), else the
