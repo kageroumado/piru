@@ -311,7 +311,7 @@
             chart("chart-stats-7d", state: "Usage, range 7D, Common doses, all substances") { stage in
                 stage.usage(range: .sevenDays)
             },
-            chart("chart-stats-30d", pages: 6, state: "Usage, range 30D, Common doses, all substances") { stage in
+            chart("chart-stats-30d", pages: 12, state: "Usage, range 30D, Common doses, all substances") { stage in
                 stage.usage(range: .thirtyDays)
             },
             chart("chart-stats-90d", state: "Usage, range 90D, Common doses, all substances") { stage in
@@ -320,8 +320,11 @@
             chart("chart-stats-1y", state: "Usage, range 1Y, Common doses, all substances") { stage in
                 stage.usage(range: .oneYear)
             },
-            chart("chart-stats-all", pages: 6, state: "Usage, range All, Common doses, all substances") { stage in
+            chart("chart-stats-all", pages: 14, state: "Usage, range All, Common doses, all substances") { stage in
                 stage.usage(range: .all)
+            },
+            chart("chart-stats-sections", state: "Usage, range 30D, Edit Sections open") { stage in
+                stage.usage(range: .thirtyDays, editsSections: true)
             },
             chart("chart-stats-entries", pages: 3, state: "Usage, range 30D, Measure Entries, all substances") { stage in
                 stage.usage(range: .thirtyDays, metric: .entries)
@@ -474,6 +477,7 @@
             var usageRange: UsageTimeRange?
             var usageMetric: UsageRankMetric?
             var usageSubstances: Set<String>?
+            var usageEditsSections: Bool?
             var toleranceMode: ToleranceDetailMode?
             var calculatorSubstance: String?
             var doseTier: Int?
@@ -812,10 +816,14 @@
             }
 
             /// Opens Usage with its range, measure and substance filter set.
-            func usage(range: UsageTimeRange, metric: UsageRankMetric = .commonDoses, substances: Set<String> = []) {
+            func usage(
+                range: UsageTimeRange, metric: UsageRankMetric = .commonDoses, substances: Set<String> = [],
+                editsSections: Bool = false,
+            ) {
                 ScreenshotTour.stagedChart.usageRange = range
                 ScreenshotTour.stagedChart.usageMetric = metric
                 ScreenshotTour.stagedChart.usageSubstances = substances
+                ScreenshotTour.stagedChart.usageEditsSections = editsSections
                 push(.insight(.usage), in: .insights)
             }
 

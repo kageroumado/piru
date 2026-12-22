@@ -114,6 +114,20 @@ nonisolated struct UsageEntrySnapshot: Sendable {
     /// them by how *often* they were logged.
     let commonDoses: Double?
     let timestamp: Date
+    /// The amount in ``unitIndex``'s unit; `nil` for a dose of unknown size.
+    let amount: Double?
+    /// Index into ``UsageJournalLabels/units``.
+    let unitIndex: Int?
+    /// The session the dose belongs to: equal for every dose of one session.
+    let sessionIndex: Int?
+    /// A Quiet med's dose. ``categoryIndex`` files it under Supplement; the
+    /// session statistics leave it out by this flag.
+    let isBackground: Bool
+    /// What the dose was logged with: meal, injection site, place and tags.
+    let context: UsageEntryContext
+    /// The dose this was read from, for a statistic that goes back to the
+    /// journal for more than the snapshot holds.
+    let entryID: UUID?
 
     /// `moleculeIndex` defaults to `substanceIndex`: a row that is its own molecule.
     init(
@@ -124,6 +138,12 @@ nonisolated struct UsageEntrySnapshot: Sendable {
         doseLevelIndex: Int?,
         commonDoses: Double? = nil,
         timestamp: Date,
+        amount: Double? = nil,
+        unitIndex: Int? = nil,
+        sessionIndex: Int? = nil,
+        isBackground: Bool = false,
+        context: UsageEntryContext = .none,
+        entryID: UUID? = nil,
     ) {
         self.substanceIndex = substanceIndex
         self.moleculeIndex = moleculeIndex ?? substanceIndex
@@ -132,6 +152,12 @@ nonisolated struct UsageEntrySnapshot: Sendable {
         self.doseLevelIndex = doseLevelIndex
         self.commonDoses = commonDoses
         self.timestamp = timestamp
+        self.amount = amount
+        self.unitIndex = unitIndex
+        self.sessionIndex = sessionIndex
+        self.isBackground = isBackground
+        self.context = context
+        self.entryID = entryID
     }
 }
 
@@ -482,87 +508,6 @@ nonisolated struct UsageCoUsePair: Sendable, Hashable, Identifiable {
     }
 }
 
-/// One substance's §7 regularity readout.
-nonisolated struct UsageRegularity: Sendable, Identifiable {
-    let substanceIndex: Int
-    let entryCount: Int
-    /// The typical gap, in days, between consecutive *days* on which the
-    /// substance was logged: the median, so one long pause in a daily routine
-    /// leaves it at a day.
-    let typicalIntervalDays: Double
-    /// How far the gaps stray from the typical one, as a share of it (see
-    /// ``UsageAnalytics/intervalStatistics(_:)``) — lower is more regular.
-    let gapVariation: Double
-
-    var id: Int {
-        substanceIndex
-    }
-
-    /// Bar fill, `0…1`: `1 - min(variation, 1.5) / 1.5` per §7.
-    var fill: Double {
-        1 - min(gapVariation, 1.5) / 1.5
-    }
-
-    var tier: UsageRegularityTier {
-        UsageRegularityTier(gapVariation: gapVariation)
-    }
-}
-
-/// §7's four regularity bands.
-nonisolated enum UsageRegularityTier: Sendable, CaseIterable {
-    case veryRegular
-    case somewhatRegular
-    case irregular
-    case sporadic
-
-    init(gapVariation variation: Double) {
-        switch variation {
-        case ..<0.3: self = .veryRegular
-        case ..<0.6: self = .somewhatRegular
-        case ..<1.0: self = .irregular
-        default: self = .sporadic
-        }
-    }
-
-    var displayName: LocalizedStringResource {
-        switch self {
-        case .veryRegular: "Very regular"
-        case .somewhatRegular: "Somewhat regular"
-        case .irregular: "Irregular"
-        case .sporadic: "Sporadic"
-        }
-    }
-}
-
-/// One weekday column in §8.
-nonisolated struct UsageWeekdayBucket: Sendable, Identifiable {
-    /// Weekday component, 1 = Sunday.
-    let weekday: Int
-    let total: Int
-    /// Σ of this weekday's ``UsageEntrySnapshot/commonDoses``; `nil` when none of
-    /// its entries had a common-dose value.
-    let commonTotal: Double?
-    /// How many times this weekday actually occurred inside the range — the
-    /// denominator for ``average``, so a partial range doesn't make Monday look
-    /// quiet just because it came around once fewer.
-    let occurrences: Int
-
-    var id: Int {
-        weekday
-    }
-
-    var average: Double {
-        occurrences > 0 ? Double(total) / Double(occurrences) : 0
-    }
-
-    /// Common-dose units per occurrence of this weekday; `nil` when the weekday
-    /// carries no common-dose data.
-    var commonAverage: Double? {
-        guard let commonTotal, occurrences > 0 else { return nil }
-        return commonTotal / Double(occurrences)
-    }
-}
-
 /// Everything the Usage screen renders, computed in one detached pass.
 nonisolated struct UsageAnalyticsResult: Sendable {
     let range: UsageTimeRange
@@ -585,8 +530,6 @@ nonisolated struct UsageAnalyticsResult: Sendable {
     let doseLevels: UsageDoseLevelBreakdown
     let routes: UsageRouteBreakdown
     let coUse: [UsageCoUsePair]
-    let regularity: [UsageRegularity]
-    let weekdays: [UsageWeekdayBucket]
     /// Category indices counted in the range, most-logged first — the filter
     /// pills above the heatmap.
     let categories: [(categoryIndex: Int, count: Int)]
@@ -621,9 +564,6 @@ nonisolated enum UsageAnalytics {
     static let minimumCoUseDays = 2
     /// §6 — how many pairs to keep, even on "All".
     static let maximumCoUsePairs = 15
-    /// §7 — a substance needs this many entries before a regularity stat is
-    /// anything but noise.
-    static let minimumRegularityEntries = 5
     /// §3 — lines drawn by default before "Show all".
     static let defaultTrendSubstances = 5
     /// §3 — hard cap on lines even with "Show all" on; more than this is an
@@ -698,8 +638,6 @@ nonisolated enum UsageAnalytics {
         let doseLevels = self.doseLevels(inRange, ranking: ranking, bucketStarts: bucketStarts, calendar: calendar)
         let routes = routeBreakdown(inRange, ranking: ranking)
         let coUse = coUsePairs(dayIndex: dayIndex)
-        let regularity = self.regularity(dayIndex: dayIndex, counts: ranking)
-        let weekdays = weekdayBreakdown(inRange, bounds: bounds, calendar: calendar)
         let categories = categoryRanking(allInRange)
 
         return UsageAnalyticsResult(
@@ -717,8 +655,6 @@ nonisolated enum UsageAnalytics {
             doseLevels: doseLevels,
             routes: routes,
             coUse: coUse,
-            regularity: regularity,
-            weekdays: weekdays,
             categories: categories.filter { !leftOut.contains($0.categoryIndex) },
             leftOutCategories: categories.filter { leftOut.contains($0.categoryIndex) },
         )
@@ -1362,102 +1298,11 @@ nonisolated enum UsageAnalytics {
         let second: Int
     }
 
-    // MARK: §7 Regularity
-
-    /// Mean gap and coefficient of variation between the *days* a substance was
-    /// logged.
-    ///
-    /// Deliberately day-level, not dose-level: a supplement taken three times
-    /// daily has ~8 h and ~16 h gaps, whose CV would label a rock-steady routine
-    /// "Sporadic". The question §7 asks — "do I use on a schedule?" — is about
-    /// days, and the spec's own example output ("Magnesium · every 1.0 days")
-    /// only comes out of a day-level pass.
-    static func regularity(
-        dayIndex: [Date: [UsageEntrySnapshot]],
-        counts ranking: [(substanceIndex: Int, count: Int)],
-    ) -> [UsageRegularity] {
-        var daysBySubstance: [Int: Set<Date>] = [:]
-        for (day, entries) in dayIndex {
-            for entry in entries {
-                daysBySubstance[entry.substanceIndex, default: []].insert(day)
-            }
-        }
-
-        let countLookup = Dictionary(ranking.map { ($0.substanceIndex, $0.count) }, uniquingKeysWith: { first, _ in first })
-
-        return daysBySubstance.compactMap { index, days -> UsageRegularity? in
-            let entryCount = countLookup[index] ?? 0
-            guard entryCount >= minimumRegularityEntries, days.count >= 3 else { return nil }
-            let sorted = days.sorted()
-            let intervals = zip(sorted, sorted.dropFirst()).map { $1.timeIntervalSince($0) / 86_400 }
-            guard let stats = intervalStatistics(intervals) else { return nil }
-            return UsageRegularity(
-                substanceIndex: index,
-                entryCount: entryCount,
-                typicalIntervalDays: stats.median,
-                gapVariation: stats.variation,
-            )
-        }
-        .sorted {
-            if $0.gapVariation != $1.gapVariation {
-                return $0.gapVariation < $1.gapVariation
-            }
-            return $0.substanceIndex < $1.substanceIndex
-        }
-    }
-
-    /// The typical gap and how far the gaps stray from it: the median, and the
-    /// mean absolute deviation from the median as a share of it. `nil` when
-    /// there is nothing to describe (no gaps, or a median of zero).
-    ///
-    /// Measured around the median, NOT as standard deviation over mean: one
-    /// three-week pause in a daily routine gives 180 one-day gaps a
-    /// coefficient of variation of 1.4, which grades the steadiest substance
-    /// in a journal "Sporadic".
-    static func intervalStatistics(_ intervals: [Double]) -> (median: Double, variation: Double)? {
-        guard !intervals.isEmpty else { return nil }
-        let sorted = intervals.sorted()
-        let middle = sorted.count / 2
-        let median = sorted.count.isMultiple(of: 2) ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
-        guard median > 0 else { return nil }
-        let deviation = sorted.reduce(0) { $0 + abs($1 - median) } / Double(sorted.count)
-        return (median, deviation / median)
-    }
-
-    // MARK: §8 Day of week
-
-    static func weekdayBreakdown(
-        _ entries: [UsageEntrySnapshot],
-        bounds: Bounds,
-        calendar: Calendar,
-    ) -> [UsageWeekdayBucket] {
-        var totals: [Int: Int] = [:]
-        var commonTotals: [Int: Double] = [:]
-        var hasCommon: Set<Int> = []
-        for entry in entries {
-            let weekday = calendar.component(.weekday, from: entry.timestamp)
-            totals[weekday, default: 0] += 1
-            if let common = entry.commonDoses {
-                commonTotals[weekday, default: 0] += common
-                hasCommon.insert(weekday)
-            }
-        }
-
-        let occurrences = weekdayOccurrences(bounds: bounds, calendar: calendar)
-        let rowWeekdays = (0 ..< 7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }
-        return rowWeekdays.map { weekday in
-            UsageWeekdayBucket(
-                weekday: weekday,
-                total: totals[weekday] ?? 0,
-                commonTotal: hasCommon.contains(weekday) ? commonTotals[weekday] : nil,
-                occurrences: occurrences[weekday] ?? 0,
-            )
-        }
-    }
+    // MARK: Weekday occurrences
 
     /// How many times each weekday falls inside the part of the window the
-    /// journal covers — so §8's "average per weekday" divides by the right
-    /// denominator on a partial range and on a journal younger than the range.
+    /// journal covers: the denominator of a per-weekday average, on a partial
+    /// range and on a journal younger than the range.
     static func weekdayOccurrences(bounds: Bounds, calendar: Calendar) -> [Int: Int] {
         var counts: [Int: Int] = [:]
         var cursor = calendar.startOfDay(for: bounds.loggedStart)

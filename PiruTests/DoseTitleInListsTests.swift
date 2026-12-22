@@ -62,6 +62,6 @@ struct DoseTitleInListsTests {
         ])
         #expect(resolved.substances.map(\.displayName) == ["Concerta", "Ritalin"])
         #expect(resolved.substances.allSatisfy { $0.colorKey == "Methylphenidate" })
-        #expect(resolved.snapshots.map(\.substanceIndex) == [0, 1, 0])
+        #expect(resolved.entries.map(\.substanceIndex) == [0, 1, 0])
     }
 }

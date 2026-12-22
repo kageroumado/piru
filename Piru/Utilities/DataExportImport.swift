@@ -265,6 +265,7 @@ enum DataExportImport {
         SkinStore.shared.reloadFromDefaults()
         DockPreferences.shared.reloadFromDefaults()
         TabLayoutStore.shared.reloadFromDefaults()
+        UsageLayoutStore.shared.reloadFromDefaults()
         SearchHistoryStore.shared.reloadFromDefaults()
         DoseNotificationManager.syncMedReminders(in: container.mainContext)
         Task(name: "Rewarm substance catalog") { await SubstanceStore.shared.ensureAllLoaded() }

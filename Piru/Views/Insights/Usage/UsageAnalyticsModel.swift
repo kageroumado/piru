@@ -18,12 +18,16 @@ import SwiftUI
 ///
 /// Both stages are memoized. Stage 1 re-runs only when the entries' content
 /// fingerprint changes; stage 2 only when the fingerprint, the selected range,
-/// the substance filter or the left-out classes change. Scrolling recomputes nothing.
+/// the substance filter, the left-out classes or the shown sections change.
+/// Scrolling recomputes nothing.
 @Observable
 @MainActor
 final class UsageAnalyticsModel {
     /// The finished aggregation, or `nil` before the first pass completes.
     private(set) var result: UsageAnalyticsResult?
+    /// The statistics of the shown sections that read the journal index,
+    /// published with ``result``.
+    private(set) var insights = UsageInsights()
     /// `true` while a recompute is in flight and no previous result is showing.
     private(set) var isLoading = false
     /// Lowercased substance name → assigned color.
@@ -33,12 +37,21 @@ final class UsageAnalyticsModel {
     /// by the active substance filter — so the toolbar filter menu can always
     /// offer every substance to re-add.
     var allSubstances: [UsageSubstanceRef] {
-        substances
+        journal.substances
     }
 
     /// Stage-1 output, kept so a range change doesn't re-walk SwiftData.
-    private var snapshots: [UsageEntrySnapshot] = []
-    private var substances: [UsageSubstanceRef] = []
+    private var journal = UsageJournalSnapshot()
+
+    /// Each dose's substance row on this screen, by the dose's id.
+    var rowIndices: [UUID: Int] {
+        var rows: [UUID: Int] = [:]
+        rows.reserveCapacity(journal.entries.count)
+        for entry in journal.entries {
+            if let id = entry.entryID { rows[id] = entry.substanceIndex }
+        }
+        return rows
+    }
     /// The journal's first entry, whatever the substance filter narrows to.
     private var journalStart: Date?
     private var snapshotFingerprint: Int?
@@ -50,13 +63,17 @@ final class UsageAnalyticsModel {
     /// on every `task(id:)` fire.
     ///
     /// `leftOut` is the classes Usage counts nowhere: the heatmap and the hour
-    /// histogram chart them only under their own category.
+    /// histogram chart them only under their own category. `sections` is the
+    /// sections shown: a hidden one's statistic is never computed. `context`
+    /// is where the check-in notes are read from; without one there are none.
     func refresh(
         entries: [DoseEntry],
         colors: [SubstanceColor],
         range: UsageTimeRange,
         substanceFilter: Set<String> = [],
         leavingOut leftOut: Set<SubstanceCategory> = [],
+        sections: Set<UsageSectionID> = Set(UsageSectionID.allCases),
+        context: ModelContext? = nil,
         now: Date = .now,
     ) async {
         var fpHasher = Hasher()
@@ -65,10 +82,8 @@ final class UsageAnalyticsModel {
         let fingerprint = fpHasher.finalize()
         if snapshotFingerprint != fingerprint {
             colorMap = colors.colorMap
-            let resolved = Self.resolve(entries: entries)
-            snapshots = resolved.snapshots
-            substances = resolved.substances
-            journalStart = resolved.snapshots.map(\.timestamp).min()
+            journal = Self.resolve(entries: entries, context: context)
+            journalStart = journal.entries.map(\.timestamp).min()
             snapshotFingerprint = fingerprint
         }
 
@@ -77,6 +92,7 @@ final class UsageAnalyticsModel {
         hasher.combine(range)
         hasher.combine(substanceFilter.sorted().joined(separator: "\u{1}"))
         hasher.combine(leftOut)
+        hasher.combine(sections)
         let key = hasher.finalize()
         guard resultKey != key else { return }
 
@@ -86,22 +102,28 @@ final class UsageAnalyticsModel {
         // is what populates the filter menu, so it must keep every substance even
         // when the charts are showing a subset.
         let allowed: Set<Int>? = substanceFilter.isEmpty ? nil
-            : Set(substances.enumerated().compactMap {
+            : Set(journal.substances.enumerated().compactMap {
                 substanceFilter.contains($0.element.name) ? $0.offset : nil
             })
-        let payload = allowed.map { indices in
-            snapshots.filter { indices.contains($0.substanceIndex) }
-        } ?? snapshots
-        let refs = substances
+        var payload = journal
+        if let allowed {
+            payload.entries = journal.entries.filter { allowed.contains($0.substanceIndex) }
+        }
         let calendar = Calendar.current
         let journalStart = journalStart
         let leftOutIndices = Set(SubstanceCategory.allCases.enumerated().compactMap {
             leftOut.contains($0.element) ? $0.offset : nil
         })
         let computed = await Task.detached(priority: .userInitiated) {
-            UsageAnalytics.compute(
-                entries: payload, substances: refs, range: range,
-                calendar: calendar, now: now, journalStart: journalStart, leftOut: leftOutIndices,
+            (
+                result: UsageAnalytics.compute(
+                    entries: payload.entries, substances: payload.substances, range: range,
+                    calendar: calendar, now: now, journalStart: journalStart, leftOut: leftOutIndices,
+                ),
+                insights: UsageAnalytics.insights(
+                    sections, journal: payload, range: range,
+                    calendar: calendar, now: now, journalStart: journalStart, leftOut: leftOutIndices,
+                ),
             )
         }.value
         // The key is committed only once the result is actually published: a
@@ -110,7 +132,8 @@ final class UsageAnalyticsModel {
         // to a result that never landed.
         guard !Task.isCancelled else { return }
         resultKey = key
-        result = computed
+        insights = computed.insights
+        result = computed.result
         isLoading = false
     }
 
@@ -123,7 +146,10 @@ final class UsageAnalyticsModel {
     /// The library lookup is memoized per distinct substance name and the dose
     /// ladder per (name, route, salt, isomer), so a thousand caffeine doses cost
     /// one lookup.
-    static func resolve(entries: [DoseEntry]) -> (snapshots: [UsageEntrySnapshot], substances: [UsageSubstanceRef]) {
+    ///
+    /// The check-in notes come from `context`, each tied to its session by the
+    /// index that session's doses carry.
+    static func resolve(entries: [DoseEntry], context: ModelContext? = nil) -> UsageJournalSnapshot {
         let categoryIndices = Dictionary(
             SubstanceCategory.allCases.enumerated().map { ($1, $0) },
             uniquingKeysWith: { first, _ in first },
@@ -143,6 +169,8 @@ final class UsageAnalyticsModel {
         /// A molecule's plain title by its canonical name, shared by its brand rows.
         var moleculeNames: [String: String] = [:]
         var ladders: [LadderKey: DoseLadder?] = [:]
+        var sessionIndices: [PersistentIdentifier: Int] = [:]
+        var labels = LabelTables()
 
         var snapshots: [UsageEntrySnapshot] = []
         snapshots.reserveCapacity(entries.count)
@@ -225,6 +253,16 @@ final class UsageAnalyticsModel {
             // multiple — a 0 would read as the lowest tier.
             let dose = substance?.quantity(of: entry) ?? entry.quantity
 
+            var sessionIndex: Int?
+            if let session = entry.session?.persistentModelID {
+                if let known = sessionIndices[session] {
+                    sessionIndex = known
+                } else {
+                    sessionIndex = sessionIndices.count
+                    sessionIndices[session] = sessionIndex
+                }
+            }
+
             snapshots.append(UsageEntrySnapshot(
                 substanceIndex: substanceIndex,
                 moleculeIndex: moleculeIndex,
@@ -235,10 +273,80 @@ final class UsageAnalyticsModel {
                 doseLevelIndex: dose.flatMap { ladder?.level(of: $0) }.map(Self.index(of:)),
                 commonDoses: dose.flatMap { ladder?.commonDoses(of: $0) },
                 timestamp: entry.timestamp,
+                amount: dose?.value,
+                unitIndex: dose.map { labels.unit(of: $0) },
+                sessionIndex: sessionIndex,
+                isBackground: entry.isBackgroundMed,
+                context: labels.context(of: entry),
+                entryID: entry.id,
             ))
         }
 
-        return (snapshots, substances)
+        return UsageJournalSnapshot(
+            entries: snapshots,
+            substances: substances,
+            notes: context.map { notes(in: $0, sessionIndices: sessionIndices) } ?? [],
+            labels: labels.tables,
+        )
+    }
+
+    /// Every check-in that rated something, in a session one of the doses belongs to.
+    private static func notes(in context: ModelContext, sessionIndices: [PersistentIdentifier: Int]) -> [UsageNoteSnapshot] {
+        let notes = (try? context.fetch(FetchDescriptor<SessionNote>())) ?? []
+        return notes.compactMap { note in
+            guard !note.isDeleted, note.mood != nil || note.energy != nil || note.shulgin != nil,
+                  let session = note.session, let index = sessionIndices[session.persistentModelID] else { return nil }
+            return UsageNoteSnapshot(
+                sessionIndex: index, timestamp: note.timestamp,
+                mood: note.mood, energy: note.energy, shulgin: note.shulgin,
+            )
+        }
+    }
+
+    /// The label tables under construction: each distinct unit, meal, site,
+    /// place and tag gets an index the first time a dose carries it.
+    private struct LabelTables {
+        var tables = UsageJournalLabels()
+        private var units: [String: Int] = [:]
+        private var meals: [String: Int] = [:]
+        private var sites: [String: Int] = [:]
+        private var places: [String: Int] = [:]
+        private var tags: [String: Int] = [:]
+
+        mutating func unit(of dose: DoseQuantity) -> Int {
+            let symbol = dose.unitSymbol
+            if let known = units[symbol] { return known }
+            let milligrams = dose.milligrams.flatMap { dose.value > 0 ? $0 / dose.value : nil }
+            tables.units.append(UsageUnit(symbol: symbol, milligrams: milligrams))
+            units[symbol] = tables.units.count - 1
+            return tables.units.count - 1
+        }
+
+        mutating func context(of entry: DoseEntry) -> UsageEntryContext {
+            var context = UsageEntryContext()
+            if let raw = entry.mealRaw, let meal = entry.meal {
+                context.meal = Self.index(of: raw, label: meal.label, in: &meals, table: &tables.meals)
+            }
+            if let raw = entry.injectionSiteRaw, let site = entry.injectionSite {
+                context.site = Self.index(of: raw, label: site.label, in: &sites, table: &tables.sites)
+            }
+            if let place = entry.locationName, !place.isEmpty {
+                context.place = Self.index(of: place, label: place, in: &places, table: &tables.places)
+            }
+            if entry.tagsRaw != nil {
+                context.tags = entry.tags.filter { !$0.isEmpty }.map { tag in
+                    Self.index(of: tag.lowercased(), label: tag, in: &tags, table: &tables.tags)
+                }
+            }
+            return context
+        }
+
+        private static func index(of key: String, label: String, in indices: inout [String: Int], table: inout [String]) -> Int {
+            if let known = indices[key] { return known }
+            table.append(label)
+            indices[key] = table.count - 1
+            return table.count - 1
+        }
     }
 
     /// Every field ``DoseTitle/resolve(for:)`` reads, so a thousand Concerta
