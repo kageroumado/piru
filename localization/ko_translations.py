@@ -4802,4 +4802,8 @@ KO = {
     "Every section the journal can fill": "일지로 채울 수 있는 모든 섹션",
     "Timing, days in a row, breaks, amounts and food": "시간대, 연속 일수, 공백, 양, 식사",
     "Combinations, order, length, mood and heart rate": "조합, 순서, 길이, 기분, 심박수",
+    "in %@": "%@ 후",
+    "Gabapentinoid": "가바펜티노이드",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "α2δ 리간드: 가바펜틴, 프레가발린, 페니부트.",
+    "Shown with this correction in the item's history.": "이 보정과 함께 항목 이력에 표시됩니다.",
 }

@@ -10923,6 +10923,16 @@ T = {
         "组合、先后顺序、时长、心情和心率",
         "組合、先後順序、時長、心情和心率",
     ),
+    "in %@": ("%@ 后", "%@ 後"),
+    "Gabapentinoid": ("加巴喷丁类", "加巴噴丁類"),
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": (
+        "α2δ 配体：加巴喷丁、普瑞巴林、菲尼布特。",
+        "α2δ 配體：加巴噴丁、普瑞巴林、菲尼布特。",
+    ),
+    "Shown with this correction in the item's history.": (
+        "会与这次更正一起显示在该物品的历史记录中。",
+        "會與這次更正一起顯示在該物品的歷史紀錄中。",
+    ),
 }
 
 # Widget translations

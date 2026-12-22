@@ -4753,4 +4753,8 @@ JA: dict[str, str] = {
     "Every section the journal can fill": "日記の記録で表示できるすべてのセクション",
     "Timing, days in a row, breaks, amounts and food": "時間帯、連続日数、間隔、量、食事",
     "Combinations, order, length, mood and heart rate": "組み合わせ、順番、長さ、気分、心拍数",
+    "in %@": "%@後",
+    "Gabapentinoid": "ガバペンチノイド",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "α2δリガンド：ガバペンチン、プレガバリン、フェニブト。",
+    "Shown with this correction in the item's history.": "この補正とあわせて、項目の履歴に表示されます。",
 }

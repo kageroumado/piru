@@ -4611,6 +4611,10 @@ RU = {
     "Change the server?": "Сменить сервер?",
     "Change Server": "Сменить сервер",
     "This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.": "Это устройство покинет журнал, общий с другими твоими устройствами. Его записи останутся. Чтобы подключить его снова, выбери на них тот же сервер и используй код.",
+    "in %@": "через %@",
+    "Gabapentinoid": "Габапентиноид",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "Лиганды α2δ: габапентин, прегабалин, фенибут.",
+    "Shown with this correction in the item's history.": "Показывается вместе с этой поправкой в истории элемента.",
 }
 
 

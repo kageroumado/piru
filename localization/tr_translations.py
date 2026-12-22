@@ -4686,4 +4686,8 @@ TR: dict[str, str] = {
     "Every section the journal can fill": "Günlüğün doldurabildiği tüm bölümler",
     "Timing, days in a row, breaks, amounts and food": "Saatler, art arda günler, aralar, miktarlar ve yemek",
     "Combinations, order, length, mood and heart rate": "Kombinasyonlar, sıra, süre, ruh hâli ve nabız",
+    "in %@": "%@ sonra",
+    "Gabapentinoid": "Gabapentinoid",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "α2δ ligandları: gabapentin, pregabalin, phenibut.",
+    "Shown with this correction in the item's history.": "Bu düzeltmeyle birlikte öğenin geçmişinde görünür.",
 }

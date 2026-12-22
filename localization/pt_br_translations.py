@@ -4760,4 +4760,8 @@ PT_BR: dict[str, str] = {
     "Every section the journal can fill": "Todas as seções que o diário consegue preencher",
     "Timing, days in a row, breaks, amounts and food": "Horários, dias seguidos, pausas, quantidades e comida",
     "Combinations, order, length, mood and heart rate": "Combinações, ordem, duração, humor e frequência cardíaca",
+    "in %@": "em %@",
+    "Gabapentinoid": "Gabapentinoide",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "Ligantes α2δ: gabapentina, pregabalina, fenibut.",
+    "Shown with this correction in the item's history.": "Aparece junto com esta correção no histórico do item.",
 }

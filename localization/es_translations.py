@@ -4786,6 +4786,10 @@ ES = {
     "Every section the journal can fill": "Todas las secciones que el diario puede llenar",
     "Timing, days in a row, breaks, amounts and food": "Horarios, días seguidos, pausas, cantidades y comida",
     "Combinations, order, length, mood and heart rate": "Combinaciones, orden, duración, ánimo y frecuencia cardíaca",
+    "in %@": "en %@",
+    "Gabapentinoid": "Gabapentinoide",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "Ligandos α2δ: gabapentina, pregabalina, fenibut.",
+    "Shown with this correction in the item's history.": "Se muestra junto a esta corrección en el historial del artículo.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

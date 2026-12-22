@@ -4764,4 +4764,8 @@ FR: dict[str, str] = {
     "Every section the journal can fill": "Toutes les sections que le journal peut remplir",
     "Timing, days in a row, breaks, amounts and food": "Horaires, jours d’affilée, pauses, quantités et repas",
     "Combinations, order, length, mood and heart rate": "Associations, ordre, durée, humeur et fréquence cardiaque",
+    "in %@": "dans %@",
+    "Gabapentinoid": "Gabapentinoïde",
+    "α2δ ligands: gabapentin, pregabalin, phenibut.": "Ligands α2δ : gabapentine, prégabaline, phénibut.",
+    "Shown with this correction in the item's history.": "Affichée avec cette correction dans l’historique de l’article.",
 }
