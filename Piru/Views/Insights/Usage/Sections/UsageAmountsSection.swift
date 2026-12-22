@@ -9,6 +9,8 @@ struct UsageAmountsSection: View {
 
     @State private var selected: Int?
 
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         let substance = selected.flatMap { amounts.bySubstance[$0] == nil ? nil : $0 } ?? amounts.selectable.first
         UsageSectionCard(title: "Amounts") {
@@ -29,12 +31,9 @@ struct UsageAmountsSection: View {
                 .accessibilityHidden(true)
                 if !levels.isEmpty {
                     UsageLegendRow(items: levels.map { level in
-                        (String(localized: UsageAxes.doseLevel(level).displayName), UsageAxes.doseLevel(level).swiftUIColor)
+                        (String(localized: UsageAxes.doseLevel(level).displayName), UsageAxes.doseLevelChartColor(level, colorScheme: colorScheme))
                     })
                 }
-                Text("Based on \(profile.count) doses logged in \(unit)")
-                    .font(.caption2)
-                    .foregroundStyle(Theme.secondaryLabel)
             }
         }
     }
@@ -48,7 +47,7 @@ struct UsageAmountsSection: View {
     /// columns take the substance's own; a column the ladder can't place
     /// among ones it can is gray.
     private func color(_ bin: UsageAmountBin, substance: Int, hasLevels: Bool) -> Color {
-        if let level = bin.level { return UsageAxes.doseLevel(level).swiftUIColor }
+        if let level = bin.level { return UsageAxes.doseLevelChartColor(level, colorScheme: colorScheme) }
         return hasLevels ? Color.platformQuaternaryLabel : style.color(substance)
     }
 

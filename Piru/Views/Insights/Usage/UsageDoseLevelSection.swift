@@ -3,12 +3,12 @@ import SwiftUI
 
 /// §4 — where the period's doses sat on each substance's own ladder, over time.
 ///
-/// Two honesty rules from the spec are load-bearing here:
+/// Two rules from the spec are load-bearing here:
 ///
-/// - The footnote always states **how many** of the period's entries could be
-///   placed on a ladder. A dose logged in mL against a ladder written in mg is
-///   not comparable, and neither is a substance the catalog doesn't carry; those
-///   entries are excluded rather than guessed at.
+/// - Only entries that can be placed on a ladder are drawn. A dose logged in
+///   mL against a ladder written in mg is not comparable, and neither is a
+///   substance the catalog doesn't carry; those entries are excluded rather
+///   than guessed at.
 /// - Below 30% coverage the whole section demotes itself to a collapsed
 ///   disclosure, because a chart built from a minority of the data reads as if
 ///   it described all of it.
@@ -76,7 +76,6 @@ private struct UsageDoseLevelContent: View {
             substancePicker
             chart
             legend
-            footnote
         }
     }
 
@@ -118,7 +117,7 @@ private struct UsageDoseLevelContent: View {
 
     /// A level's band fill: its color, textured under Differentiate Without Color.
     private func fill(_ level: Int) -> AnyShapeStyle {
-        let color = UsageAxes.doseLevel(level).swiftUIColor
+        let color = UsageAxes.doseLevelChartColor(level, colorScheme: colorScheme)
         guard differentiate else { return AnyShapeStyle(color) }
         return DoseLevelTexture.style(level: level, color: color, colorScheme: colorScheme)
     }
@@ -139,12 +138,6 @@ private struct UsageDoseLevelContent: View {
 
     private func count(of level: Int) -> Int {
         buckets.reduce(0) { $0 + ($1.counts[level] ?? 0) }
-    }
-
-    private var footnote: some View {
-        Text("Based on \(breakdown.resolvedEntries) of \(breakdown.totalEntries) entries with dose data")
-            .font(.caption2)
-            .foregroundStyle(Theme.secondaryLabel)
     }
 
     private var summary: String {

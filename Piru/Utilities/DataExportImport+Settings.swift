@@ -124,7 +124,6 @@ enum ExportedSettings {
         .init(key: "usageSection.routes", domain: .standard, kind: .bool),
         .init(key: "usageSection.hourRows", domain: .standard, kind: .bool),
         .init(key: "usageSection.runs", domain: .standard, kind: .bool),
-        .init(key: "usageSection.firsts", domain: .standard, kind: .bool),
         .init(key: "usageSection.dayStack", domain: .standard, kind: .bool),
         .init(key: "usageSection.tags", domain: .standard, kind: .bool),
         .init(key: "usageSection.meals", domain: .standard, kind: .bool),

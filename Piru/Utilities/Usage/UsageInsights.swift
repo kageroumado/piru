@@ -152,6 +152,19 @@ nonisolated struct UsageGapRow: Sendable, Identifiable {
     var longestGap: Int {
         gaps.max() ?? 0
     }
+
+    /// The longest break each column of the card holds, in days. One more
+    /// column holds every longer break.
+    static let binCeilings = [1, 2, 3, 7, 14, 30, 90]
+
+    /// The breaks counted by length, one count per column.
+    var binCounts: [Int] {
+        var counts = Array(repeating: 0, count: Self.binCeilings.count + 1)
+        for gap in gaps {
+            counts[Self.binCeilings.firstIndex { gap <= $0 } ?? Self.binCeilings.count] += 1
+        }
+        return counts
+    }
 }
 
 /// Days in a row: one substance's longest and running stretch.
@@ -170,16 +183,6 @@ nonisolated struct UsageRunRow: Sendable, Identifiable {
     /// The longest stretch is the one still running.
     var isRunning: Bool {
         current > 0 && current == longest
-    }
-}
-
-/// First logged: a substance's first entry in the journal.
-nonisolated struct UsageDebut: Sendable, Identifiable {
-    let substanceIndex: Int
-    let date: Date
-
-    var id: Int {
-        substanceIndex
     }
 }
 
@@ -382,7 +385,6 @@ nonisolated struct UsageInsights: Sendable {
     var timeline: UsageTimeline?
     var gaps: [UsageGapRow]?
     var runs: [UsageRunRow]?
-    var firsts: [UsageDebut]?
     var classMix: UsageClassMix?
     var amounts: UsageAmounts?
     var dayDoses: UsageDayDoses?
@@ -410,7 +412,6 @@ nonisolated struct UsageInsights: Sendable {
         case .timeline: timeline.map { $0.rows.count >= 2 && dayCount >= 7 } ?? false
         case .gaps: gaps.map { !$0.isEmpty } ?? false
         case .runs: runs.map { !$0.isEmpty } ?? false
-        case .firsts: firsts.map { !$0.isEmpty } ?? false
         case .classMix: classMix.map { $0.categories.count >= 2 && $0.buckets.count >= 2 } ?? false
         case .amounts: amounts.map { !$0.selectable.isEmpty } ?? false
         case .dayDoses: dayDoses.map { !$0.selectable.isEmpty } ?? false

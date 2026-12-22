@@ -17,9 +17,6 @@ struct UsageHourRowsSection: View {
         let rows = hours.rows.shown(expanded: isExpanded, collapsed: Self.collapsedRows)
         UsageCollapsibleCard(title: "Hours by substance", storageKey: "hourRows") {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                Text(readout(rows))
-                    .captionSecondary()
-                    .monospacedDigit()
                 HStack(alignment: .top, spacing: Spacing.md) {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(rows) { row in
@@ -40,6 +37,12 @@ struct UsageHourRowsSection: View {
                     )
                 }
                 .chartSummaryAccessibility(label: Text("Hours by substance"), value: Text(summary(rows)))
+                // Under the grid, so picking a cell never moves the cell.
+                if let readout = readout(rows) {
+                    Text(readout)
+                        .captionSecondary()
+                        .monospacedDigit()
+                }
                 if hours.rows.count > Self.collapsedRows {
                     UsageShowAllButton(total: hours.rows.count, isExpanded: $isExpanded)
                 }
@@ -48,10 +51,9 @@ struct UsageHourRowsSection: View {
         .onChange(of: isExpanded) { selection = nil }
     }
 
-    private func readout(_ rows: [UsageHourRow]) -> String {
-        guard let selection, rows.indices.contains(selection.row) else {
-            return String(localized: "Tap an hour for its count")
-        }
+    /// The picked cell in words.
+    private func readout(_ rows: [UsageHourRow]) -> String? {
+        guard let selection, rows.indices.contains(selection.row) else { return nil }
         let row = rows[selection.row]
         let span = UsageFormat.hourSpan(column: selection.hour, firstHour: hours.firstHour)
         return "\(style.name(row.substanceIndex)) · \(span) · \(String(localized: "\(row.counts[selection.hour]) entries"))"

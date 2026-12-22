@@ -473,12 +473,6 @@ nonisolated struct UsageRouteBreakdown: Sendable {
     var routesAreMeaningful: Bool {
         distinctRoutes.count >= 2
     }
-
-    /// How many substances carry a common-dose total — the denominator for the
-    /// "N of M" footnote when the ranking is shown in common-dose units.
-    var commonDoseSubstances: Int {
-        rows.count { $0.commonTotal != nil }
-    }
 }
 
 /// One §6 co-use pair.
@@ -516,9 +510,6 @@ nonisolated struct UsageAnalyticsResult: Sendable {
     /// Entries in the range that carry a common-dose value: what the
     /// common-dose lens can weigh. Zero means that lens has nothing to draw.
     let commonDoseEntryCount: Int
-    /// Category index → its entries in the range with a common-dose value, the
-    /// left-out classes included: what a pill's common-dose charts stand on.
-    let commonDoseEntriesByCategory: [Int: Int]
     /// The span every time-axis chart draws: the range's first bucket through
     /// the end of its last, so a young journal sits at the right of the range
     /// it was asked for.
@@ -645,8 +636,6 @@ nonisolated enum UsageAnalytics {
             substances: substances,
             entryCount: inRange.count,
             commonDoseEntryCount: inRange.count { $0.commonDoses != nil },
-            commonDoseEntriesByCategory: Dictionary(grouping: allInRange.filter { $0.commonDoses != nil }, by: \.categoryIndex)
-                .mapValues(\.count),
             timeAxis: axisStart ... axisEnd,
             overview: overview,
             heatmap: heatmap,

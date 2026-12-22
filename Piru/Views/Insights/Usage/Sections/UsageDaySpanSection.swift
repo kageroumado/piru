@@ -26,7 +26,7 @@ struct UsageDaySpanSection: View {
                 }
                 .chartSummaryAccessibility(
                     label: Text("First and last dose"),
-                    value: Text(verbatim: "\(style.name(substance)): \(lead(span)). \(readout(span))"),
+                    value: Text(verbatim: ["\(style.name(substance)): \(lead(span))", readout(span)].compactMap(\.self).joined(separator: ". ")),
                 )
             }
         }
@@ -38,8 +38,8 @@ struct UsageDaySpanSection: View {
         return String(localized: "\(first) to \(UsageFormat.clock(span.typicalLast, firstHour: spans.firstHour))")
     }
 
-    private func readout(_ span: UsageDaySpan) -> String {
-        guard !span.hasSpan else { return String(localized: "Typical first and last dose") }
+    private func readout(_ span: UsageDaySpan) -> String? {
+        guard !span.hasSpan else { return nil }
         return String(localized: "Half the days start within \(UsageFormat.duration(minutes: max(1, span.firstSpreadMinutes))) of it")
     }
 }

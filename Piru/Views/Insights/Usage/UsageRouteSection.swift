@@ -80,9 +80,6 @@ private struct UsageRankingContent: View {
             if breakdown.routesAreMeaningful {
                 legend
             }
-            if metric == .commonDoses {
-                footnote
-            }
         }
     }
 
@@ -101,13 +98,6 @@ private struct UsageRankingContent: View {
             }
         }
         .padding(.top, Spacing.xxs)
-    }
-
-    private var footnote: some View {
-        Text("Common-dose units count each dose as a multiple of its common dose. \(breakdown.commonDoseSubstances) of \(breakdown.rows.count) substances have one.")
-            .font(.caption2)
-            .foregroundStyle(Theme.secondaryLabel)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

@@ -15,9 +15,6 @@ struct UsageHeatmapSection: View {
     /// The selected range, which the hour histogram covers. The grid covers
     /// every logged day and draws the range's days at full strength.
     let range: UsageTimeRange
-    let coverage: UsageCommonDoseCoverage
-    /// Category index → entries with a common dose, for the note under a pill.
-    let commonDoseEntriesByCategory: [Int: Int]
 
     @State private var categoryFilter: Int?
     @State private var selectedDay: Date?
@@ -51,8 +48,6 @@ struct UsageHeatmapSection: View {
                 range: range,
                 onClearDay: { selectedDay = nil },
             )
-
-            UsageCommonDoseCoverageNote(coverage: activeCoverage)
         }
         .onChange(of: heatmap.weekStarts.first) { selectedDay = nil }
         .onChange(of: metric) {
@@ -67,16 +62,6 @@ struct UsageHeatmapSection: View {
                 self.selectedDay = nil
             }
         }
-    }
-
-    /// The coverage of what the charts draw: under a pill, that class's entries.
-    private var activeCoverage: UsageCommonDoseCoverage {
-        guard let categoryFilter, let pill = categories.first(where: { $0.categoryIndex == categoryFilter }) else {
-            return coverage
-        }
-        return UsageCommonDoseCoverage(
-            metric: coverage.metric, covered: commonDoseEntriesByCategory[categoryFilter] ?? 0, total: pill.count,
-        )
     }
 
     /// The categories offered as filters in the active metric. Under common doses

@@ -851,7 +851,6 @@ struct UsageAnalyticsTests {
         // Route 0 carries 3.0 of it, route 3 the remaining 0.5.
         #expect(row.byRoute.first { $0.routeIndex == 0 }?.common == 3.0)
         #expect(row.byRoute.first { $0.routeIndex == 3 }?.common == 0.5)
-        #expect(breakdown.commonDoseSubstances == 1)
     }
 
     @Test
@@ -863,7 +862,6 @@ struct UsageAnalyticsTests {
 
         #expect(row.total == 3)
         #expect(row.commonTotal == nil)
-        #expect(breakdown.commonDoseSubstances == 0)
     }
 
     @Test
@@ -1046,8 +1044,6 @@ struct UsageAnalyticsTests {
         #expect(result.overview.uniqueSubstances == 1)
         #expect(result.categories.map(\.categoryIndex) == [0])
         #expect(result.leftOutCategories.map(\.categoryIndex) == [4])
-        // A pill's coverage note counts its own class, the left-out ones too.
-        #expect(result.commonDoseEntriesByCategory == [0: 1, 4: 2])
         let shared = result.heatmap.cellByDate[utc.sessionDayStart(for: date(2_026, 6, 10, 9))]
         #expect(shared?.total == 1)
         #expect(shared?.commonTotal == 1)

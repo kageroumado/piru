@@ -8,8 +8,6 @@ struct UsageLabelSection: View {
     let counts: UsageLabelCounts
     /// The table the counts' label indices point into.
     let labels: [String]
-    /// The range's entries, for the share that carry a label.
-    let entryCount: Int
 
     @State private var isExpanded = false
 
@@ -32,9 +30,6 @@ struct UsageLabelSection: View {
                 if counts.items.count > Self.collapsedRows {
                     UsageShowAllButton(total: counts.items.count, isExpanded: $isExpanded)
                 }
-                Text("Based on \(counts.labeled) of \(entryCount) entries")
-                    .font(.caption2)
-                    .foregroundStyle(Theme.secondaryLabel)
             }
         }
     }

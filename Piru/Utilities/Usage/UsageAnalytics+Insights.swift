@@ -76,9 +76,6 @@ nonisolated extension UsageAnalytics {
         if wanted.contains(.timeline) { insights.timeline = timeline(index) }
         if wanted.contains(.gaps) { insights.gaps = gaps(index) }
         if wanted.contains(.runs) { insights.runs = runs(index) }
-        if wanted.contains(.firsts) {
-            insights.firsts = debuts(all.filter { !leftOut.contains($0.categoryIndex) }, bounds: bounds)
-        }
         if wanted.contains(.classMix) {
             let starts = bucketStarts(bounds: bounds, weekly: range.usesWeeklyBuckets, calendar: calendar)
             insights.classMix = classMix(index, bucketStarts: starts)
@@ -224,19 +221,6 @@ nonisolated extension UsageAnalytics {
             )
         }
         .sorted { $0.longest == $1.longest ? $0.substanceIndex < $1.substanceIndex : $0.longest > $1.longest }
-    }
-
-    /// The substances whose first entry in `history` (the whole journal, oldest
-    /// first) falls inside `bounds`, newest first. A substance's products are
-    /// one substance: the row named is the one its first entry was logged as.
-    static func debuts(_ history: [UsageEntrySnapshot], bounds: Bounds) -> [UsageDebut] {
-        var seen: Set<Int> = []
-        var debuts: [UsageDebut] = []
-        for entry in history where seen.insert(entry.moleculeIndex).inserted {
-            guard entry.timestamp >= bounds.start, entry.timestamp <= bounds.end else { continue }
-            debuts.append(UsageDebut(substanceIndex: entry.substanceIndex, date: entry.timestamp))
-        }
-        return debuts.reversed()
     }
 
     static func classMix(_ index: UsageJournalIndex, bucketStarts: [Date]) -> UsageClassMix {

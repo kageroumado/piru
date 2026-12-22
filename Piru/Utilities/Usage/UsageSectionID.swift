@@ -16,7 +16,6 @@ nonisolated enum UsageSectionID: String, CaseIterable, Identifiable, Sendable {
     case trends
     case gaps
     case runs
-    case firsts
     case classMix
     case doseLevels
     case amounts
@@ -41,7 +40,7 @@ nonisolated enum UsageSectionID: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .overview: .summary
         case .activity, .weekClock, .hourRows, .daySpan: .when
-        case .timeline, .trends, .gaps, .runs, .firsts, .classMix: .howOften
+        case .timeline, .trends, .gaps, .runs, .classMix: .howOften
         case .doseLevels, .amounts, .dayDoses, .routes: .howMuch
         case .coUse, .order, .dayStack: .together
         case .sessions, .felt, .heart: .sessions
@@ -60,7 +59,6 @@ nonisolated enum UsageSectionID: String, CaseIterable, Identifiable, Sendable {
         case .trends: "Substance trends"
         case .gaps: "Time between"
         case .runs: "Days in a row"
-        case .firsts: "First logged"
         case .classMix: "Classes over time"
         case .doseLevels: "Dose levels"
         case .amounts: "Amounts"
@@ -90,9 +88,8 @@ nonisolated enum UsageSectionID: String, CaseIterable, Identifiable, Sendable {
         case .daySpan: "When a day with a substance starts and ends"
         case .timeline: "When each substance was in use"
         case .trends: "How often each substance is logged, over time"
-        case .gaps: "The breaks between uses, and the one running now"
+        case .gaps: "How long the breaks between uses run"
         case .runs: "The longest stretch of consecutive days"
-        case .firsts: "When each substance entered the journal"
         case .classMix: "How the mix of classes shifts"
         case .doseLevels: "Where doses sit on each substance's ladder"
         case .amounts: "The amounts actually taken"
@@ -122,7 +119,6 @@ nonisolated enum UsageSectionID: String, CaseIterable, Identifiable, Sendable {
         case .timeline: "Needs 2 substances and a range of 7 days"
         case .gaps: "Needs a substance logged on 4 days"
         case .runs: "Needs a substance logged 3 days in a row"
-        case .firsts: "Needs a substance first logged in this range"
         case .classMix: "Needs entries in 2 classes"
         case .doseLevels: "Needs a dose of a substance with known dose levels"
         case .amounts: "Needs 5 doses of a substance with an amount"
@@ -282,7 +278,7 @@ nonisolated enum UsagePreset: String, CaseIterable, Identifiable, Sendable {
             ]
         case .sessions:
             [
-                .overview, .activity, .weekClock, .trends, .gaps, .firsts, .classMix,
+                .overview, .activity, .weekClock, .trends, .gaps, .classMix,
                 .doseLevels, .amounts, .routes, .coUse, .order, .dayStack,
                 .sessions, .felt, .heart, .tags, .places,
             ]

@@ -149,6 +149,7 @@ struct UsageInsightsTests {
         #expect(gap.gaps == [1, 1, 7, 10])
         #expect(gap.typicalGap == 4)
         #expect(gap.longestGap == 10)
+        #expect(gap.binCounts == [2, 0, 0, 1, 1, 0, 0, 0])
         #expect(gap.sinceLast == 10)
 
         let runs = try #require(result.runs)
@@ -158,19 +159,6 @@ struct UsageInsightsTests {
         #expect(!runs[0].isRunning)
         #expect(runs[1].current == 3)
         #expect(runs[1].isRunning)
-    }
-
-    @Test
-    func `First logged names a molecule whose first entry falls in the range`() throws {
-        let firsts = try #require(insights([.firsts], [
-            dose(0, at: date(5, 1)),
-            dose(0, at: date(6, 5)),
-            dose(1, at: date(6, 7)),
-            dose(2, molecule: 1, at: date(6, 9)),
-        ]).firsts)
-
-        #expect(firsts.map(\.substanceIndex) == [1])
-        #expect(firsts.first?.date == date(6, 7))
     }
 
     @Test

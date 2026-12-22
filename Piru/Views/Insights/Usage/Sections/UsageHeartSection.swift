@@ -39,10 +39,10 @@ struct UsageHeartSection: View {
             if rows.count > Self.collapsedRows {
                 UsageShowAllButton(total: rows.count, isExpanded: $isExpanded)
             }
-            Text("Apple Health readings from the last \(days) days. Each dot is one dose. Workouts are left out, and so are doses taken while another substance was coming up.")
+            // The readings cover a window of their own, whatever range is picked.
+            Text("Apple Health, last \(UsageFormat.days(days))")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

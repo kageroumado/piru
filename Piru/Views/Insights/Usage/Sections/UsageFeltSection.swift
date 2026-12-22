@@ -40,7 +40,6 @@ struct UsageFeltSection: View {
                         })
                     }
                 }
-                UsageCaption(text: "A check-in counts for every substance already taken in its session.")
             }
         }
     }

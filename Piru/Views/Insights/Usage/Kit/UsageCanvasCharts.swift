@@ -139,13 +139,11 @@ struct UsageHourGridChart: View {
 
 // MARK: - Dot strip
 
-/// Values as dots along one scaled line: every break between uses, every
-/// reading of a change. `ring` is the hollow mark of a value still running,
-/// `marker` the tick of the typical one, `origin` the faint line of zero.
+/// Values as dots along one scaled line, one per reading of a change.
+/// `marker` is the tick of the typical one, `origin` the faint line of zero.
 struct UsageDotStrip: View {
     /// Positions along the line, `0…1`.
     let dots: [Double]
-    var ring: Double?
     var marker: Double?
     var origin: Double?
     let color: Color
@@ -179,12 +177,6 @@ struct UsageDotStrip: View {
                 let x = radius + span * CGFloat(min(max(dot, 0), 1))
                 let rect = CGRect(x: x - radius, y: middle - radius, width: radius * 2, height: radius * 2)
                 context.fill(Path(ellipseIn: rect), with: .color(color.opacity(0.55)))
-            }
-            if let ring {
-                let x = radius + span * CGFloat(min(max(ring, 0), 1))
-                let rect = CGRect(x: x - radius - 1.5, y: middle - radius - 1.5, width: radius * 2 + 3, height: radius * 2 + 3)
-                context.fill(Path(ellipseIn: rect), with: .color(Color.platformSystemBackground))
-                context.stroke(Path(ellipseIn: rect), with: .color(color), lineWidth: 1.5)
             }
         }
         .frame(height: height)

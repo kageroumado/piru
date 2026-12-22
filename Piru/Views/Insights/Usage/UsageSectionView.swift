@@ -10,7 +10,6 @@ struct UsageSectionContext {
     /// The Entries/Common-doses lens, already fallen back to entries for a
     /// range where no entry has a common dose.
     let metric: UsageRankMetric
-    let coverage: UsageCommonDoseCoverage
     let frame: UsageDayFrame
     let heartRows: [UsageHeartRow]
     let heartDays: Int
@@ -24,9 +23,7 @@ struct UsageSectionContext {
         style = UsageSubstanceStyle(substances: result.substances, colorMap: colorMap)
         // Weighed by common doses, a range where no entry has one would be
         // empty on every chart.
-        let metric: UsageRankMetric = result.commonDoseEntryCount == 0 ? .entries : metric
-        self.metric = metric
-        coverage = UsageCommonDoseCoverage(metric: metric, covered: result.commonDoseEntryCount, total: result.entryCount)
+        self.metric = result.commonDoseEntryCount == 0 ? .entries : metric
         frame = UsageDayFrame(insights)
         self.heartRows = heartRows
         self.heartDays = heartDays
@@ -75,12 +72,11 @@ struct UsageSectionView: View {
         case .activity:
             UsageHeatmapSection(
                 heatmap: result.heatmap, hours: result.hours, categories: context.classPills,
-                metric: context.metric, range: result.range, coverage: context.coverage,
-                commonDoseEntriesByCategory: result.commonDoseEntriesByCategory,
+                metric: context.metric, range: result.range,
             )
         case .weekClock:
             if let clock = insights.weekClock {
-                UsageWeekClockSection(clock: clock, categories: context.classPills, metric: context.metric, coverage: context.coverage)
+                UsageWeekClockSection(clock: clock, categories: context.classPills, metric: context.metric)
             }
         case .hourRows:
             if let hours = insights.hourRows {
@@ -97,7 +93,7 @@ struct UsageSectionView: View {
         case .trends:
             UsageTrendsSection(
                 trends: result.trends, style: style, range: result.range, metric: context.metric,
-                timeAxis: result.timeAxis, coverage: context.coverage,
+                timeAxis: result.timeAxis,
             )
         case .gaps:
             if let gaps = insights.gaps {
@@ -107,15 +103,11 @@ struct UsageSectionView: View {
             if let runs = insights.runs {
                 UsageRunsSection(rows: runs, style: style, frame: context.frame)
             }
-        case .firsts:
-            if let firsts = insights.firsts {
-                UsageFirstsSection(debuts: firsts, style: style)
-            }
         case .classMix:
             if let mix = insights.classMix {
                 UsageClassMixSection(
                     mix: mix, metric: context.metric, weekly: result.range.usesWeeklyBuckets,
-                    timeAxis: result.timeAxis, coverage: context.coverage,
+                    timeAxis: result.timeAxis,
                 )
             }
         case .doseLevels:
@@ -155,31 +147,19 @@ struct UsageSectionView: View {
             UsageHeartSection(rows: context.heartRows, days: context.heartDays, style: style)
         case .tags:
             if let counts = insights.tags {
-                UsageLabelSection(
-                    title: "Tags", storageKey: "tags", counts: counts,
-                    labels: insights.labels.tags, entryCount: result.entryCount,
-                )
+                UsageLabelSection(title: "Tags", storageKey: "tags", counts: counts, labels: insights.labels.tags)
             }
         case .meals:
             if let counts = insights.meals {
-                UsageLabelSection(
-                    title: "With food", storageKey: "meals", counts: counts,
-                    labels: insights.labels.meals, entryCount: result.entryCount,
-                )
+                UsageLabelSection(title: "With food", storageKey: "meals", counts: counts, labels: insights.labels.meals)
             }
         case .places:
             if let counts = insights.places {
-                UsageLabelSection(
-                    title: "Places", storageKey: "places", counts: counts,
-                    labels: insights.labels.places, entryCount: result.entryCount,
-                )
+                UsageLabelSection(title: "Places", storageKey: "places", counts: counts, labels: insights.labels.places)
             }
         case .sites:
             if let counts = insights.sites {
-                UsageLabelSection(
-                    title: "Injection sites", storageKey: "sites", counts: counts,
-                    labels: insights.labels.sites, entryCount: result.entryCount,
-                )
+                UsageLabelSection(title: "Injection sites", storageKey: "sites", counts: counts, labels: insights.labels.sites)
             }
         }
     }
