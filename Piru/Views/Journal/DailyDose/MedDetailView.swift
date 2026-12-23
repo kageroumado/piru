@@ -468,16 +468,12 @@ struct MedDetailView: View {
             get: {
                 let times = item.reminderTimesMinutes
                 guard times.indices.contains(index) else { return .now }
-                let minutes = times[index]
-                return Calendar.current.date(
-                    bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now,
-                ) ?? .now
+                return ClockTime.date(times[index])
             },
             set: { newValue in
                 var times = item.reminderTimesMinutes
                 guard times.indices.contains(index) else { return }
-                let components = Calendar.current.dateComponents([.hour, .minute], from: newValue)
-                times[index] = (components.hour ?? 0) * 60 + (components.minute ?? 0)
+                times[index] = ClockTime.minutes(of: newValue)
                 item.reminderTimesMinutes = times
             },
         )

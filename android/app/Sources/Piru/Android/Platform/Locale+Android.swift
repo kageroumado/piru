@@ -14,17 +14,58 @@ nonisolated enum AndroidPlatform {
         try? AnyDynamicObject(forStaticsOfClassName: "piru.module.AndroidPlatform")
     }
 
-    /// Points `TimeZone.current` at the device's zone by its identifier. Runs at launch,
-    /// before anything reads the zone, and again whenever the device's zone changes.
+    /// Points `TimeZone.current` at the device's zone by its identifier, falling back to a fixed
+    /// offset matching Android's current UTC offset if Swift's ICU tzdata disagrees with the OS.
+    /// Runs at launch, on resume, and whenever the device's zone changes.
     static func adoptDeviceTimeZone(_ identifier: String? = nil) {
-        guard let identifier = identifier ?? (try? kotlin?.timeZoneID() as String?),
-              let zone = TimeZone(identifier: identifier)
-        else { return }
-        setenv("TZ", identifier, 1)
+        let deviceID = identifier ?? (try? kotlin?.timeZoneID() as String?)
+        let deviceOffset = (try? kotlin?.timeZoneOffsetSeconds() as String?).flatMap(Int.init)
+        guard let resolved = resolveDeviceTimeZone(
+            identifier: deviceID,
+            offsetSeconds: deviceOffset,
+            now: Date(),
+        ) else { return }
+        setenv("TZ", resolved.tzEnv, 1)
         tzset()
         NSTimeZone.resetSystemTimeZone()
-        NSTimeZone.default = zone
-        Logger(subsystem: "piru", category: "platform").info("time zone \(identifier, privacy: .public) → TimeZone.current \(TimeZone.current.identifier, privacy: .public)")
+        NSTimeZone.default = resolved.zone
+        Logger(subsystem: "piru", category: "platform").info(
+            "time zone \(deviceID ?? "nil", privacy: .public) (os offset \(deviceOffset ?? 0)s) → TimeZone.current \(TimeZone.current.identifier, privacy: .public) (\(TimeZone.current.secondsFromGMT())s)",
+        )
+    }
+
+    /// Selects the Swift `TimeZone` and POSIX `TZ` environment value for the device's zone.
+    /// Prefers the named IANA zone when its current offset matches Android's OS offset; when the
+    /// bundled ICU tzdata disagrees with Android (such as after a regional DST repeal without
+    /// `icu_tzdata.dat`), adopts a fixed offset so Swift and Android's `DatePicker` stay aligned.
+    static func resolveDeviceTimeZone(
+        identifier: String?,
+        offsetSeconds: Int?,
+        now: Date = Date(),
+    ) -> (zone: TimeZone, tzEnv: String)? {
+        let named = identifier.flatMap(TimeZone.init(identifier:))
+        if let named, offsetSeconds == nil || named.secondsFromGMT(for: now) == offsetSeconds {
+            return (named, named.identifier)
+        }
+        if let offsetSeconds, let fixed = TimeZone(secondsFromGMT: offsetSeconds) {
+            return (fixed, posixTZ(offsetSeconds: offsetSeconds))
+        }
+        if let named {
+            return (named, named.identifier)
+        }
+        return nil
+    }
+
+    /// Formats a fixed UTC offset as a POSIX `TZ` specification. POSIX `TZ` uses inverted sign:
+    /// zones west of UTC (negative `secondsFromGMT`, e.g. `-25200` for UTC-7) carry `+`.
+    static func posixTZ(offsetSeconds: Int) -> String {
+        guard offsetSeconds != 0 else { return "UTC0" }
+        let sign = offsetSeconds < 0 ? "+" : "-"
+        let absSeconds = abs(offsetSeconds)
+        let hours = absSeconds / 3_600
+        let minutes = (absSeconds % 3_600) / 60
+        let seconds = absSeconds % 60
+        return String(format: "UTC%@%d:%02d:%02d", sign, hours, minutes, seconds)
     }
 
     /// The user's languages, most preferred first.

@@ -11,17 +11,123 @@ import android.content.IntentFilter
 import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
+import android.system.Os
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import skip.foundation.ProcessInfo
 
 class AndroidPlatform {
     companion object {
         private var timeZoneReceiver: BroadcastReceiver? = null
+        private val icuTimeZoneFiles = setOf(
+            "zoneinfo64.res",
+            "metaZones.res",
+            "timezoneTypes.res",
+            "windowsZones.res",
+        )
+        private val systemIcuTimeZonePaths = listOf(
+            "/apex/com.android.tzdata/etc/icu/icu_tzdata.dat",
+            "/data/misc/zoneinfo/current/icu/icu_tzdata.dat",
+            "/system/usr/icu/icu_tzdata.dat",
+        )
+
+        /// Points Swift's bundled ICU at Android's live system tzdata before Foundation reads any
+        /// time zone. Swift's static ICU carries a fixed tzdata snapshot (for example 2025b, prior
+        /// to British Columbia's permanent daylight time), whereas Android updates `icu_tzdata.dat`
+        /// through Play System Updates; extracting its four `.res` tables into `noBackupFilesDir`
+        /// and setting `ICU_TIMEZONE_FILES_DIR` keeps Swift's `TimeZone` aligned with Android's
+        /// `DatePicker` and system clock.
+        @JvmStatic
+        fun installSystemTimeZoneData(context: Context) {
+            runCatching {
+                val source = systemIcuTimeZonePaths
+                    .map(::File)
+                    .firstOrNull { it.isFile && it.canRead() && it.length() > 64 }
+                    ?: return
+                val outDir = File(context.noBackupFilesDir, "icu-tzdata")
+                val stampFile = File(outDir, ".stamp")
+                val expectedStamp = "${source.absolutePath}:${source.length()}:${source.lastModified()}"
+                val zoneInfo = File(outDir, "zoneinfo64.res")
+                if (!zoneInfo.isFile || zoneInfo.length() == 0L || runCatching { stampFile.readText() }.getOrNull() != expectedStamp) {
+                    if (!outDir.exists() && !outDir.mkdirs()) return
+                    if (!extractIcuTimeZoneResources(source, outDir)) return
+                    stampFile.writeText(expectedStamp)
+                }
+                if (zoneInfo.isFile && zoneInfo.length() > 0L) {
+                    Os.setenv("ICU_TIMEZONE_FILES_DIR", outDir.absolutePath, true)
+                }
+            }
+        }
+
+        private fun extractIcuTimeZoneResources(source: File, outDir: File): Boolean {
+            val bytes = source.readBytes()
+            if (bytes.size < 32) return false
+            if ((bytes[2].toInt() and 0xFF) != 0xDA || (bytes[3].toInt() and 0xFF) != 0x27) return false
+            if (bytes[8].toInt() != 0) return false
+            if (bytes[12] != 'C'.code.toByte() || bytes[13] != 'm'.code.toByte() ||
+                bytes[14] != 'n'.code.toByte() || bytes[15] != 'D'.code.toByte()
+            ) {
+                return false
+            }
+
+            val buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+            val toc = buf.getShort(0).toInt() and 0xFFFF
+            if (toc + 4 > bytes.size) return false
+            val count = buf.getInt(toc)
+            if (count <= 0 || toc + 4 + count * 8 > bytes.size) return false
+
+            val entries = ArrayList<Pair<String, Int>>(count)
+            for (i in 0 until count) {
+                val nameOff = buf.getInt(toc + 4 + i * 8)
+                val dataOff = buf.getInt(toc + 4 + i * 8 + 4)
+                val nameStart = toc + nameOff
+                if (nameStart < toc || nameStart >= bytes.size || dataOff < 0 || toc + dataOff >= bytes.size) {
+                    return false
+                }
+                var nameEnd = nameStart
+                while (nameEnd < bytes.size && bytes[nameEnd].toInt() != 0) {
+                    nameEnd++
+                }
+                val entryName = String(bytes, nameStart, nameEnd - nameStart, Charsets.US_ASCII)
+                entries.add(entryName to dataOff)
+            }
+
+            val sortedOffsets = entries.map { it.second }.distinct().sorted()
+            var wroteZoneInfo = false
+            for ((entryName, dataOff) in entries) {
+                val baseName = entryName.substringAfterLast('/')
+                if (baseName !in icuTimeZoneFiles) continue
+                val start = toc + dataOff
+                val nextOff = sortedOffsets.firstOrNull { it > dataOff }
+                val end = if (nextOff != null) toc + nextOff else bytes.size
+                if (end - start < 16) continue
+                if ((bytes[start + 2].toInt() and 0xFF) != 0xDA || (bytes[start + 3].toInt() and 0xFF) != 0x27) continue
+                val target = File(outDir, baseName)
+                val temp = File(outDir, "$baseName.tmp")
+                temp.outputStream().use { it.write(bytes, start, end - start) }
+                if (!temp.renameTo(target)) {
+                    temp.copyTo(target, overwrite = true)
+                    temp.delete()
+                }
+                if (baseName == "zoneinfo64.res") {
+                    wroteZoneInfo = true
+                }
+            }
+            return wroteZoneInfo
+        }
 
         /// The zone's IANA identifier ("Asia/Shanghai").
         @JvmStatic
         fun timeZoneID(): String = java.util.TimeZone.getDefault().id
+
+        /// The device's current UTC offset in seconds (including DST) as a decimal string,
+        /// read from Android's own tzdata so Swift can verify its zone offset agrees.
+        @JvmStatic
+        fun timeZoneOffsetSeconds(): String =
+            (java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 1000).toString()
 
         /// Whether the device shows a 24-hour clock (Settings ▸ System ▸ Date & time).
         @JvmStatic

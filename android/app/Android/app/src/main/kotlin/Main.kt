@@ -54,6 +54,7 @@ open class AndroidAppMain: Application, androidx.work.Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         logger.info("starting app")
+        AndroidPlatform.installSystemTimeZoneData(applicationContext)
         AndroidDiagnostics.install(applicationContext)
         ProcessInfo.launch(applicationContext)
         AppDelegate.shared.onInit()

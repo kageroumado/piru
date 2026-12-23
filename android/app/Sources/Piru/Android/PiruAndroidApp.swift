@@ -88,6 +88,7 @@ private struct JournalRoot: View {
     /// the launch task's work, so a resume counts only once the launch passes have run.
     /* SKIP @bridge */ public func onResume() {
         guard PiruAndroidLaunch.finishedLaunching else { return }
+        AndroidPlatform.adoptDeviceTimeZone()
         MainActor.assumeIsolated {
             // Lock After counts from the last stop.
             AppLockStore.shared.returningToForeground()

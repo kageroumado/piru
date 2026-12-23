@@ -461,16 +461,8 @@ struct MedFormView: View {
 
     private func clockBinding(for time: Binding<MedReminderTime>) -> Binding<Date> {
         Binding(
-            get: {
-                let minutes = time.wrappedValue.minutes
-                return Calendar.current.date(
-                    bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now,
-                ) ?? .now
-            },
-            set: { newValue in
-                let components = Calendar.current.dateComponents([.hour, .minute], from: newValue)
-                time.wrappedValue.minutes = (components.hour ?? 0) * 60 + (components.minute ?? 0)
-            },
+            get: { ClockTime.date(time.wrappedValue.minutes) },
+            set: { time.wrappedValue.minutes = ClockTime.minutes(of: $0) },
         )
     }
 
