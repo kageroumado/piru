@@ -405,24 +405,6 @@
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
-    "canonical_name": "Diclofenac Epolamine",
-    "piru_substance_id": null,
-    "trait": "nsaid",
-    "grade": 2,
-    "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
-    "notes": "openFDA EPC: NSAID"
-  },
-  {
-    "canonical_name": "Diclofenac Epolamine",
-    "piru_substance_id": null,
-    "trait": "lithium_renal_raiser",
-    "grade": 2,
-    "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
-    "notes": "NSAID reduces renal lithium clearance"
-  },
-  {
     "canonical_name": "Dipyridamole",
     "piru_substance_id": null,
     "trait": "antiplatelet",
