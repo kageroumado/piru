@@ -109,7 +109,8 @@ private enum Fields {
     static let profile: [FieldCheck<UserProfileRecord>] = [
         field("disclosureTierRaw", \.disclosureTierRaw), field("bodyWeightKg", \.bodyWeightKg),
         field("weightSourceRaw", \.weightSourceRaw), field("grapefruitLoggingEnabled", \.grapefruitLoggingEnabled),
-        field("aldh2Deficient", \.aldh2Deficient), field("syncGeneration", \.syncGeneration),
+        field("aldh2Deficient", \.aldh2Deficient), field("libraryModeRaw", \.libraryModeRaw),
+        field("syncGeneration", \.syncGeneration),
     ]
 
     static let customSubstance: [FieldCheck<CustomSubstanceRecord>] = [
@@ -596,7 +597,7 @@ struct ExportRoundTripTests {
 
         let profile = UserProfileRecord(
             disclosureTierRaw: UserProfile.casual.rawValue, bodyWeightKg: 61.5, weightSourceRaw: "manual",
-            grapefruitLoggingEnabled: true, aldh2Deficient: true,
+            grapefruitLoggingEnabled: true, aldh2Deficient: true, libraryModeRaw: LibraryMode.medical.rawValue,
         )
         profile.syncGeneration = 3
         context.insert(profile)
