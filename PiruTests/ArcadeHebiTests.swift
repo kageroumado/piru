@@ -96,7 +96,7 @@ struct ArcadeHebiTests {
     // MARK: Waves
 
     @Test
-    func `Maze, Battle and Time Attack each come once in ten waves, and the tenth is Bitjelly's`() {
+    func `Maze, Battle and Time Attack each come once in Hebi's ten waves, and the tenth is a boss's`() {
         let kinds = (1 ... 10).map { ArcadeWave.kind(of: $0) }
         #expect(kinds == [.classic, .classic, .maze, .classic, .classic, .battle, .classic, .timeAttack, .classic, .boss])
         #expect(ArcadeWave.kind(of: 13) == .maze)

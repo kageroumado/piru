@@ -37,6 +37,10 @@ nonisolated enum ArcadeSprite {
         .laser: ["..X..", "..X..", "..X..", ".XXX."],
         .charm: [".X.X.", "XXXXX", ".XXX.", "..X.."],
         .shield: ["XXXXX", "X...X", ".X.X.", "..X.."],
+        // Kurage Rush's: a rocket, an arrow through, two moons round a core.
+        .missile: ["..X..", ".XXX.", ".XXX.", "X.X.X"],
+        .pierce: ["..X..", ".XXX.", "..X..", "..X.."],
+        .orbitals: ["X...X", ".XXX.", ".XXX.", "X...X"],
         // Hebi's own: a bolt, a ghost, a horseshoe magnet, an hourglass.
         .speed: ["..XX.", ".XX..", "..XX.", ".XX.."],
         .ghost: [".XXX.", "X.X.X", "XXXXX", "X.X.X"],
@@ -62,6 +66,25 @@ nonisolated enum ArcadeSprite {
         [".X.X.", "XXXXX", "X.X.X", ".X.X."],
         [".X.X.", "XXXXX", "X.X.X", "X...X"],
     ]
+    /// A one-eyed alien that stays put and aims (its eye drawn separately).
+    static let sniperRows: [[String]] = [
+        ["..XXXX..", ".XXXXXX.", "XX....XX", "XX....XX", ".XXXXXX.", "X.X..X.X"],
+        ["..XXXX..", ".XXXXXX.", "XX....XX", "XX....XX", ".XXXXXX.", ".X.XX.X."],
+    ]
+    static let sniperEye = path(["..XX..", ".XXXX.", "..XX.."], pixel: pixel)
+    /// Bulky, two hits, and it lays spreads as it dives.
+    static let bomberRows: [[String]] = [
+        ["XX.XX.XX.X", "XXXXXXXXXX", "X.XXXXXX.X", "XXXXXXXXXX", ".XX....XX.", "XX......XX"],
+        ["X.XX.XX.XX", "XXXXXXXXXX", "X.XXXXXX.X", "XXXXXXXXXX", "..XX..XX..", ".XX....XX."],
+    ]
+    /// It turns as it flies, and dies in a ring of bullets.
+    static let spinnerRows: [[String]] = [
+        ["...XX...", ".X.XX.X.", "..XXXX..", "XXX..XXX", "..XXXX..", ".X.XX.X.", "...XX..."],
+        ["X..XX..X", "...XX...", ".XXXXXX.", "..X..X..", ".XXXXXX.", "...XX...", "X..XX..X"],
+    ]
+    static let sniper: [Path] = sniperRows.map { path($0, pixel: pixel) }
+    static let bomber: [Path] = bomberRows.map { path($0, pixel: pixel) }
+    static let spinner: [Path] = spinnerRows.map { path($0, pixel: pixel) }
     /// The bonus ship across the top: points, and always a POW.
     static let mothershipRows = [
         ".....XXXXXX.....", "...XXXXXXXXXX...", "..XXXXXXXXXXXX..", ".XX.XX.XX.XX.XX.",
@@ -87,6 +110,17 @@ nonisolated enum ArcadeSprite {
     }
     static let mini: [Path] = miniRows.map { path($0, pixel: pixel) }
     static let mothership = path(mothershipRows, pixel: pixel)
+    /// A rocket pointing up, drawn turned to its heading.
+    static let rocket = path([".X.", "XXX", "XXX", "X.X"], pixel: 1.5)
+
+    /// A many-colored sprite: every letter but "." is a pixel of that letter's color.
+    static func art(_ rows: [String], pixel: CGFloat) -> PixelArt {
+        let letters = Set(rows.joined()).subtracting(["."])
+        let layers = letters.sorted().map { letter in
+            (letter, path(rows.map { String($0.map { $0 == letter ? "X" : "." }) }, pixel: pixel))
+        }
+        return PixelArt(all: path(rows.map { String($0.map { $0 == "." ? "." : "X" }) }, pixel: pixel), layers: layers)
+    }
 
     /// Invader footprint, for hits.
     static let invaderSize = CGSize(width: 16, height: 12)
@@ -104,14 +138,26 @@ nonisolated enum ArcadeSprite {
     }
 }
 
-/// Play mode's cast. The backdrop plays with `.plain` only.
+/// A sprite in several colors, a path per color letter.
+nonisolated struct PixelArt: Sendable {
+    let all: Path
+    let layers: [(Character, Path)]
+}
+
+/// Play mode's cast.
 nonisolated enum ArcadeAlien: Sendable {
     case plain
     case shielded
     case splitter
     case mini
+    /// Stays in formation and aims kunai at you (from wave 4).
+    case sniper
+    /// Two hits; lays three-way spreads as it dives (from wave 6).
+    case bomber
+    /// Bursts into a ring of bullets when it dies (from wave 8).
+    case spinner
 
-    var hp: Int { self == .shielded ? 2 : 1 }
+    var hp: Int { self == .shielded || self == .bomber ? 2 : 1 }
     /// How hard it sidesteps a bullet on a dive: armor is slow, minis quick.
     var agility: CGFloat {
         switch self {
@@ -119,6 +165,9 @@ nonisolated enum ArcadeAlien: Sendable {
         case .shielded: 0.35
         case .splitter: 0.5
         case .mini: 0.8
+        case .sniper: 0.5
+        case .bomber: 0.3
+        case .spinner: 0.9
         }
     }
     var points: Int {
@@ -127,6 +176,9 @@ nonisolated enum ArcadeAlien: Sendable {
         case .shielded: 60
         case .splitter: 40
         case .mini: 25
+        case .sniper: 50
+        case .bomber: 70
+        case .spinner: 60
         }
     }
 }
@@ -141,6 +193,12 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
     case loop
     /// Six seconds of a beam that pierces the whole column above the ship.
     case laser
+    /// Homing rockets beside the guns that burst over an area. Stacks to two.
+    case missile
+    /// Shots go through their first enemy (two at the second level).
+    case pierce
+    /// Orbs circling the ship that swat bullets and bump enemies. Two, then four.
+    case orbitals
     /// Ten seconds of the snake on your side. Rare, and it will not cycle.
     case charm
     // Hebi's four timed power-ups, each for as long as Hebi gave it. Its
@@ -151,12 +209,21 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
     case ghost
     /// Falling capsules come to the ship from ``ArcadeRules/magnetReach``.
     case magnet
-    /// Everything that is not yours runs at two thirds of its pace.
+    /// Everything that is not yours runs slow (``ArcadeTuning/slowPace``).
+    /// Kurage Rush's Chrono is this capsule.
     case slow
 
     /// What a shot turns a capsule into, in order. Charm stays out of it: it
     /// is rare, and shooting your way to it would make it common.
-    static let cycle: [ArcadePower] = [.wide, .wingmen, .shield, .loop, .laser, .bomb, .speed, .ghost, .magnet, .slow]
+    static let cycle: [ArcadePower] = [.wide, .wingmen, .shield, .loop, .laser, .missile, .pierce, .orbitals, .bomb, .speed, .ghost, .magnet, .slow]
+
+    /// The ones a weapon slot holds (``ArcadeTuning/weaponSlots``).
+    var isWeapon: Bool {
+        switch self {
+        case .wide, .missile, .pierce, .orbitals, .laser: true
+        case .wingmen, .shield, .bomb, .loop, .charm, .speed, .ghost, .magnet, .slow: false
+        }
+    }
 
     /// Seconds a timed one lasts; `nil` for the ones that are kept or spent.
     var duration: Double? {
@@ -167,7 +234,7 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
         case .ghost: 6
         case .magnet: 8
         case .slow: 5
-        case .wide, .wingmen, .shield, .bomb, .loop: nil
+        case .wide, .wingmen, .shield, .bomb, .loop, .missile, .pierce, .orbitals: nil
         }
     }
 
@@ -175,7 +242,7 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
     /// the fruit's magenta; Hebi's keep Hebi's colors, so they read as its.
     func shell(_ arcade: SkinArcade) -> Color {
         switch self {
-        case .wide, .wingmen, .shield, .bomb, .loop, .laser, .speed: arcade.pow
+        case .wide, .wingmen, .shield, .bomb, .loop, .laser, .speed, .missile, .pierce, .orbitals: arcade.pow
         case .charm: arcade.food
         case .ghost: arcade.wall.mix(with: arcade.star, by: 0.35)
         case .magnet: arcade.raider
@@ -188,8 +255,9 @@ nonisolated enum ArcadePower: CaseIterable, Sendable {
         return Self.cycle[(i + 1) % Self.cycle.count]
     }
 
-    static func random(_ rng: inout SeededRNG) -> ArcadePower {
-        rng.unit() < 0.08 ? .charm : cycle[Int(rng.next() % UInt64(cycle.count))]
+    /// `charm` is the chance of the rare heart.
+    static func random(_ rng: inout SeededRNG, charm: Double = 0.08) -> ArcadePower {
+        rng.unit() < charm ? .charm : cycle[Int(rng.next() % UInt64(cycle.count))]
     }
 }
 
@@ -222,10 +290,19 @@ nonisolated enum ArcadeRules {
     static let ripen = 0.8
     /// How far the magnet reaches for a capsule, and how fast one comes.
     static let magnetReach: CGFloat = 150, magnetPull: CGFloat = 260
-    /// What Slow-Mo leaves of everyone else's pace: Hebi's 1.5 times the wait.
-    static let slowPace = 1 / 1.5
     /// Hebi's Speed Boost, as the share of the wait between volleys.
     static let speedPace = 0.6
+    /// A bullet this close to the ship without hitting it grazes, once, for
+    /// this much; every so many grazes is a bomb, up to the most you can hold.
+    static let grazeReach: CGFloat = 16
+    static let grazePoints = 10, grazesPerBomb = 100, bombCap = 6
+    /// The most enemy bullets in the air at once.
+    static let bulletCap = 700
+    /// How long after a hit a bomb still cancels it.
+    static let deathbombWindow = 0.2
+    /// The risk multiplier: what it gains a second while the snake hunts
+    /// (before the snake's mood), and where it stops.
+    static let riskRate = 0.08, riskCap = 3.0
 
     /// Home height: just over the horizon, the floor's own line. The pilot
     /// drifts around it rather than riding it.
@@ -292,10 +369,8 @@ nonisolated enum ArcadeDraw {
     /// The dark edge round everything in play, so pink and purple still read
     /// against the pink sun. Invisible on the night sky, which is the point.
     static let outline = Color.black.opacity(0.7)
-    /// Furious Bitjelly's red: its hue goes on at the jelly's own lightness,
-    /// so the lights and shading stay, and `furyDepth` multiplies it deeper.
+    /// Fury's red, for glows, bursts and a furious boss's hull.
     static let fury = Color(.displayP3, red: 1, green: 0.18, blue: 0.14)
-    static let furyDepth = Color(.displayP3, red: 1, green: 0.55, blue: 0.55)
 
     static func invaderTint(_ arcade: SkinArcade, row: Int) -> Color {
         [arcade.invader, arcade.wall, arcade.border][row % 3]
@@ -315,6 +390,24 @@ nonisolated enum ArcadeDraw {
         context.fill(placed, with: .color(color))
     }
 
+    /// A many-colored sprite: one dark edge round all of it, then each
+    /// color's pixels. `palette` maps a sprite letter to its color.
+    static func pixelArt(_ art: PixelArt, at p: CGPoint, rotation: Angle = .zero, scale: CGFloat = 1, palette: [Character: Color], flash: Bool = false, in context: inout GraphicsContext) {
+        // Placed by moving a copy of the context rather than the paths: one
+        // sprite is an edge and a path per color, and each would be copied.
+        var placed = context
+        placed.translateBy(x: p.x, y: p.y)
+        if rotation != .zero { placed.rotate(by: rotation) }
+        if scale != 1 { placed.scaleBy(x: scale, y: scale) }
+        // The edge keeps its width on screen whatever the sprite's scale.
+        placed.stroke(art.all, with: .color(outline), lineWidth: 2 / scale)
+        for (letter, path) in art.layers {
+            guard let color = palette[letter] else { continue }
+            placed.fill(path, with: .color(color))
+        }
+        if flash { placed.fill(art.all, with: .color(.white.opacity(0.4))) }
+    }
+
     static func ship(at p: CGPoint, arcade: SkinArcade, time: Double, glow: Bool, rotation: Angle = .zero, scale: CGFloat = 1, in context: inout GraphicsContext) {
         // The engine: two pixels of the snake's cyan, flickering.
         let flame: CGFloat = sin(time * 40) > 0 ? 5 : 3
@@ -322,21 +415,13 @@ nonisolated enum ArcadeDraw {
         sprite(ArcadeSprite.ship, at: p, color: arcade.star, glow: glow, rotation: rotation, scale: scale, in: &context)
     }
 
-    static func shot(at p: CGPoint, color: Color, in context: inout GraphicsContext) {
-        context.fill(Path(CGRect(x: p.x - 2, y: p.y - 5, width: 4, height: 10)), with: .color(outline))
-        context.fill(Path(CGRect(x: p.x - 1, y: p.y - 4, width: 2, height: 8)), with: .color(color))
-    }
-
-    /// An invader's bomb: a zigzag, the arcade's own shorthand.
-    static func bomb(at p: CGPoint, color: Color, time: Double, in context: inout GraphicsContext) {
+    /// An invader's bomb, added to `path`: a zigzag, the arcade's own shorthand.
+    static func addZigzag(to path: inout Path, at p: CGPoint, time: Double) {
         let flip: CGFloat = sin(time * 20 + p.y) > 0 ? 1 : -1
-        var z = Path()
-        z.move(to: CGPoint(x: p.x, y: p.y - 5))
-        z.addLine(to: CGPoint(x: p.x + 2 * flip, y: p.y - 2))
-        z.addLine(to: CGPoint(x: p.x - 2 * flip, y: p.y + 1))
-        z.addLine(to: CGPoint(x: p.x, y: p.y + 4))
-        context.stroke(z, with: .color(outline), lineWidth: 3.5)
-        context.stroke(z, with: .color(color), lineWidth: 1.5)
+        path.move(to: CGPoint(x: p.x, y: p.y - 5))
+        path.addLine(to: CGPoint(x: p.x + 2 * flip, y: p.y - 2))
+        path.addLine(to: CGPoint(x: p.x - 2 * flip, y: p.y + 1))
+        path.addLine(to: CGPoint(x: p.x, y: p.y + 4))
     }
 
     /// Eight pixels thrown outward, fading over `life`.
@@ -344,10 +429,12 @@ nonisolated enum ArcadeDraw {
         let u = age / life
         guard u < 1 else { return }
         let r = reach * CGFloat(0.3 + u)
+        // All eight in one fill: they share the burst's fade.
+        var pixels = Path()
         for k in 0 ..< 8 {
             let a = Double(k) / 8 * 2 * .pi
-            let q = CGPoint(x: p.x + cos(a) * r, y: p.y + sin(a) * r)
-            context.fill(Path(CGRect(x: q.x - 1.5, y: q.y - 1.5, width: 3, height: 3)), with: .color(color.opacity(1 - u)))
+            pixels.addRect(CGRect(x: p.x + cos(a) * r - 1.5, y: p.y + sin(a) * r - 1.5, width: 3, height: 3))
         }
+        context.fill(pixels, with: .color(color.opacity(1 - u)))
     }
 }
