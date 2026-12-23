@@ -11369,9 +11369,9 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
         print("  (skipped canonicalize: no xcodebuild — leaving the script's order)")
         return False
 
-    # Both steps compile the project to read its strings. With DERIVED_DATA set (the variable
-    # pipeline/run-tests.sh reads), they reuse that folder's modules and packages; without it
-    # xcodebuild starts a cold folder keyed to the checkout's path, and each import rebuilds it.
+    # Both steps compile the project to read its strings. With DERIVED_DATA set, they reuse that
+    # folder's modules and packages; without it xcodebuild starts a cold folder keyed to the
+    # checkout's path, and each import rebuilds it.
     # xcodebuild takes -derivedDataPath only beside a scheme.
     shared: list[str] = []
     if derived := os.environ.get("DERIVED_DATA"):

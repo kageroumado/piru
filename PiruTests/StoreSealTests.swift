@@ -108,7 +108,9 @@ struct StoreSealTests {
         let folder = fm.temporaryDirectory.appendingPathComponent("seal-\(UUID().uuidString)")
         try fm.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: folder) }
-        #expect(StoreSeal.writingOptions(sealed: true).contains(.completeFileProtection))
+        #if os(iOS)
+            #expect(StoreSeal.writingOptions(sealed: true).contains(.completeFileProtection))
+        #endif
         #expect(StoreSeal.writingOptions(sealed: true).contains(.atomic))
         #expect(!StoreSeal.writingOptions(sealed: false).contains(.completeFileProtection))
 

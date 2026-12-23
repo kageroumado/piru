@@ -548,7 +548,7 @@ five of these thirteen.
 `audit/dump_for_verification.py`, `audit/dose_sanity.py` (its CLI only — its
 tables are imported by `adjudicate.py`), `audit/compare_to_drugbank.py` (its
 CLI only — five of its functions are imported elsewhere),
-`pipeline/publish-db.sh`, `pipeline/run-tests.sh`,
+`pipeline/publish-db.sh`, `pipeline/xc.py`,
 `pipeline/annotate_screenshot.py`, `audit/source_link_check.py` (documented in
 `pipeline/README.md`; run before a release, `--gate` re-reads cached verdicts
 offline).

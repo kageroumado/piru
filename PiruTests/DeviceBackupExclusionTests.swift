@@ -46,7 +46,7 @@ struct DeviceBackupExclusionTests {
     @Test
     func `A store or its write-ahead log written after the copy is a change`() throws {
         let fm = FileManager.default
-        let container = fm.temporaryDirectory.appendingPathComponent("changed-\(UUID().uuidString)")
+        let container = fm.backedUpTemporaryDirectory.appendingPathComponent("changed-\(UUID().uuidString)")
         try fm.createDirectory(at: container, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: container) }
         let copy = Date(timeIntervalSince1970: 1_800_000_000)
@@ -79,7 +79,7 @@ struct DeviceBackupExclusionTests {
     @Test
     func `Every file of a listed store is flagged, and other stores are left in`() throws {
         let fm = FileManager.default
-        let container = fm.temporaryDirectory.appendingPathComponent("exclusion-\(UUID().uuidString)")
+        let container = fm.backedUpTemporaryDirectory.appendingPathComponent("exclusion-\(UUID().uuidString)")
         let caches = container.appendingPathComponent("support")
         try fm.createDirectory(at: caches, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: container) }

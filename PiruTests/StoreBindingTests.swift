@@ -16,6 +16,15 @@ struct StoreBindingTests {
             .appendingPathComponent("Piru")
     }
 
+    /// False on a Mac for what the target's `EXCLUDED_SOURCE_FILE_NAMES` leaves out there.
+    private static func isCompiledHere(_ file: URL) -> Bool {
+        #if os(macOS)
+            !file.path.contains("/Piru/iOS/") && !file.lastPathComponent.hasSuffix("+iOS.swift")
+        #else
+            !file.lastPathComponent.hasSuffix("+macOS.swift")
+        #endif
+    }
+
     /// Every type in the app that declares a stored `ModelContainer?`.
     static func typesHoldingContainers() throws -> [String: String] {
         // `var name: ModelContainer?` (or `!`) at any access level, static or not.
@@ -29,7 +38,7 @@ struct StoreBindingTests {
         let root = appSources()
         let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?
             .compactMap { $0 as? URL }
-            .filter { $0.pathExtension == "swift" } ?? []
+            .filter { $0.pathExtension == "swift" && isCompiledHere($0) } ?? []
         for file in files {
             let lines = try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n")
             for (index, line) in lines.enumerated() where line.firstMatch(of: heldContainer) != nil {

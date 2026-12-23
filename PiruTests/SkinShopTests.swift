@@ -189,7 +189,9 @@ struct SkinShopTests {
             .deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "StoreKit/Skins.storekit")
         let catalog = try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: url))
-        #expect(Set(catalog.products.map(\.productID)) == Set(SkinProducts.all))
+        // `pipeline/xc.py` runs the tests under a bundle identifier of its own.
+        let asked = SkinProducts.all.map { $0.replacing(AppIdentity.bundleID, with: "glass.kagerou.piru", maxReplacements: 1) }
+        #expect(Set(catalog.products.map(\.productID)) == Set(asked))
         #expect(catalog.products.allSatisfy { $0.type == "NonConsumable" })
     }
 }

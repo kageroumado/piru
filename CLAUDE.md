@@ -36,24 +36,23 @@ Voice governs register; these govern *claims*. Each was gotten wrong at least on
 
 ## Build & Test
 
-**Prefer the Xcode MCP over raw `xcodebuild`.** Use `mcp__xcode__BuildProject` to build and `mcp__xcode__RunAllTests` / `mcp__xcode__RunSomeTests` to test. The MCP surfaces compiler errors and warnings far more legibly than parsing `xcodebuild` output, and it drives the one shared Xcode/DerivedData instance — so it won't race a build another agent (or the IDE) already has in flight. Raw `xcodebuild` is a fallback for CI or when the MCP is unavailable; two concurrent `xcodebuild` invocations against the same DerivedData clobber each other.
-
-**When a test run reports 0 tests, use `pipeline/run-tests.sh`.** The IDE/MCP test runner intermittently wedges — the test host never pairs with `testmanagerd`, so nothing executes and the run hangs indefinitely (cause and A/B in the `xcode-test-hang-lldb-attach` memory). The script is the bounded escape hatch: `build-for-testing` once, then
+**Build, test and look at the app through `pipeline/xc.py`, from the main checkout or any worktree.** Tests run natively on the Mac; no simulator is involved unless `--ios` asks for one.
 
 ```bash
-xcodebuild build-for-testing -scheme Piru -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2'
-pipeline/run-tests.sh                  # full suite, ~75s healthy
-pipeline/run-tests.sh -only SomeSuite  # one suite (repeatable; use the Swift type name)
+pipeline/xc.py test                       # full suite on this Mac
+pipeline/xc.py test -only DoseEntryTests  # one suite (repeatable; the Swift type name), or Suite/testName
+pipeline/xc.py test --ios                 # on the simulator
+pipeline/xc.py build [--ios]              # compile only
+pipeline/xc.py run [-- arguments]         # open the Mac app on its own empty journal
 ```
 
-**A run that exceeds its cutoff is a failure, not an inconclusive result** — the script exits non-zero (124 timeout / 125 nothing-executed) rather than letting a wedged run read as green. Three cutoffs: 45 s to the first test line, 180 s whole-run, 60 s per-test (`STARTUP_TIMEOUT` / `RUN_TIMEOUT` / `TEST_TIMEOUT` to override). Read the verdict off Swift Testing's `✔/✘ Test run with N tests` line — the legacy XCTest reporter prints `Executed 0 tests` on *every* run and that 0 means nothing.
-
-```bash
-# Fallback only (prefer the Xcode MCP above):
-xcodebuild -scheme Piru -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' build
-xcodebuild -scheme Piru -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' test
-
-```
+- **`--ios` is for changes only iOS compiles**: `Piru/iOS/`, `*+iOS.swift`, `#if os(iOS)`, the Live Activity, widget and watch targets. Everything else is covered by the Mac run, and CI runs the iOS suite on every push.
+- **Never call `xcodebuild build` or `test` on this project directly, and never give a worktree its own DerivedData or simulator.** The script builds one mirror of whichever checkout calls it, so switching worktrees recompiles what differs between them; a worktree built where it lies compiles all ~1,300 files. It also queues runs behind one lock: three builds at once each take about four times as long as one alone.
+- **The full Mac suite runs in several copies of the app at once** (`PIRU_TEST_HOSTS`, default 5), each with its own bundle identifier and container, so a test never shares files with one in another copy. A test still shares its process with the suites beside it.
+- **`COMPILATION_CACHE_ENABLE_CACHING` stays off.** A Swift compile's cache key covers every file in the module and the app is one module, so any edit misses for all of it.
+- **The Mac app it builds is sandboxed as `glass.kagerou.piru.dev`.** The app deletes files in its Documents and Library folders, and in an unsandboxed build (`CODE_SIGNING_ALLOWED=NO`) those are the user's own. Never launch or test an unsigned Mac build.
+- **A run that exceeds a cutoff, or executes no test, fails** (exit 124 / 125). `STARTUP_TIMEOUT`, `RUN_TIMEOUT` and `TEST_TIMEOUT` override the cutoffs. The verdict is the `✔/✘ Test run with N tests` line; `Executed 0 tests` is the XCTest count and means nothing.
+- The Xcode MCP builds the project Xcode has open, the main checkout; use it for previews and for the documentation, not for test runs.
 
 **Every archive passes `pipeline/check-weak-imports.py` before it ships.** A symbol the SDK declares `@backDeployed(before: <the SDK's own OS version>)` is weak-imported and called on any OS reporting that version, and early betas of it report the version without exporting the symbol: the call jumps to address 0. The script reads each binary's SDK from LC_BUILD_VERSION, indexes that SDK's `.swiftinterface` files, and fails on a weak import of a back-deployed declaration; `@available(<SDK version>)` symbols print as warnings.
 
@@ -306,7 +305,7 @@ The app builds for both iOS and native macOS (not Catalyst) from a single target
 **Companion files** live next to their parent: `DoseIntensityCard+iOS.swift` beside `DoseIntensityCard.swift`, `ImageQuickLook+macOS.swift` beside `ImageQuickLook+iOS.swift`. The companion contains the platform-specific type definitions (`UIViewRepresentable`, `UIGestureRecognizerRepresentable`, `NSViewRepresentable`); the parent references them from call sites that are themselves inside `#if canImport(UIKit)` / `#if os(iOS)` guards.
 
 **`PlatformCompat.swift`** (`Piru/Utilities/`) is the cross-platform adapter layer:
-- Type aliases: `PlatformImage` (`UIImage`/`NSImage`), `PlatformColor`, `PlatformFont`, `PlatformView`
+- Type aliases: `PlatformImage` (`UIImage`/`NSImage`), `PlatformView` (`UIView`/`NSView`)
 - `PlatformPasteboard.copy(_:)` — clipboard
 - `PlatformHaptics.success()` / `.impact()` — no-op on macOS
 - `openPlatformSettings()` / `openNotificationSettings()`

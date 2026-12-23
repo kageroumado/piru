@@ -13,15 +13,11 @@ import Testing
 /// for the Receptor-Literature + Pharmacokinetics disclosures. No data is
 /// re-derived here — it's the live app pipeline, serialized.
 ///
-/// Opt-in: set `PIRU_AUDIT_EXPORT=1` in the test environment to run. Writes to
-/// `<repo>/Audits/` (the test resolves the repo root from `#filePath`). Run:
+/// Every run builds the exports; `PIRU_AUDIT_EXPORT=1` writes them to `<repo>/Audits/`, which the
+/// Mac test host's sandbox forbids, so an export runs on the simulator:
 /// ```
-/// xcodebuild test -scheme Piru \
-///   -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.0' \
-///   -only-testing:PiruTests/SubstanceAuditExportTests
+/// TEST_RUNNER_PIRU_AUDIT_EXPORT=1 pipeline/xc.py test --ios -only SubstanceAuditExportTests
 /// ```
-/// (with the scheme's TEST env carrying `PIRU_AUDIT_EXPORT=1`), or invoke the
-/// `Run audit export` helper which sets it inline.
 @Suite("Substance audit export")
 struct SubstanceAuditExportTests {
     /// The Library "Common" card allowlist — the popular substances to audit
@@ -103,9 +99,7 @@ struct SubstanceAuditExportTests {
             out += "## Unresolved names\n\n" + missing.map { "- \($0)" }.joined(separator: "\n") + "\n"
         }
 
-        let dir = Self.repoRoot().appendingPathComponent("Audits", isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent(fileName)
+        let url = try AuditExportFolder.make().appendingPathComponent(fileName)
         try out.write(to: url, atomically: true, encoding: .utf8)
         print("AUDIT EXPORT → \(url.path) (\(out.count) chars, \(names.count - missing.count) resolved, \(missing.count) missing)")
         #expect(missing.isEmpty, "Some audited names did not resolve: \(missing)")

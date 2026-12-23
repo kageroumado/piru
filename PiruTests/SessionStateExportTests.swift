@@ -155,14 +155,16 @@ struct SessionStateExportTests {
         #expect(alcohol.horizonMinutes > entries[1].timestamp.timeIntervalSince(alcohol.groupStart) / 60)
     }
 
-    @Test
-    func `PDF renders to a non-empty document`() throws {
-        let export = try #require(SessionStateExport.build(from: seedActive(), colors: []))
-        let data = SessionReportPDF.render(export)
-        #expect(data.count > 2_000)
-        // A valid PDF starts with "%PDF".
-        #expect(data.prefix(4) == Data("%PDF".utf8))
-    }
+    #if os(iOS)
+        @Test
+        func `PDF renders to a non-empty document`() throws {
+            let export = try #require(SessionStateExport.build(from: seedActive(), colors: []))
+            let data = SessionReportPDF.render(export)
+            #expect(data.count > 2_000)
+            // A valid PDF starts with "%PDF".
+            #expect(data.prefix(4) == Data("%PDF".utf8))
+        }
+    #endif
 
     @Test
     func `Empty input is nil; inactive doses yield a historical (non-live) report`() throws {

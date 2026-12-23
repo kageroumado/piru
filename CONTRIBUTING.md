@@ -41,11 +41,11 @@ Open in Xcode and Run the **Piru** scheme on an iOS 26+ simulator or device:
 open Piru.xcodeproj
 ```
 
-Prefer building through Xcode over scripting `xcodebuild` — it surfaces errors and warnings far more
-legibly, and it won't race another build against the same DerivedData. A headless build, when you need one:
+A headless build, when you need one:
 
 ```sh
-xcodebuild -scheme Piru -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' build
+pipeline/xc.py build          # the Mac app
+pipeline/xc.py build --ios    # for the simulator
 ```
 
 Requires **Xcode 26+** and **Swift 6**.
@@ -56,7 +56,8 @@ The suite uses the **Apple Testing framework** (Swift Testing, not XCTest) — h
 models, the data layer, the PK/effect math, the interaction rules, and navigation:
 
 ```sh
-xcodebuild -scheme Piru -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' test
+pipeline/xc.py test           # natively on the Mac
+pipeline/xc.py test --ios     # on the simulator, for iOS-only code
 ```
 
 If you change any non-UI logic — a PK or effect formula, an interaction rule, a dose/duration resolver, the

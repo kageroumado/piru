@@ -159,7 +159,7 @@ struct DecoyDeviceBackupTests {
     #if os(iOS)
         @Test
         func `A watch binding an earlier build kept in the defaults moves to this device alone`() throws {
-            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+            let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
             defer { try? FileManager.default.removeItem(at: folder) }
             let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-move.\(UUID().uuidString)"))
             let real = UUID()
@@ -182,7 +182,7 @@ struct DecoyDeviceBackupTests {
 
     @Test
     func `A registry and defaults written with the decoy beside the user's own move on read`() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("lens-\(UUID().uuidString)")
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("lens-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.decoy-move.\(UUID().uuidString)"))
@@ -265,7 +265,7 @@ struct DecoyDeviceBackupTests {
         let fixture = try DecoyFixture()
         let journal = fixture.journal()
         try await journal.turnOn()
-        let sealed = FileManager.default.temporaryDirectory.appendingPathComponent("sealed-\(UUID().uuidString)")
+        let sealed = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("sealed-\(UUID().uuidString)")
         let manager = BackupManager(
             defaults: fixture.lens.defaults, directory: fixture.lens.directory, localBackup: sealed,
             sealer: BackupManager.AutomaticSealer(seal: { $0 }, identity: { nil }, kind: { .deviceKey }), minInterval: 0,
@@ -287,7 +287,7 @@ struct DecoyDeviceBackupTests {
 
     @Test
     func `A launch cache is kept out of device backups whatever the journal's files do`() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cache-\(UUID().uuidString)")
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("cache-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let cache = folder.appendingPathComponent("timeline-strip.cache")
@@ -301,7 +301,7 @@ struct DecoyDeviceBackupTests {
         #expect(DeviceOnlyDefaults.beside(another) === DeviceOnlyDefaults.shared)
         #expect(DeviceOnlyDefaults.beside(ProfileRegistry.groupDefaults) === DeviceOnlyDefaults.shared)
 
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let name = "piru.tests.pair.\(UUID().uuidString)"
         let first = try #require(UserDefaults(suiteName: name))
@@ -315,7 +315,7 @@ struct DecoyDeviceBackupTests {
 
     @Test
     func `A choice leaves the defaults only once this device's own file holds it`() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         // A file where the device-only folder goes: nothing can be written there.
@@ -331,7 +331,7 @@ struct DecoyDeviceBackupTests {
 
     @Test
     func `An extension that reads before the app moved the choices still sees the decoy showing`() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
         defaults.set("decoy", forKey: PrivacySettings.lensKey)
@@ -355,7 +355,7 @@ struct DecoyDeviceBackupTests {
 
     @Test
     func `A removed choice never comes back from where it was kept before`() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
         defaults.set(true, forKey: "privacy.decoy.everyLaunch")
@@ -380,7 +380,7 @@ struct DecoyDeviceBackupTests {
     @Test
     func `A move the file could not take yet is made at a later read`() throws {
         let fm = FileManager.default
-        let folder = fm.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        let folder = fm.backedUpTemporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: folder) }
         let file = DeviceOnlyDefaults.file(in: folder)
         try fm.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -442,7 +442,7 @@ struct DecoyDeviceBackupTests {
     @Test
     func `A lens that can't be told is the decoy`() throws {
         let fm = FileManager.default
-        let unreadable = fm.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        let unreadable = fm.backedUpTemporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: unreadable) }
         let file = DeviceOnlyDefaults.file(in: unreadable)
         try fm.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -454,7 +454,7 @@ struct DecoyDeviceBackupTests {
         DeviceOnlyDefaults.pair(locked, in: unreadable)
         #expect(PrivacySettings.lens(defaults: locked) == .decoy)
 
-        let unknown = fm.temporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
+        let unknown = fm.backedUpTemporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: unknown) }
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
         DeviceOnlyDefaults.pair(defaults, in: unknown).set("sideways", forKey: PrivacySettings.lensKey)
@@ -465,7 +465,7 @@ struct DecoyDeviceBackupTests {
 
     @Test
     func `Device-only choices round-trip through a file kept out of device backups`() {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("device-only-\(UUID().uuidString)")
+        let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("device-only-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = ProfileRegistry.deviceOnlyFolder(in: folder).appendingPathComponent(DeviceOnlyDefaults.fileName)
         let store = DeviceOnlyDefaults(file: file)

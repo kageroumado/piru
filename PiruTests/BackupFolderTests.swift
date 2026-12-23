@@ -160,6 +160,8 @@ struct BackupFolderTests {
         let documents = try #require(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
         #expect(BackupManager.folderName(of: documents) == "Piru")
         #expect(BackupManager.folderName(of: URL(filePath: "/tmp/Nextcloud/Backups")) == "Backups")
-        #expect(BackupManager.folderName(of: URL(filePath: "/tmp/AppGroup/File Provider Storage")) == "On My iPhone")
+        #if os(iOS)
+            #expect(BackupManager.folderName(of: URL(filePath: "/tmp/AppGroup/File Provider Storage")) == "On My iPhone")
+        #endif
     }
 }

@@ -29,7 +29,7 @@ extension BackupFolderTests {
             let context = try #require(fixture.directory.openedActiveContainer).mainContext
             context.insert(DoseEntry(substance: "Ketamine", amount: 10))
             try context.save()
-            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("device-\(UUID().uuidString)")
+            let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("device-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let sealedFile = folder.appendingPathComponent(BackupManager.backupFilename)
             let documents = folder.appendingPathComponent("Documents")
@@ -256,7 +256,7 @@ extension BackupFolderTests {
             let setup = try Self.setUp()
             await setup.manager.setDeviceBackupChoice(.nothing, context: setup.context)
             setup.manager.setKeepsSettingsInDeviceBackups(true)
-            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("restored-\(UUID().uuidString)")
+            let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("restored-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try await setup.manager.setBackupFolder(
                 bookmark: BackupManager.bookmark(for: folder), name: "Nextcloud", context: setup.context,
@@ -328,7 +328,7 @@ extension BackupFolderTests {
             let setup = try Self.setUp()
             let documents = try #require(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
             let inside = documents.appendingPathComponent("delete-\(UUID().uuidString)")
-            let outside = FileManager.default.temporaryDirectory.appendingPathComponent("keep-\(UUID().uuidString)")
+            let outside = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("keep-\(UUID().uuidString)")
             for folder in [inside, outside] {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             }
@@ -353,7 +353,7 @@ extension BackupFolderTests {
         func `A backup folder outside the app is a copy off the device`() async throws {
             let setup = try Self.setUp()
             #expect(!setup.manager.journalHasCopyOffDevice)
-            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("off-\(UUID().uuidString)")
+            let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("off-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try await setup.manager.setBackupFolder(
                 bookmark: BackupManager.bookmark(for: folder), name: "Nextcloud", context: setup.context,

@@ -1,6 +1,8 @@
 import SwiftUI
 import Testing
-import UIKit
+#if canImport(UIKit)
+    import UIKit
+#endif
 @testable import Piru
 
 /// Build-enforced contrast floors for the app's semantic and encoding colors.
@@ -51,7 +53,7 @@ struct ColorContrastTests {
     @Test
     func `Every route pill is legible as ~11pt text on its own fill`() {
         for route in RouteOfAdministration.allCases {
-            for style in [UIUserInterfaceStyle.light, .dark] {
+            for style in [InterfaceStyle.light, .dark] {
                 let surface = style == .light ? Self.cardLight : Self.cardDark
                 let text = RGB(route.tintTextColor, style: style)
                 let accent = RGB(route.tintColor, style: style)
@@ -85,7 +87,7 @@ struct ColorContrastTests {
         // its own L2 scale rather than being squeezed into the four-level
         // semantic set.
         for severity in InteractionSeverity.allCases {
-            for style in [UIUserInterfaceStyle.light, .dark] {
+            for style in [InterfaceStyle.light, .dark] {
                 let surface = style == .light ? Self.cardLight : Self.cardDark
                 let resolved = RGB(severity.labelColor, style: style)
                 #expect(
@@ -140,7 +142,7 @@ struct ColorContrastTests {
                 "semantic/\(name)/text resolved identically in light and dark — the catalog lookup probably failed",
             )
 
-            for style in [UIUserInterfaceStyle.light, .dark] {
+            for style in [InterfaceStyle.light, .dark] {
                 let surface = style == .light ? Self.cardLight : Self.cardDark
                 let text = RGB(textColor, style: style)
                 let accent = RGB(accentColor, style: style)
@@ -181,7 +183,7 @@ struct ColorContrastTests {
             ("afterglow", .Phase.Afterglow.text, .Phase.Afterglow.accent),
         ]
         for (name, textColor, accentColor) in phases {
-            for style in [UIUserInterfaceStyle.light, .dark] {
+            for style in [InterfaceStyle.light, .dark] {
                 let surface = style == .light ? Self.cardLight : Self.cardDark
                 let text = RGB(textColor, style: style)
                 let accent = RGB(accentColor, style: style)
@@ -209,7 +211,7 @@ struct ColorContrastTests {
     /// failing as text at 2.04:1 and 3.23:1.
     @Test
     func `Dose and confidence scales are legible at every step`() {
-        for style in [UIUserInterfaceStyle.light, .dark] {
+        for style in [InterfaceStyle.light, .dark] {
             let surface = style == .light ? Self.cardLight : Self.cardDark
             for level in DoseLevel.allCases {
                 let text = RGB(level.labelColor, style: style)
@@ -246,7 +248,7 @@ struct ColorContrastTests {
             ("route/oral", .Route.Oral.text, .Route.Oral.accent),
         ]
         for (name, textColor, accentColor) in tokens {
-            for style in [UIUserInterfaceStyle.light, .dark] {
+            for style in [InterfaceStyle.light, .dark] {
                 let surface = style == .light ? Self.cardLight : Self.cardDark
                 let normal = RGB(textColor, style: style)
                 let boosted = RGB(textColor, style: style, contrast: .high)
@@ -272,7 +274,7 @@ struct ColorContrastTests {
     /// Every skin's tokens clear the same floors as the default's, on that
     /// skin's own card. The default skin's light card is the measured material
     /// color; an edged skin's card is solid, so it resolves from the token.
-    private static func card(for skin: Skin, style: UIUserInterfaceStyle) -> RGB {
+    private static func card(for skin: Skin, style: InterfaceStyle) -> RGB {
         switch skin {
         case .piru: style == .light ? cardLight : cardDark
         default: RGB(skin.cardBackground, style: style)
@@ -282,7 +284,7 @@ struct ColorContrastTests {
     @Test
     func `Every skin's text tokens are legible on its card`() {
         for skin in Skin.allCases {
-            for style in [UIUserInterfaceStyle.light, .dark] {
+            for style in [InterfaceStyle.light, .dark] {
                 let surface = Self.card(for: skin, style: style)
                 let mode = style == .light ? "light" : "dark"
                 // The default skin's accent is pinned below, not gated here.
@@ -305,7 +307,7 @@ struct ColorContrastTests {
     @Test
     func `Every skin's text tokens are legible on its page background`() {
         for skin in Skin.allCases where skin != .piru {
-            for style in [UIUserInterfaceStyle.light, .dark] {
+            for style in [InterfaceStyle.light, .dark] {
                 let surface = RGB(skin.background, style: style)
                 let mode = style == .light ? "light" : "dark"
                 let texts: [(String, Color)] = [
@@ -323,7 +325,7 @@ struct ColorContrastTests {
     @Test
     func `Every skin's marks clear the non-text floor on its card`() {
         for skin in Skin.allCases {
-            for style in [UIUserInterfaceStyle.light, .dark] {
+            for style in [InterfaceStyle.light, .dark] {
                 let surface = Self.card(for: skin, style: style)
                 let mode = style == .light ? "light" : "dark"
                 var marks: [(String, Color)] = SemanticRole.allCases.map { ("\($0) accent", skin.semantic($0, .accent)) }
@@ -344,7 +346,7 @@ struct ColorContrastTests {
     func `A gilded button's ink is legible on its foil`() {
         for skin in Skin.allCases {
             guard let gilding = skin.gilding else { continue }
-            for style in [UIUserInterfaceStyle.light, .dark] {
+            for style in [InterfaceStyle.light, .dark] {
                 let ink = RGB(gilding.ink, style: style)
                 for (stop, color, floor) in [("mid", gilding.mid, Self.textGate), ("deep", gilding.deep, 3.0)] {
                     let ratio = ink.contrastRatio(against: RGB(color, style: style))
@@ -400,7 +402,7 @@ struct ColorContrastTests {
     /// setting, so this is their floor too.
     @Test
     func `Secondary label under Increase Contrast reaches AAA`() {
-        for style in [UIUserInterfaceStyle.light, .dark] {
+        for style in [InterfaceStyle.light, .dark] {
             let surface = style == .light ? Self.cardLight : Self.cardDark
             let boosted = RGB(Theme.secondaryLabel, style: style, contrast: .high)
             #expect(boosted.hex != RGB(Theme.secondaryLabel, style: style).hex, "text/secondary has no HC slot")
@@ -420,7 +422,7 @@ struct ColorContrastTests {
     /// resolved from `text/secondary` in the catalog.
     @Test
     func `Theme.secondaryLabel is legible in both appearances`() {
-        for style in [UIUserInterfaceStyle.light, .dark] {
+        for style in [InterfaceStyle.light, .dark] {
             let surface = style == .light ? Self.cardLight : Self.cardDark
             let resolved = RGB(Theme.secondaryLabel, style: style)
             let ratio = resolved.contrastRatio(against: surface)
@@ -463,6 +465,18 @@ private extension Double {
 
 // MARK: - Minimal colour maths
 
+/// The appearance a color is resolved for, on either platform.
+enum InterfaceStyle {
+    case light
+    case dark
+}
+
+/// Whether Increase Contrast is on.
+enum InterfaceContrast {
+    case normal
+    case high
+}
+
 /// A resolved sRGB color plus the operations the contrast gates need.
 ///
 /// Mirrors `design-system/color/colorimetry.py`, the reference
@@ -484,15 +498,22 @@ struct RGB {
     }
 
     /// Resolves a (possibly dynamic) SwiftUI color for one interface style.
-    init(_ color: Color, style: UIUserInterfaceStyle, contrast: UIAccessibilityContrast = .normal) {
-        let traits = UITraitCollection { mutable in
-            mutable.userInterfaceStyle = style
-            mutable.accessibilityContrast = contrast
-        }
-        let resolved = UIColor(color).resolvedColor(with: traits)
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-        resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-        r = Double(red); g = Double(green); b = Double(blue)
+    init(_ color: Color, style: InterfaceStyle, contrast: InterfaceContrast = .normal) {
+        #if canImport(UIKit)
+            let traits = UITraitCollection { mutable in
+                mutable.userInterfaceStyle = style == .light ? .light : .dark
+                mutable.accessibilityContrast = contrast == .high ? .high : .normal
+            }
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+            UIColor(color).resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            r = Double(red); g = Double(green); b = Double(blue)
+        #else
+            var environment = EnvironmentValues()
+            environment.colorScheme = style == .light ? .light : .dark
+            environment._colorSchemeContrast = contrast == .high ? .increased : .standard
+            let resolved = color.resolve(in: environment)
+            r = Double(resolved.red); g = Double(resolved.green); b = Double(resolved.blue)
+        #endif
     }
 
     var hex: String {

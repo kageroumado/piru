@@ -82,9 +82,7 @@ struct ToleranceAuditExportTests {
         out += Self.droppedSubstancesSection(uniqueNames: uniqueNames, params: params)
         out += Self.rawTargetsSection(uniqueNames: uniqueNames, params: params)
 
-        let dir = Self.repoRoot().appendingPathComponent("Audits", isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent("tolerance-screen-audit.md")
+        let url = try AuditExportFolder.make().appendingPathComponent("tolerance-screen-audit.md")
         try out.write(to: url, atomically: true, encoding: .utf8)
         print("TOLERANCE AUDIT EXPORT → \(url.path) (\(out.count) chars, \(states.count) cards)")
     }
@@ -251,9 +249,5 @@ struct ToleranceAuditExportTests {
     }
     private static func loc(_ r: LocalizedStringResource) -> String {
         String(localized: r)
-    }
-
-    private static func repoRoot(file: StaticString = #filePath) -> URL {
-        URL(fileURLWithPath: "\(file)").deletingLastPathComponent().deletingLastPathComponent()
     }
 }

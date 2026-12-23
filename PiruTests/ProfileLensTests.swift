@@ -12,7 +12,7 @@ struct LensFixture {
     let suiteName = "piru.tests.lens.\(UUID().uuidString)"
 
     init() throws {
-        folder = FileManager.default.temporaryDirectory.appendingPathComponent("lens-\(UUID().uuidString)")
+        folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("lens-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defaults = try #require(UserDefaults(suiteName: suiteName))
         directory = Self.open(folder: folder, defaults: defaults)
