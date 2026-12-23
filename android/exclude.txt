@@ -77,6 +77,8 @@ Piru/Views/Settings/KaleidoscopeControls.swift
 # Two-pane split Quick Log for macOS, iPad, and unfolded iPhone Duo; Android uses the inline dock.
 Piru/Views/QuickLog/QuickLogSplitLayout.swift
 
-# Piru's wardrobe, drawn with Metal (Mascot.metal). Android/Views/Wardrobe+Android.swift stands in
-# the Tools card and the screen, both empty.
+# Piru's wardrobe and the Diary around it, drawn with Metal (Mascot.metal).
+# Android/Views/Wardrobe+Android.swift stands in the Tools card, the Journal's button and the screens,
+# all empty.
 Piru/Views/Wardrobe/*
+Piru/Views/Diary/*

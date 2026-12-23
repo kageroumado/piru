@@ -16,6 +16,30 @@ nonisolated struct PiruLabMeasurementData: Codable {
     var createdAt: Int64
 }
 
+/// One day of the Diary (``DiaryPage``). Keyed by its day on import.
+nonisolated struct PiruDiaryPageData: Codable {
+    var day: String
+    var writtenAt: Int64
+    var starting: Int?
+    var focus: Int?
+    var energy: Int?
+    var mood: Int?
+    var appetite: Int?
+    var sleep: Int?
+    var note: String?
+    var routineReviewed: Bool?
+    var syncGeneration: Int?
+}
+
+/// One appointment and its questions (``Appointment``). Keyed by `id` on import.
+nonisolated struct PiruAppointmentData: Codable {
+    var id: UUID
+    var date: Int64
+    var who: String?
+    var questions: [String]?
+    var createdAt: Int64
+}
+
 /// One user-defined colloquial unit (``CustomUnitPreset``). Keyed by
 /// substance + label on import.
 nonisolated struct PiruCustomUnitData: Codable {
@@ -187,6 +211,8 @@ extension DataExportImport {
     /// The per-record sections of ``PiruFile`` beyond the journal itself.
     nonisolated struct NativeRecords {
         var labMeasurements: [PiruLabMeasurementData]
+        var diaryPages: [PiruDiaryPageData]
+        var appointments: [PiruAppointmentData]
         var customUnits: [PiruCustomUnitData]
         var drinkPresets: [PiruDrinkPresetData]
         var quickLogDoses: [PiruQuickLogDoseData]
@@ -204,12 +230,28 @@ extension DataExportImport {
         let profile = try context.fetch(FetchDescriptor<UserProfileRecord>()).first
         let notifications = try context.fetch(FetchDescriptor<NotificationPreferences>()).first
 
+        let pages = try context.fetch(FetchDescriptor<DiaryPage>(sortBy: [SortDescriptor(\.dayKey)]))
+        let appointments = try context.fetch(FetchDescriptor<Appointment>(sortBy: [SortDescriptor(\.date)]))
+
         return NativeRecords(
             labMeasurements: labs.map {
                 PiruLabMeasurementData(
                     id: $0.id, date: $0.date.msSince1970, analyteKey: $0.analyteKey, value: $0.value,
                     inputUnit: $0.inputUnit, esterID: $0.esterID,
                     excludedFromCalibration: $0.excludedFromCalibration, note: $0.note,
+                    createdAt: $0.createdAt.msSince1970,
+                )
+            },
+            diaryPages: pages.map {
+                PiruDiaryPageData(
+                    day: $0.dayKey, writtenAt: $0.writtenAt.msSince1970, starting: $0.starting, focus: $0.focus,
+                    energy: $0.energy, mood: $0.mood, appetite: $0.appetite, sleep: $0.sleep, note: $0.note,
+                    routineReviewed: $0.routineReviewed, syncGeneration: $0.syncGeneration,
+                )
+            },
+            appointments: appointments.map {
+                PiruAppointmentData(
+                    id: $0.id, date: $0.date.msSince1970, who: $0.who, questions: $0.questions,
                     createdAt: $0.createdAt.msSince1970,
                 )
             },
@@ -256,6 +298,8 @@ extension DataExportImport {
     @MainActor
     static func importNativeRecords(_ file: PiruFile, context: ModelContext) throws {
         try importLabMeasurements(file.labMeasurements ?? [], context: context)
+        try importDiaryPages(file.diaryPages ?? [], context: context)
+        try importAppointments(file.appointments ?? [], context: context)
         try importCustomUnits(file.customUnits ?? [], context: context)
         try importDrinkPresets(file.drinkPresets ?? [], context: context)
         try importQuickLogDoses(file.quickLogDoses ?? [], context: context)
@@ -293,6 +337,36 @@ extension DataExportImport {
                 inputUnit: lab.inputUnit, esterID: lab.esterID,
                 excludedFromCalibration: lab.excludedFromCalibration, note: lab.note,
                 createdAt: Date(ms: lab.createdAt),
+            ))
+        }
+    }
+
+    private static func importDiaryPages(_ list: [PiruDiaryPageData], context: ModelContext) throws {
+        func answer(_ value: Int?) -> Int? {
+            value.flatMap { (1 ... 5).contains($0) ? $0 : nil }
+        }
+        var seen = try Set(context.fetch(FetchDescriptor<DiaryPage>()).map(\.dayKey))
+        for data in list where seen.insert(data.day).inserted {
+            let page = DiaryPage(dayKey: data.day, writtenAt: Date(ms: data.writtenAt))
+            page.starting = answer(data.starting)
+            page.focus = answer(data.focus)
+            page.energy = answer(data.energy)
+            page.mood = answer(data.mood)
+            page.appetite = answer(data.appetite)
+            page.sleep = answer(data.sleep)
+            page.note = data.note ?? ""
+            page.routineReviewed = data.routineReviewed ?? false
+            page.syncGeneration = data.syncGeneration ?? 0
+            context.insert(page)
+        }
+    }
+
+    private static func importAppointments(_ list: [PiruAppointmentData], context: ModelContext) throws {
+        var seen = try Set(context.fetch(FetchDescriptor<Appointment>()).map(\.id))
+        for data in list where seen.insert(data.id).inserted {
+            context.insert(Appointment(
+                id: data.id, date: Date(ms: data.date), who: data.who ?? "", questions: data.questions ?? [],
+                createdAt: Date(ms: data.createdAt),
             ))
         }
     }

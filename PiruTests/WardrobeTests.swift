@@ -101,7 +101,7 @@ struct WardrobeTests {
         var generator = SystemRandomNumberGenerator()
         for _ in 0 ..< 50 {
             var outfit = Outfit(pieces: ["crown"])
-            outfit.surprise(using: &generator)
+            outfit.surprise(from: Set(catalog.pieces.map(\.id)), using: &generator)
             #expect(outfit.pieces.count >= 3)
             for first in outfit.pieces {
                 #expect(outfit.pieces.allSatisfy { WardrobeCatalog.fit(first, $0) })

@@ -250,6 +250,7 @@ struct EntryListView: View {
                 .fitsVerticalBar()
                 #endif
                 ProfileToolbarItem()
+                DiaryToolbarItem()
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalOptionsButton(grouping: $chosenGrouping, groupKey: $groupKey) { showingCalendar = true }
                 }

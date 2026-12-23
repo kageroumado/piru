@@ -36,7 +36,7 @@ pipeline/screenshots.py --screens wardrobe,tools --skins none --appearance both
    into the pill while it moves, and the moment it is worst. It should print none.
 6. Export, run the tests, and look at it: front, side, back, on white, in the dark, and asleep.
 
-`pages` is a placeholder price for the Diary. Nothing in the app reads it.
+`pages` is how many Diary pages a piece takes. Pieces not in `FREE` (`view.js`) are on Piru Club's part of the track.
 
 The nodes `move` names, the materials and the parts must be the same in every color of a piece: the export
 stores the shape once per style and only the paint per color.

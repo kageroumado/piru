@@ -110,7 +110,7 @@ function collect() {
   const built = (id, color, style) => { const d = P[id]; const K = MARK; const pill = buildPill(K, 'mauve'); const g = new T.Group(); d.build(g, K, pill, color, style); const seen = new Set(); g.traverse((o) => { const m = o.material; if (m && m.color && !m.userData.raw && !seen.has(m)) { seen.add(m); m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); } }); return g; };
 
   const pieces = Object.values(P).map((d) => ({
-    id: d.id, slot: d.slot, name: d.name, pages: d.at, hides: d.hides || [], colors: d.colors.map((c) => ({ name: c[0], swatch: swatch(c[1]) })),
+    id: d.id, slot: d.slot, name: d.name, pages: d.at, club: !FREE.includes(d.id), hides: d.hides || [], colors: d.colors.map((c) => ({ name: c[0], swatch: swatch(c[1]) })),
     styles: d.styles.map(([sid, name]) => {
       const base = describe(built(d.id, d.colors[0][1], sid)); const paints = d.colors.map((c) => { const other = describe(built(d.id, c[1], sid)); if (other.materials.length !== base.materials.length) throw new Error(d.id + ' changes its parts with its color'); return paint(other.materials); });
       const box = boxIn(dress([d.id], { skin: 'classic', backdrop: 'mauve', opt: { [d.id]: { s: sid } } }).parts[d.id]); const b = P[d.id] && dress([d.id], { skin: 'classic' }).parts[d.id].userData.bounds;
@@ -124,7 +124,7 @@ function collect() {
   const pill = buildPill(MARK, 'mauve'); const roles = new Map(); pill.traverse((o) => { if (o.material) o.material.userData.pill = true; }); const f = pill.userData.face;
   f.open.forEach((o) => roles.set(o, 'open')); f.happy.forEach((o) => roles.set(o, 'happy')); f.sleepy.forEach((o) => roles.set(o, 'sleepy')); pill.userData.blush.forEach((o) => roles.set(o, 'blush'));
   const plainPart = (id, make) => { const versions = make.map((fn) => { const g = fn(); return describe(g, id === 'pill' ? roles : undefined); }); return { id, nodes: versions[0].nodes, draws: versions[0].draws, motion: versions[0].motion, paints: versions.map((v) => paint(v.materials)) }; };
-  const parts = [plainPart('pill', [() => pill]), plainPart('zzz', [() => buildProps(false).zzz, () => buildProps(true).zzz]), plainPart('cup', [() => buildProps(false).cup, () => buildProps(true).cup])];
+  const parts = [plainPart('pill', [() => pill]), plainPart('zzz', [() => buildProps(false).zzz, () => buildProps(true).zzz]), plainPart('cup', [() => buildProps(false).cup, () => buildProps(true).cup]), plainPart('desk', [() => buildProps(false).desk])];
 
   const ids = Object.keys(P); const pairs = []; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) if (Fit.why(ids[i], ids[j])) pairs.push([ids[i], ids[j]]);
   const { export: _, ...skins } = SKINS; const sk = Object.entries(skins).map(([id, k]) => ({ id, ...Object.fromEntries(Object.entries(k).map(([n, v]) => [n, linear(new T.Color(v))])) }));

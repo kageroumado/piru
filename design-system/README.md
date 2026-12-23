@@ -64,6 +64,7 @@ Pinned gaps include dark-mode route pills (2.60–3.93), non-caution status tier
 ```
 design-system/
 ├── wardrobe/                      Piru's accessories: models, colors, motion, and their export (README there)
+├── icons/                         the app icon in other colors: recolor.py
 └── color/
     ├── colorimetry.py             Oklab/WCAG math + self-tests (root CLAUDE.md points here)
     ├── generate_colorsets.py      palette JSON → Assets.xcassets (emits display-p3 only)

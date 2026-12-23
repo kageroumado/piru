@@ -76,6 +76,8 @@ struct PiruSchemaTests {
             context.insert(SessionNote(text: "Private note", session: session))
             context.insert(SessionAudienceMember(person: UUID(), session: session))
             context.insert(LabMeasurement(value: 100, note: "Private result"))
+            context.insert(DiaryPage(dayKey: "2026-12-23"))
+            context.insert(Appointment(date: .now, who: "Private name"))
             try context.save()
             for model in PiruSchema.models { #expect(try Self.count(model, in: context) > 0) }
             try DataExportImport.deleteAll(context: context)

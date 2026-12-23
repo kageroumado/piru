@@ -288,6 +288,37 @@
                 OutfitStore.shared.outfit = Outfit(pieces: ["cap", "shades", "stethoscope", "cattail"], choices: ["cap": .init(color: "Lilac")])
                 stage.push(.wardrobe, in: .tools)
             },
+            Screen(name: "diary") { stage in
+                OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "catears", "cattail"])
+                stage.push(.diary, in: .journal)
+            },
+            Screen(name: "diary-review") { stage in
+                stage.push(.diaryReview, in: .journal)
+            },
+            Screen(name: "appointment") { stage in
+                stage.push(.appointment, in: .journal)
+            },
+            Screen(name: "focus") { stage in
+                OutfitStore.shared.outfit = Outfit(pieces: ["glasses", "beret"])
+                OutfitStore.shared.outfit.scenery = MascotScenery.library.rawValue
+                stage.push(.focus, in: .journal)
+            },
+            Screen(name: "share-piru") { stage in
+                OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "bunny", "fairy", "bowtie"])
+                OutfitStore.shared.outfit.scenery = MascotScenery.garden.rawValue
+                stage.tab(.journal)
+                stage.present(.sharePiru)
+            },
+            Screen(name: "app-icons") { stage in
+                stage.tab(.journal)
+                stage.present(.appIcons)
+            },
+            Screen(name: "club") { stage in
+                OutfitStore.shared.outfit = Outfit(pieces: ["crown", "cape", "pearls"])
+                OutfitStore.shared.outfit.scenery = MascotScenery.stars.rawValue
+                stage.tab(.journal)
+                stage.present(.club)
+            },
         ]
 
         /// Every chart surface, in each state a reviewer must see: each range,

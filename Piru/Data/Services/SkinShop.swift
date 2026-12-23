@@ -119,7 +119,8 @@ final class SkinShop {
     func loadProducts() async {
         guard sellsSkins else { return }
         do {
-            let loaded = try await Product.products(for: SkinProducts.all)
+            let onSale = SkinProducts.all + (PiruClub.isOnSale ? ClubProducts.all : [])
+            let loaded = try await Product.products(for: onSale)
             products = Dictionary(uniqueKeysWithValues: loaded.map { ($0.id, $0) })
         } catch {
             Logger.skinShop.error("Product request failed: \(error.localizedDescription, privacy: .public)")

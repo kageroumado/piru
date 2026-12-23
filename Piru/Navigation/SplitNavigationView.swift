@@ -35,7 +35,7 @@ extension PushRoute {
         case .libraryCategory, .libraryTag, .libraryFavorites, .libraryCustom, .drugClassGroup, .insightGroup:
             false
         case .session, .entry, .comedownGuide, .timeline, .substance, .libraryUnits, .libraryColors, .tool,
-             .dataStorage, .wardrobe, .drugClass, .insight, .myMeds, .medDetail, .inventoryItem, .substanceData:
+             .dataStorage, .wardrobe, .diary, .diaryReview, .appointment, .focus, .drugClass, .insight, .myMeds, .medDetail, .inventoryItem, .substanceData:
             true
         }
     }

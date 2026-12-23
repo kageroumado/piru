@@ -132,7 +132,7 @@ private struct TabPickerView: View {
         let screens = store.addableScreens
         let tools = screens.filter {
             switch $0 {
-            case .tool, .myMeds, .dataStorage: true
+            case .tool, .myMeds, .diary, .wardrobe, .focus, .dataStorage: true
             default: false
             }
         }

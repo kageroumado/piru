@@ -124,6 +124,10 @@ nonisolated enum WardrobeNames {
         "classic": "Classic",
         "coral": "Coral",
         "mint": "Mint",
+        "lilac": "Lilac",
+        "sky": "Sky",
+        "honey": "Honey",
+        "berry": "Berry",
         "midnight": "Midnight",
     ]
 }

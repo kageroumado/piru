@@ -137,7 +137,11 @@ struct SyncStoreTests {
         let unit = CustomUnitPreset(
             substanceName: "Caffeine", label: "pill", amountPerUnit: 200, unit: "mg", sortOrder: 1, createdAt: day,
         )
-        for model in [med, routine, occurrence, inventory, custom, lab, profile, prefs, color, favorite, chip, drink, unit] as [any PersistentModel] {
+        let page = DiaryPage(dayKey: "2026-09-14", writtenAt: day)
+        page.focus = 4
+        page.note = "Quiet"
+        let appointment = Appointment(date: day, who: "Dr. Example", questions: ["Afternoons?"], createdAt: day)
+        for model in [med, routine, occurrence, inventory, custom, lab, page, appointment, profile, prefs, color, favorite, chip, drink, unit] as [any PersistentModel] {
             contextA.insert(model)
         }
         try contextA.save()
@@ -153,6 +157,9 @@ struct SyncStoreTests {
         #expect(try InventoryItem.fetchAllForSync(in: contextB).first?.baselineQuantity == 5000)
         #expect(try CustomSubstanceRecord.fetchAllForSync(in: contextB).first?.name == "Noopept")
         #expect(try LabMeasurement.fetchAllForSync(in: contextB).first?.value == 180)
+        #expect(try DiaryPage.fetchAllForSync(in: contextB).first?.focus == 4)
+        #expect(try DiaryPage.fetchAllForSync(in: contextB).first?.dayKey == "2026-09-14")
+        #expect(try Appointment.fetchAllForSync(in: contextB).first?.questions == ["Afternoons?"])
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.bodyWeightKg == 62.5)
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.aldh2Deficient == true)
         #expect(try NotificationPreferences.fetchAllForSync(in: contextB).first?.askAgainDefaultMinutes == [10, 20])

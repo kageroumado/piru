@@ -7,6 +7,7 @@ final class MascotActor: NSObject, MTKViewDelegate {
     var outfit = Outfit.first
     var dark = false
     var mood = MascotMood.calm
+    var atDesk = false
     var isStill = false {
         didSet { view.map(applyPace) }
     }
@@ -138,7 +139,7 @@ final class MascotActor: NSObject, MTKViewDelegate {
         let prop: MascotScene.Prop? = isGlad ? nil : mood == .sleepy ? .zzz : mood == .resting ? .cup : nil
         return MascotScene(
             outfit: outfit, dark: dark, face: face, blinking: !isStill && clock.truncatingRemainder(dividingBy: 3.6) < 0.12 && clock > 1,
-            prop: prop,
+            prop: prop, atDesk: atDesk,
             stance: MascotMotion.matrix(at: [0, bob, 0], turn: [0, sway + spin, tilt], scale: [1 / squash, squash, 1 / squash]),
             // On a dark ground a shadow would glow.
             lift: dark ? nil : max(0, bob),
@@ -152,6 +153,9 @@ struct MascotView: View {
     var mood: MascotMood = .calm
     /// Counts up each time something nice happens to Piru.
     var pleased = 0
+    var atDesk = false
+    /// Whether what is behind Piru is dark, where that is not the color scheme's to say.
+    var onDark: Bool?
 
     @State private var actor = MascotActor()
     @State private var lastDrag: CGFloat = 0
@@ -160,7 +164,7 @@ struct MascotView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        MascotCanvas(actor: actor, outfit: outfit, mood: mood, dark: colorScheme == .dark, isStill: reduceMotion)
+        MascotCanvas(actor: actor, outfit: outfit, mood: mood, dark: onDark ?? (colorScheme == .dark), atDesk: atDesk, isStill: reduceMotion)
             .contentShape(Rectangle())
             .onTapGesture {
                 taps += 1
@@ -197,6 +201,7 @@ private struct MascotCanvas: PlatformRepresentable {
     let outfit: Outfit
     let mood: MascotMood
     let dark: Bool
+    let atDesk: Bool
     let isStill: Bool
 
     private func make() -> MTKView {
@@ -214,6 +219,7 @@ private struct MascotCanvas: PlatformRepresentable {
         actor.outfit = outfit
         actor.mood = mood
         actor.dark = dark
+        actor.atDesk = atDesk
         if actor.isStill != isStill { actor.isStill = isStill }
         actor.redraw()
     }

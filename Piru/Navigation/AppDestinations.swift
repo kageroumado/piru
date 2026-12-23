@@ -130,6 +130,21 @@ struct PushRouteView: View {
         case .wardrobe:
             WardrobeView()
 
+        case .diary:
+            DiaryView()
+                .ownRecordsOnly()
+
+        case .diaryReview:
+            DiaryReviewView()
+                .ownRecordsOnly()
+
+        case .appointment:
+            AppointmentView()
+                .ownRecordsOnly()
+
+        case .focus:
+            FocusView()
+
         case let .drugClass(slug):
             DrugClassDetailView(slug: slug)
 

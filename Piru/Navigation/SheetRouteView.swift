@@ -42,6 +42,19 @@ struct SheetRouteView: View {
         case .help:
             HelpView()
 
+        case .club:
+            ClubView()
+
+        case .sharePiru:
+            SharePiruView()
+
+        case .appIcons:
+            #if os(iOS)
+                AppIconView()
+            #else
+                EmptyView()
+            #endif
+
         case .sessionDetail:
             NavigationStack(path: navigator.sheetPathBinding(atDepth: depth)) {
                 CurrentSessionHost()

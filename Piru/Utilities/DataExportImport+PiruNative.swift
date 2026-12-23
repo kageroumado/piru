@@ -95,6 +95,8 @@ nonisolated struct PiruFile: Codable, Sendable {
     /// Optional for the same back-compat reason: absent from older files,
     /// which leaves the importing install's rows of that kind untouched.
     var labMeasurements: [PiruLabMeasurementData]?
+    var diaryPages: [PiruDiaryPageData]?
+    var appointments: [PiruAppointmentData]?
     var customUnits: [PiruCustomUnitData]?
     var drinkPresets: [PiruDrinkPresetData]?
     var quickLogDoses: [PiruQuickLogDoseData]?
@@ -128,6 +130,8 @@ extension PiruFile {
         customSubstances = try c.decodeIfPresent([PiruCustomSubstanceData].self, forKey: .customSubstances) ?? []
         inventory = try c.decodeIfPresent([PiruInventoryData].self, forKey: .inventory)
         labMeasurements = try c.decodeIfPresent([PiruLabMeasurementData].self, forKey: .labMeasurements)
+        diaryPages = try c.decodeIfPresent([PiruDiaryPageData].self, forKey: .diaryPages)
+        appointments = try c.decodeIfPresent([PiruAppointmentData].self, forKey: .appointments)
         customUnits = try c.decodeIfPresent([PiruCustomUnitData].self, forKey: .customUnits)
         drinkPresets = try c.decodeIfPresent([PiruDrinkPresetData].self, forKey: .drinkPresets)
         quickLogDoses = try c.decodeIfPresent([PiruQuickLogDoseData].self, forKey: .quickLogDoses)
@@ -518,6 +522,8 @@ extension DataExportImport {
                 )
             },
             labMeasurements: records.labMeasurements,
+            diaryPages: records.diaryPages,
+            appointments: records.appointments,
             customUnits: records.customUnits,
             drinkPresets: records.drinkPresets,
             quickLogDoses: records.quickLogDoses,

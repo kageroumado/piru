@@ -40,12 +40,18 @@ nonisolated struct WardrobeCatalog: Decodable {
     struct Piece: Decodable, Identifiable {
         let id: String
         let slot: String
-        /// Placeholder price in Diary pages. Nothing reads it until the Diary exists.
+        /// How many Diary pages it takes.
         let pages: Int
+        /// Whether it is on Piru Club's part of the track.
+        let club: Bool
         /// Parts of the face this piece takes the place of.
         let hides: [String]
         let colors: [Tint]
         let styles: [Style]
+
+        var prize: DiaryTrack.Prize {
+            DiaryTrack.Prize(id: id, pages: pages, club: club)
+        }
 
         func style(_ id: String?) -> Style {
             styles.first { $0.id == id } ?? styles[0]
@@ -153,6 +159,8 @@ nonisolated extension WardrobeCatalog {
         }
     }()
 
+    static let prizes = shared.pieces.map(\.prize)
+
     static let byID = Dictionary(uniqueKeysWithValues: shared.pieces.map { ($0.id, $0) })
 
     private static let clashes: Set<Set<String>> = Set(shared.pairs.map(Set.init))
@@ -197,15 +205,16 @@ nonisolated extension Outfit {
         }
     }
 
-    /// A few pieces that go together, in colors of their own.
-    mutating func surprise(using generator: inout some RandomNumberGenerator) {
+    /// A few of the pieces in `earned` that go together, in colors of their own
+    /// where any color may be worn.
+    mutating func surprise(from earned: Set<String>, anyColor: Bool = true, using generator: inout some RandomNumberGenerator) {
         pieces = []
         let wanted = Int.random(in: 3 ... 6, using: &generator)
-        for piece in WardrobeCatalog.shared.pieces.shuffled(using: &generator) where pieces.count < wanted {
+        for piece in WardrobeCatalog.shared.pieces.filter({ earned.contains($0.id) }).shuffled(using: &generator) where pieces.count < wanted {
             guard pieces.allSatisfy({ WardrobeCatalog.fit($0, piece.id) }) else { continue }
             pieces.append(piece.id)
             choices[piece.id] = Choice(
-                color: piece.colors.randomElement(using: &generator)?.name,
+                color: anyColor ? piece.colors.randomElement(using: &generator)?.name : piece.colors.first?.name,
                 style: piece.styles.randomElement(using: &generator)?.id,
             )
         }

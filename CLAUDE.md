@@ -280,7 +280,7 @@ struct DoseEntryTests {
 
 ## Piru's wardrobe
 
-Piru, the capsule, wears accessories: Tools ▸ Piru's Wardrobe (`Piru/Views/Wardrobe/`). The models, their colors and their motion are data, made in `design-system/wardrobe/` and exported into `Piru/Resources/Wardrobe/`; never edit the exported files. How to add a piece: `design-system/wardrobe/README.md`. `WardrobeTests` holds the rules a test can hold.
+Piru, the capsule, wears accessories: Diary ▸ Wardrobe (`Piru/Views/Wardrobe/`). The models, their colors and their motion are data, made in `design-system/wardrobe/` and exported into `Piru/Resources/Wardrobe/`; never edit the exported files. How to add a piece: `design-system/wardrobe/README.md`. `WardrobeTests` holds the rules a test can hold.
 
 - **Nothing Piru wears is stiff.** Every piece says how it moves in each mood (calm, glad, sleepy, resting) and what it does when Piru reacts. Ask what the real thing would do: a cat's ears prick when glad and lie flat when sleepy, a tail wags from its root and the bend travels to its tip, a long hat flops after the hop, wings beat faster, a party hat throws confetti. A piece that only sits there is unfinished.
 - **Moods melt into each other** and a reaction starts and ends at rest. Motion is written once, as `move(…)` lines beside the piece, and `MascotMotion.swift` runs the same arithmetic as `core.js`: a new wave or reaction goes in both.
@@ -290,6 +290,18 @@ Piru, the capsule, wears accessories: Tools ▸ Piru's Wardrobe (`Piru/Views/War
 - **Every piece comes in at least three colors**, and reads on a white card, where it gets the sticker outline.
 - **Piru is never hurt, sick or sad**, whatever they wear and whatever was logged: no eyepatch, plaster or broken heart. The nurse cap's cross is pink; a red cross on white is a protected emblem.
 - **Reduce Motion holds Piru still.** The renderer runs at 30 frames a second and stops with its view.
+
+## The Diary and Piru Club
+
+The Diary (`Piru/Views/Diary/`, rules in `Data/Services/Diary.swift`) is one page a day: a few questions from 1 to 5, the routine read over, a note. Pages unlock the wardrobe. `DiaryTests` holds the rules.
+
+- **A page earns the same whatever is on it.** Never reward a dose, a dose on time, a quantity, a number of meds, a symptom or an answer. A missed dose recorded honestly counts like a taken one. One page a day, writable a week late.
+- **Nothing is lost and nothing scolds.** No streaks, no countdowns, no badge on an empty day, no sad Piru. What was earned stays earned.
+- **"What Changed?" counts, it does not explain.** Two stretches side by side, "too few days" under `DiaryReview.minimumAnswers`, and never a cause.
+- **Club (`PiruClub`) never closes anything that keeps someone safe, or anything that was free before it.** It opens the rest of the track, colors, saved outfits, scenes, icons, and comparisons. Show `ClubView` only when someone asks for one of those. While `PiruClub.isOnSale` is `false` nothing is locked; before it turns `true` its two products must exist in App Store Connect.
+- **Piru outside the app shows Piru only**: the widget and the shared picture carry nothing from a journal.
+
+`DiaryPage` and `Appointment` are ordinary journal records: synced, exported, deleted with everything else. App icons are recolors of `Piru.icon` made by `design-system/icons/recolor.py`; never a render of the 3D Piru.
 
 ## Performance anti-patterns
 

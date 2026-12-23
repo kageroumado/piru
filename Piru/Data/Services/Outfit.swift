@@ -13,12 +13,27 @@ nonisolated struct Outfit: Codable, Equatable {
         var style: String?
     }
 
+    /// A whole outfit put away under a name.
+    struct Saved: Codable, Equatable, Identifiable {
+        var id = UUID()
+        var name: String
+        var pieces: [String]
+        var choices: [String: Choice]
+        var capsule: String
+    }
+
     /// Piece ids, in the order they were put on.
     var pieces: [String]
     /// The color and style last picked for a piece, kept while it is off.
     var choices: [String: Choice]
     var capsule: String
+    /// What is behind Piru: a ``MascotScenery``.
+    var scenery: String = Outfit.sceneryDefault
+    /// Pieces of the Club track earned while it was open. They are kept.
+    var earned: Set<String> = []
+    var saved: [Saved] = []
 
+    static let sceneryDefault = "plain"
     static let defaultsKey = "piruOutfit"
     static let capsuleDefault = "classic"
     /// The first meeting: Piru in the ribbon.
@@ -35,6 +50,9 @@ nonisolated struct Outfit: Codable, Equatable {
         pieces = try values.decodeIfPresent([String].self, forKey: .pieces) ?? []
         choices = try values.decodeIfPresent([String: Choice].self, forKey: .choices) ?? [:]
         capsule = try values.decodeIfPresent(String.self, forKey: .capsule) ?? Self.capsuleDefault
+        scenery = try values.decodeIfPresent(String.self, forKey: .scenery) ?? Self.sceneryDefault
+        earned = try values.decodeIfPresent(Set<String>.self, forKey: .earned) ?? []
+        saved = try values.decodeIfPresent([Saved].self, forKey: .saved) ?? []
     }
 
     func wears(_ piece: String) -> Bool {
@@ -52,10 +70,13 @@ final class OutfitStore {
         didSet {
             guard outfit != oldValue, let data = try? JSONEncoder().encode(outfit) else { return }
             defaults.set(data, forKey: Outfit.defaultsKey)
+            changed()
         }
     }
 
     private let defaults: UserDefaults
+    /// Runs after every change; the shared store redraws the widget.
+    @ObservationIgnored var changed: () -> Void = {}
 
     init(defaults: UserDefaults) {
         self.defaults = defaults

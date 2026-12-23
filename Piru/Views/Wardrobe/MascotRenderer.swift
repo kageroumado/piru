@@ -12,13 +12,15 @@ nonisolated struct MascotScene {
     /// Closed for the length of a blink.
     var blinking = false
     var prop: Prop?
+    /// A desk with an open book in front of Piru.
+    var atDesk = false
     /// Where Piru stands and how they are turned and squashed.
     var stance = matrix_identity_float4x4
     /// Height off the ground, which shrinks and fades the shadow; `nil` draws none.
     var lift: Float?
 
     enum Face: String { case open, happy, sleepy }
-    enum Prop: String { case zzz, cup }
+    enum Prop: String { case zzz, cup, desk }
 }
 
 /// Left, bottom, right and top of what is on screen, in the pill's own units.
@@ -260,12 +262,17 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
             )
         }
         var props: [Item] = []
-        if let prop = scene.prop {
+        for prop in [scene.prop, scene.atDesk ? .desk : nil].compactMap(\.self) {
             let part = catalog.part(prop.rawValue)
             let wearsHat = worn.contains { $0.slot == "head" }
-            let place: SIMD3<Float> = prop == .cup ? [0.95, -0.85, 0.35] : wearsHat ? [0.86, 0.72, 0.25] : [0.55, 0.9, 0.2]
-            props = items(
-                nodes: part.nodes, draws: part.draws, motion: part.motion, paints: part.paints[scene.dark ? 1 : 0], at: moment, root: Self.moved(place),
+            let place: SIMD3<Float> = switch prop {
+            case .cup: [0.95, -0.85, 0.35]
+            case .desk: [0, -0.8, 0.8]
+            case .zzz: wearsHat ? [0.86, 0.72, 0.25] : [0.55, 0.9, 0.2]
+            }
+            props += items(
+                nodes: part.nodes, draws: part.draws, motion: part.motion, paints: part.paints[scene.dark ? part.paints.count - 1 : 0],
+                at: moment, root: Self.moved(place),
             )
         }
 
@@ -390,10 +397,16 @@ actor MascotPictures {
         var outfit: Data
         var dark: Bool
         var pixels: Int
+        var asleep: Bool
 
-        init(outfit: Outfit, piece: String? = nil, dark: Bool, pixels: Int) {
+        init(outfit: Outfit, piece: String? = nil, dark: Bool, pixels: Int, asleep: Bool = false) {
             self.piece = piece
+            self.asleep = asleep
             var shown = outfit
+            // What is not in the picture does not make it another picture.
+            shown.scenery = Outfit.sceneryDefault
+            shown.earned = []
+            shown.saved = []
             if let piece { shown.pieces = [piece] }
             // Only what shows: another piece's color must not redraw this one.
             shown.choices = shown.choices.filter { shown.pieces.contains($0.key) }
@@ -426,9 +439,9 @@ actor MascotPictures {
             piece = MascotFraming(left: bounds[0], bottom: bounds[1], right: bounds[2], top: bounds[3])
         }
         let stance = MascotMotion.matrix(at: .zero, turn: [0, yaw, 0], scale: .one)
-        let scene = MascotScene(outfit: outfit, dark: request.dark, stance: stance)
+        let scene = MascotScene(outfit: outfit, dark: request.dark, face: request.asleep ? .sleepy : .open, stance: stance)
         let picture = renderer.picture(
-            scene, at: .still(.calm), camera: .portrait(framing, piece: piece, yaw: yaw), pixels: request.pixels,
+            scene, at: .still(request.asleep ? .sleepy : .calm), camera: .portrait(framing, piece: piece, yaw: yaw), pixels: request.pixels,
         )
         if kept.count >= Self.mostKept { kept.removeAll() }
         kept[request] = picture

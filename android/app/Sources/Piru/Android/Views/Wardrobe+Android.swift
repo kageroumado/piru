@@ -1,10 +1,11 @@
-// Piru's wardrobe (Piru/Views/Wardrobe, excluded) is drawn with Metal, which Android has not. Tools
-// shows no card for it and the route it would push draws nothing. The outfit itself
-// (Piru/Data/Services/Outfit.swift) compiles, so an import keeps what was worn on an iPhone.
+// Piru's wardrobe and the Diary (Piru/Views/Wardrobe and Piru/Views/Diary, excluded) are drawn with
+// Metal, which Android has not. Tools shows no card for them, the Journal no button, and the routes
+// they would push draw nothing. The records behind them (Shared/Models/DiaryPage.swift,
+// Appointment.swift, Piru/Data/Services/Outfit.swift) compile, so sync and imports keep them.
 
 import SwiftUI
 
-struct WardrobeToolCard: View {
+struct DiaryToolCard: View {
     var body: some View {
         EmptyView()
     }
@@ -13,5 +14,57 @@ struct WardrobeToolCard: View {
 struct WardrobeView: View {
     var body: some View {
         EmptyView()
+    }
+}
+
+struct DiaryView: View {
+    var body: some View {
+        EmptyView()
+    }
+}
+
+struct DiaryReviewView: View {
+    var body: some View {
+        EmptyView()
+    }
+}
+
+struct AppointmentView: View {
+    var body: some View {
+        EmptyView()
+    }
+}
+
+struct FocusView: View {
+    var body: some View {
+        EmptyView()
+    }
+}
+
+struct ClubView: View {
+    var body: some View {
+        EmptyView()
+    }
+}
+
+struct SharePiruView: View {
+    var body: some View {
+        EmptyView()
+    }
+}
+
+struct AppIconView: View {
+    var body: some View {
+        EmptyView()
+    }
+}
+
+struct DiaryToolbarItem: ToolbarContent {
+    static let shownKey = "piruInJournal"
+
+    var body: some ToolbarContent {
+        ToolbarItem {
+            EmptyView()
+        }
     }
 }

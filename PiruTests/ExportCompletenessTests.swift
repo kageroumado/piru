@@ -165,6 +165,18 @@ private enum Fields {
         field("createdAt", \.createdAt),
     ]
 
+    static let diaryPage: [FieldCheck<DiaryPage>] = [
+        field("dayKey", \.dayKey), field("syncGeneration", \.syncGeneration), field("writtenAt", \.writtenAt),
+        field("starting", \.starting), field("focus", \.focus), field("energy", \.energy), field("mood", \.mood),
+        field("appetite", \.appetite), field("sleep", \.sleep), field("note", \.note),
+        field("routineReviewed", \.routineReviewed),
+    ]
+
+    static let appointment: [FieldCheck<Appointment>] = [
+        field("id", \.id), field("date", \.date), field("who", \.who), field("questions", \.questions),
+        field("createdAt", \.createdAt),
+    ]
+
     static let substanceColor: [FieldCheck<SubstanceColor>] = [
         field("substance", \.substance), field("red", \.red), field("green", \.green), field("blue", \.blue),
         field("usesDefault", \.usesDefault), field("syncGeneration", \.syncGeneration),
@@ -188,6 +200,8 @@ private enum Fields {
             "NotificationPreferences": Set(notificationPreferences.map(\.name)),
             "RoutineOccurrence": Set(routineOccurrence.map(\.name)),
             "LabMeasurement": Set(labMeasurement.map(\.name)),
+            "DiaryPage": Set(diaryPage.map(\.name)),
+            "Appointment": Set(appointment.map(\.name)),
             "SubstanceColor": Set(substanceColor.map(\.name)),
         ]
     }
@@ -228,6 +242,8 @@ private let excludedSettingKeys: [String: String] = [
     "activeProfileID": "which profile is open on this device; a backup carries the profiles themselves",
     "appLanguage": "the app group mirror of AppleLanguages, for the extensions",
     "appLaunchCount": "launch counter",
+    "focusEndsAt": "a focus timer running on this device",
+    "focusMinutes": "the focus timer's last length",
     "AppleLanguages": "the app's language, which iOS owns and its per-app language page edits too",
     "AppNavigator.selectedTab": "navigation state",
     "backup.autoICloudEnabled": "this device's backup state",
@@ -642,6 +658,19 @@ struct ExportRoundTripTests {
             excludedFromCalibration: true, note: "fasted", createdAt: t1,
         ))
 
+        let page = DiaryPage(dayKey: "2026-09-14", writtenAt: t1)
+        page.starting = 2
+        page.focus = 4
+        page.energy = 3
+        page.mood = 5
+        page.appetite = 1
+        page.sleep = 2
+        page.note = "A longer break after lunch"
+        page.routineReviewed = true
+        page.syncGeneration = 3
+        context.insert(page)
+        context.insert(Appointment(id: UUID(), date: t1, who: "Dr. Example", questions: ["Afternoons?"], createdAt: t0))
+
         let color = SubstanceColor(substance: "Caffeine", tint: P3Color(red: 0.1, green: 0.2, blue: 0.3), usesDefault: false)
         color.syncGeneration = 6
         context.insert(color)
@@ -749,6 +778,8 @@ struct ExportRoundTripTests {
         try compare(NotificationPreferences.self, Fields.notificationPreferences, source: source, target: target) { _ in "prefs" }
         try compare(RoutineOccurrence.self, Fields.routineOccurrence, source: source, target: target) { $0.substance }
         try compare(LabMeasurement.self, Fields.labMeasurement, source: source, target: target) { $0.id.uuidString }
+        try compare(DiaryPage.self, Fields.diaryPage, source: source, target: target) { $0.dayKey }
+        try compare(Appointment.self, Fields.appointment, source: source, target: target) { $0.id.uuidString }
         // Picked colors only: the import mints a class-color row for every
         // substance it brings in that has none, and those are generated here.
         try compare(
@@ -793,6 +824,8 @@ struct ExportRoundTripTests {
         try expectNonDefault(Fields.notificationPreferences, rows: context.fetch(FetchDescriptor()), default: NotificationPreferences())
         try expectNonDefault(Fields.routineOccurrence, rows: context.fetch(FetchDescriptor()), default: RoutineOccurrence(substance: "", route: .oral, dueDay: .distantPast))
         try expectNonDefault(Fields.labMeasurement, rows: context.fetch(FetchDescriptor()), default: LabMeasurement(date: .distantPast, createdAt: .distantPast))
+        try expectNonDefault(Fields.diaryPage, rows: context.fetch(FetchDescriptor()), default: DiaryPage(dayKey: "", writtenAt: .distantPast))
+        try expectNonDefault(Fields.appointment, rows: context.fetch(FetchDescriptor()), default: Appointment(date: .distantPast, createdAt: .distantPast))
         try expectNonDefault(
             Fields.substanceColor, rows: context.fetch(FetchDescriptor()),
             default: SubstanceColor(substance: "", tint: P3Color(red: 0, green: 0, blue: 0), usesDefault: true),

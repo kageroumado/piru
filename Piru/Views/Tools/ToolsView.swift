@@ -126,7 +126,7 @@ struct ToolsView: View {
                 InventorySummaryCard()
                 InteractionsSummaryCard()
                 SkinsToolCard()
-                WardrobeToolCard()
+                DiaryToolCard()
                 DataBackupToolCard()
                 EducationCard()
 

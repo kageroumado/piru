@@ -81,6 +81,6 @@ index 2411f5d1..73921c05 100644
 +                #if !os(Android)
 +                    SkinsToolCard()
 +                #endif
-                 WardrobeToolCard()
+                 DiaryToolCard()
                  DataBackupToolCard()
                  EducationCard()
