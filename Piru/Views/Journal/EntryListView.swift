@@ -251,6 +251,9 @@ struct EntryListView: View {
                 #endif
                 ProfileToolbarItem()
                 DiaryToolbarItem()
+                #if os(iOS)
+                    .staysBesideTitle()
+                #endif
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalOptionsButton(grouping: $chosenGrouping, groupKey: $groupKey) { showingCalendar = true }
                 }
