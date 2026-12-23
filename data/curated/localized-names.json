@@ -5,10 +5,6 @@
     "Ketamine": "https://www.mhlw.go.jp/web/t_doc?dataId=81105100&dataType=0&pageNo=1",
     "Methylphenidate": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/300242_1179009F1035_1_07",
     "Sertraline": "https://www.pmda.go.jp/drugs/2006/P200600015/40007900_21800AMY10092_Z101_2.pdf",
-    "Blonanserin": "https://www.pmda.go.jp/PmdaSearch/rdDetail/iyaku/1179048B1025_1",
-    "Perospirone": "https://www.kegg.jp/medicus-bin/japic_med?japic_code=00055513",
-    "Sulpiride": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530169_2329009C2055_4_06",
-    "Tandospirone": "https://www.kegg.jp/entry/D08561+-ja",
     "Folic Acid": "https://kennet.mhlw.go.jp/information/information/food/e-05-002"
   },
   "names": [
@@ -999,10 +995,6 @@
       "tr": "Bleomisin",
       "zh-Hans": "博来霉素",
       "zh-Hant": "博來黴素"
-    },
-    {
-      "substance": "Blonanserin",
-      "ja": "ブロナンセリン"
     },
     {
       "substance": "Blue Lotus",
@@ -5730,10 +5722,6 @@
       "zh-Hant": "吡侖帕奈"
     },
     {
-      "substance": "Perospirone",
-      "ja": "ペロスピロン"
-    },
-    {
       "substance": "Perphenazine",
       "ja": "ペルフェナジン",
       "es": "Perfenazina",
@@ -6969,10 +6957,6 @@
       "tr": "Sülindak"
     },
     {
-      "substance": "Sulpiride",
-      "ja": "スルピリド"
-    },
-    {
       "substance": "Sumatriptan",
       "ja": "スマトリプタン",
       "es": "Sumatriptán",
@@ -7015,10 +6999,6 @@
     {
       "substance": "Tamsulosin",
       "ko": "탐스로신"
-    },
-    {
-      "substance": "Tandospirone",
-      "ja": "タンドスピロン"
     },
     {
       "substance": "Tapentadol",
