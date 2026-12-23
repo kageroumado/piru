@@ -389,7 +389,7 @@ struct MyMedsCard: View {
     }
 
     private func displayName(for item: DailyDoseItem) -> String {
-        item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
+        item.displayTitle
     }
 
     // MARK: Info lines

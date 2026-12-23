@@ -17,9 +17,9 @@
     { "parent": "Modafinil",      "variants": [
       { "name": "Armodafinil", "isomer": "R", "displayName": "Armodafinil", "brands": ["Nuvigil"] } ] },
     { "parent": "Citalopram",     "variants": [
-      { "name": "Escitalopram", "isomer": "S", "displayName": "Escitalopram", "brands": ["Lexapro", "Cipralex"] } ] },
+      { "name": "Escitalopram", "isomer": "S", "displayName": "Escitalopram", "brands": ["Lexapro", "Cipralex", "レクサプロ"] } ] },
     { "parent": "Zopiclone",      "variants": [
-      { "name": "Eszopiclone", "isomer": "S", "displayName": "Eszopiclone", "brands": ["Lunesta"] } ] },
+      { "name": "Eszopiclone", "isomer": "S", "displayName": "Eszopiclone", "brands": ["Lunesta", "ルネスタ"] } ] },
     { "parent": "Milnacipran",    "variants": [
       { "name": "Levomilnacipran", "isomer": "L", "displayName": "Levomilnacipran", "brands": ["Fetzima"] } ] },
     { "parent": "Etiracetam",     "variants": [

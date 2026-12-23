@@ -1,0 +1,13 @@
+{
+  "name": "Tandospirone",
+  "aliases": ["Sediel", "セディール", "タンドスピロンクエン酸塩"],
+  "category": "Other",
+  "defaultRoute": "oral",
+  "routes": [],
+  "pubchemCID": 91273,
+  "sources": [
+    "https://www.pmda.go.jp/PmdaSearch/rdDetail/iyaku/1129008F1039_2",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/91273"
+  ],
+  "tags": ["anxiolytic", "prescription-only"]
+}

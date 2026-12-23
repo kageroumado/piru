@@ -1,0 +1,19 @@
+{
+  "name": "Blonanserin",
+  "aliases": [
+    "Lonasen",
+    "ロナセン"
+  ],
+  "category": "Antipsychotic",
+  "defaultRoute": "oral",
+  "routes": [],
+  "pubchemCID": 125564,
+  "sources": [
+    "https://www.pmda.go.jp/PmdaSearch/rdDetail/iyaku/1179048B1025_1",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/125564"
+  ],
+  "tags": [
+    "antipsychotic",
+    "prescription-only"
+  ]
+}

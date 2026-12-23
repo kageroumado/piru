@@ -38,6 +38,7 @@
 
   "brands": [
     { "parent": "Methylphenidate", "brand": "Concerta", "release": "XR", "note": "OROS osmotic ER — the flagship tokenless case." },
+    { "parent": "Methylphenidate", "brand": "コンサータ", "release": "XR", "note": "Japanese Concerta product name." },
     { "parent": "Methylphenidate", "brand": "Jornay PM", "release": "XR", "note": "Delayed-onset/extended-release evening dose." },
     { "parent": "Methylphenidate", "brand": "Metadate CD", "release": "XR", "note": "Controlled-delivery ER. Bare 'Metadate' is a family name and stays untagged." },
     { "parent": "Methylphenidate", "brand": "Relexxii", "release": "XR", "note": "Generic OROS Concerta." },

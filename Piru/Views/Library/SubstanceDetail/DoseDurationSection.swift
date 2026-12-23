@@ -230,6 +230,7 @@ struct DoseDurationSection: View {
             if !options.isEmpty {
                 BrandedFormulationsSection(
                     options: options,
+                    substanceName: substance.name,
                     selection: $selectedBrandProduct,
                     accent: substance.category.color,
                 )

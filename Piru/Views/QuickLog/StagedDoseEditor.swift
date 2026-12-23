@@ -112,6 +112,7 @@ struct StagedDoseEditor: View {
                 )
                 BrandPicker(
                     brands: brandProducts,
+                    substanceName: item.substanceName,
                     productName: $item.productName,
                     releaseForm: $item.releaseForm,
                     isomer: $item.isomer,

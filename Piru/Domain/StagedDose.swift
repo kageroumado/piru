@@ -292,7 +292,7 @@ struct StagedDose: Identifiable, Equatable {
     var displayTitle: String {
         if let relabel = CustomSubstanceStore.shared.relabel(forCanonicalName: substanceName) { return relabel }
         let base: String = if let productName, !productName.isEmpty {
-            DoseTitle.productTitle(productName, releaseForm: releaseForm)
+            DoseTitle.productTitle(productName, for: substanceName, releaseForm: releaseForm)
         } else if let isomer, let librarySubstance,
                   let named = librarySubstance.isomerOptions(for: route).first(where: { $0.code == isomer })?.displayName {
             named

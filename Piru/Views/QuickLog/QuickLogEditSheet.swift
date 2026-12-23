@@ -123,7 +123,7 @@ struct QuickLogEditSheet: View {
     /// section below. Editing schedules lives in the My Meds hub.
     private func medRow(_ item: DailyDoseItem) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(item.productName ?? customStore.displayName(for: item.substance))
+            Text(item.displayTitle)
             HStack(spacing: Spacing.xs) {
                 Text(verbatim: "\(item.amount.doseFormatted) \(item.unit.unitDisplay(for: item.amount))")
                 if let first = item.reminderTimesMinutes.sorted().first,

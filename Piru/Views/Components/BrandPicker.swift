@@ -19,12 +19,11 @@ import SwiftUI
 ///
 /// It shows only when the substance has an extended-release brand — that is the
 /// multi-formulation case worth surfacing; an immediate-release-only substance
-/// stays a plain log and reaches any brand label by search. Brand names are proper
-/// nouns and are not localized; "Unbranded", "Immediate-release",
-/// "Extended-release", and "More…" are.
+/// stays a plain log and reaches any brand label by search.
 struct BrandPicker: View {
     /// The substance's branded products, flagships first (see ``SubstanceStore/brandProducts(forUID:)``).
     let brands: [SubstanceStore.BrandProduct]
+    let substanceName: String
     /// The user's chosen product ("Concerta"), matching `DoseEntry.productName`.
     @Binding var productName: String?
     /// The release facet the chosen brand names, matching `DoseEntry.releaseForm`.
@@ -63,7 +62,9 @@ struct BrandPicker: View {
     /// correctly), else the base form. The pill itself always reads "Brand",
     /// because the card above it already titles the dose by its brand.
     private var selectionName: String {
-        if let productName, !productName.isEmpty { return productName }
+        if let productName, !productName.isEmpty {
+            return LocalizedProductName.displayName(productName, for: substanceName)
+        }
         return String(localized: "Unbranded", comment: "Brand picker: no specific brand — the plain substance")
     }
 
@@ -184,13 +185,14 @@ struct BrandPicker: View {
     }
 
     private func brandButton(_ brand: SubstanceStore.BrandProduct) -> some View {
-        Button {
+        let label = LocalizedProductName.displayName(brand.name, for: substanceName)
+        return Button {
             select(brand)
         } label: {
             if isSelected(brand) {
-                Label(brand.name, systemImage: "checkmark")
+                Label(label, systemImage: "checkmark")
             } else {
-                Text(brand.name)
+                Text(label)
             }
         }
     }

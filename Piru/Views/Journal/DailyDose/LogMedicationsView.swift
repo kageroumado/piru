@@ -54,7 +54,7 @@ struct LogMedicationsView: View {
                         ForEach(items) { item in
                             Toggle(isOn: binding(for: item)) {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance))
+                                    Text(item.displayTitle)
                                         .font(.body)
                                     Text("\(item.amount.doseFormatted) \(item.unit.unitDisplay(for: item.amount)) · \(String(localized: item.route.localizedName))")
                                         .font(.subheadline)

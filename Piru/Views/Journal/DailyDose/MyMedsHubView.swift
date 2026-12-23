@@ -376,7 +376,7 @@ private struct MedRow: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance))
+                    Text(item.displayTitle)
                         .font(.body)
                         .foregroundStyle(.primary)
                     Text(subtitle)
