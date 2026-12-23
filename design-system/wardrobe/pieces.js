@@ -87,8 +87,10 @@ def("head","beret","Beret",25,{colors:[["Teal",{a:0x2F8FA5}],["Red",{a:0xD8404F}
   move(g,p,"rz",{calm:[0,0.012,1.3],glad:[0.02,0.03,4.5],sleepy:[-0.05,0.01,0.7],resting:[-0.02,0.01,0.9]},["kick",0.1,0.7]); move(g,p,"sy",{calm:[0,0.015,1.3],glad:[0.04,0.04,4.5],sleepy:[-0.08,0.01,0.7],resting:[-0.03,0.01,0.9]},["shake",0.2,0.9,2]); });
 const furs=[["Match Piru",{skin:true,i:0xFFD9E5}],["White",{a:0xFFFFFF,b:0xFFE3EC,i:0xFFC2D6}],["Black",{a:0x3A3148,b:0x5A4E6C,i:0xF59DBB}],["Ginger",{a:0xF0A35C,b:0xFFF3E2,i:0xFFD0C2}],["Gray",{a:0xA9A6B8,b:0xEDEBF4,i:0xFFC9D8}]];
 def("head","catears","Cat ears",30,{colors:furs},(g,K,pill,c)=>{ const d=dome(g,0,0); const outer=c.skin?skinMat(K.top,{roughness:0.45}):mat(c.a,{roughness:0.6}), inner=mat(c.i,{roughness:0.7});
-  [-1,1].forEach(s=>{ const a=s*0.62; const e=node(d,[Math.sin(a)*0.45,Math.cos(a)*0.45,-0.08],[0,0,-a*0.62]);
-const r=ear(e,[[0,-0.05,0],[s*0.004,0.08,0],[s*0.012,0.2,0],[s*0.022,0.335,0]],u=>0.012+0.19*Math.pow(1-u,0.92),u=>0.012+0.066*(1-u),outer,inner,3,{in0:0.24,in1:0.8,inW:0.6,capK:1});
+  const sh=()=>{ const q=new T.Shape(); q.moveTo(-0.15,0); q.quadraticCurveTo(-0.12,0.2,0,0.27); q.quadraticCurveTo(0.12,0.2,0.15,0); q.lineTo(-0.15,0); return q; };
+  const upright=(g,h)=>{ const P=g.attributes.position, us=[]; for(let i=0;i<P.count;i++) us.push(clamp(P.getY(i)/h,0,1)); g.userData.us=us; return g; };
+  [-1,1].forEach(s=>{ const a=s*0.62; const e=node(d,[Math.sin(a)*0.44,Math.cos(a)*0.44,-0.15],[0,0,-a*0.75]); const r=rig(e,path([[0,0,0],[0,0.15,0],[0,0.29,0]]),3);
+    const og=finer(extr(sh(),0.08,0.02,3,14),0.05), ig=finer(extr(sh(),0.012,0.003,2,14),0.05); ig.scale(0.6,0.6,1); ig.translate(0,0.035,0.058); flex(e,upright(og,0.29),outer,r); flex(e,upright(ig,0.29),inner,r);
     /* pricked when glad, flat and out to the side when sleepy; a twitch now and then */
     move(g,e,"rz",{calm:[0,0.025,1.1,s],glad:[s*0.1,0.05,5,s],sleepy:[-s*0.34,0.015,0.7,s],resting:[-s*0.12,0.02,0.8,s]},["shake",s*0.22,0.8,3]);
     move(g,r.J[1],"rz",{calm:[0,-s*0.38,s>0?1.45:1.05,s>0?0:2,"flick"],glad:[0,-s*0.3,2.6,s,"flick"],sleepy:[-s*0.14,-s*0.25,0.6,s,"flick"],resting:[0,-s*0.3,0.8,s*2,"flick"]},["shake",-s*0.25,0.9,2.5,0.05]);
@@ -118,8 +120,8 @@ def("head","flowers","Flower crown",55,{colors:[["Garden",{p:[0xFFFFFF,0xFF9DBE,
     move(g,f,"s",{calm:[0,0.02,1.4,i],glad:[0.02,0.03,4,i*1.3],sleepy:[-0.2,0.01,0.7,i],resting:[-0.05,0.015,0.9,i]},["kick",-0.22,0.7,1,(i%5)*0.05]); move(g,fl,"rz",{calm:[0,0.08,0.8,i],glad:[0,0.2,2.5,i],sleepy:[0,0.03,0.5,i],resting:[0,0.05,0.6,i]},["shake",0.6,1.2,1.5]);
     const az2=az+PI/n; [-1,1].forEach(s=>{ const l=node(d,[Math.sin(az2)*(r-0.03),yd,Math.cos(az2)*(r-0.03)]); l.rotation.order="YXZ"; l.rotation.set(-el+0.25,az2,-s*0.9); slab(l,(u,v)=>V((v-0.5)*2*lw(u),u*0.12,0.02*Math.sin(u*PI)),8,4,0.012,lm,lm,{flip:true}); }); } });
 def("head","headphones","Headphones",65,{styles:[["","Classic"],["kitty","Kitty"]],colors:[["White",{a:0xFFFFFF,b:0xEE5F95,p:0xF6D3E0}],["Black",{a:0x3A3148,b:0xF58BB0,p:0x5A4E6C}],["Pink",{a:0xF9A8C4,b:0xFFFFFF,p:0xFFDCE8}],["Lilac",{a:0xB79CEB,b:0xFFFFFF,p:0xE3D7FA}],["Mint",{a:0x86D3B7,b:0xFFFFFF,p:0xD5F3E8}]]},(g,K,pill,c,style)=>{ const w=mat(c.a,{roughness:0.35}), pad=mat(c.p,{roughness:0.9}), hm=mat(c.b,{roughness:0.35});
-  const y=0.36; const arc=(rr)=>{ const pts=[]; for(let i=0;i<=16;i++){ const a=PI*(1-i/16); pts.push([Math.cos(a)*rr, 0.45+Math.sin(a)*rr, 0]); } pts[0][1]=pts[16][1]=y+0.1; return path(pts); };
-  add(g,sweepGeo(arc(0.622),{n:60,m:20,rx:()=>0.05,ry:()=>0.022,F:V(-1,0,0),e:0.7}),w); /* band */ add(g,sweepGeo(arc(0.588),{n:50,m:20,u0:0.26,u1:0.74,rx:()=>0.056,ry:()=>0.03,F:V(-1,0,0),e:0.8}),pad);
+  const y=0.36; const arc=(rr)=>{ const pts=[]; for(let i=0;i<=16;i++){ const a=PI*(1-i/16); pts.push([Math.cos(a)*rr, 0.45+Math.sin(a)*rr, -0.01*Math.sin(a)]); } pts[0][1]=pts[16][1]=y+0.1; return path(pts); };
+  add(g,sweepGeo(arc(0.622),{n:60,m:20,rx:()=>0.04,ry:()=>0.022,F:V(-1,0,0),e:0.7}),w); /* band */ add(g,sweepGeo(arc(0.588),{n:50,m:20,u0:0.26,u1:0.74,rx:()=>0.045,ry:()=>0.03,F:V(-1,0,0),e:0.8}),pad);
   const shell=turned([[0.165,-0.012],[0.176,0.0],[0.168,0.05],[0.13,0.092],[0.07,0.112],[0,0.115]],44,{n:26}), ring=new T.TorusGeometry(0.132,0.046,14,44);
   [-1,1].forEach(s=>{ const cup=node(g,[s*0.5,y,0],[0,0,-s*0.02]); /* a cup: rounded shell, deep soft cushion pressed to the side */
     add(cup,ring,pad,[s*0.052,0,0],[0,PI/2,0],[1,1,1.25]); const sh=add(cup,shell,w,[s*0.075,0,0],[0,0,-s*PI/2]); const rm=add(cup,new T.TorusGeometry(0.118,0.01,8,44),hm,[s*0.173,0,0],[0,PI/2,0]);
@@ -139,10 +141,10 @@ def("head","party","Party hat",80,{colors:[["Sky",{a:0x7FD6E8,b:0xFFFFFF,k:0xF06
     move(g,q,"vis",still,["show",1,D]); move(g,q,"px",still,["fly",Math.sin(a)*s,D]); move(g,q,"pz",still,["fly",Math.cos(a)*s,D]); move(g,q,"py",still,["fly",up*1.35,D]); move(g,q,"py",still,["fall",-up*1.35-1.4-rnd()*0.5,D]); move(g,q,"rx",still,["fly",8+rnd()*8,D]); move(g,q,"ry",still,["fly",4+rnd()*8,D]); }
   });
 def("head","bunny","Bunny ears",90,{colors:[["White",{a:0xFFFFFF,i:0xFFC2D6}],["Match Piru",{skin:true,i:0xFFD9E5}],["Brown",{a:0xA87B5D,i:0xF1CDB6}],["Black",{a:0x3A3148,i:0xF59DBB}],["Gray",{a:0xA9A6B8,i:0xFFC9D8}]]},(g,K,pill,c)=>{ const d=dome(g,0,0); const w=c.skin?skinMat(K.top,{roughness:0.45}):mat(c.a,{roughness:0.65}), p=mat(c.i,{roughness:0.75});
-  const wd=prof([0,0.07],[0.2,0.1],[0.55,0.122],[0.85,0.088],[1,0.045]), th=prof([0,0.055],[0.5,0.048],[1,0.03]);
-  [-1,1].forEach(s=>{ const a=s*0.36; const e=node(d,[Math.sin(a)*0.44,Math.cos(a)*0.44,-0.1],[0,0,-a*0.6]);
-    const pts=s<0?[[0,0,0],[-0.025,0.2,0],[-0.03,0.42,0],[0.0,0.64,0]]:[[0,0,0],[0.006,0.18,0],[0.045,0.35,0.004],[0.14,0.48,0.015],[0.275,0.535,0.03],[0.4,0.505,0.045]];
-    const r=ear(e,pts,wd,th,w,p,5,{in0:0.1,in1:0.9,inW:0.6}); r.J.forEach((j,k)=>{ if(!k) return; const f=k/4; move(g,j,"rz",{calm:[0,0.035*f,1.3,s-k*0.5],glad:[s*0.05*f,0.09*f,4.5,s-k*0.5],sleepy:[-s*(s<0?0.3:0.12)*f,0.015*f,0.7,s-k*0.5],resting:[-s*0.1*f,0.03*f,0.9,s-k*0.5]},["shake",s*0.3*f,1.2,2.5,k*0.04]); });
+  [-1,1].forEach(s=>{ const a=s*0.36; const e=node(d,[Math.sin(a)*0.43,Math.cos(a)*0.43,-0.15],[0,0,-a*0.6]);
+    const c=path(s<0?[[0,-0.03,0],[0,0.2,0],[0,0.4,0],[0,0.55,0]]:[[0,-0.03,0],[0,0.15,0],[0.025,0.29,0],[0.12,0.4,0.01],[0.25,0.44,0.025],[0.35,0.43,0.035]]), r=rig(e,c,5);
+    flex(e,sweepGeo(c,{n:40,m:28,rx:()=>0.115,ry:()=>0.052,cap0:false,roundEnd:true}),w,r); flex(e,sweepGeo(c,{n:40,m:24,u0:0.06,u1:0.985,rx:()=>0.066,ry:()=>0.022,shift:()=>0.038,cap0:false,roundEnd:true}),p,r);
+    r.J.forEach((j,k)=>{ if(!k) return; const f=k/4; move(g,j,"rz",{calm:[0,0.035*f,1.3,s-k*0.5],glad:[s*0.05*f,0.09*f,4.5,s-k*0.5],sleepy:[-s*(s<0?0.3:0.12)*f,0.015*f,0.7,s-k*0.5],resting:[-s*0.1*f,0.03*f,0.9,s-k*0.5]},["shake",s*0.3*f,1.2,2.5,k*0.04]); });
     move(g,e,"rz",{calm:[0,0.02,0.9,s],glad:[s*0.08,0.04,4.5,s],sleepy:[-s*0.24,0.01,0.7],resting:[-s*0.06,0.02,0.8,s]},["shake",s*0.2,0.9,2]);
     move(g,r.J[2],"rx",{calm:[0,0.3,s>0?0.9:1.3,s,"flick"],glad:[0,0.2,2,s,"flick"],sleepy:[0.1],resting:[0,0.2,0.7,s,"flick"]}); }); });
 def("head","straw","Straw hat",95,{colors:[["Rose",{a:0xF3DDA6,b:{a:0xF0628F,b:0xC63F70,k:0xF58BB0}}],["Navy",{a:0xF3DDA6,b:{a:0x3F4A80,b:0x2B2748,k:0x5A66A6}}],["Lilac",{a:0xF7EBCB,b:{a:0xB79CEB,b:0x8464C4,k:0xCDB9F4}}],["Black",{a:0xE9CF97,b:{a:0x3A3148,b:0x211B2C,k:0x51465F}}]]},(g,K,pill,c)=>{ const d=dome(g,-0.1,-0.12); const m=mat(c.a,{roughness:0.95}); const by=0.30;
@@ -173,7 +175,7 @@ def("head","witch","Witch hat",170,{colors:[["Plum",{a:0x5B3F8C,b:0xF0628F,k:0xF
   const bk=new T.Shape(), o=(s,w,h,k)=>{ s.moveTo(-w+k,-h); s.lineTo(w-k,-h); s.quadraticCurveTo(w,-h,w,-h+k); s.lineTo(w,h-k); s.quadraticCurveTo(w,h,w-k,h); s.lineTo(-w+k,h); s.quadraticCurveTo(-w,h,-w,h-k); s.lineTo(-w,-h+k); s.quadraticCurveTo(-w,-h,-w+k,-h); }; o(bk,0.07,0.06,0.016); const hole=new T.Path(); o(hole,0.042,0.033,0.008); bk.holes.push(hole);
   add(d,extr(bk,0.012,0.006,2,6),metal(c.k),[0,y+0.07,0.337],[-0.3,0,0]); });
 def("head","horns","Devil horns",190,{colors:[["Crimson",{a:0xC93A6E,b:0xF58BB0}],["Black",{a:0x3A3148,b:0x6B5D80}],["White",{a:0xFFF6F1,b:0xF9C6D6}],["Violet",{a:0x7A55C8,b:0xC9B3F2}]]},(g,K,pill,c)=>{ const d=dome(g,0,0); const m=mat(c.a,{roughness:0.35}), tip=mat(c.b,{roughness:0.35});
-  [-1,1].forEach(s=>{ const a=s*0.6; const h=node(d,[Math.sin(a)*0.45,Math.cos(a)*0.45,-0.1],[0,0,-a*0.9]); const cv=path([[0,-0.03,0],[s*0.045,0.07,0],[s*0.05,0.17,0],[-s*0.01,0.27,0]]); const rad=prof([0,0.1],[0.3,0.078],[0.7,0.042],[1,0.01]);
+  [-1,1].forEach(s=>{ const a=s*0.6; const h=node(d,[Math.sin(a)*0.43,Math.cos(a)*0.43,-0.16],[0,0,-a*0.9]); const cv=path([[0,-0.03,0],[s*0.045,0.07,0],[s*0.05,0.17,0],[-s*0.01,0.27,0]]); const rad=prof([0,0.1],[0.3,0.078],[0.7,0.042],[1,0.01]);
     add(h,sweepGeo(cv,{n:44,m:22,rx:rad,u1:0.72,cap0:false,cap1:false}),m); add(h,sweepGeo(cv,{n:44,m:22,rx:rad,u0:0.72,cap0:false}),tip);
     move(g,h,"s",{calm:[0,0.012,1.5,s],glad:[0.08,0.05,5,s],sleepy:[-0.08],resting:[-0.02,0.01,0.9]},["kick",0.28,0.7]); }); });
 def("head","tophat","Top hat",215,{colors:[["Midnight",{a:0x3A3050,b:0xF0628F}],["White",{a:0xFFFFFF,b:0x3A3148}],["Berry",{a:0xB5366B,b:0xFFE3A3}],["Lilac",{a:0xA58BDE,b:0xFFFFFF}]]},(g,K,pill,c)=>{ const d=dome(g,-0.2,0); const h=node(d,[0,0.43,0]); const m=mat(c.a,{roughness:0.5});
@@ -303,10 +305,11 @@ def("tail","cattail","Cat tail",50,{colors:furs},(g,K,pill,c)=>{ const piv=node(
   const cv=path([[0,0.02,0.06],[-0.16,-0.13,-0.06],[-0.42,-0.235,-0.06],[-0.72,-0.2,0.06],[-0.915,0.03,0.18],[-0.965,0.32,0.27],[-0.95,0.58,0.31],[-0.89,0.8,0.33]]), r=rig(piv,cv,9); const rad=()=>0.062;
   flex(piv,sweepGeo(cv,{n:72,m:20,rx:rad,u1:0.8,cap0:false,cap1:false}),a,r); flex(piv,sweepGeo(cv,{n:72,m:20,rx:rad,u0:0.8,cap0:false}),b,r); wag(g,r,1); });
 def("tail","deviltail","Devil tail",200,{colors:[["Crimson",{a:0xC93A6E}],["Black",{a:0x3A3148}],["Violet",{a:0x7A55C8}]]},(g,K,pill,c)=>{ const piv=node(g,[0,-0.62,-0.4]); const m=mat(c.a,{roughness:0.4});
-  const cv=path([[0,0.02,0.06],[-0.16,-0.13,-0.06],[-0.42,-0.235,-0.06],[-0.71,-0.16,0.06],[-0.9,0.06,0.18],[-0.92,0.32,0.27],[-0.85,0.52,0.31],[-0.89,0.8,0.33]]), r=rig(piv,cv,9);
-  /* the spade is the end of the tail itself: it narrows, spreads into two lobes and closes in a point */
-  const wide=prof([0,0.036],[0.5,0.03],[0.795,0.024],[0.835,0.058],[0.868,0.108],[0.9,0.104],[0.94,0.066],[0.975,0.028],[1,0.006]), thick=prof([0,0.036],[0.5,0.03],[0.795,0.024],[0.87,0.036],[0.94,0.026],[1,0.006]);
-  flex(piv,sweepGeo(cv,{n:130,m:20,rx:wide,ry:thick,cap0:false}),m,r); wag(g,r,1.1); });
+  const cv=path([[0,0.02,0.06],[-0.16,-0.13,-0.06],[-0.42,-0.235,-0.06],[-0.71,-0.17,0.06],[-0.9,0.05,0.18],[-0.93,0.3,0.27],[-0.88,0.52,0.31]]), r=rig(piv,cv,9);
+  flex(piv,sweepGeo(cv,{n:80,m:16,rx:prof([0,0.032],[0.9,0.028],[1,0.02]),cap0:false}),m,r);
+  /* the spade sits on the tail's end and points where the tail points; the tube runs up inside it */
+  const sp=new T.Shape(); sp.moveTo(0,0.2); sp.lineTo(0.105,-0.03); sp.lineTo(0,0.028); sp.lineTo(-0.105,-0.03); sp.lineTo(0,0.2); const tn=onTip(r,node(piv)), t1=cv.getTangentAt(1); tn.quaternion.setFromUnitVectors(V(0,1,0),t1); add(tn,extr(sp,0.034,0.006,2),m,[0,-0.045,0]);
+  wag(g,r,1.1); });
 
 /* --- floating --- */
 /* music notes as solid shapes */

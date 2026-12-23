@@ -87,6 +87,15 @@ struct WardrobeTests {
         #expect(outfit.pieces == ["witch"])
     }
 
+    /// Pairs people will want that a change of shape can quietly break.
+    @Test(arguments: [["catears", "headphones", "ribbon"], ["bunny", "headphones"], ["horns", "headphones"], ["witch", "cape", "cattail"]])
+    func `These go together`(pieces: [String]) {
+        var outfit = Outfit(pieces: [])
+        for piece in pieces {
+            #expect(outfit.putOn(piece).isEmpty)
+        }
+    }
+
     @Test
     func `A surprise never puts two pieces through each other`() {
         var generator = SystemRandomNumberGenerator()

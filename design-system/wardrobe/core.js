@@ -48,7 +48,7 @@ function smoothAttr(geo){ if(SN.has(geo)) return SN.get(geo); const p=geo.attrib
   const out=new Float32Array(p.count*3); for(let i=0;i<p.count;i++){ const a=acc.get(key(i)); const l=Math.hypot(a[0],a[1],a[2])||1; out[i*3]=a[0]/l; out[i*3+1]=a[1]/l; out[i*3+2]=a[2]/l; }
   const at=new T.BufferAttribute(out,3); SN.set(geo,at); return at; }
 function weld(geo){ geo.computeVertexNormals(); SN.delete(geo); const s=smoothAttr(geo); geo.setAttribute("normal", new T.BufferAttribute(s.array.slice(),3)); geo.userData.welded=true; return geo; }
-/* a soft tube along a curve: rx across, ry toward the viewer, e squares the section off (1 = oval), rounded ends */
+/* a soft tube along a curve: rx across, ry toward the viewer, e squares the section off (1 = oval), rounded ends (roundEnd: as round as it is wide, for flat things) */
 function sweepGeo(curve, o){ const n=o.n||36, m=o.m||20, u0=o.u0||0, u1=o.u1===undefined?1:o.u1, e=o.e||1, rx=o.rx, ry=o.ry||o.rx, F=o.F||V(0,0,1), sh=o.shift||(()=>0);
   const fr=[]; let N=null, prev=null; const N0=n; // frames run over the whole curve, so bands of one curve line up
   const at=u=>{ const x=clamp(u,0,1)*N0, i=Math.min(N0-1,Math.floor(x)), f=x-i, a=fr[i], b=fr[i+1]; return {p:curve.getPointAt(clamp(u,0,1)), t:curve.getTangentAt(clamp(u,0,1)), N:a.N.clone().lerp(b.N,f).normalize()}; };
@@ -58,7 +58,7 @@ function sweepGeo(curve, o){ const n=o.n||36, m=o.m||20, u0=o.u0||0, u1=o.u1===u
   if(o.cap0!==false) for(let i=0;i<5;i++){ const a=(1-i/5)*PI/2; rings.push([u0,Math.cos(a),-Math.sin(a)*capR]); }
   for(let i=0;i<=k;i++) rings.push([u0+(u1-u0)*i/k,1,0]);
   if(o.cap1!==false) for(let i=1;i<=5;i++){ const a=i/5*PI/2; rings.push([u1,Math.cos(a),Math.sin(a)*capR]); }
-  const pos=[], us=[], idx=[]; rings.forEach(([u,s,d])=>{ const f=at(u), X=f.t.clone().cross(f.N), a=rx(u), b=ry(u), c=f.p.clone().addScaledVector(f.t,d*Math.min(a,b)).addScaledVector(f.N,sh(u));
+  const pos=[], us=[], idx=[]; rings.forEach(([u,s,d])=>{ const f=at(u), X=f.t.clone().cross(f.N), a=rx(u), b=ry(u), c=f.p.clone().addScaledVector(f.t,d*(o.roundEnd?a:Math.min(a,b))).addScaledVector(f.N,sh(u));
     for(let j=0;j<=m;j++){ const th=j/m*TAU, cs=Math.cos(th), sn=Math.sin(th); const w=o.wob?1+o.wob(u,th):1; const px=Math.sign(cs)*Math.pow(Math.abs(cs),e)*a*s*w, py=Math.sign(sn)*Math.pow(Math.abs(sn),e)*b*s*w;
       pos.push(c.x+X.x*px+f.N.x*py, c.y+X.y*px+f.N.y*py, c.z+X.z*px+f.N.z*py); us.push(u); } });
   for(let i=0;i<rings.length-1;i++) for(let j=0;j<m;j++){ const a=i*(m+1)+j, b=a+1, c=a+m+1, d=c+1; idx.push(a,c,b, b,c,d); }
@@ -79,6 +79,13 @@ function sheetGeo(fn, nu, nv, th, o){ o=o||{}; const P=[], N=[]; const e=1e-3; c
   wall(row(0),row(1)); wall(row(nv),row(nv-1)); if(!o.loop){ wall(col(0),col(1)); wall(col(nu),col(nu-1)); }
   const a=mk(top,ti,tu), b=mk(bot,bi,us); if(o.loop){ a.computeVertexNormals(); b.computeVertexNormals(); seam(a,nu,W); seam(b,nu,W); } else { a.computeVertexNormals(); b.computeVertexNormals(); } return {top:a, bottom:b}; }
 function seam(g,nu,W){ const n=g.attributes.normal; for(let j=0;j<W;j++){ const a=j, b=nu*W+j; const x=n.getX(a)+n.getX(b), y=n.getY(a)+n.getY(b), z=n.getZ(a)+n.getZ(b), l=Math.hypot(x,y,z)||1; n.setXYZ(a,x/l,y/l,z/l); n.setXYZ(b,x/l,y/l,z/l); } }
+/* cut every edge longer than most in half until none is: a flat cut-out needs points inside it before it can bend */
+function finer(geo, most){ const g=geo.index?geo.toNonIndexed():geo; const P=g.attributes.position.array, N=g.attributes.normal.array; let T3=[]; for(let i=0;i<P.length;i+=9) T3.push([0,3,6].map(k=>[P[i+k],P[i+k+1],P[i+k+2],N[i+k],N[i+k+1],N[i+k+2]]));
+  const mid=(a,b)=>a.map((v,i)=>(v+b[i])/2), long=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>most;
+  for(let pass=0;pass<8;pass++){ const out=[]; let cut=false; for(const [a,b,c] of T3){ const e=[long(a,b),long(b,c),long(c,a)], n=e.filter(Boolean).length; if(!n){ out.push([a,b,c]); continue; } cut=true; const ab=mid(a,b), bc=mid(b,c), ca=mid(c,a);
+      if(n===3) out.push([a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]); else if(n===1){ if(e[0]) out.push([a,ab,c],[ab,b,c]); else if(e[1]) out.push([a,b,bc],[a,bc,c]); else out.push([a,b,ca],[ca,b,c]); }
+      else if(!e[0]) out.push([a,b,bc],[a,bc,ca],[ca,bc,c]); else if(!e[1]) out.push([b,c,ca],[b,ca,ab],[ab,ca,a]); else out.push([c,a,ab],[c,ab,bc],[bc,ab,b]); } T3=out; if(!cut) break; }
+  const o=new T.BufferGeometry(); o.setAttribute("position",new T.Float32BufferAttribute(T3.flatMap(t=>t.flatMap(v=>v.slice(0,3))),3)); o.setAttribute("normal",new T.Float32BufferAttribute(T3.flatMap(t=>t.flatMap(v=>v.slice(3))),3)); return o; }
 /* a profile spun round, with [radius,height] points smoothed into one line */
 function turned(pts, seg, o){ o=o||{}; const c=new T.CatmullRomCurve3(pts.map(p=>V(p[0],p[1],0)),false,"centripetal"); const q=o.sharp?pts.map(p=>V(p[0],p[1],0)):c.getSpacedPoints(o.n||36);
   return new T.LatheGeometry(q.map(p=>new T.Vector2(Math.max(0.0001,p.x),p.y)), seg||56); }
