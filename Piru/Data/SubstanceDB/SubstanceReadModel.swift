@@ -382,10 +382,13 @@ struct SubstanceReadModel {
     func substance(id: Int64, editorialColumns ec: Set<String>) -> Substance? {
         // Include each curated editorial column only when the opened DB actually
         // has it — a fixture database may lack some of them.
-        let editorialColumns = ["popular_aliases", "misconceptions", "combinations", "water_heat", "default_route"]
-            .filter { ec.contains($0) }
-            .map { ", \($0)" }
-            .joined()
+        let editorialColumns = [
+            "popular_aliases", "misconceptions", "combinations", "water_heat", "default_route",
+            "is_approved_medicine", "medical_category", "atc_primary", "who_essential",
+        ]
+        .filter { ec.contains($0) }
+        .map { ", \($0)" }
+        .joined()
 
         do {
             return try db.read { db -> Substance? in
@@ -427,6 +430,12 @@ struct SubstanceReadModel {
                 let misconceptions = ec.contains("misconceptions") ? Self.decodeJSONBlob([MythBust].self, coreRow["misconceptions"]) ?? [] : []
                 let combinations = ec.contains("combinations") ? Self.decodeJSONBlob([Combination].self, coreRow["combinations"]) ?? [] : []
                 let waterHeat = ec.contains("water_heat") ? Self.decodeJSONBlob(WaterHeatGuidance.self, coreRow["water_heat"]) : nil
+                let isApprovedMedicine = ec.contains("is_approved_medicine") ? (coreRow["is_approved_medicine"] as Int64? ?? 0) != 0 : false
+                let medicalCategory: String? = ec.contains("medical_category") ? coreRow["medical_category"] : nil
+                let atcPrimary: String? = ec.contains("atc_primary") ? coreRow["atc_primary"] : nil
+                let whoEssential = ec.contains("who_essential") ? (coreRow["who_essential"] as Int64? ?? 0) != 0 : false
+                let atcCodes = try Self.atcCodes(db: db, substanceID: id)
+                let regulatoryByCountry = try Self.regulatoryEntries(db: db, substanceID: id)
                 let physicochemical = Physicochemical(
                     logP: coreRow["logp"] as Double?,
                     tpsa: coreRow["tpsa"] as Double?,
@@ -506,6 +515,12 @@ struct SubstanceReadModel {
                     misconceptions: misconceptions,
                     combinations: combinations,
                     waterHeat: waterHeat,
+                    isApprovedMedicine: isApprovedMedicine,
+                    medicalCategory: medicalCategory,
+                    atcPrimary: atcPrimary,
+                    whoEssential: whoEssential,
+                    atcCodes: atcCodes,
+                    regulatoryByCountry: regulatoryByCountry,
                 )
             }
         } catch {
@@ -1238,6 +1253,30 @@ struct SubstanceReadModel {
                         curatedDefaultRouteByID[row["id"]] = row["default_route"]
                     }
                 }
+                var isApprovedMedicineByID: [Int64: Bool] = [:]
+                if substanceColumns.contains("is_approved_medicine") {
+                    for row in try Row.fetchAll(db, sql: "SELECT id FROM substances WHERE is_approved_medicine = 1") {
+                        isApprovedMedicineByID[row["id"]] = true
+                    }
+                }
+                var medicalCategoryByID: [Int64: String] = [:]
+                if substanceColumns.contains("medical_category") {
+                    for row in try Row.fetchAll(db, sql: "SELECT id, medical_category FROM substances WHERE medical_category IS NOT NULL") {
+                        medicalCategoryByID[row["id"]] = row["medical_category"]
+                    }
+                }
+                var atcPrimaryByID: [Int64: String] = [:]
+                if substanceColumns.contains("atc_primary") {
+                    for row in try Row.fetchAll(db, sql: "SELECT id, atc_primary FROM substances WHERE atc_primary IS NOT NULL") {
+                        atcPrimaryByID[row["id"]] = row["atc_primary"]
+                    }
+                }
+                var whoEssentialByID: [Int64: Bool] = [:]
+                if substanceColumns.contains("who_essential") {
+                    for row in try Row.fetchAll(db, sql: "SELECT id FROM substances WHERE who_essential = 1") {
+                        whoEssentialByID[row["id"]] = true
+                    }
+                }
                 let curatedBrandsByID = try Self.curatedBrands(db)
 
                 // Category — priority-resolved, with the non-informative "Other"
@@ -1391,6 +1430,10 @@ struct SubstanceReadModel {
                         iupacName: iupacNameByID[sid],
                         popularAliases: popularAliasesByID[sid] ?? [],
                         curatedBrands: curatedBrandsByID[sid] ?? [],
+                        isApprovedMedicine: isApprovedMedicineByID[sid] ?? false,
+                        medicalCategory: medicalCategoryByID[sid],
+                        atcPrimary: atcPrimaryByID[sid],
+                        whoEssential: whoEssentialByID[sid] ?? false,
                     )
                 }
             }

@@ -276,7 +276,15 @@ struct DockMiddleContent: View {
     }
 
     private var filteredCombinations: [CustomSubstanceEntry] {
-        matchingCustomEntries.filter(\.isCombination)
+        var results = matchingCustomEntries.filter(\.isCombination)
+        guard !searchText.isEmpty else { return results }
+        var seen = Set(results.map { $0.name.lowercased() })
+        for bundled in SubstanceStore.shared.searchCombinationProducts(searchText, limit: 3) {
+            guard let entry = bundled.asCustomSubstanceEntry(),
+                  seen.insert(entry.name.lowercased()).inserted else { continue }
+            results.append(entry)
+        }
+        return results
     }
 
     private var filteredCustomSubstances: [Substance] {
