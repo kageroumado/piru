@@ -18,11 +18,9 @@ import Testing
 ///    annotated with the **action-aware class** it now routes to (so off-mechanism engagements that
 ///    drop out — a 5-HT2A antagonist, an α7 antagonist — are visible as `unknown`).
 ///
-/// Opt-in: set `PIRU_AUDIT_EXPORT=1` (`TEST_RUNNER_PIRU_AUDIT_EXPORT=1` under xcodebuild). Run:
+/// Opt-in, on the simulator (``AuditExportFolder`` says why):
 /// ```
-/// TEST_RUNNER_PIRU_AUDIT_EXPORT=1 xcodebuild test -scheme Piru \
-///   -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.0' \
-///   -only-testing:PiruTests/ToleranceAuditExportTests
+/// TEST_RUNNER_PIRU_AUDIT_EXPORT=1 pipeline/xc.py test --ios -only ToleranceAuditExportTests
 /// ```
 @Suite("Tolerance audit export")
 struct ToleranceAuditExportTests {

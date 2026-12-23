@@ -1,7 +1,8 @@
 import Foundation
 
 /// Where the audit exports write their Markdown: `<repo>/Audits/` when an export was asked for
-/// (`PIRU_AUDIT_EXPORT` or `PIRU_AUDIT_EXPORT_ALL`), else a temporary folder.
+/// (`PIRU_AUDIT_EXPORT` or `PIRU_AUDIT_EXPORT_ALL`), else a temporary folder. Export from the
+/// simulator: the Mac test host is sandboxed and cannot write to the checkout.
 enum AuditExportFolder {
     /// `pipeline/xc.py` compiles a mirror of the checkout, so `#filePath` names the mirror; the
     /// script passes the checkout in `PIRU_REPO_ROOT`.

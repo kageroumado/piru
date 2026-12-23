@@ -76,6 +76,8 @@ MIRRORED = [
     "data/curated",
 ]
 DATABASE = "Piru/Data/piru-substances.sqlite"
+# Written by Xcode into the mirror; deleting it makes every build resolve the packages again.
+PACKAGE_PINS = "Piru.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 
 BUNDLE_ID = "glass.kagerou.piru.dev"
 HOST_COUNT = int(os.environ.get("PIRU_TEST_HOSTS") or max(1, min(5, (os.cpu_count() or 2) // 2)))
@@ -197,7 +199,7 @@ def sync() -> int:
             target.symlink_to(os.readlink(source))
         else:
             shutil.copyfile(source, target)
-    keep = set(files)
+    keep = {*files, PACKAGE_PINS}
     for top in MIRRORED:
         for folder, _, names in os.walk(MIRROR / top, topdown=False):
             for name in names:
