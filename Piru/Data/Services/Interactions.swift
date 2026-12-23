@@ -593,7 +593,7 @@ enum InteractionChecker {
                 if outcome.suppressed {
                     suppressedPairs.insert(key)
                     byPair.removeValue(forKey: key)
-                    byPair.removeValue(forKey: "pk:" + key)
+                    byPair.removeValue(forKey: pkSlot(key))
                     continue
                 }
                 if let ov = outcome.overrideFinding {
@@ -706,7 +706,7 @@ enum InteractionChecker {
                         explicitMechanism: pk.mechanism,
                     )
                     if hasClassRule {
-                        byPair["pk:" + key] = pkResult
+                        byPair[pkSlot(key)] = pkResult
                     } else {
                         merge(pkResult, into: &byPair)
                     }
@@ -762,7 +762,7 @@ enum InteractionChecker {
             for substance in substances {
                 for result in check(substance, against: activeEntries, policy: policy, at: time) {
                     let key = result.ruleKey.hasPrefix("pk:")
-                        ? "pk:" + pairKey(result.substanceA, result.substanceB)
+                        ? pkSlot(pairKey(result.substanceA, result.substanceB))
                         : result.ruleKey.hasPrefix("enzyme:")
                         ? "enzyme:" + pairKey(result.substanceA, result.substanceB)
                         : pairKey(result.substanceA, result.substanceB)
@@ -812,7 +812,7 @@ enum InteractionChecker {
                     if outcome.suppressed {
                         suppressedPairs.insert(key)
                         byPair.removeValue(forKey: key)
-                        byPair.removeValue(forKey: "pk:" + key)
+                        byPair.removeValue(forKey: pkSlot(key))
                         continue
                     }
                     if let ov = outcome.overrideFinding {
@@ -862,7 +862,7 @@ enum InteractionChecker {
                         explicitMechanism: pk.mechanism,
                     )
                     if hasClassRule {
-                        byPair["pk:" + key] = pkResult
+                        byPair[pkSlot(key)] = pkResult
                     } else {
                         merge(pkResult, into: &byPair)
                     }
@@ -914,6 +914,11 @@ enum InteractionChecker {
 
     private static func pairKey(_ a: String, _ b: String) -> String {
         [a.lowercased(), b.lowercased()].sorted().joined(separator: "|")
+    }
+
+    /// Where a pair's pharmacokinetic finding is kept beside its class rule.
+    private static func pkSlot(_ pairKey: String) -> String {
+        "pk:\(pairKey)"
     }
 
     // MARK: - Pharmacokinetic Interactions

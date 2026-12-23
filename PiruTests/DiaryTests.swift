@@ -2,7 +2,6 @@ import Foundation
 import PDFKit
 import SwiftData
 import Testing
-import UIKit
 @testable import Piru
 
 /// The Diary's rules: a page a day, the same for every answer, nothing for a dose.
@@ -191,12 +190,14 @@ struct DiaryTests {
         #expect(bare.contains("Afternoons"))
     }
 
-    @Test
-    func `Every icon in the picker has a picture`() {
-        for icon in PiruAppIcon.allCases {
-            #expect(UIImage(named: icon.previewName) != nil, "\(icon)")
+    #if os(iOS)
+        @Test
+        func `Every icon in the picker has a picture`() {
+            for icon in PiruAppIcon.allCases {
+                #expect(PlatformImage(named: icon.previewName) != nil, "\(icon)")
+            }
         }
-    }
+    #endif
 
     @Test
     func `Piru in the Journal toolbar defaults to off`() {
