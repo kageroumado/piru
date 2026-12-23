@@ -119,13 +119,22 @@ struct ToolsView: View {
     ]
 
     var body: some View {
+        let tabs = TabLayoutStore.shared.layout.tabs
         ScrollView {
             VStack(spacing: 14) {
+                if !tabs.contains(.library) {
+                    LibraryToolCard()
+                }
                 MyMedsToolCard()
                     .rebuildsEachJournalDay()
                 InventorySummaryCard()
                 InteractionsSummaryCard()
                 SkinsToolCard()
+                #if !os(Android)
+                    if !tabs.contains(.pinned(.diary)) {
+                        DiaryToolCard()
+                    }
+                #endif
                 DataBackupToolCard()
                 EducationCard()
 

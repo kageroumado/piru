@@ -67,7 +67,7 @@
             }),
             Flow(name: "library-search", steps: [
                 Step("type-fast") { driver in
-                    driver.tab(.library)
+                    driver.tab(.tools)
                     await driver.wait(0.6)
                     driver.tab(.search)
                     await driver.wait(0.8)
@@ -97,17 +97,17 @@
             Flow(name: "substance-pages", steps: ["MDMA", "Ketamine", "Methylphenidate", "Caffeine", "Alprazolam"].flatMap { name in
                 [
                     Step("page-\(name.lowercased())") { driver in
-                        driver.push(.substance(name: name), in: .library)
+                        driver.push(.substance(name: name), in: .tools)
                         await driver.wait(1.2)
                         return await driver.scrollEndToEnd(budget: 4)
                     },
                     Step("pharmacology-\(name.lowercased())") { driver in
-                        driver.push(.substanceData(name: name, section: .pharmacology), in: .library)
+                        driver.push(.substanceData(name: name, section: .pharmacology), in: .tools)
                         await driver.wait(1.2)
                         return nil
                     },
                     Step("sources-\(name.lowercased())") { driver in
-                        driver.push(.substance(name: name), in: .library)
+                        driver.push(.substance(name: name), in: .tools)
                         await driver.wait(0.5)
                         driver.present(.doseSources(substance: name, route: .oral))
                         await driver.wait(1.2)
@@ -157,7 +157,7 @@
             ]),
             Flow(name: "tab-storm", steps: [
                 Step("switch-60") { driver in
-                    let tabs: [TabID] = [.journal, .library, .tools, .insights, .search]
+                    let tabs: [TabID] = TabLayout.default.visible
                     for index in 0 ..< 60 {
                         driver.tab(tabs[index % tabs.count])
                         await driver.wait(0.05)

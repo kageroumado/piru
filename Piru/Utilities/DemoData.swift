@@ -146,7 +146,9 @@ import SwiftData
             wipeUserData(context: context)
 
             switch persona {
-            case .week: seedWeek(context: context, now: DebugClock.now)
+            case .week:
+                seedWeek(context: context, now: DebugClock.now)
+                seedDiary(context: context)
             case .dailyMeds: seedMedsPersona(context: context, sporadic: false)
             case .sporadicMeds: seedMedsPersona(context: context, sporadic: true)
             case .rareOpener: seedRareOpener(context: context)
@@ -202,6 +204,36 @@ import SwiftData
             try? context.delete(model: CustomSubstanceRecord.self)
             try? context.delete(model: CustomDrinkPreset.self)
             try? context.delete(model: LabMeasurement.self)
+            try? context.delete(model: DiaryPage.self)
+            try? context.delete(model: Appointment.self)
+        }
+
+        // MARK: - Diary
+
+        /// Five weeks of pages with a gap here and there. The last two weeks have
+        /// steadier afternoons than the ones before, so "What Changed?" has
+        /// something to show, and there is an appointment on either side of today.
+        @MainActor
+        static func seedDiary(context: ModelContext, days: Int = 35) {
+            var rng = SeededRNG(seed: 20_261_223)
+            let keys = Diary.recentKeys(days)
+            let notes = ["Starting tasks felt easier today.", "Took a longer break after lunch.", "Slept badly, everything was slow.", "Good long walk."]
+            for (index, key) in keys.enumerated() where Double.random(in: 0 ... 1, using: &rng) > 0.17 || index >= keys.count - 3 {
+                let page = DiaryPage(dayKey: key, writtenAt: (Diary.day(for: key) ?? .now).addingTimeInterval(20 * 3_600))
+                let lift = index >= keys.count - 14 ? 1 : 0
+                page.focus = min(5, Int.random(in: 2 ... 4, using: &rng) + lift)
+                page.energy = Int.random(in: 2 ... 4, using: &rng)
+                page.mood = min(5, Int.random(in: 3 ... 5, using: &rng))
+                page.routineReviewed = true
+                if index.isMultiple(of: 5) { page.note = notes[index / 5 % notes.count] }
+                context.insert(page)
+            }
+            let calendar = Calendar.current
+            context.insert(Appointment(date: calendar.date(byAdding: .day, value: -14, to: .now) ?? .now, who: "Dr. Example"))
+            context.insert(Appointment(
+                date: calendar.date(byAdding: .day, value: 9, to: .now) ?? .now, who: "Dr. Example",
+                questions: ["Afternoons are still harder. What else should we track?", "Can the renewal be sent to the pharmacy?"],
+            ))
         }
 
         // MARK: - Transfem HRT (injectable ester fixture)

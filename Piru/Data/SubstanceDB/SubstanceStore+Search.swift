@@ -82,6 +82,7 @@ extension SubstanceStore {
             query, nameIndex: nameIndex, aliasIndex: aliasIndex,
             aliasDisplayIndex: aliasDisplayIndex,
             idToSubstance: batchByIDIndex(), limit: limit, personal: personal,
+            exactMatchOnlyAliases: aliasSearchMetadata().exactMatchOnlyKeys,
         )
     }
 
@@ -96,11 +97,12 @@ extension SubstanceStore {
         let aliases = aliasIndex
         let aliasDisplay = aliasDisplayIndex
         let byID = batchByIDIndex()
+        let exactOnly = aliasSearchMetadata().exactMatchOnlyKeys
         return await Task.detached(priority: .userInitiated) {
             Self.rankedSearch(
                 query, nameIndex: names, aliasIndex: aliases,
                 aliasDisplayIndex: aliasDisplay, idToSubstance: byID, limit: limit,
-                personal: personal,
+                personal: personal, exactMatchOnlyAliases: exactOnly,
             )
         }.value
     }
@@ -121,6 +123,7 @@ extension SubstanceStore {
         idToSubstance catalogSubstances: [Int64: Substance],
         limit: Int,
         personal: PersonalSearchKeys = .empty,
+        exactMatchOnlyAliases: Set<String> = [],
     ) -> [SubstanceMatch] {
         let q = searchKey(query)
         guard !q.isEmpty else { return [] }
@@ -188,15 +191,16 @@ extension SubstanceStore {
         }
         // Collect every alias-prefix candidate first, then claim by (length,
         // lexicographic), so both the ranking and the displayed alias are
-        // deterministic and the shortest alias wins.
-        for (key, id) in aliasIndex where !seen.contains(id) && startsWithQuery(key) {
+        // deterministic and the shortest alias wins. Short ambiguous aliases
+        // flagged `exact_match_only` match only in the exact tier above.
+        for (key, id) in aliasIndex where !seen.contains(id) && !exactMatchOnlyAliases.contains(key) && startsWithQuery(key) {
             noteAlias(key, id)
         }
         for (id, _) in aliasHits.sorted(by: { ($0.value.count, $0.value) < ($1.value.count, $1.value) })
             where !seen.contains(id) {
             prefixIDs.append(id); seen.insert(id)
         }
-        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && containsQuery($0.key) }
+        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && !exactMatchOnlyAliases.contains($0.key) && containsQuery($0.key) }
             .map { (key: $0.key, id: $0.value) }
         for hit in aliasContains.sorted(by: byKey) where seen.insert(hit.id).inserted {
             containsIDs.append(hit.id)

@@ -97,6 +97,11 @@ struct PushRouteView: View {
                 )
             }
 
+        case .library:
+            LibraryBrowseView()
+                .navigationTitle("Library")
+                .inlineNavigationTitle()
+
         case let .libraryCategory(category):
             SubstanceCategoryListView(title: category.browseTitle, category: category)
 
@@ -126,6 +131,24 @@ struct PushRouteView: View {
         case .dataStorage:
             DataStorageView()
                 .ownRecordsOnly()
+
+        case .wardrobe:
+            WardrobeView()
+
+        case .diary:
+            DiaryView()
+                .ownRecordsOnly()
+
+        case .diaryReview:
+            DiaryReviewView()
+                .ownRecordsOnly()
+
+        case .appointment:
+            AppointmentView()
+                .ownRecordsOnly()
+
+        case .focus:
+            FocusView()
 
         case let .drugClass(slug):
             DrugClassDetailView(slug: slug)

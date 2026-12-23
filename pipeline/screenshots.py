@@ -544,6 +544,9 @@ def parse_args() -> argparse.Namespace:
         help="screens captured per skin (default: the tour's subset)",
     )
     parser.add_argument("--persona", default="week", help="-piruPersona fixture to seed")
+    parser.add_argument(
+        "--app-args", default="", help="more launch arguments, e.g. '-piruClub visitor'"
+    )
     parser.add_argument("--out", default=str(REPO / "Store/shots"), help="output directory")
     parser.add_argument(
         "--device", default=DEVICE_NAME, help="simulator to create/boot for the pass"
@@ -676,6 +679,7 @@ def main() -> None:
                 "-piruPersona", args.persona,
                 "-piruNow", args.clock,
                 "-piruOwnEverything",
+                *args.app_args.split(),
                 "-hasCompletedOnboarding", "YES",
                 "-install.firstBuild", "999999",
                 "-AppNavigator.selectedTab", "journal",

@@ -1,0 +1,252 @@
+import Foundation
+import GRDB
+import os
+
+/// Memoized Schema v7 catalog caches owned by ``SubstanceStore`` under a single
+/// `@ObservationIgnored` reference so `SubstanceStore.swift` stays compact and
+/// nonisolated readers (such as ``InteractionChecker``) can read mechanistic DDI
+/// tables safely across threads.
+final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
+    private struct State {
+        var combinationProducts: [BundledCombinationProduct]?
+        var combinationLookup: [String: BundledCombinationProduct]?
+        var mechanisticDDI: MechanisticDDITables?
+        var commonMedicationsByCountry: [String: [CountryCommonMedication]]?
+        var aliasMetadata: AliasSearchMetadata?
+    }
+
+    private let lock = OSAllocatedUnfairLock(initialState: State())
+
+    func combinationProducts(loader: () -> [BundledCombinationProduct]) -> [BundledCombinationProduct] {
+        if let cached = lock.withLock({ $0.combinationProducts }) { return cached }
+        let loaded = loader()
+        lock.withLock { state in
+            state.combinationProducts = loaded
+            var lookup: [String: BundledCombinationProduct] = [:]
+            for product in loaded {
+                let keys = [
+                    product.canonicalName,
+                    product.displayName,
+                    product.slug,
+                    product.brandFamily,
+                ].compactMap(\.self)
+                for raw in keys {
+                    let norm = SubstanceStore.searchKey(raw)
+                    if !norm.isEmpty, lookup[norm] == nil {
+                        lookup[norm] = product
+                    }
+                }
+                for alias in product.aliases {
+                    let norm = SubstanceStore.searchKey(alias.alias)
+                    if !norm.isEmpty, lookup[norm] == nil {
+                        lookup[norm] = product
+                    }
+                    if !alias.normalized.isEmpty, lookup[alias.normalized] == nil {
+                        lookup[alias.normalized] = product
+                    }
+                }
+            }
+            state.combinationLookup = lookup
+        }
+        return loaded
+    }
+
+    func combinationProduct(
+        normalizedKey: String,
+        loader: () -> [BundledCombinationProduct],
+    ) -> BundledCombinationProduct? {
+        if let lookup = lock.withLock({ $0.combinationLookup }) {
+            return lookup[normalizedKey]
+        }
+        _ = combinationProducts(loader: loader)
+        return lock.withLock { $0.combinationLookup?[normalizedKey] }
+    }
+
+    func mechanisticDDI(loader: () -> MechanisticDDITables) -> MechanisticDDITables {
+        if let cached = lock.withLock({ $0.mechanisticDDI }) { return cached }
+        let loaded = loader()
+        lock.withLock { $0.mechanisticDDI = loaded }
+        return loaded
+    }
+
+    func commonMedicationsByCountry(
+        loader: () -> [String: [CountryCommonMedication]],
+    ) -> [String: [CountryCommonMedication]] {
+        if let cached = lock.withLock({ $0.commonMedicationsByCountry }) { return cached }
+        let loaded = loader()
+        lock.withLock { $0.commonMedicationsByCountry = loaded }
+        return loaded
+    }
+
+    func aliasMetadata(loader: () -> AliasSearchMetadata) -> AliasSearchMetadata {
+        if let cached = lock.withLock({ $0.aliasMetadata }) { return cached }
+        let loaded = loader()
+        lock.withLock { $0.aliasMetadata = loaded }
+        return loaded
+    }
+
+    func reset() {
+        lock.withLock { $0 = State() }
+    }
+}
+
+extension SubstanceStore {
+    /// All bundled multi-ingredient combination products from `combination_products`.
+    func combinationProducts() -> [BundledCombinationProduct] {
+        v7Cache.combinationProducts {
+            SubstanceReadModel.loadCombinationProducts(db: substancesDB)
+        }
+    }
+
+    /// Resolve a bundled combination product by display name, canonical name,
+    /// slug, brand family, or brand/localized alias (case- and punctuation-insensitive).
+    func combinationProduct(named name: String) -> BundledCombinationProduct? {
+        let key = Self.searchKey(name)
+        guard !key.isEmpty else { return nil }
+        return v7Cache.combinationProduct(normalizedKey: key) {
+            SubstanceReadModel.loadCombinationProducts(db: substancesDB)
+        }
+    }
+
+    /// Search bundled combination products by name, brand family, or localized alias.
+    /// Tiers run exact → prefix → contains, honoring `exact_match_only` on aliases
+    /// and preferring fixed-strength quantified products and country-relevant brands.
+    func searchCombinationProducts(
+        _ query: String,
+        countryCode: String? = Locale.current.region?.identifier,
+        limit: Int = 6,
+    ) -> [BundledCombinationProduct] {
+        let q = Self.searchKey(query)
+        guard !q.isEmpty, limit > 0 else { return [] }
+        let region = countryCode?.uppercased()
+        let kanaAlts = KanaQuery.alternatives(for: q)
+        let products = combinationProducts()
+
+        func matchesExact(_ key: String) -> Bool {
+            key == q || kanaAlts.contains(key)
+        }
+
+        func matchesPrefix(_ key: String) -> Bool {
+            key.hasPrefix(q) || kanaAlts.contains(where: key.hasPrefix)
+        }
+
+        func matchesContains(_ key: String) -> Bool {
+            key.contains(q) || kanaAlts.contains(where: { key.contains($0) })
+        }
+
+        var scored: [(tier: Int, countryHit: Bool, quantified: Bool, popularity: Double, product: BundledCombinationProduct)] = []
+        for product in products {
+            var bestTier = Int.max
+            var regionMatch = region.map { product.countryCodes.contains($0) } ?? false
+
+            let primaryKeys = [product.displayName, product.canonicalName, product.brandFamily]
+                .compactMap(\.self)
+                .map(Self.searchKey)
+                .filter { !$0.isEmpty }
+            for key in primaryKeys {
+                if matchesExact(key) {
+                    bestTier = min(bestTier, 0)
+                } else if matchesPrefix(key) {
+                    bestTier = min(bestTier, 1)
+                } else if matchesContains(key) {
+                    bestTier = min(bestTier, 2)
+                }
+            }
+
+            for alias in product.aliases {
+                let norm = Self.searchKey(alias.alias)
+                let candidates = norm == alias.normalized ? [norm] : [norm, alias.normalized]
+                for key in candidates where !key.isEmpty {
+                    if matchesExact(key) {
+                        bestTier = min(bestTier, 0)
+                        if let region, alias.countryCodes.contains(region) { regionMatch = true }
+                    } else if !alias.exactMatchOnly {
+                        if matchesPrefix(key) {
+                            bestTier = min(bestTier, 1)
+                            if let region, alias.countryCodes.contains(region) { regionMatch = true }
+                        } else if matchesContains(key) {
+                            bestTier = min(bestTier, 2)
+                            if let region, alias.countryCodes.contains(region) { regionMatch = true }
+                        }
+                    }
+                }
+            }
+
+            guard bestTier < Int.max else { continue }
+            scored.append((bestTier, regionMatch, product.isQuantified, product.popularity, product))
+        }
+
+        scored.sort { a, b in
+            if a.tier != b.tier { return a.tier < b.tier }
+            if a.quantified != b.quantified { return a.quantified }
+            if a.countryHit != b.countryHit { return a.countryHit }
+            if a.popularity != b.popularity { return a.popularity > b.popularity }
+            return a.product.preferredTitle.localizedCaseInsensitiveCompare(b.product.preferredTitle) == .orderedAscending
+        }
+
+        return Array(scored.prefix(limit).map(\.product))
+    }
+
+    /// All four mechanistic Schema v7 DDI tables (`enzyme_transporter_roles`,
+    /// `pd_risk_profiles`, `pd_interaction_rules`, `pair_interaction_overrides`).
+    func mechanisticDDITables() -> MechanisticDDITables {
+        v7Cache.mechanisticDDI {
+            SubstanceReadModel.loadMechanisticDDITables(db: substancesDB)
+        }
+    }
+
+    /// Top common medications for an ISO-3166 alpha-2 country code (`FR`, `GB`, …)
+    /// from `common_medications_by_country`, ordered by `rank` ascending.
+    func commonMedications(forCountry countryCode: String) -> [CountryCommonMedication] {
+        let code = countryCode.uppercased()
+        let map = v7Cache.commonMedicationsByCountry {
+            SubstanceReadModel.loadCommonMedicationsByCountry(db: substancesDB)
+        }
+        return map[code] ?? []
+    }
+
+    /// Schema v7 alias search metadata (`exact_match_only`, `country_codes`, `rx_otc_status`).
+    func aliasSearchMetadata() -> AliasSearchMetadata {
+        v7Cache.aliasMetadata {
+            SubstanceReadModel.loadAliasSearchMetadata(db: substancesDB)
+        }
+    }
+
+    /// WHO ATC codes for a substance name or alias, primary first.
+    func atcCodes(forSubstanceName name: String) -> [SubstanceATCEntry] {
+        guard let sid = substanceID(forNameOrAlias: name) else { return [] }
+        return (try? substancesDB.read { db in
+            try SubstanceReadModel.atcCodes(db: db, substanceID: sid)
+        }) ?? []
+    }
+
+    /// Per-country regulatory / Rx / OTC statuses for a substance name or alias.
+    func regulatoryEntries(forSubstanceName name: String) -> [SubstanceRegulatoryEntry] {
+        guard let sid = substanceID(forNameOrAlias: name) else { return [] }
+        return (try? substancesDB.read { db in
+            try SubstanceReadModel.regulatoryEntries(db: db, substanceID: sid)
+        }) ?? []
+    }
+
+    /// Approved medicines in the catalog (`substances.is_approved_medicine = 1`),
+    /// ready for Medical Library browsing mode.
+    func approvedMedicines() -> [Substance] {
+        all.filter(\.isApprovedMedicine)
+    }
+
+    /// Approved medicines grouped by `medical_category` (e.g. "Anesthetic", "Cardiovascular").
+    func medicalCategorySummary() -> [String: Int] {
+        var counts: [String: Int] = [:]
+        for substance in all where substance.isApprovedMedicine {
+            if let medicalCategory = substance.medicalCategory, !medicalCategory.isEmpty {
+                counts[medicalCategory, default: 0] += 1
+            }
+        }
+        return counts
+    }
+
+    /// Approved medicines belonging to `medicalCategory`.
+    func substances(inMedicalCategory medicalCategory: String) -> [Substance] {
+        all.filter { $0.isApprovedMedicine && $0.medicalCategory == medicalCategory }
+    }
+}

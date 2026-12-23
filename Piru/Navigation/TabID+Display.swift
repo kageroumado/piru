@@ -62,6 +62,9 @@ extension PinnedScreen {
         case .myMeds: "My Meds"
         case .timeline: "Timeline"
         case .dataStorage: "Devices & Backup"
+        case .diary: "Diary"
+        case .wardrobe: "Wardrobe"
+        case .focus: "Focus with Piru"
         }
     }
 
@@ -74,6 +77,9 @@ extension PinnedScreen {
         case .myMeds: "pills"
         case .timeline: "calendar.day.timeline.left"
         case .dataStorage: "externaldrive"
+        case .diary: "heart"
+        case .wardrobe: "hanger"
+        case .focus: "timer"
         }
     }
 }

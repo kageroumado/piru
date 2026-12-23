@@ -446,8 +446,11 @@ final class AppNavigator {
         if let path = outcome.path {
             land(on: path, home: outcome.tab)
         } else if let tab = outcome.tab, layout.layout.visible.contains(.stock(tab)) {
-            // A tab-only link to a tab the user took out of the bar changes nothing.
+            // A tab-only link to any other tab the user took out of the bar changes nothing.
             selectedTab = .stock(tab)
+        } else if outcome.tab == .library {
+            // Without a tab of its own the Library lives in Tools.
+            land(on: [.library], home: .tools)
         }
         if let sheet = outcome.sheet {
             if sheet == .sessionDetail, sheetStack.isEmpty,

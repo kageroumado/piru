@@ -12,7 +12,10 @@ nonisolated struct TabLayout: Equatable {
     /// Four plus Search keeps the iPhone bar from overflowing into "More".
     static let maxTabs = 4
 
-    static let `default` = TabLayout(tabs: [.journal, .library, .tools, .insights], showsSearch: true)
+    /// Three default tabs — Journal for logging, Tools for acting or learning,
+    /// Insights for what the app can tell you — plus Search. Library and Diary
+    /// open from Tools and can be added to the bar in Settings ▸ Tabs.
+    static let `default` = TabLayout(tabs: [.journal, .tools, .insights], showsSearch: true)
 
     /// Every tab in the bar, Search last.
     var visible: [TabID] {

@@ -285,6 +285,81 @@ extension LabMeasurement: SyncRecord {
     }
 }
 
+extension DiaryPage: SyncGenerational {
+    nonisolated static let syncType = "diaryPage"
+    nonisolated static let syncIdentityAttributeNames: Set<String> = []
+    nonisolated var syncID: UUID {
+        SyncDeterministicID.uuid(type: Self.syncType, key: dayKey, generation: syncGeneration)
+    }
+
+    nonisolated static let syncFields: [SyncField<DiaryPage>] = [
+        .int("syncGeneration", \.syncGeneration, range: 0 ... Int(Int32.max)),
+        .string("dayKey", \.dayKey),
+        .date("writtenAt", \.writtenAt),
+        .int("starting", \.starting, range: 1 ... 5),
+        .int("focus", \.focus, range: 1 ... 5),
+        .int("energy", \.energy, range: 1 ... 5),
+        .int("mood", \.mood, range: 1 ... 5),
+        .int("appetite", \.appetite, range: 1 ... 5),
+        .int("sleep", \.sleep, range: 1 ... 5),
+        .string("note", \.note),
+        .bool("routineReviewed", \.routineReviewed),
+    ]
+
+    nonisolated static let syncReferences: [SyncReference<DiaryPage>] = []
+
+    nonisolated static func makeForSync(id _: UUID) -> DiaryPage {
+        DiaryPage(dayKey: "", writtenAt: .distantPast)
+    }
+
+    nonisolated static func makeForSync(id: UUID, values: [String: SyncValue]) -> DiaryPage? {
+        guard let dayKey = values["dayKey"]?.stringValue else { return nil }
+        let generation = values.syncGeneration
+        guard SyncDeterministicID.uuid(type: Self.syncType, key: dayKey, generation: generation) == id else { return nil }
+        let page = DiaryPage(dayKey: dayKey, writtenAt: .distantPast)
+        page.syncGeneration = generation
+        return page
+    }
+
+    nonisolated static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [DiaryPage] {
+        let wanted = Set(ids)
+        return try context.fetch(FetchDescriptor<DiaryPage>()).filter { wanted.contains($0.syncID) }
+    }
+
+    nonisolated static func fetchAllForSync(in context: ModelContext) throws -> [DiaryPage] {
+        try context.fetch(FetchDescriptor())
+    }
+}
+
+extension Appointment: SyncRecord {
+    nonisolated static let syncType = "appointment"
+
+    nonisolated var syncID: UUID {
+        id
+    }
+
+    nonisolated static let syncFields: [SyncField<Appointment>] = [
+        .date("date", \.date),
+        .string("who", \.who),
+        .strings("questions", \.questions),
+        .date("createdAt", \.createdAt),
+    ]
+
+    nonisolated static let syncReferences: [SyncReference<Appointment>] = []
+
+    nonisolated static func makeForSync(id: UUID) -> Appointment {
+        Appointment(id: id, date: .distantPast, createdAt: .distantPast)
+    }
+
+    nonisolated static func fetchForSync(_ ids: [UUID], in context: ModelContext) throws -> [Appointment] {
+        try context.fetch(FetchDescriptor(predicate: #Predicate { ids.contains($0.id) }))
+    }
+
+    nonisolated static func fetchAllForSync(in context: ModelContext) throws -> [Appointment] {
+        try context.fetch(FetchDescriptor())
+    }
+}
+
 extension UserProfileRecord: SyncGenerational {
     nonisolated static let syncType = "userProfile"
     nonisolated static let syncIdentityAttributeNames: Set<String> = []

@@ -304,7 +304,7 @@ private struct ClassMiniCard<Content: View>: View {
 }
 
 /// Icon-over-title content for a class / sub-class card.
-private struct ClassLabel: View {
+struct ClassLabel: View {
     let icon: String
     let title: LocalizedStringResource
 

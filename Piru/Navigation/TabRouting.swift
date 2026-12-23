@@ -12,7 +12,11 @@ nonisolated enum TabRouting {
 
     /// A pinned tab wins even over a visible home tab, so a link never opens a
     /// second copy of a screen the user already keeps a tab for.
+    /// The Library's own route is that tab's root.
     static func target(for route: PushRoute?, home: AppTab?, visible: [TabID]) -> Target {
+        if route == .library, visible.contains(.library) {
+            return .pinned(.library)
+        }
         if let route, let screen = PinnedScreen(route: route), visible.contains(.pinned(screen)) {
             return .pinned(.pinned(screen))
         }

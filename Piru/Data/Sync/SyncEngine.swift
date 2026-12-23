@@ -633,6 +633,7 @@ nonisolated extension SyncEngine {
         try advance(FavoriteSubstance.self)
         try advance(UserProfileRecord.self)
         try advance(NotificationPreferences.self)
+        try advance(DiaryPage.self)
         if context.hasChanges {
             try context.save()
             storeChanges.changed = true

@@ -380,6 +380,12 @@ private nonisolated enum Remi {
 extension JellySpecies {
     /// One of Bitjelly's grid cells, in the space `draw` paints it into, for
     /// drawing on its face.
+    /// Bitjelly furious: her own art in a palette of its own, so the bell,
+    /// its lights and her tendrils stay as distinct as they are calm.
+    nonisolated static func drawFuriousBitjelly(in ctx: inout GraphicsContext, time: TimeInterval, motion: JellyMotion, dark: Bool) {
+        Bitjelly.draw(in: &ctx, time: time, motion: motion, dark: dark, showFace: true, colors: .furious)
+    }
+
     nonisolated static func bitjellyCell(_ q: Int, _ r: Int) -> CGRect {
         Bitjelly.rect(q, r).offsetBy(dx: -32, dy: -25)
     }
@@ -408,7 +414,18 @@ private nonisolated enum Bitjelly {
         CGRect(x: originX + Double(q) * cell, y: originY + Double(r) * cell, width: cell, height: cell * Double(rows))
     }
 
-    static func draw(in context: inout GraphicsContext, time: TimeInterval, motion: JellyMotion, dark: Bool, showFace: Bool) {
+    struct Colors {
+        let bell, light, eye, glow: Color
+
+        static let calm = Colors(bell: Remi.P.bellMid, light: Remi.P.bellRim, eye: Remi.P.eye, glow: Remi.P.glow)
+        /// Deep red with hot orange lights: the same contrast as periwinkle and cyan.
+        static let furious = Colors(
+            bell: Color(.displayP3, red: 0.78, green: 0.12, blue: 0.16), light: Color(.displayP3, red: 1, green: 0.78, blue: 0.3),
+            eye: Color(.displayP3, red: 0.2, green: 0.02, blue: 0.04), glow: Color(.displayP3, red: 1, green: 0.22, blue: 0.16),
+        )
+    }
+
+    static func draw(in context: inout GraphicsContext, time: TimeInterval, motion: JellyMotion, dark: Bool, showFace: Bool, colors: Colors = .calm) {
         var ctx = context
         ctx.translateBy(x: -32, y: -25)
         let period = 2.4, amp = 0.6
@@ -417,7 +434,7 @@ private nonisolated enum Bitjelly {
         let c = max(0, raw)
         let frameIndex = c > 0.43 ? 2 : (c > 0.2 ? 1 : (u > 0.88 ? 3 : 0))
         let grid = frames[frameIndex].map(Array.init)
-        let light = Remi.P.bellRim
+        let light = colors.light
         // The glyph ripples outward on a slow clock.
         let w = ((time / 3.4).truncatingRemainder(dividingBy: 1) + 1).truncatingRemainder(dividingBy: 1)
         func bump(_ off: Double) -> Double {
@@ -426,7 +443,7 @@ private nonisolated enum Bitjelly {
         let levels = (core: max(0.35, bump(0)), ring: max(0.1, bump(0.16)), edge: max(0.1, bump(0.32)))
 
         if dark { ctx.blendMode = .plusLighter }
-        JellyKit.bloom(in: &ctx, at: CGPoint(x: 32, y: 26), rx: 36, ry: 36, color: Remi.P.glow, opacity: (dark ? 0.45 : 0.2) * 0.55)
+        JellyKit.bloom(in: &ctx, at: CGPoint(x: 32, y: 26), rx: 36, ry: 36, color: colors.glow, opacity: (dark ? 0.45 : 0.2) * 0.55)
         ctx.blendMode = .normal
 
         var bell = Path(), edgeLights = Path()
@@ -438,7 +455,7 @@ private nonisolated enum Bitjelly {
                 if ch == "2" { edgeLights.addRect(rect(q, r)) }
             }
         }
-        ctx.fill(bell, with: .color(Remi.P.bellMid.opacity(0.94)))
+        ctx.fill(bell, with: .color(colors.bell.opacity(0.94)))
         ctx.fill(edgeLights, with: .color(light.opacity(0.20 + 0.75 * levels.edge)))
         for (cells, level) in [(glyphRing, levels.ring), (glyphCore, levels.core)] {
             var path = Path()
@@ -453,7 +470,7 @@ private nonisolated enum Bitjelly {
             for q in eyeCols {
                 eyes.addRect(rect(q, blink ? eyeRow + 1 : eyeRow, rows: blink ? 1 : 2))
             }
-            ctx.fill(eyes, with: .color(Remi.P.eye.opacity(0.95)))
+            ctx.fill(eyes, with: .color(colors.eye.opacity(0.95)))
         }
 
         // Strands hang from the hem's real cells, one column of travel per link.
@@ -485,7 +502,7 @@ private nonisolated enum Bitjelly {
                 cellRect.origin.y += l.y * 0.3
                 path.addRect(cellRect)
             }
-            ctx.fill(path, with: .color(Remi.P.bellRim.opacity(alpha)))
+            ctx.fill(path, with: .color(colors.light.opacity(alpha)))
         }
     }
 }

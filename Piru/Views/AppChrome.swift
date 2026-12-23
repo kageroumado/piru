@@ -98,5 +98,22 @@ extension View {
                 self
             #endif
         }
+
+        /// Keeps an item beside the title, out of a vertical bar (iPhone Duo). Left to itself the
+        /// system puts a custom view beside the title at launch and moves it into the vertical bar
+        /// once the screen is left and returned to, where it can push the screen's own controls
+        /// into the overflow menu.
+        @ToolbarContentBuilder
+        func staysBesideTitle() -> some ToolbarContent {
+            #if compiler(>=6.4)
+                if #available(iOS 27.1, *) {
+                    axisBehavior(.horizontalOnly)
+                } else {
+                    self
+                }
+            #else
+                self
+            #endif
+        }
     }
 #endif

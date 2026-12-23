@@ -18,10 +18,17 @@ struct InfoDisclosureSection: View {
                     GridCell("Category", String(localized: substance.category.displayName))
                     GridCell("Default route", String(localized: substance.defaultRoute.localizedName))
                 }
-                if !extras.isEmpty {
+                let rowCount = (extras.count + 1) / 2
+                ForEach(0 ..< rowCount, id: \.self) { rowIndex in
+                    let left = extras[rowIndex * 2]
+                    let rightIndex = rowIndex * 2 + 1
                     GridRow {
-                        GridCell(extras[0].0, extras[0].1)
-                        if extras.count > 1 { GridCell(extras[1].0, extras[1].1) } else { Color.clear }
+                        GridCell(left.0, left.1)
+                        if rightIndex < extras.count {
+                            GridCell(extras[rightIndex].0, extras[rightIndex].1)
+                        } else {
+                            Color.clear
+                        }
                     }
                 }
             }
@@ -57,12 +64,23 @@ struct InfoDisclosureSection: View {
         }
     }
 
-    /// Optional second-row identity cells — availability and (benzodiazepines
-    /// only) the cross-benzo diazepam equivalent. Empty for most compounds.
+    /// Optional identity cells — availability (country-scoped when available),
+    /// clinical medical class, WHO ATC code, diazepam equivalent, and half-life.
     private var infoExtraCells: [(LocalizedStringResource, String)] {
         var cells: [(LocalizedStringResource, String)] = []
-        if let reg = substance.regulatoryStatus {
+        let regionCode = Locale.current.region?.identifier
+        if let countryReg = substance.regulatoryEntry(forCountry: regionCode) {
+            cells.append(("Availability", Self.countryRegulatoryDisplay(countryReg)))
+        } else if let reg = substance.regulatoryStatus {
             cells.append(("Availability", Self.regulatoryDisplay(reg)))
+        }
+        if let medicalCategory = substance.medicalCategory,
+           !medicalCategory.isEmpty,
+           medicalCategory.caseInsensitiveCompare(substance.category.rawValue) != .orderedSame {
+            cells.append(("Medical class", medicalCategory))
+        }
+        if let atc = substance.atcPrimary, !atc.isEmpty {
+            cells.append(("ATC code", atc))
         }
         if substance.displayClass.showsDoseLadder, let dz = substance.diazepamEquivalent, let text = dz.displayText {
             cells.append(("Diazepam equivalent", text))
@@ -123,12 +141,22 @@ struct InfoDisclosureSection: View {
         case "otc": return String(localized: "Over-the-counter")
         case "rx": return String(localized: "Prescription only")
         case "rx_otc_dependent": return String(localized: "OTC / Prescription")
+        case "controlled": return String(localized: "Controlled")
+        case "restricted": return String(localized: "Restricted")
         default:
             if raw.hasPrefix("controlled_schedule_"), let n = raw.split(separator: "_").last {
                 return String(localized: "Schedule \(String(n)) (controlled)")
             }
             return raw
         }
+    }
+
+    /// Country-scoped availability readout ("Prescription only (FR)", "Schedule II (US)").
+    private static func countryRegulatoryDisplay(_ entry: SubstanceRegulatoryEntry) -> String {
+        if let schedule = entry.schedule, !schedule.isEmpty {
+            return "\(schedule) (\(entry.countryCode))"
+        }
+        return "\(regulatoryDisplay(entry.status)) (\(entry.countryCode))"
     }
 }
 
