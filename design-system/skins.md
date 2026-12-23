@@ -625,6 +625,11 @@ key to screenshot any screen in any skin.
 
 ## A skin does not change the app icon
 
+Since 2026-12-23 the icon comes in eight more colors, picked by hand in the wardrobe's menu
+(`design-system/icons/recolor.py`): pill, seam, heart, face and ground are each turned in Oklch, which
+is the re-tinting the paragraphs below found missing. The blush stays pink on all of them. An icon is
+still its own choice and does not follow the skin.
+
 Tried and parked (2026-09-22, `git stash` "skin-themed alternate app icons").
 The mechanism works and is cheap — but the *result* does not, so the bar for
 bringing it back is a design answer, not a build-setting one.

@@ -125,32 +125,32 @@
                 stage.present(.quickLog(routine: nil, prefillSubstance: "Caffeine"))
             },
             Screen(name: "library") { stage in
-                stage.tab(.library)
+                stage.library()
             },
             Screen(name: "search") { stage in
                 stage.tab(.search)
             },
             Screen(name: "search-results") { stage in
                 // Entering Search from Journal seeds the Journal scope; from
-                // Library it searches the catalog.
-                stage.tab(.library)
+                // Tools it searches the catalog.
+                stage.tab(.tools)
                 stage.tab(.search)
                 await stage.search("ket")
             },
             Screen(name: "substance-mdma") { stage in
-                stage.push(.substance(name: "MDMA"), in: .library)
+                stage.push(.substance(name: "MDMA"), in: .tools)
             },
             Screen(name: "substance-mdma-pharmacology") { stage in
-                stage.push(.substanceData(name: "MDMA", section: .pharmacology), in: .library)
+                stage.push(.substanceData(name: "MDMA", section: .pharmacology), in: .tools)
             },
             Screen(name: "substance-ketamine") { stage in
-                stage.push(.substance(name: "Ketamine"), in: .library)
+                stage.push(.substance(name: "Ketamine"), in: .tools)
             },
             Screen(name: "substance-ketamine-chemistry") { stage in
-                stage.push(.substanceData(name: "Ketamine", section: .chemistry), in: .library)
+                stage.push(.substanceData(name: "Ketamine", section: .chemistry), in: .tools)
             },
             Screen(name: "substance-methylphenidate") { stage in
-                stage.push(.substance(name: "Methylphenidate"), in: .library)
+                stage.push(.substance(name: "Methylphenidate"), in: .tools)
             },
             Screen(name: "tools") { stage in
                 stage.tab(.tools)
@@ -254,7 +254,7 @@
                 stage.present(.addPeople(sessionID: id))
             },
             Screen(name: "dose-sources-mdma") { stage in
-                stage.push(.substance(name: "MDMA"), in: .library)
+                stage.push(.substance(name: "MDMA"), in: .tools)
                 stage.present(.doseSources(substance: "MDMA", route: .oral))
             },
             // The session the newest stimulant dose belongs to: a morning of meds,
@@ -276,6 +276,48 @@
                 guard let id = stage.sessionID(titled: "Kitchen disco") else { return }
                 stage.setShared(SessionGraphDefaults.everyoneKey, true)
                 stage.push(.session(id: id), in: .journal)
+            },
+            Screen(name: "wardrobe") { stage in
+                WardrobeShelf.staged = nil
+                OutfitStore.shared.outfit = .first
+                stage.push(.wardrobe, in: .tools)
+            },
+            // One shelf open, with the colors and styles of a worn piece.
+            Screen(name: "wardrobe-colors") { stage in
+                WardrobeShelf.staged = .head
+                OutfitStore.shared.outfit = Outfit(pieces: ["cap", "shades", "stethoscope", "cattail"], choices: ["cap": .init(color: "Lilac")])
+                stage.push(.wardrobe, in: .tools)
+            },
+            Screen(name: "diary") { stage in
+                OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "catears", "cattail"])
+                stage.tab(.pinned(.diary))
+            },
+            Screen(name: "diary-review") { stage in
+                stage.push(.diaryReview, in: .journal)
+            },
+            Screen(name: "appointment") { stage in
+                stage.push(.appointment, in: .journal)
+            },
+            Screen(name: "focus") { stage in
+                OutfitStore.shared.outfit = Outfit(pieces: ["glasses", "beret"])
+                OutfitStore.shared.outfit.scenery = MascotScenery.library.rawValue
+                stage.push(.focus, in: .journal)
+            },
+            Screen(name: "share-piru") { stage in
+                OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "bunny", "fairy", "bowtie"])
+                OutfitStore.shared.outfit.scenery = MascotScenery.garden.rawValue
+                stage.tab(.journal)
+                stage.present(.sharePiru)
+            },
+            Screen(name: "app-icons") { stage in
+                stage.tab(.journal)
+                stage.present(.appIcons)
+            },
+            Screen(name: "club") { stage in
+                OutfitStore.shared.outfit = Outfit(pieces: ["crown", "cape", "pearls"])
+                OutfitStore.shared.outfit.scenery = MascotScenery.stars.rawValue
+                stage.tab(.journal)
+                stage.present(.club)
             },
         ]
 
@@ -374,7 +416,7 @@
                 stage.push(.insight(.adherence), in: .insights)
             },
             chart("chart-substance-estradiol", persona: "transfemHRT", pages: 3, state: "Estradiol page: History and Depot levels") { stage in
-                stage.push(.substance(name: "Estradiol"), in: .library)
+                stage.push(.substance(name: "Estradiol"), in: .tools)
             },
             chart("chart-half-life", .chartsStatic, pages: 2, state: "Half-life calculator, Caffeine, its default dose and route, taken now") { stage in
                 stage.calculator("Caffeine")
@@ -397,20 +439,20 @@
                 stage.hostInteractionTimeline("Codeine", "Diazepam")
             },
             chart("chart-substance-mdma", .chartsStatic, pages: 3, state: "MDMA page, its default route and tier") { stage in
-                stage.push(.substance(name: "MDMA"), in: .library)
+                stage.push(.substance(name: "MDMA"), in: .tools)
             },
             chart("chart-substance-mdma-tier", .chartsStatic, pages: 2, state: "MDMA page, the fourth dose tier tapped") { stage in
                 stage.doseTier(3)
-                stage.push(.substance(name: "MDMA"), in: .library)
+                stage.push(.substance(name: "MDMA"), in: .tools)
             },
             chart("chart-substance-codeine", .chartsStatic, pages: 5, state: "Codeine page (its Also active section charts metabolizer variation)") { stage in
-                stage.push(.substance(name: "Codeine"), in: .library)
+                stage.push(.substance(name: "Codeine"), in: .tools)
             },
             chart("chart-pharmacology-mdma", .chartsStatic, pages: 3, state: "MDMA Pharmacology section") { stage in
-                stage.push(.substanceData(name: "MDMA", section: .pharmacology), in: .library)
+                stage.push(.substanceData(name: "MDMA", section: .pharmacology), in: .tools)
             },
             chart("chart-pharmacology-ketamine", .chartsStatic, pages: 2, state: "Ketamine Pharmacology section") { stage in
-                stage.push(.substanceData(name: "Ketamine", section: .pharmacology), in: .library)
+                stage.push(.substanceData(name: "Ketamine", section: .pharmacology), in: .tools)
             },
             chart("chart-tolerance-substance-casual", pages: 3, state: "Modeled Tolerance, Show By substance, Detail Level Casual") { stage in
                 stage.disclosure(.casual)
@@ -1001,6 +1043,12 @@
             func push(_ route: PushRoute, in tab: TabID) {
                 navigator.select(tab)
                 navigator.setPath([route], in: tab)
+            }
+
+            /// The Library, in its own tab or pushed in Tools.
+            func library() {
+                navigator.setPath([], in: .tools)
+                navigator.open(.library, home: .tools)
             }
 
             func present(_ sheet: SheetRoute) {

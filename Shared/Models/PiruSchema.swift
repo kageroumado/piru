@@ -32,6 +32,8 @@ enum PiruSchema {
             SessionNote.self,
             SessionAudienceMember.self,
             LabMeasurement.self,
+            DiaryPage.self,
+            Appointment.self,
         ]
     }
 

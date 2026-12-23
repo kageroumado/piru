@@ -263,6 +263,7 @@ enum DataExportImport {
         NotificationPreferencesStore.shared.configure(container: container)
         CustomUnitStore.shared.configure(container: container)
         SkinStore.shared.reloadFromDefaults()
+        OutfitStore.shared.reloadFromDefaults()
         DockPreferences.shared.reloadFromDefaults()
         TabLayoutStore.shared.reloadFromDefaults()
         UsageLayoutStore.shared.reloadFromDefaults()

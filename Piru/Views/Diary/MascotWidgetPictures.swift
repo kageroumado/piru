@@ -1,0 +1,49 @@
+import SwiftUI
+import WidgetKit
+
+/// Keeps the widget's pictures of Piru in step with what they wear.
+@MainActor
+enum MascotWidgetPictures {
+    private static var pending: Task<Void, Never>?
+    private static let pixels = 520
+    /// Someone trying on hats changes clothes faster than a widget needs to know.
+    private static let settle: Duration = .seconds(2)
+
+    /// Draws the pictures again shortly after the last change.
+    static func outfitChanged() {
+        pending?.cancel()
+        pending = Task(name: "Draw Piru for the widget") {
+            try? await Task.sleep(for: settle)
+            guard !Task.isCancelled else { return }
+            await write(OutfitStore.shared.outfit)
+        }
+    }
+
+    /// Draws them only when there are none, or none of this outfit.
+    static func refreshAtLaunch() {
+        outfitChanged()
+    }
+
+    static func write(_ outfit: Outfit) async {
+        let scenery = outfit.background
+        for asleep in [false, true] {
+            for dark in [false, true] {
+                guard let url = MascotWidgetFiles.url(asleep: asleep, dark: dark) else { return }
+                let onDark = scenery.isDark(hour: 12) ?? dark
+                let request = MascotPictures.Request(outfit: outfit, dark: onDark, pixels: pixels, asleep: asleep)
+                guard let piru = await MascotPictures.shared.picture(request) else { continue }
+                let picture = ZStack {
+                    MascotSceneryView(scenery: scenery, isStill: true, date: Calendar.current.date(bySettingHour: asleep ? 1 : 11, minute: 0, second: 0, of: .now) ?? .now)
+                    Image(decorative: piru, scale: 1).resizable().padding(CGFloat(pixels) * 0.04)
+                }
+                .frame(width: CGFloat(pixels), height: CGFloat(pixels))
+                let renderer = ImageRenderer(content: picture)
+                renderer.scale = 1
+                guard let image = renderer.cgImage else { continue }
+                try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                SharePiruCard.write(image, to: url)
+            }
+        }
+        WidgetCenter.shared.reloadTimelines(ofKind: MascotWidgetFiles.widgetKind)
+    }
+}

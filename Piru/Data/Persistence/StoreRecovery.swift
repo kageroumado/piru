@@ -263,6 +263,7 @@ nonisolated enum StoreRecovery {
             reassigned += try uniquify(InventoryItem.self, id: \.id, in: context)
             reassigned += try uniquify(CustomSubstanceRecord.self, id: \.id, in: context)
             reassigned += try uniquify(LabMeasurement.self, id: \.id, in: context)
+            reassigned += try uniquify(Appointment.self, id: \.id, in: context)
             guard reassigned > 0 else { return }
             try context.save()
             Logger.storeRecovery.notice("Backfilled \(reassigned, privacy: .public) duplicate record sync ids")

@@ -32,10 +32,10 @@ extension PushRoute {
     /// Whether this route is a record that opens beside the list, or one more level of the list itself.
     nonisolated var opensBesideList: Bool {
         switch self {
-        case .libraryCategory, .libraryTag, .libraryFavorites, .libraryCustom, .drugClassGroup, .insightGroup:
+        case .library, .libraryCategory, .libraryTag, .libraryFavorites, .libraryCustom, .drugClassGroup, .insightGroup:
             false
         case .session, .entry, .comedownGuide, .timeline, .substance, .libraryUnits, .libraryColors, .tool,
-             .dataStorage, .drugClass, .insight, .myMeds, .medDetail, .inventoryItem, .substanceData:
+             .dataStorage, .wardrobe, .diary, .diaryReview, .appointment, .focus, .drugClass, .insight, .myMeds, .medDetail, .inventoryItem, .substanceData:
             true
         }
     }

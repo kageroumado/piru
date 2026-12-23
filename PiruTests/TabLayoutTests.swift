@@ -118,6 +118,20 @@ struct TabLayoutStoreTests {
     }
 
     @Test
+    func `The Diary has the second tab, and the Library can be added back`() {
+        let store = TabLayoutStore(defaults: isolatedDefaults())
+        #expect(store.layout.tabs == [.journal, .pinned(.diary), .tools, .insights])
+        #expect(store.addableStockTabs == [.library])
+    }
+
+    @Test
+    func `A bar someone arranged keeps its Library`() {
+        let defaults = isolatedDefaults()
+        defaults.set(["library", "journal", "tools", "search"], forKey: TabLayoutStore.layoutKey)
+        #expect(TabLayoutStore(defaults: defaults).layout.tabs == [.library, .journal, .tools])
+    }
+
+    @Test
     func `A renamed tab keeps its name across a relaunch`() {
         let defaults = isolatedDefaults()
         let tolerance = TabID.pinned(.insight(.tolerance))
@@ -168,9 +182,9 @@ struct TabLayoutStoreTests {
         store.move(fromOffsets: [3], toOffset: 0)
         store.setShowsSearch(false)
 
-        let expected = TabLayout(tabs: [.pinned(.tool(.inventory)), .journal, .library, .insights], showsSearch: false)
+        let expected = TabLayout(tabs: [.pinned(.tool(.inventory)), .journal, .pinned(.diary), .insights], showsSearch: false)
         #expect(store.layout == expected)
-        #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == ["tool.inventory", "journal", "library", "insights"])
+        #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == ["tool.inventory", "journal", "diary", "insights"])
         #expect(TabLayoutStore(defaults: defaults).layout == expected)
     }
 
@@ -182,9 +196,9 @@ struct TabLayoutStoreTests {
         #expect(store.layout == .default)
 
         store.remove(atOffsets: [0])
-        store.add(.library)
+        store.add(.pinned(.diary))
         store.add(.search)
-        #expect(store.layout.tabs == [.library, .tools, .insights])
+        #expect(store.layout.tabs == [.pinned(.diary), .tools, .insights])
     }
 
     @Test
@@ -220,7 +234,7 @@ struct TabLayoutStoreTests {
         #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == stored)
 
         store.setEphemeral(nil)
-        #expect(store.layout.tabs == [.library, .tools, .insights])
+        #expect(store.layout.tabs == [.pinned(.diary), .tools, .insights])
         #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == stored)
     }
 
@@ -250,6 +264,12 @@ struct TabRoutingTests {
     func `A pin is found through a route that shows the same screen`() {
         let visible: [TabID] = [.journal, .pinned(.insightGroup(.inYourBody))]
         #expect(TabRouting.target(for: .insight(.bodyLoad), home: .insights, visible: visible) == .pinned(.pinned(.insightGroup(.inYourBody))))
+    }
+
+    @Test
+    func `The Library's route is its tab, or a screen in Tools without one`() {
+        #expect(TabRouting.target(for: .library, home: .tools, visible: [.library, .tools]) == .pinned(.library))
+        #expect(TabRouting.target(for: .library, home: .tools, visible: stock) == .home(.tools))
     }
 
     @Test

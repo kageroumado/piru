@@ -73,7 +73,7 @@ diff --git a/Piru/Views/Tools/ToolsView.swift b/Piru/Views/Tools/ToolsView.swift
 index 2411f5d1..73921c05 100644
 --- a/Piru/Views/Tools/ToolsView.swift
 +++ b/Piru/Views/Tools/ToolsView.swift
-@@ -120,7 +120,9 @@ struct ToolsView: View {
+@@ -133,6 +133,8 @@ struct ToolsView: View {
                      .rebuildsEachJournalDay()
                  InventorySummaryCard()
                  InteractionsSummaryCard()
@@ -83,4 +83,3 @@ index 2411f5d1..73921c05 100644
 +                #endif
                  DataBackupToolCard()
                  EducationCard()
- 

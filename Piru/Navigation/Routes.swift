@@ -21,6 +21,9 @@ nonisolated enum PinnedScreen: Hashable {
     case myMeds
     case timeline
     case dataStorage
+    case diary
+    case wardrobe
+    case focus
 
     var route: PushRoute {
         switch self {
@@ -30,6 +33,9 @@ nonisolated enum PinnedScreen: Hashable {
         case .myMeds: .myMeds
         case .timeline: .timeline
         case .dataStorage: .dataStorage
+        case .diary: .diary
+        case .wardrobe: .wardrobe
+        case .focus: .focus
         }
     }
 
@@ -47,6 +53,9 @@ nonisolated enum PinnedScreen: Hashable {
         case .myMeds: self = .myMeds
         case .timeline: self = .timeline
         case .dataStorage: self = .dataStorage
+        case .diary, .diaryReview, .appointment: self = .diary
+        case .wardrobe: self = .wardrobe
+        case .focus: self = .focus
         default: return nil
         }
     }
@@ -62,7 +71,13 @@ nonisolated enum PinnedScreen: Hashable {
         let insights: [Insight] = [
             .adherence, .usage, .tolerance, .receptorLoad, .hormoneLevels, .patterns, .feltPatterns, .reports,
         ]
-        return tools.map(PinnedScreen.tool) + [.myMeds, .dataStorage]
+        // Android draws none of Piru's own screens.
+        #if os(Android)
+            let hubs: [PinnedScreen] = [.myMeds, .dataStorage]
+        #else
+            let hubs: [PinnedScreen] = [.myMeds, .diary, .wardrobe, .focus, .dataStorage]
+        #endif
+        return tools.map(PinnedScreen.tool) + hubs
             + insights.map(PinnedScreen.insight)
             + [.insightGroup(.inYourBody), .insightGroup(.toleranceReceptors), .timeline]
     }()
@@ -71,7 +86,7 @@ nonisolated enum PinnedScreen: Hashable {
     /// Settings) in their own toolbar, so their tab root must not add another.
     var ownsOverflowMenu: Bool {
         switch self {
-        case .tool(.benzoEquivalence), .tool(.opioidEquivalence), .tool(.ceiling), .tool(.toleranceInfo): true
+        case .tool(.benzoEquivalence), .tool(.opioidEquivalence), .tool(.ceiling), .tool(.toleranceInfo), .diary: true
         default: false
         }
     }
@@ -85,6 +100,9 @@ nonisolated enum PinnedScreen: Hashable {
         case .myMeds: "myMeds"
         case .timeline: "timeline"
         case .dataStorage: "dataStorage"
+        case .diary: "diary"
+        case .wardrobe: "wardrobe"
+        case .focus: "focus"
         }
     }
 
@@ -93,6 +111,9 @@ nonisolated enum PinnedScreen: Hashable {
         case "myMeds": self = .myMeds
         case "timeline": self = .timeline
         case "dataStorage": self = .dataStorage
+        case "diary": self = .diary
+        case "wardrobe": self = .wardrobe
+        case "focus": self = .focus
         default:
             let parts = storageKey.split(separator: ".", maxSplits: 1).map(String.init)
             guard parts.count == 2 else { return nil }
@@ -200,6 +221,8 @@ nonisolated enum PushRoute: Hashable, Codable {
     /// Methylphenidate with Concerta's curve drawn. The synthesized `Codable`
     /// decodes a missing `brand` key as `nil`, so old snapshots keep decoding.
     case substance(name: String, brand: String? = nil)
+    /// The Library (`LibraryBrowseView`), pushed from its Tools card while it has no tab.
+    case library
     case libraryCategory(SubstanceCategory)
     /// Substances flagged with a metadata tag (the Library's Common card).
     case libraryTag(String)
@@ -215,6 +238,16 @@ nonisolated enum PushRoute: Hashable, Codable {
     /// Devices & Backup (`DataStorageView`): export, import, encrypted backups,
     /// and recovery snapshots. Pushed from the Tools hub.
     case dataStorage
+    /// What Piru wears (`WardrobeView`). Pushed from the Diary.
+    case wardrobe
+    /// The Diary (`DiaryView`): a page a day.
+    case diary
+    /// "What Changed?" (`DiaryReviewView`): the Diary's weeks side by side.
+    case diaryReview
+    /// The next appointment, its questions and the page to bring (`AppointmentView`).
+    case appointment
+    /// Focus with Piru (`FocusView`).
+    case focus
     /// One pharmacological class's write-up, by `class_contexts.slug`. Reached
     /// from Tools ▸ Education ▸ Drug Classes and from a substance's own class
     /// row.
@@ -264,9 +297,9 @@ extension PushRoute {
         switch self {
         case .session, .entry, .medDetail, .inventoryItem:
             true
-        case .comedownGuide, .timeline, .substance, .libraryCategory, .libraryTag, .libraryFavorites,
-             .libraryCustom, .libraryUnits, .libraryColors, .tool, .dataStorage, .drugClass, .drugClassGroup,
-             .insight, .insightGroup, .myMeds, .substanceData:
+        case .comedownGuide, .timeline, .substance, .library, .libraryCategory, .libraryTag, .libraryFavorites,
+             .libraryCustom, .libraryUnits, .libraryColors, .tool, .dataStorage, .wardrobe, .diary, .diaryReview, .appointment,
+             .focus, .drugClass, .drugClassGroup, .insight, .insightGroup, .myMeds, .substanceData:
             false
         }
     }
@@ -277,10 +310,10 @@ extension PushRoute {
     nonisolated var keepsOwnRecords: Bool {
         switch self {
         case .myMeds, .medDetail, .inventoryItem, .tool(.inventory), .dataStorage, .libraryCustom, .libraryUnits,
-             .libraryColors:
+             .libraryColors, .diary, .diaryReview, .appointment:
             true
-        case .session, .entry, .comedownGuide, .timeline, .substance, .libraryCategory, .libraryTag,
-             .libraryFavorites, .tool, .drugClass, .drugClassGroup, .insight, .insightGroup, .substanceData:
+        case .session, .entry, .comedownGuide, .timeline, .substance, .library, .libraryCategory, .libraryTag,
+             .libraryFavorites, .tool, .wardrobe, .focus, .drugClass, .drugClassGroup, .insight, .insightGroup, .substanceData:
             false
         }
     }
@@ -417,6 +450,12 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     case profiles
     case skins
     case help
+    /// What Piru Club opens (`ClubView`).
+    case club
+    /// A picture of Piru to send (`SharePiruView`).
+    case sharePiru
+    /// Piru on the Home Screen (`AppIconView`).
+    case appIcons
 
     /// Session / entries
     case sessionDetail

@@ -15,5 +15,6 @@ struct PiruWidgetBundle: WidgetBundle {
         RecentDoseWidget()
         InventoryWidget()
         NextDoseWidget()
+        MascotWidget()
     }
 }
