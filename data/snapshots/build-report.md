@@ -1,17 +1,17 @@
 # Piru SQLite build report
 
-Built 2026-12-23.4 → `Piru/Data/piru-substances.sqlite` (29,192,192 bytes, sha256 `155021365040b4c6b71e77cee99dedd37326afad8fa81f4d73bc0abed49315c4`)
+Built 2026-12-23.11 → `Piru/Data/piru-substances.sqlite` (29,224,960 bytes, sha256 `58e38e387232185b8639c028c93be750083258360b01bbc4b5ff7312d82d45f9`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
-| substances | 2,267 |
-| aliases | 21,716 |
+| substances | 2,269 |
+| aliases | 21,724 |
 | sources | 31 |
 | source_field_priority | 2 |
-| citations | 2,981 |
-| categories | 2,419 |
+| citations | 3,211 |
+| categories | 2,421 |
 | tags | 7,136 |
 | dose_ranges | 2,731 |
 | durations | 10,506 |
@@ -40,7 +40,7 @@ Built 2026-12-23.4 → `Piru/Data/piru-substances.sqlite` (29,192,192 bytes, sha
 | substance_classes | 676 |
 | class_warnings | 5 |
 | class_warning_exclusions | 8 |
-| molecule_shapes | 1,488 |
+| molecule_shapes | 1,483 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
 | substance_flags | 47 |
@@ -70,12 +70,12 @@ Built 2026-12-23.4 → `Piru/Data/piru-substances.sqlite` (29,192,192 bytes, sha
 | bioavailability_by_dose | 10 |
 | attenuation_bands | 1 |
 | coded_products | 15,905 |
-| product_codes | 104,212 |
-| substance_atc | 2,263 |
+| product_codes | 104,211 |
+| substance_atc | 2,266 |
 | substance_regulatory | 22,613 |
-| combination_products | 787 |
-| combination_components | 1,729 |
-| combination_product_aliases | 2,003 |
+| combination_products | 777 |
+| combination_components | 1,709 |
+| combination_product_aliases | 1,999 |
 | enzyme_transporter_roles | 396 |
 | pd_risk_profiles | 302 |
 | pd_interaction_rules | 20 |
@@ -182,7 +182,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | benzos-cited | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |
 | freeodwiki | 378 | 0 | 45 | 0 |
-| fda-gsrs | 0 | 0 | 567 | 0 |
+| fda-gsrs | 0 | 0 | 569 | 0 |
 | openfda-ndc | 0 | 0 | 261 | 0 |
 | openfda-moa | 0 | 0 | 0 | 0 |
 | fda-ddi-table | 0 | 0 | 0 | 0 |

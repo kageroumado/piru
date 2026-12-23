@@ -122,7 +122,78 @@ KNOWN_HOSTS = {
     "www.who.int",
     "who.int",
     "www.deadiversion.usdoj.gov",
+    "clinicaltrials.gov",
+    "www.clinicaltrials.gov",
+    "www.medicines.org.uk",
+    "medicines.org.uk",
+    "github.com",
 }
+
+#: URL paths that are site homepages or API index landing pages rather than a
+#: specific document, label, or study. Citing one checks the "has a URL" box
+#: without pointing at any verifiable claim.
+_GENERIC_ROOT_PATHS: dict[str, set[str]] = {
+    "dailymed.nlm.nih.gov": {"", "/dailymed", "/dailymed/index.cfm"},
+    "open.fda.gov": {"", "/apis", "/apis/drug", "/apis/drug/ndc", "/apis/drug/label"},
+    "pubmed.ncbi.nlm.nih.gov": {""},
+    "pmc.ncbi.nlm.nih.gov": {"", "/articles"},
+    "pubchem.ncbi.nlm.nih.gov": {"", "/compound"},
+    "en.wikipedia.org": {"", "/wiki"},
+    "www.fda.gov": {"", "/drugs", "/drugs/drug-interactions-labeling"},
+    "fda.gov": {"", "/drugs"},
+    "www.ncbi.nlm.nih.gov": {"", "/pubmed", "/books", "/pmc"},
+    "ncbi.nlm.nih.gov": {"", "/pubmed", "/books", "/pmc"},
+    "clinicaltrials.gov": {"", "/study"},
+}
+
+#: Non-HTTP strings sitting in ``citations.url`` that actually contain a
+#: structured identifier ``parse_reference`` should have extracted.
+_UNPARSED_ID_RE = re.compile(
+    r"(?i)(?:\bpmid[:\s]+\d{5,9}\b|\b10\.\d{4,9}/\S+|\bpmc(?:id)?[:\s]*(?:pmc)?\d{5,9}\b"
+    r"|ncbi:books/NBK\d+|\bset_?id[:\s]+[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b)"
+)
+
+
+def is_generic_root_url(url: str | None) -> bool:
+    """True when ``url`` is a bare homepage or API-docs root rather than a
+    specific document or label."""
+    if not url:
+        return False
+    s = url.strip()
+    if not s.lower().startswith(("http://", "https://")):
+        return False
+    parsed = urllib.parse.urlparse(s)
+    host = parsed.netloc.lower()
+    path = parsed.path.rstrip("/")
+    query = parsed.query.strip()
+    if not path and not query:
+        return True
+    if host in _GENERIC_ROOT_PATHS and path.lower() in _GENERIC_ROOT_PATHS[host] and not query:
+        return True
+    return host == "open.fda.gov" and path.lower().startswith("/apis/") and not query
+
+
+def has_unparsed_identifier(url: str | None) -> bool:
+    """True when a non-HTTP ``citations.url`` embeds a structured identifier
+    (PMID, DOI, PMC, NBK, DailyMed setid) that failed to parse."""
+    if not url:
+        return False
+    s = url.strip()
+    if s.lower().startswith(("http://", "https://")):
+        return False
+    return bool(_UNPARSED_ID_RE.search(s))
+
+
+def _pubmed_surname(raw_author: str) -> str:
+    """Extract the surname from a PubMed esummary author string like
+    ``"Hengstmann JH"`` or ``"van den Brink W"``."""
+    parts = raw_author.strip().split()
+    if not parts:
+        return ""
+    if len(parts) >= 2 and re.fullmatch(r"[A-Za-z]{1,4}", parts[-1]):
+        return " ".join(parts[:-1])
+    return parts[0]
+
 
 STOPWORDS = {
     "the",
@@ -322,11 +393,17 @@ def resolve_doi(doi: str) -> dict | None:
     msg = data.get("message", {})
     title = " ".join(msg.get("title") or [])
     journal = " ".join(msg.get("container-title") or [])
+    authors = [
+        a["family"].strip()
+        for a in (msg.get("author") or [])
+        if isinstance(a, dict) and a.get("family")
+    ]
     return {
         "title": title,
         "journal": journal,
         "subjects": msg.get("subject") or [],
         "year": (msg.get("issued", {}).get("date-parts") or [[None]])[0][0],
+        "authors": authors,
     }
 
 
@@ -343,11 +420,19 @@ def resolve_pmids(pmids: list[int]) -> dict[int, dict]:
         for pmid in chunk:
             rec = result.get(str(pmid))
             if rec and not rec.get("error"):
+                authors = [
+                    surname
+                    for a in (rec.get("authors") or [])
+                    if isinstance(a, dict)
+                    and a.get("name")
+                    and (surname := _pubmed_surname(a["name"]))
+                ]
                 out[pmid] = {
                     "title": rec.get("title", ""),
                     "journal": rec.get("fulljournalname") or rec.get("source", ""),
                     "subjects": [],
                     "year": (rec.get("pubdate") or "")[:4],
+                    "authors": authors,
                 }
         time.sleep(0.4)  # NCBI asks for ≤3 requests/second without an API key
     return out
@@ -383,7 +468,12 @@ def verdict_for(citation: dict, meta: dict | None, claim: Claim | None) -> tuple
         if score < 0.15:
             return "WEAK", f"{title} (score {score:.2f})"
         return "OK", f"{title} (score {score:.2f})"
-    host = urllib.parse.urlparse(citation["url"] or "").netloc.lower()
+    url = citation["url"] or ""
+    if is_generic_root_url(url):
+        return "GENERIC_ROOT", f"site homepage or API index, not a specific document: {url}"
+    if has_unparsed_identifier(url):
+        return "UNPARSED_ID", f"structured identifier left unparsed in url: {url[:90]}"
+    host = urllib.parse.urlparse(url).netloc.lower()
     if host and host not in KNOWN_HOSTS:
         return "WEAK", f"unrecognised host {host}"
     return "OK", host or "no identifier"
@@ -407,6 +497,11 @@ def main() -> int:
     parser.add_argument("--gate", action="store_true", help="exit 1 on UNRESOLVED")
     parser.add_argument("--limit", type=int, default=0, help="check at most N citations")
     parser.add_argument("--refresh", action="store_true", help="ignore cached metadata")
+    parser.add_argument(
+        "--backfill-authors",
+        action="store_true",
+        help="fetch missing author surname lists for existing cached PMIDs/DOIs",
+    )
     parser.add_argument("--json", type=Path, help="write the full per-citation result here")
     args = parser.parse_args()
 
@@ -441,6 +536,7 @@ def main() -> int:
                 "journal": pm["journal"],
                 "subjects": [],
                 "year": pm["year"],
+                **({"authors": pm["authors"]} if pm.get("authors") else {}),
             }
             filled += 1
         if filled:
@@ -450,7 +546,17 @@ def main() -> int:
     # Resolve remaining via network: PMIDs batched, DOIs one by one.
     if not args.offline:
         want_pmids = [
-            c["pmid"] for c in citations if c["pmid"] and f"pmid:{c['pmid']}" not in cache
+            c["pmid"]
+            for c in citations
+            if c["pmid"]
+            and (
+                f"pmid:{c['pmid']}" not in cache
+                or (
+                    args.backfill_authors
+                    and isinstance(cache.get(f"pmid:{c['pmid']}"), dict)
+                    and "authors" not in cache[f"pmid:{c['pmid']}"]
+                )
+            )
         ]
         if want_pmids:
             print(f"Resolving {len(want_pmids)} PMID(s) via PubMed…", file=sys.stderr)
@@ -458,11 +564,25 @@ def main() -> int:
                 cache[f"pmid:{pmid}"] = meta
             for pmid in want_pmids:
                 cache.setdefault(f"pmid:{pmid}", None)
-        want_dois = [c["doi"] for c in citations if c["doi"] and f"doi:{c['doi']}" not in cache]
+        want_dois = [
+            c["doi"]
+            for c in citations
+            if c["doi"]
+            and (
+                f"doi:{c['doi']}" not in cache
+                or (
+                    args.backfill_authors
+                    and isinstance(cache.get(f"doi:{c['doi']}"), dict)
+                    and "authors" not in cache[f"doi:{c['doi']}"]
+                )
+            )
+        ]
         if want_dois:
             print(f"Resolving {len(want_dois)} DOI(s) via Crossref…", file=sys.stderr)
             for n, doi in enumerate(want_dois, 1):
-                cache[f"doi:{doi}"] = resolve_doi(doi)
+                meta = resolve_doi(doi)
+                if meta is not None or f"doi:{doi}" not in cache:
+                    cache[f"doi:{doi}"] = meta
                 if n % 25 == 0:
                     print(f"  {n}/{len(want_dois)}", file=sys.stderr)
                     save_cache(cache)
@@ -498,7 +618,15 @@ def main() -> int:
 
     total = len(citations)
     print(f"\nverify-citations: {total} citation(s) in {args.db.name}")
-    for verdict in ("UNRESOLVED", "OFF_TOPIC", "WEAK", "UNCHECKED", "OK"):
+    for verdict in (
+        "UNRESOLVED",
+        "GENERIC_ROOT",
+        "UNPARSED_ID",
+        "OFF_TOPIC",
+        "WEAK",
+        "UNCHECKED",
+        "OK",
+    ):
         rows = buckets.get(verdict, [])
         if not rows:
             continue
@@ -518,6 +646,14 @@ def main() -> int:
         failures = []
         if buckets.get("UNRESOLVED"):
             failures.append(f"{len(buckets['UNRESOLVED'])} citation(s) resolve to nothing")
+        if buckets.get("GENERIC_ROOT"):
+            failures.append(
+                f"{len(buckets['GENERIC_ROOT'])} citation(s) point to a generic homepage or API root"
+            )
+        if buckets.get("UNPARSED_ID"):
+            failures.append(
+                f"{len(buckets['UNPARSED_ID'])} citation(s) hold an unparsed structured identifier in url"
+            )
         # An identifier missing from the cache has never been checked by
         # anyone. CI runs --offline, so without this a newly-added fabricated
         # DOI passes simply by being new. Re-run `verify_citations.py`

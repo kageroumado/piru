@@ -4,7 +4,7 @@
     "substance_b": "Amiodarone",
     "verdict": "unsafe",
     "mechanism": "myopathy",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0376351b-f1a0-43e5-a0b4-533072c49f39",
     "note": "FDA label caps simvastatin at 20 mg/day with amiodarone due to elevated myopathy/rhabdomyolysis risk."
   },
   {
@@ -12,7 +12,7 @@
     "substance_b": "Omeprazole",
     "verdict": "unsafe",
     "mechanism": "efficacyLoss",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=edae8df1-caf9-ff72-1304-5ae8b355f8e7",
     "note": "FDA Boxed/Label Warning: omeprazole inhibits CYP2C19 bioactivation of clopidogrel; prefer pantoprazole."
   },
   {
@@ -20,7 +20,7 @@
     "substance_b": "Esomeprazole",
     "verdict": "unsafe",
     "mechanism": "efficacyLoss",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=edae8df1-caf9-ff72-1304-5ae8b355f8e7",
     "note": "FDA Label Warning: esomeprazole inhibits CYP2C19 bioactivation of clopidogrel; prefer pantoprazole."
   },
   {
@@ -28,7 +28,7 @@
     "substance_b": "Pantoprazole",
     "verdict": "suppress",
     "mechanism": "none",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=edae8df1-caf9-ff72-1304-5ae8b355f8e7",
     "note": "FDA-preferred PPI with minimal CYP2C19 inhibition on clopidogrel."
   },
   {
@@ -36,7 +36,7 @@
     "substance_b": "Azathioprine",
     "verdict": "dangerous",
     "mechanism": "toxicity",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8429e025-b79d-dae7-e053-2a91aa0a7fe5",
     "note": "Xanthine oxidase inhibition causes severe, potentially fatal myelosuppression unless azathioprine is cut by 67-75%."
   },
   {
@@ -44,7 +44,7 @@
     "substance_b": "Ibuprofen",
     "verdict": "unsafe",
     "mechanism": "renal",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2609da8f-80dc-448e-8eba-35d11488ce7f",
     "note": "NSAIDs reduce renal clearance of methotrexate, risking severe hematologic and GI toxicity."
   },
   {
@@ -52,7 +52,7 @@
     "substance_b": "Naproxen",
     "verdict": "unsafe",
     "mechanism": "renal",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2609da8f-80dc-448e-8eba-35d11488ce7f",
     "note": "NSAIDs reduce renal clearance of methotrexate, risking severe toxicity."
   },
   {
@@ -60,7 +60,7 @@
     "substance_b": "Alcohol",
     "verdict": "unsafe",
     "mechanism": "toxicity",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60689b96-cb58-925a-e053-2a91aa0a32a3",
     "note": "FDA/SmPC warning: disulfiram-like flushing, nausea, vomiting, and tachycardia during and 48-72h after metronidazole."
   },
   {
@@ -68,7 +68,7 @@
     "substance_b": "Calcium",
     "verdict": "caution",
     "mechanism": "absorption",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ae9954a5-e196-449c-abea-ebe4afbee517",
     "note": "Calcium binds levothyroxine in the gut; separate doses by at least 4 hours."
   },
   {
@@ -76,7 +76,7 @@
     "substance_b": "Sildenafil",
     "verdict": "caution",
     "mechanism": "cardiovascular",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2642c5e1-47c1-b87b-e063-6294a90af6ce",
     "note": "Additive alpha-blocker + PDE5i vasodilation can cause symptomatic orthostatic hypotension."
   },
   {
@@ -84,7 +84,7 @@
     "substance_b": "Tadalafil",
     "verdict": "caution",
     "mechanism": "cardiovascular",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2642c5e1-47c1-b87b-e063-6294a90af6ce",
     "note": "Additive alpha-blocker + PDE5i vasodilation can cause symptomatic orthostatic hypotension."
   },
   {
@@ -92,7 +92,7 @@
     "substance_b": "Zinc Picolinate",
     "verdict": "suppress",
     "mechanism": "none",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=49f82130-6f8a-412c-b625-e75906e74675",
     "note": "Doxycycline FDA labels name aluminum, calcium, magnesium, and iron antacids/preparations for chelation but do not list zinc as a clinically significant chelation restriction."
   }
 ]

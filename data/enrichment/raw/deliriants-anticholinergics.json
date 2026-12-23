@@ -185,7 +185,7 @@
         {
           "modality": "PET",
           "finding": "Clinical (sedating) oral chlorpheniramine 4 mg produces ~40-50% brain H1 receptor occupancy measured with [11C]-doxepin in healthy volunteers, accounting for its sedation; second-generation antihistamines (fexofenadine, bilastine) produce <10% occupancy at therapeutic doses.",
-          "reference": "pmid:9482876 (Tagawa et al., 2001; J Clin Pharmacol)"
+          "reference": "pmid:11736858 (Tagawa et al., 2001; Br J Clin Pharmacol)"
         }
       ]
     },
@@ -311,7 +311,7 @@
       "pmid:7106172",
       "pmid:19885040",
       "pmid:16413139",
-      "pmid:9482876",
+      "pmid:11736858",
       "https://pdsp.unc.edu/databases/kidb.php",
       "https://en.wikipedia.org/wiki/Chlorphenamine"
     ]
@@ -717,7 +717,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293 stably expressing human 5-HT3A; whole-cell patch clamp",
           "radioligand_or_probe": "functional electrophysiology",
-          "reference": "pmid:27077139 (Lummis SCR group: The muscarinic antagonists scopolamine and atropine are competitive antagonists at 5-HT3 receptors; doi:10.1111/jnc.13628)"
+          "reference": "pmid:27108935 (Lochner & Thompson 2016, Neuropharmacology; doi:10.1016/j.neuropharm.2016.04.027)"
         }
       ],
       "functional": [],
@@ -923,7 +923,7 @@
       "pmid:16175141",
       "doi:10.1023/A:1015916423156",
       "pmid:25187210",
-      "pmid:27077139",
+      "pmid:27108935",
       "pmid:25339374",
       "pmid:26955968",
       "doi:10.1111/j.1365-2125.2011.03936.x",

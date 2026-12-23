@@ -16,7 +16,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from audit.citation_sourcing import (  # noqa: E402
+    corroboration_strength,
+    dailymed_setid,
     extract_quantities,
+    extract_ranges,
+    extract_spl_sections,
     match_strength,
     parse_prose_citation,
     target_agrees,
@@ -43,6 +47,37 @@ class TestUnitCanonicalisation(unittest.TestCase):
     def test_time_scales_fold_to_minutes(self):
         self.assertEqual(canonical("t1/2 3.5 h", "time"), [210.0])
         self.assertEqual(canonical("t1/2 210 min", "time"), [210.0])
+        self.assertEqual(
+            canonical("elimination half-life of approximately 1 week", "time"), [10080.0]
+        )
+
+    def test_range_matching_accepts_midpoint_inside_tight_interval(self):
+        text = "The biological half-life of 2 to 3 h and oral bioavailability of 60–87%."
+        quantities = extract_quantities(text)
+        ranges = extract_ranges(text)
+        hit = value_matches(150.0, "time", quantities, ranges)
+        self.assertIsNotNone(hit)
+        self.assertTrue(hit.is_range)
+        self.assertEqual(corroboration_strength(150.0, "time", hit), "high")
+        pct_hit = value_matches(75.0, "percent", quantities, ranges)
+        self.assertIsNotNone(pct_hit)
+        self.assertEqual(corroboration_strength(75.0, "percent", pct_hit), "low")
+
+    def test_dailymed_setid_and_spl_section_extraction(self):
+        url = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5A8157D3-BA20-4ABF-B0D4-6AD141B31D63"
+        self.assertEqual(dailymed_setid(url), "5a8157d3-ba20-4abf-b0d4-6ad141b31d63")
+        self.assertIsNone(dailymed_setid("https://dailymed.nlm.nih.gov/dailymed/"))
+        xml = (
+            b'<document xmlns="urn:hl7-org:v3"><component><structuredBody>'
+            b'<component><section><code code="43682-4"/>'
+            b"<text>Mean elimination half-life is 3.5 hours.</text></section></component>"
+            b'<component><section><code code="99999-9"/>'
+            b"<text>Packaging boilerplate 99 hours.</text></section></component>"
+            b"</structuredBody></component></document>"
+        )
+        extracted = extract_spl_sections(xml)
+        self.assertIn("3.5 hours", extracted)
+        self.assertNotIn("Packaging boilerplate", extracted)
 
     def test_error_term_does_not_capture_the_unit(self):
         # "66.4 ± 3.7 nM" states one measurement, not two; reading 3.7 as the

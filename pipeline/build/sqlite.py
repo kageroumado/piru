@@ -4890,6 +4890,14 @@ _ALIAS_SALT_SUFFIX = re.compile(
 )
 
 
+#: Searchable clinical/biochemical names that carry a suffix like ``phosphate``
+#: or ``citrate`` as part of the active entity itself rather than a counter-ion.
+_ALIAS_CHEMNOISE_KEEP = {
+    "pyridoxal 5'-phosphate",
+    "sodium citrate",
+}
+
+
 def is_chemnoise_alias(alias: str) -> bool:
     """True for aliases that are systematic/IUPAC chemistry noise rather than a
     common name, brand, or short code. Drops salt forms ("… dimesylate"),
@@ -4898,7 +4906,7 @@ def is_chemnoise_alias(alias: str) -> bool:
     strings ("L-lysine-d-amphetamine"). Keeps brands (Vyvanse) and short codes
     (LDX, 2,5-DMBZP, 2,3-MDMA, 5-MeO-DMT)."""
     a = (alias or "").strip()
-    if not a:
+    if not a or a.lower() in _ALIAS_CHEMNOISE_KEEP:
         return False
     if _ALIAS_SALT_SUFFIX.search(a):
         return True
@@ -5657,10 +5665,12 @@ def parse_reference(ref: str | None) -> tuple[str | None, int | None, str | None
             return (doi, None, None, title)
         return (rest.lower(), None, None, None)
     if low.startswith("pmid:"):
-        try:
-            return (None, int(s[5:].strip()), None, None)
-        except ValueError:
-            return (None, None, s, None)
+        rest = s[5:].strip()
+        m = re.match(r"^(\d{5,9})(?:\b|$)", rest)
+        if m:
+            title = rest[m.end() :].strip(" ;,-—:").strip("()").strip() or None
+            return (None, int(m.group(1)), None, title)
+        return (None, None, s, None)
     if low.startswith("https://") or low.startswith("http://"):
         # Try to extract DOI from URL
         m = re.search(r"10\.\d{4,9}/[^\s]+", s)
@@ -5682,10 +5692,40 @@ def parse_reference(ref: str | None) -> tuple[str | None, int | None, str | None
     m = re.fullmatch(r"(?i)pubchem\s+cid[:\s]+(\d+)", s)
     if m:
         return (None, None, f"https://pubchem.ncbi.nlm.nih.gov/compound/{m.group(1)}", None)
-    # "PMID <n>" (space form, no colon).
-    m = re.fullmatch(r"(?i)pmid[:\s]+(\d+)", s)
+    # "PMID <n>" anywhere in prose (bare, leading with trailing label, or trailing after author/title).
+    m = re.search(r"(?i)\bpmid[:\s]+(\d{5,9})\b", s)
     if m:
-        return (None, int(m.group(1)), None, None)
+        before = s[: m.start()].strip(" ;,-—:.")
+        after = s[m.end() :].strip(" ;,-—:.").strip("()").strip()
+        title = before or after or None
+        return (None, int(m.group(1)), None, title)
+    # "PMC11051472", "pmc:PMC10893209", "pmc:7415729" → canonical PMC article URL.
+    m = re.match(r"(?i)^(?:pmc\s*:\s*)?(?:pmc)?(\d{5,9})\b(.*)$", s)
+    if m and low.startswith("pmc"):
+        title = m.group(2).strip(" ;,-—:").strip("()").strip() or None
+        return (None, None, f"https://pmc.ncbi.nlm.nih.gov/articles/PMC{m.group(1)}/", title)
+    # "ncbi:books/NBK534844 (...)" → canonical NCBI Bookshelf URL.
+    m = re.match(r"(?i)^ncbi:books/(NBK\d+)\b(.*)$", s)
+    if m:
+        title = m.group(2).strip(" ;,-—:").strip("()").strip() or None
+        return (None, None, f"https://www.ncbi.nlm.nih.gov/books/{m.group(1).upper()}/", title)
+    # DailyMed SPL setid embedded in prose ("... DailyMed setid <uuid>" / "set_id <uuid>").
+    m = re.search(
+        r"(?i)\bset_?id[:\s]+([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b",
+        s,
+    )
+    if m:
+        title = s[: m.start()].strip(" ;,-—:") or None
+        return (
+            None,
+            None,
+            f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={m.group(1).lower()}",
+            title,
+        )
+    # Bare ClinicalTrials.gov identifier ("NCT02735629").
+    m = re.fullmatch(r"(?i)(NCT\d{8})", s)
+    if m:
+        return (None, None, f"https://clinicaltrials.gov/study/{m.group(1).upper()}", None)
     # Descriptive label with an embedded URL — keep the prose as the title.
     m = re.search(r"https?://[^\s;]+", s)
     if m:
@@ -14260,7 +14300,7 @@ class Build:
                     product_ids[values] = product_id
                     products += 1
                 for gtin, kind, count, unit in packages:
-                    if not gtin:
+                    if not gtin or int(gtin) < 100000:
                         continue
                     inserted = self.cur.execute(
                         "INSERT OR IGNORE INTO product_codes (code, code_kind, product_id, pack_count, pack_unit) "

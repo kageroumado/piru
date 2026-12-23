@@ -3394,10 +3394,10 @@
       "routes": [
         {
           "route": "oral",
-          "bioavailability_pct": 0.03,
+          "bioavailability_pct": 38,
           "tmax_min": 75,
           "half_life_min": 150,
-          "reference": "pmid:17264159"
+          "reference": "pmid:7056280"
         }
       ]
     },
@@ -3407,7 +3407,7 @@
         "fraction_of_clearance_pct": 90,
         "metabolite_name": "3-hydroxymandelic acid",
         "metabolite_active": false,
-        "reference": "pmid:17264159"
+        "reference": "pmid:7056280"
       }
     ],
     "tags_to_add": [
@@ -3416,6 +3416,7 @@
     ],
     "confidence": "high",
     "references_consulted": [
+      "pmid:7056280",
       "pmid:17264159"
     ]
   },

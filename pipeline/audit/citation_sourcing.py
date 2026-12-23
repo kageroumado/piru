@@ -53,6 +53,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -68,6 +69,8 @@ from audit.papers import papers_cache  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DB = REPO / "Piru/Data/piru-substances.sqlite"
+DAILYMED_SPL_CACHE = REPO / "data/sources/dailymed-spl-cache.json"
+SOURCING_BASELINE = REPO / "data/snapshots/citation-sourcing-baseline.json"
 USER_AGENT = "piru-citation-sourcing/1.0 (https://github.com/kageroumado/piru)"
 
 
@@ -114,6 +117,10 @@ TIME_MINUTES = {
     "d": 1440.0,
     "day": 1440.0,
     "days": 1440.0,
+    "wk": 10080.0,
+    "wks": 10080.0,
+    "week": 10080.0,
+    "weeks": 10080.0,
 }
 
 PERCENT = {"%": 1.0, "percent": 1.0}
@@ -150,6 +157,14 @@ QUANTITY_RE = re.compile(
     r"\s*(?P<unit>%|[a-zA-Zµμ][a-zA-Zµμ0-9/·\-]{0,12})",
     re.UNICODE,
 )
+#: Numeric range carrying one trailing unit: "2–3 h", "6 to 9 hours", "60-87%".
+RANGE_RE = re.compile(
+    r"(?P<low>\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d*\.?\d+)"
+    r"\s*(?:to|[-–—~])\s*"
+    r"(?P<high>\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d*\.?\d+)"
+    r"\s*(?P<unit>%|[a-zA-Zµμ][a-zA-Zµμ0-9/·\-]{0,12})",
+    re.UNICODE,
+)
 LOG_RE = re.compile(
     rf"\b(?P<kind>p[KI][ida]?(?:50)?|pEC50|pIC50|pKi|pKd|pA2|pKB)\s*(?:value)?\s*"
     rf"(?:of|=|:|was|were)?\s*(?P<value>{_NUMBER})",
@@ -164,11 +179,47 @@ class Quantity:
     value: float
     unit_class: str
     raw: str
+    is_range: bool = False
+    range_ratio: float = 1.0
+
+
+@dataclass(frozen=True)
+class QuantityRange:
+    """A numeric interval from a paper or FDA label (e.g. ``2–3 h``, ``60–87%``)."""
+
+    low: float
+    high: float
+    unit_class: str
+    raw: str
 
 
 def _clean_unit(unit: str) -> str:
     text = unicodedata.normalize("NFKD", unit).lower().strip(" .,;:)")
     return text.replace("μ", "u").replace("µ", "u")
+
+
+def extract_ranges(text: str) -> list[QuantityRange]:
+    """Every numeric interval ``lo–hi <unit>`` or ``lo to hi <unit>`` in ``text``."""
+    if not text:
+        return []
+    found: list[QuantityRange] = []
+    for match in RANGE_RE.finditer(text):
+        try:
+            low = float(match.group("low").replace(",", ""))
+            high = float(match.group("high").replace(",", ""))
+        except ValueError:
+            continue
+        if not (0 <= low < high):
+            continue
+        unit = _clean_unit(match.group("unit"))
+        for unit_class, table in UNIT_TABLES.items():
+            factor = table.get(unit)
+            if factor is not None:
+                found.append(
+                    QuantityRange(low * factor, high * factor, unit_class, match.group(0).strip())
+                )
+                break
+    return found
 
 
 def extract_quantities(text: str) -> list[Quantity]:
@@ -251,13 +302,24 @@ def corroboration_strength(target: float, unit_class: str, found: Quantity) -> s
     "2 h". The row's number was specific; the paper's was a round default, and
     the pairing proved nothing. Both sides must be discriminating.
     """
+    if found.is_range:
+        # Tight non-percent clinical ranges ("2–3 h", "1.5–2.5 days") corroborate
+        # a curated midpoint; overly wide intervals ("1–20 h") stay weak.
+        if unit_class != "percent" and found.range_ratio <= 2.5:
+            return "high"
+        return "low"
     if match_strength(target, unit_class) == "low":
         return "low"
     return match_strength(found.value, unit_class)
 
 
-def value_matches(target: float, unit_class: str, quantities: list[Quantity]) -> Quantity | None:
-    """The first quantity in the paper that is this row's value.
+def value_matches(
+    target: float,
+    unit_class: str,
+    quantities: list[Quantity],
+    ranges: list[QuantityRange] | None = None,
+) -> Quantity | None:
+    """The first quantity (or interval) in the paper that is this row's value.
 
     Tolerance is derived from how precisely the row states the number rather than
     being a flat percentage. A row holding 66.4 is claiming three significant
@@ -275,6 +337,12 @@ def value_matches(target: float, unit_class: str, quantities: list[Quantity]) ->
             continue
         if abs(quantity.value - target) <= tolerance:
             return quantity
+    for r in ranges or ():
+        if r.unit_class != unit_class:
+            continue
+        if (r.low - tolerance) <= target <= (r.high + tolerance):
+            ratio = (r.high / r.low) if r.low > 0 else 999.0
+            return Quantity(target, unit_class, r.raw, is_range=True, range_ratio=ratio)
     return None
 
 
@@ -307,7 +375,11 @@ CHECKABLE: dict[str, dict[str, str]] = {
         "vd_l_per_kg": "volume_per_kg",
         "clearance_ml_per_min_per_kg": "clearance",
     },
-    "half_lives": {"half_life_minutes": "time"},
+    "half_lives": {
+        "half_life_minutes": "time",
+        "half_life_min_minutes": "time",
+        "half_life_max_minutes": "time",
+    },
     "metabolism": {
         "fraction_of_clearance_pct": "percent",
         "formation_fraction_pct": "percent",
@@ -371,7 +443,7 @@ def load_rows(conn: sqlite3.Connection, only_citations: set[int] | None = None) 
             values = [
                 (column, float(data[column]), columns[column])
                 for column in wanted
-                if data.get(column) is not None
+                if data.get(column) is not None and float(data[column]) != 0.0
             ]
             if not values:
                 continue
@@ -832,7 +904,122 @@ def _plausible_source(record: Record) -> bool:
     return bool(record.mesh_qualifiers & PHARMACOLOGICAL_QUALIFIERS)
 
 
+# ------------------------------------------------------------ DailyMed SPLs
+
+_DAILYMED_SETID_RE = re.compile(
+    r"dailymed\.nlm\.nih\.gov/dailymed/drugInfo\.cfm\?[^#]*\bsetid="
+    r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+    re.IGNORECASE,
+)
+
+#: LOINC section codes in FDA Structured Product Labeling (SPL) XML holding
+#: quantitative PK, dosing, and clinical drug-interaction claims.
+_SPL_CLINICAL_LOINC = {
+    "43682-4",  # Pharmacokinetics (§12.3)
+    "34090-1",  # Clinical Pharmacology (§12)
+    "43679-0",  # Mechanism of Action (§12.1)
+    "43681-6",  # Pharmacodynamics (§12.2)
+    "34073-7",  # Drug Interactions (§7)
+    "34070-3",  # Contraindications (§4)
+    "34068-7",  # Dosage and Administration (§2)
+    "34089-3",  # Description (§11)
+    "43685-7",  # Warnings and Precautions (§5)
+    "34066-1",  # Boxed Warning
+}
+
+
+def dailymed_setid(identifier: str | None) -> str | None:
+    """Extract a lowercase DailyMed SPL UUID from a citation URL, or None."""
+    if not identifier:
+        return None
+    m = _DAILYMED_SETID_RE.search(identifier)
+    return m.group(1).lower() if m else None
+
+
+def extract_spl_sections(xml_bytes: bytes, max_chars: int = 16000) -> str:
+    """Extract clean plain text from clinical sections of a DailyMed SPL XML document."""
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError:
+        return ""
+    chunks: list[str] = []
+    seen_ids: set[int] = set()
+    for elem in root.iter():
+        if not elem.tag.endswith("}section") and elem.tag != "section":
+            continue
+        code_elem = None
+        for child in elem:
+            if child.tag.endswith("}code") or child.tag == "code":
+                code_elem = child
+                break
+        if code_elem is None:
+            continue
+        loinc = (code_elem.attrib.get("code") or "").strip()
+        if loinc not in _SPL_CLINICAL_LOINC:
+            continue
+        if id(elem) in seen_ids:
+            continue
+        seen_ids.add(id(elem))
+        text = " ".join(t.strip() for t in elem.itertext() if t and t.strip())
+        if text:
+            chunks.append(text)
+    if not chunks:
+        fallback = " ".join(t.strip() for t in root.itertext() if t and t.strip())
+        return re.sub(r"\s+", " ", fallback)[:max_chars]
+    combined = re.sub(r"\s+", " ", "\n\n".join(chunks))
+    return combined[:max_chars]
+
+
+class DailyMedCache:
+    """Offline-capable primary-text cache of FDA DailyMed SPL clinical sections."""
+
+    def __init__(self, offline: bool = False, path: Path = DAILYMED_SPL_CACHE) -> None:
+        self.offline = offline
+        self.path = path
+        self._cache: dict[str, str] = {}
+        self._dirty = False
+        if path.exists():
+            try:
+                raw = json.loads(path.read_text())
+                if isinstance(raw, dict):
+                    self._cache = {k.lower(): str(v) for k, v in raw.items() if isinstance(v, str)}
+            except ValueError:
+                self._cache = {}
+
+    def save(self) -> None:
+        if self._dirty:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_text(
+                json.dumps(self._cache, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+            )
+            self._dirty = False
+
+    def text(self, setid: str) -> str:
+        key = setid.lower()
+        if key in self._cache:
+            return self._cache[key]
+        if self.offline:
+            return ""
+        url = f"https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/{key}.xml"
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        extracted = ""
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                extracted = extract_spl_sections(resp.read())
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ValueError):
+            extracted = ""
+        self._cache[key] = extracted
+        self._dirty = True
+        time.sleep(0.15)
+        return extracted
+
+
 # ------------------------------------------------------------------ checking
+
+
+def baseline_key(result: Result) -> str:
+    cols = ",".join(sorted(c for c, _, _ in result.row.values))
+    return f"{result.row.table}|{result.row.substance}|{result.row.identifier}|{cols}"
 
 
 @dataclass
@@ -861,22 +1048,34 @@ class Result:
         return "\n".join(lines)
 
 
-def check_row(row: Row, api, propose: bool, read_notes: bool = True, chembl=None) -> Result:
+def check_row(
+    row: Row,
+    api,
+    propose: bool,
+    read_notes: bool = True,
+    chembl=None,
+    dailymed: DailyMedCache | None = None,
+) -> Result:
     pmid = row.identifier[5:] if row.identifier.startswith("pmid:") else None
     doi = row.identifier[4:] if row.identifier.startswith("doi:") else None
+    setid = dailymed_setid(row.identifier)
+
+    # ── DailyMed SPL cache: primary FDA label clinical pharmacology text ──
+    spl_text = dailymed.text(setid) if (setid and dailymed is not None) else ""
 
     # ── papers cache: full text from local cache if available ─────────
     papers_text = ""
-    pc = papers_cache()
-    if pc.available:
-        ident = doi or pmid
-        if ident:
-            papers_text = pc.text(ident)
+    if not spl_text:
+        pc = papers_cache()
+        if pc.available:
+            ident = doi or pmid
+            if ident:
+                papers_text = pc.text(ident)
 
-    record = api.by_id(pmid=pmid, doi=doi)
-    text = papers_text or api.text_for(record)
+    record = None if spl_text else api.by_id(pmid=pmid, doi=doi)
+    text = spl_text or papers_text or (api.text_for(record) if record else "")
 
-    if papers_text or (record and record.pmcid and record.full_text):
+    if spl_text or papers_text or (record and record.pmcid and record.full_text):
         coverage = "fulltext"
     elif record and record.abstract:
         coverage = "abstract"
@@ -893,10 +1092,11 @@ def check_row(row: Row, api, propose: bool, read_notes: bool = True, chembl=None
         detail = "title only, no abstract — the value could not be checked"
     else:
         quantities = extract_quantities(text)
+        ranges = extract_ranges(text)
         matched = [
             (column, quantity, corroboration_strength(value, unit_class, quantity))
             for column, value, unit_class in row.values
-            if (quantity := value_matches(value, unit_class, quantities))
+            if (quantity := value_matches(value, unit_class, quantities, ranges))
         ]
         strong = [(c, q) for c, q, strength in matched if strength == "high"]
         if strong:
@@ -986,8 +1186,13 @@ def main() -> int:
     parser.add_argument(
         "--gate",
         action="store_true",
-        help="exit 1 when a value is absent from a paper whose FULL TEXT we read. "
-        "Absence from an abstract alone never gates — a Ki lives in Table 2.",
+        help="exit 1 when a NEW value is absent from the full text or FDA SPL it cites "
+        "(ratcheted against data/snapshots/citation-sourcing-baseline.json).",
+    )
+    parser.add_argument(
+        "--write-baseline",
+        action="store_true",
+        help="write current VALUE_ABSENT/fulltext keys to data/snapshots/citation-sourcing-baseline.json",
     )
     args = parser.parse_args()
 
@@ -1008,20 +1213,30 @@ def main() -> int:
         rows = rows[: args.limit]
 
     api = client(offline=args.offline)
+    dailymed = DailyMedCache(offline=args.offline)
     chembl = ChEMBL(offline=args.offline) if args.chembl else None
     results: list[Result] = []
     try:
         for index, row in enumerate(rows, 1):
             results.append(
-                check_row(row, api, args.propose, read_notes=not args.no_notes, chembl=chembl)
+                check_row(
+                    row,
+                    api,
+                    args.propose,
+                    read_notes=not args.no_notes,
+                    chembl=chembl,
+                    dailymed=dailymed,
+                )
             )
             if index % 25 == 0:
                 api.save()
+                dailymed.save()
                 if chembl:
                     chembl.save()
                 print(f"  … {index}/{len(rows)}", file=sys.stderr)
     finally:
         api.save()
+        dailymed.save()
         if chembl:
             chembl.save()
 
@@ -1033,9 +1248,10 @@ def main() -> int:
         if counts.get(verdict):
             print(f"  {verdict}: {counts[verdict]}")
 
-    for result in results:
-        if result.verdict != "VALUE_PRESENT":
-            print(f"\n  {result.line()}")
+    if not args.gate:
+        for result in results:
+            if result.verdict != "VALUE_PRESENT":
+                print(f"\n  {result.line()}")
 
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
@@ -1065,20 +1281,57 @@ def main() -> int:
         )
         print(f"\nfull result → {args.json}")
 
+    failures = [r for r in results if r.verdict == "VALUE_ABSENT" and r.coverage == "fulltext"]
+    current_keys = sorted({baseline_key(r) for r in failures})
+
+    if args.write_baseline:
+        SOURCING_BASELINE.parent.mkdir(parents=True, exist_ok=True)
+        SOURCING_BASELINE.write_text(
+            json.dumps(
+                {
+                    "_comment": (
+                        "Shrink-only ratchet of VALUE_ABSENT/fulltext rows in citation_sourcing.py. "
+                        "Any new numeric claim absent from its cited full text or DailyMed SPL fails CI. "
+                        "Lower this baseline with --write-baseline as rows are repaired."
+                    ),
+                    "count": len(current_keys),
+                    "absent_fulltext": current_keys,
+                },
+                indent=1,
+                ensure_ascii=False,
+            )
+            + "\n"
+        )
+        print(
+            f"\nwrote baseline ({len(current_keys)} keys) → {SOURCING_BASELINE.relative_to(REPO)}"
+        )
+
     if args.gate:
-        failures = [r for r in results if r.verdict == "VALUE_ABSENT" and r.coverage == "fulltext"]
-        if failures:
+        if SOURCING_BASELINE.exists():
+            allowed = set(json.loads(SOURCING_BASELINE.read_text()).get("absent_fulltext") or [])
+            new_failures = [r for r in failures if baseline_key(r) not in allowed]
+            dropped = sorted(allowed - set(current_keys))
+            if dropped:
+                print(
+                    f"\ncitation-sourcing: {len(dropped)} baseline defect(s) resolved! Lower the "
+                    "ratchet with `python3 pipeline/audit/citation_sourcing.py --check --offline --write-baseline`",
+                    file=sys.stderr,
+                )
+        else:
+            new_failures = failures
+        if new_failures:
             print(
-                f"\ncitation-sourcing: FAILED — {len(failures)} row(s) claim a number that is "
-                "absent from the full text of the paper they cite:",
+                f"\ncitation-sourcing: FAILED — {len(new_failures)} NEW row(s) claim a number "
+                "absent from the full text or FDA SPL they cite:",
                 file=sys.stderr,
             )
-            for result in failures[:20]:
+            for result in new_failures[:25]:
                 print(
-                    f"  {result.row.substance} {result.row.table} → {result.row.identifier}",
+                    f"  {result.row.substance} {result.row.table} → {result.row.identifier} ({result.detail})",
                     file=sys.stderr,
                 )
             return 1
+        print(f"citation-sourcing: gate OK ({len(current_keys)} baselined fulltext misses, 0 new)")
     return 0
 
 

@@ -41,5 +41,10 @@
  "_brand-or-arm: the source names the substance by brand or as one arm of a combination (Nicetile is acetyl-L-carnitine, Thioctacid is thioctic acid, AREDS tested zinc alone and with antioxidants)",
  "https://api.aifa.gov.it/aifa-bdf-eif-be/1.0.0/organizzazione/4375/farmaci/25369/stampati?ts=RCP|Acetyl-L-Carnitine",
  "https://medikamente.basg.gv.at/documents/1-23434__DOTC_FACH_INFO.pdf|Alpha-Lipoic Acid",
- "doi:10.1001/archopht.119.10.1417|Zinc Picolinate"
+ "doi:10.1001/archopht.119.10.1417|Zinc Picolinate",
+ "_class-review: receptor-binding or clinical-toxicology review covering the class without naming one drug in the title (Kubo 1987 antimuscarinic antihistamines; Moore 2015 physostigmine anticholinergic antidote; StatPearls NBK534844 Na+ channel blocker toxicity)",
+ "doi:10.1254/jjp.43.277|Promethazine",
+ "pmid:25339374|Scopolamine",
+ "https://www.ncbi.nlm.nih.gov/books/NBK534844/|Chlorpheniramine",
+ "https://www.ncbi.nlm.nih.gov/books/NBK534844/|Promethazine"
 ]

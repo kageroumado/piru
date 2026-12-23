@@ -3,6 +3,12 @@
   "IHCH-7113": {
     "formula": "C14H19N3"
   },
+  "Arformoterol": {
+    "inchikey": "BPZSYCZIITTYBL-YJYMSZOUSA-N",
+    "smiles": "C[C@H](CC1=CC=C(C=C1)OC)NC[C@@H](C2=CC(=C(C=C2)O)NC=O)O",
+    "formula": "C19H24N2O4",
+    "cid": 3083544
+  },
   "N-Ethylpentedrone": {
     "cid": 205593
   },

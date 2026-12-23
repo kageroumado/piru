@@ -364,15 +364,6 @@ def ingest_catalog(build) -> dict[str, int]:
             (ket_sid,),
         )
 
-    # Ensure Simethicone aliases to Dimethicone (GitHub #82)
-    dim_sid = _resolve("Dimethicone", lookup)
-    if dim_sid:
-        build.cur.execute(
-            """INSERT OR IGNORE INTO aliases(substance_id, alias, alias_normalized, kind, source_id, owns_key)
-               VALUES (?, 'Simethicone', 'simethicone', 'generic', ?, 1)""",
-            (dim_sid, _src_id(build, "piru-curated")),
-        )
-
     return {
         "new_added": new_added,
         "existing_enriched": existing_enriched,
@@ -467,6 +458,7 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
             "tfda",
             "mhlw-nhi",
             "ansm-bdpm",
+            "medtap",
         )
         if (sid_v := build.source_ids.get(slug_v)) is not None
     )
@@ -526,6 +518,24 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
         "SELECT substance_id, name FROM localized_names"
     ).fetchall():
         loc_by_sid.setdefault(loc_sid, set()).add(loc_name.casefold())
+
+    # Also purge any v7 open-pharma synonym inserted during ingest_catalog that collides with
+    # a localized generic name on the same substance.
+    if v7_src_ids:
+        placeholders = ",".join("?" for _ in v7_src_ids)
+        loc_dupes = [
+            (a_sid, a_text)
+            for a_sid, a_text in build.cur.execute(
+                f"SELECT substance_id, alias FROM aliases WHERE source_id IN ({placeholders})",
+                v7_src_ids,
+            ).fetchall()
+            if a_text.casefold() in loc_by_sid.get(a_sid, ())
+        ]
+        for a_sid, a_text in loc_dupes:
+            build.cur.execute(
+                "DELETE FROM aliases WHERE substance_id = ? AND alias = ?",
+                (a_sid, a_text),
+            )
 
     # 4. Regional proprietary brands -> aliases
     # Preserve existing flagship/form brand_rank (0/1/2) untouched; regional brands use rank 3
@@ -614,6 +624,30 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
                 brands_added += build.cur.rowcount
     stats["regional_brands_added"] = brands_added
     stats["regional_brands_updated"] = brands_updated
+
+    # Curated #80 / #82 / #83 generic & regional aliases (inserted post-merge so
+    # biochemical names like "Pyridoxal 5'-phosphate" are preserved intact).
+    curated_aliases = (
+        ("Dimethicone", "Simethicone", "generic", None),
+        ("Levothyroxine", "Thyroxine sodium", "generic", None),
+        ("Vitamin B6", "Pyridoxal 5'-phosphate", "generic", None),
+        ("Vitamin B2", "Riboflavin", "generic", None),
+        ("Pantothenic Acid", "Pantothenate", "generic", None),
+        ("Ethinyl Estradiol", "Ethinylestradiol", "generic", None),
+        ("Budesonide-Formoterol", "Foracort", "brand", "IN"),
+        ("Sodium", "Sodium citrate", "generic", None),
+    )
+    for target_name, alias_text, kind, cc in curated_aliases:
+        tsid = _resolve(target_name, lookup)
+        if not tsid:
+            continue
+        anorm = _norm_alias_search(alias_text)
+        build.cur.execute(
+            """INSERT OR IGNORE INTO aliases
+               (substance_id, alias, alias_normalized, kind, source_id, owns_key, country_codes)
+               VALUES (?, ?, ?, ?, ?, 1, ?)""",
+            (tsid, alias_text, anorm, kind, _src_id(build, "piru-curated"), cc),
+        )
 
     # 5. Combination products
     combo_n = 0

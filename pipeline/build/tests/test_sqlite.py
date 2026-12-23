@@ -2388,6 +2388,56 @@ class TestParseReferenceDOIExtraction(unittest.TestCase):
         self.assertEqual(parse_reference("PMID 12345678"), (None, 12345678, None, None))
         self.assertEqual(parse_reference("pmid:12345678"), (None, 12345678, None, None))
 
+    def test_pmid_with_trailing_or_leading_prose_extracts_pmid(self):
+        self.assertEqual(
+            parse_reference("pmid:9482876 (Tagawa et al., 2001; J Clin Pharmacol)"),
+            (None, 9482876, None, "Tagawa et al., 2001; J Clin Pharmacol"),
+        )
+        self.assertEqual(
+            parse_reference("PMID 40992254 (Forensic Sci Int 2025)"),
+            (None, 40992254, None, "Forensic Sci Int 2025"),
+        )
+        doi, pmid, url, title = parse_reference(
+            "Kreider RB et al. ISSN position stand: creatine. J Int Soc Sports Nutr 2017. PMID: 28615996"
+        )
+        self.assertIsNone(doi)
+        self.assertEqual(pmid, 28615996)
+        self.assertIsNone(url)
+        self.assertIn("Kreider", title)
+
+    def test_pmc_nbk_dailymed_setid_and_nct_normalize_to_urls(self):
+        self.assertEqual(
+            parse_reference("PMC11051472"),
+            (None, None, "https://pmc.ncbi.nlm.nih.gov/articles/PMC11051472/", None),
+        )
+        self.assertEqual(
+            parse_reference("pmc:7415729"),
+            (None, None, "https://pmc.ncbi.nlm.nih.gov/articles/PMC7415729/", None),
+        )
+        self.assertEqual(
+            parse_reference("pmc:PMC10893209 (Case series)"),
+            (None, None, "https://pmc.ncbi.nlm.nih.gov/articles/PMC10893209/", "Case series"),
+        )
+        self.assertEqual(
+            parse_reference("ncbi:books/NBK534844 (StatPearls)"),
+            (None, None, "https://www.ncbi.nlm.nih.gov/books/NBK534844/", "StatPearls"),
+        )
+        self.assertEqual(
+            parse_reference(
+                "Vyvanse FDA label, section 12.3; DailyMed setid 704e4378-ca83-445c-8b45-3cfa51c1ecad"
+            ),
+            (
+                None,
+                None,
+                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=704e4378-ca83-445c-8b45-3cfa51c1ecad",
+                "Vyvanse FDA label, section 12.3; DailyMed",
+            ),
+        )
+        self.assertEqual(
+            parse_reference("NCT02735629"),
+            (None, None, "https://clinicaltrials.gov/study/NCT02735629", None),
+        )
+
 
 class TestDcSlugify(unittest.TestCase):
     """drug.community page-slug parity — must match the site's Kt() so deep

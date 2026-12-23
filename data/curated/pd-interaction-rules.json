@@ -9,7 +9,7 @@
     "mechanism": "cardiovascular",
     "is_persistent": 1,
     "note": "Severe, potentially fatal hypotension from synergistic cGMP vasodilation (FDA Contraindication).",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=512d1dbe-2d07-b3e0-e063-6394a90ae008"
   },
   {
     "rule_key": "pd_anticoag_nsaid",
@@ -21,7 +21,7 @@
     "mechanism": "bleeding",
     "is_persistent": 1,
     "note": "High risk of major gastrointestinal and systemic bleeding when combining anticoagulants with NSAIDs.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ba8b4ead-d080-91e7-e053-2995a90a82fe"
   },
   {
     "rule_key": "pd_anticoag_antiplatelet",
@@ -33,7 +33,7 @@
     "mechanism": "bleeding",
     "is_persistent": 1,
     "note": "Substantially increased risk of major bleeding with combined anticoagulant and antiplatelet therapy.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e"
   },
   {
     "rule_key": "pd_ssri_nsaid",
@@ -45,7 +45,7 @@
     "mechanism": "bleeding",
     "is_persistent": 1,
     "note": "Increased risk of upper gastrointestinal bleeding; SSRIs/SNRIs impair platelet aggregation.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32afb28a-dc4c-4a7e-9701-1825f805e7df"
   },
   {
     "rule_key": "pd_ssri_antiplatelet",
@@ -57,7 +57,7 @@
     "mechanism": "bleeding",
     "is_persistent": 1,
     "note": "Modestly increased bleeding risk when combining SSRIs/SNRIs with antiplatelet agents.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32afb28a-dc4c-4a7e-9701-1825f805e7df"
   },
   {
     "rule_key": "pd_qt_high_pair",
@@ -69,7 +69,7 @@
     "mechanism": "cardiovascular",
     "is_persistent": 1,
     "note": "Additive QTc prolongation with high risk of Torsades de Pointes arrhythmia.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=51a88e8e-da02-4b97-9e7e-442fbffd908d"
   },
   {
     "rule_key": "pd_qt_moderate_pair",
@@ -81,7 +81,7 @@
     "mechanism": "cardiovascular",
     "is_persistent": 1,
     "note": "Additive QTc prolongation; avoid combining or monitor ECG and electrolytes.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26a590a4-bcbb-a9cd-e063-6394a90a2aac"
   },
   {
     "rule_key": "pd_lithium_renal",
@@ -93,7 +93,7 @@
     "mechanism": "renal",
     "is_persistent": 1,
     "note": "Reduced renal clearance raises serum lithium into the toxic range (monitor levels closely or avoid).",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=266b92c5-867a-d024-e063-6394a90a3875"
   },
   {
     "rule_key": "pd_raas_hyperkalemia",
@@ -105,7 +105,7 @@
     "mechanism": "cardiovascular",
     "is_persistent": 1,
     "note": "Risk of clinically significant hyperkalemia; monitor serum potassium and renal function.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43e2c8d1-3704-4323-bcaf-f582572b81f7"
   },
   {
     "rule_key": "pd_dual_raas",
@@ -117,7 +117,7 @@
     "mechanism": "renal",
     "is_persistent": 1,
     "note": "Dual RAAS blockade increases risks of hypotension, hyperkalemia, and acute kidney injury.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afd2d1ba-e7af-4e4e-8b7e-a9f72612fc97"
   },
   {
     "rule_key": "pd_bb_nondhp_ccb",
@@ -129,7 +129,7 @@
     "mechanism": "cardiovascular",
     "is_persistent": 1,
     "note": "Additive AV-nodal suppression risks severe bradycardia, heart block, and hypotension.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18f6d349-8c5c-4443-ac65-16bf6619ecdc"
   },
   {
     "rule_key": "pd_maoi_triptan",
@@ -141,7 +141,7 @@
     "mechanism": "serotoninToxicity",
     "is_persistent": 1,
     "note": "Risk of serotonin toxicity and elevated triptan exposure with MAO inhibitors.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3eb49807-fa9d-4a0d-9a3c-76de5b23b01b"
   },
   {
     "rule_key": "pd_maoi_serotonergic",
@@ -153,7 +153,7 @@
     "mechanism": "serotoninToxicity",
     "is_persistent": 1,
     "note": "Life-threatening serotonin syndrome risk (FDA Contraindication).",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=40483372-448f-4284-976c-8462ef256661"
   },
   {
     "rule_key": "pd_sri_triptan",
@@ -165,7 +165,7 @@
     "mechanism": "serotoninToxicity",
     "is_persistent": 1,
     "note": "Low-frequency serotonin syndrome warning; monitor for tremor, agitation, or autonomic symptoms.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3eb49807-fa9d-4a0d-9a3c-76de5b23b01b"
   },
   {
     "rule_key": "pd_sri_ondansetron_tramadol",
@@ -177,7 +177,7 @@
     "mechanism": "serotoninToxicity",
     "is_persistent": 1,
     "note": "Additive serotonergic activity increases serotonin syndrome risk.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=007bf37f-0e46-426a-ac8c-be63d4b7414c"
   },
   {
     "rule_key": "pd_anticholinergic_stack",
@@ -189,7 +189,7 @@
     "mechanism": "sedation",
     "is_persistent": 0,
     "note": "High cumulative anticholinergic burden (delirium, confusion, urinary retention, tachycardia).",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e3dd745a-57f5-4925-e053-2995a90a43c0"
   },
   {
     "rule_key": "pd_seizure_stack",
@@ -201,7 +201,7 @@
     "mechanism": "seizure",
     "is_persistent": 1,
     "note": "Additive lowering of seizure threshold; avoid combining high-risk agents.",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=161637d2-bc9d-4a2b-ad1f-6cc39ffd69ce"
   },
   {
     "rule_key": "pd_sgc_nitrate",

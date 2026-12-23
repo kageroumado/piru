@@ -9,7 +9,7 @@
   "defaultRoute": "oral",
   "routes": [],
   "sources": [
-    "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021123"
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=96094578-5348-4955-8e91-1c9163315d5a"
   ],
   "mechanismOfAction": {
     "summary": "Tramadol activates mu-opioid receptors and blocks serotonin and norepinephrine reuptake, and acetaminophen reduces prostaglandin synthesis in the brain."

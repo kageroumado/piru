@@ -233,6 +233,7 @@ class TestMedtapIsomerLabels(unittest.TestCase):
 #: permanently charged ion, or a salt a mineral is dosed as.
 _MULTI_COMPONENT_OK = {
     "Lithium": "lithium citrate: lithium is dosed as a salt",
+    "Sodium Bicarbonate": "inorganic salt (NaHCO3): sodium bicarbonate is dosed as the salt",
     "Methylene blue": "a permanent thiazinium cation; the chloride is the compound",
     "Cisatracurium": "a bis-quaternary ammonium dication with its besylate counter-ions",
     "Tuinal": "a mixture: secobarbital and amobarbital sodium",
@@ -311,6 +312,208 @@ class TestWrongKindRows(unittest.TestCase):
             self.assertTrue(_mod.is_charge_state_name(name), name)
         for name in ("Lithium", "Sodium", "Potassium", "Serotonin"):
             self.assertFalse(_mod.is_charge_state_name(name), name)
+
+    def test_no_stripped_metal_complex_formula(self) -> None:
+        """Metal-complex drugs (platinum chemo, gadolinium contrast, iron/bismuth/calcium
+        salts) must never ship with a ligand-only formula missing their active metal."""
+        metal_tokens = (
+            (re.compile(r"platin", re.I), "Pt"),
+            (re.compile(r"gado", re.I), "Gd"),
+            (re.compile(r"\b(?:ferric|ferrous)\b", re.I), "Fe"),
+            (re.compile(r"\bbismuth\b", re.I), "Bi"),
+            (re.compile(r"\bcalcium\b", re.I), "Ca"),
+            (re.compile(r"\bmagnesium\b", re.I), "Mg"),
+            (re.compile(r"\bzinc\b", re.I), "Zn"),
+            (re.compile(r"\blithium\b", re.I), "Li"),
+            (re.compile(r"\barsenic\b", re.I), "As"),
+            (re.compile(r"\blanthanum\b", re.I), "La"),
+            (re.compile(r"\btechnetium\b", re.I), "Tc"),
+        )
+        bad = []
+        for name, formula in _db().execute(
+            "SELECT canonical_name, formula FROM substances WHERE formula IS NOT NULL"
+        ):
+            for pat, sym in metal_tokens:
+                if pat.search(name):
+                    present = (
+                        bool(re.search(rf"{sym}(?![a-z])", formula))
+                        if len(sym) == 1
+                        else sym in formula
+                    )
+                    if not present:
+                        bad.append(f"{name}: formula={formula!r} missing {sym}")
+                    break
+        self.assertEqual(bad, [], "metal-complex substances with stripped metal formulas")
+
+    def test_no_anionic_net_negative_formula(self) -> None:
+        """Anionic molecular formulas (ending in '-' or '-2'..'-4') are stripped-counterion
+        fragments rather than valid neutral free bases/acids or permanent cations."""
+        bad = [
+            f"{name} ({formula})"
+            for name, formula in _db().execute(
+                "SELECT canonical_name, formula FROM substances WHERE formula IS NOT NULL"
+            )
+            if re.search(r"-\d*$", formula.strip())
+        ]
+        self.assertEqual(bad, [], "substances carrying unprotonated anionic formulas")
+
+    def test_no_bare_counterion_or_salt_fragment_substance(self) -> None:
+        """Salt-stripper fragments and bare counter-ions must never appear as substances."""
+        banned = {
+            "anhydrous",
+            "acetate",
+            "benzoate",
+            "besylate",
+            "bitartrate",
+            "bromide",
+            "carbonate",
+            "chloride",
+            "chromic",
+            "citrate",
+            "cupric",
+            "dibasic",
+            "ferric",
+            "ferrous",
+            "fumarate",
+            "gluconate",
+            "hydrobromide",
+            "hydrochloride",
+            "hydroxide",
+            "iodide",
+            "lactate",
+            "macrocrystalline",
+            "maleate",
+            "mesylate",
+            "monohydrate",
+            "nitrate",
+            "nitric",
+            "nitrite",
+            "oxalate",
+            "phosphate",
+            "succinate",
+            "sulfate",
+            "sulphate",
+            "tartrate",
+            "tetradecyl",
+            "tosylate",
+            "trihydrate",
+        }
+        bad = sorted(
+            name
+            for (name,) in _db().execute("SELECT canonical_name FROM substances")
+            if name.strip().lower() in banned
+        )
+        self.assertEqual(bad, [], "bare counter-ion or salt-stripper fragment rows")
+
+    def test_no_unapproved_salt_or_ester_duplicate_rows(self) -> None:
+        """Prevent duplicate `<base> <salt/ester/form>` rows when `<base>` already exists.
+        Clinically distinct topical/electrolyte formulations are explicitly allowlisted."""
+        allowed_pairs = {
+            ("Calcium", "Calcium Chloride"),
+            ("Calcium", "Calcium Gluconate"),
+            ("Fluocinolone", "Fluocinolone Acetonide"),
+            ("Fluticasone", "Fluticasone furoate"),
+            ("Fluticasone", "Fluticasone propionate"),
+            ("Magnesium", "Magnesium Chloride"),
+            ("Potassium", "Potassium Chloride"),
+        }
+        suffixes = {
+            "acetate",
+            "acetonide",
+            "adipate",
+            "aspartate",
+            "benzoate",
+            "besylate",
+            "besilate",
+            "bitartrate",
+            "bromide",
+            "butyrate",
+            "carbonate",
+            "chloride",
+            "citrate",
+            "concentrate",
+            "decanoate",
+            "diacetate",
+            "diphosphate",
+            "disodium",
+            "edisylate",
+            "enanthate",
+            "epolamine",
+            "esylate",
+            "fumarate",
+            "furoate",
+            "gluconate",
+            "hcl",
+            "hemifumarate",
+            "hemihydrate",
+            "hippurate",
+            "hydrobromide",
+            "hydrochloride",
+            "hydroxide",
+            "iodide",
+            "lactate",
+            "maleate",
+            "malate",
+            "medocaril",
+            "mesylate",
+            "mesilate",
+            "methylsulfate",
+            "monohydrate",
+            "nitrate",
+            "olamine",
+            "oxalate",
+            "palmitate",
+            "pamoate",
+            "phosphate",
+            "picolinate",
+            "pivalate",
+            "polistirex",
+            "propionate",
+            "salicylate",
+            "sodium",
+            "succinate",
+            "sulfate",
+            "sulphate",
+            "tartrate",
+            "tosylate",
+            "trihydrate",
+            "tromethamine",
+            "undecanoate",
+            "valerate",
+            "xinafoate",
+        }
+        names = [r[0] for r in _db().execute("SELECT canonical_name FROM substances")]
+        by_lower = {n.lower(): n for n in names}
+        unexpected = []
+        for n in names:
+            parts = n.split()
+            if len(parts) >= 2 and parts[-1].lower() in suffixes:
+                base = by_lower.get(" ".join(parts[:-1]).lower())
+                if base and (base, n) not in allowed_pairs:
+                    unexpected.append(f"{base!r} vs {n!r}")
+        self.assertEqual(unexpected, [], "unapproved salt/ester duplicate rows")
+
+    def test_no_cross_substance_alias_canonical_collision(self) -> None:
+        """An alias on substance A must not equal substance B's canonical_name
+        (mirrors Swift SubstanceDuplicateTests in 10 ms)."""
+        allowed = {
+            ("Amphetamine", "Dextroamphetamine-Amphetamine"),
+            ("CBD", "Epidiolex"),
+        }
+        db = _db()
+        by_lower = {
+            name.lower(): (sid, name)
+            for sid, name in db.execute("SELECT id, canonical_name FROM substances")
+        }
+        canon_by_id = dict(db.execute("SELECT id, canonical_name FROM substances"))
+        bad = []
+        for sid, alias in db.execute("SELECT substance_id, alias FROM aliases"):
+            hit = by_lower.get(alias.lower())
+            if hit and hit[0] != sid:
+                owner = canon_by_id[sid]
+                if (owner, hit[1]) not in allowed:
+                    bad.append(f"{owner!r} carries alias {alias!r} colliding with {hit[1]!r}")
+        self.assertEqual(bad, [], "cross-substance alias/canonical collisions")
 
 
 #: FreeOD-only rows that keep a Chinese canonical name, and why no English one

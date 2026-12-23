@@ -226,7 +226,7 @@
         "bioavailability_pct": 75,
         "half_life_min": 210,
         "confidence": "HIGH",
-        "reference": "10.1016/j.yrtph.2010.12.007",
+        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5a8157d3-ba20-4abf-b0d4-6ad141b31d63",
         "tmax_min": 84,
         "notes": "Oral IR oxycodone Tmax 1.4 ± 0.7 h (84 min, 15 mg tablet) and 1.25 ± 0.5 h (10 mg solution), t1/2 3.55 ± 1.0 h, oral F 60-87% (Roxicodone FDA label 12.3 Table 2, SPL 5a8157d3-ba20-4abf-b0d4-6ad141b31d63)."
       }

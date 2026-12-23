@@ -1454,9 +1454,8 @@
     "mechanism_summary": "Highly DAT-selective reuptake inhibitor (DAT IC50 = 7.6 nM), with a DAT/SERT selectivity ratio over 40× that of cocaine.",
     "effects": [],
     "references": [
-      "In vitro monoamine reuptake inhibition and forensic case series in Sweden of the synthetic cathinones 2-, 3-, and 4-Me-alpha-PiHP.",
-      "PMID 40992254 (Forensic Sci Int 2025)",
-      "PMC11051472",
+      "Forensic Sci Int 2025",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11051472/",
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11051472/"
     ],
     "data_gaps": [
@@ -6180,7 +6179,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://pubmed.ncbi.nlm.nih.gov/"
+      "3-OH-pip-BTCP, a metabolite of the potent DA uptake blocker BTCP, exerts cocaine-like action in rats."
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -13707,7 +13706,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://pubmed.ncbi.nlm.nih.gov/"
+      "The stereotypy-inducing effects of N-substituted benztropine analogs alone and in combination with cocaine do not account for their blockade of cocaine self-administration."
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -17430,7 +17429,6 @@
       "ARGANOVA",
       "ARGATROBAN FOR",
       "ARGATROBAN HYDRATE",
-      "ARGATROBAN MONOHYDRATE",
       "Arganova Multidose",
       "Argatra",
       "Argatra Multidose",
@@ -19311,11 +19309,9 @@
     "mechanism_summary": "Selective mitochondrial uncoupler; transports protons across the inner mitochondrial membrane without depolarizing the plasma membrane.",
     "effects": [],
     "references": [
-      "PMC7224297",
-      "PMC7224297 (Nature Comms, mouse DIO reversal)",
-      "PMC7338798 (BAM15 uncoupling, mouse)",
-      "PMC10600450",
-      "PMC7338798"
+      "Nature Comms, mouse DIO reversal",
+      "BAM15 uncoupling, mouse",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10600450/"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -22050,7 +22046,7 @@
     "references": [
       "https://en.wikipedia.org/wiki/Bretazenil",
       "Pharmacokinetic and pharmacodynamic interactions of bretazenil and diazepam with alcohol",
-      "PMC12858478",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12858478/",
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12858478/"
     ],
     "data_gaps": [
@@ -22730,8 +22726,7 @@
     "display_name": "",
     "aliases": [
       ".ALPHA.-BROMISOVALERYLUREA",
-      ".ALPHA.-BROMOISOVALERIC ACID UREIDE",
-      "Bromisoval"
+      ".ALPHA.-BROMOISOVALERIC ACID UREIDE"
     ],
     "category": "Depressant",
     "display_class": "recreational",
@@ -22967,6 +22962,7 @@
     "name": "Budesonide-Formoterol",
     "display_name": "",
     "aliases": [
+      "Foracort",
       "Symbicort"
     ],
     "category": "Endocrine",
@@ -27770,8 +27766,8 @@
       "Omnaris",
       "Zetonna",
       "Алвеско",
-      "”保衛康”治喘樂吸入劑 80 微公克",
-      "オルベスコ"
+      "オルベスコ",
+      "保衛康治喘樂"
     ],
     "category": "Endocrine",
     "display_class": "medical_rx",
@@ -28741,7 +28737,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "pmc:PMC5914180"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC5914180/"
     ],
     "data_gaps": [
       "mechanism_of_action"
@@ -30313,7 +30309,7 @@
       "Tomono Y et al. Pharmacokinetic study of deuterium-labelled coenzyme Q10 in man. Int J Clin Pharmacol Ther Toxicol 1986;24(10):536-541",
       "López-Lluch G et al. Bioavailability of coenzyme Q10 supplements depends on carrier lipids and solubilization. Nutrition 2019;57:133-140",
       "Parkinson Study Group QE3 Investigators, Beal MF et al. A randomized clinical trial of high-dosage coenzyme Q10 in early Parkinson disease: no evidence of benefit. JAMA Neurol 2014;71(5):543-552",
-      "Shults CW, Beal MF, Song D, Fontaine D. Pilot trial of high dosages of coenzyme Q10 in patients with Parkinson's disease. Exp Neurol 2004;188(2):491-494"
+      "Shults CW, Beal MF, Song D, Fontaine D. Pilot trial of high dosages of coenzyme Q10 in patients with Parkinson's disease. Exp Neurol 2004;188(2):491-494; doi:10.1016/j.expneurol.2004.05.003"
     ],
     "data_gaps": []
   },
@@ -30454,9 +30450,8 @@
     "mechanism_summary": "Phosphocreatine Energy Buffer; ATP Regeneration Substrate",
     "effects": [],
     "references": [
-      "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine.",
+      "Kreider RB, Kalman DS, Antonio J, et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18",
       "Wikipedia: Creatine (revision 1382626796)",
-      "Kreider RB, Kalman DS, Antonio J, et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18; pmid:28615996",
       "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine"
     ],
     "data_gaps": []
@@ -33603,7 +33598,7 @@
       "Дексмедетомидин Ever Valinject",
       "Дексмедетомидин Калцекс",
       "卡比德適美",
-      "德效通注射劑100微毫克/毫升",
+      "德效通",
       "普利斯德"
     ],
     "category": "Depressant",
@@ -40496,7 +40491,6 @@
       "Conjugated Oestrogens",
       "Equín",
       "PREMARIN INTRAVENOUS",
-      "Premarin",
       "Premarin Vaginal",
       "プレマリン",
       "伊使蒙",
@@ -40730,6 +40724,7 @@
       "Acelyn",
       "Dalyne",
       "ETHINYLOESTRADIOL EFFIK 50 microgrammes",
+      "Ethinylestradiol",
       "Lydian"
     ],
     "category": "Endocrine",
@@ -44012,7 +44007,6 @@
       "SYNALAR GAMMA",
       "SYNALAR RECTAL SIMPLE",
       "Tri-luma",
-      "fluocinolone",
       "fluocinolone/hydroquinone/tretinoin",
       "“艾力特”氟欣諾隆",
       "フルコート",
@@ -44113,7 +44107,7 @@
     ],
     "references": [
       "https://en.wikipedia.org/wiki/Fluloprazolam",
-      "PMC9715504",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC9715504/",
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9715504/"
     ],
     "data_gaps": [
@@ -44683,7 +44677,7 @@
       "Xhance",
       "Аркуист",
       "氟替卡松",
-      "輔舒酮 優氟 吸入劑50微公克/劑量"
+      "輔舒酮"
     ],
     "category": "Endocrine",
     "display_class": "otc",
@@ -45209,6 +45203,35 @@
       "愛栓通"
     ],
     "category": "Cardiovascular",
+    "display_class": "medical_rx",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "mechanism_of_action",
+      "references"
+    ]
+  },
+  {
+    "name": "Formoterol",
+    "display_name": "",
+    "aliases": [
+      "Eformoterol",
+      "Foradil",
+      "Perforomist"
+    ],
+    "category": "Respiratory",
     "display_class": "medical_rx",
     "tags": [],
     "default_route": "",
@@ -48116,7 +48139,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/GW501516",
-      "PMC6475847",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6475847/",
       "GSK development termination (2007)",
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6475847/"
     ],
@@ -52972,7 +52995,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://pubmed.ncbi.nlm.nih.gov/"
+      "In-vitro and in-vivo characterization of JNJ-7925476, a novel triple monoamine uptake inhibitor"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -53814,7 +53837,7 @@
       "Tangphao O, Grossmann M, Chalon S, Hoffman BB, Blaschke TF. Pharmacokinetics of intravenous and oral L-arginine in normal volunteers. Br J Clin Pharmacol 1999;47(3):261-266",
       "Böger RH. Asymmetric dimethylarginine, an endogenous inhibitor of nitric oxide synthase, explains the \"L-arginine paradox\" and acts as a novel cardiovascular risk factor. J Nutr 2004;134(10 Suppl):2842S-2847S",
       "SARGENOR 1 g/5 ml, solution buvable (aspartate d'arginine), Résumé des Caractéristiques du Produit, CIS 64556465, ANSM, mis à jour le 26/09/2025",
-      "R-GENE 10 (arginine hydrochloride injection), prescribing information, Pharmacia & Upjohn Company LLC, DailyMed setid 6accf33f-9841-4327-8923-93c42020ef12, revised 08/2023",
+      "R-GENE 10 (arginine hydrochloride injection), prescribing information, Pharmacia & Upjohn Company LLC, DailyMed",
       "EFSA NDA Panel. Scientific Opinion on the substantiation of health claims related to L-arginine and \"immune system functions\", growth or maintenance of muscle mass, normal red blood cell formation, maintenance of normal blood pressure, improvement of endothelium-dependent vasodilation, \"physical performance and condition\", \"système nerveux\", maintenance of normal erectile function, contribution to normal spermatogenesis, \"function of the intestinal tract\", and maintenance of normal ammonia clearance pursuant to Article 13(1) of Regulation (EC) No 1924/2006. EFSA Journal 2011;9(4):2051",
       "Dong JY, Qin LQ, Zhang Z, et al. Effect of oral L-arginine supplementation on blood pressure: a meta-analysis of randomized, double-blind, placebo-controlled trials. Am Heart J 2011;162(6):959-965",
       "Shiraseb F, Asbaghi O, Bagheri R, et al. Effect of l-Arginine Supplementation on Blood Pressure in Adults: A Systematic Review and Dose-Response Meta-analysis of Randomized Clinical Trials. Adv Nutr 2022;13(4):1226-1242",
@@ -53825,7 +53848,8 @@
       "Schulman SP, Becker LC, Kass DA, et al. L-arginine therapy in acute myocardial infarction: the Vascular Interaction With Age in Myocardial Infarction (VINTAGE MI) randomized clinical trial. JAMA 2006;295(1):58-64",
       "Wilson AM, Harada R, Nair N, Balasubramanian N, Cooke JP. L-arginine supplementation in peripheral arterial disease: no benefit and possible harm. Circulation 2007;116(2):188-195",
       "Grimble GK. Adverse gastrointestinal effects of arginine and related amino acids. J Nutr 2007;137(6 Suppl 2):1693S-1701S",
-      "Bushinsky DA, Gennari FJ. Life-threatening hyperkalemia induced by arginine. Ann Intern Med 1978;89(5 Pt 1):632-634"
+      "Bushinsky DA, Gennari FJ. Life-threatening hyperkalemia induced by arginine. Ann Intern Med 1978;89(5 Pt 1):632-634",
+      "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=6accf33f-9841-4327-8923-93c42020ef12"
     ],
     "data_gaps": []
   },
@@ -55524,6 +55548,7 @@
       "Thyrofix",
       "Thyronorm",
       "Thyroxine",
+      "Thyroxine sodium",
       "Tirosint",
       "Tirosint SOL",
       "Tirosintsol",
@@ -56961,7 +56986,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://pubmed.ncbi.nlm.nih.gov/"
+      "Identification of a GBR12935 homolog, LR1111, which is over 4,000-fold selective for the dopamine transporter, relative to serotonin and norepinephrine transporters"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -57302,8 +57327,6 @@
     "references": [
       "FDA multidisciplinary review of NDA 209500 (2019), section 6.3.1, steady-state PK table (TQT study ITI-007-017, 42 mg once daily for 5 days): parent lumateperone (IC200056) T1/2 3.1 h (SD 1.5) after oral dosing. The label's 18 h is the terminal half-life after intravenous administration",
       "Functional profile of a novel modulator of serotonin, dopamine, and glutamate neurotransmission",
-      "https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/209500Orig1s016.pdf",
-      "CAPLYTA (lumateperone) label",
       "ITI-007 demonstrates brain occupancy at serotonin 5-HT₂A and dopamine D₂ receptors and serotonin transporters using positron emission tomography in healthy volunteers",
       "Dopamine D<sub>2</sub> receptor occupancy of lumateperone (ITI-007): a Positron Emission Tomography Study in patients with schizophrenia"
     ],
@@ -61535,7 +61558,7 @@
     "mechanism_summary": "Thyroid peroxidase inhibitor: blocks the synthesis of new thyroid hormone.",
     "effects": [],
     "references": [
-      "Jansson R, Lindström B, Dahlberg PA. Pharmacokinetic properties and bioavailability of methimazole. Clin Pharmacokinet 1985;10(5):443-50 (PMID 4042519): elimination t½β 4.9 to 5.7 h after 10 mg IV in healthy subjects",
+      "Jansson R, Lindström B, Dahlberg PA. Pharmacokinetic properties and bioavailability of methimazole. Clin Pharmacokinet 1985;10(5):443-50 (",
       "Reversible and Irreversible Inhibition of Thyroid Peroxidase-Catalyzed Iodination by Thioureylene Drugs*",
       "Tapazole (methimazole) label, Pfizer, rev. 9/2024",
       "Thyrozol (Thiamazol) Fachinformation",
@@ -62093,12 +62116,10 @@
     "mechanism_summary": "Volatile Halogenated Ether Analgesic & General Anesthetic; GABA-A / Glycine Positive Allosteric Modulator",
     "effects": [],
     "references": [
-      "The role of inhaled methoxyflurane in acute pain management.",
-      "Porter KM, Dayan AD, Dickerson S, Middleton PM. The role of inhaled methoxyflurane in acute pain management. Open Access Emerg Med 2018;10:149-164; pmid:30410414",
+      "Porter KM, Dayan AD, Dickerson S, Middleton PM. The role of inhaled methoxyflurane in acute pain management. Open Access Emerg Med 2018;10:149-164",
       "The role of inhaled methoxyflurane in acute pain management",
-      "Dayan AD. Analgesic use of inhaled methoxyflurane: evaluation of its potential nephrotoxicity. Hum Exp Toxicol 2016;35(1):91-100; pmid:25926525",
-      "Analgesic use of inhaled methoxyflurane",
-      "Analgesic use of inhaled methoxyflurane: Evaluation of its potential nephrotoxicity."
+      "Dayan AD. Analgesic use of inhaled methoxyflurane: evaluation of its potential nephrotoxicity. Hum Exp Toxicol 2016;35(1):91-100",
+      "Analgesic use of inhaled methoxyflurane"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -69822,7 +69843,7 @@
     "aliases": [
       "Striverdi Respimat",
       "Стриверди Респимат",
-      "適維樂舒沛噴吸入劑2.5微公克"
+      "適維樂舒沛噴"
     ],
     "category": "Respiratory",
     "display_class": "medical_rx",
@@ -71629,7 +71650,9 @@
   {
     "name": "Pantothenic Acid",
     "display_name": "",
-    "aliases": [],
+    "aliases": [
+      "Pantothenate"
+    ],
     "category": "Other",
     "display_class": "medical_rx",
     "tags": [],
@@ -73285,7 +73308,7 @@
     "mechanism_summary": "Casein-derived immunomodulatory hexapeptide.",
     "effects": [],
     "references": [
-      "https://pubmed.ncbi.nlm.nih.gov/",
+      "Milk‑derived hexapeptide PGPIPN prevents and attenuates acute alcoholic liver injury in mice by reducing endoplasmic reticulum stress.",
       "Preclinical β-casein peptide literature (PubMed)"
     ],
     "data_gaps": [
@@ -78175,7 +78198,7 @@
     ],
     "references": [
       "https://en.wikipedia.org/wiki/Pynazolam",
-      "PMC7569319",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC7569319/",
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7569319/"
     ],
     "data_gaps": [
@@ -78965,9 +78988,9 @@
     "effects": [],
     "references": [
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10054042/",
-      "PMC10054042 (DILI)",
-      "PMC8881971 (myocarditis)",
-      "PMC9325264 (microdose PK)",
+      "DILI",
+      "myocarditis",
+      "microdose PK",
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8881971/",
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9325264/"
     ],
@@ -81371,7 +81394,7 @@
     "effects": [],
     "references": [
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12023825/",
-      "PMC12023825 (human urine excretion study)",
+      "human urine excretion study",
       "https://en.wikipedia.org/wiki/S-23_(drug)"
     ],
     "data_gaps": []
@@ -81402,8 +81425,7 @@
     "mechanism_summary": "Oral androgen receptor partial agonist (Ki ~4 nM); tissue-selective; notable ocular AR binding.",
     "effects": [],
     "references": [
-      "https://en.wikipedia.org/wiki/Andarine",
-      "https://bscg.org"
+      "https://en.wikipedia.org/wiki/Andarine"
     ],
     "data_gaps": []
   },
@@ -81502,8 +81524,7 @@
     "mechanism_summary": "Botanical Extract (Crocin, Safranal, Crocetin); Monoaminergic & Antioxidant Modulator",
     "effects": [],
     "references": [
-      "Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis.",
-      "Marx W, Lane M, Rocks T, et al. Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis. Nutr Rev 2019;77(8):557-571; pmid:31135916",
+      "Marx W, Lane M, Rocks T, et al. Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis. Nutr Rev 2019;77(8):557-571",
       "Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis"
     ],
     "data_gaps": [
@@ -82972,9 +82993,7 @@
   {
     "name": "Serratiopeptidase",
     "display_name": "",
-    "aliases": [
-      "Serrapeptase"
-    ],
+    "aliases": [],
     "category": "Other",
     "display_class": "medical_rx",
     "tags": [],
@@ -83588,7 +83607,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/SLU-PP-332",
-      "PMC11584170"
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC11584170/"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -83614,6 +83633,7 @@
       "Sodium Chloride For Irrigation",
       "Sodium Ferric Gluconate Complex In Sucrose",
       "Sodium Polystyrene Sulfonate",
+      "Sodium citrate",
       "Up And Up Sensitive Maximum Strength Mint",
       "eucalyptol/menthol/methyl salicylate/thymol",
       "meropenem/sodium",
@@ -83653,6 +83673,35 @@
     ],
     "category": "Other",
     "display_class": "medical_rx",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "mechanism_of_action",
+      "references"
+    ]
+  },
+  {
+    "name": "Sodium Bicarbonate",
+    "display_name": "",
+    "aliases": [
+      "Baking soda",
+      "Soda mint",
+      "Sodium hydrogen carbonate"
+    ],
+    "category": "Gastrointestinal",
+    "display_class": "otc",
     "tags": [],
     "default_route": "",
     "all_routes": [],
@@ -84046,7 +84095,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://pubmed.ncbi.nlm.nih.gov/"
+      "Studies of the biogenic amine transporters. 13. Identification of \"agonist\" and \"antagonist\" allosteric modulators of amphetamine-induced dopamine release."
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -84350,8 +84399,8 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/SR9011",
-      "PMC10623616",
-      "PMC5085709",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC10623616/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC5085709/",
       "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5085709/"
     ],
     "data_gaps": []
@@ -88204,7 +88253,7 @@
       "Плубром",
       "Спирива",
       "艾威舒霈",
-      "適喘樂舒沛噴吸入劑 2.5 微公克"
+      "適喘樂舒沛噴"
     ],
     "category": "Respiratory",
     "display_class": "medical_rx",
@@ -89561,7 +89610,7 @@
     "mechanism_summary": "Tramadol activates mu-opioid receptors and blocks serotonin and norepinephrine reuptake, and acetaminophen reduces prostaglandin synthesis in the brain.",
     "effects": [],
     "references": [
-      "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021123"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=96094578-5348-4955-8e91-1c9163315d5a"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -92663,6 +92712,7 @@
       "C.I. FOOD YELLOW 15",
       "E-101",
       "INS NO.101",
+      "Riboflavin",
       "Vitamin B2 Axicur",
       "核黃素-5-磷酸鈉",
       "磷酸核黃素鈉",
@@ -92762,6 +92812,7 @@
       "P5P",
       "Piridoksīna Hidrohlorīds",
       "Piridoxina",
+      "Pyridoxal 5'-phosphate",
       "Pyridoxin Inj Léčiva",
       "Pyridoxin Léčiva",
       "Pyridoxine",
@@ -94378,7 +94429,7 @@
     "references": [
       "Clinical Pharmacokinetics and Pharmacodynamics of Zolpidem",
       "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=49884-898",
-      "DailyMed: Ambien CR (zolpidem) label"
+      "Ambien CR FDA label, section 12.3; DailyMed"
     ],
     "data_gaps": []
   },

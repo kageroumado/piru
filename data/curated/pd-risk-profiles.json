@@ -5,7 +5,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=28f8c26c-a1e1-4485-a45f-05c82f7a34b5",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -14,7 +14,7 @@
     "trait": "triptan",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fa380c4-c885-4743-85bf-88819ae68645",
     "notes": "openFDA EPC: Triptan"
   },
   {
@@ -23,7 +23,7 @@
     "trait": "potassium_sparing_or_k",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5eedadbd-9be9-b920-e063-6394a90afa68",
     "notes": "Potassium-sparing diuretic"
   },
   {
@@ -32,7 +32,7 @@
     "trait": "tca",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e3dd745a-57f5-4925-e053-2995a90a43c0",
     "notes": "openFDA EPC: TCA"
   },
   {
@@ -41,7 +41,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e3dd745a-57f5-4925-e053-2995a90a43c0",
     "notes": "TCA serotonergic activity"
   },
   {
@@ -50,7 +50,7 @@
     "trait": "tca",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a16297df-3158-48db-85e5-5cd506885556",
     "notes": "openFDA EPC: TCA"
   },
   {
@@ -59,7 +59,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a16297df-3158-48db-85e5-5cd506885556",
     "notes": "TCA serotonergic activity"
   },
   {
@@ -68,7 +68,7 @@
     "trait": "anticoagulant",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e",
     "notes": "openFDA EPC: Anticoagulant"
   },
   {
@@ -77,7 +77,7 @@
     "trait": "anticoagulant",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b0dedf95-8395-46bf-b94a-dcf2dd085942",
     "notes": "openFDA EPC: Anticoagulant"
   },
   {
@@ -86,7 +86,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c2a1403-3862-1efd-0a91-444989222b37",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -95,7 +95,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c2a1403-3862-1efd-0a91-444989222b37",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -104,7 +104,7 @@
     "trait": "antiplatelet",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c2a1403-3862-1efd-0a91-444989222b37",
     "notes": "openFDA EPC: Antiplatelet"
   },
   {
@@ -113,7 +113,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ae158bb-aa03-4b44-916b-1fcfc84b4fd0",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -122,7 +122,7 @@
     "trait": "pde5_inhibitor",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d04e17d-7399-430a-a8bb-fa1912b155e9",
     "notes": "openFDA EPC: PDE5 inhibitor"
   },
   {
@@ -131,7 +131,7 @@
     "trait": "acei",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a7b373a-9b74-4b9d-93fb-081614222e30",
     "notes": "openFDA EPC: ACE inhibitor"
   },
   {
@@ -140,7 +140,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a7b373a-9b74-4b9d-93fb-081614222e30",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -149,7 +149,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a7b373a-9b74-4b9d-93fb-081614222e30",
     "notes": "ACEi raises lithium levels"
   },
   {
@@ -158,7 +158,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bf716efe-0a9f-43b1-9d8a-c69330b82e18",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -167,7 +167,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=df37d337-9978-0c31-e053-2a95a90a3258",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -176,7 +176,7 @@
     "trait": "anticoagulant",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=61de12ff-e280-4bab-9804-43869ec45fa7",
     "notes": "openFDA EPC: Anticoagulant"
   },
   {
@@ -185,7 +185,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4246c669-3c2a-2a2b-3b1c-696deb4ab519",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -194,7 +194,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4246c669-3c2a-2a2b-3b1c-696deb4ab519",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -203,7 +203,7 @@
     "trait": "arb",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9da86c48-5911-4512-8c71-eca4a6418cf6",
     "notes": "openFDA EPC: ARB"
   },
   {
@@ -212,7 +212,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9da86c48-5911-4512-8c71-eca4a6418cf6",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -221,7 +221,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9da86c48-5911-4512-8c71-eca4a6418cf6",
     "notes": "ARB raises lithium levels"
   },
   {
@@ -230,7 +230,7 @@
     "trait": "acei",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a91ac7f-b75d-d111-e063-6394a90a2a93",
     "notes": "openFDA EPC: ACE inhibitor"
   },
   {
@@ -239,7 +239,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a91ac7f-b75d-d111-e063-6394a90a2a93",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -248,7 +248,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a91ac7f-b75d-d111-e063-6394a90a2a93",
     "notes": "ACEi raises lithium levels"
   },
   {
@@ -257,7 +257,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=81bc612d-5674-45b9-a1f5-2cb4fa625747",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -266,7 +266,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=408b30d6-f5c2-4239-b993-d8f77a8e160b",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -275,7 +275,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=408b30d6-f5c2-4239-b993-d8f77a8e160b",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -284,7 +284,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=377dc515-e381-4196-8bc7-b738606c57ac",
     "notes": "Thiazide sharply raises lithium levels"
   },
   {
@@ -293,7 +293,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=648f005f-1eae-4718-bc3a-2587d706fae2",
     "notes": "Thiazide sharply raises lithium levels"
   },
   {
@@ -302,7 +302,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=351ca54b-0eb6-4e93-8ab4-82fb18dcc9e1",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -311,7 +311,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=351ca54b-0eb6-4e93-8ab4-82fb18dcc9e1",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -320,7 +320,7 @@
     "trait": "tca",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7eb2ed5b-f053-4416-9268-d339bc792df9",
     "notes": "openFDA EPC: TCA"
   },
   {
@@ -329,7 +329,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7eb2ed5b-f053-4416-9268-d339bc792df9",
     "notes": "TCA serotonergic activity"
   },
   {
@@ -338,7 +338,7 @@
     "trait": "antiplatelet",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=edae8df1-caf9-ff72-1304-5ae8b355f8e7",
     "notes": "openFDA EPC: Antiplatelet"
   },
   {
@@ -347,7 +347,7 @@
     "trait": "anticoagulant",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9ac0a64a-8666-45f7-9d4f-40fd894f7e6d",
     "notes": "openFDA EPC: Anticoagulant"
   },
   {
@@ -356,7 +356,7 @@
     "trait": "tca",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6ab5e113-82ef-493d-a4e3-a2756608fa60",
     "notes": "openFDA EPC: TCA"
   },
   {
@@ -365,7 +365,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6ab5e113-82ef-493d-a4e3-a2756608fa60",
     "notes": "TCA serotonergic activity"
   },
   {
@@ -374,7 +374,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=643bfe62-7885-4db4-9fff-5d8552b53d14",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -383,7 +383,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=643bfe62-7885-4db4-9fff-5d8552b53d14",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -392,7 +392,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d64537c8-e397-4d17-b95c-3092668260aa",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -401,7 +401,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d64537c8-e397-4d17-b95c-3092668260aa",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -410,7 +410,7 @@
     "trait": "antiplatelet",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6093dcd9-82d2-414f-8507-eda22c14f626",
     "notes": "openFDA EPC: Antiplatelet"
   },
   {
@@ -419,7 +419,7 @@
     "trait": "tca",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0d4bff5c-4e3d-459e-aba2-9c4c34b5ba7b",
     "notes": "openFDA EPC: TCA"
   },
   {
@@ -428,7 +428,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0d4bff5c-4e3d-459e-aba2-9c4c34b5ba7b",
     "notes": "TCA serotonergic activity"
   },
   {
@@ -437,7 +437,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90224073-178d-7ec5-e053-2995a90a20fc",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -446,7 +446,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90224073-178d-7ec5-e053-2995a90a20fc",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -455,7 +455,7 @@
     "trait": "anticoagulant",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e77d3400-56ad-11e3-949a-0800200c9a66",
     "notes": "openFDA EPC: Anticoagulant"
   },
   {
@@ -464,7 +464,7 @@
     "trait": "triptan",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=49686c51-bbd9-45f0-92b1-8ffa81612e35",
     "notes": "openFDA EPC: Triptan"
   },
   {
@@ -473,7 +473,7 @@
     "trait": "acei",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1df1832-dce4-443f-87fc-e4177d069035",
     "notes": "openFDA EPC: ACE inhibitor"
   },
   {
@@ -482,7 +482,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1df1832-dce4-443f-87fc-e4177d069035",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -491,7 +491,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1df1832-dce4-443f-87fc-e4177d069035",
     "notes": "ACEi raises lithium levels"
   },
   {
@@ -500,7 +500,7 @@
     "trait": "potassium_sparing_or_k",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3a3047f2-0155-4a07-955f-839a312cf879",
     "notes": "Potassium-sparing diuretic"
   },
   {
@@ -509,7 +509,7 @@
     "trait": "antiplatelet",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c0781dae-3ef6-4cab-b084-01d2e45f3764",
     "notes": "openFDA EPC: Antiplatelet"
   },
   {
@@ -518,7 +518,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=519cc19c-e2b6-4984-bfad-45276d4cf0e6",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -527,7 +527,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2008a8f7-9806-438a-affe-89da389c271e",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -536,7 +536,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2008a8f7-9806-438a-affe-89da389c271e",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -545,7 +545,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d33ad329-1ca6-ac2e-e053-2995a90a15c5",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -554,7 +554,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d33ad329-1ca6-ac2e-e053-2995a90a15c5",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -563,7 +563,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32afb28a-dc4c-4a7e-9701-1825f805e7df",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -572,7 +572,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32afb28a-dc4c-4a7e-9701-1825f805e7df",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -581,7 +581,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7ebf7427-eaae-4035-a6b2-0ea6381e8763",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -590,7 +590,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7ebf7427-eaae-4035-a6b2-0ea6381e8763",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -599,7 +599,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4239fc32-e5cb-4393-b90c-742db42b5d07",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -608,7 +608,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4239fc32-e5cb-4393-b90c-742db42b5d07",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -617,7 +617,7 @@
     "trait": "anticoagulant",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b65f642-87f7-4da5-a9c9-02cd1f8d9d16",
     "notes": "openFDA EPC: Anticoagulant"
   },
   {
@@ -626,7 +626,7 @@
     "trait": "acei",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aee04f17-8ee9-42f5-861f-b6ba17220ca4",
     "notes": "openFDA EPC: ACE inhibitor"
   },
   {
@@ -635,7 +635,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aee04f17-8ee9-42f5-861f-b6ba17220ca4",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -644,7 +644,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aee04f17-8ee9-42f5-861f-b6ba17220ca4",
     "notes": "ACEi raises lithium levels"
   },
   {
@@ -653,7 +653,7 @@
     "trait": "triptan",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=92c91060-c06e-4a8a-b586-a3fb25c33433",
     "notes": "openFDA EPC: Triptan"
   },
   {
@@ -662,7 +662,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a3eb7294-f913-434b-896c-da028bfebc73",
     "notes": "Thiazide sharply raises lithium levels"
   },
   {
@@ -671,7 +671,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1eaa7790-f1a1-4f51-b10a-cbbaf033f684",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -680,7 +680,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1eaa7790-f1a1-4f51-b10a-cbbaf033f684",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -689,7 +689,7 @@
     "trait": "tca",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=20af582f-08ba-4281-a2df-0bcf68c58594",
     "notes": "openFDA EPC: TCA"
   },
   {
@@ -698,7 +698,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=20af582f-08ba-4281-a2df-0bcf68c58594",
     "notes": "TCA serotonergic activity"
   },
   {
@@ -707,7 +707,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=59cd3331-7afe-432a-8b50-39533fd5f392",
     "notes": "Thiazide sharply raises lithium levels"
   },
   {
@@ -716,7 +716,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5de437bd-f091-92f5-e063-6294a90aabf2",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -725,7 +725,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5de437bd-f091-92f5-e063-6294a90aabf2",
     "notes": "FDA/SmPC label lithium_renal_raiser (grade 3)"
   },
   {
@@ -734,7 +734,7 @@
     "trait": "arb",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc07bbf5-b1c6-4854-b6af-e06520c20728",
     "notes": "openFDA EPC: ARB"
   },
   {
@@ -743,7 +743,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc07bbf5-b1c6-4854-b6af-e06520c20728",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -752,7 +752,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc07bbf5-b1c6-4854-b6af-e06520c20728",
     "notes": "ARB raises lithium levels"
   },
   {
@@ -761,7 +761,7 @@
     "trait": "maoi",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=95fde749-44ad-4668-86c4-0ff17bca0074",
     "notes": "openFDA EPC: MAOI"
   },
   {
@@ -770,7 +770,7 @@
     "trait": "nitrate",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=73a1e6c0-71d0-4ba1-bbca-c067479e487d",
     "notes": "openFDA EPC: Nitrate vasodilator"
   },
   {
@@ -779,7 +779,7 @@
     "trait": "nitrate",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c950760f-0e32-483f-96f2-eecaf057c0ec",
     "notes": "openFDA EPC: Nitrate vasodilator"
   },
   {
@@ -788,7 +788,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e7bceb6-dcb5-c5e0-e063-6294a90a101e",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -797,7 +797,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e7bceb6-dcb5-c5e0-e063-6294a90a101e",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -806,7 +806,7 @@
     "trait": "nsaid",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eda4b884-527c-42d3-971b-4d1678e5adbf",
     "notes": "FDA/SmPC label nsaid (grade 3)"
   },
   {
@@ -815,7 +815,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eda4b884-527c-42d3-971b-4d1678e5adbf",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -824,7 +824,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=733d6e32-ac90-4796-bf25-9d5887c897a5",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -833,7 +833,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27e7f20f-78a4-f1a9-e063-6394a90ae465",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -842,7 +842,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5ab1efbe-530b-4787-b40a-c7dbf18161e1",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -851,7 +851,7 @@
     "trait": "acei",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43e2c8d1-3704-4323-bcaf-f582572b81f7",
     "notes": "openFDA EPC: ACE inhibitor"
   },
   {
@@ -860,7 +860,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43e2c8d1-3704-4323-bcaf-f582572b81f7",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -869,7 +869,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43e2c8d1-3704-4323-bcaf-f582572b81f7",
     "notes": "ACEi raises lithium levels"
   },
   {
@@ -878,7 +878,7 @@
     "trait": "arb",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afd2d1ba-e7af-4e4e-8b7e-a9f72612fc97",
     "notes": "openFDA EPC: ARB"
   },
   {
@@ -887,7 +887,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afd2d1ba-e7af-4e4e-8b7e-a9f72612fc97",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -896,7 +896,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=afd2d1ba-e7af-4e4e-8b7e-a9f72612fc97",
     "notes": "ARB raises lithium levels"
   },
   {
@@ -905,7 +905,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d15733a9-d5fd-4d5f-86ce-e7ed8c706c7f",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -914,7 +914,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d15733a9-d5fd-4d5f-86ce-e7ed8c706c7f",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -923,7 +923,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26a727d3-677e-356a-e063-6394a90ab03c",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -932,7 +932,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26a727d3-677e-356a-e063-6394a90ab03c",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -941,7 +941,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=51300edb-2b0f-427c-aeed-bc74a12f52ce",
     "notes": "Thiazide sharply raises lithium levels"
   },
   {
@@ -950,7 +950,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3817543-544a-4afa-ac7c-c1b48c1307c2",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -959,7 +959,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eaa14195-1b9c-423c-9412-d2fe0857e39d",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -968,7 +968,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eaa14195-1b9c-423c-9412-d2fe0857e39d",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -977,7 +977,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0653b873-b74b-4ec6-b112-675760703d91",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -986,7 +986,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0653b873-b74b-4ec6-b112-675760703d91",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -995,7 +995,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8a224f90-24a5-411e-ac26-6496a1930f3a",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -1004,7 +1004,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3784e189-f431-54d2-e054-00144ff8d46c",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -1013,7 +1013,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3784e189-f431-54d2-e054-00144ff8d46c",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -1022,7 +1022,7 @@
     "trait": "triptan",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=63ea356f-0895-4540-b242-8e611eacd938",
     "notes": "openFDA EPC: Triptan"
   },
   {
@@ -1031,7 +1031,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8b8ad213-1dc8-454e-a524-075685c0e1a8",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -1040,7 +1040,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=51ff7db5-aaf9-4c3c-86e6-958ebf16b60f",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -1049,7 +1049,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=51ff7db5-aaf9-4c3c-86e6-958ebf16b60f",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -1058,7 +1058,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cb0ed1c1-2c1f-4f65-9f15-f07550993c6d",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -1067,7 +1067,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cb0ed1c1-2c1f-4f65-9f15-f07550993c6d",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -1076,7 +1076,7 @@
     "trait": "nitrate",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e4642ae0-6a42-4a49-b6d9-d292a0294c77",
     "notes": "openFDA EPC: Nitrate vasodilator"
   },
   {
@@ -1085,7 +1085,7 @@
     "trait": "tca",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ba4edb34-82ac-4c98-8abd-fd6176838c78",
     "notes": "openFDA EPC: TCA"
   },
   {
@@ -1094,7 +1094,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ba4edb34-82ac-4c98-8abd-fd6176838c78",
     "notes": "TCA serotonergic activity"
   },
   {
@@ -1103,7 +1103,7 @@
     "trait": "arb",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7835d2b0-8e5d-4d3f-a95f-9252fb65025b",
     "notes": "openFDA EPC: ARB"
   },
   {
@@ -1112,7 +1112,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7835d2b0-8e5d-4d3f-a95f-9252fb65025b",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -1121,7 +1121,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7835d2b0-8e5d-4d3f-a95f-9252fb65025b",
     "notes": "ARB raises lithium levels"
   },
   {
@@ -1130,7 +1130,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=69699d40-4a64-4337-8664-e4e093437fbf",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -1139,7 +1139,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=69699d40-4a64-4337-8664-e4e093437fbf",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -1148,7 +1148,7 @@
     "trait": "maoi",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=40483372-448f-4284-976c-8462ef256661",
     "notes": "openFDA EPC: MAOI"
   },
   {
@@ -1157,7 +1157,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=611be921-e9b6-4800-80b2-c2d4f677cdb2",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -1166,7 +1166,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f1123fe1-b79c-430b-8548-08cd6e518482",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -1175,7 +1175,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f1123fe1-b79c-430b-8548-08cd6e518482",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -1184,7 +1184,7 @@
     "trait": "antiplatelet",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=944c195a-de24-a44c-8baa-84b624b5ddcb",
     "notes": "FDA/SmPC label antiplatelet (grade 3)"
   },
   {
@@ -1193,7 +1193,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=360de855-b8be-409f-9ca6-d0a0368af174",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -1202,7 +1202,7 @@
     "trait": "tca",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c6c7c39e-e510-4f4a-bf7a-926f0e075d3a",
     "notes": "openFDA EPC: TCA"
   },
   {
@@ -1211,7 +1211,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c6c7c39e-e510-4f4a-bf7a-926f0e075d3a",
     "notes": "TCA serotonergic activity"
   },
   {
@@ -1220,7 +1220,7 @@
     "trait": "acei",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=da562e3b-4411-e750-e053-2a95a90ad7e5",
     "notes": "openFDA EPC: ACE inhibitor"
   },
   {
@@ -1229,7 +1229,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=da562e3b-4411-e750-e053-2a95a90ad7e5",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -1238,7 +1238,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=da562e3b-4411-e750-e053-2a95a90ad7e5",
     "notes": "ACEi raises lithium levels"
   },
   {
@@ -1247,7 +1247,7 @@
     "trait": "acei",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3806abdc-6aec-4252-bd79-e2c115b849aa",
     "notes": "openFDA EPC: ACE inhibitor"
   },
   {
@@ -1256,7 +1256,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3806abdc-6aec-4252-bd79-e2c115b849aa",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -1265,7 +1265,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3806abdc-6aec-4252-bd79-e2c115b849aa",
     "notes": "ACEi raises lithium levels"
   },
   {
@@ -1274,7 +1274,7 @@
     "trait": "maoi",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2844e80d-825a-454e-89d2-d040fbd63011",
     "notes": "openFDA EPC: MAOI"
   },
   {
@@ -1283,7 +1283,7 @@
     "trait": "anticoagulant",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d0e105f6-28f3-45ee-83bd-7d458835242b",
     "notes": "openFDA EPC: Anticoagulant"
   },
   {
@@ -1292,7 +1292,7 @@
     "trait": "triptan",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=07e66554-bc85-4853-9f40-1249617630a9",
     "notes": "openFDA EPC: Triptan"
   },
   {
@@ -1301,7 +1301,7 @@
     "trait": "maoi",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=040a97e5-efd1-4a2f-b737-2f13e5366d70",
     "notes": "openFDA EPC: MAOI"
   },
   {
@@ -1310,7 +1310,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cbc2bd3b-03fc-47b9-91d1-8989ec90c7e6",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -1319,7 +1319,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cbc2bd3b-03fc-47b9-91d1-8989ec90c7e6",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -1328,7 +1328,7 @@
     "trait": "pde5_inhibitor",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=512d1dbe-2d07-b3e0-e063-6394a90ae008",
     "notes": "openFDA EPC: PDE5 inhibitor"
   },
   {
@@ -1337,7 +1337,7 @@
     "trait": "arb",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7354af1-f304-f4d9-e053-2995a90ab219",
     "notes": "openFDA EPC: ARB"
   },
   {
@@ -1346,7 +1346,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7354af1-f304-f4d9-e053-2995a90ab219",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -1355,7 +1355,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7354af1-f304-f4d9-e053-2995a90ab219",
     "notes": "ARB raises lithium levels"
   },
   {
@@ -1364,7 +1364,7 @@
     "trait": "potassium_sparing_or_k",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0347c155-4164-46bb-a554-2d5b96489b6f",
     "notes": "Potassium-sparing diuretic"
   },
   {
@@ -1373,7 +1373,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d8b9d517-5dd4-4c6b-8aa0-736bce87e7b4",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -1382,7 +1382,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d8b9d517-5dd4-4c6b-8aa0-736bce87e7b4",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -1391,7 +1391,7 @@
     "trait": "triptan",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3eb49807-fa9d-4a0d-9a3c-76de5b23b01b",
     "notes": "openFDA EPC: Triptan"
   },
   {
@@ -1400,7 +1400,7 @@
     "trait": "pde5_inhibitor",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=13a107ba-cbbd-7760-e063-6394a90a1ee8",
     "notes": "openFDA EPC: PDE5 inhibitor"
   },
   {
@@ -1409,7 +1409,7 @@
     "trait": "arb",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=623837fa-c63b-a492-e063-6394a90a0723",
     "notes": "openFDA EPC: ARB"
   },
   {
@@ -1418,7 +1418,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=623837fa-c63b-a492-e063-6394a90a0723",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -1427,7 +1427,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=623837fa-c63b-a492-e063-6394a90a0723",
     "notes": "ARB raises lithium levels"
   },
   {
@@ -1436,7 +1436,7 @@
     "trait": "antiplatelet",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=789606e3-9efa-440c-84f1-f1c56fcbf0cd",
     "notes": "FDA/SmPC label antiplatelet (grade 3)"
   },
   {
@@ -1445,7 +1445,7 @@
     "trait": "beta_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6fa2971-dacf-42ab-99bc-c7ce6013221e",
     "notes": "openFDA EPC: Beta-blocker"
   },
   {
@@ -1454,7 +1454,7 @@
     "trait": "antiplatelet",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e850111f-e713-41a2-9c65-21c517cf5511",
     "notes": "openFDA EPC: Antiplatelet"
   },
   {
@@ -1463,7 +1463,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=66fa5e73-477c-4bbc-b7d3-f4a69aad4460",
     "notes": "openFDA EPC: NSAID"
   },
   {
@@ -1472,7 +1472,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=66fa5e73-477c-4bbc-b7d3-f4a69aad4460",
     "notes": "NSAID reduces renal lithium clearance"
   },
   {
@@ -1481,7 +1481,7 @@
     "trait": "acei",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8143a6cf-dadc-4ef7-a8db-d16d7150ad34",
     "notes": "openFDA EPC: ACE inhibitor"
   },
   {
@@ -1490,7 +1490,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8143a6cf-dadc-4ef7-a8db-d16d7150ad34",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -1499,7 +1499,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8143a6cf-dadc-4ef7-a8db-d16d7150ad34",
     "notes": "ACEi raises lithium levels"
   },
   {
@@ -1508,7 +1508,7 @@
     "trait": "maoi",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=83942f11-e10c-4c2d-ad78-880e1886064d",
     "notes": "openFDA EPC: MAOI"
   },
   {
@@ -1517,7 +1517,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5bc5f266-6c0e-4b9a-b6e0-ea694928b948",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -1526,7 +1526,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5bc5f266-6c0e-4b9a-b6e0-ea694928b948",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -1535,7 +1535,7 @@
     "trait": "potassium_sparing_or_k",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=261dd83f-8048-488f-8b71-c4abd9692720",
     "notes": "Potassium-sparing diuretic"
   },
   {
@@ -1544,7 +1544,7 @@
     "trait": "tca",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4f31df66-7dc2-1f04-e054-00144ff88e88",
     "notes": "openFDA EPC: TCA"
   },
   {
@@ -1553,7 +1553,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4f31df66-7dc2-1f04-e054-00144ff88e88",
     "notes": "TCA serotonergic activity"
   },
   {
@@ -1562,7 +1562,7 @@
     "trait": "arb",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2ea1058-9947-4bd6-95aa-fab098d3c4f0",
     "notes": "openFDA EPC: ARB"
   },
   {
@@ -1571,7 +1571,7 @@
     "trait": "raas_blocker",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2ea1058-9947-4bd6-95aa-fab098d3c4f0",
     "notes": "RAAS blocker (hyperkalemia)"
   },
   {
@@ -1580,7 +1580,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2ea1058-9947-4bd6-95aa-fab098d3c4f0",
     "notes": "ARB raises lithium levels"
   },
   {
@@ -1589,7 +1589,7 @@
     "trait": "pde5_inhibitor",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=57a0c163-a5e8-4c6e-a4ea-114cb2668407",
     "notes": "openFDA EPC: PDE5 inhibitor"
   },
   {
@@ -1598,7 +1598,7 @@
     "trait": "ssri_snri_bleed",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=38fd2c97-cd30-2f7d-e054-00144ff8d46c",
     "notes": "openFDA EPC: SSRI/SNRI platelet serotonin depletion"
   },
   {
@@ -1607,7 +1607,7 @@
     "trait": "serotonergic_sri",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=38fd2c97-cd30-2f7d-e054-00144ff8d46c",
     "notes": "openFDA EPC: Serotonergic SRI"
   },
   {
@@ -1616,7 +1616,7 @@
     "trait": "anticoagulant",
     "grade": 3,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ba8b4ead-d080-91e7-e053-2995a90a82fe",
     "notes": "openFDA EPC: Anticoagulant"
   },
   {
@@ -1625,7 +1625,7 @@
     "trait": "triptan",
     "grade": 2,
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e6628b7a-0b63-4e6f-a5e7-2fa195265235",
     "notes": "openFDA EPC: Triptan"
   },
   {
@@ -1634,7 +1634,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "pmid:8799688",
     "notes": "FDA/SmPC label nsaid (grade 2)"
   },
   {
@@ -1643,7 +1643,7 @@
     "trait": "nsaid",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "pmid:15548848",
     "notes": "FDA/SmPC label nsaid (grade 2)"
   },
   {
@@ -1652,7 +1652,7 @@
     "trait": "lithium",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=266b92c5-867a-d024-e063-6394a90a3875",
     "notes": "FDA/SmPC label lithium (grade 3)"
   },
   {
@@ -1661,7 +1661,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=87768fbf-7c63-47da-8925-0316f343d6ef",
     "notes": "FDA/SmPC label lithium_renal_raiser (grade 2)"
   },
   {
@@ -1670,7 +1670,7 @@
     "trait": "lithium_renal_raiser",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7ecaa5af-d186-4380-b105-e7e528f75cc7",
     "notes": "FDA/SmPC label lithium_renal_raiser (grade 2)"
   },
   {
@@ -1679,7 +1679,7 @@
     "trait": "potassium_sparing_or_k",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e61a4522-b91d-400a-952c-6f035e4610dd",
     "notes": "FDA/SmPC label potassium_sparing_or_k (grade 3)"
   },
   {
@@ -1688,7 +1688,7 @@
     "trait": "non_dhp_ccb",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18f6d349-8c5c-4443-ac65-16bf6619ecdc",
     "notes": "FDA/SmPC label non_dhp_ccb (grade 3)"
   },
   {
@@ -1697,7 +1697,7 @@
     "trait": "non_dhp_ccb",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=62c5c567-283c-df39-e063-6394a90a6aa3",
     "notes": "FDA/SmPC label non_dhp_ccb (grade 3)"
   },
   {
@@ -1706,7 +1706,7 @@
     "trait": "beta_blocker",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6674d53a-7137-4822-8841-4982f702a1b8",
     "notes": "FDA/SmPC label beta_blocker (grade 3)"
   },
   {
@@ -1715,7 +1715,7 @@
     "trait": "maoi",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "doi:10.2165/00003088-199529050-00002",
     "notes": "FDA/SmPC label maoi (grade 2)"
   },
   {
@@ -1724,7 +1724,7 @@
     "trait": "maoi",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ca930576-62ab-4af5-ac3e-27ca376baca6",
     "notes": "FDA/SmPC label maoi (grade 3)"
   },
   {
@@ -1733,7 +1733,7 @@
     "trait": "maoi",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ed947bd-72ca-4eea-a8c9-cba63c291ce9",
     "notes": "FDA/SmPC label maoi (grade 3)"
   },
   {
@@ -1742,7 +1742,7 @@
     "trait": "maoi",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "doi:10.1016/j.fct.2009.12.019",
     "notes": "FDA/SmPC label maoi (grade 2)"
   },
   {
@@ -1751,7 +1751,7 @@
     "trait": "maoi",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "doi:10.1016/j.fct.2009.12.019",
     "notes": "FDA/SmPC label maoi (grade 2)"
   },
   {
@@ -1760,7 +1760,7 @@
     "trait": "serotonergic_adder",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=007bf37f-0e46-426a-ac8c-be63d4b7414c",
     "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
   },
   {
@@ -1769,7 +1769,7 @@
     "trait": "serotonergic_adder",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c74336c-11ec-420a-80e1-d8e4a8f1c46d",
     "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
   },
   {
@@ -1778,7 +1778,7 @@
     "trait": "serotonergic_adder",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c8cce784-8c5f-415b-8068-76e5d481d159",
     "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
   },
   {
@@ -1787,7 +1787,7 @@
     "trait": "serotonergic_adder",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b31d1308-28c3-43f4-e0a6-2f3ed76b8975",
     "notes": "FDA/SmPC label serotonergic_adder (grade 3)"
   },
   {
@@ -1796,7 +1796,7 @@
     "trait": "serotonergic_adder",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=58dcd3f7-e3d8-4929-a186-8f680a51ff11",
     "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
   },
   {
@@ -1805,7 +1805,7 @@
     "trait": "serotonergic_adder",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c54baaee-8ea4-45f5-a5c8-bb84cf86832f",
     "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
   },
   {
@@ -1814,7 +1814,7 @@
     "trait": "serotonergic_adder",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "pmid:19859815",
     "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
   },
   {
@@ -1823,7 +1823,7 @@
     "trait": "serotonergic_adder",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "doi:10.1111/j.1476-5381.2012.02145.x",
     "notes": "FDA/SmPC label serotonergic_adder (grade 3)"
   },
   {
@@ -1832,7 +1832,7 @@
     "trait": "serotonergic_adder",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=266b92c5-867a-d024-e063-6394a90a3875",
     "notes": "FDA/SmPC label serotonergic_adder (grade 2)"
   },
   {
@@ -1841,7 +1841,7 @@
     "trait": "seizure_threshold_lowering",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=161637d2-bc9d-4a2b-ad1f-6cc39ffd69ce",
     "notes": "FDA/SmPC label seizure_threshold_lowering (grade 3)"
   },
   {
@@ -1850,7 +1850,7 @@
     "trait": "seizure_threshold_lowering",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=007bf37f-0e46-426a-ac8c-be63d4b7414c",
     "notes": "FDA/SmPC label seizure_threshold_lowering (grade 3)"
   },
   {
@@ -1859,7 +1859,7 @@
     "trait": "seizure_threshold_lowering",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5021d643-32d2-4167-b5d8-90870e68a787",
     "notes": "FDA/SmPC label seizure_threshold_lowering (grade 3)"
   },
   {
@@ -1868,7 +1868,7 @@
     "trait": "seizure_threshold_lowering",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "pmid:3942475",
     "notes": "FDA/SmPC label seizure_threshold_lowering (grade 3)"
   },
   {
@@ -1877,7 +1877,7 @@
     "trait": "seizure_threshold_lowering",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9591d4db-2b88-4f0f-b61e-64ba67626e3d",
     "notes": "FDA/SmPC label seizure_threshold_lowering (grade 2)"
   },
   {
@@ -1886,7 +1886,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=51a88e8e-da02-4b97-9e7e-442fbffd908d",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1895,7 +1895,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6674d53a-7137-4822-8841-4982f702a1b8",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1904,7 +1904,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5758b429-7970-b7f1-e063-6394a90ac843",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1913,7 +1913,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3bd4006a-8bad-4909-ac6d-b6d84390155c",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1922,7 +1922,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ef0fcf1-d0b3-45ae-bd11-479aa7ea8896",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1931,7 +1931,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1ec3b767-66bb-4634-877e-71f70d501da0",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1940,7 +1940,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=56b3f4c2-52af-4947-b225-6808ae9f26f5",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1949,7 +1949,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=70b079e2-a1f7-4a93-8685-d60a4d7c1280",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1958,7 +1958,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26a590a4-bcbb-a9cd-e063-6394a90a2aac",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1967,7 +1967,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c54baaee-8ea4-45f5-a5c8-bb84cf86832f",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1976,7 +1976,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "pmid:11034933",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1985,7 +1985,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=351ca54b-0eb6-4e93-8ab4-82fb18dcc9e1",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -1994,7 +1994,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9d6a9e9-ba25-4c25-9b03-25897a3ac5f3",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -2003,7 +2003,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c9f8f635-cf3f-4c42-8bd1-45bbe19bf97e",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -2012,7 +2012,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=351ca54b-0eb6-4e93-8ab4-82fb18dcc9e1",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2021,7 +2021,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c74336c-11ec-420a-80e1-d8e4a8f1c46d",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2030,7 +2030,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2039,7 +2039,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6213264c-51d6-7428-e063-6394a90acd87",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2048,7 +2048,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d517b0b-6f97-0c95-e063-6294a90a3100",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2057,7 +2057,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=348e810c-e572-f3d2-e063-6394a90a0855",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2066,7 +2066,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=70c87464-1806-480a-8ebd-3f02987ff436",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2075,7 +2075,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=222e661d-e956-441a-a02b-b70e0f05c328",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -2084,7 +2084,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=62bd55be-3b18-6c15-e063-6394a90a0cd6",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2093,7 +2093,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3e3cde4b-939f-4837-9920-bb6bb8416bd6",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2102,7 +2102,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ab38a8a-3708-4b97-9f7f-8e554a15348d",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2111,7 +2111,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6432d1aa-1e73-469e-835b-43d518963f71",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2120,7 +2120,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ae62aaf-f8c5-417f-baac-0098369ca322",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2129,7 +2129,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9847a0e4-24fc-f4e8-e053-2995a90a961e",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2138,7 +2138,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=266d2761-c98a-e5b9-e063-6394a90a9485",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2147,7 +2147,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=266b92c5-867a-d024-e063-6394a90a3875",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2156,7 +2156,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5bc5f266-6c0e-4b9a-b6e0-ea694928b948",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2165,7 +2165,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e3dd745a-57f5-4925-e053-2995a90a43c0",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2174,7 +2174,7 @@
     "trait": "qt_prolonging",
     "grade": 3,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ff199f31-bfda-45f8-adbd-4662f7054f1c",
     "notes": "FDA/SmPC label qt_prolonging (grade 3)"
   },
   {
@@ -2183,7 +2183,7 @@
     "trait": "qt_prolonging",
     "grade": 2,
     "source_slug": "dailymed-extracted",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a2d7be5a-98ee-4292-8715-46573dbe1c5b",
     "notes": "FDA/SmPC label qt_prolonging (grade 2)"
   },
   {
@@ -2678,7 +2678,7 @@
     "trait": "chelating_antibiotic",
     "grade": 2,
     "source_slug": "dailymed-label",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "citation_url": "pmid:2712548",
     "notes": "Fluoroquinolone class chelation by polyvalent cations (Al, Mg, Ca, Fe, Zn); space doses >=2 h."
   },
   {
@@ -2687,7 +2687,7 @@
     "trait": "chelating_antibiotic",
     "grade": 2,
     "source_slug": "dailymed-label",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=222e661d-e956-441a-a02b-b70e0f05c328",
     "notes": "Fluoroquinolone class chelation by polyvalent cations (Al, Mg, Fe, Zn); space 4 h before or 8 h after."
   },
   {
@@ -2705,7 +2705,7 @@
     "trait": "chelating_antibiotic",
     "grade": 2,
     "source_slug": "dailymed-label",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e415c323-8219-464b-9e3e-72c5a796cdaa",
     "notes": "Tetracycline class chelation by polyvalent cations (Al, Ca, Mg, Fe, Zn); separate doses."
   },
   {
@@ -2714,7 +2714,7 @@
     "trait": "chelating_antibiotic",
     "grade": 2,
     "source_slug": "dailymed-label",
-    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f9277bb8-982d-444d-9325-35d5c53a2d35",
     "notes": "Tetracycline class chelation by Al, Ca, Mg, and Fe antacids/supplements (Zinc suppressed via pair-interaction-overrides.json)."
   },
   {

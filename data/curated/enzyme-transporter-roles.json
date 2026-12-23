@@ -652,7 +652,7 @@
     "origin": "substance",
     "pathway": "CYP3A4",
     "role": "substrate",
-    "tier": "sensitive",
+    "tier": "narrow_ti",
     "is_prodrug_activation": 0,
     "fm": 0.85,
     "kinetics": null,
@@ -669,7 +669,7 @@
     "origin": "substance",
     "pathway": "CYP3A4",
     "role": "substrate",
-    "tier": "moderate_sensitive",
+    "tier": "narrow_ti",
     "is_prodrug_activation": 0,
     "fm": 0.75,
     "kinetics": null,
@@ -686,7 +686,7 @@
     "origin": "substance",
     "pathway": "CYP3A4",
     "role": "substrate",
-    "tier": "sensitive",
+    "tier": "narrow_ti",
     "is_prodrug_activation": 0,
     "fm": 0.7,
     "kinetics": null,
@@ -737,7 +737,7 @@
     "origin": "substance",
     "pathway": "CYP3A4",
     "role": "substrate",
-    "tier": "moderate_sensitive",
+    "tier": "narrow_ti",
     "is_prodrug_activation": 0,
     "fm": 0.8,
     "kinetics": null,
@@ -1060,7 +1060,7 @@
     "origin": "substance",
     "pathway": "CYP3A4",
     "role": "substrate",
-    "tier": "moderate_sensitive",
+    "tier": "narrow_ti",
     "is_prodrug_activation": 0,
     "fm": 0.8,
     "kinetics": null,
@@ -1876,7 +1876,7 @@
     "origin": "substance",
     "pathway": "CYP1A2",
     "role": "substrate",
-    "tier": "sensitive",
+    "tier": "narrow_ti",
     "is_prodrug_activation": 0,
     "fm": 0.8,
     "kinetics": null,
@@ -2335,7 +2335,7 @@
     "origin": "substance",
     "pathway": "CYP2C9",
     "role": "substrate",
-    "tier": "sensitive",
+    "tier": "narrow_ti",
     "is_prodrug_activation": 0,
     "fm": 0.85,
     "kinetics": null,
@@ -2352,7 +2352,7 @@
     "origin": "substance",
     "pathway": "CYP2C9",
     "role": "substrate",
-    "tier": "sensitive",
+    "tier": "narrow_ti",
     "is_prodrug_activation": 0,
     "fm": 0.8,
     "kinetics": null,
@@ -2811,7 +2811,7 @@
     "origin": "substance",
     "pathway": "P-gp",
     "role": "substrate",
-    "tier": "sensitive",
+    "tier": "narrow_ti",
     "is_prodrug_activation": 0,
     "fm": 0.85,
     "kinetics": null,
@@ -2845,7 +2845,7 @@
     "origin": "substance",
     "pathway": "P-gp",
     "role": "substrate",
-    "tier": "sensitive",
+    "tier": "narrow_ti",
     "is_prodrug_activation": 0,
     "fm": 0.7,
     "kinetics": null,
@@ -3039,7 +3039,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=445e70a1-25bd-8fc1-e063-6394a90a1a43",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3056,7 +3056,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=445e70a1-25bd-8fc1-e063-6394a90a1a43",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3073,7 +3073,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=16c12a56-4550-414b-ac9d-b785b41fea6b",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3090,7 +3090,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=51a88e8e-da02-4b97-9e7e-442fbffd908d",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3107,7 +3107,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b4cc6d7e-923b-e81c-e053-2995a90a0731",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3124,7 +3124,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=377c3ecb-fdec-dde4-e063-6294a90a29bd",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3141,7 +3141,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=377c3ecb-fdec-dde4-e063-6294a90a29bd",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3158,7 +3158,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=165cff62-b284-4a27-a65d-9ec8a5bfcdd8",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3175,7 +3175,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=165cff62-b284-4a27-a65d-9ec8a5bfcdd8",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3192,7 +3192,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c93cbc0b-29a3-46a5-9c85-41815ea5cf4a",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3209,7 +3209,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=645c887c-8cd4-4623-8da9-ac223d71a8b9",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3226,7 +3226,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=645c887c-8cd4-4623-8da9-ac223d71a8b9",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3243,7 +3243,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=13e15ee0-d679-4fa9-9430-e2e2170474da",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3260,7 +3260,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3527ece1-e7e0-40b1-b0c5-6baeb0deabeb",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3277,7 +3277,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3527ece1-e7e0-40b1-b0c5-6baeb0deabeb",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3294,7 +3294,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3527ece1-e7e0-40b1-b0c5-6baeb0deabeb",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3311,7 +3311,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=540b6f6a-79f3-4681-8c2a-268cf7cecbc9",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3328,7 +3328,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=540b6f6a-79f3-4681-8c2a-268cf7cecbc9",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3345,7 +3345,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fe9ff20-d402-41f3-bc1e-7002ea7007db",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3362,7 +3362,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5f76e16f-0c24-454a-81af-4080b312c940",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3379,7 +3379,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bf27097-4870-43fb-94f0-f3d0871d1eec",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3396,7 +3396,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bf27097-4870-43fb-94f0-f3d0871d1eec",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3413,7 +3413,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bf27097-4870-43fb-94f0-f3d0871d1eec",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3430,7 +3430,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bf27097-4870-43fb-94f0-f3d0871d1eec",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3447,7 +3447,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bf27097-4870-43fb-94f0-f3d0871d1eec",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3464,7 +3464,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bf27097-4870-43fb-94f0-f3d0871d1eec",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3481,7 +3481,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=455892c3-d144-4ba8-9ab4-79cabff9876d",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3498,7 +3498,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=455892c3-d144-4ba8-9ab4-79cabff9876d",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3515,7 +3515,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d2c5317-4072-477b-a4e2-f6765fc71657",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3532,7 +3532,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d2c5317-4072-477b-a4e2-f6765fc71657",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3549,7 +3549,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=565c2126-57ae-4e29-b443-723bbe7e2072",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3566,7 +3566,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=565c2126-57ae-4e29-b443-723bbe7e2072",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3583,7 +3583,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=565c2126-57ae-4e29-b443-723bbe7e2072",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3600,7 +3600,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=565c2126-57ae-4e29-b443-723bbe7e2072",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3617,7 +3617,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=565c2126-57ae-4e29-b443-723bbe7e2072",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3634,7 +3634,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=565c2126-57ae-4e29-b443-723bbe7e2072",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3651,7 +3651,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fff5d805-4ffd-4e8e-8e63-6f129697563e",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3668,7 +3668,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fff5d805-4ffd-4e8e-8e63-6f129697563e",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3685,7 +3685,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de03bd69-2dca-459c-93b4-541fd3e9571c",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3702,7 +3702,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de03bd69-2dca-459c-93b4-541fd3e9571c",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3719,7 +3719,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=74ae2a93-b267-444c-8f0f-a2a6522260ee",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3736,7 +3736,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=74ae2a93-b267-444c-8f0f-a2a6522260ee",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3753,7 +3753,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4cdda5d9-e13b-4ed6-8787-8342314dfe89",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3770,7 +3770,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a51b0de-47d6-455e-a94c-d2c737b04ff7",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3787,7 +3787,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a51b0de-47d6-455e-a94c-d2c737b04ff7",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3804,7 +3804,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a51b0de-47d6-455e-a94c-d2c737b04ff7",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3821,7 +3821,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7224d810-bb96-4682-a942-3355e6e8061a",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3838,7 +3838,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fee1e6b1-e1a5-4254-9f2e-a70e0f8dbdea",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3855,7 +3855,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fee1e6b1-e1a5-4254-9f2e-a70e0f8dbdea",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3872,7 +3872,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fee1e6b1-e1a5-4254-9f2e-a70e0f8dbdea",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3889,7 +3889,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fee1e6b1-e1a5-4254-9f2e-a70e0f8dbdea",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3906,7 +3906,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fee1e6b1-e1a5-4254-9f2e-a70e0f8dbdea",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3923,7 +3923,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ab8d1cbd-a28b-4d49-82ab-5c7460719ac7",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3940,7 +3940,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=814301f9-c990-46a5-b481-2879a521a16f",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3957,7 +3957,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=814301f9-c990-46a5-b481-2879a521a16f",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3974,7 +3974,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3000fd91-1b09-4d72-8522-1ca5e35ed956",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -3991,7 +3991,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3495a70c-870c-4968-940e-8baea152cf85",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4008,7 +4008,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3495a70c-870c-4968-940e-8baea152cf85",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4025,7 +4025,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3495a70c-870c-4968-940e-8baea152cf85",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4042,7 +4042,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=643bfe62-7885-4db4-9fff-5d8552b53d14",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4059,7 +4059,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3bd4006a-8bad-4909-ac6d-b6d84390155c",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4076,7 +4076,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5eedb5d-4cab-4056-a14a-ffdf67701355",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4093,7 +4093,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5eedb5d-4cab-4056-a14a-ffdf67701355",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4110,7 +4110,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5eedb5d-4cab-4056-a14a-ffdf67701355",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4127,7 +4127,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5eedb5d-4cab-4056-a14a-ffdf67701355",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4144,7 +4144,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aa66ae5c-2bd2-4444-8178-b55651e054ef",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4161,7 +4161,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d78aa14f-6ec1-4b1d-a4ae-e48658137a25",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4178,7 +4178,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=819f828a-b888-4e46-83fc-94d774a28a83",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4195,7 +4195,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=819f828a-b888-4e46-83fc-94d774a28a83",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4212,7 +4212,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b129fdc9-1d8e-425c-a5a9-8a2ed36dfbdf",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4229,7 +4229,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b129fdc9-1d8e-425c-a5a9-8a2ed36dfbdf",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4246,7 +4246,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b129fdc9-1d8e-425c-a5a9-8a2ed36dfbdf",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4263,7 +4263,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a8aa5c0-6c92-4566-8c45-e8f4d1fc20ee",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4280,7 +4280,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a8aa5c0-6c92-4566-8c45-e8f4d1fc20ee",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4297,7 +4297,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a8aa5c0-6c92-4566-8c45-e8f4d1fc20ee",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4314,7 +4314,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2067fb77-9657-44da-b430-02e8a4efacb5",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4331,7 +4331,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2067fb77-9657-44da-b430-02e8a4efacb5",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4348,7 +4348,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ea3856f6-fedf-ee88-e053-2a95a90a33ce",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4365,7 +4365,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ea3856f6-fedf-ee88-e053-2a95a90a33ce",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4382,7 +4382,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ea3856f6-fedf-ee88-e053-2a95a90a33ce",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4399,7 +4399,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ea3856f6-fedf-ee88-e053-2a95a90a33ce",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4416,7 +4416,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cf2dd54b-7a1d-4401-9a01-75e68235e433",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4433,7 +4433,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cf2dd54b-7a1d-4401-9a01-75e68235e433",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4450,7 +4450,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3819daf3-e935-2c53-c527-e1d57922f394",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4467,7 +4467,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7375ab3f-a6fc-4601-9415-07b4f681cdef",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4484,7 +4484,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7375ab3f-a6fc-4601-9415-07b4f681cdef",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4501,7 +4501,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7375ab3f-a6fc-4601-9415-07b4f681cdef",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4518,7 +4518,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e1dab8ad-cbf6-4273-92fa-02629de2abde",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4535,7 +4535,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e1dab8ad-cbf6-4273-92fa-02629de2abde",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4552,7 +4552,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e1dab8ad-cbf6-4273-92fa-02629de2abde",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4569,7 +4569,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e1dab8ad-cbf6-4273-92fa-02629de2abde",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4586,7 +4586,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e1dab8ad-cbf6-4273-92fa-02629de2abde",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4603,7 +4603,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e1dab8ad-cbf6-4273-92fa-02629de2abde",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4620,7 +4620,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e1dab8ad-cbf6-4273-92fa-02629de2abde",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4637,7 +4637,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b1332a1-0581-4707-9bf6-1eccfa39bef4",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4654,7 +4654,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a28a3db-7880-4ac2-a2f2-2b4e362aafb6",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4671,7 +4671,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=efbdafa9-d18c-4e85-b4a2-1e620fc74e50",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4688,7 +4688,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=211ef2da-2868-4a77-8055-1cb2cd78e24b",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4705,7 +4705,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f7f73b8-586a-4df0-935f-fecd4696c16c",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4722,7 +4722,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f7f73b8-586a-4df0-935f-fecd4696c16c",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4739,7 +4739,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ab0c9f8-3eee-4e0f-9f3f-c1e16aaffe25",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4756,7 +4756,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ab0c9f8-3eee-4e0f-9f3f-c1e16aaffe25",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4773,7 +4773,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ab0c9f8-3eee-4e0f-9f3f-c1e16aaffe25",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4790,7 +4790,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65d254c0-67ad-42c4-b972-ad463b755b2d",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4807,7 +4807,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65d254c0-67ad-42c4-b972-ad463b755b2d",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4824,7 +4824,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eb972ea8-7502-422e-84bb-66cb8e93ca06",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4841,7 +4841,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7074cb65-77b3-45d2-8e8d-da8dc0f70bfd",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4858,7 +4858,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=061b15d5-53d1-46ed-94c1-223fa736e74a",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4875,7 +4875,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=061b15d5-53d1-46ed-94c1-223fa736e74a",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4892,7 +4892,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b49df80-be4f-47e0-a0b7-123f3e69395b",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4909,7 +4909,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b49df80-be4f-47e0-a0b7-123f3e69395b",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4926,7 +4926,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b49df80-be4f-47e0-a0b7-123f3e69395b",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4943,7 +4943,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b49df80-be4f-47e0-a0b7-123f3e69395b",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4960,7 +4960,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=61a0be9d-ee58-43e0-b5cb-141011835081",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4977,7 +4977,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=61a0be9d-ee58-43e0-b5cb-141011835081",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -4994,7 +4994,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=97391d0c-943e-4c5a-8423-68e163aa7f50",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5011,7 +5011,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=97391d0c-943e-4c5a-8423-68e163aa7f50",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5028,7 +5028,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=97391d0c-943e-4c5a-8423-68e163aa7f50",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5045,7 +5045,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=97391d0c-943e-4c5a-8423-68e163aa7f50",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5062,7 +5062,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b34d62d-e02a-4af3-bc0d-1571dd4ee76d",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5079,7 +5079,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b34d62d-e02a-4af3-bc0d-1571dd4ee76d",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5096,7 +5096,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b34d62d-e02a-4af3-bc0d-1571dd4ee76d",
     "notes": "openFDA structured MoA: P-Glycoprotein Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5113,7 +5113,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c94fc2c5-e840-4f18-b7d8-d5eacb26d3a0",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5130,7 +5130,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c94fc2c5-e840-4f18-b7d8-d5eacb26d3a0",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5147,7 +5147,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0562af5d-1a1a-4174-be46-ca37f9d2bdbe",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5164,7 +5164,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0562af5d-1a1a-4174-be46-ca37f9d2bdbe",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5181,7 +5181,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d4e2654-1636-0d01-e063-6394a90af303",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5198,7 +5198,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d4e2654-1636-0d01-e063-6394a90af303",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5215,7 +5215,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d4e2654-1636-0d01-e063-6394a90af303",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5232,7 +5232,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d4e2654-1636-0d01-e063-6394a90af303",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5249,7 +5249,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d4e2654-1636-0d01-e063-6394a90af303",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5266,7 +5266,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d4e2654-1636-0d01-e063-6394a90af303",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5283,7 +5283,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4046a224-8832-daa2-e063-6294a90a11d7",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5300,7 +5300,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d1e41dcf-e82a-47c2-a0ad-6c6eef621834",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5317,7 +5317,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8dfe86aa-ea5d-48d2-94a8-1a5506055d70",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5334,7 +5334,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8dfe86aa-ea5d-48d2-94a8-1a5506055d70",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5351,7 +5351,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=76fcb7e0-9034-4fcd-be14-ce7e9ccaee2a",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5368,7 +5368,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=76fcb7e0-9034-4fcd-be14-ce7e9ccaee2a",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5385,7 +5385,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=76fcb7e0-9034-4fcd-be14-ce7e9ccaee2a",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5402,7 +5402,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=76fcb7e0-9034-4fcd-be14-ce7e9ccaee2a",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5419,7 +5419,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=23bf28a0-4fa3-709a-884e-0650ddb67b65",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5436,7 +5436,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=23bf28a0-4fa3-709a-884e-0650ddb67b65",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5453,7 +5453,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=23bf28a0-4fa3-709a-884e-0650ddb67b65",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5470,7 +5470,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=23bf28a0-4fa3-709a-884e-0650ddb67b65",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5487,7 +5487,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=23bf28a0-4fa3-709a-884e-0650ddb67b65",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5504,7 +5504,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7cf67e24-d46b-4376-bbd0-0b973c406d0d",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5521,7 +5521,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5e755c40-6e73-4572-b474-4d8a131693d1",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5538,7 +5538,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5e755c40-6e73-4572-b474-4d8a131693d1",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5555,7 +5555,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5e755c40-6e73-4572-b474-4d8a131693d1",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5572,7 +5572,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5e755c40-6e73-4572-b474-4d8a131693d1",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5589,7 +5589,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3a5ec24-63c3-4d83-b1c0-6c550fbe7ae2",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5606,7 +5606,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3a5ec24-63c3-4d83-b1c0-6c550fbe7ae2",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5623,7 +5623,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3a5ec24-63c3-4d83-b1c0-6c550fbe7ae2",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5640,7 +5640,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3a5ec24-63c3-4d83-b1c0-6c550fbe7ae2",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5657,7 +5657,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5e81b4a7-b971-45e1-9c31-29cea8c87ce7",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5674,7 +5674,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5e81b4a7-b971-45e1-9c31-29cea8c87ce7",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5691,7 +5691,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5e81b4a7-b971-45e1-9c31-29cea8c87ce7",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5708,7 +5708,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=89a142d5-7e61-48bf-9e77-e2cd124c4792",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5725,7 +5725,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eeaaaf38-fb86-4d9f-a19d-0f61daac2fd7",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5742,7 +5742,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eeaaaf38-fb86-4d9f-a19d-0f61daac2fd7",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5759,7 +5759,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=eeaaaf38-fb86-4d9f-a19d-0f61daac2fd7",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5776,7 +5776,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9e1f2222-1d89-4e63-989c-ccebe2ab1eb4",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5793,7 +5793,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b0458ea-e718-4d48-ae55-ad9b4d863810",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5810,7 +5810,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b0458ea-e718-4d48-ae55-ad9b4d863810",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5827,7 +5827,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6922f32f-8bed-4c09-8103-27987bcbd104",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5844,7 +5844,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6922f32f-8bed-4c09-8103-27987bcbd104",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5861,7 +5861,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6922f32f-8bed-4c09-8103-27987bcbd104",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5878,7 +5878,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6922f32f-8bed-4c09-8103-27987bcbd104",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5895,7 +5895,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6922f32f-8bed-4c09-8103-27987bcbd104",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5912,7 +5912,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fb94d86-5154-4b69-8470-d1145d426312",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5929,7 +5929,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3c09979-a44a-4197-97d2-29a207b6fc73",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5946,7 +5946,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3c09979-a44a-4197-97d2-29a207b6fc73",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5963,7 +5963,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f3c09979-a44a-4197-97d2-29a207b6fc73",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5980,7 +5980,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=824f19c9-0546-4a8a-8d8f-c4055c04f7c7",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -5997,7 +5997,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=077a92f6-9f1b-479a-87c7-c92b5db6aa9c",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6014,7 +6014,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=077a92f6-9f1b-479a-87c7-c92b5db6aa9c",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6031,7 +6031,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=077a92f6-9f1b-479a-87c7-c92b5db6aa9c",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6048,7 +6048,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aaeaef94-f3f5-4367-8ea2-b181d7be2da8",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6065,7 +6065,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9f18e462-03dd-4296-a02a-a0577e3ee78d",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6082,7 +6082,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9f18e462-03dd-4296-a02a-a0577e3ee78d",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6099,7 +6099,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1882f799-61b0-4813-965a-4910c4ae419c",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6116,7 +6116,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1882f799-61b0-4813-965a-4910c4ae419c",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6133,7 +6133,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26a5440b-8611-c104-e063-6294a90af1fc",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6150,7 +6150,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26a5440b-8611-c104-e063-6294a90af1fc",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6167,7 +6167,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26a5440b-8611-c104-e063-6294a90af1fc",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6184,7 +6184,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26a5440b-8611-c104-e063-6294a90af1fc",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6201,7 +6201,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26a5440b-8611-c104-e063-6294a90af1fc",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6218,7 +6218,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26a5440b-8611-c104-e063-6294a90af1fc",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6235,7 +6235,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=af38711e-8873-4790-a92d-4d583e23fb89",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6252,7 +6252,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7fa848ba-a59c-4144-9f52-64d090f4d828",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6269,7 +6269,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7fa848ba-a59c-4144-9f52-64d090f4d828",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6286,7 +6286,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7fa848ba-a59c-4144-9f52-64d090f4d828",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6303,7 +6303,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7354af1-f304-f4d9-e053-2995a90ab219",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6320,7 +6320,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7354af1-f304-f4d9-e053-2995a90ab219",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6337,7 +6337,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7354af1-f304-f4d9-e053-2995a90ab219",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6354,7 +6354,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7354af1-f304-f4d9-e053-2995a90ab219",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6371,7 +6371,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5b72731-1acb-45b7-9c13-290ad12d3951",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6388,7 +6388,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5b72731-1acb-45b7-9c13-290ad12d3951",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6405,7 +6405,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fce826ab-4d6a-4139-a2ee-a304a913a253",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6422,7 +6422,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fce826ab-4d6a-4139-a2ee-a304a913a253",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6439,7 +6439,7 @@
     "washout_hours": 120,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fce826ab-4d6a-4139-a2ee-a304a913a253",
     "notes": "openFDA structured MoA: Cytochrome P450 3A Inducers (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6456,7 +6456,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=80a0f1b9-071a-47f5-9e67-32d638a669dc",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6473,7 +6473,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=789606e3-9efa-440c-84f1-f1c56fcbf0cd",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6490,7 +6490,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=789606e3-9efa-440c-84f1-f1c56fcbf0cd",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6507,7 +6507,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=92637f92-9d7c-c246-e053-2995a90a0347",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6524,7 +6524,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5eb9dc80-229b-3581-e063-6394a90aa244",
     "notes": "openFDA structured MoA: Cytochrome P450 2C8 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6541,7 +6541,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5721cb8-4185-47b9-bbb3-1c587e558a03",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6558,7 +6558,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=38eea320-7e0c-485a-bc30-98c3c45e2763",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6575,7 +6575,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=38eea320-7e0c-485a-bc30-98c3c45e2763",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6592,7 +6592,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b118a40d-6b56-cee3-10f6-ded821a97018",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6609,7 +6609,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aedf408d-0f84-418d-9416-7c39ddb0d29a",
     "notes": "openFDA structured MoA: Cytochrome P450 1A2 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6626,7 +6626,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aedf408d-0f84-418d-9416-7c39ddb0d29a",
     "notes": "openFDA structured MoA: Cytochrome P450 2B6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6643,7 +6643,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aedf408d-0f84-418d-9416-7c39ddb0d29a",
     "notes": "openFDA structured MoA: Cytochrome P450 2D6 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6660,7 +6660,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aedf408d-0f84-418d-9416-7c39ddb0d29a",
     "notes": "openFDA structured MoA: Cytochrome P450 3A4 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6677,7 +6677,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=16a80777-f1f3-45bb-a312-998b07767fe3",
     "notes": "openFDA structured MoA: Cytochrome P450 2C19 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6694,7 +6694,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=16a80777-f1f3-45bb-a312-998b07767fe3",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6711,7 +6711,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=baba507f-6557-4551-815c-9ab6606e4ee1",
     "notes": "openFDA structured MoA: Cytochrome P450 2C9 Inhibitors (conservative weak tier until clinical probe graded)"
   },
   {
@@ -6728,7 +6728,7 @@
     "washout_hours": 24,
     "confidence": "medium",
     "source_slug": "openfda-moa",
-    "citation_url": "https://open.fda.gov/apis/drug/ndc/",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=061fdccc-d08e-4e42-8a32-54afb6c89701",
     "notes": "openFDA structured MoA: P-Glycoprotein Inhibitors (conservative weak tier until clinical probe graded)"
   }
 ]

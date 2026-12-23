@@ -22,6 +22,13 @@
         "Pseudoephedrine"
       ],
       "note": "diastereomers; both rows had lost their stereo (identical flat key). Corrected to distinct stereo keys in 0.0a. Default disposition is distinct (see spec open question 3); revisit if a diastereomer fold is ever wanted"
+    },
+    {
+      "members": [
+        "Arformoterol",
+        "Formoterol"
+      ],
+      "note": "Arformoterol is the (R,R)-enantiomer of racemic Formoterol; both are separately marketed inhaled LABA drugs with distinct labels and formulations"
     }
   ],
   "merge": [

@@ -63,6 +63,11 @@ jobs:
       # PiHKAL ladder shipped on Morphine and Lunesta's half-life on Zopiclone.
       - name: Identity (Erowid chapters, short codes, isomer labels, salts, script, sources)
         run: python3 pipeline/build/tests/test_identity.py
+      # Schema v7 invariants, Swift-parity checks (localized names, flagship brand
+      # rank, regional brand hygiene, combinations, barcodes, RDKit MW consistency)
+      # and an executable 35-pair FDA/CPIC clinical gold-standard DDI harness.
+      - name: Schema v7 invariants, Swift parity, and mechanistic DDI clinical gold standards
+        run: python3 pipeline/build/tests/test_open_pharma_v7.py
       # Two rows with one structure. Every merge pass in the builder keys on
       # text, so a duplicate whose names don't overlap and whose identifiers
       # don't line up survives all of them — which is how a Schedule I cathinone
@@ -79,12 +84,24 @@ jobs:
         run: python3 pipeline/build/tests/test_removed_substances.py
       - name: Link-validator tests (verdict + cache staleness)
         run: python3 pipeline/audit/tests/test_validate_links.py
+      - name: No dead or malformed shipped citation links (cached offline gate)
+        run: python3 pipeline/audit/validate_links.py --gate
+      - name: Source page links resolve to real substance pages (not homepages)
+        run: python3 pipeline/audit/source_link_check.py --gate
       # Unit canonicalisation and match strength decide whether the value check
       # is deterministic or merely plausible, so they are pinned rather than
       # trusted: a row holding ki_nm = 66.4 has to match "0.0664 µM" and "pKi
       # 7.18", and must NOT be "confirmed" by a coincidental "50%".
       - name: Citation-sourcing tests (units, match strength, MeSH domain)
         run: python3 pipeline/audit/tests/test_citation_sourcing.py
+      # Ratcheted full-text & FDA DailyMed SPL primary-source numeric verification:
+      # any NEW numeric claim absent from its cited full text or FDA SPL fails CI.
+      - name: Numeric claims appear in cited full text or FDA DailyMed SPL (ratcheted)
+        run: python3 pipeline/audit/citation_sourcing.py --check --offline --gate
+      # Every DailyMed-cited mechanistic DDI row points to a cached FDA SPL that
+      # actually belongs to the cited drug (zero uncached or wrong-drug labels).
+      - name: Mechanistic DDI DailyMed SPL labels match their cited drugs
+        run: python3 pipeline/audit/verify_ddi_labels.py --gate
       # The DrugBank cross-check itself needs the private piru-data checkout,
       # but its half-life parser decides which statements are comparable at
       # all — that accept/reject line is pinned here, data-free.
@@ -146,6 +163,8 @@ jobs:
       # archaeology news piece in Science.
       - name: Citation labels match the record they point at
         run: python3 pipeline/audit/citation_labels.py --gate
+      - name: Citation label matcher tests (year + author surname checks)
+        run: python3 pipeline/audit/tests/test_citation_labels.py
       # Prose that reaches a screen. The voice rule and the markup/curator-note
       # checks are cheap to satisfy while writing and expensive to retrofit —
       # 310 hard violations had accumulated before this gate existed.

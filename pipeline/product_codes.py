@@ -165,9 +165,11 @@ def gtin14_from_ndc(package_ndc: str) -> str | None:
 
 def gtin14_from_ean(code: str) -> str | None:
     """Left-pad a GTIN-8/12/13 to 14 digits after verifying its check digit;
-    ``None`` for a malformed code."""
+    ``None`` for a malformed or all-zero placeholder code."""
     digits = re.sub(r"\D", "", code or "")
     if len(digits) not in (8, 12, 13, 14):
+        return None
+    if not digits.strip("0"):
         return None
     if gtin_check_digit(digits[:-1]) != digits[-1]:
         return None
