@@ -206,6 +206,7 @@ private struct HelpCard: View {
 private struct ClassBrowseGroup: View {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.opensRecordsBesideList) private var opensRecordsBesideList
+    @State private var profileStore = UserProfileStore.shared
     @State private var expandedID: String?
     @State private var families: [LibraryFamily] = []
 
@@ -214,9 +215,32 @@ private struct ClassBrowseGroup: View {
         GridItem(.flexible(), spacing: Spacing.xl),
     ]
 
+    private var modeBinding: Binding<LibraryMode> {
+        Binding(
+            get: { profileStore.libraryMode },
+            set: { newMode in
+                withAnimation(.snappy(duration: 0.25)) {
+                    expandedID = nil
+                    profileStore.setLibraryMode(newMode)
+                }
+            },
+        )
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("Browse by Class").sectionHeader().padding(.horizontal, Spacing.xs)
+            HStack {
+                Text("Browse by Class").sectionHeader()
+                Spacer()
+                Picker("Library Mode", selection: modeBinding) {
+                    ForEach(LibraryMode.allCases) { mode in
+                        Text(mode.displayName).tag(mode)
+                    }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+            }
+            .padding(.horizontal, Spacing.xs)
             LazyVGrid(columns: columns, spacing: Spacing.xl) {
                 ForEach(families) { family in
                     if family.id == expandedID {
@@ -228,10 +252,10 @@ private struct ClassBrowseGroup: View {
                             FoldBackLabel()
                         }
                         ForEach(family.subclasses) { sub in
-                            ClassMiniCard(color: sub.category.color) {
-                                navigator.openRecord(.libraryCategory(sub.category), besideList: opensRecordsBesideList)
+                            ClassMiniCard(color: sub.color) {
+                                navigator.openRecord(sub.route, besideList: opensRecordsBesideList)
                             } content: {
-                                ClassLabel(icon: sub.category.icon, title: sub.title)
+                                ClassLabel(icon: sub.icon, title: sub.title)
                             }
                         }
                     } else {
@@ -244,12 +268,13 @@ private struct ClassBrowseGroup: View {
                 }
             }
         }
-        .task {
+        .task(id: profileStore.libraryMode) {
             // Resolve the family grid against the warmed batch cache — this
             // group can be on screen at first frame, before the store's
             // prewarm finishes, and `browsable` reads `SubstanceStore.all`.
             await SubstanceStore.shared.ensureAllLoaded()
-            families = LibraryFamily.browsable
+            expandedID = nil
+            families = LibraryFamily.browsable(for: profileStore.libraryMode)
         }
     }
 
@@ -292,7 +317,7 @@ private struct ClassMiniCard<Content: View>: View {
                 if let molecule {
                     MoleculeView(key: molecule)
                         .frame(width: 116, height: 116)
-                        .opacity(Theme.Opacity.dimmed)
+                        .opacity(0.22)
                         .offset(x: 14, y: -10)
                 }
             } content: {
@@ -321,6 +346,7 @@ struct ClassLabel: View {
                 .foregroundStyle(.white)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.trailing, Spacing.xs)
         }
         .frame(maxWidth: .infinity, minHeight: 78, alignment: .leading)
     }

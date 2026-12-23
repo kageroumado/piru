@@ -213,6 +213,7 @@ struct SubstanceDetailLayout: View {
 private struct SubstanceDetailHeader: View {
     let substance: Substance
 
+    @State private var profileStore = UserProfileStore.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Popular aliases shown as chips before the overflow count.
@@ -262,7 +263,14 @@ private struct SubstanceDetailHeader: View {
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
                     : AnyLayout(HStackLayout(spacing: Spacing.md))
                 bylineLayout {
-                    CategoryChip(category: substance.category)
+                    if profileStore.libraryMode == .medical,
+                       substance.isApprovedMedicine,
+                       let medicalCategory = substance.medicalCategory,
+                       !medicalCategory.isEmpty {
+                        MedicalCategoryChip(medicalCategory: medicalCategory)
+                    } else {
+                        CategoryChip(category: substance.category)
+                    }
                     if let formula = substance.formula {
                         ChemicalFormula.text(formula, style: .footnote)
                             .foregroundStyle(Theme.secondaryLabel)
@@ -325,5 +333,18 @@ struct CategoryChip: View {
         Text(category.displayName)
             .heroChip(text: category.labelColor, fill: category.color)
             .accessibilityLabel(Text(category.displayName))
+    }
+}
+
+/// Clinical category chip shown on approved medicines when Library Mode is `.medical`
+/// (e.g. "Anesthetic" for Ketamine instead of "Dissociative").
+private struct MedicalCategoryChip: View {
+    let medicalCategory: String
+
+    var body: some View {
+        let backing = LibraryFamily.medicalCategoryBackingCategory(medicalCategory)
+        Text(medicalCategory)
+            .heroChip(text: backing.labelColor, fill: LibraryFamily.medicalCategoryColor(medicalCategory))
+            .accessibilityLabel(Text(medicalCategory))
     }
 }

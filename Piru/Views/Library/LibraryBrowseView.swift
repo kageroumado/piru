@@ -6,6 +6,7 @@ import SwiftUI
 /// place into their sub-classes.
 struct LibraryBrowseView: View {
     @Query(sort: \FavoriteSubstance.createdAt, order: .reverse) private var favorites: [FavoriteSubstance]
+    @State private var profileStore = UserProfileStore.shared
     @State private var expanded: Set<String> = []
 
     /// Resolved once the batch cache is warm, not per `body`. `visibleFamilies`
@@ -21,10 +22,30 @@ struct LibraryBrowseView: View {
     /// brief — and it never blocks the rest of the UI.
     @State private var loaded = false
 
+    private var modeBinding: Binding<LibraryMode> {
+        Binding(
+            get: { profileStore.libraryMode },
+            set: { newMode in
+                withAnimation(.snappy(duration: 0.25)) {
+                    expanded.removeAll()
+                    profileStore.setLibraryMode(newMode)
+                }
+            },
+        )
+    }
+
     var body: some View {
         ScrollView {
             if loaded {
                 LazyVStack(spacing: Spacing.xl) {
+                    Picker("Library Mode", selection: modeBinding) {
+                        ForEach(LibraryMode.allCases) { mode in
+                            Text(mode.displayName).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel(Text("Library Mode"))
+
                     LibraryYoursCard(
                         favorites: favoriteSubstances,
                         isExpanded: expanded.contains("yours"),
@@ -49,13 +70,13 @@ struct LibraryBrowseView: View {
             }
         }
         .themedPage()
-        .task {
-            // Resolve against the warmed batch cache so the ~12 category counts
+        .task(id: profileStore.libraryMode) {
+            // Resolve against the warmed batch cache so the category counts
             // and favorite lookups are dict hits, not a cold main-thread resolve.
             await SubstanceStore.shared.ensureAllLoaded()
             // Families with empty sub-classes / single cards pruned, so a category
             // with nothing browsable never shows a dead card.
-            visibleFamilies = LibraryFamily.browsable
+            visibleFamilies = LibraryFamily.browsable(for: profileStore.libraryMode)
             // Warm each card's exemplar line here (in the task) rather than on
             // first render: resolving it materializes the source's whole
             // substance list, so doing it per card inside `body` would repeat
@@ -229,10 +250,10 @@ private struct LibraryFamilyCard: View {
                         ForEach(family.subclasses) { sub in
                             RouteLink(sub.route) {
                                 FamilySubRow(
-                                    icon: sub.category.icon,
+                                    icon: sub.icon,
                                     title: Text(sub.title),
                                     blurb: Text(sub.blurb),
-                                    count: SubstanceLibrary.categorySummary()[sub.category] ?? 0,
+                                    count: LibraryFamily.count(for: sub.source),
                                 )
                             }
                             .buttonStyle(.plain)
@@ -269,19 +290,18 @@ private struct LibraryFamilyCard: View {
     /// An umbrella's size: the sum of its sub-classes' counts, the same numbers
     /// its sub-rows show when open.
     private var umbrellaCount: Int {
-        let summary = SubstanceLibrary.categorySummary()
-        return family.subclasses.reduce(0) { $0 + (summary[$1.category] ?? 0) }
+        let standard = SubstanceLibrary.categorySummary()
+        let medical = SubstanceStore.shared.medicalCategorySummary()
+        return family.subclasses.reduce(0) {
+            $0 + LibraryFamily.count(for: $1.source, standardSummary: standard, medicalSummary: medical)
+        }
     }
 
     /// Substance count for a single navigating card (nil for umbrellas). Reads
     /// the cheap histogram for categories so a card's count never forces the
     /// full per-category `Substance` materialization.
     private var groupCount: Int? {
-        switch family.source {
-        case let .category(category): SubstanceLibrary.categorySummary()[category] ?? 0
-        case let .tag(tag): SubstanceLibrary.tagSummary()[tag] ?? 0
-        case nil: nil
-        }
+        family.source.map { LibraryFamily.count(for: $0) }
     }
 
     /// Two example names, or one when the pair would not fit whole beside the
@@ -320,7 +340,7 @@ private struct LibraryFamilyCard: View {
             .foregroundStyle(.white)
             .padding(.horizontal, Spacing.lg)
             .padding(.vertical, 5)
-            .background(.white.opacity(0.22), in: skinChipShape())
+            .background(.black.opacity(0.20), in: skinChipShape())
     }
 
     // MARK: Surface
@@ -332,7 +352,7 @@ private struct LibraryFamilyCard: View {
             // beneath it. Faint, lightly blurred when expanded so the rows read.
             MoleculeView(key: family.molecule)
                 .frame(width: 178, height: 178)
-                .opacity(isExpanded ? 0.22 : 0.5)
+                .opacity(isExpanded ? 0.16 : 0.28)
                 .blur(radius: isExpanded ? 3 : 0)
                 .offset(x: 20, y: -16)
         } content: {
@@ -352,6 +372,10 @@ struct FamilyCardTitle: View {
     var blurbWidth: CGFloat = 210
     var blurbTopPadding: CGFloat = 0
 
+    /// Reading `dynamicTypeSize` re-evaluates `Font.piru(size:relativeTo:)`
+    /// whenever Dynamic Type changes so card headings always scale above subtitles and chips.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Image(systemName: icon)
@@ -362,6 +386,8 @@ struct FamilyCardTitle: View {
             title
                 .font(.piru(size: 20, weight: .bold, relativeTo: .title3))
                 .foregroundStyle(.white)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
+                .fixedSize(horizontal: false, vertical: true)
             if let blurb {
                 blurb
                     .font(.footnote)

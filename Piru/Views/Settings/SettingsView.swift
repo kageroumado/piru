@@ -88,12 +88,31 @@ private struct DetailLevelSection: View {
         } footer: {
             Text("How much pharmacology is shown by default on substance pages and in the Tolerance tool.")
         }
+
+        Section {
+            Picker(selection: libraryModeBinding) {
+                ForEach(LibraryMode.allCases) { mode in
+                    Text(mode.displayName).tag(mode)
+                }
+            } label: {
+                Label("Library", systemImage: "books.vertical")
+            }
+        } footer: {
+            Text("Medical organizes the Library by clinical drug classes and keeps recreational and withdrawn substances out of browse categories. Search still finds everything.")
+        }
     }
 
     private var profileBinding: Binding<UserProfile> {
         Binding(
             get: { profileStore.disclosureTier },
             set: { profileStore.setDisclosureTier($0) },
+        )
+    }
+
+    private var libraryModeBinding: Binding<LibraryMode> {
+        Binding(
+            get: { profileStore.libraryMode },
+            set: { profileStore.setLibraryMode($0) },
         )
     }
 }

@@ -36,6 +36,9 @@ final class UserProfileRecord {
     /// defaulted so the migration stays additive/lightweight. A genuine physiological flag, not a
     /// presentation preference.
     var aldh2Deficient: Bool = false
+    /// Library browse mode wire value (`"standard"` or `"medical"`). Defaulted for lightweight migration.
+    var libraryModeRaw: String = "standard"
+
     /// Which life of this record's key it is, counted by sync: it rises when the record is made again
     /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).
     var syncGeneration: Int = 0
@@ -46,11 +49,13 @@ final class UserProfileRecord {
         weightSourceRaw: String = "estimated",
         grapefruitLoggingEnabled: Bool = false,
         aldh2Deficient: Bool = false,
+        libraryModeRaw: String = "standard",
     ) {
         self.disclosureTierRaw = disclosureTierRaw
         self.bodyWeightKg = bodyWeightKg
         self.weightSourceRaw = weightSourceRaw
         self.grapefruitLoggingEnabled = grapefruitLoggingEnabled
         self.aldh2Deficient = aldh2Deficient
+        self.libraryModeRaw = libraryModeRaw
     }
 }

@@ -872,4 +872,355 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
                 cm_n += 1
     stats["common_medications_by_country"] = cm_n
 
+    # 8. Systemic ATC prioritization, medical_category alignment, and approved-medicine cleanup
+    stats.update(reconcile_medical_framing(build))
+
     return stats
+
+
+_COMBO_ATC_PREFIXES_5 = frozenset(
+    {
+        "A02BD",  # H. pylori eradication combinations
+        "A10BD",  # Oral blood-glucose-lowering combinations
+        "B03AE",  # Iron + multivitamin combinations
+        "C03AB",
+        "C03EA",
+        "C07FB",
+        "C07FX",
+        "C08GA",
+        "C09BA",
+        "C09BB",
+        "C09BX",
+        "C09DA",
+        "C09DB",
+        "C09DX",
+        "C10BA",
+        "C10BX",
+        "D07CA",
+        "D07CB",
+        "D07XB",
+        "D07XC",
+        "J01CR",
+        "J01RA",
+        "M05BB",
+        "N02AJ",  # Opioid + non-opioid analgesic combinations
+        "N05CX",
+        "N06CA",
+        "R03AK",
+        "R03AL",
+        "R05FA",
+        "S01CA",
+        "S01CB",
+        "S01CC",
+        "S02CA",
+        "S03CA",
+    }
+)
+
+_SYSTEMIC_ATC_TIERS: tuple[tuple[str, ...], ...] = (
+    ("J01", "J02", "J04", "J05", "P01", "P02"),  # systemic antimicrobials / antiparasitics
+    ("M01A",),  # systemic NSAIDs (beats L01XX33 for celecoxib, C01EB16 for ibuprofen)
+    ("N02B",),  # non-opioid analgesics / antipyretics (beats A01AD05, N02AJ combos)
+    ("N02A",),  # systemic opioids
+    ("N01", "N03", "N04", "N05", "N06A", "N06BA", "N07B"),  # CNS / psych / anesthesia / addiction
+    ("H02",),  # systemic corticosteroids (beats A07EA, C05AA, D07, R01AD)
+    ("A11", "A12", "B03BA", "B03BB"),  # vitamins & minerals (beats A06AD, C03, B05XA)
+    (
+        "C01",
+        "C02",
+        "C03",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+    ),  # systemic cardiovascular (beats R03AA for epinephrine)
+    ("R03", "R06"),  # asthma/COPD & systemic antihistamines (beats D04, D07)
+    ("B01",),  # antithrombotics
+    ("A10", "H01", "H03", "G03"),  # endocrine & hormones
+    ("A02B", "A03", "A04", "A06"),  # systemic GI
+    ("M03", "G04"),  # muscle relaxants & urologicals
+    ("V03AB",),  # clinical antidotes (naloxone, flumazenil, NAC)
+)
+
+# Withdrawn, obsolete, or recreational-only compounds that remain in the standard catalog and
+# interaction engine while staying out of the Medical Library browse categories.
+_EXCLUDED_FROM_MEDICAL_BROWSE = frozenset(
+    {
+        "Adrafinil",
+        "Afloqualone",
+        "Alcohol",
+        "Aniracetam",
+        "Cathine",
+        "Chloroform",
+        "Cocaine",
+        "DMAE",
+        "Fenethylline",
+        "Mazindol",
+        "Methaqualone",
+        "Nimetazepam",
+        "Nitrous",
+        "Opium",
+        "Pemoline",
+        "Phenibut",
+        "Propylhexedrine",
+        "Sibutramine",
+        "THC",
+        "Vinpocetine",
+    }
+)
+
+# Substance-level medical_category overrides where WHO ATC is absent or reflects a secondary use.
+_MEDICAL_CATEGORY_OVERRIDES: dict[str, str] = {
+    "Acetyl-L-Carnitine": "Supplement",
+    "Berberine": "Supplement",
+    "Beta-Alanine": "Supplement",
+    "Bismuth": "Gastrointestinal",
+    "Bismuth subsalicylate": "Gastrointestinal",
+    "Buprenorphine": "Addiction Medicine",
+    "CBD": "Anticonvulsant",
+    "CDP-Choline": "Supplement",
+    "Caffeine": "Supplement",
+    "Calcium": "Supplement",
+    "Chamomile": "Supplement",
+    "Chlorhexidine": "Dermatological",
+    "Citric Acid": "Supplement",
+    "Clonazepam": "Anxiolytic & Sedative",
+    "Codeine": "Opioid Analgesic",
+    "Cortisone acetate": "Endocrine",
+    "Dabigatran": "Anticoagulant & Hematologic",
+    "Daridorexant": "Anxiolytic & Sedative",
+    "Delorazepam": "Anxiolytic & Sedative",
+    "Epidiolex": "Anticonvulsant",
+    "Erenumab": "Analgesic",
+    "Fluticasone propionate": "Respiratory",
+    "Folate": "Supplement",
+    "Fremanezumab": "Analgesic",
+    "GABA": "Supplement",
+    "Galcanezumab": "Analgesic",
+    "Glutathione": "Supplement",
+    "Glycine": "Supplement",
+    "Green Tea Extract": "Supplement",
+    "Iodine": "Supplement",
+    "Iron Bisglycinate": "Supplement",
+    "L-Citrulline": "Supplement",
+    "Lemborexant": "Anxiolytic & Sedative",
+    "Menthol": "Respiratory",
+    "Metaxalone": "Muscle Relaxant",
+    "Mexazolam": "Anxiolytic & Sedative",
+    "Mirogabalin": "Anticonvulsant",
+    "Mupirocin": "Antimicrobial",
+    "Naloxone": "Addiction Medicine",
+    "Naltrexone": "Addiction Medicine",
+    "Oxazolam": "Anxiolytic & Sedative",
+    "Penicillin V Potassium": "Antimicrobial",
+    "Phenol": "Dermatological",
+    "Polycarbophil": "Gastrointestinal",
+    "Psyllium": "Gastrointestinal",
+    "Psyllium Husk": "Gastrointestinal",
+    "Rhodiola Rosea": "Supplement",
+    "Rimegepant": "Analgesic",
+    "SAM-e": "Supplement",
+    "Scopolamine": "Gastrointestinal",
+    "Selenium": "Supplement",
+    "Suvorexant": "Anxiolytic & Sedative",
+    "Taurine": "Supplement",
+    "Tretinoin": "Dermatological",
+    "Ubrogepant": "Analgesic",
+    "Vitamin A": "Supplement",
+    "Vornorexant": "Anxiolytic & Sedative",
+}
+
+
+def _is_combo_atc(code: str) -> bool:
+    if len(code) >= 5 and code[:5] in _COMBO_ATC_PREFIXES_5:
+        return True
+    return len(code) == 7 and code[5:7].isdigit() and int(code[5:7]) >= 50
+
+
+def _atc_priority_key(code: str) -> tuple[int, int, str]:
+    c = code.upper().strip()
+    if _is_combo_atc(c):
+        return (5, 0, c)
+    if c == "C01EB16" or c.startswith(
+        ("A01", "A06AH", "A07DA", "A07EA", "D08", "D09", "V01", "V04", "V08", "V09", "V10")
+    ):
+        return (4, 0, c)
+    for rank, prefixes in enumerate(_SYSTEMIC_ATC_TIERS):
+        if c.startswith(prefixes):
+            return (0, rank, c)
+    if c.startswith(
+        (
+            "L01",
+            "L02",
+            "L03",
+            "L04",
+            "M01",
+            "M04",
+            "M05",
+            "M09",
+            "N02C",
+            "N06B",
+            "N06D",
+            "N07",
+            "R05",
+            "R07",
+            "B02",
+            "B03",
+            "B05",
+            "A02",
+            "A05",
+            "A07",
+            "A08",
+            "A09",
+            "A16",
+            "H04",
+            "H05",
+            "J06",
+            "J07",
+            "V03",
+        )
+    ):
+        return (1, 0, c)
+    if c.startswith(
+        (
+            "D01",
+            "D02",
+            "D03",
+            "D04",
+            "D05",
+            "D06",
+            "D07",
+            "D10",
+            "D11",
+            "R01",
+            "R02",
+            "S01",
+            "S02",
+            "S03",
+            "G01",
+            "G02",
+            "C04",
+            "C05",
+            "M02",
+        )
+    ):
+        return (2, 0, c)
+    return (3, 0, c)
+
+
+def _atc_to_medical_category(atc: str | None) -> str | None:
+    if not atc:
+        return None
+    c = atc.upper().strip()
+    if c.startswith(("N02BF", "N03")):
+        return "Anticonvulsant"
+    if c.startswith("N02A"):
+        return "Opioid Analgesic"
+    if c.startswith(("N02B", "N02C", "M01", "M02")):
+        return "Analgesic"
+    if c.startswith("N01"):
+        return "Anesthetic"
+    if c.startswith(("N04", "N06D", "N07A", "N07C", "N07X")):
+        return "Neurological"
+    if c.startswith("N05A"):
+        return "Antipsychotic"
+    if c.startswith(("N05B", "N05C")):
+        return "Anxiolytic & Sedative"
+    if c.startswith("N06A"):
+        return "Antidepressant"
+    if c.startswith("N06BA"):
+        return "ADHD & CNS Stimulant"
+    if c.startswith("N06BC"):
+        return "Supplement"
+    if c.startswith("N07B"):
+        return "Addiction Medicine"
+    if c.startswith(("J01", "J02", "J04", "J05", "P01", "P02")):
+        return "Antimicrobial"
+    if c.startswith(("B03BA", "B03BB", "A11", "A12", "A16")):
+        return "Supplement"
+    if c.startswith(("C01", "C02", "C03", "C04", "C05", "C07", "C08", "C09", "C10")):
+        return "Cardiovascular"
+    if c.startswith(("B01", "B02", "B03")):
+        return "Anticoagulant & Hematologic"
+    if c.startswith(("A10", "H01", "H02", "H03", "H04", "H05", "G03")):
+        return "Endocrine"
+    if c.startswith(("A02", "A03", "A04", "A05", "A06", "A07", "A09")):
+        return "Gastrointestinal"
+    if c.startswith("R06"):
+        return "Antihistamine"
+    if c.startswith(("R01", "R02", "R03", "R05", "R07")):
+        return "Respiratory"
+    if c.startswith(("L01", "L02", "L03", "L04")):
+        return "Immunological"
+    if c.startswith("M03"):
+        return "Muscle Relaxant"
+    if c.startswith("G04"):
+        return "Urological"
+    if c.startswith(("S01", "S02", "S03")):
+        return "Ophthalmic"
+    if c.startswith(("D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "D11")):
+        return "Dermatological"
+    return None
+
+
+def reconcile_medical_framing(build) -> dict[str, int]:
+    """Re-rank `atc_primary` by systemic clinical priority, align `medical_category`, and
+    exclude withdrawn or recreational-only rows from approved-medicine browse lists."""
+    atc_by_sid: dict[int, list[str]] = {}
+    for sid, code in build.cur.execute(
+        "SELECT substance_id, atc_code FROM substance_atc"
+    ).fetchall():
+        atc_by_sid.setdefault(sid, []).append(code)
+
+    atc_reranked = 0
+    cat_updated = 0
+    excluded = 0
+
+    rows = build.cur.execute(
+        "SELECT id, canonical_name, is_approved_medicine, medical_category, atc_primary FROM substances"
+    ).fetchall()
+
+    for sid, cname, is_app, old_mcat, old_atc in rows:
+        codes = atc_by_sid.get(sid)
+        new_atc = min(codes, key=_atc_priority_key) if codes else old_atc
+
+        if new_atc and new_atc != old_atc:
+            build.cur.execute("UPDATE substances SET atc_primary = ? WHERE id = ?", (new_atc, sid))
+            atc_reranked += 1
+        if codes and new_atc:
+            build.cur.execute(
+                "UPDATE substance_atc SET is_primary = 0 WHERE substance_id = ?", (sid,)
+            )
+            build.cur.execute(
+                "UPDATE substance_atc SET is_primary = 1 WHERE substance_id = ? AND atc_code = ?",
+                (sid, new_atc),
+            )
+
+        if cname in _EXCLUDED_FROM_MEDICAL_BROWSE:
+            if is_app:
+                build.cur.execute(
+                    "UPDATE substances SET is_approved_medicine = 0 WHERE id = ?", (sid,)
+                )
+                excluded += 1
+            continue
+
+        if not is_app:
+            continue
+
+        new_mcat = (
+            _MEDICAL_CATEGORY_OVERRIDES.get(cname)
+            or _atc_to_medical_category(new_atc)
+            or old_mcat
+            or "Other"
+        )
+        if new_mcat != old_mcat:
+            build.cur.execute(
+                "UPDATE substances SET medical_category = ? WHERE id = ?", (new_mcat, sid)
+            )
+            cat_updated += 1
+
+    return {
+        "atc_primary_reranked": atc_reranked,
+        "medical_category_updated": cat_updated,
+        "medical_browse_excluded": excluded,
+    }

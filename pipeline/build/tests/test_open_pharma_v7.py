@@ -871,5 +871,96 @@ class TestMechanisticDDIEngine(unittest.TestCase):
         )
 
 
+# ---------------------------------------------------------------------------
+# 7. Systemic ATC primary ranking & Medical Library framing invariants
+# ---------------------------------------------------------------------------
+
+
+class TestMedicalFramingAndATCRanking(unittest.TestCase):
+    def test_benchmark_drugs_pick_systemic_atc_and_clinical_category(self) -> None:
+        """Systemic therapeutic ATC codes must outrank dental, topical, neonatal-PDA, and
+        combination ATC codes, and benchmark medicines must land in their clinical family."""
+        db = _db()
+        expected = {
+            "Ibuprofen": ("M01AE01", "Analgesic"),
+            "Naproxen": ("M01AE02", "Analgesic"),
+            "Acetaminophen": ("N02BE01", "Analgesic"),
+            "Aspirin": ("N02BA01", "Analgesic"),
+            "Celecoxib": ("M01AH01", "Analgesic"),
+            "Amoxicillin": ("J01CA04", "Antimicrobial"),
+            "Metronidazole": ("J01XD01", "Antimicrobial"),
+            "Clindamycin": ("J01FF01", "Antimicrobial"),
+            "Erythromycin": ("J01FA01", "Antimicrobial"),
+            "Doxycycline": ("J01AA02", "Antimicrobial"),
+            "Prednisone": ("H02AB07", "Endocrine"),
+            "Dexamethasone": ("H02AB02", "Endocrine"),
+            "Methylprednisolone": ("H02AB04", "Endocrine"),
+            "Rosuvastatin": ("C10AA07", "Cardiovascular"),
+            "Amlodipine": ("C08CA01", "Cardiovascular"),
+            "Epinephrine": ("C01CA24", "Cardiovascular"),
+            "Fluticasone": ("R03BA05", "Respiratory"),
+            "Budesonide": ("R03BA02", "Respiratory"),
+            "Ketamine": ("N01AX03", "Anesthetic"),
+            "Methylphenidate": ("N06BA04", "ADHD & CNS Stimulant"),
+            "Naloxone": ("V03AB15", "Addiction Medicine"),
+            "Naltrexone": ("N07BB04", "Addiction Medicine"),
+            "Magnesium": ("A12CC01", "Supplement"),
+            "Potassium": ("A12BA01", "Supplement"),
+            "Vitamin B12": ("B03BA01", "Supplement"),
+            "Caffeine": ("N06BC01", "Supplement"),
+        }
+        failures = []
+        for cname, (want_atc, want_cat) in expected.items():
+            row = db.execute(
+                "SELECT is_approved_medicine, atc_primary, medical_category FROM substances WHERE canonical_name = ?",
+                (cname,),
+            ).fetchone()
+            if row is None:
+                failures.append(f"{cname}: missing")
+                continue
+            is_app, got_atc, got_cat = row
+            if is_app != 1:
+                failures.append(f"{cname}: is_approved_medicine={is_app}, expected 1")
+            if got_atc != want_atc:
+                failures.append(f"{cname}: atc_primary={got_atc!r}, expected {want_atc!r}")
+            if got_cat != want_cat:
+                failures.append(f"{cname}: medical_category={got_cat!r}, expected {want_cat!r}")
+        self.assertEqual(failures, [], "medical framing regressions:\n" + "\n".join(failures))
+
+    def test_no_withdrawn_or_recreational_browse_polluters_in_medical_library(self) -> None:
+        db = _db()
+        excluded = (
+            "Alcohol",
+            "Cocaine",
+            "Chloroform",
+            "Methaqualone",
+            "Opium",
+            "Heroin",
+            "MDMA",
+            "LSD",
+            "THC",
+            "Fenethylline",
+            "Pemoline",
+        )
+        placeholders = ",".join("?" for _ in excluded)
+        bad = [
+            r[0]
+            for r in db.execute(
+                f"SELECT canonical_name FROM substances WHERE is_approved_medicine = 1 AND canonical_name IN ({placeholders})",
+                excluded,
+            )
+        ]
+        self.assertEqual(bad, [], "recreational/withdrawn drugs flagged is_approved_medicine = 1")
+
+    def test_every_approved_medicine_has_non_null_medical_category(self) -> None:
+        bad = [
+            r[0]
+            for r in _db().execute(
+                "SELECT canonical_name FROM substances WHERE is_approved_medicine = 1 AND (medical_category IS NULL OR medical_category = '')"
+            )
+        ]
+        self.assertEqual(bad, [], "approved medicines missing medical_category")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

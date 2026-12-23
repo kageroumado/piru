@@ -50,6 +50,43 @@ enum UserProfile: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+/// How the Library and Search class browser organize substances.
+///
+/// - ``standard`` — full effect-family taxonomy (Common, Stimulants, Empathogens,
+///   Hallucinogens, Pharmaceuticals, Supplements, Research Chemicals).
+/// - ``medical`` — clinical therapeutic classes over approved medicines (`is_approved_medicine`),
+///   framing dual-use drugs clinically (Ketamine under Anesthetics) and keeping recreational or
+///   withdrawn compounds out of browse categories. Search stays complete for safety lookups.
+nonisolated enum LibraryMode: String, CaseIterable, Codable, Identifiable {
+    case standard
+    case medical
+
+    var id: String {
+        rawValue
+    }
+
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .standard: "Standard"
+        case .medical: "Medical"
+        }
+    }
+
+    var summary: LocalizedStringResource {
+        switch self {
+        case .standard: "Full catalog organized by effect family."
+        case .medical: "Clinical drug classes for approved medicines."
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .standard: "books.vertical"
+        case .medical: "cross.case"
+        }
+    }
+}
+
 /// Pure policy describing which detail-view sections are visible and which
 /// are expanded by default for a given profile tier. Extracted from
 /// ``SubstanceDetailView`` so the tier matrix is independently testable —

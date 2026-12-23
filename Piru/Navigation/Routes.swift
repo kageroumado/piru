@@ -224,6 +224,8 @@ nonisolated enum PushRoute: Hashable, Codable {
     /// The Library (`LibraryBrowseView`), pushed from its Tools card while it has no tab.
     case library
     case libraryCategory(SubstanceCategory)
+    /// Approved medicines grouped by clinical `medical_category` (Medical Library mode).
+    case libraryMedicalCategory(String)
     /// Substances flagged with a metadata tag (the Library's Common card).
     case libraryTag(String)
     case libraryFavorites
@@ -297,7 +299,7 @@ extension PushRoute {
         switch self {
         case .session, .entry, .medDetail, .inventoryItem:
             true
-        case .comedownGuide, .timeline, .substance, .library, .libraryCategory, .libraryTag, .libraryFavorites,
+        case .comedownGuide, .timeline, .substance, .library, .libraryCategory, .libraryMedicalCategory, .libraryTag, .libraryFavorites,
              .libraryCustom, .libraryUnits, .libraryColors, .tool, .dataStorage, .wardrobe, .diary, .diaryReview, .appointment,
              .focus, .drugClass, .drugClassGroup, .insight, .insightGroup, .myMeds, .substanceData:
             false
@@ -312,7 +314,7 @@ extension PushRoute {
         case .myMeds, .medDetail, .inventoryItem, .tool(.inventory), .dataStorage, .libraryCustom, .libraryUnits,
              .libraryColors, .diary, .diaryReview, .appointment:
             true
-        case .session, .entry, .comedownGuide, .timeline, .substance, .library, .libraryCategory, .libraryTag,
+        case .session, .entry, .comedownGuide, .timeline, .substance, .library, .libraryCategory, .libraryMedicalCategory, .libraryTag,
              .libraryFavorites, .tool, .wardrobe, .focus, .drugClass, .drugClassGroup, .insight, .insightGroup, .substanceData:
             false
         }

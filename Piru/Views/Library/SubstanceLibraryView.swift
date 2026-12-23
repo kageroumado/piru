@@ -274,8 +274,11 @@ private struct RecentSubstancesSection: View {
 struct SubstanceCategoryListView: View {
     let title: LocalizedStringResource
     var category: SubstanceCategory?
+    /// Clinical `medical_category` list (Medical Library mode); mutually exclusive
+    /// with `category` and `tag`.
+    var medicalCategory: String?
     /// Tag-backed list (the Library's Common card); mutually exclusive with
-    /// `category`. When both are nil the view shows Favorites.
+    /// `category` and `medicalCategory`. When all three are nil the view shows Favorites.
     var tag: String?
     @Query(sort: \FavoriteSubstance.createdAt, order: .reverse) private var favorites: [FavoriteSubstance]
     @Environment(\.modelContext) private var modelContext
@@ -285,14 +288,14 @@ struct SubstanceCategoryListView: View {
     enum SortMode: String, CaseIterable { case popularity, name }
     @State private var sortMode: SortMode = .popularity
 
-    /// Whether this list browses a class (category or tag) versus Favorites —
-    /// browse lists are sortable, Favorites keep the user's own order.
+    /// Whether this list browses a class (category, medical category, or tag) versus
+    /// Favorites — browse lists are sortable, Favorites keep the user's own order.
     private var isBrowse: Bool {
-        category != nil || tag != nil
+        category != nil || medicalCategory != nil || tag != nil
     }
 
-    /// Resolved + sorted once per (category/tag/sort/favorites) change, not per
-    /// body: the sort is O(n log n) over a full category.
+    /// Resolved + sorted once per (category/medicalCategory/tag/sort/favorites) change,
+    /// not per body: the sort is O(n log n) over a full category.
     @State private var sortedSubstances: [Substance] = []
     /// Favorite name set, cached so the per-row swipe action doesn't rebuild it.
     @State private var favoriteNames: Set<String> = []
@@ -301,6 +304,7 @@ struct SubstanceCategoryListView: View {
     private var listSignature: Int {
         var hasher = Hasher()
         hasher.combine(category)
+        hasher.combine(medicalCategory)
         hasher.combine(tag)
         hasher.combine(sortMode)
         // Favorites are this list's content when browsing neither category nor
@@ -317,7 +321,9 @@ struct SubstanceCategoryListView: View {
         // The list itself is a warm-cache dict filter on the main actor; the
         // O(n log n) sort over a full category is the work, so it runs off-main
         // over the `Sendable` `[Substance]` and publishes the result back.
-        let list: [Substance] = if let tag {
+        let list: [Substance] = if let medicalCategory {
+            SubstanceStore.shared.substances(inMedicalCategory: medicalCategory)
+        } else if let tag {
             SubstanceLibrary.substances(taggedWith: tag)
         } else if let category {
             SubstanceLibrary.substances(in: category)
@@ -384,7 +390,17 @@ struct SubstanceCategoryListView: View {
             // reader arriving at "Stimulant" actually has, and the one the list
             // cannot answer. Self-hiding for the categories that are a filing
             // convenience rather than a pharmacological family.
-            if let category, let summary = category.classSummary {
+            if let medicalCategory, let summary = LibraryFamily.medicalCategorySummary(medicalCategory) {
+                Section {
+                    Text(summary)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, Spacing.xxs)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .listRowBackground(CardBackground())
+            } else if let category, let summary = category.classSummary {
                 Section {
                     VStack(alignment: .leading, spacing: Spacing.lg) {
                         Text(summary)
@@ -424,7 +440,12 @@ struct SubstanceCategoryListView: View {
                     // Pass the list's category so a mixed compound from another
                     // family (e.g. a balanced stimulant in Empathogens) shows a
                     // disambiguating class chip; pure members stay chip-free.
-                    SubstanceRowView(substance: substance, contextCategory: category, isPersonalized: CustomSubstanceStore.shared.isPersonalized(substance.name))
+                    SubstanceRowView(
+                        substance: substance,
+                        contextCategory: category,
+                        contextMedicalCategory: medicalCategory,
+                        isPersonalized: CustomSubstanceStore.shared.isPersonalized(substance.name),
+                    )
                 }
                 .swipeActions(edge: .trailing) {
                     let isFav = favoriteNames.contains(substance.name.lowercased())
@@ -476,6 +497,11 @@ struct SubstanceRowView: View {
     /// label disambiguate why it's here.
     var contextCategory: SubstanceCategory?
 
+    /// The clinical `medical_category` list this row is in (`nil` outside a
+    /// single-medical-category browse list). Hides redundant chips inside a
+    /// homogeneous medical category list.
+    var contextMedicalCategory: String?
+
     /// The alias a search query named ("Concerta"), which then titles the row —
     /// the shared ``SubstanceMatch`` title and secondary-line rule.
     var matchedAlias: String?
@@ -487,10 +513,25 @@ struct SubstanceRowView: View {
     /// to every custom-substance mutation.
     var isPersonalized = false
 
+    private var usesMedicalFraming: Bool {
+        contextMedicalCategory != nil || UserProfileStore.shared.libraryMode == .medical
+    }
+
     /// Show the class chip in a cross-category list, or when this row's primary
     /// class differs from the list it's appearing in (a cross-listed mixed case).
     private var showsCategoryBadge: Bool {
-        contextCategory == nil || substance.category != contextCategory
+        if let contextMedicalCategory {
+            return substance.medicalCategory != contextMedicalCategory
+        }
+        return contextCategory == nil || substance.category != contextCategory
+    }
+
+    private var dotColor: Color {
+        if usesMedicalFraming, substance.isApprovedMedicine,
+           let medicalCategory = substance.medicalCategory, !medicalCategory.isEmpty {
+            return LibraryFamily.medicalCategoryColor(medicalCategory)
+        }
+        return substance.category.color
     }
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -500,7 +541,7 @@ struct SubstanceRowView: View {
             // Category-color accent — ties each row to the family palette and
             // adds a touch of color to an otherwise flat list.
             Circle()
-                .fill(substance.category.color.gradient)
+                .fill(dotColor.gradient)
                 .frame(width: 10, height: 10)
                 .accessibilityHidden(true)
             let match = SubstanceMatch(substance: substance, matchedAlias: matchedAlias)
@@ -548,8 +589,20 @@ struct SubstanceRowView: View {
                 .padding(.vertical, 3)
                 .background(.fill.tertiary, in: skinChipShape())
         } else if showsCategoryBadge {
-            Text(substance.category.displayName)
-                .capsuleChip(text: substance.category.labelColor, fill: substance.category.color)
+            if usesMedicalFraming, substance.isApprovedMedicine,
+               let medicalCategory = substance.medicalCategory, !medicalCategory.isEmpty {
+                let backing = LibraryFamily.medicalCategoryBackingCategory(medicalCategory)
+                let label = LibraryFamily.medicalCategoryChipLabel(medicalCategory)
+                Text(label.text)
+                    .capsuleChip(
+                        text: backing.labelColor,
+                        fill: LibraryFamily.medicalCategoryColor(medicalCategory),
+                        label: label.preservesCase ? .name : .word,
+                    )
+            } else {
+                Text(substance.category.displayName)
+                    .capsuleChip(text: substance.category.labelColor, fill: substance.category.color)
+            }
         }
     }
 }

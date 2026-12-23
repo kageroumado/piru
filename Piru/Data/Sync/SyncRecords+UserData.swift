@@ -374,6 +374,7 @@ extension UserProfileRecord: SyncGenerational {
         .string("weightSourceRaw", \.weightSourceRaw),
         .bool("grapefruitLoggingEnabled", \.grapefruitLoggingEnabled),
         .bool("aldh2Deficient", \.aldh2Deficient),
+        .string("libraryModeRaw", \.libraryModeRaw),
     ]
 
     nonisolated static let syncReferences: [SyncReference<UserProfileRecord>] = []

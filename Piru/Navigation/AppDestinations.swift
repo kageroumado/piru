@@ -105,6 +105,12 @@ struct PushRouteView: View {
         case let .libraryCategory(category):
             SubstanceCategoryListView(title: category.browseTitle, category: category)
 
+        case let .libraryMedicalCategory(medicalCategory):
+            SubstanceCategoryListView(
+                title: LibraryFamily.medicalCategoryTitle(medicalCategory),
+                medicalCategory: medicalCategory,
+            )
+
         case let .libraryTag(tag):
             SubstanceCategoryListView(title: LibraryFamily.tagTitle(tag), tag: tag)
 

@@ -70,6 +70,9 @@ final class UserProfileStore {
     /// off by default; gates the acetaldehyde readout in the alcohol vertical.
     private(set) var aldh2Deficient: Bool = false
 
+    /// How the Library tab and Search class browser frame the catalog (`.standard` or `.medical`).
+    private(set) var libraryMode: LibraryMode = .standard
+
     // MARK: - Configuration
 
     /// Bind to the app's shared container. Call once at launch, before any view reads profile state.
@@ -102,6 +105,7 @@ final class UserProfileStore {
             weightSource = .estimated
             grapefruitLoggingEnabled = false
             aldh2Deficient = false
+            libraryMode = .standard
             return
         }
         disclosureTier = UserProfile(wire: record.disclosureTierRaw) ?? .curious
@@ -110,12 +114,21 @@ final class UserProfileStore {
             ?? (record.bodyWeightKg == nil ? .estimated : .manual)
         grapefruitLoggingEnabled = record.grapefruitLoggingEnabled
         aldh2Deficient = record.aldh2Deficient
+        libraryMode = LibraryMode(rawValue: record.libraryModeRaw) ?? .standard
     }
 
     private static var defaultLegacyPrefsDBURL: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Documents")
         return docs.appendingPathComponent("piru-user-prefs.sqlite")
+    }
+
+    /// Persist the chosen library browse mode (`.standard` or `.medical`).
+    func setLibraryMode(_ mode: LibraryMode) {
+        guard mode != libraryMode else { return }
+        libraryMode = mode
+        ensureRecord().libraryModeRaw = mode.rawValue
+        save()
     }
 
     // MARK: - Disclosure tier

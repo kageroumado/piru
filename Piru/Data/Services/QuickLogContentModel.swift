@@ -99,14 +99,22 @@ final class QuickLogContentModel {
     /// Top-by-popularity substances of the selected family.
     var browseResults: [Substance] = []
 
-    /// Resolve the browsable taxonomy. `LibraryFamily.browsable` reads
-    /// `SubstanceStore.all`, so the store's prewarm has to finish first — the
-    /// dock can appear before it does on a cold launch. Resolved once: the
-    /// taxonomy is static over a session.
+    /// The mode `browseFamilies` was resolved for, so switching between Standard
+    /// and Medical refreshes the dock's pills on next open.
+    private var loadedLibraryMode: LibraryMode?
+
+    /// Resolve the browsable taxonomy for the user's current `LibraryMode`.
+    /// `LibraryFamily.browsable(for:)` reads `SubstanceStore.all`, so the
+    /// store's prewarm finishes first.
     func loadBrowseFamilies() async {
-        guard browseFamilies.isEmpty else { return }
+        let mode = UserProfileStore.shared.libraryMode
+        guard browseFamilies.isEmpty || loadedLibraryMode != mode else { return }
         await SubstanceStore.shared.ensureAllLoaded()
-        browseFamilies = LibraryFamily.browsable
+        if loadedLibraryMode != mode {
+            clearBrowseSelection()
+        }
+        browseFamilies = LibraryFamily.browsable(for: mode)
+        loadedLibraryMode = mode
     }
 
     /// Drop the family selection, returning the dock's browse face to its pills.

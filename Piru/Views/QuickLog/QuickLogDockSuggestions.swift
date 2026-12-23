@@ -84,10 +84,17 @@ struct DockSuggestions: View {
     /// The most recognizable substances of one family, by curated popularity —
     /// umbrellas union their sub-classes.
     static func substances(for family: LibraryFamily) -> [Substance] {
-        let list: [Substance] = switch family.source {
-        case let .category(category): SubstanceLibrary.substances(in: category)
-        case let .tag(tag): SubstanceLibrary.substances(taggedWith: tag)
-        case nil: family.subclasses.flatMap { SubstanceLibrary.substances(in: $0.category) }
+        func list(for source: LibraryFamily.Source) -> [Substance] {
+            switch source {
+            case let .category(category): SubstanceLibrary.substances(in: category)
+            case let .medicalCategory(name): SubstanceStore.shared.substances(inMedicalCategory: name)
+            case let .tag(tag): SubstanceLibrary.substances(taggedWith: tag)
+            }
+        }
+        let list: [Substance] = if let source = family.source {
+            list(for: source)
+        } else {
+            family.subclasses.flatMap { list(for: $0.source) }
         }
         return Array(
             list

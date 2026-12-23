@@ -498,6 +498,7 @@ nonisolated enum DeepLink {
              .comedownGuide,
              .timeline,
              .libraryCategory,
+             .libraryMedicalCategory,
              .libraryTag,
              .libraryFavorites,
              .libraryCustom,
