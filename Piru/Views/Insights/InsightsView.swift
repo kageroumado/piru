@@ -187,6 +187,22 @@ struct InsightsView: View {
                 }
 
                 LazyVGrid(columns: compactColumns, spacing: Spacing.xl) {
+                    #if !os(Android)
+                        CompactRouteCard(
+                            icon: "chart.dots.scatter",
+                            tint: .teal,
+                            title: Text("What Changed?"),
+                            subtitle: Text("Compare your weeks"),
+                            route: .diaryReview,
+                        )
+                        CompactRouteCard(
+                            icon: "stethoscope",
+                            tint: .blue,
+                            title: Text("Next Appointment"),
+                            subtitle: Text("Questions, and one page to bring"),
+                            route: .appointment,
+                        )
+                    #endif
                     CompactRouteCard(
                         icon: "list.clipboard",
                         tint: .brown,

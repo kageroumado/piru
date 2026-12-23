@@ -12,6 +12,13 @@ final class MascotActor: NSObject, MTKViewDelegate {
         didSet { view.map(applyPace) }
     }
 
+    var isActive = true {
+        didSet {
+            if !isActive { lastFrame = nil }
+            view.map(applyPace)
+        }
+    }
+
     private weak var view: MTKView?
     private var clock: Float = 0
     private var lastFrame: CFTimeInterval?
@@ -66,11 +73,13 @@ final class MascotActor: NSObject, MTKViewDelegate {
     }
 
     private func applyPace(_ view: MTKView) {
-        view.isPaused = isStill
-        view.enableSetNeedsDisplay = isStill
+        let thermalPaused = ProcessInfo.processInfo.thermalState == .critical
+        let paused = isStill || !isActive || thermalPaused
+        view.isPaused = paused
+        view.enableSetNeedsDisplay = isStill && isActive
         let rate = sinceReaction < Pace.busy && !ProcessInfo.processInfo.isLowPowerModeEnabled ? Pace.busyRate : Pace.calmRate
         if view.preferredFramesPerSecond != rate { view.preferredFramesPerSecond = rate }
-        if isStill { redraw() }
+        if isStill, isActive { redraw() }
     }
 
     func mtkView(_: MTKView, drawableSizeWillChange _: CGSize) {
@@ -78,7 +87,7 @@ final class MascotActor: NSObject, MTKViewDelegate {
     }
 
     func draw(in view: MTKView) {
-        guard let renderer = MascotRenderer.shared, view.drawableSize.height > 0,
+        guard isActive, let renderer = MascotRenderer.shared, view.drawableSize.height > 0,
               let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable,
               let commands = renderer.queue.makeCommandBuffer(), let encoder = commands.makeRenderCommandEncoder(descriptor: pass)
         else { return }
@@ -162,31 +171,35 @@ struct MascotView: View {
     @State private var taps = 0
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        MascotCanvas(actor: actor, outfit: outfit, mood: mood, dark: onDark ?? (colorScheme == .dark), atDesk: atDesk, isStill: reduceMotion)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                taps += 1
-                actor.react()
-            }
-            .gesture(
-                DragGesture(minimumDistance: 8)
-                    .onChanged { value in
-                        actor.drag(by: value.translation.width - lastDrag)
-                        lastDrag = value.translation.width
-                    }
-                    .onEnded { _ in
-                        lastDrag = 0
-                        actor.letGo()
-                    },
-            )
-            .onChange(of: pleased) { actor.react() }
-            .sensoryFeedback(.impact(weight: .light), trigger: taps)
-            .accessibilityElement()
-            .accessibilityLabel(Text(verbatim: "Piru"))
-            .accessibilityValue(Text(outfit.spokenPieces))
-            .accessibilityAddTraits(.isImage)
+        MascotCanvas(
+            actor: actor, outfit: outfit, mood: mood, dark: onDark ?? (colorScheme == .dark),
+            atDesk: atDesk, isStill: reduceMotion, isActive: scenePhase == .active,
+        )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            taps += 1
+            actor.react()
+        }
+        .gesture(
+            DragGesture(minimumDistance: 8)
+                .onChanged { value in
+                    actor.drag(by: value.translation.width - lastDrag)
+                    lastDrag = value.translation.width
+                }
+                .onEnded { _ in
+                    lastDrag = 0
+                    actor.letGo()
+                },
+        )
+        .onChange(of: pleased) { actor.react() }
+        .sensoryFeedback(.impact(weight: .light), trigger: taps)
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: "Piru"))
+        .accessibilityValue(Text(outfit.spokenPieces))
+        .accessibilityAddTraits(.isImage)
     }
 }
 
@@ -203,6 +216,7 @@ private struct MascotCanvas: PlatformRepresentable {
     let dark: Bool
     let atDesk: Bool
     let isStill: Bool
+    let isActive: Bool
 
     private func make() -> MTKView {
         let view = MTKView(frame: .zero, device: MascotRenderer.shared?.device)
@@ -221,6 +235,7 @@ private struct MascotCanvas: PlatformRepresentable {
         actor.dark = dark
         actor.atDesk = atDesk
         if actor.isStill != isStill { actor.isStill = isStill }
+        if actor.isActive != isActive { actor.isActive = isActive }
         actor.redraw()
     }
 
@@ -235,6 +250,11 @@ private struct MascotCanvas: PlatformRepresentable {
         func updateUIView(_: MTKView, context _: Context) {
             update()
         }
+
+        static func dismantleUIView(_ uiView: MTKView, coordinator _: ()) {
+            uiView.isPaused = true
+            uiView.delegate = nil
+        }
     #else
         func makeNSView(context _: Context) -> MTKView {
             let view = make()
@@ -244,6 +264,11 @@ private struct MascotCanvas: PlatformRepresentable {
 
         func updateNSView(_: MTKView, context _: Context) {
             update()
+        }
+
+        static func dismantleNSView(_ nsView: MTKView, coordinator _: ()) {
+            nsView.isPaused = true
+            nsView.delegate = nil
         }
     #endif
 }

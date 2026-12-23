@@ -12,13 +12,10 @@ nonisolated struct TabLayout: Equatable {
     /// Four plus Search keeps the iPhone bar from overflowing into "More".
     static let maxTabs = 4
 
-    /// The Library, whose place the Diary took, opens from its card in Tools while it has no
-    /// tab. Android draws no Diary and keeps the Library here.
-    #if os(Android)
-        static let `default` = TabLayout(tabs: [.journal, .library, .tools, .insights], showsSearch: true)
-    #else
-        static let `default` = TabLayout(tabs: [.journal, .pinned(.diary), .tools, .insights], showsSearch: true)
-    #endif
+    /// Three default tabs — Journal for logging, Tools for acting or learning,
+    /// Insights for what the app can tell you — plus Search. Library and Diary
+    /// open from Tools and can be added to the bar in Settings ▸ Tabs.
+    static let `default` = TabLayout(tabs: [.journal, .tools, .insights], showsSearch: true)
 
     /// Every tab in the bar, Search last.
     var visible: [TabID] {

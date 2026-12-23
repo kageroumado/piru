@@ -7,10 +7,12 @@ import SwiftUI
 /// whatever the answers are, and whatever was or was not taken.
 struct DiaryView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var pages: [DiaryPage]
     @State private var store = OutfitStore.shared
-    /// The day on show. Today, until another day of the week is tapped.
+    /// The day on show. Advances with the journal day while showing today.
     @State private var dayKey = Diary.dayKey()
+    @State private var todayKey = Diary.dayKey()
     @State private var pleased = 0
 
     private enum Metrics {
@@ -47,7 +49,21 @@ struct DiaryView: View {
         .skinBackdrop()
         .modifier(DiaryBar())
         .rebuildsEachJournalDay()
-        .onAppear(perform: keepEarned)
+        .onAppear {
+            syncToday()
+            keepEarned()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { syncToday() }
+        }
+    }
+
+    /// Advances `dayKey` across the journal day boundary when it was on today.
+    private func syncToday() {
+        let current = Diary.dayKey()
+        guard current != todayKey else { return }
+        if dayKey == todayKey { dayKey = current }
+        todayKey = current
     }
 
     /// Writes down what the pages have opened, so nothing earned can be lost.
@@ -141,9 +157,15 @@ private struct DiaryWeek: View {
                 Text("This Week").cardTitle()
                 Spacer()
                 let count = keys.count(where: written.contains)
-                Text("\(count) of \(goal > 0 ? goal : keys.count) days")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryLabel)
+                Group {
+                    if goal > 0 {
+                        Text("\(count) of \(goal) days")
+                    } else {
+                        Text("\(count) days")
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(Theme.secondaryLabel)
             }
             HStack(spacing: 0) {
                 ForEach(keys, id: \.self) { key in
@@ -219,6 +241,9 @@ private struct DiaryPageCard: View {
         .padding(Spacing.xxl)
         .themeCard()
         .onAppear { note = page?.note ?? "" }
+        .onChange(of: page?.note) { _, incoming in
+            if !isWriting { note = incoming ?? "" }
+        }
         .onChange(of: isWriting) { _, writing in
             if !writing { keepNote() }
         }
@@ -387,7 +412,7 @@ private struct DiaryDoors: View {
 private struct DiaryOptions: View {
     @AppStorage(Diary.goalKey) private var goal = Diary.goalDefault
     @AppStorage(Diary.questionsKey) private var stored = Diary.questionsDefault
-    @AppStorage(DiaryToolbarItem.shownKey) private var showsInJournal = true
+    @AppStorage(DiaryToolbarItem.shownKey) private var showsInJournal = DiaryToolbarItem.defaultShown
 
     var body: some View {
         Section("Questions") {
@@ -415,18 +440,19 @@ private struct DiaryOptions: View {
 /// Piru in the Journal's bar, dressed as they are today: the way into the Diary.
 struct DiaryToolbarItem: ToolbarContent {
     @Environment(\.appNavigator) private var navigator
-    @AppStorage(DiaryToolbarItem.shownKey) private var isShown = true
+    @AppStorage(DiaryToolbarItem.shownKey) private var isShown = DiaryToolbarItem.defaultShown
 
     static let shownKey = "piruInJournal"
+    static let defaultShown = false
 
     private enum Metrics {
         static let side: CGFloat = 40
     }
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .platformTopBarLeading) {
-            if isShown {
-                Button { navigator.open(.diary, home: .journal) } label: {
+        if isShown {
+            ToolbarItem(placement: .platformTopBarLeading) {
+                Button { navigator.open(.diary, home: .tools) } label: {
                     MascotPicture(outfit: OutfitStore.shared.outfit, side: Metrics.side)
                 }
                 .accessibilityLabel(Text("Diary"))

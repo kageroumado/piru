@@ -35,7 +35,7 @@ import Foundation
 /// - `piru://settings` → present `.settings`
 /// - `piru://profiles` → present `.profiles` (Settings ▸ Profiles)
 /// - `piru://skins` → present `.skins`
-/// - `piru://diary` → Journal tab, push the Diary
+/// - `piru://diary` → Tools tab, push the Diary
 /// - `piru://help` → present `.help`
 /// - `piru://sync-join?code=<n word word word>[&relay=<host>]#k=<secret>` → present `.syncJoin`
 ///   with the code filled in, the scan secret kept and the server the code is for (the QR code
@@ -192,7 +192,11 @@ nonisolated enum DeepLink {
             return DeepLinkOutcome(tab: overrideTab, sheet: .help)
 
         case "diary":
-            return DeepLinkOutcome(tab: overrideTab ?? .journal, path: [.diary])
+            #if os(Android)
+                return nil
+            #else
+                return DeepLinkOutcome(tab: overrideTab ?? .tools, path: [.diary])
+            #endif
 
         case SyncJoinCode.urlHost:
             // The QR code Connect with a Code shows. A code that does not parse still opens the

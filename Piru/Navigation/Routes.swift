@@ -53,7 +53,7 @@ nonisolated enum PinnedScreen: Hashable {
         case .myMeds: self = .myMeds
         case .timeline: self = .timeline
         case .dataStorage: self = .dataStorage
-        case .diary, .diaryReview, .appointment: self = .diary
+        case .diary: self = .diary
         case .wardrobe: self = .wardrobe
         case .focus: self = .focus
         default: return nil

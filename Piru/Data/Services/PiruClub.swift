@@ -37,9 +37,13 @@ enum PiruClub {
                 }
             }
         #endif
-        // TestFlight sells nothing, so it closes nothing.
-        guard isOnSale, SkinShop.shared.sellsSkins else { return .open }
-        return isMember(owning: SkinShop.shared.owned) ? .member : .visitor
+        #if os(Android)
+            return .open
+        #else
+            // TestFlight sells nothing, so it closes nothing.
+            guard isOnSale, SkinShop.shared.sellsSkins else { return .open }
+            return isMember(owning: SkinShop.shared.owned) ? .member : .visitor
+        #endif
     }
 
     static var isOpen: Bool {

@@ -99,6 +99,14 @@ struct DeepLinkTests {
     }
 
     @Test
+    func `piru://diary pushes the Diary on the Tools tab`() {
+        let outcome = decode("piru://diary")
+        #expect(outcome?.tab == .tools)
+        #expect(outcome?.path == [.diary])
+        #expect(outcome?.sheet == nil)
+    }
+
+    @Test
     func `piru://skins opens the skins sheet`() {
         let outcome = decode("piru://skins")
         #expect(outcome?.tab == nil)

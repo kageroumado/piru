@@ -187,3 +187,34 @@ enum DiaryPages {
         return page
     }
 }
+
+/// Writes and deletes appointments in the open journal.
+@MainActor
+enum Appointments {
+    static func add(daysFromNow days: Int = 14, in context: ModelContext) {
+        let date = Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now
+        context.insert(Appointment(date: date))
+        try? context.save()
+    }
+
+    static func delete(_ appointment: Appointment, in context: ModelContext) {
+        context.delete(appointment)
+        try? context.save()
+    }
+
+    static func save(in context: ModelContext) {
+        try? context.save()
+    }
+
+    static func appendQuestion(_ question: String, to appointment: Appointment, in context: ModelContext) {
+        appointment.questions.append(question)
+        try? context.save()
+    }
+
+    static func removeQuestions(at offsets: IndexSet, from appointment: Appointment, in context: ModelContext) {
+        for index in offsets.sorted(by: >) where appointment.questions.indices.contains(index) {
+            appointment.questions.remove(at: index)
+        }
+        try? context.save()
+    }
+}

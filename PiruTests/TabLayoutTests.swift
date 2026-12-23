@@ -73,6 +73,8 @@ struct PinnedScreenTests {
         #expect(PinnedScreen(route: .session(id: UUID())) == nil)
         #expect(PinnedScreen(route: .substance(name: "LSD")) == nil)
         #expect(PinnedScreen(route: .libraryFavorites) == nil)
+        #expect(PinnedScreen(route: .diaryReview) == nil)
+        #expect(PinnedScreen(route: .appointment) == nil)
     }
 }
 
@@ -118,9 +120,11 @@ struct TabLayoutStoreTests {
     }
 
     @Test
-    func `The Diary has the second tab, and the Library can be added back`() {
+    func `The default bar has Journal, Tools, and Insights, and the Library can be added back`() {
         let store = TabLayoutStore(defaults: isolatedDefaults())
-        #expect(store.layout.tabs == [.journal, .pinned(.diary), .tools, .insights])
+        #expect(store.layout.tabs == [.journal, .tools, .insights])
+        #expect(store.layout.showsSearch)
+        #expect(store.canAddTab)
         #expect(store.addableStockTabs == [.library])
     }
 
@@ -177,36 +181,38 @@ struct TabLayoutStoreTests {
     func `Edits persist to defaults and reload in a new store`() {
         let defaults = isolatedDefaults()
         let store = TabLayoutStore(defaults: defaults)
-        store.remove(atOffsets: [2]) // Tools
+        store.remove(atOffsets: [1]) // Tools
         store.add(.pinned(.tool(.inventory)))
-        store.move(fromOffsets: [3], toOffset: 0)
+        store.move(fromOffsets: [2], toOffset: 0)
         store.setShowsSearch(false)
 
-        let expected = TabLayout(tabs: [.pinned(.tool(.inventory)), .journal, .pinned(.diary), .insights], showsSearch: false)
+        let expected = TabLayout(tabs: [.pinned(.tool(.inventory)), .journal, .insights], showsSearch: false)
         #expect(store.layout == expected)
-        #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == ["tool.inventory", "journal", "diary", "insights"])
+        #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == ["tool.inventory", "journal", "insights"])
         #expect(TabLayoutStore(defaults: defaults).layout == expected)
     }
 
     @Test
     func `Adding is refused at the cap and for a tab already in the bar`() {
         let store = TabLayoutStore(defaults: isolatedDefaults())
+        #expect(store.canAddTab)
+        store.add(.pinned(.diary))
         #expect(!store.canAddTab)
         store.add(.pinned(.timeline))
-        #expect(store.layout == .default)
+        #expect(store.layout.tabs == [.journal, .tools, .insights, .pinned(.diary)])
 
         store.remove(atOffsets: [0])
         store.add(.pinned(.diary))
         store.add(.search)
-        #expect(store.layout.tabs == [.pinned(.diary), .tools, .insights])
+        #expect(store.layout.tabs == [.tools, .insights, .pinned(.diary)])
     }
 
     @Test
     func `The last tab besides Search cannot be removed`() {
         let store = TabLayoutStore(defaults: isolatedDefaults())
-        store.remove(atOffsets: [0, 1, 2, 3])
-        #expect(store.layout == .default)
         store.remove(atOffsets: [0, 1, 2])
+        #expect(store.layout == .default)
+        store.remove(atOffsets: [0, 1])
         #expect(store.layout.tabs == [.insights])
         #expect(!store.canRemove)
         store.remove(atOffsets: [0])
@@ -234,7 +240,7 @@ struct TabLayoutStoreTests {
         #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == stored)
 
         store.setEphemeral(nil)
-        #expect(store.layout.tabs == [.pinned(.diary), .tools, .insights])
+        #expect(store.layout.tabs == [.tools, .insights])
         #expect(defaults.stringArray(forKey: TabLayoutStore.layoutKey) == stored)
     }
 

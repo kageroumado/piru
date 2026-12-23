@@ -8,7 +8,7 @@ struct AppointmentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
     @Query(sort: \Appointment.date) private var appointments: [Appointment]
-    @State private var isShowingPage = false
+    @State private var pageTarget: Appointment?
 
     private var next: Appointment? {
         let today = Calendar.current.startOfDay(for: .now)
@@ -28,7 +28,7 @@ struct AppointmentView: View {
                     AppointmentQuestions(appointment: next)
                     Section {
                         Button {
-                            if PiruClub.isOpen { isShowingPage = true } else { navigator.present(.club) }
+                            if PiruClub.isOpen { pageTarget = next } else { navigator.present(.club) }
                         } label: {
                             HStack {
                                 Label("One Page to Bring", systemImage: "doc.text")
@@ -41,28 +41,25 @@ struct AppointmentView: View {
                     }
                     Section {
                         Button("Delete Appointment", role: .destructive) {
-                            modelContext.delete(next)
-                            try? modelContext.save()
+                            Appointments.delete(next, in: modelContext)
                         }
                     }
                 } else {
                     Section {
-                        Button("Add Appointment", systemImage: "calendar.badge.plus") { add() }
+                        Button("Add Appointment", systemImage: "calendar.badge.plus") { Appointments.add(in: modelContext) }
                     } footer: {
                         Text("Keep the questions that come up until then in one place.")
                     }
                 }
                 if let last {
-                    Section("Last Appointment") {
-                        LabeledContent {
-                            Text(last.date, format: .dateTime.month(.wide).day().year())
-                        } label: {
-                            Text(verbatim: last.who.isEmpty ? "—" : last.who)
-                        }
+                    PastAppointmentSection(appointment: last) {
+                        Appointments.delete(last, in: modelContext)
                     }
                 } else {
                     Section {
-                        Button("Add a Past Appointment", systemImage: "clock.arrow.circlepath") { add(daysFromNow: -28) }
+                        Button("Add a Past Appointment", systemImage: "clock.arrow.circlepath") {
+                            Appointments.add(daysFromNow: -28, in: modelContext)
+                        }
                     } footer: {
                         Text("“What Changed?” can then count from that day.")
                     }
@@ -71,22 +68,17 @@ struct AppointmentView: View {
             .listRowBackground(CardBackground())
         }
         .themedPage()
-        .tabAccessoryClearance()
         .navigationTitle("Next Appointment")
         .inlineNavigationTitle()
-        .sheet(isPresented: $isShowingPage) {
-            if let next { AppointmentPageSheet(appointment: next, since: last?.date) }
+        .tabAccessoryClearance()
+        .sheet(item: $pageTarget) { target in
+            AppointmentPageSheet(appointment: target, since: last?.date)
         }
-    }
-
-    private func add(daysFromNow days: Int = 14) {
-        let date = Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now
-        modelContext.insert(Appointment(date: date))
-        try? modelContext.save()
     }
 }
 
 private struct AppointmentFields: View {
+    @Environment(\.modelContext) private var modelContext
     @Bindable var appointment: Appointment
 
     var body: some View {
@@ -94,10 +86,33 @@ private struct AppointmentFields: View {
             DatePicker("Date", selection: $appointment.date, in: Calendar.current.startOfDay(for: .now)...)
             TextField("Who it’s with", text: $appointment.who)
         }
+        .onChange(of: appointment.date) { Appointments.save(in: modelContext) }
+        .onChange(of: appointment.who) { Appointments.save(in: modelContext) }
+    }
+}
+
+private struct PastAppointmentSection: View {
+    @Environment(\.modelContext) private var modelContext
+    @Bindable var appointment: Appointment
+    let delete: () -> Void
+
+    private var yesterday: Date {
+        Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: .now)) ?? .distantPast
+    }
+
+    var body: some View {
+        Section("Last Appointment") {
+            DatePicker("Date", selection: $appointment.date, in: ...yesterday, displayedComponents: .date)
+            TextField("Who it’s with", text: $appointment.who)
+            Button("Delete", role: .destructive, action: delete)
+        }
+        .onChange(of: appointment.date) { Appointments.save(in: modelContext) }
+        .onChange(of: appointment.who) { Appointments.save(in: modelContext) }
     }
 }
 
 private struct AppointmentQuestions: View {
+    @Environment(\.modelContext) private var modelContext
     @Bindable var appointment: Appointment
     @State private var draft = ""
 
@@ -106,7 +121,9 @@ private struct AppointmentQuestions: View {
             ForEach(Array(appointment.questions.enumerated()), id: \.offset) { _, question in
                 Text(verbatim: question)
             }
-            .onDelete { appointment.questions.remove(atOffsets: $0) }
+            .onDelete { offsets in
+                Appointments.removeQuestions(at: offsets, from: appointment, in: modelContext)
+            }
             HStack {
                 TextField("What do you want to ask?", text: $draft, axis: .vertical)
                     .onSubmit(keep)
@@ -121,7 +138,7 @@ private struct AppointmentQuestions: View {
     private func keep() {
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty else { return }
-        appointment.questions.append(question)
+        Appointments.appendQuestion(question, to: appointment, in: modelContext)
         draft = ""
     }
 }
@@ -245,7 +262,7 @@ struct AppointmentPage: View {
                 part("What changed") {
                     ForEach(review.doseChanges.prefix(6)) { change in
                         HStack {
-                            Text(verbatim: options.names ? change.substance : String(localized: "Medication"))
+                            Text(verbatim: options.names ? (SubstanceLibrary.lookup(change.substance)?.displayTitle ?? change.substance) : String(localized: "Medication"))
                             Spacer()
                             Text(verbatim: "\(change.from) → \(change.to)")
                             if let day = Diary.day(for: change.key) { Text(day, format: .dateTime.month(.abbreviated).day()).foregroundStyle(.secondary) }

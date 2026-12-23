@@ -197,6 +197,27 @@ struct DiaryTests {
             #expect(UIImage(named: icon.previewName) != nil, "\(icon)")
         }
     }
+
+    @Test
+    func `Piru in the Journal toolbar defaults to off`() {
+        #expect(!DiaryToolbarItem.defaultShown)
+    }
+
+    @Test
+    func `Widget picture stamp ignores earned and saved sets and tracks worn outfit and scenery`() throws {
+        var first = Outfit.first
+        var withEarned = first
+        withEarned.earned.insert("crown")
+        #expect(MascotWidgetPictures.stamp(for: first) == MascotWidgetPictures.stamp(for: withEarned))
+
+        first.scenery = MascotScenery.stars.rawValue
+        #expect(MascotWidgetPictures.stamp(for: first) != MascotWidgetPictures.stamp(for: withEarned))
+
+        let suite = "DiaryTests.widgetStamp.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        #expect(MascotWidgetPictures.needsWrite(for: first, in: defaults))
+    }
 }
 
 /// Two stretches of days beside each other, and nothing claimed about why.

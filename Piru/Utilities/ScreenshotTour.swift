@@ -92,7 +92,7 @@
         }
 
         /// Every screen, in capture order. Names are the file names.
-        static let catalog: [Screen] = screens + chartScreens
+        static let catalog: [Screen] = screens + diaryScreens + chartScreens
 
         private static let screens: [Screen] = [
             Screen(name: "journal") { stage in
@@ -277,49 +277,58 @@
                 stage.setShared(SessionGraphDefaults.everyoneKey, true)
                 stage.push(.session(id: id), in: .journal)
             },
-            Screen(name: "wardrobe") { stage in
-                WardrobeShelf.staged = nil
-                OutfitStore.shared.outfit = .first
-                stage.push(.wardrobe, in: .tools)
-            },
-            // One shelf open, with the colors and styles of a worn piece.
-            Screen(name: "wardrobe-colors") { stage in
-                WardrobeShelf.staged = .head
-                OutfitStore.shared.outfit = Outfit(pieces: ["cap", "shades", "stethoscope", "cattail"], choices: ["cap": .init(color: "Lilac")])
-                stage.push(.wardrobe, in: .tools)
-            },
-            Screen(name: "diary") { stage in
-                OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "catears", "cattail"])
-                stage.tab(.pinned(.diary))
-            },
-            Screen(name: "diary-review") { stage in
-                stage.push(.diaryReview, in: .journal)
-            },
-            Screen(name: "appointment") { stage in
-                stage.push(.appointment, in: .journal)
-            },
-            Screen(name: "focus") { stage in
-                OutfitStore.shared.outfit = Outfit(pieces: ["glasses", "beret"])
-                OutfitStore.shared.outfit.scenery = MascotScenery.library.rawValue
-                stage.push(.focus, in: .journal)
-            },
-            Screen(name: "share-piru") { stage in
-                OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "bunny", "fairy", "bowtie"])
-                OutfitStore.shared.outfit.scenery = MascotScenery.garden.rawValue
-                stage.tab(.journal)
-                stage.present(.sharePiru)
-            },
-            Screen(name: "app-icons") { stage in
-                stage.tab(.journal)
-                stage.present(.appIcons)
-            },
-            Screen(name: "club") { stage in
-                OutfitStore.shared.outfit = Outfit(pieces: ["crown", "cape", "pearls"])
-                OutfitStore.shared.outfit.scenery = MascotScenery.stars.rawValue
-                stage.tab(.journal)
-                stage.present(.club)
-            },
         ]
+
+        private static let diaryScreens: [Screen] = {
+            #if os(Android)
+                return []
+            #else
+                return [
+                    Screen(name: "wardrobe") { stage in
+                        WardrobeShelf.staged = nil
+                        OutfitStore.shared.outfit = .first
+                        stage.push(.wardrobe, in: .tools)
+                    },
+                    // One shelf open, with the colors and styles of a worn piece.
+                    Screen(name: "wardrobe-colors") { stage in
+                        WardrobeShelf.staged = .head
+                        OutfitStore.shared.outfit = Outfit(pieces: ["cap", "shades", "stethoscope", "cattail"], choices: ["cap": .init(color: "Lilac")])
+                        stage.push(.wardrobe, in: .tools)
+                    },
+                    Screen(name: "diary") { stage in
+                        OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "catears", "cattail"])
+                        stage.push(.diary, in: .tools)
+                    },
+                    Screen(name: "diary-review") { stage in
+                        stage.push(.diaryReview, in: .insights)
+                    },
+                    Screen(name: "appointment") { stage in
+                        stage.push(.appointment, in: .insights)
+                    },
+                    Screen(name: "focus") { stage in
+                        OutfitStore.shared.outfit = Outfit(pieces: ["glasses", "beret"])
+                        OutfitStore.shared.outfit.scenery = MascotScenery.library.rawValue
+                        stage.push(.focus, in: .tools)
+                    },
+                    Screen(name: "share-piru") { stage in
+                        OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "bunny", "fairy", "bowtie"])
+                        OutfitStore.shared.outfit.scenery = MascotScenery.garden.rawValue
+                        stage.tab(.journal)
+                        stage.present(.sharePiru)
+                    },
+                    Screen(name: "app-icons") { stage in
+                        stage.tab(.journal)
+                        stage.present(.appIcons)
+                    },
+                    Screen(name: "club") { stage in
+                        OutfitStore.shared.outfit = Outfit(pieces: ["crown", "cape", "pearls"])
+                        OutfitStore.shared.outfit.scenery = MascotScenery.stars.rawValue
+                        stage.tab(.journal)
+                        stage.present(.club)
+                    },
+                ]
+            #endif
+        }()
 
         /// Every chart surface, in each state a reviewer must see: each range,
         /// filter and mode, the parts below the fold (`-pN` is N − 1 screens

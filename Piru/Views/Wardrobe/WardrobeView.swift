@@ -62,7 +62,7 @@ struct WardrobeView: View {
 
     private var stage: some View {
         MascotStage(outfit: fitting ?? store.outfit, mood: .current(), pleased: pleased)
-            .overlay(alignment: .bottom) { WardrobeNoteLabel(note: note) }
+            .overlay(alignment: .bottom) { WardrobeNoteLabel(note: note) { navigator.present(.club) } }
     }
 
     private var shelves: some View {
@@ -72,7 +72,7 @@ struct WardrobeView: View {
                 VStack(spacing: Spacing.xl) {
                     if let piece = tailored { WardrobeTailor(piece: piece, choice: choice(of: piece.id)) }
                     if shelf == .looks { WardrobeSaved(store: store, wear: wear) }
-                    WardrobeGrid(shelf: shelf, outfit: store.outfit, track: track, toggle: toggle, wear: wear, dye: dye)
+                    WardrobeGrid(shelf: shelf, outfit: fitting ?? store.outfit, track: track, toggle: toggle, wear: wear, dye: dye)
                 }
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.top, Spacing.sm)
@@ -193,10 +193,11 @@ private enum WardrobeNote: Equatable {
 
 private struct WardrobeNoteLabel: View {
     let note: WardrobeNote?
+    let openClub: () -> Void
 
     var body: some View {
         if let note {
-            HStack(spacing: Spacing.md) {
+            let content = HStack(spacing: Spacing.md) {
                 switch note {
                 case let .madeRoom(off):
                     let names = off.compactMap { WardrobeCatalog.byID[$0].map { String(localized: $0.title) } }
@@ -216,6 +217,13 @@ private struct WardrobeNoteLabel: View {
             .background(Theme.cardBackground, in: Capsule())
             .padding(.bottom, Spacing.sm)
             .transition(.opacity)
+
+            if case let .trying(piece, _) = note, piece.club, !PiruClub.isOpen {
+                Button(action: openClub) { content }
+                    .buttonStyle(.plain)
+            } else {
+                content
+            }
         }
     }
 }
@@ -493,7 +501,7 @@ private struct WardrobeTailor: View {
                 Spacer(minLength: Spacing.md)
                 Text(WardrobeNames.colors[color] ?? "")
                     .captionSecondary()
-                if !PiruClub.isOpen { ClubMark() }
+                if piece.colors.count > 1, !PiruClub.isOpen { ClubMark() }
             }
             if piece.styles.count > 1 {
                 Picker(selection: style) {

@@ -205,11 +205,11 @@ pipeline/            # Python data pipeline that builds the bundled substance SQ
 | `Utilities/SessionNotificationScheduler.swift` | Local session notifications with session-based grouping |
 | `Views/InteractionTimelineView.swift` | PK curve overlay with interaction danger window visualization |
 | `Views/QuickLog/EntryLevelEstimateCard.swift` | Model estimate for the latest recorded entry shown during quick-log |
-| `Views/ContentView.swift` | Main TabView, built from the user's `TabLayoutStore` layout (default: Journal, Diary, Tools, Insights + Search; Android: Library in the Diary's place) |
+| `Views/ContentView.swift` | Main TabView, built from the user's `TabLayoutStore` layout (default: Journal, Tools, Insights + Search) |
 | `Views/QuickLogView.swift` | Modal for quick dose logging (plus per-type `QuickLog*.swift` files split out alongside it) |
 | `Navigation/AppNavigator.swift` | `@Observable @MainActor` singleton owning `selectedTab`, per-tab push paths, and the sheet stack |
 | `Navigation/Routes.swift` | `AppTab`, `PushRoute`, `SheetRoute` enums + `NavigatorSnapshot` (all Codable for deep links); `TabID` (a tab-bar slot: stock tab or `PinnedScreen`) |
-| `Navigation/TabLayoutStore.swift` | The user's tab bar (Settings ▸ Tabs): order, hidden stock tabs, pinned screens, Search on/off. The Library has no tab by default and opens from its card in Tools (`PushRoute.library`). Cap 4 + Search, at least one tab besides Search; backed up |
+| `Navigation/TabLayoutStore.swift` | The user's tab bar (Settings ▸ Tabs): order, hidden stock tabs, pinned screens, Search on/off. Default is Journal, Tools, Insights + Search; Library opens from Tools (`PushRoute.library`), and Diary opens from Tools on Apple platforms. Cap 4 + Search, at least one tab besides Search; backed up |
 | `Navigation/DeepLink.swift` | `piru://` URL ↔ `NavigatorSnapshot` codec |
 | `Navigation/SheetRouteView.swift` | Dispatches a `SheetRoute` to its underlying view |
 | `Views/Wardrobe/MascotRenderer.swift` | Draws Piru and the pieces with Metal, live (`MascotView`) or as a still (`MascotPicture`) |

@@ -75,11 +75,32 @@ struct DiaryReviewView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
     @Query(sort: \Appointment.date) private var appointments: [Appointment]
+    @Query private var pages: [DiaryPage]
     @State private var model = DiaryReviewModel()
     @State private var range = DiaryReviewRange.week
 
     private var lastAppointment: Date? {
         appointments.last { $0.date <= .now }?.date
+    }
+
+    private var reloadToken: Int {
+        var hasher = Hasher()
+        hasher.combine(range)
+        hasher.combine(lastAppointment)
+        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(pages.count)
+        for page in pages {
+            hasher.combine(page.dayKey)
+            hasher.combine(page.starting)
+            hasher.combine(page.focus)
+            hasher.combine(page.energy)
+            hasher.combine(page.mood)
+            hasher.combine(page.appetite)
+            hasher.combine(page.sleep)
+            hasher.combine(page.routineReviewed)
+            hasher.combine(page.note)
+        }
+        return hasher.finalize()
     }
 
     var body: some View {
@@ -114,7 +135,10 @@ struct DiaryReviewView: View {
         .skinBackdrop()
         .navigationTitle("What Changed?")
         .inlineNavigationTitle()
-        .task(id: range) { await model.load(days: range.days(since: lastAppointment), container: modelContext.container) }
+        .task(id: reloadToken) {
+            await SubstanceStore.shared.ensureAllLoaded()
+            await model.load(days: range.days(since: lastAppointment), container: modelContext.container)
+        }
     }
 
     private var rangeBinding: Binding<DiaryReviewRange> {

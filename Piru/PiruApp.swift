@@ -155,8 +155,10 @@ struct PiruApp: App {
         // Reads what this person owns and starts listening for purchases that
         // land outside a purchase call (Ask to Buy, refunds, another device).
         SkinShop.shared.start()
-        OutfitStore.shared.changed = MascotWidgetPictures.outfitChanged
-        MascotWidgetPictures.refreshAtLaunch()
+        #if !os(Android)
+            OutfitStore.shared.changed = MascotWidgetPictures.outfitChanged
+            MascotWidgetPictures.refreshAtLaunch()
+        #endif
     }
 
     #if DEBUG

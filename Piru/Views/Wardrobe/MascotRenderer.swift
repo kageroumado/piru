@@ -343,7 +343,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
     // MARK: - Pictures
 
     /// A still picture on a clear background, `pixels` on a side.
-    func picture(_ scene: MascotScene, at moment: MascotMoment, camera: MascotCamera, pixels: Int) -> CGImage? {
+    func picture(_ scene: MascotScene, at moment: MascotMoment, camera: MascotCamera, pixels: Int) async -> CGImage? {
         func texture(_ format: MTLPixelFormat, samples: Int, _ mode: MTLStorageMode) -> (any MTLTexture)? {
             let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: pixels, height: pixels, mipmapped: false)
             descriptor.usage = samples > 1 ? .renderTarget : [.renderTarget, .shaderRead]
@@ -372,8 +372,13 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
         guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return nil }
         draw(scene, at: moment, camera: camera, into: encoder)
         encoder.endEncoding()
-        commands.commit()
-        commands.waitUntilCompleted()
+        await withCheckedContinuation { continuation in
+            commands.addCompletedHandler { _ in
+                continuation.resume()
+            }
+            commands.commit()
+        }
+        guard commands.status == .completed else { return nil }
 
         let stride = pixels * 4
         var bytes = [UInt8](repeating: 0, count: stride * pixels)
@@ -421,7 +426,7 @@ actor MascotPictures {
     private var kept: [Request: CGImage] = [:]
     private static let mostKept = 240
 
-    func picture(_ request: Request) -> CGImage? {
+    func picture(_ request: Request) async -> CGImage? {
         if let picture = kept[request] { return picture }
         guard let renderer = MascotRenderer.shared, let outfit = try? JSONDecoder().decode(Outfit.self, from: request.outfit) else { return nil }
         let slot = request.piece.flatMap { WardrobeCatalog.byID[$0]?.slot }
@@ -440,7 +445,7 @@ actor MascotPictures {
         }
         let stance = MascotMotion.matrix(at: .zero, turn: [0, yaw, 0], scale: .one)
         let scene = MascotScene(outfit: outfit, dark: request.dark, face: request.asleep ? .sleepy : .open, stance: stance)
-        let picture = renderer.picture(
+        let picture = await renderer.picture(
             scene, at: .still(request.asleep ? .sleepy : .calm), camera: .portrait(framing, piece: piece, yaw: yaw), pixels: request.pixels,
         )
         if kept.count >= Self.mostKept { kept.removeAll() }

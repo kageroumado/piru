@@ -78,21 +78,33 @@ struct FocusView: View {
     @State private var pleased = 0
     @State private var isDone = false
 
+    private enum Metrics {
+        static let stageMinHeight: CGFloat = 220
+        static let stageMaxHeight: CGFloat = 340
+    }
+
     var body: some View {
-        VStack(spacing: Spacing.xxl) {
-            MascotStage(outfit: store.outfit, mood: .calm, pleased: pleased, atDesk: true)
-                .clipShape(RoundedRectangle(cornerRadius: Theme.cardCornerRadius))
-            if let end = timer.endsAt {
-                FocusRunning(timer: timer, end: end) { finish() }
-            } else {
-                FocusSetup(timer: timer, isDone: isDone) {
-                    isDone = false
-                    timer.start()
+        ScrollView {
+            VStack(spacing: Spacing.xxl) {
+                MascotStage(outfit: store.outfit, mood: .calm, pleased: pleased, atDesk: true)
+                    .frame(minHeight: Metrics.stageMinHeight, maxHeight: Metrics.stageMaxHeight)
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: Theme.cardCornerRadius))
+                if let end = timer.endsAt {
+                    FocusRunning(timer: timer, end: end) { finish() }
+                } else {
+                    FocusSetup(timer: timer, isDone: isDone) {
+                        isDone = false
+                        timer.start()
+                    }
                 }
             }
+            .padding(.horizontal)
+            .padding(.top, Spacing.xs)
+            .padding(.bottom, Spacing.xxl)
         }
-        .padding(.horizontal)
-        .padding(.bottom, Spacing.xxl)
+        .tabAccessoryClearance()
         .skinBackdrop()
         .navigationTitle("Focus with Piru")
         .inlineNavigationTitle()
@@ -140,6 +152,8 @@ private struct FocusRunning: View {
     let end: Date
     let finish: () -> Void
 
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
         VStack(spacing: Spacing.xl) {
             Text(timerInterval: Date.now ... max(end, .now), countsDown: true)
@@ -147,13 +161,16 @@ private struct FocusRunning: View {
                 .multilineTextAlignment(.center)
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 ProgressView(value: timer.progress(at: context.date))
-                    .onChange(of: context.date >= end) { _, isOver in
+                    .onChange(of: context.date >= end, initial: true) { _, isOver in
                         if isOver { finish() }
                     }
             }
             .accessibilityHidden(true)
             Button("Stop", action: timer.stop)
                 .controlSize(.large)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, Date.now >= end { finish() }
         }
     }
 }
