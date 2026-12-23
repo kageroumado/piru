@@ -207,6 +207,7 @@ struct InteractionDataGatingTests {
                   let expected = InteractionSeverity(bundledName: rule.severity),
                   let (nameA, nameB) = Self.names(for: a, b) else { continue }
             let results = InteractionChecker.check(nameA, against: [entry(nameB)], policy: .explore)
+                .filter { !$0.ruleKey.hasPrefix("pk:") && !$0.ruleKey.hasPrefix("enzyme:") }
             guard let worst = results.map(\.severity).max() else {
                 disagreements.append("\(rule.classA)|\(rule.classB): no result for \(nameA) + \(nameB)")
                 continue

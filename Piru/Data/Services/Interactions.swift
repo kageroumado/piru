@@ -160,6 +160,11 @@ nonisolated enum InteractionMechanism {
     case seizure
     case enzymeMetabolic
     case sedation
+    case bleeding
+    case renal
+    case absorption
+    case myopathy
+    case efficacyLoss
     case generic
 
     var iconName: String {
@@ -170,6 +175,11 @@ nonisolated enum InteractionMechanism {
         case .seizure: "bolt.fill"
         case .enzymeMetabolic: "arrow.triangle.2.circlepath"
         case .sedation: "moon.fill"
+        case .bleeding: "drop.fill"
+        case .renal: "cross.case.fill"
+        case .absorption: "pills.fill"
+        case .myopathy: "figure.walk"
+        case .efficacyLoss: "arrow.down.circle.fill"
         case .generic: "exclamationmark.triangle"
         }
     }
@@ -182,6 +192,11 @@ nonisolated enum InteractionMechanism {
         case .seizure: "bolt.fill"
         case .enzymeMetabolic: "arrow.triangle.2.circlepath"
         case .sedation: "moon.fill"
+        case .bleeding: "drop.fill"
+        case .renal: "cross.case.fill"
+        case .absorption: "pills.fill"
+        case .myopathy: "figure.walk"
+        case .efficacyLoss: "arrow.down.circle.fill"
         case .generic: "exclamationmark.triangle.fill"
         }
     }
@@ -220,6 +235,9 @@ struct InteractionResult: Equatable {
     /// against an active ``DoseEntry``. `nil` for a pair of names — two doses
     /// checked together, an enzyme finding, the explorer's picker.
     let counterpart: InteractionCounterpart?
+    /// Explicit mechanism provided by a Schema v7 mechanistic PK/PD rule or pair
+    /// override. When `nil`, ``mechanism`` derives the category from ``ruleKey``.
+    let explicitMechanism: InteractionMechanism?
 
     init(
         severity: InteractionSeverity,
@@ -230,6 +248,7 @@ struct InteractionResult: Equatable {
         overlapFactor: Double = 1,
         doseFactor: Double = 1,
         counterpart: InteractionCounterpart? = nil,
+        explicitMechanism: InteractionMechanism? = nil,
     ) {
         self.severity = severity
         self.substanceA = substanceA
@@ -241,6 +260,7 @@ struct InteractionResult: Equatable {
         self.overlapFactor = overlapFactor
         self.doseFactor = doseFactor
         self.counterpart = counterpart
+        self.explicitMechanism = explicitMechanism
     }
 
     private static func title(for name: String) -> String {
@@ -279,6 +299,7 @@ struct InteractionResult: Equatable {
     /// show the first sentence, which is the part that is not already implied
     /// by a red dot.
     var mechanism: InteractionMechanism {
+        if let explicitMechanism { return explicitMechanism }
         if ruleKey.hasPrefix("enzyme:") { return .enzymeMetabolic }
         let key = ruleKey.lowercased()
         if key.contains("opioid") && (key.contains("benzo") || key.contains("barbiturate")
@@ -508,54 +529,197 @@ enum InteractionChecker {
     ///
     /// `time` is when the prospective dose is taken: a dose filed in the past
     /// is gated against the curves that were running then.
+    /// Direct mechanistic v7 clinical DDI evaluation for a substance pair (by canonical
+    /// name or alias). Mirrors `pair_interaction_overrides` → `enzyme_transporter_roles`
+    /// → `pd_risk_profiles` ⋈ `pd_interaction_rules`.
+    static func evaluateClinicalPair(
+        _ nameA: String,
+        _ nameB: String,
+        store: SubstanceStore = .shared,
+    ) -> MechanisticDDIEvaluator.Outcome {
+        guard let sidA = store.substanceID(forNameOrAlias: nameA),
+              let sidB = store.substanceID(forNameOrAlias: nameB),
+              sidA != sidB else { return .none }
+        return MechanisticDDIEvaluator.evaluate(
+            substanceIDA: sidA,
+            nameA: nameA,
+            substanceIDB: sidB,
+            nameB: nameB,
+            tables: store.mechanisticDDITables(),
+        )
+    }
+
     static func check(
         _ substanceName: String,
         against activeEntries: [DoseEntry],
         policy: InteractionPolicy = .warn,
         at time: Date = .now,
     ) -> [InteractionResult] {
+        let store = SubstanceStore.shared
         let newClasses = drugClasses(for: substanceName)
-        guard !newClasses.isEmpty else { return [] }
+        let subjectID = store.substanceID(forNameOrAlias: substanceName)
+        guard !newClasses.isEmpty || subjectID != nil else { return [] }
 
         // The prospective dose's effect track (it starts "now"). Only built for
         // temporal gating on warn surfaces; nil when the substance has no curve
         // data, in which case the temporal gate degrades to "unknown" and the
         // pair is shown.
         let prospective = policy == .warn ? prospectiveTrack(for: substanceName, at: time) : nil
+        let v7Tables = store.mechanisticDDITables()
 
         var byPair: [String: InteractionResult] = [:]
+        var suppressedPairs: Set<String> = []
+        var overriddenPairs: Set<String> = []
+        var v7PKPairs: Set<String> = []
+
         for entry in activeEntries {
             guard entry.substance.lowercased() != substanceName.lowercased() else { continue }
+            let key = pairKey(substanceName, entry.substance)
+            let activeTrack = policy == .warn ? track(for: entry) : nil
 
-            guard let rule = worstRule(newClasses, drugClasses(for: entry.substance)) else { continue }
-
-            var overlapFactor = 1.0
-            var doseFactor = 1.0
-            if policy == .warn {
-                let gate = gatePair(prospective: prospective, active: track(for: entry), persistent: rule.isPersistent)
-                if gate.suppress { continue }
-                overlapFactor = gate.overlapFactor
-                doseFactor = gate.doseFactor
+            // Layer 0: explicit pair overrides (including clinical `suppress`) and
+            // Schema v7 mechanistic PK/PD lookup.
+            var layered: MechanisticDDIEvaluator.LayeredOutcome?
+            if let sidA = subjectID,
+               let sidB = store.substanceID(forNameOrAlias: entry.substance),
+               sidA != sidB {
+                let outcome = MechanisticDDIEvaluator.evaluateLayered(
+                    substanceIDA: sidA,
+                    nameA: substanceName,
+                    substanceIDB: sidB,
+                    nameB: entry.substance,
+                    tables: v7Tables,
+                )
+                if outcome.suppressed {
+                    suppressedPairs.insert(key)
+                    byPair.removeValue(forKey: key)
+                    byPair.removeValue(forKey: "pk:" + key)
+                    continue
+                }
+                if let ov = outcome.overrideFinding {
+                    var overlapFactor = 1.0
+                    var doseFactor = 1.0
+                    var gatedOut = false
+                    if policy == .warn {
+                        let gate = gatePair(prospective: prospective, active: activeTrack, persistent: ov.isPersistent)
+                        gatedOut = gate.suppress
+                        overlapFactor = gate.overlapFactor
+                        doseFactor = gate.doseFactor
+                    }
+                    overriddenPairs.insert(key)
+                    if !gatedOut {
+                        byPair[key] = InteractionResult(
+                            severity: ov.severity,
+                            substanceA: substanceName,
+                            substanceB: entry.substance,
+                            description: ov.description,
+                            ruleKey: ov.ruleKey,
+                            overlapFactor: overlapFactor,
+                            doseFactor: doseFactor,
+                            counterpart: InteractionCounterpart(entry),
+                            explicitMechanism: ov.mechanism,
+                        )
+                    }
+                    continue
+                }
+                layered = outcome
             }
 
-            let result = InteractionResult(
-                severity: rule.severity,
-                substanceA: substanceName,
-                substanceB: entry.substance,
-                description: rule.description,
-                ruleKey: rule.key,
-                overlapFactor: overlapFactor,
-                doseFactor: doseFactor,
-                counterpart: InteractionCounterpart(entry),
-            )
-            merge(result, into: &byPair)
+            // Layer 1: Piru's curated localized class rules take precedence over
+            // generic v7 PD rules so hand-adjudicated nuances (MDMA + SSRI blunting,
+            // PDE5 + nitrate localized copy) stay intact; v7 PD fills every medical
+            // pair that class rules leave unruled.
+            var hasClassRule = false
+            if let rule = worstRule(newClasses, drugClasses(for: entry.substance)) {
+                hasClassRule = true
+                var overlapFactor = 1.0
+                var doseFactor = 1.0
+                var gatedOut = false
+                if policy == .warn {
+                    let gate = gatePair(prospective: prospective, active: activeTrack, persistent: rule.isPersistent)
+                    gatedOut = gate.suppress
+                    overlapFactor = gate.overlapFactor
+                    doseFactor = gate.doseFactor
+                }
+                if !gatedOut {
+                    let result = InteractionResult(
+                        severity: rule.severity,
+                        substanceA: substanceName,
+                        substanceB: entry.substance,
+                        description: rule.description,
+                        ruleKey: rule.key,
+                        overlapFactor: overlapFactor,
+                        doseFactor: doseFactor,
+                        counterpart: InteractionCounterpart(entry),
+                    )
+                    merge(result, into: &byPair)
+                }
+            } else if let pd = layered?.bestPDFinding {
+                var overlapFactor = 1.0
+                var doseFactor = 1.0
+                var gatedOut = false
+                if policy == .warn {
+                    let gate = gatePair(prospective: prospective, active: activeTrack, persistent: pd.isPersistent)
+                    gatedOut = gate.suppress
+                    overlapFactor = gate.overlapFactor
+                    doseFactor = gate.doseFactor
+                }
+                if !gatedOut {
+                    merge(InteractionResult(
+                        severity: pd.severity,
+                        substanceA: substanceName,
+                        substanceB: entry.substance,
+                        description: pd.description,
+                        ruleKey: pd.ruleKey,
+                        overlapFactor: overlapFactor,
+                        doseFactor: doseFactor,
+                        counterpart: InteractionCounterpart(entry),
+                        explicitMechanism: pd.mechanism,
+                    ), into: &byPair)
+                }
+            }
+
+            // Layer 2a: Schema v7 mechanistic PK (FDA ICH M12 enzyme/transporter tiers).
+            // Stored in its own `"pk:"` slot when a curated class rule already exists so
+            // pharmacokinetic induction/inhibition never erases a distinct PD class rule.
+            if let pk = layered?.bestPKFinding {
+                var overlapFactor = 1.0
+                var doseFactor = 1.0
+                var gatedOut = false
+                if policy == .warn {
+                    let gate = gatePair(prospective: prospective, active: activeTrack, persistent: pk.isPersistent)
+                    gatedOut = gate.suppress
+                    overlapFactor = gate.overlapFactor
+                    doseFactor = gate.doseFactor
+                }
+                if !gatedOut {
+                    v7PKPairs.insert(key)
+                    let pkResult = InteractionResult(
+                        severity: pk.severity,
+                        substanceA: substanceName,
+                        substanceB: entry.substance,
+                        description: pk.description,
+                        ruleKey: pk.ruleKey,
+                        overlapFactor: overlapFactor,
+                        doseFactor: doseFactor,
+                        counterpart: InteractionCounterpart(entry),
+                        explicitMechanism: pk.mechanism,
+                    )
+                    if hasClassRule {
+                        byPair["pk:" + key] = pkResult
+                    } else {
+                        merge(pkResult, into: &byPair)
+                    }
+                }
+            }
         }
 
-        // Enzyme interactions for this substance against active entries.
+        // Layer 2b: legacy enzyme interactions for this substance against active entries.
         let allNames = [substanceName] + activeEntries.map(\.substance)
         let enzymeEffects = MetabolicModulation.checkerEffects(among: allNames)
         for effect in enzymeEffects {
             let key = pairKey(effect.modulatorName, effect.substrate)
+            if suppressedPairs.contains(key) || overriddenPairs.contains(key) || v7PKPairs.contains(key) { continue }
             // The enzyme interaction replaces a class rule of equal or lower
             // severity — but never a `dangerous` one: the enzyme result is
             // capped at `unsafe`, and MDMA + tramadol's serotonergic pairing
@@ -577,22 +741,51 @@ enum InteractionChecker {
 
     /// Check all substances in a batch against each other and against active entries.
     ///
-    /// Returns a **unified** ranked list: drug-specific enzyme interactions at the
-    /// top, generic class-pair rules demoted when a more specific interaction
-    /// exists for the same pair.
+    /// Returns a **unified** ranked list: drug-specific enzyme and mechanistic v7
+    /// interactions alongside class-pair rules, with clinical `suppress` overrides
+    /// silencing false-positive alerts across every layer.
     static func checkBatch(
         _ substances: [String],
         against activeEntries: [DoseEntry],
         policy: InteractionPolicy = .warn,
         at time: Date = .now,
     ) -> [InteractionResult] {
+        let store = SubstanceStore.shared
+        let v7Tables = store.mechanisticDDITables()
         var byPair: [String: InteractionResult] = [:]
+        var suppressedPairs: Set<String> = []
+        var overriddenPairs: Set<String> = []
+        var v7PKPairs: Set<String> = []
 
         // Each substance (logged at `time`) against the already-active entries.
         if !activeEntries.isEmpty {
             for substance in substances {
                 for result in check(substance, against: activeEntries, policy: policy, at: time) {
-                    merge(result, into: &byPair)
+                    let key = result.ruleKey.hasPrefix("pk:")
+                        ? "pk:" + pairKey(result.substanceA, result.substanceB)
+                        : result.ruleKey.hasPrefix("enzyme:")
+                        ? "enzyme:" + pairKey(result.substanceA, result.substanceB)
+                        : pairKey(result.substanceA, result.substanceB)
+                    if let existing = byPair[key], existing.displayScore >= result.displayScore { continue }
+                    byPair[key] = result
+                    if result.ruleKey.hasPrefix("pk:") {
+                        v7PKPairs.insert(pairKey(result.substanceA, result.substanceB))
+                    } else if result.ruleKey.hasPrefix("override:") {
+                        overriddenPairs.insert(pairKey(result.substanceA, result.substanceB))
+                    }
+                }
+                if let sidA = store.substanceID(forNameOrAlias: substance) {
+                    for entry in activeEntries {
+                        if let sidB = store.substanceID(forNameOrAlias: entry.substance),
+                           sidA != sidB,
+                           MechanisticDDIEvaluator.evaluate(
+                               substanceIDA: sidA, nameA: substance,
+                               substanceIDB: sidB, nameB: entry.substance,
+                               tables: v7Tables,
+                           ).isSuppressed {
+                            suppressedPairs.insert(pairKey(substance, entry.substance))
+                        }
+                    }
                 }
             }
         }
@@ -602,30 +795,87 @@ enum InteractionChecker {
         // (dose = 1) — the rule fires at its base severity.
         for i in 0 ..< substances.count {
             for j in (i + 1) ..< substances.count {
-                guard let rule = worstRule(drugClasses(for: substances[i]), drugClasses(for: substances[j])) else { continue }
-                merge(InteractionResult(
-                    severity: rule.severity,
-                    substanceA: substances[i],
-                    substanceB: substances[j],
-                    description: rule.description,
-                    ruleKey: rule.key,
-                ), into: &byPair)
+                let nameA = substances[i]
+                let nameB = substances[j]
+                guard nameA.lowercased() != nameB.lowercased() else { continue }
+                let key = pairKey(nameA, nameB)
+
+                var layered: MechanisticDDIEvaluator.LayeredOutcome?
+                if let sidA = store.substanceID(forNameOrAlias: nameA),
+                   let sidB = store.substanceID(forNameOrAlias: nameB),
+                   sidA != sidB {
+                    let outcome = MechanisticDDIEvaluator.evaluateLayered(
+                        substanceIDA: sidA, nameA: nameA,
+                        substanceIDB: sidB, nameB: nameB,
+                        tables: v7Tables,
+                    )
+                    if outcome.suppressed {
+                        suppressedPairs.insert(key)
+                        byPair.removeValue(forKey: key)
+                        byPair.removeValue(forKey: "pk:" + key)
+                        continue
+                    }
+                    if let ov = outcome.overrideFinding {
+                        overriddenPairs.insert(key)
+                        byPair[key] = InteractionResult(
+                            severity: ov.severity,
+                            substanceA: nameA,
+                            substanceB: nameB,
+                            description: ov.description,
+                            ruleKey: ov.ruleKey,
+                            explicitMechanism: ov.mechanism,
+                        )
+                        continue
+                    }
+                    layered = outcome
+                }
+
+                var hasClassRule = false
+                if let rule = worstRule(drugClasses(for: nameA), drugClasses(for: nameB)) {
+                    hasClassRule = true
+                    merge(InteractionResult(
+                        severity: rule.severity,
+                        substanceA: nameA,
+                        substanceB: nameB,
+                        description: rule.description,
+                        ruleKey: rule.key,
+                    ), into: &byPair)
+                } else if let pd = layered?.bestPDFinding {
+                    merge(InteractionResult(
+                        severity: pd.severity,
+                        substanceA: nameA,
+                        substanceB: nameB,
+                        description: pd.description,
+                        ruleKey: pd.ruleKey,
+                        explicitMechanism: pd.mechanism,
+                    ), into: &byPair)
+                }
+
+                if let pk = layered?.bestPKFinding {
+                    v7PKPairs.insert(key)
+                    let pkResult = InteractionResult(
+                        severity: pk.severity,
+                        substanceA: nameA,
+                        substanceB: nameB,
+                        description: pk.description,
+                        ruleKey: pk.ruleKey,
+                        explicitMechanism: pk.mechanism,
+                    )
+                    if hasClassRule {
+                        byPair["pk:" + key] = pkResult
+                    } else {
+                        merge(pkResult, into: &byPair)
+                    }
+                }
             }
         }
 
-        // Layer 2: enzyme interactions (curated modulators + tag-derived).
-        // More specific than class rules — when both exist for a pair, the enzyme
-        // interaction replaces the class rule entirely.
+        // Layer 2b: legacy enzyme interactions (curated modulators + tag-derived).
         let allSubstances = substances + activeEntries.map(\.substance)
         let enzymeEffects = MetabolicModulation.checkerEffects(among: allSubstances)
         for effect in enzymeEffects {
             let key = pairKey(effect.modulatorName, effect.substrate)
-            // Remove the generic class rule for this pair — the enzyme interaction
-            // is strictly more informative and the class rule is often misleading
-            // (e.g. "stimulant + opioid seizure risk" when the interaction is
-            // CYP2D6). A `dangerous` class rule stays: the enzyme result is
-            // capped at `unsafe`, and replacing one would downgrade the worst
-            // severity the pair shows.
+            if suppressedPairs.contains(key) || overriddenPairs.contains(key) || v7PKPairs.contains(key) { continue }
             if let classRule = byPair[key], classRule.severity < .dangerous {
                 byPair.removeValue(forKey: key)
             }

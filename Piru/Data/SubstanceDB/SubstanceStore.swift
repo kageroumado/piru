@@ -205,6 +205,9 @@ final class SubstanceStore {
     /// `bioavailability_by_dose` in full, keyed by lowercased canonical name. Read by both the ceiling
     /// curves and the gabapentinoid comparison, which is why it is one table and one cache.
     @ObservationIgnored private var bioavailabilityByDoseCache: [String: [BioavailabilityPoint]]?
+    /// Schema v7 catalog caches (combination products, mechanistic DDI tables,
+    /// country common medications, alias metadata). See `SubstanceStore+OpenPharmaV7.swift`.
+    @ObservationIgnored let v7Cache = OpenPharmaV7Cache()
 
     /// Name/alias (lowercased) → lightweight batch row, derived from `allCache`.
     /// This is the journal/timeline resolution path: it carries everything
@@ -919,6 +922,10 @@ final class SubstanceStore {
             SubstanceModelDatabase.loadModelAliases(SubstanceReadModel.modelAliases(db: substancesDB))
             let floor = SubstanceReadModel.categoryFloor(db: substancesDB)
             MechanismOfActionDatabase.loadCategoryFloor(prose: floor.prose, bindings: floor.bindings)
+            let commonMeds = SubstanceReadModel.loadCommonMedicationsByCountry(db: substancesDB)
+            if !commonMeds.isEmpty {
+                CountryCommonMedicationsCatalog.load(commonMeds)
+            }
             self.allNames = names.map(\.0)
             // `uniquingKeysWith` (not `uniqueKeysWithValues:`) so a duplicate
             // lowercased canonical name (`MDMA`/`mdma` from an imported DB, or an
@@ -1789,7 +1796,10 @@ final class SubstanceStore {
 
     private func editorialColumns() -> Set<String> {
         if let editorialColumnSet { return editorialColumnSet }
-        let all: Set = ["popular_aliases", "misconceptions", "combinations", "water_heat", "default_route"]
+        let all: Set = [
+            "popular_aliases", "misconceptions", "combinations", "water_heat", "default_route",
+            "is_approved_medicine", "medical_category", "atc_primary", "who_essential",
+        ]
         let present: Set<String> = (try? substancesDB.read { db -> Set<String> in
             let names = try Row.fetchAll(db, sql: "PRAGMA table_info(substances)")
                 .compactMap { $0["name"] as String? }

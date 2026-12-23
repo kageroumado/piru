@@ -98,6 +98,7 @@ nonisolated enum StarterList {
         switch (kind, region) {
         case (.medication, "US"): "Common in the US"
         case (.medication, "FR"): "Common in France"
+        case (.medication, "GB"): "Common in the UK"
         default: "Common"
         }
     }
@@ -109,18 +110,34 @@ nonisolated enum StarterList {
         ) -> MedicationChoice {
             MedicationChoice(substance: substance, productName: name, soldAs: soldAs, unit: unit, rhythm: rhythm)
         }
-        return switch region {
-        case "US": [
+        switch region {
+        case "US":
+            return [
                 box("Concerta", "Methylphenidate"), box("Zoloft", "Sertraline"), box("Lexapro", "Citalopram"),
                 box("Synthroid", "Levothyroxine", unit: "µg"), box("Tylenol", "Acetaminophen", .asNeeded),
                 box("Advil", "Ibuprofen", .asNeeded), box("Zyrtec", "Cetirizine"),
             ]
-        case "FR": [
+        case "FR":
+            return [
                 box("Concerta", "Methylphenidate"), box("Zoloft", "Sertraline"), box("Seroplex", "Citalopram", soldAs: "Escitalopram"),
                 box("Levothyrox", "Levothyroxine", unit: "µg"), box("Doliprane", "Acetaminophen", .asNeeded),
                 box("Nurofen", "Ibuprofen", .asNeeded), box("Zyrtec", "Cetirizine"),
             ]
-        default: [
+        default:
+            if let region, !region.isEmpty {
+                let ranked = CountryCommonMedicationsCatalog.medications(forCountry: region)
+                if !ranked.isEmpty {
+                    var picked: [MedicationChoice] = []
+                    var seenCategories: Set<SubstanceCategory> = []
+                    for med in ranked where seenCategories.insert(med.category).inserted {
+                        let unit = med.substanceName == "Levothyroxine" ? "µg" : nil
+                        picked.append(box(nil, med.substanceName, unit: unit))
+                        if picked.count >= 6 { break }
+                    }
+                    if !picked.isEmpty { return picked }
+                }
+            }
+            return [
                 box(nil, "Methylphenidate"), box(nil, "Sertraline"), box(nil, "Levothyroxine", unit: "µg"),
                 box(nil, "Acetaminophen", .asNeeded), box(nil, "Ibuprofen", .asNeeded), box(nil, "Cetirizine"),
             ]

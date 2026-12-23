@@ -259,6 +259,14 @@ extension Substance {
             popularAliases: popularAliases,
             curatedBrands: curatedBrands,
             misconceptions: misconceptions,
+            combinations: combinations,
+            waterHeat: waterHeat,
+            isApprovedMedicine: isApprovedMedicine,
+            medicalCategory: medicalCategory,
+            atcPrimary: atcPrimary,
+            whoEssential: whoEssential,
+            atcCodes: atcCodes,
+            regulatoryByCountry: regulatoryByCountry,
         )
         // A fresh Substance, so the façade-stamped custom units would be lost on a
         // direct `applyingOverride` (e.g. the detail screen); carry them across.
@@ -533,12 +541,14 @@ final class CustomSubstanceStore {
         return byCanonicalKey[Self.canonicalKey(name)]
     }
 
-    /// The combination product `name` names, by its name or its label; `nil`
-    /// for a single compound or an unknown name. The quick-log prefill and the
-    /// Shortcuts logger ask this before the library, since a combination
-    /// stages one row per component rather than one dose.
+    /// The combination product `name` names, by its name, label, or bundled
+    /// catalog alias; `nil` for a single compound or an unknown name. User-defined
+    /// combinations take priority over bundled Schema v7 combination products.
     func combination(named name: String) -> CustomSubstanceEntry? {
-        Self.combination(named: name, in: all)
+        if let custom = Self.combination(named: name, in: all) {
+            return custom
+        }
+        return SubstanceStore.shared.combinationProduct(named: name)?.asCustomSubstanceEntry()
     }
 
     static func combination(named name: String, in entries: [CustomSubstanceEntry]) -> CustomSubstanceEntry? {

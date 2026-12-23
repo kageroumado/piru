@@ -165,6 +165,23 @@ struct Substance: Identifiable {
     /// Only for substances that raise body temperature or alter fluid balance;
     /// nil otherwise. Detail-only. See ``WaterHeatGuidance``.
     let waterHeat: WaterHeatGuidance?
+    /// True when the substance is an approved medicinal ingredient in at least
+    /// one major regulatory registry (FDA, EMA/BDPM, NHS, PMDA, TFDA, WHO).
+    /// Loaded in both batch and detail paths to support Medical Library framing.
+    let isApprovedMedicine: Bool
+    /// Clinical therapeutic class for Medical Library framing (e.g. "Anesthetic"
+    /// for Ketamine, "Cardiovascular" for Lisinopril). Loaded in both batch and
+    /// detail paths.
+    let medicalCategory: String?
+    /// Primary WHO ATC code (e.g. "N01AX03"). Loaded in both batch and detail paths.
+    let atcPrimary: String?
+    /// True when the substance appears on the WHO Essential Medicines List.
+    let whoEssential: Bool
+    /// Full WHO ATC code assignments from `substance_atc`. Detail-only.
+    let atcCodes: [SubstanceATCEntry]
+    /// Country-specific regulatory statuses (`otc`, `rx`, `controlled`, schedule)
+    /// from `substance_regulatory`. Detail-only.
+    let regulatoryByCountry: [SubstanceRegulatoryEntry]
 
     nonisolated init(
         name: String,
@@ -210,6 +227,12 @@ struct Substance: Identifiable {
         misconceptions: [MythBust] = [],
         combinations: [Combination] = [],
         waterHeat: WaterHeatGuidance? = nil,
+        isApprovedMedicine: Bool = false,
+        medicalCategory: String? = nil,
+        atcPrimary: String? = nil,
+        whoEssential: Bool = false,
+        atcCodes: [SubstanceATCEntry] = [],
+        regulatoryByCountry: [SubstanceRegulatoryEntry] = [],
     ) {
         self.id = Self.deterministicID(forName: name)
         self.name = name
@@ -255,6 +278,18 @@ struct Substance: Identifiable {
         self.misconceptions = misconceptions
         self.combinations = combinations
         self.waterHeat = waterHeat
+        self.isApprovedMedicine = isApprovedMedicine
+        self.medicalCategory = medicalCategory
+        self.atcPrimary = atcPrimary
+        self.whoEssential = whoEssential
+        self.atcCodes = atcCodes
+        self.regulatoryByCountry = regulatoryByCountry
+    }
+
+    /// Country-specific regulatory entry matching an ISO-3166 alpha-2 code (e.g. "US", "FR", "GB").
+    nonisolated func regulatoryEntry(forCountry countryCode: String?) -> SubstanceRegulatoryEntry? {
+        guard let code = countryCode?.uppercased(), !code.isEmpty else { return nil }
+        return regulatoryByCountry.first { $0.countryCode == code }
     }
 
     /// Title shown in lists and the detail header — the display-name override
@@ -851,6 +886,12 @@ extension Substance: Codable {
         misconceptions = []
         combinations = []
         waterHeat = nil
+        isApprovedMedicine = false
+        medicalCategory = nil
+        atcPrimary = nil
+        whoEssential = false
+        atcCodes = []
+        regulatoryByCountry = []
     }
 
     func encode(to encoder: Encoder) throws {
