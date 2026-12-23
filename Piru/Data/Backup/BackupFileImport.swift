@@ -67,10 +67,12 @@ enum BackupFileImport {
         case let .success(picked): url = picked
         case let .failure(error): return .failed(error.localizedDescription)
         }
-        guard url.startAccessingSecurityScopedResource() else {
+        // False also for a file that needs no scope, as one in the Mac app's own container.
+        let isScoped = url.startAccessingSecurityScopedResource()
+        defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+        guard isScoped || FileManager.default.isReadableFile(atPath: url.path) else {
             return .failed(String(localized: "Couldn't access the selected file."))
         }
-        defer { url.stopAccessingSecurityScopedResource() }
         do {
             let (data, people, customs, table) = try await Task.detached {
                 let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0

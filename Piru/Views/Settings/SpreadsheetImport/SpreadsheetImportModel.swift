@@ -43,11 +43,13 @@ final class SpreadsheetImportModel {
     func load(_ result: Result<URL, Error>) async {
         switch result {
         case let .success(url):
-            guard url.startAccessingSecurityScopedResource() else {
+            // False also for a file that needs no scope, as one in the Mac app's own container.
+            let isScoped = url.startAccessingSecurityScopedResource()
+            defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+            guard isScoped || FileManager.default.isReadableFile(atPath: url.path) else {
                 errorMessage = String(localized: "Couldn't access the selected file.")
                 return
             }
-            defer { url.stopAccessingSecurityScopedResource() }
             let maxBytes = Self.maxBytes
             do {
                 let data = try await Task.detached {
