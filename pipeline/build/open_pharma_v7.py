@@ -259,12 +259,21 @@ def ingest_catalog(build) -> dict[str, int]:
     atc_rows = 0
     cat_backfilled = 0
 
+    existing_canons = {
+        r[0].lower() for r in build.cur.execute("SELECT canonical_name FROM substances").fetchall()
+    } | {item["canonical_name"].lower() for item in (data.get("new_substances") or [])}
+
     for item in data.get("new_substances") or []:
         cname = item["canonical_name"]
         src_slug = item.get("source_slug") or "fda-gsrs"
+        safe_synonyms = [
+            syn
+            for syn in (item.get("synonyms") or [])
+            if syn and syn.strip().lower() not in existing_canons
+        ]
         sid = build.upsert_substance(
             cname,
-            aliases=item.get("synonyms") or None,
+            aliases=safe_synonyms or None,
             inchikey=item.get("inchikey"),
             pubchem_cid=item.get("pubchem_cid"),
             cas=item.get("cas"),
@@ -433,96 +442,50 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
             reg_n += 1
     stats["substance_regulatory"] = reg_n
 
-    # 3. Regional proprietary brands -> aliases
-    brands_added = 0
-    brands_updated = 0
-    if REGIONAL_BRANDS.exists():
-        bdata = json.loads(REGIONAL_BRANDS.read_text())
-        for b in bdata.get("brands") or []:
-            sid = _resolve(b.get("substance"), lookup)
-            if not sid:
-                continue
-            alias = (b.get("alias") or "").strip()
-            if not alias:
-                continue
-            # Never insert chemistry/salt-noise strings into aliases (test_no_chemnoise_aliases_survive)
-            if is_chemnoise_fn and is_chemnoise_fn(alias):
-                continue
-            anorm = (
-                normalise_fn(alias)
-                if (normalise_fn and any("a" <= ch.lower() <= "z" for ch in alias))
-                else _norm_alias_search(alias)
-            )
-            if len(anorm) < 2:
-                continue
-            # Normalize release_form to uppercase radix-36 PSID-safe codes (test_release_codes_are_psid_encodable)
-            rel_raw = b.get("release_form")
-            rel = re.sub(r"[^0-9A-Z]", "", rel_raw.upper()) if rel_raw else None
-            if rel == "":
-                rel = None
-            # Check by normalized alias key (prevents intra-substance case/salt duplicates like Ritalin La vs Ritalin LA!)
-            existing = build.cur.execute(
-                "SELECT alias, kind, brand_rank, country_codes FROM aliases WHERE substance_id = ? AND alias_normalized = ? LIMIT 1",
-                (sid, anorm),
-            ).fetchone()
-            if existing:
-                old_alias, old_kind, old_rank, old_cc = existing
-                new_cc_set = {c for c in (old_cc or "").split(",") if c} | {
-                    c for c in (b.get("country_codes") or "").split(",") if c
-                }
-                new_cc = ",".join(sorted(new_cc_set)) or None
-                new_rank = old_rank
-                if b.get("brand_rank") is not None and (
-                    old_rank is None or b["brand_rank"] < old_rank
-                ):
-                    new_rank = b["brand_rank"]
-                build.cur.execute(
-                    """UPDATE aliases
-                          SET kind = COALESCE(kind, 'brand'),
-                              country_codes = ?,
-                              locale = COALESCE(locale, ?),
-                              rx_otc_status = COALESCE(rx_otc_status, ?),
-                              release_form = COALESCE(release_form, ?),
-                              brand_rank = ?,
-                              exact_match_only = MAX(exact_match_only, ?)
-                        WHERE substance_id = ? AND alias = ?""",
-                    (
-                        new_cc,
-                        b.get("locale"),
-                        b.get("rx_otc_status"),
-                        rel,
-                        new_rank,
-                        1 if b.get("exact_match_only") else 0,
-                        sid,
-                        old_alias,
-                    ),
-                )
-                brands_updated += 1
-            else:
-                build.cur.execute(
-                    """INSERT OR IGNORE INTO aliases
-                       (substance_id, alias, alias_normalized, locale, source_id, release_form,
-                        kind, brand_rank, owns_key, country_codes, rx_otc_status, exact_match_only)
-                       VALUES (?, ?, ?, ?, ?, ?, 'brand', ?, 1, ?, ?, ?)""",
-                    (
-                        sid,
-                        alias,
-                        anorm,
-                        b.get("locale"),
-                        _src_id(build, b.get("source_slug") or "juriscription"),
-                        rel,
-                        b.get("brand_rank"),
-                        b.get("country_codes") or None,
-                        b.get("rx_otc_status"),
-                        1 if b.get("exact_match_only") else 0,
-                    ),
-                )
-                brands_added += build.cur.rowcount
-    stats["regional_brands_added"] = brands_added
-    stats["regional_brands_updated"] = brands_updated
-
-    # 4. Wikidata CC0 localized names (curated always wins; enforce unique titles per language!)
+    # 3. Wikidata CC0 localized names FIRST (curated always wins; enforce unique titles per language
+    # and skip identity translations where localized title == canonical_name).
     wd_added = 0
+    canon_by_sid: dict[int, str] = {}
+    canon_owner: dict[str, int] = {}
+    for row_id, row_cname in build.cur.execute(
+        "SELECT id, canonical_name FROM substances"
+    ).fetchall():
+        canon_by_sid[row_id] = row_cname
+        canon_owner[row_cname.lower()] = row_id
+
+    # Purge any open-pharma synonym inserted before salt/isomer folding that now
+    # collides with another substance's canonical_name (e.g. MAGNESIUM on Magnesium Oxide).
+    v7_src_ids = tuple(
+        sid_v
+        for slug_v in (
+            "fda-gsrs",
+            "openfda-ndc",
+            "juriscription",
+            "health-canada-dpd",
+            "aemps-cima",
+            "anvisa",
+            "tfda",
+            "mhlw-nhi",
+            "ansm-bdpm",
+        )
+        if (sid_v := build.source_ids.get(slug_v)) is not None
+    )
+    if v7_src_ids:
+        placeholders = ",".join("?" for _ in v7_src_ids)
+        colliding = [
+            (a_sid, a_text)
+            for a_sid, a_text in build.cur.execute(
+                f"SELECT substance_id, alias FROM aliases WHERE source_id IN ({placeholders})",
+                v7_src_ids,
+            ).fetchall()
+            if (owner := canon_owner.get(a_text.lower())) is not None and owner != a_sid
+        ]
+        for a_sid, a_text in colliding:
+            build.cur.execute(
+                "DELETE FROM aliases WHERE substance_id = ? AND alias = ?",
+                (a_sid, a_text),
+            )
+
     if WIKIDATA_LOCALIZED.exists():
         wdata = json.loads(WIKIDATA_LOCALIZED.read_text())
         claimed_titles: set[tuple[str, str]] = {
@@ -531,16 +494,15 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
                 "SELECT lang, name_normalized FROM localized_names"
             ).fetchall()
         }
-        canon_owner: dict[str, int] = {
-            r[1].lower(): r[0]
-            for r in build.cur.execute("SELECT id, canonical_name FROM substances").fetchall()
-        }
         for cname, lmap in sorted((wdata.get("names") or {}).items()):
             sid = _resolve(cname, lookup)
             if not sid:
                 continue
+            own_canon_cf = canon_by_sid.get(sid, "").casefold()
             for lang, lbl in lmap.items():
                 if not lbl:
+                    continue
+                if lbl.strip().casefold() == own_canon_cf:
                     continue
                 lnorm = _norm_alias_search(lbl)
                 if not lnorm or (lang, lnorm) in claimed_titles:
@@ -557,6 +519,101 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
                     claimed_titles.add((lang, lnorm))
                     wd_added += 1
     stats["wikidata_localized_added"] = wd_added
+
+    # Build localized-name exclusion sets so translated generics (e.g. Amitriptilina) never leak into aliases
+    loc_by_sid: dict[int, set[str]] = {}
+    for loc_sid, loc_name in build.cur.execute(
+        "SELECT substance_id, name FROM localized_names"
+    ).fetchall():
+        loc_by_sid.setdefault(loc_sid, set()).add(loc_name.casefold())
+
+    # 4. Regional proprietary brands -> aliases
+    # Preserve existing flagship/form brand_rank (0/1/2) untouched; regional brands use rank 3
+    # so they remain searchable without displacing flagship curatedBrands (brand_rank = 0).
+    brands_added = 0
+    brands_updated = 0
+    if REGIONAL_BRANDS.exists():
+        bdata = json.loads(REGIONAL_BRANDS.read_text())
+        for b in bdata.get("brands") or []:
+            sid = _resolve(b.get("substance"), lookup)
+            if not sid:
+                continue
+            alias = (b.get("alias") or "").strip()
+            if not alias:
+                continue
+            # Never duplicate another substance's canonical_name as an alias (SubstanceDuplicateTests)
+            owner = canon_owner.get(alias.lower())
+            if owner is not None and owner != sid:
+                continue
+            # Never duplicate a localized generic name into aliases (LocalizedSubstanceNameTests)
+            if alias.casefold() in loc_by_sid.get(sid, ()):
+                continue
+            # Never insert chemistry/salt-noise strings into aliases (test_no_chemnoise_aliases_survive)
+            if is_chemnoise_fn and is_chemnoise_fn(alias):
+                continue
+            anorm = (
+                normalise_fn(alias)
+                if (normalise_fn and any("a" <= ch.lower() <= "z" for ch in alias))
+                else _norm_alias_search(alias)
+            )
+            if len(anorm) < 2:
+                continue
+            # Normalize release_form to uppercase radix-36 PSID-safe codes (test_release_codes_are_psid_encodable)
+            rel_raw = b.get("release_form")
+            rel = re.sub(r"[^0-9A-Z]", "", rel_raw.upper()) if rel_raw else None
+            if rel == "":
+                rel = None
+            existing = build.cur.execute(
+                "SELECT alias, kind, brand_rank, country_codes FROM aliases WHERE substance_id = ? AND alias_normalized = ? LIMIT 1",
+                (sid, anorm),
+            ).fetchone()
+            if existing:
+                old_alias, _old_kind, _old_rank, old_cc = existing
+                new_cc_set = {c for c in (old_cc or "").split(",") if c} | {
+                    c for c in (b.get("country_codes") or "").split(",") if c
+                }
+                new_cc = ",".join(sorted(new_cc_set)) or None
+                build.cur.execute(
+                    """UPDATE aliases
+                          SET kind = COALESCE(kind, 'brand'),
+                              country_codes = ?,
+                              locale = COALESCE(locale, ?),
+                              rx_otc_status = COALESCE(rx_otc_status, ?),
+                              release_form = COALESCE(release_form, ?),
+                              exact_match_only = MAX(exact_match_only, ?)
+                        WHERE substance_id = ? AND alias = ?""",
+                    (
+                        new_cc,
+                        b.get("locale"),
+                        b.get("rx_otc_status"),
+                        rel,
+                        1 if b.get("exact_match_only") else 0,
+                        sid,
+                        old_alias,
+                    ),
+                )
+                brands_updated += 1
+            else:
+                build.cur.execute(
+                    """INSERT OR IGNORE INTO aliases
+                       (substance_id, alias, alias_normalized, locale, source_id, release_form,
+                        kind, brand_rank, owns_key, country_codes, rx_otc_status, exact_match_only)
+                       VALUES (?, ?, ?, ?, ?, ?, 'brand', 3, 1, ?, ?, ?)""",
+                    (
+                        sid,
+                        alias,
+                        anorm,
+                        b.get("locale"),
+                        _src_id(build, b.get("source_slug") or "juriscription"),
+                        rel,
+                        b.get("country_codes") or None,
+                        b.get("rx_otc_status"),
+                        1 if b.get("exact_match_only") else 0,
+                    ),
+                )
+                brands_added += build.cur.rowcount
+    stats["regional_brands_added"] = brands_added
+    stats["regional_brands_updated"] = brands_updated
 
     # 5. Combination products
     combo_n = 0

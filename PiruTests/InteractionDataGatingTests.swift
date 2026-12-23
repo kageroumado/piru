@@ -281,7 +281,7 @@ struct InteractionDataGatingTests {
         // live: a person can log a name the library does not have, and these are
         // the ones a rule most needs to reach — medetomidine is an adulterant
         // whose alpha-2 sedation naloxone does not reverse.
-        for name in ["Medetomidine", "Butalbital", "Timolol", "Reboxetine"] {
+        for name in ["Medetomidine", "Butalbital", "Reboxetine"] {
             #expect(SubstanceLibrary.lookup(name) == nil, "\(name) now has a catalog row; drop it from this list")
             #expect(!InteractionChecker.drugClasses(for: name).isEmpty, "\(name) lost its class")
         }

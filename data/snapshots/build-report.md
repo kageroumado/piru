@@ -1,17 +1,17 @@
 # Piru SQLite build report
 
-Built 2026-12-23.1 → `Piru/Data/piru-substances.sqlite` (29,261,824 bytes, sha256 `fa42f248e097a7430d9e28908315f171cb77dbbaf7141b8a6019a5abacb6433d`)
+Built 2026-12-23.3 → `Piru/Data/piru-substances.sqlite` (29,192,192 bytes, sha256 `91275c2def23c97b78040a6bdae596930046b7544d3eed801f8d5d3019072396`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
-| substances | 2,269 |
-| aliases | 21,883 |
+| substances | 2,267 |
+| aliases | 21,716 |
 | sources | 31 |
 | source_field_priority | 2 |
 | citations | 2,983 |
-| categories | 2,420 |
+| categories | 2,419 |
 | tags | 7,136 |
 | dose_ranges | 2,731 |
 | durations | 10,506 |
@@ -40,12 +40,12 @@ Built 2026-12-23.1 → `Piru/Data/piru-substances.sqlite` (29,261,824 bytes, sha
 | substance_classes | 676 |
 | class_warnings | 5 |
 | class_warning_exclusions | 8 |
-| molecule_shapes | 1,489 |
+| molecule_shapes | 1,488 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
 | substance_flags | 47 |
 | regional_names | 6 |
-| localized_names | 10,278 |
+| localized_names | 9,012 |
 | opioid_mme | 11 |
 | interaction_rules | 96 |
 | substance_interaction_classes | 234 |
@@ -71,8 +71,8 @@ Built 2026-12-23.1 → `Piru/Data/piru-substances.sqlite` (29,261,824 bytes, sha
 | attenuation_bands | 1 |
 | coded_products | 15,905 |
 | product_codes | 104,212 |
-| substance_atc | 2,264 |
-| substance_regulatory | 22,647 |
+| substance_atc | 2,263 |
+| substance_regulatory | 22,613 |
 | combination_products | 787 |
 | combination_components | 1,729 |
 | combination_product_aliases | 2,003 |
@@ -182,12 +182,12 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | benzos-cited | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |
 | freeodwiki | 378 | 0 | 45 | 0 |
-| fda-gsrs | 0 | 0 | 568 | 0 |
-| openfda-ndc | 0 | 0 | 260 | 0 |
+| fda-gsrs | 0 | 0 | 567 | 0 |
+| openfda-ndc | 0 | 0 | 261 | 0 |
 | openfda-moa | 0 | 0 | 0 | 0 |
 | fda-ddi-table | 0 | 0 | 0 | 0 |
 | cpic | 0 | 0 | 0 | 0 |
-| juriscription | 0 | 0 | 6 | 0 |
+| juriscription | 0 | 0 | 5 | 0 |
 | ansm-bdpm | 0 | 0 | 0 | 0 |
 | health-canada-dpd | 0 | 0 | 0 | 0 |
 | aemps-cima | 0 | 0 | 0 | 0 |

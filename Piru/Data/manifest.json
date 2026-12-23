@@ -1,6 +1,6 @@
 {
-  "content_version": "2026-12-23.1",
-  "generated_at": "2026-12-23T02:00:24.715246+00:00",
+  "content_version": "2026-12-23.3",
+  "generated_at": "2026-12-23T02:14:53.211485+00:00",
   "generator_version": "pipeline/build/sqlite.py",
   "schema_version": 7,
   "sources": {
@@ -66,7 +66,7 @@
     },
     "fda-gsrs": {
       "bindings": 0,
-      "categories": 568,
+      "categories": 567,
       "dose_ranges": 0
     },
     "freeodwiki": {
@@ -81,7 +81,7 @@
     },
     "juriscription": {
       "bindings": 0,
-      "categories": 6,
+      "categories": 5,
       "dose_ranges": 0
     },
     "kiesel-2018": {
@@ -111,7 +111,7 @@
     },
     "openfda-ndc": {
       "bindings": 0,
-      "categories": 260,
+      "categories": 261,
       "dose_ranges": 0
     },
     "pdsp": {
@@ -161,7 +161,7 @@
     }
   },
   "sqlite_path": "piru-substances.sqlite",
-  "sqlite_sha256": "fa42f248e097a7430d9e28908315f171cb77dbbaf7141b8a6019a5abacb6433d",
-  "sqlite_size_bytes": 29261824,
-  "substance_count": 2269
+  "sqlite_sha256": "91275c2def23c97b78040a6bdae596930046b7544d3eed801f8d5d3019072396",
+  "sqlite_size_bytes": 29192192,
+  "substance_count": 2267
 }
