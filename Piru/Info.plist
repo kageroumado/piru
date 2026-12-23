@@ -41,6 +41,8 @@
 	<string>$(PIRU_BUNDLE_ID)</string>
 	<key>PiruLegacyAppGroup</key>
 	<string>$(PIRU_LEGACY_APP_GROUP)</string>
+	<key>ATSApplicationFontsPath</key>
+	<string>.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Fredoka-Variable.ttf</string>
