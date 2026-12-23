@@ -7,6 +7,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:kagerou.glass</string>
+		<string>applinks:piruapp.com</string>
 	</array>
 	<key>com.apple.developer.healthkit</key>
 	<true/>

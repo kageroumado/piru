@@ -425,7 +425,7 @@ struct DeepLinkTests {
         return prefill
     }
 
-    // MARK: - Web links (kagerou.glass, from dose.wiki)
+    // MARK: - Web links (piruapp.com, and kagerou.glass/piru from dose.wiki)
 
     private func webLink(_ string: String) -> DosewikiLink? {
         guard let url = URL(string: string) else {
@@ -435,9 +435,12 @@ struct DeepLinkTests {
         return DeepLink.decodeWebLink(url)
     }
 
-    @Test
-    func `the log link carries the dose.wiki slug and route`() {
-        let link = webLink("https://kagerou.glass/piru/log?substance=psilocybin-mushrooms&route=oral&from=dosewiki")
+    /// Where a web link starts, in each form the app reads.
+    private nonisolated static let webRoots = ["https://kagerou.glass/piru", "https://piruapp.com"]
+
+    @Test(arguments: webRoots)
+    func `the log link carries the dose.wiki slug and route`(root: String) {
+        let link = webLink("\(root)/log?substance=psilocybin-mushrooms&route=oral&from=dosewiki")
         #expect(link == DosewikiLink(action: .log, slug: "psilocybin-mushrooms", route: .oral))
     }
 
@@ -454,25 +457,25 @@ struct DeepLinkTests {
         #expect(webLink("https://kagerou.glass/piru/log")?.outcome(substanceName: nil) == empty)
     }
 
-    @Test
-    func `the open link lands where piru://substance does`() {
-        let link = webLink("https://kagerou.glass/piru/open?substance=mdma")
+    @Test(arguments: webRoots)
+    func `the open link lands where piru://substance does`(root: String) {
+        let link = webLink("\(root)/open?substance=mdma")
         #expect(link == DosewikiLink(action: .open, slug: "mdma", route: nil))
         #expect(link?.outcome(substanceName: "MDMA") == decode("piru://substance/MDMA"))
         #expect(link?.outcome(substanceName: nil) == nil)
     }
 
-    @Test
-    func `the pair link opens the pairing screen`() {
+    @Test(arguments: webRoots)
+    func `the pair link opens the pairing screen`(root: String) {
         let expected = DeepLinkOutcome(sheet: .pairing())
-        #expect(webLink("https://kagerou.glass/piru/pair#v=1&id=x")?.outcome(substanceName: nil) == expected)
-        #expect(webLink("https://kagerou.glass/piru/pair/")?.outcome(substanceName: nil) == expected)
+        #expect(webLink("\(root)/pair#v=1&id=x")?.outcome(substanceName: nil) == expected)
+        #expect(webLink("\(root)/pair/")?.outcome(substanceName: nil) == expected)
         #expect(webLink("https://example.com/piru/pair") == nil)
     }
 
-    @Test
-    func `the host and path match case-insensitively`() {
-        let link = webLink("https://Kagerou.Glass/Piru/Log?substance=mdma")
+    @Test(arguments: ["https://Kagerou.Glass/Piru/Log", "https://PiruApp.com/Log"])
+    func `the host and path match case-insensitively`(address: String) {
+        let link = webLink("\(address)?substance=mdma")
         #expect(link == DosewikiLink(action: .log, slug: "mdma", route: nil))
     }
 
@@ -504,10 +507,10 @@ struct DeepLinkTests {
         #expect(webLink("https://kagerou.glass/piru/open?substance=") == nil)
     }
 
-    @Test
-    func `a trailing slash after the action is the same link`() {
-        #expect(webLink("https://kagerou.glass/piru/log/?substance=mdma") == DosewikiLink(action: .log, slug: "mdma", route: nil))
-        #expect(webLink("https://kagerou.glass/piru/open/?substance=mdma") == DosewikiLink(action: .open, slug: "mdma", route: nil))
+    @Test(arguments: webRoots)
+    func `a trailing slash after the action is the same link`(root: String) {
+        #expect(webLink("\(root)/log/?substance=mdma") == DosewikiLink(action: .log, slug: "mdma", route: nil))
+        #expect(webLink("\(root)/open/?substance=mdma") == DosewikiLink(action: .open, slug: "mdma", route: nil))
     }
 
     @Test(arguments: [
@@ -517,6 +520,15 @@ struct DeepLinkTests {
         "https://kagerou.glass/piru/",
         "https://kagerou.glass/piru/open",
         "https://kagerou.glass/get/piru/android",
+        "https://kagerou.glass/log?substance=mdma",
+        "https://piruapp.com/piru/log?substance=mdma",
+        "https://piruapp.com/log/extra?substance=mdma",
+        "https://piruapp.com/myths",
+        "https://piruapp.com/",
+        "https://piruapp.com/open",
+        "http://piruapp.com/log?substance=mdma",
+        "https://www.piruapp.com/log?substance=mdma",
+        "https://piruapp.com.evil.com/log?substance=mdma",
         "http://kagerou.glass/piru/log?substance=mdma",
         "https://dose.wiki/piru/log?substance=mdma",
         "https://example.kagerou.glass/piru/log?substance=mdma",

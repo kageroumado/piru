@@ -72,7 +72,7 @@ struct SharePiruCard: View {
 
     static let size = CGSize(width: 360, height: 450)
     private static let footer: CGFloat = 48
-    private static let site = "kagerou.glass/piru"
+    private static let site = "piruapp.com"
 
     var body: some View {
         ZStack(alignment: .bottom) {

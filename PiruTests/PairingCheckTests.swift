@@ -114,6 +114,7 @@ struct PairingImportTests {
         )
     }
 
+    /// New links stay on kagerou.glass until most installs read the piruapp.com form.
     @Test
     func `The link is the web page with the code in its fragment`() {
         let url = code.url
@@ -130,6 +131,18 @@ struct PairingImportTests {
         #expect(PairingCode(url: original.url) == original)
         let plain = code
         #expect(PairingCode(url: plain.url) == plain)
+    }
+
+    /// `url` as the same link on piruapp.com.
+    private func onPiruApp(_ url: URL) throws -> URL {
+        let fragment = try #require(url.fragment(percentEncoded: true))
+        return try #require(URL(string: "https://piruapp.com/pair#\(fragment)"))
+    }
+
+    @Test
+    func `A link on piruapp.com reads as the same code`() throws {
+        let original = code(named: "Maíra & 空=1", shownTo: UUID())
+        #expect(try PairingCode(url: onPiruApp(original.url)) == original)
     }
 
     @Test
@@ -165,6 +178,13 @@ struct PairingImportTests {
             "https://kagerou.glass/piru/pair?\(fragment)",
             "https://kagerou.glass/piru/pair",
             "https://kagerou.glass/piru/pair#",
+            "https://piruapp.com/piru/pair#\(fragment)",
+            "https://piruapp.com/log#\(fragment)",
+            "https://piruapp.com/pair/extra#\(fragment)",
+            "https://piruapp.com.evil.com/pair#\(fragment)",
+            "http://piruapp.com/pair#\(fragment)",
+            "https://piruapp.com/pair?\(fragment)",
+            "https://piruapp.com/pair",
         ]
         for string in bad {
             #expect(try PairingCode(url: #require(URL(string: string))) == nil, "\(string)")
@@ -178,6 +198,7 @@ struct PairingImportTests {
         #expect(try PairingCode(url: #require(URL(string: "https://Kagerou.Glass/piru/pair/#\(fragment)"))) == original)
         #expect(try PairingCode(url: #require(URL(string: "HTTPS://KAGEROU.GLASS/piru/pair#\(fragment)"))) == original)
         #expect(try PairingCode(url: #require(URL(string: "https://kagerou.glass/Piru/Pair/#\(fragment)"))) == original)
+        #expect(try PairingCode(url: #require(URL(string: "https://PiruApp.com/Pair/#\(fragment)"))) == original)
     }
 
     @Test
@@ -191,7 +212,7 @@ struct PairingImportTests {
     }
 
     @Test
-    func `A link of either form is found in a message`() throws {
+    func `A link of any form is found in a message`() throws {
         let original = code(named: "Bo", shownTo: UUID())
         let web = original.url
         var legacy = try #require(URLComponents(url: web, resolvingAgainstBaseURL: false))
@@ -201,7 +222,7 @@ struct PairingImportTests {
         legacy.percentEncodedQuery = legacy.percentEncodedFragment
         legacy.fragment = nil
         let old = try #require(legacy.url)
-        for link in [web, old] {
+        for link in try [web, onPiruApp(web), old] {
             #expect(PairingCode.link(in: "Pair with me: \(link.absoluteString) thanks") == link)
             #expect(PairingCode.link(in: "<\(link.absoluteString)>") == link)
             #expect(PairingCode.link(in: "\"\(link.absoluteString)\"") == link)

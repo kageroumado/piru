@@ -2,8 +2,8 @@ import StoreKit
 import SwiftUI
 
 private enum ClubLegalLinks {
-    static let privacyPolicy = URL(string: "https://kagerou.glass/piru/privacy")!
-    static let terms = URL(string: "https://kagerou.glass/piru/terms")!
+    static let privacyPolicy = URL(string: "https://piruapp.com/privacy/")!
+    static let terms = URL(string: "https://piruapp.com/terms/")!
 }
 
 /// Piru Club: what it opens, and the ways to join.

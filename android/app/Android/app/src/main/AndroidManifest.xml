@@ -57,6 +57,22 @@
                 <data android:path="/piru/pair" />
                 <data android:path="/piru/pair/" />
             </intent-filter>
+            <!-- The same three links on Piru's own domain, verified against
+                 piruapp.com/.well-known/assetlinks.json. A filter of its own: Android pairs every host
+                 in a filter with every path in it. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="piruapp.com" />
+                <data android:path="/log" />
+                <data android:path="/log/" />
+                <data android:path="/open" />
+                <data android:path="/open/" />
+                <data android:path="/pair" />
+                <data android:path="/pair/" />
+            </intent-filter>
             <!-- piru:// links (DeepLink.swift), read by ContentView's onOpenURL. singleTop hands a link
                  to the running activity through onNewIntent; Main.kt forwards the cases it cannot. -->
             <intent-filter>

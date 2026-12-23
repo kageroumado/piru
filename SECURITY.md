@@ -70,7 +70,7 @@ yours, and Piru sends ours nothing.
   magnitude, a half-life or PK curve that badly under-reports how much is still active. Report these like a
   vulnerability and we'll fast-track them.
 - **Links, codes and files from outside.** `piru://` URLs (`DeepLink.decode`), pairing links
-  (`https://kagerou.glass/piru/pair#…`), device links (`piru://sync-join`), QR codes, Shortcuts actions, and imported journals and backups are
+  (`https://kagerou.glass/piru/pair#…`, `https://piruapp.com/pair#…`), device links (`piru://sync-join`), QR codes, Shortcuts actions, and imported journals and backups are
   all external input. One that crashes the app, corrupts the store, navigates somewhere it shouldn't, or
   pairs a person or adds a device without the user confirming is in scope.
 

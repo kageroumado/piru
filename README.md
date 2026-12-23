@@ -58,7 +58,7 @@ piru://quicklog?substance=Concerta&amount=27&unit=mg&route=oral&time=2026-10-18T
 
 - iOS/watchOS/macOS 26+; Android 9+ on 64-bit ARM. Mac supports Apple silicon and Intel. Apple Watch comes with the iPhone app.
 - Android updates: add this repository to [Obtainium](https://github.com/ImranR98/Obtainium), filtering releases by `android-`.
-- [Website](https://kagerou.glass/piru/) · [Bug reports](BUG-REPORTS.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Sync relay](https://github.com/kageroumado/piru-relay) · [简体中文](README.zh-Hans.md).
+- [Website](https://piruapp.com/) · [Bug reports](BUG-REPORTS.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Sync relay](https://github.com/kageroumado/piru-relay) · [简体中文](README.zh-Hans.md).
 
 <details>
 <summary>Credits and data sources</summary>

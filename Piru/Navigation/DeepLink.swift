@@ -68,16 +68,17 @@ import Foundation
 ///   `piru://substance/Psilocybin%20mushrooms`); `brand` preselects that product
 ///   in the page's Branded formulations picker.
 ///
-/// **Web links** (`https://kagerou.glass/piru/…`, the App Link / Universal
-/// Link form that dose.wiki's articles carry) name a substance by its
-/// dose.wiki slug, which only the loaded catalog can resolve. They decode to a
-/// ``DosewikiLink`` through ``decodeWebLink(_:)``, and the caller turns that
-/// into an outcome once the slug has a name:
-/// - `/piru/log?substance=<slug>[&route=<route>]` → the same outcome as
+/// **Web links** (`https://piruapp.com/…` and `https://kagerou.glass/piru/…`,
+/// the App Link / Universal Link forms, the second of which dose.wiki's
+/// articles carry) name a substance by its dose.wiki slug, which only the
+/// loaded catalog can resolve. They decode to a ``DosewikiLink`` through
+/// ``decodeWebLink(_:)``, and the caller turns that into an outcome once the
+/// slug has a name:
+/// - `/log?substance=<slug>[&route=<route>]` → the same outcome as
 ///   `piru://quicklog?substance=<name>&route=<route>`
-/// - `/piru/open?substance=<slug>` → the same outcome as
+/// - `/open?substance=<slug>` → the same outcome as
 ///   `piru://substance/<name>`
-/// - `/piru/pair` → the Pair screen, as `.pairing` presents it. A link that
+/// - `/pair` → the Pair screen, as `.pairing` presents it. A link that
 ///   carries a valid code in its fragment is taken by ``ShareInbox`` first and
 ///   opens the pairing confirmation instead.
 ///
@@ -385,29 +386,44 @@ nonisolated enum DeepLink {
 
     // MARK: - Web links
 
-    /// The host of dose.wiki's links into the app (`AndroidManifest.xml`'s
-    /// App Link filter names the same host and paths).
-    static let webHost = "kagerou.glass"
+    /// Where a web link's action starts, by host: `https://piruapp.com/log` and
+    /// `https://kagerou.glass/piru/log` are the same link. `AndroidManifest.xml`'s
+    /// App Link filters and the associated-domains entitlement name both hosts.
+    ///
+    /// Never drop the kagerou.glass form: dose.wiki's articles and the pairing
+    /// links people already sent use it.
+    private static let webRoots: [String: [String]] = [
+        "piruapp.com": [],
+        "kagerou.glass": ["piru"],
+    ]
 
-    /// Parse a `https://kagerou.glass/piru/…` link. Returns `nil` for any other
-    /// host or path, so a link the app does not understand changes nothing on
+    /// The one path segment that follows the root of a web link in either form,
+    /// lowercased (`log`, `open`, `pair`), or `nil` for any other address.
+    static func webAction(of components: URLComponents) -> String? {
+        guard components.scheme?.lowercased() == "https",
+              let root = components.host.flatMap({ webRoots[$0.lowercased()] })
+        else { return nil }
+        let segments = components.path
+            .split(separator: "/", omittingEmptySubsequences: true)
+            .map { $0.lowercased() }
+        guard segments.count == root.count + 1, segments.starts(with: root) else { return nil }
+        return segments.last
+    }
+
+    /// Parse a web link in either form. Returns `nil` for any other host or
+    /// path, so a link the app does not understand changes nothing on
     /// screen. Pure: the slug stays unresolved until the catalog is loaded.
     static func decodeWebLink(_ url: URL) -> DosewikiLink? {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              components.scheme?.lowercased() == "https",
-              components.host?.lowercased() == webHost
+              let action = webAction(of: components)
         else { return nil }
-        let pathSegments = components.path
-            .split(separator: "/", omittingEmptySubsequences: true)
-            .map { $0.lowercased() }
-        guard pathSegments.count == 2, pathSegments[0] == "piru" else { return nil }
         // First value wins, as in `decode`: the link is untrusted input.
         let query = Dictionary((components.queryItems ?? []).compactMap { item -> (String, String)? in
             guard let value = item.value?.trimmingCharacters(in: .whitespaces), !value.isEmpty else { return nil }
             return (item.name, value)
         }, uniquingKeysWith: { first, _ in first })
 
-        switch pathSegments[1] {
+        switch action {
         case "log":
             return DosewikiLink(action: .log, slug: query["substance"], route: query["route"].flatMap(route(named:)))
         case "open":
@@ -646,16 +662,16 @@ nonisolated enum DeepLink {
     }
 }
 
-/// A `kagerou.glass/piru/…` link from a dose.wiki article, decoded but not yet
+/// A web link, such as one from a dose.wiki article, decoded but not yet
 /// resolved: `slug` is the article's slug, which names a substance only
 /// through the catalog's `dosewiki_slug` column.
 nonisolated struct DosewikiLink: Hashable {
     enum Action: Hashable {
-        /// `/piru/log`: the "Log in Piru" pill — Quick Log with the substance staged.
+        /// `/log`: the "Log in Piru" pill — Quick Log with the substance staged.
         case log
-        /// `/piru/open`: the header chip — the substance's page.
+        /// `/open`: the header chip — the substance's page.
         case open
-        /// `/piru/pair`: the pairing screen.
+        /// `/pair`: the pairing screen.
         case pair
     }
 
