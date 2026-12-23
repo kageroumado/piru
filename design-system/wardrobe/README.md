@@ -1,7 +1,7 @@
 # Piru's wardrobe
 
 Everything Piru can wear: 43 pieces, their colors and styles, how each moves, and which cannot be worn
-together. The rules a piece keeps are in the root `CLAUDE.md` under "Piru's wardrobe".
+together. The rules a piece keeps are in the root `AGENTS.md` under "Piru's wardrobe".
 
 | File | What it holds |
 |---|---|
@@ -14,7 +14,7 @@ together. The rules a piece keeps are in the root `CLAUDE.md` under "Piru's ward
 ```bash
 node design-system/wardrobe/export.mjs            # fetches three.js r149, or pass its path
 node design-system/wardrobe/export.mjs --check    # runs every piece through every mood and a reaction, two minutes
-pipeline/run-tests.sh -only WardrobeTests
+pipeline/xc.py test -only WardrobeTests
 pipeline/screenshots.py --screens wardrobe,tools --skins none --appearance both
 ```
 
@@ -31,7 +31,7 @@ pipeline/screenshots.py --screens wardrobe,tools --skins none --appearance both
    - `reaction`: `[kind, size, seconds, turns, delay]`.
    - For a chain, give each joint the same line with a later offset, so the bend travels.
 4. Name it, and any new color, in `Piru/Views/Wardrobe/WardrobeNames.swift`, and translate the names
-   (`CLAUDE.md`, Localization).
+   (`AGENTS.md`, Localization).
 5. Run `--check`: it names every part that folds through itself, meets another part of the piece, or sinks
    into the pill while it moves, and the moment it is worst. It should print none.
 6. Export, run the tests, and look at it: front, side, back, on white, in the dark, and asleep.

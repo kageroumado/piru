@@ -3,7 +3,7 @@ import simd
 import Testing
 @testable import Piru
 
-/// The rules every piece of the wardrobe keeps (CLAUDE.md ▸ Piru's wardrobe), and
+/// The rules every piece of the wardrobe keeps (AGENTS.md ▸ Piru's wardrobe), and
 /// the outfit that holds them.
 @MainActor
 struct WardrobeTests {

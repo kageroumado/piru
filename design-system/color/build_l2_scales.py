@@ -36,7 +36,7 @@ from colorimetry import (
 HERE = Path(__file__).parent
 CATEGORY_SEEDS_SWIFT = HERE.parents[1] / "Piru" / "Domain" / "SubstanceCategory+OklchSeed.swift"
 
-# Every color in this file is Oklch (L, C, H), per the CLAUDE.md color
+# Every color in this file is Oklch (L, C, H), per the AGENTS.md color
 # convention: the numbers mean what a viewer sees, and Oklab dE between two
 # entries is a perceived distance. Gamut fitting and gate arithmetic happen in
 # Display P3, the panel gamut of every consuming device.

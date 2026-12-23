@@ -81,7 +81,7 @@ RULES: list[tuple[str, str, str, bool]] = [
         "voice: harm reduction",
         r"\bharm[- ]reduction\b",
         "The repo's voice rule: the phrase implies the reader is guilty of "
-        "something needing reducing. Banned in consumer copy (repo CLAUDE.md).",
+        "something needing reducing. Banned in consumer copy (repo AGENTS.md).",
         True,
     ),
     (
@@ -89,7 +89,7 @@ RULES: list[tuple[str, str, str, bool]] = [
         r"\b(?:rather than|and not|not)\s+an?\s+[a-z][a-z\- ]{0,24}"
         r"(?:blocker|inhibitor|agonist|antagonist|reuptake|substrate|releaser|"
         r"stimulant|depressant|cache|preference)\b",
-        "Say what it is, never what it isn't (repo CLAUDE.md). The positive "
+        "Say what it is, never what it isn't (repo AGENTS.md). The positive "
         "statement already excluded every alternative, so the negation costs a "
         "clause and returns nothing — and falsely signals the distinction is "
         "contested. It earns its place only when it corrects a specific wrong "

@@ -15,10 +15,14 @@ How it stays fast:
   recompiles what differs between them.
 - **One build at a time.** Three concurrent builds of this app each take about four times
   as long as one alone. A run waits for the lock, and says whose it is waiting for.
-- **Five test hosts at once.** The tests share one main thread per process, so the full Mac
-  suite is split over clones of the app, each with its own identifier and sandbox.
+- **Several test hosts at once.** The tests share one main thread per process, so the full Mac
+  suite is split over clones of the app, each with its own identifier and sandbox: one per two
+  cores, up to five.
 - **No compilation cache.** A Swift compile's cache key covers every source file in the
   module, and the app is one module, so any edit misses for all of it.
+
+Everything it writes goes under ~/Library/Caches/piru-xc. To keep build output on another disk,
+run `git config piru.buildRoot <folder>` once per clone, or set PIRU_BUILD_ROOT.
 
 The Mac app here has its own bundle identifier and always runs in the App Sandbox. The app
 clears files in its Documents and Library folders, and without a sandbox those are the
@@ -32,6 +36,7 @@ import contextlib
 import fcntl
 import json
 import os
+import platform
 import plistlib
 import re
 import shutil
@@ -42,15 +47,14 @@ import tempfile
 import time
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-SSD = Path("/Volumes/Ugreen/Build")
-ROOT = Path(
-    os.environ.get("PIRU_XC_ROOT")
-    or (SSD / "piru/xc" if SSD.is_dir() else Path.home() / "Library/Caches/piru-xc")
-)
-# On the internal disk: tests read their sources, and macOS asks a person before a sandboxed app
-# may read a removable volume, which hangs an unattended run.
-MIRROR = Path.home() / "Library/Caches/piru-xc/src"
+from local_paths import REPO, build_root
+
+CACHES = Path.home() / "Library/Caches/piru-xc"
+BUILD_ROOT = build_root()
+ROOT = BUILD_ROOT / "xc" if BUILD_ROOT else CACHES
+# Never under the build root, which may be an external disk: tests read their sources, and macOS
+# asks a person before a sandboxed app may read a removable volume, which hangs an unattended run.
+MIRROR = CACHES / "src"
 DERIVED_DATA = ROOT / "DerivedData"
 PACKAGES = ROOT / "SourcePackages"
 LOGS = ROOT / "logs"
@@ -74,8 +78,9 @@ MIRRORED = [
 DATABASE = "Piru/Data/piru-substances.sqlite"
 
 BUNDLE_ID = "glass.kagerou.piru.dev"
-HOST_COUNT = int(os.environ.get("PIRU_TEST_HOSTS", "5"))
-SIMULATOR = os.environ.get("SIM_NAME", "iPhone 18 Pro Max")
+HOST_COUNT = int(os.environ.get("PIRU_TEST_HOSTS") or max(1, min(5, (os.cpu_count() or 2) // 2)))
+SIMULATOR = os.environ.get("SIM_NAME")
+PREFERRED_SIMULATOR = "iPhone 18 Pro Max"
 
 STARTUP_TIMEOUT = int(os.environ.get("STARTUP_TIMEOUT", "60"))
 RUN_TIMEOUT = int(os.environ.get("RUN_TIMEOUT", "600"))
@@ -208,7 +213,14 @@ def sync() -> int:
 # MARK: Build
 
 
+def ios_version(runtime: str) -> list[int]:
+    """[27, 2] from com.apple.CoreSimulator.SimRuntime.iOS-27-2, which some devices suffix."""
+    found = re.search(r"\.iOS-(\d+(?:-\d+)*)", runtime)
+    return [int(part) for part in found.group(1).split("-")] if found else []
+
+
 def simulator_udid() -> str:
+    """SIM_NAME's simulator, else the preferred iPhone, else any iPhone on the newest iOS."""
     listed = json.loads(
         subprocess.run(
             ["xcrun", "simctl", "list", "devices", "available", "-j"],
@@ -216,15 +228,24 @@ def simulator_udid() -> str:
             capture_output=True,
         ).stdout
     )
-    for runtime in sorted(listed["devices"], reverse=True):
-        for device in listed["devices"][runtime]:
-            if device["name"] == SIMULATOR and ".iOS-" in runtime:
-                return device["udid"]
-    sys.exit(f"✗ No available simulator named {SIMULATOR}.")
+    phones = [
+        (device["name"] == PREFERRED_SIMULATOR, ios_version(runtime), device)
+        for runtime, devices in listed["devices"].items()
+        if ".iOS-" in runtime
+        for device in devices
+        if (device["name"] == SIMULATOR if SIMULATOR else device["name"].startswith("iPhone"))
+    ]
+    if not phones:
+        sys.exit(f"✗ No available simulator named {SIMULATOR or 'iPhone …'}.")
+    device = max(phones, key=lambda phone: phone[:2])[2]
+    say(f"simulator: {device['name']}")
+    return device["udid"]
 
 
 def destination(ios: bool) -> str:
-    return f"platform=iOS Simulator,id={simulator_udid()}" if ios else "platform=macOS,arch=arm64"
+    if ios:
+        return f"platform=iOS Simulator,id={simulator_udid()}"
+    return f"platform=macOS,arch={platform.machine()}"
 
 
 def in_checkout(text: str) -> str:

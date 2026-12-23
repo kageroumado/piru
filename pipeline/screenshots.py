@@ -73,7 +73,8 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+from local_paths import REPO, build_root
+
 BUNDLE_ID = "glass.kagerou.piru"
 SCHEME = "Piru"
 DEVICE_TYPE = "iPhone-18-Pro-Max"
@@ -91,10 +92,10 @@ LOCALES = {
     "tr": "tr_TR",
 }
 TOUR_SOURCE = REPO / "Piru/Utilities/ScreenshotTour.swift"
-# Builds go on the build SSD when it is mounted: the repo's shared folder,
-# whose numbered DerivedData slots let parallel builds stay warm. Without it
-# (the MacBook) xcodebuild keeps its default under ~/Library.
-BUILD_ROOT = Path("/Volumes/Ugreen/Build/piru")
+# With a build root set (see local_paths), builds use its numbered DerivedData
+# slots, which let parallel builds stay warm. Without one xcodebuild keeps its
+# default under ~/Library.
+BUILD_ROOT = build_root()
 MAC_WINDOW = "1280x820"
 # Device Hub's button for each `--pose`, and the display that pose lights:
 # `primary` is an iPhone Duo's outer screen, `primary-1` its inner one.
@@ -298,8 +299,8 @@ def busy_slots() -> set[Path]:
 
 
 def build_location() -> list[str]:
-    """xcodebuild arguments for the first free slot on the build SSD."""
-    if not BUILD_ROOT.parent.is_dir():
+    """xcodebuild arguments for the first free slot under the build root."""
+    if BUILD_ROOT is None:
         return []
     busy = busy_slots()
     number = 1
@@ -318,7 +319,7 @@ def build_location() -> list[str]:
 def derived_data_roots() -> list[Path]:
     """Every DerivedData whose last build came from THIS checkout (worktrees
     are checkouts of their own)."""
-    candidates = sorted(BUILD_ROOT.glob("DerivedData*")) + sorted(
+    candidates = (sorted(BUILD_ROOT.glob("DerivedData*")) if BUILD_ROOT else []) + sorted(
         Path.home().glob("Library/Developer/Xcode/DerivedData/Piru-*")
     )
     roots = []

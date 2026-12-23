@@ -27,7 +27,7 @@ from colorimetry import oklch
 HERE = Path(__file__).parent
 
 # Chrome tokens: neutral, no semantic meaning, so they live outside the L1
-# ladder. Values are Oklch (L, C, H) per the CLAUDE.md color convention.
+# ladder. Values are Oklch (L, C, H) per the AGENTS.md color convention.
 CHROME: dict[str, dict[str, tuple[float, float, float]]] = {
     "text/secondary": {
         # Clears 4.5:1 on the real card with headroom past rounding. Measure

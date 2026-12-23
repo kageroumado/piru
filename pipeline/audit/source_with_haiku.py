@@ -54,7 +54,7 @@ checked against. Rows Haiku answered `not_found` or `contradicted` are listed in
 the report: they may be wrong claims.
 
 Fetched pages and model answers are cached under ``$PIRU_SOURCING_CACHE``
-(default ``/Volumes/Ugreen/Scratch/piru-sourcing``), so a re-run pays for nothing
+(default ``~/Library/Caches/piru-sourcing``), so a re-run pays for nothing
 it has answered. The model runs as headless Claude Code (`claude -p`, the
 `claude-cli` backend), four processes at a time, with every tool and MCP server
 off; spend is the sum of each call's `total_cost_usd`, and the pass stops
@@ -121,7 +121,7 @@ CURATED = REPO / "data/curated"
 RULES = CURATED / "interaction-rules.json"
 SUBSTANCE_FILES = CURATED / "substances"
 POPULARITY = REPO / "data/sources/wikipedia-popularity.json"
-CACHE = Path(os.environ.get("PIRU_SOURCING_CACHE", "/Volumes/Ugreen/Scratch/piru-sourcing"))
+CACHE = Path(os.environ.get("PIRU_SOURCING_CACHE") or Path.home() / "Library/Caches/piru-sourcing")
 
 MODEL = "claude-haiku-5-5"
 SPEND_CAP = 25.0

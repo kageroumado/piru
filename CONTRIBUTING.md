@@ -6,7 +6,7 @@ decisions about what they put in their body**. That raises the bar past a normal
 here isn't a cosmetic defect, it's a safety defect. The most valuable contributions are the ones
 grounded in a **primary source** or verified on a **real device** — not what looks plausible.
 
-Read [CLAUDE.md](CLAUDE.md) for the architecture and house conventions before starting. It's written for
+Read [AGENTS.md](AGENTS.md) for the architecture and house conventions before starting. It's written for
 agents, but it's the fastest orientation for anyone.
 
 ## The rule that matters most: cite your sources
@@ -80,7 +80,7 @@ Piru ships **English, Simplified Chinese, Traditional Chinese, Spanish, Japanese
 Brazilian Portuguese, Russian and Turkish**. **Every user-facing string must be localized**. A hardcoded `String` ships English to every
 other language at runtime — for a safety warning, that's a real bug, not a nicety. Add the English `Text("…")`,
 then add the translations to `translate_catalog.py` and the tables in `localization/`, and run it; don't
-hand-edit `Localizable.xcstrings`. The full workflow is in [CLAUDE.md](CLAUDE.md).
+hand-edit `Localizable.xcstrings`. The full workflow is in [AGENTS.md](AGENTS.md).
 For Japanese terminology and format conventions, see [JA_STYLE.md](localization/JA_STYLE.md).
 
 ## Style

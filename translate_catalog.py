@@ -11869,7 +11869,7 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
     `apply_translations` appends new `insert_keys` at the end of the catalog.
     Xcode stores keys in an ICU-collated order Python can't reproduce, and
     `xcstringstool sync` stales or drops live strings outside the build graph
-    (see CLAUDE.md). An `xcodebuild -exportLocalizations` →
+    (see AGENTS.md). An `xcodebuild -exportLocalizations` →
     `-importLocalizations` round-trip rewrites every project `.xcstrings` in
     the order the IDE itself writes. It is idempotent and non-destructive (no
     keys dropped, stale marks and untranslated entries kept), so committing its

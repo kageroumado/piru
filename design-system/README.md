@@ -66,7 +66,7 @@ design-system/
 ├── wardrobe/                      Piru's accessories: models, colors, motion, and their export (README there)
 ├── icons/                         the app icon in other colors: recolor.py
 └── color/
-    ├── colorimetry.py             Oklab/WCAG math + self-tests (root CLAUDE.md points here)
+    ├── colorimetry.py             Oklab/WCAG math + self-tests (root AGENTS.md points here)
     ├── generate_colorsets.py      palette JSON → Assets.xcassets (emits display-p3 only)
     ├── build_l2_scales.py         generates the multi-step scales
     ├── build_generator_input.py   assembles generator input from L1 + scales

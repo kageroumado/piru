@@ -668,7 +668,7 @@ private struct SupplementsRowView: View {
 }
 
 /// One checklist row — value inputs only, so it invalidates independently of
-/// the card (CLAUDE.md decomposition rule: rows in a `ForEach` must not share
+/// the card (AGENTS.md decomposition rule: rows in a `ForEach` must not share
 /// the parent's boundary).
 private struct SlotRowView: View {
     let title: String

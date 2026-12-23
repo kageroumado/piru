@@ -31,7 +31,7 @@ for the default; `ColorContrastTests` gates each skin against the same floors.
 The default skin (`.piru`) reads the un-namespaced tokens the app shipped with.
 `AccentColor` stays hand-authored and untouched.
 
-Author in Oklch, never hex (root `CLAUDE.md`). A skin's `text` and `accent`
+Author in Oklch, never hex (root `AGENTS.md`). A skin's `text` and `accent`
 roles stay split: a colour that is a fine mark can still fail as small copy
 (the whole reason `semantic/*/text` exists). Measure with `colorimetry.py`.
 
@@ -605,7 +605,7 @@ edit, so the app still reads the old value — verified through an app restart, 
 
 `pipeline/screenshots.py` shoots every screen in every skin the picker offers,
 per language, into `Store/shots/<locale>/skins/<skin>/` — one command, no
-tapping ("Screenshots" in the repo's CLAUDE.md). For a single ad-hoc screen,
+tapping ("Screenshots" in the repo's AGENTS.md). For a single ad-hoc screen,
 DEBUG builds accept `-piruRoute <piru://url>` as a launch argument and land on
 that screen (after `SubstanceStore.ensureAllLoaded()`), because `simctl
 openurl` is stopped by the untappable "Open in Piru?" sheet. Combine with
