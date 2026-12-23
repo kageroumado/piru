@@ -754,7 +754,7 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
                 """INSERT OR REPLACE INTO pd_interaction_rules
                    (trait_a, min_grade_a, trait_b, min_grade_b, severity, mechanism,
                     is_persistent, rule_key, note, source_id, citation_id)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)""",
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     r["trait_a"],
                     int(r.get("min_grade_a", 1)),
@@ -766,6 +766,7 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
                     r["rule_key"],
                     r["note"],
                     _src_id(build, "piru-curated"),
+                    build.cite(r.get("citation_url")),
                 ),
             )
             pd_rule_n += 1

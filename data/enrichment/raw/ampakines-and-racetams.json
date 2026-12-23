@@ -39,7 +39,7 @@
         {
           "modality": "PET",
           "finding": "SV2A occupancy in human brain measured with [11C]UCB-J: brivaracetam ~80% occupancy at therapeutic doses (50-200 mg), confirming the SV2A target engagement at clinically used exposures.",
-          "reference": "pmid:31040209"
+          "reference": "pmid:36346513"
         }
       ]
     },
@@ -148,7 +148,7 @@
     "references_consulted": [
       "pmid:18341673",
       "pmid:18496489",
-      "pmid:31040209",
+      "pmid:36346513",
       "doi:10.1111/epi.13433",
       "NBK500036"
     ]

@@ -8,7 +8,8 @@
     "severity": "dangerous",
     "mechanism": "cardiovascular",
     "is_persistent": 1,
-    "note": "Severe, potentially fatal hypotension from synergistic cGMP vasodilation (FDA Contraindication)."
+    "note": "Severe, potentially fatal hypotension from synergistic cGMP vasodilation (FDA Contraindication).",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_anticoag_nsaid",
@@ -19,7 +20,8 @@
     "severity": "dangerous",
     "mechanism": "bleeding",
     "is_persistent": 1,
-    "note": "High risk of major gastrointestinal and systemic bleeding when combining anticoagulants with NSAIDs."
+    "note": "High risk of major gastrointestinal and systemic bleeding when combining anticoagulants with NSAIDs.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_anticoag_antiplatelet",
@@ -30,7 +32,8 @@
     "severity": "dangerous",
     "mechanism": "bleeding",
     "is_persistent": 1,
-    "note": "Substantially increased risk of major bleeding with combined anticoagulant and antiplatelet therapy."
+    "note": "Substantially increased risk of major bleeding with combined anticoagulant and antiplatelet therapy.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_ssri_nsaid",
@@ -41,7 +44,8 @@
     "severity": "caution",
     "mechanism": "bleeding",
     "is_persistent": 1,
-    "note": "Increased risk of upper gastrointestinal bleeding; SSRIs/SNRIs impair platelet aggregation."
+    "note": "Increased risk of upper gastrointestinal bleeding; SSRIs/SNRIs impair platelet aggregation.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_ssri_antiplatelet",
@@ -52,7 +56,8 @@
     "severity": "caution",
     "mechanism": "bleeding",
     "is_persistent": 1,
-    "note": "Modestly increased bleeding risk when combining SSRIs/SNRIs with antiplatelet agents."
+    "note": "Modestly increased bleeding risk when combining SSRIs/SNRIs with antiplatelet agents.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_qt_high_pair",
@@ -63,7 +68,8 @@
     "severity": "dangerous",
     "mechanism": "cardiovascular",
     "is_persistent": 1,
-    "note": "Additive QTc prolongation with high risk of Torsades de Pointes arrhythmia."
+    "note": "Additive QTc prolongation with high risk of Torsades de Pointes arrhythmia.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_qt_moderate_pair",
@@ -74,7 +80,8 @@
     "severity": "unsafe",
     "mechanism": "cardiovascular",
     "is_persistent": 1,
-    "note": "Additive QTc prolongation; avoid combining or monitor ECG and electrolytes."
+    "note": "Additive QTc prolongation; avoid combining or monitor ECG and electrolytes.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_lithium_renal",
@@ -85,7 +92,8 @@
     "severity": "dangerous",
     "mechanism": "renal",
     "is_persistent": 1,
-    "note": "Reduced renal clearance raises serum lithium into the toxic range (monitor levels closely or avoid)."
+    "note": "Reduced renal clearance raises serum lithium into the toxic range (monitor levels closely or avoid).",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_raas_hyperkalemia",
@@ -96,7 +104,8 @@
     "severity": "unsafe",
     "mechanism": "cardiovascular",
     "is_persistent": 1,
-    "note": "Risk of clinically significant hyperkalemia; monitor serum potassium and renal function."
+    "note": "Risk of clinically significant hyperkalemia; monitor serum potassium and renal function.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_dual_raas",
@@ -107,7 +116,8 @@
     "severity": "unsafe",
     "mechanism": "renal",
     "is_persistent": 1,
-    "note": "Dual RAAS blockade increases risks of hypotension, hyperkalemia, and acute kidney injury."
+    "note": "Dual RAAS blockade increases risks of hypotension, hyperkalemia, and acute kidney injury.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_bb_nondhp_ccb",
@@ -118,7 +128,8 @@
     "severity": "unsafe",
     "mechanism": "cardiovascular",
     "is_persistent": 1,
-    "note": "Additive AV-nodal suppression risks severe bradycardia, heart block, and hypotension."
+    "note": "Additive AV-nodal suppression risks severe bradycardia, heart block, and hypotension.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_maoi_triptan",
@@ -129,7 +140,8 @@
     "severity": "dangerous",
     "mechanism": "serotoninToxicity",
     "is_persistent": 1,
-    "note": "Risk of serotonin toxicity and elevated triptan exposure with MAO inhibitors."
+    "note": "Risk of serotonin toxicity and elevated triptan exposure with MAO inhibitors.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_maoi_serotonergic",
@@ -140,7 +152,8 @@
     "severity": "dangerous",
     "mechanism": "serotoninToxicity",
     "is_persistent": 1,
-    "note": "Life-threatening serotonin syndrome risk (FDA Contraindication)."
+    "note": "Life-threatening serotonin syndrome risk (FDA Contraindication).",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_sri_triptan",
@@ -151,7 +164,8 @@
     "severity": "caution",
     "mechanism": "serotoninToxicity",
     "is_persistent": 1,
-    "note": "Low-frequency serotonin syndrome warning; monitor for tremor, agitation, or autonomic symptoms."
+    "note": "Low-frequency serotonin syndrome warning; monitor for tremor, agitation, or autonomic symptoms.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_sri_ondansetron_tramadol",
@@ -162,7 +176,8 @@
     "severity": "caution",
     "mechanism": "serotoninToxicity",
     "is_persistent": 1,
-    "note": "Additive serotonergic activity increases serotonin syndrome risk."
+    "note": "Additive serotonergic activity increases serotonin syndrome risk.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_anticholinergic_stack",
@@ -173,7 +188,8 @@
     "severity": "unsafe",
     "mechanism": "sedation",
     "is_persistent": 0,
-    "note": "High cumulative anticholinergic burden (delirium, confusion, urinary retention, tachycardia)."
+    "note": "High cumulative anticholinergic burden (delirium, confusion, urinary retention, tachycardia).",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_seizure_stack",
@@ -184,7 +200,8 @@
     "severity": "unsafe",
     "mechanism": "seizure",
     "is_persistent": 1,
-    "note": "Additive lowering of seizure threshold; avoid combining high-risk agents."
+    "note": "Additive lowering of seizure threshold; avoid combining high-risk agents.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/"
   },
   {
     "rule_key": "pd_sgc_nitrate",
@@ -195,7 +212,8 @@
     "severity": "dangerous",
     "mechanism": "cardiovascular",
     "is_persistent": 1,
-    "note": "Severe, potentially fatal hypotension from synergistic soluble guanylate cyclase / cGMP vasodilation (FDA Contraindication for riociguat and vericiguat with nitrates or nitric oxide donors)."
+    "note": "Severe, potentially fatal hypotension from synergistic soluble guanylate cyclase / cGMP vasodilation (FDA Contraindication for riociguat and vericiguat with nitrates or nitric oxide donors).",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b57509a-3d5d-41d4-8fed-1471e26372a3"
   },
   {
     "rule_key": "pd_sgc_pde5",
@@ -206,7 +224,8 @@
     "severity": "dangerous",
     "mechanism": "cardiovascular",
     "is_persistent": 1,
-    "note": "Severe hypotension from additive cGMP accumulation (FDA Contraindication for riociguat with PDE5 inhibitors; avoid concomitant vericiguat + PDE5 inhibitors)."
+    "note": "Severe hypotension from additive cGMP accumulation (FDA Contraindication for riociguat with PDE5 inhibitors; avoid concomitant vericiguat + PDE5 inhibitors).",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b57509a-3d5d-41d4-8fed-1471e26372a3"
   },
   {
     "rule_key": "pd_cation_chelation",
@@ -217,6 +236,7 @@
     "severity": "caution",
     "mechanism": "absorption",
     "is_persistent": 0,
-    "note": "Polyvalent metal cations (zinc, calcium, magnesium, iron, aluminum) chelate fluoroquinolones, tetracyclines, and penicillamine in the gut and substantially reduce absorption; separate doses by at least 2 to 6 hours per the antibiotic label."
+    "note": "Polyvalent metal cations (zinc, calcium, magnesium, iron, aluminum) chelate fluoroquinolones, tetracyclines, and penicillamine in the gut and substantially reduce absorption; separate doses by at least 2 to 6 hours per the antibiotic label.",
+    "citation_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2491e6a9-3415-43b9-b31b-67331f52806a"
   }
 ]

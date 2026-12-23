@@ -3131,7 +3131,7 @@
         {
           "modality": "PET",
           "finding": "D2 occupancy 12-44% at 150-750 mg; 5-HT2A occupancy >80% at 300+ mg.",
-          "reference": "pmid:10618008"
+          "reference": "pmid:10839333"
         }
       ]
     },
@@ -3220,7 +3220,7 @@
     "data_gaps_remaining": [],
     "references_consulted": [
       "pmid:15694239",
-      "pmid:10618008"
+      "pmid:10839333"
     ]
   },
   {

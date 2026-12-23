@@ -80,7 +80,7 @@
         {
           "modality": "PET [11C]raclopride",
           "finding": "0.3 mg/kg oral d-amphetamine reduces striatal [11C]raclopride binding by ~5–15%, corresponding to ~50–150% increase in extracellular DA; magnitude correlates with novelty-seeking scores and subjective 'wanting'",
-          "reference": "doi:10.1038/sj.npp.1300632"
+          "reference": "pmid:12464459"
         }
       ]
     },
@@ -159,7 +159,7 @@
       "pmid:11071707",
       "pmid:28910145",
       "pmid:11459929",
-      "doi:10.1038/sj.npp.1300632"
+      "pmid:12464459"
     ]
   },
   {
@@ -221,7 +221,7 @@
         {
           "modality": "PET [11C]raclopride",
           "finding": "Striatal DA release proportional to plasma d-amphetamine 1–3 h post-dose; healthy adults show ~10% raclopride displacement at 0.3 mg/kg",
-          "reference": "doi:10.1038/sj.npp.1300632"
+          "reference": "pmid:12464459"
         }
       ]
     },
@@ -288,7 +288,7 @@
     "references_consulted": [
       "pmid:11071707",
       "pmid:28910145",
-      "doi:10.1038/sj.npp.1300632"
+      "pmid:12464459"
     ]
   },
   {

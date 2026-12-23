@@ -25853,14 +25853,13 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [
-      "Participation of Colon and Rectal Fellows in Robotic Rectal Cancer Surgery: Effect on Surgical Outcomes"
-    ],
+    "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action"
+      "mechanism_of_action",
+      "references"
     ]
   },
   {
@@ -30455,10 +30454,10 @@
     "mechanism_summary": "Phosphocreatine Energy Buffer; ATP Regeneration Substrate",
     "effects": [],
     "references": [
-      "PMID 28615996",
+      "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine.",
       "Wikipedia: Creatine (revision 1382626796)",
       "Kreider RB, Kalman DS, Antonio J, et al. International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. J Int Soc Sports Nutr 2017;14:18; pmid:28615996",
-      "10.1186/s12970-017-0173-z"
+      "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine"
     ],
     "data_gaps": []
   },
@@ -62094,12 +62093,12 @@
     "mechanism_summary": "Volatile Halogenated Ether Analgesic & General Anesthetic; GABA-A / Glycine Positive Allosteric Modulator",
     "effects": [],
     "references": [
-      "PMID 30410414",
+      "The role of inhaled methoxyflurane in acute pain management.",
       "Porter KM, Dayan AD, Dickerson S, Middleton PM. The role of inhaled methoxyflurane in acute pain management. Open Access Emerg Med 2018;10:149-164; pmid:30410414",
-      "10.2147/oaem.s181222",
+      "The role of inhaled methoxyflurane in acute pain management",
       "Dayan AD. Analgesic use of inhaled methoxyflurane: evaluation of its potential nephrotoxicity. Hum Exp Toxicol 2016;35(1):91-100; pmid:25926525",
-      "10.1177/0960327115578743",
-      "PMID 25926525"
+      "Analgesic use of inhaled methoxyflurane",
+      "Analgesic use of inhaled methoxyflurane: Evaluation of its potential nephrotoxicity."
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -81503,9 +81502,9 @@
     "mechanism_summary": "Botanical Extract (Crocin, Safranal, Crocetin); Monoaminergic & Antioxidant Modulator",
     "effects": [],
     "references": [
-      "PMID 31135916",
+      "Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis.",
       "Marx W, Lane M, Rocks T, et al. Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis. Nutr Rev 2019;77(8):557-571; pmid:31135916",
-      "10.1093/nutrit/nuz023"
+      "Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis"
     ],
     "data_gaps": [
       "half_life_minutes"

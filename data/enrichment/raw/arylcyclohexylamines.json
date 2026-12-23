@@ -180,7 +180,7 @@
           "bioavailability_pct": 45,
           "tmax_min": 22,
           "half_life_min": 120,
-          "reference": "doi:10.1213/00000539-199311000-00007"
+          "reference": "doi:10.1002/bdd.336"
         },
         {
           "route": "oral",
@@ -196,7 +196,7 @@
         {
           "route": "rectal",
           "bioavailability_pct": 25,
-          "reference": "doi:10.1213/00000539-199311000-00007"
+          "reference": "doi:10.1002/bdd.336"
         }
       ],
       "concentration_effect": [

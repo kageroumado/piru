@@ -4754,6 +4754,12 @@
   "title": "Safety and performance benefits of arginine supplements for military personnel: a systematic review",
   "year": 2016
  },
+ "doi:10.1093/nutrit/nuz023": {
+  "journal": "Nutrition Reviews",
+  "subjects": [],
+  "title": "Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis",
+  "year": 2019
+ },
  "doi:10.1093/qjmed/hcg143": {
   "journal": "QJM: An International Journal of Medicine",
   "subjects": [],
@@ -6411,6 +6417,12 @@
   "title": "Pharmacological characterization of 4-F-3-Me-\u03b1-PVP: A novel synthetic cathinone with psychostimulant effects and abuse liability in rodents",
   "year": 2026
  },
+ "doi:10.1177/0960327115578743": {
+  "journal": "Human &amp; Experimental Toxicology",
+  "subjects": [],
+  "title": "Analgesic use of inhaled methoxyflurane",
+  "year": 2015
+ },
  "doi:10.1177/1039856216658831": {
   "journal": "Australasian Psychiatry",
   "subjects": [],
@@ -6501,6 +6513,18 @@
   "subjects": [],
   "title": "Treatment with the arginase inhibitor Nw-hydroxy-nor-L-arginine restores endothelial function in rat adjuvant-induced arthritis",
   "year": 2012
+ },
+ "doi:10.1186/s12877-018-0929-6": {
+  "journal": "BMC Geriatrics",
+  "subjects": [],
+  "title": "An anticholinergic burden score for German prescribers: score development",
+  "year": 2018
+ },
+ "doi:10.1186/s12970-017-0173-z": {
+  "journal": "Journal of the International Society of Sports Nutrition",
+  "subjects": [],
+  "title": "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine",
+  "year": 2017
  },
  "doi:10.1186/s12970-018-0245-8": {
   "journal": "Journal of the International Society of Sports Nutrition",
@@ -6889,6 +6913,12 @@
   "subjects": [],
   "title": "Dexmethylphenidate hydrochloride in the treatment of attention deficit hyperactivity disorder",
   "year": "2006"
+ },
+ "doi:10.2147/oaem.s181222": {
+  "journal": "Open Access Emergency Medicine",
+  "subjects": [],
+  "title": "The role of inhaled methoxyflurane in acute pain management",
+  "year": 2018
  },
  "doi:10.2147/sar.s36761": {
   "journal": "Substance abuse and rehabilitation",
@@ -7921,6 +7951,12 @@
   "title": "Ethylphenidate formation in human subjects after the administration of a single dose of methylphenidate and ethanol.",
   "year": "2000"
  },
+ "pmid:10839333": {
+  "journal": "Archives of general psychiatry",
+  "subjects": [],
+  "title": "A positron emission tomography study of quetiapine in schizophrenia: a preliminary finding of an antipsychotic effect with only transiently high dopamine D2 receptor occupancy.",
+  "year": "2000"
+ },
  "pmid:10883420": {
   "journal": "Journal of clinical pharmacology",
   "subjects": [],
@@ -8443,6 +8479,12 @@
   "journal": "Clinical pharmacokinetics",
   "subjects": [],
   "title": "Clinical pharmacokinetics of sertraline.",
+  "year": "2002"
+ },
+ "pmid:12464459": {
+  "journal": "Neuropsychopharmacology : official publication of the American College of Neuropsychopharmacology",
+  "subjects": [],
+  "title": "Amphetamine-induced increases in extracellular dopamine, drug wanting, and novelty seeking: a PET/[11C]raclopride study in healthy men.",
   "year": "2002"
  },
  "pmid:12485948": {
@@ -9436,6 +9478,12 @@
   "subjects": [],
   "title": "The effects of fluoxetine on the subjective and physiological effects of 3,4-methylenedioxymethamphetamine (MDMA) in humans.",
   "year": "2007"
+ },
+ "pmid:17051583": {
+  "journal": "Cytometry. Part A : the journal of the International Society for Analytical Cytology",
+  "subjects": [],
+  "title": "Proapoptotic effects of NARC 1 (= PCSK9), the gene encoding a novel serine proteinase.",
+  "year": "2006"
  },
  "pmid:17065669": {
   "journal": "Diabetes care",
@@ -11435,6 +11483,12 @@
   "title": "Effects of bioisosteric fluorine in synthetic cannabinoid designer drugs JWH-018, AM-2201, UR-144, XLR-11, PB-22, 5F-PB-22, APICA, and STS-135.",
   "year": "2015"
  },
+ "pmid:25926525": {
+  "journal": "Human & experimental toxicology",
+  "subjects": [],
+  "title": "Analgesic use of inhaled methoxyflurane: Evaluation of its potential nephrotoxicity.",
+  "year": "2016"
+ },
  "pmid:25943458": {
   "journal": "Drugs in R&D",
   "subjects": [],
@@ -12089,6 +12143,12 @@
   "title": "[Pharmacokinetics of fenazepam and its metabolite 3-oxyfenazepam in animals of different species and in man].",
   "year": "1985"
  },
+ "pmid:28615996": {
+  "journal": "Journal of the International Society of Sports Nutrition",
+  "subjects": [],
+  "title": "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine.",
+  "year": "2017"
+ },
  "pmid:28655495": {
   "journal": "European neuropsychopharmacology : the journal of the European College of Neuropsychopharmacology",
   "subjects": [],
@@ -12473,6 +12533,12 @@
   "title": "The C-terminal region of tumor necrosis factor like weak inducer of apoptosis is required for interaction with advanced glycation end products.",
   "year": "2019"
  },
+ "pmid:30410414": {
+  "journal": "Open access emergency medicine : OAEM",
+  "subjects": [],
+  "title": "The role of inhaled methoxyflurane in acute pain management.",
+  "year": "2018"
+ },
  "pmid:30429818": {
   "journal": "Frontiers in psychology",
   "subjects": [],
@@ -12627,6 +12693,12 @@
   "journal": "Trends in pharmacological sciences",
   "subjects": [],
   "title": "Adding Nanotechnology to the Metastasis Treatment Arsenal.",
+  "year": "2019"
+ },
+ "pmid:31135916": {
+  "journal": "Nutrition reviews",
+  "subjects": [],
+  "title": "Effect of saffron supplementation on symptoms of depression and anxiety: a systematic review and meta-analysis.",
   "year": "2019"
  },
  "pmid:31152702": {
@@ -13473,6 +13545,18 @@
   "journal": "MMWR. Recommendations and reports : Morbidity and mortality weekly report. Recommendations and reports",
   "subjects": [],
   "title": "CDC Clinical Practice Guideline for Prescribing Opioids for Pain - United States, 2022.",
+  "year": "2022"
+ },
+ "pmid:36346513": {
+  "journal": "EJNMMI research",
+  "subjects": [],
+  "title": "Drug characteristics derived from kinetic modeling: combined (11)C-UCB-J human PET imaging with levetiracetam and brivaracetam occupancy of SV2A.",
+  "year": "2022"
+ },
+ "pmid:36354040": {
+  "journal": "Lancet (London, England)",
+  "subjects": [],
+  "title": "LY3437943, a novel triple GIP, GLP-1, and glucagon receptor agonist in people with type 2 diabetes: a phase 1b, multicentre, double-blind, placebo-controlled, randomised, multiple-ascending dose trial.",
   "year": "2022"
  },
  "pmid:36407948": {
@@ -14769,6 +14853,12 @@
   "journal": "Life sciences",
   "subjects": [],
   "title": "The opioid receptor binding of dezocine, morphine, fentanyl, butorphanol and nalbuphine.",
+  "year": "1993"
+ },
+ "pmid:8098277": {
+  "journal": "Clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Cognitive effects of beta-adrenergic antagonists after single doses: pharmacokinetics and pharmacodynamics of propranolol, atenolol, lorazepam, and placebo.",
   "year": "1993"
  },
  "pmid:8104133": {

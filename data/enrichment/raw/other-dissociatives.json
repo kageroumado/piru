@@ -1536,7 +1536,7 @@
           "species": "rat",
           "tissue_or_cell": "rat PAG",
           "radioligand_or_probe": "Microdialysis of enkephalin / antinociception blockade by naloxone",
-          "reference": "doi:10.1097/00000542-200304000-00033"
+          "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1821130/"
         }
       ],
       "functional": [],
@@ -1594,7 +1594,7 @@
         "mechanism": "Compound disruption of one-carbon metabolism",
         "ki_um": null,
         "clinical_effect": "Increased risk of bone marrow suppression and neurotoxicity.",
-        "reference": "doi:10.1097/00000542-200304000-00033"
+        "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1821130/"
       }
     ],
     "pharmacogenetics": {
@@ -1619,14 +1619,14 @@
         "ki_or_ic50_nm": null,
         "concern_level": "low",
         "clinical_consequence": "Contributes to anaesthetic effect.",
-        "reference": "doi:10.1097/00000542-200304000-00033"
+        "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1821130/"
       },
       {
         "target": "HCN1 (hyperpolarisation-activated cyclic nucleotide channel)",
         "ki_or_ic50_nm": null,
         "concern_level": "low",
         "clinical_consequence": "Modest inhibition may contribute to anaesthetic and analgesic effects.",
-        "reference": "doi:10.1097/00000542-200304000-00033"
+        "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1821130/"
       }
     ],
     "demographic_differences": {
@@ -1650,11 +1650,10 @@
     ],
     "references_consulted": [
       "doi:10.1038/nm0498-460",
-      "doi:10.1097/00000542-200304000-00033",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC1821130/",
       "pmid:34786239",
       "pmid:36499072",
-      "https://www.bjaed.org/article/S2058-5349(17)30084-7/fulltext",
-      "https://pmc.ncbi.nlm.nih.gov/articles/PMC1821130/"
+      "https://www.bjaed.org/article/S2058-5349(17)30084-7/fulltext"
     ]
   },
   {
