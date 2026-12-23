@@ -127,6 +127,9 @@ struct PushRouteView: View {
             DataStorageView()
                 .ownRecordsOnly()
 
+        case .wardrobe:
+            WardrobeView()
+
         case let .drugClass(slug):
             DrugClassDetailView(slug: slug)
 

@@ -492,6 +492,7 @@ nonisolated enum DeepLink {
              .libraryUnits,
              .libraryColors,
              .dataStorage,
+             .wardrobe,
              .drugClass,
              .drugClassGroup,
              .insightGroup,

@@ -212,6 +212,7 @@ pipeline/            # Python data pipeline that builds the bundled substance SQ
 | `Navigation/TabLayoutStore.swift` | The user's tab bar (Settings ▸ Tabs): order, hidden stock tabs, pinned screens, Search on/off. Cap 4 + Search, at least one tab besides Search; backed up |
 | `Navigation/DeepLink.swift` | `piru://` URL ↔ `NavigatorSnapshot` codec |
 | `Navigation/SheetRouteView.swift` | Dispatches a `SheetRoute` to its underlying view |
+| `Views/Wardrobe/MascotRenderer.swift` | Draws Piru and the pieces with Metal, live (`MascotView`) or as a still (`MascotPicture`) |
 | `Theme.swift` | Accent color + secondary label styling |
 
 ## Data Layer
@@ -276,6 +277,19 @@ struct DoseEntryTests {
 - Interaction rules are class-based (e.g., "stimulant + MAOI"), not per-substance
 - Notifications use `threadIdentifier` for session-based grouping (6-hour windows)
 - `nonisolated(unsafe)` in LiveActivityManager is intentional (Apple's Activity API not Sendable)
+
+## Piru's wardrobe
+
+Piru, the capsule, wears accessories: Tools ▸ Piru's Wardrobe (`Piru/Views/Wardrobe/`). The models, their colors and their motion are data, made in `design-system/wardrobe/` and exported into `Piru/Resources/Wardrobe/`; never edit the exported files. How to add a piece: `design-system/wardrobe/README.md`. `WardrobeTests` holds the rules a test can hold.
+
+- **Nothing Piru wears is stiff.** Every piece says how it moves in each mood (calm, glad, sleepy, resting) and what it does when Piru reacts. Ask what the real thing would do: a cat's ears prick when glad and lie flat when sleepy, a tail wags from its root and the bend travels to its tip, a long hat flops after the hop, wings beat faster, a party hat throws confetti. A piece that only sits there is unfinished.
+- **Moods melt into each other** and a reaction starts and ends at rest. Motion is written once, as `move(…)` lines beside the piece, and `MascotMotion.swift` runs the same arithmetic as `core.js`: a new wave or reaction goes in both.
+- **Soft things are one mesh that bends** (`sweepGeo` on a `rig`), not simple shapes stacked together. If you can tell which cone and ball a piece is made of, smooth it.
+- **Nothing pokes through anything, at rest or moving.** `Fit` tests every pair in six moments of the animation and the export writes down which cannot be worn together. `export.mjs --check` runs each piece through every mood and a whole reaction and names each part that clips into itself, its neighbor or the pill; it prints none before a piece ships.
+- **Wings meet in something**: a heart, a stone, a flower. Seen from behind, two halves never just touch the pill.
+- **Every piece comes in at least three colors**, and reads on a white card, where it gets the sticker outline.
+- **Piru is never hurt, sick or sad**, whatever they wear and whatever was logged: no eyepatch, plaster or broken heart. The nurse cap's cross is pink; a red cross on white is a protected emblem.
+- **Reduce Motion holds Piru still.** The renderer runs at 30 frames a second and stops with its view.
 
 ## Performance anti-patterns
 

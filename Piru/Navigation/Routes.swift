@@ -215,6 +215,8 @@ nonisolated enum PushRoute: Hashable, Codable {
     /// Devices & Backup (`DataStorageView`): export, import, encrypted backups,
     /// and recovery snapshots. Pushed from the Tools hub.
     case dataStorage
+    /// What Piru wears (`WardrobeView`). Pushed from the Tools hub.
+    case wardrobe
     /// One pharmacological class's write-up, by `class_contexts.slug`. Reached
     /// from Tools ▸ Education ▸ Drug Classes and from a substance's own class
     /// row.
@@ -265,7 +267,7 @@ extension PushRoute {
         case .session, .entry, .medDetail, .inventoryItem:
             true
         case .comedownGuide, .timeline, .substance, .libraryCategory, .libraryTag, .libraryFavorites,
-             .libraryCustom, .libraryUnits, .libraryColors, .tool, .dataStorage, .drugClass, .drugClassGroup,
+             .libraryCustom, .libraryUnits, .libraryColors, .tool, .dataStorage, .wardrobe, .drugClass, .drugClassGroup,
              .insight, .insightGroup, .myMeds, .substanceData:
             false
         }
@@ -280,7 +282,7 @@ extension PushRoute {
              .libraryColors:
             true
         case .session, .entry, .comedownGuide, .timeline, .substance, .libraryCategory, .libraryTag,
-             .libraryFavorites, .tool, .drugClass, .drugClassGroup, .insight, .insightGroup, .substanceData:
+             .libraryFavorites, .tool, .wardrobe, .drugClass, .drugClassGroup, .insight, .insightGroup, .substanceData:
             false
         }
     }

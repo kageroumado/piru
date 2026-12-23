@@ -277,6 +277,17 @@
                 stage.setShared(SessionGraphDefaults.everyoneKey, true)
                 stage.push(.session(id: id), in: .journal)
             },
+            Screen(name: "wardrobe") { stage in
+                WardrobeShelf.staged = nil
+                OutfitStore.shared.outfit = .first
+                stage.push(.wardrobe, in: .tools)
+            },
+            // One shelf open, with the colors and styles of a worn piece.
+            Screen(name: "wardrobe-colors") { stage in
+                WardrobeShelf.staged = .head
+                OutfitStore.shared.outfit = Outfit(pieces: ["cap", "shades", "stethoscope", "cattail"], choices: ["cap": .init(color: "Lilac")])
+                stage.push(.wardrobe, in: .tools)
+            },
         ]
 
         /// Every chart surface, in each state a reviewer must see: each range,

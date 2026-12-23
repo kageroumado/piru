@@ -429,6 +429,7 @@ struct RoutesCodableTests {
         .libraryFavorites,
         .libraryColors,
         .dataStorage,
+        .wardrobe,
     ])
     func `Each PushRoute case round-trips`(route: PushRoute) throws {
         #expect(try roundTrip(route) == route)
