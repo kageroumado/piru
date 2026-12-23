@@ -1640,8 +1640,6 @@
       "half_life_low_minutes": 900.0,
       "half_life_high_minutes": 900.0,
       "half_life_label": "The observed terminal elimination half-life is approximately 15 hours.",
-      "protein_binding_pct": 25.0,
-      "protein_binding_label": "25%",
       "half_life_corroborated": true
     },
     {
@@ -1908,9 +1906,7 @@
       "half_life_minutes": 1410.0,
       "half_life_low_minutes": 960.0,
       "half_life_high_minutes": 1860.0,
-      "half_life_label": "16 to 31 hours",
-      "protein_binding_pct": 96.3,
-      "protein_binding_label": "Approximately 96.3%"
+      "half_life_label": "16 to 31 hours"
     },
     {
       "substance": "Phentolamine",
@@ -1929,8 +1925,6 @@
       "half_life_low_minutes": 126.0,
       "half_life_high_minutes": 204.0,
       "half_life_label": "2.1 to 3.4 hours",
-      "protein_binding_pct": 95.0,
-      "protein_binding_label": "95% binding-plasma proteins",
       "half_life_corroborated": true
     },
     {
@@ -2249,9 +2243,7 @@
       "half_life_minutes": 55.0,
       "half_life_low_minutes": 10.0,
       "half_life_high_minutes": 100.0,
-      "half_life_label": "10-100 minutes",
-      "protein_binding_pct": 40.0,
-      "protein_binding_label": "40% of testosterone in plasma is bound to sex hormone-binding globulin and 2% remains unbound and the rest is bound to albumin and other proteins."
+      "half_life_label": "10-100 minutes"
     },
     {
       "substance": "Tetracosactide",

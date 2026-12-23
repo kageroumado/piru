@@ -199,13 +199,24 @@ class EuropePMC:
         results = (payload.get("resultList") or {}).get("result") or []
         return [_record_from(row) for row in results if isinstance(row, dict)]
 
-    def by_id(self, *, pmid: str | int | None = None, doi: str | None = None) -> Record | None:
+    def by_id(
+        self,
+        *,
+        pmid: str | int | None = None,
+        doi: str | None = None,
+        pmcid: str | None = None,
+    ) -> Record | None:
         """Exact lookup. DOI is quoted because Europe PMC's grammar treats the
         slash and colon in a DOI as syntax otherwise."""
         if pmid:
             query = f"EXT_ID:{pmid} AND SRC:MED"
         elif doi:
             query = f'DOI:"{doi}"'
+        elif pmcid:
+            normalized = pmcid.upper()
+            if not normalized.startswith("PMC"):
+                normalized = f"PMC{normalized}"
+            query = f"PMCID:{normalized}"
         else:
             return None
         hits = self.search(query, page_size=1)

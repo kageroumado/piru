@@ -161,6 +161,16 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0283bc9d-6998-493a-824a-d4c85f704111": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=029833fa-ec5c-6a39-e063-6294a90aa063": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02a4af27-c83c-4166-950c-7a1cb12d198d": {
     "verdict": "ok",
     "status": 200,
@@ -196,7 +206,17 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03dea010-4bae-43ab-893e-9bbddb58062d": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=040a97e5-efd1-4a2f-b737-2f13e5366d70": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=043c4742-081d-4bc4-bf27-dad92bb2dfbc": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -210,11 +230,6 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=05feb0a1-8a0c-4d8a-9b86-5e700ea6fd64": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=061b15d5-53d1-46ed-94c1-223fa736e74a": {
     "verdict": "ok",
@@ -242,6 +257,11 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=077a92f6-9f1b-479a-87c7-c92b5db6aa9c": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=07c619c6-4a0c-445e-94fa-664a54f68a39": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -331,6 +351,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0dc024ce-efc8-4690-7cb5-639c728fccac": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0dddbe44-b4f4-431f-9011-8a54abbd4cbf": {
     "verdict": "ok",
     "status": 200,
@@ -361,6 +386,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0f9051de-5c4d-4c0f-8c19-e15214498cca": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fe9ff20-d402-41f3-bc1e-7002ea7007db": {
     "verdict": "ok",
     "status": 200,
@@ -370,6 +400,11 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1058e17c-9261-459c-a3e6-fae38d196c14": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1079db3f-d8ad-4c25-aa91-8ac8054ee4f2": {
     "verdict": "ok",
@@ -407,6 +442,16 @@
     "checked": "2026-10-31"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=13e15ee0-d679-4fa9-9430-e2e2170474da": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=147e033d-d997-4ef6-8bb5-a9ba372590b2": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=14eaa94a-cc8a-4e1e-8cfb-5c976c96c606": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -451,6 +496,16 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18fe5e13-5583-45ee-ab6e-32e9af426bd8": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19902965-d2d6-433f-982d-0095014df4e8": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19a69a72-ac5d-45d5-a94d-a5aaecbe4730": {
     "verdict": "ok",
     "status": 200,
@@ -486,6 +541,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1ab8945b-bea5-9827-e063-6294a90af334": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b0458ea-e718-4d48-ae55-ad9b4d863810": {
     "verdict": "ok",
     "status": 200,
@@ -501,10 +561,25 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b76e752-158a-44f4-9abf-28dd6ff66765": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b9117d5-0dd9-4577-a1fd-bb0aaf7e68ec": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1bec1223-5239-4eb6-a9e8-62444106d2c0": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1c90b649-5536-417c-82cb-89663137f14f": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d04e17d-7399-430a-a8bb-fa1912b155e9": {
     "verdict": "ok",
@@ -517,6 +592,11 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1d517b0b-6f97-0c95-e063-6294a90a3100": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1daf714b-704c-4bcc-b6e0-6f0eb2bfe66b": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -536,7 +616,17 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f66fba7-4026-4504-918d-4c88f2835cc0": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2008a8f7-9806-438a-affe-89da389c271e": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=202b1a2a-11dc-4c3d-aa53-27512a98a042": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -557,6 +647,11 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=222e661d-e956-441a-a02b-b70e0f05c328": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=23b6d4a3-b273-4e10-9da9-1376933fdbdf": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -621,6 +716,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26de1ce9-06a9-486f-b27d-2ac635f018d1": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27e7f20f-78a4-f1a9-e063-6394a90ae465": {
     "verdict": "ok",
     "status": 200,
@@ -637,6 +737,11 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=28f8c26c-a1e1-4485-a45f-05c82f7a34b5": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=291f6ee2-f5d2-ae6c-e063-6294a90a5951": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -662,6 +767,11 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ab38a8a-3708-4b97-9f7f-8e554a15348d": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2abb091b-a53e-46b0-9b84-e5ee8f2bdd8e": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -711,12 +821,32 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2e050d5e-3175-2c6d-e054-00144ff88e88": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2e5365ff-cb2a-4b16-b2c7-e35c6bf2de13": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2e8ef36b-71fa-4492-a16f-577d5f7d111d": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ee1eef5-8ec7-46c1-b4fa-13184915448f": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f47aa0e-0235-4220-85dd-dfcb8ad0d009": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f522701-397a-11de-8a39-0800200c9a66": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -726,10 +856,20 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=30175930-f5fa-403d-a3ac-3bdbbe723641": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=309de576-c318-404a-bc15-660c2b1876fb": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3254432e-87a4-4af0-afd1-d9e6f1b0efd4": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=32a409a0-fea6-411a-8218-c1c7df46d664": {
     "verdict": "ok",
@@ -741,15 +881,30 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=33cd9834-76df-4f26-3fa2-aab6b9eee8f2": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=33f60b40-3fca-11de-8f56-0002a5d5c51b": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=33fd6418-fbdc-42ca-a50d-ce2a476a5418": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3423487c-80e3-6bff-e054-00144ff88e88": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=342832b5-1a32-4bea-bc49-ab0fd152154e": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=348e810c-e572-f3d2-e063-6394a90a0855": {
     "verdict": "ok",
@@ -772,6 +927,16 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=360de855-b8be-409f-9ca6-d0a0368af174": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=373ba08b-33ad-49fc-28a7-928e89a65314": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=377b3021-13d7-96d5-e063-6394a90a8ca3": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -837,6 +1002,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b952a55-6ef7-45c8-be21-16eefe37ec2e": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3bd4006a-8bad-4909-ac6d-b6d84390155c": {
     "verdict": "ok",
     "status": 200,
@@ -856,6 +1026,11 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3d523d8a-a5b8-44eb-8575-e36f186602a3": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3d783378-b02d-4f19-99dd-0fc91a042224": {
     "verdict": "ok",
@@ -917,11 +1092,6 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4280e008-bbaf-4cc7-b588-3b4303016067": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-12-23"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=42bdd912-2393-44c4-b7e0-47672ca28991": {
     "verdict": "ok",
     "status": 200,
@@ -931,6 +1101,16 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43ba3de1-ab2e-06f6-e054-00144ff8d46c": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43cf2754-3ec7-75f7-e063-6394a90adfeb": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43e2c8d1-3704-4323-bcaf-f582572b81f7": {
     "verdict": "ok",
@@ -942,7 +1122,17 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=44b34e58-114b-4774-9fab-4b188dfe0228": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=455892c3-d144-4ba8-9ab4-79cabff9876d": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=457a026c-ebce-4701-9deb-2d7652759a99": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -951,6 +1141,11 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=47f64fcd-cbf7-457a-9548-661fb10ff7e0": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=490b4c5f-448b-4563-928b-837117b59b9f": {
     "verdict": "ok",
@@ -963,6 +1158,21 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=49f82130-6f8a-412c-b625-e75906e74675": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b1a6f05-ae3e-4f29-bc2d-8e9f51e5fe3e": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b4674d8-4d1e-4728-8465-d42ada33fa5c": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5cffb0-74e0-44e4-8e18-f5d56e9db450": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1017,6 +1227,11 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4dbcb8f9-1987-4b66-bd2f-d251fda0be10": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e7bceb6-dcb5-c5e0-e063-6294a90a101e": {
     "verdict": "ok",
     "status": 200,
@@ -1041,6 +1256,11 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=508a418e-985f-4208-9324-2230655bb5c2": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50e11732-7387-452d-b3e6-db3a431d5c4a": {
     "verdict": "ok",
@@ -1087,6 +1307,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5429f134-839f-4ffc-9944-55f51238def8": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=544483e6-6f9d-4371-9e93-313e54e0ea05": {
     "verdict": "ok",
     "status": 200,
@@ -1118,6 +1343,11 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=57a0c163-a5e8-4c6e-a4ea-114cb2668407": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=57f04b9b-06cd-8044-e063-6394a90ae733": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1172,6 +1402,16 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5d58e6c7-db5b-8aa7-e063-6294a90ae3a2": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5dde1889-a217-4493-9a71-9fd39ed04630": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5de437bd-f091-92f5-e063-6294a90aabf2": {
     "verdict": "ok",
     "status": 200,
@@ -1193,6 +1433,11 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5eedadbd-9be9-b920-e063-6394a90afa68": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5eff5b4c-c363-45b5-9eef-b724233a51e2": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1247,12 +1492,22 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=629a6001-7083-04cf-e063-6394a90ad88a": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=62bd55be-3b18-6c15-e063-6394a90a0cd6": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=62c5c567-283c-df39-e063-6394a90a6aa3": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=62ec326a-0462-9e1b-e063-6294a90abcfb": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1282,6 +1537,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=64d82b8b-d749-4bfe-ba3e-25836d54e115": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65d254c0-67ad-42c4-b972-ad463b755b2d": {
     "verdict": "ok",
     "status": 200,
@@ -1297,6 +1557,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=67578b56-7540-487e-1fba-481255620e78": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6922f32f-8bed-4c09-8103-27987bcbd104": {
     "verdict": "ok",
     "status": 200,
@@ -1307,12 +1572,37 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=69ca7cae-fdf3-413a-900b-95cf6e9e7b63": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6a335659-03b0-4a2d-9cd4-7dcf7da96fe6": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6a498c49-042f-481f-bc5c-a2fc00dc5668": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6ab5e113-82ef-493d-a4e3-a2756608fa60": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6accf33f-9841-4327-8923-93c42020ef12": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d55baa9-2b62-469c-93ae-3909ab249332": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6df09f15-b102-431c-adde-d7aeef6f5d84": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1328,6 +1618,11 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=704e4378-ca83-445c-8b45-3cfa51c1ecad": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=70714491-1368-4824-98af-03fda52139a9": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1352,7 +1647,22 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=71ba78cb-7e46-43eb-9425-fa130f537f84": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=71cf3309-e182-473c-8b0b-280cabd0e122": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7224d810-bb96-4682-a942-3355e6e8061a": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=72719958-7454-4c54-9bb4-f3054d0c5d82": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1376,6 +1686,11 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7496d736-9f7d-4136-ad5d-b24c7803c21b": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=74ae2a93-b267-444c-8f0f-a2a6522260ee": {
     "verdict": "ok",
@@ -1407,6 +1722,16 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7872ed63-fcf9-7631-e053-2991aa0a4848": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7885b2a8-be4e-48ab-8113-4e6ab791eb98": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=789606e3-9efa-440c-84f1-f1c56fcbf0cd": {
     "verdict": "ok",
     "status": 200,
@@ -1418,6 +1743,11 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=794d69ae-5e24-49c5-a9ba-096e9128e8ca": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=799fa1d8-4e7b-4b5e-844d-d638896a4b02": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1438,6 +1768,11 @@
     "checked": "2026-10-31"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7ca2c26f-4be2-48cd-be5b-486e350654ba": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1467,7 +1802,17 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7f16f2d4-8df6-4bd7-ac10-56994fa257b0": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7fa848ba-a59c-4144-9f52-64d090f4d828": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=80069a62-6022-4070-b466-8d7bbe49dc6f": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1502,6 +1847,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=834e7efc-393f-4c55-9125-628562a8a5cf": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=83942f11-e10c-4c2d-ad78-880e1886064d": {
     "verdict": "ok",
     "status": 200,
@@ -1517,7 +1867,27 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8478f242-c715-4984-ac1d-dc79dc28665e": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=847a1dd7-d65b-4a0e-a67d-d90392059dac": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=84a02489-2753-4543-9712-0345074e5972": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=87768fbf-7c63-47da-8925-0316f343d6ef": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1527,7 +1897,17 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=89aa488f-53a7-464b-80e7-13fbfdfd93b2": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8a224f90-24a5-411e-ac26-6496a1930f3a": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8accbb78-fc64-45d5-69b0-35c23a1d2a2e": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1552,12 +1932,27 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bf47ac3-746f-47c3-82b2-32ac979ff963": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8c126bb8-732a-4949-8754-2f50b5543638": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8cbcee12-3eb1-4726-9212-5dddc39a3b0f": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8dfe86aa-ea5d-48d2-94a8-1a5506055d70": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8e3ec6c6-7c9d-41ab-ad62-da8d4556f391": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1583,6 +1978,16 @@
     "checked": "2026-10-31"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90224073-178d-7ec5-e053-2995a90a20fc": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9050af7a-19c6-4670-937a-9445605de995": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=92281301-5fb5-4eea-8766-4863e241c234": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1617,12 +2022,22 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9502860d-0261-4d69-a4be-827a5376d356": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=952f4c80-50b1-4308-9ee6-311ffefb13df": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9591d4db-2b88-4f0f-b61e-64ba67626e3d": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=95c03949-0e9a-e3b5-e053-2995a90a56b6": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1662,6 +2077,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=986c1ba3-2103-4773-a35c-2c0121a01783": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=98ad1917-a094-44f5-a28f-a64a8cfcd887": {
     "verdict": "ok",
     "status": 200,
@@ -1676,6 +2096,16 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=99e0e848-f8f3-4b42-b880-8fbc42633948": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9a35ed77-e35c-4c54-ad7f-1b92e450fa20": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9ac0a64a-8666-45f7-9d4f-40fd894f7e6d": {
     "verdict": "ok",
@@ -1712,6 +2142,16 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9f6e4e57-a489-4b36-b093-b93865d3717c": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9fae06b5-bbd5-400a-a7a6-3a4e238361f8": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9fc7f119-f36b-44cf-945d-940160f3afe3": {
     "verdict": "ok",
     "status": 200,
@@ -1722,7 +2162,22 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a0d735c2-e7a9-4843-a78d-203c9598682d": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a16297df-3158-48db-85e5-5cd506885556": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a16abe41-98e7-4e60-8c1b-911c6a29f0a2": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a293cece-e97a-4e67-be72-b187568e3b11": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1752,12 +2207,37 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a5949d02-29eb-4626-ad35-b7614bb0fa95": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a5dcc0e7-761f-4294-bb48-e5ee4a1e2f67": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a65b4d05-3a1c-4aa1-848a-d20ac9aaf62f": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a844e68a-1462-40e4-be5e-f56214906eb9": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a8a4ec2c-9d4b-482b-ad29-88185c96db74": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aa66ae5c-2bd2-4444-8178-b55651e054ef": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aad8b373-0aec-4efb-8e61-3d8114b31127": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1783,6 +2263,11 @@
     "checked": "2026-10-31"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aee04f17-8ee9-42f5-861f-b6ba17220ca4": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=af318d5d-cc39-4a63-a590-b87c50f2694f": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1827,6 +2312,11 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1a801d6-9573-4997-9b4a-aec6db6459ed": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1b2848b-b265-4f6f-9141-bf106dec0726": {
     "verdict": "ok",
     "status": 200,
@@ -1837,7 +2327,27 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b20c9420-8fb4-4a49-93f0-c0e4074d6d71": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b22d5a07-623a-4645-b87d-a151b86da8d5": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b23b46f5-c276-47f5-8bbd-940680b3f579": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b31d1308-28c3-43f4-e0a6-2f3ed76b8975": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b418946a-1ab4-4d89-a012-d94fc361a3c4": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1852,6 +2362,16 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b7ed5bf8-ba75-44dc-8f81-96b4ad5766be": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b7f675e2-159c-490c-b6f4-3f16d9492b7d": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b891bd9f-fdb8-4862-89c5-ecdd700398a3": {
     "verdict": "ok",
     "status": 200,
@@ -1861,6 +2381,16 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b90f8ff4-4fb3-46ab-8149-cb55f24a4044": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ba1cca98-f350-4655-88e3-6ef990779fb9": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ba4edb34-82ac-4c98-8abd-fd6176838c78": {
     "verdict": "ok",
@@ -1882,6 +2412,16 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bb9a3820-f31a-4dd9-bef4-97094c01a398": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc03e499-5bac-4293-bff4-6864153a624d": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc07bbf5-b1c6-4854-b6af-e06520c20728": {
     "verdict": "ok",
     "status": 200,
@@ -1891,6 +2431,21 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=be32f468-738b-40df-a425-591e12f65159": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=be557ef8-4e55-4e4a-8971-f5854719ed7a": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bee9a137-160f-47e8-a551-ca461ae4f51e": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bf716efe-0a9f-43b1-9d8a-c69330b82e18": {
     "verdict": "ok",
@@ -1917,12 +2472,22 @@
     "status": 200,
     "checked": "2026-10-31"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c2575a86-19e5-44df-8603-ff066bb9c9c5": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c54baaee-8ea4-45f5-a5c8-bb84cf86832f": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5eedb5d-4cab-4056-a14a-ffdf67701355": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5f65e5b-c851-45da-a0e8-215d9a4e6ad3": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -1972,6 +2537,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cadd9d75-2139-4fab-94ce-2992e6a55780": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cb0ed1c1-2c1f-4f65-9f15-f07550993c6d": {
     "verdict": "ok",
     "status": 200,
@@ -1982,10 +2552,20 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cbc3e916-09e2-4e6e-9e5e-98375f5e6d41": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cbc8c074-f080-4489-a5ae-207b5fadeba3": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cd61e902-166d-4aa6-9f3c-a18c1008d07e": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cf2dd54b-7a1d-4401-9a01-75e68235e433": {
     "verdict": "ok",
@@ -2027,6 +2607,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d3ca59bd-ae00-48ab-89aa-87c7f56e9989": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d5d05b1f-9f45-4f66-9f75-3c67934105de": {
     "verdict": "ok",
     "status": 200,
@@ -2038,6 +2623,11 @@
     "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6b40e39-a57e-402c-b4f6-7041e832f837": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6f752c5-d2bd-4f77-9611-ca2110066d1f": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -2063,6 +2653,16 @@
     "checked": "2026-10-31"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d8b9d517-5dd4-4c6b-8aa0-736bce87e7b4": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d9402ac2-fedd-4fb0-90a3-2c466a786526": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d94891be-2fef-4e39-8e35-ab7afe93e78e": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -2107,10 +2707,20 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dfee4fe7-8478-4a3e-925d-00be3cd0ab67": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e082a024-7850-400b-a5c2-2a140612562a": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e0fa4bca-f245-4d92-ae29-b0c630a315c2": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e1dab8ad-cbf6-4273-92fa-02629de2abde": {
     "verdict": "ok",
@@ -2137,6 +2747,11 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5a2f3a5-2b9d-4d02-ad5c-e6a890569363": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5b72731-1acb-45b7-9c13-290ad12d3951": {
     "verdict": "ok",
     "status": 200,
@@ -2157,12 +2772,32 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e6cb5c8f-e97f-4a6a-95a4-939fd2393949": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e77d3400-56ad-11e3-949a-0800200c9a66": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e7d7b18e-101a-49ab-bf6c-c57a5abbe815": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e850111f-e713-41a2-9c65-21c517cf5511": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e89d6458-428c-4256-97a3-f1fa851293c1": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9307620-36bd-46c2-a8b2-027d3fba87ba": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -2212,7 +2847,17 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f0fc1e21-e3cf-4bce-860c-307f670b192e": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f1123fe1-b79c-430b-8548-08cd6e518482": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f16ecb50-e54e-43e1-8789-eaf5bc94f332": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -2221,6 +2866,11 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f2abe3ed-ed3d-4215-a489-b18341ce85bc": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f371258d-91b3-4b6a-ac99-434a1964c3af": {
     "verdict": "ok",
@@ -2242,7 +2892,22 @@
     "status": 200,
     "checked": "2026-12-23"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f69edfa9-0efb-4fe8-aeab-50f7baeebb6a": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f927717e-e743-43c4-a2b3-d5b83f2403b0": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f9277bb8-982d-444d-9325-35d5c53a2d35": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=faf3dd6a-9cd0-39c2-0d2e-232cb3f67565": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-12-23"
@@ -2256,6 +2921,11 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fddebfce-70ed-4ee1-8598-bbb8f1ca9263": {
+    "verdict": "ok",
+    "status": 200,
+    "checked": "2026-12-23"
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fee1e6b1-e1a5-4254-9f2e-a70e0f8dbdea": {
     "verdict": "ok",
@@ -2292,81 +2962,7 @@
     "status": 200,
     "checked": "2026-12-23"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0002-3227": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=309de576-c318-404a-bc15-660c2b1876fb"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0002-4112": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0006-0351": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0006-5423": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5171d883-fe8f-482c-97ab-40b00975b64a"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0007-3370": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0007-4205": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0007-4401": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0009-5012": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0013-2576": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a5a6d93-cc1e-4d7f-8da1-446c134503b3"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0013-5301": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0015-3080": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0023-6111": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0024-5150": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ae10bc4-6b65-402f-9db5-2d7753054922"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0024-5843": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0024-5850": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -2376,50 +2972,12 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0037-0430": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f522701-397a-11de-8a39-0800200c9a66"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0039-0051": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0046-1100": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=258e1602-a3cf-4ccc-ca80-73dbbfb812ff"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0052-0118": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0052-0283": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0054-0036": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0054-0084": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cadd9d75-2139-4fab-94ce-2992e6a55780"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0054-0164": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0054-0356": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -2430,22 +2988,7 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d8e87c66-f872-4e1d-9ade-ef11490af63b"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0054-0395": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0065-0260": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0065-4273": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0067-1190": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -2455,53 +2998,10 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0069-0169": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0069-1441": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0069-3857": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0069-9321": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0071-1012": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60185c88-ecfd-46f9-adb9-b97c6b00a553"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0074-3826": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0dc024ce-efc8-4690-7cb5-639c728fccac"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0074-4365": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0075-0016": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0078-0414": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e082a024-7850-400b-a5c2-2a140612562a"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0078-0435": {
     "verdict": "ok",
@@ -2514,33 +3014,7 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a7174843-5965-49fc-b842-f7eff7b48bbc"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0078-0568": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7866ec19-dfac-47d4-a53f-511a12643cbf"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0085-1136": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0085-1287": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0026": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0039": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0041": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -2551,74 +3025,12 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fac36b4-b223-479e-913f-f8c9cdb9e119"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0311": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bf47ac3-746f-47c3-82b2-32ac979ff963"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0318": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=69ca7cae-fdf3-413a-900b-95cf6e9e7b63"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0771": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=99e0e848-f8f3-4b42-b880-8fbc42633948"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0819": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-1024": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=51ff7db5-aaf9-4c3c-86e6-958ebf16b60f"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-2109": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-3123": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8478f242-c715-4984-ac1d-dc79dc28665e"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-3600": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-4085": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5f65e5b-c851-45da-a0e8-215d9a4e6ad3"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-4232": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-7442": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aad8b373-0aec-4efb-8e61-3d8114b31127"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-9643": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0115-0671": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -2629,21 +3041,6 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6e89e43d-a3fc-481e-8aed-d6955fa2a14b"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0121-0788": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0126-0271": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-1176": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-3141": {
     "verdict": "ok",
     "status": 200,
@@ -2653,12 +3050,6 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9262": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=26de1ce9-06a9-486f-b27d-2ac635f018d1"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9552": {
     "verdict": "ok",
@@ -2672,58 +3063,7 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b19b03db-471d-4ee7-b1b8-6eccc39c41b0"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9567": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19902965-d2d6-433f-982d-0095014df4e8"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9583": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c6aa884-750e-4b11-9955-bc7ab6e9c2ad"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9596": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4db985c4-3ba2-4967-898b-35af77f150de"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9666": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d3ca59bd-ae00-48ab-89aa-87c7f56e9989"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9717": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9750": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e89d6458-428c-4256-97a3-f1fa851293c1"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0168-0007": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0168-0242": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0169-3201": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=834e7efc-393f-4c55-9125-628562a8a5cf"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0173-0517": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -2743,27 +3083,6 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0179-0120": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0179-0174": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0185-0017": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0186-1988": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=33cd9834-76df-4f26-3fa2-aab6b9eee8f2"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0187-0007": {
     "verdict": "ok",
     "status": 200,
@@ -2774,79 +3093,10 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0187-5150": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9f0a0e8d-1051-48a4-80c5-1bd260dd9c36"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0187-5190": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0187-5600": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=952f4c80-50b1-4308-9ee6-311ffefb13df"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0228-2571": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a8a4ec2c-9d4b-482b-ad29-88185c96db74"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0264-3183": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b952a55-6ef7-45c8-be21-16eefe37ec2e"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0264-9567": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=92a6f533-1a3d-4734-b413-d245592454e3"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0270-0149": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7496d736-9f7d-4136-ad5d-b24c7803c21b"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0299-5962": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=71313a04-1349-4c26-b840-a39e4a3ddaed"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0310-0512": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dd4835ef-e1bc-4997-a399-1ffa2556fbfe"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0310-0705": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0310-6530": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0316-0333": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0338-1047": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=457a026c-ebce-4701-9deb-2d7652759a99"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0338-3991": {
     "verdict": "ok",
@@ -2854,23 +3104,7 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b7241707-7538-4d1a-91e7-3a25a91e0b9a"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0362-0101": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4025cf98-ea87-4531-b0fc-6283c84f63f3"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-0030": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-0215": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-0313": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -2879,18 +3113,6 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-2401": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c2575a86-19e5-44df-8603-ff066bb9c9c5"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-3266": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=508a418e-985f-4208-9324-2230655bb5c2"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-3422": {
     "verdict": "ok",
@@ -2902,90 +3124,16 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-4201": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-6955": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d1eb4bd-51f9-4c9b-9fb1-0be5e30a3dc5"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0404-6620": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d9402ac2-fedd-4fb0-90a3-2c466a786526"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0406-0540": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=544483e6-6f9d-4371-9e93-313e54e0ea05"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0406-9914": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc56f7fd-1aaf-48ff-8aa7-d467e59e1015"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0409-1187": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0409-1273": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=41044928-dd1f-40bf-1fa6-709dff559124"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0409-1559": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fd895819-b7d4-43bd-b804-f7b0722a00e9"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0409-3414": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=373ba08b-33ad-49fc-28a7-928e89a65314"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0409-3507": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0409-3796": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8accbb78-fc64-45d5-69b0-35c23a1d2a2e"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0409-6476": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0409-6695": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b7ed5bf8-ba75-44dc-8f81-96b4ad5766be"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0430-0170": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0472-0013": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=af318d5d-cc39-4a63-a590-b87c50f2694f"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0517-0920": {
     "verdict": "ok",
@@ -3003,40 +3151,11 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0574-0805": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9d305722-e74f-4f48-8d2c-0daa99144749"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0597-0152": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=faf3dd6a-9cd0-39c2-0d2e-232cb3f67565"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0615-7894": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0615-7958": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c565e7ba-97aa-4a65-80e6-543e9af6e1c4"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0615-8100": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a5dcc0e7-761f-4294-bb48-e5ee4a1e2f67"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0641-6174": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9502860d-0261-4d69-a4be-827a5376d356"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0703-0031": {
     "verdict": "ok",
@@ -3049,22 +3168,6 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1342169c-e214-4f22-8363-1fd45b85d1e8"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0781-6153": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=23b6d4a3-b273-4e10-9da9-1376933fdbdf"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0904-6087": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0904-6235": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0904-6632": {
     "verdict": "ok",
     "status": 200,
@@ -3075,18 +3178,7 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=10148-201": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=76eb7ac8-e0ee-4409-a4e7-e326c6725836"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=10237-906": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=10337-450": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -3096,65 +3188,20 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=13310-153": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f66fba7-4026-4504-918d-4c88f2835cc0"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=13985-603": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=13985-606": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=590a4e7b-565f-415f-a8e4-499a382c9a3b"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=14505-400": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=14537-408": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=15579-826": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=16110-518": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=17156-026": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=98c85037-a907-4a3a-8864-c3a5298b4759"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=17478-055": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8fb7886c-7762-4b72-989b-0fe8e963b4b8"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=17478-080": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=17478-096": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=84a02489-2753-4543-9712-0345074e5972"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=17478-291": {
     "verdict": "ok",
@@ -3162,69 +3209,11 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e604ed4d-d8a7-4f65-a386-b4bd6137d987"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=17478-526": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bee9a137-160f-47e8-a551-ca461ae4f51e"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=17478-540": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4d33b072-0755-4b8c-9558-2551306756a3"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=17478-560": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=17478-716": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dc7d3a9f-c0b9-411c-9c62-0a14f1718b00"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=21130-404": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=21695-128": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=202b1a2a-11dc-4c3d-aa53-27512a98a042"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=21695-186": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5a2f3a5-2b9d-4d02-ad5c-e6a890569363"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=21695-423": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1a801d6-9573-4997-9b4a-aec6db6459ed"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=21695-853": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=97191d37-7c2e-48c6-91bf-0631fd7b1dd8"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=23155-193": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6a335659-03b0-4a2d-9cd4-7dcf7da96fe6"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=23155-473": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b9117d5-0dd9-4577-a1fd-bb0aaf7e68ec"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=24208-416": {
     "verdict": "ok",
@@ -3236,55 +3225,10 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=24385-255": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=25682-007": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=83a77b9d-42f0-4645-8420-786285da7326"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=27241-041": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fa380c4-c885-4743-85bf-88819ae68645"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=29033-042": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=30142-211": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=30698-448": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2abb091b-a53e-46b0-9b84-e5ee8f2bdd8e"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=30698-458": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0283bc9d-6998-493a-824a-d4c85f704111"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=33342-015": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=33342-256": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9307620-36bd-46c2-a8b2-027d3fba87ba"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=36800-074": {
     "verdict": "ok",
@@ -3323,12 +3267,6 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=41520-727": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3f9a2747-8afd-4898-bbfb-5f379293137e"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=42023-120": {
     "verdict": "ok",
     "status": 200,
@@ -3340,23 +3278,6 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fcfd6c24-98d0-4b7b-8336-936899ef61de"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=42291-122": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=42799-806": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=847a1dd7-d65b-4a0e-a67d-d90392059dac"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=42847-103": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1bec1223-5239-4eb6-a9e8-62444106d2c0"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=43538-300": {
     "verdict": "ok",
     "status": 200,
@@ -3367,27 +3288,10 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=44004-801": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1c90b649-5536-417c-82cb-89663137f14f"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=44087-3388": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=45043-558": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=45548-141": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=07c893fc-cfba-1d98-0232-6448463afb87"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=46122-101": {
     "verdict": "ok",
@@ -3401,23 +3305,7 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c4f70a04-7d89-4b73-8b02-17d43471bf08"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=47335-361": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c155d6ba-9a16-406c-919e-65a149689ab9"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=47781-200": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=47781-532": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=47781-543": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -3427,34 +3315,12 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=49702-211": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6df09f15-b102-431c-adde-d7aeef6f5d84"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=49738-031": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=49884-254": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=49884-732": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=49884-898": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=44b34e58-114b-4774-9fab-4b188dfe0228"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=50090-0417": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -3465,29 +3331,7 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9df87100-acf5-4b46-93b4-067b470136bd"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=50090-0754": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=50242-135": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2e5365ff-cb2a-4b16-b2c7-e35c6bf2de13"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=50419-773": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=50458-194": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=50458-251": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -3497,28 +3341,6 @@
     "status": 200,
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1af14e42-951d-414d-8564-5d5fce138554"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=50474-801": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=939e28c5-f3a9-42c0-9a2d-8d471d82a6e0"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=50484-810": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=51079-936": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=51167-200": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ab0c9f8-3eee-4e0f-9f3f-c1e16aaffe25"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=51285-538": {
     "verdict": "ok",
@@ -3531,32 +3353,7 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aa30086a-8551-413e-9cf2-6393093cfcfd"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=51655-634": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=51862-047": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=52544-981": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=52584-073": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=52584-475": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=52584-872": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -3566,12 +3363,6 @@
     "status": 200,
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dc8cbc3d-026c-0db5-42e8-8e93d374dd23"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=52652-3001": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9f6e4e57-a489-4b36-b093-b93865d3717c"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=53145-052": {
     "verdict": "ok",
@@ -3585,58 +3376,16 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a82d6af7-0fbe-4b82-af3f-c017227b668c"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=53489-141": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5023f053-fcc4-4c2c-aa59-9ec198ad185e"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=54061-101": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f643f019-4fdf-4bca-a5f1-7e8b4e171572"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=54092-171": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=bc03e499-5bac-4293-bff4-6864153a624d"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=54766-093": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43ba3de1-ab2e-06f6-e054-00144ff8d46c"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=54766-201": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=54868-2894": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8cbcee12-3eb1-4726-9212-5dddc39a3b0f"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=54868-4240": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e7d7b18e-101a-49ab-bf6c-c57a5abbe815"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=54868-5171": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ba1cca98-f350-4655-88e3-6ef990779fb9"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=54868-6150": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d5d05b1f-9f45-4f66-9f75-3c67934105de"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=54879-004": {
     "verdict": "ok",
@@ -3653,22 +3402,6 @@
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=55316-117": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=55513-750": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=55513-954": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e0fa4bca-f245-4d92-ae29-b0c630a315c2"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=55566-6500": {
     "verdict": "ok",
@@ -3691,11 +3424,6 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=57664-190": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=57896-629": {
     "verdict": "ok",
     "status": 200,
@@ -3707,40 +3435,12 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=57970-100": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b4674d8-4d1e-4728-8465-d42ada33fa5c"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=58468-0220": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=819f828a-b888-4e46-83fc-94d774a28a83"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=58809-501": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=59572-402": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5fa97bf5-28a2-48f1-8955-f56012d296be"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=59630-309": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=61786-801": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=61919-711": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -3751,83 +3451,10 @@
     "checked": "2026-10-31",
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90639fc6-0295-4115-98f0-054b783850ce"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=62856-272": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=71cf3309-e182-473c-8b0b-280cabd0e122"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=63323-317": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dddc8714-383f-4bc5-a468-ae89dbc802b4"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=63402-911": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=63739-357": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=63940-453": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=65649-102": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=65649-231": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9050af7a-19c6-4670-937a-9445605de995"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=66336-663": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=89aa488f-53a7-464b-80e7-13fbfdfd93b2"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=67457-198": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=67457-218": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8c126bb8-732a-4949-8754-2f50b5543638"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=68025-071": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a65b4d05-3a1c-4aa1-848a-d20ac9aaf62f"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=68135-020": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=59341250-deac-ed71-3823-a4f5d64dbd77"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=68152-108": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=68727-800": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c3db989-d7ad-41ed-9ebf-698dcf6c24ec"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=68737-229": {
     "verdict": "ok",
@@ -3846,17 +3473,6 @@
     "status": 200,
     "checked": "2026-10-31"
   },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=69399-185": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31",
-    "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a2d75d7d-a6d0-4489-85f7-a57c237ba5e2"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=69656-103": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=69968-0089": {
     "verdict": "ok",
     "status": 200,
@@ -3864,11 +3480,6 @@
     "final_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ccaecec5-5348-4b24-9190-5464c50f6d80"
   },
   "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=70121-1567": {
-    "verdict": "ok",
-    "status": 200,
-    "checked": "2026-10-31"
-  },
-  "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=70925-915": {
     "verdict": "ok",
     "status": 200,
     "checked": "2026-10-31"
@@ -6659,6 +6270,11 @@
     "checked": "2026-12-23"
   },
   "https://doi.org/10.1046/j.1365-2125.1999.00883.x": {
+    "verdict": "unknown",
+    "status": 403,
+    "checked": "2026-12-23"
+  },
+  "https://doi.org/10.1046/j.1365-2125.1999.00953.x": {
     "verdict": "unknown",
     "status": 403,
     "checked": "2026-12-23"
@@ -14319,6 +13935,11 @@
     "verdict": "ok",
     "status": 203,
     "checked": "2026-10-31"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/10383565/": {
+    "verdict": "ok",
+    "status": 203,
+    "checked": "2026-12-23"
   },
   "https://pubmed.ncbi.nlm.nih.gov/10404423/": {
     "verdict": "ok",

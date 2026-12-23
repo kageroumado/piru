@@ -147,29 +147,101 @@ UNIT_TABLES: dict[str, dict[str, float]] = {
 #: conversion is exponential, not a multiplier.
 LOG_PREFIXES = {"pki", "pkd", "pic50", "pec50", "pa2", "pkb"}
 
-_NUMBER = r"[-+]?\d{1,3}(?:,\d{3})*(?:\.\d+)?|[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?"
-#: A number, an optional ± error term, then a unit. The error term is skipped
-#: over rather than parsed: papers write "66.4 ± 3.7 nM" and the unit belongs to
-#: the leading value.
+_NUMBER = r"[-+]?\d*\.?\d+[eE][-+]?\d+|[-+]?\d{1,3}(?:,\d{3})*(?:\.\d+)?|[-+]?\d*\.?\d+"
+#: A number, an optional ± error term or parenthetical dispersion, then a unit.
+#: Papers and FDA labels write "66.4 ± 3.7 nM" or "24 (6) hours" and the unit
+#: belongs to the leading value.
 QUANTITY_RE = re.compile(
     rf"(?P<value>{_NUMBER})"
-    r"(?:\s*(?:±|\+/-|\+-)\s*[\d.]+)?"
+    r"(?:\s*(?:±|\+/-|\+-)\s*[\d.,]+)?"
+    r"(?:\s*\(\s*(?:(?:±|\+/-|SD|SEM|SE|CV|range)\s*[:=]?\s*)?[\d.,]+%?(?:\s*(?:to|[-–—])\s*[\d.,]+%?)?\s*\))?"
     r"\s*(?P<unit>%|[a-zA-Zµμ][a-zA-Zµμ0-9/·\-]{0,12})",
+    re.UNICODE | re.IGNORECASE,
+)
+#: Scientific notation with multiplication sign: "3.7 × 10-7 M", "4.2 x 10^-8 M".
+_SCI_NOTATION_RE = re.compile(
+    r"(?P<mantissa>\d+(?:\.\d+)?)\s*[×xX]\s*10\s*\^?\s*(?P<exp>[−\-+]?\d{1,2})"
+    r"(?=\s*[a-zA-Zµμ%])",
     re.UNICODE,
 )
-#: Numeric range carrying one trailing unit: "2–3 h", "6 to 9 hours", "60-87%".
+#: Paired measurements sharing a trailing unit: "5 ± 2 and 11 ± 2 hours, respectively".
+PAIRED_QUANTITY_RE = re.compile(
+    rf"(?P<v1>{_NUMBER})"
+    r"(?:\s*(?:±|\+/-|\+-)\s*[\d.,]+)?"
+    r"\s+and\s+"
+    rf"(?P<v2>{_NUMBER})"
+    r"(?:\s*(?:±|\+/-|\+-)\s*[\d.,]+)?"
+    r"\s*(?P<unit>%|[a-zA-Zµμ][a-zA-Zµμ0-9/·\-]{0,12})",
+    re.UNICODE | re.IGNORECASE,
+)
+#: Numeric range carrying one trailing unit: "2–3 h", "6 to 9 hours", "60-87%",
+#: or "between 2 and 3 hours".
 RANGE_RE = re.compile(
+    r"(?:(?P<between>\bbetween\s+))?"
     r"(?P<low>\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d*\.?\d+)"
-    r"\s*(?:to|[-–—~])\s*"
+    r"\s*(?P<sep>to|[-–—~]|and)\s*"
     r"(?P<high>\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d*\.?\d+)"
     r"\s*(?P<unit>%|[a-zA-Zµμ][a-zA-Zµμ0-9/·\-]{0,12})",
-    re.UNICODE,
+    re.UNICODE | re.IGNORECASE,
 )
 LOG_RE = re.compile(
     rf"\b(?P<kind>p[KI][ida]?(?:50)?|pEC50|pIC50|pKi|pKd|pA2|pKB)\s*(?:value)?\s*"
     rf"(?:of|=|:|was|were)?\s*(?P<value>{_NUMBER})",
     re.IGNORECASE,
 )
+_FRACTION_RE = re.compile(
+    r"(?:(?P<whole>\d+)\s*)?(?P<vulgar>[½¼¾]|(?P<num>1|3)\s*/\s*(?P<den>2|4))(?=\s|[a-zA-Z\-–—])"
+)
+_VULGAR_VALUES = {"½": 0.5, "¼": 0.25, "¾": 0.75}
+
+
+_WORD_NUMBERS = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+    "eleven": "11",
+    "twelve": "12",
+}
+_WORD_TIME_RE = re.compile(
+    r"\b("
+    + "|".join(_WORD_NUMBERS)
+    + r")(?=\s+(?:h|hr|hrs|hour|hours|min|mins|minute|minutes|day|days|week|weeks)\b)",
+    re.IGNORECASE,
+)
+
+
+def _normalize_numeric_text(text: str) -> str:
+    """Fold clinical fractions ('1½ h'), spelled small integers ('seven hours'),
+    and ×10^n notation ('3.7 × 10−7 M') into standard floats."""
+    if any(ch in text for ch in ("½", "¼", "¾", "/")):
+
+        def _replace_frac(m: re.Match[str]) -> str:
+            whole = int(m.group("whole")) if m.group("whole") else 0
+            if m.group("vulgar") in _VULGAR_VALUES:
+                frac = _VULGAR_VALUES[m.group("vulgar")]
+            else:
+                if not m.group("whole"):
+                    return m.group(0)
+                frac = int(m.group("num")) / int(m.group("den"))
+            return f"{whole + frac:g}"
+
+        text = _FRACTION_RE.sub(_replace_frac, text)
+    if "10" in text and any(ch in text for ch in ("×", "x", "X")):
+
+        def _replace_sci(m: re.Match[str]) -> str:
+            exp = m.group("exp").replace("−", "-")
+            return f"{m.group('mantissa')}e{exp}"
+
+        text = _SCI_NOTATION_RE.sub(_replace_sci, text)
+    text = _WORD_TIME_RE.sub(lambda m: _WORD_NUMBERS[m.group(1).lower()], text)
+    return text
 
 
 @dataclass(frozen=True)
@@ -202,8 +274,11 @@ def extract_ranges(text: str) -> list[QuantityRange]:
     """Every numeric interval ``lo–hi <unit>`` or ``lo to hi <unit>`` in ``text``."""
     if not text:
         return []
+    text = _normalize_numeric_text(text)
     found: list[QuantityRange] = []
     for match in RANGE_RE.finditer(text):
+        if match.group("sep").lower() == "and" and not match.group("between"):
+            continue
         try:
             low = float(match.group("low").replace(",", ""))
             high = float(match.group("high").replace(",", ""))
@@ -231,6 +306,7 @@ def extract_quantities(text: str) -> list[Quantity]:
     """
     if not text:
         return []
+    text = _normalize_numeric_text(text)
     found: list[Quantity] = []
     for match in QUANTITY_RE.finditer(text):
         try:
@@ -245,6 +321,17 @@ def extract_quantities(text: str) -> list[Quantity]:
             if factor is not None:
                 found.append(Quantity(value * factor, unit_class, match.group(0).strip()))
                 break
+    for match in PAIRED_QUANTITY_RE.finditer(text):
+        try:
+            v1 = float(match.group("v1").replace(",", ""))
+        except ValueError:
+            continue
+        unit = _clean_unit(match.group("unit"))
+        for unit_class, table in UNIT_TABLES.items():
+            factor = table.get(unit)
+            if factor is not None:
+                found.append(Quantity(v1 * factor, unit_class, match.group(0).strip()))
+                break
     for match in LOG_RE.finditer(text):
         kind = _clean_unit(match.group("kind"))
         if kind not in LOG_PREFIXES:
@@ -255,6 +342,210 @@ def extract_quantities(text: str) -> list[Quantity]:
             continue
         if 0 < logged < 16:  # a pKi outside this range is a parse artifact
             found.append(Quantity(10 ** (9 - logged), "concentration", match.group(0).strip()))
+    return found
+
+
+# ------------------------------------------------------- scoped table parsing
+
+_TABLE_UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, float | str], ...] = (
+    (
+        re.compile(r"(?:[\(\[,/\s]|^)(?:ki|kd|ic50|ec50)?\s*(?:,?\s*)?nm(?:[\)\],\s]|$)", re.I),
+        "concentration",
+        1.0,
+    ),
+    (re.compile(r"\bnmol\s*/\s*l\b|\bnanomolar\b", re.I), "concentration", 1.0),
+    (re.compile(r"(?:[\(\[,/\s]|^)(?:μm|µm|um|microm)(?:[\)\],\s]|$)", re.I), "concentration", 1e3),
+    (re.compile(r"\b(?:μmol|µmol|umol)\s*/\s*l\b|\bmicromolar\b", re.I), "concentration", 1e3),
+    (re.compile(r"(?:[\(\[,/\s]|^)pm(?:[\)\],\s]|$)", re.I), "concentration", 1e-3),
+    (re.compile(r"\b(?:pki|pkd|pic50|pec50)\b", re.I), "concentration", "log"),
+    (re.compile(r"(?:[\(\[,/\s]|^)(?:h|hr|hrs|hours?)(?:[\)\],\s]|$)", re.I), "time", 60.0),
+    (re.compile(r"(?:[\(\[,/\s]|^)(?:min|mins|minutes?)(?:[\)\],\s]|$)", re.I), "time", 1.0),
+    (re.compile(r"(?:[\(\[,/\s]|^)%(?:[\)\],\s]|$)|\bpercent\b", re.I), "percent", 1.0),
+    (re.compile(r"\bl\s*/\s*kg\b", re.I), "volume_per_kg", 1.0),
+    (re.compile(r"\bml\s*/\s*min\s*/\s*kg\b", re.I), "clearance", 1.0),
+)
+
+_CELL_PKI_PAREN_RE = re.compile(
+    r"(?P<pki>\d+(?:\.\d+)?)\s*(?:±|\+/-|\+-)\s*[\d.]+\s*\(\s*(?P<nm>\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s*\)"
+)
+_CELL_NUM_RE = re.compile(
+    r"^\s*[<>≤≥≈~]?\s*(?P<value>\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+\.\d+|\d+)"
+    r"(?:\s*(?:±|\+/-|\+-)\s*[\d.,]+)?"
+    r"(?:\s*\([^)]*\))?[*†‡a-zA-Z]?\s*$"
+)
+
+
+def _header_unit_spec(header_text: str) -> list[tuple[str, float | str]]:
+    """Return every explicit unit specification declared in a table header/caption."""
+    specs: list[tuple[str, float | str]] = []
+    seen: set[tuple[str, float | str]] = set()
+    for pat, uclass, factor in _TABLE_UNIT_PATTERNS:
+        if pat.search(header_text):
+            spec = (uclass, factor)
+            if spec not in seen:
+                seen.add(spec)
+                specs.append(spec)
+    return specs
+
+
+def _name_in_line(line_low: str, names: set[str]) -> bool:
+    for name in names:
+        if not name:
+            continue
+        if re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", line_low):
+            return True
+    return False
+
+
+def _parse_cell_with_spec(
+    cell: str,
+    specs: list[tuple[str, float | str]],
+    header_label: str,
+) -> list[Quantity]:
+    out: list[Quantity] = []
+    cleaned = cell.strip()
+    if not cleaned or cleaned in {"-", "−", "—", "–", "ND", "N/A", "nd", "n/a"}:
+        return out
+
+    has_log = any(f == "log" for _, f in specs)
+    has_nm = any(u == "concentration" and f == 1.0 for u, f in specs)
+    if has_log and has_nm:
+        for m in _CELL_PKI_PAREN_RE.finditer(cleaned):
+            try:
+                nm_val = float(m.group("nm").replace(",", ""))
+                pki_val = float(m.group("pki"))
+            except ValueError:
+                continue
+            if nm_val > 0:
+                out.append(Quantity(nm_val, "concentration", f"table:{cleaned}"))
+            if 0 < pki_val < 16:
+                out.append(Quantity(10 ** (9 - pki_val), "concentration", f"table:{cleaned}"))
+        if out:
+            return out
+
+    # Single-unit column or table declaration: read the leading measurement value in each cell.
+    # If multiple distinct unit classes are declared on a table-wide fallback (e.g. nM + %),
+    # prefer concentration for binding columns and avoid mixing ambiguous specs.
+    chosen = specs[0]
+    uclass, factor = chosen
+    m = _CELL_NUM_RE.search(cleaned)
+    if not m:
+        return out
+    try:
+        raw_val = float(m.group("value").replace(",", ""))
+    except ValueError:
+        return out
+    if raw_val <= 0:
+        return out
+    if factor == "log":
+        if 0 < raw_val < 16:
+            out.append(
+                Quantity(10 ** (9 - raw_val), "concentration", f"table({header_label}):{cleaned}")
+            )
+    else:
+        assert isinstance(factor, float)
+        out.append(Quantity(raw_val * factor, uclass, f"table({header_label}):{cleaned}"))
+    return out
+
+
+def extract_table_quantities(
+    text: str,
+    substance_names: set[str],
+    subject: str = "",
+) -> list[Quantity]:
+    """Extract quantities from markdown pipe-tables scoped strictly to the citing row.
+
+    A table cell is read ONLY when:
+      1. The table header, preceding caption, or trailing footnote explicitly
+         declares a unit (e.g. ``Ki(nM)``, ``[μM]``, ``pKi (Ki, nM)``, ``t1/2 (h)``).
+      2. Either the row itself names the citing substance (drug-per-row tables),
+         OR the table header/caption names the citing substance and the row
+         names the citing target/subject (receptor-per-row tables).
+    """
+    if not text or "|" not in text or not substance_names:
+        return []
+    names = {
+        n.strip().lower()
+        for n in substance_names
+        if n and (len(n.strip()) >= 4 or (len(n.strip()) >= 2 and n.strip().isupper()))
+    }
+    if not names:
+        return []
+
+    lines = text.splitlines()
+    found: list[Quantity] = []
+    i = 0
+    n = len(lines)
+    while i < n:
+        if "|" not in lines[i]:
+            i += 1
+            continue
+        start = i
+        while i < n and "|" in lines[i]:
+            i += 1
+        end = i
+        block = lines[start:end]
+        if len(block) < 2:
+            continue
+
+        # Context: up to 4 non-empty lines before the table (caption) and 2 after (footnote).
+        caption_lines = [ln for ln in lines[max(0, start - 5) : start] if ln.strip()][-4:]
+        footnote_lines = [ln for ln in lines[end : min(n, end + 3)] if ln.strip()][:2]
+        header_rows = block[: min(3, len(block))]
+        context_text = " ".join(caption_lines + header_rows + footnote_lines)
+        table_specs = _header_unit_spec(context_text)
+        if not table_specs:
+            continue
+
+        # Parse per-column header specs from header_rows.
+        col_headers: list[str] = []
+        for hline in header_rows:
+            if re.match(r"^\s*\|[\s:\-|]+\|\s*$", hline):
+                continue
+            cells = [c.strip() for c in hline.strip().strip("|").split("|")]
+            if len(cells) > len(col_headers):
+                col_headers.extend([""] * (len(cells) - len(col_headers)))
+            for idx, c in enumerate(cells):
+                col_headers[idx] = f"{col_headers[idx]} {c}".strip()
+        col_specs = [_header_unit_spec(h) for h in col_headers]
+        caption_or_header_names_sub = _name_in_line(
+            " ".join(caption_lines + header_rows).lower(), names
+        )
+
+        # Also identify if a specific column header names the substance (e.g. Drug columns, Receptor rows).
+        sub_col_indices = {
+            idx for idx, h in enumerate(col_headers) if _name_in_line(h.lower(), names)
+        }
+        has_explicit_col_units = any(col_specs)
+
+        for row_line in block:
+            if re.match(r"^\s*\|[\s:\-|]+\|\s*$", row_line):
+                continue
+            row_low = row_line.lower()
+            cells = [c.strip() for c in row_line.strip().strip("|").split("|")]
+            if len(cells) < 2:
+                continue
+
+            row_names_sub = _name_in_line(row_low, names)
+            row_matches_subject = bool(subject and cells[0] and target_agrees(subject, cells[0]))
+            if not row_names_sub and not (caption_or_header_names_sub and row_matches_subject):
+                continue
+
+            for idx, cell in enumerate(cells):
+                if idx == 0:
+                    continue
+                # If this is a multi-drug column table and substance is in specific column(s),
+                # only read those columns!
+                if not row_names_sub and sub_col_indices and idx not in sub_col_indices:
+                    continue
+                if has_explicit_col_units:
+                    specs = col_specs[idx] if idx < len(col_specs) else []
+                else:
+                    specs = table_specs
+                if not specs:
+                    continue
+                label = col_headers[idx] if idx < len(col_headers) and col_headers[idx] else "table"
+                found.extend(_parse_cell_with_spec(cell, specs, label))
     return found
 
 
@@ -407,6 +698,7 @@ class Row:
     #: The substance's InChIKey, when known. This is the only *exact* identity
     #: link out of this database — a name search guesses, an InChIKey does not.
     inchikey: str = ""
+    aliases: tuple[str, ...] = ()
 
 
 def load_rows(conn: sqlite3.Connection, only_citations: set[int] | None = None) -> list[Row]:
@@ -414,6 +706,10 @@ def load_rows(conn: sqlite3.Connection, only_citations: set[int] | None = None) 
     inchikeys = {
         sid: key for sid, key in conn.execute("SELECT id, inchikey FROM substances") if key
     }
+    aliases_by_sid: dict[int, list[str]] = {}
+    for sid, alias in conn.execute("SELECT substance_id, alias FROM aliases"):
+        if alias:
+            aliases_by_sid.setdefault(sid, []).append(alias)
     identifiers = {}
     for cid, doi, pmid, url in conn.execute("SELECT id, doi, pmid, url FROM citations"):
         identifiers[cid] = f"doi:{doi}" if doi else (f"pmid:{pmid}" if pmid else (url or "—"))
@@ -458,6 +754,7 @@ def load_rows(conn: sqlite3.Connection, only_citations: set[int] | None = None) 
                     values=values,
                     notes=str(data.get("notes") or ""),
                     inchikey=inchikeys.get(data["substance_id"], ""),
+                    aliases=tuple(aliases_by_sid.get(data["substance_id"], ())),
                 )
             )
     return rows
@@ -912,20 +1209,28 @@ _DAILYMED_SETID_RE = re.compile(
     re.IGNORECASE,
 )
 
-#: LOINC section codes in FDA Structured Product Labeling (SPL) XML holding
-#: quantitative PK, dosing, and clinical drug-interaction claims.
-_SPL_CLINICAL_LOINC = {
-    "43682-4",  # Pharmacokinetics (§12.3)
-    "34090-1",  # Clinical Pharmacology (§12)
-    "43679-0",  # Mechanism of Action (§12.1)
-    "43681-6",  # Pharmacodynamics (§12.2)
-    "34073-7",  # Drug Interactions (§7)
-    "34070-3",  # Contraindications (§4)
-    "34068-7",  # Dosage and Administration (§2)
-    "34089-3",  # Description (§11)
-    "43685-7",  # Warnings and Precautions (§5)
-    "34066-1",  # Boxed Warning
-}
+_PMC_ID_RE = re.compile(
+    r"(?:pmc\.ncbi\.nlm\.nih\.gov|ncbi\.nlm\.nih\.gov/pmc)/articles/(PMC\d+)",
+    re.IGNORECASE,
+)
+
+#: Priority-ordered LOINC section codes in FDA Structured Product Labeling (SPL)
+#: XML with per-section character budgets. Pharmacokinetics (§12.3) and Drug
+#: Interactions (§7) come first so lengthy Boxed Warnings or §5 Warnings never
+#: truncate quantitative PK or DDI claims.
+_SPL_SECTION_BUDGETS: tuple[tuple[str, int], ...] = (
+    ("43682-4", 9000),  # Pharmacokinetics (§12.3)
+    ("34073-7", 6000),  # Drug Interactions (§7)
+    ("43679-0", 2000),  # Mechanism of Action (§12.1)
+    ("43681-6", 2000),  # Pharmacodynamics (§12.2)
+    ("34090-1", 9000),  # Clinical Pharmacology (§12, fallback when §12.3 child is absent)
+    ("34070-3", 1500),  # Contraindications (§4)
+    ("34068-7", 1500),  # Dosage and Administration (§2)
+    ("34089-3", 1200),  # Description (§11)
+    ("43685-7", 1200),  # Warnings and Precautions (§5)
+    ("34066-1", 800),  # Boxed Warning
+)
+_SPL_CLINICAL_LOINC = {code for code, _ in _SPL_SECTION_BUDGETS}
 
 
 def dailymed_setid(identifier: str | None) -> str | None:
@@ -936,13 +1241,28 @@ def dailymed_setid(identifier: str | None) -> str | None:
     return m.group(1).lower() if m else None
 
 
-def extract_spl_sections(xml_bytes: bytes, max_chars: int = 16000) -> str:
-    """Extract clean plain text from clinical sections of a DailyMed SPL XML document."""
+def pmc_id(identifier: str | None) -> str | None:
+    """Extract an uppercase PubMed Central ID (PMC...) from a citation URL, or None."""
+    if not identifier:
+        return None
+    if re.match(r"^pmcid:PMC\d+$", identifier, re.I):
+        return identifier.split(":", 1)[1].upper()
+    m = _PMC_ID_RE.search(identifier)
+    return m.group(1).upper() if m else None
+
+
+def extract_spl_sections(xml_bytes: bytes, max_chars: int = 24000) -> str:
+    """Extract clean plain text from clinical sections of a DailyMed SPL XML document.
+
+    Sections are assembled in clinical priority order (§12.3 Pharmacokinetics
+    and §7 Drug Interactions first) rather than XML document order so long
+    warnings sections never displace PK numbers.
+    """
     try:
         root = ET.fromstring(xml_bytes)
     except ET.ParseError:
         return ""
-    chunks: list[str] = []
+    by_loinc: dict[str, list[str]] = {}
     seen_ids: set[int] = set()
     for elem in root.iter():
         if not elem.tag.endswith("}section") and elem.tag != "section":
@@ -962,12 +1282,28 @@ def extract_spl_sections(xml_bytes: bytes, max_chars: int = 16000) -> str:
         seen_ids.add(id(elem))
         text = " ".join(t.strip() for t in elem.itertext() if t and t.strip())
         if text:
-            chunks.append(text)
-    if not chunks:
+            by_loinc.setdefault(loinc, []).append(re.sub(r"\s+", " ", text))
+    if not by_loinc:
         fallback = " ".join(t.strip() for t in root.itertext() if t and t.strip())
         return re.sub(r"\s+", " ", fallback)[:max_chars]
-    combined = re.sub(r"\s+", " ", "\n\n".join(chunks))
-    return combined[:max_chars]
+
+    has_pk_child = bool(by_loinc.get("43682-4"))
+    chunks: list[str] = []
+    remaining = max_chars
+    for loinc, budget in _SPL_SECTION_BUDGETS:
+        if remaining <= 0:
+            break
+        # Parent §12 wraps child §12.1–§12.3 in FDA SPL XML; skip it once §12.3 is captured.
+        if loinc == "34090-1" and has_pk_child:
+            continue
+        parts = by_loinc.get(loinc)
+        if not parts:
+            continue
+        piece = " ".join(parts)[: min(budget, remaining)]
+        if piece:
+            chunks.append(piece)
+            remaining -= len(piece) + 2
+    return "\n\n".join(chunks)[:max_chars]
 
 
 class DailyMedCache:
@@ -1058,6 +1394,7 @@ def check_row(
 ) -> Result:
     pmid = row.identifier[5:] if row.identifier.startswith("pmid:") else None
     doi = row.identifier[4:] if row.identifier.startswith("doi:") else None
+    pmcid = pmc_id(row.identifier)
     setid = dailymed_setid(row.identifier)
 
     # ── DailyMed SPL cache: primary FDA label clinical pharmacology text ──
@@ -1068,11 +1405,11 @@ def check_row(
     if not spl_text:
         pc = papers_cache()
         if pc.available:
-            ident = doi or pmid
+            ident = doi or pmid or pmcid
             if ident:
                 papers_text = pc.text(ident)
 
-    record = None if spl_text else api.by_id(pmid=pmid, doi=doi)
+    record = None if spl_text else api.by_id(pmid=pmid, doi=doi, pmcid=pmcid)
     text = spl_text or papers_text or (api.text_for(record) if record else "")
 
     if spl_text or papers_text or (record and record.pmcid and record.full_text):
@@ -1092,6 +1429,9 @@ def check_row(
         detail = "title only, no abstract — the value could not be checked"
     else:
         quantities = extract_quantities(text)
+        if "|" in text:
+            substance_names = {row.substance, *row.aliases}
+            quantities.extend(extract_table_quantities(text, substance_names, row.subject))
         ranges = extract_ranges(text)
         matched = [
             (column, quantity, corroboration_strength(value, unit_class, quantity))

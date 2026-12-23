@@ -21,8 +21,10 @@ from audit.citation_sourcing import (  # noqa: E402
     extract_quantities,
     extract_ranges,
     extract_spl_sections,
+    extract_table_quantities,
     match_strength,
     parse_prose_citation,
+    pmc_id,
     target_agrees,
     value_matches,
 )
@@ -83,6 +85,72 @@ class TestUnitCanonicalisation(unittest.TestCase):
         # "66.4 ± 3.7 nM" states one measurement, not two; reading 3.7 as the
         # nanomolar value would make the tool match the wrong number.
         self.assertEqual(canonical("Ki was 66.4 ± 3.7 nM", "concentration"), [66.4])
+        self.assertEqual(canonical("mean (SD) half-life was 24 (6) hours", "time"), [1440.0])
+        self.assertEqual(canonical("terminal half-life is 22 (4 to 48) hours", "time"), [1320.0])
+
+    def test_fractions_and_scientific_notation_and_between_ranges(self):
+        self.assertEqual(canonical("half-life is 1½ hours", "time"), [90.0])
+        self.assertEqual(canonical("half-life is 2 1/2 h", "time"), [150.0])
+        self.assertEqual(
+            canonical("terminal half-life is approximately seven hours", "time"), [420.0]
+        )
+        self.assertIn(
+            300.0,
+            canonical("elimination half-life is 5 ± 2 and 11 ± 2 hours, respectively", "time"),
+        )
+        self.assertAlmostEqual(canonical("Ki of 3.7 × 10−7 M", "concentration")[0], 370.0, places=1)
+        ranges = extract_ranges("elimination half-life is between 2 and 3 hours")
+        self.assertEqual(len(ranges), 1)
+        self.assertEqual((ranges[0].low, ranges[0].high), (120.0, 180.0))
+
+    def test_spl_priority_keeps_pk_before_long_warnings(self):
+        long_warning = ("Serious warning text. " * 1000).encode()
+        xml = (
+            b'<document xmlns="urn:hl7-org:v3"><component><structuredBody>'
+            b'<component><section><code code="43685-7"/><text>'
+            + long_warning
+            + b"</text></section></component>"
+            b'<component><section><code code="43682-4"/>'
+            b"<text>Mean elimination half-life is 14.5 hours.</text></section></component>"
+            b"</structuredBody></component></document>"
+        )
+        extracted = extract_spl_sections(xml, max_chars=2500)
+        self.assertIn("14.5 hours", extracted)
+
+    def test_pmc_id_extraction(self):
+        self.assertEqual(pmc_id("https://pmc.ncbi.nlm.nih.gov/articles/PMC3560937/"), "PMC3560937")
+        self.assertEqual(
+            pmc_id("https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4115524/"), "PMC4115524"
+        )
+        self.assertIsNone(pmc_id("https://pubmed.ncbi.nlm.nih.gov/123456/"))
+
+    def test_scoped_table_extraction_reads_only_citing_substance_with_unit_header(self):
+        roth_table = (
+            "Representative pKi values for ketamine, PCP and analogues.\n"
+            "| Compound | NMDA pKi +/− SD(Ki, nM) | SERT pKi +/− SD(Ki, nM) |\n"
+            "|---|---|---|\n"
+            "| Ketamine | 6.18±0.07 (659) | − |\n"
+            "| Methoxetamine | 6.59±0.06 (259) | 6.32±0.05 (481) |\n"
+        )
+        mxe_vals = [
+            q.value for q in extract_table_quantities(roth_table, {"Methoxetamine"}, "NMDA")
+        ]
+        self.assertIn(259.0, mxe_vals)
+        self.assertIn(481.0, mxe_vals)
+        self.assertNotIn(659.0, mxe_vals)
+
+        ray_table = (
+            "Receptor affinity data for morphine.\n"
+            "| Receptors | Hot Ligand | Ki(nM) |\n"
+            "|---|---|---|\n"
+            "| KOR | 3H-U69,593 | 217±49 |\n"
+            "| MOR | 3H-DAMGO | 1.8±0.2 |\n"
+        )
+        kor_vals = [q.value for q in extract_table_quantities(ray_table, {"Morphine"}, "KOR")]
+        self.assertEqual(kor_vals, [217.0])
+
+        unitless_table = "| Compound | Score |\n|---|---|\n| Ketamine | 659 |\n"
+        self.assertEqual(extract_table_quantities(unitless_table, {"Ketamine"}, "NMDA"), [])
 
     def test_log_affinity_is_converted(self):
         values = canonical("pKi 7.18 at the receptor", "concentration")

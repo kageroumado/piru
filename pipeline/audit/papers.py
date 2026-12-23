@@ -109,14 +109,19 @@ class PapersCache:
             if entry.get("status") == "alias" and entry.get("alias_of"):
                 entry = self._idx.get(entry["alias_of"])
             return entry
-        # A paper fetched via DOI has no pmid_ alias in the index, but its
-        # metadata carries the PMID.  Fall back to scanning the field.
+        # A paper fetched via DOI has no pmid_ or pmcid alias in the index,
+        # but its metadata carries both. Fall back to scanning those fields.
         text = str(identifier).strip()
         if re.match(r"^(pmid:?\s*)?\d{1,9}$", text, re.I):
             pmid = re.sub(r"^pmid:?\s*", "", text, flags=re.I)
             if pmid not in self._pmid_map:
                 return None
             return self._idx.get(self._pmid_map[pmid])
+        if re.match(r"^PMC\d+$", text, re.I):
+            pmcid = text.upper()
+            if pmcid not in self._pmcid_map:
+                return None
+            return self._idx.get(self._pmcid_map[pmcid])
         return None
 
     @property
@@ -127,6 +132,15 @@ class PapersCache:
                 if entry.get("pmid") and entry.get("status") != "alias":
                     self._pmid_to_key[str(entry["pmid"])] = key
         return self._pmid_to_key
+
+    @property
+    def _pmcid_map(self) -> dict[str, str]:
+        if not hasattr(self, "_pmcid_to_key"):
+            self._pmcid_to_key: dict[str, str] = {}
+            for key, entry in self._idx.items():
+                if entry.get("pmcid") and entry.get("status") != "alias":
+                    self._pmcid_to_key[str(entry["pmcid"]).upper()] = key
+        return self._pmcid_to_key
 
     def has(self, identifier: str) -> bool:
         entry = self._resolve(identifier)

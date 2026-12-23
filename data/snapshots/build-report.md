@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-23.11 → `Piru/Data/piru-substances.sqlite` (29,224,960 bytes, sha256 `58e38e387232185b8639c028c93be750083258360b01bbc4b5ff7312d82d45f9`)
+Built 2026-12-23.14 → `Piru/Data/piru-substances.sqlite` (29,216,768 bytes, sha256 `7b72bb933b2d6c4a09bd4fca4ca71918a86b78ade5acd8da81d326dcc74c8c85`)
 
 ## Row counts
 
@@ -10,7 +10,7 @@ Built 2026-12-23.11 → `Piru/Data/piru-substances.sqlite` (29,224,960 bytes, sh
 | aliases | 21,724 |
 | sources | 31 |
 | source_field_priority | 2 |
-| citations | 3,211 |
+| citations | 3,155 |
 | categories | 2,421 |
 | tags | 7,136 |
 | dose_ranges | 2,731 |
@@ -30,9 +30,9 @@ Built 2026-12-23.11 → `Piru/Data/piru-substances.sqlite` (29,224,960 bytes, sh
 | receptor_oligomers | 8 |
 | downstream_signalling | 677 |
 | neuroimaging | 52 |
-| pk_routes | 440 |
+| pk_routes | 436 |
 | concentration_effects | 25 |
-| metabolism | 561 |
+| metabolism | 562 |
 | drug_interactions_pk | 205 |
 | pharmacogenetics | 246 |
 | off_targets | 209 |
