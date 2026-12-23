@@ -11,7 +11,7 @@ nonisolated struct EffectStory {
         var dopamine: [Double]
         /// Acute hedonic adaptation set-point `Cs` on the same scale.
         var adapted: [Double]
-        /// Feeling (hedonic reward; non-negative on single stimulants).
+        /// Feeling (signed hedonic reward minus opponent-process offset dip).
         var feeling: [Double]
         /// Energy / Focus (cortical activation; declines steadily without mid-peak rebound).
         var energy: [Double]
@@ -42,10 +42,11 @@ nonisolated struct EffectStory {
         }
     }
 
-    /// Top of each lane's value axis, shared by both runs so morphing preserves scale.
+    /// Top (and signed Feeling floor) of each lane's value axis, shared by both runs so morphing preserves scale.
     struct Scale: Equatable, Sendable {
         let dopamine: Double
         let feeling: Double
+        let feelingFloor: Double
         let energy: Double
         let wakefulness: Double
     }
@@ -138,7 +139,7 @@ nonisolated struct EffectStory {
             let run = Run(
                 dopamine: sampled(fullTimeline.D, offset: 1),
                 adapted: sampled(fullTimeline.adaptedD, offset: 1),
-                feeling: sampled(fullTimeline.eu).map { max(0, $0) },
+                feeling: sampled(fullTimeline.eu),
                 energy: sampled(fullTimeline.drive).map { max(0, $0) },
                 wakefulness: sampled(fullTimeline.autonomic),
                 store: sampled(fullTimeline.store),
@@ -169,12 +170,16 @@ nonisolated struct EffectStory {
             max(single[keyPath: series].max() ?? 0, repeated[keyPath: series].max() ?? 0, 0.0001)
         }
 
+        let minFeeling = min(single.feeling.min() ?? 0, repeated.feeling.min() ?? 0)
+        let feelingFloor = minFeeling < -0.02 ? min(-0.22, minFeeling * 1.15) : 0.0
+
         return EffectStory(
             single: single,
             repeated: repeated,
             scale: Scale(
                 dopamine: top(\.dopamine) * 1.06,
                 feeling: top(\.feeling) * 1.06,
+                feelingFloor: feelingFloor,
                 energy: top(\.energy) * 1.06,
                 wakefulness: max(top(\.wakefulness) * 1.12, 0.6),
             ),

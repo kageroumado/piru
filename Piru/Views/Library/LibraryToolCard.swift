@@ -80,8 +80,8 @@ private struct LibraryClass: Identifiable {
         }
         return family.subclasses.map { sub in
             LibraryClass(
-                id: "\(family.id).\(sub.id)", title: sub.title, icon: sub.category.icon,
-                color: sub.category.color, route: sub.route,
+                id: "\(family.id).\(sub.id)", title: sub.title, icon: sub.icon,
+                color: sub.color, route: sub.route,
             )
         }
     }

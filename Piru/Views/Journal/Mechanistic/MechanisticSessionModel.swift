@@ -176,7 +176,9 @@ nonisolated enum MechanisticSessionModel {
 
     private static func modelParams(for dose: DoseInput, in pharmacology: [String: PharmacologyParameters]) -> SubstanceModelParams? {
         SubstanceModelDatabase.params(
-            name: dose.name, isomer: dose.isomer,
+            name: dose.name,
+            isomer: dose.isomer,
+            productName: dose.productName,
             pharmacology: pharmacology[SubstanceModelDatabase.normalize(dose.name)],
         )
     }
@@ -239,9 +241,16 @@ nonisolated enum MechanisticSessionModel {
             if let p10 = band?.p10 {
                 for value in p10 where value < minVal { minVal = value }
             }
-            // Reserve negative headroom below the baseline only when the session actually dips negative
-            // (opioid dynorphin tail or sedated Energy); single-dose stimulants use the full plot height.
-            let lo = (lens.isSigned && minVal < -0.04) ? min(anchor.lo, minVal) * 1.08 : 0.0
+            // Reserve negative headroom proportional to dip depth: zero when clean, a modest
+            // floor for subtle therapeutic dips (-0.005..-0.04) so nothing clips, and the full
+            // comedown anchor (-0.35 Feeling / -0.75 Energy) once dips pass -0.04.
+            let lo: Double = if lens.isSigned, minVal < -0.04 {
+                min(anchor.lo, minVal) * 1.08
+            } else if lens.isSigned, minVal < -0.005 {
+                min(-0.08, minVal * 2.0)
+            } else {
+                0.0
+            }
             ranges[lens.rawValue] = AxisRange(hi: hi * 1.06, lo: lo)
         }
 
@@ -292,8 +301,16 @@ nonisolated enum MechanisticSessionModel {
         var order: [AgentKey] = []
         for dose in doses {
             let key = AgentKey(
-                name: SubstanceModelDatabase.normalize(dose.name),
-                isomer: SubstanceModelDatabase.modeledIsomer(name: dose.name, isomer: dose.isomer),
+                name: SubstanceModelDatabase.effectiveModelKey(
+                    name: dose.name,
+                    isomer: dose.isomer,
+                    productName: dose.productName,
+                ),
+                isomer: SubstanceModelDatabase.modeledIsomer(
+                    name: dose.name,
+                    isomer: dose.isomer,
+                    productName: dose.productName,
+                ),
             )
             if groups[key] == nil { order.append(key) }
             groups[key, default: []].append(dose)

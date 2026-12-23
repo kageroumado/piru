@@ -743,22 +743,38 @@ extension SubstanceReadModel {
     /// felt-half-life → per-hour-ke conversion.
     nonisolated struct ModelOverrideRow: Sendable {
         let modelKey: String
-        /// The stereo code the row models (`"D"`), or empty for the substance's default form.
+        /// The stereo code the row models (`"D"`, `"S"`), or empty for the substance's default form.
         let isomer: String
+        /// Lowercased `substances.canonical_name` when linked by `substance_id`.
+        let canonicalSubstanceName: String?
         let feltHalfLifeMinutes: Double?
         let kaPerHour: Double?
         let referenceDoseMg: Double?
         let deplete: Double?
+        let depleteSert: Double?
         let koff: Double?
         let mu: Double?
         let muEff: Double?
+        let c50MuNm: Double?
         let gaba: Double?
+        let c50GabaNm: Double?
+        let alcoholDA: Double?
+        let wakeDrive: Double?
+        let c50WakeNm: Double?
         let cae: Double?
         let resp: Double?
         let recH1: Double?
         let recA2: Double?
+        let recA2Ag: Double?
+        let recBeta1: Double?
         let rec2C: Double?
         let rec2A: Double?
+        let recD2: Double?
+        let recA1Aden: Double?
+        let recA2aAden: Double?
+        let recNachr: Double?
+        let recCb1: Double?
+        let recMel: Double?
         let activeMW: Double?
         let freebaseFraction: Double?
         let fu: Double?
@@ -769,10 +785,15 @@ extension SubstanceReadModel {
         let prodrugLagHours: Double?
         let kConvPerHour: Double?
         let c50DaNm: Double?
+        let c50SertNm: Double?
+        let c50CypNm: Double?
         let wDAT: Double?
         let wNET: Double?
         let wSERT: Double?
         let releaser: Bool?
+        let kmMgPerL: Double?
+        let vmaxMgPerHour: Double?
+        let cypRolesJSON: String?
         let omegaCL: Double?
         let omegaLag: Double?
         let omegaEC50: Double?
@@ -784,12 +805,23 @@ extension SubstanceReadModel {
     nonisolated static func modelOverrides(db queue: DatabaseQueue) -> [ModelOverrideRow] {
         let rows = (try? queue.read { db in
             try Row.fetchAll(db, sql: """
-                SELECT model_key, isomer, felt_half_life_minutes, ka_per_hour, reference_dose_mg, deplete, koff,
-                       mu, mu_eff, gaba, cae, resp, rec_h1, rec_a2, rec_2c, rec_2a,
-                       active_mw, freebase_fraction, fu, vdf_l, t_lag_hours, meal_lag_scale,
-                       is_prodrug, prodrug_lag_hours, k_conv_per_hour, c50_da_nm,
-                       w_dat, w_net, w_sert, releaser, omega_cl, omega_lag, omega_ec50
-                  FROM model_overrides
+                SELECT m.model_key, m.isomer, lower(s.canonical_name) AS canonical_substance_name,
+                       m.felt_half_life_minutes, m.ka_per_hour, m.reference_dose_mg,
+                       m.deplete, m.deplete_sert, m.koff,
+                       m.mu, m.mu_eff, m.c50_mu_nm,
+                       m.gaba, m.c50_gaba_nm, m.alcohol_da,
+                       m.wake_drive, m.c50_wake_nm, m.cae, m.resp,
+                       m.rec_h1, m.rec_a2, m.rec_a2_ag, m.rec_beta1,
+                       m.rec_2c, m.rec_2a, m.rec_d2,
+                       m.rec_a1_aden, m.rec_a2a_aden, m.rec_nachr, m.rec_cb1, m.rec_mel,
+                       m.active_mw, m.freebase_fraction, m.fu, m.vdf_l, m.t_lag_hours, m.meal_lag_scale,
+                       m.is_prodrug, m.prodrug_lag_hours, m.k_conv_per_hour,
+                       m.c50_da_nm, m.c50_sert_nm, m.c50_cyp_nm,
+                       m.w_dat, m.w_net, m.w_sert, m.releaser,
+                       m.km_mg_per_l, m.vmax_mg_per_hour, m.cyp_roles_json,
+                       m.omega_cl, m.omega_lag, m.omega_ec50
+                  FROM model_overrides m
+                  LEFT JOIN substances s ON s.id = m.substance_id
             """)
         }) ?? []
         var out: [ModelOverrideRow] = []
@@ -800,20 +832,35 @@ extension SubstanceReadModel {
             out.append(ModelOverrideRow(
                 modelKey: key,
                 isomer: row["isomer"] ?? "",
+                canonicalSubstanceName: row["canonical_substance_name"],
                 feltHalfLifeMinutes: row["felt_half_life_minutes"],
                 kaPerHour: row["ka_per_hour"],
                 referenceDoseMg: row["reference_dose_mg"],
                 deplete: row["deplete"],
+                depleteSert: row["deplete_sert"],
                 koff: row["koff"],
                 mu: row["mu"],
                 muEff: row["mu_eff"],
+                c50MuNm: row["c50_mu_nm"],
                 gaba: row["gaba"],
+                c50GabaNm: row["c50_gaba_nm"],
+                alcoholDA: row["alcohol_da"],
+                wakeDrive: row["wake_drive"],
+                c50WakeNm: row["c50_wake_nm"],
                 cae: row["cae"],
                 resp: row["resp"],
                 recH1: row["rec_h1"],
                 recA2: row["rec_a2"],
+                recA2Ag: row["rec_a2_ag"],
+                recBeta1: row["rec_beta1"],
                 rec2C: row["rec_2c"],
                 rec2A: row["rec_2a"],
+                recD2: row["rec_d2"],
+                recA1Aden: row["rec_a1_aden"],
+                recA2aAden: row["rec_a2a_aden"],
+                recNachr: row["rec_nachr"],
+                recCb1: row["rec_cb1"],
+                recMel: row["rec_mel"],
                 activeMW: row["active_mw"],
                 freebaseFraction: row["freebase_fraction"],
                 fu: row["fu"],
@@ -824,14 +871,62 @@ extension SubstanceReadModel {
                 prodrugLagHours: row["prodrug_lag_hours"],
                 kConvPerHour: row["k_conv_per_hour"],
                 c50DaNm: row["c50_da_nm"],
+                c50SertNm: row["c50_sert_nm"],
+                c50CypNm: row["c50_cyp_nm"],
                 wDAT: row["w_dat"],
                 wNET: row["w_net"],
                 wSERT: row["w_sert"],
                 releaser: releaserInt.map { $0 != 0 },
+                kmMgPerL: row["km_mg_per_l"],
+                vmaxMgPerHour: row["vmax_mg_per_hour"],
+                cypRolesJSON: row["cyp_roles_json"],
                 omegaCL: row["omega_cl"],
                 omegaLag: row["omega_lag"],
                 omegaEC50: row["omega_ec50"],
             ))
+        }
+        return out
+    }
+
+    /// CYP enzyme substrate/inhibitor/inducer roles keyed by lowercased canonical substance name,
+    /// read once from `enzyme_transporter_roles` at index build so `EffectEngine` applies live
+    /// multi-agent PK-DDI scaling from Schema v7 data without hardcoding tables in Swift.
+    nonisolated static func modelCYPRoles(db queue: DatabaseQueue) -> [String: [EffectCYPRole]] {
+        let rows = (try? queue.read { db in
+            try Row.fetchAll(db, sql: """
+                SELECT lower(s.canonical_name) AS name,
+                       r.pathway, r.role, r.tier, r.is_prodrug_activation, r.fm
+                  FROM enzyme_transporter_roles r
+                  JOIN substances s ON s.id = r.substance_id
+                 WHERE r.pathway LIKE 'CYP%'
+            """)
+        }) ?? []
+        var out: [String: [EffectCYPRole]] = [:]
+        for row in rows {
+            guard let name: String = row["name"],
+                  let pathway: String = row["pathway"],
+                  let roleRaw: String = row["role"],
+                  let role = EffectCYPRole.Role(rawValue: roleRaw)
+            else { continue }
+            let tierRaw: String = row["tier"] ?? "moderate"
+            let tier: EffectCYPRole.Tier = switch tierRaw {
+            case "strong", "sensitive", "narrow_ti": .strong
+            case "weak", "substrate": .weak
+            default: .moderate
+            }
+            let isProdrugInt: Int = row["is_prodrug_activation"] ?? 0
+            let fm: Double = row["fm"] ?? 0.0
+            let entry = EffectCYPRole(
+                pathway: pathway,
+                role: role,
+                tier: tier,
+                fm: fm,
+                isProdrugActivation: isProdrugInt != 0,
+            )
+            let folded = PharmacologyNameKey.fold(name)
+            if !(out[folded]?.contains(entry) ?? false) {
+                out[folded, default: []].append(entry)
+            }
         }
         return out
     }

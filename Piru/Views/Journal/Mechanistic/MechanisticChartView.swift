@@ -150,9 +150,6 @@ struct MechanisticChartView: View {
     private var nowValue: Double {
         result.value(of: lens, atHour: min(nowHours, span))
     }
-    private var nowIsCrash: Bool {
-        lens.isSigned && nowValue < 0
-    }
 
     // MARK: Main chart
 
@@ -324,7 +321,9 @@ struct MechanisticChartView: View {
             endPoint: CGPoint(x: 0, y: geo.zeroY),
         ))
 
-        if geo.signed {
+        if geo.signed, lens.fullCrashDepth > 0 {
+            let yZero = geo.y(0)
+            let yFull = geo.y(-lens.fullCrashDepth)
             var negArea = Path()
             negArea.move(to: CGPoint(x: geo.x(t[i0]), y: geo.zeroY))
             for i in i0 ... i1 {
@@ -332,16 +331,31 @@ struct MechanisticChartView: View {
             }
             negArea.addLine(to: CGPoint(x: geo.x(t[i1]), y: geo.zeroY))
             negArea.closeSubpath()
-            context.fill(negArea, with: .color(EffectLens.crash.opacity(0.2)))
+            context.fill(negArea, with: .linearGradient(
+                Gradient(stops: lens.negativeFillStops()),
+                startPoint: CGPoint(x: 0, y: yZero),
+                endPoint: CGPoint(x: 0, y: yFull),
+            ))
         }
 
-        for i in i0 ..< i1 {
-            let v0 = series[i], v1 = series[i + 1]
-            var seg = Path()
-            seg.move(to: CGPoint(x: geo.x(t[i]), y: geo.y(v0)))
-            seg.addLine(to: CGPoint(x: geo.x(t[i + 1]), y: geo.y(v1)))
-            let crashing = geo.signed && (v0 < 0 || v1 < 0)
-            context.stroke(seg, with: .color(crashing ? EffectLens.crash : lens.color), style: StrokeStyle(lineWidth: 2.6, lineJoin: .round))
+        var curvePath = Path()
+        curvePath.move(to: CGPoint(x: geo.x(t[i0]), y: geo.y(series[i0])))
+        for i in (i0 + 1) ... i1 {
+            curvePath.addLine(to: CGPoint(x: geo.x(t[i]), y: geo.y(series[i])))
+        }
+        let strokeStyle = StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round)
+        if geo.signed, lens.fullCrashDepth > 0 {
+            context.stroke(
+                curvePath,
+                with: .linearGradient(
+                    Gradient(stops: lens.negativeStrokeStops()),
+                    startPoint: CGPoint(x: 0, y: geo.y(0)),
+                    endPoint: CGPoint(x: 0, y: geo.y(-lens.fullCrashDepth)),
+                ),
+                style: strokeStyle,
+            )
+        } else {
+            context.stroke(curvePath, with: .color(lens.color), style: strokeStyle)
         }
     }
 
@@ -372,7 +386,7 @@ struct MechanisticChartView: View {
         var line = Path()
         line.move(to: CGPoint(x: x, y: geo.rect.minY - 2))
         line.addLine(to: CGPoint(x: x, y: geo.rect.maxY))
-        let color = nowIsCrash ? EffectLens.crash : lens.color
+        let color = lens.color(for: nowValue)
         context.stroke(line, with: .color(color), lineWidth: 1.5)
         let y = geo.y(nowValue)
         context.fill(Path(ellipseIn: CGRect(x: x - 4.5, y: y - 4.5, width: 9, height: 9)), with: .color(color))

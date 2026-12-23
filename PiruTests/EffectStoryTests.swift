@@ -38,11 +38,12 @@ nonisolated struct EffectStoryTests {
     }
 
     @Test
-    func `Contract — Feeling peaks on the rise and drops faster than dopamine (clockwise acute tolerance)`() async throws {
+    func `Contract — Feeling peaks on the rise, drops faster than dopamine (clockwise acute tolerance), and dips modestly below baseline during offset`() async throws {
         let story = try await example()
         #expect(story.feelingFall(at: story.afterPeak) > story.dopamineFall(at: story.afterPeak) + 0.15)
-        // Single-dose stimulant Feeling stays non-negative (never paints a false comedown).
-        #expect((story.single.feeling.min() ?? -1) >= 0)
+        // Single 40 mg d-amphetamine dips modestly below baseline in the evening before recovering.
+        let minFeeling = try #require(story.single.feeling.min())
+        #expect(minFeeling < -0.05 && minFeeling > -0.25)
     }
 
     @Test

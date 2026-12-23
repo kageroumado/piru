@@ -1002,6 +1002,17 @@
         }
       }
     },
+    "Prodrug → Morphine (CYP2D6-Dependent Opioid)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロドラッグ → モルヒネ（CYP2D6依存性オピオイド）"
+          }
+        }
+      }
+    },
     "Prodrug deacetylated to 6-MAM and morphine, both potent μ-opioid receptor (MOR) full agonists." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1020,17 +1031,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "デスグリミドドリンのプロドラッグです。デスグリミドドリンは末梢選択的なα1アドレナリン受容体作動薬で、中枢作用やβアドレナリン受容体作用を伴わずに血管を収縮させます。"
-          }
-        }
-      }
-    },
-    "Prodrug → Morphine (CYP2D6-Dependent Opioid)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロドラッグ → モルヒネ（CYP2D6依存性オピオイド）"
           }
         }
       }

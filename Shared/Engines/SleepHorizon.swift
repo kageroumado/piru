@@ -1,8 +1,9 @@
 import Foundation
 
-/// Borbély Two-Process Sleep Model coupled to `EffectEngine`'s autonomic wakefulness drive.
-/// Computes the earliest likely sleep onset (clock time + 80% uncertainty range), delay vs habitual
-/// bedtime, and the hedonic–autonomic dissociation window (how long wakefulness outlasts Feeling).
+/// Borbély Two-Process Sleep Model coupled to `EffectEngine` v3's autonomic wakefulness drive,
+/// Caffeine A2A Process-S attenuation, Melatonin MT1/MT2 sleep-onset shift, and sustained
+/// sleep-consolidation onset (handles delayed-release evening dosing like Jornay PM cleanly while
+/// still blocking unabsorbed late-night IR stimulants).
 ///
 /// Reference: Borbély 1982; Daan, Beersma & Borbély 1984 (Am J Physiol 246:R161).
 nonisolated enum SleepHorizon {
@@ -13,6 +14,9 @@ nonisolated enum SleepHorizon {
         var circPeakClockHour = 16.5
         var gammaWake = 0.95
         var gammaSed = 0.25
+        var gammaAdenS = 0.30
+        var gammaMel = 0.14
+        var minConsolidatedHours = 3.0
         var autonomicClearThreshold = 0.12
     }
 
@@ -111,50 +115,62 @@ nonisolated enum SleepHorizon {
             ? profile.sessionStartClockHour - profile.wakeClockHour
             : profile.sessionStartClockHour + 24.0 - profile.wakeClockHour
         let habitualSessionHour = habitualAwake - initialHoursAwake
+        let searchStart = max(0.0, habitualSessionHour - 1.0)
 
-        // Sleep cannot begin before an ingested stimulant's autonomic surge peaks (prevents a
-        // post-midnight dose from registering onset at t = 0 while the capsule is still unabsorbed).
-        var lastAutonomicPeakHour = 0.0
         let count = timeline.t.count
-        for i in 0 ..< count {
-            let v = timeline.autonomic[i]
-            guard v > P.autonomicClearThreshold else { continue }
-            let prev = i > 0 ? timeline.autonomic[i - 1] : 0
-            let next = i + 1 < count ? timeline.autonomic[i + 1] : 0
-            if v >= prev, v >= next {
-                lastAutonomicPeakHour = timeline.t[i]
-            }
-        }
-        let searchStart = max(habitualSessionHour - 1.0, lastAutonomicPeakHour)
-
-        var prevProp = 0.0
-        var onsetSessionHour: Double?
+        let hasA2A = timeline.oA2A.count == count
+        let hasMel = timeline.oMelatonin.count == count
+        var propensity = [Double](repeating: 0.0, count: count)
         for i in 0 ..< count {
             let tSess = timeline.t[i]
             let clockH = profile.sessionStartClockHour + tSess
             let hoursAwake = initialHoursAwake + tSess
-            let sVal = processS(hoursAwake: hoursAwake, params: P)
+            let a2a = hasA2A ? timeline.oA2A[i] : 0.0
+            let mel = hasMel ? timeline.oMelatonin[i] : 0.0
+            let sVal = processS(hoursAwake: hoursAwake, params: P) * (1.0 - P.gammaAdenS * a2a)
             let cVal = processC(clockHour: clockH, params: P)
-            let wakeDrug = P.gammaWake * timeline.autonomic[i] - P.gammaSed * timeline.sedation[i]
-            let netProp = sVal - cVal - wakeDrug - thetaSleep
+            let wakeDrug = P.gammaWake * timeline.autonomic[i] - P.gammaSed * timeline.sedation[i] - P.gammaMel * mel
+            propensity[i] = sVal - cVal - wakeDrug - thetaSleep
+        }
 
-            if onsetSessionHour == nil, tSess >= searchStart, netProp >= 0 {
-                if i > 0, prevProp < 0 {
-                    let frac = -prevProp / max(netProp - prevProp, 1e-12)
+        // First hour >= searchStart where sleep propensity is permissive (>= 0) AND stays
+        // permissive (>= -0.02) across a sustained consolidation window. Allows evening
+        // delayed-release doses (Jornay PM releasing 10 h later) to fall asleep on time while
+        // preventing unabsorbed late-night IR stimulants from registering onset at t = 0.
+        var onsetSessionHour: Double?
+        let tEnd = timeline.t[count - 1]
+        for i in 0 ..< count {
+            let tSess = timeline.t[i]
+            guard tSess >= searchStart, propensity[i] >= 0 else { continue }
+            let reqEnd = min(tEnd, tSess + P.minConsolidatedHours)
+            let autStart = timeline.autonomic[i]
+            var staysPermissive = true
+            var j = i + 1
+            while j < count, timeline.t[j] <= reqEnd {
+                if propensity[j] < -0.02
+                    || (timeline.autonomic[j] > P.autonomicClearThreshold && timeline.autonomic[j] > autStart + 0.005) {
+                    staysPermissive = false
+                    break
+                }
+                j += 1
+            }
+            if staysPermissive {
+                if i > 0, propensity[i - 1] < 0 {
+                    let frac = -propensity[i - 1] / max(propensity[i] - propensity[i - 1], 1e-12)
                     onsetSessionHour = timeline.t[i - 1] + frac * (tSess - timeline.t[i - 1])
                 } else {
                     onsetSessionHour = tSess
                 }
+                break
             }
-            prevProp = netProp
         }
 
         let censored = onsetSessionHour == nil
-        let resolvedOnset = onsetSessionHour ?? (timeline.t.last ?? habitualSessionHour)
+        let resolvedOnset = onsetSessionHour ?? tEnd
         let onsetClockContinuous = profile.sessionStartClockHour + resolvedOnset
         let delay = max(-1.0, resolvedOnset - habitualSessionHour)
 
-        let feelingPeak = timeline.eu.max() ?? 0
+        let feelingPeak = max(0.0, timeline.eu.max() ?? 0.0)
         let feelFloor = max(0.06, 0.10 * feelingPeak)
         var feelingClear = 0.0
         for i in stride(from: count - 1, through: 0, by: -1) where timeline.eu[i] > feelFloor {

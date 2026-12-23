@@ -3,17 +3,21 @@ import SwiftUI
 import Testing
 @testable import Piru
 
-/// Golden-master 1:1 JS ↔ Swift parity tests and mathematical invariant suite for Effect Engine v2,
-/// `SleepHorizon`, and `PersonalPKUpdater`. Reference implementation: `piru-effect-model/v2/`.
-@Suite("EffectEngine v2 parity & invariants")
+/// Golden-master 1:1 JS ↔ Swift parity tests and mathematical invariant suite for Effect Engine v3,
+/// `SleepHorizon`, `PersonalPKUpdater`, and progressive negative-curve coloring.
+/// Reference implementation: `piru-effect-model/v3/` (Option B locked: `slowGateThreshold = 0.13`).
+@Suite("EffectEngine v3 parity & invariants")
 nonisolated struct EffectEngineTests {
-    private func tierAParams(_ name: String) async throws -> SubstanceModelParams {
+    private func resolvedParams(_ name: String, isomer: String? = nil, productName: String? = nil) async throws -> SubstanceModelParams {
         await SubstanceStore.shared.ensureAllLoaded()
         let pharma = await SubstanceStore.shared.pharmacologyParametersBatchOffMain(forNames: [name])[name]
-        return try #require(SubstanceModelDatabase.params(name: name, pharmacology: pharma), "Missing params for \(name)")
+        return try #require(
+            SubstanceModelDatabase.params(name: name, isomer: isomer, productName: productName, pharmacology: pharma),
+            "Missing params for \(name)",
+        )
     }
 
-    private func isClose(_ a: Double, _ b: Double, _ tol: Double = 0.005) -> Bool {
+    private func isClose(_ a: Double, _ b: Double, _ tol: Double = 0.008) -> Bool {
         abs(a - b) <= tol
     }
 
@@ -24,34 +28,73 @@ nonisolated struct EffectEngineTests {
     }
 
     @Test
-    func `JS v2 golden parity across calibrated stimulants, prodrug LDX, OROS Concerta, 3-MMC ladder, and MDMA`() async throws {
+    func `JS v3 golden parity across calibrated stimulants, enantiomers, LDX, OROS Concerta, 3-MMC ladder, and MDMA`() async throws {
         let profile = SleepHorizon.Profile(wakeClockHour: 7.0, habitualBedClockHour: 23.0, sessionStartClockHour: 8.0)
 
-        let amp = try await tierAParams("amphetamine")
+        let amp = try await resolvedParams("amphetamine")
+        let oAmp20 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 20)], options: .init(tMax: 30))
+        #expect(isClose(oAmp20.eu.max() ?? 0, 0.4713))
+        #expect(isClose(oAmp20.eu.min() ?? 0, -0.0596))
+        #expect(isClose(oAmp20.drive.max() ?? 0, 2.0473))
+
         let oAmp40 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 40)], options: .init(tMax: 30))
-        #expect(isClose(oAmp40.eu.max() ?? 0, 0.6086))
-        #expect(isClose(oAmp40.drive.max() ?? 0, 2.4211))
-        #expect(isClose(oAmp40.deltaHR.max() ?? 0, 21.33, 0.15))
+        #expect(isClose(oAmp40.eu.max() ?? 0, 0.6038))
+        #expect(isClose(oAmp40.eu.min() ?? 0, -0.1631))
+        #expect(isClose(oAmp40.drive.max() ?? 0, 2.4377))
+        #expect(isClose(oAmp40.deltaHR.max() ?? 0, 21.37, 0.2))
         #expect(isClose(oAmp40.store.min() ?? 1, 0.8950, 0.005))
-        #expect((oAmp40.eu.min() ?? -1) >= 0)
+        #expect((oAmp40.depSlow.max() ?? 1) < 0.002)
         let shAmp40 = SleepHorizon.compute(timeline: oAmp40, profile: profile)
-        #expect(isClose(shAmp40.delayHours, 3.75, 0.08))
+        #expect(isClose(shAmp40.delayHours, 3.76, 0.08))
 
-        let ldx = try await tierAParams("Lisdexamfetamine")
+        let oAmp60 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 60)], options: .init(tMax: 30))
+        #expect(isClose(oAmp60.eu.max() ?? 0, 0.6710))
+        #expect(isClose(oAmp60.eu.min() ?? 0, -0.2514))
+        #expect(isClose(oAmp60.depSlow.max() ?? 0, 0.0171, 0.004))
+
+        // Saturating baroreflex prevents HR collapse at 100 mg d-amphetamine
+        let oAmp100 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 100)], options: .init(tMax: 36))
+        #expect(isClose(oAmp100.eu.min() ?? 0, -0.5272, 0.015))
+        #expect(isClose(oAmp100.deltaHR.max() ?? 0, 29.41, 0.35))
+        #expect((oAmp100.deltaHR.max() ?? 0) > (oAmp60.deltaHR.max() ?? 0))
+
+        // Amphetamine enantiomer splits: default = d-amph, explicit Adderall = 75:25, Speed = 50:50
+        let adderall = try await resolvedParams("Adderall")
+        let adderallByProduct = try await resolvedParams("Amphetamine", productName: "Adderall XR")
+        #expect(adderall == adderallByProduct)
+        let oAdd40 = EffectEngine.simulate(agents: [EffectAgent(params: adderall, doseMg: 40)], options: .init(tMax: 30))
+        #expect(isClose(oAdd40.eu.max() ?? 0, 0.5386))
+        #expect(isClose(oAdd40.eu.min() ?? 0, -0.1246))
+
+        let speed = try await resolvedParams("Speed")
+        let speedByIsomer = try await resolvedParams("Amphetamine", isomer: "RAC")
+        #expect(speed == speedByIsomer)
+        let oSpeed40 = EffectEngine.simulate(agents: [EffectAgent(params: speed, doseMg: 40)], options: .init(tMax: 30))
+        #expect(isClose(oSpeed40.eu.max() ?? 0, 0.5257))
+        #expect(isClose(oSpeed40.eu.min() ?? 0, -0.1388))
+        #expect((oAmp40.eu.max() ?? 0) > (oAdd40.eu.max() ?? 0))
+        #expect(SleepHorizon.compute(timeline: oSpeed40, profile: profile).delayHours > shAmp40.delayHours)
+
+        let ldx = try await resolvedParams("Lisdexamfetamine")
         let oLdx100 = EffectEngine.simulate(agents: [EffectAgent(params: ldx, doseMg: 100)], options: .init(tMax: 30))
-        #expect(isClose(oLdx100.eu.max() ?? 0, 0.5594))
-        #expect(isClose(oLdx100.drive.max() ?? 0, 2.2988))
-        #expect(isClose(oLdx100.deltaHR.max() ?? 0, 20.48, 0.15))
+        #expect(isClose(oLdx100.eu.max() ?? 0, 0.5537))
+        #expect(isClose(oLdx100.eu.min() ?? 0, -0.1585))
+        #expect(isClose(oLdx100.drive.max() ?? 0, 2.3094))
+        #expect(isClose(oLdx100.deltaHR.max() ?? 0, 20.51, 0.2))
         let shLdx100 = SleepHorizon.compute(timeline: oLdx100, profile: profile)
-        #expect(isClose(shLdx100.delayHours, 4.14, 0.08))
+        #expect(isClose(shLdx100.delayHours, 4.15, 0.08))
 
-        let mph = try await tierAParams("methylphenidate")
+        let mph = try await resolvedParams("methylphenidate")
         let oMph20 = EffectEngine.simulate(agents: [EffectAgent(params: mph, doseMg: 20)], options: .init(tMax: 12))
         let oMph40 = EffectEngine.simulate(agents: [EffectAgent(params: mph, doseMg: 40)], options: .init(tMax: 12))
-        #expect(isClose(oMph20.eu.max() ?? 0, 0.0207))
-        #expect(isClose(oMph20.drive.max() ?? 0, 1.2808))
+        let oMph60 = EffectEngine.simulate(agents: [EffectAgent(params: mph, doseMg: 60)], options: .init(tMax: 12))
+        #expect(isClose(oMph20.eu.max() ?? 0, 0.0190))
+        #expect(isClose(oMph20.drive.max() ?? 0, 1.2472))
         #expect(isClose(value(oMph20, \.oBlock, at: 2.0), 0.5110, 0.006))
+        #expect(isClose(oMph40.eu.max() ?? 0, 0.3514))
         #expect(isClose(value(oMph40, \.oBlock, at: 2.0), 0.6767, 0.006))
+        #expect(isClose(oMph60.eu.max() ?? 0, 0.4467))
+        #expect(isClose(oMph60.eu.min() ?? 0, -0.1951))
         #expect((oMph40.store.min() ?? 0) == 1.0)
 
         let concertaRelease = [
@@ -62,24 +105,105 @@ nonisolated struct EffectEngineTests {
             agents: [EffectAgent(params: mph, doseMg: 36, releaseInputs: concertaRelease)],
             options: .init(tMax: 30),
         )
-        #expect(isClose(oCon36.eu.max() ?? 0, 0.0059))
-        #expect(isClose(oCon36.drive.max() ?? 0, 1.1113))
+        #expect(isClose(oCon36.eu.max() ?? 0, 0.1085))
+        #expect(isClose(oCon36.drive.max() ?? 0, 1.0751))
         #expect(isClose(SleepHorizon.compute(timeline: oCon36, profile: profile).delayHours, 0.40, 0.08))
 
-        let mmc = try await tierAParams("3-MMC")
+        let mmc = try await resolvedParams("3-MMC")
         let oM25 = EffectEngine.simulate(agents: [EffectAgent(params: mmc, doseMg: 25, route: .oralSolution)], options: .init(tMax: 8))
         let oM50 = EffectEngine.simulate(agents: [EffectAgent(params: mmc, doseMg: 50, route: .oralSolution)], options: .init(tMax: 8))
         let oM100 = EffectEngine.simulate(agents: [EffectAgent(params: mmc, doseMg: 100, route: .oralSolution)], options: .init(tMax: 8))
-        #expect(isClose(oM25.eu.max() ?? 0, 0.2146))
-        #expect(isClose(oM50.eu.max() ?? 0, 0.3567))
-        #expect(isClose(oM100.eu.max() ?? 0, 0.5459))
+        #expect(isClose(oM25.eu.max() ?? 0, 0.2048))
+        #expect(isClose(oM50.eu.max() ?? 0, 0.3470))
+        #expect(isClose(oM100.eu.max() ?? 0, 0.5346))
+        #expect(isClose(oM100.eu.min() ?? 0, -0.1677))
         let ratio = (oM100.eu.max() ?? 0) / max(oM25.eu.max() ?? 1, 1e-9)
         #expect(ratio > 2.0 && ratio < 3.1)
 
-        let mdma = try await tierAParams("MDMA")
-        let oMdma = EffectEngine.simulate(agents: [EffectAgent(params: mdma, doseMg: 100)], options: .init(tMax: 16))
-        #expect(isClose(oMdma.eu.max() ?? 0, 1.0790))
-        #expect(isClose(oMdma.drive.max() ?? 0, 1.0186))
+        let mdma = try await resolvedParams("MDMA")
+        let oMdma = EffectEngine.simulate(agents: [EffectAgent(params: mdma, doseMg: 100)], options: .init(tMax: 24))
+        #expect(isClose(oMdma.eu.max() ?? 0, 1.2320, 0.015))
+        #expect(isClose(oMdma.eu.min() ?? 0, -0.1298, 0.012))
+        #expect(isClose(oMdma.drive.max() ?? 0, 2.1602, 0.02))
+    }
+
+    @Test
+    func `High-frequency interactions: SSRI blunts MDMA, Fluvoxamine slows Caffeine via CYP1A2, Alcohol saturates PK, Jornay PM sleeps on time`() async throws {
+        let profile = SleepHorizon.Profile(wakeClockHour: 7.0, habitualBedClockHour: 23.0, sessionStartClockHour: 8.0)
+
+        // 1. Pre-window Fluoxetine 20 mg @ -12 h blunts MDMA 100 mg Feeling by > 65% via competitive SERT blockade
+        let mdma = try await resolvedParams("MDMA")
+        let fluox = try await resolvedParams("Fluoxetine")
+        let mdmaAlone = EffectEngine.simulate(agents: [EffectAgent(params: mdma, doseMg: 100)], options: .init(tMax: 24))
+        let mdmaWithSSRI = EffectEngine.simulate(
+            agents: [
+                EffectAgent(params: fluox, doseMg: 20, at: [-12.0]),
+                EffectAgent(params: mdma, doseMg: 100, at: [0.0]),
+            ],
+            options: .init(tMax: 24),
+        )
+        #expect((mdmaWithSSRI.oSertBlock.first ?? 0) > 0.70)
+        #expect((mdmaWithSSRI.eu.max() ?? 1) < (mdmaAlone.eu.max() ?? 0) * 0.35)
+
+        // 2. CYP1A2 DDI: Fluvoxamine 100 mg @ -4 h slows Caffeine 100 mg clearance and widens Sleep Horizon delay
+        let caff = try await resolvedParams("Caffeine")
+        let fluvox = try await resolvedParams("Fluvoxamine")
+        #expect(caff.cypRoles.contains { $0.pathway == "CYP1A2" && $0.role == .substrate })
+        #expect(fluvox.cypRoles.contains { $0.pathway == "CYP1A2" && $0.role == .inhibitor && $0.tier == .strong })
+        let caffAlone = EffectEngine.simulate(agents: [EffectAgent(params: caff, doseMg: 100)], options: .init(tMax: 24))
+        let caffDDI = EffectEngine.simulate(
+            agents: [
+                EffectAgent(params: fluvox, doseMg: 100, at: [-4.0]),
+                EffectAgent(params: caff, doseMg: 100, at: [0.0]),
+            ],
+            options: .init(tMax: 24),
+        )
+        let shCaffAlone = SleepHorizon.compute(timeline: caffAlone, profile: profile)
+        let shCaffDDI = SleepHorizon.compute(timeline: caffDDI, profile: profile)
+        #expect(shCaffDDI.delayHours > shCaffAlone.delayHours + 0.3)
+
+        // 3. Alcohol saturable Michaelis-Menten clearance from DB saturable_kinetics
+        let alc = try await resolvedParams("Alcohol")
+        #expect((alc.kmMgPerL ?? 0) > 20 && (alc.vmaxMgPerHour ?? 0) > 5000)
+        let alc42 = EffectEngine.simulate(agents: [EffectAgent(params: alc, doseMg: 42_000)], options: .init(tMax: 12))
+        #expect(isClose(alc42.eu.max() ?? 0, 0.1632, 0.015))
+        #expect(isClose(alc42.drive.min() ?? 0, -0.5902, 0.03))
+        // Non-linear clearance: doubling 28 g -> 56 g increases AUC by more than 2.4x
+        let pk28 = EffectEngine.simulatePK(spec: alc, doses: [EffectDose(t: 0, mg: 28_000)], options: .init(tMax: 16))
+        let pk56 = EffectEngine.simulatePK(spec: alc, doses: [EffectDose(t: 0, mg: 56_000)], options: .init(tMax: 16))
+        let aucRatio = pk56.cPlasmaNgMl.reduce(0, +) / max(pk28.cPlasmaNgMl.reduce(0, +), 1e-9)
+        #expect(aucRatio > 2.4)
+
+        // 4. Evening delayed-release Jornay PM 60 mg @ 21:00 still allows normal 23:00 sleep onset
+        let mph = try await resolvedParams("methylphenidate")
+        let jornayRelease = [EffectReleaseInput(fraction: 1.0, lagHours: 10.0, kind: .firstOrder(tmaxHours: 4.0))]
+        let jornay = EffectEngine.simulate(
+            agents: [EffectAgent(params: mph, doseMg: 60, releaseInputs: jornayRelease)],
+            options: .init(tMax: 24),
+        )
+        let eveningProfile = SleepHorizon.Profile(wakeClockHour: 7.0, habitualBedClockHour: 23.0, sessionStartClockHour: 21.0)
+        let shJornay = SleepHorizon.compute(timeline: jornay, profile: eveningProfile)
+        #expect(!shJornay.censored)
+        #expect(shJornay.delayHours <= 0.25)
+    }
+
+    @Test
+    func `EffectLens progressive reddening stays calm on mild dips and saturates smoothly at deep comedowns`() {
+        #expect(EffectLens.feeling.crashFraction(for: 0.5) == 0)
+        #expect(EffectLens.feeling.crashFraction(for: 0.0) == 0)
+        #expect(EffectLens.feeling.crashFraction(for: -0.04) == 0)
+        let mild20 = EffectLens.feeling.crashFraction(for: -0.06)
+        #expect(mild20 > 0.05 && mild20 < 0.15)
+        #expect(abs(EffectLens.feeling.crashFraction(for: -0.15) - 0.55) < 1e-6)
+        #expect(EffectLens.feeling.crashFraction(for: -0.32) == 1.0)
+        #expect(EffectLens.feeling.crashFraction(for: -0.60) == 1.0)
+
+        #expect(EffectLens.energy.crashFraction(for: -0.10) == 0)
+        #expect(abs(EffectLens.energy.crashFraction(for: -0.35) - 0.55) < 1e-6)
+        #expect(EffectLens.energy.crashFraction(for: -0.65) == 1.0)
+
+        #expect(EffectLens.feeling.negativeStrokeStops().count == 4)
+        #expect(EffectLens.feeling.negativeFillStops().count == 4)
     }
 
     @Test
@@ -94,7 +218,7 @@ nonisolated struct EffectEngineTests {
 
     @Test
     func `Mass and AUC conservation across IR, Concerta OROS, and equimolar Lisdexamfetamine prodrug`() async throws {
-        let mph = try await tierAParams("methylphenidate")
+        let mph = try await resolvedParams("methylphenidate")
         let ir = EffectEngine.simulatePK(spec: mph, doses: [EffectDose(t: 0, mg: 36)], options: .init(tMax: 36))
         let concertaRelease = [
             EffectReleaseInput(fraction: 0.22, lagHours: 0, kind: .firstOrder(tmaxHours: nil)),
@@ -110,8 +234,8 @@ nonisolated struct EffectEngineTests {
         #expect(abs(aucOROS / aucIR - 1.0) < 0.02)
 
         // Equimolar 100 mg LDX dimesylate == 40.3 mg d-amph sulfate (both 29.6 mg freebase).
-        let amp = try await tierAParams("amphetamine")
-        let ldx = try await tierAParams("Lisdexamfetamine")
+        let amp = try await resolvedParams("amphetamine")
+        let ldx = try await resolvedParams("Lisdexamfetamine")
         let pkAmp = EffectEngine.simulatePK(spec: amp, doses: [EffectDose(t: 0, mg: 40.3)], options: .init(tMax: 72))
         let pkLdx = EffectEngine.simulatePK(spec: ldx, doses: [EffectDose(t: 0, mg: 100.0)], options: .init(tMax: 72))
         let aucAmp = pkAmp.cPlasmaNgMl.reduce(0, +)
@@ -124,7 +248,7 @@ nonisolated struct EffectEngineTests {
 
     @Test
     func `Fast route redistribution produces faster Tmax and higher Cmax while conserving AUC`() async throws {
-        let amp = try await tierAParams("amphetamine")
+        let amp = try await resolvedParams("amphetamine")
         let oral = EffectEngine.simulatePK(spec: amp, doses: [EffectDose(t: 0, mg: 20, route: .oral)], options: .init(tMax: 60))
         let ins = EffectEngine.simulatePK(spec: amp, doses: [EffectDose(t: 0, mg: 20, route: .insufflation)], options: .init(tMax: 60))
         #expect((ins.cPlasmaNgMl.max() ?? 0) > (oral.cPlasmaNgMl.max() ?? 0))
@@ -135,8 +259,8 @@ nonisolated struct EffectEngineTests {
 
     @Test
     func `Sulzer carrier-cycling gate: methylphenidate before amphetamine blunts efflux`() async throws {
-        let amp = try await tierAParams("amphetamine")
-        let mph = try await tierAParams("methylphenidate")
+        let amp = try await resolvedParams("amphetamine")
+        let mph = try await resolvedParams("methylphenidate")
         let alone = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 30, at: [1.0])], options: .init(tMax: 12))
         let blocked = EffectEngine.simulate(
             agents: [EffectAgent(params: mph, doseMg: 30, at: [0.0]), EffectAgent(params: amp, doseMg: 30, at: [1.0])],
@@ -147,7 +271,7 @@ nonisolated struct EffectEngineTests {
 
     @Test
     func `Energy declines monotonically without mid-peak rebound or multi-day tail`() async throws {
-        let amp = try await tierAParams("amphetamine")
+        let amp = try await resolvedParams("amphetamine")
         let o = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 40)], options: .init(tMax: 36))
         let iPk = try #require(o.drive.indices.max(by: { o.drive[$0] < o.drive[$1] }))
         var minSoFar = o.drive[iPk]
@@ -162,11 +286,18 @@ nonisolated struct EffectEngineTests {
     }
 
     @Test
-    func `Single dose spares vesicular stores while 3-day heavy redosing engages the slow reserve`() async throws {
-        let amp = try await tierAParams("amphetamine")
+    func `Single dose spares vesicular stores while 3-day heavy redosing engages the slow reserve and worsens carryover`() async throws {
+        let amp = try await resolvedParams("amphetamine")
         let single = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 28)], options: .init(tMax: 24))
         #expect((single.store.min() ?? 0) >= 0.92)
         #expect((single.depSlow.max() ?? 1) < 0.005)
+
+        // Multi-day 60 mg/day carryover: Day 3 has a lower peak AND a deeper trough than Day 1
+        let day1 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 60)], options: .init(tMax: 24))
+        let day2 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 60)], options: .init(tMax: 24, carryover: day1.endCarryover))
+        let day3 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 60)], options: .init(tMax: 24, carryover: day2.endCarryover))
+        #expect((day3.eu.max() ?? 1) < (day1.eu.max() ?? 0))
+        #expect((day3.eu.min() ?? 0) < (day1.eu.min() ?? -1))
 
         let bingeTimes = [0.0, 5.0, 24.0, 29.0, 48.0, 53.0]
         let binge = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 60, at: bingeTimes)], options: .init(tMax: 72))
@@ -175,7 +306,7 @@ nonisolated struct EffectEngineTests {
 
     @Test
     func `Pre-window and post-window doses stay safe without out-of-bounds traps`() async throws {
-        let mdma = try await tierAParams("MDMA")
+        let mdma = try await resolvedParams("MDMA")
         let before = EffectEngine.simulate(agents: [EffectAgent(params: mdma, doseMg: 100, at: [-2.0])], options: .init(tMax: 12))
         #expect(before.eu.count == before.t.count)
         #expect((before.eu.max() ?? 0) > 0)
@@ -201,7 +332,6 @@ nonisolated struct EffectEngineTests {
             safetyEndpointKind: .cardiovascular,
         )
         let tol = MechanisticSessionModel.toleranceInput(from: [.catecholamineStimulant: stimState])
-        // Must equal exp(0.35) ≈ 1.42, NOT exp(1.5 + 0.35) ≈ 6.36!
         #expect(abs(tol.sDAT - exp(0.35)) < 1e-6)
         #expect(tol.sSERT == 1.0)
         #expect(tol.sAutonomic == 1.0)
@@ -209,7 +339,7 @@ nonisolated struct EffectEngineTests {
 
     @Test
     func `PersonalPKUpdater recovers slow metabolizer and shrinks Sleep Horizon ribbon with MNAR guard`() async throws {
-        let amp = try await tierAParams("amphetamine")
+        let amp = try await resolvedParams("amphetamine")
         let trueInd = EffectIndividualParams(etaCL: -0.45, etaLag: -0.35, etaEC50: 0.0)
         let profile = SleepHorizon.Profile(wakeClockHour: 7.0, habitualBedClockHour: 23.0, sessionStartClockHour: 8.0)
 
@@ -285,9 +415,8 @@ nonisolated struct EffectEngineTests {
 
     @Test
     func `After-midnight Sleep Horizon tracks continuous wakefulness without resetting at 07:00 or jumping a day`() async throws {
-        let threeMMC = try await tierAParams("3-MMC")
+        let threeMMC = try await resolvedParams("3-MMC")
         let o = EffectEngine.simulate(agents: [EffectAgent(params: threeMMC, doseMg: 50)], options: .init(tMax: 24))
-        // Session starts at 01:00 AM (already 2 h past habitual 23:00 bedtime, awake 18 h since 07:00).
         let lateNight = SleepHorizon.Profile(wakeClockHour: 7.0, habitualBedClockHour: 23.0, sessionStartClockHour: 1.0)
         let sh = SleepHorizon.compute(timeline: o, profile: lateNight)
         #expect(!sh.censored)

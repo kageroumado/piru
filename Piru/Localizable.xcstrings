@@ -338680,6 +338680,70 @@
           }
         }
       }
+    },
+    "As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Feeling below baseline before recovering overnight; deeper dips deepen toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando la dopamina cae por debajo del punto de ajuste adaptado, la adaptación aguda y la vigilia residual pueden llevar Feeling por debajo de la línea base antes de recuperarse durante la noche; las caídas más profundas se tiñen gradualmente de rojo. Las bandas sombreadas muestran el rango típico del 80% según las diferencias de eliminación y sensibilidad entre personas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando la dopamina cae por debajo del punto de ajuste adaptado, la adaptación aguda y la vigilia residual pueden llevar Feeling por debajo de la línea base antes de recuperarse durante la noche; las caídas más profundas se tiñen gradualmente de rojo. Las bandas sombreadas muestran el rango típico del 80% según las diferencias de eliminación y sensibilidad entre personas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque la dopamine repasse sous le seuil adapté, l’adaptation aiguë et l’éveil résiduel peuvent faire descendre Feeling sous la ligne de base avant une récupération pendant la nuit ; plus la baisse est marquée, plus la courbe rougit. Les bandes ombrées montrent la plage typique de 80 % selon les écarts humains de clairance et de sensibilité."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドーパミンが順応した基準値を下回ると、急性順応と残存する覚醒作用によって気分が一時的にベースラインを下回り、夜間に回復します。落ち込みが深いほど曲線は赤みを帯びます。網掛けの帯は、クリアランスと感受性の個人差を含めた典型的な80%の範囲を示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도파민이 적응된 기준점 아래로 내려가면 급성 적응과 남은 각성 신호가 기분을 기준선 아래로 끌어내렸다가 밤사이 회복됩니다. 하강이 깊을수록 곡선은 점차 붉어집니다. 음영 영역은 사람 간 제거율과 민감도 차이에 따른 일반적인 80% 범위를 보여 줍니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando a dopamina cai abaixo do ponto de ajuste adaptado, a adaptação aguda e a vigília residual podem puxar Feeling abaixo da linha de base antes de se recuperar durante a noite; quedas mais profundas ficam progressivamente mais vermelhas. As faixas sombreadas mostram o intervalo típico de 80% entre diferenças humanas de eliminação e sensibilidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда уровень дофамина опускается ниже адаптированной точки отсчёта, острая адаптация и остаточное бодрствование могут уводить Feeling ниже базового уровня с последующим восстановлением за ночь; чем глубже спад, тем краснее кривая. Затенённые полосы показывают типичный 80% диапазон с учётом различий в выведении и чувствительности."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopamin uyum sağlanan eşik değerin altına indiğinde, akut uyum ve kalan uyanıklık hissi gece toparlanmadan önce temel düzeyin altına çekebilir; düşüş derinleştikçe çizgi giderek kızarır. Gölgeli bantlar, insanlardaki klerens ve duyarlılık farkları boyunca tipik %80 aralığını gösterir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当多巴胺降到适应设定点以下时，急性适应与残余清醒度可能将感受拉低至基线以下，随后在夜间恢复；跌落越深，曲线越偏向红色。阴影带表示不同人群代谢与敏感度差异下的典型 80% 区间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當多巴胺降到適應設定點以下時，急性適應與殘餘清醒度可能將感受拉低至基線以下，隨後在夜間恢復；跌落越深，曲線越偏向紅色。陰影帶表示不同人群代謝與敏感度差異下的典型 80% 區間。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

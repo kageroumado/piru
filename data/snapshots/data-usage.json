@@ -487,7 +487,7 @@
         "verdict": "shown"
       },
       "title": {
-        "filled": 1727,
+        "filled": 1728,
         "verdict": "shown"
       },
       "url": {
@@ -495,7 +495,7 @@
         "verdict": "shown"
       },
       "year": {
-        "filled": 1268,
+        "filled": 1269,
         "verdict": "shown"
       }
     },
@@ -2055,59 +2055,91 @@
     "attributed_only": false,
     "columns": {
       "alias_key": {
-        "filled": 24,
+        "filled": 66,
         "verdict": "read"
       },
       "canonical_isomer": {
-        "filled": 24,
+        "filled": 66,
         "verdict": "read"
       },
       "canonical_key": {
-        "filled": 24,
+        "filled": 66,
         "verdict": "read"
       },
       "canonical_substance_id": {
-        "filled": 24,
+        "filled": 66,
         "verdict": "unused"
       }
     },
     "read_in_swift": true,
-    "rows": 24,
+    "rows": 66,
     "surface": null
   },
   "model_overrides": {
     "attributed_only": false,
     "columns": {
       "active_mw": {
-        "filled": 8,
+        "filled": 47,
         "verdict": "read"
       },
-      "c50_da_nm": {
+      "alcohol_da": {
+        "filled": 1,
+        "verdict": "unused"
+      },
+      "c50_cyp_nm": {
         "filled": 8,
+        "verdict": "unused"
+      },
+      "c50_da_nm": {
+        "filled": 38,
         "verdict": "read"
+      },
+      "c50_gaba_nm": {
+        "filled": 1,
+        "verdict": "read"
+      },
+      "c50_mu_nm": {
+        "filled": 1,
+        "verdict": "read"
+      },
+      "c50_sert_nm": {
+        "filled": 10,
+        "verdict": "unused"
+      },
+      "c50_wake_nm": {
+        "filled": 1,
+        "verdict": "unused"
       },
       "cae": {
         "filled": 2,
         "verdict": "read"
       },
+      "cyp_roles_json": {
+        "filled": 7,
+        "verdict": "unused"
+      },
       "deplete": {
-        "filled": 11,
+        "filled": 28,
         "verdict": "read"
       },
+      "deplete_sert": {
+        "filled": 18,
+        "verdict": "unused"
+      },
       "felt_half_life_minutes": {
-        "filled": 9,
+        "filled": 31,
         "verdict": "read"
       },
       "freebase_fraction": {
-        "filled": 8,
+        "filled": 47,
         "verdict": "read"
       },
       "fu": {
-        "filled": 8,
+        "filled": 47,
         "verdict": "read"
       },
       "gaba": {
-        "filled": 1,
+        "filled": 7,
         "verdict": "read"
       },
       "is_prodrug": {
@@ -2115,7 +2147,7 @@
         "verdict": "read"
       },
       "isomer": {
-        "filled": 19,
+        "filled": 51,
         "verdict": "shown"
       },
       "k_conv_per_hour": {
@@ -2123,43 +2155,47 @@
         "verdict": "read"
       },
       "ka_per_hour": {
-        "filled": 9,
+        "filled": 38,
         "verdict": "read"
       },
+      "km_mg_per_l": {
+        "filled": 0,
+        "verdict": "empty"
+      },
       "koff": {
-        "filled": 9,
+        "filled": 28,
         "verdict": "read"
       },
       "meal_lag_scale": {
-        "filled": 8,
+        "filled": 36,
         "verdict": "read"
       },
       "model_key": {
-        "filled": 19,
+        "filled": 51,
         "verdict": "read"
       },
       "mu": {
-        "filled": 4,
+        "filled": 6,
         "verdict": "read"
       },
       "mu_eff": {
-        "filled": 4,
+        "filled": 6,
         "verdict": "read"
       },
       "note": {
-        "filled": 19,
+        "filled": 51,
         "verdict": "shown"
       },
       "omega_cl": {
-        "filled": 8,
+        "filled": 37,
         "verdict": "read"
       },
       "omega_ec50": {
-        "filled": 8,
+        "filled": 37,
         "verdict": "read"
       },
       "omega_lag": {
-        "filled": 8,
+        "filled": 37,
         "verdict": "read"
       },
       "prodrug_lag_hours": {
@@ -2167,60 +2203,100 @@
         "verdict": "read"
       },
       "rec_2a": {
-        "filled": 1,
+        "filled": 4,
         "verdict": "read"
       },
       "rec_2c": {
         "filled": 1,
         "verdict": "read"
       },
+      "rec_a1_aden": {
+        "filled": 1,
+        "verdict": "unused"
+      },
       "rec_a2": {
         "filled": 1,
         "verdict": "read"
       },
-      "rec_h1": {
+      "rec_a2_ag": {
+        "filled": 2,
+        "verdict": "unused"
+      },
+      "rec_a2a_aden": {
         "filled": 1,
+        "verdict": "unused"
+      },
+      "rec_beta1": {
+        "filled": 1,
+        "verdict": "unused"
+      },
+      "rec_cb1": {
+        "filled": 1,
+        "verdict": "unused"
+      },
+      "rec_d2": {
+        "filled": 1,
+        "verdict": "unused"
+      },
+      "rec_h1": {
+        "filled": 4,
         "verdict": "read"
       },
+      "rec_mel": {
+        "filled": 1,
+        "verdict": "unused"
+      },
+      "rec_nachr": {
+        "filled": 1,
+        "verdict": "unused"
+      },
       "reference_dose_mg": {
-        "filled": 19,
+        "filled": 51,
         "verdict": "read"
       },
       "releaser": {
-        "filled": 4,
+        "filled": 35,
         "verdict": "shown"
       },
       "resp": {
-        "filled": 3,
+        "filled": 13,
         "verdict": "read"
       },
       "substance_id": {
-        "filled": 18,
+        "filled": 50,
         "verdict": "plumbing"
       },
       "t_lag_hours": {
-        "filled": 8,
+        "filled": 36,
         "verdict": "read"
       },
       "vdf_l": {
-        "filled": 8,
+        "filled": 47,
         "verdict": "read"
       },
+      "vmax_mg_per_hour": {
+        "filled": 0,
+        "verdict": "empty"
+      },
       "w_dat": {
-        "filled": 4,
+        "filled": 35,
         "verdict": "read"
       },
       "w_net": {
-        "filled": 4,
+        "filled": 35,
         "verdict": "read"
       },
       "w_sert": {
-        "filled": 4,
+        "filled": 35,
         "verdict": "read"
+      },
+      "wake_drive": {
+        "filled": 1,
+        "verdict": "unused"
       }
     },
     "read_in_swift": true,
-    "rows": 19,
+    "rows": 51,
     "surface": null
   },
   "molecule_shapes": {
@@ -3600,7 +3676,7 @@
       },
       "is_approved_medicine": {
         "filled": 2269,
-        "verdict": "read"
+        "verdict": "shown"
       },
       "is_stub": {
         "filled": 2269,
@@ -3623,7 +3699,7 @@
         "verdict": "read"
       },
       "medical_category": {
-        "filled": 1259,
+        "filled": 1287,
         "verdict": "shown"
       },
       "melting_point_c": {

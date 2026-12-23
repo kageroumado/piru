@@ -9544,9 +9544,9 @@ T = {
         "感受追踪细胞外多巴胺与快速适应设定点之间的差值，并按上升速度加权，同时计入释放剂的血清素暖意与阿片类愉悦感。",
         "感受追蹤細胞外多巴胺與快速適應設定點之間的差值，並依上升速度加權，同時計入釋放劑的血清素暖意與鴉片類愉悅感。",
     ),
-    "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.": (
-        "单次兴奋剂剂量会平稳回到基线，不会出现负向跌落。阴影带表示不同人群代谢与敏感度差异下的典型 80% 区间。",
-        "單次興奮劑劑量會平穩回到基線，不會出現負向跌落。陰影帶表示不同人群代謝與敏感度差異下的典型 80% 區間。",
+    "As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Feeling below baseline before recovering overnight; deeper dips deepen toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences.": (
+        "当多巴胺降到适应设定点以下时，急性适应与残余清醒度可能将感受拉低至基线以下，随后在夜间恢复；跌落越深，曲线越偏向红色。阴影带表示不同人群代谢与敏感度差异下的典型 80% 区间。",
+        "當多巴胺降到適應設定點以下時，急性適應與殘餘清醒度可能將感受拉低至基線以下，隨後在夜間恢復；跌落越深，曲線越偏向紅色。陰影帶表示不同人群代謝與敏感度差異下的典型 80% 區間。",
     ),
     "Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily.": (
         "精力随皮层多巴胺与去甲肾上腺素变化，其适应速度慢于感受，因此缓释剂型的治疗性专注得以维持并平缓回落。",
@@ -14535,7 +14535,7 @@ if __name__ == "__main__":
             "Dopamine & Stores",
             "Calibration & Formulations",
             "Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking.",
-            "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.",
+            "As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Feeling below baseline before recovering overnight; deeper dips deepen toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences.",
             "Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily.",
             "Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and circadian rhythm) against autonomic wakefulness drive. Because wakefulness adapts far less than Feeling, sleep can stay pushed back hours after Feeling settles.",
             "Amphetamine-type releasers move dopamine out of storage vesicles into the cell and push it out through the dopamine transporter running in reverse, while reuptake blockers hold dopamine in the synapse without emptying stores.",

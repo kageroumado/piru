@@ -3592,7 +3592,7 @@ JA: dict[str, str] = {
     "Single compound": "単一化合物",
     "Single dose": "1回分",
     "Single dose %@ %@ · daily avg %@": "1回量 %@ %@ · 1日平均 %@",
-    "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.": "刺激薬を1回使った場合、落ち込みを伴わずになめらかにベースラインへ戻ります。網掛けの帯は、クリアランスと感受性の個人差を含めた典型的な80%の範囲を示します。",
+    "As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Feeling below baseline before recovering overnight; deeper dips deepen toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences.": "ドーパミンが順応した基準値を下回ると、急性順応と残存する覚醒作用によって気分が一時的にベースラインを下回り、夜間に回復します。落ち込みが深いほど曲線は赤みを帯びます。網掛けの帯は、クリアランスと感受性の個人差を含めた典型的な80%の範囲を示します。",
     "Sip rather than gulp, and favor electrolytes. Over-drinking water is its own danger with this class. More is not safer.": "一気飲みせず、電解質を含む飲み物を選んでください。この分類では水の飲みすぎ自体が危険です。多く飲めば安全になるわけではありません。",
     "Sit or lie down so a fall can't happen. Fainting, or dizziness with chest pain, is a reason to get help now.": "転倒しないよう、座るか横になってください。失神した場合、または胸痛を伴うめまいがある場合は、すぐに助けを求めてください。",
     "Site": "部位",

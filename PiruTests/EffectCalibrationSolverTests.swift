@@ -2,10 +2,10 @@ import Foundation
 import Testing
 @testable import Piru
 
-/// Clinical anchor validation suite for Effect Engine v2 against published human studies:
+/// Clinical anchor validation suite for Effect Engine v3 against published human studies:
 /// Volkow 1998 PET, Dolder 2017 d-amph & LDX, Ramaekers 2025 3-MMC ladder, Boileau 2010/2016 stores,
 /// and Papaseit 2016 mephedrone vs MDMA.
-@Suite("Effect calibration validation (v2)")
+@Suite("Effect calibration validation (v3)")
 nonisolated struct EffectCalibrationSolverTests {
     private func resolve(_ name: String) async -> SubstanceModelParams? {
         await SubstanceStore.shared.ensureAllLoaded()
@@ -65,15 +65,20 @@ nonisolated struct EffectCalibrationSolverTests {
         #expect(ratio >= 2.0 && ratio <= 3.3)
         let tPk100 = timeOfPeak(o100, o100.eu)
         #expect(tPk100 >= 0.5 && tPk100 <= 1.15)
-        #expect((o100.eu.min() ?? -1) >= 0)
+        // High oral 3-MMC (100 mg) dips into a realistic post-peak comedown after clearing (> 6 h)
+        let o100Long = sim(mmc, 100, route: .oralSolution, tMax: 10)
+        #expect((o100Long.eu.min() ?? 0) < -0.08 && (o100Long.eu.min() ?? -1) > -0.30)
     }
 
     @Test
-    func `Validation — rate hypothesis: oral methylphenidate drives Focus without high euphoria`() async throws {
+    func `Validation — rate hypothesis: therapeutic oral methylphenidate drives Focus without euphoria, while 40 mg adds mild tonic liking`() async throws {
         let mph = try #require(await resolve("methylphenidate"))
-        let o = sim(mph, 40, tMax: 12)
-        #expect((o.eu.max() ?? 1) < 0.15)
-        #expect((o.drive.max() ?? 0) > 1.2)
+        let o20 = sim(mph, 20, tMax: 12)
+        #expect((o20.eu.max() ?? 1) < 0.08)
+        #expect((o20.drive.max() ?? 0) > 1.0)
+        let o40 = sim(mph, 40, tMax: 12)
+        #expect((o40.eu.max() ?? 0) > 0.20 && (o40.eu.max() ?? 1) < 0.45)
+        #expect((o40.drive.max() ?? 0) > 1.5)
     }
 
     @Test

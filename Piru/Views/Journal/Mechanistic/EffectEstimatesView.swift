@@ -75,23 +75,57 @@ struct EffectThumbnail: View {
                 size.height - CGFloat((value - lo) / denom) * size.height
             }
 
+            let zeroY = y(0)
             var line = Path()
+            var posFill = Path()
+            var negFill = Path()
             var started = false
+            var lastX: CGFloat = 0
             for i in 0 ..< t.count where t[i] <= span + 0.001 {
-                let point = CGPoint(x: x(t[i]), y: y(series[i]))
-                if started { line.addLine(to: point) } else { line.move(to: point); started = true }
+                let px = x(t[i])
+                let py = y(series[i])
+                let posY = y(max(series[i], 0))
+                let negY = y(min(series[i], 0))
+                if started {
+                    line.addLine(to: CGPoint(x: px, y: py))
+                    posFill.addLine(to: CGPoint(x: px, y: posY))
+                    negFill.addLine(to: CGPoint(x: px, y: negY))
+                } else {
+                    line.move(to: CGPoint(x: px, y: py))
+                    posFill.move(to: CGPoint(x: px, y: zeroY))
+                    posFill.addLine(to: CGPoint(x: px, y: posY))
+                    negFill.move(to: CGPoint(x: px, y: zeroY))
+                    negFill.addLine(to: CGPoint(x: px, y: negY))
+                    started = true
+                }
+                lastX = px
             }
             guard started else { return }
 
-            var fill = line
-            fill.addLine(to: CGPoint(x: size.width, y: size.height))
-            fill.addLine(to: CGPoint(x: 0, y: size.height))
-            fill.closeSubpath()
-            context.fill(fill, with: .linearGradient(
+            posFill.addLine(to: CGPoint(x: lastX, y: zeroY))
+            posFill.closeSubpath()
+            context.fill(posFill, with: .linearGradient(
                 Gradient(colors: [lens.color.opacity(0.32), lens.color.opacity(0.04)]),
-                startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height),
+                startPoint: .zero, endPoint: CGPoint(x: 0, y: zeroY),
             ))
-            context.stroke(line, with: .color(lens.color), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+
+            if lo < 0, lens.fullCrashDepth > 0 {
+                let fullY = y(-lens.fullCrashDepth)
+                negFill.addLine(to: CGPoint(x: lastX, y: zeroY))
+                negFill.closeSubpath()
+                context.fill(negFill, with: .linearGradient(
+                    Gradient(stops: lens.negativeFillStops()),
+                    startPoint: CGPoint(x: 0, y: zeroY),
+                    endPoint: CGPoint(x: 0, y: fullY),
+                ))
+                context.stroke(line, with: .linearGradient(
+                    Gradient(stops: lens.negativeStrokeStops()),
+                    startPoint: CGPoint(x: 0, y: zeroY),
+                    endPoint: CGPoint(x: 0, y: fullY),
+                ), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            } else {
+                context.stroke(line, with: .color(lens.color), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            }
         }
         .background(lens.color.opacity(Theme.Opacity.hairline), in: RoundedRectangle(cornerRadius: Theme.CornerRadius.inner, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: Theme.CornerRadius.inner, style: .continuous))
@@ -285,7 +319,7 @@ struct EffectModelAssumptionsView: View {
         List {
             Section("Feeling") {
                 Text("Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking.")
-                Text("Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.")
+                Text("As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Feeling below baseline before recovering overnight; deeper dips deepen toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences.")
             }
             .listRowBackground(CardBackground())
             Section("Energy & Focus") {

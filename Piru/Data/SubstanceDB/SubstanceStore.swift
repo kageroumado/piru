@@ -920,6 +920,7 @@ final class SubstanceStore {
             // no store reference (the effect builder, the elimination gate, the off-main Pharma seed).
             SubstanceModelDatabase.loadOverrides(SubstanceReadModel.modelOverrides(db: substancesDB))
             SubstanceModelDatabase.loadModelAliases(SubstanceReadModel.modelAliases(db: substancesDB))
+            SubstanceModelDatabase.loadCYPRoles(SubstanceReadModel.modelCYPRoles(db: substancesDB))
             let floor = SubstanceReadModel.categoryFloor(db: substancesDB)
             MechanismOfActionDatabase.loadCategoryFloor(prose: floor.prose, bindings: floor.bindings)
             let commonMeds = SubstanceReadModel.loadCommonMedicationsByCountry(db: substancesDB)
