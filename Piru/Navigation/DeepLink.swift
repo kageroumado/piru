@@ -460,6 +460,8 @@ nonisolated enum DeepLink {
             }
         case .diary:
             components.host = "diary"
+        case .library:
+            components.host = "library"
         case let .session(id):
             components.host = "session"
             components.path = "/\(id.uuidString)"

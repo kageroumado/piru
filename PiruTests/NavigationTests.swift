@@ -32,10 +32,10 @@ struct AppNavigatorTests {
         defer { defaults.removePersistentDomain(forName: suite) }
 
         let nav = AppNavigator(storage: defaults, layout: TabLayoutStore(defaults: defaults))
-        nav.select(.library)
+        nav.select(.tools)
 
         let nav2 = AppNavigator(storage: defaults, layout: TabLayoutStore(defaults: defaults))
-        #expect(nav2.selectedTab == .library)
+        #expect(nav2.selectedTab == .tools)
     }
 
     @Test
@@ -423,6 +423,7 @@ struct RoutesCodableTests {
             id: UUID(uuidString: "00000000-0000-0000-0000-000000000060"),
         ),
         PushRoute.substance(name: "LSD"),
+        .library,
         .libraryCategory(.stimulant),
         .libraryCategory(.psychedelic),
         .libraryTag("common"),

@@ -7,7 +7,6 @@ import SwiftUI
 /// whatever the answers are, and whatever was or was not taken.
 struct DiaryView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.appNavigator) private var navigator
     @Query private var pages: [DiaryPage]
     @State private var store = OutfitStore.shared
     /// The day on show. Today, until another day of the week is tapped.
@@ -46,14 +45,7 @@ struct DiaryView: View {
             .padding(.bottom, 80)
         }
         .skinBackdrop()
-        .navigationTitle("Diary")
-        .inlineNavigationTitle()
-        .toolbar {
-            ToolbarItem(placement: .platformTopBarTrailing) {
-                Button("Share Piru", systemImage: "square.and.arrow.up") { navigator.present(.sharePiru) }
-            }
-            ToolbarItem(placement: .platformTopBarTrailing) { DiaryOptionsMenu() }
-        }
+        .modifier(DiaryBar())
         .rebuildsEachJournalDay()
         .onAppear(perform: keepEarned)
     }
@@ -61,6 +53,37 @@ struct DiaryView: View {
     /// Writes down what the pages have opened, so nothing earned can be lost.
     private func keepEarned() {
         store.keepEarned(track: track)
+    }
+}
+
+/// The Diary's bar: a tab's, with the app's overflow menu, while it is one, and a pushed screen's
+/// otherwise.
+private struct DiaryBar: ViewModifier {
+    @Environment(\.appNavigator) private var navigator
+    @Environment(\.isTabRoot) private var isTabRoot
+
+    func body(content: Content) -> some View {
+        if isTabRoot {
+            content
+                .appNavigationBar("Diary") { DiaryOptions() }
+                .toolbar { shareItem }
+        } else {
+            content
+                .navigationTitle("Diary")
+                .inlineNavigationTitle()
+                .toolbar {
+                    shareItem
+                    ToolbarItem(placement: .platformTopBarTrailing) {
+                        Menu("Options", systemImage: "ellipsis") { DiaryOptions() }
+                    }
+                }
+        }
+    }
+
+    private var shareItem: some ToolbarContent {
+        ToolbarItem(placement: .platformTopBarTrailing) {
+            Button("Share Piru", systemImage: "square.and.arrow.up") { navigator.present(.sharePiru) }
+        }
     }
 }
 
@@ -361,29 +384,24 @@ private struct DiaryDoors: View {
 }
 
 /// Which questions the page asks, and how many days a week to aim for.
-private struct DiaryOptionsMenu: View {
+private struct DiaryOptions: View {
     @AppStorage(Diary.goalKey) private var goal = Diary.goalDefault
     @AppStorage(Diary.questionsKey) private var stored = Diary.questionsDefault
     @AppStorage(DiaryToolbarItem.shownKey) private var showsInJournal = true
 
     var body: some View {
-        Menu {
-            Section("Questions") {
-                ForEach(DiaryQuestion.allCases) { question in
-                    Toggle(isOn: binding(question)) { Label { Text(question.title) } icon: { Image(systemName: question.icon) } }
-                }
+        Section("Questions") {
+            ForEach(DiaryQuestion.allCases) { question in
+                Toggle(isOn: binding(question)) { Label { Text(question.title) } icon: { Image(systemName: question.icon) } }
             }
-            Picker("Weekly Goal", selection: $goal) {
-                ForEach(Diary.goals, id: \.self) { days in
-                    if days == 0 { Text("No goal").tag(days) } else { Text("\(days) days").tag(days) }
-                }
-            }
-            .pickerStyle(.menu)
-            Toggle("Show Piru in the Journal", isOn: $showsInJournal)
-        } label: {
-            Image(systemName: "ellipsis")
         }
-        .accessibilityLabel(Text("Options"))
+        Picker("Weekly Goal", selection: $goal) {
+            ForEach(Diary.goals, id: \.self) { days in
+                if days == 0 { Text("No goal").tag(days) } else { Text("\(days) days").tag(days) }
+            }
+        }
+        .pickerStyle(.menu)
+        Toggle("Show Piru in the Journal", isOn: $showsInJournal)
     }
 
     private func binding(_ question: DiaryQuestion) -> Binding<Bool> {

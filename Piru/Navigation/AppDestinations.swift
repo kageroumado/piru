@@ -97,6 +97,11 @@ struct PushRouteView: View {
                 )
             }
 
+        case .library:
+            LibraryBrowseView()
+                .navigationTitle("Library")
+                .inlineNavigationTitle()
+
         case let .libraryCategory(category):
             SubstanceCategoryListView(title: category.browseTitle, category: category)
 

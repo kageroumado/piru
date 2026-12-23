@@ -205,11 +205,11 @@ pipeline/            # Python data pipeline that builds the bundled substance SQ
 | `Utilities/SessionNotificationScheduler.swift` | Local session notifications with session-based grouping |
 | `Views/InteractionTimelineView.swift` | PK curve overlay with interaction danger window visualization |
 | `Views/QuickLog/EntryLevelEstimateCard.swift` | Model estimate for the latest recorded entry shown during quick-log |
-| `Views/ContentView.swift` | Main TabView, built from the user's `TabLayoutStore` layout (stock: Journal, Library, Tools, Insights + Search) |
+| `Views/ContentView.swift` | Main TabView, built from the user's `TabLayoutStore` layout (default: Journal, Diary, Tools, Insights + Search; Android: Library in the Diary's place) |
 | `Views/QuickLogView.swift` | Modal for quick dose logging (plus per-type `QuickLog*.swift` files split out alongside it) |
 | `Navigation/AppNavigator.swift` | `@Observable @MainActor` singleton owning `selectedTab`, per-tab push paths, and the sheet stack |
 | `Navigation/Routes.swift` | `AppTab`, `PushRoute`, `SheetRoute` enums + `NavigatorSnapshot` (all Codable for deep links); `TabID` (a tab-bar slot: stock tab or `PinnedScreen`) |
-| `Navigation/TabLayoutStore.swift` | The user's tab bar (Settings ▸ Tabs): order, hidden stock tabs, pinned screens, Search on/off. Cap 4 + Search, at least one tab besides Search; backed up |
+| `Navigation/TabLayoutStore.swift` | The user's tab bar (Settings ▸ Tabs): order, hidden stock tabs, pinned screens, Search on/off. The Library has no tab by default and opens from its card in Tools (`PushRoute.library`). Cap 4 + Search, at least one tab besides Search; backed up |
 | `Navigation/DeepLink.swift` | `piru://` URL ↔ `NavigatorSnapshot` codec |
 | `Navigation/SheetRouteView.swift` | Dispatches a `SheetRoute` to its underlying view |
 | `Views/Wardrobe/MascotRenderer.swift` | Draws Piru and the pieces with Metal, live (`MascotView`) or as a still (`MascotPicture`) |
@@ -295,6 +295,7 @@ Piru, the capsule, wears accessories: Diary ▸ Wardrobe (`Piru/Views/Wardrobe/`
 
 The Diary (`Piru/Views/Diary/`, rules in `Data/Services/Diary.swift`) is one page a day: a few questions from 1 to 5, the routine read over, a note. Pages unlock the wardrobe. `DiaryTests` holds the rules.
 
+- **The Diary is the second tab** (`PinnedScreen.diary` in `TabLayout.default`). As a tab's root it wears a tab's bar, with the app's overflow menu; pushed, a plain one (`DiaryBar`).
 - **A page earns the same whatever is on it.** Never reward a dose, a dose on time, a quantity, a number of meds, a symptom or an answer. A missed dose recorded honestly counts like a taken one. One page a day, writable a week late.
 - **Nothing is lost and nothing scolds.** No streaks, no countdowns, no badge on an empty day, no sad Piru. What was earned stays earned.
 - **"What Changed?" counts, it does not explain.** Two stretches side by side, "too few days" under `DiaryReview.minimumAnswers`, and never a cause.

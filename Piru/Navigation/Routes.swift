@@ -71,7 +71,13 @@ nonisolated enum PinnedScreen: Hashable {
         let insights: [Insight] = [
             .adherence, .usage, .tolerance, .receptorLoad, .hormoneLevels, .patterns, .feltPatterns, .reports,
         ]
-        return tools.map(PinnedScreen.tool) + [.myMeds, .diary, .wardrobe, .focus, .dataStorage]
+        // Android draws none of Piru's own screens.
+        #if os(Android)
+            let hubs: [PinnedScreen] = [.myMeds, .dataStorage]
+        #else
+            let hubs: [PinnedScreen] = [.myMeds, .diary, .wardrobe, .focus, .dataStorage]
+        #endif
+        return tools.map(PinnedScreen.tool) + hubs
             + insights.map(PinnedScreen.insight)
             + [.insightGroup(.inYourBody), .insightGroup(.toleranceReceptors), .timeline]
     }()
@@ -80,7 +86,7 @@ nonisolated enum PinnedScreen: Hashable {
     /// Settings) in their own toolbar, so their tab root must not add another.
     var ownsOverflowMenu: Bool {
         switch self {
-        case .tool(.benzoEquivalence), .tool(.opioidEquivalence), .tool(.ceiling), .tool(.toleranceInfo): true
+        case .tool(.benzoEquivalence), .tool(.opioidEquivalence), .tool(.ceiling), .tool(.toleranceInfo), .diary: true
         default: false
         }
     }
@@ -215,6 +221,8 @@ nonisolated enum PushRoute: Hashable, Codable {
     /// Methylphenidate with Concerta's curve drawn. The synthesized `Codable`
     /// decodes a missing `brand` key as `nil`, so old snapshots keep decoding.
     case substance(name: String, brand: String? = nil)
+    /// The Library (`LibraryBrowseView`), pushed from its Tools card while it has no tab.
+    case library
     case libraryCategory(SubstanceCategory)
     /// Substances flagged with a metadata tag (the Library's Common card).
     case libraryTag(String)
@@ -289,7 +297,7 @@ extension PushRoute {
         switch self {
         case .session, .entry, .medDetail, .inventoryItem:
             true
-        case .comedownGuide, .timeline, .substance, .libraryCategory, .libraryTag, .libraryFavorites,
+        case .comedownGuide, .timeline, .substance, .library, .libraryCategory, .libraryTag, .libraryFavorites,
              .libraryCustom, .libraryUnits, .libraryColors, .tool, .dataStorage, .wardrobe, .diary, .diaryReview, .appointment,
              .focus, .drugClass, .drugClassGroup, .insight, .insightGroup, .myMeds, .substanceData:
             false
@@ -304,7 +312,7 @@ extension PushRoute {
         case .myMeds, .medDetail, .inventoryItem, .tool(.inventory), .dataStorage, .libraryCustom, .libraryUnits,
              .libraryColors, .diary, .diaryReview, .appointment:
             true
-        case .session, .entry, .comedownGuide, .timeline, .substance, .libraryCategory, .libraryTag,
+        case .session, .entry, .comedownGuide, .timeline, .substance, .library, .libraryCategory, .libraryTag,
              .libraryFavorites, .tool, .wardrobe, .focus, .drugClass, .drugClassGroup, .insight, .insightGroup, .substanceData:
             false
         }

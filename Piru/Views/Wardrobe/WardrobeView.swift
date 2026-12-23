@@ -575,7 +575,7 @@ struct DiaryToolCard: View {
     }
 
     var body: some View {
-        GlanceCard(icon: "book", title: Text("Diary"), route: .diary) {
+        GlanceCard(icon: "heart", title: Text("Diary"), route: .diary) {
             HStack(spacing: Spacing.xl) {
                 MascotPicture(outfit: store.outfit, side: Metrics.picture)
                 Text("A page a day, and a wardrobe for Piru")

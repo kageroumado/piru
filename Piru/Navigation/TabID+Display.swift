@@ -77,7 +77,7 @@ extension PinnedScreen {
         case .myMeds: "pills"
         case .timeline: "calendar.day.timeline.left"
         case .dataStorage: "externaldrive"
-        case .diary: "book"
+        case .diary: "heart"
         case .wardrobe: "hanger"
         case .focus: "timer"
         }

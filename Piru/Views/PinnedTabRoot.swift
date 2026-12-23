@@ -18,11 +18,18 @@ struct PinnedTabRoot: View {
                 .modifier(PinnedTabToolbar())
         } else if screen.ownsOverflowMenu {
             PushRouteView(route: screen.route)
+                .environment(\.isTabRoot, true)
         } else {
             PushRouteView(route: screen.route)
                 .modifier(PinnedTabToolbar())
         }
     }
+}
+
+extension EnvironmentValues {
+    /// True for a pinned screen that is its tab's root, so one that builds its own bar can wear
+    /// a tab's (``SwiftUICore/View/appNavigationBar(_:enabled:showsOverflow:menuExtras:)``).
+    @Entry var isTabRoot = false
 }
 
 /// The profile switcher and the app's overflow menu, on a pinned tab whose screen has neither.
