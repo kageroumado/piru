@@ -266,7 +266,7 @@
         "metabolite_name": null,
         "metabolite_active": false,
         "metabolite_potency_vs_parent_pct": null,
-        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=05feb0a1-8a0c-4d8a-9b86-5e700ea6fd64",
+        "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fddebfce-70ed-4ee1-8598-bbb8f1ca9263",
         "notes": "\"Felodipine is metabolized by CYP3A4.\" (FDA label, Drug Interactions — CYP3A4 Inhibitors). Clinical Pharmacology on the same label: \"Six metabolites, which account for 23% of the oral dose, have been identified; none has significant vasodilating activity.\""
       }
     ]

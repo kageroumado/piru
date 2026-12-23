@@ -21,7 +21,7 @@
   ],
   "description": "An antithyroid drug, prescribed for hyperthyroidism from Graves' disease or toxic multinodular goiter when surgery or radioactive iodine is not an option, and to control symptoms before either. It stops the thyroid from making new hormone by inhibiting thyroid peroxidase, the enzyme that iodinates thyroglobulin; hormone already stored in the gland or circulating in the blood is left intact. It is taken by mouth, is metabolized in the liver and excreted in the urine. Carbimazole is converted completely to methimazole after it is absorbed. The label's main warning is agranulocytosis, which can be life-threatening.",
   "descriptionReferences": [
-    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4280e008-bbaf-4cc7-b588-3b4303016067",
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f69edfa9-0efb-4fe8-aeab-50f7baeebb6a",
     "https://doi.org/10.1210/endo-112-1-86",
     "https://doi.org/10.1056/NEJM198411223112106",
     "PMID 6642787"
@@ -44,7 +44,7 @@
     "references": [
       "https://doi.org/10.1210/endo-112-1-86",
       "https://doi.org/10.1056/NEJM198411223112106",
-      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4280e008-bbaf-4cc7-b588-3b4303016067"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f69edfa9-0efb-4fe8-aeab-50f7baeebb6a"
     ]
   },
   "halfLifeMinutesMin": 294,
@@ -57,7 +57,7 @@
   "pubchemCID": 1349907,
   "molarMass": 114.17,
   "sources": [
-    "Tapazole (methimazole) label, Pfizer, rev. 9/2024; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4280e008-bbaf-4cc7-b588-3b4303016067",
+    "Methimazole label (DailyMed); https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f69edfa9-0efb-4fe8-aeab-50f7baeebb6a",
     "https://pubchem.ncbi.nlm.nih.gov/compound/1349907",
     "Thyrozol (Thiamazol) Fachinformation; https://www.fachinfo.de/fi/pdf/006438/thyrozol-r-5-10-20-mg-filmtabletten",
     "https://my.clevelandclinic.org/health/drugs/19402-methimazole-tablets"

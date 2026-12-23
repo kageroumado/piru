@@ -4120,6 +4120,13 @@
   "title": "Functional significance of a C-->A polymorphism in intron 1 of the cytochrome P450 CYP1A2 gene tested with caffeine",
   "year": "1999"
  },
+ "doi:10.1046/j.1365-2125.1999.00953.x": {
+  "authors": "Von Moltke LL, Greenblatt DJ, Granda BW, Duan SX, Grassi JM, Venkatakrishnan K, Harmatz JS, Shader RI.",
+  "journal": "British journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Zolpidem metabolism in vitro: responsible cytochromes, chemical inhibitors, and in vivo correlations",
+  "year": "1999"
+ },
  "doi:10.1046/j.1365-2125.2000.00121.x": {
   "journal": "British Journal of Clinical Pharmacology",
   "subjects": [],
@@ -7967,6 +7974,22 @@
   "journal": "Pharmacogenetics",
   "subjects": [],
   "title": "Estimation of cytochrome P-450 CYP1A2 activity in 863 healthy Caucasians using a saliva-based caffeine test.",
+  "year": "1999"
+ },
+ "pmid:10383565": {
+  "authors": [
+   "Von Moltke",
+   "Greenblatt",
+   "Granda",
+   "Duan",
+   "Grassi",
+   "Venkatakrishnan",
+   "Harmatz",
+   "Shader"
+  ],
+  "journal": "British journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Zolpidem metabolism in vitro: responsible cytochromes, chemical inhibitors, and in vivo correlations.",
   "year": "1999"
  },
  "pmid:10384858": {

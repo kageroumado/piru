@@ -458,28 +458,36 @@
     "metabolism": [
       {
         "enzyme": "CYP3A4",
-        "fraction_of_clearance_pct": 60,
-        "metabolite_name": "M-I to M-IV (oxidative metabolites)",
+        "fraction_of_clearance_pct": 61,
+        "metabolite_name": "M-3, M-4, M-11 (oxidative metabolites)",
         "metabolite_active": false,
         "metabolite_potency_vs_parent_pct": 0,
-        "reference": "Ambien (zolpidem tartrate) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=747949c5-2c91-4909-8a07-71b6826f8e97",
+        "reference": "doi:10.1046/j.1365-2125.1999.00953.x",
         "metabolite_potency_target": "GABA-A"
+      },
+      {
+        "enzyme": "CYP2C9",
+        "fraction_of_clearance_pct": 22,
+        "metabolite_name": "M-3, M-4",
+        "metabolite_active": false,
+        "metabolite_potency_vs_parent_pct": null,
+        "reference": "doi:10.1046/j.1365-2125.1999.00953.x"
       },
       {
         "enzyme": "CYP1A2",
         "fraction_of_clearance_pct": 14,
-        "metabolite_name": null,
+        "metabolite_name": "M-3, M-4",
         "metabolite_active": false,
         "metabolite_potency_vs_parent_pct": null,
-        "reference": "Ambien (zolpidem tartrate) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=747949c5-2c91-4909-8a07-71b6826f8e97"
+        "reference": "doi:10.1046/j.1365-2125.1999.00953.x"
       },
       {
         "enzyme": "CYP2D6",
-        "fraction_of_clearance_pct": 14,
-        "metabolite_name": null,
+        "fraction_of_clearance_pct": 2.5,
+        "metabolite_name": "M-3, M-4",
         "metabolite_active": false,
         "metabolite_potency_vs_parent_pct": null,
-        "reference": "Ambien (zolpidem tartrate) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=747949c5-2c91-4909-8a07-71b6826f8e97"
+        "reference": "doi:10.1046/j.1365-2125.1999.00953.x"
       }
     ],
     "drug_interactions_pk": [

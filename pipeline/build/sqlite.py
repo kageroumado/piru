@@ -4385,6 +4385,10 @@ def ingest_medtap_pk(build, path: Path) -> dict:
         "adjudicated_out": 0,
         "isomer_labels": [],
     }
+    setid_map: dict[str, dict] = {}
+    setids_path = REPO / "data/sources/medtap-setids.json"
+    if setids_path.exists():
+        setid_map = json.loads(setids_path.read_text())
     tokens = isomer_label_tokens()
     for entry in payload.get("entries") or []:
         sid = build.substance_ids.get(normalise(entry["substance"]))
@@ -4400,15 +4404,23 @@ def ingest_medtap_pk(build, path: Path) -> dict:
                 f"{entry['substance']} <- {entry.get('brand')} ({isomer})"
             )
             continue
-        # The label is the citation; its NDC is what identifies the product
-        # whose label the number came from. The build's uncited-numeric gate
-        # requires one for every PK value, and it is right to.
+        # The label is the citation; prefer the exact resolved DailyMed SPL
+        # setid when known, falling back to the NDC search URL for discontinued
+        # labels no longer indexed on DailyMed.
         citation_id = None
         if entry.get("ndc"):
-            citation_id = build.cite(
-                "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query="
-                + str(entry["ndc"])
-            )
+            ndc_str = str(entry["ndc"])
+            resolved = setid_map.get(ndc_str)
+            if resolved and resolved.get("setid"):
+                citation_id = build.cite(
+                    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
+                    + str(resolved["setid"]).lower()
+                )
+            else:
+                citation_id = build.cite(
+                    "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query="
+                    + ndc_str
+                )
         minutes = entry.get("half_life_minutes")
         if minutes and normalise(entry["substance"]) in unresolvable:
             written["adjudicated_out"] += 1

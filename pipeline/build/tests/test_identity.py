@@ -211,18 +211,26 @@ class TestMedtapIsomerLabels(unittest.TestCase):
             raise unittest.SkipTest("medtap-pk.json absent")
         db = _db()
         tokens = _mod.isomer_label_tokens()
+        setids_path = _REPO / "data/sources/medtap-setids.json"
+        setid_map = json.loads(setids_path.read_text()) if setids_path.exists() else {}
         offenders = []
         for entry in json.loads(_MEDTAP_PK.read_text()).get("entries", []):
             if not entry.get("ndc") or _mod.medtap_isomer_label(entry, tokens) is None:
                 continue
+            ndc_str = str(entry["ndc"])
+            resolved_setid = (setid_map.get(ndc_str) or {}).get("setid")
+            patterns = [f"%query={ndc_str}"]
+            if resolved_setid:
+                patterns.append(f"%setid={resolved_setid.lower()}")
             for table in ("half_lives", "pk_routes"):
+                where_url = " OR ".join("LOWER(c.url) LIKE ?" for _ in patterns)
                 n = db.execute(
                     f"SELECT COUNT(*) FROM {table} t "
                     "JOIN substances s ON s.id = t.substance_id "
                     "JOIN sources so ON so.id = t.source_id "
                     "JOIN citations c ON c.id = t.citation_id "
-                    "WHERE so.slug = 'medtap' AND s.canonical_name = ? AND c.url LIKE ?",
-                    (entry["substance"], f"%query={entry['ndc']}"),
+                    f"WHERE so.slug = 'medtap' AND s.canonical_name = ? AND ({where_url})",
+                    (entry["substance"], *patterns),
                 ).fetchone()[0]
                 if n:
                     offenders.append(f"{entry['substance']} {table} <- {entry['brand']}")
