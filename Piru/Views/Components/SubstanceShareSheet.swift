@@ -183,10 +183,10 @@ struct SubstanceShareSheet: View {
 
     private func share() {
         guard let currentImage else { return }
-        // Include the app link so recipients get a tappable kagerou.glass/piru
+        // Include the app link so recipients get a tappable piruapp.com
         // alongside the image (where Piru's info lives).
         var items: [Any] = [currentImage]
-        if let url = URL(string: "https://kagerou.glass/piru") { items.append(url) }
+        if let url = URL(string: "https://piruapp.com/") { items.append(url) }
         ShareSheetPresenter.present(items)
     }
 }

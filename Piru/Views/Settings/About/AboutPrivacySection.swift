@@ -1,8 +1,8 @@
 import SwiftUI
 
 private enum AboutPrivacyLinks {
-    static let privacyPolicy = URL(string: "https://kagerou.glass/piru/privacy")!
-    static let terms = URL(string: "https://kagerou.glass/piru/terms")!
+    static let privacyPolicy = URL(string: "https://piruapp.com/privacy/")!
+    static let terms = URL(string: "https://piruapp.com/terms/")!
     static let corrections = URL(string: "https://github.com/kageroumado/piru/issues")!
 }
 

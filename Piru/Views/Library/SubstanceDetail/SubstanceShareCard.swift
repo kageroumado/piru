@@ -662,7 +662,7 @@ struct SubstanceShareCard: View {
             HStack(alignment: .center) {
                 footerBrand
                 Spacer()
-                Text(verbatim: "kagerou.glass/piru")
+                Text(verbatim: "piruapp.com")
                     .font(.system(.caption2, design: .rounded).weight(.medium))
                     .foregroundStyle(.white.opacity(Theme.Opacity.dimmed))
             }
@@ -673,7 +673,7 @@ struct SubstanceShareCard: View {
         HStack(spacing: Spacing.md) {
             footerBrand
             Spacer()
-            Text(verbatim: "kagerou.glass/piru")
+            Text(verbatim: "piruapp.com")
                 .font(.system(.caption2, design: .rounded).weight(.medium))
                 .foregroundStyle(.white.opacity(Theme.Opacity.dimmed))
         }

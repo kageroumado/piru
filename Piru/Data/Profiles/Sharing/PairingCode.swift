@@ -41,6 +41,9 @@ nonisolated struct PairingCode: Hashable, Sendable {
     }
 
     private static let host = "pair"
+    /// Where a new link points. It stays on kagerou.glass while many installs read only that
+    /// form: a link to `https://piruapp.com/pair` opens a browser on them instead of Piru. Move it
+    /// once most installs are on a version whose ``DeepLink/webAction(of:)`` reads both.
     private static let webHost = "kagerou.glass"
     private static let webPath = "/piru/pair"
 
@@ -120,8 +123,8 @@ nonisolated struct PairingCode: Hashable, Sendable {
         return fields.percentEncodedQuery
     }
 
-    /// The code in a pairing link: `https://kagerou.glass/piru/pair#…`, or
-    /// `piru://pair?…`, which stays readable because QR codes and links from
+    /// The code in a pairing link: `https://kagerou.glass/piru/pair#…` or
+    /// `https://piruapp.com/pair#…`, or `piru://pair?…`, which stays readable because QR codes and links from
     /// Piru 1.15 and earlier use it and the web page hands it to older apps.
     /// `nil` for any other link or one that is missing a part or carries a key
     /// that isn't an X25519 key.
@@ -132,9 +135,8 @@ nonisolated struct PairingCode: Hashable, Sendable {
         case "piru" where parts.host?.lowercased() == Self.host:
             guard let query = parts.queryItems else { return nil }
             items = query
-        case "https" where parts.host?.lowercased() == Self.webHost:
-            guard [Self.webPath, Self.webPath + "/"].contains(parts.path.lowercased()),
-                  let fragment = parts.percentEncodedFragment, !fragment.isEmpty
+        case "https" where DeepLink.webAction(of: parts) == "pair":
+            guard let fragment = parts.percentEncodedFragment, !fragment.isEmpty
             else { return nil }
             var fields = URLComponents()
             fields.percentEncodedQuery = fragment
