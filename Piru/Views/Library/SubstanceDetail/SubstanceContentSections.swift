@@ -168,14 +168,14 @@ private struct HistorySummaryLabel: View {
             }
             VStack(alignment: isStacked ? .leading : .trailing, spacing: Spacing.xxs) {
                 if stats.minDose == stats.maxDose {
-                    Text("Range: \(stats.minDose.doseFormatted) \(unit)")
+                    Text("Dose: \(stats.minDose.doseFormatted) \(unit)")
                         .font(.subheadline.weight(.medium))
                 } else {
                     Text("Range: \(stats.minDose.doseFormatted) – \(stats.maxDose.doseFormatted) \(unit)")
                         .font(.subheadline.weight(.medium))
+                    Text("Most common: \(stats.mostCommon.doseFormatted) \(unit)")
+                        .captionSecondary()
                 }
-                Text("Most common: \(stats.mostCommon.doseFormatted) \(unit)")
-                    .captionSecondary()
             }
         }
     }

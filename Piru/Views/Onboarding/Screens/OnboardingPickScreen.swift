@@ -19,7 +19,7 @@ struct OnboardingPickScreen: View {
     var body: some View {
         OnboardingPage(Text(kind.pickTitle)) {
             MedicationSearchField(
-                text: $search.query, prompt: kind == .medication ? "Name on the box" : "Search",
+                text: $search.query, prompt: kind == .medication ? "Brand or generic name" : "Search",
                 startsFocused: kind == .everythingElse, onScan: canScan ? { scanning = true } : nil,
             )
             if search.isActive {
@@ -118,7 +118,7 @@ private struct MedicationSearchField: View {
             .frame(minHeight: 48)
             .glassEffect(.regular.interactive(), in: .capsule)
             if let onScan {
-                Button("Scan Box", systemImage: "text.viewfinder", action: onScan)
+                Button("Scan Label", systemImage: "text.viewfinder", action: onScan)
                     .labelStyle(.iconOnly)
                     .font(.title3)
                     .foregroundStyle(.primary)

@@ -140,7 +140,7 @@ struct SyncMergeUndoSection: View {
                             Task(name: "Undo the merge") { await model.undoMerge() }
                         }
                     } message: {
-                        Text("This device goes back to the journal it had before the merge, and leaves your other devices. Entries logged since then go to Saved Copies.")
+                        Text("This device reverts to its pre-merge journal and disconnects from your other devices. Entries logged since the merge move to Saved Copies.")
                     }
             }
         } footer: {
@@ -162,14 +162,14 @@ struct SyncMergeUndoneSection: View {
             Label {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("\(device) undid the merge")
-                    Text("It went back to the journal it had before, and this device is no longer one of its devices.")
+                    Text("It reverted to its previous journal, and this device is no longer linked to it.")
                         .captionSecondary()
                 }
             } icon: {
                 Image(systemName: "arrow.uturn.backward.circle")
             }
             if model.mergeUndoBlocked == nil {
-                Button("Go Back to Before the Merge") {
+                Button("Undo Merge") {
                     Task(name: "Undo the merge") { await model.undoMerge() }
                 }
                 .disabled(model.isBusy)
@@ -180,9 +180,9 @@ struct SyncMergeUndoneSection: View {
             if model.actionFailed {
                 SyncFailureLine(text: "That didn't work. Check your connection and try again.")
             } else if case let .otherDevices(names) = model.mergeUndoBlocked {
-                Text("To go back here too, first remove \(names.formatted(.list(type: .and))) from your devices.")
+                Text("To undo the merge here too, first remove \(names.formatted(.list(type: .and))) from your devices.")
             } else {
-                Text("Going back moves the entries logged since the merge to Saved Copies.")
+                Text("Undoing the merge moves entries logged since the merge to Saved Copies.")
             }
         }
         .listRowBackground(CardBackground())
@@ -199,7 +199,7 @@ struct SyncRestartSection: View {
                     .foregroundStyle(Theme.accent)
                 Text("Merge Undone")
                     .font(.headline)
-                Text("Close Piru and open it again to see the journal from before the merge.")
+                Text("Restart Piru to see your pre-merge journal.")
                     .multilineTextAlignment(.center)
                     .captionSecondary()
             }

@@ -103,12 +103,12 @@ struct DockMiddleContent: View {
                     }
                 }
                 .accessibilityHidden(true)
-                Text("^[\(tray.staged.count) staged dose](inflect: true)")
+                Text("^[\(tray.staged.count) dose](inflect: true) ready")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 Spacer(minLength: 0)
-                Text("Show tray")
+                Text("Show selected")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.accent)
                 Image(systemName: "chevron.right")

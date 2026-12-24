@@ -26,8 +26,8 @@ struct AddSomeoneSections: View {
         } else {
             Section {
                 Picker("Where", selection: $mode) {
-                    Text("Together").tag(AddSomeoneMode.together)
-                    Text("Apart").tag(AddSomeoneMode.apart)
+                    Text("In Person").tag(AddSomeoneMode.together)
+                    Text("Remote").tag(AddSomeoneMode.apart)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -68,14 +68,14 @@ struct AddSomeoneSections: View {
 /// Said wherever adding someone is about to turn the switch on.
 struct SwitchTurnsOnLine: View {
     var body: some View {
-        Text("Adding someone turns on Send & Receive Journal, so what they share can arrive.")
+        Text("Adding someone turns on Journal Sync so you can receive what they share.")
     }
 }
 
 /// Why this side has no invite to show.
 struct InviteUnavailableLine: View {
     var body: some View {
-        Text("Piru couldn't make your invite: the Keychain is locked or unavailable.")
+        Text("Piru couldn't create your invite because Keychain is locked or unavailable.")
             .captionSecondary()
     }
 }
@@ -112,9 +112,9 @@ private struct AddTogetherSections: View {
         } footer: {
             VStack(spacing: Spacing.sm) {
                 #if os(macOS)
-                    Text("They scan your invite. Nothing is shared until you choose what.")
+                    Text("They scan your invite. Nothing is shared until you choose what to share.")
                 #else
-                    Text("One of you scans the other's invite. Nothing is shared until you choose what.")
+                    Text("One of you scans the other's invite. Nothing is shared until you choose what to share.")
                 #endif
                 if turnsSwitchOn {
                     SwitchTurnsOnLine()
@@ -139,7 +139,7 @@ private struct AddTogetherSections: View {
 
         var body: some View {
             Section {
-                GlassPillButton(title: "Scan Their Invite") { scanning = true }
+                GlassPillButton(title: "Scan QR Code") { scanning = true }
                     // The step after the scan shows once the camera is gone, not over its exit.
                     .sheet(isPresented: $scanning, onDismiss: {
                         if let url = scanned {
@@ -200,7 +200,7 @@ private struct AddApartSections: View {
         } header: {
             Text("Theirs")
         } footer: {
-            Text("Send your invite, or add theirs. Nothing is shared until you choose what.")
+            Text("Send your invite, or add theirs. Nothing is shared until you choose what to share.")
         }
         .listRowBackground(CardBackground())
     }

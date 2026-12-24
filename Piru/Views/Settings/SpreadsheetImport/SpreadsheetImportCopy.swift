@@ -47,28 +47,28 @@ enum SpreadsheetImportCopy {
     static func warning(_ warning: SpreadsheetWarning) -> String {
         switch warning {
         case let .dateOrderAssumed(order):
-            String(localized: "No date in the file settles which number is the day, so dates are read as \(order.title).")
+            String(localized: "No date in this file confirms whether the day or month comes first, so dates are read as \(order.title).")
         case let .dateOrderConflict(dayFirst, monthFirst):
-            String(localized: "Dates disagree on their order: \(dayFirst) read day first, \(monthFirst) month first. Check the date order.")
+            String(localized: "Mixed date formats found: \(dayFirst) read day first, \(monthFirst) month first. Check the date order.")
         case let .decimalStyleAssumed(style, rows):
             if style.decimalComma {
-                String(localized: "Numbers like 1,250 read as a decimal or in thousands. They are read with a decimal comma, so 1,250 is 1.25. Check the decimal mark: rows \(rowList(rows)).")
+                String(localized: "Numbers like 1,250 can mean a decimal or thousands. They are interpreted with a decimal comma (1,250 = 1.25). Check the decimal mark: rows \(rowList(rows)).")
             } else {
-                String(localized: "Numbers like 1,250 read as a decimal or in thousands. They are read with a decimal point, so 1,250 is 1250. Check the decimal mark: rows \(rowList(rows)).")
+                String(localized: "Numbers like 1,250 can mean a decimal or thousands. They are interpreted with a decimal point (1,250 = 1250). Check the decimal mark: rows \(rowList(rows)).")
             }
         case let .unresolvedSubstances(names):
             String(localized: "Not in Piru's library, kept as written: \(list(names)).")
         case let .coordinatesSwapped(evidence):
             switch evidence {
             case .mapsLinks:
-                String(localized: "Latitude and longitude are read the other way round, because the sheet's own map links put them that way.")
+                String(localized: "Latitude and longitude are swapped to match the file's map links.")
             case .outOfRange:
-                String(localized: "Latitude and longitude are read the other way round, because the latitude column has values past 90°.")
+                String(localized: "Latitude and longitude are swapped because the latitude column has values past 90°.")
             case nil:
-                String(localized: "Latitude and longitude are read the other way round.")
+                String(localized: "Latitude and longitude are swapped.")
             }
         case let .coordinatesRejected(rows):
-            String(localized: "Coordinates outside the map were left off: rows \(rowList(rows)).")
+            String(localized: "Out-of-range coordinates were skipped: rows \(rowList(rows)).")
         case let .unreadableDoses(rows):
             String(localized: "Doses Piru couldn't read are imported as unknown doses, with the text kept in their notes: rows \(rowList(rows)).")
         case let .missingTimes(rows):
@@ -90,11 +90,11 @@ enum SpreadsheetImportCopy {
     static func swapFooter(_ evidence: SpreadsheetSwapEvidence?) -> String {
         switch evidence {
         case .mapsLinks:
-            String(localized: "The sheet's map links put latitude and longitude the other way round from its column labels.")
+            String(localized: "The file's map links swap latitude and longitude compared to the column labels.")
         case .outOfRange:
             String(localized: "The latitude column has values past 90°, which only a longitude can have.")
         case nil:
-            String(localized: "Turn this on if places land in the wrong part of the world.")
+            String(localized: "Turn this on if locations appear in the wrong region on the map.")
         }
     }
 

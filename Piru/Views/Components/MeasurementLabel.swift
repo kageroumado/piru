@@ -73,12 +73,12 @@ struct MeasurementLabel: View {
         return Text(Self.spoken(amount: amount, unit: displayUnit, isApproximate: isApproximate, deviation: shownDeviation))
     }
 
-    /// The dose as VoiceOver says it: "10 mg, give or take 1" with a deviation,
+    /// The dose as VoiceOver says it: "10 mg, plus or minus 1" with a deviation,
     /// "approximately 10 mg" for an estimate without one, else the bare figure.
     static func spoken(amount: Double, unit: String, isApproximate: Bool, deviation: Double?) -> String {
         let formatted = amount.doseFormatted
         if let deviation = DoseReadout.validDeviation(deviation) {
-            return String(localized: "\(formatted) \(unit), give or take \(deviation.doseFormatted)")
+            return String(localized: "\(formatted) \(unit), plus or minus \(deviation.doseFormatted)")
         }
         return isApproximate ? String(localized: "approximately \(formatted) \(unit)") : "\(formatted) \(unit)"
     }

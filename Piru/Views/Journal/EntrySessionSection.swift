@@ -17,7 +17,7 @@ struct EntrySessionSection: View {
         if let session = entry.session {
             let siblings = session.orderedDoses.filter { $0.id != entry.id }
             let sessionActive = Self.isActive(session)
-            Section("Part of Session") {
+            Section("Session") {
                 sessionRow(session)
                 ForEach(Array(siblings.prefix(Self.maxSiblingRows)), id: \.id) { sibling in
                     EntrySiblingRow(dose: sibling, sessionActive: sessionActive, colorMap: colorMap)
@@ -100,7 +100,7 @@ struct EntrySessionRowLabel: View {
     }
 }
 
-/// One "with <name> <amount> · <time>" sibling dose taken alongside this one.
+/// One "<name> <amount> · <time>" sibling dose taken alongside this one.
 struct EntrySiblingRow: View {
     let dose: DoseEntry
     let sessionActive: Bool
@@ -117,7 +117,7 @@ struct EntrySiblingRow: View {
                 .font(.chartAnnotation)
                 .foregroundStyle(SubstancePalette.color(for: dose.substance, colorMap: colorMap))
                 .accessibilityHidden(true)
-            Text("with \(detail)")
+            Text(verbatim: detail)
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
                 .lineLimit(1)

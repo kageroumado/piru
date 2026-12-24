@@ -8,7 +8,7 @@ import Foundation
 struct StartDoseLogIntent: AppIntent {
     static let title: LocalizedStringResource = "Start Dose Log"
     static let description = IntentDescription(
-        "Opens Piru with a dose staged in the quick log, ready to review and save.",
+        "Opens Piru with a dose ready in Quick Log to review and save.",
         categoryName: "Journal",
     )
     static let openAppWhenRun = true
@@ -19,7 +19,7 @@ struct StartDoseLogIntent: AppIntent {
     @Parameter(title: "Substance")
     var substance: SubstanceEntity?
 
-    @Parameter(title: "Amount", description: "Leave empty to open the dose editor on the usual dose.")
+    @Parameter(title: "Amount", description: "Leave empty to open the dose editor with the usual dose.")
     var amount: Double?
 
     @Parameter(title: "Unit")

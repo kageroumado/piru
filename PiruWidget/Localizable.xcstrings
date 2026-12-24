@@ -253,7 +253,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ дней"
+            "value" : "%@ дн."
           }
         },
         "tr" : {
@@ -973,7 +973,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldч"
+            "value" : "%lld ч"
           }
         },
         "tr" : {
@@ -1043,7 +1043,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldч %lldм"
+            "value" : "%lld ч %lld мин"
           }
         },
         "tr" : {
@@ -1107,7 +1107,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldм"
+            "value" : "%lld мин"
           }
         },
         "tr" : {
@@ -1833,13 +1833,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "함량"
+            "value" : "도수"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concentração"
+            "value" : "Teor alcoólico"
           }
         },
         "ru" : {
@@ -2189,6 +2189,7 @@
       }
     },
     "Biweekly" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2553,7 +2554,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "трубки"
+            "value" : "труб."
           }
         },
         "tr" : {
@@ -3180,7 +3181,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "効き始め中"
+            "value" : "上昇中"
           }
         },
         "ko" : {
@@ -3409,7 +3410,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "距離下一次計畫用藥的倒計時。"
+            "value" : "距離下一次排程用藥的倒數計時。"
           }
         }
       }
@@ -6476,7 +6477,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "косяка"
+            "value" : "кос."
           }
         },
         "tr" : {
@@ -7454,7 +7455,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記錄一次計劃內用藥。"
+            "value" : "記錄一次排程用藥。"
           }
         }
       }
@@ -7518,7 +7519,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記錄你今天剩餘的補劑。"
+            "value" : "記錄你今天剩餘的補充劑。"
           }
         }
       }
@@ -7716,6 +7717,7 @@
       }
     },
     "Med identity" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -7775,6 +7777,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用藥識別"
+          }
+        }
+      }
+    },
+    "Medication ID" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID del medicamento"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID del medicamento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifiant du médicament"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "薬のID"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "약 ID"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID do medicamento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID препарата"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlaç kimliği"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用药 ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用藥 ID"
           }
         }
       }
@@ -8058,7 +8124,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "いつもより多い"
+            "value" : "いつもより強い"
           }
         },
         "ko" : {
@@ -8923,13 +8989,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无到期项"
+            "value" : "暂无待服"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無到期項"
+            "value" : "暫無待服"
           }
         }
       }
@@ -9155,7 +9221,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru를 한 번 열면 여기에 나타나요"
+            "value" : "Piru를 한 번 열면 여기에 표시됩니다"
           }
         },
         "pt-BR" : {
@@ -9796,13 +9862,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あなたが着せたままのPiru。"
+            "value" : "最後に着せ替えたままのPiru。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "당신이 입혀 준 그대로의 Piru."
+            "value" : "마지막으로 꾸며 둔 그대로의 Piru."
           }
         },
         "pt-BR" : {
@@ -9826,13 +9892,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru，穿着你为其挑选的装扮。"
+            "value" : "Piru，还穿着你上次搭好的装扮。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piru，穿著你為其挑選的裝扮。"
+            "value" : "Piru，還穿著你上次搭好的裝扮。"
           }
         }
       }
@@ -10398,7 +10464,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abdome direito"
+            "value" : "Abdômen direito"
           }
         },
         "ru" : {
@@ -10508,7 +10574,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fesse droite"
+            "value" : "Fessier droit"
           }
         },
         "ja" : {
@@ -10684,6 +10750,7 @@
       }
     },
     "See how much you have left of what you track." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -10864,13 +10931,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在主屏幕上查看今天的用药计划并记录一次剂量。"
+            "value" : "在主屏幕查看今日用药计划并直接记录剂量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在主畫面上查看今天的用藥計劃並記錄一次劑量。"
+            "value" : "在主畫面查看今日用藥排程並直接記錄劑量。"
           }
         }
       }
@@ -10935,6 +11002,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查看最近一筆記錄及其時間。"
+          }
+        }
+      }
+    },
+    "See your remaining stock for tracked items." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta las existencias restantes de los artículos en seguimiento."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulta las existencias restantes de los artículos en seguimiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulte le stock restant de tes articles suivis."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残量を管理している項目の残りを確認できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추적 중인 항목의 남은 재고를 확인합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja o estoque restante dos itens acompanhados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Просмотр остатков по отслеживаемым запасам."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takip edilen öğeler için kalan stoğunu gör."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看已追踪项目的剩余库存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看已追蹤項目的剩餘庫存。"
           }
         }
       }
@@ -11605,7 +11736,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "濃度"
+            "value" : "含有量"
           }
         },
         "ko" : {
@@ -11623,7 +11754,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Крепость"
+            "value" : "Дозировка"
           }
         },
         "tr" : {
@@ -12155,7 +12286,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "服用全部補劑"
+            "value" : "服用全部補充劑"
           }
         }
       }
@@ -12283,7 +12414,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "服用補劑"
+            "value" : "服用補充劑"
           }
         }
       }
@@ -12668,7 +12799,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "透皮"
+            "value" : "經皮"
           }
         }
       }

@@ -29,7 +29,7 @@ struct AddWeightLink: View {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
                         Text("Add Your Weight")
                             .foregroundStyle(.primary)
-                        Text("Blood alcohol uses the average \(UserProfileStore.defaultWeight.bodyWeightFormatted) until you do.")
+                        Text("Blood alcohol estimates use an average weight of \(UserProfileStore.defaultWeight.bodyWeightFormatted) until you add yours.")
                             .captionSecondary()
                     }
                 } icon: {

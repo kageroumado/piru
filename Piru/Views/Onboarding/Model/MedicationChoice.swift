@@ -99,7 +99,7 @@ nonisolated enum StarterList {
         case (.medication, "US"): "Common in the US"
         case (.medication, "FR"): "Common in France"
         case (.medication, "GB"): "Common in the UK"
-        default: "Common"
+        default: LocalizedStringResource("library.common", defaultValue: "Common", comment: "Onboarding: common items section header")
         }
     }
 

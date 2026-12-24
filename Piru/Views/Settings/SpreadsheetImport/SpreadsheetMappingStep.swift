@@ -122,9 +122,9 @@ private struct SpreadsheetDateOrderSection: View {
             .listRowBackground(CardBackground())
         } footer: {
             if isAmbiguous {
-                Text("No date in this file settles which number is the day. Check a date you know.")
+                Text("No date in this file confirms whether the day or month comes first. Check a date you know.")
             } else {
-                Text("Dates in this file disagree on their order. The more common one is chosen.")
+                Text("This file mixes date formats. The more common format is selected.")
             }
         }
     }

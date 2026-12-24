@@ -406,7 +406,7 @@ private struct AddFavoriteView: View {
                     add(substance)
                 }
             } footer: {
-                Text("Star a substance to keep it in your quick-log favorites.")
+                Text("Tap a substance to add it to your Quick Log favorites.")
             }
             .listRowBackground(CardBackground())
         }

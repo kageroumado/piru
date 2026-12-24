@@ -36,7 +36,7 @@ struct OnboardingSyncScreen: View {
             if onAccount {
                 SyncAccountDevicesLine(count: model.accountDevices)
             } else {
-                Text("Open Settings ▸ Devices & Backup ▸ Your Devices there to show a code.")
+                Text("On that device, open Settings ▸ Devices & Backup ▸ Your Devices to show a code.")
             }
             Label {
                 Text("End-to-end encrypted")
@@ -127,7 +127,7 @@ private struct SyncFooter: View {
             GlassPillButton(title: "Connect with a Code", prominence: .neutral, action: onCode)
             OnboardingLinkButton(title: "Continue", action: onContinue)
         case .connected:
-            GlassPillButton(title: "Open My Journal", action: onContinue)
+            GlassPillButton(title: "Open Journal", action: onContinue)
         }
     }
 }

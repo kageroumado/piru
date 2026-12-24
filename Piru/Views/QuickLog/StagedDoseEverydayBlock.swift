@@ -61,7 +61,7 @@ struct StagedDoseLevelBlock: View {
     var body: some View {
         VStack(spacing: Spacing.lg) {
             RelativeAmountDial(amount: level)
-            Text("Logged with no number, so it stays out of curves, totals, and tolerance.")
+            Text("Saved without a numeric dose. Excluded from level curves, totals, and tolerance.")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(Theme.secondaryLabel)
                 .multilineTextAlignment(.center)

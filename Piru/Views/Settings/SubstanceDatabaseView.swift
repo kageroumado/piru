@@ -10,7 +10,7 @@ struct SubstanceDatabaseView: View {
                 Section {
                     LabeledContent("Substances", value: "\(SubstanceStore.shared.count)")
                 } footer: {
-                    Text("All substance data ships with the app.")
+                    Text("All substance data is included in the app.")
                 }
 
                 Section {

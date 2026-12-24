@@ -106,7 +106,7 @@ struct InteractionCheckerView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(Theme.secondaryLabel)
                     .accessibilityHidden(true)
-                TextField("Search substances...", text: $searchText)
+                TextField("Search substances", text: $searchText)
                     .accessibilityLabel(Text("Search substances"))
                     .autocorrectionDisabled()
                     .focused($isSearchFocused)

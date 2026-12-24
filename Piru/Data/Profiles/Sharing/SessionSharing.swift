@@ -23,7 +23,7 @@ enum SessionSharingError: Error, LocalizedError, Equatable {
         case .noRecipients: String(localized: "Choose someone to share with.")
         case .notForThisDevice: String(localized: "This share was sent to someone else.")
         case .damaged: String(localized: "This share is damaged or was changed after it was sent.")
-        case .newerVersion: String(localized: "This share was made by a newer Piru. Update to open it.")
+        case .newerVersion: String(localized: "This share was created by a newer version of Piru. Update Piru to open it.")
         case .fromYourself: String(localized: "This share came from one of your own journals.")
         case let .keyChanged(name):
             String(localized: "\(name)'s invite has changed since you added them. Scan their invite again to keep sharing.")

@@ -28,7 +28,7 @@ struct SyncServerView: View {
         ) { pending in
             Button("Change Server", role: .destructive) { model.confirm(pending.choice) }
         } message: { _ in
-            Text("This device leaves the journal it shares with your other devices. Its entries stay. To connect it again, choose the same server on them and use a code.")
+            Text("This device disconnects from your other devices. Your entries stay on this device. To reconnect, choose the same server on your other devices and connect with a code.")
         }
         .sheet(item: $model.passcode, onDismiss: { model.passcodeClosed() }, content: { _ in
             PasscodeSetupView(purpose: .confirm) { _ in model.passcodeConfirmed() }
@@ -299,7 +299,7 @@ private struct SyncServerBlockedSection: View {
             switch block {
             case .syncOn:
                 Label {
-                    Text("To change the server, turn off Send & Receive Journal first. Your entries stay.")
+                    Text("Turn off Journal Sync before changing the server. Your entries stay.")
                 } icon: {
                     Image(systemName: "arrow.triangle.2.circlepath")
                 }
@@ -335,7 +335,7 @@ extension SyncServerModel.Problem {
         switch self {
         case .address(.ipAddress): "Use the server's name. Piru can't check the certificate of an IP address."
         case .address: "Enter the server's name, like relay.example.org."
-        case let .check(.noAnswer, host): "Nothing answered at \(host). Check the address and that the server is running."
+        case let .check(.noAnswer, host): "No response from \(host). Check the address and verify the server is running."
         case let .check(.certificate, host): "\(host) has a certificate this device doesn't trust."
         case let .check(.notPiru, host): "\(host) is not a Piru server."
         case let .check(.tooOld, host): "The server at \(host) is too old for this version of Piru. Update it, then connect again."

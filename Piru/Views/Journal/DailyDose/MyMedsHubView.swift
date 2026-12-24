@@ -39,18 +39,6 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
         }
     }
 
-    /// The clock range a time-of-day group covers, in the device's clock
-    /// format; `nil` for the groups without one, whose name already says it.
-    var rangeLabel: String? {
-        switch self {
-        case .morning: String(localized: "before \(ClockTime.text(720))")
-        case .afternoon: "\(ClockTime.text(720)) – \(ClockTime.text(1_020))"
-        case .evening: "\(ClockTime.text(1_020)) – \(ClockTime.text(1_260))"
-        case .night: String(localized: "after \(ClockTime.text(1_260))")
-        case .anytime, .asNeeded: nil
-        }
-    }
-
     var symbol: String {
         switch self {
         case .morning: "sunrise"
@@ -207,15 +195,7 @@ struct MyMedsHubView: View {
                             }
                         }
                     } header: {
-                        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                            Text(group.label)
-                            if let range = group.rangeLabel {
-                                Text(range)
-                                    .font(.caption2.monospacedDigit())
-                                    .textCase(nil)
-                                    .foregroundStyle(Theme.secondaryLabel)
-                            }
-                        }
+                        Text(group.label)
                     }
                     .listRowBackground(CardBackground())
                 }
@@ -264,7 +244,7 @@ struct MyMedsHubView: View {
                 ContentUnavailableView(
                     "No Meds Yet",
                     systemImage: "pills",
-                    description: Text("Keep track of what you take and when, with gentle reminders set up in one tap. Prescriptions, supplements, vitamins: anything on a schedule."),
+                    description: Text("Track prescriptions, supplements, and vitamins on a schedule with optional reminders."),
                 )
                 addMedButton
             }
@@ -342,7 +322,7 @@ private struct UnlistedProductsSection: View {
             } header: {
                 Text("Your Products")
             } footer: {
-                Text("Products you made, ready to add as a med.")
+                Text("Custom products you created, ready to add to My Meds.")
             }
             .listRowBackground(CardBackground())
             .confirmationDialog(

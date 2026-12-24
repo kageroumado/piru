@@ -35,20 +35,20 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
         switch self {
         case .interactions: "Interactions"
         case .calculator: "Half-Life Calculator"
-        case .volumetric: "Solution Math"
+        case .volumetric: "Solution Calculator"
         case .recovery: "Recovery Guide"
-        case .pharma: "Pharma Search"
+        case .pharma: "Pharmacology Table"
         case .receptorSearch: "Receptor Search"
         case .ceiling: "Ceiling Effect"
         case .benzoEquivalence: "Diazepam Equivalence"
-        case .opioidEquivalence: "Opioid MME"
+        case .opioidEquivalence: "Opioid Equivalence"
         case .toleranceInfo: "How Modeled Tolerance Works"
         case .inventory: "Inventory"
         case .steadyState: "Steady State"
         case .injectionLevels: "Injection Levels"
         case .drugClasses: "Drug Classes"
         case .effects: "Effect Glossary"
-        case .identify: "Identify a Box"
+        case .identify: "Scan Package"
         }
     }
 
@@ -68,9 +68,9 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
         case .inventory: "Track how much you have on hand"
         case .steadyState: "Where a repeated dose settles, and when"
         case .injectionLevels: "Project hormone levels from injectable esters"
-        case .drugClasses: "What the members of a family share"
+        case .drugClasses: "What substances in each class share"
         case .effects: "What each effect means, grouped by kind"
-        case .identify: "Point at any medication box to see what's inside it"
+        case .identify: "Scan a medication label to look up the substance"
         }
     }
 

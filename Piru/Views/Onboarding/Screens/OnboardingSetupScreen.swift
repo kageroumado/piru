@@ -96,7 +96,7 @@ private struct SetupAmountCard: View {
         OnboardingCard {
             if !setup.strengths.isEmpty {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
-                    Text("Which strength?")
+                    Text("Strength")
                     FlowLayout(spacing: Spacing.md) {
                         ForEach(setup.strengths, id: \.self) { strength in
                             StagedDoseValueChip(

@@ -111,9 +111,9 @@ private struct ConcernMark: View {
 
     private var accessibilityLabel: LocalizedStringResource {
         switch concern {
-        case .high: "Likely to matter"
-        case .moderate: "Real but bounded"
-        case .low: "Unlikely to dominate"
+        case .high: "Significant off-target effect"
+        case .moderate: "Limited off-target effect"
+        case .low: "Minor off-target effect"
         }
     }
 

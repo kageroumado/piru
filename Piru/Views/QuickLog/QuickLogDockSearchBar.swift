@@ -89,7 +89,7 @@ struct DockSearchBar: View {
     /// gray is under 2:1 on this fill — so under Increase Contrast it takes the
     /// secondary label color.
     private var prompt: Text {
-        let text = onScan != nil && !searchActive ? Text("Search or scan a box") : Text("Search substances")
+        let text = onScan != nil && !searchActive ? Text("Search or scan a label") : Text("Search substances")
         return contrast == .increased ? text.foregroundStyle(Theme.secondaryLabel) : text
     }
 }

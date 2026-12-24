@@ -35,7 +35,7 @@ struct TakeMedIntent: AppIntent {
     static let isDiscoverable = false
 
     /// The target med's substance-identity key (``DailyDoseItem/identityKey``).
-    @Parameter(title: "Med identity")
+    @Parameter(title: "Medication ID")
     var identityKey: String
 
     init() {}

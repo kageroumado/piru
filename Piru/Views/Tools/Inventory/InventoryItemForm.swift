@@ -306,7 +306,7 @@ struct InventoryItemForm: View {
             Toggle(baselineLabel, isOn: $useBaseline)
                 .tint(Theme.accent)
         } footer: {
-            Text("Marks the amount after this as a full supply, so the bar can show how full you are. Leave off if this isn't a full restock.")
+            Text("Sets the resulting amount as a full supply so the supply bar shows how much remains. Leave off if this is not a full restock.")
         }
         .listRowBackground(CardBackground())
     }
@@ -442,7 +442,7 @@ private struct InventoryAmountSection: View {
             if draft.mode == .pieces, isRestock {
                 Text("Added at this strength, in the item's unit.")
             } else if draft.mode == .pieces {
-                Text("Counted in \(draft.countUnit). A dose logged in mg is taken off at this strength.")
+                Text("Counted in \(draft.countUnit). Doses logged in mg are deducted using this strength.")
             }
         }
         .listRowBackground(CardBackground())
@@ -537,7 +537,7 @@ private struct InventoryFormSection: View {
                 }
                 .pickerStyle(.menu)
             } footer: {
-                Text("Doses of the chosen form come off this item. An item set to Any takes the rest.")
+                Text("Doses of the chosen form are deducted from this item. An item set to Any covers all other forms.")
             }
             .listRowBackground(CardBackground())
         }

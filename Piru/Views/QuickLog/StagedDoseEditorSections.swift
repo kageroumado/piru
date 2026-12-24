@@ -165,13 +165,13 @@ struct StagedDoseStepperBlock: View {
                 .snappy(duration: 0.15)
             }
             if item.isUnknownAmount {
-                Text("Logged with no number, so it stays out of curves, totals, and tolerance.")
+                Text("Saved without a numeric dose. Excluded from level curves, totals, and tolerance.")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(Theme.secondaryLabel)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             } else if model.amountTextIsUnreadable {
-                Text("Can't tell if this separator marks decimals or thousands. Please retype the amount.")
+                Text("Can't tell if this separator marks decimals or thousands. Retype the amount.")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(Color.Semantic.Caution.text)
                     .multilineTextAlignment(.center)
@@ -373,7 +373,7 @@ struct StagedDoseByDrinkBlock: View {
                 if !capability.isMassPerVolume {
                     // The US-standard-drink gloss is alcohol-only.
                     let drinks = ByVolumeDosing.standardDrinks(grams: grams)
-                    Text("· \(drinks, format: .number.precision(.fractionLength(1))) std drinks")
+                    Text("· \(drinks, format: .number.precision(.fractionLength(1))) standard drinks")
                         .foregroundStyle(Theme.secondaryLabel)
                 }
                 if let level {
@@ -658,7 +658,7 @@ struct StagedDoseApproximatePill: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Approximate amount"))
-        .accessibilityValue(shownDeviation.map { Text("give or take \($0.doseFormatted) \(unit)") } ?? Text(verbatim: ""))
+        .accessibilityValue(shownDeviation.map { Text("plus or minus \($0.doseFormatted) \(unit)") } ?? Text(verbatim: ""))
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 

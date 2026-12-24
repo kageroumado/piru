@@ -243,7 +243,7 @@ struct OnboardingMedicationTests {
     @Test
     func `The previewed reminder hides the name and the dose when asked`() {
         let setup = setup(MedicationChoice(substance: "Methylphenidate", productName: "Concerta"))
-        #expect(setup.reminder(hidingName: false).message == "Time to log Concerta.")
+        #expect(setup.reminder(hidingName: false).message == "Time to log your dose.")
 
         setup.pick(36)
         #expect(setup.reminder(hidingName: false).title == "Concerta")

@@ -157,7 +157,7 @@ struct InYourBodyView: View {
     private var activeSection: some View {
         if !activeSubstances.isEmpty {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                Text("Modeled as Active")
+                Text("Estimated Active")
                     .sectionHeader()
                     .padding(.leading, Spacing.xs)
 
@@ -321,7 +321,7 @@ struct InYourBodyView: View {
                     .sectionHeader()
                     .padding(.leading, Spacing.xs)
 
-                Text("Where each regularly dosed substance settles, based on your log's cadence")
+                Text("Where each regularly dosed substance settles based on your logged schedule")
                     .captionSecondary()
 
                 ForEach(projections) { projection in
@@ -354,7 +354,7 @@ struct InYourBodyView: View {
                 )
             }
 
-            Text("A model estimate, not a measurement. What's in your body and what you feel don't always line up.")
+            Text("A model estimate, not a measurement. Estimated body levels do not always match how you feel.")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
                 .padding(.horizontal, Spacing.xs)

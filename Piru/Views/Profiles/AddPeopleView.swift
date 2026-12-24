@@ -50,7 +50,7 @@ struct AddPeopleView: View {
                     }
                 } footer: {
                     if timed {
-                        Text("What they logged around this time shows on the session's graph. Someone added for a set time leaves this session by itself when the time is up.")
+                        Text("What they logged around this time shows on the session's graph. Anyone added for a set duration is removed automatically when it expires.")
                     } else {
                         Text("What they logged around this time shows on the session's graph.")
                     }

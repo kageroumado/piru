@@ -6,7 +6,7 @@ extension EverydayForm {
         case .cigarette: "Cigarette"
         case .vape: "Vape"
         case .joint: "Joint"
-        case .bowl: "Bowl or Bong"
+        case .bowl: "Pipe or Bong"
         case .hookah: "Hookah"
         }
     }

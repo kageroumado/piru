@@ -54,9 +54,7 @@ struct ComedownGuideView: View {
     private var aboutSection: some View {
         Section {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                Label("What is this?", systemImage: "heart.text.clipboard")
-                    .sectionLabel()
-                Text("What sources report about the hours after each class wears off. It describes the class, never your condition.")
+                Text("Published after-effect profiles by substance class. General reference only, not medical advice.")
                     .captionSecondary()
                 Text("If someone is hard to wake, breathing slowly, overheating or having a seizure, call emergency services.")
                     .captionSecondary()
@@ -68,11 +66,11 @@ struct ComedownGuideView: View {
     // MARK: - General Tips
 
     private var generalSection: some View {
-        Section("Universal Recovery Basics") {
+        Section("Recovery Basics") {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 tipRow(icon: "drop.fill", color: .blue, text: "Hydrate: water or electrolyte drinks, sip steadily")
                 tipRow(icon: "fork.knife", color: .orange, text: "Eat something nutritious: protein, carbs, and fruit")
-                tipRow(icon: "bed.double.fill", color: .indigo, text: "Rest when your body asks for it")
+                tipRow(icon: "bed.double.fill", color: .indigo, text: "Rest when fatigued")
                 tipRow(icon: "sun.max.fill", color: .yellow, text: "Fresh air and gentle light")
                 tipRow(icon: "figure.walk", color: .green, text: "Light movement or stretching, nothing intense")
                 tipRow(icon: "iphone.slash", color: .gray, text: "Put the phone down. Screens can amplify restlessness")

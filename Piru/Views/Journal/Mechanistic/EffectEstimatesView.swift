@@ -319,7 +319,7 @@ struct EffectModelAssumptionsView: View {
         List {
             Section("Feeling") {
                 Text("Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking.")
-                Text("As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Feeling below baseline before recovering overnight; deeper dips deepen toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences.")
+                Text("As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Feeling below baseline before recovering overnight; deeper dips shift toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences.")
             }
             .listRowBackground(CardBackground())
             Section("Energy & Focus") {

@@ -72,7 +72,7 @@ struct FeltPatternsView: View {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 Text("Nothing rated yet")
                     .sectionLabel()
-                Text("A check-in asks whether a dose worked the way it usually does. After rating a few days, you can compare your answers by dose, time of day, weekday, and prior caffeine use.")
+                Text("Rate whether a dose worked as usual during a check-in. After a few ratings, compare results by dose, time of day, weekday, and prior caffeine.")
                     .captionSecondary()
                     .fixedSize(horizontal: false, vertical: true)
             }

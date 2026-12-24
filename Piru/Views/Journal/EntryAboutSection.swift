@@ -3,7 +3,7 @@ import SwiftUI
 /// "About <substance>" — the substance screen's dose & duration card
 /// (``RouteDosingCard``), filtered to this dose's route, salt form and isomer,
 /// with the emphasis on this dose's own tier rather than the typical one. No
-/// folding: the header's "Show All" hops to the full substance page for every
+/// folding: the header's "Full Profile" hops to the full substance page for every
 /// other route, sources, and the rest.
 struct EntryAboutSection: View {
     let entry: DoseEntry
@@ -38,7 +38,7 @@ struct EntryAboutSection: View {
                         Text("About \(CustomSubstanceStore.shared.displayName(for: entry.substance)) (\(entry.route.localizedName))")
                         Spacer()
                         RouteLink(PushRoute.substance(name: info.name)) {
-                            Text("Show All")
+                            Text("Full Profile")
                         }
                     }
                 }

@@ -176,7 +176,7 @@ private struct GrapefruitRow: View {
             CaptionedRowLabel(
                 title: "Grapefruit dose logging",
                 systemImage: "carrot",
-                caption: Text("Adds a per-dose grapefruit toggle for substances whose breakdown grapefruit slows (CYP3A4), so the entry records it."),
+                caption: Text("Adds a per-dose grapefruit toggle for substances metabolized via CYP3A4, whose breakdown grapefruit slows."),
             )
         }
         .tint(Theme.accent)

@@ -108,15 +108,15 @@ struct InventoryItemEditView: View {
                         column: stepperColumn,
                     )
                     InventoryStepperRow(
-                        value: $doseSize, unit: unit, label: "One dose", stepBasis: stepBasis, showsLabel: true,
+                        value: $doseSize, unit: unit, label: "Single dose", stepBasis: stepBasis, showsLabel: true,
                         column: stepperColumn,
                     )
                     InventoryStepperRow(
-                        value: $threshold, unit: unit, label: "Warn below", stepBasis: stepBasis, showsLabel: true,
+                        value: $threshold, unit: unit, label: "Alert below", stepBasis: stepBasis, showsLabel: true,
                         column: stepperColumn,
                     )
                 } footer: {
-                    Text("Changing On hand is logged as a correction. 0 turns a row off.")
+                    Text("Changing On hand logs a correction. Setting Full supply, Single dose, or Alert below to 0 disables it.")
                 }
                 .listRowBackground(CardBackground())
 

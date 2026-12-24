@@ -44,7 +44,7 @@ enum ComedownGuide {
                     "Piru doesn't measure any of this. It describes what sources report for the class.",
                 ],
                 rightNow: [
-                    "Eat something, even without hunger. Protein and complex carbs are the usual suggestion.",
+                    "Eat something even without hunger, such as protein and complex carbohydrates.",
                     "Drink water or an electrolyte drink, in sips.",
                     "Something to chew eases a tight jaw.",
                     "Chest pain, a pounding heart that won't settle, or a severe headache needs medical help.",
@@ -56,7 +56,7 @@ enum ComedownGuide {
                     "Low mood after a stimulant is commonly reported. If it turns into thoughts of harming yourself, use the numbers in Get Help.",
                 ],
                 avoid: [
-                    "Taking more to put off the crash delays it.",
+                    "Taking more to avoid the crash only delays it.",
                     "Caffeine adds to the load on the heart.",
                     "You may think differently about important decisions and emotionally charged messages tomorrow.",
                     "Alcohol disrupts the sleep you need.",
@@ -79,10 +79,10 @@ enum ComedownGuide {
                     "Rest in a comfortable, calm space. Soft music or silence both work.",
                     "Be patient with yourself over the next few days.",
                     "A walk outside helps when you're ready.",
-                    "Talk to someone you trust. Connection helps more than isolation.",
+                    "Talk to someone you trust instead of isolating yourself.",
                 ],
                 avoid: [
-                    "Taking more to put off the low mood delays it.",
+                    "Taking more to avoid the low mood only delays it.",
                     "Piru doesn't establish a safe interval for adding medicines or supplements. MAOIs are the documented danger with this class.",
                     "Skip intense social situations. You may feel emotionally raw.",
                     "Don't judge your baseline mood by how you feel right now.",
@@ -97,21 +97,21 @@ enum ComedownGuide {
                 ],
                 rightNow: [
                     "If the experience was intense: the acute effects of this class are time-limited, and company helps.",
-                    "Eat something grounding: warm food, fruit, or anything that sounds appealing.",
+                    "Eat something simple: warm food, fruit, or whatever appeals to you.",
                     "Drink water. Wrap up in something comfortable.",
                     "Write down anything meaningful before the details fade.",
                 ],
                 nextHours: [
                     "Rest when you can.",
-                    "Don't try to 'figure it all out' right now. Integration takes days.",
-                    "Nature, art, or quiet music can help you process gently.",
-                    "Distress or perceptual changes that persist for days are worth taking to a professional.",
+                    "You don't need to make sense of the experience right now. Reflecting on it can wait a few days.",
+                    "Time outdoors, art, or quiet music can help while things settle.",
+                    "If distress or perceptual changes persist for days, consult a healthcare professional.",
                 ],
                 avoid: [
                     "Don't make big life decisions based on acute revelations. Wait a week.",
-                    "Avoid screens and doom-scrolling while you're this impressionable.",
+                    "Avoid screens and stressful feeds while you are still unusually sensitive.",
                     "Cannabis is widely reported to bring the effects back, sometimes unpleasantly.",
-                    "Skip intense or crowded environments until you feel grounded.",
+                    "Avoid intense or crowded environments until you feel steady.",
                 ],
             )
         case .dissociative:
@@ -130,21 +130,21 @@ enum ComedownGuide {
                 nextHours: [
                     "Rest with someone nearby if you can.",
                     "The fog is reported to clear over hours. If it doesn't, seek medical help.",
-                    "Gentle sensory input (music, soft textures) can help you reconnect.",
-                    "Things feeling 'weird' for a while is commonly reported.",
+                    "Simple sensory cues (quiet music, soft textures) can help you reorient.",
+                    "Feeling detached or unfamiliar with your surroundings for a while is commonly reported.",
                 ],
                 avoid: [
-                    "Do not drive or operate machinery. Feeling normal does not establish that you can drive safely.",
+                    "Do not drive or operate machinery. Feeling normal does not mean you can drive safely.",
                     "Alcohol, benzodiazepines and opioids on top of a dissociative raise the risk of stopped breathing.",
                     "Avoid hot baths or showers alone. You may not feel temperature accurately.",
-                    "Your own read of how affected you are is unreliable while dissociated.",
+                    "Your own judgment of how affected you are is unreliable while dissociated.",
                 ],
             )
         case .opioid:
             CategoryGuide(
                 whatsHappening: [
                     "As an opioid fades, increased pain sensitivity, restlessness and mild nausea are commonly reported.",
-                    "How strong that is tracks how much and how often you've been using.",
+                    "How strong these effects are depends on how much and how often you've been using.",
                     "Piru doesn't measure any of this. It describes what sources report for the class.",
                 ],
                 rightNow: [
@@ -156,14 +156,14 @@ enum ComedownGuide {
                 nextHours: [
                     "Stay with someone, or let someone know to check on you. Heavy snoring or gurgling in sleep is a warning sign, not rest.",
                     "Light movement helps, even a short walk.",
-                    "A warm bath can ease the achy, restless feeling, with someone in earshot.",
+                    "A warm bath can ease body aches and restlessness, as long as someone is nearby.",
                     "Help is available through the numbers in Get Help.",
                 ],
                 avoid: [
                     "Tolerance drops quickly after a break. A dose you handled before is the documented cause of many overdoses.",
                     "Alcohol, benzodiazepines and other depressants on top of an opioid raise the risk of stopped breathing.",
                     "Don't isolate yourself. Let someone know where you are.",
-                    "Do not drive. Feeling normal does not establish that you can drive safely.",
+                    "Do not drive. Feeling normal does not mean you can drive safely.",
                 ],
             )
         case .benzodiazepine:
@@ -181,14 +181,14 @@ enum ComedownGuide {
                 ],
                 nextHours: [
                     "Sleep may be disrupted tonight.",
-                    "Light activity like walking helps burn off anxious energy.",
+                    "Light activity such as walking can help ease restlessness and anxiety.",
                     "If someone is hard to wake or breathing slowly, call emergency services.",
                     "If this is frequent for you, consider talking to a professional about alternatives.",
                 ],
                 avoid: [
                     "Taking more in reaction to the rebound reinforces the cycle.",
                     "Alcohol acts on the same receptors, and the combination can stop breathing.",
-                    "Do not drive. Feeling less sedated does not establish that memory or coordination are unimpaired.",
+                    "Do not drive. Feeling less sedated does not mean memory or coordination are unimpaired.",
                     "After regular use, a seizure or severe confusion on stopping is an emergency.",
                 ],
             )
@@ -216,8 +216,8 @@ enum ComedownGuide {
                     "If you have been drinking heavily and daily for weeks, stopping abruptly can be dangerous. Seizures and delirium tremens peak 2–4 days after the last drink.",
                     "With daily phenibut or F-phenibut, dependence develops within weeks and withdrawal can be protracted.",
                     "Acetaminophen (paracetamol) after heavy alcohol use adds stress to the liver.",
-                    "Do not drive. Feeling normal does not establish that you can drive safely.",
-                    "Avoid greasy, heavy food. It sounds good but often makes nausea worse.",
+                    "Do not drive. Feeling normal does not mean you can drive safely.",
+                    "Avoid greasy, heavy food; it often makes nausea worse.",
                 ],
             )
         case .cannabinoid:
@@ -231,19 +231,19 @@ enum ComedownGuide {
                     "Drink water. A dry mouth is an effect of cannabis itself and doesn't by itself mean dehydration.",
                     "Eat something balanced.",
                     "If you feel anxious, slow your breathing. Anxiety is a listed effect of this class.",
-                    "A change of scenery, even a different room, can shift your headspace.",
+                    "Moving to a different room or setting can shift your state of mind.",
                 ],
                 nextHours: [
                     "Physical activity helps with the fog.",
-                    "Sleep quality may be off tonight.",
-                    "If you feel spacey, grounding exercises: name 5 things you can see, 4 you can touch.",
+                    "Sleep quality may be poor tonight.",
+                    "If you feel detached or unfocused, try a grounding exercise: name 5 things you can see and 4 you can touch.",
                     "Repeated vomiting that only hot showers relieve is a recognized syndrome.",
                 ],
                 avoid: [
                     "Do not drive. Impairment outlasts the feeling of being high.",
                     "Taking more cannabis to ease the comedown delays it.",
                     "Short-term memory gaps are commonly reported. Piru can't tell what caused one.",
-                    "Skip intense social obligations if you're not feeling up to it.",
+                    "Skip demanding social plans if you don't have the energy for them.",
                 ],
             )
         default:
@@ -265,7 +265,7 @@ enum ComedownGuide {
                 avoid: [
                     "Taking more within the same session adds to what is still active.",
                     "Mixing adds risk.",
-                    "Do not drive. Feeling normal does not establish that you can drive safely.",
+                    "Do not drive. Feeling normal does not mean you can drive safely.",
                 ],
             )
         }

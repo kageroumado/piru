@@ -143,7 +143,7 @@ extension EffectStoryStep {
     static func overview(of story: EffectStory) -> String {
         let feeling = Int(story.hour(at: story.feelingPeak).rounded())
         let delay = DosePK.shortDuration(minutes: story.singleSleep.delayHours * 60)
-        return String(localized: "One dose, as the model draws it. Feeling peaks around hour \(feeling), while wakefulness delays sleep by about \(delay).")
+        return String(localized: "One modeled dose. Feeling peaks around hour \(feeling), while wakefulness delays sleep by about \(delay).")
     }
 
     func sentence(for story: EffectStory) -> String {
@@ -157,9 +157,9 @@ extension EffectStoryStep {
         case .climb:
             let dopamine = Self.percent(story.dopamineFall(at: story.afterPeak))
             let feeling = Self.percent(story.feelingFall(at: story.afterPeak))
-            return String(localized: "So it feels strongest on the way up. 2 hours after the peak, dopamine is down \(dopamine) while Feeling is down \(feeling).")
+            return String(localized: "Effects feel strongest while dopamine is rising. 2 hours after the peak, dopamine is down \(dopamine) while Feeling is down \(feeling).")
         case .energy:
-            return String(localized: "Energy and focus follow a slower clock, declining steadily and outlasting Feeling.")
+            return String(localized: "Energy and focus adapt more slowly, declining steadily and outlasting Feeling.")
         case .sleepTail:
             let tail = DosePK.shortDuration(minutes: story.singleSleep.dissociationTailHours * 60)
             return String(localized: "Body wakefulness adapts least of all, staying active about \(tail) after Feeling settles and setting your Sleep Horizon.")

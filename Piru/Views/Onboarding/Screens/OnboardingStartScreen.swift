@@ -7,8 +7,8 @@ struct OnboardingStartScreen: View {
 
     var body: some View {
         OnboardingPage(
-            Text("What do you usually log?"),
-            subtitle: Text("Pick all that apply. Stays on this device, with no account."),
+            Text("What do you want to log?"),
+            subtitle: Text("Select one or more. Your journal stays on this device with no account."),
         ) {
             GlassTileGrid(tiles: LogKind.allCases.map { kind in
                 GlassTile(
@@ -25,7 +25,7 @@ struct OnboardingStartScreen: View {
             ICloudRestoreCard(arrival: flow.arrival)
         } footer: {
             if flow.selectedKinds.isEmpty {
-                GlassPillButton(title: "Import Existing Journal") { flow.path.append(.sources) }
+                GlassPillButton(title: "Import Journal") { flow.path.append(.sources) }
             } else {
                 GlassPillButton(title: "Continue") { flow.continueFromStart() }
             }
@@ -45,20 +45,20 @@ struct OnboardingLibraryModeScreen: View {
 
     var body: some View {
         OnboardingPage(
-            Text("Which catalog fits best?"),
+            Text("Choose a library"),
             subtitle: Text("Switch anytime in Library or Settings."),
         ) {
             VStack(spacing: Spacing.xl) {
                 CatalogModeCard(
                     title: "Medical",
-                    detail: "Approved medicines and supplements, local brand names first. Hides recreational and research compounds from browse and search.",
+                    detail: "Approved medicines and supplements, local brand names first. Hides recreational and research compounds from browsing and search.",
                     icon: "cross.case.fill",
                 ) {
                     flow.chooseLibraryMode(.medical, for: selectedKinds)
                 }
                 CatalogModeCard(
                     title: "Full",
-                    detail: "Every substance by effect family, using generic names. Includes medicines, supplements, and everything else.",
+                    detail: "Every substance grouped by class, using generic names. Includes medicines, supplements, and all other substances.",
                     icon: "books.vertical.fill",
                 ) {
                     flow.chooseLibraryMode(.full, for: selectedKinds)
@@ -114,7 +114,7 @@ struct OnboardingFormsScreen: View {
 
     private var tiles: [GlassTile] {
         EverydayForm.allCases.map { form in
-            GlassTile(id: form.id, title: form.pluralTitle, artwork: form.artwork) { flow.choose(form) }
+            GlassTile(id: form.id, title: form.title, artwork: form.artwork) { flow.choose(form) }
         } + [
             GlassTile(id: "other", title: "Something Else", artwork: .somethingElse) {
                 flow.path.append(.pick(.everythingElse))
@@ -123,7 +123,7 @@ struct OnboardingFormsScreen: View {
     }
 
     var body: some View {
-        OnboardingPage(Text("Which of these?")) {
+        OnboardingPage(Text("Any of these?")) {
             GlassTileGrid(tiles: tiles)
         }
     }

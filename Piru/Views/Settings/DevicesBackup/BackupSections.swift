@@ -229,13 +229,10 @@ private struct EncryptInDeviceBackupSection: View {
                         await backups.setDeviceBackupContents(.encryptedJournal, context: modelContext)
                     }
                 } label: {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Encrypt It in Device Backup").foregroundStyle(Theme.accent)
-                        Text("Same backup, encrypted.").captionSecondary()
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+                    Text("Encrypt It in Device Backup")
+                        .foregroundStyle(Theme.accent)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(backups.pendingRestore != nil || backups.isChangingDeviceBackupChoice)

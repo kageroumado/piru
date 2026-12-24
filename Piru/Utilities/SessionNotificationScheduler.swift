@@ -203,7 +203,7 @@ enum SessionNotificationScheduler {
                         scheduleSimpleNotification(
                             id: NotificationType.sleep.identifier(anchor: anchor),
                             title: String(localized: "Time to rest"),
-                            body: String(localized: "You've been going for over \(Int(stimHours)) hours. Try to wind down: dim the lights, put the phone away, and let yourself sleep."),
+                            body: String(localized: "This session has run for over \(Int(stimHours)) hours. Start preparing for sleep: dim the lights, put your phone away, and rest."),
                             timeInterval: Timing.extendedStimSleepDelay,
                             category: sleepCategoryID,
                             threadId: threadId,
@@ -217,7 +217,7 @@ enum SessionNotificationScheduler {
                         scheduleSimpleNotification(
                             id: NotificationType.sleep.identifier(anchor: anchor),
                             title: String(localized: "Time to rest"),
-                            body: String(localized: "It's been a long session. Your body and brain need sleep to recover. Try to wind down."),
+                            body: String(localized: "It's been a long session. Your body and brain need sleep to recover. Try to rest."),
                             timeInterval: sleepInterval,
                             category: sleepCategoryID,
                             threadId: threadId,
@@ -248,7 +248,7 @@ enum SessionNotificationScheduler {
         // marked time-sensitive, not guaranteed delivery).
         scheduleSimpleNotification(
             id: NotificationType.cumulative.identifier(anchor: entryID.uuidString),
-            title: String(localized: "Heads up: \(totalAmount.doseFormatted)\(unit) \(displayName ?? substanceName) today"),
+            title: String(localized: "High total: \(totalAmount.doseFormatted)\(unit) \(displayName ?? substanceName) today"),
             body: String(localized: "That's a high cumulative dose. \(tip)"),
             timeInterval: 5,
             category: cumulativeCategoryID,
@@ -430,13 +430,13 @@ enum SessionNotificationScheduler {
     private static func hydrationMessage(for category: SubstanceCategory?) -> String {
         switch category {
         case .stimulant:
-            String(localized: "A reminder to drink some water. Stimulants can mask thirst.")
+            String(localized: "Drink some water. Stimulants can mask thirst.")
         case .empathogen:
-            String(localized: "A reminder to sip, and to favor electrolytes. With this class more water is not safer.")
+            String(localized: "Sip water and favor electrolytes. With this class, drinking more water is not safer.")
         case .dissociative:
-            String(localized: "A reminder to have some water if you can.")
+            String(localized: "Have some water if you can.")
         default:
-            String(localized: "A reminder to drink some water.")
+            String(localized: "Drink some water.")
         }
     }
 
@@ -445,15 +445,15 @@ enum SessionNotificationScheduler {
         case .stimulant:
             String(localized: "Hydrate, eat, and try to get some sleep. Your heart has been working hard.")
         case .empathogen:
-            String(localized: "That total is in the heavy range of the sources. Overheating, confusion or rigid muscles need emergency help.")
+            String(localized: "That total is in the heavy dose range listed in reference sources. Overheating, confusion, or rigid muscles need emergency medical help.")
         case .opioid:
-            String(localized: "Don't use alone and don't mix with other downers. An overdose is a sudden blackout with no warning. You can't naloxone yourself, so someone with you needs it and should call emergency services.")
+            String(localized: "Don't use alone and don't mix with other depressants. An overdose causes sudden loss of consciousness with no warning. You can't give yourself naloxone, so someone with you needs it and should call emergency services.")
         case .benzodiazepine:
-            String(localized: "High cumulative benzo doses impair memory and coordination. Stay somewhere safe.")
+            String(localized: "High cumulative benzodiazepine doses impair memory and coordination. Stay somewhere safe.")
         case .dissociative:
             String(localized: "Stay somewhere safe. Don't drive. Your coordination and judgment are affected.")
         default:
-            String(localized: "Take it easy. Hydrate, eat, and rest.")
+            String(localized: "Slow down. Hydrate, eat, and rest.")
         }
     }
 

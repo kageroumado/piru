@@ -24,12 +24,12 @@ struct SavedCopiesView: View {
             Button("Restore", role: .destructive) { restore(store) }
             Button("Cancel", role: .cancel) { pendingRestore = nil }
         } message: { store in
-            Text("This replaces your current data with the \(SavedCopyFormat.rowCountText(store.rowCount)) in this copy. Your current journal goes to Saved Copies first. Restart Piru afterwards to load it.")
+            Text("This replaces your current data with the \(SavedCopyFormat.rowCountText(store.rowCount)) in this copy. Your current journal is saved to Saved Copies first. Restart Piru to load it.")
         }
         .alert("Restored", isPresented: $restoreComplete) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Your data was restored. Please force-quit and reopen Piru to load it.")
+            Text("Your data was restored. Restart Piru to load it.")
         }
     }
 

@@ -284,12 +284,14 @@ func toleranceListPhrase(_ names: [String]) -> String {
 /// shows, no more.
 func toleranceProjectionText(_ outcome: ToleranceStore.ToleranceProjection.Outcome) -> String {
     switch outcome {
+    case let .settles(percent, _) where percent < 0.5:
+        String(localized: "With scheduled doses: settles near baseline")
     case let .settles(percent, _):
-        String(localized: "Settles near \(tolerancePercentText(percent)) on your My Meds schedule")
+        String(localized: "With scheduled doses: settles near \(tolerancePercentText(percent))")
     case .rising:
-        String(localized: "Still rising at the end of the window on your My Meds schedule")
+        String(localized: "With scheduled doses: still rising at the end of the window")
     case .falling:
-        String(localized: "Still falling at the end of the window on your My Meds schedule")
+        String(localized: "With scheduled doses: still falling at the end of the window")
     }
 }
 

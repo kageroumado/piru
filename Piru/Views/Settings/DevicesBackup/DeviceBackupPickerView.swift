@@ -13,10 +13,10 @@ extension BackupManager.DeviceBackupContents {
 
     var detail: LocalizedStringKey {
         switch self {
-        case .nothing: "Device backups bring back nothing of Piru."
+        case .nothing: "Device backups exclude all Piru data."
         case .settingsOnly: "Your preferences, without the journal."
         case .encryptedJournal: BackupKeyCopy.opensOnly
-        case .journal: "Anyone who can read the backup can read it."
+        case .journal: "Anyone with access to the backup can read your journal."
         }
     }
 }
@@ -41,7 +41,7 @@ struct DeviceBackupPickerView: View {
                 Text("Include in Device Backup")
             } footer: {
                 if backups.deviceBackupChoice == .encryptedBackup, !backups.journalExcludedFromDeviceBackups {
-                    Text("Your journal stays in backups of this device until Piru's encrypted backup can restore it on another one. Sign in to iCloud, or protect the backup with a passphrase.")
+                    Text("Your journal stays in device backups until Piru's encrypted backup can be restored on another device. Sign in to iCloud, or protect the backup with a passphrase.")
                 } else {
                     Text("Apple backs up this device to iCloud or to a computer. Apple can read an iCloud backup unless Advanced Data Protection is on.")
                 }

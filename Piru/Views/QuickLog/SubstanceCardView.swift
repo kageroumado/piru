@@ -367,7 +367,7 @@ struct SubstanceCardView: View, Equatable {
             #if canImport(UIKit)
                 UIAccessibility.post(
                     notification: .announcement,
-                    argument: String(localized: "Staged \(customSubstanceStore.displayName(for: group.substanceName))"),
+                    argument: String(localized: "Added \(customSubstanceStore.displayName(for: group.substanceName))"),
                 )
             #endif
         } label: {
@@ -389,7 +389,7 @@ struct SubstanceCardView: View, Equatable {
         .accessibilityLabel(chipAccessibilityLabel(chip, group: group))
         // What the chip shows ("20 mg", "IPA") is what a Voice Control user says.
         .accessibilityInputLabels([chipAccessibilityLabel(chip, group: group), chipVisibleName(chip)])
-        .accessibilityValue(stagedCount > 0 ? Text("\(stagedCount) staged") : Text(verbatim: ""))
+        .accessibilityValue(stagedCount > 0 ? Text("\(stagedCount) ready") : Text(verbatim: ""))
         .accessibilityAddTraits(stagedCount > 0 ? [.isSelected] : [])
         .contextMenu {
             if !directory.showsLinkedProfile {

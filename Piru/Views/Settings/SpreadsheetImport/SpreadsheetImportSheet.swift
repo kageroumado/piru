@@ -130,7 +130,7 @@ private struct SpreadsheetPickStep: View {
                         .font(.largeTitle)
                         .foregroundStyle(Theme.accent)
                         .accessibilityHidden(true)
-                    Text("Bring in a dose log you kept in Google Sheets, Excel or Numbers. Export it as CSV, then choose the file. Piru reads its columns and shows you what it found before anything is saved.")
+                    Text("Import a dose log from Google Sheets, Excel, or Numbers. Export it as CSV, then choose the file. Piru reads the columns and lets you review the results before saving.")
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, Spacing.sm)

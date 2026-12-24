@@ -319,11 +319,11 @@ private struct SubstanceDetailHeader: View {
         #endif
     }
 
-    /// "Ecstasy · Molly · E · + 31 chemical names".
+    /// "Ecstasy · Molly · E · 31 more".
     private var aliasLine: String {
         var parts = shownAliases
         if overflowCount > 0 {
-            parts.append(String(localized: "+ \(overflowCount) chemical names", comment: "Alias overflow count"))
+            parts.append(String(localized: "\(overflowCount) more", comment: "Alias overflow count"))
         }
         return parts.joined(separator: " · ")
     }

@@ -186,7 +186,7 @@ struct MedFormView: View {
             .alert("Name Taken", isPresented: $showsNameTaken) {
                 Button("OK") {}
             } message: {
-                Text("\"\(draft.product.trimmedName)\" already names a substance. Choose another name for this product.")
+                Text("\"\(draft.product.trimmedName)\" is already used for a substance. Choose another name for this product.")
             }
             .onChange(of: draft.isProduct) {
                 // A product is most often taken as needed (a syrup, a
@@ -232,7 +232,7 @@ struct MedFormView: View {
             .labelsHidden()
         } footer: {
             if draft.isProduct {
-                Text("Logged as a whole: one pick records each component.")
+                Text("Logged as one item: one tap records every component.")
             }
         }
     }
@@ -278,7 +278,7 @@ struct MedFormView: View {
         } header: {
             Text("Dosage")
         } footer: {
-            Text("Checked off by an entry for the same substance and route.")
+            Text("Auto-checked when you log a dose with the same substance and route.")
         }
     }
 
@@ -367,7 +367,7 @@ struct MedFormView: View {
             Button {
                 withAnimation(.snappy) { draft.times.append(MedReminderTime(minutes: nextSuggestedTime())) }
             } label: {
-                Label(draft.times.isEmpty ? "Add a Time" : "Add Another Time", systemImage: "plus.circle.fill")
+                Label(draft.times.isEmpty ? "Add a Time" : "Add Time", systemImage: "plus.circle.fill")
             }
 
             if !draft.times.isEmpty {
@@ -389,17 +389,17 @@ struct MedFormView: View {
     private var quietSection: some View {
         Section {
             Toggle(isOn: quietBinding) {
-                Text("Quiet med")
+                Text("Quiet Med")
             }
         } footer: {
-            Text("Grouped under Supplements, off the timeline graphs. Reminders are silent.")
+            Text("Lists under Supplements, hides from timeline graphs, and silences reminders.")
         }
     }
 
     @ViewBuilder
     private var scheduleFooter: some View {
         if draft.isAsNeeded {
-            Text("Never marked missed. A daily limit feeds the cumulative dose warnings.")
+            Text("Never marked missed. Setting a daily limit enables cumulative dose warnings.")
         } else {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 if draft.frequency == .specificDays, draft.selectedWeekdays.isEmpty {
@@ -411,7 +411,7 @@ struct MedFormView: View {
                     Text("A reminder at each time. If you don't log it, Piru asks again \(askAgainListText) later.")
                 }
                 if !draft.times.isEmpty, consequence != nil {
-                    Text("Kick-in and wear-off come from this med's own duration data, the same model the timeline draws. An estimate.")
+                    Text("Estimated onset and offset times come from this med's duration data, using the same model as the timeline.")
                 }
             }
         }

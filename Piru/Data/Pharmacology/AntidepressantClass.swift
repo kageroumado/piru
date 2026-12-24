@@ -83,19 +83,19 @@ enum AntidepressantClass: String, CaseIterable, Hashable, Sendable {
         case .snri:
             "Blocks serotonin and noradrenaline reuptake together. The noradrenaline share grows with dose, so a low dose can behave much like an SSRI."
         case .nri:
-            "Blocks the noradrenaline transporter and leaves the other two. In the prefrontal cortex that same transporter is what clears dopamine, so the effect there is not as purely noradrenergic as the name reads."
+            "Blocks the noradrenaline transporter while sparing serotonin and dopamine transporters. In the prefrontal cortex, that same transporter also clears dopamine, so the effect there is not as purely noradrenergic as the name suggests."
         case .ndri:
             "Blocks noradrenaline and dopamine reuptake and leaves serotonin alone, which puts it at the activating end of the family."
         case .tca:
-            "Blocks serotonin and noradrenaline reuptake like an SNRI, and also histamine, muscarinic and α₁ receptors. That extra binding is the sedation, the dry mouth, and the narrow margin in overdose."
+            "Blocks serotonin and noradrenaline reuptake like an SNRI, plus histamine, muscarinic, and α₁ receptors. That extra binding causes the sedation, dry mouth, and narrow safety margin in overdose."
         case .maoi:
-            "Blocks the enzyme that breaks monoamines down, rather than the transporters that recycle them, so all three rise. The tyramine restriction and the long interaction list both follow from that."
+            "Blocks the enzyme that breaks down monoamines instead of the transporters that recycle them, raising serotonin, noradrenaline, and dopamine together. The tyramine restriction and long interaction list follow from that."
         case .sari:
             "Blocks 5-HT₂A while weakly inhibiting serotonin reuptake. The receptor block dominates at low doses, which is why trazodone reached far more people as a sleep drug than as an antidepressant."
         case .nassa:
-            "Raises noradrenaline and serotonin release by blocking the α₂ autoreceptors that normally brake it, instead of blocking reuptake. The H₁ block alongside it is the sedation and the appetite."
+            "Raises noradrenaline and serotonin release by blocking the α₂ autoreceptors that normally limit release, instead of blocking reuptake. The H₁ block alongside it causes sedation and increased appetite."
         case .sms:
-            "Blocks serotonin reuptake and acts on several serotonin receptors directly, agonist at some and antagonist at others. The receptor work is what separates it from an SSRI, not the transporter block they share."
+            "Blocks serotonin reuptake and acts directly on several serotonin receptors (agonist at some, antagonist at others). That direct receptor activity is what distinguishes it from an SSRI."
         }
     }
 

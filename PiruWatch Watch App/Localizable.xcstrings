@@ -56,6 +56,18 @@
             "state" : "translated",
             "value" : "%@ %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@"
+          }
         }
       }
     },
@@ -450,7 +462,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "≈ %@ г · ≈ %@ порций"
+            "value" : "≈ %@ г · ≈ %@ порц."
           }
         },
         "tr" : {
@@ -510,13 +522,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "함량"
+            "value" : "도수"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concentração"
+            "value" : "Teor alcoólico"
           }
         },
         "ru" : {
@@ -529,6 +541,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酒精度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酒精度"
           }
         }
       }
@@ -812,7 +836,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リストを折りたたむ"
+            "value" : "リストを折りたたみます"
           }
         },
         "ko" : {
@@ -842,13 +866,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "折叠列表"
+            "value" : "收起列表"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "摺疊列表"
+            "value" : "收合清單"
           }
         }
       }
@@ -1104,7 +1128,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "展開列表"
+            "value" : "展開清單"
           }
         }
       }
@@ -1214,7 +1238,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отметь вещество в избранное или запиши запись на iPhone, чтобы найти её здесь."
+            "value" : "Добавь вещество в избранное или сделай запись на iPhone, чтобы увидеть их здесь."
           }
         },
         "tr" : {
@@ -1918,7 +1942,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записывает эту запись"
+            "value" : "Сохраняет эту запись"
           }
         },
         "tr" : {
@@ -2221,7 +2245,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "濃度"
+            "value" : "含有量"
           }
         },
         "ko" : {
@@ -2239,7 +2263,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Крепость"
+            "value" : "Дозировка"
           }
         },
         "tr" : {
@@ -2507,13 +2531,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "摄入"
+            "value" : "已服用"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "攝入"
+            "value" : "已服用"
           }
         }
       }

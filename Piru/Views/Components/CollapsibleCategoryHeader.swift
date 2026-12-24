@@ -35,6 +35,6 @@ struct CollapsibleCategoryHeader: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .accessibilityValue(Text(isExpanded ? "Expanded" : "Collapsed"))
-        .accessibilityHint(Text(isExpanded ? "Double tap to collapse" : "Double tap to expand"))
+        .accessibilityHint(Text(isExpanded ? "Collapses this section" : "Expands this section"))
     }
 }

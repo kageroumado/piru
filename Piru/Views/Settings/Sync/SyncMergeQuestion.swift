@@ -191,7 +191,7 @@ struct SyncShareQuestionSection: View {
         switch question {
         case let .lookalike(person):
             Section {
-                TextField("Name", text: $name, prompt: Text("Name for the new one"))
+                TextField("Name", text: $name, prompt: Text("Name for this person"))
                     .wordsAutocapitalize()
                 Button("Add") { share.run { await share.answerShare(.named(name.trimmingCharacters(in: .whitespaces))) } }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || share.isSharing)
@@ -199,7 +199,7 @@ struct SyncShareQuestionSection: View {
             } header: {
                 Text("You already share with someone called \(person.profile.name)")
             } footer: {
-                Text("This is a different phone. Give the new one a name you can tell apart.")
+                Text("This is a different device. Choose a distinct name for this person.")
             }
             .listRowBackground(CardBackground())
         case let .keyChanged(person):

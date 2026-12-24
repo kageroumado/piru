@@ -7,7 +7,7 @@ extension InsightGroup {
     var title: LocalizedStringKey {
         switch self {
         case .inYourBody: "In Your Body"
-        case .toleranceReceptors: "Modeled Tolerance & Receptors"
+        case .toleranceReceptors: "Modeled Tolerance & Load"
         }
     }
 }
@@ -19,13 +19,13 @@ extension Insight {
         case .adherence: "Adherence"
         case .usage: "Usage"
         case .tolerance: "Modeled Tolerance"
-        case .inSystem: "Modeled as active"
+        case .inSystem: "Estimated Active"
         case .bodyLoad: "Modeled levels over time"
         case .receptorLoad: "Receptor Load"
         case .steadyStateProjection: "Steady state"
         case .hormoneLevels: "Hormone Levels"
         case .patterns: "Patterns"
-        case .feltPatterns: "Did it work?"
+        case .feltPatterns: "Did It Work?"
         case .reports: "Reports"
         }
     }
@@ -67,14 +67,14 @@ extension Insight {
         switch self {
         case .adherence: "Which days you took your meds"
         case .usage: "When and how much you log"
-        case .tolerance: "Modeled tolerance by mechanism"
+        case .tolerance: "Estimated adaptation by receptor pathway"
         case .inSystem: "What the model estimates is still active"
-        case .bodyLoad: "How body-load has moved over time"
-        case .receptorLoad: "How hard each mechanism has been driven over time"
-        case .steadyStateProjection: "Where a regular dose settles, from your own cadence"
+        case .bodyLoad: "Estimated active levels in your body over time"
+        case .receptorLoad: "Modeled load on each receptor mechanism over time"
+        case .steadyStateProjection: "Where a regular dose settles based on your logged schedule"
         case .hormoneLevels: "Estimated serum estradiol or testosterone from your logged esters"
         case .patterns: "Days used, exposure, dose trend, and overlap"
-        case .feltPatterns: "Compare your \"did it work?\" answers"
+        case .feltPatterns: "Compare your dose ratings"
         case .reports: "Export sessions and journal summaries"
         }
     }
@@ -191,7 +191,7 @@ private struct BodyLoadPreview: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            blurb("How body-load has moved over time")
+            blurb("Estimated active levels in your body over time")
         }
     }
 }

@@ -184,7 +184,7 @@ struct InsightsView: View {
                 inYourBodyCard
                 InsightsToleranceCard()
                 largeCard(icon: "chart.xyaxis.line", tint: .pink, title: "Receptor Load", route: .insight(.receptorLoad)) {
-                    Text("How hard each mechanism has been driven over time")
+                    Text("Modeled load on each receptor mechanism over time")
                         .captionSecondary()
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -217,7 +217,7 @@ struct InsightsView: View {
                         CompactRouteCard(
                             icon: "checkmark.bubble",
                             tint: .teal,
-                            title: Text("Did it work?"),
+                            title: Text("Did It Work?"),
                             subtitle: Text("Compare your dose ratings"),
                             route: .insight(.feltPatterns),
                         )

@@ -49,7 +49,7 @@ struct SubstanceShareSheet: View {
     // MARK: picker
 
     private var detailPicker: some View {
-        Picker("Detail level", selection: $detail) {
+        Picker("Detail Level", selection: $detail) {
             ForEach(ShareDetailLevel.allCases) { level in
                 Text(level.displayName).tag(level)
             }

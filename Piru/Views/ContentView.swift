@@ -166,7 +166,7 @@ private struct StoreDiagnosticsModifier: ViewModifier {
                 Button("Send Logs to Developer") { prepareDiagnostics() }
                 Button("OK", role: .cancel) {}
             } message: {
-                Text("Piru couldn't open your journal this time, so it's running with temporary storage. **Nothing has been deleted.** Your doses and sessions are safe on this device and a future update will restore them automatically.\n\nSending the logs helps us ship that fix faster. They describe the storage problem only, never your dose data.")
+                Text("Piru couldn't open your journal this time, so it's running with temporary storage. **Nothing has been deleted.** Your doses and sessions are safe on this device and a future update will restore them automatically.\n\nSending diagnostic logs helps fix this faster. They describe the storage issue only, never your dose data.")
             }
             .sheet(item: $diagnosticsFile, onDismiss: cleanupDiagnostics) { file in
                 ShareSheet(items: [file.url])
@@ -346,8 +346,8 @@ enum SearchTabScope: String, CaseIterable, Identifiable {
 
     var prompt: LocalizedStringKey {
         switch self {
-        case .library: "Search substances..."
-        case .journal: "Search entries..."
+        case .library: "Search substances"
+        case .journal: "Search entries"
         }
     }
 }
@@ -781,7 +781,7 @@ struct SessionAccessoryInfo: View {
                     .lineLimit(1)
 
                 if placement != .inline {
-                    Text("\(elapsedText) in \u{00B7} \(remainingText) left")
+                    Text("\(elapsedText) ago \u{00B7} ~\(remainingText) left")
                         .captionSecondary()
                 }
             }

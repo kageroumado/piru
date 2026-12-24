@@ -46,7 +46,7 @@ struct MedGroupPill: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(group.title)
             .accessibilityValue(accessibilityValue)
-            .accessibilityHint(allStaged ? Text("Unstages this group’s meds") : Text("Stages this group’s meds"))
+            .accessibilityHint(allStaged ? Text("Removes this group’s meds from log") : Text("Adds this group’s meds to log"))
             .accessibilityAddTraits(.isButton)
             .contextMenu {
                 Button {
@@ -149,7 +149,7 @@ struct MedGroupPill: View {
     }
 
     private var accessibilityValue: Text {
-        if allStaged { return Text("Staged") }
+        if allStaged { return Text("Ready to log") }
         if group.isDue {
             let due = group.dueSlotMinutes.map { String(localized: "Due at \(ClockTime.text($0))") } ?? String(localized: "Due now")
             guard count > 1 else { return Text(due) }

@@ -22,7 +22,7 @@ struct SyncWireCard: View {
             .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             .accessibilityHidden(true)
             Toggle(isOn: Binding(get: { isOn }, set: { toggle($0) })) {
-                Text("Send & Receive Journal")
+                Text("Journal Sync")
             }
             .disabled(isBusy)
         } footer: {
@@ -54,7 +54,7 @@ struct SyncWireSentence {
         }
         let withPeople = peopleSentence
         if deviceCount > 0 {
-            let devices = String(inflecting: "Your journal stays the same on this device and your ^[\(deviceCount) other device](inflect: true).")
+            let devices = String(inflecting: "Your journal syncs between this device and your ^[\(deviceCount) other device](inflect: true).")
             return [devices, withPeople, String(localized: "Encrypted end to end.")].compactMap(\.self).joined(separator: " ")
         }
         if let withPeople {

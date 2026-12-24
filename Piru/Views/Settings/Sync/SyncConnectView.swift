@@ -67,7 +67,7 @@ struct SyncWrongDoorSection: View {
             Button(action: openSharing) {
                 Label {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text("Is this someone else's device?")
+                        Text("Share with Someone Else")
                             .foregroundStyle(Color.primary)
                         Text(detail)
                             .captionSecondary()

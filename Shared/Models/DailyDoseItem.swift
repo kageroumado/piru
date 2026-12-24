@@ -70,7 +70,7 @@ nonisolated enum DoseFrequency: String, Codable, CaseIterable, Identifiable {
         case .daily: "Daily"
         case .everyOtherDay: "Every 2 days"
         case .weekly: "Weekly"
-        case .biweekly: "Biweekly"
+        case .biweekly: "Every 2 weeks"
         case .monthly: "Monthly"
         case .specificDays: "Custom days"
         case .everyNDays: "Custom interval"

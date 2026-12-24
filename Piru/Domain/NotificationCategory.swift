@@ -16,7 +16,7 @@ nonisolated enum NotificationCategory: CaseIterable {
 
     var title: LocalizedStringKey {
         switch self {
-        case .reminders: "Med Reminders"
+        case .reminders: "Medication Reminders"
         case .session: "Session Alerts"
         case .safety: "Safety & Supplies"
         }

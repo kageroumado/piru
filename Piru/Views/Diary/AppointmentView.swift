@@ -31,13 +31,13 @@ struct AppointmentView: View {
                             if PiruClub.isOpen { pageTarget = next } else { navigator.present(.club) }
                         } label: {
                             HStack {
-                                Label("One Page to Bring", systemImage: "doc.text")
+                                Label("One-Page Summary", systemImage: "doc.text")
                                 Spacer()
                                 if !PiruClub.isOpen { ClubMark() }
                             }
                         }
                     } footer: {
-                        Text("Your questions, what changed, and your answers since the last visit. You choose what is on it.")
+                        Text("Includes your questions, trends, and diary entries since your last visit. You choose which sections to include.")
                     }
                     Section {
                         Button("Delete Appointment", role: .destructive) {
@@ -48,7 +48,7 @@ struct AppointmentView: View {
                     Section {
                         Button("Add Appointment", systemImage: "calendar.badge.plus") { Appointments.add(in: modelContext) }
                     } footer: {
-                        Text("Keep the questions that come up until then in one place.")
+                        Text("Keep questions for your next appointment in one place.")
                     }
                 }
                 if let last {
@@ -84,7 +84,7 @@ private struct AppointmentFields: View {
     var body: some View {
         Section {
             DatePicker("Date", selection: $appointment.date, in: Calendar.current.startOfDay(for: .now)...)
-            TextField("Who it’s with", text: $appointment.who)
+            TextField("Appointment with", text: $appointment.who)
         }
         .onChange(of: appointment.date) { Appointments.save(in: modelContext) }
         .onChange(of: appointment.who) { Appointments.save(in: modelContext) }
@@ -103,7 +103,7 @@ private struct PastAppointmentSection: View {
     var body: some View {
         Section("Last Appointment") {
             DatePicker("Date", selection: $appointment.date, in: ...yesterday, displayedComponents: .date)
-            TextField("Who it’s with", text: $appointment.who)
+            TextField("Appointment with", text: $appointment.who)
             Button("Delete", role: .destructive, action: delete)
         }
         .onChange(of: appointment.date) { Appointments.save(in: modelContext) }
@@ -125,7 +125,7 @@ private struct AppointmentQuestions: View {
                 Appointments.removeQuestions(at: offsets, from: appointment, in: modelContext)
             }
             HStack {
-                TextField("What do you want to ask?", text: $draft, axis: .vertical)
+                TextField("Add a question", text: $draft, axis: .vertical)
                     .onSubmit(keep)
                 Button("Add", systemImage: "plus.circle.fill", action: keep)
                     .labelStyle(.iconOnly)
@@ -189,7 +189,7 @@ private struct AppointmentPageSheet: View {
                 .padding(Spacing.xxl)
             }
             .themedPage()
-            .navigationTitle("One Page to Bring")
+            .navigationTitle("One-Page Summary")
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
@@ -272,7 +272,7 @@ struct AppointmentPage: View {
                 }
             }
             if options.answers, !review.rows.isEmpty {
-                part("How the days were, from 1 to 5") {
+                part("Daily ratings (1–5)") {
                     ForEach(review.rows) { row in
                         HStack(spacing: 14) {
                             Text(row.question.title).font(.system(size: 12)).frame(width: 96, alignment: .leading)
@@ -338,10 +338,10 @@ struct AppointmentPage: View {
     private func summary(_ row: DiaryReview.Row) -> LocalizedStringKey {
         guard let median = row.now.median else { return "No answers" }
         return switch row.change {
-        case .higher: "Middle \(median.formatted()), higher than before"
-        case .lower: "Middle \(median.formatted()), lower than before"
-        case .same: "Middle \(median.formatted()), about the same"
-        case .tooFew: "Middle \(median.formatted()), answers: \(row.now.values.count)"
+        case .higher: "Median \(median.formatted()), higher than before"
+        case .lower: "Median \(median.formatted()), lower than before"
+        case .same: "Median \(median.formatted()), about the same"
+        case .tooFew: "Median \(median.formatted()), entries: \(row.now.values.count)"
         }
     }
 

@@ -8,7 +8,7 @@ import SwiftData
 struct AddSessionNoteIntent: AppIntent {
     static let title: LocalizedStringResource = "Add Session Note"
     static let description = IntentDescription(
-        "Opens Piru on a new note, or the summary, of your most recent session.",
+        "Opens Piru to a new note or the summary for your most recent session.",
         categoryName: "Journal",
     )
     static let openAppWhenRun = true

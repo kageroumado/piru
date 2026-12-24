@@ -184,7 +184,7 @@ private struct ServerAddressSection: View {
                 .keyboardType(.URL)
                 .textContentType(.URL)
             #endif
-            TextField("User Name", text: $setup.user)
+            TextField("Username", text: $setup.user)
                 .neverAutocapitalize()
                 .autocorrectionDisabled()
             #if os(iOS)
@@ -254,7 +254,7 @@ private struct ServerBackupQuestions: ViewModifier {
                 Button("Replace It", role: .destructive) { setup.settle(found) }
                 Button("Cancel", role: .cancel) {}
             } message: { _ in
-                Text("Backing up here replaces it. Merge it first to keep entries it has and your journal lacks. If another device backs up here, give this one its own folder or user.")
+                Text("Backing up here replaces the existing backup. Merge first to keep entries that are only in the backup. If another device backs up here, use a separate folder or account for this device.")
             }
             .backupPassphraseAlert(for: $lockedBackup) { plaintext in
                 Task(name: "Merge the server's backup") { await merge(plaintext) }

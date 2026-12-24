@@ -14,7 +14,7 @@ struct AboutPrivacySection: View {
             CaptionedRowLabel(
                 title: "Your journal",
                 systemImage: "book",
-                caption: Text("Stored in the app on this device, and in any device or iCloud backup your settings make of it. Anyone who can unlock the device can read it."),
+                caption: Text("Stored in the app on this device and in any device or iCloud backup enabled in your settings. Anyone who can unlock the device can read it."),
             )
             #if !os(Android)
                 CaptionedRowLabel(
@@ -31,7 +31,7 @@ struct AboutPrivacySection: View {
             CaptionedRowLabel(
                 title: "Exports and backups",
                 systemImage: "square.and.arrow.up",
-                caption: Text("Created when you ask and saved where you choose. Exports are unencrypted unless you choose an encrypted backup."),
+                caption: Text("Created when you export and saved where you choose. Exports are unencrypted unless you choose an encrypted backup."),
             )
             CaptionedRowLabel(
                 title: "Apple Watch",

@@ -87,7 +87,7 @@ struct OnboardingArrivedScreen: View {
             if isEmpty {
                 GlassPillButton(title: "Choose Another File") { flow.path.removeLast() }
             }
-            GlassPillButton(title: "Open My Journal", prominence: isEmpty ? .neutral : .prominent) { flow.finish() }
+            GlassPillButton(title: "Open Journal", prominence: isEmpty ? .neutral : .prominent) { flow.finish() }
         }
         .navigationBarBackButtonHidden()
         .task { census = await JournalCensus.take(container: modelContext.container) }

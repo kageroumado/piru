@@ -64,7 +64,7 @@ struct SleepHorizonCard: View {
                     in: skinChipShape(),
                 )
         } else {
-            Text("Near habitual bedtime")
+            Text("Near usual bedtime")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(Theme.secondaryLabel)
         }

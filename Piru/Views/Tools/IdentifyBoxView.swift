@@ -31,7 +31,7 @@ struct IdentifyBoxView: View {
                 if let result {
                     IdentifyChipsCard(chips: result.chips)
                     if let name = result.canonicalName {
-                        IdentifySubstanceCard(canonicalName: name, brand: result.brand)
+                        IdentifySubstanceCard(canonicalName: name)
                         IdentifyActionsCard(result: result)
                     } else {
                         IdentifyExternalLinksCard(result: result)
@@ -70,13 +70,13 @@ struct IdentifyBoxView: View {
 
     private var introCard: some View {
         VStack(alignment: .leading, spacing: Spacing.xl) {
-            GlanceCardHeader(icon: Tool.identify.icon, title: Text("What is this box?")) {
+            GlanceCardHeader(icon: Tool.identify.icon, title: Text("Scan a package")) {
                 EmptyView()
             }
-            Text("Point the camera at a medication box (the brand, the printed name, or the barcode) and Piru opens what it knows about the substance inside: the pharmacology, the doses on record, the interactions.")
+            Text("Point the camera at a medication package (brand, printed name, or barcode) to open its library entry with pharmacology, dose ranges, and interactions.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
-            Text("Barcodes are matched offline against the US and French registries the app ships with. Anything else resolves by name.")
+            Text("Barcodes are matched offline against built-in US and French registries. Other products are matched by name.")
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryLabel)
         }
@@ -92,7 +92,7 @@ struct IdentifyBoxView: View {
             Button {
                 showScanner = true
             } label: {
-                Label(result == nil ? "Scan a Box" : "Scan Another", systemImage: "barcode.viewfinder")
+                Label(result == nil ? "Scan Package" : "Scan Another", systemImage: "barcode.viewfinder")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -109,7 +109,7 @@ struct IdentifyBoxView: View {
     }
 
     private var disclaimer: some View {
-        Text("Text detected from the label. Check the name, strength and formulation before saving. A scan can't verify what is inside the box. Not medical advice.")
+        Text("Verify the name, strength, and formulation before saving. A scan cannot verify package contents. Not medical advice.")
             .captionSecondary()
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -125,7 +125,7 @@ private struct IdentifyChipsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xl) {
-            GlanceCardHeader(icon: "text.viewfinder", title: Text("Read from the box")) {
+            GlanceCardHeader(icon: "text.viewfinder", title: Text("Scanned from Label")) {
                 EmptyView()
             }
             if chips.isEmpty {
@@ -220,13 +220,12 @@ private struct ReadChipView: View {
 /// the tool is a doorway, not a second detail view.
 private struct IdentifySubstanceCard: View {
     let canonicalName: String
-    let brand: String?
 
     var body: some View {
         if let substance = SubstanceLibrary.lookup(canonicalName) {
             RouteLink(PushRoute.substance(name: substance.name)) {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
-                    GlanceCardHeader(icon: "books.vertical", title: Text(brand.map { String(localized: "\($0) is") } ?? String(localized: "In the library"))) {
+                    GlanceCardHeader(icon: "books.vertical", title: Text("Library Match")) {
                         GlanceCardChevron()
                     }
                     SubstanceRowView(substance: substance)
@@ -252,7 +251,7 @@ private struct IdentifyActionsCard: View {
             Button {
                 navigator.present(.quickLog(routine: nil, prefillSubstance: result.canonicalName, prefillDose: dosePrefill))
             } label: {
-                Label("Log This", systemImage: "plus")
+                Label("Log Dose", systemImage: "plus")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)

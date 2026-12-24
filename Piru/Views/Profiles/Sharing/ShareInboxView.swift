@@ -89,9 +89,9 @@ private struct IncomingShare: View {
                 } else if opened.sender == .new {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         #if os(Android)
-                            Text("\(name) isn't in Sharing yet. Adding this adds them, so you can share back.")
+                            Text("\(name) isn't in Sharing yet. Accepting this session also adds them so you can share back.")
                         #else
-                            Text("\(name) isn't in Profiles yet. Adding this adds them, so you can share back.")
+                            Text("\(name) isn't in Profiles yet. Accepting this session also adds them so you can share back.")
                         #endif
                         if directory.showsSyncedOwnerJournal, !syncOn {
                             SwitchTurnsOnLine()
@@ -143,7 +143,7 @@ private struct ReceivedNotice: View {
                     avatar: outcome.person.profile.avatar, color: outcome.person.profile.color,
                     title: Text("Added \(name)'s session"),
                     detail: outcome.linkedSessionID == nil
-                        ? Text("You logged nothing around then. Once you do, ask \(name) to send it again.")
+                        ? Text("You have no entries logged around that time. Once you log one, ask \(name) to send the session again.")
                         : Text("It shows beside your session from the same time."),
                 )
             }

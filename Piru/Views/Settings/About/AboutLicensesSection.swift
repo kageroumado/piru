@@ -40,7 +40,7 @@ private struct BundledLicense: Identifiable {
         ),
         BundledLicense(
             name: "MIT License",
-            covers: "Star Nest, which the Kaleidoscope skin's light follows. Copyright © Pablo Roman Andrioli.",
+            covers: "Star Nest shader, used by the Kaleidoscope skin. Copyright © Pablo Roman Andrioli.",
             resource: "License-MIT-StarNest",
         ),
         BundledLicense(

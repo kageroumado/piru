@@ -309,7 +309,7 @@ struct DoseDurationSection: View {
     }
 }
 
-/// "Compare all N sources ›" — the entry point to ``DoseSourceComparisonView``.
+/// "Compare N sources ›" — the entry point to ``DoseSourceComparisonView``.
 private struct CompareSourcesLink: View {
     let substanceName: String
     let route: RouteOfAdministration
@@ -322,7 +322,7 @@ private struct CompareSourcesLink: View {
             navigator.present(.doseSources(substance: substanceName, route: route))
         } label: {
             HStack(spacing: Spacing.xs) {
-                Text("Compare all \(sourceCount) sources", comment: "Opens the dose-source comparison")
+                Text("Compare \(sourceCount) sources", comment: "Opens the dose-source comparison")
                 Image(systemName: "chevron.right")
                     .accessibilityHidden(true)
             }

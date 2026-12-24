@@ -258,7 +258,7 @@ struct MedDetailView: View {
         } header: {
             Text("Dosage")
         } footer: {
-            Text("Checked off by an entry for the same substance and route.")
+            Text("Auto-checked when you log a dose with the same substance and route.")
         }
         .listRowBackground(CardBackground())
     }
@@ -330,7 +330,7 @@ struct MedDetailView: View {
             withAnimation(.snappy) { item.reminderTimesMinutes = times.sorted() }
         } label: {
             Label(
-                item.reminderTimesMinutes.isEmpty ? "Add a Time" : "Add Another Time",
+                item.reminderTimesMinutes.isEmpty ? "Add a Time" : "Add Time",
                 systemImage: "plus.circle.fill",
             )
         }
@@ -350,13 +350,13 @@ struct MedDetailView: View {
                         Text(choice.label).tag(choice)
                     }
                 } label: {
-                    Text("Ask Again")
+                    Text("Follow-Up")
                 }
             }
         } header: {
             Text("Reminders")
         } footer: {
-            Text("Ask Again sends another reminder if a dose isn't logged. “Default” uses the intervals in Notification Settings.")
+            Text("Sends a follow-up if no dose is logged. Default uses Notification Settings.")
         }
         .listRowBackground(CardBackground())
     }
@@ -364,14 +364,14 @@ struct MedDetailView: View {
     private var quietSection: some View {
         Section {
             Toggle(isOn: $item.isQuiet) {
-                Text("Quiet med")
+                Text("Quiet Med")
             }
             .onChange(of: item.isQuiet) {
                 // Quiet meds are also background meds (session folding).
                 item.isBackgroundMed = item.isQuiet
             }
         } footer: {
-            Text("Grouped under Supplements, off the timeline graphs. Reminders are silent.")
+            Text("Lists under Supplements, hides from timeline graphs, and silences reminders.")
         }
         .listRowBackground(CardBackground())
     }
@@ -387,7 +387,7 @@ struct MedDetailView: View {
     @ViewBuilder
     private var scheduleFooter: some View {
         if item.isAsNeeded {
-            Text("Never marked missed. A daily limit feeds the cumulative dose warnings.")
+            Text("Never marked missed. Setting a daily limit enables cumulative dose warnings.")
         } else if item.frequency == .specificDays, item.frequencyDays.isEmpty {
             Text("Select at least one day.")
         } else if item.reminderTimesMinutes.isEmpty {

@@ -128,7 +128,7 @@ nonisolated enum ReceptorClasses {
             case .muOpioid: "Opioids (μ)"
             case .catecholamineStimulant: "Stimulants (DAT/NET)"
             case .serotonergicReleaser: "Serotonin releasers (SERT)"
-            case .gaba: "GABA (benzos / alcohol)"
+            case .gaba: "GABA (benzodiazepines / alcohol)"
             case .nmdaAntagonist: "Dissociatives (NMDA)"
             case .cannabinoidCB1: "Cannabinoids (CB1)"
             case .adenosine: "Adenosine (caffeine)"

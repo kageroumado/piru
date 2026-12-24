@@ -281,7 +281,7 @@ struct SourceAttributionExplainer: View {
                     }
                     .padding(.vertical, Spacing.xxs)
                 } header: {
-                    Text("Shown From")
+                    Text("Active Source")
                 }
 
                 Section {
@@ -296,7 +296,7 @@ struct SourceAttributionExplainer: View {
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(Theme.accent)
                             } else {
-                                Text("Also has this")
+                                Text("Also available")
                                     .captionSecondary()
                             }
                         }

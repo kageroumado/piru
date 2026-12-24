@@ -278,13 +278,9 @@ struct CustomSubstanceFormView: View {
 
                 compoundSections
 
-                Section {
+                Section("Notes") {
                     TextField("Notes", text: $draft.notes, axis: .vertical)
                         .lineLimit(3 ... 6)
-                } header: {
-                    Text("Notes")
-                } footer: {
-                    Text("Optional notes about this substance for your reference.")
                 }
             }
             .themedPage()
@@ -328,7 +324,7 @@ struct CustomSubstanceFormView: View {
                     Text(route.localizedName).tag(route)
                 }
             }
-            TextField("Unit (e.g. mg, ml, µg)", text: $draft.unit)
+            TextField("Unit (e.g. mg, mL, µg)", text: $draft.unit)
                 .autocorrectionDisabled()
         }
 
@@ -355,7 +351,7 @@ struct CustomSubstanceFormView: View {
         } header: {
             Text("Half-Life")
         } footer: {
-            Text("Optional. Feeds the active-substance and clearance estimates.")
+            Text("Optional. Used for active-substance and clearance estimates.")
         }
 
         Section {
@@ -373,8 +369,8 @@ struct CustomSubstanceFormView: View {
         } footer: {
             Text(
                 draft.duration.hasDuration
-                    ? "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases."
-                    : "Add per-phase timing so this substance gets a Live-Activity timeline like library substances.",
+                    ? "Minutes for each phase. Leave a phase blank to skip it; the timeline estimates missing phases from the ones you enter. Leave Total blank to sum the phases."
+                    : "Add phase timings to enable a Live Activity timeline like library substances.",
             )
         }
     }

@@ -50,7 +50,7 @@ struct PharmaTableView: View {
             }
         }
         .skinBackdrop()
-        .navigationTitle(Text("Pharma Table"))
+        .navigationTitle(Text("Pharmacology Table"))
         .inlineNavigationTitle()
         .toolbar {
             ToolbarItem(placement: .platformTopBarTrailing) {

@@ -133,7 +133,7 @@ struct FriendCheckInSection: View {
 
     private var footer: Text {
         if !isOn {
-            Text("In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.")
+            Text("In a shared session, reminds you to check on each participant at key phases of their timeline. Check-ins and quiet hours apply.")
         } else if isMuted {
             Text("Check-in notifications are off in Settings, so none of these will arrive.")
         } else if let next {

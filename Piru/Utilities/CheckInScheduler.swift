@@ -279,7 +279,7 @@ enum CheckInScheduler {
             : String(localized: "How is it going?")
         let body = isMedication
             ? String(localized: "One tap records how this dose is going: less than usual, about right, or more.")
-            : String(localized: "Add a note to your session: what you notice, at this moment.")
+            : String(localized: "Add a note to your session about what you notice right now.")
         let deepLink = "\(DeepLink.scheme)://session/\(session.id.uuidString)?note=checkIn"
         return dates.enumerated().compactMap { index, date in
             if NotificationPreferencesStore.isInQuietHours(date, defaults: defaults) { return nil }

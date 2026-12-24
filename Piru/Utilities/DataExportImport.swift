@@ -280,13 +280,13 @@ enum DataExportImport {
     nonisolated static func importErrorMessage(for error: Error) -> String {
         switch error {
         case ImportFileError.empty:
-            String(localized: "The file is empty. Nothing was saved into it, so export again and wait for the save to finish before importing.")
+            String(localized: "The file is empty. Export again and wait for the save to finish before importing.")
         case ImportFileError.notJSON:
             String(localized: "The file isn't valid JSON.")
         case ImportFileError.unrecognized:
             String(localized: "This file isn't a Piru export or a PsychonautWiki journal.")
         case ImportFileError.encrypted:
-            String(localized: "This is an encrypted Piru backup. Import it from Tools → Devices & Backup, which asks for its passphrase.")
+            String(localized: "This is an encrypted Piru backup. Import it from Tools ▸ Devices & Backup to enter its passphrase.")
         case let ImportFileError.newerFormat(version, appVersion):
             writtenBy(
                 appVersion,

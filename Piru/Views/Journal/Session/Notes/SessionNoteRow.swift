@@ -131,7 +131,7 @@ struct SessionNoteRow: View, Equatable {
             .contentShape(.rect)
         }
         .buttonStyle(.borderless)
-        .accessibilityHint(Text("Opens how this compares with your other days"))
+        .accessibilityHint(Text("Opens a comparison with your other days"))
     }
 
     private var noteContent: some View {

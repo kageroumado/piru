@@ -19,7 +19,7 @@ final class MedicationSetup {
             switch self {
             case .daily: "Every day"
             case .everyDays: "Every few days"
-            case .asNeeded: "When needed"
+            case .asNeeded: "As needed"
             }
         }
     }
@@ -168,7 +168,7 @@ final class MedicationSetup {
         )
         guard let notice = plan.primaries.first?.notice else { return (title, nil) }
         if amount == nil, !hidingName, !item.isQuiet {
-            return (notice.title, String(localized: "Time to log \(title)."))
+            return (notice.title, String(localized: "Time to log your dose."))
         }
         return (notice.title, notice.body)
     }

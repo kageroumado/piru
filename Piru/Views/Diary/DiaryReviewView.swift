@@ -115,14 +115,14 @@ struct DiaryReviewView: View {
                 .pickerStyle(.segmented)
                 if let review = model.review {
                     if review.rows.isEmpty {
-                        ContentUnavailableView("Nothing written yet", systemImage: "book.closed", description: Text("A few pages in the Diary, and your days show up here side by side."))
+                        ContentUnavailableView("No Diary entries yet", systemImage: "book.closed", description: Text("Log a few days in the Diary to compare your periods side by side."))
                     } else {
                         if !compares { DiaryCompareOffer() }
                         ForEach(review.rows) { DiaryReviewRow(row: $0, now: review.now, before: compares ? review.before : []) }
                         if compares, !review.doseChanges.isEmpty { DiaryDoseChanges(changes: review.doseChanges) }
                         if review.routineNow.total > 0 { DiaryRoutineCount(now: review.routineNow, before: compares ? review.routineBefore : nil) }
                         if !review.notes.isEmpty { DiaryNotes(notes: review.notes) }
-                        Text("These are your own answers, counted. A difference between two weeks doesn’t say what caused it.")
+                        Text("Counts of your own ratings. A difference between two periods doesn’t show what caused it.")
                             .captionSecondary()
                             .multilineTextAlignment(.center)
                     }
@@ -186,9 +186,9 @@ struct DiaryReviewRow: View {
             }
             chart
             HStack {
-                if !before.isEmpty { Text("Answers before: \(row.before.values.count)") }
+                if !before.isEmpty { Text("Ratings before: \(row.before.values.count)") }
                 Spacer()
-                Text("Answers now: \(row.now.values.count)")
+                Text("Ratings now: \(row.now.values.count)")
             }
             .captionSecondary()
         }
@@ -298,7 +298,7 @@ private struct DiaryNotes: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xl) {
-            Text("What You Wrote").cardTitle()
+            Text("Notes").cardTitle()
             ForEach(notes, id: \.key) { note in
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     if let day = Diary.day(for: note.key) {

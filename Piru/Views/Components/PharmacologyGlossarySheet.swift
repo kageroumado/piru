@@ -91,9 +91,9 @@ struct PharmacologyGlossarySheet: View {
     private var about: LocalizedStringResource? {
         switch topic {
         case .mechanism:
-            "How the drug acts in the body: which receptors and transporters it targets, and what it does at each (switches them on, blocks them, and so on). The dots show how strongly it acts at each target."
+            "How the drug acts in the body: which receptors and transporters it targets, and whether it activates, blocks, or modulates them. The dots show how strongly it acts at each target."
         case .monoamine:
-            "A summary of how the drug affects the brain's three main signaling chemicals (serotonin, dopamine, and noradrenaline) and whether it releases them or blocks their reuptake. The slider shows which one it leans toward."
+            "A summary of how the drug affects the brain's three main signaling chemicals (serotonin, dopamine, and noradrenaline) and whether it releases them or blocks their reuptake. The bar shows the balance between serotonin and dopamine."
         case .metabolism:
             "How your body breaks the drug down: which liver enzymes do the work, what byproducts (metabolites) form, and whether those are still active. The percentage is each enzyme's rough share of clearance."
         case .receptor, .pharmacokinetics:
@@ -140,7 +140,7 @@ struct PharmacologyGlossarySheet: View {
             id: "Tmax",
             term: "Time to peak",
             symbol: "Tmax",
-            explanation: "How long after taking it the level in your blood is highest, roughly when effects peak.",
+            explanation: "Time after dosing until blood concentration reaches its peak, roughly when effects peak.",
         ),
         .init(
             id: "t12",
@@ -152,13 +152,13 @@ struct PharmacologyGlossarySheet: View {
             id: "PPB",
             term: "Protein binding",
             symbol: "PPB",
-            explanation: "The share that rides along stuck to blood proteins. Only the unbound rest is free to act.",
+            explanation: "The fraction bound to blood proteins. Only the unbound fraction is free to act.",
         ),
         .init(
             id: "Vd",
             term: "Distribution",
             symbol: "Vd",
-            explanation: "How widely the drug spreads from blood into the rest of the body. A bigger number means it soaks into tissues rather than staying in the blood.",
+            explanation: "How widely the drug spreads from blood into body tissues. A higher value means more enters tissues rather than staying in the blood.",
         ),
         .init(
             id: "CL",
@@ -179,7 +179,7 @@ struct PharmacologyGlossarySheet: View {
             id: "dots",
             term: "Strength dots",
             symbol: nil,
-            explanation: "A quick read of how potent the drug is at that target: three dots is strong, one is weak. The same scale is used on the Mechanism card.",
+            explanation: "A visual scale of potency at that target: 3 dots is strong, 1 is weak. Uses the same scale as the Mechanism card.",
         ),
         .init(
             id: "binding",
@@ -191,19 +191,19 @@ struct PharmacologyGlossarySheet: View {
             id: "functional",
             term: "Functional",
             symbol: "EC50 / IC50",
-            explanation: "Measures the dose needed to actually switch the target on or block it, rather than just stick to it. These run about 10× higher than binding, so the dots use a matching scale (under 1 µM strong, over 10 µM weak).",
+            explanation: "Measures the concentration needed to activate or block the target, rather than only bind to it. These values are typically about 10× higher than binding affinity, so the dots use a matching scale (under 1 µM strong, over 10 µM weak).",
         ),
         .init(
             id: "nM",
             term: "nM (nanomolar)",
             symbol: nil,
-            explanation: "The concentration unit these values use. Lower numbers always mean the drug works at smaller amounts.",
+            explanation: "The concentration unit these values use. Lower numbers mean the drug acts at lower concentrations.",
         ),
         .init(
             id: "species",
             term: "Human vs animal",
             symbol: nil,
-            explanation: "Many values come from animal or lab-dish studies. The source tag says which; human data is the most reliable.",
+            explanation: "Many values come from animal or in vitro (cell) studies. The source tag shows which; human data is the most reliable.",
         ),
     ]
 }

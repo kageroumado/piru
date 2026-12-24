@@ -580,11 +580,12 @@ private struct DrinkPresetMenu: View {
                 )
             }
         } label: {
+            let showsSelection = isMassPerVolume && !currentName.isEmpty
             HStack(spacing: 5) {
-                if !currentEmoji.isEmpty { Text(currentEmoji) }
-                Text(currentName.isEmpty
-                    ? (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Drink"))
-                    : currentName)
+                if showsSelection, !currentEmoji.isEmpty { Text(currentEmoji) }
+                Text(showsSelection
+                    ? currentName
+                    : (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Drinks")))
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.caption2.weight(.semibold))
@@ -593,13 +594,13 @@ private struct DrinkPresetMenu: View {
             .font(.footnote.weight(.semibold))
             .padding(.horizontal, 11)
             .frame(height: pillHeight)
-            // Neutral until a preset is chosen, like the note pill: an accent
-            // fill on the placeholder read as a selection that had not happened.
+            // Neutral until a preset is chosen (and neutral for drinks, whose
+            // top chip row already highlights the selected preset).
             .background(
-                currentName.isEmpty ? AnyShapeStyle(Color.platformSecondarySystemFill) : AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)),
+                showsSelection ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
                 in: skinChipShape(),
             )
-            .foregroundStyle(currentName.isEmpty ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.accent))
+            .foregroundStyle(showsSelection ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(currentName.isEmpty ? Text("Choose drink") : Text("Drink: \(currentName)"))

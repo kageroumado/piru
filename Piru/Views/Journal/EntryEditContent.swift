@@ -62,7 +62,7 @@ struct EntryEditContent: View {
             Toggle(isOn: $draft.isApproximate) {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("Approximate amount")
-                    Text("Shows the dose with a ~; the estimate still drives the curves.")
+                    Text("Marks the dose with ~; the estimated amount is still used for curves.")
                         .captionSecondary()
                 }
             }

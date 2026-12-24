@@ -190,7 +190,7 @@ enum InviteImportMiss: Hashable {
 
     var message: LocalizedStringResource {
         switch self {
-        case .image: "This picture has no Piru invite in it."
+        case .image: "This photo contains no Piru invite."
         case .text: "The copied text has no Piru invite in it."
         }
     }

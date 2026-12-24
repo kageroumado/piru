@@ -29,15 +29,15 @@ enum UserProfile: String, CaseIterable, Codable, Identifiable {
 
     var displayName: LocalizedStringResource {
         switch self {
-        case .casual: "Casual"
-        case .curious: "Curious"
+        case .casual: "Simple"
+        case .curious: "Detailed"
         }
     }
 
     var summary: LocalizedStringResource {
         switch self {
-        case .casual: "Plain names, pharmacology folded away until you open it."
-        case .curious: "Mechanism and pharmacokinetics open on the page, receptor names in the Tolerance tool."
+        case .casual: "Plain names, with pharmacology sections collapsed until you open them."
+        case .curious: "Mechanism and pharmacokinetics expanded by default, with receptor names in the Tolerance tool."
         }
     }
 
@@ -77,8 +77,8 @@ nonisolated enum LibraryMode: String, CaseIterable, Codable, Identifiable {
 
     var summary: LocalizedStringResource {
         switch self {
-        case .full: "All substances by effect family, with generic names."
-        case .medical: "Approved medicines and supplements, local brand names first, with recreational and research compounds hidden."
+        case .full: "All substances grouped by class, with generic names."
+        case .medical: "Approved medicines and supplements with local brand names first; hides recreational and research compounds from browsing and search."
         }
     }
 

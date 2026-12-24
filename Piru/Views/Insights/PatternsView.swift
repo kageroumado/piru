@@ -150,7 +150,7 @@ private struct ExposureCard: View {
     let report: JournalSummary
 
     var body: some View {
-        UsageSectionCard(title: "Cumulative exposure", subtitle: "Total taken this range") {
+        UsageSectionCard(title: "Cumulative exposure", subtitle: "Total in selected range") {
             if report.opioidPeakDayMME != nil || report.benzoDiazepamPerDay != nil {
                 summaryCallout
             }
@@ -172,7 +172,7 @@ private struct ExposureCard: View {
                     Image(systemName: "cross.case")
                         .foregroundStyle(.infoText)
                         .accessibilityHidden(true)
-                    Text("Benzodiazepines ≈ \(de.formatted(.number.precision(.fractionLength(0 ... 1)))) mg diazepam-eq/day")
+                    Text("Benzodiazepines ≈ \(de.formatted(.number.precision(.fractionLength(0 ... 1)))) mg diazepam eq./day")
                         .font(.caption)
                     Spacer()
                 }

@@ -330,7 +330,7 @@ private struct UnmigratedRoutePlaceholder: View {
                 Image(systemName: "wrench.adjustable")
                     .font(.piru(.largeTitle))
                     .accessibilityHidden(true)
-                Text("Route not yet migrated:")
+                Text("Couldn't open this screen:")
                 Text(String(describing: route))
                     .font(.caption.monospaced())
                     .multilineTextAlignment(.center)

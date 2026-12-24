@@ -51,7 +51,7 @@ struct UsageOverviewSection: View {
     }
 
     private var intensity: some View {
-        UsageFigure(value: intensityValue, label: "common or more")
+        UsageFigure(value: intensityValue, label: "≥ common dose")
             .accessibilityValue(Text(intensityAccessibility))
     }
 
@@ -79,11 +79,11 @@ struct UsageOverviewSection: View {
 
     private var intensityAccessibility: String {
         guard let intensity = overview.doseIntensity else {
-            return String(localized: "No entries could be placed on a dose ladder")
+            return String(localized: "No entries could be classified by dose level")
         }
         let percent = Int((intensity * 100).rounded())
         return String(
-            localized: "\(percent) percent of \(overview.doseResolvedCount) placed doses were common or above, \(overview.heavyCount) heavy",
+            localized: "\(percent) percent of \(overview.doseResolvedCount) classified doses were common or above, \(overview.heavyCount) heavy",
         )
     }
 }

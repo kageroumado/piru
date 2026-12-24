@@ -114,7 +114,7 @@ struct SubstanceColorsListView: View {
         .themedPage()
         .navigationTitle("Substance Colors")
         .inlineNavigationTitle()
-        .alwaysVisibleSearch(text: $searchText, prompt: Text("Search Colors"))
+        .alwaysVisibleSearch(text: $searchText, prompt: Text("Search substances"))
         .toolbar {
             ToolbarItem(placement: .platformTopBarTrailing) {
                 Button("Reset All") { confirmingResetAll = true }

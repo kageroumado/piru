@@ -120,14 +120,14 @@ extension AppLockStore.LockDelay {
 private struct DevicePasscodeNote: View {
     var body: some View {
         #if os(macOS)
-            Text("Your Mac password doesn't open Piru.")
+            Text("Uses a separate Piru passcode; your Mac password does not unlock Piru.")
         #elseif os(Android)
-            Text("Your phone's screen lock doesn't open Piru.")
+            Text("Uses a separate Piru passcode; your phone's screen lock does not unlock Piru.")
         #else
             if UIDevice.current.userInterfaceIdiom == .pad {
-                Text("Your iPad passcode doesn't open Piru.")
+                Text("Uses a separate Piru passcode; your iPad passcode does not unlock Piru.")
             } else {
-                Text("Your iPhone passcode doesn't open Piru.")
+                Text("Uses a separate Piru passcode; your iPhone passcode does not unlock Piru.")
             }
         #endif
     }
@@ -198,7 +198,7 @@ private struct OutsidePiruSection: View {
         } header: {
             Text("Outside Piru")
         } footer: {
-            Text("Notifications, widgets and the Live Activity show the time, never what or how much.")
+            Text("Hide Details shows only times in notifications, widgets, and Live Activities, omitting substance names and doses.")
         }
     }
 }
@@ -251,13 +251,13 @@ private struct FilesSection: View {
         }
 
         static var title: LocalizedStringKey {
-            isPad ? "Seal When iPad Locks" : "Seal When iPhone Locks"
+            isPad ? "Protect Files When iPad Locks" : "Protect Files When iPhone Locks"
         }
 
         static var footer: LocalizedStringKey {
             isPad
-                ? "Nothing reads your journal while iPad is locked. Details stay hidden, and Apple Watch doses arrive after you unlock."
-                : "Nothing reads your journal while iPhone is locked. Details stay hidden, and Apple Watch doses arrive after you unlock."
+                ? "Blocks background access to journal files while iPad is locked. Widgets stay hidden, and Apple Watch doses sync after you unlock."
+                : "Blocks background access to journal files while iPhone is locked. Widgets stay hidden, and Apple Watch doses sync after you unlock."
         }
     }
 #endif

@@ -16,7 +16,7 @@ struct JournalProtectionView: View {
                 if directory.showsSyncedOwnerJournal {
                     HowItWorksRow(
                         icon: "laptopcomputer.and.iphone",
-                        title: "Send & Receive Journal",
+                        title: "Journal Sync",
                         detail: "Each change is signed with Ed25519 and encrypted with its own ChaCha20-Poly1305 key, which is encrypted to every receiving device with HPKE (X25519). A device's keys never leave it.",
                     )
                 }

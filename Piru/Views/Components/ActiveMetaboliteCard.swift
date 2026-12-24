@@ -205,7 +205,7 @@ struct ActiveMetaboliteCard: View {
         case let .divergent(parent):
             String(localized: "Acts differently from \(parent), not simply stronger or weaker.")
         case let .relationshipOnly(parent, metabolite):
-            String(localized: "Your body turns \(parent) into \(metabolite), which is active too.")
+            String(localized: "Your body converts \(parent) into \(metabolite), which is also active.")
         }
     }
 

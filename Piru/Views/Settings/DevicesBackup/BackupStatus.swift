@@ -89,7 +89,7 @@ struct BackupSummary {
             if places.isEmpty, let server { return Text("Encrypted on \(server).") }
             return Text("Encrypted in \((places + [server].compactMap(\.self)).formatted(.list(type: .and))).")
         case .inDeviceBackup(encrypted: false):
-            return Text("It goes wherever this device backs up, and can be read there.")
+            return Text("Included unencrypted in your device backups, where it can be read.")
         case .inDeviceBackup(encrypted: true):
             return Text(BackupKeyCopy.encryptedOpensOnly)
         case let .notBackedUp(otherDevices):

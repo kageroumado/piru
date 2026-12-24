@@ -246,7 +246,7 @@ private struct QuickLogSplitTray: View {
     var body: some View {
         if tray.isEmpty {
             ContentUnavailableView(
-                "Nothing Staged",
+                "No Doses Selected",
                 systemImage: "tray",
                 description: Text("Choose a dose on the left, or search for a substance."),
             )

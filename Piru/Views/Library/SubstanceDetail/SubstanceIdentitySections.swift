@@ -255,7 +255,7 @@ struct ChemistrySection: View {
                     // is the best available data for most of these compounds, so
                     // the line never words that as a defect ("not measured").
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("Computed from the molecular structure (PubChem, NPS-DataHub) rather than measured in a lab.")
+                        Text("Computed physicochemical descriptors (PubChem, NPS-DataHub).")
                         if phys.hasLD50 {
                             Text("LD50 is rodent toxicity (order of magnitude), not a human safe dose.")
                         }
@@ -389,7 +389,7 @@ struct SourcesSection: View {
                             SourceLedgerRow(link: link, linked: false)
                         }
                     }
-                    Text("Each row lists what that source supplied here. Links open the source's own page. Always verify against the original.")
+                    Text("Verify dosing and pharmacology figures against the original source.")
                         .font(.caption2)
                         .foregroundStyle(Theme.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)

@@ -8,7 +8,7 @@ import SwiftData
 struct OpenScreenIntent: AppIntent {
     static let title: LocalizedStringResource = "Open Screen"
     static let description = IntentDescription(
-        "Opens Piru on Inventory, Interactions, the Timeline or My Meds.",
+        "Opens Piru to Inventory, Interactions, Timeline, or My Meds.",
         categoryName: "Navigation",
     )
     static let openAppWhenRun = true

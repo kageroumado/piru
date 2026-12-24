@@ -163,8 +163,8 @@ private enum ExportScopeChoice {
 
     var message: LocalizedStringKey {
         switch self {
-        case .piru: "Everyone puts every profile's journal in one file. Importing it brings each one back as its own profile."
-        case .psyLog: "Everyone puts every profile's doses in one file, each under its person's name."
+        case .piru: "Everyone puts all profiles' journals in one file. Importing it restores each as its own profile."
+        case .psyLog: "Everyone puts all profiles' doses in one file, labeled by each profile's name."
         }
     }
 

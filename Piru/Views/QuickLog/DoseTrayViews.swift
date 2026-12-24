@@ -248,7 +248,7 @@ struct TrayWarningBanner: View {
                     if let latest = sleepWarnings.map(\.end).max() {
                         let names = sleepWarnings.map(\.name).formatted(.list(type: .and))
                         warningRow(symbol: DosePhaseGlyph.sleep, color: Color.Semantic.Caution.text) {
-                            Text("\(names) modeled active until ~\(Self.clock(latest))")
+                            Text("\(names): modeled effects end ~\(Self.clock(latest))")
                         }
                     }
                 }

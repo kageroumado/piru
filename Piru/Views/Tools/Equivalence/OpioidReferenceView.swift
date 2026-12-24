@@ -33,7 +33,7 @@ struct OpioidReferenceView: View {
         }
         .insetGroupedListStyle()
         .skinBackdrop()
-        .appNavigationBar("Opioid MME")
+        .appNavigationBar("Opioid Equivalence")
         .task {
             await SubstanceStore.shared.ensureAllLoaded()
             entries = SubstanceStore.shared.opioidEquivalences()

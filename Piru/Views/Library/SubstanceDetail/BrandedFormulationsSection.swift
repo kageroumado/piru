@@ -63,7 +63,7 @@ struct BrandedFormulationsSection: View {
         } header: {
             Text("Branded Formulations")
         } footer: {
-            Text("Doses stay the substance's own. Only the duration curve changes.", comment: "Branded formulations: clarifies the dose ladder is unaffected")
+            Text("Dose ranges stay the same as the base substance. Only the duration curve changes.", comment: "Branded formulations: clarifies the dose ladder is unaffected")
         }
     }
 

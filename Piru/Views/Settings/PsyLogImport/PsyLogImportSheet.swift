@@ -32,7 +32,7 @@ struct PsyLogImportSheet: View {
                     } header: {
                         Text("Put each person's doses in")
                     } footer: {
-                        Text("Doses taken together become one shared session per person. A person set to Skip is left out.")
+                        Text("Doses taken together become one shared session per person. A person set to Skip is not imported.")
                     }
                 }
             }

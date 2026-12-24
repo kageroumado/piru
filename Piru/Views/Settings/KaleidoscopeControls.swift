@@ -477,7 +477,7 @@ struct KaleidoscopePatternRows: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Random Seed"))
             }
-            Text("Any word grows its own pattern, and the same word always grows the same one.")
+            Text("Any word generates its own pattern, and the same word always generates the same one.")
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryLabel)
         }

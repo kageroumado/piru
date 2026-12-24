@@ -63,12 +63,12 @@ struct SyncJoinView: View {
                 if model.mergedJournals {
                     SyncJoinOutcomeSection(
                         symbol: "arrow.triangle.merge", title: "Journals Merged",
-                        detail: "Your other devices' entries are coming over. To undo, open Your Devices.",
+                        detail: "Entries from your other devices are syncing. To undo, open Your Devices.",
                     )
                 } else {
                     SyncJoinOutcomeSection(
                         symbol: "checkmark.circle", title: "Connected",
-                        detail: "Your journal is coming over from your other devices.",
+                        detail: "Your journal is syncing from your other devices.",
                     )
                 }
             case let .asksToShare(name):

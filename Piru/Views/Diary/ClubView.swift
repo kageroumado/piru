@@ -21,19 +21,19 @@ struct ClubView: View {
             ScrollView {
                 VStack(spacing: Spacing.xxl) {
                     VStack(spacing: Spacing.xl) {
-                        ClubReason(icon: "chart.dots.scatter", title: "What changed?", text: "Compare weeks, months, or everything since your last appointment, and take one page of it with you.")
-                        ClubReason(icon: "stethoscope", title: "Next Appointment", text: "Your questions, what changed, and your answers since the last visit. You choose what is on it.")
-                        ClubReason(icon: "hanger", title: "The whole wardrobe", text: "Every piece on the Diary’s track, every color, and outfits you can save.")
-                        ClubReason(icon: "photo.artframe", title: "Places and icons", text: "Rain, stars, a garden and a library behind Piru, and Piru on your Home Screen.")
+                        ClubReason(icon: "chart.dots.scatter", title: "What Changed?", text: "Compare weeks, months, or the period since your last appointment, and export a one-page summary.")
+                        ClubReason(icon: "stethoscope", title: "Next Appointment", text: "Prepare a visit summary with your questions, trends, and diary entries since your last visit. You choose which sections to include.")
+                        ClubReason(icon: "hanger", title: "Full Wardrobe", text: "All wardrobe items, every color variant, and saved outfits.")
+                        ClubReason(icon: "photo.artframe", title: "Backgrounds & App Icons", text: "Rain, stars, garden, and library backgrounds for Piru, plus custom app icons.")
                     }
                     .padding(Spacing.xxl)
                     .themeCard()
                     switch PiruClub.standing {
-                    case .open: ClubNote("Club isn’t open yet. Until it is, everything in it is yours to use.")
-                    case .member: ClubNote("You’re in Club. Thank you for keeping Piru going.")
+                    case .open: ClubNote("Club isn’t open yet. All Club features are unlocked until it opens.")
+                    case .member: ClubNote("Piru Club is active. Thanks for supporting Piru.")
                     case .visitor: ClubPlans(shop: shop)
                     }
-                    Text("Logging, curves, interactions, reminders, sync, backups and every safety feature are free, and stay free. What you earn in the Diary is yours to keep, with or without Club.")
+                    Text("Logging, curves, interactions, reminders, sync, backups, and all safety features are always free. Diary unlocks stay yours with or without Club.")
                         .captionSecondary()
                         .multilineTextAlignment(.center)
                     HStack(spacing: Spacing.xl) {

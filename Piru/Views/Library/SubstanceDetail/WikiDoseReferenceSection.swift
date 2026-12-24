@@ -19,7 +19,7 @@ struct WikiDoseReferenceSection: View {
                 isExpanded: $isExpanded,
             ) {
                 VStack(alignment: .leading, spacing: Spacing.md) {
-                    Text("These references do not set dose prefills, dose classifications or calculations. They are not dosing recommendations.")
+                    Text("These references do not set default doses, dose tiers, or calculations. They are not dosing recommendations.")
                         .captionSecondary()
                     ForEach(records) { record in
                         if records.count > 1 {
@@ -46,7 +46,7 @@ struct WikiDoseReferenceContent: View {
                 Text("These dose references have been withdrawn. No bands are shown.")
                     .font(.subheadline.bold())
             } else if record.model.status == "unavailable" {
-                Text("No dose references are available in this release.")
+                Text("No dose references are available.")
                     .font(.subheadline.bold())
             }
             WikiDoseReferenceNotes(notes: record.model.notes, warnings: record.model.warnings)
@@ -122,7 +122,7 @@ struct WikiDoseReferenceGroupContent: View {
                     .captionSecondary()
             }
             WikiDoseReferenceField("Published units", value: group.units)
-            WikiDoseReferenceField("Material basis", value: group.materialBasis)
+            WikiDoseReferenceField("Mass basis", value: group.materialBasis)
             WikiDoseReferenceField("Population and limits", value: group.populationLimits)
             if group.calculationEligible == false {
                 Text("Excluded from calculations by the source.").captionSecondary()
@@ -175,9 +175,9 @@ private struct WikiDoseReferenceBandView: View {
                 Text("Excluded from calculations by the source.").captionSecondary()
             }
             WikiDoseReferenceNotes(notes: band.notes, warnings: [])
-            DisclosureGroup("Evidence and qualifications") {
+            DisclosureGroup("Evidence and caveats") {
                 VStack(alignment: .leading, spacing: Spacing.md) {
-                    WikiDoseReferenceField("Material basis", value: band.provenance?["analyte_basis"]?.stringValue)
+                    WikiDoseReferenceField("Mass basis", value: band.provenance?["analyte_basis"]?.stringValue)
                     WikiDoseReferenceField("Source explanation", value: band.provenance?["basis"]?.stringValue)
                     WikiDoseReferenceAdditionalContext(value: band.provenance, excluding: [
                         "id", "band", "label", "lower", "upper", "status", "confidence", "calculation_eligible",
@@ -220,7 +220,7 @@ private struct WikiDoseReferenceObservationView: View {
             WikiDoseReferenceField("Route", value: WikiDoseReferenceLabels.route(observation["route"]?.stringValue))
             WikiDoseReferenceField("Population and context", value: observation["population"]?.stringValue)
             WikiDoseReferenceField("Chemical form", value: observation["chemical_form"]?.stringValue)
-            WikiDoseReferenceField("Material basis", value: observation["mass_basis"]?.stringValue)
+            WikiDoseReferenceField("Mass basis", value: observation["mass_basis"]?.stringValue)
             WikiDoseReferenceProse("Observed effects", value: observation["observed_effects"])
             WikiDoseReferenceProse("Adverse effects", value: observation["adverse_effects"])
             WikiDoseReferenceProse("Limitations", value: observation["limitations"])
@@ -424,8 +424,8 @@ enum WikiDoseReferenceLabels {
         switch token {
         case "primary_full_text": String(localized: "Primary source · full text reviewed")
         case "primary_abstract": String(localized: "Primary source · abstract reviewed")
-        case "primary_metadata": String(localized: "Primary source · metadata only")
-        case "authoritative_reproduction": String(localized: "Authoritative reproduction")
+        case "primary_metadata": String(localized: "Primary source · citation only")
+        case "authoritative_reproduction": String(localized: "Published reproduction")
         case "first_person_report": String(localized: "First-person report")
         default: provided(token)
         }

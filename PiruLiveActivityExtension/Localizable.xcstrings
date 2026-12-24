@@ -183,7 +183,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ дней"
+            "value" : "%@ дн."
           }
         },
         "tr" : {
@@ -576,7 +576,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldч"
+            "value" : "%lld ч"
           }
         },
         "tr" : {
@@ -640,7 +640,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldч %lldм"
+            "value" : "%lld ч %lld мин"
           }
         },
         "tr" : {
@@ -704,7 +704,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldм"
+            "value" : "%lld мин"
           }
         },
         "tr" : {
@@ -1278,13 +1278,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "함량"
+            "value" : "도수"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concentração"
+            "value" : "Teor alcoólico"
           }
         },
         "ru" : {
@@ -1506,6 +1506,7 @@
       }
     },
     "Biweekly" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1870,7 +1871,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "трубки"
+            "value" : "труб."
           }
         },
         "tr" : {
@@ -2497,7 +2498,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "効き始め中"
+            "value" : "上昇中"
           }
         },
         "ko" : {
@@ -3364,13 +3365,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已用时间"
+            "value" : "已过"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已用時間"
+            "value" : "已過"
           }
         }
       }
@@ -5537,7 +5538,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "косяка"
+            "value" : "кос."
           }
         },
         "tr" : {
@@ -6735,7 +6736,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "いつもより多い"
+            "value" : "いつもより強い"
           }
         },
         "ko" : {
@@ -8372,7 +8373,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abdome direito"
+            "value" : "Abdômen direito"
           }
         },
         "ru" : {
@@ -8482,7 +8483,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fesse droite"
+            "value" : "Fessier droit"
           }
         },
         "ja" : {
@@ -9259,7 +9260,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "濃度"
+            "value" : "含有量"
           }
         },
         "ko" : {
@@ -9277,7 +9278,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Крепость"
+            "value" : "Дозировка"
           }
         },
         "tr" : {
@@ -9809,7 +9810,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "透皮"
+            "value" : "經皮"
           }
         }
       }

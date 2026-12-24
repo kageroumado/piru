@@ -142,7 +142,7 @@ private struct UsageDoseLevelContent: View {
 
     private var summary: String {
         let total = presentLevels.reduce(0) { $0 + count(of: $1) }
-        guard total > 0 else { return String(localized: "No dose levels resolved") }
+        guard total > 0 else { return String(localized: "No dose levels available") }
         let parts = presentLevels.reversed().prefix(3).map { level in
             let percent = Int((Double(count(of: level)) / Double(total) * 100).rounded())
             return String(localized: "\(String(localized: UsageAxes.doseLevel(level).displayName)) \(percent) percent")

@@ -18,7 +18,7 @@ struct DockSummaryBar: View {
             Button(action: onExpand) {
                 HStack(spacing: Spacing.md) {
                     dots
-                    Text("\(tray.staged.count) staged")
+                    Text("\(tray.staged.count) ready")
                         .font(.body.weight(.semibold))
                         .lineLimit(1)
                     if !tray.time.isNow {
@@ -38,8 +38,8 @@ struct DockSummaryBar: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("^[\(tray.staged.count) staged dose](inflect: true)"))
-            .accessibilityHint(Text("Shows the staged doses"))
+            .accessibilityLabel(Text("^[\(tray.staged.count) dose](inflect: true) ready"))
+            .accessibilityHint(Text("Shows the selected doses"))
 
             Button(action: onCommit) {
                 HStack(spacing: Spacing.sm) {

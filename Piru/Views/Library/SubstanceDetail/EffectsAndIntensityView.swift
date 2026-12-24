@@ -130,7 +130,7 @@ struct EffectsAndIntensityView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     if link.chinese {
-                        Text("Read experience reports on FreeODWiki", comment: "Reports link, Chinese source")
+                        Text("Read experience reports on FreeOD Wiki", comment: "Reports link, Chinese source")
                             .sectionLabel()
                     } else {
                         Text("Search experiences on Erowid", comment: "Reports link, Erowid")

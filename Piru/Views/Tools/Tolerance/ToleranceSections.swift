@@ -26,8 +26,8 @@ struct ToleranceEmptyState: View {
                     .sectionLabel()
                 Text(
                     hasEntries
-                        ? "No logged dose still counts toward a mechanism this model follows. The model sees only what is logged, so an empty screen says nothing about your actual tolerance."
-                        : "Log a few doses and the modeled tolerance shows up here. The model sees only what is logged, so an empty screen says nothing about your actual tolerance.",
+                        ? "None of your logged doses currently contribute to a modeled mechanism. This model uses only logged entries, so an empty screen says nothing about your actual tolerance."
+                        : "Log doses to display modeled tolerance here. This model uses only logged entries, so an empty screen says nothing about your actual tolerance.",
                 )
                 .captionSecondary()
             }

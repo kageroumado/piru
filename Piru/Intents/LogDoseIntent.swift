@@ -18,16 +18,16 @@ struct LogDoseIntent: AppIntent {
     @Parameter(title: "Substance")
     var substance: SubstanceEntity
 
-    @Parameter(title: "Amount", description: "Leave empty to log the dose with its amount unknown. For a combination product, the number of units taken, or the volume in mL for a liquid.")
+    @Parameter(title: "Amount", description: "Leave empty to log the dose with an unknown amount. For a combination product, enter the number of units taken, or the volume in mL for a liquid.")
     var amount: Double?
 
-    @Parameter(title: "Unit", description: "The substance's usual unit for the route when empty.")
+    @Parameter(title: "Unit", description: "Uses the substance's usual unit for the route if left empty.")
     var unit: String?
 
-    @Parameter(title: "Route", description: "The substance's usual route when empty.")
+    @Parameter(title: "Route", description: "Uses the substance's usual route if left empty.")
     var route: RouteOfAdministration?
 
-    @Parameter(title: "Time", description: "Now when empty.")
+    @Parameter(title: "Time", description: "Uses the current time if left empty.")
     var time: Date?
 
     @Parameter(title: "Meal", description: "What was eaten before an oral dose.")

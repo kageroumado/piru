@@ -104,18 +104,14 @@ struct HelpView: View {
                     .foregroundStyle(Theme.accent)
                     .accessibilityHidden(true)
 
-                Text("You don't have to do this alone")
+                Text("Talk to Someone")
                     .font(.piru(.title2, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
 
-                Text("Piru can't assess how you are. The people at the numbers below can.")
+                Text("Piru cannot assess emergencies. Call or text a service below to reach a trained responder.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
                     .multilineTextAlignment(.center)
-
-                Text("Take a deep breath.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryLabel)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.md)
@@ -126,7 +122,7 @@ struct HelpView: View {
                 color: .purple,
                 title: "Put on familiar music",
                 detail: activeCategories.contains(.psychedelic)
-                    ? "Music you know well is one of the most powerful grounding tools, especially during a psychedelic experience."
+                    ? "Familiar music can help ground you, especially during a psychedelic experience."
                     : "Familiar songs can ground you and bring comfort. Pick something you know well.",
             )
 
@@ -134,7 +130,7 @@ struct HelpView: View {
                 icon: "person.2.fill",
                 color: .pink,
                 title: "Call a friend or family member",
-                detail: "Someone who knows you can help more than you\u{2019}d expect. You don\u{2019}t have to explain everything. Just hearing a familiar voice helps.",
+                detail: "Reach out to someone you trust. You don't have to explain everything.",
             )
         }
     }
@@ -196,7 +192,7 @@ struct HelpView: View {
         } header: {
             Text("Recovering Now")
         } footer: {
-            Text("Showing the guide for the classes you logged in the last 48 hours. Tap above for the full guide.")
+            Text("Showing the guide for the classes you logged in the last 48 hours.")
         }
     }
 
@@ -241,9 +237,9 @@ struct HelpView: View {
             }
         } header: {
             if let name = regionName {
-                Text("Emergency Services: \(name)")
+                Text("Crisis & Emergency Lines: \(name)")
             } else {
-                Text("Emergency Services")
+                Text("Crisis & Emergency Lines")
             }
         }
     }
@@ -263,14 +259,14 @@ struct HelpView: View {
                         Text(substance.displayName)
                             .font(.subheadline.weight(.medium))
                         let remaining = Int((1 - substance.eliminatedFraction) * 100)
-                        Text("\(substance.totalDosed.doseFormatted) \(substance.unit) total \u{00B7} est. ~\(remaining)% remaining")
+                        Text("\(substance.totalDosed.doseFormatted) \(substance.unit) total \u{00B7} est. \(remaining)% remaining")
                             .captionSecondary()
                     }
                 }
                 .accessibilityElement(children: .combine)
             }
         } header: {
-            Text("Modeled as Active")
+            Text("Estimated Active")
         } footer: {
             Text("Estimates from pharmacokinetic modeling.")
         }
@@ -383,7 +379,7 @@ struct HelpView: View {
             lines.append("CURRENTLY ACTIVE:")
             for substance in activeSubstances {
                 let remaining = Int((1 - substance.eliminatedFraction) * 100)
-                lines.append("- \(substance.displayName): \(substance.totalDosed.doseFormatted) \(substance.unit) total (est. ~\(remaining)% remaining)")
+                lines.append("- \(substance.displayName): \(substance.totalDosed.doseFormatted) \(substance.unit) total (est. \(remaining)% remaining)")
                 for dose in substance.doses {
                     lines.append("  \(dose.amount.doseFormatted) \(substance.unit) at \(formatter.string(from: dose.timestamp))")
                 }
