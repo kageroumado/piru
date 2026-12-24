@@ -850,7 +850,7 @@ extension DataExportImport {
     /// holds at the same moment, whether as the same text or as the structured
     /// note that exported as that line.
     @MainActor
-    private static func importTimedNotes(_ timedNotes: [PsyLogTimedNote], into session: Session, context: ModelContext) {
+    static func importTimedNotes(_ timedNotes: [PsyLogTimedNote], into session: Session, context: ModelContext) {
         var held = Set((session.notes ?? []).flatMap { note in
             let ms = note.timestamp.msSince1970
             return ["\(ms)|\(note.text.trimmingCharacters(in: .whitespacesAndNewlines))", "\(ms)|\(TripReport.flattenedLine(for: note))"]

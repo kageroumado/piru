@@ -15,7 +15,7 @@ Piru 将剂量、带时间戳的备注和药物浓度估算曲线放在同一条
 ## 特色
 
 - 在同一条时间轴上对照剂量、场次备注和药物浓度估算曲线。
-- 从 PsychonautWiki Journal、DrugsPRO 及使用相同导出格式的其他应用导入日记。
+- 从 PsychonautWiki Journal、DrugsPRO、psylogs.substance.wiki 及使用相同导出格式的其他应用导入日记。
 - 与 [dose.wiki](https://dose.wiki/about) 正式合作，在应用内提供其物质数据。
 - 查看物质数据的来源，并调整来源的优先顺序。
 - 日记保存在你的设备上，可导出记录和加密备份。
