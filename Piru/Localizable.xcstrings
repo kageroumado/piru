@@ -9939,6 +9939,12 @@
     },
     "%@'s doses show in your sessions once %@'s journal is shared with you." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las dosis de %@ se muestran en tus sesiones en cuanto el diario de %@ se comparta contigo."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46558,6 +46564,12 @@
     },
     "Always Together" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siempre juntos"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46616,6 +46628,12 @@
     },
     "Always together" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siempre juntos"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -52635,6 +52653,12 @@
     },
     "Ask About Sessions Together" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar por sesiones juntos"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -117882,6 +117906,12 @@
     },
     "Every entry, session, and note, and %@'s doses show in your sessions from the same time." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada registro, sesión y nota, y las dosis de %@ se muestran en tus sesiones de las mismas horas."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -324369,6 +324399,12 @@
     },
     "When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando alguien registró algo en torno a la hora de tu sesión actual, y cerca si ambos registraron un lugar, el Diario pregunta si estaban juntos."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -326288,6 +326324,12 @@
     },
     "Who's With You" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién está contigo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -327757,6 +327799,12 @@
     },
     "With" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -342913,6 +342961,12 @@
     },
     "Stays on this device, with no account." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en este dispositivo, sin cuenta."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -342971,6 +343025,12 @@
     },
     "Skip to Journal" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir al diario"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343029,6 +343089,12 @@
     },
     "iCloud Backup Found" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia de seguridad en iCloud encontrada"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343087,6 +343153,12 @@
     },
     "Sample day in your journal" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejemplo de un día en tu diario"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343145,6 +343217,12 @@
     },
     "Which hormone?" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué hormona?"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343203,6 +343281,12 @@
     },
     "Scan Box" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear caja"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343261,6 +343345,12 @@
     },
     "Save Without Reminder" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar sin recordatorio"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343319,6 +343409,12 @@
     },
     "Enter Amount" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresar cantidad"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343377,6 +343473,12 @@
     },
     "Piru only sends reminders you set." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru solo envía los recordatorios que configuras."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343435,6 +343537,12 @@
     },
     "Time to log %@." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de registrar %@."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343493,6 +343601,12 @@
     },
     "Estimated caffeine" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cafeína estimada"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343551,6 +343665,12 @@
     },
     "Estimated alcohol" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol estimado"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343609,6 +343729,12 @@
     },
     "Optional Reminder" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio opcional"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343667,6 +343793,12 @@
     },
     "Remind Me Tomorrow" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordármelo mañana"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343725,6 +343857,12 @@
     },
     "Reminder set for tomorrow" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio programado para mañana"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343783,6 +343921,12 @@
     },
     "Notifications are off. Enable them in Settings." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están desactivadas. Actívalas en Configuración."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343841,6 +343985,12 @@
     },
     "Review yesterday's log" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el registro de ayer"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343899,6 +344049,12 @@
     },
     "JSON or CSV File" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo JSON o CSV"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343957,6 +344113,12 @@
     },
     "Open PsychonautWiki Journal, then go to Settings" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre PsychonautWiki Journal y ve a Configuración"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344015,6 +344177,12 @@
     },
     "Tap Export Data and save the file" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca Export Data y guarda el archivo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344073,6 +344241,12 @@
     },
     "In Piru, open Settings ▸ Devices & Backup" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Piru, abre Configuración ▸ Dispositivos y copia de seguridad"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344131,6 +344305,12 @@
     },
     "JSON exports from Piru, PsychonautWiki Journal, PsyLog, or DrugsPRO" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos JSON exportados desde Piru, PsychonautWiki Journal, PsyLog o DrugsPRO"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344189,6 +344369,12 @@
     },
     "CSV or TSV spreadsheets (you'll map columns next)" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hojas de cálculo CSV o TSV (asignarás las columnas a continuación)"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344247,6 +344433,12 @@
     },
     "Choose the saved file below" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige abajo el archivo guardado"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344305,6 +344497,12 @@
     },
     "Choose File" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir archivo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344363,6 +344561,12 @@
     },
     "No Entries Found" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron registros"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344421,6 +344625,12 @@
     },
     "Journal Imported" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diario importado"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344479,6 +344689,12 @@
     },
     "Doses" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosis"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344537,6 +344753,12 @@
     },
     "^[%lld unrecognized substance](inflect: true)" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld sustancia](inflect: true) sin reconocer"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344619,6 +344841,12 @@
     },
     "Kept as written" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardadas tal como se escribieron"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344677,6 +344905,12 @@
     },
     "Open Settings ▸ Devices & Backup ▸ Your Devices there to show a code." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre allí Configuración ▸ Dispositivos y copia de seguridad ▸ Tus dispositivos para mostrar un código."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344735,6 +344969,12 @@
     },
     "End-to-end encrypted" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cifrado de extremo a extremo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344793,6 +345033,12 @@
     },
     "Syncing journal…" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizando diario…"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344851,6 +345097,12 @@
     },
     "Tap here any time to record what you've taken." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca aquí en cualquier momento para registrar lo que tomaste."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344909,6 +345161,12 @@
     },
     "Heavy sedation and blackout risk. High doses can suppress breathing and raise aspiration risk." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedación intensa y riesgo de lagunas mentales. Las dosis altas pueden suprimir la respiración y aumentar el riesgo de aspiración."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344967,6 +345225,12 @@
     },
     "Heavy sedation and respiratory depression risk. High doses of alcohol and benzodiazepines can suppress breathing and airway reflexes." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedación intensa y riesgo de depresión respiratoria. Las dosis altas de alcohol y benzodiacepinas pueden suprimir la respiración y los reflejos de la vía aérea."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345025,6 +345289,12 @@
     },
     "Deep sedation and loss of coordination. Heavy doses raise unresponsiveness and aspiration risk." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedación profunda y pérdida de coordinación. Las dosis altas aumentan el riesgo de falta de respuesta y aspiración."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345083,6 +345353,12 @@
     },
     "Compounded sedation and impaired coordination. High doses can slow breathing, especially alongside opioids." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedación acumulada y pérdida de coordinación. Las dosis altas pueden ralentizar la respiración, sobre todo junto con opioides."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345141,6 +345417,12 @@
     },
     "Full" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345199,6 +345481,12 @@
     },
     "Medical" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médico"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345257,6 +345545,12 @@
     },
     "Catalog Mode" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de catálogo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345315,6 +345609,12 @@
     },
     "All substances by effect family, with generic names." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las sustancias por familia de efectos, con nombres genéricos."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345373,6 +345673,12 @@
     },
     "Approved medicines and supplements, local brand names first, with recreational and research compounds hidden." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medicamentos aprobados y suplementos, nombres comerciales locales primero, ocultando compuestos recreativos y de investigación."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345431,6 +345737,12 @@
     },
     "Medical shows approved medicines and supplements with local brand names first, and hides recreational and research compounds from browse and search. Full shows the entire catalog." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médico muestra medicamentos aprobados y suplementos con sus nombres comerciales locales primero, y oculta compuestos recreativos y de investigación al explorar y buscar. Completo muestra todo el catálogo."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345489,6 +345801,12 @@
     },
     "No approved medicines or supplements match \"%@\"." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún medicamento aprobado ni suplemento coincide con \"%@\"."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345547,6 +345865,12 @@
     },
     "Switch to Full Catalog" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar al catálogo completo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345605,6 +345929,12 @@
     },
     "Pick all that apply. Stays on this device, with no account." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige todas las que apliquen. Se guarda en este dispositivo, sin cuenta."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345663,6 +345993,12 @@
     },
     "Which catalog fits best?" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué catálogo encaja mejor?"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345721,6 +346057,12 @@
     },
     "Switch anytime in Library or Settings." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cámbialo cuando quieras en Biblioteca o Configuración."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345779,6 +346121,12 @@
     },
     "Approved medicines and supplements, local brand names first. Hides recreational and research compounds from browse and search." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medicamentos aprobados y suplementos, con nombres comerciales locales primero. Oculta compuestos recreativos y de investigación al explorar y buscar."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345837,6 +346185,12 @@
     },
     "Every substance by effect family, using generic names. Includes medicines, supplements, and everything else." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las sustancias por familia de efectos, con nombres genéricos. Incluye medicamentos, suplementos y todo lo demás."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345895,6 +346249,12 @@
     },
     "Import Existing Journal" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar diario existente"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -345953,6 +346313,12 @@
     },
     "At once" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una vez"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346011,6 +346377,12 @@
     },
     "Over time" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lo largo del tiempo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346069,6 +346441,12 @@
     },
     "Pick time range…" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir rango de tiempo…"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346127,6 +346505,12 @@
     },
     "Timing" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de tiempo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346185,6 +346569,12 @@
     },
     "Start now" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar ahora"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346243,6 +346633,12 @@
     },
     "End now" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar ahora"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346301,6 +346697,12 @@
     },
     "Starting now" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezando ahora"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346359,6 +346761,12 @@
     },
     "Ending now" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminando ahora"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346417,6 +346825,12 @@
     },
     "Anchor" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referencia"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346475,6 +346889,12 @@
     },
     "Add Duration" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar duración"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346533,6 +346953,12 @@
     },
     "Add Duration…" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar duración…"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346591,6 +347017,12 @@
     },
     "Over-Time Durations" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duraciones"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346649,6 +347081,12 @@
     },
     "Quick duration presets in the “Over time” section of the “Now” menu." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preajustes rápidos de duración en la sección «A lo largo del tiempo» del menú «Ahora»."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346707,6 +347145,12 @@
     },
     "Customize quick offsets and over-time durations in the log time menu." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personaliza los accesos rápidos de hora y duración en el menú de registro."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346765,6 +347209,12 @@
     },
     "Consumed over time" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consumido a lo largo del tiempo"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346823,6 +347273,12 @@
     },
     "Consuming · %@ left" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En curso · queda %@"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346881,6 +347337,12 @@
     },
     "1 day" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 día"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346939,6 +347401,12 @@
     },
     "Next 1 day" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo día"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346997,6 +347465,12 @@
     },
     "Next %lld min" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximos %lld min"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347055,6 +347529,12 @@
     },
     "Next %lldh" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximas %lldh"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347113,6 +347593,12 @@
     },
     "Next %lldh %lldm" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximas %lldh %lldm"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347171,6 +347657,12 @@
     },
     "Over 1 day" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante 1 día"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347229,6 +347721,12 @@
     },
     "Over %lld min" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante %lld min"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347287,6 +347785,12 @@
     },
     "Over %lldh" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante %lldh"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347345,6 +347849,12 @@
     },
     "Over %lldh %lldm" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durante %lldh %lldm"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347403,6 +347913,12 @@
     },
     "Last 1 day" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último día"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347461,6 +347977,12 @@
     },
     "Last %lld min" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos %lld min"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347519,6 +348041,12 @@
     },
     "Last %lldh" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimas %lldh"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347577,6 +348105,12 @@
     },
     "Last %lldh %lldm" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimas %lldh %lldm"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
@@ -347635,6 +348169,12 @@
     },
     "over %@" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "durante %@"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
