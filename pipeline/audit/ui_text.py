@@ -203,6 +203,9 @@ SKIP_COLUMNS = {
     ("molecule_shapes", "bonds_json"),
     ("spectrum_levels", "top_effects_json"),
     ("spectrum_levels", "warnings_json"),
+    # Verbatim upstream substance.wiki dose-reference JSON kept intact for
+    # snapshot provenance and rendered inside an attributed reference card.
+    ("drug_community_dose_references", "model_json"),
 }
 
 

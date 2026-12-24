@@ -297,38 +297,6 @@
  },
  {
   "source": "drug.community",
-  "substance": "2-FMA",
-  "route": "oral",
-  "field": "heavy",
-  "raw": "70–70.6 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "2-FMA",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "10–13.7 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "2-Fluoroamphetamine",
-  "route": "insufflation",
-  "field": "threshold",
-  "raw": "5–10 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "2-Fluoroamphetamine",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "5–10 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
   "substance": "2-MAPB",
   "route": "insufflation",
   "field": "threshold",
@@ -586,14 +554,6 @@
  {
   "source": "drug.community",
   "substance": "25Ip-NBOMe",
-  "route": "buccal",
-  "field": "threshold",
-  "raw": "150–250 µg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "25Ip-NBOMe",
   "route": "insufflation",
   "field": "threshold",
   "raw": "75–150 µg",
@@ -666,14 +626,6 @@
  {
   "source": "drug.community",
   "substance": "2C-B",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "2–5 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "2C-B",
   "route": "rectal",
   "field": "threshold",
   "raw": "2–5 mg",
@@ -693,30 +645,6 @@
   "route": "insufflation",
   "field": "threshold",
   "raw": "1–2 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "2C-B-FLY-NBOMe",
-  "route": "buccal",
-  "field": "threshold",
-  "raw": "100–200",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "2C-B-FLY-NBOMe",
-  "route": "insufflation",
-  "field": "threshold",
-  "raw": "100–200",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "2C-B-FLY-NBOMe",
-  "route": "sublingual",
-  "field": "threshold",
-  "raw": "75–150",
   "reason": "range_in_single_value_tier"
  },
  {
@@ -845,14 +773,6 @@
   "route": "insufflation",
   "field": "threshold",
   "raw": "2–3",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "2C-T-2",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "5–8",
   "reason": "range_in_single_value_tier"
  },
  {
@@ -1121,14 +1041,6 @@
  },
  {
   "source": "drug.community",
-  "substance": "3-MeO-PCMO",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "30-60 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
   "substance": "3-MeO-PCP",
   "route": "insufflation",
   "field": "heavy",
@@ -1313,22 +1225,6 @@
  },
  {
   "source": "drug.community",
-  "substance": "4-AcO-DMT",
-  "route": "oral",
-  "field": "heavy",
-  "raw": "40-50+ mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "4-AcO-DMT",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "2.5-5 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
   "substance": "4-CMC",
   "route": "insufflation",
   "field": "threshold",
@@ -1485,22 +1381,6 @@
   "route": "rectal",
   "field": "threshold",
   "raw": "8–15",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "4-Fluorophenibut",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "25–50 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "4-Fluorophenibut",
-  "route": "sublingual",
-  "field": "threshold",
-  "raw": "25–50 mg",
   "reason": "range_in_single_value_tier"
  },
  {
@@ -1906,14 +1786,6 @@
  {
   "source": "drug.community",
   "substance": "AL-LAD",
-  "route": "oral",
-  "field": "heavy",
-  "raw": "300–350+ µg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "AL-LAD",
   "route": "sublingual",
   "field": "heavy",
   "raw": "300–350+ µg",
@@ -1989,6 +1861,62 @@
   "route": "intravenous",
   "field": "threshold",
   "raw": "2-4 µg/kg",
+  "reason": "range_in_single_value_tier"
+ },
+ {
+  "source": "drug.community",
+  "substance": "Amanita muscaria",
+  "route": "oral",
+  "field": "heavy",
+  "raw": "11–12.9 g",
+  "reason": "range_in_single_value_tier"
+ },
+ {
+  "source": "drug.community",
+  "substance": "Amanita muscaria",
+  "route": "oral",
+  "field": "heavy",
+  "raw": "13–15 g",
+  "reason": "range_in_single_value_tier"
+ },
+ {
+  "source": "drug.community",
+  "substance": "Amanita muscaria",
+  "route": "oral",
+  "field": "ladder",
+  "raw": "{\"unit\": \"g (dried input for tea)\", \"threshold\": 1.0, \"light\": {\"lower\": 3.73, \"upper\": 4.94}, \"common\": {\"lower\": 4.94, \"upper\": 7.5}, \"strong\": {\"lower\": 7.5, \"upper\": 11.0}, \"heavy\": 11.0}",
+  "reason": "dose_ranges_duplicate_dropped"
+ },
+ {
+  "source": "drug.community",
+  "substance": "Amanita muscaria",
+  "route": "oral",
+  "field": "threshold",
+  "raw": "1.07–3.69 g",
+  "reason": "range_in_single_value_tier"
+ },
+ {
+  "source": "drug.community",
+  "substance": "Amanita muscaria",
+  "route": "oral",
+  "field": "threshold",
+  "raw": "1–3.73 g",
+  "reason": "range_in_single_value_tier"
+ },
+ {
+  "source": "drug.community",
+  "substance": "Amanita pantherina",
+  "route": "oral",
+  "field": "heavy",
+  "raw": "5.83–8 g",
+  "reason": "range_in_single_value_tier"
+ },
+ {
+  "source": "drug.community",
+  "substance": "Amanita pantherina",
+  "route": "oral",
+  "field": "threshold",
+  "raw": "0.25–0.767 g",
   "reason": "range_in_single_value_tier"
  },
  {
@@ -2209,22 +2137,6 @@
  },
  {
   "source": "drug.community",
-  "substance": "Cyproheptadine",
-  "route": "oral",
-  "field": "heavy",
-  "raw": "24–32 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "Cyproheptadine",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "2–4 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
   "substance": "DMT",
   "route": "inhalation",
   "field": "threshold",
@@ -2398,46 +2310,6 @@
   "field": "ladder",
   "raw": "{\"common\": \"120 or 180 mcg (severity-based initial dose)\"}",
   "reason": "degenerate_after_unreadable_tiers"
- },
- {
-  "source": "drug.community",
-  "substance": "Dextromethorphan",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"threshold\": 30.0, \"light\": {\"lower\": 30.0, \"upper\": 100.0}, \"common\": {\"lower\": 100.0, \"upper\": 200.0}, \"strong\": {\"lower\": 200.0, \"upper\": 400.0}, \"heavy\": 400.0}",
-  "reason": "dose_ranges_duplicate_dropped"
- },
- {
-  "source": "drug.community",
-  "substance": "Dextromethorphan",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"threshold\": 30.0, \"light\": {\"lower\": 60.0, \"upper\": 150.0}, \"common\": {\"lower\": 150.0, \"upper\": 300.0}, \"strong\": {\"lower\": 300.0, \"upper\": 600.0}, \"heavy\": 600.0}",
-  "reason": "dose_ranges_duplicate_dropped"
- },
- {
-  "source": "drug.community",
-  "substance": "Dextromethorphan",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg/kg\", \"threshold\": 0.3, \"light\": {\"lower\": 1.5, \"upper\": 2.5}, \"common\": {\"lower\": 2.5, \"upper\": 7.5}, \"strong\": {\"lower\": 7.5, \"upper\": 15.0}, \"heavy\": 15.0}",
-  "reason": "dose_ranges_duplicate_dropped"
- },
- {
-  "source": "drug.community",
-  "substance": "Dextromethorphan",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "~0.3-0.7 mg/kg (test dose when CYP2D6 status or interactions unknown)",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "Dextromethorphan",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "~30-60 mg poli",
-  "reason": "range_in_single_value_tier"
  },
  {
   "source": "drug.community",
@@ -2646,14 +2518,6 @@
   "field": "threshold",
   "raw": "15–25 mg",
   "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "Etoxadrol",
-  "route": "intravenous",
-  "field": "timeline",
-  "raw": "{\"onset\": {\"min\": 0.1, \"max\": 1.0}, \"peak\": {\"min\": 10.0, \"max\": 10.0}, \"offset\": {\"min\": 50.0, \"max\": 50.0}, \"afterglow\": {\"min\": 1380.0, \"max\": 1380.0}, \"total\": {\"min\": 14.0, \"max\": 53.0}}",
-  "reason": "duration_profile_contradictory"
  },
  {
   "source": "drug.community",
@@ -2953,14 +2817,6 @@
  },
  {
   "source": "drug.community",
-  "substance": "Lisdexamfetamine",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "5–10 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
   "substance": "Lorazepam",
   "route": "oral",
   "field": "heavy",
@@ -3054,38 +2910,6 @@
   "field": "ladder",
   "raw": "{\"common\": \"250 mg weekly (prophylaxis)\", \"heavy\": \"N/A\", \"light\": \"N/A\", \"strong\": \"N/A\", \"threshold\": \"N/A\"}",
   "reason": "degenerate_after_unreadable_tiers"
- },
- {
-  "source": "drug.community",
-  "substance": "Mephedrone",
-  "route": "insufflation",
-  "field": "threshold",
-  "raw": "5–15 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "Mephedrone",
-  "route": "intravenous",
-  "field": "threshold",
-  "raw": "5–10 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "Mephedrone",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "15–25 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "Mephedrone",
-  "route": "rectal",
-  "field": "threshold",
-  "raw": "15–25 mg",
-  "reason": "range_in_single_value_tier"
  },
  {
   "source": "drug.community",
@@ -3289,14 +3113,6 @@
  },
  {
   "source": "drug.community",
-  "substance": "NM-2-AI",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "5–20 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
   "substance": "Nicotine",
   "route": "inhalation",
   "field": "heavy",
@@ -3365,30 +3181,6 @@
   "route": "insufflation",
   "field": "threshold",
   "raw": "0.2–0.3 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "Nicotine",
-  "route": "transdermal",
-  "field": "timeline",
-  "raw": "{\"onset\": {\"min\": 60.0, \"max\": 180.0}, \"peak\": {\"min\": 1260.0, \"max\": 1260.0}, \"offset\": {\"min\": 300.0, \"max\": 300.0}, \"afterglow\": {\"min\": 360.0, \"max\": 360.0}, \"total\": {\"min\": 960.0, \"max\": 1440.0}}",
-  "reason": "duration_profile_contradictory"
- },
- {
-  "source": "drug.community",
-  "substance": "Noopept",
-  "route": "oral",
-  "field": "threshold",
-  "raw": "3–5 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "Noopept",
-  "route": "sublingual",
-  "field": "threshold",
-  "raw": "2–3 mg",
   "reason": "range_in_single_value_tier"
  },
  {
@@ -3617,6 +3409,22 @@
  },
  {
   "source": "drug.community",
+  "substance": "Psilocybin",
+  "route": "oral",
+  "field": "ladder",
+  "raw": "{\"unit\": \"mg\", \"threshold\": 3.0, \"light\": {\"lower\": 4.0, \"upper\": 8.0}, \"common\": {\"lower\": 6.0, \"upper\": 20.0}, \"strong\": {\"lower\": 20.0, \"upper\": 40.0}, \"heavy\": 35.0}",
+  "reason": "dropped_regressed_tiers"
+ },
+ {
+  "source": "drug.community",
+  "substance": "Psilocybin",
+  "route": "oral",
+  "field": "threshold",
+  "raw": "3–4 mg",
+  "reason": "range_in_single_value_tier"
+ },
+ {
+  "source": "drug.community",
   "substance": "Pyrovalerone",
   "route": "insufflation",
   "field": "threshold",
@@ -3809,14 +3617,6 @@
  },
  {
   "source": "drug.community",
-  "substance": "Tranylcypromine",
-  "route": "oral",
-  "field": "timeline",
-  "raw": "{\"onset\": {\"min\": 60.0, \"max\": 180.0}, \"peak\": {\"min\": 0.0, \"max\": 0.0}, \"offset\": {\"min\": 30240.0, \"max\": 30240.0}, \"total\": {\"min\": 14400.0, \"max\": 30240.0}}",
-  "reason": "duration_profile_contradictory"
- },
- {
-  "source": "drug.community",
   "substance": "Trazodone",
   "route": "oral",
   "field": "heavy",
@@ -3853,14 +3653,6 @@
   "route": "inhalation",
   "field": "threshold",
   "raw": "1–2 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "alpha-Pyrrolidinohexiophenone",
-  "route": "insufflation",
-  "field": "threshold",
-  "raw": "0.5–1 mg",
   "reason": "range_in_single_value_tier"
  },
  {

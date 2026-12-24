@@ -3,28 +3,28 @@
   "api": "https://substance.wiki/api/data/manifest",
   "api_docs": "https://substance.wiki/api/docs",
   "human_url_pattern": "https://substance.wiki/drug/{slug}",
-  "fetched_at": "2026-10-17T23:51:28+00:00",
-  "release_id": "cb32a5fd7e3babb3bdeb8386bed2dd0b713ff431fcc6975faad7a2be77d39217",
-  "release_generated_at": "2026-10-17T13:47:15.490Z",
+  "fetched_at": "2026-12-24T01:16:52+00:00",
+  "release_id": "97821167965fcc3cd016b6de1dca17ed580e1c578942463ad6d45eb67e3e487c",
+  "release_generated_at": "2026-12-22T03:32:44.918Z",
   "schema_version": 2,
   "pipeline_version": "catalog-v2-backfill/2",
-  "substance_count": 433,
-  "snapshot_sha256": "2634cbbdfdbc1b8d2dd6d788c0f2b5b578c7f59519107ab106db683d2f95c80b",
+  "substance_count": 465,
+  "snapshot_sha256": "1023b09b227f9f8c3c2dc2d276bd8b1c62f82f271c134304edf12b8613018919",
   "verified_datasets": {
     "bootstrap": {
-      "url": "/api/data/releases/cb32a5fd7e3babb3bdeb8386bed2dd0b713ff431fcc6975faad7a2be77d39217/bootstrap",
-      "sha256": "721281169223450ad257c9c4b472720289c8498551028193cc36df090f7f96e0",
-      "bytes": 4573610
+      "url": "/api/data/releases/97821167965fcc3cd016b6de1dca17ed580e1c578942463ad6d45eb67e3e487c/bootstrap",
+      "sha256": "32e2c5d6a95cdc61b3df138de177cb8d070d5c5ba1e4e549f94d914933c87130",
+      "bytes": 12782076
     },
     "intensity-spectra": {
-      "url": "/api/data/releases/cb32a5fd7e3babb3bdeb8386bed2dd0b713ff431fcc6975faad7a2be77d39217/intensity-spectra",
-      "sha256": "7cb9774a57233a69cca1a0e2a3a2d7d51a95c88be797c2f565ce0e1165a2f3c5",
-      "bytes": 1134713
+      "url": "/api/data/releases/97821167965fcc3cd016b6de1dca17ed580e1c578942463ad6d45eb67e3e487c/intensity-spectra",
+      "sha256": "a16a4c1e0291b644e0dc091184e28879b1ea8cd40f1ed70c63110fa97778cbc7",
+      "bytes": 1309431
     },
     "effects": {
-      "url": "/api/data/releases/cb32a5fd7e3babb3bdeb8386bed2dd0b713ff431fcc6975faad7a2be77d39217/effects",
-      "sha256": "e6d94e79afa16e189357fca928f57aaf340c12b11be6693b1509795f1795a82d",
-      "bytes": 17048022
+      "url": "/api/data/releases/97821167965fcc3cd016b6de1dca17ed580e1c578942463ad6d45eb67e3e487c/effects",
+      "sha256": "69dbf6c1ed63ccf4188169384cb194479159bf5b5f65086762a5493024248b82",
+      "bytes": 19439243
     }
   }
 }

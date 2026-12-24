@@ -1,25 +1,26 @@
 # Piru SQLite build report
 
-Built 2026-12-23.14 → `Piru/Data/piru-substances.sqlite` (29,216,768 bytes, sha256 `7b72bb933b2d6c4a09bd4fca4ca71918a86b78ade5acd8da81d326dcc74c8c85`)
+Built 2026-12-24.2 → `Piru/Data/piru-substances.sqlite` (38,612,992 bytes, sha256 `471423cb6016048055892df73785c1b7c941d740e6824c022c923f3ebbe99a63`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
-| substances | 2,269 |
-| aliases | 21,724 |
+| substances | 2,272 |
+| aliases | 21,765 |
 | sources | 31 |
 | source_field_priority | 2 |
-| citations | 3,155 |
+| citations | 3,157 |
 | categories | 2,421 |
-| tags | 7,136 |
-| dose_ranges | 2,731 |
-| durations | 10,506 |
-| drug_community_timelines | 755 |
-| half_lives | 716 |
+| tags | 7,164 |
+| dose_ranges | 2,692 |
+| durations | 10,096 |
+| drug_community_timelines | 917 |
+| drug_community_dose_references | 465 |
+| half_lives | 717 |
 | mechanisms_summary | 1,254 |
 | effects | 2,952 |
-| subjective_effects | 23,653 |
+| subjective_effects | 24,216 |
 | subjective_effect_concepts | 506 |
 | subjective_effect_concept_aliases | 1,178 |
 | tolerance | 0 |
@@ -40,7 +41,7 @@ Built 2026-12-23.14 → `Piru/Data/piru-substances.sqlite` (29,216,768 bytes, sh
 | substance_classes | 676 |
 | class_warnings | 5 |
 | class_warning_exclusions | 8 |
-| molecule_shapes | 1,483 |
+| molecule_shapes | 1,486 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
 | substance_flags | 47 |
@@ -113,7 +114,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 ## Dose gates
 
-99 row(s) deleted by `pipeline/build/dose_gates.py`; the rows are in `data/snapshots/dose-gate-report.md`.
+98 row(s) deleted by `pipeline/build/dose_gates.py`; the rows are in `data/snapshots/dose-gate-report.md`.
 
 ## Row citations
 
@@ -121,7 +122,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 ## Upstream values the build could not read
 
-546 dose or duration value(s) refused, or read only in part; each is listed in `data/snapshots/unparsed-upstream.json` for reporting upstream (`pipeline/audit/upstream_report.py`).
+520 dose or duration value(s) refused, or read only in part; each is listed in `data/snapshots/unparsed-upstream.json` for reporting upstream (`pipeline/audit/upstream_report.py`).
 
 | source | reason | values |
 |---|---|---|
@@ -132,15 +133,15 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | dosewiki | duration_profile_contradictory | 2 |
 | dosewiki | stage_unit_unknown_or_half_open | 11 |
 | drug.community | degenerate_after_unreadable_tiers | 7 |
-| drug.community | dose_ranges_duplicate_dropped | 12 |
+| drug.community | dose_ranges_duplicate_dropped | 10 |
 | drug.community | dropped_ambiguous_unit | 3 |
-| drug.community | dropped_regressed_tiers | 3 |
+| drug.community | dropped_regressed_tiers | 4 |
 | drug.community | duration_afterglow_implausible | 3 |
-| drug.community | duration_profile_contradictory | 7 |
+| drug.community | duration_profile_contradictory | 4 |
 | drug.community | extra_numbers_ignored | 14 |
 | drug.community | foreign_characters | 5 |
 | drug.community | no_activity_reported | 1 |
-| drug.community | range_in_single_value_tier | 390 |
+| drug.community | range_in_single_value_tier | 368 |
 | drug.community | unparsed | 15 |
 | freeodwiki | dropped_inverted_tiers | 7 |
 | freeodwiki | dropped_regressed_tiers | 2 |
@@ -164,10 +165,10 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 156 | 457 | 656 | 2,348 |
+| piru-curated | 156 | 457 | 657 | 2,351 |
 | peer-review-primary | 0 | 1,002 | 0 | 1,578 |
 | dosewiki | 292 | 12 | 0 | 0 |
-| drug.community | 826 | 0 | 0 | 126 |
+| drug.community | 787 | 0 | 0 | 151 |
 | psychonautwiki | 376 | 0 | 63 | 316 |
 | tripsit | 573 | 0 | 409 | 1,267 |
 | dailymed | 0 | 0 | 0 | 0 |
@@ -182,7 +183,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | benzos-cited | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |
 | freeodwiki | 378 | 0 | 45 | 0 |
-| fda-gsrs | 0 | 0 | 569 | 0 |
+| fda-gsrs | 0 | 0 | 568 | 0 |
 | openfda-ndc | 0 | 0 | 261 | 0 |
 | openfda-moa | 0 | 0 | 0 | 0 |
 | fda-ddi-table | 0 | 0 | 0 | 0 |

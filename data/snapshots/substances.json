@@ -493,7 +493,7 @@
     "name": "1P-ETH-LAD",
     "display_name": "",
     "aliases": [
-      "1pethlad"
+      "1PETHLAD"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -1148,11 +1148,12 @@
       "2-FDCK",
       "2-FL-2'-oxo-PCM",
       "2-FL-2'-氧代-PCM",
+      "2-Fluoroketamine",
       "2-氟去氯氯胺酮",
-      "2f-DCK",
+      "2F-DCK",
+      "2F-ketamine",
+      "2FDCK",
       "2f-KET",
-      "2f-ketamine",
-      "2fdck",
       "2fket",
       "Fluoroketamine",
       "氟氯胺酮"
@@ -2757,7 +2758,7 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "buccal",
+    "default_route": "insufflation",
     "all_routes": [
       "buccal",
       "insufflation",
@@ -2765,7 +2766,6 @@
       "sublingual"
     ],
     "routes_with_dose": [
-      "buccal",
       "insufflation",
       "oral",
       "sublingual"
@@ -3099,16 +3099,13 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "buccal",
+    "default_route": "insufflation",
     "all_routes": [
-      "buccal",
       "insufflation",
       "sublingual"
     ],
     "routes_with_dose": [
-      "buccal",
-      "insufflation",
-      "sublingual"
+      "insufflation"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -5121,11 +5118,14 @@
     "name": "3-CL-PCP",
     "display_name": "",
     "aliases": [
-      "3-Chloro-PCP"
+      "3-Chloro-PCP",
+      "3-Chlorophencyclidine"
     ],
     "category": "Dissociative",
     "display_class": "recreational",
-    "tags": [],
+    "tags": [
+      "arylcyclohexylamine"
+    ],
     "default_route": "",
     "all_routes": [],
     "routes_with_dose": [],
@@ -6014,13 +6014,14 @@
       "sublingual"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -7903,12 +7904,10 @@
     ],
     "default_route": "oral",
     "all_routes": [
-      "oral",
-      "sublingual"
+      "oral"
     ],
     "routes_with_dose": [
-      "oral",
-      "sublingual"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -13420,6 +13419,7 @@
     "display_class": "recreational",
     "tags": [
       "afinil",
+      "class:Hydroxamic acid derivative",
       "class:benzhydryl",
       "eugeroic",
       "habit-forming",
@@ -14471,7 +14471,7 @@
     "mechanism_summary": "Inhibits xanthine oxidase, reducing uric acid production.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=61786-801",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=342832b5-1a32-4bea-bc49-ab0fd152154e",
       "Wikipedia: Allopurinol, §Mechanism of action (revision 1356288153)"
     ],
     "data_gaps": [
@@ -14609,7 +14609,7 @@
     "effects": [],
     "references": [
       "FDA label for Almotriptan Malate (almotriptan) tablets, Clinical Pharmacology 12.3: t½ = 3–4 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=27241-041"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6fa380c4-c885-4743-85bf-88819ae68645"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -15335,19 +15335,26 @@
     ]
   },
   {
-    "name": "Amanita Muscaria",
+    "name": "Amanita muscaria",
     "display_name": "",
     "aliases": [
+      "A. muscaria",
       "毒蝇伞",
       "蝇鹅膏"
     ],
     "category": "",
-    "display_class": "medical_rx",
-    "tags": [],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "display_class": "recreational",
+    "tags": [
+      "class:Fungal material containing multiple constituents"
+    ],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -15355,27 +15362,33 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "references"
     ]
   },
   {
-    "name": "Amanita Pantherina",
+    "name": "Amanita pantherina",
     "display_name": "",
     "aliases": [
+      "A. pantherina",
       "假赭盖鹅膏",
       "豹帽",
       "豹斑鹅膏"
     ],
     "category": "",
-    "display_class": "medical_rx",
-    "tags": [],
-    "default_route": "",
-    "all_routes": [],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "display_class": "recreational",
+    "tags": [
+      "class:Fungal material containing multiple constituents"
+    ],
+    "default_route": "oral",
+    "all_routes": [
+      "oral"
+    ],
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -15383,7 +15396,6 @@
     "effects": [],
     "references": [],
     "data_gaps": [
-      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -15829,7 +15841,7 @@
     "effects": [],
     "references": [
       "FDA label for amiloride hydrochloride, Clinical Pharmacology: plasma half-life 6 to 9 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=42291-122",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5eedadbd-9be9-b920-e063-6394a90afa68",
       "Wikipedia: Amiloride (revision 1379457593)"
     ],
     "data_gaps": [
@@ -16234,7 +16246,7 @@
     "mechanism_summary": "Calcium Channel Blocker (Dihydropyridine)",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=33342-015",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=043c4742-081d-4bc4-bf27-dad92bb2dfbc",
       "Wikipedia: Amlodipine, §Mechanism of action (revision 1368611723)"
     ],
     "data_gaps": [
@@ -16846,7 +16858,7 @@
     "effects": [],
     "references": [
       "FDA label for Anastrozole (anastrozole) tablets, Clinical Pharmacology 12.3: t½ = 50 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0054-0164"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5d58e6c7-db5b-8aa7-e063-6294a90ae3a2"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -17824,7 +17836,7 @@
     "references": [
       "DailyMed: SAPHRIS (asenapine) label",
       "https://en.wikipedia.org/wiki/Asenapine",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0052-0118"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5429f134-839f-4ffc-9944-55f51238def8"
     ],
     "data_gaps": [
       "dose_ranges_by_route"
@@ -18151,7 +18163,6 @@
     "effects": [],
     "references": [
       "Disposition and metabolic fate of atomoxetine hydrochloride: the role of CYP2D6 in human disposition and metabolism",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0002-3227",
       "Strattera (atomoxetine hydrochloride) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": []
@@ -19669,7 +19680,7 @@
     "effects": [],
     "references": [
       "FDA label for Beleodaq (belinostat), Clinical Pharmacology/Pharmacokinetics: t½ = 1.1 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=68152-108"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2e8ef36b-71fa-4492-a16f-577d5f7d111d"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -20699,7 +20710,6 @@
     "effects": [],
     "references": [
       "FDA label for Targretin (bexarotene), Clinical Pharmacology/Pharmacokinetics: terminal t½ ≈ 7 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-6955",
       "Bexarotene label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -20786,7 +20796,7 @@
     "effects": [],
     "references": [
       "FDA label for bicalutamide tablets, Clinical Pharmacology 12.3, Table 3: t½ = 5.8 days",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0310-0705"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dfee4fe7-8478-4a3e-925d-00be3cd0ab67"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -22058,6 +22068,7 @@
     "name": "Brexanolone",
     "display_name": "",
     "aliases": [
+      "Allopregnanolone",
       "SAGE-547",
       "Zulresso"
     ],
@@ -22067,6 +22078,7 @@
       "GABA-A-PAM",
       "REMS-required",
       "antidepressant",
+      "class:Neuroactive steroid",
       "inpatient-only",
       "neurosteroid",
       "postpartum-depression",
@@ -22484,6 +22496,7 @@
     "tags": [
       "GABAA-PAM",
       "benzodiazepine",
+      "class:Triazolobenzodiazepine",
       "designer-benzo",
       "fatalities-confirmed",
       "fatalities-reported",
@@ -22552,10 +22565,11 @@
     "name": "Bromo-dragonfly",
     "display_name": "",
     "aliases": [
-      "3C-Bromo-Dragonfly",
+      "3C-Bromo-DragonFLY",
       "ABDF",
       "B-DFLY",
       "BDFLY",
+      "Bromo-benzodifuranyl-isopropylamine",
       "DOB-DragonFLY",
       "Dragonfly",
       "bromo-d-fly",
@@ -22565,6 +22579,7 @@
     "display_class": "recreational",
     "tags": [
       "5-HT2B-strong",
+      "class:Benzodifuran substituted amphetamine",
       "class:substituted amphetamines",
       "class:substituted benzofurans",
       "fatality-documented",
@@ -23080,7 +23095,7 @@
     "effects": [],
     "references": [
       "FDA label for Bumetanide (bumetanide), Clinical Pharmacology - t½ ≈ 1 to 1½ h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-4232"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d6f752c5-d2bd-4f77-9611-ca2110066d1f"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -25275,7 +25290,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Carvedilol",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0007-3370",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=07c619c6-4a0c-445e-94fa-664a54f68a39",
       "Carvedilol."
     ],
     "data_gaps": [
@@ -26556,7 +26571,7 @@
     "effects": [],
     "references": [
       "FDA label for Cefuroxime Axetil tablets, Clinical Pharmacology 12.3 (Table 8): mean elimination t½ 1.2 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9567"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19902965-d2d6-433f-982d-0095014df4e8"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -26633,6 +26648,39 @@
     "category": "Other",
     "display_class": "medical_rx",
     "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "mechanism_of_action",
+      "references"
+    ]
+  },
+  {
+    "name": "Centanafadine",
+    "display_name": "",
+    "aliases": [
+      "DOV 216,419",
+      "DOV-216419",
+      "EB-1020",
+      "EB1020",
+      "Simtriyo"
+    ],
+    "category": "",
+    "display_class": "medical_rx",
+    "tags": [
+      "class:Aryl-substituted azabicyclohexane"
+    ],
     "default_route": "",
     "all_routes": [],
     "routes_with_dose": [],
@@ -26738,7 +26786,7 @@
     "mechanism_summary": "Inhibits bacterial cell-wall synthesis by binding penicillin-binding proteins.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0316-0333",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7872ed63-fcf9-7631-e053-2991aa0a4848",
       "Wikipedia: Cefalexin, §Mechanism of action (revision 1377081404)"
     ],
     "data_gaps": [
@@ -27321,7 +27369,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=52584-475"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a844e68a-1462-40e4-be5e-f56214906eb9"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -28164,7 +28212,7 @@
     "mechanism_summary": "Inhibits bacterial DNA gyrase and topoisomerase IV, blocking DNA replication.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=50419-773",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0",
       "Wikipedia: Ciprofloxacin, §Mechanism of action (revision 1358476040)"
     ],
     "data_gaps": [
@@ -29806,6 +29854,7 @@
       "Codein",
       "Codein Slovakofarma",
       "Codeină Fosfat Mcc",
+      "Codeína",
       "Codeïnefosfaat Expharma",
       "Codicaps Mono",
       "Codicompren Retard",
@@ -29819,11 +29868,12 @@
       "Kodein Eql Pharma",
       "Kodein Extractumpharma",
       "Kodein Orifarm Healthcare",
+      "Methylmorphine",
+      "Morphine 3-methyl ether",
       "PADERYL",
       "Syrup",
       "TOSEINA",
       "Toularynx",
-      "methylmorphine",
       "可待因",
       "磷酸可待因"
     ],
@@ -29833,6 +29883,7 @@
       "CYP2D6-prodrug",
       "MOR-via-metabolite",
       "analgesic",
+      "class:Morphinane alkaloid, morphine 3-methyl ether",
       "class:substituted morphinans",
       "common",
       "habit-forming",
@@ -30640,6 +30691,35 @@
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
+    ]
+  },
+  {
+    "name": "Cychlorphine",
+    "display_name": "",
+    "aliases": [
+      "Cyanoethyl chlorphine",
+      "Cyclorphine",
+      "N-Propionitrile chlorphine"
+    ],
+    "category": "",
+    "display_class": "medical_rx",
+    "tags": [],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "mechanism_of_action",
+      "references"
     ]
   },
   {
@@ -31918,7 +31998,7 @@
     "effects": [],
     "references": [
       "FDA label for darifenacin extended-release tablets, Clinical Pharmacology 12.3: t½ ≈ 13–19 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0430-0170"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a293cece-e97a-4e67-be72-b187568e3b11"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -33619,7 +33699,6 @@
     "effects": [],
     "references": [
       "FDA label for Dexmedetomidine injection, Clinical Pharmacology 12.3: terminal t½ ≈ 2 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=17478-055",
       "Dexmedetomidine (dexmedetomidine hydrochloride) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -34340,7 +34419,7 @@
     "effects": [],
     "references": [
       "FDA label for Dicloxacillin Sodium, Clinical Pharmacology/Pharmacokinetics: t½ ≈ 0.7 hour",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-3123"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8478f242-c715-4984-ac1d-dc79dc28665e"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -34806,7 +34885,7 @@
     "mechanism_summary": "Blocks L-type calcium channels in blood vessels and heart muscle, causing vasodilation and reduced heart contractility.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0318",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=69ca7cae-fdf3-413a-900b-95cf6e9e7b63",
       "Wikipedia: Diltiazem, §Mechanism of action (revision 1374684908)"
     ],
     "data_gaps": [
@@ -35246,6 +35325,7 @@
       "Nustasium",
       "Nytol",
       "Nytol One-A-Night",
+      "Nytol Original",
       "Psilo-Balsam",
       "Rx Act Ibuprofen Pm",
       "SOÑODOR DIFENHIDRAMINA",
@@ -35256,6 +35336,7 @@
       "Sominex",
       "Sominex Max",
       "Somnitabs",
+      "Unisom SleepGels",
       "Unisom SleepMelts",
       "Wal-sleep Z",
       "ZzzQuil",
@@ -37018,6 +37099,7 @@
       "Donesyn",
       "Dospelin",
       "Dozept",
+      "Eranz",
       "Furp-Donepezila",
       "Labrea",
       "Lixben",
@@ -37035,23 +37117,28 @@
     ],
     "category": "Other",
     "display_class": "medical_rx",
-    "tags": [],
+    "tags": [
+      "AChE-inhibitor",
+      "nootropic",
+      "prescription-only"
+    ],
     "default_route": "",
     "all_routes": [],
     "routes_with_dose": [],
     "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
-    "half_life_minutes": null,
+    "half_life_minutes": 4200.0,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "DailyMed: ARICEPT (donepezil hydrochloride) label",
+      "https://en.wikipedia.org/wiki/Donepezil"
+    ],
     "data_gaps": [
       "dose_ranges_by_route",
       "duration_by_route",
-      "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -37882,7 +37969,7 @@
     "references": [
       "DailyMed: Cymbalta (duloxetine) label",
       "https://en.wikipedia.org/wiki/Duloxetine",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0615-7894",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=90224073-178d-7ec5-e053-2995a90a20fc",
       "Wikipedia: Duloxetine, §Mechanism of action (revision 1371441880)"
     ],
     "data_gaps": [
@@ -37937,7 +38024,7 @@
     "mechanism_summary": "Inhibits type II 5-alpha-reductase, blocking conversion of testosterone to dihydrotestosterone.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0054-0395",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ee1eef5-8ec7-46c1-b4fa-13184915448f",
       "Wikipedia: Dutasteride, §Pharmacodynamics (revision 1375820985)"
     ],
     "data_gaps": [
@@ -38084,13 +38171,14 @@
       "intramuscular"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -38785,7 +38873,7 @@
     "effects": [],
     "references": [
       "FDA label for Synjardy (empagliflozin and metformin), Clinical Pharmacology/Pharmacokinetics: t1/2 ≈ 12.4 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0597-0152",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=faf3dd6a-9cd0-39c2-0d2e-232cb3f67565",
       "Wikipedia: Empagliflozin, §Mechanism of action (revision 1381132277)"
     ],
     "data_gaps": [
@@ -39612,7 +39700,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0404-6620"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d9402ac2-fedd-4fb0-90a3-2c466a786526"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -39788,7 +39876,7 @@
     "effects": [],
     "references": [
       "FDA label for eptifibatide injection, Clinical Pharmacology 12.3: t½ ≈ 2.5 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0085-1136"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c0781dae-3ef6-4cab-b084-01d2e45f3764"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -40319,7 +40407,7 @@
     "effects": [],
     "references": [
       "FDA label for esomeprazole magnesium delayed-release capsules (esomeprazole), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 1–1.5 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=41520-727"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43cf2754-3ec7-75f7-e063-6394a90adfeb"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -40469,7 +40557,7 @@
       "transdermal"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": 2160.0,
     "mechanism_summary": "Estrogen Receptor Agonist (ERα / ERβ)",
@@ -40481,7 +40569,9 @@
       "Comparative pharmacokinetics and pharmacodynamics after subcutaneous and intramuscular administration of medroxyprogesterone acetate (25 mg) and estradiol cypionate (5 mg)",
       "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0179-0073"
     ],
-    "data_gaps": []
+    "data_gaps": [
+      "duration_by_route"
+    ]
   },
   {
     "name": "Estrogens, Conjugated",
@@ -41036,6 +41126,7 @@
     "display_name": "",
     "aliases": [
       "EPH",
+      "Ethyphenidate",
       "d-threo-ethylphenidate"
     ],
     "category": "Stimulant",
@@ -41043,6 +41134,7 @@
     "tags": [
       "CES1-substrate",
       "DAT-selective",
+      "class:Phenidate",
       "class:substituted phenidates",
       "habit-forming",
       "research-chemical"
@@ -41384,7 +41476,7 @@
     "effects": [],
     "references": [
       "FDA label for Etomidate injection, Clinical Pharmacology: t½ ≈ 75 minutes",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0409-6695"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b7ed5bf8-ba75-44dc-8f81-96b4ad5766be"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -41514,7 +41606,7 @@
     "effects": [],
     "references": [
       "FDA label for Etoposide Injection, Clinical Pharmacology/Pharmacokinetics: terminal t½ 4 to 11 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-3266"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=508a418e-985f-4208-9324-2230655bb5c2"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -41663,7 +41755,6 @@
     "effects": [],
     "references": [
       "FDA label for Afinitor (everolimus), Clinical Pharmacology/Pharmacokinetics: mean elimination half-life approximately 30 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0078-0414",
       "Zortress (everolimus) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -41790,7 +41881,7 @@
     "references": [
       "Wikipedia: Exenatide (revision 1332060752)",
       "https://en.wikipedia.org/wiki/Exenatide",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0310-6530"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e6cb5c8f-e97f-4a6a-95a4-939fd2393949"
     ],
     "data_gaps": [
       "dose_ranges_by_route"
@@ -42049,7 +42140,7 @@
       "Wikipedia: Famotidine (revision 1360627089)",
       "Pepcid (famotidine) label",
       "https://en.wikipedia.org/wiki/Famotidine",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=24385-255",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=70714491-1368-4824-98af-03fda52139a9",
       "Wikipedia: Famotidine, §Mechanism of action (revision 1360627089)"
     ],
     "data_gaps": []
@@ -42197,7 +42288,7 @@
     "effects": [],
     "references": [
       "FDA label for Felbamate (felbamate), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 20-23 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0037-0430"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f522701-397a-11de-8a39-0800200c9a66"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -43354,6 +43445,7 @@
       "CYP3A4-substrate",
       "GABAA-PAM",
       "benzodiazepine",
+      "class:Triazolobenzodiazepine",
       "designer-benzo",
       "extreme-potency",
       "fatalities-confirmed",
@@ -43531,7 +43623,7 @@
     "mechanism_summary": "Inhibits fungal cytochrome P450 14-alpha-demethylase, blocking ergosterol synthesis in the cell membrane.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9666",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d3ca59bd-ae00-48ab-89aa-87c7f56e9989",
       "Wikipedia: Fluconazole, §Pharmacodynamics (revision 1380903075)"
     ],
     "data_gaps": [
@@ -43603,7 +43695,7 @@
     "effects": [],
     "references": [
       "FDA label for Fludarabine Phosphate (fludarabine phosphate), Clinical Pharmacology 12.3 Pharmacokinetics: t½ ≈ 20 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0069-9321"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=291f6ee2-f5d2-ae6c-e063-6294a90a5951"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -44311,7 +44403,7 @@
     "effects": [],
     "references": [
       "FDA label for Fluorouracil injection, Clinical Pharmacology 12.3: t½ = 8–20 minutes (dose-dependent)",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0069-0169"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1daf714b-704c-4bcc-b6e0-6f0eb2bfe66b"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -44958,7 +45050,7 @@
     "effects": [],
     "references": [
       "FDA label for Fluvastatin capsules, Clinical Pharmacology 12.3: t½ ≈ 3 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-7442",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aad8b373-0aec-4efb-8e61-3d8114b31127",
       "Wikipedia: Fluvastatin, §Mechanism of action (revision 1338742489)"
     ],
     "data_gaps": [
@@ -45011,7 +45103,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Fluvoxamine",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0185-0017"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4239fc32-e5cb-4393-b90c-742db42b5d07"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -45892,7 +45984,7 @@
     "mechanism_summary": "Blocks the sodium-potassium-chloride cotransporter in the kidney's loop of Henle, increasing excretion of sodium, water, and other electrolytes.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=23155-473",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b9117d5-0dd9-4577-a1fd-bb0aaf7e68ec",
       "Wikipedia: Furosemide, §Mechanism of action (revision 1379941477)"
     ],
     "data_gaps": [
@@ -46204,6 +46296,7 @@
       "Lu 02-030",
       "MK-0928",
       "MK0928",
+      "OV101",
       "THIP",
       "加波沙多",
       "四氢异噁唑并吡啶"
@@ -46222,13 +46315,14 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "Gaboxadol acts on the GABA system, but in a different way from benzodiazepines and other GABAergic depressants. Lundbeck has stated that gaboxadol also increases deep (stage 4) sleep.",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "references"
     ]
@@ -48006,7 +48100,7 @@
     "effects": [],
     "references": [
       "FDA label for Griseofulvin Microsize oral suspension (griseofulvin), Clinical Pharmacology: t½ 9 to 24 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0472-0013"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=af318d5d-cc39-4a63-a590-b87c50f2694f"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -49025,21 +49119,20 @@
     "display_name": "",
     "aliases": [
       "MDMPEA",
-      "N-methyl-PEA"
+      "METHYL-H",
+      "N-methyl-MDPEA",
+      "N-methylhomopiperonylamine"
     ],
     "category": "",
     "display_class": "recreational",
     "tags": [
       "phenethylamine"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
+    "default_route": "",
+    "all_routes": [],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -49047,6 +49140,7 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -50371,7 +50465,6 @@
     "effects": [],
     "references": [
       "FDA label for Idamycin PFS (idarubicin hydrochloride), Clinical Pharmacology 12.3: mean terminal t½ 22 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0013-2576",
       "Idamycin Pfs (idarubicin hydrochloride) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -51064,7 +51157,7 @@
     "mechanism_summary": "Inhibits sodium-chloride reabsorption in the kidneys, increasing excretion of sodium and water.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0228-2571"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a8a4ec2c-9d4b-482b-ad29-88185c96db74"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -51306,7 +51399,7 @@
     "effects": [],
     "references": [
       "FDA label for NOVOLOG (insulin aspart), Clinical Pharmacology 12.3 Pharmacokinetics: t½ ≈ 81 min",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0169-3201"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=834e7efc-393f-4c55-9125-628562a8a5cf"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -51837,7 +51930,7 @@
     "effects": [],
     "references": [
       "FDA label for Irbesartan tablets, Clinical Pharmacology 12.3: terminal t½ = 11–15 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0024-5850",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7885b2a8-be4e-48ab-8113-4e6ab791eb98",
       "Wikipedia: Irbesartan, §Mechanism of action (revision 1365409692)"
     ],
     "data_gaps": [
@@ -52718,7 +52811,6 @@
     "mechanism_summary": "Potentiator of the CFTR chloride channel, raising its open probability at the epithelial cell surface.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=51167-200",
       "Kalydeco (ivacaftor) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -53158,8 +53250,9 @@
     "name": "Kava",
     "display_name": "",
     "aliases": [
+      "Kava kava",
+      "Kava-kava",
       "Piper methysticum",
-      "kava-kava",
       "malogu",
       "malok",
       "sakau",
@@ -53173,6 +53266,7 @@
     "tags": [
       "CYP3A4-inhibitor",
       "GABA-A-PAM-non-BZ-site",
+      "class:Botanical mixture containing kavalactones",
       "habit-forming",
       "hepatotoxicity-rare"
     ],
@@ -53735,6 +53829,7 @@
       "Kakuam",
       "Ketum",
       "Krathom",
+      "Kratom leaf",
       "Kratum",
       "Madat",
       "Maeng Da",
@@ -55223,7 +55318,7 @@
     "references": [
       "DailyMed: Keppra (levetiracetam) label",
       "https://en.wikipedia.org/wiki/Levetiracetam",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=29033-042",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5dde1889-a217-4493-9a71-9fd39ed04630",
       "Wikipedia: Levetiracetam, §Mechanism of action (revision 1378189184)"
     ],
     "data_gaps": [
@@ -56032,10 +56127,13 @@
       "LITHIUM CARBONATE LITHIUM CARBONATE",
       "LITHMAX",
       "Liskonum",
+      "Litarex",
+      "Lithicarb",
       "Lithium Carbonate",
       "Lithium Carbonate ER",
       "Lithium Carbonicum Slovakofarma",
       "Lithium Chlorid Lco",
+      "Lithium ion",
       "Lithium orotate",
       "Lithobid",
       "Lithonate",
@@ -56135,13 +56233,14 @@
       "intravenous"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -56327,7 +56426,7 @@
     "mechanism_summary": "Peripheral μ-Opioid Receptor Agonist",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0311"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8bf47ac3-746f-47c3-82b2-32ac979ff963"
     ],
     "data_gaps": []
   },
@@ -59286,7 +59385,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Meclizine",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=15579-826"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18fe5e13-5583-45ee-ab6e-32e9af426bd8"
     ],
     "data_gaps": []
   },
@@ -59985,7 +60084,6 @@
       "https://en.wikipedia.org/wiki/Memantine",
       "Namenda (memantine hydrochloride) label",
       "Pharmacokinetic study of memantine in healthy and renally impaired subjects",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0615-8100",
       "Memantine label, §12.1 Mechanism of Action"
     ],
     "data_gaps": []
@@ -60102,15 +60200,11 @@
     "default_route": "insufflation",
     "all_routes": [
       "insufflation",
-      "intravenous",
-      "oral",
-      "rectal"
+      "oral"
     ],
     "routes_with_dose": [
       "insufflation",
-      "intravenous",
-      "oral",
-      "rectal"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -61017,7 +61111,6 @@
     "effects": [],
     "references": [
       "Current Concepts in Methadone Metabolism and Transport",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0406-0540",
       "Methadose Dispersible (methadone hydrochloride) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": []
@@ -61560,7 +61653,7 @@
     "references": [
       "Jansson R, Lindström B, Dahlberg PA. Pharmacokinetic properties and bioavailability of methimazole. Clin Pharmacokinet 1985;10(5):443-50 (",
       "Reversible and Irreversible Inhibition of Thyroid Peroxidase-Catalyzed Iodination by Thioureylene Drugs*",
-      "Tapazole (methimazole) label, Pfizer, rev. 9/2024",
+      "Methimazole label (DailyMed)",
       "Thyrozol (Thiamazol) Fachinformation",
       "https://my.clevelandclinic.org/health/drugs/19402-methimazole-tablets",
       "Antithyroid Drugs",
@@ -61712,7 +61805,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Methocarbamol",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=52584-073"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=62ec326a-0462-9e1b-e063-6294a90abcfb"
     ],
     "data_gaps": [
       "dose_ranges_by_route"
@@ -62240,11 +62333,15 @@
   {
     "name": "METHYL-K",
     "display_name": "",
-    "aliases": [],
+    "aliases": [
+      "MBDP",
+      "UWA-091"
+    ],
     "category": "Psychedelic",
     "display_class": "recreational",
     "tags": [
       "PIHKAL",
+      "class:Substituted phenethylamine",
       "phenethylamine"
     ],
     "default_route": "",
@@ -63106,7 +63203,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Metoclopramide",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0409-3414"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=373ba08b-33ad-49fc-28a7-928e89a65314"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -63284,7 +63381,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Metoprolol",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=30698-458"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0283bc9d-6998-493a-824a-d4c85f704111"
     ],
     "data_gaps": [
       "dose_ranges_by_route"
@@ -63884,7 +63981,7 @@
     "effects": [],
     "references": [
       "FDA label for Miglitol (miglitol), Clinical Pharmacology/Pharmacokinetics/Excretion - t½ ≈ 2 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0009-5012"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f16ecb50-e54e-43e1-8789-eaf5bc94f332"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -63921,7 +64018,6 @@
     "effects": [],
     "references": [
       "FDA label for Yargesa (miglustat), Clinical Pharmacology/Pharmacokinetics: effective t½ ≈ 6–7 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=10148-201",
       "Miglustat label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -64988,6 +65084,7 @@
       "US-Schedule-IV",
       "afinil",
       "atypical-DAT-inhibitor",
+      "class:Benzhydryl sulfinylacetamide",
       "class:benzhydryl",
       "eugeroic",
       "habit-forming",
@@ -65406,7 +65503,7 @@
     ],
     "references": [
       "Morphine and metabolite behavior after different routes of morphine administration: Demonstration of the importance of the active metabolite morphine-6-glucuronide",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=57664-190"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8e3ec6c6-7c9d-41ab-ad62-da8d4556f391"
     ],
     "data_gaps": []
   },
@@ -65713,6 +65810,33 @@
     "data_gaps": [
       "dose_ranges_by_route",
       "duration_by_route"
+    ]
+  },
+  {
+    "name": "Muscimol",
+    "display_name": "",
+    "aliases": [],
+    "category": "",
+    "display_class": "medical_rx",
+    "tags": [
+      "class:Isoxazole"
+    ],
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
+    "has_protocol_dosing": false,
+    "half_life_minutes": null,
+    "mechanism_summary": "",
+    "effects": [],
+    "references": [],
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
+      "half_life_minutes",
+      "mechanism_of_action",
+      "references"
     ]
   },
   {
@@ -66056,8 +66180,9 @@
     "display_name": "",
     "aliases": [
       "Ethyl-Hexedrone",
-      "Hex-en",
+      "Hex-En",
       "Hexen",
+      "N-Ethylnorhexedrone",
       "NEH",
       "n-ethyl-hexedrone"
     ],
@@ -66065,6 +66190,7 @@
     "display_class": "recreational",
     "tags": [
       "cathinone",
+      "class:Synthetic cathinone",
       "habit-forming",
       "research-chemical",
       "tentative"
@@ -67255,7 +67381,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Nefazodone",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-1024"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=51ff7db5-aaf9-4c3c-86e6-958ebf16b60f"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -67791,7 +67917,7 @@
     "references": [
       "FDA label for Procardia XL (nifedipine), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 2 h",
       "DailyMed: Nifedipine (nifedipine) label",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-0819"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1ab8945b-bea5-9827-e063-6294a90af334"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -68400,7 +68526,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0338-1047"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=457a026c-ebce-4701-9deb-2d7652759a99"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -69749,7 +69875,7 @@
       "Wikipedia: Olanzapine (revision 1380176204)",
       "Zyprexa (olanzapine) label",
       "https://en.wikipedia.org/wiki/Olanzapine",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0002-4112"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b418946a-1ab4-4d89-a012-d94fc361a3c4"
     ],
     "data_gaps": []
   },
@@ -70131,7 +70257,7 @@
     "mechanism_summary": "Serotonin 5-HT3 Receptor Antagonist (Antiemetic)",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0069-1441",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c74336c-11ec-420a-80e1-d8e4a8f1c46d",
       "Wikipedia: Ondansetron, §Pharmacodynamics (revision 1378896685)"
     ],
     "data_gaps": []
@@ -71583,7 +71709,7 @@
     "mechanism_summary": "The EGFR is a transmembrane glycoprotein that is a member of a subfamily of type I receptor tyrosine kinases, including EGFR, HER2, HER3, and HER4. EGFR is constitutively expressed in normal epithelial tissues, including the skin and hair follicle. EGFR is overexpressed in certain human cancers, including colon and rectum cancers. Interaction of EGFR with its normal ligands (e.g., EGF, transforming growth factor-alpha) leads to phosphorylation and activation of a series of intracellular proteins, which in turn regulate transcription of genes involved with cellular growth and survival, motility, and proliferation. KRAS (Kirsten rat sarcoma 2 viral oncogene homologue) and NRAS (Neuroblastoma RAS viral oncogene homologue) are highly related members of the RAS oncogene family.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=55513-954"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e0fa4bca-f245-4d92-ae29-b0c630a315c2"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -71640,7 +71766,7 @@
     "effects": [],
     "references": [
       "FDA label for Pantoprazole Sodium for Injection (pantoprazole), Clinical Pharmacology/Pharmacokinetics: terminal t½ ≈ 1 hour",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0904-6235"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03dea010-4bae-43ab-893e-9bbddb58062d"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -71870,7 +71996,6 @@
     "effects": [],
     "references": [
       "FDA label for Paricalcitol capsules, Clinical Pharmacology 12.3: t½ = 4–6 hours (healthy adults)",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0143-9596",
       "Paricalcitol label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -72940,7 +73065,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Perampanel",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=62856-272"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=71cf3309-e182-473c-8b0b-280cabd0e122"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -73996,7 +74121,6 @@
     "mechanism_summary": "Produces a short-duration alpha-adrenergic block, relaxing vascular smooth muscle.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0362-0101",
       "Oraverse (phentolamine mesylate) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -74092,6 +74216,7 @@
     "aliases": [
       "4-Phenylpiracetam",
       "Carphedon",
+      "Fenotropil",
       "Fonturacetam",
       "Phenotropil",
       "苯基吡拉西坦",
@@ -76383,14 +76508,12 @@
       "prescription-only",
       "renally-cleared"
     ],
-    "default_route": "insufflation",
+    "default_route": "oral",
     "all_routes": [
-      "insufflation",
       "oral",
       "rectal"
     ],
     "routes_with_dose": [
-      "insufflation",
       "oral",
       "rectal"
     ],
@@ -76423,7 +76546,6 @@
     "references": [
       "https://en.wikipedia.org/wiki/Pregabalin",
       "Clinical pharmacokinetics of pregabalin in healthy volunteers",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0071-1012",
       "DailyMed: LYRICA (pregabalin) label"
     ],
     "data_gaps": []
@@ -77189,7 +77311,7 @@
     "references": [
       "https://en.wikipedia.org/wiki/Propranolol",
       "Clinical pharmacokinetics of propranolol",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=52584-872",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=360de855-b8be-409f-9ca6-d0a0368af174",
       "Wikipedia: Propranolol, §Pharmacodynamics (revision 1382647166)"
     ],
     "data_gaps": []
@@ -77560,8 +77682,10 @@
       "Nasal Decongestant",
       "Nasal Decongestant Maximum Strength",
       "Non-Drowsy Sudafed Decongestant",
+      "Pseudo-ephedrine",
       "Pseudoefedrina Farmalider",
       "Pseudoephedrine Espefa",
+      "Pseudophedrine",
       "RESPIDINA",
       "SUDOGEST",
       "Sinus and Nasal Decongestant",
@@ -77843,6 +77967,7 @@
       "Mushrooms",
       "Psilocybe",
       "Psilocybe cubensis",
+      "Psilocybin-containing mushrooms",
       "Psychedelic Mushrooms",
       "Shrooms",
       "Teonanacatl",
@@ -78563,13 +78688,14 @@
       "rectal"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "Dopamine–Norepinephrine Reuptake Inhibitor (Pyrovalerone Cathinone)",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "references"
     ]
@@ -78837,7 +78963,6 @@
     "mechanism_summary": "Depresses the rapid inward sodium current in cardiac muscle and Purkinje fibers, slowing conduction and reducing automaticity.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=53489-141",
       "Quinidine label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -78874,7 +78999,7 @@
     "effects": [],
     "references": [
       "FDA label for Quinine Sulfate (quinine sulfate), Clinical Pharmacology/Pharmacokinetics: t1/2 ≈ 9.7-12.5 h in healthy subjects",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=13310-153"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f66fba7-4026-4504-918d-4c88f2835cc0"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -79254,7 +79379,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Ranitidine",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=21130-404",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=80069a62-6022-4070-b466-8d7bbe49dc6f",
       "Wikipedia: Ranitidine, §Mechanism of action (revision 1375228960)"
     ],
     "data_gaps": []
@@ -79382,7 +79507,6 @@
     "effects": [],
     "references": [
       "FDA label for Elitek (rasburicase), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 15.7-22.5 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0024-5150",
       "Elitek (rasburicase) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -79621,7 +79745,7 @@
     "mechanism_summary": "Mu-opioid receptor agonist rapidly hydrolyzed by nonspecific blood and tissue esterases.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=67457-198",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4dbcb8f9-1987-4b66-bd2f-d251fda0be10",
       "Could remifentanil reduce duration of mechanical ventilation in comparison with other opioids for mechanically ventilated patients? A systematic review and meta-analysis."
     ],
     "data_gaps": []
@@ -82474,6 +82598,7 @@
       "L-Deprenyl",
       "PLURIMEN",
       "Selecom",
+      "Selegeline",
       "Selegos",
       "Selex",
       "Selgres",
@@ -84629,7 +84754,6 @@
     "effects": [],
     "references": [
       "FDA label for sugammadex sodium injection (sugammadex; Bridion generic), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 2 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0006-5423",
       "Bridion (sugammadex) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -84866,7 +84990,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0179-0174"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3254432e-87a4-4af0-afd1-d9e6f1b0efd4"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -86071,7 +86195,7 @@
     "mechanism_summary": "Binds the benzodiazepine site of GABA-A receptors, increasing the effect of GABA.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0406-9914"
+      "Restoril (temazepam) label"
     ],
     "data_gaps": []
   },
@@ -86170,7 +86294,7 @@
     "effects": [],
     "references": [
       "Bictegravir/Emtricitabine/Tenofovir Alafenamide: A Review in HIV-1 Infection",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=50090-0754"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=33fd6418-fbdc-42ca-a50d-ce2a476a5418"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -86287,7 +86411,7 @@
     "mechanism_summary": "Blocks alpha-1 adrenergic receptors, relaxing vascular and bladder-neck smooth muscle.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=51079-936",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a16abe41-98e7-4e60-8c1b-911c6a29f0a2",
       "Wikipedia: Terazosin, §Side effects and mechanisms (revision 1377720145)"
     ],
     "data_gaps": [
@@ -87409,13 +87533,14 @@
       "intravenous"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "GABA-A Positive Allosteric Modulator (Barbiturate)",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "references"
     ]
@@ -87798,8 +87923,10 @@
       "Tatinol",
       "Tialera",
       "Tianeptin",
+      "Tianeptina",
       "Tianeptine sodium",
       "Tianeptine sulfate",
+      "Tianeptinum",
       "Tianesal",
       "Tianesan",
       "Tianeurax",
@@ -87821,6 +87948,7 @@
       "MOR-full-agonist",
       "OPRM1-substrate",
       "antidepressant",
+      "class:Dibenzothiazepine derivative",
       "class:antidepressants",
       "dibenzothiazepine",
       "habit-forming",
@@ -88889,7 +89017,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-4085"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5f65e5b-c851-45da-a0e8-215d9a4e6ad3"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -89053,7 +89181,7 @@
     "effects": [],
     "references": [
       "FDA label for Tasmar (tolcapone), Clinical Pharmacology, Pharmacokinetics of Tolcapone: t½ = 2–3 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=49884-254"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d94891be-2fef-4e39-8e35-ab7afe93e78e"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -89336,7 +89464,7 @@
     "effects": [],
     "references": [
       "FDA label for Topotecan Injection, Clinical Pharmacology 12.3: terminal t½ 2 to 3 hours",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0007-4205",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b23b46f5-c276-47f5-8bbd-940680b3f579",
       "Wikipedia: Topotecan, §Mechanism of action (revision 1359306552)"
     ],
     "data_gaps": [
@@ -89799,7 +89927,7 @@
     "mechanism_summary": "Selective FP prostanoid receptor agonist believed to raise uveoscleral outflow.",
     "effects": [],
     "references": [
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0065-0260"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5cffb0-74e0-44e4-8e18-f5d56e9db450"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -89996,7 +90124,7 @@
     "effects": [],
     "references": [
       "Clinical pharmacology of oral all-trans retinoic acid in patients with acute promyelocytic leukemia.",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0187-5150"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b22d5a07-623a-4645-b87d-a151b86da8d5"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -90158,6 +90286,7 @@
       "CYP3A4-substrate",
       "GABAA-PAM",
       "benzodiazepine",
+      "class:Triazolobenzodiazepine",
       "habit-forming",
       "high-amnesia",
       "short-half-life",
@@ -90284,7 +90413,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Trifluoperazine",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0378-2401"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c2575a86-19e5-44df-8603-ff066bb9c9c5"
     ],
     "data_gaps": [
       "dose_ranges_by_route"
@@ -90381,7 +90510,6 @@
     "effects": [],
     "references": [
       "FDA label for Trimethobenzamide Hydrochloride (trimethobenzamide hydrochloride), Clinical Pharmacology 12.3 Pharmacokinetics/Elimination - t½ = 7 to 9 h",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=21695-853",
       "Tigan (trimethobenzamide hydrochloride) label, §12.1 Mechanism of Action"
     ],
     "data_gaps": [
@@ -92254,7 +92382,9 @@
     "aliases": [
       "Catatrol",
       "Emovit",
+      "ICI 58,834",
       "Qelbree",
+      "SPN-812",
       "Vicilan",
       "Vivalan",
       "Vivarint"
@@ -92265,6 +92395,7 @@
       "5-HT2C-partial-agonist",
       "CYP1A2-inhibitor-strong",
       "NRI",
+      "class:Substituted morpholine",
       "tentative"
     ],
     "default_route": "oral",
@@ -93750,6 +93881,7 @@
     "display_name": "",
     "aliases": [
       "Andante",
+      "CL-284846",
       "Morfeo",
       "Sonata",
       "Starnoc",
@@ -93775,6 +93907,7 @@
       "aldehyde-oxidase-substrate",
       "alpha1-highly-selective",
       "benzodiazepine receptor agonist",
+      "class:Pyrazolopyrimidine",
       "habit-forming",
       "hypnotic",
       "prescription-only",
@@ -93797,7 +93930,7 @@
     "references": [
       "DailyMed: Sonata (zaleplon) label",
       "https://en.wikipedia.org/wiki/Zaleplon",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0054-0084",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cadd9d75-2139-4fab-94ce-2992e6a55780",
       "Wikipedia: Zaleplon, §Mechanism of action (revision 1347114340)"
     ],
     "data_gaps": []
@@ -94428,7 +94561,7 @@
     ],
     "references": [
       "Clinical Pharmacokinetics and Pharmacodynamics of Zolpidem",
-      "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=49884-898",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=44b34e58-114b-4774-9fab-4b188dfe0228",
       "Ambien CR FDA label, section 12.3; DailyMed"
     ],
     "data_gaps": []

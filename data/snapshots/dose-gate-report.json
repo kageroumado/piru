@@ -680,16 +680,9 @@
   },
   {
     "rule": "foreign script · characters no source text uses",
-    "substance": "Tapentadol",
+    "substance": "Dipentylone",
     "source": "drug.community",
-    "route": "oral",
-    "detail": "drug_community_timelines.duration_text_json: 2 JSON value(s) nulled; “…2 h\",\"onset\":\"IR: 20Ѡ min; ER: 26 h to n…” (U+0412 CYRILLIC CAPITAL LETTER VE, U+0460 CYRILLIC CAPITAL LETTER OMEGA)"
-  },
-  {
-    "rule": "foreign script · characters no source text uses",
-    "substance": "Tapentadol",
-    "source": "drug.community",
-    "route": "oral",
-    "detail": "drug_community_timelines.duration_text_json: 2 JSON value(s) nulled; “…2 h\",\"onset\":\"IR: 20Ѡ min; ER: 26 h to n…” (U+0412 CYRILLIC CAPITAL LETTER VE, U+0460 CYRILLIC CAPITAL LETTER OMEGA)"
+    "route": "—",
+    "detail": "drug_community_dose_references.model_json: 6 JSON value(s) nulled; “…nverified\",\"text\":\"5ጕ mg\"},{\"amount\":{\"b…” (U+1312 ETHIOPIC SYLLABLE GWI, U+1315 ETHIOPIC SYLLABLE GWE, U+1325 ETHIOPIC SYLLABLE THE, U+1340 ETHIOPIC SYLLABLE TZA, U+1350 ETHIOPIC SYLLABLE PA, U+1380 ETHIOPIC SYLLABLE SEBATBEIT MWA)"
   }
 ]

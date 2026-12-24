@@ -17,6 +17,7 @@ final class SubstanceDetailModel {
     var provenance: SubstanceStore.SubstanceProvenance?
 
     var wikiTimings: [WikiTimingRecord] = []
+    var wikiDoseReferences: [WikiDoseReferenceRecord] = []
 
     /// Measured receptor binding rows: they feed both the "Receptor Literature"
     /// list and the unified Pharmacology card's class hero.
@@ -136,6 +137,7 @@ final class SubstanceDetailModel {
         // every tier so users can see where each fact came from.
         provenance = store.provenance(forSubstanceName: substanceName)
         wikiTimings = store.wikiTimings(forSubstanceName: substanceName)
+        wikiDoseReferences = store.wikiDoseReferences(forSubstanceName: substanceName)
 
         moleculeStructure = store.moleculeStructure(forSubstanceName: substanceName)
 
