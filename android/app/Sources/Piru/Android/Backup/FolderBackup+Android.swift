@@ -96,9 +96,10 @@ final class FolderBackupManager {
     ///
     /// The main actor saves pending edits and reads custom substances and settings; the model
     /// graph is gathered on a background context, and encoding, hashing, key derivation and
-    /// the provider's IO run off the main actor.
+    /// the provider's IO run off the main actor. With several profiles the main actor gathers
+    /// every journal.
     func run(context: ModelContext, force: Bool = false) async {
-        guard let folder, let passphrase else { return }
+        guard let folder, let passphrase, Self.showsOwnJournal(context) else { return }
         if case .running = status { return }
         if !force, let last = lastBackupDate, Date().timeIntervalSince(last) < Self.minInterval { return }
 
@@ -113,7 +114,7 @@ final class FolderBackupManager {
         let container = context.container
         do {
             let outcome = try await revisionGate.run {
-                try await DataExportImport.captureBackup(container: container)
+                try await Self.capture(container: container)
             } write: { snapshot in
                 try await Self.write(snapshot, passphrase: passphrase, tree: folder.uri)
                 // Turned off or moved to another folder while this one was being written.
@@ -134,6 +135,21 @@ final class FolderBackupManager {
             Logger.backupManager.error("Folder backup failed: \(error.localizedDescription, privacy: .public)")
             status = .failed(error.localizedDescription)
         }
+    }
+
+    /// The journal on screen is the user's own. A backup made while the decoy, a linked profile's
+    /// journal or the launch's temporary store shows would replace theirs with it.
+    private static func showsOwnJournal(_ context: ModelContext) -> Bool {
+        PrivacySettings.lens() == .real && ProfileScope.linkedProfile == nil && !context.container.isLaunchFallback
+    }
+
+    /// Every profile's journal, whichever one is open.
+    private static func capture(container: ModelContainer) async throws -> BackupSnapshot {
+        let directory = ProfileDirectory.shared
+        guard directory.hasMultipleProfiles || directory.owner.avatar.photo != nil else {
+            return try await DataExportImport.captureBackup(container: container)
+        }
+        return try BackupSnapshot(file: DataExportImport.makeBackupFile(context: container.mainContext, directory: directory))
     }
 
     private nonisolated static func write(_ snapshot: BackupSnapshot, passphrase: String, tree: String) async throws {

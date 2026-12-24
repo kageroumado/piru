@@ -84,6 +84,10 @@ enum AllDataDeletion {
         await LiveActivityManager.shared.deleteJournalActivities()
         await BackupManager.shared.disableAndRemoveBackup()
         let directory = ProfileDirectory.shared
+        #if os(Android)
+            // The backup in the folder stays: the next one would replace it with an empty journal.
+            if directory.lens == .real { FolderBackupManager.shared.disable() }
+        #endif
         if directory.lens == .real, directory.activeProfile.isOwner {
             // The shares end with the journal; a time left behind would end a later one.
             ShareLimitStore.shared.clear()
