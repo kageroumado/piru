@@ -22,7 +22,8 @@ How it stays fast:
   module, and the app is one module, so any edit misses for all of it.
 
 Everything it writes goes under ~/Library/Caches/piru-xc. To keep build output on another disk,
-run `git config piru.buildRoot <folder>` once per clone, or set PIRU_BUILD_ROOT.
+run `git config piru.buildRoot <folder>` once per clone, or set PIRU_BUILD_ROOT. The source
+mirror and the apps it launches stay in the caches folder either way.
 
 The Mac app here has its own bundle identifier and always runs in the App Sandbox. The app
 clears files in its Documents and Library folders, and without a sandbox those are the
@@ -52,14 +53,16 @@ from local_paths import REPO, build_root
 CACHES = Path.home() / "Library/Caches/piru-xc"
 BUILD_ROOT = build_root()
 ROOT = BUILD_ROOT / "xc" if BUILD_ROOT else CACHES
-# Never under the build root, which may be an external disk: tests read their sources, and macOS
-# asks a person before a sandboxed app may read a removable volume, which hangs an unattended run.
+# Never under the build root, which may be an external disk: a test host may read every path, and
+# macOS asks a person before such an app reads a removable volume, its own folder and the sources
+# its tests open included. An ad hoc signature differs on every build, so no answer is remembered.
 MIRROR = CACHES / "src"
+STAGED = CACHES / "products"
+HOSTS = CACHES / "hosts"
 DERIVED_DATA = ROOT / "DerivedData"
 PACKAGES = ROOT / "SourcePackages"
 LOGS = ROOT / "logs"
 LOCK = ROOT / "lock"
-HOSTS = ROOT / "hosts"
 DURATIONS = ROOT / "durations.json"
 
 # What the project compiles, bundles, or reads from a test.
@@ -299,8 +302,18 @@ def build(where: str, ios: bool, action: str) -> None:
 # MARK: Launching
 
 
-def mac_app() -> Path:
-    return DERIVED_DATA / "Build/Products/Debug/Piru.app"
+def mac_products() -> Path:
+    """The folder of built Mac products an app is launched from.
+
+    The build's own folder when that is on the caches folder's disk, else a copy of it there,
+    brought up to date in place.
+    """
+    built = DERIVED_DATA / "Build/Products/Debug"
+    if built.stat().st_dev == CACHES.stat().st_dev:
+        return built
+    STAGED.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["rsync", "-a", "--delete", f"{built}/", STAGED], check=True)
+    return STAGED
 
 
 def verify_sandboxed(app: Path, identifier: str) -> None:
@@ -340,8 +353,8 @@ def renamed(value, old: str, new: str):
     return new if value == old else value
 
 
-def mac_host(index: int) -> Path:
-    """Clone the built app copy-on-write and return the clone's .xctestrun.
+def mac_host(index: int, products: Path) -> Path:
+    """Clone the built products copy-on-write and return the clone's .xctestrun.
 
     A clone shares no container or preferences with the others, opens no window and takes no
     focus.
@@ -350,7 +363,7 @@ def mac_host(index: int) -> Path:
     host = HOSTS / str(index)
     shutil.rmtree(host, ignore_errors=True)
     host.mkdir(parents=True)
-    subprocess.run(["cp", "-cR", mac_app().parent, host / "Debug"], check=True)
+    subprocess.run(["cp", "-cR", products, host / "Debug"], check=True)
 
     identifier = f"{BUNDLE_ID}.host{index}"
     app = host / "Debug/Piru.app"
@@ -511,11 +524,12 @@ def run_tests(where: str, ios: bool, only: list[str]) -> int:
     else:
         selections = [[f"-only-testing:PiruTests/{name}" for name in only]]
 
+    products = None if ios else mac_products()
     with tempfile.TemporaryDirectory(prefix="piru-xc-") as scratch:
         processes: list[TestProcess] = []
         try:
             for index, selection in enumerate(selections):
-                xctestrun = newest_xctestrun(ios) if ios else mac_host(index)
+                xctestrun = newest_xctestrun(ios) if ios else mac_host(index, products)
                 name = "ios" if ios else f"mac-{index}"
                 processes.append(TestProcess(name, xctestrun, where, selection, Path(scratch)))
             while [process for process in processes if process.is_running()]:
@@ -556,8 +570,9 @@ def main() -> int:
         if options.command == "test":
             return run_tests(where, ios, options.only)
         if options.command == "run":
-            verify_sandboxed(mac_app(), BUNDLE_ID)
-            subprocess.run(["open", "-n", mac_app(), "--args", *options.arguments], check=True)
+            app = mac_products() / "Piru.app"
+            verify_sandboxed(app, BUNDLE_ID)
+            subprocess.run(["open", "-n", app, "--args", *options.arguments], check=True)
     return 0
 
 
