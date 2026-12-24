@@ -4025,14 +4025,17 @@ class TestSignatureGates(unittest.TestCase):
         for pair in (
             ("opioid", "benzodiazepine"),
             ("opioid", "alcohol"),
-            ("benzodiazepine", "alcohol"),
             ("barbiturate", "opioid"),
             ("barbiturate", "benzodiazepine"),
+            ("barbiturate", "alcohol"),
             ("ghb", "alcohol"),
             ("alpha2Agonist", "opioid"),
         ):
             key = tuple(sorted(pair))
             self.assertEqual("dangerous", severities.get(key), f"{'|'.join(key)} is not dangerous")
+        # Alcohol + benzodiazepine is base `unsafe` (GABA-A PAM ceiling; Koski 2002);
+        # the app escalates it to `dangerous` when concurrent doses are heavy or stacked.
+        self.assertEqual("unsafe", severities.get(("alcohol", "benzodiazepine")))
 
     def test_every_rule_note_says_something(self):
         """A severity word with no explanation is what the glance card was fixed to

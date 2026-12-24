@@ -24,21 +24,63 @@ struct TrayInteractionCheckTests {
     }
 
     @Test
-    func `a staged benzo against active alcohol names the alcohol dose`() throws {
-        let alcohol = entry("Alcohol", amount: 20, hoursAgo: 1)
-        let warnings = TrayInteractionCheck.warnings(staged: ["Alprazolam"], history: [alcohol], at: .now)
+    func `a staged benzo against heavy active alcohol escalates and names the alcohol dose`() throws {
+        let alcohol = entry("Alcohol", amount: 40, hoursAgo: 0.5)
+        let warnings = TrayInteractionCheck.warnings(
+            stagedDoses: [InteractionChecker.ProspectiveDose(substanceName: "Alprazolam", amount: 1, unit: "mg", route: .oral)],
+            history: [alcohol],
+            at: .now,
+        )
 
         #expect(warnings.count == 1)
         let warning = try #require(warnings.first)
         #expect(warning.severity == .dangerous)
         let counterpart = try #require(warning.counterpart)
         #expect(counterpart.entryID == alcohol.id)
-        #expect(counterpart.amount == 20)
+        #expect(counterpart.amount == 40)
         #expect(counterpart.unit == alcohol.unit)
         #expect(counterpart.timestamp == alcohol.timestamp)
-        #expect(counterpart.trayLine.contains("20"))
+        #expect(counterpart.trayLine.contains("40"))
         #expect(counterpart.trayLine.contains(counterpart.title))
-        #expect(counterpart.trayLine.contains("1h"))
+        #expect(counterpart.trayLine.contains("30m"))
+    }
+
+    @Test
+    func `one beer against a therapeutic lorazepam dose stays out of the red tray banner`() {
+        let lorazepam = entry("Lorazepam", amount: 1, hoursAgo: 3.5)
+        let beer = InteractionChecker.ProspectiveDose(substanceName: "Alcohol", amount: 13, unit: "g", route: .oral)
+        let tray = TrayInteractionCheck.warnings(stagedDoses: [beer], history: [lorazepam], at: .now)
+        #expect(tray.isEmpty, "13 g alcohol + 1 mg lorazepam 3.5h ago should not fire a red dangerous alert")
+
+        // The underlying engine still reports the base unsafe sedation/blackout rule.
+        let engine = InteractionChecker.checkBatch(doses: [beer], against: [lorazepam], policy: .warn, at: .now)
+        #expect(engine.first?.severity == .unsafe)
+    }
+
+    @Test
+    func `stacked drinks escalate alcohol + benzodiazepine to dangerous in the tray`() throws {
+        let drinks = [
+            entry("Alcohol", amount: 13, hoursAgo: 1.5),
+            entry("Alcohol", amount: 13, hoursAgo: 1.0),
+            entry("Alcohol", amount: 13, hoursAgo: 0.5),
+        ]
+        let benzo = InteractionChecker.ProspectiveDose(substanceName: "Lorazepam", amount: 1, unit: "mg", route: .oral)
+        let warnings = TrayInteractionCheck.warnings(stagedDoses: [benzo], history: drinks, at: .now)
+        let warning = try #require(warnings.first)
+        #expect(warning.severity == .dangerous)
+    }
+
+    @Test
+    func `staged alcohol + benzodiazepine stays amber at light doses and escalates at heavy doses`() throws {
+        let lightBeer = InteractionChecker.ProspectiveDose(substanceName: "Alcohol", amount: 13, unit: "g", route: .oral)
+        let heavyAlcohol = InteractionChecker.ProspectiveDose(substanceName: "Alcohol", amount: 45, unit: "g", route: .oral)
+        let lorazepam = InteractionChecker.ProspectiveDose(substanceName: "Lorazepam", amount: 1, unit: "mg", route: .oral)
+
+        let light = try #require(TrayInteractionCheck.warnings(stagedDoses: [lightBeer, lorazepam], history: [], at: .now).first)
+        #expect(light.severity == .unsafe)
+
+        let heavy = try #require(TrayInteractionCheck.warnings(stagedDoses: [heavyAlcohol, lorazepam], history: [], at: .now).first)
+        #expect(heavy.severity == .dangerous)
     }
 
     @Test
@@ -66,8 +108,8 @@ struct TrayInteractionCheckTests {
 
     @Test
     func `a trivially small active dose is still suppressed`() {
-        let alcohol = entry("Alcohol", amount: 0.001, hoursAgo: 0.5)
-        let warnings = TrayInteractionCheck.warnings(staged: ["Alprazolam"], history: [alcohol], at: .now)
+        let morphine = entry("Morphine", amount: 0.001, hoursAgo: 0.5)
+        let warnings = TrayInteractionCheck.warnings(staged: ["Alprazolam"], history: [morphine], at: .now)
         #expect(warnings.isEmpty, "The checker's dose gate decides; the tray must not bypass it")
     }
 
@@ -75,7 +117,7 @@ struct TrayInteractionCheckTests {
     func `a dose filed 10 h ago is checked against what was active then`() throws {
         // Alcohol drunk 11 h ago is long gone now, and was an hour in at the
         // time the benzo is being filed for.
-        let alcohol = entry("Alcohol", amount: 20, hoursAgo: 11)
+        let alcohol = entry("Alcohol", amount: 40, hoursAgo: 11)
         let tenHoursAgo = Date.now.addingTimeInterval(-10 * 3_600)
 
         let now = TrayInteractionCheck.warnings(staged: ["Alprazolam"], history: [alcohol], at: .now)

@@ -187,10 +187,23 @@ struct TrayWarningBanner: View {
         }
     }
 
+    private var stagedInputs: [InteractionChecker.ProspectiveDose] {
+        model.staged.map {
+            InteractionChecker.ProspectiveDose(
+                substanceName: $0.substanceName,
+                amount: $0.isUnknownAmount ? nil : $0.totalAmount,
+                unit: $0.unit,
+                route: $0.route,
+            )
+        }
+    }
+
     var body: some View {
         banner
-            .onChange(of: model.staged.map(\.substanceName)) {
+            .onChange(of: stagedInputs) {
                 recheckInteractions()
+            }
+            .onChange(of: model.staged.map(\.substanceName)) {
                 recheckSleep()
             }
             .onChange(of: model.time) {
@@ -283,7 +296,7 @@ struct TrayWarningBanner: View {
     /// profile's.
     private func recheckInteractions() {
         interactions = TrayInteractionCheck.warnings(
-            staged: model.staged.map(\.substanceName),
+            stagedDoses: stagedInputs,
             history: model.recipientID.map { DoseRecipient.recentDoses(of: $0) } ?? content.recentEntries,
             at: model.time.resolved,
         )

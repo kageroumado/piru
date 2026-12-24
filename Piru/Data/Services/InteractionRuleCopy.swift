@@ -25,6 +25,11 @@ enum InteractionRuleCopy {
         [classA.rawValue, classB.rawValue].sorted().joined(separator: "|")
     }
 
+    /// Escalated copy when a dose-sensitive depressant pair (alcohol +
+    /// benzodiazepine) crosses into heavy or stacked concurrent dosing.
+    static let heavyBenzoAlcoholNote: LocalizedStringResource =
+        "Heavy sedation and respiratory depression risk. High doses of alcohol and benzodiazepines can suppress breathing and airway reflexes."
+
     /// Piru's own sentence for a pair, or `nil` when it has none.
     static func note(_ classA: DrugClass, _ classB: DrugClass) -> LocalizedStringResource? {
         table[key(classA, classB)]
@@ -50,7 +55,7 @@ enum InteractionRuleCopy {
         (.lithium, .psychedelic, "Of 62 reports of this combination, 47% described a seizure and 39% involved medical attention, against none of 34 reports for lamotrigine. Self-reported, so the rate is not a measured one, but no other pairing shows a signal like it."),
         (.ghb, .alcohol, "Respiratory depression and loss of consciousness. Very narrow safety margin."),
         (.ghb, .benzodiazepine, "Severe respiratory depression. Both are GABAergic depressants."),
-        (.benzodiazepine, .alcohol, "Life-threatening respiratory depression. This combination is a leading cause of overdose death."),
+        (.benzodiazepine, .alcohol, "Heavy sedation and blackout risk. High doses can suppress breathing and raise aspiration risk."),
         (.opioid, .gabapentinoid, "Enhanced respiratory depression. Gabapentinoids increase opioid overdose risk."),
         (.opioid, .opioid, "Stacking opioids is unpredictable. Respiratory depression risk compounds."),
         (.opioid, .antihistamine, "Additive CNS and respiratory depression. Antihistamines potentiate opioid sedation."),
@@ -61,11 +66,11 @@ enum InteractionRuleCopy {
         (.snri, .empathogen, "SNRIs usually blunt MDMA. It may feel weaker, and the documented harm is taking more to compensate (overheating, heart strain). Case reports don't show serotonin syndrome from this pair alone; MAOIs are the documented danger."),
         (.tca, .empathogen, "TCAs usually blunt MDMA rather than boosting it, which leads people to take more; the bigger concern is added strain on heart rate and blood pressure."),
         (.dissociative, .alcohol, "Risk of respiratory depression, aspiration, and loss of consciousness."),
-        (.dissociative, .benzodiazepine, "Severe respiratory depression and loss of consciousness."),
+        (.dissociative, .benzodiazepine, "Deep sedation and loss of coordination. Heavy doses raise unresponsiveness and aspiration risk."),
         (.benzodiazepine, .benzodiazepine, "Stacking benzodiazepines dramatically increases sedation and respiratory depression risk."),
         (.ssri, .snri, "Overlapping serotonin reuptake inhibition. Increased serotonin syndrome risk."),
         (.ssri, .tca, "SSRIs inhibit TCA metabolism. Risk of TCA toxicity and serotonin syndrome."),
-        (.gabapentinoid, .alcohol, "Enhanced CNS depression. Risk of respiratory depression and death."),
+        (.gabapentinoid, .alcohol, "Compounded sedation and impaired coordination. High doses can slow breathing, especially alongside opioids."),
         (.serotonergic, .empathogen, "Serotonin syndrome risk. These drugs add serotonin on top of an empathogen's surge. Some (tramadol, meperidine) can also trigger seizures."),
         (.serotonergic, .maoi, "Serotonin syndrome, potentially fatal. MAOIs block the enzyme that clears serotonin."),
         (.serotonergic, .serotonergic, "Serotonin syndrome risk. Two serotonin-raising drugs stacked together."),
