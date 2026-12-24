@@ -558,4 +558,30 @@ struct AdherenceCalculatorTests {
         let day = AdherenceCalculator.adherence(for: today, entries: [], dailyItems: [timed, untimed])
         #expect(day.halves == nil)
     }
+
+    @Test
+    func `A dose logged before a med's start date shows on that day without marking unlogged earlier days missed`() {
+        let item = makeItem(substance: "L-Theanine", startDate: today, reminderTimesMinutes: [8 * 60, 20 * 60])
+        let twoDaysAgo = dayOffset(-2)
+        let entries = [makeEntry(substance: "L-Theanine", timestamp: twoDaysAgo.addingTimeInterval(9 * 3_600))]
+
+        let loggedDay = AdherenceCalculator.adherence(for: twoDaysAgo, entries: entries, dailyItems: [item])
+        #expect(loggedDay.status == .partial)
+        #expect(loggedDay.takenCount == 1)
+        #expect(loggedDay.totalCount == 2)
+
+        let unloggedBetween = AdherenceCalculator.adherence(for: dayOffset(-1), entries: entries, dailyItems: [item])
+        #expect(unloggedBetween.status == .noData)
+        #expect(unloggedBetween.totalCount == 0)
+    }
+
+    @Test
+    func `An extra dose on a weekly med's off-day after start date does not make that day scheduled`() {
+        let weekly = makeItem(substance: "Injection", frequency: .weekly, startDate: today)
+        let tomorrow = dayOffset(1)
+        let entries = [makeEntry(substance: "Injection", timestamp: tomorrow.addingTimeInterval(12 * 3_600))]
+        let result = AdherenceCalculator.adherence(for: tomorrow, entries: entries, dailyItems: [weekly])
+        #expect(result.status == .noData)
+        #expect(result.totalCount == 0)
+    }
 }

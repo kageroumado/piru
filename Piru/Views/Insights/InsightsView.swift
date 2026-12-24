@@ -24,7 +24,7 @@ final class InsightsModel {
     private(set) var active: [ActiveSubstance] = []
     private(set) var monthCells: [DayAdherence?] = []
 
-    private let calendar = Calendar.current
+    private var calendar: Calendar { .current }
 
     /// The change token the published values were computed from. The view's
     /// `.task(id:)` also fires on re-appearance with the id unchanged; the
@@ -37,14 +37,17 @@ final class InsightsModel {
     @ObservationIgnored private var activeComputedAt: Date = .distantPast
     private static let activeStaleAfter: TimeInterval = 60
 
-    func changeToken(substanceColors: [SubstanceColor], dailyItemCount: Int, leavingOut leftOut: Set<SubstanceCategory>) -> Int {
+    func changeToken(
+        substanceColors: [SubstanceColor],
+        dailyItems: [DailyDoseItem],
+        leavingOut leftOut: Set<SubstanceCategory>,
+    ) -> Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(AdherenceModel.refreshToken(dailyItems: dailyItems))
         for color in substanceColors {
             hasher.combine(color.substance)
             hasher.combine(color.tint)
         }
-        hasher.combine(dailyItemCount)
         hasher.combine(leftOut)
         return hasher.finalize()
     }
@@ -57,7 +60,7 @@ final class InsightsModel {
         substanceColors: [SubstanceColor],
         leavingOut leftOut: Set<SubstanceCategory>,
     ) async {
-        let token = changeToken(substanceColors: substanceColors, dailyItemCount: dailyItems.count, leavingOut: leftOut)
+        let token = changeToken(substanceColors: substanceColors, dailyItems: dailyItems, leavingOut: leftOut)
         if computedToken == token {
             // The In Your Body card decays with the clock even when nothing was
             // logged, so it alone is refreshed once it has gone stale.
@@ -97,7 +100,7 @@ final class InsightsModel {
         scheduleOpens: [ObjectIdentifier: Date],
     ) -> [DayAdherence?] {
         guard !dailyItems.isEmpty,
-              let start = cal.date(from: cal.dateComponents([.year, .month], from: .now)),
+              let start = cal.date(from: cal.dateComponents([.year, .month], from: cal.journalDay(for: .now))),
               let range = cal.range(of: .day, in: .month, for: start) else { return [] }
 
         let firstWeekday = cal.component(.weekday, from: start) - cal.firstWeekday
@@ -234,7 +237,7 @@ struct InsightsView: View {
         }
         .skinBackdrop()
         .appNavigationBar("Insights")
-        .task(id: model.changeToken(substanceColors: substanceColors, dailyItemCount: dailyItems.count, leavingOut: leftOutOfUsage)) {
+        .task(id: model.changeToken(substanceColors: substanceColors, dailyItems: dailyItems, leavingOut: leftOutOfUsage)) {
             await model.recompute(
                 entries: allEntries,
                 dailyItems: dailyItems,
@@ -339,15 +342,18 @@ struct InsightsView: View {
     }
 
     private var miniCalendar: some View {
-        VStack(spacing: 5) {
+        let cal = Calendar.current
+        let today = cal.journalDay(for: .now)
+        return VStack(spacing: 5) {
             LazyVGrid(columns: calendarColumns, spacing: 3) {
                 ForEach(Array(model.monthCells.enumerated()), id: \.offset) { _, cell in
                     if let cell {
+                        let cellDay = cal.startOfDay(for: cell.date)
                         RoundedRectangle(cornerRadius: Theme.CornerRadius.tiny)
-                            .fill(adherenceDotColor(cell))
+                            .fill(adherenceDotColor(cell, day: cellDay, today: today))
                             .frame(height: 15)
                             .overlay {
-                                if Calendar.current.isDateInToday(cell.date) {
+                                if cellDay == today {
                                     RoundedRectangle(cornerRadius: Theme.CornerRadius.tiny)
                                         .stroke(Theme.accent, lineWidth: 1.5)
                                 }
@@ -366,8 +372,8 @@ struct InsightsView: View {
     /// lighter step of it, a missed day filled in the dose scale's heavy red
     /// held back to `strong`. Every past day is a filled cell; an outline
     /// marks only today.
-    private func adherenceDotColor(_ day: DayAdherence) -> Color {
-        if day.date > .now { return Color.platformTertiarySystemFill }
+    private func adherenceDotColor(_ day: DayAdherence, day cellDay: Date, today: Date) -> Color {
+        if cellDay > today { return Color.platformTertiarySystemFill }
         switch day.status {
         case .complete: return .successAccent.opacity(Theme.Opacity.dimmed)
         case .partial: return .successAccent.opacity(Theme.Opacity.tintActive)
