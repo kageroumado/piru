@@ -78,6 +78,9 @@ class Classification(unittest.TestCase):
         corpus = "struct Foo { let target: Int }"
         self.assertEqual(_mod.classify("bindings", "target", 10, corpus, corpus, ""), "unused")
 
+    def test_manifest_is_plumbing_table(self):
+        self.assertIn("manifest", _mod.PLUMBING_TABLES)
+
 
 class LabelHeaders(unittest.TestCase):
     def test_pharmacology_table_headers_are_enumerated(self):

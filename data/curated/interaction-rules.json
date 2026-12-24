@@ -118,7 +118,7 @@
       "classB": "alcohol",
       "severity": "unsafe",
       "note": "Heavy sedation and blackout risk. High doses can suppress breathing and raise aspiration risk.",
-      "citation": "doi:10.1097/01.ALC.0000021337.78063.67",
+      "citation": "doi:10.1111/j.1530-0277.2002.tb02627.x",
       "why": "Benzodiazepines are GABA-A positive allosteric modulators with a respiratory ceiling; fatal alcohol+benzo poisonings without opioids occur at high BAC (Koski 2002: median fatal BAC 3.5‰ with diazepam vs 3.3‰ alcohol alone; 2.2–2.7‰ with temazepam). Base severity is unsafe (sedation, psychomotor impairment, amnesia); Interactions.swift escalates to dangerous when concurrent doses are heavy or stacked."
     },
     {

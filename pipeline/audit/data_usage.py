@@ -101,6 +101,11 @@ PROPERTY_NAMES = {
 #: silent losses would bury the real ones.
 PLUMBING = {"id", "substance_id", "source_id", "vocab_id", "class_context_id", "psid"}
 
+#: Build-metadata tables whose key/value columns are plumbing, never UI content.
+#: Keeping them out of the grep stops coincidental hits like `pushManifest()` +
+#: `"key"` in an unrelated view from marking `manifest.key` as `shown`.
+PLUMBING_TABLES = {"manifest"}
+
 #: Short camelCase forms that collide with ordinary Swift vocabulary, so a
 #: whole-corpus grep for them proves nothing. These fall back to SQL-proximity
 #: evidence only.
@@ -273,7 +278,7 @@ def audit_db() -> dict:
         attributed = bool(re.search(rf'"{re.escape(table)}"', ledger))
         cols = {}
         for column, n in filled.items():
-            if column in PLUMBING:
+            if table in PLUMBING_TABLES or column in PLUMBING:
                 verdict = "plumbing"
             else:
                 verdict = classify(table, column, n, corpus, views, near, view_files)
