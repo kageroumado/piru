@@ -39,6 +39,10 @@ final class AppNavigator {
     /// A change to a tab's open record waiting for the person to discard an edit.
     private(set) var pendingRecordChange: PendingRecordChange?
 
+    /// Transient journal day to select when Adherence opens from another screen
+    /// (such as My Meds' "Yesterday wasn't logged" notice). Consumed once.
+    var pendingAdherenceDay: Date?
+
     /// Modal stack — top of the stack is what's currently presented. Multiple
     /// entries mean nested modals (e.g. form → color picker), though SwiftUI
     /// renders only ~3 deep gracefully (``maxSheetDepth``).
@@ -124,6 +128,13 @@ final class AppNavigator {
         case .current:
             push(route, in: selectedTab)
         }
+    }
+
+    /// Opens the Adherence screen pre-selected to `day` (e.g. yesterday from
+    /// the My Meds missed-yesterday info line).
+    func openAdherence(on day: Date) {
+        pendingAdherenceDay = day
+        open(.insight(.adherence), home: .insights)
     }
 
     // MARK: - Push

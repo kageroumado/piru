@@ -585,3 +585,194 @@ struct AdherenceCalculatorTests {
         #expect(result.totalCount == 0)
     }
 }
+
+@MainActor
+@Suite("AdherenceModel")
+struct AdherenceModelTests {
+    private var calendar: Calendar { Calendar.current }
+
+    private func date(_ year: Int, _ month: Int, _ day: Int, hour: Int = 12, minute: Int = 0, in cal: Calendar? = nil) -> Date {
+        let c = cal ?? calendar
+        return c.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    @Test
+    func `weekDays honors firstWeekday and spans month boundaries cleanly`() throws {
+        // Dec 1, 2026 is a Tuesday.
+        var monCal = Calendar(identifier: .gregorian)
+        monCal.firstWeekday = 2 // Monday
+        let dec1 = date(2026, 12, 1, in: monCal)
+        let monWeek = AdherenceModel.weekDays(containing: dec1, calendar: monCal)
+        #expect(monWeek.count == 7)
+        #expect(try monCal.dateComponents([.month, .day], from: #require(monWeek.first)) == DateComponents(month: 11, day: 30))
+        #expect(try monCal.dateComponents([.month, .day], from: #require(monWeek.last)) == DateComponents(month: 12, day: 6))
+
+        var sunCal = Calendar(identifier: .gregorian)
+        sunCal.firstWeekday = 1 // Sunday
+        let sunWeek = AdherenceModel.weekDays(containing: dec1, calendar: sunCal)
+        #expect(sunWeek.count == 7)
+        #expect(try sunCal.dateComponents([.month, .day], from: #require(sunWeek.first)) == DateComponents(month: 11, day: 29))
+        #expect(try sunCal.dateComponents([.month, .day], from: #require(sunWeek.last)) == DateComponents(month: 12, day: 5))
+    }
+
+    @Test
+    func `defaultTimestamp stamps now on today, scheduled time or noon on past days, and respects day boundary`() throws {
+        let now = date(2026, 12, 18, hour: 15, minute: 30)
+        let today = calendar.journalDay(for: now, boundaryHour: 4)
+        let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: today))
+
+        #expect(AdherenceModel.defaultTimestamp(for: 8 * 60, on: today, now: now, calendar: calendar, boundaryHour: 4) == now)
+
+        let pastTimed = AdherenceModel.defaultTimestamp(for: 8 * 60, on: yesterday, now: now, calendar: calendar, boundaryHour: 4)
+        #expect(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: pastTimed)
+            == DateComponents(year: 2026, month: 12, day: 17, hour: 8, minute: 0))
+
+        let pastAnytime = AdherenceModel.defaultTimestamp(for: nil, on: yesterday, now: now, calendar: calendar, boundaryHour: 4)
+        #expect(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: pastAnytime)
+            == DateComponents(year: 2026, month: 12, day: 17, hour: 12, minute: 0))
+
+        // 02:00 slot with 4 AM boundary falls after midnight on the next calendar date (same journal day).
+        let pastAfterMidnight = AdherenceModel.defaultTimestamp(for: 2 * 60, on: yesterday, now: now, calendar: calendar, boundaryHour: 4)
+        #expect(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: pastAfterMidnight)
+            == DateComponents(year: 2026, month: 12, day: 18, hour: 2, minute: 0))
+    }
+
+    @Test
+    func `daySnapshot assigns medSlotMinutes first, nearest slot second, and honors skipped occurrences`() {
+        let day = calendar.startOfDay(for: date(2026, 12, 16))
+        let item = DailyDoseItem(
+            substance: "L-Theanine", amount: 200, unit: "mg", route: .oral,
+            startDate: calendar.startOfDay(for: date(2026, 12, 1)),
+            reminderTimesMinutes: [8 * 60, 14 * 60, 21 * 60],
+        )
+        // Logged at 19:00 but explicitly tagged for the 08:00 slot.
+        let morningTagged = DoseEntry(
+            substance: "L-Theanine", amount: 200, unit: "mg", route: .oral,
+            timestamp: date(2026, 12, 16, hour: 19, minute: 0),
+            medSlotMinutes: 8 * 60,
+        )
+        // 14:00 slot was explicitly skipped.
+        let skipped = RoutineOccurrence(
+            substance: "L-Theanine", route: .oral, dueDay: day, slotMinutes: 14 * 60,
+        )
+        skipped.state = .skipped
+        // Untagged dose at 15:00 should skip the skipped 14:00 slot and claim 21:00.
+        let untagged = DoseEntry(
+            substance: "L-Theanine", amount: 200, unit: "mg", route: .oral,
+            timestamp: date(2026, 12, 16, hour: 15, minute: 0),
+        )
+
+        let snap = AdherenceModel.daySnapshot(
+            for: day,
+            dayEntries: [morningTagged, untagged],
+            dailyItems: [item],
+            occurrences: [skipped],
+            calendar: calendar,
+            boundaryHour: 4,
+        )
+
+        #expect(snap.slots.count == 3)
+        #expect(snap.slots[0].slotMinutes == 8 * 60)
+        #expect(snap.slots[0].state == MyMedsCard.SlotState.taken)
+        #expect(snap.slots[0].satisfyingEntryID == morningTagged.id)
+        #expect(snap.slots[1].slotMinutes == 14 * 60)
+        #expect(snap.slots[1].state == MyMedsCard.SlotState.skipped)
+        #expect(snap.slots[2].slotMinutes == 21 * 60)
+        #expect(snap.slots[2].state == MyMedsCard.SlotState.taken)
+        #expect(snap.slots[2].satisfyingEntryID == untagged.id)
+        #expect(snap.takenCount == 2)
+        #expect(snap.totalCount == 3)
+        #expect(!snap.isPreStartOnly)
+    }
+
+    @Test
+    func `daySnapshot exposes pre-start backfill rows without counting unlogged meds as missed`() {
+        let start = calendar.startOfDay(for: date(2026, 12, 10))
+        let beforeStart = calendar.startOfDay(for: date(2026, 12, 8))
+        let medA = DailyDoseItem(
+            substance: "Lamotrigine", amount: 100, unit: "mg", route: .oral,
+            sortOrder: 0, startDate: start, reminderTimesMinutes: [8 * 60],
+        )
+        let medB = DailyDoseItem(
+            substance: "Magnesium", amount: 300, unit: "mg", route: .oral,
+            sortOrder: 1, startDate: start, isQuiet: true,
+        )
+
+        let emptyBefore = AdherenceModel.daySnapshot(
+            for: beforeStart, dayEntries: [], dailyItems: [medA, medB], occurrences: [], calendar: calendar,
+        )
+        #expect(emptyBefore.isPreStartOnly)
+        #expect(emptyBefore.slots.count == 2)
+        #expect(emptyBefore.slots.allSatisfy { !$0.isScheduledOnDay && $0.state == MyMedsCard.SlotState.pending })
+        #expect(emptyBefore.takenCount == 0)
+        #expect(emptyBefore.totalCount == 0)
+
+        let backfilledDose = DoseEntry(
+            substance: "Lamotrigine", amount: 100, unit: "mg", route: .oral,
+            timestamp: date(2026, 12, 8, hour: 8, minute: 0), medSlotMinutes: 8 * 60,
+        )
+        let partialBefore = AdherenceModel.daySnapshot(
+            for: beforeStart, dayEntries: [backfilledDose], dailyItems: [medA, medB], occurrences: [], calendar: calendar,
+        )
+        #expect(partialBefore.isPreStartOnly)
+        #expect(partialBefore.takenCount == 1)
+        #expect(partialBefore.totalCount == 1)
+        #expect(partialBefore.slots.first(where: { $0.med.substance == "Lamotrigine" })?.taken == true)
+        #expect(partialBefore.slots.first(where: { $0.med.substance == "Magnesium" })?.taken == false)
+    }
+
+    @Test
+    func `recompute populates month-straddling week strip days in adherenceByDay`() {
+        let model = AdherenceModel()
+        let start = calendar.startOfDay(for: date(2026, 11, 1))
+        let med = DailyDoseItem(
+            substance: "Caffeine", amount: 90, unit: "mg", route: .oral,
+            startDate: start, reminderTimesMinutes: [8 * 60],
+        )
+        let nov30 = calendar.startOfDay(for: date(2026, 11, 30))
+        let dec1 = calendar.startOfDay(for: date(2026, 12, 1))
+        let entry = DoseEntry(
+            substance: "Caffeine", amount: 90, unit: "mg", route: .oral,
+            timestamp: date(2026, 11, 30, hour: 8, minute: 0),
+        )
+
+        model.recompute(
+            entries: [entry], dailyItems: [med], occurrences: [],
+            displayedMonth: dec1, weekAnchor: dec1, selectedDay: dec1,
+        )
+
+        #expect(model.adherenceByDay[nov30]?.status == .complete)
+        #expect(model.adherenceByDay[dec1]?.status == .missed)
+    }
+
+    @Test
+    func `toggleMonthExpanded and stepPeriod clamp to today and snap collapsed week back to selectedDay`() {
+        let now = date(2026, 12, 18, hour: 12, minute: 0)
+        let today = calendar.journalDay(for: now)
+        let dec10 = calendar.startOfDay(for: date(2026, 12, 10))
+        let model = AdherenceModel(now: now)
+
+        model.selectDay(dec10, now: now)
+        #expect(model.selectedDay == dec10)
+
+        model.toggleMonthExpanded()
+        #expect(model.monthExpanded)
+        model.stepPeriod(by: -1, now: now)
+        #expect(calendar.component(.month, from: model.displayedMonth) == 11)
+
+        // Stepping forward past current month clamps to December 2026.
+        model.stepPeriod(by: 5, now: now)
+        #expect(calendar.component(.month, from: model.displayedMonth) == 12)
+
+        // Collapsing snaps weekAnchor and displayedMonth back onto selectedDay.
+        model.stepPeriod(by: -1, now: now)
+        model.toggleMonthExpanded()
+        #expect(!model.monthExpanded)
+        #expect(model.weekAnchor == dec10)
+        #expect(calendar.component(.month, from: model.displayedMonth) == 12)
+
+        // Stepping forward in week mode never passes today.
+        model.stepPeriod(by: 10, now: now)
+        #expect(model.weekAnchor == today)
+    }
+}

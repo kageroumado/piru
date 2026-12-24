@@ -47,7 +47,8 @@ struct NextDueInfoLine: View {
 }
 
 /// "Yesterday's evening dose of Memantine wasn't logged" — states the gap,
-/// nothing more. Tap opens My Meds; the ✕ hides the notice for that day.
+/// nothing more. Tap opens yesterday in Adherence; the ✕ hides the notice for
+/// that day.
 struct MissedYesterdayInfoLine: View {
     let notice: MissedYesterdayNotice
     let onTap: () -> Void
@@ -61,7 +62,7 @@ struct MissedYesterdayInfoLine: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(Text("Opens your meds"))
+            .accessibilityHint(Text("Opens yesterday in Adherence"))
         } trailing: {
             Button(action: onDismiss) {
                 Image(systemName: "xmark")

@@ -4,53 +4,277 @@ import SwiftUI
 struct AdherenceView: View {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.opensRecordsBesideList) private var opensRecordsBesideList
+
     /// Every dose, newest first, current for the dose log's revision
     /// (``DoseLogEntries``), shared with every other screen that reads it.
     private var allEntries: [DoseEntry] {
         DoseLogEntries.shared.entries(in: modelContext)
     }
+
     @Query(sort: \DailyDoseItem.sortOrder) private var dailyItems: [DailyDoseItem]
+    @Query private var substanceColors: [SubstanceColor]
+    /// Only skipped occurrences affect slot state on past or current days —
+    /// filtering at the store keeps this query tiny regardless of history size.
+    @Query(filter: #Predicate<RoutineOccurrence> { $0.stateRaw == "skipped" })
+    private var skippedOccurrences: [RoutineOccurrence]
 
     @State private var model = AdherenceModel()
-    @State private var displayedMonth: Date = .now
-    @State private var selectedDay: DayAdherence?
+    @State private var slotPendingAction: AdherenceDaySlot?
+    @State private var showInteractionSheet = false
+
+    private var refreshKey: Int {
+        var hasher = Hasher()
+        hasher.combine(AdherenceModel.refreshToken(dailyItems: dailyItems, occurrences: skippedOccurrences))
+        hasher.combine(model.selectedDay)
+        hasher.combine(model.weekAnchor)
+        hasher.combine(model.displayedMonth)
+        return hasher.finalize()
+    }
 
     var body: some View {
-        if dailyItems.isEmpty {
-            AdherenceEmptyState { navigator.push(.myMeds) }
-        } else {
-            ScrollView {
-                VStack(spacing: 20) {
-                    AdherenceTodayCard(today: model.today) {
-                        navigator.present(.quickLog(routine: nil))
-                    }
-                    AdherenceCalendar(
-                        displayedMonth: $displayedMonth,
-                        monthAdherenceByDay: model.monthAdherenceByDay,
-                        selectedDay: $selectedDay,
-                        calendar: model.calendar,
-                    )
-                    AdherenceMonthCard(taken: model.monthDosesTaken, due: model.monthDosesDue)
-                    AdherenceRemindersLink()
+        Group {
+            if dailyItems.isEmpty {
+                AdherenceEmptyState { navigator.push(.myMeds) }
+            } else {
+                adherenceContent
+            }
+        }
+        .toolbar {
+            if !dailyItems.isEmpty {
+                ToolbarItem(placement: .platformTopBarTrailing) {
+                    AdherenceSplitToolbarButton()
                 }
-                .padding()
             }
-            .skinBackdrop()
-            .task(id: AdherenceModel.refreshToken(dailyItems: dailyItems)) {
-                model.recompute(entries: allEntries, dailyItems: dailyItems, month: displayedMonth)
+        }
+        .onAppear { applyPendingDayIfNeeded() }
+        .onChange(of: navigator.pendingAdherenceDay) { applyPendingDayIfNeeded() }
+    }
+
+    private var adherenceContent: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                AdherenceDatePickerCard(model: model)
+                if let snapshot = model.selectedDaySnapshot {
+                    AdherenceDayChecklistCard(
+                        snapshot: snapshot,
+                        calendar: model.calendar,
+                        supplementsExpanded: $model.supplementsExpanded,
+                        onLogSlot: { slot, timestamp in
+                            attemptLog(slots: [slot], on: snapshot.day, at: timestamp)
+                        },
+                        onTapTakenSlot: { slot in
+                            slotPendingAction = slot
+                        },
+                        onTakeAllSupplements: { slots in
+                            attemptLog(slots: slots, on: snapshot.day, at: nil)
+                        },
+                        onOpenMed: { slot in
+                            navigator.openRecord(
+                                .medDetail(identityKey: slot.med.identityKey, sortOrder: slot.med.sortOrder),
+                                besideList: opensRecordsBesideList,
+                            )
+                        },
+                        onOpenEntry: openEntry(id:),
+                    )
+                }
+                AdherenceMonthCard(
+                    taken: model.monthDosesTaken,
+                    due: model.monthDosesDue,
+                    monthName: model.displayedMonth.formatted(.dateTime.month(.wide)),
+                )
+                AdherenceRemindersLink()
             }
-            .onChange(of: displayedMonth) {
-                model.recomputeMonth(entries: allEntries, dailyItems: dailyItems, month: displayedMonth)
+            .padding()
+        }
+        .skinBackdrop()
+        .safeAreaInset(edge: .bottom) {
+            if let notice = model.undoNotice {
+                AdherenceUndoToast(message: notice.message) {
+                    undo(notice)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .sheet(item: $selectedDay) { day in
-                AdherenceDayDetailSheet(day: day)
-                    .presentationDetents([.medium])
+        }
+        .animation(.snappy, value: model.undoNotice?.id)
+        .task(id: refreshKey) {
+            model.recompute(entries: allEntries, dailyItems: dailyItems, occurrences: skippedOccurrences)
+        }
+        .task(id: model.undoNotice?.id) {
+            guard let currentID = model.undoNotice?.id else { return }
+            try? await Task.sleep(for: .seconds(4.5))
+            if model.undoNotice?.id == currentID {
+                model.undoNotice = nil
+            }
+        }
+        .sheet(isPresented: $showInteractionSheet) {
+            InteractionWarningSheet(
+                warnings: model.interactionWarnings,
+                onProceed: {
+                    showInteractionSheet = false
+                    if let day = model.pendingDay {
+                        log(slots: model.pendingSlots, on: day, at: model.pendingTimestamp)
+                    } else {
+                        model.clearPending()
+                    }
+                },
+                onCancel: {
+                    showInteractionSheet = false
+                    model.clearPending()
+                },
+            )
+            .presentationDetents([.medium, .large])
+        }
+        .confirmationDialog(
+            slotActionTitle,
+            isPresented: Binding(
+                get: { slotPendingAction != nil },
+                set: { if !$0 { slotPendingAction = nil } },
+            ),
+            titleVisibility: .visible,
+        ) {
+            if let slot = slotPendingAction {
+                if let entryID = slot.satisfyingEntryID {
+                    Button("Open Entry") {
+                        slotPendingAction = nil
+                        openEntry(id: entryID)
+                    }
+                }
+                Button("Remove Entry", role: .destructive) {
+                    removeLoggedEntry(for: slot)
+                    slotPendingAction = nil
+                }
+            }
+            Button("Cancel", role: .cancel) {
+                slotPendingAction = nil
             }
         }
     }
+
+    // MARK: - Actions
+
+    private var slotActionTitle: Text {
+        guard let slot = slotPendingAction else { return Text("") }
+        if let loggedAt = slot.loggedTimestamp {
+            let time = loggedAt.formatted(date: .omitted, time: .shortened)
+            return Text("\(slot.med.displayName) · logged at \(time)")
+        }
+        return Text(slot.med.displayName)
+    }
+
+    private func applyPendingDayIfNeeded() {
+        guard let pending = navigator.pendingAdherenceDay else { return }
+        navigator.pendingAdherenceDay = nil
+        model.selectDay(pending)
+    }
+
+    private func attemptLog(slots: [AdherenceDaySlot], on day: Date, at timestamp: Date?) {
+        guard !slots.isEmpty else { return }
+        let cutoff = Date.now.addingTimeInterval(-72 * 3_600)
+        let recent = allEntries.filter { $0.timestamp >= cutoff }
+        if model.mayLog(slots: slots, on: day, at: timestamp, against: recent) {
+            log(slots: slots, on: day, at: timestamp)
+        } else {
+            showInteractionSheet = true
+        }
+    }
+
+    private func log(slots: [AdherenceDaySlot], on day: Date, at explicitTimestamp: Date?) {
+        guard !slots.isEmpty else { return }
+        var batch: [(entry: DoseEntry, substance: Substance?)] = []
+        var firstTimestamp: Date?
+
+        for slot in slots {
+            guard let item = dailyItems.first(where: { $0.persistentModelID == slot.itemID && !$0.isDeleted }) else { continue }
+            let stamp = explicitTimestamp
+                ?? AdherenceModel.defaultTimestamp(for: slot.slotMinutes, on: day, calendar: model.calendar)
+            if firstTimestamp == nil { firstTimestamp = stamp }
+            let entry = DoseEntry.medication(item, at: stamp, slotMinutes: slot.slotMinutes)
+            let matched = SubstanceLibrary.lookup(item.substance).flatMap {
+                $0.name.lowercased() == item.substance.lowercased() ? $0 : nil
+            }
+            batch.append((entry, matched))
+        }
+        guard !batch.isEmpty else {
+            model.clearPending()
+            return
+        }
+
+        DoseLogService.shared.logBatch(batch, colors: Array(substanceColors), in: modelContext)
+        PlatformHaptics.success()
+
+        let createdIDs = batch.map(\.entry.id)
+        let message = if batch.count == 1, let slot = slots.first {
+            if let stamp = firstTimestamp {
+                String(localized: "Logged \(slot.med.displayName) at \(stamp.formatted(date: .omitted, time: .shortened))")
+            } else {
+                String(localized: "Logged \(slot.med.displayName)")
+            }
+        } else {
+            String(localized: "Logged \(batch.count) doses")
+        }
+        model.undoNotice = AdherenceUndoNotice(id: UUID(), message: message, entryIDs: createdIDs)
+        model.clearPending()
+    }
+
+    private func undo(_ notice: AdherenceUndoNotice) {
+        model.undoNotice = nil
+        let targetIDs = Set(notice.entryIDs)
+        let matches = allEntries.filter { targetIDs.contains($0.id) }
+        for entry in matches {
+            SessionEditingService.shared.delete(entry, in: modelContext)
+        }
+    }
+
+    private func removeLoggedEntry(for slot: AdherenceDaySlot) {
+        if let entryID = slot.satisfyingEntryID,
+           let entry = allEntries.first(where: { $0.id == entryID }) {
+            SessionEditingService.shared.delete(entry, in: modelContext)
+            return
+        }
+        guard let item = dailyItems.first(where: { $0.persistentModelID == slot.itemID && !$0.isDeleted }) else { return }
+        let boundaryHour = Calendar.sessionDayBoundaryHour
+        let dayMatches = allEntries.filter {
+            $0.journalDay(in: model.calendar, boundaryHour: boundaryHour) == model.selectedDay
+                && AdherenceCalculator.entryMatches(entry: $0, item: item)
+        }
+        if let entry = dayMatches.max(by: { $0.timestamp < $1.timestamp }) {
+            SessionEditingService.shared.delete(entry, in: modelContext)
+        }
+    }
+
+    private func openEntry(id: UUID) {
+        guard let entry = allEntries.first(where: { $0.id == id }) else { return }
+        navigator.openRecord(.entry(timestamp: entry.timestamp, id: entry.id), besideList: opensRecordsBesideList)
+    }
 }
 
-// MARK: - Empty state
+// MARK: - Toolbar AM/PM Split Toggle
+
+/// Isolated `@AppStorage` owner so toggling AM/PM halves invalidates only the
+/// toolbar button and calendar cells, not ``AdherenceView``.
+private struct AdherenceSplitToolbarButton: View {
+    @AppStorage(AdherenceCalculator.splitsDayKey) private var splitsDay = true
+
+    var body: some View {
+        Button {
+            withAnimation(.snappy) { splitsDay.toggle() }
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: "circle.lefthalf.filled")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+                Text("AM/PM")
+                    .font(.footnote.weight(.semibold))
+            }
+            .foregroundStyle(splitsDay ? Theme.accent : Theme.secondaryLabel)
+        }
+        .accessibilityLabel(Text("Split Days at Noon"))
+        .accessibilityAddTraits(splitsDay ? [.isSelected] : [])
+    }
+}
+
+// MARK: - Empty State
 
 private struct AdherenceEmptyState: View {
     let onAddMeds: () -> Void
@@ -75,7 +299,42 @@ private struct AdherenceEmptyState: View {
     }
 }
 
-// MARK: - Reminders link
+// MARK: - Month Card
+
+/// The month as a count, under the selected-day checklist.
+///
+/// No streak counter here, and no flame: a streak a single missed day resets to
+/// zero is a scoreboard, and this screen is read by people for whom a scoreboard
+/// is a shame vector rather than a nudge. The count only ever goes up.
+private struct AdherenceMonthCard: View {
+    let taken: Int
+    let due: Int
+    let monthName: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "calendar")
+                .font(.piru(.title2))
+                .foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
+            if due > 0 {
+                Text("\(taken) of \(due) scheduled doses in \(monthName)")
+                    .font(.piru(.body, design: .rounded, weight: .semibold))
+                    .monospacedDigit()
+            } else {
+                Text("No scheduled doses in \(monthName)")
+                    .font(.piru(.body, design: .rounded, weight: .semibold))
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
+            Spacer()
+        }
+        .padding()
+        .themeCard()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Reminders Link
 
 private struct AdherenceRemindersLink: View {
     var body: some View {
@@ -98,590 +357,5 @@ private struct AdherenceRemindersLink: View {
             .themeCard()
         }
         .buttonStyle(.plain)
-    }
-}
-
-// MARK: - Today Card
-
-private struct AdherenceTodayCard: View {
-    let today: DayAdherence?
-    let onLogDose: () -> Void
-
-    var body: some View {
-        if let today, today.status != .noData {
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                HStack {
-                    Text("Today")
-                        .cardTitle()
-                    Spacer()
-                    Text("\(today.takenCount)/\(today.totalCount) taken")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(Theme.secondaryLabel)
-                }
-                VStack(spacing: 0) {
-                    ForEach(today.items) { itemAdherence in
-                        TodayAdherenceRow(
-                            title: itemAdherence.item.productName
-                                ?? CustomSubstanceStore.shared.displayName(for: itemAdherence.item.substance),
-                            doseText: "\(itemAdherence.item.amount.doseFormatted) \(itemAdherence.item.unit.unitDisplay(for: itemAdherence.item.amount))",
-                            takenCount: itemAdherence.takenCount,
-                            totalCount: itemAdherence.totalCount,
-                        )
-                    }
-                }
-                if today.takenCount < today.totalCount {
-                    Button(action: onLogDose) {
-                        Label("Record an Entry", systemImage: "plus")
-                            .sectionLabel()
-                            .frame(maxWidth: .infinity)
-                    }
-                    .skinButtonStyle(.neutral)
-                    .tint(Theme.accent)
-                }
-            }
-            .padding(14)
-            .themeCard()
-        }
-    }
-}
-
-// MARK: - Today Row
-
-private struct TodayAdherenceRow: View {
-    let title: String
-    let doseText: String
-    let takenCount: Int
-    let totalCount: Int
-
-    private var done: Bool {
-        takenCount >= totalCount
-    }
-
-    var body: some View {
-        HStack(spacing: Spacing.xl) {
-            Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                .font(.piru(.title3))
-                .foregroundStyle(done ? Color.successAccent : Color.platformTertiaryLabel)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(.body)
-                    .foregroundStyle(.primary)
-                Text(doseText)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryLabel)
-            }
-            Spacer()
-            if totalCount > 1 {
-                Text(verbatim: "\(takenCount)/\(totalCount)")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(Theme.secondaryLabel)
-            }
-        }
-        .padding(.vertical, Spacing.sm)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(title), \(doseText)"))
-        .accessibilityValue(
-            done ? Text("Taken") : Text("\(takenCount) of \(totalCount) taken"),
-        )
-    }
-}
-
-// MARK: - Month Card
-
-/// The month as a count, under the calendar that already showed its shape.
-///
-/// No streak counter here, and no flame: a streak a single missed day resets to
-/// zero is a scoreboard, and this screen is read by people for whom a scoreboard
-/// is a shame vector rather than a nudge. The count only ever goes up.
-private struct AdherenceMonthCard: View {
-    let taken: Int
-    let due: Int
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "calendar")
-                .font(.piru(.title2))
-                .foregroundStyle(Theme.accent)
-                .accessibilityHidden(true)
-            Text("\(taken) of \(due) scheduled doses")
-                .font(.piru(.body, design: .rounded, weight: .semibold))
-            Spacer()
-        }
-        .padding()
-        .themeCard()
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Calendar
-
-private struct AdherenceCalendar: View {
-    @Binding var displayedMonth: Date
-    let monthAdherenceByDay: [Date: DayAdherence]
-    @Binding var selectedDay: DayAdherence?
-    let calendar: Calendar
-
-    @State private var showMonthPicker = false
-
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 7)
-
-    var body: some View {
-        VStack(spacing: Spacing.xl) {
-            AdherenceMonthHeader(displayedMonth: $displayedMonth, calendar: calendar) {
-                showMonthPicker = true
-            }
-            AdherenceWeekdayHeader(columns: columns, calendar: calendar)
-            AdherenceCalendarGrid(
-                columns: columns,
-                displayedMonth: displayedMonth,
-                monthAdherenceByDay: monthAdherenceByDay,
-                selectedDay: $selectedDay,
-                calendar: calendar,
-            )
-        }
-        .padding()
-        .themeCard()
-        .sheet(isPresented: $showMonthPicker) {
-            AdherenceMonthPicker(displayedMonth: $displayedMonth, calendar: calendar)
-                .presentationDetents([.medium])
-                .presentationBackground(.regularMaterial)
-        }
-    }
-}
-
-private struct AdherenceMonthHeader: View {
-    @Binding var displayedMonth: Date
-    let calendar: Calendar
-    let onPickMonth: () -> Void
-
-    var body: some View {
-        HStack {
-            Button {
-                withAnimation {
-                    displayedMonth = calendar.date(byAdding: .month, value: -1, to: displayedMonth)!
-                }
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.body.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Previous Month"))
-            Spacer()
-            Button(action: onPickMonth) {
-                Text(displayedMonth.formatted(.dateTime.month(.wide).year()))
-                    .cardTitle()
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text("Opens month picker"))
-            Spacer()
-            Button {
-                withAnimation {
-                    displayedMonth = calendar.date(byAdding: .month, value: 1, to: displayedMonth)!
-                }
-            } label: {
-                Image(systemName: "chevron.right")
-                    .font(.body.weight(.semibold))
-            }
-            .accessibilityLabel(Text("Next Month"))
-            .disabled(calendar.isDate(displayedMonth, equalTo: .now, toGranularity: .month))
-        }
-    }
-}
-
-private struct AdherenceWeekdayHeader: View {
-    let columns: [GridItem]
-    let calendar: Calendar
-
-    var body: some View {
-        LazyVGrid(columns: columns, spacing: Spacing.xs) {
-            ForEach(Array(calendar.orderedShortWeekdaySymbols(locale: AppLanguageRuntime.locale).enumerated()), id: \.offset) { _, symbol in
-                Text(symbol)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(Theme.secondaryLabel)
-                    .frame(maxWidth: .infinity)
-            }
-        }
-    }
-}
-
-private struct AdherenceCalendarGrid: View {
-    let columns: [GridItem]
-    let displayedMonth: Date
-    let monthAdherenceByDay: [Date: DayAdherence]
-    @Binding var selectedDay: DayAdherence?
-    let calendar: Calendar
-    @AppStorage(AdherenceCalculator.splitsDayKey) private var splitsDay = true
-
-    var body: some View {
-        // Cells are journal days: with a 4 AM start, at 01:00 today's date is
-        // still ahead and yesterday's is the one being logged.
-        let today = calendar.journalDay(for: .now)
-        LazyVGrid(columns: columns, spacing: Spacing.xs) {
-            ForEach(Array(daysInMonth().enumerated()), id: \.offset) { _, date in
-                if let date {
-                    let dayStart = calendar.startOfDay(for: date)
-                    let adherence = monthAdherenceByDay[dayStart]
-                    let isToday = dayStart == today
-                    let isFuture = dayStart > today
-
-                    Button {
-                        if !isFuture, let adherence, adherence.status != .noData {
-                            selectedDay = adherence
-                        }
-                    } label: {
-                        AdherenceCalendarCell(
-                            day: calendar.component(.day, from: date),
-                            status: isFuture ? .noData : (adherence?.status ?? .missed),
-                            isToday: isToday,
-                            halves: isFuture || !splitsDay ? nil : adherence?.halves,
-                        )
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    Color.clear
-                        .frame(height: 36)
-                }
-            }
-        }
-    }
-
-    private func daysInMonth() -> [Date?] {
-        let start = calendar.date(from: calendar.dateComponents([.year, .month], from: displayedMonth))!
-        let range = calendar.range(of: .day, in: .month, for: start)!
-
-        let firstWeekday = calendar.component(.weekday, from: start) - calendar.firstWeekday
-        let leadingBlanks = (firstWeekday + 7) % 7
-
-        var days: [Date?] = Array(repeating: nil, count: leadingBlanks)
-        for dayOffset in range {
-            days.append(calendar.date(byAdding: .day, value: dayOffset - 1, to: start))
-        }
-        return days
-    }
-}
-
-// MARK: - Calendar Cell
-
-struct AdherenceCalendarCell: View {
-    let day: Int
-    let status: AdherenceStatus
-    let isToday: Bool
-    /// The day's two halves, when it has them — morning on the leading side,
-    /// evening on the trailing one. The shaded half is the one that went
-    /// unlogged, so a glance at the month says which end of the day slips.
-    var halves: DayAdherence.Halves?
-
-    /// Grows with the day number; the cell clamps its own text at
-    /// ``maximumTypeSize`` so seven of them still share a row.
-    @ScaledMetric(relativeTo: .caption2) private var cellHeight: CGFloat = 36
-    @ScaledMetric(relativeTo: .caption2) private var iconHeight: CGFloat = 10
-
-    /// The largest size a day number takes: past it "28" no longer fits a
-    /// seventh of the width. The day's detail sheet carries the full text.
-    private static let maximumTypeSize = DynamicTypeSize.accessibility1
-
-    var body: some View {
-        cell
-            .dynamicTypeSize(...Self.maximumTypeSize)
-    }
-
-    private var cell: some View {
-        ZStack {
-            if let halves {
-                HalfDisc(side: .leading).fill(Self.fill(for: halves.morning))
-                HalfDisc(side: .trailing).fill(Self.fill(for: halves.evening))
-            } else {
-                Circle()
-                    .fill(backgroundColor)
-            }
-            if isToday {
-                Circle()
-                    .stroke(Theme.accent, lineWidth: 2)
-            }
-            VStack(spacing: 1) {
-                Text("\(day)")
-                    .font(.caption2.weight(isToday ? .bold : .medium).monospacedDigit())
-                statusIcon
-                    .frame(height: iconHeight)
-            }
-        }
-        .frame(height: cellHeight)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(day)"))
-        .accessibilityValue(Text(statusDescription))
-    }
-
-    private var statusDescription: LocalizedStringResource {
-        if let description = halves?.mismatchDescription {
-            return description
-        }
-        switch status {
-        case .complete: return "All taken"
-        case .partial: return "Partially taken"
-        case .missed: return "All missed"
-        case .noData: return "Nothing due"
-        }
-    }
-
-    @ViewBuilder
-    private var statusIcon: some View {
-        switch status {
-        case .complete:
-            Image(systemName: "checkmark")
-                .scaledSystemFont(size: 8, weight: .bold, relativeTo: .caption2)
-                .foregroundStyle(Color.successText)
-                .accessibilityHidden(true)
-        case .partial:
-            Image(systemName: "circle.lefthalf.filled")
-                .scaledSystemFont(size: 8, relativeTo: .caption2)
-                .foregroundStyle(Color.successText)
-                .accessibilityHidden(true)
-        case .missed:
-            Image(systemName: "xmark")
-                .scaledSystemFont(size: 8, weight: .bold, relativeTo: .caption2)
-                .foregroundStyle(Theme.secondaryLabel)
-                .accessibilityHidden(true)
-        case .noData:
-            Color.clear
-                .frame(height: iconHeight - 2)
-        }
-    }
-
-    private var backgroundColor: Color {
-        Self.fill(for: status)
-    }
-
-    /// One code with the Insights tab's month grid: taken in the success
-    /// color, partly taken a lighter step of it, an unlogged day a neutral
-    /// fill. The glyph under the day number carries the same three states
-    /// without color.
-    private static func fill(for status: AdherenceStatus) -> Color {
-        switch status {
-        case .complete: Color.successAccent.opacity(Theme.Opacity.emphasis)
-        case .partial: Color.successAccent.opacity(Theme.Opacity.tint)
-        case .missed: Color.platformTertiarySystemFill
-        case .noData: Color.platformSecondarySystemBackground.opacity(Theme.Opacity.dimmed)
-        }
-    }
-}
-
-/// One half of the day's disc, cut vertically. Two of these fill the same
-/// square, so the seam lands dead center and the halves never drift apart.
-private nonisolated struct HalfDisc: Shape {
-    enum Side {
-        case leading
-        case trailing
-    }
-
-    let side: Side
-
-    func path(in rect: CGRect) -> Path {
-        let diameter = min(rect.width, rect.height)
-        let circle = CGRect(
-            x: rect.midX - diameter / 2,
-            y: rect.midY - diameter / 2,
-            width: diameter,
-            height: diameter,
-        )
-        let half = CGRect(
-            x: side == .leading ? circle.minX : circle.midX,
-            y: circle.minY,
-            width: diameter / 2,
-            height: diameter,
-        )
-        return Path(ellipseIn: circle).intersection(Path(half))
-    }
-}
-
-// MARK: - Day Detail Sheet
-
-struct AdherenceDayDetailSheet: View {
-    let day: DayAdherence
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    HStack {
-                        statusBadge
-                        Spacer()
-                        Text("\(day.takenCount)/\(day.totalCount) taken")
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.secondaryLabel)
-                    }
-                }
-
-                Section("Meds Due") {
-                    ForEach(day.items) { itemAdherence in
-                        HStack(spacing: Spacing.xl) {
-                            Image(systemName: itemAdherence.taken ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(itemAdherence.taken ? Color.successAccent : Color.platformTertiaryLabel)
-                                .font(.piru(.title3))
-                                .accessibilityHidden(true)
-
-                            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                                Text(
-                                    itemAdherence.taken
-                                        ? "Taken \(itemAdherence.item.substance)"
-                                        : "Not logged: \(String(localized: itemAdherence.item.route.localizedName).lowercased()) \(itemAdherence.item.substance)",
-                                )
-                                .font(.body)
-
-                                Text("\(itemAdherence.item.amount.doseFormatted) \(itemAdherence.item.unit.unitDisplay(for: itemAdherence.item.amount)) · \(itemAdherence.item.frequencyShortLabel)")
-                                    .captionSecondary()
-                            }
-                        }
-                        .padding(.vertical, Spacing.xxs)
-                    }
-                }
-            }
-            .navigationTitle(day.date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
-            .inlineNavigationTitle()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel(Text("Close"))
-                }
-            }
-        }
-    }
-
-    private var statusBadge: some View {
-        HStack(spacing: Spacing.sm) {
-            Image(systemName: statusIcon)
-                .foregroundStyle(statusColor)
-                .accessibilityHidden(true)
-            Text(statusLabel)
-                .cardTitle()
-        }
-    }
-
-    private var statusIcon: String {
-        switch day.status {
-        case .complete: "checkmark.circle.fill"
-        case .partial: "circle.lefthalf.filled"
-        case .missed: "xmark.circle.fill"
-        case .noData: "minus.circle"
-        }
-    }
-
-    private var statusColor: Color {
-        switch day.status {
-        case .complete: Color.successAccent
-        case .partial: Color.successAccent
-        case .missed: Theme.secondaryLabel
-        case .noData: Theme.secondaryLabel
-        }
-    }
-
-    private var statusLabel: LocalizedStringResource {
-        switch day.status {
-        case .complete: "All taken"
-        case .partial: "Partially taken"
-        case .missed: "All missed"
-        case .noData: "Nothing due"
-        }
-    }
-}
-
-// MARK: - Month Picker
-
-private struct AdherenceMonthPicker: View {
-    @Binding var displayedMonth: Date
-    let calendar: Calendar
-    @Environment(\.dismiss) private var dismiss
-
-    @State private var pickerYear: Int
-    private let monthColumns = Array(repeating: GridItem(.flexible(), spacing: Spacing.md), count: 3)
-
-    init(displayedMonth: Binding<Date>, calendar: Calendar) {
-        _displayedMonth = displayedMonth
-        self.calendar = calendar
-        _pickerYear = State(initialValue: calendar.component(.year, from: displayedMonth.wrappedValue))
-    }
-
-    private var currentYear: Int {
-        calendar.component(.year, from: Date.now)
-    }
-    private var currentMonth: Int {
-        calendar.component(.month, from: Date.now)
-    }
-    private var selectedMonth: Int {
-        calendar.component(.month, from: displayedMonth)
-    }
-    private var selectedYear: Int {
-        calendar.component(.year, from: displayedMonth)
-    }
-
-    var body: some View {
-        NavigationStack {
-            VStack(spacing: 20) {
-                HStack {
-                    Button {
-                        withAnimation(.snappy) { pickerYear -= 1 }
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.body.weight(.semibold))
-                    }
-                    .accessibilityLabel(Text("Previous Year"))
-                    Spacer()
-                    Text(verbatim: "\(pickerYear)")
-                        .font(.piru(.title3, weight: .bold))
-                    Spacer()
-                    Button {
-                        withAnimation(.snappy) { pickerYear += 1 }
-                    } label: {
-                        Image(systemName: "chevron.right")
-                            .font(.body.weight(.semibold))
-                    }
-                    .accessibilityLabel(Text("Next Year"))
-                    .disabled(pickerYear >= currentYear)
-                }
-                .padding(.horizontal)
-
-                LazyVGrid(columns: monthColumns, spacing: Spacing.lg) {
-                    ForEach(1 ... 12, id: \.self) { month in
-                        let isFuture = pickerYear > currentYear || (pickerYear == currentYear && month > currentMonth)
-                        let isSelected = pickerYear == selectedYear && month == selectedMonth
-                        Button {
-                            select(month: month)
-                        } label: {
-                            Text(calendar.monthSymbols[month - 1])
-                                .font(.subheadline.weight(isSelected ? .bold : .regular))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, Spacing.xl)
-                                .background(isSelected ? Theme.accent.opacity(Theme.Opacity.tint) : Color.clear, in: RoundedRectangle(cornerRadius: Theme.CornerRadius.inner))
-                                .foregroundStyle(isFuture ? AnyShapeStyle(Theme.secondaryLabel.legibleOpacity(Theme.Opacity.muted)) : AnyShapeStyle(isSelected ? Theme.accent : .primary))
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(isFuture)
-                    }
-                }
-                .padding(.horizontal)
-
-                Spacer()
-            }
-            .padding(.top, Spacing.md)
-            .navigationTitle("Select Month")
-            .inlineNavigationTitle()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel(Text("Close"))
-                }
-            }
-        }
-    }
-
-    private func select(month: Int) {
-        var comps = DateComponents()
-        comps.year = pickerYear
-        comps.month = month
-        comps.day = 1
-        if let date = calendar.date(from: comps) {
-            withAnimation { displayedMonth = date }
-        }
-        dismiss()
     }
 }

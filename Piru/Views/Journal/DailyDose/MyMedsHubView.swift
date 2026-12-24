@@ -222,6 +222,12 @@ struct MyMedsHubView: View {
 
                 Section {
                     NavigationLink {
+                        AdherenceView()
+                            .navigationTitle("Adherence")
+                    } label: {
+                        Label("Adherence", systemImage: "calendar")
+                    }
+                    NavigationLink {
                         NotificationSettingsView()
                     } label: {
                         Label("Notification Settings", systemImage: "bell.badge")
