@@ -1,9 +1,11 @@
 # The app's @Model types and the value types they store, compiled with the Android stage's
 # substitutions. Paths are relative to the repository root.
+Shared/Models/Appointment.swift
 Shared/Models/CustomDrinkPreset.swift
 Shared/Models/CustomSubstanceRecord.swift
 Shared/Models/CustomUnitPreset.swift
 Shared/Models/DailyDoseItem.swift
+Shared/Models/DiaryPage.swift
 Shared/Models/DoseEntry.swift
 Shared/Models/FavoriteSubstance.swift
 Shared/Models/InventoryItem.swift
