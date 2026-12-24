@@ -116,7 +116,35 @@ struct EntryEditContent: View {
                         draft.unit = sub.unit(for: draft.route, saltForm: draft.saltForm, isomer: draft.isomer)
                     }
                 }
-            DatePicker("Date & Time", selection: $draft.timestamp)
+            DatePicker(draft.hasDuration ? "Start" : "Date & Time", selection: $draft.timestamp)
+                .onChange(of: draft.timestamp) { oldStart, newStart in
+                    if draft.hasDuration {
+                        let span = max(60, draft.endTime.timeIntervalSince(oldStart))
+                        draft.endTime = newStart.addingTimeInterval(span)
+                    } else {
+                        draft.endTime = newStart.addingTimeInterval(30 * 60)
+                    }
+                }
+            Toggle(isOn: $draft.hasDuration) {
+                if draft.hasDuration {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text("Consumed over time")
+                        Text(TrayTime.overCompact(duration: max(60, draft.endTime.timeIntervalSince(draft.timestamp))))
+                            .captionSecondary()
+                            .monospacedDigit()
+                    }
+                } else {
+                    Text("Consumed over time")
+                }
+            }
+            .onChange(of: draft.hasDuration) { _, isOn in
+                if isOn, draft.endTime <= draft.timestamp {
+                    draft.endTime = draft.timestamp.addingTimeInterval(30 * 60)
+                }
+            }
+            if draft.hasDuration {
+                DatePicker("End", selection: $draft.endTime, in: draft.timestamp.addingTimeInterval(60)...)
+            }
             if draft.route == .oral {
                 Picker("Stomach", selection: $draft.meal) {
                     Text("Not recorded").tag(MealState?.none)
@@ -293,6 +321,7 @@ struct EntryEditContent: View {
             unit: draft.unit,
             route: draft.route,
             timestamp: draft.timestamp,
+            endTime: draft.resolvedEndTime,
         )
     }
 

@@ -228,6 +228,10 @@ nonisolated struct PiruDoseData: Codable {
     var productName: String?
     var displayNameSnapshot: String?
     var timestamp: Int64
+    /// ``DoseEntry/endTime`` in epoch milliseconds, for a dose consumed over a
+    /// span. Optional on both sides: omitted for point-in-time doses and absent
+    /// from older files.
+    var endTime: Int64?
     /// ``DoseEntry/timeZoneIdentifier``: the zone the dose was logged in.
     /// Optional on both sides: omitted when unknown, absent from older files,
     /// which import with no zone and read on the current one.
@@ -427,7 +431,9 @@ extension DataExportImport {
                 saltForm: e.saltForm,
                 substanceUID: e.substanceUID, isomer: e.isomer, releaseForm: e.releaseForm,
                 productName: e.productName, displayNameSnapshot: e.displayNameSnapshot,
-                timestamp: e.timestamp.msSince1970, timeZone: e.timeZoneIdentifier, medSlotMinutes: e.medSlotMinutes,
+                timestamp: e.timestamp.msSince1970,
+                endTime: e.endTime.flatMap { $0 > e.timestamp ? $0.msSince1970 : nil },
+                timeZone: e.timeZoneIdentifier, medSlotMinutes: e.medSlotMinutes,
                 notes: e.notes, tags: e.tags,
                 isBackgroundMed: e.isBackgroundMed,
                 locationName: e.locationName, latitude: e.latitude, longitude: e.longitude,
@@ -592,7 +598,8 @@ extension DataExportImport {
                 saltForm: d.saltForm,
                 isomer: d.isomer, releaseForm: d.releaseForm, productName: d.productName,
                 substanceUID: d.substanceUID, displayNameSnapshot: d.displayNameSnapshot,
-                timestamp: timestamp, timeZoneIdentifier: d.timeZone, medSlotMinutes: d.medSlotMinutes, notes: d.notes, tags: d.tags, isBackgroundMed: d.isBackgroundMed,
+                timestamp: timestamp, endTime: d.endTime.map(Date.init(ms:)),
+                timeZoneIdentifier: d.timeZone, medSlotMinutes: d.medSlotMinutes, notes: d.notes, tags: d.tags, isBackgroundMed: d.isBackgroundMed,
                 locationName: d.locationName, latitude: d.latitude, longitude: d.longitude,
                 hadGrapefruit: d.hadGrapefruit,
                 meal: d.meal.flatMap(MealState.init(rawValue:)),

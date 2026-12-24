@@ -16,7 +16,7 @@ extension ActiveSubstanceState {
 
 extension ActiveSubstanceState {
     /// Build from a pre-resolved duration profile and basic dose info.
-    init?(name: String, canonicalName: String? = nil, tint: P3Color, timestamp: Date, amount: Double, unit: String, routeDisplayName: String, duration: DurationProfile?, category: SubstanceCategory? = nil, doseIntensity: Double = 1.0, doseMagnitude: Double? = nil, heavyThresholdMagnitude: Double? = nil, doseIsUnscaled: Bool = false, tachyphylaxis: Double = 0, weightKg: Double = PKModel.referenceBodyWeightKg, zeroOrderKinetics: PKModel.ZeroOrderKinetics? = nil) {
+    init?(name: String, canonicalName: String? = nil, tint: P3Color, timestamp: Date, amount: Double, unit: String, routeDisplayName: String, duration: DurationProfile?, category: SubstanceCategory? = nil, doseIntensity: Double = 1.0, doseMagnitude: Double? = nil, heavyThresholdMagnitude: Double? = nil, doseIsUnscaled: Bool = false, tachyphylaxis: Double = 0, weightKg: Double = PKModel.referenceBodyWeightKg, zeroOrderKinetics: PKModel.ZeroOrderKinetics? = nil, consumptionDurationMinutes: Double? = nil) {
         guard let rawDuration = duration else { return nil }
         // Endpoint-only data (a `total` with no come-up/peak/offset) would
         // otherwise collapse the curve to the onset length; synthesize the
@@ -28,7 +28,12 @@ extension ActiveSubstanceState {
         // bar, phase-band coloring, now-line active window, "{elapsed} in · {remaining} left" — must
         // track the same kinetics the curve draws, not the fixed `DurationProfile`. Falls back to the
         // profile below when the dose can't be read as a mass or is too small to form a BAC peak.
-        let zeroOrder = TimelineCurveModel.zeroOrderBoundaries(zeroOrderKinetics, amount: amount, unit: unit)
+        let zeroOrder = TimelineCurveModel.zeroOrderBoundaries(
+            zeroOrderKinetics,
+            amount: amount,
+            unit: unit,
+            consumptionDurationMinutes: consumptionDurationMinutes ?? 0,
+        )
         self.init(
             substanceName: name,
             canonicalName: canonicalName,
@@ -57,6 +62,7 @@ extension ActiveSubstanceState {
             comeupSpreadMinutes: zeroOrder != nil ? nil : duration.comeup.map { $0.max - $0.min },
             peakSpreadMinutes: zeroOrder != nil ? nil : duration.peak.map { $0.max - $0.min },
             offsetSpreadMinutes: zeroOrder != nil ? nil : duration.offset.map { $0.max - $0.min },
+            consumptionDurationMinutes: consumptionDurationMinutes,
         )
     }
 
@@ -157,6 +163,7 @@ extension ActiveSubstanceState {
                 tachyphylaxis: substance.category.acuteToleranceFactor,
                 weightKg: weightKg,
                 zeroOrderKinetics: zeroOrder,
+                consumptionDurationMinutes: entry.consumptionDurationMinutes,
             )
             // A product a classroom study measured draws that course; its envelope
             // still gives the fall past the last measured hour.
@@ -199,6 +206,7 @@ extension ActiveSubstanceState {
             zeroOrder: zeroOrder,
             peakSpreadMinutes: peakSpreadMinutes,
             effectCourse: course,
+            consumptionDurationMinutes: consumptionDurationMinutes,
         )
     }
 

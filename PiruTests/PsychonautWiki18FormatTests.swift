@@ -119,7 +119,103 @@ struct PsychonautWiki18FormatTests {
         #expect(entry.substance == "2C-B")
         #expect(entry.amount == 25)
         #expect(entry.locationName == "New York")
+        #expect(entry.endTime == Date(timeIntervalSince1970: 1_794_759_815))
+        #expect(entry.consumptionDurationMinutes == 30)
         let session = try #require(try context.fetch(FetchDescriptor<Session>()).first { $0.title == "Custom Title" })
         #expect(session.orderedDoses.count == 1)
+    }
+
+    /// PW 18 encodes duration doses with `"endTime": <epoch ms>` and bolus doses
+    /// with `"endTime": null`; both round-trip cleanly through export and import.
+    @Test
+    func `PW 18 duration endTime round-trips and encodes null for bolus`() throws {
+        let sourceContainer = try makeTestContainer()
+        let source = ModelContext(sourceContainer)
+        let tStart = Date(timeIntervalSince1970: 1_798_080_010)
+        let tEnd = Date(timeIntervalSince1970: 1_798_081_810)
+        let session = Session(startDate: tStart, title: "Dec 24, 2026")
+        source.insert(session)
+
+        let overTime = DoseEntry(
+            substance: "Amphetamine", amount: 70, unit: "mg", route: .oral,
+            timestamp: tStart, endTime: tEnd,
+        )
+        overTime.session = session
+        source.insert(overTime)
+
+        let bolus = DoseEntry(
+            substance: "Caffeine", amount: 160, unit: "mg", route: .oral,
+            timestamp: tStart.addingTimeInterval(3_600),
+        )
+        bolus.session = session
+        source.insert(bolus)
+        try source.save()
+
+        let exported = try DataExportImport.exportJSON(format: .psyLog, context: source)
+        let jsonObject = try #require(try JSONSerialization.jsonObject(with: exported) as? [String: Any])
+        let experiences = try #require(jsonObject["experiences"] as? [[String: Any]])
+        let ingestions = try #require(experiences.first?["ingestions"] as? [[String: Any]])
+        #expect(ingestions.count == 2)
+
+        let ampJSON = try #require(ingestions.first { ($0["substanceName"] as? String) == "Amphetamine" })
+        let ampTime = try #require(ampJSON["time"] as? NSNumber)
+        let ampEnd = try #require(ampJSON["endTime"] as? NSNumber)
+        #expect(ampTime.int64Value == 1_798_080_010_000)
+        #expect(ampEnd.int64Value == 1_798_081_810_000)
+
+        let cafJSON = try #require(ingestions.first { ($0["substanceName"] as? String) == "Caffeine" })
+        #expect(cafJSON.keys.contains("endTime"))
+        #expect(cafJSON["endTime"] is NSNull)
+
+        let targetContainer = try makeTestContainer()
+        let target = ModelContext(targetContainer)
+        try DataExportImport.importJSON(data: exported, context: target)
+
+        let imported = try target.fetch(FetchDescriptor<DoseEntry>())
+        let importedAmp = try #require(imported.first { $0.substance == "Amphetamine" })
+        #expect(importedAmp.timestamp == tStart)
+        #expect(importedAmp.endTime == tEnd)
+        #expect(importedAmp.consumptionDurationMinutes == 30)
+
+        let importedCaf = try #require(imported.first { $0.substance == "Caffeine" })
+        #expect(importedCaf.endTime == nil)
+        #expect(importedCaf.consumptionDurationMinutes == nil)
+    }
+
+    /// Invalid `endTime <= time` is discarded on import, and re-importing a
+    /// duplicate entry backfills `endTime` when the stored copy lacks one.
+    @Test
+    func `PW 18 import clamps invalid endTime and backfills duplicate`() throws {
+        let container = try makeTestContainer()
+        let context = ModelContext(container)
+
+        let badEndJSON = """
+        {
+          "substanceCompanions": [], "customUnits": [], "tags": [], "exportSource": "iOS Journal 18.2",
+          "experiences": [{
+            "timedNotes": [], "text": "", "creationDate": 1798080010000, "isFavorite": false,
+            "ratings": [], "sortDate": 1798080010000, "title": "Dec 24, 2026", "location": null,
+            "ingestions": [{
+              "customUnitId": null, "estimatedDoseStandardDeviation": null, "consumerName": null,
+              "creationDate": 1798080010000, "isUnconfirmed": false, "isHiddenInTimeline": false,
+              "stomachFullness": null, "endTime": 1798080010000, "time": 1798080010000, "dose": 70,
+              "administrationRoute": "ORAL", "isDoseAnEstimate": false, "substanceName": "Amphetamine",
+              "units": "mg", "notes": ""
+            }]
+          }]
+        }
+        """
+        try DataExportImport.importJSON(data: Data(badEndJSON.utf8), context: context)
+        let firstPass = try #require(try context.fetch(FetchDescriptor<DoseEntry>()).first)
+        #expect(firstPass.endTime == nil)
+
+        let validEndJSON = badEndJSON.replacingOccurrences(
+            of: "\"endTime\": 1798080010000",
+            with: "\"endTime\": 1798081810000",
+        )
+        try DataExportImport.importJSON(data: Data(validEndJSON.utf8), context: context)
+        let entries = try context.fetch(FetchDescriptor<DoseEntry>())
+        #expect(entries.count == 1)
+        #expect(entries.first?.endTime == Date(timeIntervalSince1970: 1_798_081_810))
     }
 }

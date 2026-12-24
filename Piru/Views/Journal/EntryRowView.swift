@@ -8,6 +8,7 @@ import SwiftUI
 struct DayEntryCore: Equatable {
     let entryID: UUID
     let timestamp: Date
+    let endTime: Date?
     let displayName: String
     let amount: Double
     let unit: String
@@ -83,6 +84,7 @@ struct DayEntryCore: Equatable {
             return DayEntryCore(
                 entryID: entry.id,
                 timestamp: entry.timestamp,
+                endTime: entry.endTime,
                 displayName: DoseTitle.resolve(for: entry),
                 amount: entry.amount,
                 unit: entry.unit,
@@ -369,10 +371,14 @@ struct EntryRowView: View {
         }
     }
 
-    /// Clock time plus the optional "8h ago" relative phrase.
+    /// Clock time plus optional consumption duration and relative "ago" phrase.
     private var timeLine: some View {
         HStack(spacing: 0) {
             Text(display.core.timestamp.formatted(date: .omitted, time: .shortened))
+            if let endTime = display.core.endTime, endTime > display.core.timestamp {
+                Text(verbatim: "  ·  ").foregroundStyle(.tertiary)
+                Text(TrayTime.overCompact(duration: endTime.timeIntervalSince(display.core.timestamp)))
+            }
             if showRelativeTime {
                 Text(verbatim: "  ·  ").foregroundStyle(.tertiary)
                 Text(relativeTime)

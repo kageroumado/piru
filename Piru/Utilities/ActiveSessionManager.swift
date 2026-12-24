@@ -45,8 +45,8 @@ final class ActiveSessionManager {
     var hasActiveSession: Bool {
         let now = Date.now
         return activeEntries.contains { item in
-            guard let duration = item.duration, item.snapshot.timestamp <= now else { return false }
-            return now <= item.snapshot.timestamp.addingTimeInterval(duration.estimatedTotalMinutes * 60)
+            guard let end = Self.activeEndDate(for: item), item.snapshot.timestamp <= now else { return false }
+            return now <= end
         }
     }
 
@@ -57,8 +57,8 @@ final class ActiveSessionManager {
     func liveSession(in context: ModelContext) -> Session? {
         let now = Date.now
         let running = activeEntries.filter { item in
-            guard let duration = item.duration, item.snapshot.timestamp <= now else { return false }
-            return now <= item.snapshot.timestamp.addingTimeInterval(duration.estimatedTotalMinutes * 60)
+            guard let end = Self.activeEndDate(for: item), item.snapshot.timestamp <= now else { return false }
+            return now <= end
         }
         let ids = running.sorted { $0.snapshot.timestamp > $1.snapshot.timestamp }.compactMap(\.snapshot.id)
         guard !ids.isEmpty else { return nil }
@@ -377,6 +377,7 @@ final class ActiveSessionManager {
                 zeroOrderKinetics: substance.flatMap {
                     SubstanceStore.shared.zeroOrderKinetics(forSubstanceName: $0.name, weightKg: weightKg)
                 },
+                consumptionDurationMinutes: item.snapshot.consumptionDurationMinutes,
             )
             // The measured course of an extended-release product, as the timeline draws it.
             guard let state, let course = item.snapshot.effectCourse else { return state }
@@ -459,12 +460,21 @@ final class ActiveSessionManager {
     /// given: a curve that has run its course stays on the Lock Screen, still
     /// labeled with the phase it was in when the app was last awake, until the
     /// user swipes it away or ActivityKit expires it hours later.
+    /// When a tracked dose's acute window finishes, extending by any
+    /// flat-rate consumption span.
+    private static func activeEndDate(
+        for item: (snapshot: DoseSnapshot, duration: DurationProfile?, tint: P3Color),
+    ) -> Date? {
+        guard let duration = item.duration else { return nil }
+        let extra = item.snapshot.consumptionDurationMinutes ?? 0
+        return item.snapshot.timestamp.addingTimeInterval((duration.estimatedTotalMinutes + extra) * 60)
+    }
+
     private func pruneCompleted() {
         let now = Date.now
         let countBefore = activeEntries.count
         activeEntries.removeAll { item in
-            guard let duration = item.duration else { return true }
-            let endTime = item.snapshot.timestamp.addingTimeInterval(duration.estimatedTotalMinutes * 60)
+            guard let endTime = Self.activeEndDate(for: item) else { return true }
             return now > endTime
         }
         scheduleNextPrune()
@@ -486,10 +496,9 @@ final class ActiveSessionManager {
 
         let now = Date.now
         guard let nextChange = activeEntries.compactMap({ item -> Date? in
-            guard let duration = item.duration else { return nil }
+            guard let end = Self.activeEndDate(for: item) else { return nil }
             let start = item.snapshot.timestamp
             if start > now { return start }
-            let end = start.addingTimeInterval(duration.estimatedTotalMinutes * 60)
             return end > now ? end : nil
         }).min() else { return }
 

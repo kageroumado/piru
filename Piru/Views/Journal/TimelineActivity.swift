@@ -126,6 +126,7 @@ enum TimelineActivity {
             }
             guard let constants else { continue }
             let minutes = pkActiveMinutes(halfLife: constants.halfLife, ke: constants.ke, ka: constants.ka)
+                + (entry.consumptionDurationMinutes ?? 0)
             spans.append(ActiveSpan(key: key, interval: DateInterval(start: entry.timestamp, duration: minutes * 60)))
         }
         return spans
@@ -149,7 +150,8 @@ enum TimelineActivity {
             }
             if substance?.modelsBodyLoad == false { continue }
             guard let halfLife = PKResolver.halfLifeMinutes(substance: substance) else { continue }
-            intervals.append(DateInterval(start: entry.timestamp, duration: max(0, halfLife * 6 * 60)))
+            let extra = entry.consumptionDurationMinutes ?? 0
+            intervals.append(DateInterval(start: entry.timestamp, duration: max(0, (halfLife * 6 + extra) * 60)))
         }
         return intervals
     }

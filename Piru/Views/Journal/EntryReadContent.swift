@@ -171,10 +171,23 @@ struct EntryReadHero: View {
                                 .padding(.trailing, -6)
                         }
                     }
-                    Text(verbatim: "\(entry.timestamp.formatted(date: .abbreviated, time: .shortened)) · \(EntryDoseFormat.relativeText(from: entry.timestamp, now: context.date))")
+                    Text(verbatim: timestampLine(now: context.date))
                         .font(.subheadline)
                         .foregroundStyle(Theme.secondaryLabel)
                         .monospacedDigit()
+                    if let endTime = entry.endTime, context.date >= entry.timestamp, context.date < endTime {
+                        let remainingSeconds = (endTime.timeIntervalSince(context.date) / 60).rounded(.up) * 60
+                        HStack(spacing: Spacing.xs) {
+                            Image(systemName: "timer")
+                                .imageScale(.small)
+                                .foregroundStyle(substanceColor)
+                                .accessibilityHidden(true)
+                            Text("Consuming · \(remainingSeconds.durationHM) left")
+                                .foregroundStyle(.primary)
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .monospacedDigit()
+                    }
                     if let combination = entry.combinationName {
                         Text("Part of \(combination)")
                             .font(.subheadline)
@@ -198,6 +211,18 @@ struct EntryReadHero: View {
                 }
             }
         }
+    }
+
+    private func timestampLine(now: Date) -> String {
+        let startText = entry.timestamp.formatted(date: .abbreviated, time: .shortened)
+        guard let endTime = entry.endTime, endTime > entry.timestamp else {
+            return "\(startText) · \(EntryDoseFormat.relativeText(from: entry.timestamp, now: now))"
+        }
+        let endText = Calendar.current.isDate(entry.timestamp, inSameDayAs: endTime)
+            ? endTime.formatted(date: .omitted, time: .shortened)
+            : endTime.formatted(date: .abbreviated, time: .shortened)
+        let durationText = TrayTime.overCompact(duration: endTime.timeIntervalSince(entry.timestamp))
+        return "\(startText) – \(endText) · \(durationText)"
     }
 
     /// The dose row's number treatment at hero scale — the tier is carried by

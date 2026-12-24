@@ -140,8 +140,13 @@ struct MoveToSessionView: View {
             .navigationDestination(item: $retimeTarget) { session in
                 RetimeMoveView(dose: dose, doseName: doseName, session: session) { newDate in
                     let previousTimestamp = dose.timestamp
+                    let previousEndTime = dose.endTime
+                    let delta = newDate.timeIntervalSince(previousTimestamp)
                     dose.timestamp = newDate
-                    editing.retimed(dose, from: previousTimestamp, in: modelContext)
+                    if let end = previousEndTime, end > previousTimestamp {
+                        dose.endTime = end.addingTimeInterval(delta)
+                    }
+                    editing.retimed(dose, from: previousTimestamp, previousEndTime: previousEndTime, in: modelContext)
                     move(to: session)
                 }
             }
@@ -187,7 +192,7 @@ private struct SessionTargetRow: View {
 
     private func timeRange(for doses: [DoseEntry]) -> String {
         guard let first = doses.first?.timestamp else { return "" }
-        let last = doses.last?.timestamp ?? first
+        let last = doses.map { max($0.timestamp, $0.endTime ?? $0.timestamp) }.max() ?? first
         let style = Date.FormatStyle.dateTime.hour().minute()
         if Calendar.current.isDate(first, equalTo: last, toGranularity: .minute) {
             return first.formatted(style)

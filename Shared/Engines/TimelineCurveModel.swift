@@ -262,7 +262,14 @@ nonisolated enum TimelineCurveModel {
             }
             return max(maxV, 0.0001)
         } else {
-            return max(substances.map { Self.heightScale(for: $0, substances: substances, maxDose: maxDose) }.max() ?? 1, 0.0001)
+            return max(substances.map { substance in
+                let scale = Self.heightScale(for: substance, substances: substances, maxDose: maxDose)
+                guard let duration = substance.consumptionDurationMinutes, duration > 0 else { return scale }
+                let peak = Self.sampledPeak(from: 0, to: Self.curveExtent(for: substance)) {
+                    Self.intensity(at: $0, for: substance)
+                }
+                return scale * max(peak, 0.0001)
+            }.max() ?? 1, 0.0001)
         }
     }
 
@@ -351,15 +358,99 @@ nonisolated enum TimelineCurveModel {
 
     // MARK: - Intensity (mechanistic Bateman PK curve)
 
-    /// Normalized `[0, 1]` effect intensity at `minutes` past the dose. Delegates
-    /// the shape to ``effectShape(at:for:)`` (a phase-based subjective-effect
-    /// curve) and, for releasers, crashes the descending limb faster than the
-    /// listed offset via ``toleranceGate``. The curve is built from the duration
-    /// phases, not a plasma-concentration fit.
+    /// Normalized `[0, 1]` effect intensity at `minutes` past the dose. For a
+    /// bolus dose, delegates the shape to ``effectShape(at:for:)`` times
+    /// ``toleranceGate(at:for:)``. For a dose consumed uniformly over a span
+    /// (`consumptionDurationMinutes > 0`), convolves the bolus intensity across
+    /// `[0, duration]` — conserving AUC and genuinely blunting the peak when the
+    /// span is comparable to or longer than the bolus peak.
     nonisolated static func intensity(at minutes: Double, for s: ActiveSubstanceState) -> Double {
+        guard minutes >= 0 else { return 0 }
+        if let (kinetics, doseMg) = zeroOrderKinetics(for: s),
+           let shape = zeroOrderShape(
+               doseMg: doseMg,
+               at: minutes,
+               kinetics: kinetics,
+               consumptionDurationMinutes: s.consumptionDurationMinutes ?? 0,
+           ) {
+            return shape
+        }
+        if let duration = s.consumptionDurationMinutes, duration > 0 {
+            return convolvedIntensity(at: minutes, for: s, consumptionDurationMinutes: duration)
+        }
         let shape = effectShape(at: minutes, for: s)
         guard shape > 0 else { return 0 }
         return shape * toleranceGate(at: minutes, for: s)
+    }
+
+    /// Number of midpoint slices used to integrate flat-rate consumption across
+    /// `duration` minutes. Keeps the Riemann sum crisp across both 5-minute and
+    /// multi-hour spans without making per-pixel evaluation heavy.
+    nonisolated static func convolutionSteps(for duration: Double) -> Int {
+        min(max(Int((duration / 3).rounded(.up)), 12), 32)
+    }
+
+    /// Midpoint quadrature of the bolus intensity across `[0, duration]`.
+    private nonisolated static func convolvedIntensity(
+        at minutes: Double,
+        for s: ActiveSubstanceState,
+        consumptionDurationMinutes duration: Double,
+    ) -> Double {
+        let steps = convolutionSteps(for: duration)
+        let step = duration / Double(steps)
+        if let course = s.effectCourse {
+            var sum = 0.0
+            for k in 0 ..< steps {
+                let u = minutes - (Double(k) + 0.5) * step
+                if u > 0 { sum += course.value(at: u) }
+            }
+            return sum / Double(steps)
+        }
+        let anchors = s.bolusAnchors ?? CurveAnchors(
+            onsetEnd: s.onsetEndMinutes,
+            comeupEnd: s.comeupEndMinutes,
+            peakEnd: s.peakEndMinutes,
+            offsetEnd: s.offsetEndMinutes,
+        )
+        let bolusTotal = s.bolusTotalMinutes ?? s.totalMinutes
+        let params = EffectCurveParams(anchors: anchors, peakSpreadMinutes: s.peakSpreadMinutes)
+        var sum = 0.0
+        for k in 0 ..< steps {
+            let u = minutes - (Double(k) + 0.5) * step
+            guard u > 0 else { continue }
+            let shape = params.value(at: u)
+            if shape > 0 {
+                sum += shape * toleranceGate(at: u, peakEnd: anchors.peakEnd, total: bolusTotal, tachyphylaxis: s.tachyphylaxis)
+            }
+        }
+        return sum / Double(steps)
+    }
+
+    /// Normalized `[0, 1]` effect shape for a single zero-order dose consumed
+    /// uniformly over `consumptionDurationMinutes` (`0` for bolus).
+    nonisolated static func zeroOrderShape(
+        doseMg: Double,
+        at minutes: Double,
+        kinetics: PKModel.ZeroOrderKinetics,
+        consumptionDurationMinutes duration: Double = 0,
+    ) -> Double? {
+        guard minutes >= 0 else { return nil }
+        guard duration > 0 else { return PKModel.zeroOrderShape(doseMg: doseMg, at: minutes, kinetics: kinetics) }
+        let peakT = PKModel.ZeroOrderCourse.singleDosePeakMinutes(
+            doseMg: doseMg,
+            kinetics: kinetics,
+            consumptionDurationMinutes: duration,
+        )
+        guard peakT > 0 else { return nil }
+        let origin = Date(timeIntervalSinceReferenceDate: 0)
+        let course = PKModel.ZeroOrderCourse(
+            doses: [.init(timestamp: origin, amountMg: doseMg, endTime: origin.addingTimeInterval(duration * 60))],
+            kinetics: kinetics,
+        )
+        let peak = course.content(at: origin.addingTimeInterval(peakT * 60)).circulatingMg
+        guard peak > 0 else { return nil }
+        let current = course.content(at: origin.addingTimeInterval(minutes * 60)).circulatingMg
+        return min(1, max(0, current / peak))
     }
 
     /// Zero-order elimination kinetics + the logged dose in **milligrams** for a substance whose
@@ -390,11 +481,33 @@ nonisolated enum TimelineCurveModel {
     /// The curve is an absorption rise to a BAC peak (`zeroOrderPeakMinutes`) followed by a long
     /// linear decline to clearance (`zeroOrderClearMinutes`), so the whole descending limb maps to a
     /// single wide "offset" and there is no afterglow.
-    nonisolated static func zeroOrderBoundaries(_ kinetics: PKModel.ZeroOrderKinetics?, amount: Double, unit: String)
+    nonisolated static func zeroOrderBoundaries(
+        _ kinetics: PKModel.ZeroOrderKinetics?,
+        amount: Double,
+        unit: String,
+        consumptionDurationMinutes duration: Double = 0,
+    )
         -> (onsetEnd: Double, comeupEnd: Double, peakEnd: Double, offsetEnd: Double, total: Double)? {
         guard let (kinetics, doseMg) = zeroOrderKinetics(kinetics, amount: amount, unit: unit) else { return nil }
-        let peak = PKModel.zeroOrderPeakMinutes(doseMg: doseMg, kinetics: kinetics)
-        let clear = PKModel.zeroOrderClearMinutes(doseMg: doseMg, kinetics: kinetics)
+        let peak: Double
+        let clear: Double
+        if duration > 0 {
+            peak = PKModel.ZeroOrderCourse.singleDosePeakMinutes(
+                doseMg: doseMg,
+                kinetics: kinetics,
+                consumptionDurationMinutes: duration,
+            )
+            guard peak > 0 else { return nil }
+            let origin = Date(timeIntervalSinceReferenceDate: 0)
+            let course = PKModel.ZeroOrderCourse(
+                doses: [.init(timestamp: origin, amountMg: doseMg, endTime: origin.addingTimeInterval(duration * 60))],
+                kinetics: kinetics,
+            )
+            clear = course.circulationEnd.map { $0.timeIntervalSince(origin) / 60 } ?? 0
+        } else {
+            peak = PKModel.zeroOrderPeakMinutes(doseMg: doseMg, kinetics: kinetics)
+            clear = PKModel.zeroOrderClearMinutes(doseMg: doseMg, kinetics: kinetics)
+        }
         guard peak > 0, clear > peak else { return nil }
         // A short crest around the BAC peak, clamped so it never crosses into the decline.
         let peakEnd = min(peak * 1.15, (peak + clear) / 2)
@@ -472,11 +585,15 @@ nonisolated enum TimelineCurveModel {
         static let exponentFloor = 1.6, riseCeiling = 1_000.0, fallCeiling = 6.0
 
         init(for s: ActiveSubstanceState) {
-            let anchors = TimelineCurveModel.curveAnchors(
+            let anchors = s.bolusAnchors ?? TimelineCurveModel.curveAnchors(
                 onsetEnd: s.onsetEndMinutes, comeupEnd: s.comeupEndMinutes,
                 peakEnd: s.peakEndMinutes, offsetEnd: s.offsetEndMinutes,
                 comeupSpread: s.comeupSpreadMinutes, offsetSpread: s.offsetSpreadMinutes,
             )
+            self.init(anchors: anchors, peakSpreadMinutes: s.peakSpreadMinutes)
+        }
+
+        init(anchors: CurveAnchors, peakSpreadMinutes: Double?) {
             let a = anchors.onsetEnd
             let bAnchor = anchors.comeupEnd
             let cAnchor = anchors.peakEnd
@@ -485,7 +602,7 @@ nonisolated enum TimelineCurveModel {
 
             let rUp = max(mu - bAnchor, 1e-3)
             let rDown = max(cAnchor - mu, 1e-3)
-            let domeHalf = (s.peakSpreadMinutes ?? 0) / 2
+            let domeHalf = (peakSpreadMinutes ?? 0) / 2
             domeScaleUp = rUp + domeHalf
             domeScaleDown = rDown + domeHalf
 
@@ -552,11 +669,112 @@ nonisolated enum TimelineCurveModel {
     /// The four instants a dose's effect curve is fitted through, in minutes
     /// after the dose: where the onset ends (the foot), where full effect is
     /// reached, where the plateau ends, and where the tail lands.
-    nonisolated struct CurveAnchors: Equatable {
+    nonisolated struct CurveAnchors: Equatable, Hashable, Codable, Sendable {
         let onsetEnd: Double
         let comeupEnd: Double
         let peakEnd: Double
         let offsetEnd: Double
+
+        private enum CodingKeys: String, CodingKey {
+            case onsetEnd = "a"
+            case comeupEnd = "b"
+            case peakEnd = "c"
+            case offsetEnd = "d"
+        }
+    }
+
+    /// Phase boundaries of a phase-bell curve convolved uniformly over
+    /// `consumptionDurationMinutes`, measured at the curve's own `footLo`,
+    /// `crestHi`, and `tailLo` fractions of its peak — matching
+    /// ``EffectCourse/phaseBoundaries``.
+    nonisolated static func convolvedBellBoundaries(
+        bolus: CurveAnchors,
+        bolusTotal: Double,
+        peakSpreadMinutes: Double?,
+        tachyphylaxis: Double,
+        consumptionDurationMinutes duration: Double,
+    ) -> CurveAnchors {
+        let params = EffectCurveParams(anchors: bolus, peakSpreadMinutes: peakSpreadMinutes)
+        let bolusEnd = max(bolus.offsetEnd, params.mu + params.sigmaDown * pow(-2 * log(0.015), 1 / params.exponentDown))
+        let horizon = min(max(bolusEnd + duration, 1), maxDisplayMinutes)
+        let steps = convolutionSteps(for: duration)
+        let step = duration / Double(steps)
+        return sampleConvolvedBoundaries(horizon: horizon) { t in
+            var sum = 0.0
+            for k in 0 ..< steps {
+                let u = t - (Double(k) + 0.5) * step
+                guard u > 0 else { continue }
+                let shape = params.value(at: u)
+                if shape > 0 {
+                    sum += shape * toleranceGate(at: u, peakEnd: bolus.peakEnd, total: bolusTotal, tachyphylaxis: tachyphylaxis)
+                }
+            }
+            return sum / Double(steps)
+        }
+    }
+
+    /// Phase boundaries of a measured ``EffectCourse`` convolved uniformly over
+    /// `consumptionDurationMinutes`.
+    nonisolated static func convolvedCourseBoundaries(
+        course: EffectCourse,
+        consumptionDurationMinutes duration: Double,
+    ) -> CurveAnchors {
+        let horizon = min(max(course.fallMinutes(toFraction: 0.015) + duration, 1), maxDisplayMinutes)
+        let steps = convolutionSteps(for: duration)
+        let step = duration / Double(steps)
+        return sampleConvolvedBoundaries(horizon: horizon) { t in
+            var sum = 0.0
+            for k in 0 ..< steps {
+                let u = t - (Double(k) + 0.5) * step
+                if u > 0 { sum += course.value(at: u) }
+            }
+            return sum / Double(steps)
+        }
+    }
+
+    /// Reads the `footLo` / `crestHi` / `tailLo` crossings off a sampled
+    /// convolved curve normalized to its own peak.
+    private nonisolated static func sampleConvolvedBoundaries(
+        horizon: Double,
+        evaluate: (Double) -> Double,
+    ) -> CurveAnchors {
+        let sampleCount = 240
+        var values = [Double](repeating: 0, count: sampleCount + 1)
+        var peak = 0.0
+        var peakIndex = 0
+        for i in 0 ... sampleCount {
+            let t = Double(i) / Double(sampleCount) * horizon
+            let v = evaluate(t)
+            values[i] = v
+            if v > peak { peak = v; peakIndex = i }
+        }
+        guard peak > 0 else {
+            return CurveAnchors(onsetEnd: 0, comeupEnd: 1, peakEnd: 2, offsetEnd: max(horizon, 3))
+        }
+        let step = horizon / Double(sampleCount)
+        func firstCrossing(_ threshold: Double) -> Double {
+            let target = peak * threshold
+            for i in 1 ... sampleCount where values[i] >= target {
+                let a = values[i - 1], b = values[i]
+                let f = b > a ? (target - a) / (b - a) : 1
+                return (Double(i - 1) + min(max(f, 0), 1)) * step
+            }
+            return Double(peakIndex) * step
+        }
+        func lastCrossing(_ threshold: Double) -> Double {
+            let target = peak * threshold
+            for i in stride(from: sampleCount - 1, through: 0, by: -1) where values[i] >= target {
+                let a = values[i], b = values[i + 1]
+                let f = a > b ? (a - target) / (a - b) : 0
+                return (Double(i) + min(max(f, 0), 1)) * step
+            }
+            return Double(peakIndex) * step
+        }
+        let onsetEnd = firstCrossing(EffectCurveParams.footLo)
+        let comeupEnd = max(firstCrossing(EffectCurveParams.crestHi), onsetEnd + 0.1)
+        let peakEnd = max(lastCrossing(EffectCurveParams.crestHi), comeupEnd + 0.1)
+        let offsetEnd = max(lastCrossing(EffectCurveParams.tailLo), peakEnd + 1)
+        return CurveAnchors(onsetEnd: onsetEnd, comeupEnd: comeupEnd, peakEnd: peakEnd, offsetEnd: offsetEnd)
     }
 
     /// The curve's anchors from a profile's phase boundaries and range widths.
@@ -640,10 +858,13 @@ nonisolated enum TimelineCurveModel {
     /// A measured course (``ActiveSubstanceState/effectCourse``) already carries
     /// the tolerance that developed while it was measured, so it passes ungated.
     nonisolated static func toleranceGate(at minutes: Double, for s: ActiveSubstanceState) -> Double {
-        let kappa = s.tachyphylaxis
-        guard kappa > 0, s.effectCourse == nil else { return 1 }
-        let peakEnd = s.peakEndMinutes
-        let end = max(s.totalMinutes, peakEnd + 1)
+        guard s.effectCourse == nil else { return 1 }
+        return toleranceGate(at: minutes, peakEnd: s.peakEndMinutes, total: s.totalMinutes, tachyphylaxis: s.tachyphylaxis)
+    }
+
+    nonisolated static func toleranceGate(at minutes: Double, peakEnd: Double, total: Double, tachyphylaxis kappa: Double) -> Double {
+        guard kappa > 0 else { return 1 }
+        let end = max(total, peakEnd + 1)
         guard minutes > peakEnd else { return 1 }
         let x = min(1, (minutes - peakEnd) / (end - peakEnd))
         let smooth = x * x * (3 - 2 * x)
@@ -657,20 +878,32 @@ nonisolated enum TimelineCurveModel {
     /// (an explicit `total` or an afterglow phase can sit beyond it). Capped at
     /// the display window.
     nonisolated static func curveExtent(for s: ActiveSubstanceState) -> Double {
+        let consumption = s.consumptionDurationMinutes ?? 0
         // Zero-order substances clear in a dose-scaled time (≈ F·Dose/Vmax), not at a fixed offset.
         if let (kinetics, doseMg) = zeroOrderKinetics(for: s) {
-            let clear = PKModel.zeroOrderClearMinutes(doseMg: doseMg, kinetics: kinetics)
-            if clear > 0 { return min(max(clear * 1.04, 1), Self.maxDisplayMinutes) }
+            if consumption > 0 {
+                let origin = Date(timeIntervalSinceReferenceDate: 0)
+                let course = PKModel.ZeroOrderCourse(
+                    doses: [.init(timestamp: origin, amountMg: doseMg, endTime: origin.addingTimeInterval(consumption * 60))],
+                    kinetics: kinetics,
+                )
+                if let clear = course.circulationEnd.map({ $0.timeIntervalSince(origin) / 60 }), clear > 0 {
+                    return min(max(clear * 1.04, 1), Self.maxDisplayMinutes)
+                }
+            } else {
+                let clear = PKModel.zeroOrderClearMinutes(doseMg: doseMg, kinetics: kinetics)
+                if clear > 0 { return min(max(clear * 1.04, 1), Self.maxDisplayMinutes) }
+            }
         }
         if let course = s.effectCourse {
-            return min(max(course.fallMinutes(toFraction: 0.015), 1), Self.maxDisplayMinutes)
+            return min(max(course.fallMinutes(toFraction: 0.015) + consumption, 1), Self.maxDisplayMinutes)
         }
         // The falling limb crosses a threshold θ at μ + σ↓·(−2·ln θ)^(1/q); at
         // 1.5% the curve has just left the tail anchor (3% at offsetEnd) and
         // lands on the axis instead of being clipped. The dome is ignored — it
         // only lowers the value, so this errs long.
         let params = EffectCurveParams(for: s)
-        let end = params.mu + params.sigmaDown * pow(-2 * log(0.015), 1 / params.exponentDown)
+        let end = params.mu + params.sigmaDown * pow(-2 * log(0.015), 1 / params.exponentDown) + consumption
         return min(max(end, 1), Self.maxDisplayMinutes)
     }
 
@@ -717,13 +950,14 @@ nonisolated enum TimelineCurveModel {
         let full = curveExtent(for: s)
         if zeroOrderKinetics(for: s) != nil { return full }
         guard fraction > 0 else { return full }
+        let consumption = s.consumptionDurationMinutes ?? 0
         if let course = s.effectCourse {
-            guard fraction < 1 else { return min(max(course.peakMinutes, 1), full) }
-            return min(max(course.fallMinutes(toFraction: fraction), 1), full)
+            guard fraction < 1 else { return min(max(course.peakMinutes + consumption, 1), full) }
+            return min(max(course.fallMinutes(toFraction: fraction) + consumption, 1), full)
         }
         let params = EffectCurveParams(for: s)
-        guard fraction < 1 else { return min(max(params.mu, 1), full) }
-        let t = params.mu + params.sigmaDown * pow(-2 * log(fraction), 1 / params.exponentDown)
+        guard fraction < 1 else { return min(max(params.mu + consumption, 1), full) }
+        let t = params.mu + params.sigmaDown * pow(-2 * log(fraction), 1 / params.exponentDown) + consumption
         return min(max(t, 1), full)
     }
 
@@ -840,7 +1074,8 @@ nonisolated enum TimelineCurveModel {
         else { return nil }
         let doses = group.compactMap { state -> PKModel.ZeroOrderCourse.Dose? in
             guard let (_, mg) = zeroOrderKinetics(for: state) else { return nil }
-            return PKModel.ZeroOrderCourse.Dose(timestamp: state.doseTimestamp, amountMg: mg)
+            let end = state.consumptionDurationMinutes.map { state.doseTimestamp.addingTimeInterval($0 * 60) }
+            return PKModel.ZeroOrderCourse.Dose(timestamp: state.doseTimestamp, amountMg: mg, endTime: end)
         }
         return PKModel.ZeroOrderCourse(doses: doses, kinetics: kinetics)
     }

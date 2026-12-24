@@ -27,6 +27,16 @@ struct JournalSettingsView: View {
                                 .foregroundStyle(Theme.secondaryLabel)
                         }
                     }
+
+                    NavigationLink {
+                        EntryTimesSettingsView()
+                    } label: {
+                        CaptionedRowLabel(
+                            title: "Entry Times",
+                            systemImage: "clock",
+                            caption: Text("Customize quick offsets and over-time durations in the log time menu."),
+                        )
+                    }
                 }
 
                 Section {

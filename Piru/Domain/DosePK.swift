@@ -3,7 +3,12 @@ import Foundation
 /// Shared "how much of the last dose is still active" computation, used by the
 /// full `EntryLevelEstimateCard` and the compact `DosePKBadge`.
 enum DosePK {
-    static func status(substanceName: String, route: RouteOfAdministration, lastDoseTimestamp: Date) -> Double? {
+    static func status(
+        substanceName: String,
+        route: RouteOfAdministration,
+        lastDoseTimestamp: Date,
+        consumptionDurationMinutes: Double = 0,
+    ) -> Double? {
         // Only half-life + duration are needed, both carried by the lightweight batch
         // cache — resolve **once** through it rather than two full overlay-aware
         // `lookupByNameOrAlias` calls (≈18 SQL + chem/mechanism decode each). This runs
@@ -29,6 +34,13 @@ enum DosePK {
         let elapsed = Date.now.timeIntervalSince(lastDoseTimestamp) / 60
         guard elapsed >= 0 else { return nil }
 
+        if consumptionDurationMinutes > 0 {
+            return DoseKinetics.immediate(
+                ke: ke,
+                ka: ka,
+                consumptionDurationMinutes: consumptionDurationMinutes,
+            ).fractionInBody(at: elapsed) * 100
+        }
         return PKModel.fractionRemainingInBody(at: elapsed, ke: ke, ka: ka) * 100
     }
 

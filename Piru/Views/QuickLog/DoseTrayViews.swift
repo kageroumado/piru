@@ -306,7 +306,8 @@ struct TrayWarningBanner: View {
     /// on staging and on the When chip, because the answer is a function of the
     /// clock the dose is being filed at, not of when the dock was opened.
     private func recheckSleep() {
-        let time = model.time.resolved
+        let span = model.time.resolvedSpan()
+        let time = span.end ?? span.start
         sleepWarnings = model.staged.compactMap { dose in
             guard let end = MedTimeConsequence.nightEnd(
                 substance: dose.librarySubstance,

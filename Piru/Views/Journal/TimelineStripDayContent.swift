@@ -279,6 +279,7 @@ struct TimelineStripDayContent: View {
         }
 
         drawAxis(in: &context, size: size, axisX: axisX)
+        drawConsumptionSpans(in: &context, axisX: axisX, visibleY: visibleY)
         drawHeartRate(in: &context, axisX: axisX, laneWidth: curveWidth)
 
         // Per-substance curves, as wide as the dose is strong (see
@@ -529,6 +530,24 @@ struct TimelineStripDayContent: View {
                 )
             }
             context.stroke(path, with: shading, style: style)
+        }
+    }
+
+    /// Consumption-window bars along the vertical axis for doses taken over
+    /// time: a rounded pill spanning `[endY, y]` with a small end-cap dot at
+    /// `endY`, while the start ``doseDots`` circle anchors the bottom edge.
+    private func drawConsumptionSpans(in context: inout GraphicsContext, axisX: CGFloat, visibleY: ClosedRange<CGFloat>) {
+        let barWidth: CGFloat = 3.5
+        let barX = axisX + 1.5
+        let capRadius: CGFloat = 2.5
+        for dot in day.doseDots {
+            guard let endY = dot.endY, dot.y - endY >= 2 else { continue }
+            guard dot.y >= visibleY.lowerBound, endY <= visibleY.upperBound else { continue }
+            let rect = CGRect(x: barX, y: endY, width: barWidth, height: dot.y - endY)
+            context.fill(Path(roundedRect: rect, cornerRadius: barWidth / 2), with: .color(dot.color.opacity(0.6)))
+            let capX = barX + barWidth / 2
+            let cap = CGRect(x: capX - capRadius, y: endY - capRadius, width: capRadius * 2, height: capRadius * 2)
+            context.fill(Path(ellipseIn: cap), with: .color(dot.color.opacity(0.95)))
         }
     }
 

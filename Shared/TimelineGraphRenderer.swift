@@ -854,6 +854,11 @@ struct TimelineGraphRenderer {
             }
         }
 
+        // Consumption-window bars along the baseline for over-time doses.
+        if !laneMode {
+            drawConsumptionBars(context: context, geom: geom, viewport: viewport)
+        }
+
         // Pass 2: Marker heads (drawn on top of substance curves)
         for item in markerSlots {
             let color = item.marker.tint.color
@@ -955,6 +960,80 @@ struct TimelineGraphRenderer {
                 avoiding: markerSlots.map(\.x),
                 milestoneFrames: milestoneStacks,
             )
+        }
+    }
+
+    private struct ConsumptionBarAxis {
+        let baselineY: CGFloat
+        let barHeight: CGFloat
+        let visibleStart: Double
+        let visibleSpan: Double
+        let graphInset: CGFloat
+        let graphWidth: CGFloat
+        let showCaps: Bool
+    }
+
+    /// Draws horizontal baseline spans for every dose logged over time so the
+    /// intake window reads clearly under the convolved effect curve.
+    private func drawConsumptionBars(context: GraphicsContext, geom: GraphGeometry, viewport: Viewport) {
+        let axis = ConsumptionBarAxis(
+            baselineY: geom.top + geom.height,
+            barHeight: compact ? 2.5 : 3.5,
+            visibleStart: viewport.visibleStart,
+            visibleSpan: viewport.visibleSpan,
+            graphInset: geom.inset,
+            graphWidth: geom.width,
+            showCaps: !compact,
+        )
+        for substance in substances {
+            guard let duration = substance.consumptionDurationMinutes, duration > 0 else { continue }
+            let offset = substance.doseTimestamp.timeIntervalSince(earliestDose) / 60
+            let elapsed = currentTime.timeIntervalSince(substance.doseTimestamp) / 60
+            let emph = emphasis(
+                name: substance.substanceName,
+                isActive: elapsed >= 0 && elapsed <= substance.totalMinutes,
+            )
+            drawConsumptionBar(
+                context: context,
+                startMinute: offset,
+                durationMinutes: duration,
+                color: substance.tint.color.opacity(emph.strokeOpacity * 0.78),
+                axis: axis,
+            )
+        }
+    }
+
+    private func drawConsumptionBar(
+        context: GraphicsContext,
+        startMinute: Double,
+        durationMinutes: Double,
+        color: Color,
+        axis: ConsumptionBarAxis,
+    ) {
+        guard axis.visibleSpan > 0, axis.graphWidth > 0 else { return }
+        let rawStart = axis.graphInset + CGFloat((startMinute - axis.visibleStart) / axis.visibleSpan) * axis.graphWidth
+        let rawEnd = axis.graphInset + CGFloat((startMinute + durationMinutes - axis.visibleStart) / axis.visibleSpan) * axis.graphWidth
+        let left = max(axis.graphInset, rawStart)
+        let right = min(axis.graphInset + axis.graphWidth, rawEnd)
+        guard right - left >= 1 else { return }
+        let rect = CGRect(
+            x: left,
+            y: axis.baselineY - axis.barHeight,
+            width: right - left,
+            height: axis.barHeight,
+        )
+        context.fill(Path(roundedRect: rect, cornerRadius: axis.barHeight / 2), with: .color(color))
+        if axis.showCaps {
+            let capRadius: CGFloat = 2.5
+            let capY = axis.baselineY - axis.barHeight / 2
+            if rawStart >= axis.graphInset, rawStart <= axis.graphInset + axis.graphWidth {
+                let startCap = CGRect(x: rawStart - capRadius, y: capY - capRadius, width: capRadius * 2, height: capRadius * 2)
+                context.fill(Path(ellipseIn: startCap), with: .color(color))
+            }
+            if rawEnd >= axis.graphInset, rawEnd <= axis.graphInset + axis.graphWidth {
+                let endCap = CGRect(x: rawEnd - capRadius, y: capY - capRadius, width: capRadius * 2, height: capRadius * 2)
+                context.fill(Path(ellipseIn: endCap), with: .color(color))
+            }
         }
     }
 
@@ -1108,6 +1187,28 @@ struct TimelineGraphRenderer {
             }
 
             drawLaneLabel(lane.name, color: color, context: context, laneTop: laneTop, graphInset: graphInset, labelInset: labelInset)
+
+            // Baseline consumption bars for over-time doses in this lane.
+            let laneAxis = ConsumptionBarAxis(
+                baselineY: baseline,
+                barHeight: 3,
+                visibleStart: visibleStart,
+                visibleSpan: visibleSpan,
+                graphInset: graphInset,
+                graphWidth: graphWidth,
+                showCaps: false,
+            )
+            for dose in lane.doses {
+                guard let duration = dose.consumptionDurationMinutes, duration > 0 else { continue }
+                let offset = dose.doseTimestamp.timeIntervalSince(earliestDose) / 60
+                drawConsumptionBar(
+                    context: context,
+                    startMinute: offset,
+                    durationMinutes: duration,
+                    color: color.opacity(0.75),
+                    axis: laneAxis,
+                )
+            }
 
             // A substance can carry both curve doses and duration-less doses (a
             // route with no duration data); draw the latter as low lollipops on

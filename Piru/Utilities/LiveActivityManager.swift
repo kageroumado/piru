@@ -20,6 +20,7 @@ struct DoseSnapshot {
     let unit: String
     let route: RouteOfAdministration
     let timestamp: Date
+    let endTime: Date?
     /// What to call this dose (``DoseTitle``), resolved once here. The Live
     /// Activity and the tab-bar accessory render off the snapshot rather than the
     /// entry, so without this they show the raw canonical string — a dose logged
@@ -31,6 +32,12 @@ struct DoseSnapshot {
     /// dose without one.
     let effectCourse: EffectCourse?
 
+    var consumptionDurationMinutes: Double? {
+        guard let endTime else { return nil }
+        let minutes = endTime.timeIntervalSince(timestamp) / 60
+        return minutes > 0 ? minutes : nil
+    }
+
     init(entry: DoseEntry) {
         self.id = entry.id
         self.substance = entry.substance
@@ -38,6 +45,7 @@ struct DoseSnapshot {
         self.unit = entry.unit
         self.route = entry.route
         self.timestamp = entry.timestamp
+        self.endTime = entry.endTime
         self.title = DoseTitle.resolve(for: entry)
         self.effectCourse = entry.productEffectCourse == nil
             ? nil
@@ -51,6 +59,7 @@ struct DoseSnapshot {
         unit: String,
         route: RouteOfAdministration,
         timestamp: Date,
+        endTime: Date? = nil,
         title: String? = nil,
         effectCourse: EffectCourse? = nil,
     ) {
@@ -60,6 +69,7 @@ struct DoseSnapshot {
         self.unit = unit
         self.route = route
         self.timestamp = timestamp
+        self.endTime = endTime.flatMap { $0 > timestamp ? $0 : nil }
         // Recovered from a running Live Activity, which carries no entry
         // reference — the substance string is all there is.
         self.title = title ?? substance
@@ -172,6 +182,7 @@ struct DoseSnapshot {
                     unit: state.unit,
                     route: RouteOfAdministration.from(string: state.route),
                     timestamp: state.doseTimestamp,
+                    endTime: state.consumptionDurationMinutes.map { state.doseTimestamp.addingTimeInterval($0 * 60) },
                     effectCourse: state.effectCourse,
                 )
                 let duration = DurationProfile(fromState: state)

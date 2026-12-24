@@ -111,8 +111,23 @@ final class DoseEntry {
     /// and so the title is stable even if the catalog later relabels. `nil` until
     /// the dose resolves to a ``substanceUID``. Additive/optional.
     var displayNameSnapshot: String?
-    /// When the dose was taken.
+    /// When the dose was taken (or when consumption began, if ``endTime`` is set).
     var timestamp: Date
+
+    /// When consumption finished, for a dose taken slowly over a span (sipping a
+    /// drink, taking lines over 30 minutes). `nil` for a dose taken all at once.
+    /// Strictly after ``timestamp`` when set; engines model uniform (flat-rate)
+    /// consumption across `[timestamp, endTime]`. Additive and optional, so the
+    /// field-add is a lightweight migration.
+    var endTime: Date?
+
+    /// How long consumption lasted in minutes, or `nil` when taken all at once
+    /// (or when ``endTime`` is not strictly after ``timestamp``).
+    nonisolated var consumptionDurationMinutes: Double? {
+        guard let endTime else { return nil }
+        let minutes = endTime.timeIntervalSince(timestamp) / 60
+        return minutes > 0 ? minutes : nil
+    }
 
     /// The time zone the dose was logged in (`"Europe/Paris"`), so its day and
     /// its morning-or-evening are read on the clock it was taken by: a dose at
@@ -305,6 +320,7 @@ final class DoseEntry {
         substanceUID: String? = nil,
         displayNameSnapshot: String? = nil,
         timestamp: Date = .now,
+        endTime: Date? = nil,
         timeZoneIdentifier: String? = TimeZone.current.identifier,
         medSlotMinutes: Int? = nil,
         notes: String? = nil,
@@ -336,6 +352,7 @@ final class DoseEntry {
         self.substanceUID = substanceUID
         self.displayNameSnapshot = displayNameSnapshot
         self.timestamp = timestamp
+        self.endTime = endTime.flatMap { $0 > timestamp ? $0 : nil }
         self.timeZoneIdentifier = timeZoneIdentifier
         self.medSlotMinutes = medSlotMinutes
         self.notes = notes

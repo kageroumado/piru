@@ -537,7 +537,9 @@ struct QuickLogView: View {
         // `@State` tray and `@Query` results start tearing down the instant we
         // dismiss, so reading them inside the deferred block would be racy.
         let stagedItems = tray.staged
-        let sharedTime = tray.time.resolved
+        let timeSpan = tray.time.resolvedSpan()
+        let sharedTime = timeSpan.start
+        let sharedEndTime = timeSpan.end
         let tags = Array(tray.tags)
         let location = tray.location
         let meal = tray.meal
@@ -576,7 +578,13 @@ struct QuickLogView: View {
             var curation: [QuickLogManager.LoggedDose] = []
 
             for item in stagedItems {
-                let entry = item.makeEntry(timestamp: sharedTime, tags: tags, meal: meal, location: location)
+                let entry = item.makeEntry(
+                    timestamp: sharedTime,
+                    endTime: sharedEndTime,
+                    tags: tags,
+                    meal: meal,
+                    location: location,
+                )
                 batch.append((entry, item.librarySubstance))
 
                 // Record each component's chip amount (not the merged total) so

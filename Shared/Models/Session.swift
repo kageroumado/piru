@@ -150,11 +150,13 @@ final class Session {
     /// processes the deletion, and the delete sites refresh before that.
     func refreshDoseBounds() {
         let live = (doses ?? []).filter { !$0.isDeleted }
-        guard var earliest = live.first?.timestamp else { return }
-        var latest = earliest
+        guard let first = live.first else { return }
+        var earliest = first.timestamp
+        var latest = max(first.timestamp, first.endTime ?? first.timestamp)
         for dose in live.dropFirst() {
             if dose.timestamp < earliest { earliest = dose.timestamp }
-            if dose.timestamp > latest { latest = dose.timestamp }
+            let doseEnd = max(dose.timestamp, dose.endTime ?? dose.timestamp)
+            if doseEnd > latest { latest = doseEnd }
         }
         startDate = earliest
         lastDoseDate = latest

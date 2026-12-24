@@ -484,11 +484,12 @@ private struct Fixture {
         ]
 
         let taken = Date(timeIntervalSinceReferenceDate: 800_000_123.456)
+        let finished = taken.addingTimeInterval(1_800)
         let meal = MealState.allCases[0]
         entry = DoseEntry(
             substance: "MDMA", amount: 87.5, unit: "mg", route: .insufflation, saltForm: "HCl", isomer: "R",
             releaseForm: "IR", productName: "Product", substanceUID: "uid-1", displayNameSnapshot: "MDMA HCl",
-            timestamp: taken, timeZoneIdentifier: "Europe/Paris", medSlotMinutes: 480, notes: "dose note",
+            timestamp: taken, endTime: finished, timeZoneIdentifier: "Europe/Paris", medSlotMinutes: 480, notes: "dose note",
             tags: ["a", "b"], isBackgroundMed: true, locationName: "Home", latitude: 48.85, longitude: 2.35,
             hadGrapefruit: false, meal: meal, amountDeviation: 0.2, volumeML: 330, abv: 5.2, drinkName: "Beer",
             combinationName: "Combo",
@@ -501,7 +502,7 @@ private struct Fixture {
             "substance": .string("MDMA"), "amount": .double(87.5), "unit": .string("mg"), "route": .string("insufflation"),
             "saltForm": .string("HCl"), "isomer": .string("R"), "releaseForm": .string("IR"),
             "substanceUID": .string("uid-1"), "productName": .string("Product"),
-            "displayNameSnapshot": .string("MDMA HCl"), "timestamp": .date(taken),
+            "displayNameSnapshot": .string("MDMA HCl"), "timestamp": .date(taken), "endTime": .date(finished),
             "timeZoneIdentifier": .string("Europe/Paris"), "medSlotMinutes": .int(480), "notes": .string("dose note"),
             "tagsRaw": .string("a,b"), "isBackgroundMed": .bool(true), "locationName": .string("Home"),
             "latitude": .double(48.85), "longitude": .double(2.35), "hadGrapefruit": .bool(false),

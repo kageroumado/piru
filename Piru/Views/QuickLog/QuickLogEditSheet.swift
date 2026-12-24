@@ -22,15 +22,18 @@ struct QuickLogEditSheet: View {
     @Environment(\.appNavigator) private var navigator
     @State private var customStore = CustomSubstanceStore.shared
     @AppStorage(QuickLogManager.fixedOrderDefaultsKey) private var quickLogFixedOrder = false
-    /// The "Now" pill's quick offsets, under the shared-suite key the pill reads.
+    /// The "Now" pill's quick offsets and durations, under the shared-suite keys the pill reads.
     @AppStorage(DoseTimeDefaults.choicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
     private var doseTimeChoicesRaw = DoseTimeDefaults.defaultRaw
+    @AppStorage(DoseTimeDefaults.durationChoicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
+    private var doseTimeDurationsRaw = DoseTimeDefaults.defaultDurationRaw
 
     @State private var path = NavigationPath()
-    /// The "Now" pill offsets, edited inline and persisted back to
-    /// `doseTimeChoicesRaw` on change.
+    /// The "Now" pill offsets and durations, edited inline and persisted back to
+    /// the shared-suite keys on mutation.
     @State private var doseTimeChoices: [Int] = []
-    @State private var showAddDoseTime = false
+    @State private var doseTimeDurations: [DoseTimeDefaults.DurationChoice] = []
+    @State private var addDoseTimeKind: DoseTimeAddKind?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -39,6 +42,7 @@ struct QuickLogEditSheet: View {
                 favoritesSection
                 drinksSections
                 doseTimesSection
+                doseTimeDurationsSection
                 DockShortcutsSection(path: $path)
                     .listRowBackground(CardBackground())
                 DockLabelsSection(path: $path)
@@ -47,14 +51,23 @@ struct QuickLogEditSheet: View {
             }
             .permanentEditMode()
             .themedPage()
-            .sheet(isPresented: $showAddDoseTime) {
-                DoseTimeAddSheet(existing: doseTimeChoices) { minutes in
-                    doseTimeChoices.append(minutes)
+            .sheet(item: $addDoseTimeKind) { kind in
+                switch kind {
+                case .offset:
+                    DoseTimeAddSheet(kind: .offset(existing: doseTimeChoices) { minutes in
+                        doseTimeChoices.append(minutes)
+                        doseTimeChoicesRaw = DoseTimeDefaults.format(doseTimeChoices)
+                    })
+                case .duration:
+                    DoseTimeAddSheet(kind: .duration(existing: doseTimeDurations) { choice in
+                        doseTimeDurations.append(choice)
+                        doseTimeDurationsRaw = DoseTimeDefaults.formatDurations(doseTimeDurations)
+                    })
                 }
             }
-            .onAppear { doseTimeChoices = DoseTimeDefaults.parse(doseTimeChoicesRaw) }
-            .onChange(of: doseTimeChoices) { _, new in
-                doseTimeChoicesRaw = DoseTimeDefaults.format(new)
+            .onAppear {
+                doseTimeChoices = DoseTimeDefaults.parse(doseTimeChoicesRaw)
+                doseTimeDurations = DoseTimeDefaults.parseDurations(doseTimeDurationsRaw)
             }
             .navigationDestination(for: AddFavoriteRoute.self) { _ in
                 AddFavoriteView()
@@ -321,26 +334,22 @@ struct QuickLogEditSheet: View {
     /// The offsets the tray's "Now" pill offers, with the editor Settings also
     /// pushes — the pill is edited where it's used, not only under Settings.
     private var doseTimesSection: some View {
-        Section {
-            ForEach(doseTimeChoices, id: \.self) { minutes in
-                Label(TrayTime.offsetLabel(minutes: minutes), systemImage: "clock.arrow.circlepath")
-            }
-            .onDelete(perform: deleteDoseTimes)
-            .onMove(perform: moveDoseTimes)
+        EntryTimesOffsetSection(
+            choices: doseTimeChoices,
+            onDelete: deleteDoseTimes,
+            onMove: moveDoseTimes,
+            onAddTap: { addDoseTimeKind = .offset },
+        )
+        .listRowBackground(CardBackground())
+    }
 
-            if doseTimeChoices.count < DoseTimeDefaults.maxCount {
-                Button {
-                    showAddDoseTime = true
-                } label: {
-                    Label("Add Preset…", systemImage: "plus.circle")
-                }
-            }
-        } header: {
-            Text("Entry Times")
-                .textCase(nil)
-        } footer: {
-            Text("The quick time options in the “Now” menu when recording an entry.")
-        }
+    private var doseTimeDurationsSection: some View {
+        EntryTimesDurationSection(
+            choices: doseTimeDurations,
+            onDelete: deleteDoseTimeDurations,
+            onMove: moveDoseTimeDurations,
+            onAddTap: { addDoseTimeKind = .duration },
+        )
         .listRowBackground(CardBackground())
     }
 
@@ -348,10 +357,22 @@ struct QuickLogEditSheet: View {
         // Keep at least one preset so the "Now" menu never empties out.
         guard doseTimeChoices.count - offsets.count >= 1 else { return }
         doseTimeChoices.remove(inRangeOffsets: offsets)
+        doseTimeChoicesRaw = DoseTimeDefaults.format(doseTimeChoices)
     }
 
     private func moveDoseTimes(from source: IndexSet, to destination: Int) {
         doseTimeChoices.move(fromOffsets: source, toOffset: destination)
+        doseTimeChoicesRaw = DoseTimeDefaults.format(doseTimeChoices)
+    }
+
+    private func deleteDoseTimeDurations(at offsets: IndexSet) {
+        doseTimeDurations.remove(inRangeOffsets: offsets)
+        doseTimeDurationsRaw = DoseTimeDefaults.formatDurations(doseTimeDurations)
+    }
+
+    private func moveDoseTimeDurations(from source: IndexSet, to destination: Int) {
+        doseTimeDurations.move(fromOffsets: source, toOffset: destination)
+        doseTimeDurationsRaw = DoseTimeDefaults.formatDurations(doseTimeDurations)
     }
 }
 

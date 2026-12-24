@@ -12,6 +12,7 @@ nonisolated struct SharedDoseSnapshot: Hashable, Sendable, Codable {
     let unit: String
     let routeRaw: String
     let timestamp: Date
+    let endTime: Date?
     let saltForm: String?
     let isomer: String?
     let releaseForm: String?
@@ -39,6 +40,7 @@ nonisolated struct SharedDoseSnapshot: Hashable, Sendable, Codable {
         unit = entry.unit
         routeRaw = entry.route.rawValue
         timestamp = entry.timestamp
+        endTime = entry.endTime
         saltForm = entry.saltForm
         isomer = entry.isomer
         releaseForm = entry.releaseForm
@@ -76,6 +78,7 @@ extension SharedDoseSnapshot {
             substanceUID: substanceUID,
             displayNameSnapshot: displayNameSnapshot,
             timestamp: timestamp,
+            endTime: endTime,
             isBackgroundMed: isBackgroundMed,
             meal: mealRaw.flatMap(MealState.init(rawValue:)),
             isApproximate: isApproximate,

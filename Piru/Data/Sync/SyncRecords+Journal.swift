@@ -25,6 +25,7 @@ extension DoseEntry: SyncRecord {
         .string("productName", \.productName),
         .string("displayNameSnapshot", \.displayNameSnapshot),
         .date("timestamp", \.timestamp),
+        .date("endTime", \.endTime),
         .string("timeZoneIdentifier", \.timeZoneIdentifier),
         .int("medSlotMinutes", \.medSlotMinutes, range: 0 ... 1439),
         .string("notes", \.notes),

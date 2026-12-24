@@ -13,6 +13,8 @@ final class EntryDraft {
     var saltForm: String?
     var isomer: String?
     var timestamp = Date.now
+    var hasDuration = false
+    var endTime = Date.now.addingTimeInterval(30 * 60)
     var notes = ""
     var tags: [String] = []
     var location: PickedLocation?
@@ -33,6 +35,12 @@ final class EntryDraft {
     /// a parseable, positive one.
     var canCommit: Bool {
         isUnknownDose || parsedAmount != nil
+    }
+
+    /// The committed consumption end time, or `nil` for a point-in-time dose.
+    var resolvedEndTime: Date? {
+        guard hasDuration, endTime > timestamp else { return nil }
+        return endTime
     }
 
     // By-volume editing (alcohol %ABV → grams).
@@ -97,6 +105,13 @@ final class EntryDraft {
         saltForm = entry.saltForm
         isomer = entry.isomer
         timestamp = entry.timestamp
+        if let end = entry.endTime, end > entry.timestamp {
+            hasDuration = true
+            endTime = end
+        } else {
+            hasDuration = false
+            endTime = entry.timestamp.addingTimeInterval(30 * 60)
+        }
         notes = entry.notes ?? ""
         tags = entry.tags
         isApproximate = entry.isApproximate

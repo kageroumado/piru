@@ -75,6 +75,11 @@ struct TimelineDoseBubble: View {
         )
     }
 
+    private var durationSpan: TimeInterval? {
+        guard let endTime = item.endTime, endTime > item.timestamp else { return nil }
+        return endTime.timeIntervalSince(item.timestamp)
+    }
+
     private var isSelected: Bool {
         if case let .entry(_, id) = selectedRecord { return id == item.id }
         return false
@@ -135,7 +140,7 @@ struct TimelineDoseBubble: View {
             else { return nil }
             return TimelineDrawnBubble(
                 name: displayName,
-                dose: doseText,
+                dose: durationSpan.map { "\(doseText) · \($0.durationHM)" } ?? doseText,
                 route: dynamicTypeSize.isAccessibilitySize ? nil : item.route,
                 dotColor: isActive ? item.color : item.color.opacity(Theme.Opacity.muted),
                 style: style,
@@ -199,7 +204,27 @@ struct TimelineDoseBubble: View {
                         .sectionLabel()
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    if let durationSpan {
+                        HStack(spacing: 2) {
+                            Image(systemName: "timer")
+                                .font(.caption2)
+                                .accessibilityHidden(true)
+                            Text(verbatim: durationSpan.durationHM)
+                                .font(.caption2.monospacedDigit())
+                        }
+                        .foregroundStyle(Theme.secondaryLabel)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text(TrayTime.overCompact(duration: durationSpan)))
+                    }
                     if DoseElapsedLabel.applies(to: item.timestamp, now: DebugClock.now) {
+                        if durationSpan != nil {
+                            Text(verbatim: "·")
+                                .font(.caption2)
+                                .foregroundStyle(Theme.tertiaryLabel)
+                                .accessibilityHidden(true)
+                        }
                         DoseElapsedLabel(timestamp: item.timestamp)
                     }
                 }
@@ -208,6 +233,7 @@ struct TimelineDoseBubble: View {
                     Text(verbatim: doseText)
                         .font(.footnote)
                         .foregroundStyle(Theme.secondaryLabel)
+                        .lineLimit(1)
                     // At accessibility sizes the route pill would squeeze the
                     // dose to "90…"; the dose and the readout keep the row.
                     if !dynamicTypeSize.isAccessibilitySize {
@@ -225,7 +251,7 @@ struct TimelineDoseBubble: View {
             Text(displayName)
                 .sectionLabel()
                 .lineLimit(1)
-            Text(verbatim: doseText)
+            Text(verbatim: durationSpan.map { "\(doseText) · \($0.durationHM)" } ?? doseText)
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryLabel)
                 .lineLimit(1)

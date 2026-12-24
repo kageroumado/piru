@@ -52,7 +52,8 @@ struct SessionCard: Identifiable, Equatable {
 
         let start = doseTimestamps.first ?? session?.startDate ?? .now
         startDate = start
-        if let end = doseTimestamps.last, end.timeIntervalSince(start) >= 60 {
+        let lastTime = entries.map { max($0.timestamp, $0.endTime ?? $0.timestamp) }.max()
+        if let end = lastTime, end.timeIntervalSince(start) >= 60 {
             timeLabel = "\(start.formatted(Self.clock)) – \(end.formatted(Self.clock))"
         } else {
             timeLabel = start.formatted(Self.clock)

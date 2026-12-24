@@ -30,7 +30,7 @@ private enum Fields {
         field("route", \.route), field("saltForm", \.saltForm), field("isomer", \.isomer),
         field("releaseForm", \.releaseForm), field("substanceUID", \.substanceUID),
         field("productName", \.productName), field("displayNameSnapshot", \.displayNameSnapshot),
-        field("timestamp", \.timestamp), field("timeZoneIdentifier", \.timeZoneIdentifier),
+        field("timestamp", \.timestamp), field("endTime", \.endTime), field("timeZoneIdentifier", \.timeZoneIdentifier),
         field("medSlotMinutes", \.medSlotMinutes), field("notes", \.notes), field("tagsRaw", \.tagsRaw),
         field("session") { $0.session?.id == $1.session?.id },
         field("isBackgroundMed", \.isBackgroundMed), field("locationName", \.locationName),
@@ -546,7 +546,7 @@ struct ExportRoundTripTests {
         let drink = DoseEntry(
             substance: "Alcohol", amount: 13, unit: "g", route: .insufflation, saltForm: "HCl", isomer: "d",
             releaseForm: "XR", productName: "Brand", substanceUID: "uid-alcohol", displayNameSnapshot: "Snapshot",
-            timestamp: t0, timeZoneIdentifier: "Pacific/Chatham", medSlotMinutes: 480,
+            timestamp: t0, endTime: t0.addingTimeInterval(1_800), timeZoneIdentifier: "Pacific/Chatham", medSlotMinutes: 480,
             notes: "dose notes", tags: ["a", "b"], isBackgroundMed: true,
             locationName: "Park", latitude: 51.5, longitude: -0.12, hadGrapefruit: true, meal: .light, isApproximate: true,
             amountDeviation: 1.5, volumeML: 330, abv: 5, drinkName: "IPA", combinationName: "Shandy",

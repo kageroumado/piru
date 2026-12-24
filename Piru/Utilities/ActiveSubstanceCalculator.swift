@@ -16,7 +16,13 @@ struct ActiveSubstance: Identifiable {
     /// `nil` for a substance cleared at a fixed rate (alcohol), which has none.
     let halfLifeMinutes: Double?
     let totalDosed: Double
+    /// Mass currently inside the body (excluding any unconsumed portion of an
+    /// in-progress over-time intake).
     let totalRemaining: Double
+    /// Share of `totalDosed` already eliminated by the model (`0...1`).
+    /// Computed from total uneliminated mass so an in-progress drink does not
+    /// misreport unconsumed volume as eliminated.
+    let eliminatedFraction: Double
     let doses: [DoseInfo]
     /// When the modeled remainder falls below ``ActiveSubstanceCalculator/activeFloor``
     /// of the logged amount, leaving the substance off the active list if nothing
@@ -29,9 +35,6 @@ struct ActiveSubstance: Identifiable {
     /// rows (they are not addable), and `ForEach` needs them to differ.
     var id: String {
         "\(name)|\(unit)"
-    }
-    var eliminatedFraction: Double {
-        max(0, 1 - totalRemaining / totalDosed)
     }
 
     struct DoseInfo: Identifiable {
@@ -104,7 +107,7 @@ enum ActiveSubstanceCalculator {
             let name: String
             let family: DoseQuantity.Family
         }
-        var grouped: [GroupKey: (name: String, title: String?, fallbackTitle: String, unit: String, unitOf: DoseQuantity, halfLife: Double?, doses: [ActiveSubstance.DoseInfo], totalDosed: Double, totalRemaining: Double, activeUntil: Date?)] = [:]
+        var grouped: [GroupKey: (name: String, title: String?, fallbackTitle: String, unit: String, unitOf: DoseQuantity, halfLife: Double?, doses: [ActiveSubstance.DoseInfo], totalDosed: Double, totalInBody: Double, totalUneliminated: Double, activeUntil: Date?)] = [:]
         var pooled: [GroupKey: [DoseEntry]] = [:]
 
         for entry in entries {
@@ -127,9 +130,11 @@ enum ActiveSubstanceCalculator {
                 continue
             }
 
-            let fraction = kinetics.fractionRemaining(at: elapsed)
-            guard fraction > activeFloor else { continue }
-            let remaining = entry.amount * fraction
+            let uneliminatedFraction = kinetics.fractionRemaining(at: elapsed)
+            guard uneliminatedFraction > activeFloor else { continue }
+            let inBodyFraction = kinetics.fractionInBody(at: elapsed)
+            let inBody = entry.amount * inBodyFraction
+            let uneliminated = entry.amount * uneliminatedFraction
             let activeUntil = kinetics.minutesUntilRemaining(activeFloor)
                 .map { entry.timestamp.addingTimeInterval($0 * 60) }
 
@@ -141,15 +146,16 @@ enum ActiveSubstanceCalculator {
                 // Express this dose in the group's established unit; the key's
                 // family guarantees the two convert.
                 guard let amount = dose.value(inUnitOf: existing.unitOf) else { continue }
-                let converted = amount * fraction
+                let convertedInBody = amount * inBodyFraction
                 existing.doses.append(ActiveSubstance.DoseInfo(
                     amount: amount,
-                    remaining: converted,
+                    remaining: convertedInBody,
                     timestamp: entry.timestamp,
                     kinetics: kinetics,
                 ))
                 existing.totalDosed += amount
-                existing.totalRemaining += converted
+                existing.totalInBody += convertedInBody
+                existing.totalUneliminated += amount * uneliminatedFraction
                 existing.activeUntil = [existing.activeUntil, activeUntil].compactMap(\.self).max()
                 if existing.title != title { existing.title = nil }
                 grouped[key] = existing
@@ -166,12 +172,13 @@ enum ActiveSubstanceCalculator {
                     halfLife: halfLife,
                     doses: [ActiveSubstance.DoseInfo(
                         amount: entry.amount,
-                        remaining: remaining,
+                        remaining: inBody,
                         timestamp: entry.timestamp,
                         kinetics: kinetics,
                     )],
                     totalDosed: entry.amount,
-                    totalRemaining: remaining,
+                    totalInBody: inBody,
+                    totalUneliminated: uneliminated,
                     activeUntil: activeUntil,
                 )
             }
@@ -179,6 +186,7 @@ enum ActiveSubstanceCalculator {
 
         let firstOrder = grouped.map { _, info in
             let color = colorMap[info.name.lowercased()] ?? Theme.accent
+            let eliminated = info.totalDosed > 0 ? max(0, 1 - info.totalUneliminated / info.totalDosed) : 0
             return ActiveSubstance(
                 name: info.name,
                 displayName: info.title ?? info.fallbackTitle,
@@ -187,7 +195,8 @@ enum ActiveSubstanceCalculator {
                 color: color,
                 halfLifeMinutes: info.halfLife,
                 totalDosed: info.totalDosed,
-                totalRemaining: info.totalRemaining,
+                totalRemaining: info.totalInBody,
+                eliminatedFraction: eliminated,
                 doses: info.doses.sorted { $0.timestamp > $1.timestamp },
                 activeUntil: info.activeUntil,
             )
@@ -201,7 +210,7 @@ enum ActiveSubstanceCalculator {
             else { return nil }
             let doses = sorted.compactMap { entry -> PKModel.ZeroOrderCourse.Dose? in
                 guard let mg = TimelineCurveModel.zeroOrderDoseMilligrams(amount: entry.amount, unit: entry.unit) else { return nil }
-                return PKModel.ZeroOrderCourse.Dose(timestamp: entry.timestamp, amountMg: mg)
+                return PKModel.ZeroOrderCourse.Dose(timestamp: entry.timestamp, amountMg: mg, endTime: entry.endTime)
             }
             let course = PKModel.ZeroOrderCourse(doses: doses, kinetics: kinetics.kinetics)
             // Old, cleared occasions must not dilute today's remaining percentage.
@@ -217,7 +226,8 @@ enum ActiveSubstanceCalculator {
                 }
                 occasionMg += dose.amountMg
             }
-            let remainingMg = course.content(at: now).remainingMg
+            let currentContent = course.content(at: now)
+            let remainingMg = currentContent.remainingMg
             let targetMg = occasionMg * kinetics.kinetics.bioavailability * activeFloor
             guard remainingMg > targetMg else { return nil }
             let mgPerUnit = kinetics.doseMg / first.amount
@@ -228,14 +238,18 @@ enum ActiveSubstanceCalculator {
                 return ActiveSubstance.DoseInfo(amount: amount, remaining: nil, timestamp: entry.timestamp, kinetics: modeled.kinetics)
             }
             let titles = Set(sorted.dropFirst(start).map { DoseTitle.resolve(for: $0) })
+            let totalDosed = occasionMg / mgPerUnit
+            let totalUneliminated = remainingMg / kinetics.kinetics.bioavailability / mgPerUnit
+            let eliminated = totalDosed > 0 ? max(0, 1 - totalUneliminated / totalDosed) : 0
             return ActiveSubstance(
                 name: key.name,
                 displayName: titles.count == 1 ? (titles.first ?? key.name) : (substance?.displayTitle ?? key.name),
                 unit: first.unit, unitOf: quantity,
                 color: colorMap[key.name.lowercased()] ?? Theme.accent,
                 halfLifeMinutes: nil,
-                totalDosed: occasionMg / mgPerUnit,
-                totalRemaining: remainingMg / kinetics.kinetics.bioavailability / mgPerUnit,
+                totalDosed: totalDosed,
+                totalRemaining: currentContent.inBodyMg / kinetics.kinetics.bioavailability / mgPerUnit,
+                eliminatedFraction: eliminated,
                 doses: Array(info.reversed()),
                 activeUntil: course.dateUntilRemaining(targetMg),
                 zeroOrderCourse: course,

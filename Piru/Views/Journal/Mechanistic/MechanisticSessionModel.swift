@@ -26,6 +26,8 @@ nonisolated enum MechanisticSessionModel {
         let relativeBioavailability: Double
         /// Gastric-emptying meal delay in hours (0 fasted, 0.45 light, 0.9 full).
         let mealLagHours: Double
+        /// Flat-rate consumption duration in hours; `0` for a bolus dose.
+        let consumptionDurationHours: Double
 
         init(
             name: String,
@@ -37,6 +39,7 @@ nonisolated enum MechanisticSessionModel {
             releaseInputs: [EffectReleaseInput]? = nil,
             relativeBioavailability: Double = 1,
             mealLagHours: Double = 0,
+            consumptionDurationHours: Double = 0,
         ) {
             self.name = name
             self.isomer = isomer
@@ -47,6 +50,7 @@ nonisolated enum MechanisticSessionModel {
             self.releaseInputs = releaseInputs
             self.relativeBioavailability = relativeBioavailability
             self.mealLagHours = mealLagHours
+            self.consumptionDurationHours = max(0, consumptionDurationHours)
         }
     }
 
@@ -331,6 +335,7 @@ nonisolated enum MechanisticSessionModel {
                     route: route,
                     releaseInputs: dose.releaseInputs,
                     mealLagHours: dose.mealLagHours,
+                    durationHours: dose.consumptionDurationHours,
                 )
             }
             agents.append(EffectAgent(params: params, doses: effectDoses))

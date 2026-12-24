@@ -11,6 +11,7 @@ extension StagedDose {
     /// detail (volume, strength, drink name), since those describe an amount.
     func makeEntry(
         timestamp: Date,
+        endTime: Date? = nil,
         tags: [String] = [],
         meal: MealState? = nil,
         location: PickedLocation? = nil,
@@ -31,6 +32,7 @@ extension StagedDose {
             substanceUID: substanceUID,
             displayNameSnapshot: displayNameSnapshot,
             timestamp: timestamp,
+            endTime: endTime,
             notes: note.isEmpty ? nil : note,
             tags: Self.cleanedTags(tags),
             isBackgroundMed: isBackgroundMed,

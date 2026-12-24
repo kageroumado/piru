@@ -450,6 +450,8 @@ nonisolated struct EffectDose: Hashable, Sendable {
     var releaseInputs: [EffectReleaseInput]?
     var mealLagHours: Double
     var lagOverrideHours: Double?
+    /// Flat-rate consumption span in hours; `0` for a bolus dose taken all at once.
+    var durationHours: Double
 
     init(
         t: Double,
@@ -458,6 +460,7 @@ nonisolated struct EffectDose: Hashable, Sendable {
         releaseInputs: [EffectReleaseInput]? = nil,
         mealLagHours: Double = 0,
         lagOverrideHours: Double? = nil,
+        durationHours: Double = 0,
     ) {
         self.t = t
         self.mg = mg
@@ -465,6 +468,7 @@ nonisolated struct EffectDose: Hashable, Sendable {
         self.releaseInputs = releaseInputs
         self.mealLagHours = mealLagHours
         self.lagOverrideHours = lagOverrideHours
+        self.durationHours = max(0, durationHours)
     }
 }
 
@@ -796,6 +800,7 @@ nonisolated enum EffectEngine {
             let totalBaseMg = d.mg * spec.freebaseFraction * d.route.fMul
             let mealLag = d.mealLagHours * spec.mealLagScale
             let shiftedT = d.t + preWindowHours
+            let intakeSteps = d.durationHours > 0 ? max(1, Int((d.durationHours / dt).rounded())) : 1
 
             // Case 1: Prodrug (Lisdexamfetamine -> d-amphetamine)
             if spec.isProdrug, d.route.isOralFamily {
@@ -803,10 +808,12 @@ nonisolated enum EffectEngine {
                 let kConv = max(0.05, spec.kConvPerHour * kaFactor)
                 let startIdx = max(0, Int(((shiftedT + tLag) / dt).rounded()))
                 if startIdx <= totalSteps {
-                    var pro = totalBaseMg
+                    var pro = 0.0
+                    let sliceMg = totalBaseMg / Double(intakeSteps)
                     let decay = exp(-kConv * dt)
                     var inp = groupMap[key]!.input
                     for i in startIdx ... totalSteps {
+                        if i < startIdx + intakeSteps { pro += sliceMg }
                         let pNext = pro * decay
                         inp[i] += (pro - pNext) / dt
                         pro = pNext
@@ -837,19 +844,40 @@ nonisolated enum EffectEngine {
                     let dur = max(dt, ascending ? 6.3 : durationHours)
                     let steps = max(1, Int((dur / dt).rounded()))
                     let rawI0 = Int(((tStart + coreLag * lagFactor) / dt).rounded())
-                    let i0 = max(0, rawI0)
-                    let i1 = min(totalSteps, rawI0 + steps)
                     var wSum = 0.0
                     for k in 0 ..< steps {
                         let f = (Double(k) + 0.5) / Double(steps)
                         wSum += ascending ? (0.25 + 1.50 * f) : 1.0
                     }
                     let unitMass = compMg / max(wSum, 1e-12)
-                    if i0 < i1 {
-                        for i in i0 ..< min(i1, totalSteps + 1) {
-                            let f = (Double(i - rawI0) + 0.5) / Double(steps)
+                    if intakeSteps == 1 {
+                        let i0 = max(0, rawI0)
+                        let i1 = min(totalSteps, rawI0 + steps)
+                        if i0 < i1 {
+                            for i in i0 ..< min(i1, totalSteps + 1) {
+                                let f = (Double(i - rawI0) + 0.5) / Double(steps)
+                                let w = ascending ? (0.25 + 1.50 * f) : 1.0
+                                inp[i] += (unitMass * w) / dt
+                            }
+                        }
+                    } else {
+                        // Discrete boxcar convolution across `intakeSteps` via difference array.
+                        var diff = [Double](repeating: 0, count: totalSteps + 2)
+                        let invIntake = 1.0 / Double(intakeSteps)
+                        for k in 0 ..< steps {
+                            let f = (Double(k) + 0.5) / Double(steps)
                             let w = ascending ? (0.25 + 1.50 * f) : 1.0
-                            inp[i] += (unitMass * w) / dt
+                            let rate = (unitMass * w * invIntake) / dt
+                            let lo = rawI0 + k
+                            let hi = lo + intakeSteps
+                            if hi <= 0 || lo > totalSteps { continue }
+                            diff[max(0, lo)] += rate
+                            diff[min(totalSteps + 1, hi)] -= rate
+                        }
+                        var running = 0.0
+                        for i in 0 ... totalSteps {
+                            running += diff[i]
+                            if running > 0 { inp[i] += running }
                         }
                     }
 
@@ -862,11 +890,12 @@ nonisolated enum EffectEngine {
                     let nTr = tmaxHours != nil ? 1 : max(1, d.route.nTransit)
                     let kTr = nTr == 1 ? kaComp : kaComp * (1.0 + 0.75 * Double(nTr - 1))
                     var g = [Double](repeating: 0, count: nTr)
-                    g[0] = compMg
+                    let sliceMg = compMg / Double(intakeSteps)
                     let i0 = max(0, Int((tStart / dt).rounded()))
                     let decay = exp(-kTr * dt)
                     if i0 <= totalSteps {
                         for i in i0 ... totalSteps {
+                            if i < i0 + intakeSteps { g[0] += sliceMg }
                             var flow = 0.0
                             for j in 0 ..< nTr {
                                 let cur = g[j] + flow
@@ -880,11 +909,13 @@ nonisolated enum EffectEngine {
 
                 case let .firstOrderHalfLife(halfLifeHours):
                     let kaComp = (log(2.0) / max(halfLifeHours, dt)) * kaFactor
-                    var gut = compMg
+                    var gut = 0.0
+                    let sliceMg = compMg / Double(intakeSteps)
                     let i0 = max(0, Int((tStart / dt).rounded()))
                     let decay = exp(-kaComp * dt)
                     if i0 <= totalSteps {
                         for i in i0 ... totalSteps {
+                            if i < i0 + intakeSteps { gut += sliceMg }
                             let nxt = gut * decay
                             inp[i] += (gut - nxt) / dt
                             gut = nxt

@@ -172,7 +172,21 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
     /// phase boundaries above are read off it. `nil` for every other dose.
     let effectCourse: EffectCourse?
 
-    init(substanceName: String, canonicalName: String? = nil, tint: P3Color, doseTimestamp: Date, amount: Double, unit: String, route: String, onsetEndMinutes: Double, comeupEndMinutes: Double, peakEndMinutes: Double, offsetEndMinutes: Double, afterglowEndMinutes: Double?, totalMinutes: Double, doseIntensity: Double = 1.0, doseMagnitude: Double? = nil, heavyThresholdMagnitude: Double? = nil, doseIsUnscaled: Bool = false, tachyphylaxis: Double = 0, bodyWeightKg: Double = PKModel.referenceBodyWeightKg, zeroOrder: PKModel.ZeroOrderKinetics? = nil, comeupSpreadMinutes: Double? = nil, peakSpreadMinutes: Double? = nil, offsetSpreadMinutes: Double? = nil, effectCourse: EffectCourse? = nil) {
+    /// How long consumption lasted in minutes (`endTime - timestamp`), or `nil`
+    /// when taken all at once. Absent on activities started by an older build.
+    let consumptionDurationMinutes: Double?
+
+    /// Bolus curve anchors before flat-rate consumption convolution, present
+    /// only when ``consumptionDurationMinutes`` is set on a phase-bell dose.
+    /// Keeps the drawn curve convolved from the bolus bell while the stored
+    /// phase boundaries above name the phases of the convolved curve.
+    let bolusAnchors: TimelineCurveModel.CurveAnchors?
+
+    /// Bolus total minutes before flat-rate convolution, used by
+    /// ``TimelineCurveModel/toleranceGate(at:for:)`` per convolved slice.
+    let bolusTotalMinutes: Double?
+
+    init(substanceName: String, canonicalName: String? = nil, tint: P3Color, doseTimestamp: Date, amount: Double, unit: String, route: String, onsetEndMinutes: Double, comeupEndMinutes: Double, peakEndMinutes: Double, offsetEndMinutes: Double, afterglowEndMinutes: Double?, totalMinutes: Double, doseIntensity: Double = 1.0, doseMagnitude: Double? = nil, heavyThresholdMagnitude: Double? = nil, doseIsUnscaled: Bool = false, tachyphylaxis: Double = 0, bodyWeightKg: Double = PKModel.referenceBodyWeightKg, zeroOrder: PKModel.ZeroOrderKinetics? = nil, comeupSpreadMinutes: Double? = nil, peakSpreadMinutes: Double? = nil, offsetSpreadMinutes: Double? = nil, effectCourse: EffectCourse? = nil, consumptionDurationMinutes: Double? = nil, bolusAnchors: TimelineCurveModel.CurveAnchors? = nil, bolusTotalMinutes: Double? = nil) {
         self.substanceName = substanceName
         self.canonical = canonicalName == substanceName ? nil : canonicalName
         self.tint = tint
@@ -180,6 +194,8 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
         self.amount = amount
         self.unit = unit
         self.route = route
+        let consumption = consumptionDurationMinutes.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        self.consumptionDurationMinutes = consumption
         // A measured course sets the boundaries itself, so the phase word, the
         // milestones and "effects end" name the curve it draws.
         let course = effectCourse?.phaseBoundaries
@@ -193,12 +209,60 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
             comeupSpread: course == nil ? comeupSpreadMinutes : nil,
             offsetSpread: course == nil ? offsetSpreadMinutes : nil,
         )
-        self.onsetEndMinutes = timing.anchors.onsetEnd
-        self.comeupEndMinutes = timing.anchors.comeupEnd
-        self.peakEndMinutes = timing.anchors.peakEnd
-        self.offsetEndMinutes = timing.anchors.offsetEnd
-        self.afterglowEndMinutes = timing.afterglowEnd
-        self.totalMinutes = timing.total
+        let peakSpread = course == nil ? peakSpreadMinutes : nil
+        if let consumption {
+            if zeroOrder != nil {
+                // Zero-order boundaries are already computed from the flat-rate course.
+                self.onsetEndMinutes = timing.anchors.onsetEnd
+                self.comeupEndMinutes = timing.anchors.comeupEnd
+                self.peakEndMinutes = timing.anchors.peakEnd
+                self.offsetEndMinutes = timing.anchors.offsetEnd
+                self.afterglowEndMinutes = timing.afterglowEnd
+                self.totalMinutes = timing.total
+                self.bolusAnchors = nil
+                self.bolusTotalMinutes = nil
+            } else if let effectCourse {
+                let spread = TimelineCurveModel.convolvedCourseBoundaries(
+                    course: effectCourse,
+                    consumptionDurationMinutes: consumption,
+                )
+                self.onsetEndMinutes = spread.onsetEnd
+                self.comeupEndMinutes = spread.comeupEnd
+                self.peakEndMinutes = spread.peakEnd
+                self.offsetEndMinutes = spread.offsetEnd
+                self.afterglowEndMinutes = nil
+                self.totalMinutes = max(spread.offsetEnd, timing.total + consumption)
+                self.bolusAnchors = nil
+                self.bolusTotalMinutes = nil
+            } else {
+                let baseAnchors = bolusAnchors ?? timing.anchors
+                let baseTotal = bolusTotalMinutes ?? timing.total
+                let spread = TimelineCurveModel.convolvedBellBoundaries(
+                    bolus: baseAnchors,
+                    bolusTotal: baseTotal,
+                    peakSpreadMinutes: peakSpread,
+                    tachyphylaxis: tachyphylaxis,
+                    consumptionDurationMinutes: consumption,
+                )
+                self.onsetEndMinutes = spread.onsetEnd
+                self.comeupEndMinutes = spread.comeupEnd
+                self.peakEndMinutes = spread.peakEnd
+                self.offsetEndMinutes = spread.offsetEnd
+                self.afterglowEndMinutes = timing.afterglowEnd.map { max($0 + consumption, spread.offsetEnd) }
+                self.totalMinutes = max(baseTotal + consumption, spread.offsetEnd)
+                self.bolusAnchors = baseAnchors
+                self.bolusTotalMinutes = baseTotal
+            }
+        } else {
+            self.onsetEndMinutes = timing.anchors.onsetEnd
+            self.comeupEndMinutes = timing.anchors.comeupEnd
+            self.peakEndMinutes = timing.anchors.peakEnd
+            self.offsetEndMinutes = timing.anchors.offsetEnd
+            self.afterglowEndMinutes = timing.afterglowEnd
+            self.totalMinutes = timing.total
+            self.bolusAnchors = nil
+            self.bolusTotalMinutes = nil
+        }
         self.doseIntensity = doseIntensity
         self.doseMagnitude = doseMagnitude ?? doseIntensity
         self.heavyThresholdMagnitude = heavyThresholdMagnitude
@@ -207,7 +271,7 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
         self.bodyWeightKg = bodyWeightKg
         self.zeroOrder = zeroOrder
         self.comeupSpreadMinutes = nil
-        self.peakSpreadMinutes = course == nil ? peakSpreadMinutes : nil
+        self.peakSpreadMinutes = peakSpread
         self.offsetSpreadMinutes = nil
         self.effectCourse = effectCourse
     }
@@ -259,6 +323,11 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
         // Absent on an activity started by an older build, and for every dose without a
         // measured course: the phase bell.
         effectCourse = try c.decodeIfPresent(EffectCourse.self, forKey: .effectCourse)
+        // Absent on an activity started by an older build, and for every bolus dose.
+        let decodedDuration = try c.decodeIfPresent(Double.self, forKey: .consumptionDurationMinutes)
+        consumptionDurationMinutes = decodedDuration.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        bolusAnchors = try c.decodeIfPresent(TimelineCurveModel.CurveAnchors.self, forKey: .bolusAnchors)
+        bolusTotalMinutes = try c.decodeIfPresent(Double.self, forKey: .bolusTotalMinutes)
     }
 
     /// The boundaries a state stores: the curve's anchors, the afterglow

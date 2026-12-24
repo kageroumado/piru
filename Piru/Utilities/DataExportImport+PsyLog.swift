@@ -335,6 +335,9 @@ nonisolated struct PsyLogIngestion: Codable {
     var customUnitId: Int?
     var dose: Double?
     var time: Int64
+    /// When consumption finished (epoch milliseconds), for a PsychonautWiki
+    /// Journal time-range ingestion. `nil` for a point-in-time dose.
+    var endTime: Int64?
     var administrationRoute: String
     var notes: String
     var units: String
@@ -376,6 +379,7 @@ nonisolated struct PsyLogIngestion: Codable {
         customUnitId: Int? = nil,
         dose: Double?,
         time: Int64,
+        endTime: Int64? = nil,
         route: String,
         notes: String,
         units: String,
@@ -388,6 +392,7 @@ nonisolated struct PsyLogIngestion: Codable {
         self.customUnitId = customUnitId
         self.dose = dose
         self.time = time
+        self.endTime = endTime
         self.administrationRoute = route
         self.notes = notes
         self.units = units
@@ -403,6 +408,7 @@ nonisolated struct PsyLogIngestion: Codable {
         customUnitId = try c.decodeIfPresent(Int.self, forKey: .customUnitId)
         dose = try c.decodeIfPresent(Double.self, forKey: .dose)
         time = try c.decode(Int64.self, forKey: .time)
+        endTime = (try? c.decodeIfPresent(Int64.self, forKey: .endTime)) ?? nil
         administrationRoute = try c.decodeIfPresent(String.self, forKey: .administrationRoute) ?? "ORAL"
         notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
         units = try c.decodeIfPresent(String.self, forKey: .units) ?? "mg"
@@ -437,7 +443,11 @@ nonisolated struct PsyLogIngestion: Codable {
         try c.encode(isDoseAnEstimate, forKey: .isDoseAnEstimate)
         try c.encodeNil(forKey: .stomachFullness)
         try c.encode(dose, forKey: .dose)
-        try c.encodeNil(forKey: .endTime)
+        if let endTime {
+            try c.encode(endTime, forKey: .endTime)
+        } else {
+            try c.encodeNil(forKey: .endTime)
+        }
         try c.encode(time, forKey: .time)
         try c.encode(administrationRoute, forKey: .administrationRoute)
         try c.encode(notes, forKey: .notes)
@@ -759,6 +769,7 @@ extension DataExportImport {
                 // PW's own shape for a dose taken without knowing how much.
                 dose: entry.isUnknownDose ? nil : entry.amount,
                 time: entry.timestamp.msSince1970,
+                endTime: entry.endTime.flatMap { $0 > entry.timestamp ? $0.msSince1970 : nil },
                 route: entry.route.psylogName,
                 notes: noteText,
                 units: entry.unit,
@@ -1004,8 +1015,16 @@ extension DataExportImport {
         // such dose as Other.
         let route = RouteOfAdministration.from(string: ingestion.administrationRoute)
         let timestamp = Date(ms: ingestion.time)
+        let endTime: Date? = ingestion.endTime.flatMap { ms in
+            let end = Date(ms: ms)
+            return end > timestamp ? end : nil
+        }
         let key = doseDedupKey(substance: name, timestamp: timestamp, amount: dose, unit: ingestion.units, route: route)
         if case let .duplicate(stored) = store.doseIndex.claim(key) {
+            // Backfill endTime onto an earlier import that predated duration support.
+            if let stored, stored.endTime == nil, let endTime {
+                stored.endTime = endTime
+            }
             part.matched = part.matched ?? stored?.session
             return
         }
@@ -1013,6 +1032,7 @@ extension DataExportImport {
             let unroutedKey = doseDedupKey(substance: name, timestamp: timestamp, amount: dose, unit: ingestion.units, route: .other)
             if let stored = store.unroutedDoses[unroutedKey]?.popLast() {
                 stored.route = route
+                if stored.endTime == nil, let endTime { stored.endTime = endTime }
                 part.matched = part.matched ?? stored.session
                 return
             }
@@ -1030,6 +1050,7 @@ extension DataExportImport {
             unit: ingestion.units,
             route: route,
             timestamp: timestamp,
+            endTime: endTime,
             timeZoneIdentifier: nil,
             notes: ingestion.notes.isEmpty ? nil : ingestion.notes,
             tags: extractedTags,

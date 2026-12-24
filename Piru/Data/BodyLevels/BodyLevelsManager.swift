@@ -15,6 +15,7 @@ nonisolated struct BodyLoadEntry: Sendable {
     let unit: String
     let isUnknownDose: Bool
     let timestamp: Date
+    let endTime: Date?
     let route: RouteOfAdministration
     let saltForm: String?
     let isomer: String?
@@ -29,6 +30,7 @@ nonisolated struct BodyLoadEntry: Sendable {
         unit = entry.unit
         isUnknownDose = entry.isUnknownDose
         timestamp = entry.timestamp
+        endTime = entry.endTime
         route = entry.route
         saltForm = entry.saltForm
         isomer = entry.isomer
@@ -312,7 +314,7 @@ final class BodyLevelsManager {
             guard start < dates.count else { continue }
             for i in start ..< dates.count {
                 let elapsed = dates[i].timeIntervalSince(dose.timestamp) / 60
-                out[dose.seriesIndex][i] += dose.amount * dose.kinetics.fractionRemaining(at: elapsed)
+                out[dose.seriesIndex][i] += dose.amount * dose.kinetics.fractionInBody(at: elapsed)
             }
         }
         let pooled = Dictionary(grouping: doses.filter { $0.kinetics.zeroOrder != nil }, by: \.seriesIndex)
@@ -320,13 +322,18 @@ final class BodyLevelsManager {
             guard let first = doses.first, let zeroOrder = first.kinetics.zeroOrder else { continue }
             let course = PKModel.ZeroOrderCourse(
                 doses: doses.compactMap { dose in
-                    dose.kinetics.zeroOrder.map { PKModel.ZeroOrderCourse.Dose(timestamp: dose.timestamp, amountMg: $0.doseMg) }
+                    dose.kinetics.zeroOrder.map {
+                        let end = $0.consumptionDurationMinutes > 0
+                            ? dose.timestamp.addingTimeInterval($0.consumptionDurationMinutes * 60)
+                            : nil
+                        return PKModel.ZeroOrderCourse.Dose(timestamp: dose.timestamp, amountMg: $0.doseMg, endTime: end)
+                    }
                 },
                 kinetics: zeroOrder.kinetics,
             )
             let unitsPerMg = first.amount / zeroOrder.doseMg / zeroOrder.kinetics.bioavailability
             for (i, date) in dates.enumerated() {
-                out[index][i] = course.content(at: date).remainingMg * unitsPerMg
+                out[index][i] = course.content(at: date).inBodyMg * unitsPerMg
             }
         }
         return out

@@ -42,34 +42,73 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
     nonisolated struct ZeroOrderElimination: Hashable, Sendable {
         let kinetics: PKModel.ZeroOrderKinetics
         let doseMg: Double
+        /// Flat-rate consumption span in minutes; `0` for a bolus dose.
+        let consumptionDurationMinutes: Double
+
+        init(kinetics: PKModel.ZeroOrderKinetics, doseMg: Double, consumptionDurationMinutes: Double = 0) {
+            self.kinetics = kinetics
+            self.doseMg = doseMg
+            self.consumptionDurationMinutes = max(0, consumptionDurationMinutes)
+        }
 
         /// The absorbed amount, mg: the share every fraction is of.
         private var absorbedMg: Double {
             kinetics.bioavailability * doseMg
         }
 
+        private var singleDoseCourse: PKModel.ZeroOrderCourse {
+            let origin = Date(timeIntervalSinceReferenceDate: 0)
+            let end = consumptionDurationMinutes > 0 ? origin.addingTimeInterval(consumptionDurationMinutes * 60) : nil
+            return PKModel.ZeroOrderCourse(
+                doses: [.init(timestamp: origin, amountMg: doseMg, endTime: end)],
+                kinetics: kinetics,
+            )
+        }
+
         func central(at minutes: Double) -> Double {
-            guard absorbedMg > 0 else { return 0 }
+            guard absorbedMg > 0, minutes >= 0 else { return 0 }
+            if consumptionDurationMinutes > 0 {
+                let date = Date(timeIntervalSinceReferenceDate: minutes * 60)
+                return singleDoseCourse.content(at: date).circulatingMg / absorbedMg
+            }
             return PKModel.zeroOrderBodyContent(doseMg: doseMg, at: minutes, kinetics: kinetics) / absorbedMg
         }
 
-        /// Still in the gut plus in circulation. While anything circulates this is
-        /// `1 − Vmax·t / (F·D)`, a straight line; a dose too small to outpace the
-        /// enzyme leaves only the gut's share.
+        /// Mass inside the body (gut + circulation), excluding any unconsumed
+        /// share of an in-progress drink, as a fraction of the absorbed dose.
+        func inBody(at minutes: Double) -> Double {
+            guard absorbedMg > 0, minutes > 0 else { return 0 }
+            if consumptionDurationMinutes > 0 {
+                let date = Date(timeIntervalSinceReferenceDate: minutes * 60)
+                return min(1, max(0, singleDoseCourse.content(at: date).inBodyMg / absorbedMg))
+            }
+            return remaining(at: minutes)
+        }
+
+        /// Still unconsumed or in the gut plus in circulation. Never rises.
         func remaining(at minutes: Double) -> Double {
             guard minutes >= 0 else { return 1 }
+            if consumptionDurationMinutes > 0 {
+                guard absorbedMg > 0 else { return 0 }
+                let date = Date(timeIntervalSinceReferenceDate: minutes * 60)
+                return min(1, max(0, singleDoseCourse.content(at: date).remainingMg / absorbedMg))
+            }
             return min(1, max(0, exp(-kinetics.ka * minutes) + central(at: minutes)))
         }
 
         var peakMinutes: Double {
-            PKModel.zeroOrderPeakMinutes(doseMg: doseMg, kinetics: kinetics)
+            PKModel.ZeroOrderCourse.singleDosePeakMinutes(
+                doseMg: doseMg,
+                kinetics: kinetics,
+                consumptionDurationMinutes: consumptionDurationMinutes,
+            )
         }
 
-        /// Past this the dose is gone: the linear clearance of the whole absorbed
-        /// amount, plus five absorption time constants and an hour of margin.
+        /// Past this the dose is gone: consumption span plus linear clearance of the
+        /// whole absorbed amount, five absorption time constants, and an hour of margin.
         var clearBoundMinutes: Double {
             guard kinetics.vmaxMgPerMin > 0, kinetics.ka > 0 else { return 0 }
-            return absorbedMg / kinetics.vmaxMgPerMin + 5 / kinetics.ka + 60
+            return consumptionDurationMinutes + absorbedMg / kinetics.vmaxMgPerMin + 5 / kinetics.ka + 60
         }
 
         func minutesUntilRemaining(_ fraction: Double) -> Double? {
@@ -89,44 +128,60 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
     let ke: Double
     /// The release inputs, their fractions summing to 1. Empty for a ``zeroOrder`` dose.
     let inputs: [Input]
+    /// Flat-rate consumption span in minutes; `0` for a bolus dose taken all at once.
+    let consumptionDurationMinutes: Double
     /// Set for a substance cleared at a fixed mass per minute; every figure then
     /// reads it in place of `ke` and the inputs.
     let zeroOrder: ZeroOrderElimination?
 
     /// Inputs are rescaled so their fractions sum to 1 (a 1:1:1 bead split authored
     /// as thirds sums to 0.999); non-positive fractions are dropped.
-    init(ke: Double, inputs: [Input]) {
+    init(ke: Double, inputs: [Input], consumptionDurationMinutes: Double = 0) {
         self.ke = ke
         let kept = inputs.filter { $0.fraction > 0 }
         let total = kept.reduce(0) { $0 + $1.fraction }
         self.inputs = total > 0
             ? kept.map { Input(fraction: $0.fraction / total, lagMinutes: max(0, $0.lagMinutes), release: $0.release) }
             : []
+        self.consumptionDurationMinutes = max(0, consumptionDurationMinutes)
         zeroOrder = nil
     }
 
     private init(zeroOrder: ZeroOrderElimination) {
         ke = 0
         inputs = []
+        consumptionDurationMinutes = zeroOrder.consumptionDurationMinutes
         self.zeroOrder = zeroOrder
     }
 
     /// One first-order input with no lag: the plain one-compartment oral model.
-    static func immediate(ke: Double, ka: Double) -> DoseKinetics {
-        DoseKinetics(ke: ke, inputs: [Input(fraction: 1, lagMinutes: 0, release: .firstOrder(ka: ka))])
+    static func immediate(ke: Double, ka: Double, consumptionDurationMinutes: Double = 0) -> DoseKinetics {
+        DoseKinetics(
+            ke: ke,
+            inputs: [Input(fraction: 1, lagMinutes: 0, release: .firstOrder(ka: ka))],
+            consumptionDurationMinutes: consumptionDurationMinutes,
+        )
     }
 
     /// A `doseMg` dose of a substance cleared at a fixed mass per minute.
-    static func zeroOrder(_ kinetics: PKModel.ZeroOrderKinetics, doseMg: Double) -> DoseKinetics {
-        DoseKinetics(zeroOrder: ZeroOrderElimination(kinetics: kinetics, doseMg: doseMg))
+    static func zeroOrder(
+        _ kinetics: PKModel.ZeroOrderKinetics,
+        doseMg: Double,
+        consumptionDurationMinutes: Double = 0,
+    ) -> DoseKinetics {
+        DoseKinetics(zeroOrder: ZeroOrderElimination(
+            kinetics: kinetics,
+            doseMg: doseMg,
+            consumptionDurationMinutes: consumptionDurationMinutes,
+        ))
     }
 
-    /// The single `ka` when this is the plain one-compartment model, else `nil`.
+    /// The single `ka` when this is the plain bolus one-compartment model, else `nil`.
     /// Lets the closed forms in ``PKModel`` answer the common case exactly. Those
     /// closed forms assume absorption outpaces elimination, so a lone input slower
-    /// than `ke` (flip-flop) takes the general path instead.
+    /// than `ke` (flip-flop) or a spread consumption takes the general path instead.
     private var immediateKa: Double? {
-        guard inputs.count == 1, let only = inputs.first, only.lagMinutes == 0,
+        guard consumptionDurationMinutes == 0, inputs.count == 1, let only = inputs.first, only.lagMinutes == 0,
               case let .firstOrder(ka) = only.release, ka > ke else { return nil }
         return ka
     }
@@ -141,12 +196,28 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
         return inputs.reduce(0) { sum, input in
             let t = minutes - input.lagMinutes
             guard t >= 0 else { return sum }
-            return sum + input.fraction * Self.central(at: t, ke: ke, release: input.release)
+            return sum + input.fraction * Self.central(at: t, ke: ke, release: input.release, consumption: consumptionDurationMinutes)
         }
     }
 
-    /// The share of the dose still in the body `minutes` after it: what has not yet
-    /// been released or absorbed plus what circulates. Never rises.
+    /// The share of the dose currently inside the body `minutes` after start
+    /// (gut/unreleased + circulating), excluding any portion of an over-time
+    /// intake that has not yet been consumed. Equals ``fractionRemaining(at:)``
+    /// for bolus doses and once consumption finishes.
+    func fractionInBody(at minutes: Double) -> Double {
+        if let zeroOrder { return zeroOrder.inBody(at: minutes) }
+        guard minutes >= 0, ke > 0 else { return 0 }
+        guard consumptionDurationMinutes > 0 else { return fractionRemaining(at: minutes) }
+        guard minutes > 0 else { return 0 }
+        let unconsumed = minutes < consumptionDurationMinutes
+            ? 1 - minutes / consumptionDurationMinutes
+            : 0
+        return min(1, max(0, fractionRemaining(at: minutes) - unconsumed))
+    }
+
+    /// The share of the dose still not eliminated `minutes` after start: what
+    /// has not yet been consumed, released, or absorbed plus what circulates.
+    /// Monotone non-increasing from 1 to 0.
     func fractionRemaining(at minutes: Double) -> Double {
         if let zeroOrder { return zeroOrder.remaining(at: minutes) }
         guard minutes >= 0, ke > 0 else { return 1 }
@@ -154,7 +225,7 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
         let total = inputs.reduce(0) { sum, input in
             let t = minutes - input.lagMinutes
             guard t >= 0 else { return sum + input.fraction }
-            return sum + input.fraction * Self.remaining(at: t, ke: ke, release: input.release)
+            return sum + input.fraction * Self.remaining(at: t, ke: ke, release: input.release, consumption: consumptionDurationMinutes)
         }
         return min(1, max(0, total))
     }
@@ -188,12 +259,13 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
     /// release window closes.
     var releaseEndMinutes: Double {
         if let zeroOrder { return zeroOrder.peakMinutes }
-        return inputs.map { input -> Double in
+        let base = inputs.map { input -> Double in
             switch input.release {
             case let .firstOrder(ka): input.lagMinutes + Self.firstOrderPeak(ke: ke, ka: ka)
             case let .zeroOrder(minutes): input.lagMinutes + minutes
             }
         }.max() ?? 0
+        return base + consumptionDurationMinutes
     }
 
     /// When the central amount peaks, in minutes after the dose.
@@ -277,8 +349,73 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
         return log(ka / ke) / (ka - ke)
     }
 
-    /// Central amount per unit of an input, `t` minutes after its lag.
-    private static func central(at t: Double, ke: Double, release: Input.Release) -> Double {
+    /// Central amount per unit of an input, `t` minutes after its lag, convolved
+    /// uniformly over `consumption` minutes (`0` for a bolus).
+    private static func central(at t: Double, ke: Double, release: Input.Release, consumption: Double) -> Double {
+        guard consumption > 0 else { return bolusCentral(at: t, ke: ke, release: release) }
+        switch release {
+        case let .firstOrder(ka):
+            guard ka > 0, ke > 0, t > 0 else { return 0 }
+            let hi = firstOrderCentralIntegral(t, ke: ke, ka: ka)
+            let lo = t > consumption ? firstOrderCentralIntegral(t - consumption, ke: ke, ka: ka) : 0
+            return max(0, (hi - lo) / consumption)
+        case .zeroOrder:
+            let steps = 16
+            var sum = 0.0
+            for k in 0 ..< steps {
+                let u = t - (Double(k) + 0.5) / Double(steps) * consumption
+                if u >= 0 { sum += bolusCentral(at: u, ke: ke, release: release) }
+            }
+            return sum / Double(steps)
+        }
+    }
+
+    /// Body amount (unconsumed + unreleased + central) per unit of an input,
+    /// `t` minutes after its lag, convolved uniformly over `consumption` minutes.
+    private static func remaining(at t: Double, ke: Double, release: Input.Release, consumption: Double) -> Double {
+        guard consumption > 0 else { return bolusRemaining(at: t, ke: ke, release: release) }
+        switch release {
+        case let .firstOrder(ka):
+            guard ka > 0, ke > 0 else { return 1 }
+            guard t > 0 else { return 1 }
+            if t < consumption {
+                let unconsumed = 1 - t / consumption
+                return min(1, max(0, unconsumed + firstOrderRemainingIntegral(t, ke: ke, ka: ka) / consumption))
+            }
+            let hi = firstOrderRemainingIntegral(t, ke: ke, ka: ka)
+            let lo = firstOrderRemainingIntegral(t - consumption, ke: ke, ka: ka)
+            return min(1, max(0, (hi - lo) / consumption))
+        case .zeroOrder:
+            let steps = 16
+            var sum = 0.0
+            for k in 0 ..< steps {
+                let u = t - (Double(k) + 0.5) / Double(steps) * consumption
+                sum += u >= 0 ? bolusRemaining(at: u, ke: ke, release: release) : 1
+            }
+            return min(1, max(0, sum / Double(steps)))
+        }
+    }
+
+    /// Antiderivative of `PKModel.concentration(at: u, ke: ke, ka: ka)` from 0 to `u`.
+    private static func firstOrderCentralIntegral(_ u: Double, ke: Double, ka: Double) -> Double {
+        guard u > 0 else { return 0 }
+        if abs(ka - ke) < 1e-10 {
+            return (1 - (1 + ke * u) * exp(-ke * u)) / ke
+        }
+        return (ka / (ka - ke)) * ((1 - exp(-ke * u)) / ke - (1 - exp(-ka * u)) / ka)
+    }
+
+    /// Antiderivative of `PKModel.fractionRemainingInBody(at: u, ke: ke, ka: ka)` from 0 to `u`.
+    private static func firstOrderRemainingIntegral(_ u: Double, ke: Double, ka: Double) -> Double {
+        guard u > 0 else { return 0 }
+        if abs(ka - ke) < 1e-10 {
+            return (2 - (2 + ke * u) * exp(-ke * u)) / ke
+        }
+        return (ka / ke * (1 - exp(-ke * u)) - ke / ka * (1 - exp(-ka * u))) / (ka - ke)
+    }
+
+    /// Central amount per unit of a bolus input, `t` minutes after its lag.
+    private static func bolusCentral(at t: Double, ke: Double, release: Input.Release) -> Double {
         switch release {
         case let .firstOrder(ka):
             return PKModel.concentration(at: t, ke: ke, ka: ka)
@@ -289,15 +426,15 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
         }
     }
 
-    /// Body amount (unreleased plus central) per unit of an input, `t` minutes after its lag.
-    private static func remaining(at t: Double, ke: Double, release: Input.Release) -> Double {
+    /// Body amount (unreleased plus central) per unit of a bolus input, `t` minutes after its lag.
+    private static func bolusRemaining(at t: Double, ke: Double, release: Input.Release) -> Double {
         switch release {
         case let .firstOrder(ka):
             return PKModel.fractionRemainingInBody(at: t, ke: ke, ka: ka)
         case let .zeroOrder(window):
             guard window > 0 else { return exp(-ke * t) }
             let unreleased = t < window ? 1 - t / window : 0
-            return unreleased + central(at: t, ke: ke, release: release)
+            return unreleased + bolusCentral(at: t, ke: ke, release: release)
         }
     }
 }

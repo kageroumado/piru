@@ -19,9 +19,11 @@ struct TrayMetaChips: View {
     /// pass nor a cache rebuild re-renders the chips at all.
     let content: QuickLogContentModel
 
-    /// The user's configured "When" presets (minutes), edited in Settings › Journal.
+    /// The user's configured "When" presets (minutes), edited in Settings › Journal › Entry Times.
     @AppStorage(DoseTimeDefaults.choicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
     private var doseTimeChoicesRaw = DoseTimeDefaults.defaultRaw
+    @AppStorage(DoseTimeDefaults.durationChoicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
+    private var doseTimeDurationsRaw = DoseTimeDefaults.defaultDurationRaw
 
     @State private var showLocationPicker = false
     @State private var showTagsPopover = false
@@ -118,7 +120,7 @@ struct TrayMetaChips: View {
     /// whole chip animates in one `.snappy` pass.
     private var whenChip: some View {
         HStack(spacing: 5) {
-            Image(systemName: "clock")
+            Image(systemName: model.time.isDuration ? "timer" : "clock")
                 .imageScale(.small)
             Text(model.time.chipLabel)
                 .lineLimit(1)
@@ -153,51 +155,67 @@ struct TrayMetaChips: View {
             .accessibilityInputLabels([Text("Dose time"), Text("Time")])
         }
         .popover(isPresented: $showDatePopover, arrowEdge: .bottom) {
-            DatePicker(
-                "When",
-                selection: Binding(
-                    get: {
-                        if case let .custom(date) = model.time { date } else { model.time.resolved }
-                    },
-                    set: { model.time = .custom($0) },
-                ),
+            TrayTimePopover(
+                time: $model.time,
+                durationChoices: DoseTimeDefaults.parseDurations(doseTimeDurationsRaw),
             )
-            .datePickerStyle(.graphical)
-            .frame(width: 320)
-            .padding(Spacing.xl)
             .presentationCompactAdaptation(.popover)
         }
     }
 
     @ViewBuilder
     private var whenMenuItems: some View {
-        Button {
-            withAnimation(.snappy) { model.time = .now }
-        } label: {
-            if model.time.isNow {
-                Label("Now", systemImage: "checkmark")
-            } else {
-                Text("Now")
-            }
-        }
-        ForEach(DoseTimeDefaults.parse(doseTimeChoicesRaw), id: \.self) { minutes in
+        Section("At once") {
             Button {
-                withAnimation(.snappy) { model.time = .offset(minutes: minutes) }
+                withAnimation(.snappy) { model.time = .now }
             } label: {
-                if model.time == .offset(minutes: minutes) {
-                    Label(TrayTime.offsetLabel(minutes: minutes), systemImage: "checkmark")
+                if model.time.isNow {
+                    Label("Now", systemImage: "checkmark")
                 } else {
-                    Text(TrayTime.offsetLabel(minutes: minutes))
+                    Text("Now")
                 }
             }
+            ForEach(DoseTimeDefaults.parse(doseTimeChoicesRaw), id: \.self) { minutes in
+                Button {
+                    withAnimation(.snappy) { model.time = .offset(minutes: minutes) }
+                } label: {
+                    if model.time == .offset(minutes: minutes) {
+                        Label(TrayTime.offsetLabel(minutes: minutes), systemImage: "checkmark")
+                    } else {
+                        Text(TrayTime.offsetLabel(minutes: minutes))
+                    }
+                }
+            }
+            Button {
+                withAnimation(.snappy) { model.time = .custom(model.time.resolved) }
+                // Presenting while the menu is still tearing down races UIKit's
+                // presentation slot — defer one runloop turn.
+                Task { @MainActor in showDatePopover = true }
+            } label: {
+                Label("Pick date & time…", systemImage: "calendar")
+            }
         }
-        Button {
-            withAnimation(.snappy) { model.time = .custom(model.time.resolved) }
-            // Presenting while the menu is still tearing down races UIKit's
-            // presentation slot — defer one runloop turn.
-            Task { @MainActor in showDatePopover = true }
-        } label: {
-            Label("Pick date & time…", systemImage: "calendar")
+
+        Section("Over time") {
+            ForEach(DoseTimeDefaults.parseDurations(doseTimeDurationsRaw)) { choice in
+                Button {
+                    withAnimation(.snappy) { model.time = choice.trayTime }
+                } label: {
+                    if model.time == choice.trayTime {
+                        Label(choice.label, systemImage: "checkmark")
+                    } else {
+                        Text(choice.label)
+                    }
+                }
+            }
+            Button {
+                let span = model.time.resolvedSpan()
+                let end = max(span.end ?? span.start.addingTimeInterval(30 * 60), span.start.addingTimeInterval(60))
+                withAnimation(.snappy) { model.time = .range(start: span.start, end: end) }
+                Task { @MainActor in showDatePopover = true }
+            } label: {
+                Label("Pick time range…", systemImage: "timer")
+            }
         }
     }
 

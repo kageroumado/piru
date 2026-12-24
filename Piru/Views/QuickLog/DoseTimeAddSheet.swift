@@ -1,29 +1,76 @@
 import SwiftUI
 
-/// Picks a new "When" preset as hours + minutes, rejecting duplicates and values
-/// outside ``DoseTimeDefaults/range``. Presented by the quick-log Edit sheet's
-/// inline dose-times list.
+/// Picks a new "When" preset (relative offset or over-time duration) as hours +
+/// minutes, rejecting duplicates and values outside ``DoseTimeDefaults/range``.
+/// Presented by both ``QuickLogEditSheet`` and ``EntryTimesSettingsView``.
 struct DoseTimeAddSheet: View {
-    let existing: [Int]
-    let onAdd: (Int) -> Void
+    enum Kind {
+        case offset(existing: [Int], onAdd: (Int) -> Void)
+        case duration(
+            existing: [DoseTimeDefaults.DurationChoice],
+            onAdd: (DoseTimeDefaults.DurationChoice) -> Void,
+        )
+    }
+
+    let kind: Kind
 
     @Environment(\.dismiss) private var dismiss
-    @State private var hours = 1
-    @State private var minutes = 0
+    @State private var hours = 0
+    @State private var minutes = 45
+    @State private var anchor: DoseTimeDefaults.DurationChoice.Anchor = .startingNow
 
     private var total: Int {
         hours * 60 + minutes
     }
-    private var isDuplicate: Bool {
-        existing.contains(total)
+
+    private var durationChoice: DoseTimeDefaults.DurationChoice {
+        DoseTimeDefaults.DurationChoice(minutes: max(1, total), anchor: anchor)
     }
+
+    private var isDuplicate: Bool {
+        switch kind {
+        case let .offset(existing, _):
+            existing.contains(total)
+        case let .duration(existing, _):
+            existing.contains(DoseTimeDefaults.DurationChoice(minutes: total, anchor: anchor))
+        }
+    }
+
     private var isValid: Bool {
         DoseTimeDefaults.range.contains(total) && !isDuplicate
+    }
+
+    private var isDuration: Bool {
+        if case .duration = kind { return true }
+        return false
+    }
+
+    private var previewLabel: String {
+        switch kind {
+        case .offset:
+            TrayTime.offsetLabel(minutes: total)
+        case .duration:
+            durationChoice.label
+        }
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                if isDuration {
+                    Section {
+                        Picker("Anchor", selection: $anchor) {
+                            Text("Starting now").tag(DoseTimeDefaults.DurationChoice.Anchor.startingNow)
+                            Text("Ending now").tag(DoseTimeDefaults.DurationChoice.Anchor.endingNow)
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                    } header: {
+                        Text("Timing")
+                            .textCase(nil)
+                    }
+                }
+
                 Section {
                     HStack(spacing: 0) {
                         Picker("Hours", selection: $hours) {
@@ -47,12 +94,12 @@ struct DoseTimeAddSheet: View {
                     } else if total < DoseTimeDefaults.range.lowerBound {
                         Text("Choose at least one minute.")
                     } else {
-                        Text("Adds “\(TrayTime.offsetLabel(minutes: total))”.")
+                        Text("Adds “\(previewLabel)”.")
                     }
                 }
             }
             .themedPage()
-            .navigationTitle("Add Preset")
+            .navigationTitle(isDuration ? "Add Duration" : "Add Preset")
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -60,7 +107,12 @@ struct DoseTimeAddSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) {
-                        onAdd(total)
+                        switch kind {
+                        case let .offset(_, onAdd):
+                            onAdd(total)
+                        case let .duration(_, onAdd):
+                            onAdd(durationChoice)
+                        }
                         dismiss()
                     }
                     .disabled(!isValid)

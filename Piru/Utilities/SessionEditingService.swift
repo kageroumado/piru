@@ -102,7 +102,12 @@ final class SessionEditingService {
     /// and its pending reminders to the new time, then signal the change.
     /// Returns at once when the time stands.
     func retimed(_ entry: DoseEntry, from previous: Date, in context: ModelContext) {
-        guard previous != entry.timestamp, entry.isEditableHere else { return }
+        retimed(entry, from: previous, previousEndTime: entry.endTime, in: context)
+    }
+
+    /// Retiming entry point that also checks whether `entry.endTime` changed.
+    func retimed(_ entry: DoseEntry, from previous: Date, previousEndTime: Date?, in context: ModelContext) {
+        guard previous != entry.timestamp || previousEndTime != entry.endTime, entry.isEditableHere else { return }
         resync(entry, previousTimestamp: previous, substance: SubstanceLibrary.lookup(entry.substance), in: context)
     }
 
@@ -159,6 +164,7 @@ final class SessionEditingService {
         // dose stays "Dexmethylphenidate XR".
         entry.displayNameSnapshot = DoseTitle.snapshot(canonicalName: entry.substance, isomer: draft.isomer, releaseForm: entry.releaseForm)
         entry.timestamp = draft.timestamp
+        entry.endTime = draft.resolvedEndTime
         entry.isUnknownDose = draft.isUnknownDose
         if !draft.isUnknownDose { entry.relativeAmount = nil }
         entry.isApproximate = draft.isApproximate && !draft.isUnknownDose

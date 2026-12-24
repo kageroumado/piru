@@ -91,6 +91,7 @@ struct SessionStateExport {
         let unit: String
         let route: String
         let doseTimestamp: Date
+        let endTime: Date?
 
         /// Subjective — right now.
         let phase: Phase
@@ -267,6 +268,7 @@ extension SessionStateExport {
             unit: entry.unit,
             route: curve.route,
             doseTimestamp: curve.doseTimestamp,
+            endTime: entry.endTime.flatMap { $0 > entry.timestamp ? $0 : nil },
             phase: mapPhase(DosePhase.at(curve, elapsedMinutes: elapsed)),
             intensity: min(1, max(0, TimelineCurveModel.intensity(at: elapsed, for: curve))),
             progress: min(1, max(0, elapsed / total)),
@@ -303,9 +305,9 @@ extension SessionStateExport {
     // MARK: Elimination (combined per substance)
 
     /// Per-dose first-order kinetics contributing to a substance's combined curve.
-    private struct FirstOrderDose { let offsetMinutes, amount, ke, ka: Double }
+    private struct FirstOrderDose { let offsetMinutes, amount, ke, ka, consumptionDurationMinutes: Double }
     /// Per-dose zero-order (alcohol) contribution.
-    private struct ZeroOrderDose { let offsetMinutes, doseMg: Double }
+    private struct ZeroOrderDose { let offsetMinutes, doseMg, consumptionDurationMinutes: Double }
 
     @MainActor
     private static func makeEliminationGroup(name: String, entries: [DoseEntry], now: Date) -> EliminationGroup? {
@@ -340,7 +342,11 @@ extension SessionStateExport {
         if let zeroOrder {
             let doses = entries.compactMap { entry -> ZeroOrderDose? in
                 guard let mg = TimelineCurveModel.zeroOrderDoseMilligrams(amount: entry.amount, unit: entry.unit) else { return nil }
-                return ZeroOrderDose(offsetMinutes: offset(entry), doseMg: mg)
+                return ZeroOrderDose(
+                    offsetMinutes: offset(entry),
+                    doseMg: mg,
+                    consumptionDurationMinutes: entry.consumptionDurationMinutes ?? 0,
+                )
             }
             if !doses.isEmpty {
                 return zeroOrderGroup(name: name, kinetics: zeroOrder, doses: doses, groupStart: earliest, doseCount: entries.count, now: now)
@@ -362,7 +368,13 @@ extension SessionStateExport {
         }
         let doses = quantified.compactMap { entry, dose in
             dose.value(inUnitOf: unitOf).map {
-                FirstOrderDose(offsetMinutes: offset(entry), amount: $0, ke: ke, ka: resolveKa(substance: substance, route: entry.route, ke: ke))
+                FirstOrderDose(
+                    offsetMinutes: offset(entry),
+                    amount: $0,
+                    ke: ke,
+                    ka: resolveKa(substance: substance, route: entry.route, ke: ke),
+                    consumptionDurationMinutes: entry.consumptionDurationMinutes ?? 0,
+                )
             }
         }
         return firstOrderGroup(name: name, halfLife: halfLife, doses: doses, unit: first.unit, groupStart: earliest, doseCount: entries.count, now: now)
@@ -370,13 +382,17 @@ extension SessionStateExport {
 
     private static func firstOrderGroup(name: String, halfLife: Double, doses: [FirstOrderDose], unit: String, groupStart: Date, doseCount: Int, now: Date) -> EliminationGroup {
         let totalDosed = doses.reduce(0) { $0 + $1.amount }
+        let kineticsByDose = doses.map {
+            DoseKinetics.immediate(ke: $0.ke, ka: $0.ka, consumptionDurationMinutes: $0.consumptionDurationMinutes)
+        }
         func body(_ global: Double) -> Double {
-            doses.reduce(0.0) { acc, dose in
+            zip(doses, kineticsByDose).reduce(0.0) { acc, pair in
+                let (dose, kinetics) = pair
                 let t = global - dose.offsetMinutes
-                return t >= 0 ? acc + dose.amount * PKModel.fractionRemainingInBody(at: t, ke: dose.ke, ka: dose.ka) : acc
+                return t >= 0 ? acc + dose.amount * kinetics.fractionRemaining(at: t) : acc
             }
         }
-        let maxOffset = doses.map(\.offsetMinutes).max() ?? 0
+        let maxOffset = doses.map { $0.offsetMinutes + $0.consumptionDurationMinutes }.max() ?? 0
         let cap = maxOffset + halfLife * 20
         let cross = crossings(body: body, total: totalDosed, targets: [0.5, 0.1, 0.03], cap: cap)
         let horizon = max(cross[2], 1)
@@ -405,13 +421,19 @@ extension SessionStateExport {
     private static func zeroOrderGroup(name: String, kinetics: PKModel.ZeroOrderKinetics, doses: [ZeroOrderDose], groupStart: Date, doseCount: Int, now: Date) -> EliminationGroup {
         let totalGrams = doses.reduce(0.0) { $0 + $1.doseMg } / 1_000
         let course = PKModel.ZeroOrderCourse(
-            doses: doses.map { PKModel.ZeroOrderCourse.Dose(timestamp: groupStart.addingTimeInterval($0.offsetMinutes * 60), amountMg: $0.doseMg) },
+            doses: doses.map { dose in
+                let start = groupStart.addingTimeInterval(dose.offsetMinutes * 60)
+                let end = dose.consumptionDurationMinutes > 0
+                    ? start.addingTimeInterval(dose.consumptionDurationMinutes * 60)
+                    : nil
+                return PKModel.ZeroOrderCourse.Dose(timestamp: start, amountMg: dose.doseMg, endTime: end)
+            },
             kinetics: kinetics,
         )
         func body(_ global: Double) -> Double { // grams
             course.content(at: groupStart.addingTimeInterval(global * 60)).remainingMg / kinetics.bioavailability / 1_000
         }
-        let maxOffset = doses.map(\.offsetMinutes).max() ?? 0
+        let maxOffset = doses.map { $0.offsetMinutes + $0.consumptionDurationMinutes }.max() ?? 0
         let cap = maxOffset + totalGrams * 1_000 / kinetics.vmaxMgPerMin + 180
         let cross = [0.5, 0.1, 0.02].map { fraction in
             course.dateUntilRemaining(fraction * totalGrams * 1_000 * kinetics.bioavailability)

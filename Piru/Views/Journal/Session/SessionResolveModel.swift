@@ -129,6 +129,7 @@ enum SessionResolveModel {
                 releaseInputs: MechanisticSessionModel.releaseInputs(from: release, productName: entry.productName),
                 relativeBioavailability: release?.relativeBioavailability ?? 1,
                 mealLagHours: (entry.meal?.fedFraction ?? 0) * 0.9,
+                consumptionDurationHours: (entry.consumptionDurationMinutes ?? 0) / 60,
             )
         }
     }
@@ -157,6 +158,7 @@ enum SessionResolveModel {
         for entry in entries {
             hasher.combine(entry.persistentModelID)
             hasher.combine(entry.timestamp)
+            hasher.combine(entry.endTime)
             hasher.combine(entry.amount)
             hasher.combine(entry.unit)
             hasher.combine(entry.isUnknownDose)

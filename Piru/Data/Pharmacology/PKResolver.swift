@@ -140,14 +140,15 @@ enum PKResolver {
         baseDuration: DurationProfile?,
         duration: DurationProfile?,
         mealDelayMinutes: Double = 0,
+        consumptionDurationMinutes: Double = 0,
     ) -> DoseKinetics {
         if isDepot {
             let (ke, ka) = rateConstants(halfLifeMinutes: halfLifeMinutes, duration: nil)
-            return .immediate(ke: ke, ka: ka)
+            return .immediate(ke: ke, ka: ka, consumptionDurationMinutes: consumptionDurationMinutes)
         }
         guard let release, !release.inputs.isEmpty else {
             let (ke, ka) = rateConstants(halfLifeMinutes: halfLifeMinutes, duration: duration)
-            return .immediate(ke: ke, ka: ka)
+            return .immediate(ke: ke, ka: ka, consumptionDurationMinutes: consumptionDurationMinutes)
         }
         let (ke, immediateKa) = rateConstants(halfLifeMinutes: halfLifeMinutes, duration: baseDuration)
         let inputs = release.inputs.map { input -> DoseKinetics.Input in
@@ -165,11 +166,11 @@ enum PKResolver {
                 fraction: input.fraction, lagMinutes: input.lagMinutes + max(0, mealDelayMinutes), release: kind,
             )
         }
-        return DoseKinetics(ke: ke, inputs: inputs)
+        return DoseKinetics(ke: ke, inputs: inputs, consumptionDurationMinutes: consumptionDurationMinutes)
     }
 
     /// The fields of a logged dose that decide its release: what it is, how it was
-    /// taken, the product it names and the meal before it.
+    /// taken, the product it names, the meal before it, and any consumption span.
     struct DoseForm {
         let substance: String
         let route: RouteOfAdministration
@@ -178,9 +179,10 @@ enum PKResolver {
         let productName: String?
         let releaseForm: String?
         let meal: MealState?
+        var consumptionDurationMinutes: Double = 0
     }
 
-    /// ``kinetics(halfLifeMinutes:isDepot:release:baseDuration:duration:mealDelayMinutes:)``
+    /// ``kinetics(halfLifeMinutes:isDepot:release:baseDuration:duration:mealDelayMinutes:consumptionDurationMinutes:)``
     /// for a logged dose, resolving the base profile for its form, the product's release
     /// and envelope, and the meal logged with it. The one place a dose's fields become
     /// kinetics: ``DoseEntry`` and the off-main body-load snapshot both answer here.
@@ -202,6 +204,7 @@ enum PKResolver {
             baseDuration: base,
             duration: shifted,
             mealDelayMinutes: mealDelay,
+            consumptionDurationMinutes: form.consumptionDurationMinutes,
         )
     }
 

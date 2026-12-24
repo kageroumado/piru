@@ -131,6 +131,7 @@ extension DoseEntry {
         PKResolver.DoseForm(
             substance: substance, route: route, saltForm: saltForm, isomer: isomer,
             productName: productName, releaseForm: releaseForm, meal: meal,
+            consumptionDurationMinutes: consumptionDurationMinutes ?? 0,
         )
     }
 
@@ -160,7 +161,7 @@ extension DoseEntry {
               ),
               let doseMg = TimelineCurveModel.zeroOrderDoseMilligrams(amount: amount, unit: unit)
         else { return nil }
-        return (.zeroOrder(zeroOrder, doseMg: doseMg), nil)
+        return (.zeroOrder(zeroOrder, doseMg: doseMg, consumptionDurationMinutes: consumptionDurationMinutes ?? 0), nil)
     }
 
     /// Whether this dose draws no acute curve at all: it names a form the base

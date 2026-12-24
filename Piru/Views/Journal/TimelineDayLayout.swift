@@ -128,6 +128,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
         /// a `PersistentIdentifier` (see ``CardGroup/id``).
         let id: UUID
         let timestamp: Date
+        let endTime: Date?
         let amount: Double
         let unit: String
         /// Whether the dose has no amount — the bubble prints `?` for it.
@@ -156,6 +157,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
         init(entry: DoseEntry, displayName: String, color: Color, remainingFraction: Double?, state: ActiveSubstanceState?) {
             id = entry.id
             timestamp = entry.timestamp
+            endTime = entry.endTime
             amount = entry.amount
             unit = entry.unit
             isUnknownDose = entry.isUnknownDose
@@ -173,6 +175,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
         private enum CodingKeys: String, CodingKey {
             case id
             case timestamp
+            case endTime
             case amount
             case unit
             case isUnknownDose
@@ -191,6 +194,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = try c.decode(UUID.self, forKey: .id)
             timestamp = try c.decode(Date.self, forKey: .timestamp)
+            endTime = try c.decodeIfPresent(Date.self, forKey: .endTime)
             amount = try c.decode(Double.self, forKey: .amount)
             unit = try c.decode(String.self, forKey: .unit)
             isUnknownDose = try c.decodeIfPresent(Bool.self, forKey: .isUnknownDose) ?? false
@@ -209,6 +213,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(id, forKey: .id)
             try c.encode(timestamp, forKey: .timestamp)
+            try c.encodeIfPresent(endTime, forKey: .endTime)
             try c.encode(amount, forKey: .amount)
             try c.encode(unit, forKey: .unit)
             try c.encode(isUnknownDose, forKey: .isUnknownDose)
@@ -347,20 +352,25 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
         let id: UUID
         let y: CGFloat
         let color: Color
+        /// Upper (later) end of a consumption window along the axis, or `nil`
+        /// for a point-in-time dose. Smaller than `y` because larger `y` is earlier.
+        let endY: CGFloat?
 
-        init(id: UUID, y: CGFloat, color: Color) {
+        init(id: UUID, y: CGFloat, color: Color, endY: CGFloat? = nil) {
             self.id = id
             self.y = y
             self.color = color
+            self.endY = endY
         }
 
-        private enum CodingKeys: String, CodingKey { case id, y, color }
+        private enum CodingKeys: String, CodingKey { case id, y, color, endY }
 
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = try c.decode(UUID.self, forKey: .id)
             y = try c.decode(CGFloat.self, forKey: .y)
             color = try c.decode(P3Color.self, forKey: .color).color
+            endY = try c.decodeIfPresent(CGFloat.self, forKey: .endY)
         }
 
         func encode(to encoder: Encoder) throws {
@@ -368,6 +378,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             try c.encode(id, forKey: .id)
             try c.encode(y, forKey: .y)
             try c.encode(color.cacheTint(), forKey: .color)
+            try c.encodeIfPresent(endY, forKey: .endY)
         }
     }
 

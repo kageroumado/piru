@@ -94,6 +94,7 @@ enum ExportedSettings {
         .init(key: SessionGraphDefaults.enlargedKey, domain: .appGroup, kind: .bool),
         .init(key: SessionGraphDefaults.everyoneKey, domain: .appGroup, kind: .bool),
         .init(key: DoseTimeDefaults.choicesKey, domain: .appGroup, kind: .string),
+        .init(key: DoseTimeDefaults.durationChoicesKey, domain: .appGroup, kind: .string),
         .init(key: SearchHistoryStore.storageKey, domain: .appGroup, kind: .data, perProfile: true),
     ]
 

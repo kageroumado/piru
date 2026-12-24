@@ -383,7 +383,7 @@ struct TimelineStripBuilder {
         let globalEnd = Self.stripEnd(
             now: currentTime,
             modeledCurves: modeledCurves,
-            newestDose: entries.map(\.timestamp).max()!,
+            newestDose: entries.map { max($0.timestamp, $0.endTime ?? $0.timestamp) }.max()!,
         )
         // Hours past today's end belong to tomorrow's slice, so they sit under
         // its own tag rather than above Now under "Today".
@@ -618,7 +618,12 @@ struct TimelineStripBuilder {
         for group in groups {
             for (itemIndex, item) in group.items.enumerated() {
                 let dotY = localY(item.timestamp)
-                doseDots.append(TimelineDayLayout.DoseDot(id: item.id, y: dotY, color: item.color))
+                let endY: CGFloat? = if let endTime = item.endTime, endTime > item.timestamp {
+                    localY(min(endTime, slice.topTime))
+                } else {
+                    nil
+                }
+                doseDots.append(TimelineDayLayout.DoseDot(id: item.id, y: dotY, color: item.color, endY: endY))
                 let cardCenterY: CGFloat = if itemIndex >= group.visibleItems.count, let sessionID = group.sessionID, let y = moreRowY[sessionID] {
                     y
                 } else {
@@ -1129,7 +1134,12 @@ struct TimelineStripBuilder {
                 for entry in relevant {
                     let elapsed = sample.t.timeIntervalSince(entry.timestamp) / 60
                     if elapsed >= 0 {
-                        conc += doseWeight(entry) * PKModel.concentration(at: elapsed, ke: pk.ke, ka: pk.ka)
+                        let c: Double = if let duration = entry.consumptionDurationMinutes {
+                            DoseKinetics.immediate(ke: pk.ke, ka: pk.ka, consumptionDurationMinutes: duration).concentration(at: elapsed)
+                        } else {
+                            PKModel.concentration(at: elapsed, ke: pk.ke, ka: pk.ka)
+                        }
+                        conc += doseWeight(entry) * c
                     }
                 }
                 values.append(conc)
@@ -1146,7 +1156,13 @@ struct TimelineStripBuilder {
             let belowTime = slice.bottomTime.addingTimeInterval(-60)
             let below = relevant.reduce(0.0) { conc, entry in
                 let elapsed = belowTime.timeIntervalSince(entry.timestamp) / 60
-                return elapsed >= 0 ? conc + doseWeight(entry) * PKModel.concentration(at: elapsed, ke: pk.ke, ka: pk.ka) : conc
+                guard elapsed >= 0 else { return conc }
+                let c: Double = if let duration = entry.consumptionDurationMinutes {
+                    DoseKinetics.immediate(ke: pk.ke, ka: pk.ka, consumptionDurationMinutes: duration).concentration(at: elapsed)
+                } else {
+                    PKModel.concentration(at: elapsed, ke: pk.ke, ka: pk.ka)
+                }
+                return conc + doseWeight(entry) * c
             }
             result.append(TimelineDayLayout.CurveSeries(
                 color: color, points: points,
@@ -1482,7 +1498,8 @@ struct TimelineStripBuilder {
         let horizon = modeled.kinetics.tailMinutes(halfLives: 6)
         guard elapsed >= 0, elapsed < horizon else { return nil }
 
-        let fraction = modeled.kinetics.fractionRemaining(at: elapsed)
-        return fraction > 0.03 ? fraction : nil
+        let uneliminated = modeled.kinetics.fractionRemaining(at: elapsed)
+        guard uneliminated > 0.03 else { return nil }
+        return modeled.kinetics.fractionInBody(at: elapsed)
     }
 }

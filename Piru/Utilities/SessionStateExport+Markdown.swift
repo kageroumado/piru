@@ -113,8 +113,13 @@ extension SessionStateExport {
         out.append("")
         for s in substances {
             out.append("### \(s.name), \(s.amount.doseFormatted) \(s.unit) \(s.route.lowercased())")
+            let takenSpan: String = if let end = s.endTime, end > s.doseTimestamp {
+                "\(clock(s.doseTimestamp))–\(clock(end)) (over \(end.timeIntervalSince(s.doseTimestamp).durationHM))"
+            } else {
+                clock(s.doseTimestamp)
+            }
             if isLive {
-                out.append("- Taken: \(clock(s.doseTimestamp)) (\(TimeInterval(generatedAt.timeIntervalSince(s.doseTimestamp)).durationHM) ago)")
+                out.append("- Taken: \(takenSpan) (\(TimeInterval(generatedAt.timeIntervalSince(s.doseTimestamp)).durationHM) ago)")
                 if let next = s.next {
                     out.append("- Phase: **\(s.phase.englishName)**, \(next.phase.englishName.lowercased()) in ~\(next.at.timeIntervalSince(generatedAt).durationHM), baseline \(clock(s.baselineAt))")
                 } else {
@@ -123,7 +128,7 @@ extension SessionStateExport {
                 out.append("- Subjective intensity: **\(Int((s.intensity * 100).rounded()))%** of this dose's peak")
                 out.append("- Curve progress: \(Int((s.progress * 100).rounded()))%")
             } else {
-                out.append("- Taken: \(clock(s.doseTimestamp))")
+                out.append("- Taken: \(takenSpan)")
             }
             out.append("")
         }

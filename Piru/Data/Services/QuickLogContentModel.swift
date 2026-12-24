@@ -213,6 +213,7 @@ final class QuickLogContentModel {
                 substanceName: entry.substance,
                 route: entry.route,
                 lastDoseTimestamp: entry.timestamp,
+                consumptionDurationMinutes: entry.consumptionDurationMinutes ?? 0,
             ) else { continue }
             badges[identity] = CardPKBadge(
                 remainingPercent: remainingPercent,

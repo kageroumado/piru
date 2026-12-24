@@ -71,7 +71,7 @@ extension BodyLevelsManager {
                               forSubstanceName: substance.name, weightKg: UserProfileStore.shared.effectiveWeightKg,
                           ),
                           let doseMg = TimelineCurveModel.zeroOrderDoseMilligrams(amount: entry.amount, unit: entry.unit) {
-                    kinetics = .zeroOrder(zeroOrder, doseMg: doseMg)
+                    kinetics = .zeroOrder(zeroOrder, doseMg: doseMg, consumptionDurationMinutes: entry.consumptionDurationMinutes)
                 } else {
                     continue
                 }
@@ -189,10 +189,16 @@ extension BodyLoadEntry {
         DoseEntry.hasModeledRelease(productName: productName, releaseForm: releaseForm)
     }
 
+    var consumptionDurationMinutes: Double {
+        guard let endTime else { return 0 }
+        return max(0, endTime.timeIntervalSince(timestamp) / 60)
+    }
+
     @MainActor var releaseFields: PKResolver.DoseForm {
         PKResolver.DoseForm(
             substance: substance, route: route, saltForm: saltForm, isomer: isomer,
             productName: productName, releaseForm: releaseForm, meal: meal,
+            consumptionDurationMinutes: consumptionDurationMinutes,
         )
     }
 
