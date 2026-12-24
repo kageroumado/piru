@@ -56,7 +56,9 @@ struct FolderBackupView: View {
                     }
                 }
 
-                FolderCopyStatusRow(manager: manager)
+                BackupCopyStatusRow(
+                    isRunning: manager.status == .running, failure: manager.folderFailure, last: manager.lastFolderBackupDate,
+                )
 
                 Button {
                     Task(name: "Back up to the folder now") { await manager.backUpNow(context: modelContext) }
@@ -195,31 +197,5 @@ private struct BackupFolderPicker: ViewModifier {
             return
         }
         await use(folder)
-    }
-}
-
-private struct FolderCopyStatusRow: View {
-    let manager: BackupManager
-
-    var body: some View {
-        if manager.status == .running {
-            Label { Text("Backing up…") } icon: { ProgressView() }
-                .foregroundStyle(Theme.secondaryLabel)
-        } else if let failure = manager.folderFailure {
-            Label { Text("Last backup failed: \(failure)") } icon: {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.cautionAccent).accessibilityHidden(true)
-            }
-            .font(.footnote)
-        } else {
-            LabeledContent {
-                if let date = manager.lastFolderBackupDate {
-                    Text(date.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(Theme.secondaryLabel)
-                } else {
-                    Text("Never").foregroundStyle(Theme.secondaryLabel)
-                }
-            } label: {
-                Label("Last Backup", systemImage: "clock.arrow.circlepath")
-            }
-        }
     }
 }

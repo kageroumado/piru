@@ -463,7 +463,8 @@ enum AppLaunch {
 
     /// A move to the background: seals every journal and sync file first, so the phone can lock while
     /// the passes run, then runs the pre-background sync pass and automatic encrypted backup (while
-    /// GRDB is resumed) and seals again to cover the SQLite WAL/SHM sidecars those passes wrote.
+    /// GRDB is resumed) and seals again to cover the SQLite WAL/SHM sidecars those passes wrote. The
+    /// upload to the user's backup server comes after that seal: it can outlast the time iOS gives.
     static func enteredBackground(container: ModelContainer) async {
         await PrivacyEffects.applySealNow()
         // A journal sealed shut has nothing to back up from, or to sync.
@@ -473,8 +474,9 @@ enum AppLaunch {
                 await SyncCoordinator.shared.passBeforeBackground()
             }
         }
-        await BackupManager.shared.runAutomaticBackup(context: container.mainContext)
-        await PrivacyEffects.applySealNow()
+        await BackupManager.shared.runAutomaticBackup(context: container.mainContext) {
+            await PrivacyEffects.applySealNow()
+        }
     }
 
     // MARK: - Sync

@@ -20,6 +20,8 @@ import Synchronization
 ///   - **Encrypted in a Folder** writes it into a folder the user picked, held
 ///     by a security-scoped bookmark: Piru's own folder in Files, or a cloud
 ///     app's, from which a shortcut or the cloud app takes it on.
+///   - **Encrypted on Your Server** uploads it to a WebDAV server the user
+///     named (``ServerBackup``), after the other copies are written.
 /// - **Manual encrypted export**: the user picks a passphrase; the export is
 ///   sealed with a passphrase-derived key and handed to the share sheet.
 ///
@@ -56,6 +58,7 @@ final class BackupManager {
         case notABackupKey
         case keyDoesNotOpenBackup
         case folderUnreachable
+        case noServerBackup
         case unavailable
 
         var errorDescription: String? {
@@ -72,6 +75,8 @@ final class BackupManager {
                 String(localized: "That key doesn't open this backup.")
             case .folderUnreachable:
                 String(localized: "Piru can no longer reach this folder. Choose it again to keep backing up.")
+            case .noServerBackup:
+                String(localized: "There's no Piru backup on the server.")
             case .unavailable:
                 String(localized: "Piru can't make a backup right now.")
             }
@@ -102,6 +107,8 @@ final class BackupManager {
     /// backups with ``DeviceBackupChoice/nothing`` as the App Group's do.
     private let appFolders: [URL]
     private let sealer: AutomaticSealer
+    /// The copy on the user's own server.
+    let server: ServerBackup
     /// Coalesce rapid foreground/background transitions.
     private let minInterval: TimeInterval
     private static let autoEnabledKey = "backup.autoICloudEnabled"
@@ -225,14 +232,15 @@ final class BackupManager {
     /// backup (``restoreAfterDeviceRestoreIfNeeded(container:passphrase:)``).
     @ObservationIgnored private var lookedForWaitingJournal = false
 
-    /// Tests pass defaults, a directory, a sealed-file location and a sealer
-    /// of their own.
+    /// Tests pass defaults, a directory, a sealed-file location, a sealer and
+    /// a server backup of their own.
     init(
         defaults: UserDefaults = UserDefaults(suiteName: AppIdentity.appGroup) ?? .standard,
         directory: ProfileDirectory? = nil,
         localBackup: URL? = BackupManager.localBackupURL,
         appFolders: [URL] = BackupManager.appFolders,
         sealer: AutomaticSealer = .keychain,
+        server: ServerBackup? = nil,
         minInterval: TimeInterval = 30,
     ) {
         self.defaults = defaults
@@ -240,6 +248,7 @@ final class BackupManager {
         localURL = localBackup
         self.appFolders = appFolders
         self.sealer = sealer
+        self.server = server ?? ServerBackup(defaults: defaults)
         self.minInterval = minInterval
         deviceBackupChoice = Self.deviceBackupChoice(in: defaults)
         keepsSettingsInDeviceBackups = defaults.bool(forKey: Self.keepsSettingsKey)
@@ -358,14 +367,14 @@ final class BackupManager {
         }
     }
 
-    /// A copy of the journal lives off this device: in iCloud Drive, or in a
-    /// backup folder outside Piru's own Documents (a copy there is lost with
+    /// A copy of the journal lives off this device: in iCloud Drive, on the
+    /// user's server, or in a backup folder outside Piru's own Documents (a copy there is lost with
     /// the device).
     var journalHasCopyOffDevice: Bool {
         _ = folderRevision
         let folderOffDevice = backupFolderName != nil
             && !PrivacySettings.journalChoices(defaults: defaults).bool(forKey: Self.folderInAppKey)
-        return (autoICloudEnabled && iCloudAvailable) || folderOffDevice
+        return (autoICloudEnabled && iCloudAvailable) || folderOffDevice || server.server != nil
     }
 
     /// The name of the folder automatic backups are also written into, `nil`
@@ -410,12 +419,19 @@ final class BackupManager {
     // MARK: - Automatic backup
 
     /// Export every profile → seal with the automatic key → write into
-    /// Documents when the journal is kept out of device backups, and into
-    /// iCloud Drive when iCloud Backup is on. Skips a write whose copy is
+    /// Documents when the journal is kept out of device backups, into iCloud
+    /// Drive when iCloud Backup is on, and into the backup folder and the
+    /// user's server when they are set. Skips a write whose copy is
     /// current, and a call within ``minInterval`` of the last. Ends by
     /// bringing the device-backup exclusion in line with the outcome.
-    func runAutomaticBackup(context: ModelContext) async {
+    ///
+    /// `beforeSending` runs once the journal is read and the copies on this
+    /// device are written, before the upload to the server, which can take as
+    /// long as the network does.
+    func runAutomaticBackup(context: ModelContext, beforeSending: () async -> Void = {}) async {
         await writeAutomaticBackup(context: context, resealing: false)
+        await beforeSending()
+        await server.send()
     }
 
     /// ``runAutomaticBackup(context:)``. `resealing` writes every copy again
@@ -424,7 +440,8 @@ final class BackupManager {
     ///
     /// Every run, a skipped one too, ends with the exclusion pass, and waits
     /// for it: a journal changed since its sealed copy goes back into device
-    /// backups before the app can be suspended.
+    /// backups before the app can be suspended. The server's copy is left
+    /// queued (``ServerBackup/send()``).
     private func writeAutomaticBackup(context: ModelContext, resealing: Bool, now: Bool = false) async {
         await writeCopies(context: context, resealing: resealing, now: now)
         refreshDeviceBackupExclusion()
@@ -443,9 +460,10 @@ final class BackupManager {
         let bookmark = folderBookmark
         let folderResting = failedFolderWrite.map { Date().timeIntervalSince($0.at) < Self.folderRetryInterval } ?? false
         let wantsFolder = bookmark != nil && (resealing || now || !folderResting)
+        let wantsServer = server.isWanted(now: resealing || now)
         let sealsFolderCopy = sealsCopyInOwnFolder
         let leavesEverythingOut = deviceBackupChoice == .nothing
-        guard wantsLocal || wantsICloud || wantsFolder else { return }
+        guard wantsLocal || wantsICloud || wantsFolder || wantsServer else { return }
         // Never write over a journal that waits in the sealed backup: after
         // a device restore the file is the only copy until its key arrives,
         // and the journal here is empty.
@@ -455,14 +473,16 @@ final class BackupManager {
         guard pendingRestore == nil else { return }
         if case .running = status { return }
         guard let local = localURL else { return }
-        if !resealing, !now, let lastWrite = earliestWrite(local: wantsLocal, iCloud: wantsICloud, folder: wantsFolder),
+        if !resealing, !now,
+           let lastWrite = earliestWrite(local: wantsLocal, iCloud: wantsICloud, folder: wantsFolder, server: wantsServer),
            Date().timeIntervalSince(lastWrite) < minInterval { return }
         try? context.save()
         // The copies hold every change saved before this moment. One saved
         // while they are sealed is newer than they are, so the next run takes
         // it, and device backups keep the journal until then.
         let read = Date()
-        if !resealing, copiesAreCurrent(local: wantsLocal ? local : nil, iCloud: wantsICloud, folder: wantsFolder) { return }
+        if !resealing,
+           copiesAreCurrent(local: wantsLocal ? local : nil, iCloud: wantsICloud, folder: wantsFolder, server: wantsServer) { return }
 
         status = .running
         do {
@@ -472,18 +492,20 @@ final class BackupManager {
             let plaintext = try snapshot.plaintext()
             let hash = snapshot.revision
             // A device restore under Nothing with Keep Settings brings back
-            // the settings and no journal, while iCloud Drive and the backup
-            // folder hold the journal that was lost: a run of its own accord
+            // the settings and no journal, while iCloud Drive, the backup
+            // folder and the server hold the journal that was lost: a run of its own accord
             // never replaces a copy written before with an empty journal.
             // Back Up Now does.
             let keepsCopies = !resealing && !now && leavesEverythingOut && keepsSettingsInDeviceBackups
                 && snapshot.holdsNoEntries
             let wantsICloud = wantsICloud && !(keepsCopies && lastBackupDate != nil)
             let wantsFolder = wantsFolder && !(keepsCopies && lastFolderBackupDate != nil)
+            let wantsServer = wantsServer && !(keepsCopies && server.lastBackupDate != nil)
             let localCurrent = !wantsLocal || (hash == lastLocalHash && FileManager.default.fileExists(atPath: local.path))
             let cloudCurrent = !wantsICloud || (hash == lastBackupHash && lastBackupDate != nil)
             let folderCurrent = !wantsFolder || (hash == lastFolderHash && lastFolderBackupDate != nil)
-            if localCurrent, cloudCurrent, folderCurrent {
+            let serverCurrent = !wantsServer || server.holds(hash)
+            if localCurrent, cloudCurrent, folderCurrent, serverCurrent {
                 // Nothing changed, nothing to write: the copies hold the
                 // journal as it was read, though its files were written to.
                 if wantsLocal {
@@ -492,6 +514,7 @@ final class BackupManager {
                 }
                 if wantsICloud { lastBackupDate = read }
                 if wantsFolder { lastFolderBackupDate = read }
+                if wantsServer { server.confirm(readAt: read) }
                 status = .idle
                 return
             }
@@ -504,7 +527,7 @@ final class BackupManager {
                 if PrivacySettings.sealsWhenLocked() { localOptions.insert(.completeFileProtection) }
             #endif
             let sealer = sealer
-            let (byteCount, keyIdentity, folderOutcome) = try await Task.detached {
+            let (envelope, keyIdentity, folderOutcome) = try await Task.detached {
                 // A device that holds no key yet never replaces a backup
                 // already in iCloud Drive: the key that opens that one may
                 // still be on its way, and sealing now would make another.
@@ -527,7 +550,7 @@ final class BackupManager {
                         )
                     })
                 }
-                return (envelope.count, keyIdentity, folderOutcome)
+                return (envelope, keyIdentity, folderOutcome)
             }.value
             guard Self.writeEpoch.withLock({ $0 }) == epoch else {
                 status = .idle
@@ -559,8 +582,15 @@ final class BackupManager {
                     Logger.backupManager.error("Folder backup failed: \(error.localizedDescription, privacy: .public)")
                 }
             }
+            if wantsServer {
+                if serverCurrent {
+                    server.confirm(readAt: read)
+                } else {
+                    server.queue(ServerBackup.Copy(envelope: envelope, revision: hash, read: read))
+                }
+            }
             status = .success(Date())
-            Logger.backupManager.notice("Automatic backup written (\(byteCount, privacy: .public) bytes).")
+            Logger.backupManager.notice("Automatic backup sealed (\(envelope.count, privacy: .public) bytes).")
         } catch {
             if wantsLocal { lastLocalRunSucceeded = false }
             Logger.backupManager.error("Automatic backup failed: \(error.localizedDescription, privacy: .public)")
@@ -570,21 +600,22 @@ final class BackupManager {
 
     /// The oldest of the times the copies a run would write were last
     /// written, `nil` when one of them never was.
-    private func earliestWrite(local: Bool, iCloud: Bool, folder: Bool) -> Date? {
+    private func earliestWrite(local: Bool, iCloud: Bool, folder: Bool, server wantsServer: Bool) -> Date? {
         var dates: [Date?] = []
         if local { dates.append(lastLocalRunSucceeded ? lastLocalBackupDate : nil) }
         if iCloud { dates.append(lastBackupDate) }
         if folder { dates.append(lastFolderHash == nil ? failedFolderWrite?.at : lastFolderBackupDate) }
+        if wantsServer { dates.append(server.lastAttempt) }
         guard !dates.contains(nil) else { return nil }
         return dates.compactMap(\.self).min()
     }
 
     /// Whether every copy this run would write (`local`, the one in iCloud
-    /// Drive when `iCloud`, the folder's when `folder`) holds the journal as
+    /// Drive when `iCloud`, the folder's when `folder`, the server's when `server`) holds the journal as
     /// read after the last change to any journal file, so the export can be
     /// skipped altogether: gathering a long journal costs far more than these
     /// few `stat` calls.
-    private func copiesAreCurrent(local: URL?, iCloud: Bool, folder: Bool) -> Bool {
+    private func copiesAreCurrent(local: URL?, iCloud: Bool, folder: Bool, server wantsServer: Bool) -> Bool {
         var written = Date.distantFuture
         if let local {
             guard lastLocalRunSucceeded, let date = lastLocalBackupDate,
@@ -597,6 +628,10 @@ final class BackupManager {
         }
         if folder {
             guard lastFolderHash != nil, let date = lastFolderBackupDate else { return false }
+            written = min(written, date)
+        }
+        if wantsServer {
+            guard let date = server.currentThrough else { return false }
             written = min(written, date)
         }
         return !DeviceBackupExclusion.changed(
@@ -794,6 +829,7 @@ final class BackupManager {
         defaults.set(choice == .nothing, forKey: Self.leavesEverythingOutKey)
         if choice == .encryptedBackup {
             await writeAutomaticBackup(context: context, resealing: true)
+            sendInBackground()
         } else {
             refreshDeviceBackupExclusion()
         }
@@ -835,8 +871,16 @@ final class BackupManager {
         lastLocalHash = nil
         lastBackupHash = nil
         lastFolderHash = nil
+        server.forgetCopy()
         lastLocalRunSucceeded = false
         await writeAutomaticBackup(context: context, resealing: true)
+        sendInBackground()
+    }
+
+    /// A change of key or of what device backups carry is done once this
+    /// device's copies are: the screen making it does not wait for the network.
+    private func sendInBackground() {
+        Task(name: "Send the backup to the server") { await server.send() }
     }
 
     // MARK: - Backup folder
@@ -920,6 +964,7 @@ final class BackupManager {
         lastFolderHash = nil
         lastFolderBackupDate = nil
         await writeAutomaticBackup(context: context, resealing: false, now: true)
+        sendInBackground()
     }
 
     /// Write the copies that are on now, without waiting out ``minInterval``.
@@ -927,7 +972,9 @@ final class BackupManager {
         // The folder's file may have been taken away by the app or shortcut
         // that carries it on: write it again whatever the record says.
         lastFolderHash = nil
+        server.forgetCopy()
         await writeAutomaticBackup(context: context, resealing: false, now: true)
+        await server.send()
     }
 
     /// Whether `folder` lies in Piru's own Documents, which Files shows as
@@ -1334,13 +1381,14 @@ final class BackupManager {
     /// Disable the iCloud Drive copy and remove the sealed backups Piru
     /// keeps: the iCloud file, the one in Documents, and a backup folder's
     /// copy that lies in Piru's own Documents. Delete Everything ends here.
-    /// The backup folder is forgotten; a copy outside Piru stays, as an
-    /// exported file does.
+    /// The backup folder and the server are forgotten; a copy outside Piru
+    /// stays, as an exported file does.
     func disableAndRemoveBackup() async {
         autoICloudEnabled = false
         lastBackupDate = nil
         let bookmark = folderBookmark
         forgetBackupFolder()
+        server.forget()
         guard reachesSealedBackups else { return }
         lastBackupHash = nil
         lastLocalBackupDate = nil

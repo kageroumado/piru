@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// The Backup screen's list on Apple platforms: what the backups add up to, the
-/// three places a backup can go, and, while an encrypted one is on, Back Up
+/// places a backup can go, and, while an encrypted one is on, Back Up
 /// Now and the Backup Key, and Restore from iCloud Drive… while a backup is there.
 struct BackupSections: View {
     @Environment(\.modelContext) private var modelContext
@@ -18,7 +18,7 @@ struct BackupSections: View {
     @State private var decoy = DecoyJournal.shared
 
     var body: some View {
-        let encryptedOn = iCloud.isOn || backups.backupFolderName != nil
+        let encryptedOn = iCloud.isOn || backups.backupFolderName != nil || backups.server.server != nil
         // While the decoy journal shows, the screen holds nothing that reaches the real
         // journal's device backup or the key that opens it.
         let showsKey = !decoy.isShowing
@@ -28,7 +28,8 @@ struct BackupSections: View {
             BackupStatusSection(
                 summary: BackupSummary.current(backups),
                 status: backups.status,
-                folderFailure: backups.folderFailure,
+                isSending: backups.server.isSending,
+                copyFailures: [backups.folderFailure, backups.server.failure].compactMap(\.self),
             )
             if showsKey, let pending = backups.pendingRestore {
                 PendingRestoreSection(pending: pending, enterKey: { keyFlow.begin(.enter, context: modelContext) })
@@ -159,6 +160,7 @@ private struct BackupPlacesSection: View {
             }
             ICloudBackupToggle(model: iCloud)
             FolderBackupRow()
+            ServerBackupRow()
         } header: {
             Text("Back Up To")
         } footer: {

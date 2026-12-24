@@ -36,7 +36,8 @@ yours, and Piru sends ours nothing.
 | A new device's name, platform and public keys, and the journal's id | While you add a device with a code | The relay, which can read them and deletes them after 10 minutes |
 | A push token | Sync is on, on an Apple device, through our relay | The relay, so Apple can wake the app when a change arrives. A relay you run gets none |
 | The journal's id, its list of devices and the key that lets your other Apple devices join, under your server's address when you run your own | From when sync is first on, until Remove This Device or Delete Everything | iCloud Keychain, which carries it to devices on your Apple Account |
-| An encrypted backup file | You turned one of Piru's backups on | iCloud Drive, a folder you picked, or the device's own backup |
+| An encrypted backup file | You turned one of Piru's backups on | iCloud Drive, a folder you picked, a WebDAV server you named, or the device's own backup |
+| The user name and password of that server | You turned on Encrypted on Your Server | That server, with each request, over https only. A redirect to another address is refused |
 | The key to those backups, unless you chose a passphrase | You turned one of Piru's backups on, on an Apple device | iCloud Keychain |
 | The journal file as it is | Your device backs itself up (iCloud Backup, a computer) and Settings ▸ Devices & Backup ▸ Device Backup is set to Journal | That backup. Encrypted Journal and Nothing keep it out |
 | Favorites and recent substances, and doses logged on the watch | You use the Apple Watch app | Between the iPhone and its paired watch |

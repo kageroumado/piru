@@ -2266,6 +2266,70 @@
         }
       }
     },
+    "%@ answered, but keeps no files over WebDAV at this address." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ respondió, pero no guarda archivos por WebDAV en esta dirección."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ respondió, pero no guarda archivos por WebDAV en esta dirección."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a répondu, mais ne garde aucun fichier par WebDAV à cette adresse."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@から応答がありましたが、このアドレスではWebDAVでファイルを保存できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 응답했지만, 이 주소에서는 WebDAV로 파일을 보관하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ respondeu, mas não guarda arquivos por WebDAV neste endereço."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ отвечает, но не хранит файлы по WebDAV по этому адресу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yanıt verdi ama bu adreste WebDAV ile dosya saklamıyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 有响应，但在此地址不提供 WebDAV 文件存储。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 有回應，但在此位址不提供 WebDAV 檔案儲存。"
+          }
+        }
+      }
+    },
     "%@ as a class activate the 5-HT2B receptor, the mechanism behind drug-induced heart-valve damage (valvulopathy)." : {
       "comment" : "The argument is a drug class's English name, plural (Phenethylamine psychedelics).",
       "localizations" : {
@@ -50199,6 +50263,70 @@
         }
       }
     },
+    "Any WebDAV server works: Nextcloud, a NAS, or [piru-backup](https://github.com/kageroumado/piru-backup), which you can run yourself. Your journal is encrypted before it leaves this device, and the server can't read it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sirve cualquier servidor WebDAV: Nextcloud, un NAS o [piru-backup](https://github.com/kageroumado/piru-backup), que puedes alojar por tu cuenta. Tu diario se cifra antes de salir de este dispositivo, y el servidor no puede leerlo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sirve cualquier servidor WebDAV: Nextcloud, un NAS o [piru-backup](https://github.com/kageroumado/piru-backup), que puedes alojar por tu cuenta. Tu diario se cifra antes de salir de este dispositivo, y el servidor no puede leerlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N’importe quel serveur WebDAV convient : Nextcloud, un NAS ou [piru-backup](https://github.com/kageroumado/piru-backup), que tu peux héberger toi-même. Ton journal est chiffré avant de quitter cet appareil, et le serveur ne peut pas le lire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nextcloud、NAS、自分で運用できる[piru-backup](https://github.com/kageroumado/piru-backup)など、WebDAVサーバーならどれでも使えます。記録はこのデバイスから送られる前に暗号化されるため、サーバーが読むことはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nextcloud, NAS 또는 직접 운영할 수 있는 [piru-backup](https://github.com/kageroumado/piru-backup) 등 어떤 WebDAV 서버든 쓸 수 있습니다. 저널은 이 기기를 떠나기 전에 암호화되므로 서버가 읽을 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualquer servidor WebDAV funciona: Nextcloud, um NAS ou o [piru-backup](https://github.com/kageroumado/piru-backup), que você mesmo pode hospedar. Seu diário é criptografado antes de sair deste dispositivo, e o servidor não consegue lê-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подойдёт любой сервер WebDAV: Nextcloud, NAS или [piru-backup](https://github.com/kageroumado/piru-backup), который можно запустить у себя. Журнал шифруется до того, как покинет это устройство, и сервер не может его прочитать."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her WebDAV sunucusu olur: Nextcloud, bir NAS ya da kendin çalıştırabileceğin [piru-backup](https://github.com/kageroumado/piru-backup). Günlüğün bu cihazdan çıkmadan önce şifrelenir ve sunucu onu okuyamaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何 WebDAV 服务器都可以：Nextcloud、NAS，或你可以自己运行的 [piru-backup](https://github.com/kageroumado/piru-backup)。日记在离开此设备前就已加密，服务器无法读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何 WebDAV 伺服器都可以：Nextcloud、NAS，或你可以自己執行的 [piru-backup](https://github.com/kageroumado/piru-backup)。日記在離開此裝置前就已加密，伺服器無法讀取。"
+          }
+        }
+      }
+    },
     "Any word grows its own pattern, and the same word always grows the same one." : {
       "localizations" : {
         "es" : {
@@ -55184,6 +55312,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "備份到這裡會取代它。先合併，可以保留它有而你的日記沒有的紀錄。"
+          }
+        }
+      }
+    },
+    "Backing up here replaces it. Merge it first to keep entries it has and your journal lacks. If another device backs up here, give this one its own folder or user." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer la copia aquí la reemplaza. Combínala antes para conservar las entradas que tiene y tu diario no. Si otro dispositivo hace su copia aquí, dale a este su propia carpeta o usuario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer la copia aquí la reemplaza. Combínala antes para conservar las entradas que tiene y tu diario no. Si otro dispositivo hace su copia aquí, dale a este su propia carpeta o usuario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegarder ici la remplace. Fusionne-la d’abord pour garder les entrées qu’elle contient et que ton journal n’a pas. Si un autre appareil sauvegarde ici, donne à celui-ci son propre dossier ou utilisateur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここにバックアップすると、既存のバックアップは置き換えられます。その中にあって記録にない項目を残すには、先にマージしてください。別のデバイスもここにバックアップしている場合は、このデバイス用のフォルダまたはユーザを別に指定してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 백업하면 기존 백업이 대체됩니다. 먼저 병합하면 기존 백업에만 있는 기록을 저널에 남길 수 있습니다. 다른 기기도 여기에 백업한다면 이 기기에는 별도의 폴더나 사용자를 지정하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazer backup aqui o substitui. Mescle-o antes para manter os registros que ele tem e que faltam no seu diário. Se outro dispositivo faz backup aqui, dê a este uma pasta ou um usuário próprio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервное копирование сюда заменяет её. Сначала объедини, чтобы сохранить записи, которые есть у неё и которых нет в твоём журнале. Если сюда копирует и другое устройство, задай этому отдельную папку или пользователя."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buraya yedeklemek onun yerine geçer. Onda olup günlüğünde olmayan kayıtları korumak için önce birleştir. Başka bir cihaz da buraya yedekliyorsa bu cihaza kendi klasörünü veya kullanıcısını ver."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份到这里会替换它。先合并，可以保留它有而你的日记没有的记录。如果另一台设备也备份到这里，请给这台设备单独的文件夹或用户。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份到這裡會取代它。先合併，可以保留它有而你的日記沒有的紀錄。如果另一部裝置也備份到這裡，請給這部裝置單獨的資料夾或使用者。"
           }
         }
       }
@@ -70020,6 +70212,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更換伺服器"
+          }
+        }
+      }
+    },
+    "Change Server…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de servidor…"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar de servidor…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de serveur…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーを変更…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 변경…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar de servidor…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сменить сервер…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuyu değiştir…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改服务器…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改伺服器…"
           }
         }
       }
@@ -110687,6 +110943,134 @@
         }
       }
     },
+    "Encrypted on %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cifrado en %@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cifrado en %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiffré sur %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に暗号化して保存されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 암호화되어 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criptografado em %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зашифровано на %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifreli olarak şurada: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加密保存在 %@ 上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加密儲存在 %@ 上。"
+          }
+        }
+      }
+    },
+    "Encrypted on Your Server" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cifrada en tu servidor"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cifrada en tu servidor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiffré sur ton serveur"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のサーバーに暗号化して保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 서버에 암호화 저장"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criptografado no seu servidor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зашифровано на твоём сервере"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucunda şifreli"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密存于你的服务器"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加密存於你的伺服器"
+          }
+        }
+      }
+    },
     "Encrypted with AES-256-GCM. Tampering is detected and refused." : {
       "localizations" : {
         "es" : {
@@ -112802,6 +113186,70 @@
         }
       }
     },
+    "Enter the server's address, like backup.example.org." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe la dirección del servidor, como backup.example.org."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe la dirección del servidor, como backup.example.org."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis l’adresse du serveur, par exemple backup.example.org."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーのアドレスを入力してください（例：backup.example.org）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "backup.example.org처럼 서버의 주소를 입력하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite o endereço do servidor, como backup.example.org."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введи адрес сервера, например backup.example.org."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucunun adresini gir; örneğin backup.example.org."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请输入服务器的地址，例如 backup.example.org。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入伺服器的位址，例如 backup.example.org。"
+          }
+        }
+      }
+    },
     "Enter the server's name, like relay.example.org." : {
       "localizations" : {
         "es" : {
@@ -112862,6 +113310,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請輸入伺服器的名稱，例如 relay.example.org。"
+          }
+        }
+      }
+    },
+    "Enter the server's password again to keep backing up." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a escribir la contraseña del servidor para seguir haciendo copias."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a escribir la contraseña del servidor para seguir haciendo copias."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis à nouveau le mot de passe du serveur pour continuer à sauvegarder."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップを続けるには、サーバーのパスワードをもう一度入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속 백업하려면 서버의 비밀번호를 다시 입력하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite a senha do servidor de novo para continuar fazendo backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введи пароль сервера ещё раз, чтобы продолжить резервное копирование."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yedeklemeye devam etmek için sunucunun şifresini yeniden gir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请重新输入服务器的密码以继续备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請重新輸入伺服器的密碼以繼續備份。"
           }
         }
       }
@@ -213673,6 +214185,70 @@
         }
       }
     },
+    "Password" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot de passe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비밀번호"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şifre"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密碼"
+          }
+        }
+      }
+    },
     "Paste" : {
       "localizations" : {
         "es" : {
@@ -219192,6 +219768,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru 意外關閉"
+          }
+        }
+      }
+    },
+    "Piru connects to a backup server over https only." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru solo se conecta a un servidor de copias por https."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru solo se conecta a un servidor de copias por https."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ne se connecte à un serveur de sauvegarde que par https."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruはhttpsでのみバックアップサーバーに接続します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru는 https로만 백업 서버에 연결합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru só se conecta a um servidor de backup por https."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru подключается к серверу резервных копий только по https."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru bir yedekleme sunucusuna yalnızca https ile bağlanır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 仅通过 https 连接备份服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 僅透過 https 連線備份伺服器。"
           }
         }
       }
@@ -242432,6 +243072,70 @@
         }
       }
     },
+    "Restore from Your Server…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar desde tu servidor…"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar desde tu servidor…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer depuis ton serveur…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のサーバーから復元…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 서버에서 복원…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar do seu servidor…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить с твоего сервера…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucundan geri yükle…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从你的服务器恢复…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從你的伺服器還原…"
+          }
+        }
+      }
+    },
     "Restore Latest iCloud Backup" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -248452,6 +249156,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已儲存的副本"
+          }
+        }
+      }
+    },
+    "Saved each time you leave the app, encrypted on this device first. Turning this off leaves the last backup on the server." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda cada vez que sales de la app, cifrada antes en este dispositivo. Al desactivarla, la última copia se queda en el servidor."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda cada vez que sales de la app, cifrada antes en este dispositivo. Al desactivarla, la última copia se queda en el servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée chaque fois que tu quittes l’app, chiffrée d’abord sur cet appareil. Désactiver cette option laisse la dernière sauvegarde sur le serveur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを終了するたびに、このデバイスで暗号化してから保存されます。この機能をオフにすると、サーバーに直近のバックアップが残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에서 나갈 때마다 이 기기에서 먼저 암호화한 뒤 저장합니다. 이 기능을 끄면 마지막 백업이 서버에 남습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo sempre que você sai do app, criptografado antes neste dispositivo. Ao desativar, o último backup fica no servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохраняется каждый раз при выходе из приложения и сначала шифруется на этом устройстве. Выключение оставляет последнюю резервную копию на сервере."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamadan her çıktığında, önce bu cihazda şifrelenerek kaydedilir. Bunu kapatmak son yedeği sunucuda bırakır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次你离开应用时保存，并先在此设备上加密。关闭后，最后一份备份会留在服务器上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每次你離開應用程式時儲存，並先在此裝置上加密。關閉後，最後一份備份會留在伺服器上。"
           }
         }
       }
@@ -293321,6 +294089,134 @@
         }
       }
     },
+    "The server didn't accept the user name or password." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no aceptó el nombre de usuario o la contraseña."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no aceptó el nombre de usuario o la contraseña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur n’a pas accepté le nom d’utilisateur ou le mot de passe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーがユーザ名またはパスワードを受け付けませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 사용자 이름이나 비밀번호를 받아들이지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor não aceitou o nome de usuário ou a senha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не принял имя пользователя или пароль."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu kullanıcı adını veya şifreyi kabul etmedi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器未接受该用户名或密码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器未接受該使用者名稱或密碼。"
+          }
+        }
+      }
+    },
+    "The server has no room for the backup." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no tiene espacio para la copia."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no tiene espacio para la copia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur n’a plus de place pour la sauvegarde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーにバックアップを保存する空き容量がありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에 백업을 저장할 공간이 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor não tem espaço para o backup."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сервере нет места для резервной копии."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuda yedek için yer yok."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器没有空间存放备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器沒有空間存放備份。"
+          }
+        }
+      }
+    },
     "The server passes your journal between your devices and to the people you share with. Your journal is encrypted before it leaves this device, and no server can read it." : {
       "localizations" : {
         "es" : {
@@ -293381,6 +294277,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "伺服器在你的裝置之間傳遞你的日記，並把它傳給你分享的對象。日記在離開此裝置前就已加密，任何伺服器都無法讀取。"
+          }
+        }
+      }
+    },
+    "The server refused the backup (error %lld)." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor rechazó la copia (error %lld)."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor rechazó la copia (error %lld)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le serveur a refusé la sauvegarde (erreur %lld)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーがバックアップを拒否しました（エラー%lld）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 백업을 거부했습니다(오류 %lld)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor recusou o backup (erro %lld)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер отклонил резервную копию (ошибка %lld)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu yedeği reddetti (hata %lld)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器拒绝了备份（错误 %lld）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器拒絕了備份（錯誤 %lld）。"
           }
         }
       }
@@ -295039,6 +295999,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "還沒有可以新增備註的場次。"
+          }
+        }
+      }
+    },
+    "There's no Piru backup on the server." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna copia de Piru en el servidor."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna copia de Piru en el servidor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’y a pas de sauvegarde de Piru sur le serveur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーにPiruのバックアップがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에 Piru 백업이 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há backup do Piru no servidor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сервере нет резервной копии Piru."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuda Piru yedeği yok."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务器上没有 Piru 备份。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伺服器上沒有 Piru 備份。"
           }
         }
       }
@@ -301204,6 +302228,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按這個方案，需要超過 %@ 劑才能達到穩態，因此無法推算。"
+          }
+        }
+      }
+    },
+    "This Server Holds a Piru Backup" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor tiene una copia de Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor tiene una copia de Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce serveur contient une sauvegarde de Piru"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このサーバーにはPiruのバックアップがあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버에 Piru 백업이 있습니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servidor tem um backup do Piru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом сервере есть резервная копия Piru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sunucuda bir Piru yedeği var"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此服务器上已有 Piru 备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此伺服器上已有 Piru 備份"
           }
         }
       }
@@ -309155,6 +310243,70 @@
         }
       }
     },
+    "Turn Off Server Backup" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar la copia en servidor"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar la copia en servidor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver la sauvegarde sur le serveur"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーバックアップをオフにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 백업 끄기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar backup no servidor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить резервное копирование на сервер"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucu yedeğini kapat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭服务器备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉伺服器備份"
+          }
+        }
+      }
+    },
     "Turn Off Sync" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -316405,6 +317557,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同時使用"
+          }
+        }
+      }
+    },
+    "User Name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de usuario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de usuario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom d’utilisateur"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザ名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 이름"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome de usuário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя пользователя"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanıcı adı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用户名"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用者名稱"
           }
         }
       }

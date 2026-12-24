@@ -4,9 +4,9 @@ import SwiftUI
 /// and a line under it for the Backup screen's first card.
 struct BackupSummary {
     enum State {
-        /// An encrypted copy is on in iCloud Drive or a folder (`places`), last
-        /// written at `last`.
-        case encrypted(places: [String], last: Date?)
+        /// An encrypted copy is on in iCloud Drive or a folder (`places`), or
+        /// on the user's `server`, last written at `last`.
+        case encrypted(places: [String], server: String?, last: Date?)
         /// Device backups carry the journal: `encrypted` when as Piru's
         /// encrypted backup.
         case inDeviceBackup(encrypted: Bool)
@@ -17,12 +17,15 @@ struct BackupSummary {
 
     static func current(_ backups: BackupManager) -> BackupSummary {
         #if os(Android)
-            // Android backs up only to the folder FolderBackupManager writes.
+            // Android backs up to the folder FolderBackupManager writes and to the user's server.
             let folderBackups = FolderBackupManager.shared
-            guard let folder = folderBackups.folder else {
+            let places = [folderBackups.folder?.name].compactMap(\.self)
+            let server = backups.server.server?.name
+            guard !places.isEmpty || server != nil else {
                 return BackupSummary(state: .notBackedUp(otherDevices: OtherDevices.count))
             }
-            return BackupSummary(state: .encrypted(places: [folder.name], last: folderBackups.lastBackupDate))
+            let last = [folderBackups.lastBackupDate, backups.server.lastBackupDate].compactMap(\.self).max()
+            return BackupSummary(state: .encrypted(places: places, server: server, last: last))
         #else
             return appleSummary(backups)
         #endif
@@ -39,8 +42,10 @@ struct BackupSummary {
             places.append(folder)
             if let date = backups.lastFolderBackupDate { dates.append(date) }
         }
-        if !places.isEmpty {
-            return BackupSummary(state: .encrypted(places: places, last: dates.max()))
+        let server = backups.server.server?.name
+        if server != nil, let date = backups.server.lastBackupDate { dates.append(date) }
+        if !places.isEmpty || server != nil {
+            return BackupSummary(state: .encrypted(places: places, server: server, last: dates.max()))
         }
         // While the decoy journal shows, nothing may say how the real journal is in device backups.
         guard !DecoyJournal.shared.isShowing else {
@@ -56,7 +61,7 @@ struct BackupSummary {
     /// The Backup row's value.
     var short: Text {
         switch state {
-        case let .encrypted(_, last):
+        case let .encrypted(_, _, last):
             guard let last else { return Text("Not backed up yet") }
             return BackupDay.short(last)
         case .inDeviceBackup:
@@ -68,7 +73,7 @@ struct BackupSummary {
 
     var title: Text {
         switch state {
-        case let .encrypted(_, last):
+        case let .encrypted(_, _, last):
             guard let last else { return Text("Not backed up yet") }
             return BackupDay.backedUp(last)
         case .inDeviceBackup:
@@ -80,11 +85,9 @@ struct BackupSummary {
 
     var detail: Text {
         switch state {
-        case let .encrypted(places, _):
-            if places.count > 1 {
-                return Text("Encrypted in \(places[0]) and \(places[1]).")
-            }
-            return Text("Encrypted in \(places.first ?? "").")
+        case let .encrypted(places, server, _):
+            if places.isEmpty, let server { return Text("Encrypted on \(server).") }
+            return Text("Encrypted in \((places + [server].compactMap(\.self)).formatted(.list(type: .and))).")
         case .inDeviceBackup(encrypted: false):
             return Text("It goes wherever this device backs up, and can be read there.")
         case .inDeviceBackup(encrypted: true):
@@ -163,7 +166,10 @@ struct BackupRowValue: View {
 struct BackupStatusSection: View {
     let summary: BackupSummary
     let status: BackupManager.Status
-    let folderFailure: String?
+    /// The journal is on its way to the user's server.
+    let isSending: Bool
+    /// Why a copy in the folder or on the server failed, while the others stand.
+    let copyFailures: [String]
 
     var body: some View {
         Section {
@@ -177,19 +183,47 @@ struct BackupStatusSection: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            switch status {
-            case .running:
-                Label { Text("Backing up…") } icon: { ProgressView() }
-                    .foregroundStyle(Theme.secondaryLabel)
-            case let .failed(message):
+            if isSending || status == .running {
+                BackupRunningRow()
+            } else if case let .failed(message) = status {
                 BackupFailureRow(message: message)
-            case .idle, .success:
-                if let folderFailure {
-                    BackupFailureRow(message: folderFailure)
-                }
+            } else {
+                ForEach(copyFailures, id: \.self) { BackupFailureRow(message: $0) }
             }
         }
         .listRowBackground(CardBackground())
+    }
+}
+
+/// How one copy of the backup stands: being written, failed, or when it was last written.
+struct BackupCopyStatusRow: View {
+    let isRunning: Bool
+    let failure: String?
+    let last: Date?
+
+    var body: some View {
+        if isRunning {
+            BackupRunningRow()
+        } else if let failure {
+            BackupFailureRow(message: failure)
+        } else {
+            LabeledContent {
+                if let last {
+                    Text(last.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(Theme.secondaryLabel)
+                } else {
+                    Text("Never").foregroundStyle(Theme.secondaryLabel)
+                }
+            } label: {
+                Label("Last Backup", systemImage: "clock.arrow.circlepath")
+            }
+        }
+    }
+}
+
+private struct BackupRunningRow: View {
+    var body: some View {
+        Label { Text("Backing up…") } icon: { ProgressView() }
+            .foregroundStyle(Theme.secondaryLabel)
     }
 }
 

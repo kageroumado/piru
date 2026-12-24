@@ -10908,6 +10908,58 @@ T = {
         "请输入服务器的名称，例如 relay.example.org。",
         "請輸入伺服器的名稱，例如 relay.example.org。",
     ),
+    "%@ answered, but keeps no files over WebDAV at this address.": (
+        "%@ 有响应，但在此地址不提供 WebDAV 文件存储。",
+        "%@ 有回應，但在此位址不提供 WebDAV 檔案儲存。",
+    ),
+    "Backing up here replaces it. Merge it first to keep entries it has and your journal lacks. If another device backs up here, give this one its own folder or user.": (
+        "备份到这里会替换它。先合并，可以保留它有而你的日记没有的记录。如果另一台设备也备份到这里，请给这台设备单独的文件夹或用户。",
+        "備份到這裡會取代它。先合併，可以保留它有而你的日記沒有的紀錄。如果另一部裝置也備份到這裡，請給這部裝置單獨的資料夾或使用者。",
+    ),
+    "Change Server…": ("更改服务器…", "更改伺服器…"),
+    "Encrypted on %@.": ("已加密保存在 %@ 上。", "已加密儲存在 %@ 上。"),
+    "Encrypted on Your Server": ("加密存于你的服务器", "加密存於你的伺服器"),
+    "Enter the server's address, like backup.example.org.": (
+        "请输入服务器的地址，例如 backup.example.org。",
+        "請輸入伺服器的位址，例如 backup.example.org。",
+    ),
+    "Enter the server's password again to keep backing up.": (
+        "请重新输入服务器的密码以继续备份。",
+        "請重新輸入伺服器的密碼以繼續備份。",
+    ),
+    "Password": ("密码", "密碼"),
+    "Piru connects to a backup server over https only.": (
+        "Piru 仅通过 https 连接备份服务器。",
+        "Piru 僅透過 https 連線備份伺服器。",
+    ),
+    "Restore from Your Server…": ("从你的服务器恢复…", "從你的伺服器還原…"),
+    "Saved each time you leave the app, encrypted on this device first. Turning this off leaves the last backup on the server.": (
+        "每次你离开应用时保存，并先在此设备上加密。关闭后，最后一份备份会留在服务器上。",
+        "每次你離開應用程式時儲存，並先在此裝置上加密。關閉後，最後一份備份會留在伺服器上。",
+    ),
+    "The server didn't accept the user name or password.": (
+        "服务器未接受该用户名或密码。",
+        "伺服器未接受該使用者名稱或密碼。",
+    ),
+    "The server has no room for the backup.": (
+        "服务器没有空间存放备份。",
+        "伺服器沒有空間存放備份。",
+    ),
+    "The server refused the backup (error %lld).": (
+        "服务器拒绝了备份（错误 %lld）。",
+        "伺服器拒絕了備份（錯誤 %lld）。",
+    ),
+    "There's no Piru backup on the server.": (
+        "服务器上没有 Piru 备份。",
+        "伺服器上沒有 Piru 備份。",
+    ),
+    "This Server Holds a Piru Backup": ("此服务器上已有 Piru 备份", "此伺服器上已有 Piru 備份"),
+    "Turn Off Server Backup": ("关闭服务器备份", "關閉伺服器備份"),
+    "User Name": ("用户名", "使用者名稱"),
+    "Any WebDAV server works: Nextcloud, a NAS, or [piru-backup](https://github.com/kageroumado/piru-backup), which you can run yourself. Your journal is encrypted before it leaves this device, and the server can't read it.": (
+        "任何 WebDAV 服务器都可以：Nextcloud、NAS，或你可以自己运行的 [piru-backup](https://github.com/kageroumado/piru-backup)。日记在离开此设备前就已加密，服务器无法读取。",
+        "任何 WebDAV 伺服器都可以：Nextcloud、NAS，或你可以自己執行的 [piru-backup](https://github.com/kageroumado/piru-backup)。日記在離開此裝置前就已加密，伺服器無法讀取。",
+    ),
     "Nothing answered at %@. Check the address and that the server is running.": (
         "%@ 没有响应。请检查地址，并确认服务器正在运行。",
         "%@ 沒有回應。請檢查位址，並確認伺服器正在執行。",
@@ -13507,6 +13559,29 @@ if __name__ == "__main__":
             "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases.",
             "Crushed (taken as immediate release)",
             "%@ · crushed",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "%@ answered, but keeps no files over WebDAV at this address.",
+            "Backing up here replaces it. Merge it first to keep entries it has and your journal lacks. If another device backs up here, give this one its own folder or user.",
+            "Change Server…",
+            "Encrypted on %@.",
+            "Encrypted on Your Server",
+            "Enter the server's address, like backup.example.org.",
+            "Enter the server's password again to keep backing up.",
+            "Password",
+            "Piru connects to a backup server over https only.",
+            "Restore from Your Server…",
+            "Saved each time you leave the app, encrypted on this device first. Turning this off leaves the last backup on the server.",
+            "The server didn't accept the user name or password.",
+            "The server has no room for the backup.",
+            "The server refused the backup (error %lld).",
+            "There's no Piru backup on the server.",
+            "This Server Holds a Piru Backup",
+            "Turn Off Server Backup",
+            "User Name",
+            "Any WebDAV server works: Nextcloud, a NAS, or [piru-backup](https://github.com/kageroumado/piru-backup), which you can run yourself. Your journal is encrypted before it leaves this device, and the server can't read it.",
         }
     )
     NEW_KEYS.update(

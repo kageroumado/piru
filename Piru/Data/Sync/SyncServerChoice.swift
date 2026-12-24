@@ -210,7 +210,7 @@ nonisolated enum SyncServerCheck {
         return hosts.contains(host.name) ? .success(()) : .failure(.otherAddress)
     }
 
-    private static let certificateCodes: Set<URLError.Code> = [
+    static let certificateCodes: Set<URLError.Code> = [
         .secureConnectionFailed, .serverCertificateHasBadDate, .serverCertificateUntrusted,
         .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid, .clientCertificateRejected,
         .clientCertificateRequired, .appTransportSecurityRequiresSecureConnection,
