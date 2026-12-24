@@ -54,7 +54,7 @@ struct OnboardingStepsScreen: View {
                     .padding(.horizontal, Spacing.xs)
             }
         } footer: {
-            GlassPillButton(title: arrival.isWorking ? "Importing…" : "Choose the File") { picking = true }
+            GlassPillButton(title: arrival.isWorking ? "Importing…" : "Choose File") { picking = true }
                 .disabled(arrival.isWorking)
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: JournalArrival.fileTypes) { result in
@@ -71,7 +71,7 @@ struct OnboardingArrivedScreen: View {
 
     var body: some View {
         let isEmpty = census?.isEmpty == true
-        OnboardingPage(Text(isEmpty ? "No entries in that file" : "All Here"), artwork: .journal) {
+        OnboardingPage(Text(isEmpty ? "No Entries Found" : "Journal Imported"), artwork: .journal) {
             if let census {
                 if !isEmpty {
                     JournalCensusCard(census: census)
@@ -95,29 +95,44 @@ struct OnboardingArrivedScreen: View {
 }
 
 private struct JournalCensusCard: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let census: JournalCensus
 
     var body: some View {
         OnboardingCard {
-            row(Text("^[\(census.doses) dose](inflect: true)"), isFirst: true)
+            row(title: "Doses", value: census.doses.formatted(), isFirst: true)
             if census.notes > 0 {
-                row(Text("^[\(census.notes) note](inflect: true)"))
+                row(title: "Notes", value: census.notes.formatted())
             }
             if census.substances > 0 {
-                row(Text("^[\(census.substances) substance](inflect: true)"))
+                row(title: "Substances", value: census.substances.formatted())
             }
             if let since = census.since {
-                row(Text("Since \(since.formatted(.dateTime.month(.wide).year()))"))
+                row(title: "Since", value: since.formatted(.dateTime.month(.wide).year()))
             }
         }
     }
 
-    private func row(_ text: Text, isFirst: Bool = false) -> some View {
-        Label { text } icon: {
-            Image(systemName: "checkmark")
-                .fontWeight(.semibold)
-                .foregroundStyle(Color.successText)
+    private func row(title: LocalizedStringKey, value: String, isFirst: Bool = false) -> some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(title)
+                    Text(verbatim: value)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
+            } else {
+                HStack {
+                    Text(title)
+                    Spacer(minLength: Spacing.md)
+                    Text(verbatim: value)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
+            }
         }
+        .accessibilityElement(children: .combine)
         .onboardingRow(isFirst: isFirst)
     }
 }
@@ -136,9 +151,9 @@ private struct UnknownNamesCard: View {
                     .padding(.top, Spacing.md)
             } label: {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("^[\(names.count) name](inflect: true) Piru doesn't know")
+                    Text("^[\(names.count) unrecognized substance](inflect: true)")
                         .foregroundStyle(.primary)
-                    Text("Kept as you wrote them")
+                    Text("Kept as written")
                         .font(.subheadline)
                         .foregroundStyle(Theme.secondaryLabel)
                 }

@@ -228,16 +228,16 @@ extension SubstanceStore {
         }) ?? []
     }
 
-    /// Approved medicines in the catalog (`substances.is_approved_medicine = 1`),
-    /// ready for Medical Library browsing mode.
+    /// Approved medicines in the catalog (`substances.is_approved_medicine = 1`,
+    /// excluding research-chemical-tagged rows), ready for Medical Library browse.
     func approvedMedicines() -> [Substance] {
-        all.filter(\.isApprovedMedicine)
+        all.filter { $0.isApprovedMedicine && !$0.tags.contains("research-chemical") }
     }
 
     /// Approved medicines grouped by `medical_category` (e.g. "Anesthetic", "Cardiovascular").
     func medicalCategorySummary() -> [String: Int] {
         var counts: [String: Int] = [:]
-        for substance in all where substance.isApprovedMedicine {
+        for substance in approvedMedicines() {
             if let medicalCategory = substance.medicalCategory, !medicalCategory.isEmpty {
                 counts[medicalCategory, default: 0] += 1
             }
@@ -247,6 +247,6 @@ extension SubstanceStore {
 
     /// Approved medicines belonging to `medicalCategory`.
     func substances(inMedicalCategory medicalCategory: String) -> [Substance] {
-        all.filter { $0.isApprovedMedicine && $0.medicalCategory == medicalCategory }
+        approvedMedicines().filter { $0.medicalCategory == medicalCategory }
     }
 }

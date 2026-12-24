@@ -39,7 +39,6 @@ struct OnboardingPage<Content: View, Footer: View>: View {
                         .foregroundStyle(Theme.secondaryLabel)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Spacing.xs)
                 content
             }
             .padding(.horizontal, Spacing.xxl)

@@ -2529,16 +2529,30 @@ CREATE TABLE model_overrides (
     ka_per_hour            REAL,   -- NULL ⇒ derive ka from Tmax/ke
     reference_dose_mg      REAL,   -- NULL ⇒ DB dose ladder
     deplete                REAL,
+    deplete_sert           REAL,   -- acute 5-HT vesicular depletion susceptibility
     koff                   REAL,
     mu                     REAL,
     mu_eff                 REAL,
+    c50_mu_nm              REAL,   -- optional explicit µ-opioid unbound C50 (nM)
     gaba                   REAL,
+    c50_gaba_nm            REAL,   -- optional explicit GABA-A unbound C50 (nM)
+    alcohol_da             REAL,   -- ethanol VTA DA disinhibition drive
+    wake_drive             REAL,   -- non-DA/NE eugeroic wakefulness drive (modafinil)
+    c50_wake_nm            REAL,   -- unbound C50 for wake_drive (nM)
     cae                    REAL,
     resp                   REAL,
-    rec_h1                 REAL,   -- multi-receptor antagonist occupancy constants
-    rec_a2                 REAL,
-    rec_2c                 REAL,
-    rec_2a                 REAL,
+    rec_h1                 REAL,   -- receptor half-occupancy constants (unbound nM)
+    rec_a2                 REAL,   -- α2-adrenergic antagonist (mirtazapine)
+    rec_a2_ag              REAL,   -- α2A-adrenergic agonist (clonidine, guanfacine)
+    rec_beta1              REAL,   -- β1-adrenergic blocker (propranolol)
+    rec_2c                 REAL,   -- 5-HT2C antagonist
+    rec_2a                 REAL,   -- 5-HT2A antagonist
+    rec_d2                 REAL,   -- D2 antagonist (quetiapine)
+    rec_a1_aden            REAL,   -- A1 adenosine antagonist (caffeine)
+    rec_a2a_aden           REAL,   -- A2A adenosine antagonist (caffeine)
+    rec_nachr              REAL,   -- α4β2 nAChR agonist (nicotine)
+    rec_cb1                REAL,   -- CB1 partial agonist (THC)
+    rec_mel                REAL,   -- MT1/MT2 melatonin receptor agonist (melatonin)
     active_mw              REAL,   -- PopPK active moiety molar mass (NULL ⇒ substances.molecular_weight)
     freebase_fraction      REAL,   -- salt/prodrug active freebase mass fraction
     fu                     REAL,   -- plasma unbound fraction
@@ -2549,10 +2563,15 @@ CREATE TABLE model_overrides (
     prodrug_lag_hours      REAL,   -- prodrug enzymatic cleavage lag (h)
     k_conv_per_hour        REAL,   -- prodrug conversion rate constant (h⁻¹)
     c50_da_nm              REAL,   -- unbound plasma C50 for 50% striatal DAT occupancy (nM)
+    c50_sert_nm            REAL,   -- unbound plasma C50 for 50% SERT blocker occupancy (nM)
+    c50_cyp_nm             REAL,   -- unbound plasma C50 for CYP inhibition/induction occupancy (nM)
     w_dat                  REAL,   -- optional coherent human-assay DAT weight override
     w_net                  REAL,   -- optional coherent human-assay NET weight override
     w_sert                 REAL,   -- optional coherent human-assay SERT weight override
     releaser               INTEGER, -- optional releaser(1)/blocker(0) override for prodrugs/coherent panels
+    km_mg_per_l            REAL,   -- optional saturable elimination Km (mg/L)
+    vmax_mg_per_hour       REAL,   -- optional saturable elimination Vmax (mg/h)
+    cyp_roles_json         TEXT,   -- optional JSON array of supplemental CYP substrate/perpetrator roles
     omega_cl               REAL,   -- PopPK IIV log-SD for clearance
     omega_lag              REAL,   -- PopPK IIV log-SD for absorption lag
     omega_ec50             REAL,   -- PopPK IIV log-SD for PD potency
@@ -13271,10 +13290,16 @@ class Build:
             "ka_per_hour",
             "reference_dose_mg",
             "deplete",
+            "deplete_sert",
             "koff",
             "mu",
             "mu_eff",
+            "c50_mu_nm",
             "gaba",
+            "c50_gaba_nm",
+            "alcohol_da",
+            "wake_drive",
+            "c50_wake_nm",
             "cae",
             "resp",
             "receptor_affinities",
@@ -13288,10 +13313,15 @@ class Build:
             "prodrug_lag_hours",
             "k_conv_per_hour",
             "c50_da_nm",
+            "c50_sert_nm",
+            "c50_cyp_nm",
             "w_dat",
             "w_net",
             "w_sert",
             "releaser",
+            "km_mg_per_l",
+            "vmax_mg_per_hour",
+            "cyp_roles",
             "omega_cl",
             "omega_lag",
             "omega_ec50",
@@ -13304,16 +13334,24 @@ class Build:
         rec = ov.get("receptor_affinities") or {}
         is_prodrug = ov.get("is_prodrug")
         releaser = ov.get("releaser")
+        cyp_roles = ov.get("cyp_roles")
+        cyp_roles_json = json.dumps(cyp_roles, separators=(",", ":")) if cyp_roles else None
         self.cur.execute(
             "INSERT OR REPLACE INTO model_overrides"
             "(model_key, isomer, substance_id, felt_half_life_minutes, ka_per_hour,"
-            " reference_dose_mg, deplete, koff, mu, mu_eff, gaba, cae, resp,"
-            " rec_h1, rec_a2, rec_2c, rec_2a,"
+            " reference_dose_mg, deplete, deplete_sert, koff, mu, mu_eff, c50_mu_nm,"
+            " gaba, c50_gaba_nm, alcohol_da, wake_drive, c50_wake_nm, cae, resp,"
+            " rec_h1, rec_a2, rec_a2_ag, rec_beta1, rec_2c, rec_2a, rec_d2,"
+            " rec_a1_aden, rec_a2a_aden, rec_nachr, rec_cb1, rec_mel,"
             " active_mw, freebase_fraction, fu, vdf_l, t_lag_hours, meal_lag_scale,"
-            " is_prodrug, prodrug_lag_hours, k_conv_per_hour, c50_da_nm,"
-            " w_dat, w_net, w_sert, releaser, omega_cl, omega_lag, omega_ec50, note)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-            "         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " is_prodrug, prodrug_lag_hours, k_conv_per_hour,"
+            " c50_da_nm, c50_sert_nm, c50_cyp_nm,"
+            " w_dat, w_net, w_sert, releaser, km_mg_per_l, vmax_mg_per_hour, cyp_roles_json,"
+            " omega_cl, omega_lag, omega_ec50, note)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+            "         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+            "         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+            "         ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 key,
                 isomer,
@@ -13322,16 +13360,30 @@ class Build:
                 to_float(ov.get("ka_per_hour")),
                 to_float(ov.get("reference_dose_mg")),
                 to_float(ov.get("deplete")),
+                to_float(ov.get("deplete_sert")),
                 to_float(ov.get("koff")),
                 to_float(ov.get("mu")),
                 to_float(ov.get("mu_eff")),
+                to_float(ov.get("c50_mu_nm")),
                 to_float(ov.get("gaba")),
+                to_float(ov.get("c50_gaba_nm")),
+                to_float(ov.get("alcohol_da")),
+                to_float(ov.get("wake_drive")),
+                to_float(ov.get("c50_wake_nm")),
                 to_float(ov.get("cae")),
                 to_float(ov.get("resp")),
                 to_float(rec.get("h1")),
                 to_float(rec.get("a2")),
+                to_float(rec.get("a2Ag")),
+                to_float(rec.get("beta1")),
                 to_float(rec.get("c2C")),
                 to_float(rec.get("c2A")),
+                to_float(rec.get("d2")),
+                to_float(rec.get("a1Aden")),
+                to_float(rec.get("a2aAden")),
+                to_float(rec.get("nachr")),
+                to_float(rec.get("cb1")),
+                to_float(rec.get("melatonin")),
                 to_float(ov.get("active_mw")),
                 to_float(ov.get("freebase_fraction")),
                 to_float(ov.get("fu")),
@@ -13342,10 +13394,15 @@ class Build:
                 to_float(ov.get("prodrug_lag_hours")),
                 to_float(ov.get("k_conv_per_hour")),
                 to_float(ov.get("c50_da_nm")),
+                to_float(ov.get("c50_sert_nm")),
+                to_float(ov.get("c50_cyp_nm")),
                 to_float(ov.get("w_dat")),
                 to_float(ov.get("w_net")),
                 to_float(ov.get("w_sert")),
                 None if releaser is None else int(bool(releaser)),
+                to_float(ov.get("km_mg_per_l")),
+                to_float(ov.get("vmax_mg_per_hour")),
+                cyp_roles_json,
                 to_float(ov.get("omega_cl")),
                 to_float(ov.get("omega_lag")),
                 to_float(ov.get("omega_ec50")),

@@ -9612,9 +9612,9 @@ T = {
         "感受追踪细胞外多巴胺与快速适应设定点之间的差值，并按上升速度加权，同时计入释放剂的血清素暖意与阿片类愉悦感。",
         "感受追蹤細胞外多巴胺與快速適應設定點之間的差值，並依上升速度加權，同時計入釋放劑的血清素暖意與鴉片類愉悅感。",
     ),
-    "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.": (
-        "单次兴奋剂剂量会平稳回到基线，不会出现负向跌落。阴影带表示不同人群代谢与敏感度差异下的典型 80% 区间。",
-        "單次興奮劑劑量會平穩回到基線，不會出現負向跌落。陰影帶表示不同人群代謝與敏感度差異下的典型 80% 區間。",
+    "As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Feeling below baseline before recovering overnight; deeper dips deepen toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences.": (
+        "当多巴胺降到适应设定点以下时，急性适应与残余清醒度可能将感受拉低至基线以下，随后在夜间恢复；跌落越深，曲线越偏向红色。阴影带表示不同人群代谢与敏感度差异下的典型 80% 区间。",
+        "當多巴胺降到適應設定點以下時，急性適應與殘餘清醒度可能將感受拉低至基線以下，隨後在夜間恢復；跌落越深，曲線越偏向紅色。陰影帶表示不同人群代謝與敏感度差異下的典型 80% 區間。",
     ),
     "Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily.": (
         "精力随皮层多巴胺与去甲肾上腺素变化，其适应速度慢于感受，因此缓释剂型的治疗性专注得以维持并平缓回落。",
@@ -11759,6 +11759,197 @@ T = {
         "你的问题、有什么变化，以及上次就诊以来的回答。内容由你选择。",
         "你的問題、有什麼變化，以及上次就診以來的回答。內容由你選擇。",
     ),
+    # Onboarding unslop pass
+    "Stays on this device, with no account.": (
+        "保存在此设备上，无需账号。",
+        "儲存在此裝置上，無需帳號。",
+    ),
+    "Skip to Journal": (
+        "直接进入日记",
+        "直接進入日記",
+    ),
+    "iCloud Backup Found": (
+        "发现 iCloud 备份",
+        "找到 iCloud 備份",
+    ),
+    "Sample day in your journal": (
+        "日记中的一天示例",
+        "日記中的一天範例",
+    ),
+    "Which hormone?": (
+        "哪种激素？",
+        "哪種荷爾蒙？",
+    ),
+    "Scan Box": (
+        "扫描药盒",
+        "掃描藥盒",
+    ),
+    "Save Without Reminder": (
+        "不设提醒直接保存",
+        "不設提醒直接儲存",
+    ),
+    "Enter Amount": (
+        "输入用量",
+        "輸入用量",
+    ),
+    "Piru only sends reminders you set.": (
+        "Piru 只会发送你设置的提醒。",
+        "Piru 只會傳送你設定的提醒。",
+    ),
+    "Time to log %@.": (
+        "该记录 %@ 了。",
+        "該記錄 %@ 了。",
+    ),
+    "Estimated caffeine": (
+        "估算咖啡因含量",
+        "估算咖啡因含量",
+    ),
+    "Estimated alcohol": (
+        "估算酒精含量",
+        "估算酒精含量",
+    ),
+    "Optional Reminder": (
+        "可选提醒",
+        "選用提醒",
+    ),
+    "Remind Me Tomorrow": (
+        "明天提醒我",
+        "明天提醒我",
+    ),
+    "Reminder set for tomorrow": (
+        "已设为明天提醒",
+        "已設為明天提醒",
+    ),
+    "Notifications are off. Enable them in Settings.": (
+        "通知已关闭。请在“设置”中开启。",
+        "通知已關閉。請在「設定」中開啟。",
+    ),
+    "Review yesterday's log": (
+        "回顾昨天的记录",
+        "回顧昨天的紀錄",
+    ),
+    "JSON or CSV File": (
+        "JSON 或 CSV 文件",
+        "JSON 或 CSV 檔案",
+    ),
+    "Open PsychonautWiki Journal, then go to Settings": (
+        "打开 PsychonautWiki Journal，然后进入设置",
+        "開啟 PsychonautWiki Journal，然後進入設定",
+    ),
+    "Tap Export Data and save the file": (
+        "轻点 Export Data 并保存文件",
+        "點一下 Export Data 並儲存檔案",
+    ),
+    "In Piru, open Settings ▸ Devices & Backup": (
+        "在 Piru 中打开“设置 ▸ 设备与备份”",
+        "在 Piru 中開啟「設定 ▸ 裝置與備份」",
+    ),
+    "JSON exports from Piru, PsychonautWiki Journal, PsyLog, or DrugsPRO": (
+        "来自 Piru、PsychonautWiki Journal、PsyLog 或 DrugsPRO 的 JSON 导出文件",
+        "來自 Piru、PsychonautWiki Journal、PsyLog 或 DrugsPRO 的 JSON 匯出檔案",
+    ),
+    "CSV or TSV spreadsheets (you'll map columns next)": (
+        "CSV 或 TSV 表格（下一步将匹配各列）",
+        "CSV 或 TSV 試算表（下一步會對應各欄）",
+    ),
+    "Choose the saved file below": (
+        "在下方选择已保存的文件",
+        "在下方選擇已儲存的檔案",
+    ),
+    "Choose File": (
+        "选择文件",
+        "選擇檔案",
+    ),
+    "No Entries Found": (
+        "未找到记录",
+        "找不到紀錄",
+    ),
+    "Journal Imported": (
+        "日记已导入",
+        "日記已匯入",
+    ),
+    "Doses": (
+        "剂量",
+        "劑量",
+    ),
+    "^[%lld unrecognized substance](inflect: true)": (
+        "%lld 种未识别的物质",
+        "%lld 種未識別的物質",
+    ),
+    "Kept as written": (
+        "按原样保留",
+        "依原樣保留",
+    ),
+    "Open Settings ▸ Devices & Backup ▸ Your Devices there to show a code.": (
+        "在另一台设备上打开“设置 ▸ 设备与备份 ▸ 你的设备”以显示代码。",
+        "在另一部裝置上開啟「設定 ▸ 裝置與備份 ▸ 你的裝置」以顯示代碼。",
+    ),
+    "End-to-end encrypted": (
+        "端到端加密",
+        "端對端加密",
+    ),
+    "Syncing journal…": (
+        "正在同步日记…",
+        "正在同步日記…",
+    ),
+    "Tap here any time to record what you've taken.": (
+        "随时轻点这里记录你的摄入。",
+        "隨時點這裡記錄你的攝入。",
+    ),
+    "Heavy sedation and blackout risk. High doses can suppress breathing and raise aspiration risk.": (
+        "强镇静与断片风险。高剂量可能抑制呼吸并增加误吸风险。",
+        "強鎮靜與斷片風險。高劑量可能抑制呼吸並增加誤吸風險。",
+    ),
+    "Heavy sedation and respiratory depression risk. High doses of alcohol and benzodiazepines can suppress breathing and airway reflexes.": (
+        "强镇静与呼吸抑制风险。高剂量酒精与苯二氮䓬类药物联用可能抑制呼吸和气道反射。",
+        "強鎮靜與呼吸抑制風險。高劑量酒精與苯二氮平類藥物併用可能抑制呼吸和氣道反射。",
+    ),
+    "Deep sedation and loss of coordination. Heavy doses raise unresponsiveness and aspiration risk.": (
+        "深度镇静与协调能力丧失。高剂量会增加无反应和误吸风险。",
+        "深度鎮靜與協調能力喪失。高劑量會增加無反應和誤吸風險。",
+    ),
+    "Compounded sedation and impaired coordination. High doses can slow breathing, especially alongside opioids.": (
+        "镇静叠加与协调受损。高剂量可能减慢呼吸，尤其是与阿片类联用时。",
+        "鎮靜疊加與協調受損。高劑量可能減慢呼吸，尤其是與鴉片類併用時。",
+    ),
+    "Full": ("完整", "完整"),
+    "Medical": ("医疗", "醫療"),
+    "Catalog Mode": ("目录模式", "目錄模式"),
+    "All substances by effect family, with generic names.": (
+        "按作用类别展示全部物质，使用通用名。",
+        "按作用類別展示全部物質，使用通用名。",
+    ),
+    "Approved medicines and supplements, local brand names first, with recreational and research compounds hidden.": (
+        "获批药物与补充剂，优先显示本地商品名，隐藏娱乐性与研究用化合物。",
+        "核准藥物與補充劑，優先顯示本地商品名，隱藏娛樂性與研究用化合物。",
+    ),
+    "Medical shows approved medicines and supplements with local brand names first, and hides recreational and research compounds from browse and search. Full shows the entire catalog.": (
+        "“医疗”模式显示获批药物与补充剂，优先显示本地商品名，并在浏览和搜索中隐藏娱乐性与研究用化合物。“完整”模式显示全部目录。",
+        "「醫療」模式顯示核准藥物與補充劑，優先顯示本地商品名，並在瀏覽和搜尋中隱藏娛樂性與研究用化合物。「完整」模式顯示全部目錄。",
+    ),
+    'No approved medicines or supplements match "%@".': (
+        "没有与“%@”匹配的获批药物或补充剂。",
+        "沒有與「%@」相符的核准藥物或補充劑。",
+    ),
+    "Switch to Full Catalog": ("切换到完整目录", "切換至完整目錄"),
+    "Pick all that apply. Stays on this device, with no account.": (
+        "可多选。数据仅保存在此设备，无需账号。",
+        "可多選。資料僅儲存在此裝置，無需帳號。",
+    ),
+    "Which catalog fits best?": ("哪种目录更适合你？", "哪種目錄更適合你？"),
+    "Switch anytime in Library or Settings.": (
+        "随时可在物质库或设置中切换。",
+        "隨時可在物質庫或設定中切換。",
+    ),
+    "Approved medicines and supplements, local brand names first. Hides recreational and research compounds from browse and search.": (
+        "获批药物与补充剂，优先显示本地商品名。在浏览和搜索中隐藏娱乐性与研究用化合物。",
+        "核准藥物與補充劑，優先顯示本地商品名。在瀏覽和搜尋中隱藏娛樂性與研究用化合物。",
+    ),
+    "Every substance by effect family, using generic names. Includes medicines, supplements, and everything else.": (
+        "按作用类别展示所有物质，使用通用名。包含药物、补充剂及其他全部内容。",
+        "按作用類別展示所有物質，使用通用名。包含藥物、補充劑及其他全部內容。",
+    ),
+    "Import Existing Journal": ("导入已有日记", "匯入現有日記"),
 }
 
 # Widget translations
@@ -14683,7 +14874,7 @@ if __name__ == "__main__":
             "Dopamine & Stores",
             "Calibration & Formulations",
             "Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking.",
-            "Single stimulant doses return smoothly to baseline without a negative dip. Shaded bands show the typical 80% range across human clearance and sensitivity differences.",
+            "As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Feeling below baseline before recovering overnight; deeper dips deepen toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences.",
             "Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily.",
             "Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and circadian rhythm) against autonomic wakefulness drive. Because wakefulness adapts far less than Feeling, sleep can stay pushed back hours after Feeling settles.",
             "Amphetamine-type releasers move dopamine out of storage vesicles into the cell and push it out through the dopamine transporter running in reverse, while reuptake blockers hold dopamine in the synapse without emptying stores.",
@@ -15082,6 +15273,59 @@ if __name__ == "__main__":
             "My Med",
             "Log %lld entries",
             "Log %lld entries for %@",
+            # Onboarding unslop pass
+            "Stays on this device, with no account.",
+            "Skip to Journal",
+            "iCloud Backup Found",
+            "Sample day in your journal",
+            "Which hormone?",
+            "Scan Box",
+            "Save Without Reminder",
+            "Enter Amount",
+            "Piru only sends reminders you set.",
+            "Time to log %@.",
+            "Estimated caffeine",
+            "Estimated alcohol",
+            "Optional Reminder",
+            "Remind Me Tomorrow",
+            "Reminder set for tomorrow",
+            "Notifications are off. Enable them in Settings.",
+            "Review yesterday's log",
+            "JSON or CSV File",
+            "Open PsychonautWiki Journal, then go to Settings",
+            "Tap Export Data and save the file",
+            "In Piru, open Settings ▸ Devices & Backup",
+            "JSON exports from Piru, PsychonautWiki Journal, PsyLog, or DrugsPRO",
+            "CSV or TSV spreadsheets (you'll map columns next)",
+            "Choose the saved file below",
+            "Choose File",
+            "No Entries Found",
+            "Journal Imported",
+            "Doses",
+            "^[%lld unrecognized substance](inflect: true)",
+            "Kept as written",
+            "Open Settings ▸ Devices & Backup ▸ Your Devices there to show a code.",
+            "End-to-end encrypted",
+            "Syncing journal…",
+            "Tap here any time to record what you've taken.",
+            "Heavy sedation and blackout risk. High doses can suppress breathing and raise aspiration risk.",
+            "Heavy sedation and respiratory depression risk. High doses of alcohol and benzodiazepines can suppress breathing and airway reflexes.",
+            "Deep sedation and loss of coordination. Heavy doses raise unresponsiveness and aspiration risk.",
+            "Compounded sedation and impaired coordination. High doses can slow breathing, especially alongside opioids.",
+            "Full",
+            "Medical",
+            "Catalog Mode",
+            "All substances by effect family, with generic names.",
+            "Approved medicines and supplements, local brand names first, with recreational and research compounds hidden.",
+            "Medical shows approved medicines and supplements with local brand names first, and hides recreational and research compounds from browse and search. Full shows the entire catalog.",
+            'No approved medicines or supplements match "%@".',
+            "Switch to Full Catalog",
+            "Pick all that apply. Stays on this device, with no account.",
+            "Which catalog fits best?",
+            "Switch anytime in Library or Settings.",
+            "Approved medicines and supplements, local brand names first. Hides recreational and research compounds from browse and search.",
+            "Every substance by effect family, using generic names. Includes medicines, supplements, and everything else.",
+            "Import Existing Journal",
         }
     )
     NEW_KEYS.add("Additional source context")

@@ -36,7 +36,12 @@ struct OnboardingPickScreen: View {
                 }
             }
         }
-        .task(id: search.query) { await search.run() }
+        .task(id: search.query) { await search.run(mode: kind == .everythingElse ? .full : .medical) }
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Skip") { flow.finish() }
+            }
+        }
         .sheet(isPresented: $adding) {
             CustomSubstanceFormView(initialName: search.query.trimmingCharacters(in: .whitespaces)) { saved in
                 flow.choose(
@@ -71,14 +76,14 @@ final class MedicationSearch {
     }
 
     /// Runs for the query as it stands; a newer one cancels it.
-    func run() async {
+    func run(mode: LibraryMode) async {
         guard isActive else {
             matches = []
             return
         }
         try? await Task.sleep(for: .milliseconds(150))
         guard !Task.isCancelled else { return }
-        let found = await SubstanceLibrary.searchMatchesAsync(query, limit: 12)
+        let found = await SubstanceLibrary.searchMatchesAsync(query, limit: 12, mode: mode)
         guard !Task.isCancelled else { return }
         matches = found
     }
@@ -113,7 +118,7 @@ private struct MedicationSearchField: View {
             .frame(minHeight: 48)
             .glassEffect(.regular.interactive(), in: .capsule)
             if let onScan {
-                Button("Scan the Box", systemImage: "text.viewfinder", action: onScan)
+                Button("Scan Box", systemImage: "text.viewfinder", action: onScan)
                     .labelStyle(.iconOnly)
                     .font(.title3)
                     .foregroundStyle(.primary)

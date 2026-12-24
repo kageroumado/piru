@@ -89,10 +89,17 @@
             case charts
             /// Chart screens drawn from the substance catalog alone: one pass.
             case chartsStatic = "charts-static"
+            /// First-run onboarding screens; also included in the default `all` pass.
+            case onboarding
+
+            /// Whether screens in this set are captured by `-piruScreenshotScreens all`.
+            var inDefaultAll: Bool {
+                self == .onboarding
+            }
         }
 
         /// Every screen, in capture order. Names are the file names.
-        static let catalog: [Screen] = screens + diaryScreens + chartScreens
+        static let catalog: [Screen] = screens + diaryScreens + moreScreens + onboardingScreens + chartScreens
 
         private static let screens: [Screen] = [
             Screen(name: "journal") { stage in
@@ -328,6 +335,222 @@
                     },
                 ]
             #endif
+        }()
+
+        /// Tools, Insights, Library, Settings sub-screens, and utility sheets
+        /// beyond the initial store-listing catalog.
+        private static let moreScreens: [Screen] = [
+            // Tools
+            Screen(name: "steady-state") { stage in
+                stage.calculator("Sertraline")
+                stage.push(.tool(.steadyState), in: .tools)
+            },
+            Screen(name: "injection-levels") { stage in
+                stage.push(.tool(.injectionLevels), in: .tools)
+            },
+            Screen(name: "solution-math") { stage in
+                stage.push(.tool(.volumetric), in: .tools)
+            },
+            Screen(name: "recovery-guide") { stage in
+                stage.push(.tool(.recovery), in: .tools)
+            },
+            Screen(name: "pharma-search") { stage in
+                stage.push(.tool(.pharma), in: .tools)
+            },
+            Screen(name: "receptor-search") { stage in
+                stage.push(.tool(.receptorSearch), in: .tools)
+            },
+            Screen(name: "ceiling-effect") { stage in
+                stage.push(.tool(.ceiling), in: .tools)
+            },
+            Screen(name: "benzo-equivalence") { stage in
+                stage.push(.tool(.benzoEquivalence), in: .tools)
+            },
+            Screen(name: "opioid-equivalence") { stage in
+                stage.push(.tool(.opioidEquivalence), in: .tools)
+            },
+            Screen(name: "tolerance-info") { stage in
+                stage.push(.tool(.toleranceInfo), in: .tools)
+            },
+            Screen(name: "drug-classes") { stage in
+                stage.push(.tool(.drugClasses), in: .tools)
+            },
+            Screen(name: "drug-class-detail") { stage in
+                stage.push(.drugClass(slug: "amphetamine-monoamine-releasers"), in: .tools)
+            },
+            Screen(name: "effect-glossary") { stage in
+                stage.push(.tool(.effects), in: .tools)
+            },
+            Screen(name: "data-storage") { stage in
+                stage.push(.dataStorage, in: .tools)
+            },
+            // Insights
+            Screen(name: "patterns") { stage in
+                stage.push(.insight(.patterns), in: .insights)
+            },
+            Screen(name: "felt-patterns") { stage in
+                stage.push(.insight(.feltPatterns), in: .insights)
+            },
+            Screen(name: "reports") { stage in
+                stage.push(.insight(.reports), in: .insights)
+            },
+            Screen(name: "tolerance-receptors") { stage in
+                stage.push(.insightGroup(.toleranceReceptors), in: .insights)
+            },
+            // Library & substance detail
+            Screen(name: "library-medical") { stage in
+                stage.libraryMode(.medical)
+                stage.library()
+            },
+            Screen(name: "library-category") { stage in
+                stage.push(.libraryCategory(.stimulant), in: .tools)
+            },
+            Screen(name: "substance-mdma-sources") { stage in
+                stage.push(.substanceData(name: "MDMA", section: .sources), in: .tools)
+            },
+            Screen(name: "library-custom") { stage in
+                stage.push(.libraryCustom, in: .tools)
+            },
+            Screen(name: "library-units") { stage in
+                stage.push(.libraryUnits, in: .tools)
+            },
+            Screen(name: "library-colors") { stage in
+                stage.push(.libraryColors, in: .tools)
+            },
+            // Inventory, session & utility sheets
+            Screen(name: "inventory-detail") { stage in
+                guard let item = stage.inventoryItem(of: "Methylphenidate") else { return }
+                stage.push(.inventoryItem(id: item.id), in: .tools)
+            },
+            Screen(name: "help") { stage in
+                stage.tab(.journal)
+                stage.present(.help)
+            },
+            Screen(name: "source-priority") { stage in
+                stage.tab(.journal)
+                stage.present(.sourcePriority)
+            },
+            Screen(name: "personalize-substance") { stage in
+                stage.push(.substance(name: "Methylphenidate"), in: .tools)
+                stage.present(.personalizeSubstance(name: "Methylphenidate"))
+            },
+            Screen(name: "session-note-editor") { stage in
+                guard let id = stage.sessionID(titled: "Lake evening") else { return }
+                stage.push(.session(id: id), in: .journal)
+                stage.present(.sessionNoteEditor(sessionID: id))
+            },
+            Screen(name: "share-session") { stage in
+                guard let id = stage.sessionID(titled: "Lake evening") else { return }
+                stage.push(.session(id: id), in: .journal)
+                stage.present(.shareSession(sessionID: id))
+            },
+            Screen(name: "pairing") { stage in
+                stage.tab(.journal)
+                stage.present(.pairing())
+            },
+            Screen(name: "sync-connect") { stage in
+                stage.tab(.journal)
+                stage.present(.syncAddDevice)
+            },
+            // Settings sub-screens
+            Screen(name: "settings-notifications") { stage in
+                stage.settingsScreen(.notifications)
+            },
+            Screen(name: "settings-journal") { stage in
+                stage.settingsScreen(.journal)
+            },
+            Screen(name: "settings-privacy") { stage in
+                stage.settingsScreen(.privacy)
+            },
+            Screen(name: "settings-tabs") { stage in
+                stage.settingsScreen(.tabs)
+            },
+            Screen(name: "settings-your-body") { stage in
+                stage.settingsScreen(.yourBody)
+            },
+            Screen(name: "settings-about") { stage in
+                stage.settingsScreen(.about)
+            },
+        ]
+
+        /// First-run onboarding screens and the pre-filled Quick Log landings
+        /// they open into.
+        private static let onboardingScreens: [Screen] = {
+            let concerta = MedicationChoice(substance: "Methylphenidate", productName: "Concerta")
+            var concertaReady = concerta
+            concertaReady.scannedAmount = 36
+            return [
+                Screen(name: "onboarding-start", set: .onboarding) { stage in
+                    stage.onboarding()
+                },
+                Screen(name: "onboarding-start-selected", set: .onboarding) { stage in
+                    stage.onboarding(selected: [.medication, .everythingElse])
+                },
+                Screen(name: "onboarding-library-mode", set: .onboarding) { stage in
+                    stage.onboarding(path: [.libraryMode([.medication, .everythingElse])])
+                },
+                Screen(name: "onboarding-forms", set: .onboarding) { stage in
+                    stage.onboarding(path: [.forms])
+                },
+                Screen(name: "onboarding-pick-medication", set: .onboarding) { stage in
+                    stage.onboarding(path: [.pick(.medication)])
+                },
+                Screen(name: "onboarding-pick-supplements", set: .onboarding) { stage in
+                    stage.onboarding(path: [.pick(.supplements)])
+                },
+                Screen(name: "onboarding-pick-hormones", set: .onboarding) { stage in
+                    stage.onboarding(path: [.pick(.hormones)])
+                },
+                Screen(name: "onboarding-setup", set: .onboarding) { stage in
+                    stage.onboarding(path: [.pick(.medication), .setup(concerta, .medication)])
+                },
+                Screen(name: "onboarding-setup-ready", set: .onboarding) { stage in
+                    stage.onboarding(path: [.pick(.medication), .setup(concertaReady, .medication)])
+                },
+                Screen(name: "onboarding-quicklog-caffeine", set: .onboarding) { stage in
+                    stage.tab(.journal)
+                    stage.present(.quickLog(routine: nil, prefillSubstance: "Caffeine"))
+                    await stage.settleSheet()
+                },
+                Screen(name: "onboarding-quicklog-alcohol", set: .onboarding) { stage in
+                    stage.tab(.journal)
+                    stage.present(.quickLog(routine: nil, prefillSubstance: "Alcohol"))
+                    await stage.settleSheet()
+                },
+                Screen(name: "onboarding-quicklog-cigarette", set: .onboarding) { stage in
+                    stage.tab(.journal)
+                    stage.present(.quickLog(
+                        routine: nil,
+                        prefillSubstance: "Nicotine",
+                        prefillDose: DosePrefill(unit: "cigarettes"),
+                        prefillRoute: .inhalation,
+                    ))
+                    await stage.settleSheet()
+                },
+                Screen(name: "onboarding-quicklog-vape", set: .onboarding) { stage in
+                    stage.tab(.journal)
+                    stage.present(.quickLog(
+                        routine: nil,
+                        prefillSubstance: "Nicotine",
+                        prefillDose: DosePrefill(unit: "vape"),
+                        prefillRoute: .inhalation,
+                    ))
+                    await stage.settleSheet()
+                },
+                Screen(name: "onboarding-sources", set: .onboarding) { stage in
+                    stage.onboarding(path: [.sources])
+                },
+                Screen(name: "onboarding-steps", set: .onboarding) { stage in
+                    stage.onboarding(path: [.sources, .steps(.psychonautWiki)])
+                },
+                Screen(name: "onboarding-sync", set: .onboarding) { stage in
+                    stage.onboarding(path: [.sources, .sync])
+                },
+                Screen(name: "onboarding-arrived", set: .onboarding) { stage in
+                    stage.onboarding(path: [.sources, .arrived])
+                    await stage.waitWhileLoading()
+                },
+            ]
         }()
 
         /// Every chart surface, in each state a reviewer must see: each range,
@@ -682,21 +905,35 @@
             print("ScreenshotTour: done — \(report.captured.count) captured, \(report.failed.count) failed, \(report.skipped.count) skipped")
         }
 
-        /// The screens a pass captures: the named ones, or every screen the
-        /// running persona fills.
+        /// The screens a pass captures: the named ones (expanding any set names),
+        /// or every default screen the running persona fills.
         private static func select(_ names: [String]?, from catalog: [Screen]) -> [Screen] {
             let persona = argument(after: "-piruPersona")
             guard let names, names != ["all"] else {
-                return catalog.filter { $0.set == nil && ($0.persona == nil || $0.persona == persona) }
+                return catalog.filter { ($0.set?.inDefaultAll ?? true) && ($0.persona == nil || $0.persona == persona) }
             }
-            if names.count == 1, let set = ScreenSet(rawValue: names[0]) {
-                return catalog.filter { $0.set == set && ($0.persona == nil || $0.persona == persona) }
+            var selectedSets = Set<ScreenSet>()
+            var selectedNames = Set<String>()
+            var unknown: [String] = []
+            for name in names {
+                if let set = ScreenSet(rawValue: name) {
+                    selectedSets.insert(set)
+                } else if catalog.contains(where: { $0.name == name }) {
+                    selectedNames.insert(name)
+                } else {
+                    unknown.append(name)
+                }
             }
-            let unknown = names.filter { name in !catalog.contains { $0.name == name } }
             if !unknown.isEmpty {
                 print("ScreenshotTour: unknown screens \(unknown) — known: \(catalog.map(\.name).joined(separator: ", "))")
             }
-            return catalog.filter { names.contains($0.name) }
+            return catalog.filter { screen in
+                if selectedNames.contains(screen.name) { return true }
+                if let set = screen.set, selectedSets.contains(set) {
+                    return screen.persona == nil || screen.persona == persona
+                }
+                return false
+            }
         }
 
         private static func selectSkins(_ names: [String]?) -> [Skin] {
@@ -716,6 +953,78 @@
             guard ProcessInfo.processInfo.arguments.contains("-piruOwnEverything") else { return }
             for _ in 0 ..< 100 where !SkinShop.shared.ownsEverything {
                 try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
+
+        // MARK: - Hosted Overlays
+
+        /// SwiftUI-hosted covers and sheets for screens outside `AppNavigator`
+        /// (first-run onboarding and Settings sub-screens), sharing the root's
+        /// skin, model container, and appearance on both iOS and macOS.
+        @Observable
+        @MainActor
+        final class HostState {
+            static let shared = HostState()
+
+            struct OnboardingPresentation: Identifiable {
+                let id = UUID()
+                let flow: OnboardingFlow
+            }
+
+            enum SettingsDetail {
+                case notifications
+                case journal
+                case privacy
+                case tabs
+                case yourBody
+                case about
+            }
+
+            struct SettingsPresentation: Identifiable {
+                let id = UUID()
+                let screen: SettingsDetail
+            }
+
+            var onboarding: OnboardingPresentation?
+            var settings: SettingsPresentation?
+        }
+
+        /// Attached to `ContentView` in `PiruApp` (DEBUG only) so `Stage` can
+        /// present onboarding and Settings sub-screens in the live environment.
+        struct HostModifier: ViewModifier {
+            @State private var host = HostState.shared
+
+            func body(content: Content) -> some View {
+                #if os(iOS)
+                    content
+                        .fullScreenCover(item: $host.onboarding) { presentation in
+                            OnboardingView(stagedFlow: presentation.flow)
+                        }
+                        .sheet(item: $host.settings) { presentation in
+                            settingsSheet(presentation.screen)
+                        }
+                #else
+                    content
+                        .sheet(item: $host.onboarding) { presentation in
+                            OnboardingView(stagedFlow: presentation.flow)
+                        }
+                        .sheet(item: $host.settings) { presentation in
+                            settingsSheet(presentation.screen)
+                        }
+                #endif
+            }
+
+            private func settingsSheet(_ screen: HostState.SettingsDetail) -> some View {
+                NavigationStack {
+                    switch screen {
+                    case .notifications: NotificationSettingsView()
+                    case .journal: JournalSettingsView()
+                    case .privacy: PrivacySettingsView()
+                    case .tabs: TabsSettingsView()
+                    case .yourBody: YourBodyView()
+                    case .about: AboutView()
+                    }
+                }
             }
         }
 
@@ -819,6 +1128,14 @@
             /// chart screen changed put back.
             func reset() async {
                 var hadSheet = !navigator.sheetStack.isEmpty
+                if HostState.shared.onboarding != nil {
+                    HostState.shared.onboarding = nil
+                    hadSheet = true
+                }
+                if HostState.shared.settings != nil {
+                    HostState.shared.settings = nil
+                    hadSheet = true
+                }
                 #if canImport(UIKit)
                     if let hosted = Self.hosted {
                         hosted.dismiss(animated: false)
@@ -831,7 +1148,22 @@
                 ScreenshotTour.stagedChart = ChartStage()
                 ScreenshotTour.stagedSelections = [:]
                 restoreTouchedState()
-                try? await Task.sleep(for: .seconds(hadSheet ? 0.6 : 0.2))
+                #if canImport(UIKit)
+                    if hadSheet {
+                        // A full-screen cover holding a nested dock sheet (Quick Log) or
+                        // keyboard can take longer than 0.6 s to finish tearing down; wait
+                        // until UIKit's presentation queue is empty so the next cover's
+                        // nested sheet isn't dropped.
+                        for _ in 0 ..< 60 where Self.hasPresentedController() {
+                            try? await Task.sleep(for: .milliseconds(50))
+                        }
+                        try? await Task.sleep(for: .seconds(0.3))
+                    } else {
+                        try? await Task.sleep(for: .seconds(0.2))
+                    }
+                #else
+                    try? await Task.sleep(for: .seconds(hadSheet ? 0.6 : 0.2))
+                #endif
             }
 
             // MARK: Chart state
@@ -840,6 +1172,7 @@
             /// before (`nil` when it was unset).
             private static var touchedDefaults: [String: Any?] = [:]
             private static var originalDisclosure: UserProfile?
+            private static var originalLibraryMode: LibraryMode?
 
             func setShared(_ key: String, _ value: Any) {
                 if Self.touchedDefaults.index(forKey: key) == nil {
@@ -855,6 +1188,13 @@
                 UserProfileStore.shared.setDisclosureTier(tier)
             }
 
+            func libraryMode(_ mode: LibraryMode) {
+                if Self.originalLibraryMode == nil {
+                    Self.originalLibraryMode = UserProfileStore.shared.libraryMode
+                }
+                UserProfileStore.shared.setLibraryMode(mode)
+            }
+
             func restoreTouchedState() {
                 for (key, original) in Self.touchedDefaults {
                     groupDefaults?.set(original, forKey: key)
@@ -864,6 +1204,18 @@
                     UserProfileStore.shared.setDisclosureTier(tier)
                     Self.originalDisclosure = nil
                 }
+                if let mode = Self.originalLibraryMode {
+                    UserProfileStore.shared.setLibraryMode(mode)
+                    Self.originalLibraryMode = nil
+                }
+            }
+
+            func onboarding(path: [OnboardingRoute] = [], selected: Set<LogKind> = []) {
+                HostState.shared.onboarding = .init(flow: .staged(path: path, selected: selected))
+            }
+
+            func settingsScreen(_ screen: HostState.SettingsDetail) {
+                HostState.shared.settings = .init(screen: screen)
             }
 
             /// Opens Usage with its range, measure and substance filter set.
@@ -1004,6 +1356,12 @@
                     host.modalPresentationStyle = .overFullScreen
                     top.present(host, animated: false)
                     Self.hosted = host
+                }
+
+                private static func hasPresentedController() -> Bool {
+                    let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+                        .flatMap(\.windows).first(where: \.isKeyWindow)
+                    return window?.rootViewController?.presentedViewController != nil
                 }
 
                 private static func topViewController() -> UIViewController? {

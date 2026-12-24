@@ -143,16 +143,25 @@ extension LibraryFamily {
     /// The English-names preference and app language `exemplarsCache` was filled
     /// under. The names are display titles, so changing either in Settings
     /// empties the cache.
-    @MainActor private static var exemplarsCacheKey = ExemplarsKey(usesEnglishNames: false, language: .en)
+    @MainActor private static var exemplarsCacheKey = ExemplarsKey(
+        usesEnglishNames: false,
+        language: .en,
+        libraryMode: .full,
+    )
 
     private struct ExemplarsKey: Equatable {
         let usesEnglishNames: Bool
         let language: ContentLanguage
+        let libraryMode: LibraryMode
     }
 
     static func exemplars(for source: Source?) -> [String] {
         guard let source else { return [] }
-        let key = ExemplarsKey(usesEnglishNames: LocalizedSubstanceName.usesEnglishNames, language: .current)
+        let key = ExemplarsKey(
+            usesEnglishNames: LocalizedSubstanceName.usesEnglishNames,
+            language: .current,
+            libraryMode: UserProfileStore.shared.libraryMode,
+        )
         if key != exemplarsCacheKey {
             exemplarsCache.removeAll()
             exemplarsCacheKey = key
@@ -178,10 +187,10 @@ extension LibraryFamily {
     /// How many names a card's exemplar line shows.
     private static let exemplarCount = 2
 
-    /// Standard effect-family cards with empty buckets pruned. Shared by the
+    /// Full effect-family cards with empty buckets pruned. Shared by the
     /// Library browse flow and the Search screen's class grid.
     static var browsable: [LibraryFamily] {
-        browsable(for: .standard)
+        browsable(for: .full)
     }
 
     /// Families for `mode` with empty sub-classes and single cards pruned so no

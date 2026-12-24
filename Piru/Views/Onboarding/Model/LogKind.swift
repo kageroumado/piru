@@ -40,7 +40,7 @@ nonisolated enum LogKind: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .medication: "Which medication?"
         case .supplements: "Which supplement?"
-        case .hormones: "Which one?"
+        case .hormones: "Which hormone?"
         case .hotDrinks, .drinks, .everythingElse: "Find a substance"
         }
     }
@@ -62,16 +62,6 @@ extension EverydayForm {
         case .joint: .joint
         case .bowl: .bowl
         case .hookah: .hookah
-        }
-    }
-
-    var logTitle: LocalizedStringResource {
-        switch self {
-        case .cigarette: "Log a Cigarette"
-        case .vape: "Log a Vape"
-        case .joint: "Log a Joint"
-        case .bowl: "Log a Bowl"
-        case .hookah: "Log a Hookah"
         }
     }
 }

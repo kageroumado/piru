@@ -1,15 +1,25 @@
 import SwiftData
 import SwiftUI
 
-/// The first run: one question, an example of what the answer looks like, and
-/// the first thing logged or set up. Every screen can be left for the Journal,
-/// and a permission is asked for only by the button that needs it.
+/// The first run: one question, then straight to My Meds setup, the normal
+/// quick log pre-filled, or journal import. Every screen can be left for the
+/// Journal, and a permission is asked for only by the button that needs it.
 ///
 /// ``OnboardingFlow`` decides what comes next; the screens draw and report.
 struct OnboardingView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    @State private var flow = OnboardingFlow()
+    @State private var flow: OnboardingFlow
+
+    init() {
+        _flow = State(initialValue: OnboardingFlow())
+    }
+
+    #if DEBUG
+        init(stagedFlow: OnboardingFlow) {
+            _flow = State(initialValue: stagedFlow)
+        }
+    #endif
 
     var body: some View {
         @Bindable var flow = flow
@@ -44,13 +54,10 @@ private struct OnboardingRouteView: View {
 
     var body: some View {
         switch route {
+        case let .libraryMode(kinds): OnboardingLibraryModeScreen(selectedKinds: kinds)
         case .forms: OnboardingFormsScreen()
         case let .pick(kind): OnboardingPickScreen(kind: kind)
-        case let .example(subject): OnboardingExampleScreen(subject: subject)
         case let .setup(choice, kind): OnboardingSetupScreen(choice: choice, kind: kind)
-        case let .cup(family): OnboardingCupScreen(family: family)
-        case let .say(form): OnboardingSpokenScreen(form: form)
-        case .logged: OnboardingLoggedScreen()
         case .sources: OnboardingSourcesScreen()
         case let .steps(source): OnboardingStepsScreen(source: source)
         case .sync: OnboardingSyncScreen()

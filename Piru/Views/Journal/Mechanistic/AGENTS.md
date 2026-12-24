@@ -3,7 +3,7 @@
 Everything in this folder (`Piru/Views/Journal/Mechanistic/`) renders outputs from
 `Shared/Engines/EffectEngine.swift`, `Shared/Engines/SleepHorizon.swift`,
 `Shared/Engines/PersonalPKUpdater.swift`, and `Piru/Data/Pharmacology/SubstanceModelDatabase.swift`.
-The reference model and held-out clinical VPCs live in `~/Developer/piru-effect-model/v2/`.
+The reference model and held-out clinical VPCs live in `~/Developer/piru-effect-model/v3/`.
 
 ## Core Rule: Explanations Must Never Drift From the Engine
 
@@ -24,12 +24,16 @@ or readout band** in `EffectEngine`, `SleepHorizon`, `SubstanceModelDatabase`, o
 4. **Update localization tables** whenever any user-facing string in this folder changes
    (`translate_catalog.py` + `localization/{es,ko,fr,pt_br,ru}_translations.py`, then run
    `python3 translate_catalog.py`).
-5. **Preserve JS ↔ Swift parity** against `~/Developer/piru-effect-model/v2/`: check
-   `PiruTests/EffectEngineTests.swift` golden values and run `node v2/validate.mjs` in the model
+5. **Preserve JS ↔ Swift parity** against `~/Developer/piru-effect-model/v3/`: check
+   `PiruTests/EffectEngineTests.swift` golden values and run `node v3/validate.mjs` in the model
    repo after any parameter change.
 
 ## Architectural Rules in This Folder
 
+- **Progressive reddening below baseline:** `EffectLens.negativeStrokeStops()` /
+  `negativeFillStops()` / `color(for:)` keep mild dips (`0..-0.04` Feeling, `0..-0.10` Energy)
+  in the lens's base color and warm smoothly toward `EffectLens.crash` (`#ff453a`) only as dips
+  deepen (`-0.32` Feeling, `-0.65` Energy). Never snap abruptly to red at `v < 0`.
 - **No red crash shading on `D < adaptedD`:** `ModeledDopamineCharts.swift` shades only the
   positive reward gap (`level > adapted`). Normal return to baseline below `adapted` stays unshaded.
 - **No `sAcute` from `ToleranceStore`:** `MechanisticSessionModel.toleranceInput(from:)` reads

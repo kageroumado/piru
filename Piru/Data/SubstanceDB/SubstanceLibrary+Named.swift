@@ -49,7 +49,7 @@ extension SubstanceLibrary {
             || substance.displayName?.caseInsensitiveCompare(name) == .orderedSame {
             return NamedSubstance(substance: substance, productName: nil, saltForm: nil)
         }
-        let alias = await searchMatchesAsync(name, limit: 5)
+        let alias = await searchMatchesAsync(name, limit: 5, mode: .full)
             .first { $0.substance.name == substance.name }?
             .matchedAlias
         if let alias, let ester = saltForm(for: alias) {

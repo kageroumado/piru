@@ -142,8 +142,7 @@ struct OpenPharmaV7ReadPathTests {
         #expect(ukChoices.count == 6)
         #expect(StarterList.title(for: .medication, region: "GB") == "Common in the UK")
 
-        // Every choice resolves in the catalog and belongs to a distinct category
-        // (preserving OnboardingMedicationTests's ExampleDay invariant).
+        // Every choice resolves in the catalog and belongs to a distinct category.
         let categories = ukChoices.compactMap { SubstanceLibrary.lookup($0.substance)?.category }
         #expect(categories.count == ukChoices.count)
         #expect(Set(categories).count == categories.count)

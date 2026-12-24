@@ -9,6 +9,7 @@ struct SubstanceLibraryView: View {
     var isSearchSurface = false
 
     @State private var search = SubstanceSearchModel()
+    @State private var profileStore = UserProfileStore.shared
 
     var body: some View {
         Group {
@@ -29,8 +30,10 @@ struct SubstanceLibraryView: View {
                 .insetGroupedListStyle()
                 .themedPage()
                 // On the list, not a row inside it: the search runs once per query
-                // however the rows below are rebuilt.
-                .task(id: searchText) { await search.update(for: searchText) }
+                // or catalog-mode switch however the rows below are rebuilt.
+                .task(id: "\(searchText)|\(profileStore.libraryMode.rawValue)") {
+                    await search.update(for: searchText, mode: profileStore.libraryMode)
+                }
             }
         }
         .appNavigationBar("Library", enabled: !isSearchSurface)
@@ -52,14 +55,14 @@ final class SubstanceSearchModel {
     /// SQL for every result, so doing it inline stalls the keyboard on each
     /// keystroke. The caller's `.task(id:)` cancels the prior run when the text
     /// changes, so only the latest query resolves.
-    func update(for searchText: String) async {
+    func update(for searchText: String, mode: LibraryMode = UserProfileStore.shared.libraryMode) async {
         guard !searchText.isEmpty else {
             results = []
             return
         }
         try? await Task.sleep(for: .milliseconds(150))
         guard !Task.isCancelled else { return }
-        let found = await SubstanceLibrary.searchMatchesAsync(searchText)
+        let found = await SubstanceLibrary.searchMatchesAsync(searchText, mode: mode)
         guard !Task.isCancelled else { return }
         results = found
     }
@@ -73,6 +76,7 @@ private struct SubstanceSearchResultsList: View {
     let searchText: String
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \FavoriteSubstance.createdAt, order: .reverse) private var favorites: [FavoriteSubstance]
+    @State private var profileStore = UserProfileStore.shared
     let searchResults: [SubstanceMatch]
 
     var body: some View {
@@ -86,11 +90,24 @@ private struct SubstanceSearchResultsList: View {
             }
 
             if searchResults.isEmpty, !isHelpSearch {
-                ContentUnavailableView(
-                    "No Results",
-                    systemImage: "magnifyingglass",
-                    description: Text("No substances match \"\(searchText)\""),
-                )
+                if profileStore.libraryMode == .medical {
+                    ContentUnavailableView {
+                        Label("No Results", systemImage: "magnifyingglass")
+                    } description: {
+                        Text("No approved medicines or supplements match \"\(searchText)\".")
+                    } actions: {
+                        Button("Switch to Full Catalog") {
+                            profileStore.setLibraryMode(.full)
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                } else {
+                    ContentUnavailableView(
+                        "No Results",
+                        systemImage: "magnifyingglass",
+                        description: Text("No substances match \"\(searchText)\""),
+                    )
+                }
             } else if !searchResults.isEmpty {
                 Section(String(inflecting: "^[\(searchResults.count) result](inflect: true)")) {
                     ForEach(searchResults) { match in

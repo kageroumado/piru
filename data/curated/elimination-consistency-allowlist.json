@@ -24,6 +24,18 @@
       "pair": "halflife-pk",
       "observedRatio": 15.0,
       "note": "Deliberate prodrug felt-duration half-life (data/curated/prodrugs.json): the resolved 900 min is modafinil's, the active metabolite; the ~60 min pk value is adrafinil's own short plasma half-life before it is oxidized to modafinil."
+    },
+    {
+      "name": "thc",
+      "pair": "override",
+      "observedRatio": 13.64,
+      "note": "Deliberate acute distribution psychoactive half-life (~2.2 h = 132 min, Huestis 2007, Chem Biodivers 4:1770) vs 22–30 h terminal adipose washout in half_lives/pk_routes; acute CB1 effect tracks the rapid alpha/beta distribution phase."
+    },
+    {
+      "name": "kratom",
+      "pair": "override",
+      "observedRatio": 5.15,
+      "note": "Deliberate acute felt-effect half-life (4.5 h = 270 min) for mitragynine's initial biphasic distribution phase vs 23.2 h (1390 min) terminal elimination half-life (Trakulsrichai 2015, Drug Des Devel Ther 9:2421; Maxwell 2020)."
     }
   ]
 }

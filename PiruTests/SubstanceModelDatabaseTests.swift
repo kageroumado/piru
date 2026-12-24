@@ -32,20 +32,23 @@ nonisolated struct SubstanceModelDatabaseTests {
 
         let o = sim(ldx, 100, tMax: 24)
         #expect((o.eu.max() ?? 0) > 0.4)
-        #expect((o.eu.min() ?? -1) >= 0)
+        #expect((o.eu.min() ?? 0) < -0.05 && (o.eu.min() ?? -1) > -0.30)
     }
 
     @Test
-    func `Methylphenidate resolves as a PET-anchored blocker with sustained Focus and minimal euphoria`() async throws {
+    func `Methylphenidate resolves as a PET-anchored blocker with sustained Focus and occupancy-gated liking`() async throws {
         let mph = try #require(await params("methylphenidate"))
         #expect(!mph.releaser)
         #expect(mph.deplete == 0)
         #expect(mph.koff == 8.0)
         #expect(mph.wDAT == 1)
         #expect(mph.wNET > 0.5 && mph.wNET < 1.2)
-        let o = sim(mph, 40)
-        #expect((o.eu.max() ?? 1) < 0.15)
-        #expect((o.drive.max() ?? 0) > 1.2)
+        let o20 = sim(mph, 20)
+        #expect((o20.eu.max() ?? 1) < 0.08)
+        #expect((o20.drive.max() ?? 0) > 1.0)
+        let o40 = sim(mph, 40)
+        #expect((o40.eu.max() ?? 0) > 0.20 && (o40.eu.max() ?? 1) < 0.45)
+        #expect((o40.drive.max() ?? 0) > 1.5)
     }
 
     @Test
@@ -54,8 +57,8 @@ nonisolated struct SubstanceModelDatabaseTests {
         #expect(mdma.releaser)
         #expect(mdma.wSERT > 3.5 * mdma.wDAT)
         let o = sim(mdma, 100, tMax: 20)
-        #expect((o.content.max() ?? 0) > 0.4)
-        #expect((o.htSed.max() ?? 0) > 0.2)
+        #expect((o.content.max() ?? 0) > 0.8)
+        #expect((o.htSed.max() ?? 0) > 0.1)
         #expect((o.drive.min() ?? -1) > -0.1)
     }
 
@@ -76,7 +79,8 @@ nonisolated struct SubstanceModelDatabaseTests {
             agents: [EffectAgent(params: mph, doseMg: 20), EffectAgent(params: sertraline, doseMg: 100, at: [0.75])],
             options: .init(tMax: 16),
         )
-        #expect((both.drive.min() ?? -1) > -0.05)
+        // Adding an SSRI beside methylphenidate adds no false sedation beyond MPH's own mild offset fatigue.
+        #expect((both.drive.min() ?? -1) >= (stimulant.drive.min() ?? 0) - 0.03)
         #expect((both.drive.max() ?? 0) > 0.9 * (stimulant.drive.max() ?? 1))
     }
 

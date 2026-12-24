@@ -701,10 +701,18 @@ final class DoseTrayModel {
         // By-volume substances (alcohol, an injectable ester) start at zero: the
         // editor seeds the drink or vial from the substance's last by-volume
         // log, which is a better default than a reference dose in grams.
+        // Everyday forms (cigarettes, joints, vapes) seed 1 piece or the usual
+        // level so opening Quick Log on an inhaled form lands ready to log.
         let isByVolume = librarySubstance?.byVolumeDosing.map { unit == $0.canonicalUnit } ?? false
-        let seedAmount = isByVolume
-            ? 0
-            : (librarySubstance?.referenceDose(route: route, unit: unit, saltForm: saltForm) ?? 0)
+        let everydayForm = EverydayForm(unit: unit)
+        let isLevel = everydayForm?.measure == .level
+        let seedAmount: Double = if isByVolume || isLevel {
+            0
+        } else if everydayForm?.measure == .count {
+            1
+        } else {
+            librarySubstance?.referenceDose(route: route, unit: unit, saltForm: saltForm) ?? 0
+        }
         var draft = StagedDose(
             substanceName: substance,
             amount: seedAmount,
@@ -716,7 +724,11 @@ final class DoseTrayModel {
             tint: tint,
             librarySubstance: librarySubstance,
         )
-        draft.wantsAmountFocus = focusesAmount
+        if isLevel {
+            draft.isUnknownAmount = true
+            draft.relativeAmount = .usual
+        }
+        draft.wantsAmountFocus = focusesAmount && everydayForm == nil
         staged.append(draft)
         expandedItemIDs = [draft.id]
         stageTick += 1

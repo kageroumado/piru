@@ -897,6 +897,8 @@ final class SubstanceStore {
             // Which spelling to display per region. Installed here because `displayTitle` reads it from
             // `nonisolated` code with no store reference — see `RegionalSubstanceName`.
             RegionalSubstanceName.load(SubstanceReadModel.regionalNames(db: substancesDB))
+            // Curated regional flagship brands shown first in Medical mode — see `LocalBrandName`.
+            LocalBrandName.load(SubstanceReadModel.localBrands(db: substancesDB))
             // Each substance's name in the app language, for the same reason — see `LocalizedSubstanceName`.
             LocalizedSubstanceName.load(SubstanceReadModel.localizedNames(db: substancesDB))
             // Which substances take a by-volume dose input. Installed here for the same reason:
@@ -920,6 +922,7 @@ final class SubstanceStore {
             // no store reference (the effect builder, the elimination gate, the off-main Pharma seed).
             SubstanceModelDatabase.loadOverrides(SubstanceReadModel.modelOverrides(db: substancesDB))
             SubstanceModelDatabase.loadModelAliases(SubstanceReadModel.modelAliases(db: substancesDB))
+            SubstanceModelDatabase.loadCYPRoles(SubstanceReadModel.modelCYPRoles(db: substancesDB))
             let floor = SubstanceReadModel.categoryFloor(db: substancesDB)
             MechanismOfActionDatabase.loadCategoryFloor(prose: floor.prose, bindings: floor.bindings)
             let commonMeds = SubstanceReadModel.loadCommonMedicationsByCountry(db: substancesDB)

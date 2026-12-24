@@ -70,15 +70,115 @@ nonisolated struct EffectRouteProfile: Hashable, Sendable {
 
 // MARK: - Per-substance pharmacology parameters
 
-/// Multi-receptor antagonist half-occupancy constants (unbound nM).
+/// Receptor half-occupancy constants in absolute unbound nanomolar (nM).
 nonisolated struct ReceptorAffinities: Equatable, Hashable, Sendable {
-    var h1, a2, c2C, c2A: Double?
+    /// H1 histamine antagonist (sedation).
+    var h1: Double?
+    /// α2-adrenergic antagonist (disinhibits NE release; attenuates H1 sedation on mirtazapine).
+    var a2: Double?
+    /// α2A-adrenergic agonist (clonidine, guanfacine — central sympatholysis + sedation).
+    var a2Ag: Double?
+    /// β1-adrenergic blocker (propranolol — blunts catecholamine tachycardia).
+    var beta1: Double?
+    /// 5-HT2C antagonist.
+    var c2C: Double?
+    /// 5-HT2A antagonist (anxiolysis).
+    var c2A: Double?
+    /// D2 receptor blocker (quetiapine — postsynaptic DA attenuation).
+    var d2: Double?
+    /// A1 adenosine antagonist (caffeine — presynaptic NE/autonomic facilitation).
+    var a1Aden: Double?
+    /// A2A adenosine antagonist (caffeine — cortical wakefulness + Process-S attenuation).
+    var a2aAden: Double?
+    /// α4β2 nAChR agonist (nicotine — sympathetic + VTA DA spike).
+    var nachr: Double?
+    /// CB1 partial agonist (THC — mild mood/sedation + vagolytic HR elevation).
+    var cb1: Double?
+    /// MT1/MT2 melatonin receptor agonist (Sleep Horizon onset nudge).
+    var melatonin: Double?
 
-    init(h1: Double? = nil, a2: Double? = nil, c2C: Double? = nil, c2A: Double? = nil) {
+    init(
+        h1: Double? = nil,
+        a2: Double? = nil,
+        a2Ag: Double? = nil,
+        beta1: Double? = nil,
+        c2C: Double? = nil,
+        c2A: Double? = nil,
+        d2: Double? = nil,
+        a1Aden: Double? = nil,
+        a2aAden: Double? = nil,
+        nachr: Double? = nil,
+        cb1: Double? = nil,
+        melatonin: Double? = nil,
+    ) {
         self.h1 = h1
         self.a2 = a2
+        self.a2Ag = a2Ag
+        self.beta1 = beta1
         self.c2C = c2C
         self.c2A = c2A
+        self.d2 = d2
+        self.a1Aden = a1Aden
+        self.a2aAden = a2aAden
+        self.nachr = nachr
+        self.cb1 = cb1
+        self.melatonin = melatonin
+    }
+
+    var isEmpty: Bool {
+        h1 == nil && a2 == nil && a2Ag == nil && beta1 == nil && c2C == nil && c2A == nil
+            && d2 == nil && a1Aden == nil && a2aAden == nil && nachr == nil && cb1 == nil && melatonin == nil
+    }
+}
+
+/// One CYP enzyme substrate, inhibitor, or inducer role driving live multi-agent PK-DDI scaling.
+nonisolated struct EffectCYPRole: Equatable, Hashable, Sendable, Codable {
+    enum Role: String, Hashable, Sendable, Codable {
+        case substrate
+        case inhibitor
+        case inducer
+    }
+
+    enum Tier: String, Hashable, Sendable, Codable {
+        case weak
+        case moderate
+        case strong
+
+        var inhibitionMax: Double {
+            switch self {
+            case .weak: 0.25
+            case .moderate: 0.55
+            case .strong: 0.85
+            }
+        }
+
+        var inductionMax: Double {
+            switch self {
+            case .weak: 0.25
+            case .moderate: 0.70
+            case .strong: 1.50
+            }
+        }
+    }
+
+    var pathway: String
+    var role: Role
+    var tier: Tier
+    var fm: Double
+    var isProdrugActivation: Bool
+
+    init(
+        pathway: String,
+        role: Role,
+        tier: Tier = .moderate,
+        fm: Double = 0,
+        isProdrugActivation: Bool = false,
+    ) {
+        self.pathway = pathway
+        self.role = role
+        self.tier = tier
+        self.fm = fm
+        self.isProdrugActivation = isProdrugActivation
     }
 }
 
@@ -104,6 +204,10 @@ nonisolated struct SubstanceModelParams: Equatable, Hashable, Sendable {
     var mealLagScale: Double // multiplier on meal gastric-emptying delay
     var refDoseMg: Double // reference clinical/common dose (mg)
 
+    // Optional saturable Michaelis-Menten elimination (Alcohol)
+    var kmMgPerL: Double?
+    var vmaxMgPerHour: Double?
+
     // Prodrug conversion (e.g. Lisdexamfetamine -> d-amphetamine)
     var isProdrug: Bool
     var prodrugLagHours: Double
@@ -111,22 +215,31 @@ nonisolated struct SubstanceModelParams: Equatable, Hashable, Sendable {
 
     // Transporter & operational PD
     var c50DaNm: Double // unbound concentration (nM) at half-maximal primary transporter engagement
+    var c50SertNm: Double? // unbound concentration (nM) for SERT reuptake blockade (SSRIs, cocaine, trazodone, tramadol)
     var wDAT: Double
     var wNET: Double
     var wSERT: Double
-    var deplete: Double // vesicular store-depletion susceptibility (VMAT2 substrate)
+    var deplete: Double // vesicular DA store-depletion susceptibility (VMAT2 substrate)
+    var depleteSert: Double // acute 5-HT vesicular depletion susceptibility (MDMA, cathinones)
     var releaser: Bool // substrate releaser (true) vs reuptake blocker (false)
-    var koff: Double? // DAT dissociation rate (1/h); nil defaults to 8.0
+    var koff: Double? // transporter dissociation rate (1/h); nil defaults to 8.0
 
     // Non-transporter mechanisms (0 / nil = inert)
+    var wakeDrive: Double // non-DA/NE eugeroic wakefulness drive (modafinil)
+    var c50WakeNm: Double
     var mu: Double
     var muEff: Double
     var c50MuNm: Double
     var gaba: Double
     var c50GabaNm: Double
+    var alcoholDA: Double // ethanol VTA DA disinhibition scalar
     var cae: Double
     var resp: Double
     var rec: ReceptorAffinities?
+
+    // Live CYP PK-DDI roles & occupancy C50 (unbound nM)
+    var cypRoles: [EffectCYPRole]
+    var c50CypNm: Double?
 
     // Population IIV priors (log-SD)
     var iiv: InterIndividualVariability
@@ -141,24 +254,33 @@ nonisolated struct SubstanceModelParams: Equatable, Hashable, Sendable {
         vdF_L: Double = 300.0,
         tLagHours: Double = 0.25,
         mealLagScale: Double = 0.7,
+        kmMgPerL: Double? = nil,
+        vmaxMgPerHour: Double? = nil,
         isProdrug: Bool = false,
         prodrugLagHours: Double = 0.95,
         kConvPerHour: Double = 0.82,
         c50DaNm: Double? = nil,
+        c50SertNm: Double? = nil,
         wDAT: Double = 0,
         wNET: Double = 0,
         wSERT: Double = 0,
         deplete: Double = 0,
+        depleteSert: Double = 0,
         releaser: Bool = false,
         koff: Double? = nil,
+        wakeDrive: Double = 0,
+        c50WakeNm: Double? = nil,
         mu: Double = 0,
         muEff: Double = 1,
         c50MuNm: Double? = nil,
         gaba: Double = 0,
         c50GabaNm: Double? = nil,
+        alcoholDA: Double = 0,
         cae: Double = 0,
         resp: Double = 0,
         rec: ReceptorAffinities? = nil,
+        cypRoles: [EffectCYPRole] = [],
+        c50CypNm: Double? = nil,
         iiv: InterIndividualVariability = .standard,
     ) {
         self.mw = mw
@@ -170,6 +292,8 @@ nonisolated struct SubstanceModelParams: Equatable, Hashable, Sendable {
         self.tLagHours = tLagHours
         self.mealLagScale = mealLagScale
         self.refDoseMg = refDoseMg
+        self.kmMgPerL = kmMgPerL
+        self.vmaxMgPerHour = vmaxMgPerHour
         self.isProdrug = isProdrug
         self.prodrugLagHours = prodrugLagHours
         self.kConvPerHour = kConvPerHour
@@ -181,84 +305,131 @@ nonisolated struct SubstanceModelParams: Equatable, Hashable, Sendable {
             (refDoseMg * freebaseFraction / max(vdF_L, 1.0)) * 1000.0 * 0.65 * (fu / max(mw, 1.0)) * 1000.0,
         )
         self.c50DaNm = c50DaNm ?? estUnboundAtRef
+        self.c50SertNm = c50SertNm
         self.wDAT = wDAT
         self.wNET = wNET
         self.wSERT = wSERT
         self.deplete = deplete
+        self.depleteSert = depleteSert
         self.releaser = releaser
         self.koff = koff
+        self.wakeDrive = wakeDrive
+        self.c50WakeNm = c50WakeNm ?? estUnboundAtRef
         self.mu = mu
         self.muEff = muEff
         self.c50MuNm = c50MuNm ?? estUnboundAtRef
         self.gaba = gaba
         self.c50GabaNm = c50GabaNm ?? estUnboundAtRef
+        self.alcoholDA = alcoholDA
         self.cae = cae
         self.resp = resp
         self.rec = rec
+        self.cypRoles = cypRoles
+        self.c50CypNm = c50CypNm
         self.iiv = iiv
     }
 }
 
-// MARK: - Identifiable v2 structural PD parameters
+// MARK: - Identifiable v3 structural PD parameters
 
-/// Parsimonious, identifiable 3-channel PopPK-PD parameters (8 fitted stimulant parameters + physiological constants).
-/// Matches `piru-effect-model/v2/engine.js` `CORE_PARAMS` and `DISPLAY_SCALES` 1:1.
+/// Effect Engine v3 3-channel homeostatic PopPK-PD parameters.
+/// Matches `piru-effect-model/v3/engine.js` `CORE_PARAMS` (Option B locked: `slowGateThreshold = 0.13`)
+/// and `DISPLAY_SCALES` 1:1.
 nonisolated struct EffectParams: Equatable, Sendable {
-    // Blocker DAT transduction (Volkow 1998 PET + Stoops 2004 + Sulzer 2005)
+    // Blocker DAT transduction (Volkow 1998 PET + Stoops 2004 + Dolder 2018)
     var alphaBlock = 0.72
     var eBlock = 0.28
+    var wBlockTonic = 0.80
+    var blockOccGateEdge = 0.48
+    var blockOccGateWidth = 0.22
 
-    // Channel 1: Feeling (clockwise acute tolerance + rate-weighted concave Hill)
+    // Channel 1: Feeling (clockwise acute tolerance + rapid-rise shock + opponent-process comedown)
     var kappaS = 0.88
-    var tauSbuild = 4.46
-    var tauSrelax = 4.0
-    var betaRate = 0.44
-    var kRate = 1.0
+    var tauSbuild = 4.50
+    var tauSrelax = 4.4
+    var kappaFast = 0.86
+    var tauFastBuild = 0.65
+    var tauFastRelax = 2.6
+    var kShockBuild = 0.90
+    var tauShockRelax = 7.5
+    var betaRate = 0.45
+    var kRate = 1.00
+    var rateRiseTau = 0.08
+    var rateDecayTau = 0.14
     var kRew = 0.76
 
-    // Channel 2: Energy / Focus (cortical activation + Swanson 1999 adaptation)
+    // Opponent-process DA comedown with affective equilibration inertia
+    var wDaCrash = 0.33
+    var kDaCrash = 0.110
+    var tauCrashRise = 0.85
+    var tauCrashFall = 1.40
+    var gammaFall = 2.10
+    var kFall = 0.12
+    var gammaWired = 1.50
+    var wWiredExhaust = 0.88
+    var wShockCrash = 0.88
+
+    // Channel 2: Energy / Focus + cortical rebound fatigue
     var wNEAct = 0.35
     var kappaE = 0.58
-    var tauEbuild = 2.62
+    var tauEbuild = 2.60
     var tauErelax = 14.0
     var kAct = 0.45
+    var wCorticalFatigue = 0.48
+    var kCorticalFatigue = 0.30
 
-    // Channel 3: Autonomic / Wakefulness (ΔHR, ΔSBP & Sleep Horizon; baroreflex-buffered)
+    // Channel 3: Autonomic / Wakefulness (saturating baroreflex with strict vagal floor)
     var tauAut = 0.55
-    var tauAutRelax = 2.2
+    var tauAutRelax = 2.20
     var kAut = 5.06
-    var kBaro = 5.00
+    var baroMaxAtten = 0.62
+    var baroSbpThresh = 24.0
+    var baroSbpHalf = 1.5
 
-    // Vesicular reserve (Boileau 2010 single-dose sparing + Boileau 2016 multi-day slow clock)
+    // Vesicular DA reserve (Boileau 2010 / 2016) — Option B locked
     var drainRate = 0.022
     var fastRefillRate = 0.20
     var synthSuppr = 0.45
-    var slowGateThreshold = 0.14
-    var slowGateWidth = 0.10
-    var slowBuildRate = 0.032
+    var slowGateThreshold = 0.13
+    var slowGateWidth = 0.08
+    var slowBuildRate = 0.018
     var slowRelaxTauHours = 240.0
 
-    // Adjunct mechanisms (releaser 5-HT warmth, opioid µ/dynorphin, GABA-A, H1/α2/5-HT2)
-    var wSertWarmth = 0.95
-    var tauSertBuildHours = 1.2
-    var tauSertRelaxHours = 2.5
-    var kSertWarmth = 0.65
-    var sigmaSertCalm = 0.35
+    // 5-HT releaser warmth, acute 5-HT depletion & post-roll dip (Holze 2020, Papaseit 2016)
+    var wSertWarmth = 1.00
+    var tauSertBuildHours = 2.20
+    var tauSertRelaxHours = 5.0
+    var kSertWarmth = 0.34
+    var sertDrainRate = 0.13
+    var sertRefillRate = 0.055
+    var wSertCrash = 0.24
+    var kSertCrash = 0.28
+    var sigmaSertCalm = 0.08
+    var wSertCortex = 0.55
 
+    // Opioid / Dynorphin / KOR
     var gMuDisinhib = 1.4
     var gMuLiking = 1.2
     var kDynOp = 0.14
-    var kDynDA = 0.025
-    var dynDaThreshold = 2.4
-    var tauDynHours = 10.0
-    var kKorDA = 0.45
-    var gKorDysphoria = 0.90
+    var kDynDA = 0.16
+    var dynDaThreshold = 0.54
+    var tauDynHours = 12.0
+    var kKorDA = 0.40
+    var gKorDysphoria = 0.72
 
+    // Adjuncts
     var sedOp = 0.85
-    var sedGaba = 1.25
-    var sedH1 = 1.80
-    var anxioGaba = 0.45
-    var anxio5HT2A = 0.35
+    var sedGaba = 1.15
+    var sedH1 = 1.55
+    var sedA2Ag = 0.85
+    var sedCb1 = 0.30
+    var anxioGaba = 0.65
+    var anxio5HT2A = 0.40
+    var anxioA2Ag = 0.70
+    var anxioBeta1 = 0.45
+    var gabaReliefMax = 0.08
+    var wA2AEnergy = 0.65
+    var wWakeEnergy = 0.95
 
     // Display unit scales
     var feelingMax = 1.5
@@ -269,7 +440,7 @@ nonisolated struct EffectParams: Equatable, Sendable {
     var deltaSBPMaxMmhg = 44.0
 }
 
-// MARK: - Session, tolerance & individual inputs
+// MARK: - Session, tolerance, carryover & individual inputs
 
 /// One dose event in real milligrams, with route, optional formulation release profile, and meal lag.
 nonisolated struct EffectDose: Hashable, Sendable {
@@ -341,6 +512,26 @@ nonisolated struct EffectToleranceInput: Hashable, Sendable {
     static let naive = Self()
 }
 
+/// Cross-session vesicular reserve and dynorphin state carried between consecutive days.
+nonisolated struct EffectCarryoverState: Equatable, Hashable, Sendable {
+    var depFast: Double = 0.0
+    var depSlow: Double = 0.0
+    var depSert: Double = 0.0
+    var dyn: Double = 0.0
+
+    static let fresh = Self()
+
+    func decayed(afterHours gapHours: Double, params P: EffectParams = .init()) -> Self {
+        let g = max(0, gapHours)
+        return Self(
+            depFast: depFast * exp(-P.fastRefillRate * g),
+            depSlow: depSlow * exp(-g / P.slowRelaxTauHours),
+            depSert: depSert * exp(-P.sertRefillRate * g),
+            dyn: dyn * exp(-g / P.tauDynHours),
+        )
+    }
+}
+
 /// Individual random effects (log-scale shifts around population median; 0 = population typical).
 nonisolated struct EffectIndividualParams: Hashable, Sendable {
     var etaCL: Double = 0.0
@@ -369,7 +560,7 @@ nonisolated struct EffectUncertaintySD: Hashable, Sendable {
     }
 }
 
-/// Optional simulation overrides (tolerance, personal MAP parameters, initial multi-day store state).
+/// Optional simulation overrides (tolerance, personal MAP parameters, initial multi-day carryover state).
 nonisolated struct EffectSimulationOptions: Hashable, Sendable {
     var tMax: Double = 24.0
     var dt: Double = 0.5 / 60.0
@@ -378,8 +569,37 @@ nonisolated struct EffectSimulationOptions: Hashable, Sendable {
     var individual: EffectIndividualParams = .population
     var initialDepFast: Double = 0.0
     var initialDepSlow: Double = 0.0
+    var initialDepSert: Double = 0.0
+    var initialDyn: Double = 0.0
     var keOverridePerHour: Double?
     var vdOverrideL: Double?
+
+    init(
+        tMax: Double = 24.0,
+        dt: Double = 0.5 / 60.0,
+        sampleStride: Int = 2,
+        tolerance: EffectToleranceInput = .naive,
+        individual: EffectIndividualParams = .population,
+        initialDepFast: Double = 0.0,
+        initialDepSlow: Double = 0.0,
+        initialDepSert: Double = 0.0,
+        initialDyn: Double = 0.0,
+        carryover: EffectCarryoverState? = nil,
+        keOverridePerHour: Double? = nil,
+        vdOverrideL: Double? = nil,
+    ) {
+        self.tMax = tMax
+        self.dt = dt
+        self.sampleStride = sampleStride
+        self.tolerance = tolerance
+        self.individual = individual
+        self.initialDepFast = carryover?.depFast ?? initialDepFast
+        self.initialDepSlow = carryover?.depSlow ?? initialDepSlow
+        self.initialDepSert = carryover?.depSert ?? initialDepSert
+        self.initialDyn = carryover?.dyn ?? initialDyn
+        self.keOverridePerHour = keOverridePerHour
+        self.vdOverrideL = vdOverrideL
+    }
 }
 
 // MARK: - Output timelines & uncertainty ribbons
@@ -394,11 +614,11 @@ nonisolated struct EffectBand: Equatable, Sendable {
 /// The modeled effect timeline on a uniform time grid `t` (hours).
 nonisolated struct EffectTimeline: Equatable, Sendable {
     var t: [Double] = []
-    /// Feeling (hedonic / liking in model units; 0..~1.5, negative only on opioid dynorphin tail).
+    /// Feeling (hedonic / liking in model units; signed to reflect opponent-process comedowns).
     var eu: [Double] = []
     /// Feeling projected onto 0..100 mm VAS.
     var feelingVAS: [Double] = []
-    /// Sustained Focus / Energy (model units; 0..~3.6, negative on sedation or multi-day fatigue).
+    /// Sustained Focus / Energy (model units; negative on sedation, rebound fatigue, or multi-day deficit).
     var drive: [Double] = []
     /// Energy projected onto 0..100 mm Stimulated VAS.
     var energyVAS: [Double] = []
@@ -412,6 +632,8 @@ nonisolated struct EffectTimeline: Equatable, Sendable {
     var content: [Double] = []
     /// Opioid µ liking minus dynorphin dysphoria.
     var liking: [Double] = []
+    /// Fast hours-scale vesicular DA reserve deficit.
+    var depFast: [Double] = []
     /// Slow multi-day vesicular reserve deficit (0..0.60; near 0 on single clinical doses).
     var depSlow: [Double] = []
     /// Multi-day fatigue / strain indicator (`anx` compatibility channel).
@@ -422,24 +644,34 @@ nonisolated struct EffectTimeline: Equatable, Sendable {
     var adaptedD: [Double] = []
     /// Vesicular dopamine store available (1 = full).
     var store: [Double] = []
+    /// Acute vesicular serotonin store available (1 = full).
+    var storeSert: [Double] = []
     /// Competitive blocker DAT occupancy (0..1, Volkow PET-anchored).
     var oBlock: [Double] = []
-    /// Sedation drive (opioid + GABA-A + H1).
+    /// Competitive blocker SERT occupancy (0..0.96, Meyer DASB PET-anchored).
+    var oSertBlock: [Double] = []
+    /// Adenosine A2A receptor occupancy (Caffeine; attenuates Process S in Sleep Horizon).
+    var oA2A: [Double] = []
+    /// Melatonin MT1/MT2 receptor occupancy (Sleep Horizon chronobiotic shift).
+    var oMelatonin: [Double] = []
+    /// Sedation drive (opioid + GABA-A + H1 + α2A agonist + CB1).
     var sedation: [Double] = []
     /// Serotonin somatic calming applied to Energy (capped at baseline).
     var htSed: [Double] = []
-    /// Opioid dynorphin state.
+    /// Opioid/high-dose-stimulant dynorphin state.
     var dyn: [Double] = []
     /// Cardiovascular autonomic strain (0..4 scale).
     var dangerCV: [Double] = []
-    /// Opioid respiratory strain (0..3 scale).
+    /// Opioid/sedative respiratory strain (0..3 scale).
     var dangerResp: [Double] = []
-    /// Multi-receptor antagonist occupancies (mirtazapine).
+    /// Multi-receptor antagonist occupancies (mirtazapine, trazodone, quetiapine, hydroxyzine).
     var recH1: [Double] = []
     var rec2C: [Double] = []
     var reca2: [Double] = []
     /// Summed total plasma concentration across agents (ng/mL) for diagnostic parity tests.
     var cPlasmaNgMl: [Double] = []
+    /// End-of-session reserve and dynorphin state for multi-day chaining.
+    var endCarryover: EffectCarryoverState = .fresh
 }
 
 /// Complete banded simulation output (median trajectory + 80% uncertainty ribbons).
@@ -457,7 +689,6 @@ nonisolated struct EffectBandedTimeline: Equatable, Sendable {
     var weightedRuns: [(timeline: EffectTimeline, weight: Double)]
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-        // Every stored band; `weightedRuns` are the runs the bands were reduced from.
         lhs.median == rhs.median
             && lhs.feeling == rhs.feeling
             && lhs.feelingVAS == rhs.feelingVAS
@@ -473,87 +704,93 @@ nonisolated struct EffectBandedTimeline: Equatable, Sendable {
 // MARK: - Core PopPK-PD Engine
 
 nonisolated enum EffectEngine {
-    /// Zero-pinned C¹ rectifier: exact 0 for x <= 0, x for x >= b, smooth cubic corner in (0, b).
+    /// Strictly non-negative smooth ReLU (guarantees >= 0 so fractional powers stay finite).
     @inline(__always)
-    static func relu(_ x: Double, _ b: Double = 0.05) -> Double {
-        if x <= 0 { return 0 }
-        if x >= b { return x }
-        return (x * x * (2 * b - x)) / (b * b)
+    static func relu(_ x: Double, _ eps: Double = 0.02) -> Double {
+        max(0.0, 0.5 * (x + sqrt(x * x + eps * eps)) - 0.5 * eps)
     }
 
     /// C¹ smoothstep in [0, 1].
     @inline(__always)
     static func smoothstep(_ x: Double, edge0: Double, width: Double) -> Double {
-        if width <= 0 { return x >= edge0 ? 1 : 0 }
-        let t = max(0, min(1, (x - edge0) / width))
-        return t * t * (3 - 2 * t)
+        let u = max(0.0, min(1.0, (x - edge0) / max(width, 1e-6)))
+        return u * u * (3.0 - 2.0 * u)
     }
 
-    /// Invert Bateman Tmax = ln(ka/ke) / (ka - ke) for ka > ke (1/h).
+    /// Invert Bateman Tmax = ln(ka/ke) / (ka - ke) for ka > ke (1/h) via bisection.
     static func kaFromTmax(_ tmaxHours: Double, ke: Double) -> Double {
-        guard tmaxHours > 0, ke > 0 else { return 4 * max(ke, 0.1) }
-        var ka = max(ke * 2.0, 2.0 / tmaxHours)
-        for _ in 0 ..< 60 {
-            if ka <= ke * 1.001 { ka = ke * 1.02 }
-            let f = log(ka / ke) / (ka - ke) - tmaxHours
-            let d = (ka - ke) * (ka - ke)
-            let df = ((ka - ke) / ka - log(ka / ke)) / d
-            if abs(df) < 1e-14 { break }
-            let next = ka - f / df
-            ka = max(ke * 1.005, next)
-            if abs(next - ka) < 1e-7 { break }
+        guard tmaxHours > 0, ke > 0 else { return 4.0 * max(ke, 0.1) }
+        let target = max(0.15, tmaxHours)
+        var lo = max(ke * 1.005, 0.1)
+        var hi = max(25.0, 20.0 / target)
+        for _ in 0 ..< 40 {
+            let mid = 0.5 * (lo + hi)
+            let tm = log(mid / ke) / (mid - ke)
+            if tm > target { lo = mid } else { hi = mid }
         }
-        return ka
+        return 0.5 * (lo + hi)
     }
 
-    // MARK: - Mass-conserving convolution PK
+    // MARK: - Step-coupled mass-conserving convolution PK
 
     struct PKTrajectory: Sendable {
         let cPlasmaNgMl: [Double]
         let cUnboundNm: [Double]
     }
 
-    /// Compute mass-conserving plasma (ng/mL) and unbound (nM) trajectories for one agent.
-    /// Pre-window doses (`d.t < 0`) are integrated from `min(0, minDoseT)` so their decaying tail at t >= 0 is exact.
-    static func simulatePK(
+    private struct RoutePKGroup {
+        let k12: Double
+        let k21: Double
+        let distRatio: Double
+        var input: [Double]
+        var ac: Double = 0.0
+        var ap: Double = 0.0
+    }
+
+    private struct AgentPKState {
+        let keBase: Double
+        let vdF: Double
+        let vmaxBase: Double?
+        var groups: [RoutePKGroup]
+    }
+
+    private static func buildAgentPKState(
         spec: SubstanceModelParams,
         doses: [EffectDose],
-        options: EffectSimulationOptions = .init(),
-    ) -> PKTrajectory {
-        let dt = max(options.dt, 1e-4)
-        let n = max(1, Int((max(options.tMax, dt) / dt).rounded()))
-        guard !doses.isEmpty else {
-            return PKTrajectory(
-                cPlasmaNgMl: [Double](repeating: 0, count: n + 1),
-                cUnboundNm: [Double](repeating: 0, count: n + 1),
-            )
-        }
-
-        let minDoseT = doses.map(\.t).min() ?? 0
-        let preWindowHours = minDoseT < 0 ? min(24.0, -minDoseT) : 0.0
-        let preSteps = Int((preWindowHours / dt).rounded())
-        let totalSteps = preSteps + n
-
-        let keBase = max(1e-4, options.keOverridePerHour ?? spec.ke)
-        let ke = max(1e-4, keBase * exp(options.individual.etaCL))
-        let vdF = max(1.0, options.vdOverrideL ?? spec.vdF_L)
-        let lagFactor = exp(options.individual.etaLag)
-        let kaFactor = exp(-0.5 * options.individual.etaLag)
+        totalSteps: Int,
+        preWindowHours: Double,
+        dt: Double,
+        individual: EffectIndividualParams,
+        keOverridePerHour: Double?,
+        vdOverrideL: Double?,
+    ) -> AgentPKState {
+        let keUnscaled = max(1e-4, keOverridePerHour ?? spec.ke)
+        let keBase = max(1e-4, keUnscaled * exp(individual.etaCL))
+        let vdF = max(1.0, vdOverrideL ?? spec.vdF_L)
+        let vmaxBase = spec.vmaxMgPerHour.map { $0 * exp(individual.etaCL) }
+        let lagFactor = exp(individual.etaLag)
+        let kaFactor = exp(-0.5 * individual.etaLag)
 
         struct RouteGroupKey: Hashable {
             let k12Bits: UInt64
             let k21Bits: UInt64
         }
         var groupOrder: [RouteGroupKey] = []
-        var groupInputs: [RouteGroupKey: (k12: Double, k21: Double, input: [Double])] = [:]
+        var groupMap: [RouteGroupKey: RoutePKGroup] = [:]
 
         for d in doses where d.mg > 0 {
             let k12 = d.route.k12
             let k21 = k12 * d.route.k21Frac
+            let distRatio = (k12 > 0 && k21 > 0) ? (1.0 + k12 / k21) : 1.0
             let key = RouteGroupKey(k12Bits: k12.bitPattern, k21Bits: k21.bitPattern)
-            if groupInputs[key] == nil {
+            if groupMap[key] == nil {
                 groupOrder.append(key)
-                groupInputs[key] = (k12, k21, [Double](repeating: 0, count: totalSteps + 1))
+                groupMap[key] = RoutePKGroup(
+                    k12: k12,
+                    k21: k21,
+                    distRatio: distRatio,
+                    input: [Double](repeating: 0, count: totalSteps + 1),
+                )
             }
 
             let totalBaseMg = d.mg * spec.freebaseFraction * d.route.fMul
@@ -563,18 +800,18 @@ nonisolated enum EffectEngine {
             // Case 1: Prodrug (Lisdexamfetamine -> d-amphetamine)
             if spec.isProdrug, d.route.isOralFamily {
                 let tLag = ((d.lagOverrideHours ?? spec.prodrugLagHours) + mealLag) * lagFactor
-                let kConv = spec.kConvPerHour * kaFactor
+                let kConv = max(0.05, spec.kConvPerHour * kaFactor)
                 let startIdx = max(0, Int(((shiftedT + tLag) / dt).rounded()))
                 if startIdx <= totalSteps {
                     var pro = totalBaseMg
                     let decay = exp(-kConv * dt)
-                    var inp = groupInputs[key]!.input
+                    var inp = groupMap[key]!.input
                     for i in startIdx ... totalSteps {
                         let pNext = pro * decay
                         inp[i] += (pro - pNext) / dt
                         pro = pNext
                     }
-                    groupInputs[key]!.input = inp
+                    groupMap[key]!.input = inp
                 }
                 continue
             }
@@ -585,9 +822,9 @@ nonisolated enum EffectEngine {
             } else {
                 [EffectReleaseInput(fraction: 1.0, lagHours: 0, kind: .firstOrder(tmaxHours: nil))]
             }
-            let fracSum = releaseInputs.reduce(0.0) { $0 + $1.fraction }
+            let fracSum = releaseInputs.reduce(0.0) { $0 + max(0.0, $1.fraction) }
             let normDenom = fracSum > 0 ? fracSum : 1.0
-            var inp = groupInputs[key]!.input
+            var inp = groupMap[key]!.input
 
             for comp in releaseInputs where comp.fraction > 0 {
                 let compMg = totalBaseMg * (comp.fraction / normDenom)
@@ -655,49 +892,121 @@ nonisolated enum EffectEngine {
                     }
                 }
             }
-            groupInputs[key]!.input = inp
+            groupMap[key]!.input = inp
         }
 
-        // Integrate linear 1- or 2-compartment disposition (Rowland-Tozer V_ss conservation: V_c = V_ss / (1 + k12/k21), k10 = ke * (1 + k12/k21)).
-        var cPlasmaFull = [Double](repeating: 0, count: totalSteps + 1)
+        let groups = groupOrder.compactMap { groupMap[$0] }
+        return AgentPKState(keBase: keBase, vdF: vdF, vmaxBase: vmaxBase, groups: groups)
+    }
+
+    /// Advance one agent's PK state by one RK2 midpoint step with optional Michaelis-Menten
+    /// elimination and live CYP clearance scaling `clMult`. Returns `(cpNgMl, cuNm)` at start of `step`.
+    @inline(__always)
+    private static func stepAgentPK(
+        _ state: inout AgentPKState,
+        spec: SubstanceModelParams,
+        step: Int,
+        totalSteps: Int,
+        dt: Double,
+        clMult: Double,
+    ) -> (cpNgMl: Double, cuNm: Double) {
+        let keBase = state.keBase
+        let vdF = state.vdF
+        let vmaxBase = state.vmaxBase
+        let km = spec.kmMgPerL
         let ngPerMgSS = 1000.0 / vdF
-        for key in groupOrder {
-            guard let group = groupInputs[key] else { continue }
-            let distRatio = (group.k12 > 0 && group.k21 > 0) ? (1.0 + group.k12 / group.k21) : 1.0
-            let k10 = ke * distRatio
-            let cScale = ngPerMgSS * distRatio
-            var ac = 0.0, ap = 0.0
-            let inp = group.input
-            for i in 0 ... totalSteps {
-                cPlasmaFull[i] += ac * cScale
-                let u = inp[i]
-                let dac1 = u - (k10 + group.k12) * ac + group.k21 * ap
-                let dap1 = group.k12 * ac - group.k21 * ap
-                let acMid = max(0, ac + 0.5 * dt * dac1)
-                let apMid = max(0, ap + 0.5 * dt * dap1)
-                let uNext = i < totalSteps ? inp[i + 1] : 0.0
-                let uMid = 0.5 * (u + uNext)
-                let dac2 = uMid - (k10 + group.k12) * acMid + group.k21 * apMid
-                let dap2 = group.k12 * acMid - group.k21 * apMid
-                ac = max(0, ac + dt * dac2)
-                ap = max(0, ap + dt * dap2)
+        var cpNgMl = 0.0
+
+        for idx in state.groups.indices {
+            let k12 = state.groups[idx].k12
+            let k21 = state.groups[idx].k21
+            let distRatio = state.groups[idx].distRatio
+            let ac = state.groups[idx].ac
+            let ap = state.groups[idx].ap
+            cpNgMl += ac * ngPerMgSS * distRatio
+
+            let u = state.groups[idx].input[step]
+            let uNext = step < totalSteps ? state.groups[idx].input[step + 1] : 0.0
+            let uMid = 0.5 * (u + uNext)
+
+            let elim1: Double
+            if let km, let vmaxBase {
+                let cMgL = (ac * distRatio) / vdF
+                elim1 = vmaxBase * (cMgL / (km + cMgL)) * clMult
+            } else {
+                elim1 = (keBase * distRatio * clMult) * ac
             }
+            let dac1 = u - elim1 - k12 * ac + k21 * ap
+            let dap1 = k12 * ac - k21 * ap
+            let acMid = max(0.0, ac + 0.5 * dt * dac1)
+            let apMid = max(0.0, ap + 0.5 * dt * dap1)
+
+            let elim2: Double
+            if let km, let vmaxBase {
+                let cMgL = (acMid * distRatio) / vdF
+                elim2 = vmaxBase * (cMgL / (km + cMgL)) * clMult
+            } else {
+                elim2 = (keBase * distRatio * clMult) * acMid
+            }
+            let dac2 = uMid - elim2 - k12 * acMid + k21 * apMid
+            let dap2 = k12 * acMid - k21 * apMid
+            state.groups[idx].ac = max(0.0, ac + dt * dac2)
+            state.groups[idx].ap = max(0.0, ap + dt * dap2)
         }
+
+        let cuNm = spec.fu * (cpNgMl / max(spec.mw, 1.0)) * 1000.0
+        return (cpNgMl, cuNm)
+    }
+
+    /// Compute standalone mass-conserving plasma (ng/mL) and unbound (nM) trajectories for one agent.
+    /// Supports pre-window doses (`d.t < 0`), 2-compartment redistribution, prodrugs, XR schedules, and
+    /// saturable Michaelis-Menten elimination.
+    static func simulatePK(
+        spec: SubstanceModelParams,
+        doses: [EffectDose],
+        options: EffectSimulationOptions = .init(),
+    ) -> PKTrajectory {
+        let dt = max(options.dt, 1e-4)
+        let n = max(1, Int((max(options.tMax, dt) / dt).rounded()))
+        guard !doses.isEmpty else {
+            return PKTrajectory(
+                cPlasmaNgMl: [Double](repeating: 0, count: n + 1),
+                cUnboundNm: [Double](repeating: 0, count: n + 1),
+            )
+        }
+
+        let minDoseT = doses.map(\.t).min() ?? 0
+        let preWindowHours = minDoseT < 0 ? min(24.0, -minDoseT) : 0.0
+        let preSteps = Int((preWindowHours / dt).rounded())
+        let totalSteps = preSteps + n
+
+        var state = buildAgentPKState(
+            spec: spec,
+            doses: doses,
+            totalSteps: totalSteps,
+            preWindowHours: preWindowHours,
+            dt: dt,
+            individual: options.individual,
+            keOverridePerHour: options.keOverridePerHour,
+            vdOverrideL: options.vdOverrideL,
+        )
 
         var cPlasma = [Double](repeating: 0, count: n + 1)
         var cUnbound = [Double](repeating: 0, count: n + 1)
-        let nMPerNgMl = (spec.fu / max(spec.mw, 1.0)) * 1000.0
-        for i in 0 ... n {
-            let p = cPlasmaFull[preSteps + i]
-            cPlasma[i] = p
-            cUnbound[i] = p * nMPerNgMl
+        for step in 0 ... totalSteps {
+            let res = stepAgentPK(&state, spec: spec, step: step, totalSteps: totalSteps, dt: dt, clMult: 1.0)
+            if step >= preSteps {
+                let idx = step - preSteps
+                cPlasma[idx] = res.cpNgMl
+                cUnbound[idx] = res.cuNm
+            }
         }
         return PKTrajectory(cPlasmaNgMl: cPlasma, cUnboundNm: cUnbound)
     }
 
-    // MARK: - Single session simulation
+    // MARK: - Single session simulation (v3)
 
-    /// Simulate one multi-substance session on the v2 3-channel PopPK-PD controller.
+    /// Simulate one multi-substance session on the Effect Engine v3 3-channel homeostatic PopPK-PD controller.
     static func simulate(
         _ P: EffectParams = EffectParams(),
         agents: [EffectAgent],
@@ -707,34 +1016,66 @@ nonisolated enum EffectEngine {
         let n = max(1, Int((max(options.tMax, dt) / dt).rounded()))
         let strideStep = max(1, options.sampleStride)
 
+        var minDoseT = 0.0
+        for agent in agents {
+            for dose in agent.doses where dose.t < minDoseT {
+                minDoseT = dose.t
+            }
+        }
+        let preWindowHours = minDoseT < 0 ? min(24.0, -minDoseT) : 0.0
+        let preSteps = Int((preWindowHours / dt).rounded())
+        let totalSteps = preSteps + n
+
         struct SimAgent {
             let spec: SubstanceModelParams
-            let pk: PKTrajectory
+            var pk: AgentPKState
             var oBlock: Double = 0.0
-        }
-        var simAgents = agents.map { agent in
-            SimAgent(
-                spec: agent.params,
-                pk: simulatePK(spec: agent.params, doses: agent.doses, options: options),
-            )
+            var oSertBlock: Double = 0.0
+            var lastCuNm: Double = 0.0
+            var lastCpNgMl: Double = 0.0
         }
 
-        let sDAT = max(1.0, options.tolerance.sDAT)
-        let sNET = max(1.0, options.tolerance.sNET)
-        let sSERT = max(1.0, options.tolerance.sSERT)
-        let sAut = max(1.0, options.tolerance.sAutonomic)
+        var simAgents: [SimAgent] = []
+        simAgents.reserveCapacity(agents.count)
+        for (idx, agent) in agents.enumerated() {
+            let pk = buildAgentPKState(
+                spec: agent.params,
+                doses: agent.doses,
+                totalSteps: totalSteps,
+                preWindowHours: preWindowHours,
+                dt: dt,
+                individual: options.individual,
+                keOverridePerHour: idx == 0 ? options.keOverridePerHour : nil,
+                vdOverrideL: idx == 0 ? options.vdOverrideL : nil,
+            )
+            simAgents.append(SimAgent(spec: agent.params, pk: pk))
+        }
+
+        let sDAT = max(0.5, options.tolerance.sDAT)
+        let sNET = max(0.5, options.tolerance.sNET)
+        let sSERT = max(0.5, options.tolerance.sSERT)
+        let sAut = max(0.5, options.tolerance.sAutonomic)
         let ec50Scale = exp(options.individual.etaEC50)
+        let hasCYPRoles = simAgents.contains { !$0.spec.cypRoles.isEmpty }
 
         var depFast = options.initialDepFast
         var depSlow = options.initialDepSlow
-        var dyn = 0.0
-        var cSert = 0.0
+        var depSert = options.initialDepSert
+        var dyn = options.initialDyn
         var cs = 0.0
+        var cFast = 0.0
+        var cShock = 0.0
+        var daCrashSmooth = 0.0
         var ce = 0.0
-        var cbp = 0.0
+        var cSert = 0.0
+        var cAden = 0.0
         var autWake = 0.0
+        var cbp = 0.0
         var daPrev = 0.0
-        var rateSmooth = 0.0
+        var sympPrev = 0.0
+        var posRateSmooth = 0.0
+        var negRateSmooth = 0.0
+        var posSympRateSmooth = 0.0
 
         var out = EffectTimeline()
         let outCap = n / strideStep + 1
@@ -748,12 +1089,17 @@ nonisolated enum EffectEngine {
         out.deltaSBP.reserveCapacity(outCap)
         out.content.reserveCapacity(outCap)
         out.liking.reserveCapacity(outCap)
+        out.depFast.reserveCapacity(outCap)
         out.depSlow.reserveCapacity(outCap)
         out.anx.reserveCapacity(outCap)
         out.D.reserveCapacity(outCap)
         out.adaptedD.reserveCapacity(outCap)
         out.store.reserveCapacity(outCap)
+        out.storeSert.reserveCapacity(outCap)
         out.oBlock.reserveCapacity(outCap)
+        out.oSertBlock.reserveCapacity(outCap)
+        out.oA2A.reserveCapacity(outCap)
+        out.oMelatonin.reserveCapacity(outCap)
         out.sedation.reserveCapacity(outCap)
         out.htSed.reserveCapacity(outCap)
         out.dyn.reserveCapacity(outCap)
@@ -764,88 +1110,194 @@ nonisolated enum EffectEngine {
         out.reca2.reserveCapacity(outCap)
         out.cPlasmaNgMl.reserveCapacity(outCap)
 
-        for i in 0 ... n {
-            let tt = Double(i) * dt
+        var cypInhib: [String: Double] = [:]
+        var cypInduc: [String: Double] = [:]
+        let kAutPow = pow(P.kAut, 1.45)
+        let kActPow = pow(P.kAct, 1.65)
+        let kDaCrashPow = pow(P.kDaCrash, 1.45)
+        let kSertWarmthPow = pow(P.kSertWarmth, 1.4)
+        let kSertCrashPow = pow(P.kSertCrash, 1.5)
 
-            // 1. Competitive blocker DAT occupancy (Volkow 1998 PET-anchored)
+        for step in 0 ... totalSteps {
+            let inWindow = step >= preSteps
+            let outIdx = step - preSteps
+
+            // 0. Active CYP pathway inhibition / induction from previous step unbound concentrations
+            if hasCYPRoles {
+                cypInhib.removeAll(keepingCapacity: true)
+                cypInduc.removeAll(keepingCapacity: true)
+                for k in simAgents.indices {
+                    let roles = simAgents[k].spec.cypRoles
+                    guard !roles.isEmpty else { continue }
+                    let cu = simAgents[k].lastCuNm
+                    guard cu > 0 else { continue }
+                    let c50 = simAgents[k].spec.c50CypNm
+                        ?? max(1.0, simAgents[k].spec.c50SertNm ?? simAgents[k].spec.c50DaNm)
+                    let occ = cu / (cu + c50)
+                    guard occ > 1e-4 else { continue }
+                    for r in roles {
+                        switch r.role {
+                        case .inhibitor:
+                            let val = r.tier.inhibitionMax * occ
+                            if val > (cypInhib[r.pathway] ?? 0) { cypInhib[r.pathway] = val }
+                        case .inducer:
+                            let val = r.tier.inductionMax * occ
+                            if val > (cypInduc[r.pathway] ?? 0) { cypInduc[r.pathway] = val }
+                        case .substrate:
+                            break
+                        }
+                    }
+                }
+            }
+
+            // 1. Competitive blocker occupancies at start of step
             var oBlockTotal = 0.0
-            for a in simAgents where !a.spec.releaser && a.spec.wDAT > 0 {
-                oBlockTotal += a.oBlock
+            var oSertBlockTotal = 0.0
+            for k in simAgents.indices {
+                let sp = simAgents[k].spec
+                if !sp.releaser, sp.wDAT > 0 { oBlockTotal += simAgents[k].oBlock }
+                if !sp.releaser, sp.wSERT > 0 { oSertBlockTotal += simAgents[k].oSertBlock }
             }
             let oFree = max(0.0, 1.0 - oBlockTotal)
+            let oSertFree = max(0.0, 1.0 - oSertBlockTotal)
 
-            var xRelDAT = 0.0, xNET = 0.0, xNETAut = 0.0, xSERTRel = 0.0
-            var drainDrive = 0.0
-            var sumMu = 0.0, maxMuEff = 0.0, sumGaba = 0.0, sumResp = 0.0
-            var oH1 = 0.0, oA2 = 0.0, o2C = 0.0, o2A = 0.0
+            var xRelDAT = 0.0, drainDrive = 0.0
+            var xNET = 0.0, xNETAut = 0.0
+            var xSERTRel = 0.0, sertDrainDrive = 0.0
+            var sumWake = 0.0, sumMu = 0.0, maxMuEff = 0.0
+            var sumGaba = 0.0, sumAlcDA = 0.0, sumResp = 0.0
+            var oH1 = 0.0, oA2Antag = 0.0, oA2Ag = 0.0, oBeta1 = 0.0
+            var o2C = 0.0, o2A = 0.0, oD2Blk = 0.0
+            var oA1 = 0.0, oA2A = 0.0, oNachr = 0.0, oCb1 = 0.0, oMel = 0.0
             var totalPlasmaNgMl = 0.0
 
             for k in simAgents.indices {
-                let cu = simAgents[k].pk.cUnboundNm[i]
-                totalPlasmaNgMl += simAgents[k].pk.cPlasmaNgMl[i]
-                if cu <= 0, simAgents[k].oBlock <= 1e-9 { continue }
                 let sp = simAgents[k].spec
-                let c50 = max(1e-6, sp.c50DaNm * ec50Scale)
-
-                if !sp.releaser, sp.wDAT > 0 {
-                    let xDatBlock = (cu * sp.wDAT) / (c50 * sDAT)
-                    let koff = sp.koff ?? 8.0
-                    let oNext = simAgents[k].oBlock + koff * (xDatBlock * oFree - simAgents[k].oBlock) * dt
-                    simAgents[k].oBlock = max(0.0, min(0.98, oNext))
-                } else if sp.releaser, sp.wDAT > 0 {
-                    let xDatRel = (cu * sp.wDAT) / (c50 * sDAT)
-                    xRelDAT += xDatRel
-                    drainDrive += sp.deplete * xDatRel
+                var clMult = 1.0
+                var prodrugActMult = 1.0
+                if hasCYPRoles, !sp.cypRoles.isEmpty {
+                    for r in sp.cypRoles where r.role == .substrate && r.fm > 0 {
+                        let inh = cypInhib[r.pathway] ?? 0.0
+                        let ind = cypInduc[r.pathway] ?? 0.0
+                        if r.isProdrugActivation {
+                            prodrugActMult *= max(0.10, 1.0 - r.fm * inh)
+                        } else {
+                            let pathMult = max(0.08, (1.0 - inh) * (1.0 + ind))
+                            clMult *= ((1.0 - r.fm) + r.fm * pathMult)
+                        }
+                    }
                 }
 
-                if sp.wNET > 0, c50 < 1e8 {
+                let res = stepAgentPK(&simAgents[k].pk, spec: sp, step: step, totalSteps: totalSteps, dt: dt, clMult: clMult)
+                simAgents[k].lastCpNgMl = res.cpNgMl
+                simAgents[k].lastCuNm = res.cuNm
+                let cu = res.cuNm
+                totalPlasmaNgMl += res.cpNgMl
+
+                let c50 = max(1e-6, sp.c50DaNm * ec50Scale)
+                let koff = sp.koff ?? 8.0
+
+                if sp.wDAT > 0, sp.c50DaNm < 1e8 {
+                    let xDA = (cu * sp.wDAT) / (c50 * sDAT)
+                    if sp.releaser {
+                        xRelDAT += xDA
+                        drainDrive += sp.deplete * xDA
+                    } else {
+                        let oNext = simAgents[k].oBlock + koff * (xDA * oFree - simAgents[k].oBlock) * dt
+                        simAgents[k].oBlock = max(0.0, min(0.98, oNext))
+                    }
+                }
+                if sp.wNET > 0, sp.c50DaNm < 1e8 {
                     xNET += (cu * sp.wNET) / (c50 * sNET)
                     xNETAut += (cu * sp.wNET) / (c50 * sAut)
                 }
-                if sp.wSERT > 0, c50 < 1e8, sp.releaser {
-                    xSERTRel += (cu * sp.wSERT) / (c50 * sSERT)
+                if sp.wSERT > 0 {
+                    if sp.releaser, sp.c50DaNm < 1e8 {
+                        let xS = (cu * sp.wSERT) / (c50 * sSERT)
+                        xSERTRel += xS
+                        sertDrainDrive += sp.depleteSert * (xS / (xS + 1.0))
+                    } else if let c50Sert = sp.c50SertNm, c50Sert < 1e8 {
+                        let xS = cu / max(1e-6, c50Sert * ec50Scale)
+                        let oNext = simAgents[k].oSertBlock + koff * (xS * oSertFree - simAgents[k].oSertBlock) * dt
+                        simAgents[k].oSertBlock = max(0.0, min(0.96, oNext))
+                    }
                 }
 
-                if sp.mu > 0, sp.c50MuNm > 0 {
-                    sumMu += (sp.mu * cu) / (sp.c50MuNm * ec50Scale)
+                guard inWindow else { continue }
+
+                if sp.wakeDrive > 0, sp.c50WakeNm < 1e8 {
+                    sumWake += sp.wakeDrive * (cu / (cu + sp.c50WakeNm * ec50Scale))
+                }
+                if sp.mu > 0, sp.c50MuNm < 1e8 {
+                    sumMu += (sp.mu * prodrugActMult * cu) / (sp.c50MuNm * ec50Scale)
                     if sp.muEff > maxMuEff { maxMuEff = sp.muEff }
                 }
-                if sp.gaba > 0, sp.c50GabaNm > 0 {
+                if sp.gaba > 0, sp.c50GabaNm < 1e8 {
                     sumGaba += (sp.gaba * cu) / (sp.c50GabaNm * ec50Scale)
                 }
-                if sp.resp > 0, sp.c50MuNm > 0 {
-                    sumResp += (sp.resp * cu) / (sp.c50MuNm * ec50Scale)
+                if sp.alcoholDA > 0, sp.c50GabaNm < 1e8 {
+                    sumAlcDA += sp.alcoholDA * (cu / (cu + sp.c50GabaNm * ec50Scale))
                 }
-                if let r = sp.rec {
+                if sp.resp > 0 {
+                    let denom = sp.mu > 0 ? sp.c50MuNm : sp.c50GabaNm
+                    if denom > 0, denom < 1e8 {
+                        sumResp += (sp.resp * prodrugActMult * cu) / (denom * ec50Scale)
+                    }
+                }
+                if let r = sp.rec, cu > 0 {
                     if let v = r.h1, v > 0 { oH1 += cu / (cu + v) }
-                    if let v = r.a2, v > 0 { oA2 += cu / (cu + v) }
+                    if let v = r.a2, v > 0 { oA2Antag += cu / (cu + v) }
+                    if let v = r.a2Ag, v > 0 { oA2Ag += cu / (cu + v) }
+                    if let v = r.beta1, v > 0 { oBeta1 += cu / (cu + v) }
                     if let v = r.c2C, v > 0 { o2C += cu / (cu + v) }
                     if let v = r.c2A, v > 0 { o2A += cu / (cu + v) }
+                    if let v = r.d2, v > 0 { oD2Blk += cu / (cu + v) }
+                    if let v = r.a1Aden, v > 0 { oA1 += cu / (cu + v) }
+                    if let v = r.a2aAden, v > 0 { oA2A += cu / (cu + v) }
+                    if let v = r.nachr, v > 0 { oNachr += cu / (cu + v) }
+                    if let v = r.cb1, v > 0 { oCb1 += cu / (cu + v) }
+                    if let v = r.melatonin, v > 0 { oMel += cu / (cu + v) }
                 }
             }
-            oH1 = min(1.0, oH1); oA2 = min(1.0, oA2); o2C = min(1.0, o2C); o2A = min(1.0, o2A)
+
+            guard inWindow else { continue }
+            let tt = Double(outIdx) * dt
+
+            oH1 = min(1.0, oH1); oA2Antag = min(1.0, oA2Antag); oA2Ag = min(1.0, oA2Ag)
+            oBeta1 = min(1.0, oBeta1); o2C = min(1.0, o2C); o2A = min(1.0, o2A)
+            oD2Blk = min(1.0, oD2Blk); oA1 = min(1.0, oA1); oA2A = min(1.0, oA2A)
+            oNachr = min(1.0, oNachr); oCb1 = min(1.0, oCb1); oMel = min(1.0, oMel)
 
             var oBlock = 0.0
-            for a in simAgents where !a.spec.releaser && a.spec.wDAT > 0 {
-                oBlock += a.oBlock
+            var oSertBlock = 0.0
+            for k in simAgents.indices {
+                let sp = simAgents[k].spec
+                if !sp.releaser, sp.wDAT > 0 { oBlock += simAgents[k].oBlock }
+                if !sp.releaser, sp.wSERT > 0 { oSertBlock += simAgents[k].oSertBlock }
             }
             oBlock = min(0.98, oBlock)
+            oSertBlock = min(0.96, oSertBlock)
             let effGate = max(0.0, 1.0 - oBlock)
+            let sertEffGate = max(0.0, 1.0 - oSertBlock)
 
-            // 2. Vesicular reserve (fast hours-clock + heavy-gated multi-day slow clock)
+            // 2. Vesicular DA & 5-HT reserves
             let storeAvail = max(0.05, 1.0 - depFast - depSlow)
+            let sertStoreAvail = max(0.12, 1.0 - depSert)
 
-            // 3. Extracellular DA lift + non-stimulant disinhibition & opioid dynorphin feedback
+            // 3. Extracellular DA elevation + dynorphin/KOR + D2 blockade
             let dBlock = P.eBlock * (oBlock / (1.0 - P.alphaBlock * oBlock))
             let dRel = (xRelDAT / (xRelDAT + 1.0)) * storeAvail * effGate
             let oMu = maxMuEff * (sumMu / (sumMu + 1.0))
             let oGaba = sumGaba / (sumGaba + 1.0)
-            let disinhib = P.gMuDisinhib * oMu + 0.25 * oGaba + 0.35 * o2C
-            let daRaw = dBlock + dRel + disinhib * storeAvail
+            let disinhib = P.gMuDisinhib * oMu + 0.14 * sumAlcDA + 0.16 * oNachr
+            let daStim = dBlock + dRel
+            let daRaw = daStim + disinhib * storeAvail
 
-            let dynDrive = P.kDynOp * oMu + P.kDynDA * relu(daRaw - P.dynDaThreshold)
+            let dynDrive = P.kDynOp * oMu + P.kDynDA * relu(daStim - P.dynDaThreshold, 0.03)
             dyn = max(0.0, dyn + (dynDrive - dyn / P.tauDynHours) * dt)
-            let daElev = daRaw / (1.0 + P.kKorDA * dyn)
+
+            let daPostScale = (1.0 + 0.14 * oA2A) / ((1.0 + P.kKorDA * dyn) * (1.0 + 2.4 * oD2Blk))
+            let daElev = daRaw * daPostScale
 
             let fastDrain = P.drainRate * drainDrive * storeAvail * effGate
             let synthGate = 1.0 / (1.0 + P.synthSuppr * daElev)
@@ -858,60 +1310,67 @@ nonisolated enum EffectEngine {
             depSlow = max(0.0, min(0.60, depSlow + (slowBuild - slowRelax) * dt))
 
             // 4. Noradrenergic, serotonergic & adjunct drives
-            let neDrive = (xNET + 0.5 * oA2) / (xNET + 0.5 * oA2 + 1.0)
-            let neAut = xNETAut + 0.5 * oA2
-            let sertRel = xSERTRel / (xSERTRel + 1.0)
+            let neAlphaScale = 1.0 / (1.0 + 1.35 * oA2Ag)
+            let neRawDrive = (xNET + 0.55 * oA2Antag + 0.30 * oA1) * neAlphaScale
+            let neDrive = neRawDrive / (neRawDrive + 1.0)
+            let neAut = (xNETAut + 0.45 * oA2Antag + 0.35 * oA1 + 0.55 * oNachr) * neAlphaScale
+
+            // Competitive Schild shift + carrier gate at SERT (SSRIs blunt MDMA 70–85%)
+            let xSERTEff = xSERTRel * sertEffGate
+            let sertRel = (xSERTEff / (xSERTEff + 1.0)) * sertStoreAvail * sertEffGate
+            let sertDrain = P.sertDrainRate * sertDrainDrive * sertStoreAvail * sertEffGate * sertEffGate
+            let sertRefill = P.sertRefillRate * depSert * (1.0 / (1.0 + 1.5 * sertRel))
+            depSert = max(0.0, min(0.75, depSert + (sertDrain - sertRefill) * dt))
 
             let tauSert = sertRel > cSert ? P.tauSertBuildHours : P.tauSertRelaxHours
-            cSert += ((0.85 * sertRel - cSert) / tauSert) * dt
-            let sertGap = relu(sertRel - cSert)
-            let sertWarmth = P.wSertWarmth * sertGap / (sertGap + P.kSertWarmth)
+            cSert += ((0.90 * sertRel - cSert) / tauSert) * dt
+            let sertGap = relu(sertRel - cSert, 0.01)
+            let sgPow = pow(sertGap, 1.4)
+            let sertWarmth = P.wSertWarmth * (sgPow / (sgPow + kSertWarmthPow))
+            let sertDeficit = relu(cSert - sertRel, 0.01) + 0.22 * depSert * max(0.0, 1.0 - 1.5 * sertRel)
+            let sdPow = pow(sertDeficit, 1.5)
+            let sertCrash = P.wSertCrash * (sdPow / (sdPow + kSertCrashPow))
 
-            let opioidLiking = P.gMuLiking * oMu - P.gKorDysphoria * dyn
-            let sedation = P.sedOp * oMu + P.sedGaba * oGaba + P.sedH1 * oH1
-            let anxiolysis = 1.0 / (1.0 + P.anxioGaba * oGaba + P.anxio5HT2A * o2A)
+            let tauAden = oA2A > cAden ? 2.5 : 8.0
+            cAden += ((0.65 * oA2A - cAden) / tauAden) * dt
+            let adenNet = relu(oA2A - cAden, 0.01)
+            let adenDeficit = relu(cAden - oA2A, 0.01)
+
+            let offsetWeight = oMu > 0.05 ? 1.0 : (0.25 + 0.75 * smoothstep(cs - daElev, edge0: -0.06, width: 0.14))
+            let opioidLiking = P.gMuLiking * oMu - P.gKorDysphoria * dyn * offsetWeight
+
+            let h1NetSed = P.sedH1 * oH1 * (1.0 - 0.32 * oA2Antag)
+            let sedation = P.sedOp * oMu + P.sedGaba * oGaba + h1NetSed + P.sedA2Ag * oA2Ag + P.sedCb1 * oCb1
+            let anxiolysis = 1.0 / (1.0 + P.anxioGaba * oGaba + P.anxio5HT2A * o2A + P.anxioA2Ag * oA2Ag + P.anxioBeta1 * oBeta1)
+            let gabaRelief = P.gabaReliefMax * oGaba
             let dangerResp = 3.0 * (sumResp / (sumResp + 0.8))
 
-            // Smoothed positive rate of rise of DA elevation
-            let rawRate = i == 0 ? 0.0 : (daElev - daPrev) / dt
+            // Asymmetric DA rise/fall rate trackers
+            let rawRate = outIdx == 0 ? 0.0 : (daElev - daPrev) / dt
             daPrev = daElev
-            rateSmooth += ((rawRate - rateSmooth) / 0.12) * dt
-            let posRate = relu(rateSmooth, 0.05)
+            if rawRate > posRateSmooth {
+                posRateSmooth += ((rawRate - posRateSmooth) / P.rateRiseTau) * dt
+            } else {
+                posRateSmooth += ((max(0.0, rawRate) - posRateSmooth) / P.rateDecayTau) * dt
+            }
+            let fallInstant = max(0.0, -rawRate)
+            if fallInstant > negRateSmooth {
+                negRateSmooth += ((fallInstant - negRateSmooth) / 0.12) * dt
+            } else {
+                negRateSmooth += ((fallInstant - negRateSmooth) / 0.90) * dt
+            }
+            let posRate = relu(posRateSmooth, 0.04)
+            let negRate = relu(negRateSmooth, 0.008)
 
-            // --- Channel 1: Feeling (Hedonic / Liking) ---
-            let targetS = P.kappaS * daElev
-            let tauS = targetS > cs ? P.tauSbuild : P.tauSrelax
-            cs += ((targetS - cs) / tauS) * dt
+            // --- Channel 3: Autonomic Arousal (Saturating Baroreflex) ---
+            let rawSympRate = outIdx == 0 ? 0.0 : (daStim - sympPrev) / dt
+            sympPrev = daStim
+            posSympRateSmooth += ((rawSympRate - posSympRateSmooth) / 0.12) * dt
+            let posSympRate = relu(posSympRateSmooth, 0.05)
 
-            let daGap = relu(daElev - cs, 0.02)
-            let rateBoost = P.betaRate * (posRate / (posRate + P.kRate))
-            let effluxFrac = daRaw > 1e-6 ? (dRel / daRaw) : 0.0
-            let rawRew = daGap * (effluxFrac + rateBoost)
-            let rewardNorm = rawRew / (rawRew + P.kRew)
-            let feelingNorm = rewardNorm + sertWarmth + opioidLiking
-            let feelingVal = P.feelingMax * feelingNorm
-            let feelingVAS = max(0.0, min(100.0, P.feelingVASMax * feelingNorm))
-
-            // --- Channel 2: Energy / Focus (Sustained Cortical Activation) ---
-            let daAct = dBlock + dRel
-            let cortex = daAct + P.wNEAct * neDrive
-            let targetE = P.kappaE * cortex
-            let tauE = targetE > ce ? P.tauEbuild : P.tauErelax
-            ce += ((targetE - ce) / tauE) * dt
-
-            let netCortex = relu(cortex - ce, 0.015)
-            let netPow = pow(netCortex, 1.65)
-            let kActPow = pow(P.kAct, 1.65)
-            let actNorm = netPow / (netPow + kActPow)
-            let sertCalm = min(P.sigmaSertCalm * sertRel, actNorm)
-            let multiDayFatigue = 1.6 * depSlow
-            let energyVal = P.energyMax * (actNorm - sertCalm) - multiDayFatigue - sedation
-            let energyVAS = max(0.0, min(100.0, P.energyVASMax * max(0.0, actNorm - sertCalm)))
-
-            // --- Channel 3: Autonomic Arousal (ΔHR, ΔSBP & Sleep Horizon Wakefulness) ---
-            let sympInput = max(0.0, (neAut + 0.60 * daRaw + 2.5 * sertRel) * anxiolysis)
-            let sympPow = pow(sympInput, 1.45)
-            let autTarget = sympPow / (sympPow + pow(P.kAut, 1.45))
+            let sympStim = max(0.0, (neAut + 0.60 * daStim + 3.1 * sertRel + 0.85 * sumWake) * anxiolysis)
+            let sympPow = pow(sympStim, 1.45)
+            let autTarget = sympPow / (sympPow + kAutPow)
             let tauA = autTarget > autWake ? P.tauAut : P.tauAutRelax
             autWake += ((autTarget - autWake) / tauA) * dt
 
@@ -921,11 +1380,81 @@ nonisolated enum EffectEngine {
             let bpNorm = bpNet / (bpNet + 2.2)
             let deltaSBP = P.deltaSBPMaxMmhg * bpNorm
 
-            let baroExcess = relu(deltaSBP - 24.0, 2.0) / 10.0
-            let baroFactor = 1.0 / (1.0 + P.kBaro * baroExcess)
-            let deltaHR = P.deltaHRMaxBpm * (autWake * baroFactor + 0.45 * (posRate / (posRate + 0.6)))
+            let baroDrive = relu(deltaSBP - P.baroSbpThresh, 2.0)
+            let baroFactor = 1.0 - P.baroMaxAtten * (baroDrive / (baroDrive + P.baroSbpHalf))
 
-            if i % strideStep == 0 {
+            let betaHrScale = 1.0 / (1.0 + 1.8 * oBeta1)
+            let sympHR = P.deltaHRMaxBpm * (autWake * baroFactor + 0.45 * (posSympRate / (posSympRate + 0.60))) * betaHrScale
+            let cb1HR = 18.0 * oCb1 * betaHrScale
+            let opioidVagal = -3.0 * oMu
+            let deltaHR = sympHR + cb1HR + opioidVagal
+
+            // --- Channel 1: Feeling (Liking + Two-Speed Opponent-Process + Onset Shock + Multi-Day Reserve) ---
+            let targetS = P.kappaS * daElev
+            let tauS = targetS > cs ? P.tauSbuild : P.tauSrelax
+            cs += ((targetS - cs) / tauS) * dt
+
+            let targetFast = P.kappaFast * daElev
+            let tauF = targetFast > cFast ? P.tauFastBuild : P.tauFastRelax
+            cFast += ((targetFast - cFast) / tauF) * dt
+
+            let shockIn = P.kShockBuild * posRate * (posRate / (posRate + 0.65)) * daStim
+            cShock = max(0.0, cShock + (shockIn - cShock / P.tauShockRelax) * dt)
+
+            let daGap = relu(daElev - cs, 0.015)
+            let rateBoost = P.betaRate * (posRate / (posRate + P.kRate))
+            let effluxFrac = daRaw > 1e-6 ? ((dRel + disinhib * storeAvail) / daRaw) : 0.0
+            let blockerFrac = daRaw > 1e-6 ? (dBlock / daRaw) : 0.0
+            let blockerTonic = P.wBlockTonic * blockerFrac * smoothstep(oBlock, edge0: P.blockOccGateEdge, width: P.blockOccGateWidth)
+            let rawRew = daGap * (effluxFrac + blockerTonic + rateBoost)
+            let rewardNorm = rawRew / (rawRew + P.kRew)
+
+            let d2AntiCrashScale = 1.0 / (1.0 + 3.0 * oD2Blk)
+            let tonicDeficit = relu(cs - daElev, 0.01) * 0.62
+            let phasicDeficit = relu(cFast - daElev, 0.01) * smoothstep(negRate, edge0: 0.015, width: 0.08) * d2AntiCrashScale
+            let daDeficit = tonicDeficit + 1.15 * phasicDeficit
+            let fallFactor = 1.0 + P.gammaFall * (negRate / (negRate + P.kFall))
+            let wiredFactor = P.gammaWired * autWake * anxiolysis
+            let postPeakGate = smoothstep(0.055 - rewardNorm, edge0: 0.0, width: 0.055) * smoothstep(cs, edge0: 0.06, width: 0.12)
+            let slopeStress = 0.40 + 1.15 * (negRate / (negRate + 0.045))
+            let wiredExhaust = P.wWiredExhaust * cs * autWake * anxiolysis * postPeakGate * slopeStress
+            let shockExhaust = P.wShockCrash * cShock * postPeakGate * (0.45 + 0.55 * anxiolysis)
+            let depletionSens = 1.0 + 1.6 * depSlow
+            let crashDrive = (daDeficit * (fallFactor + wiredFactor) + wiredExhaust + shockExhaust) * depletionSens
+            let cdPow = pow(max(0.0, crashDrive), 1.45)
+            let daCrashTarget = P.wDaCrash * (cdPow / (cdPow + kDaCrashPow))
+            let tauCr = daCrashTarget > daCrashSmooth ? P.tauCrashRise : P.tauCrashFall
+            daCrashSmooth += ((daCrashTarget - daCrashSmooth) / tauCr) * dt
+            let daCrash = daCrashSmooth
+
+            let acuteMask = 1.0 - 0.65 * smoothstep(rewardNorm, edge0: 0.12, width: 0.30)
+            let multiDayAnhedonia = 0.28 * (depSlow / (depSlow + 0.22)) * acuteMask
+
+            let cb1Mood = (0.14 * oCb1) * (1.0 - 0.9 * autWake * anxiolysis)
+            let feelingNormSigned = rewardNorm + sertWarmth + opioidLiking + gabaRelief + cb1Mood - daCrash - sertCrash - multiDayAnhedonia
+            let feelingVal = P.feelingMax * feelingNormSigned
+            let feelingVAS = max(0.0, min(100.0, P.feelingVASMax * max(0.0, feelingNormSigned)))
+
+            // --- Channel 2: Energy / Focus + Cortical Rebound Fatigue ---
+            let daAct = daStim * daPostScale
+            let cortex = daAct + P.wNEAct * neDrive + P.wSertCortex * sertRel + P.wWakeEnergy * min(1.0, sumWake) + P.wA2AEnergy * adenNet
+            let targetE = P.kappaE * cortex
+            let tauE = targetE > ce ? P.tauEbuild : P.tauErelax
+            ce += ((targetE - ce) / tauE) * dt
+
+            let netCortex = relu(cortex - ce, 0.015)
+            let netPow = pow(netCortex, 1.65)
+            let actNorm = netPow / (netPow + kActPow)
+            let sertCalm = min(P.sigmaSertCalm * sertRel, actNorm)
+
+            let cortexDeficit = relu(ce - cortex, 0.015)
+            let reboundFatigue = P.wCorticalFatigue * (cortexDeficit / (cortexDeficit + P.kCorticalFatigue))
+            let adenSlump = 0.25 * adenDeficit
+            let multiDayFatigue = 1.6 * depSlow
+            let energyVal = P.energyMax * (actNorm - sertCalm) - reboundFatigue - adenSlump - multiDayFatigue - sedation
+            let energyVAS = max(0.0, min(100.0, P.energyVASMax * max(0.0, energyVal / P.energyMax)))
+
+            if outIdx % strideStep == 0 {
                 out.t.append(tt)
                 out.eu.append(feelingVal)
                 out.feelingVAS.append(feelingVAS)
@@ -936,12 +1465,17 @@ nonisolated enum EffectEngine {
                 out.deltaSBP.append(deltaSBP)
                 out.content.append(P.feelingMax * sertWarmth)
                 out.liking.append(P.feelingMax * opioidLiking)
+                out.depFast.append(depFast)
                 out.depSlow.append(depSlow)
                 out.anx.append(multiDayFatigue)
                 out.D.append(1.0 + daElev)
                 out.adaptedD.append(1.0 + cs)
                 out.store.append(storeAvail)
+                out.storeSert.append(sertStoreAvail)
                 out.oBlock.append(oBlock)
+                out.oSertBlock.append(oSertBlock)
+                out.oA2A.append(oA2A)
+                out.oMelatonin.append(oMel)
                 out.sedation.append(sedation)
                 out.htSed.append(P.energyMax * sertCalm)
                 out.dyn.append(dyn)
@@ -949,10 +1483,17 @@ nonisolated enum EffectEngine {
                 out.dangerResp.append(dangerResp)
                 out.recH1.append(oH1)
                 out.rec2C.append(o2C)
-                out.reca2.append(oA2)
+                out.reca2.append(oA2Antag)
                 out.cPlasmaNgMl.append(totalPlasmaNgMl)
             }
         }
+
+        out.endCarryover = EffectCarryoverState(
+            depFast: depFast,
+            depSlow: depSlow,
+            depSert: depSert,
+            dyn: dyn,
+        )
         return out
     }
 
@@ -976,8 +1517,6 @@ nonisolated enum EffectEngine {
         runs.reserveCapacity(27)
 
         let base = options.individual
-        // Run the 26 off-median quadrature points at the output sample cadence (1-minute grid when
-        // dt = 0.5 min, sampleStride = 2) so timestamps match `median.t` exactly at half the cost.
         var sigmaTemplate = options
         if options.sampleStride >= 2 {
             sigmaTemplate.dt = options.dt * Double(options.sampleStride)

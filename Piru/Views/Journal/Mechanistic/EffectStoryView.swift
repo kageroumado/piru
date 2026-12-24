@@ -358,7 +358,13 @@ private struct EffectStoryCanvas: View {
         var dopamineTop: CGFloat { titleBand }
         var dopamineBase: CGFloat { dopamineTop + Self.dopaminePlot }
         var feelingTitle: CGFloat { dopamineBase + Self.gap + 4 }
-        var feelingBase: CGFloat { feelingTitle + titleBand + Self.feelingPlot }
+        var feelingTop: CGFloat { feelingTitle + titleBand }
+        var feelingBottom: CGFloat { feelingTop + Self.feelingPlot }
+        func feelingZeroY(scale: EffectStory.Scale) -> CGFloat {
+            let span = max(scale.feeling - scale.feelingFloor, 0.0001)
+            return feelingTop + CGFloat(scale.feeling / span) * Self.feelingPlot
+        }
+        var feelingBase: CGFloat { feelingBottom }
         var energyTitle: CGFloat { feelingBase + Self.gap }
         var energyBase: CGFloat { energyTitle + titleBand + Self.energyPlot }
         var wakeTitle: CGFloat { energyBase + Self.gap }
@@ -403,8 +409,13 @@ private struct EffectStoryCanvas: View {
             lanes.dopamineBase - CGFloat(max(0, value) / scale.dopamine) * Lanes.dopaminePlot
         }
 
+        var feelingZeroY: CGFloat {
+            lanes.feelingZeroY(scale: scale)
+        }
+
         func yFeeling(_ value: Double) -> CGFloat {
-            lanes.feelingBase - CGFloat(max(0, value) / scale.feeling) * Lanes.feelingPlot
+            let span = max(scale.feeling - scale.feelingFloor, 0.0001)
+            return lanes.feelingTop + CGFloat((scale.feeling - value) / span) * Lanes.feelingPlot
         }
 
         func yEnergy(_ value: Double) -> CGFloat {
@@ -566,16 +577,49 @@ private struct EffectStoryCanvas: View {
 
     private func drawFeeling(_ context: inout GraphicsContext, _ picture: Picture) {
         let run = picture.run, reveal = picture.reveal, alpha = picture.alpha(.feeling)
+        let lens = EffectLens.feeling
+        let zeroY = picture.feelingZeroY
         laneTitle(&context, picture, String(localized: "Feeling"), top: picture.lanes.feelingTitle)
-        baseline(&context, picture, y: picture.lanes.feelingBase, alpha: alpha)
+        baseline(&context, picture, y: zeroY, alpha: alpha)
         if reveal.feelingFlight >= 1 {
-            let tint = EffectLens.feeling.color
-            let top = { (index: Int) in picture.yFeeling(run.feeling[index]) }
+            let posTop = { (index: Int) in picture.yFeeling(max(0, run.feeling[index])) }
             context.fill(
-                picture.band(picture.samples, top: top, bottom: { _ in picture.lanes.feelingBase }),
-                with: gradient(tint, from: picture.lanes.feelingBase - Lanes.feelingPlot, to: picture.lanes.feelingBase, alpha: alpha),
+                picture.band(picture.samples, top: posTop, bottom: { _ in zeroY }),
+                with: gradient(lens.color, from: picture.lanes.feelingTop, to: zeroY, alpha: alpha),
             )
-            context.stroke(picture.line(picture.samples, y: top), with: .color(tint.opacity(alpha)), style: Stroke.edge)
+            if picture.scale.feelingFloor < 0 {
+                let fullY = picture.yFeeling(-lens.fullCrashDepth)
+                let negBottom = { (index: Int) in picture.yFeeling(min(0, run.feeling[index])) }
+                let fillStops = lens.negativeFillStops().map {
+                    Gradient.Stop(color: $0.color.opacity(alpha), location: $0.location)
+                }
+                context.fill(
+                    picture.band(picture.samples, top: { _ in zeroY }, bottom: negBottom),
+                    with: .linearGradient(
+                        Gradient(stops: fillStops),
+                        startPoint: CGPoint(x: 0, y: zeroY),
+                        endPoint: CGPoint(x: 0, y: fullY),
+                    ),
+                )
+                let strokeStops = lens.negativeStrokeStops().map {
+                    Gradient.Stop(color: $0.color.opacity(alpha), location: $0.location)
+                }
+                context.stroke(
+                    picture.line(picture.samples, y: { picture.yFeeling(run.feeling[$0]) }),
+                    with: .linearGradient(
+                        Gradient(stops: strokeStops),
+                        startPoint: CGPoint(x: 0, y: zeroY),
+                        endPoint: CGPoint(x: 0, y: fullY),
+                    ),
+                    style: Stroke.edge,
+                )
+            } else {
+                context.stroke(
+                    picture.line(picture.samples, y: { picture.yFeeling(run.feeling[$0]) }),
+                    with: .color(lens.color.opacity(alpha)),
+                    style: Stroke.edge,
+                )
+            }
         }
     }
 
@@ -612,7 +656,7 @@ private struct EffectStoryCanvas: View {
     // MARK: Flights & climb marker
 
     private func drawFlights(_ context: inout GraphicsContext, _ picture: Picture) {
-        let run = picture.run, lanes = picture.lanes
+        let run = picture.run
         let feeling = picture.reveal.feelingFlight
         if feeling > 0, feeling < 1 {
             func mix(_ from: CGFloat, _ to: CGFloat, _ k: Double) -> CGFloat {
@@ -620,8 +664,8 @@ private struct EffectStoryCanvas: View {
             }
             let path = picture.band(
                 picture.samples,
-                top: { mix(picture.gapTop($0), picture.yFeeling(run.feeling[$0]), feeling) },
-                bottom: { mix(picture.gapBottom($0), lanes.feelingBase, feeling) },
+                top: { mix(picture.gapTop($0), picture.yFeeling(max(0, run.feeling[$0])), feeling) },
+                bottom: { mix(picture.gapBottom($0), picture.feelingZeroY, feeling) },
             )
             context.fill(path, with: .color(EffectLens.feeling.color.opacity(0.3 + 0.2 * feeling)))
         }

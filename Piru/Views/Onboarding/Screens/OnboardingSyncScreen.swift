@@ -35,19 +35,16 @@ struct OnboardingSyncScreen: View {
         ) {
             if onAccount {
                 SyncAccountDevicesLine(count: model.accountDevices)
-                    .padding(.horizontal, Spacing.xs)
             } else {
-                Text("Settings, Devices & Backup, Your Devices shows a code there.")
-                    .padding(.horizontal, Spacing.xs)
+                Text("Open Settings ▸ Devices & Backup ▸ Your Devices there to show a code.")
             }
             Label {
-                Text("Encrypted end to end")
+                Text("End-to-end encrypted")
             } icon: {
                 Image(systemName: "lock.fill")
             }
             .font(.subheadline)
             .foregroundStyle(Theme.secondaryLabel)
-            .padding(.horizontal, Spacing.xs)
         } footer: {
             SyncFooter(
                 stage: stage, onAdd: addThisDevice, onCode: { sheet = .code }, onContinue: { flow.finish() },
@@ -119,7 +116,7 @@ private struct SyncFooter: View {
         case .turningOn, .waiting:
             HStack(spacing: Spacing.md) {
                 ProgressView()
-                Text("Getting your journal…")
+                Text("Syncing journal…")
             }
             .foregroundStyle(Theme.secondaryLabel)
             .frame(minHeight: IconSize.touchTarget)

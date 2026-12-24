@@ -263,8 +263,8 @@ enum SubstanceLibrary {
         )
     }
 
-    static func search(_ query: String, limit: Int = 50) -> [Substance] {
-        searchMatches(query, limit: limit).map(\.substance)
+    static func search(_ query: String, limit: Int = 50, mode: LibraryMode? = nil) -> [Substance] {
+        searchMatches(query, limit: limit, mode: mode).map(\.substance)
     }
 
     /// The user's own names as search keys: each custom substance and
@@ -307,7 +307,7 @@ enum SubstanceLibrary {
     /// The personal names themselves are ranked by the store search
     /// (``personalSearchKeys(for:)``), so "joi" finds the THC relabeled "joint"
     /// and "tinct" finds a custom tincture.
-    static func overlaySearch(_ matches: [SubstanceMatch], query: String) -> [SubstanceMatch] {
+    static func overlaySearch(_ matches: [SubstanceMatch], query: String, medicalOnly: Bool = false) -> [SubstanceMatch] {
         let customs = CustomSubstanceStore.shared
         var out = matches.map { match in
             guard let custom = customs.first(whereName: match.substance.name) else { return match }
@@ -326,31 +326,39 @@ enum SubstanceLibrary {
         if !trimmed.isEmpty, !out.contains(where: { $0.substance.displayTitle.localizedCaseInsensitiveContains(trimmed) }),
            let row = SubstanceStore.shared.timelineRow(trimmed),
            let exact = overlayCustom(library: row, query: trimmed),
+           !medicalOnly || exact.isVisibleInMedicalSearch || customs.first(whereName: exact.name) != nil,
            !out.contains(where: { $0.substance.name == exact.name }) {
             out.insert(SubstanceMatch(substance: exact, matchedAlias: nil), at: 0)
         }
         return out
     }
 
-    /// ``search(_:limit:)``, keeping the alias each hit matched so the caller can
-    /// title a row with the name the user typed ("Concerta") rather than the one
-    /// the catalog resolved to ("Methylphenidate").
-    static func searchMatches(_ query: String, limit: Int = 50) -> [SubstanceMatch] {
+    /// ``search(_:limit:mode:)``, keeping the alias each hit matched so the
+    /// caller can title a row with the name the user typed ("Concerta") rather
+    /// than the one the catalog resolved to ("Methylphenidate").
+    static func searchMatches(_ query: String, limit: Int = 50, mode: LibraryMode? = nil) -> [SubstanceMatch] {
+        let medicalOnly = (mode ?? UserProfileStore.shared.libraryMode) == .medical
         let personal = personalSearchKeys(for: CustomSubstanceStore.shared.all)
-        return overlaySearch(SubstanceStore.shared.searchMatches(query, limit: limit, personal: personal), query: query)
+        return overlaySearch(
+            SubstanceStore.shared.searchMatches(query, limit: limit, personal: personal, medicalOnly: medicalOnly),
+            query: query,
+            medicalOnly: medicalOnly,
+        )
     }
 
     /// Off-main ranked search for the interactive search field: ranks and resolves
     /// on a background task so typing never stalls the keyboard, keeping the
     /// matched alias on each hit.
-    static func searchMatchesAsync(_ query: String, limit: Int = 50) async -> [SubstanceMatch] {
+    static func searchMatchesAsync(_ query: String, limit: Int = 50, mode: LibraryMode? = nil) async -> [SubstanceMatch] {
         // Warm before the keys are built: a custom keys its catalog row through
         // the batch projection.
         await SubstanceStore.shared.ensureAllLoaded()
+        let medicalOnly = (mode ?? UserProfileStore.shared.libraryMode) == .medical
         let personal = personalSearchKeys(for: CustomSubstanceStore.shared.all)
         return await overlaySearch(
-            SubstanceStore.shared.searchMatchesAsync(query, limit: limit, personal: personal),
+            SubstanceStore.shared.searchMatchesAsync(query, limit: limit, personal: personal, medicalOnly: medicalOnly),
             query: query,
+            medicalOnly: medicalOnly,
         )
     }
 

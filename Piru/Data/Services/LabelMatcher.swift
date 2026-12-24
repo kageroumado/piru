@@ -157,7 +157,7 @@ enum LabelMatcher {
             // Ranked fuzzy cascade for near-misses (OCR slips, casing). Skipped
             // for the high-confidence path — a fuzzy near-miss is exactly what
             // must wait for a deliberate tap, not auto-surface.
-            if !highConfidenceOnly, let match = SubstanceLibrary.searchMatches(candidate, limit: 1).first {
+            if !highConfidenceOnly, let match = SubstanceLibrary.searchMatches(candidate, limit: 1, mode: .full).first {
                 return (match.substance, match.matchedAlias)
             }
         }

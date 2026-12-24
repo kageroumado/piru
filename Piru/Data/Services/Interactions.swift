@@ -549,22 +549,54 @@ enum InteractionChecker {
         )
     }
 
+    /// A prospective dose about to be logged, carrying its staged quantity when
+    /// known so dose-sensitive rules can distinguish a light dose from a heavy
+    /// one instead of treating every staged substance as unknown.
+    struct ProspectiveDose: Equatable, Sendable {
+        let substanceName: String
+        let amount: Double?
+        let unit: String?
+        let route: RouteOfAdministration?
+
+        init(
+            substanceName: String,
+            amount: Double? = nil,
+            unit: String? = nil,
+            route: RouteOfAdministration? = nil,
+        ) {
+            self.substanceName = substanceName
+            self.amount = amount.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+            self.unit = unit
+            self.route = route
+        }
+    }
+
     static func check(
         _ substanceName: String,
         against activeEntries: [DoseEntry],
         policy: InteractionPolicy = .warn,
         at time: Date = .now,
     ) -> [InteractionResult] {
+        check(dose: ProspectiveDose(substanceName: substanceName), against: activeEntries, policy: policy, at: time)
+    }
+
+    static func check(
+        dose prospectiveDose: ProspectiveDose,
+        against activeEntries: [DoseEntry],
+        policy: InteractionPolicy = .warn,
+        at time: Date = .now,
+    ) -> [InteractionResult] {
+        let substanceName = prospectiveDose.substanceName
         let store = SubstanceStore.shared
         let newClasses = drugClasses(for: substanceName)
         let subjectID = store.substanceID(forNameOrAlias: substanceName)
         guard !newClasses.isEmpty || subjectID != nil else { return [] }
 
-        // The prospective dose's effect track (it starts "now"). Only built for
-        // temporal gating on warn surfaces; nil when the substance has no curve
-        // data, in which case the temporal gate degrades to "unknown" and the
-        // pair is shown.
-        let prospective = policy == .warn ? prospectiveTrack(for: substanceName, at: time) : nil
+        // The prospective dose's effect track (it starts at `time`). Only built
+        // for temporal/dose gating on warn surfaces; nil when the substance has
+        // no curve data, in which case the gate degrades to "unknown".
+        let prospective = policy == .warn ? prospectiveTrack(for: prospectiveDose, at: time) : nil
+        let activeTracks = policy == .warn ? activeEntries.map { track(for: $0) } : []
         let v7Tables = store.mechanisticDDITables()
 
         var byPair: [String: InteractionResult] = [:]
@@ -572,10 +604,10 @@ enum InteractionChecker {
         var overriddenPairs: Set<String> = []
         var v7PKPairs: Set<String> = []
 
-        for entry in activeEntries {
+        for (index, entry) in activeEntries.enumerated() {
             guard entry.substance.lowercased() != substanceName.lowercased() else { continue }
             let key = pairKey(substanceName, entry.substance)
-            let activeTrack = policy == .warn ? track(for: entry) : nil
+            let activeTrack = policy == .warn ? activeTracks[index] : nil
 
             // Layer 0: explicit pair overrides (including clinical `suppress`) and
             // Schema v7 mechanistic PK/PD lookup.
@@ -632,21 +664,47 @@ enum InteractionChecker {
             var hasClassRule = false
             if let rule = worstRule(newClasses, drugClasses(for: entry.substance)) {
                 hasClassRule = true
+                let stackedTrack = stackedZeroOrderTrack(
+                    for: entry.substance,
+                    activeEntries: activeEntries,
+                    activeTracks: activeTracks,
+                    at: time,
+                )
+                let evalActiveTrack = stackedTrack ?? activeTrack
                 var overlapFactor = 1.0
                 var doseFactor = 1.0
                 var gatedOut = false
                 if policy == .warn {
-                    let gate = gatePair(prospective: prospective, active: activeTrack, persistent: rule.isPersistent)
+                    let gate = gatePair(prospective: prospective, active: evalActiveTrack, persistent: rule.isPersistent)
                     gatedOut = gate.suppress
                     overlapFactor = gate.overlapFactor
                     doseFactor = gate.doseFactor
                 }
                 if !gatedOut {
+                    let activeStacked = stackedActiveMagnitude(
+                        for: entry.substance,
+                        fallbackTrack: evalActiveTrack,
+                        activeEntries: activeEntries,
+                        activeTracks: activeTracks,
+                        overlapping: prospective,
+                    )
+                    let resolved: (severity: InteractionSeverity, description: String) = if policy == .warn {
+                        doseEscalatedRule(
+                            rule,
+                            prospectiveMag: prospective?.effectiveMagnitude,
+                            prospectiveKnown: prospective?.amountKnown ?? false,
+                            activeMag: activeStacked.magnitude,
+                            activeKnown: activeStacked.amountKnown,
+                            overlapFactor: overlapFactor,
+                        )
+                    } else {
+                        (rule.severity, rule.description)
+                    }
                     let result = InteractionResult(
-                        severity: rule.severity,
+                        severity: resolved.severity,
                         substanceA: substanceName,
                         substanceB: entry.substance,
-                        description: rule.description,
+                        description: resolved.description,
                         ruleKey: rule.key,
                         overlapFactor: overlapFactor,
                         doseFactor: doseFactor,
@@ -750,6 +808,15 @@ enum InteractionChecker {
         policy: InteractionPolicy = .warn,
         at time: Date = .now,
     ) -> [InteractionResult] {
+        checkBatch(doses: substances.map { ProspectiveDose(substanceName: $0) }, against: activeEntries, policy: policy, at: time)
+    }
+
+    static func checkBatch(
+        doses: [ProspectiveDose],
+        against activeEntries: [DoseEntry],
+        policy: InteractionPolicy = .warn,
+        at time: Date = .now,
+    ) -> [InteractionResult] {
         let store = SubstanceStore.shared
         let v7Tables = store.mechanisticDDITables()
         var byPair: [String: InteractionResult] = [:]
@@ -759,8 +826,9 @@ enum InteractionChecker {
 
         // Each substance (logged at `time`) against the already-active entries.
         if !activeEntries.isEmpty {
-            for substance in substances {
-                for result in check(substance, against: activeEntries, policy: policy, at: time) {
+            for dose in doses {
+                let substance = dose.substanceName
+                for result in check(dose: dose, against: activeEntries, policy: policy, at: time) {
                     let key = result.ruleKey.hasPrefix("pk:")
                         ? pkSlot(pairKey(result.substanceA, result.substanceB))
                         : result.ruleKey.hasPrefix("enzyme:")
@@ -790,15 +858,18 @@ enum InteractionChecker {
             }
         }
 
-        // Within the batch the substances are co-administered, so they are
-        // concurrent by construction (overlap = 1) and carry no amounts here
-        // (dose = 1) — the rule fires at its base severity.
-        for i in 0 ..< substances.count {
-            for j in (i + 1) ..< substances.count {
-                let nameA = substances[i]
-                let nameB = substances[j]
+        // Within the batch the substances are co-administered at `time`.
+        // When staged amounts are known, warn-mode gating suppresses trivial
+        // doses and escalates heavy alcohol+benzo combinations.
+        let batchTracks = policy == .warn ? doses.map { prospectiveTrack(for: $0, at: time) } : []
+        for i in 0 ..< doses.count {
+            for j in (i + 1) ..< doses.count {
+                let nameA = doses[i].substanceName
+                let nameB = doses[j].substanceName
                 guard nameA.lowercased() != nameB.lowercased() else { continue }
                 let key = pairKey(nameA, nameB)
+                let trackA = policy == .warn ? batchTracks[i] : nil
+                let trackB = policy == .warn ? batchTracks[j] : nil
 
                 var layered: MechanisticDDIEvaluator.LayeredOutcome?
                 if let sidA = store.substanceID(forNameOrAlias: nameA),
@@ -816,15 +887,26 @@ enum InteractionChecker {
                         continue
                     }
                     if let ov = outcome.overrideFinding {
+                        var doseFactor = 1.0
+                        var gatedOut = false
+                        if policy == .warn {
+                            let gate = gatePair(prospective: trackA, active: trackB, persistent: ov.isPersistent, concurrent: true)
+                            gatedOut = gate.suppress
+                            doseFactor = gate.doseFactor
+                        }
                         overriddenPairs.insert(key)
-                        byPair[key] = InteractionResult(
-                            severity: ov.severity,
-                            substanceA: nameA,
-                            substanceB: nameB,
-                            description: ov.description,
-                            ruleKey: ov.ruleKey,
-                            explicitMechanism: ov.mechanism,
-                        )
+                        if !gatedOut {
+                            byPair[key] = InteractionResult(
+                                severity: ov.severity,
+                                substanceA: nameA,
+                                substanceB: nameB,
+                                description: ov.description,
+                                ruleKey: ov.ruleKey,
+                                overlapFactor: 1.0,
+                                doseFactor: doseFactor,
+                                explicitMechanism: ov.mechanism,
+                            )
+                        }
                         continue
                     }
                     layered = outcome
@@ -833,45 +915,90 @@ enum InteractionChecker {
                 var hasClassRule = false
                 if let rule = worstRule(drugClasses(for: nameA), drugClasses(for: nameB)) {
                     hasClassRule = true
-                    merge(InteractionResult(
-                        severity: rule.severity,
-                        substanceA: nameA,
-                        substanceB: nameB,
-                        description: rule.description,
-                        ruleKey: rule.key,
-                    ), into: &byPair)
+                    var doseFactor = 1.0
+                    var gatedOut = false
+                    if policy == .warn {
+                        let gate = gatePair(prospective: trackA, active: trackB, persistent: rule.isPersistent, concurrent: true)
+                        gatedOut = gate.suppress
+                        doseFactor = gate.doseFactor
+                    }
+                    if !gatedOut {
+                        let resolved: (severity: InteractionSeverity, description: String) = if policy == .warn {
+                            doseEscalatedRule(
+                                rule,
+                                prospectiveMag: trackA?.effectiveMagnitude,
+                                prospectiveKnown: trackA?.amountKnown ?? false,
+                                activeMag: trackB?.effectiveMagnitude,
+                                activeKnown: trackB?.amountKnown ?? false,
+                                overlapFactor: 1.0,
+                            )
+                        } else {
+                            (rule.severity, rule.description)
+                        }
+                        merge(InteractionResult(
+                            severity: resolved.severity,
+                            substanceA: nameA,
+                            substanceB: nameB,
+                            description: resolved.description,
+                            ruleKey: rule.key,
+                            overlapFactor: 1.0,
+                            doseFactor: doseFactor,
+                        ), into: &byPair)
+                    }
                 } else if let pd = layered?.bestPDFinding {
-                    merge(InteractionResult(
-                        severity: pd.severity,
-                        substanceA: nameA,
-                        substanceB: nameB,
-                        description: pd.description,
-                        ruleKey: pd.ruleKey,
-                        explicitMechanism: pd.mechanism,
-                    ), into: &byPair)
+                    var doseFactor = 1.0
+                    var gatedOut = false
+                    if policy == .warn {
+                        let gate = gatePair(prospective: trackA, active: trackB, persistent: pd.isPersistent, concurrent: true)
+                        gatedOut = gate.suppress
+                        doseFactor = gate.doseFactor
+                    }
+                    if !gatedOut {
+                        merge(InteractionResult(
+                            severity: pd.severity,
+                            substanceA: nameA,
+                            substanceB: nameB,
+                            description: pd.description,
+                            ruleKey: pd.ruleKey,
+                            overlapFactor: 1.0,
+                            doseFactor: doseFactor,
+                            explicitMechanism: pd.mechanism,
+                        ), into: &byPair)
+                    }
                 }
 
                 if let pk = layered?.bestPKFinding {
-                    v7PKPairs.insert(key)
-                    let pkResult = InteractionResult(
-                        severity: pk.severity,
-                        substanceA: nameA,
-                        substanceB: nameB,
-                        description: pk.description,
-                        ruleKey: pk.ruleKey,
-                        explicitMechanism: pk.mechanism,
-                    )
-                    if hasClassRule {
-                        byPair[pkSlot(key)] = pkResult
-                    } else {
-                        merge(pkResult, into: &byPair)
+                    var doseFactor = 1.0
+                    var gatedOut = false
+                    if policy == .warn {
+                        let gate = gatePair(prospective: trackA, active: trackB, persistent: pk.isPersistent, concurrent: true)
+                        gatedOut = gate.suppress
+                        doseFactor = gate.doseFactor
+                    }
+                    if !gatedOut {
+                        v7PKPairs.insert(key)
+                        let pkResult = InteractionResult(
+                            severity: pk.severity,
+                            substanceA: nameA,
+                            substanceB: nameB,
+                            description: pk.description,
+                            ruleKey: pk.ruleKey,
+                            overlapFactor: 1.0,
+                            doseFactor: doseFactor,
+                            explicitMechanism: pk.mechanism,
+                        )
+                        if hasClassRule {
+                            byPair[pkSlot(key)] = pkResult
+                        } else {
+                            merge(pkResult, into: &byPair)
+                        }
                     }
                 }
             }
         }
 
         // Layer 2b: legacy enzyme interactions (curated modulators + tag-derived).
-        let allSubstances = substances + activeEntries.map(\.substance)
+        let allSubstances = doses.map(\.substanceName) + activeEntries.map(\.substance)
         let enzymeEffects = MetabolicModulation.checkerEffects(among: allSubstances)
         for effect in enzymeEffects {
             let key = pairKey(effect.modulatorName, effect.substrate)
@@ -1151,6 +1278,16 @@ enum InteractionChecker {
     private static let presenceLow = 0.04
     private static let presenceFull = 0.25
 
+    /// Dose-magnitude thresholds for escalating `alcohol + benzodiazepine`
+    /// from its base `.unsafe` (sedation/blackout) tier to `.dangerous`
+    /// (respiratory depression / aspiration risk) when concurrent doses are
+    /// heavy or stacked (e.g. ≥30 g ethanol or ≥1.5 mg alprazolam with a
+    /// non-trivial partner dose).
+    private static let heavySingleMagnitude = 0.70
+    private static let meaningfulPartnerMagnitude = 0.25
+    private static let heavyCombinedMagnitude = 1.15
+    private static let escalationMinOverlap = 0.25
+
     /// One dose's subjective-effect track on the wall clock: when it was taken
     /// and the state whose ``TimelineCurveModel/effectShape(at:for:)`` gives its
     /// strength over time.
@@ -1163,6 +1300,12 @@ enum InteractionChecker {
 
         var magnitude: Double {
             state.doseMagnitude
+        }
+        /// Magnitude used for escalation: falls back to `unknownIntensity` when
+        /// the amount was not entered so a name-only dose neither mimics a
+        /// trivial dose nor looks heavy on its own.
+        var effectiveMagnitude: Double {
+            amountKnown ? magnitude : ActiveSubstanceState.unknownIntensity
         }
         var effectEndMinutes: Double {
             max(state.offsetEndMinutes, state.totalMinutes)
@@ -1179,7 +1322,14 @@ enum InteractionChecker {
     /// whether good data makes it confidently irrelevant (and so suppressible
     /// on a warn surface). `persistent` rules skip both the effect-overlap and
     /// dose suppression — they fire whenever co-present in the long window.
-    private static func gatePair(prospective: EffectTrack?, active: EffectTrack?, persistent: Bool) -> GateResult {
+    /// `concurrent` is true for doses staged together in one batch, which are
+    /// co-administered by construction and skip temporal-overlap suppression.
+    private static func gatePair(
+        prospective: EffectTrack?,
+        active: EffectTrack?,
+        persistent: Bool,
+        concurrent: Bool = false,
+    ) -> GateResult {
         let presenceProspective = prospective.map { $0.amountKnown ? presence($0.magnitude) : 1.0 } ?? 1.0
         let presenceActive = active.map { $0.amountKnown ? presence($0.magnitude) : 1.0 } ?? 1.0
         let doseFactor = presenceProspective * presenceActive
@@ -1192,7 +1342,7 @@ enum InteractionChecker {
 
         var overlapFactor = 1.0
         var overlapConfidentLow = false
-        if !persistent, let p = prospective, let a = active {
+        if !persistent, !concurrent, let p = prospective, let a = active {
             overlapFactor = effectOverlap(p, a)
             overlapConfidentLow = overlapFactor < overlapSuppressThreshold
         }
@@ -1202,6 +1352,57 @@ enum InteractionChecker {
             doseFactor: doseFactor,
             suppress: overlapConfidentLow || doseConfidentLow,
         )
+    }
+
+    /// For multiple logged doses of a zero-order substance (alcohol), combine
+    /// them along linear ADH clearance into one track of the remaining mass at
+    /// `evalTime` so both temporal overlap and escalation reflect the real
+    /// stacked clearance window rather than a single drink's solo curve.
+    private static func stackedZeroOrderTrack(
+        for substanceName: String,
+        activeEntries: [DoseEntry],
+        activeTracks: [EffectTrack?],
+        at evalTime: Date,
+    ) -> EffectTrack? {
+        let lower = substanceName.lowercased()
+        let matching = zip(activeEntries, activeTracks).compactMap { entry, track -> (entry: DoseEntry, track: EffectTrack)? in
+            guard entry.substance.lowercased() == lower, let track, track.amountKnown else { return nil }
+            return (entry, track)
+        }
+        guard matching.count > 1,
+              let zeroOrder = matching.first?.track.state.zeroOrder,
+              zeroOrder.vmaxMgPerMin > 0
+        else { return nil }
+
+        let chronological = matching
+            .filter { $0.entry.timestamp <= evalTime }
+            .sorted { $0.entry.timestamp < $1.entry.timestamp }
+        var remainingMg = 0.0
+        var lastTime: Date?
+        for item in chronological {
+            guard let doseMg = item.entry.quantity?.milligrams, doseMg > 0 else { continue }
+            if let prev = lastTime {
+                let dtMin = max(0, item.entry.timestamp.timeIntervalSince(prev) / 60)
+                remainingMg = max(0, remainingMg - zeroOrder.vmaxMgPerMin * dtMin)
+            }
+            remainingMg += doseMg
+            lastTime = item.entry.timestamp
+        }
+        guard let lastTime else { return nil }
+        let dtEnd = max(0, evalTime.timeIntervalSince(lastTime) / 60)
+        remainingMg = max(0, remainingMg - zeroOrder.vmaxMgPerMin * dtEnd)
+        guard remainingMg > 0 else { return nil }
+
+        let representative = chronological.last!.entry
+        let combined = DoseEntry(
+            substance: representative.substance,
+            amount: remainingMg / 1_000,
+            unit: "g",
+            route: representative.route,
+            timestamp: evalTime,
+        )
+        guard let state = ActiveSubstanceState.from(entry: combined, tint: .neutral) else { return nil }
+        return EffectTrack(state: state, start: evalTime, amountKnown: true)
     }
 
     /// Peak of the product of two doses' effect curves over the window where
@@ -1233,20 +1434,142 @@ enum InteractionChecker {
         return t * t * (3 - 2 * t)
     }
 
-    /// Build the effect track for an already-logged entry (amount known).
-    private static func track(for entry: DoseEntry) -> EffectTrack? {
-        guard let state = ActiveSubstanceState.from(entry: entry, tint: .neutral) else { return nil }
-        return EffectTrack(state: state, start: entry.timestamp, amountKnown: true)
+    /// Escalate `alcohol + benzodiazepine` from `.unsafe` to `.dangerous` when
+    /// overlapping doses reach strong/heavy or stacked levels. Requires at least
+    /// one known dose so two unknown/name-only entries stay at base `.unsafe`.
+    private static func doseEscalatedRule(
+        _ rule: InteractionRule,
+        prospectiveMag: Double?,
+        prospectiveKnown: Bool,
+        activeMag: Double?,
+        activeKnown: Bool,
+        overlapFactor: Double,
+    ) -> (severity: InteractionSeverity, description: String) {
+        guard rule.key == InteractionRuleCopy.key(.alcohol, .benzodiazepine),
+              prospectiveKnown || activeKnown,
+              overlapFactor >= escalationMinOverlap,
+              let magA = prospectiveMag,
+              let magB = activeMag
+        else {
+            return (rule.severity, rule.description)
+        }
+        let highSingle = max(magA, magB) >= heavySingleMagnitude && min(magA, magB) >= meaningfulPartnerMagnitude
+        let highCombined = (magA + magB) >= heavyCombinedMagnitude && min(magA, magB) >= meaningfulPartnerMagnitude
+        if highSingle || highCombined {
+            return (.dangerous, String(localized: InteractionRuleCopy.heavyBenzoAlcoholNote))
+        }
+        return (rule.severity, rule.description)
     }
 
-    /// Build the effect track for a prospective dose from its name alone — it
-    /// starts at `time` on its default route, and its amount is treated as
-    /// unknown (only the *shape* of the curve, which is dose-independent, is used).
-    private static func prospectiveTrack(for substanceName: String, at time: Date) -> EffectTrack? {
-        guard let substance = SubstanceLibrary.lookup(substanceName) else { return nil }
-        let entry = DoseEntry(substance: substanceName, amount: 1, route: substance.defaultRoute, timestamp: time)
+    /// Peak active magnitude across all logged doses of `substanceName` that
+    /// overlap `prospective`. Zero-order substances (alcohol) accumulate along
+    /// linear ADH clearance so stacked drinks add up accurately instead of each
+    /// clearing independently in parallel.
+    private static func stackedActiveMagnitude(
+        for substanceName: String,
+        fallbackTrack: EffectTrack?,
+        activeEntries: [DoseEntry],
+        activeTracks: [EffectTrack?],
+        overlapping prospective: EffectTrack?,
+    ) -> (magnitude: Double?, amountKnown: Bool) {
+        let lower = substanceName.lowercased()
+        let matching = zip(activeEntries, activeTracks).compactMap { entry, track -> (entry: DoseEntry, track: EffectTrack)? in
+            guard entry.substance.lowercased() == lower, let track else { return nil }
+            return (entry, track)
+        }
+        guard !matching.isEmpty else {
+            return (fallbackTrack?.effectiveMagnitude, fallbackTrack?.amountKnown ?? false)
+        }
+        let anyKnown = matching.contains { $0.track.amountKnown }
+
+        // Zero-order accumulation (ethanol): walk chronologically at vmax so
+        // stacked drinks queue behind each other rather than vanishing on solo curves.
+        if matching.count > 1,
+           let zeroOrder = matching.first?.track.state.zeroOrder,
+           let evalTime = prospective?.start,
+           zeroOrder.vmaxMgPerMin > 0 {
+            let chronological = matching
+                .filter { $0.track.amountKnown && $0.entry.timestamp <= evalTime }
+                .sorted { $0.entry.timestamp < $1.entry.timestamp }
+            var remainingMg = 0.0
+            var totalMg = 0.0
+            var totalMag = 0.0
+            var lastTime: Date?
+            for item in chronological {
+                guard let doseMg = item.entry.quantity?.milligrams, doseMg > 0 else { continue }
+                if let prev = lastTime {
+                    let dtMin = max(0, item.entry.timestamp.timeIntervalSince(prev) / 60)
+                    remainingMg = max(0, remainingMg - zeroOrder.vmaxMgPerMin * dtMin)
+                }
+                remainingMg += doseMg
+                totalMg += doseMg
+                totalMag += item.track.effectiveMagnitude
+                lastTime = item.entry.timestamp
+            }
+            if let lastTime, totalMg > 0 {
+                let dtEnd = max(0, evalTime.timeIntervalSince(lastTime) / 60)
+                remainingMg = max(0, remainingMg - zeroOrder.vmaxMgPerMin * dtEnd)
+                let stackedMag = totalMag * (remainingMg / totalMg)
+                if stackedMag > 0 {
+                    return (max(stackedMag, fallbackTrack?.effectiveMagnitude ?? 0), true)
+                }
+            }
+        }
+
+        guard let prospective else {
+            return (matching.reduce(0) { $0 + $1.track.effectiveMagnitude }, anyKnown)
+        }
+        let windowStart = prospective.start
+        let windowEnd = prospective.start.addingTimeInterval(prospective.effectEndMinutes * 60)
+        guard windowEnd > windowStart else {
+            return (fallbackTrack?.effectiveMagnitude, anyKnown)
+        }
+
+        let steps = 64
+        let span = windowEnd.timeIntervalSince(windowStart)
+        var peakWeighted = 0.0
+        for i in 0 ... steps {
+            let t = windowStart.addingTimeInterval(span * Double(i) / Double(steps))
+            let pShape = TimelineCurveModel.effectShape(at: t.timeIntervalSince(prospective.start) / 60, for: prospective.state)
+            guard pShape >= overlapSuppressThreshold else { continue }
+            var activeSum = 0.0
+            for item in matching {
+                let a = item.track
+                let elapsed = t.timeIntervalSince(a.start) / 60
+                guard elapsed >= 0, elapsed <= a.effectEndMinutes else { continue }
+                let aShape = TimelineCurveModel.effectShape(at: elapsed, for: a.state)
+                activeSum += a.effectiveMagnitude * aShape
+            }
+            peakWeighted = max(peakWeighted, activeSum)
+        }
+        return (peakWeighted > 0 ? peakWeighted : fallbackTrack?.effectiveMagnitude, anyKnown)
+    }
+
+    /// Build the effect track for an already-logged entry.
+    private static func track(for entry: DoseEntry) -> EffectTrack? {
         guard let state = ActiveSubstanceState.from(entry: entry, tint: .neutral) else { return nil }
-        return EffectTrack(state: state, start: entry.timestamp, amountKnown: false)
+        return EffectTrack(state: state, start: entry.timestamp, amountKnown: !entry.isUnknownDose && entry.amount > 0)
+    }
+
+    /// Build the effect track for a prospective dose, preserving its staged
+    /// quantity when known so dose-sensitive rules weigh the actual dose.
+    /// Name-only doses pass a placeholder `amount: 1` (never `isUnknownDose: true`,
+    /// which makes `ActiveSubstanceState.from` return nil and drops temporal gating)
+    /// and mark `amountKnown = false`.
+    private static func prospectiveTrack(for dose: ProspectiveDose, at time: Date) -> EffectTrack? {
+        guard let substance = SubstanceLibrary.lookup(dose.substanceName) else { return nil }
+        let route = dose.route ?? substance.defaultRoute
+        let unit = dose.unit ?? substance.defaultUnit
+        let amountKnown = dose.amount != nil
+        let entry = DoseEntry(
+            substance: dose.substanceName,
+            amount: dose.amount ?? 1,
+            unit: unit,
+            route: route,
+            timestamp: time,
+        )
+        guard let state = ActiveSubstanceState.from(entry: entry, tint: .neutral) else { return nil }
+        return EffectTrack(state: state, start: entry.timestamp, amountKnown: amountKnown)
     }
 
     // MARK: - Active Entry Detection

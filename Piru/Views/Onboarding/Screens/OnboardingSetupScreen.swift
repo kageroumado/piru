@@ -1,8 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// One medication's strength, times and reminder on one screen. What is taken
-/// as needed has no schedule, so it asks when and logs that dose instead.
+/// One medication's strength, times and reminder on one screen. Switching to
+/// "When needed" hands off to the normal quick log with the chosen substance
+/// and strength pre-filled.
 struct OnboardingSetupScreen: View {
     let choice: MedicationChoice
     let kind: LogKind
@@ -36,15 +37,19 @@ private struct MedicationSetupForm: View {
             }
         } footer: {
             if setup.rhythm == .asNeeded {
-                GlassPillButton(title: setup.missingAmountTitle ?? "Log") {
-                    guard let line = setup.logDose(in: modelContext) else { return }
-                    flow.didLog(line)
+                GlassPillButton(title: "Log") {
+                    flow.finish(landing: .quickLog(
+                        substance: setup.choice.substance,
+                        productName: setup.choice.productName,
+                        route: setup.route == .oral ? nil : setup.route,
+                        unit: setup.unit,
+                        amount: setup.amount,
+                    ))
                 }
-                .disabled(setup.amount == nil)
             } else {
                 GlassPillButton(title: setup.missingAmountTitle ?? setup.remindTitle) { save(reminding: true) }
                     .disabled(setup.amount == nil)
-                OnboardingLinkButton(title: "No Reminder") { save(reminding: false) }
+                OnboardingLinkButton(title: "Save Without Reminder") { save(reminding: false) }
                     .disabled(setup.amount == nil)
             }
         }
@@ -66,7 +71,7 @@ private extension MedicationSetup {
     /// What the button waits for, while there is no amount to save.
     var missingAmountTitle: LocalizedStringResource? {
         guard amount == nil else { return nil }
-        return isTyping || strengths.isEmpty ? "Enter the Amount" : "Choose a Strength"
+        return isTyping || strengths.isEmpty ? "Enter Amount" : "Choose a Strength"
     }
 
     var remindTitle: LocalizedStringResource {
@@ -147,7 +152,21 @@ private struct SetupScheduleCard: View {
 
     var body: some View {
         OnboardingCard {
-            OnboardingMenuRow(title: "How Often", value: setup.rhythm.title, isFirst: true) {
+            if setup.availableRoutes.count > 1 {
+                OnboardingMenuRow(title: "Route", value: setup.route.localizedName, isFirst: true) {
+                    Picker("Route", selection: $setup.route.animation(.snappy)) {
+                        ForEach(setup.availableRoutes) { Text($0.localizedName).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                }
+            }
+
+            OnboardingMenuRow(
+                title: "How Often",
+                value: setup.rhythm.title,
+                isFirst: setup.availableRoutes.count <= 1,
+            ) {
                 Picker("How Often", selection: $setup.rhythm.animation(.snappy)) {
                     ForEach(MedicationSetup.Rhythm.allCases) { Text($0.title).tag($0) }
                 }
@@ -169,8 +188,7 @@ private struct SetupScheduleCard: View {
                 .onboardingRow()
                 timeRows
             case .asNeeded:
-                DatePicker("Taken At", selection: $setup.takenAt, in: ...Date.now, displayedComponents: [.date, .hourAndMinute])
-                    .onboardingRow()
+                EmptyView()
             }
         }
     }
@@ -225,7 +243,7 @@ private struct SetupReminderCard: View {
                     .onboardingRow()
             }
             .animation(.snappy, value: privacy.hidesReminderNames)
-            Text("The only notification Piru sends is the one you set.")
+            Text("Piru only sends reminders you set.")
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryLabel)
                 .padding(.horizontal, Spacing.xs)

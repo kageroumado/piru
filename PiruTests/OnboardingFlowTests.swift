@@ -7,47 +7,132 @@ import Testing
 @Suite("Onboarding: where each tap leads")
 struct OnboardingFlowTests {
     private let concerta = MedicationChoice(substance: "Methylphenidate", productName: "Concerta")
-    private let line = LoggedLine(
-        title: "Latte", detail: "", time: .now, tint: SubstanceColorStore.defaultTint(for: "Caffeine"),
-    )
+    private let advil = MedicationChoice(substance: "Ibuprofen", productName: "Advil", rhythm: .asNeeded)
 
     @Test
-    func `Every kind opens its own next screen`() {
-        let expected: [LogKind: OnboardingRoute] = [
-            .medication: .pick(.medication), .supplements: .pick(.supplements), .hormones: .pick(.hormones),
-            .hotDrinks: .example(.cup(.hot)), .drinks: .example(.cup(.alcohol)), .everythingElse: .forms,
-        ]
-        for kind in LogKind.allCases {
-            let flow = OnboardingFlow()
-            flow.choose(kind)
-            #expect(flow.path == [expected[kind]].compactMap(\.self))
+    func `Single clinical selections set Medical mode and push pickers; Coffee and Drinks open Quick Log`() {
+        for kind in [LogKind.medication, .supplements, .hormones] {
+            var appliedMode: LibraryMode?
+            let flow = OnboardingFlow(applyLibraryMode: { appliedMode = $0 })
+            flow.continueWith([kind])
+            #expect(appliedMode == .medical)
+            #expect(flow.path == [.pick(kind)])
+            #expect(!flow.isFinished)
         }
+
+        var formsMode: LibraryMode?
+        let formsFlow = OnboardingFlow(applyLibraryMode: { formsMode = $0 })
+        formsFlow.continueWith([.everythingElse])
+        #expect(formsMode == .full)
+        #expect(formsFlow.path == [.forms])
+        #expect(!formsFlow.isFinished)
+
+        var coffeeMode: LibraryMode?
+        let coffeeNav = AppNavigator(selectedTab: .journal)
+        let coffeeFlow = OnboardingFlow(applyLibraryMode: { coffeeMode = $0 })
+        coffeeFlow.continueWith([.hotDrinks])
+        #expect(coffeeMode == .medical)
+        #expect(coffeeFlow.isFinished)
+        OnboardingFlow.openLanding(navigator: coffeeNav)
+        #expect(coffeeNav.sheetStack == [.quickLog(routine: nil, prefillSubstance: "Caffeine")])
+
+        var drinkMode: LibraryMode?
+        let drinkNav = AppNavigator(selectedTab: .journal)
+        let drinkFlow = OnboardingFlow(applyLibraryMode: { drinkMode = $0 })
+        drinkFlow.continueWith([.drinks])
+        #expect(drinkMode == .medical)
+        #expect(drinkFlow.isFinished)
+        OnboardingFlow.openLanding(navigator: drinkNav)
+        #expect(drinkNav.sheetStack == [.quickLog(routine: nil, prefillSubstance: "Alcohol")])
     }
 
     @Test
-    func `A medication goes from the list to its example to its setup`() {
-        let flow = OnboardingFlow()
-        flow.choose(.medication)
-        flow.choose(concerta, kind: .medication)
-        flow.start(.medication(concerta, .medication))
-        #expect(flow.path == [
-            .pick(.medication), .example(.medication(concerta, .medication)), .setup(concerta, .medication),
-        ])
+    func `Mixed clinical and Everything Else selections push Library mode disambiguation before advancing`() {
+        var appliedMode: LibraryMode?
+        let flow = OnboardingFlow(applyLibraryMode: { appliedMode = $0 })
+        let mixed: Set<LogKind> = [.medication, .everythingElse]
+        flow.toggle(.medication)
+        flow.toggle(.everythingElse)
+        flow.continueFromStart()
+
+        #expect(appliedMode == nil, "Mode stays unset until the user chooses on the disambiguation screen")
+        #expect(flow.path == [.libraryMode(mixed)])
         #expect(!flow.isFinished)
+
+        flow.chooseLibraryMode(.medical, for: mixed)
+        #expect(appliedMode == .medical)
+        #expect(flow.path == [.libraryMode(mixed), .pick(.medication)])
+
+        var fullApplied: LibraryMode?
+        let fullFlow = OnboardingFlow(applyLibraryMode: { fullApplied = $0 })
+        let hrtMixed: Set<LogKind> = [.hormones, .supplements, .everythingElse]
+        fullFlow.continueWith(hrtMixed)
+        #expect(fullFlow.path == [.libraryMode(hrtMixed)])
+        fullFlow.chooseLibraryMode(.full, for: hrtMixed)
+        #expect(fullApplied == .full)
+        #expect(fullFlow.path == [.libraryMode(hrtMixed), .pick(.hormones)])
     }
 
     @Test
-    func `Logging leaves no spent form behind, and Add Another opens a fresh one`() {
-        let flow = OnboardingFlow()
-        flow.choose(.hotDrinks)
-        flow.start(.cup(.hot))
-        flow.didLog(line)
-        #expect(flow.path == [.example(.cup(.hot)), .logged])
+    func `Multiple non-scheduled selections set mode and land in Journal without guessing a quick log`() {
+        var everydayMode: LibraryMode?
+        let everydayFlow = OnboardingFlow(applyLibraryMode: { everydayMode = $0 })
+        everydayFlow.continueWith([.hotDrinks, .drinks])
+        #expect(everydayMode == .medical)
+        #expect(everydayFlow.isFinished)
 
-        flow.logAnother()
-        #expect(flow.path == [.example(.cup(.hot)), .cup(.hot)])
-        flow.didLog(line)
-        #expect(flow.logged.count == 2)
+        var fullMode: LibraryMode?
+        let fullFlow = OnboardingFlow(applyLibraryMode: { fullMode = $0 })
+        fullFlow.continueWith([.drinks, .everythingElse])
+        #expect(fullMode == .full)
+        #expect(fullFlow.isFinished)
+    }
+
+    @Test
+    func `Scheduled medications go straight to setup; as-needed medications and everyday forms open Quick Log`() {
+        let scheduled = OnboardingFlow(applyLibraryMode: { _ in })
+        scheduled.continueWith([.medication])
+        scheduled.choose(concerta, kind: .medication)
+        #expect(scheduled.path == [.pick(.medication), .setup(concerta, .medication)])
+        #expect(!scheduled.isFinished)
+
+        let asNeededNav = AppNavigator(selectedTab: .journal)
+        let asNeeded = OnboardingFlow(applyLibraryMode: { _ in })
+        asNeeded.choose(advil, kind: .medication)
+        #expect(asNeeded.isFinished)
+        OnboardingFlow.openLanding(navigator: asNeededNav)
+        #expect(asNeededNav.sheetStack == [
+            .quickLog(routine: nil, prefillSubstance: "Ibuprofen", prefillDose: DosePrefill(productName: "Advil")),
+        ])
+
+        let cigNav = AppNavigator(selectedTab: .journal)
+        let cigFlow = OnboardingFlow(applyLibraryMode: { _ in })
+        cigFlow.choose(.cigarette)
+        #expect(cigFlow.isFinished)
+        OnboardingFlow.openLanding(navigator: cigNav)
+        #expect(cigNav.sheetStack == [
+            .quickLog(
+                routine: nil,
+                prefillSubstance: "Nicotine",
+                prefillDose: DosePrefill(unit: "cigarettes"),
+                prefillRoute: .inhalation,
+            ),
+        ])
+    }
+
+    @Test
+    func `Staging an everyday form draft seeds count or level defaults for Quick Log`() {
+        let tray = DoseTrayModel()
+        tray.stageDraft(substance: "Nicotine", route: .inhalation, unit: "cigarettes", tint: nil, librarySubstance: nil)
+        #expect(tray.staged.last?.amount == 1)
+        #expect(tray.staged.last?.isUnknownAmount == false)
+        #expect(tray.staged.last?.wantsAmountFocus == false)
+
+        tray.stageDraft(substance: "Nicotine", route: .inhalation, unit: "vape", tint: nil, librarySubstance: nil)
+        #expect(tray.staged.last?.amount == 0)
+        #expect(tray.staged.last?.isUnknownAmount == true)
+        #expect(tray.staged.last?.relativeAmount == .usual)
+        #expect(tray.staged.last?.wantsAmountFocus == false)
     }
 }
 
@@ -82,19 +167,6 @@ struct OnboardingMedicationTests {
         let seroplex = StarterList.choices(for: .medication, region: "FR").first { $0.productName == "Seroplex" }
         #expect(seroplex?.detail(for: .medication) == "Escitalopram")
         #expect(seroplex.map { setup($0, region: "FR").makeItem(amount: 10, remind: false, sortOrder: 0).isomer } == "S")
-    }
-
-    @Test(arguments: ["US", "FR", "DE", nil])
-    func `An example never sets two medications of one class side by side`(region: String?) {
-        for choice in StarterList.choices(for: .medication, region: region) {
-            let day = ExampleDay(.medication(choice, .medication), region: region)
-            let names = StarterList.choices(for: .medication, region: region)
-            let classes = day.items.compactMap { item in
-                names.first { $0.title == item.title }.flatMap { SubstanceLibrary.lookup($0.substance)?.category }
-            }
-            #expect(classes.count == day.items.count)
-            #expect(Set(classes).count == classes.count, "\(choice.title): \(day.items.map(\.title))")
-        }
     }
 
     @Test
@@ -147,19 +219,32 @@ struct OnboardingMedicationTests {
         #expect(item.reminderTimesMinutes == [8 * 60, 20 * 60])
         #expect(item.remind)
 
-        let weekly = setup(
-            MedicationChoice(substance: "Estradiol", saltForm: "Valerate", route: .intramuscular, unit: "mg", rhythm: .everyDays(7)),
+        let weeklySetup = setup(
+            MedicationChoice(substance: "Estradiol", saltForm: "Valerate", route: .subcutaneous, unit: "mg", rhythm: .everyDays(7)),
             kind: .hormones,
-        ).makeItem(amount: 4, remind: false, sortOrder: 0)
+        )
+        #expect(weeklySetup.availableRoutes == [.subcutaneous, .intramuscular])
+        weeklySetup.route = .intramuscular
+        let weekly = weeklySetup.makeItem(amount: 4, remind: false, sortOrder: 0)
         #expect(weekly.frequency == .everyNDays)
         #expect(weekly.frequencyIntervalDays == 7)
         #expect(weekly.saltForm == "Valerate")
+        #expect(weekly.route == .intramuscular)
         #expect(!weekly.remind)
+
+        let estradiolSetup = setup(MedicationChoice(substance: "Estradiol", unit: "mg"), kind: .hormones)
+        #expect(estradiolSetup.availableRoutes.contains(.subcutaneous))
+        #expect(estradiolSetup.availableRoutes.contains(.sublingual))
+        #expect(estradiolSetup.availableRoutes.contains(.transdermal))
+        estradiolSetup.route = .subcutaneous
+        #expect(estradiolSetup.makeItem(amount: 4, remind: false, sortOrder: 0).route == .subcutaneous)
     }
 
     @Test
     func `The previewed reminder hides the name and the dose when asked`() {
         let setup = setup(MedicationChoice(substance: "Methylphenidate", productName: "Concerta"))
+        #expect(setup.reminder(hidingName: false).message == "Time to log Concerta.")
+
         setup.pick(36)
         #expect(setup.reminder(hidingName: false).title == "Concerta")
         #expect(setup.reminder(hidingName: false).message?.contains("36 mg") == true)
@@ -167,58 +252,6 @@ struct OnboardingMedicationTests {
         let hidden = setup.reminder(hidingName: true)
         #expect(hidden.title == DoseNotificationManager.unnamedTitle)
         #expect(hidden.message?.contains("36") != true)
-    }
-}
-
-@MainActor
-@Suite("Onboarding: cups and spoken doses")
-struct OnboardingFirstLogTests {
-    init() async {
-        await SubstanceStore.shared.ensureAllLoaded()
-    }
-
-    @Test
-    func `A cup holds its size times its strength`() {
-        let cup = CupDraft(family: .hot, region: "FR")
-        #expect(cup.amount == 64)
-        cup.choose(.filter)
-        #expect(cup.volumeML == 240)
-        #expect(cup.amount == 96)
-        #expect(cup.staged.isApproximate)
-        #expect(cup.staged.drinkName == "Drip Coffee")
-    }
-
-    @Test
-    func `Every drink of alcohol has a strength to count from`() {
-        let drink = CupDraft(family: .alcohol, region: "US")
-        for type in CupFamily.alcohol.types {
-            drink.choose(type)
-            #expect(drink.amount > 0, "\(type)")
-            #expect(drink.sizes.contains(drink.volumeML))
-        }
-    }
-
-    @Test
-    func `A counted form logs its number, one nobody counts logs its level`() {
-        let cigarettes = SpokenDose(form: .cigarette)
-        cigarettes.count = 2
-        #expect(cigarettes.staged.amount == 2)
-        #expect(cigarettes.staged.unit == EverydayForm.cigarette.unit)
-        #expect(!cigarettes.staged.isUnknownAmount)
-
-        let vape = SpokenDose(form: .vape)
-        vape.level = .lot
-        #expect(vape.staged.isUnknownAmount)
-        #expect(vape.staged.relativeAmount == .lot)
-    }
-
-    @Test
-    func `The first morning's reminder comes at nine the next day`() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Paris"))
-        let night = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 23, minute: 30)))
-        let fire = MorningReminder.fireDate(after: night, calendar: calendar)
-        #expect(calendar.dateComponents([.day, .hour, .minute], from: fire) == DateComponents(day: 23, hour: 9, minute: 0))
     }
 }
 

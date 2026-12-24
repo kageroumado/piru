@@ -20,20 +20,39 @@ enum TrayInteractionCheck {
     static let lookback: TimeInterval = 48 * 3_600
 
     /// - Parameters:
-    ///   - names: The staged doses' substance names.
+    ///   - names: The staged doses' substance names (amount unknown).
     ///   - history: Logged doses, in any order; only those in ``lookback``
     ///     before `time` are read.
     ///   - time: When the staged doses are being filed — the When chip, so a
     ///     backdated dose meets what was running then.
     static func warnings(staged names: [String], history: [DoseEntry], at time: Date) -> [InteractionResult] {
-        guard !names.isEmpty else { return [] }
+        warnings(
+            stagedDoses: names.map { InteractionChecker.ProspectiveDose(substanceName: $0) },
+            history: history,
+            at: time,
+        )
+    }
+
+    /// - Parameters:
+    ///   - doses: The staged doses with their entered amounts and routes, so
+    ///     dose-graded rules weigh the actual staged dose.
+    ///   - history: Logged doses, in any order; only those in ``lookback``
+    ///     before `time` are read.
+    ///   - time: When the staged doses are being filed — the When chip, so a
+    ///     backdated dose meets what was running then.
+    static func warnings(
+        stagedDoses doses: [InteractionChecker.ProspectiveDose],
+        history: [DoseEntry],
+        at time: Date,
+    ) -> [InteractionResult] {
+        guard !doses.isEmpty else { return [] }
         let earliest = time.addingTimeInterval(-lookback)
         let window = history.filter { !$0.isDeleted && $0.timestamp >= earliest }
         let active = InteractionChecker.activeEntries(from: window, at: time)
-        guard names.count >= 2 || !active.isEmpty else { return [] }
+        guard doses.count >= 2 || !active.isEmpty else { return [] }
 
-        let stagedNames = Set(names.map { $0.lowercased() })
-        return InteractionChecker.checkBatch(names, against: active, policy: .warn, at: time).filter { result in
+        let stagedNames = Set(doses.map { $0.substanceName.lowercased() })
+        return InteractionChecker.checkBatch(doses: doses, against: active, policy: .warn, at: time).filter { result in
             let isStagedPair = stagedNames.contains(result.substanceA.lowercased())
                 && stagedNames.contains(result.substanceB.lowercased())
             if isStagedPair { return result.prominence >= .notable }

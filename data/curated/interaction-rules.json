@@ -116,8 +116,10 @@
     {
       "classA": "benzodiazepine",
       "classB": "alcohol",
-      "severity": "dangerous",
-      "note": "Life-threatening respiratory depression. This combination is a leading cause of overdose death."
+      "severity": "unsafe",
+      "note": "Heavy sedation and blackout risk. High doses can suppress breathing and raise aspiration risk.",
+      "citation": "doi:10.1097/01.ALC.0000021337.78063.67",
+      "why": "Benzodiazepines are GABA-A positive allosteric modulators with a respiratory ceiling; fatal alcohol+benzo poisonings without opioids occur at high BAC (Koski 2002: median fatal BAC 3.5‰ with diazepam vs 3.3‰ alcohol alone; 2.2–2.7‰ with temazepam). Base severity is unsafe (sedation, psychomotor impairment, amnesia); Interactions.swift escalates to dangerous when concurrent doses are heavy or stacked."
     },
     {
       "classA": "opioid",
@@ -193,7 +195,7 @@
       "classA": "dissociative",
       "classB": "benzodiazepine",
       "severity": "unsafe",
-      "note": "Severe respiratory depression and loss of consciousness."
+      "note": "Deep sedation and loss of coordination. Heavy doses raise unresponsiveness and aspiration risk."
     },
     {
       "classA": "benzodiazepine",
@@ -217,7 +219,7 @@
       "classA": "gabapentinoid",
       "classB": "alcohol",
       "severity": "unsafe",
-      "note": "Enhanced CNS depression. Risk of respiratory depression and death."
+      "note": "Compounded sedation and impaired coordination. High doses can slow breathing, especially alongside opioids."
     },
     {
       "classA": "serotonergic",
