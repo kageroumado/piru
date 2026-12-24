@@ -1043,15 +1043,15 @@
         "verdict": "read"
       },
       "common_lower": {
-        "filled": 2684,
+        "filled": 2682,
         "verdict": "shown"
       },
       "common_upper": {
-        "filled": 2684,
+        "filled": 2682,
         "verdict": "shown"
       },
       "dose_context": {
-        "filled": 2692,
+        "filled": 2690,
         "verdict": "shown"
       },
       "elemental_fraction": {
@@ -1059,11 +1059,11 @@
         "verdict": "shown"
       },
       "heavy": {
-        "filled": 2081,
+        "filled": 2079,
         "verdict": "shown"
       },
       "id": {
-        "filled": 2692,
+        "filled": 2690,
         "verdict": "plumbing"
       },
       "isomer": {
@@ -1075,19 +1075,19 @@
         "verdict": "shown"
       },
       "light_lower": {
-        "filled": 2490,
+        "filled": 2488,
         "verdict": "shown"
       },
       "light_upper": {
-        "filled": 2490,
+        "filled": 2488,
         "verdict": "shown"
       },
       "notes": {
-        "filled": 798,
+        "filled": 796,
         "verdict": "shown"
       },
       "route": {
-        "filled": 2692,
+        "filled": 2690,
         "verdict": "shown"
       },
       "salt_form": {
@@ -1099,32 +1099,32 @@
         "verdict": "read"
       },
       "source_id": {
-        "filled": 2692,
+        "filled": 2690,
         "verdict": "plumbing"
       },
       "strong_lower": {
-        "filled": 2387,
+        "filled": 2385,
         "verdict": "shown"
       },
       "strong_upper": {
-        "filled": 2387,
+        "filled": 2385,
         "verdict": "shown"
       },
       "substance_id": {
-        "filled": 2692,
+        "filled": 2690,
         "verdict": "plumbing"
       },
       "threshold": {
-        "filled": 2052,
+        "filled": 2050,
         "verdict": "shown"
       },
       "unit": {
-        "filled": 2692,
+        "filled": 2690,
         "verdict": "shown"
       }
     },
     "read_in_swift": true,
-    "rows": 2692,
+    "rows": 2690,
     "surface": "doseDuration"
   },
   "downstream_signalling": {

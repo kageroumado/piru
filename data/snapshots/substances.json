@@ -823,16 +823,14 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "insufflation",
+    "default_route": "oral",
     "all_routes": [
       "insufflation",
       "oral",
       "rectal"
     ],
     "routes_with_dose": [
-      "insufflation",
-      "oral",
-      "rectal"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,

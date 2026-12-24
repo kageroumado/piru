@@ -2,6 +2,17 @@
   "_note": "Substances/routes where a data source's DOSE ladder is skipped at ingest, so the next-priority source backfills. A declarative override (with a reason) instead of duplicating corrected dose data in the curated layer. Omit `routes` to skip that source's doses for the whole substance. An entry that suppresses nothing on a route it names fails the build. Every entry carries either a `citation` - a PMID, DOI, ISBN or label set_id for the fact its `note` rests on - or a `reason_only` sentence saying why no source can be cited, and the reason_only entries are a shrink-only list in pipeline/build/tests/reason-only-baseline.json. PIHKAL/TIHKAL no-activity bounds need no entry: the build reads the book's DOSAGE clause and refuses them (pipeline/build/dose_gates.py). Each should also be reported upstream for a real fix.",
   "drug.community": [
     {
+      "name": "2-Aminoindane",
+      "routes": [
+        "insufflation",
+        "rectal"
+      ],
+      "citation": [
+        "pmid:29204127"
+      ],
+      "note": "dc withdrew its oral ladder in the 2026-12-22 release while leaving legacy_unverified insufflation (15-40 mg) and rectal (40-100 mg) ladders that sit 1.8x and 4.7x above the 10-20 mg oral mild dose reported in Pinterova 2017 (pmid:29204127) and PsychonautWiki/TripSit/FreeODWiki, inverting both routes (and putting rectal 2.5x above insufflation)."
+    },
+    {
       "name": "Amobarbital",
       "routes": [
         "intravenous"

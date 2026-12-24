@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-24.2 → `Piru/Data/piru-substances.sqlite` (38,612,992 bytes, sha256 `471423cb6016048055892df73785c1b7c941d740e6824c022c923f3ebbe99a63`)
+Built 2026-12-24.3 → `Piru/Data/piru-substances.sqlite` (38,612,992 bytes, sha256 `1d6635b12deda7a8389d8696e562300f32bbd3bf9ea9545e593d2b3f607e85ae`)
 
 ## Row counts
 
@@ -13,7 +13,7 @@ Built 2026-12-24.2 → `Piru/Data/piru-substances.sqlite` (38,612,992 bytes, sha
 | citations | 3,157 |
 | categories | 2,421 |
 | tags | 7,164 |
-| dose_ranges | 2,692 |
+| dose_ranges | 2,690 |
 | durations | 10,096 |
 | drug_community_timelines | 917 |
 | drug_community_dose_references | 465 |
@@ -168,7 +168,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | piru-curated | 156 | 457 | 657 | 2,351 |
 | peer-review-primary | 0 | 1,002 | 0 | 1,578 |
 | dosewiki | 292 | 12 | 0 | 0 |
-| drug.community | 787 | 0 | 0 | 151 |
+| drug.community | 785 | 0 | 0 | 151 |
 | psychonautwiki | 376 | 0 | 63 | 316 |
 | tripsit | 573 | 0 | 409 | 1,267 |
 | dailymed | 0 | 0 | 0 | 0 |
