@@ -229,7 +229,7 @@ extension DockLabelContext {
         descriptor.fetchLimit = 1
         guard let entry = try? modelContext.fetch(descriptor).first else { return nil }
         return DockDoseRef(
-            name: entry.productName ?? CustomSubstanceStore.shared.displayName(for: entry.substance),
+            name: DoseTitle.resolve(for: entry),
             timestamp: entry.timestamp,
         )
     }
@@ -268,7 +268,7 @@ extension DockLabelContext {
     }
 
     private static func displayName(for item: DailyDoseItem) -> String {
-        item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
+        item.displayTitle
     }
 }
 

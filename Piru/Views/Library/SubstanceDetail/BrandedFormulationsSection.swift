@@ -5,7 +5,7 @@ import SwiftUI
 /// `product_durations` via ``SubstanceLibrary/productDuration(for:)``; only
 /// products that carry an envelope become options.
 struct BrandedDurationOption: Identifiable {
-    /// The product name, also the identity — a proper noun, not localized.
+    /// The product's catalog key.
     let name: String
     let isExtendedRelease: Bool
     let duration: DurationProfile
@@ -35,6 +35,7 @@ struct BrandedDurationOption: Identifiable {
 /// substance (the default), which draws the substance's own curve.
 struct BrandedFormulationsSection: View {
     let options: [BrandedDurationOption]
+    let substanceName: String
     @Binding var selection: String?
     var accent: Color = Theme.accent
 
@@ -50,7 +51,7 @@ struct BrandedFormulationsSection: View {
             }
             ForEach(options) { option in
                 row(
-                    title: Text(verbatim: option.name),
+                    title: Text(verbatim: LocalizedProductName.displayName(option.name, for: substanceName)),
                     subtitle: option.isExtendedRelease
                         ? Text("Extended-release", comment: "Branded formulations: the extended-release form")
                         : Text("Immediate-release", comment: "Branded formulations: the immediate-release form"),

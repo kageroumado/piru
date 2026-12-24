@@ -97,6 +97,11 @@ extension CustomSubstanceEntry {
 }
 
 extension DailyDoseItem {
+    @MainActor var displayTitle: String {
+        productName.map { LocalizedProductName.displayName($0, for: substance) }
+            ?? CustomSubstanceStore.shared.displayName(for: substance)
+    }
+
     /// One dose of this med as the user counts it: "2 pills" or "5 mL" for a
     /// med saved as a combination product, "20 mg" for anything else.
     @MainActor var doseLabel: String {

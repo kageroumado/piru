@@ -300,7 +300,7 @@ struct TrayWarningBanner: View {
                 route: dose.route,
                 at: time,
             ) else { return nil }
-            return SleepWarning(name: dose.productName ?? dose.substanceName, end: end)
+            return SleepWarning(name: dose.displayTitle, end: end)
         }
     }
 }

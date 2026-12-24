@@ -79,7 +79,7 @@ enum DoseTitle {
         //    extended-release product taken crushed says so, since it draws the
         //    immediate-release curve rather than the product's own.
         if let product = productName?.trimmingCharacters(in: .whitespaces), !product.isEmpty {
-            return productTitle(product, releaseForm: releaseForm)
+            return productTitle(product, for: canonical, releaseForm: releaseForm)
         }
 
         // 3. The catalog's title for the form this dose recorded — "Esketamine"
@@ -114,11 +114,12 @@ enum DoseTitle {
     /// A dose titled by its product: the product's name, which says "crushed"
     /// when an extended-release product was taken as immediate release.
     @MainActor
-    static func productTitle(_ product: String, releaseForm: String?) -> String {
+    static func productTitle(_ product: String, for substance: String, releaseForm: String?) -> String {
+        let label = LocalizedProductName.displayName(product, for: substance)
         if DoseEntry.isCrushedExtendedRelease(productName: product, releaseForm: releaseForm) {
-            return String(localized: "\(product) · crushed", comment: "Dose title: an extended-release product taken crushed, as immediate release")
+            return String(localized: "\(label) · crushed", comment: "Dose title: an extended-release product taken crushed, as immediate release")
         }
-        return product
+        return label
     }
 
     /// The locale-stable identity anchor to persist on a dose —

@@ -129,7 +129,7 @@ final class MyMedsInfoModel {
                 seen.insert(stock.id).inserted,
                 let runOut = InventoryMath.runOut(for: stock, in: context)
             else { continue }
-            let name = item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
+            let name = item.displayTitle
             projections.append(MyMedsInfo.SupplyProjection(name: name, daysLeft: runOut.daysLeft, itemID: stock.id))
         }
         restock = MyMedsInfo.restock(from: projections)

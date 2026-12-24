@@ -14,15 +14,16 @@ struct SubstanceMatch: Identifiable {
     /// matched loosely (contains/fuzzy — too weak a signal that the user meant
     /// *that* alias), or when the alias has no display form on record.
     let matchedAlias: String?
+    var matchedLocalizedAlias: String?
 
     var id: String {
         substance.name.lowercased()
     }
 
-    /// What to title this hit: the user's word when they named one, else the
-    /// catalog's.
+    /// The display label may be localized while the matched alias keeps its product key.
     var displayName: String {
-        matchedAlias ?? substance.displayTitle
+        guard let matchedAlias else { return substance.displayTitle }
+        return matchedLocalizedAlias ?? LocalizedProductName.displayName(matchedAlias, for: substance.name)
     }
 
     /// The line under ``displayName`` — the shared row rule
@@ -145,6 +146,29 @@ extension SubstanceStore {
             key.contains(q) || kanaAlternatives.contains(where: { key.contains($0) })
         }
 
+        // Keep localized product spellings inside ranked search. Quick Log gets
+        // the existing catalog key or an explicitly listed oral product name.
+        var productAliases: [String: (id: Int64, name: String, label: String)] = [:]
+        if q.unicodeScalars.contains(where: KanaQuery.isKana) {
+            for (brand, product) in LocalizedProductName.japanese {
+                let key = searchKey(product.label)
+                guard containsQuery(key), nameIndex[key] == nil,
+                      let id = catalogNames[product.substanceKey], catalogNames[brand] == nil
+                else { continue }
+                if let owner = aliasIndex[brand] {
+                    // Prefer the established key when the Japanese alias has
+                    // the same owner. It may carry a form or a product curve.
+                    guard owner == id, aliasIndex[key] == nil || aliasIndex[key] == id,
+                          let name = aliasDisplayIndex[brand]
+                    else { continue }
+                    productAliases[key] = (id, name, product.label)
+                } else if aliasIndex[key] == nil, catalogSubstances[id]?.defaultRoute == .oral,
+                          let name = product.oralProductName {
+                    productAliases[key] = (id, name, product.label)
+                }
+            }
+        }
+
         var exactIDs: [Int64] = []
         var prefixIDs: [Int64] = []
         var containsIDs: [Int64] = []
@@ -170,7 +194,7 @@ extension SubstanceStore {
                 exactIDs.append(id); seen.insert(id)
                 break
             }
-            if let id = aliasIndex[key] {
+            if let id = aliasIndex[key] ?? productAliases[key]?.id {
                 exactIDs.append(id); seen.insert(id); noteAlias(key, id)
                 break
             }
@@ -196,13 +220,17 @@ extension SubstanceStore {
         for (key, id) in aliasIndex where !seen.contains(id) && !exactMatchOnlyAliases.contains(key) && startsWithQuery(key) {
             noteAlias(key, id)
         }
+        for (key, product) in productAliases where !seen.contains(product.id) && startsWithQuery(key) {
+            noteAlias(key, product.id)
+        }
         for (id, _) in aliasHits.sorted(by: { ($0.value.count, $0.value) < ($1.value.count, $1.value) })
             where !seen.contains(id) {
             prefixIDs.append(id); seen.insert(id)
         }
         let aliasContains = aliasIndex.filter { !seen.contains($0.value) && !exactMatchOnlyAliases.contains($0.key) && containsQuery($0.key) }
             .map { (key: $0.key, id: $0.value) }
-        for hit in aliasContains.sorted(by: byKey) where seen.insert(hit.id).inserted {
+        let productContains = productAliases.map { (key: $0.key, id: $0.value.id) }
+        for hit in (aliasContains + productContains).sorted(by: byKey) where seen.insert(hit.id).inserted {
             containsIDs.append(hit.id)
         }
 
@@ -220,8 +248,12 @@ extension SubstanceStore {
             // than re-deriving it: `alias_normalized` is the pipeline's
             // normalization (Greek-cap folding and all), which Swift's
             // `lowercased()` does not reproduce.
-            let alias = aliasHits[id].flatMap { aliasDisplayIndex[$0] }
-            return SubstanceMatch(substance: substance, matchedAlias: alias)
+            let key = aliasHits[id]
+            let alias = key.flatMap { productAliases[$0]?.name ?? aliasDisplayIndex[$0] }
+            return SubstanceMatch(
+                substance: substance, matchedAlias: alias,
+                matchedLocalizedAlias: key.flatMap { productAliases[$0]?.label },
+            )
         }
     }
 
@@ -271,7 +303,7 @@ extension SubstanceStore {
 nonisolated enum KanaQuery {
     static func alternatives(for query: String) -> [String] {
         guard query.unicodeScalars.contains(where: isKana) else { return [] }
-        let fullWidth = query.precomposedStringWithCompatibilityMapping
+        let fullWidth = query.precomposedStringWithCompatibilityMapping.lowercased()
         let hiragana = fullWidth.applyingTransform(.hiraganaToKatakana, reverse: true)
         let katakana = fullWidth.applyingTransform(.hiraganaToKatakana, reverse: false)
         var seen: Set = [query]

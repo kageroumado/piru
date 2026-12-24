@@ -225,7 +225,7 @@ struct MedDetailView: View {
                     .fill(SubstancePalette.color(for: item.substance, colorMap: substanceColors.colorMap))
                     .frame(width: 10, height: 10)
                     .accessibilityHidden(true)
-                Text(item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance))
+                Text(item.displayTitle)
                     .substanceTitle()
             }
         }

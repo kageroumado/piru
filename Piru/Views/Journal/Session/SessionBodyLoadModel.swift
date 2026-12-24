@@ -116,7 +116,7 @@ struct SessionBodyLoadModel {
             let canonical = substance?.name ?? entry.substance
             let key = GroupKey(name: canonical.lowercased(), family: dose.family)
             let productName = entry.productName?.trimmingCharacters(in: .whitespaces) ?? ""
-            let product = productName.isEmpty ? "" : DoseTitle.productTitle(productName, releaseForm: entry.releaseForm)
+            let product = productName.isEmpty ? "" : DoseTitle.productTitle(productName, for: canonical, releaseForm: entry.releaseForm)
             if var group = groups[key] {
                 // The key's family guarantees the two convert.
                 guard let amount = dose.value(inUnitOf: group.unitOf) else { continue }

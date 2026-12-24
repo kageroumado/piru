@@ -61,7 +61,7 @@ enum TrayMealConsequence {
             guard let delay = meal.onsetDelay(
                 forSubstance: item.substanceName, product: item.productName, route: item.route,
             ) else { return nil }
-            return (item.productName ?? item.librarySubstance?.displayTitle ?? item.substanceName, delay)
+            return (item.displayTitle, delay)
         }
         guard delays.count > 2 else {
             return delays.map { line(meal: meal, name: $0.name, delay: $0.delay) }

@@ -1,6 +1,7 @@
 {
   "_comment": "The title a native speaker expects for a substance in each app language — the Spanish DCI (Ketamina), the French DCI (Kétamine), the Brazilian DCB (Cetamina), the Korean name (케타민), the mainland generic (氯胺酮), Taiwan's name (愷他命). One name per language, curated for recognition: never a street name, never a brand. A language is present only where its name differs from the canonical one; research chemicals and code names (2C-B, MDMA, LSD) have no entry and show as-is everywhere. Taiwan names follow TFDA/controlled-drug-list usage, which often differs from the mainland beyond script (阿普唑他, 特拉瑪竇). Display only: the app adds every name to its search index in every language, so search is identical everywhere, and the app shows the canonical name instead when the user turns on English substance names. Brazilian Portuguese titles follow ANVISA's DCB and Portaria 344 spellings (diidrocodeína, not di-hidrocodeína); a compound with no established Brazilian name has none. Korean titles start from KJournal's Korean substance list (KJournal/KJournal-iOS port/i18n/substance_names.ko.json); a substance that list does not name takes the Ministry of Food and Drug Safety's ingredient name (포수클로랄 for chloral hydrate, 아플로쿠알론 for afloqualone), and a plant takes its Korean plant name (노루궁뎅이버섯, 영지버섯, 은행잎). Two that name a plant for a compound were set by hand (THC keeps 'THC', since 대마 names Cannabis). Turkish titles are the INN in its regular Turkish pharmacological spelling, with the dotted capital İ (Parasetamol, İbuprofen), and a plant takes its Turkish plant name (Kediotu, Üzerlik). Japanese titles use exact English/Japanese name pairs in the NIHS Japanese Accepted Names (JAN) database (https://jpdb.nihs.go.jp/jan/), based on MHLW JAN notices, the Japanese Pharmacopoeia, and package inserts. When JAN lists only a salt, use a base name only when a Japanese authoritative source explicitly names the unsalted compound. Code names retain their canonical title.",
   "_ja_additional_sources": {
+    "Citalopram": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/480235_1179054F1073_1_03",
     "Caffeine": "https://www.mhlw.go.jp/web/t_doc?dataId=78334000&dataType=0&pageNo=85",
     "Ketamine": "https://www.mhlw.go.jp/web/t_doc?dataId=81105100&dataType=0&pageNo=1",
     "Methylphenidate": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/300242_1179009F1035_1_07",
@@ -1636,6 +1637,7 @@
     },
     {
       "substance": "Citalopram",
+      "ja": "シタロプラム",
       "ko": "시탈로프람",
       "ru": "Циталопрам",
       "tr": "Sitalopram",

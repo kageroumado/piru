@@ -69,6 +69,110 @@ struct FuzzySearchTests {
         #expect(ranked.map(\.substance.name) == ["Diazepam"])
     }
 
+    @Test(arguments: ["コンサータ", "こんさーた", "ｺﾝｻｰﾀ", "こんさー"])
+    func `Japanese product searches pass the catalog key to Quick Log`(query: String) async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let match = try #require(SubstanceLibrary.searchMatches(query, limit: 5).first)
+        let product = try #require(match.matchedAlias)
+        #expect(match.substance.name == "Methylphenidate")
+        #expect(product == "Concerta")
+        #expect(match.matchedBrand == product)
+        #expect(SubstanceLibrary.releaseForm(for: product) == "XR")
+    }
+
+    @Test(arguments: ["レクサプロ", "れくさぷろ", "ﾚｸｻﾌﾟﾛ"])
+    func `Japanese Lexapro search resolves the S isomer alias`(query: String) async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let match = try #require(SubstanceLibrary.searchMatches(query, limit: 5).first)
+        let product = try #require(match.matchedAlias)
+        #expect(product == "Lexapro")
+        #expect(match.displayName == "レクサプロ")
+        #expect(SubstanceLibrary.isomer(for: product) == "S")
+    }
+
+    @Test(arguments: ["エビリファイ", "えびりふぁい", "ｴﾋﾞﾘﾌｧｲ"])
+    func `Japanese Abilify search keeps the product and its Japanese title`(query: String) async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let match = try #require(SubstanceLibrary.searchMatches(query, limit: 5).first)
+        #expect(match.substance.name == "Aripiprazole")
+        #expect(match.matchedAlias == "Abilify")
+        #expect(match.displayName == "エビリファイ")
+    }
+
+    @Test(arguments: ["セディール", "せでぃーる", "ｾﾃﾞｨｰﾙ"])
+    func `Sediel search uses its catalog ingredient and label`(query: String) throws {
+        let ingredient = Substance(name: "Tandospirone", aliases: [], category: .other, defaultRoute: .oral, routes: [], effects: [])
+        let matches = SubstanceStore.rankedSearch(
+            query, nameIndex: ["tandospirone": 1],
+            aliasIndex: ["sediel": 1, "セディール": 1],
+            aliasDisplayIndex: ["sediel": "Sediel", "セディール": "セディール"],
+            idToSubstance: [1: ingredient], limit: 1,
+        )
+        let match = try #require(matches.first)
+        #expect(match.substance.name == "Tandospirone")
+        #expect(match.matchedAlias == "Sediel")
+        #expect(match.displayName == "セディール")
+    }
+
+    @Test
+    func `Japanese brands match full width Latin characters in a kana query`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let match = try #require(SubstanceLibrary.searchMatches("ぱきしるＣＲ", limit: 1).first)
+        #expect(match.matchedAlias == "Paxil CR")
+        #expect(match.displayName == "パキシルCR")
+    }
+
+    @Test(arguments: ["ボルズィ", "ぼるずぃ", "ﾎﾞﾙｽﾞｨ"])
+    func `Vorzzz is searchable under its Japanese product name`(query: String) async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let match = try #require(SubstanceLibrary.searchMatches(query, limit: 5).first)
+        #expect(match.substance.name == "Vornorexant")
+        #expect(match.matchedAlias == "Vorzzz")
+    }
+
+    @Test(arguments: ["ソラナックス", "そらなっくす", "ｿﾗﾅｯｸｽ"])
+    func `The Japanese catalog name of an oral product stays searchable`(query: String) async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let match = try #require(SubstanceLibrary.searchMatches(query, limit: 5).first)
+        #expect(match.substance.name == "Alprazolam")
+        #expect(match.substance.defaultRoute == .oral)
+        #expect(match.matchedAlias == "ソラナックス")
+    }
+
+    @Test
+    func `Meilax retains the released catalog identity of ethyl loflazepate`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let match = try #require(SubstanceLibrary.searchMatches("メイラックス", limit: 5).first)
+        #expect(match.substance.name == "Ronlax")
+        #expect(match.matchedAlias == "Meilax")
+    }
+
+    @Test
+    func `An explicit oral product cannot replace a catalog alias owner or select a nonoral default`() {
+        let oral = Substance(name: "Diazepam", aliases: [], category: .depressant, defaultRoute: .oral, routes: [], effects: [])
+        let nonoral = Substance(name: "Diazepam", aliases: [], category: .depressant, defaultRoute: .intravenous, routes: [], effects: [])
+        let names: [String: Int64] = ["diazepam": 1]
+        let wrongOwner = SubstanceStore.rankedSearch(
+            "セルシン", nameIndex: names, aliasIndex: ["cercine tablets": 2], aliasDisplayIndex: ["cercine tablets": "Cercine Tablets"],
+            idToSubstance: [1: oral], limit: 5,
+        )
+        let wrongRoute = SubstanceStore.rankedSearch(
+            "セルシン", nameIndex: names, aliasIndex: [:], aliasDisplayIndex: [:], idToSubstance: [1: nonoral], limit: 5,
+        )
+        #expect(wrongOwner.isEmpty)
+        #expect(wrongRoute.isEmpty)
+    }
+
+    @Test
+    func `Product labels depend on the selected language and the substance`() {
+        #expect(LocalizedProductName.displayName("Concerta", for: "Methylphenidate", inJapanese: true) == "コンサータ")
+        #expect(LocalizedProductName.displayName("Concerta", for: "Methylphenidate", inJapanese: false) == "Concerta")
+        #expect(LocalizedProductName.displayName("Concerta", for: "Citalopram", inJapanese: true) == "Concerta")
+        #expect(LocalizedProductName.displayName("Lexapro", for: "Citalopram", inJapanese: true) == "レクサプロ")
+        #expect(LocalizedProductName.displayName("Abilify", for: "Aripiprazole", inJapanese: true) == "エビリファイ")
+        #expect(LocalizedProductName.displayName("Ritalin LA", for: "Methylphenidate", inJapanese: true) == "Ritalin LA")
+    }
+
     @Test
     func `Ranked search orders each tier by length then name`() {
         let names = ["methylphenidate", "methadone", "meth", "methamphetamine", "dimethyltryptamine", "trimethoprim", "methylone"]
