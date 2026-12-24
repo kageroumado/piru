@@ -276,32 +276,47 @@ enum ShareSheetPresenter {
     }
 }
 
-// MARK: - ShareLink (Piru/Views/Profiles/Sharing/ShareSessionView.swift)
+// MARK: - ShareLink (Piru/Views/Profiles/Sharing/ShareSessionView.swift, Piru/Views/Components/ArcadeMenu.swift)
 
-/// A button that opens the share chooser with `item`: a file as itself, a content:// URI, and
-/// any other link as text. SkipFuseUI's ShareLink sends every URL as text, which for a file
+/// A button that opens the share chooser with its item: a file as itself, a content:// URI, and
+/// text or any other link as text. SkipFuseUI's ShareLink sends every URL as text, which for a file
 /// would send its path. Says so when the chooser cannot open.
 struct ShareLink<Label: View>: View {
-    let item: URL
-    let label: Label
+    private enum Item {
+        case file(URL)
+        case text(String)
+
+        init(_ url: URL) {
+            self = url.isFileURL ? .file(url) : .text(url.absoluteString)
+        }
+    }
+
+    private let item: Item
+    private let label: Label
 
     @State private var failed = false
 
     init(item: URL, preview _: SharePreview, @ViewBuilder label: () -> Label) {
-        self.item = item
+        self.item = Item(item)
         self.label = label()
     }
 
     init(item: URL, @ViewBuilder label: () -> Label) {
-        self.item = item
+        self.item = Item(item)
+        self.label = label()
+    }
+
+    init(item: String, @ViewBuilder label: () -> Label) {
+        self.item = .text(item)
         self.label = label()
     }
 
     var body: some View {
         Button {
-            failed = item.isFileURL
-                ? !AndroidDocuments.share(file: item)
-                : !AndroidDocuments.share(text: item.absoluteString)
+            failed = switch item {
+            case let .file(url): !AndroidDocuments.share(file: url)
+            case let .text(text): !AndroidDocuments.share(text: text)
+            }
         } label: {
             label
         }
