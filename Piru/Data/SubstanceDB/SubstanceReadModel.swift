@@ -11,8 +11,8 @@ import os
 /// languages whose substance *text* resolves as English — the bundled DB carries
 /// no prose in them — so only their substance titles differ (see
 /// ``LocalizedSubstanceName``).
-/// Japanese also resolves database prose as English. The pharmacology card
-/// translates known mechanism text after source resolution.
+/// Japanese and Korean also resolve database prose as English. The pharmacology
+/// card translates known mechanism text after source resolution.
 /// Every text resolver gates on ``isChinese``, never on `!= .en`.
 nonisolated enum ContentLanguage: String {
     case en

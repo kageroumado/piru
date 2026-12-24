@@ -11954,6 +11954,11 @@ from ja_moa_translations import JA_MOA  # noqa: E402
 from ja_translations import JA  # noqa: E402
 
 try:
+    from ko_moa_translations import KO_MOA
+except ImportError:
+    KO_MOA: dict[str, str] = {}
+
+try:
     from moa_translations import MOA_DESCRIPTIONS, MOA_SUMMARIES
 
     T.update(MOA_SUMMARIES)
@@ -15022,7 +15027,14 @@ if __name__ == "__main__":
         "strings": {
             source: {
                 "extractionState": "manual",
-                "localizations": {"ja": {"stringUnit": {"state": "translated", "value": text}}},
+                "localizations": {
+                    "ja": {"stringUnit": {"state": "translated", "value": text}},
+                    **(
+                        {"ko": {"stringUnit": {"state": "translated", "value": KO_MOA[source]}}}
+                        if source in KO_MOA
+                        else {}
+                    ),
+                },
             }
             for source, text in sorted(JA_MOA.items(), key=lambda pair: pair[0].casefold())
         },
@@ -15032,6 +15044,7 @@ if __name__ == "__main__":
         serialize_catalog(mechanism_catalog), encoding="utf-8"
     )
     print(f"Japanese mechanism strings: {len(JA_MOA)}")
+    print(f"Korean mechanism strings: {sum(1 for source in JA_MOA if source in KO_MOA)}")
 
     # Hand the catalogs back to Xcode to re-collate every key into its
     # canonical order, which stops the IDE from churning the file on the next

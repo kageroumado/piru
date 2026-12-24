@@ -129,7 +129,7 @@ struct MechanismOfAction: Codable {
     }
 
     private func localizedMechanismText(_ text: String) -> String {
-        guard ContentLanguage.current == .ja, !text.isEmpty else { return text }
+        guard ContentLanguage.current == .ja || ContentLanguage.current == .ko, !text.isEmpty else { return text }
         // The complete resolved source text is the key, so an edited
         // or differently sourced claim falls back to its own wording.
         return Bundle.main.localizedString(forKey: text, value: text, table: "MechanismOfAction")

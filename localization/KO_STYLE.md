@@ -136,4 +136,8 @@ unchanged.
 - A plant and its compound are told apart: Cannabis is 대마, THC stays THC,
   Psilocybin is 실로시빈, Psilocybin mushrooms are 실로시빈 버섯.
 - The app's substance prose and dose tables are still English. That is untranslated,
-  not missing: the bundled database carries English prose only.
+  not missing: the bundled database carries English prose only. The exception is the
+  pharmacology card's mechanism of action text: its reviewed Korean lives in
+  `localization/ko_moa_translations.py` (`KO_MOA`) and is written into
+  `Piru/MechanismOfAction.xcstrings` as the catalog's `ko` rows. Keep mechanistic
+  uncertainty, units, receptor labels and identifiers faithful to the English.
