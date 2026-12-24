@@ -242,6 +242,7 @@ struct SessionEditingServiceTests {
         draft.unit = "capsule"
         draft.isUnknownDose = true
         draft.isApproximate = true
+        draft.isExcludedFromInventory = true
 
         #expect(SessionEditingService.shared.commit(draft, to: doses[0], substance: substanceWithCapsules, in: store.context))
 
@@ -249,6 +250,7 @@ struct SessionEditingServiceTests {
         #expect(doses[0].amount == 0)
         #expect(doses[0].unit == "capsule")
         #expect(!doses[0].isApproximate)
+        #expect(!doses[0].isExcludedFromInventory)
         #expect(doses[0].volumeML == nil)
         #expect(doses[0].abv == nil)
     }

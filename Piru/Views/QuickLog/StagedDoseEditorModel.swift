@@ -437,6 +437,7 @@ final class StagedDoseEditorModel {
     ) {
         hasMatchingInventory = InventoryService.matchingTrackedItem(
             substance: item.substanceName,
+            substanceUID: item.librarySubstance?.substanceUID,
             saltForm: item.saltForm,
             isomer: item.isomer,
             productName: item.productName,

@@ -8,9 +8,8 @@ struct EntryContextSection: View {
 
     var body: some View {
         let notes = entry.notes ?? ""
-        let excludedFromStock = entry.isExcludedFromInventory && !entry.isUnknownDose
         if !notes.isEmpty || !entry.tags.isEmpty || entry.locationName != nil || entry.meal != nil
-            || entry.injectionSite != nil || excludedFromStock {
+            || entry.injectionSite != nil {
             Section("Your Notes") {
                 if !notes.isEmpty {
                     Text(notes)
@@ -24,9 +23,6 @@ struct EntryContextSection: View {
                 if let site = entry.injectionSite {
                     Label(site.label, systemImage: "syringe")
                         .accessibilityLabel(Text("Injection site: \(site.label)"))
-                }
-                if excludedFromStock {
-                    Label("Not from stock", systemImage: "shippingbox")
                 }
                 if let locationName = entry.locationName {
                     if let coordinate = entry.coordinate {

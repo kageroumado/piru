@@ -127,7 +127,8 @@ private struct StagedProductEditor: View {
     }
 
     private var inventoryMatchKey: String {
-        "\(rows.map(\.identityKey).joined(separator: ","))|\(model.time)|\(model.recipientID?.uuidString ?? "")"
+        let rowKeys = rows.map { "\($0.identityKey):\($0.productName ?? "")" }.joined(separator: ",")
+        return "\(rowKeys)|\(model.time)|\(model.recipientID?.uuidString ?? "")"
     }
 
     var body: some View {
@@ -227,19 +228,12 @@ private struct StagedProductEditor: View {
     }
 
     private func refreshMatchingInventory() {
-        let date = model.time.resolved
-        let recipientID = model.recipientID
-        hasMatchingInventory = rows.contains { row in
-            InventoryService.matchingTrackedItem(
-                substance: row.substanceName,
-                saltForm: row.saltForm,
-                isomer: row.isomer,
-                productName: row.productName,
-                at: date,
-                in: modelContext,
-                recipientID: recipientID,
-            ) != nil
-        }
+        hasMatchingInventory = InventoryService.hasAnyMatchingTrackedItem(
+            for: rows,
+            at: model.time.resolved,
+            in: modelContext,
+            recipientID: model.recipientID,
+        )
     }
 }
 

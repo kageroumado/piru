@@ -5463,6 +5463,6 @@ PT_BR: dict[str, str] = {
     "Last %lldh": "Últimas %lld h",
     "Last %lldh %lldm": "Últimas %lld h %lld min",
     "over %@": "por %@",
-    "Not from stock": "Excluir do estoque",
+    "Not from stock": "Não é do estoque",
     "Keeps this dose out of your tracked inventory.": "Mantém esta dose fora do seu estoque acompanhado.",
 }

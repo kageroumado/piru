@@ -408,6 +408,7 @@ enum InventoryService {
     /// only when the dose would actually draw down stock.
     static func matchingTrackedItem(
         substance: String,
+        substanceUID: String? = nil,
         saltForm: String?,
         isomer: String?,
         productName: String?,
@@ -415,7 +416,7 @@ enum InventoryService {
         own: [InventoryItem],
         shared: [InventoryItem] = SharedInventory.shared.sharedIn.map(\.item),
     ) -> InventoryItem? {
-        let key = InventoryMath.matchKey(for: substance)
+        let key = substanceUID ?? InventoryMath.matchKey(for: substance)
         func routed(among items: [InventoryItem]) -> InventoryItem? {
             let siblings = items.filter {
                 $0.saltForm == saltForm && InventoryMath.matchKey(for: $0.substance) == key
@@ -425,11 +426,12 @@ enum InventoryService {
         return routed(among: own) ?? routed(among: shared)
     }
 
-    /// Context-backed overload of ``matchingTrackedItem(substance:saltForm:isomer:productName:at:own:shared:)``
+    /// Context-backed overload of ``matchingTrackedItem(substance:substanceUID:saltForm:isomer:productName:at:own:shared:)``
     /// that resolves the target profile's own and shared-in items, honoring the
     /// quick-log `For` recipient and skipping linked mirrors.
     static func matchingTrackedItem(
         substance: String,
+        substanceUID: String? = nil,
         saltForm: String?,
         isomer: String?,
         productName: String?,
@@ -439,6 +441,62 @@ enum InventoryService {
         directory: ProfileDirectory = .shared,
         sharedInventory: SharedInventory = .shared,
     ) -> InventoryItem? {
+        guard let items = trackedItemsForBookkeeping(
+            in: context,
+            recipientID: recipientID,
+            directory: directory,
+            sharedInventory: sharedInventory,
+        ) else { return nil }
+        return matchingTrackedItem(
+            substance: substance,
+            substanceUID: substanceUID,
+            saltForm: saltForm,
+            isomer: isomer,
+            productName: productName,
+            at: date,
+            own: items.own,
+            shared: items.shared,
+        )
+    }
+
+    /// Whether any staged dose in `doses` would deduct from a tracked own or
+    /// shared item for the target profile, fetched once across the batch.
+    static func hasAnyMatchingTrackedItem(
+        for doses: [StagedDose],
+        at date: Date,
+        in context: ModelContext,
+        recipientID: UUID? = nil,
+        directory: ProfileDirectory = .shared,
+        sharedInventory: SharedInventory = .shared,
+    ) -> Bool {
+        guard !doses.isEmpty,
+              let items = trackedItemsForBookkeeping(
+                  in: context,
+                  recipientID: recipientID,
+                  directory: directory,
+                  sharedInventory: sharedInventory,
+              )
+        else { return false }
+        return doses.contains { row in
+            matchingTrackedItem(
+                substance: row.substanceName,
+                substanceUID: row.librarySubstance?.substanceUID,
+                saltForm: row.saltForm,
+                isomer: row.isomer,
+                productName: row.productName,
+                at: date,
+                own: items.own,
+                shared: items.shared,
+            ) != nil
+        }
+    }
+
+    private static func trackedItemsForBookkeeping(
+        in context: ModelContext,
+        recipientID: UUID?,
+        directory: ProfileDirectory,
+        sharedInventory: SharedInventory,
+    ) -> (own: [InventoryItem], shared: [InventoryItem])? {
         let targetProfile = recipientID ?? ProfileScope.currentID
         guard DoseLogService.takesBookkeeping(targetProfile) else { return nil }
         let targetContext: ModelContext
@@ -450,15 +508,7 @@ enum InventoryService {
         }
         let own = (try? targetContext.fetch(FetchDescriptor<InventoryItem>())) ?? []
         let shared = sharedInventory.inboundItems(for: targetProfile)
-        return matchingTrackedItem(
-            substance: substance,
-            saltForm: saltForm,
-            isomer: isomer,
-            productName: productName,
-            at: date,
-            own: own,
-            shared: shared,
-        )
+        return (own, shared)
     }
 
     /// The tracked item to *show* for a substance among `items`: the exact salt

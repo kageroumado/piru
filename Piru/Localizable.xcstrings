@@ -347693,16 +347693,22 @@
     },
     "Not from stock" : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es del inventario"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Excluir del inventario"
+            "value" : "No es del inventario"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exclure du stock"
+            "value" : "Hors stock"
           }
         },
         "ja" : {
@@ -347720,7 +347726,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Excluir do estoque"
+            "value" : "Não é do estoque"
           }
         },
         "ru" : {
@@ -347732,7 +347738,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoktan düşme"
+            "value" : "Stok dışı"
           }
         },
         "zh-Hans" : {
@@ -347751,16 +347757,22 @@
     },
     "Keeps this dose out of your tracked inventory." : {
       "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantiene esta dosis fuera de tu inventario registrado."
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deja esta dosis fuera de tu inventario registrado."
+            "value" : "Mantiene esta dosis fuera de tu inventario registrado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exclut cette dose de ton stock suivi."
+            "value" : "Garde cette dose hors de ton stock suivi."
           }
         },
         "ja" : {
@@ -347772,7 +347784,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 복용을 추적 중인 재고에서 제외합니다."
+            "value" : "이 복용량을 추적 중인 재고에서 제외합니다."
           }
         },
         "pt-BR" : {
@@ -347790,7 +347802,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu dozu takip ettiğin envanterden hariç tutar."
+            "value" : "Bu dozu takip ettiğin envanterden düşmez."
           }
         },
         "zh-Hans" : {

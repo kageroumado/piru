@@ -102,11 +102,13 @@ struct StagedDoseEntryTests {
         dose.abv = 2
         dose.drinkName = "Vial"
         dose.isUnknownAmount = true
+        dose.isExcludedFromInventory = true
         #expect(dose.isLiquidCombinationRow)
 
         let entry = dose.makeEntry(timestamp: time)
 
         #expect(entry.isUnknownDose)
+        #expect(!entry.isExcludedFromInventory)
         #expect(entry.amount == 0)
         #expect(entry.volumeML == nil)
         #expect(entry.abv == nil)
@@ -194,6 +196,26 @@ struct StagedDoseEntryTests {
         #expect(tray.staged.first?.relativeAmount == .usual)
         #expect(tray.staged.first?.components.count == 1)
         #expect(tray.isCommittable)
+    }
+
+    @Test
+    func `setInventoryExcluded toggles every staged row in a combination without touching other rows`() {
+        let tray = DoseTrayModel()
+        var compA = staged("Paracetamol", amount: 500)
+        compA.combinationName = "Co-codamol"
+        var compB = staged("Codeine", amount: 30)
+        compB.combinationName = "Co-codamol"
+        let standalone = staged("Caffeine", amount: 90)
+        tray.staged = [compA, compB, standalone]
+
+        tray.setInventoryExcluded(true, ofCombination: "Co-codamol")
+        #expect(tray.staged[0].isExcludedFromInventory)
+        #expect(tray.staged[1].isExcludedFromInventory)
+        #expect(!tray.staged[2].isExcludedFromInventory)
+
+        tray.setInventoryExcluded(false, ofCombination: "Co-codamol")
+        #expect(!tray.staged[0].isExcludedFromInventory)
+        #expect(!tray.staged[1].isExcludedFromInventory)
     }
 }
 

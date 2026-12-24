@@ -5406,6 +5406,8 @@ ES = {
     "Your questions, what changed, and your answers since the last visit. You choose what is on it.": "Tus preguntas, lo que cambió y tus respuestas desde la última visita. Tú eliges qué incluye.",
     "Open Piru once to see them here": "Abre Piru una vez para que aparezca aquí",
     "Piru, dressed as you left them.": "Piru, con lo que le pusiste.",
+    "Not from stock": "No es del inventario",
+    "Keeps this dose out of your tracked inventory.": "Mantiene esta dosis fuera de tu inventario registrado.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
@@ -5539,6 +5541,4 @@ ES_ES = {
     "Last %lldh": "Últimas %lldh",
     "Last %lldh %lldm": "Últimas %lldh %lldm",
     "over %@": "durante %@",
-    "Not from stock": "Excluir del inventario",
-    "Keeps this dose out of your tracked inventory.": "Deja esta dosis fuera de tu inventario registrado.",
 }

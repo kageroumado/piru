@@ -763,4 +763,25 @@ struct InventoryTests {
             at: now.addingTimeInterval(60), own: [plain, salted], shared: [sharedOnly],
         ) === sharedOnly)
     }
+
+    @Test
+    func `InventoryGlance skips opted-out doses when ranking recent stock use`() {
+        let older = DoseEntry(
+            substance: drug, amount: 25, unit: "mg",
+            timestamp: now.addingTimeInterval(-3_600),
+        )
+        let newerExcluded = DoseEntry(
+            substance: drug, amount: 50, unit: "mg",
+            timestamp: now, isExcludedFromInventory: true,
+        )
+        let onlyExcluded = DoseEntry(
+            substance: "ZZOnlyExcluded", amount: 10, unit: "mg",
+            timestamp: now, isExcludedFromInventory: true,
+        )
+
+        // Entries arrive newest first, matching DoseLogEntries.
+        let latest = InventoryGlance.latestDoses(of: [onlyExcluded, newerExcluded, older])
+        #expect(latest[InventoryMath.matchKey(for: drug)] == older.timestamp)
+        #expect(latest[InventoryMath.matchKey(for: "ZZOnlyExcluded")] == nil)
+    }
 }

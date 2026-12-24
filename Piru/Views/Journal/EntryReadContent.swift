@@ -198,6 +198,16 @@ struct EntryReadHero: View {
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(substanceColor)
                     }
+                    if entry.isExcludedFromInventory, !entry.isUnknownDose {
+                        HStack(spacing: Spacing.xs) {
+                            Image(systemName: "shippingbox")
+                                .imageScale(.small)
+                                .accessibilityHidden(true)
+                            Text("Not from stock")
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryLabel)
+                    }
                 }
 
                 VStack(alignment: .leading, spacing: Spacing.sm) {

@@ -80,6 +80,7 @@ struct EntryEditContent: View {
             .onChange(of: draft.isUnknownDose) {
                 if draft.isUnknownDose {
                     draft.isApproximate = false
+                    draft.isExcludedFromInventory = false
                     amountFocused = false
                 }
             }
@@ -87,6 +88,7 @@ struct EntryEditContent: View {
                 isExcluded: $draft.isExcludedFromInventory,
                 isUnknownDose: draft.isUnknownDose,
                 substance: entry.substance,
+                substanceUID: entry.substanceUID,
                 saltForm: draft.saltForm,
                 isomer: draft.isomer,
                 productName: entry.productName,
@@ -351,6 +353,7 @@ private struct EntryInventoryOptOutToggle: View {
     @Binding var isExcluded: Bool
     let isUnknownDose: Bool
     let substance: String
+    let substanceUID: String?
     let saltForm: String?
     let isomer: String?
     let productName: String?
@@ -362,6 +365,7 @@ private struct EntryInventoryOptOutToggle: View {
         isExcluded
             || InventoryService.matchingTrackedItem(
                 substance: substance,
+                substanceUID: substanceUID,
                 saltForm: saltForm,
                 isomer: isomer,
                 productName: productName,

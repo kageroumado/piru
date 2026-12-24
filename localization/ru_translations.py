@@ -5234,6 +5234,8 @@ RU = {
     "Approved medicines and supplements, local brand names first. Hides recreational and research compounds from browse and search.": "Одобренные лекарства и добавки, сначала местные торговые названия. Скрывает рекреационные и исследовательские соединения в категориях и поиске.",
     "Every substance by effect family, using generic names. Includes medicines, supplements, and everything else.": "Все вещества по группам эффектов под общими названиями. Включает лекарства, добавки и всё остальное.",
     "Import Existing Journal": "Импортировать существующий журнал",
+    "Not from stock": "Не из запасов",
+    "Keeps this dose out of your tracked inventory.": "Не списывает эту дозу из отслеживаемых запасов.",
 }
 
 
@@ -5540,6 +5542,4 @@ RU_PLURALS: dict[str, tuple[str, str, str]] = {
     "Last %lldh": "За последние %lldч",
     "Last %lldh %lldm": "За последние %lldч %lldм",
     "over %@": "за %@",
-    "Not from stock": "Не из запасов",
-    "Keeps this dose out of your tracked inventory.": "Не списывает эту дозу из отслеживаемых запасов.",
 }

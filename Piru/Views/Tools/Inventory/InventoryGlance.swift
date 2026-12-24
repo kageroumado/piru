@@ -37,7 +37,7 @@ final class InventoryGlance {
         // A dose logged without a PSID resolves through the library; names
         // repeat, so each is resolved once.
         var keyByName: [String: String] = [:]
-        for entry in entries {
+        for entry in entries where !entry.isExcludedFromInventory {
             let key: String
             if let uid = entry.substanceUID {
                 key = uid

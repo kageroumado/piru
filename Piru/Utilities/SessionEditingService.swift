@@ -83,6 +83,7 @@ final class SessionEditingService {
             timestamp: timestamp,
             allColors: colors,
         )
+        try? context.save()
         DoseLogService.shared.changed()
         DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [name], in: context)
     }
@@ -166,7 +167,7 @@ final class SessionEditingService {
         entry.timestamp = draft.timestamp
         entry.endTime = draft.resolvedEndTime
         entry.isUnknownDose = draft.isUnknownDose
-        entry.isExcludedFromInventory = draft.isExcludedFromInventory
+        entry.isExcludedFromInventory = draft.isExcludedFromInventory && !draft.isUnknownDose
         if !draft.isUnknownDose { entry.relativeAmount = nil }
         entry.isApproximate = draft.isApproximate && !draft.isUnknownDose
         entry.amountDeviation = draft.parsedDeviation
@@ -219,6 +220,10 @@ final class SessionEditingService {
         // Pending reminders are keyed to the old timestamp: a moved dose drops
         // them and reschedules from its new time.
         DoseNotificationManager.doseRescheduled(entry: entry, previousTimestamp: previousTimestamp, mealChanged: mealChanged)
+
+        // Flush edits before signaling so @DatabaseActor readers (such as
+        // SharedInventory.scan) observe the committed state immediately.
+        try? context.save()
 
         // The tick every derived surface keys its rebuild on; the timeline
         // strip lays a moved dose out at its new time only after this.

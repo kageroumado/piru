@@ -376,7 +376,7 @@ final class DoseEntry {
         self.isApproximate = (isApproximate || deviation != nil) && !isUnknownDose
         self.amountDeviation = deviation
         self.isUnknownDose = isUnknownDose
-        self.isExcludedFromInventory = isExcludedFromInventory
+        self.isExcludedFromInventory = isExcludedFromInventory && !isUnknownDose
         self.relativeAmountRaw = isUnknownDose ? relativeAmount?.rawValue : nil
         self.volumeML = volumeML
         self.abv = abv

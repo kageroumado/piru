@@ -248,4 +248,77 @@ struct SharedInventoryTests {
         await shared.refresh(notify: false)
         #expect(stock.currentQuantity == 300)
     }
+
+    @Test
+    func `SessionEditingService commit flushes opt-out changes so SharedInventory sees them without a manual save`() async throws {
+        let (directory, _) = try makeScratchProfileDirectory()
+        let alice = try directory.addProfile(name: "Alice")
+        let mine = directory.activeContainer.mainContext
+        let stock = Self.item("Caffeine", amount: 500, sharedWith: [alice.id])
+        mine.insert(stock)
+        try mine.save()
+
+        let theirs = try Self.context(directory, alice.id)
+        let entry = Self.dose("Caffeine", 100, at: Self.at(1))
+        theirs.insert(entry)
+        try theirs.save()
+
+        let shared = SharedInventory(directory: directory)
+        await shared.refresh(notify: false)
+        #expect(stock.currentQuantity == 400)
+
+        // Toggle opt-out through SessionEditingService without calling theirs.save() manually:
+        // Alice has no own Caffeine item, so only SessionEditingService's save flushes SQLite
+        // before SharedInventory.scan reads from @DatabaseActor.
+        let draft = EntryDraft()
+        draft.begin(from: entry, hasByVolumeCapability: false)
+        draft.isExcludedFromInventory = true
+        #expect(SessionEditingService.shared.commit(draft, to: entry, substance: nil, in: theirs))
+
+        await shared.refresh(notify: false)
+        #expect(stock.currentQuantity == 500)
+    }
+
+    @Test
+    func `Context matchingTrackedItem and hasAnyMatchingTrackedItem honor For recipient and inbound shared stock`() async throws {
+        let (directory, _) = try makeScratchProfileDirectory()
+        let alice = try directory.addProfile(name: "Alice")
+        let mine = directory.activeContainer.mainContext
+        let sharedStock = Self.item("Caffeine", amount: 500, sharedWith: [alice.id])
+        let ownerOnly = Self.item("L-Theanine", amount: 1_000)
+        mine.insert(sharedStock)
+        mine.insert(ownerOnly)
+        try mine.save()
+
+        let shared = SharedInventory(directory: directory)
+        await shared.refresh(notify: false)
+
+        // Active profile sees both own items; For Alice sees only shared Caffeine, not owner-only L-Theanine.
+        let at = Self.at(1)
+        #expect(InventoryService.matchingTrackedItem(
+            substance: "L-Theanine", saltForm: nil, isomer: nil, productName: nil,
+            at: at, in: mine, recipientID: nil, directory: directory, sharedInventory: shared,
+        ) === ownerOnly)
+        #expect(InventoryService.matchingTrackedItem(
+            substance: "L-Theanine", saltForm: nil, isomer: nil, productName: nil,
+            at: at, in: mine, recipientID: alice.id, directory: directory, sharedInventory: shared,
+        ) == nil)
+        #expect(InventoryService.matchingTrackedItem(
+            substance: "Caffeine", saltForm: nil, isomer: nil, productName: nil,
+            at: at, in: mine, recipientID: alice.id, directory: directory, sharedInventory: shared,
+        ) === sharedStock)
+
+        // Batch check for combination products resolves in one fetch and matches if any component is tracked.
+        let combo = [
+            StagedDose(substanceName: "UntrackedStuff", amount: 10, unit: "mg", route: .oral),
+            StagedDose(substanceName: "Caffeine", amount: 50, unit: "mg", route: .oral),
+        ]
+        #expect(InventoryService.hasAnyMatchingTrackedItem(
+            for: combo, at: at, in: mine, recipientID: alice.id, directory: directory, sharedInventory: shared,
+        ))
+        #expect(!InventoryService.hasAnyMatchingTrackedItem(
+            for: [StagedDose(substanceName: "L-Theanine", amount: 200, unit: "mg", route: .oral)],
+            at: at, in: mine, recipientID: alice.id, directory: directory, sharedInventory: shared,
+        ))
+    }
 }
