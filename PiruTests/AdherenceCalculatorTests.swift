@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 
 /// Noon today: inside the current journal day for any Day Starts At hour before noon, so the
@@ -774,5 +775,110 @@ struct AdherenceModelTests {
         // Stepping forward in week mode never passes today.
         model.stepPeriod(by: 10, now: now)
         #expect(model.weekAnchor == today)
+
+        // Expanding while paged to an earlier week keeps that paged month instead
+        // of snapping back to selectedDay's month.
+        model.selectDay(today, now: now)
+        model.stepPeriod(by: -3, now: now) // late November
+        #expect(calendar.component(.month, from: model.displayedMonth) == 11)
+        model.toggleMonthExpanded()
+        #expect(model.monthExpanded)
+        #expect(calendar.component(.month, from: model.displayedMonth) == 11)
+    }
+
+    @Test
+    func `daySnapshot hides unstarted meds on scheduled days and matches AdherenceCalculator on off-cycle days`() {
+        let dec1 = calendar.startOfDay(for: date(2026, 12, 1))
+        let dec8 = calendar.startOfDay(for: date(2026, 12, 8))
+        let dec15 = calendar.startOfDay(for: date(2026, 12, 15))
+        let activeMed = DailyDoseItem(
+            substance: "Lamotrigine", amount: 100, unit: "mg", route: .oral,
+            sortOrder: 0, startDate: dec1, reminderTimesMinutes: [8 * 60],
+        )
+        let futureMed = DailyDoseItem(
+            substance: "Magnesium", amount: 300, unit: "mg", route: .oral,
+            sortOrder: 1, startDate: dec15, isQuiet: true,
+        )
+
+        let mixed = AdherenceModel.daySnapshot(
+            for: dec8, dayEntries: [], dailyItems: [activeMed, futureMed], occurrences: [], calendar: calendar,
+        )
+        #expect(!mixed.isPreStartOnly)
+        #expect(mixed.slots.map(\.med.substance) == ["Lamotrigine"])
+        #expect(mixed.totalCount == 1)
+
+        // Off-cycle weekly med after startDate with an extra dose stays excluded from adherence totals.
+        let weekly = DailyDoseItem(
+            substance: "Injection", amount: 10, unit: "mg", route: .intramuscular,
+            frequency: .weekly, startDate: dec1,
+        )
+        let offDay = calendar.startOfDay(for: date(2026, 12, 3))
+        let extraDose = DoseEntry(
+            substance: "Injection", amount: 10, unit: "mg", route: .intramuscular,
+            timestamp: date(2026, 12, 3, hour: 12, minute: 0),
+        )
+        let offSnap = AdherenceModel.daySnapshot(
+            for: offDay, dayEntries: [extraDose], dailyItems: [weekly], occurrences: [], calendar: calendar,
+        )
+        let calcDay = AdherenceCalculator.adherence(for: offDay, entries: [extraDose], dailyItems: [weekly], calendar: calendar)
+        #expect(offSnap.totalCount == calcDay.totalCount)
+        #expect(offSnap.takenCount == calcDay.takenCount)
+    }
+
+    @Test
+    func `AdherenceDaySlot isDueNow and isLate respect today, anytime, and the 4 AM day boundary`() {
+        let med = DailyDoseItem(substance: "Caffeine", amount: 90, unit: "mg", route: .oral, reminderTimesMinutes: [8 * 60])
+        let slot = AdherenceDaySlot(
+            med: DailyMedSnapshot(med), itemID: med.persistentModelID,
+            slotMinutes: 8 * 60, slotIndex: 0, slotCount: 1,
+            state: .pending, satisfyingEntryID: nil, loggedTimestamp: nil, isScheduledOnDay: true,
+        )
+        // Before 8:00 AM -> not due, not late.
+        #expect(!slot.isDueNow(isToday: true, nowMinutes: 7 * 60 + 30, boundaryHour: 4))
+        #expect(!slot.isLate(isToday: true, nowMinutes: 7 * 60 + 30, boundaryHour: 4))
+        // At 8:30 AM -> due, not yet >60m late.
+        #expect(slot.isDueNow(isToday: true, nowMinutes: 8 * 60 + 30, boundaryHour: 4))
+        #expect(!slot.isLate(isToday: true, nowMinutes: 8 * 60 + 30, boundaryHour: 4))
+        // At 9:05 AM -> due and late; on a past day -> neither prompts.
+        #expect(slot.isLate(isToday: true, nowMinutes: 9 * 60 + 5, boundaryHour: 4))
+        #expect(!slot.isLate(isToday: false, nowMinutes: 9 * 60 + 5, boundaryHour: 4))
+        #expect(!slot.isDueNow(isToday: false, nowMinutes: 9 * 60 + 5, boundaryHour: 4))
+
+        // Post-midnight 01:00 slot with 4 AM boundary sits at minute 1500.
+        let lateNight = AdherenceDaySlot(
+            med: DailyMedSnapshot(med), itemID: med.persistentModelID,
+            slotMinutes: 1 * 60, slotIndex: 0, slotCount: 1,
+            state: .pending, satisfyingEntryID: nil, loggedTimestamp: nil, isScheduledOnDay: true,
+        )
+        #expect(!lateNight.isDueNow(isToday: true, nowMinutes: 23 * 60, boundaryHour: 4))
+        #expect(lateNight.isDueNow(isToday: true, nowMinutes: 25 * 60 + 10, boundaryHour: 4))
+    }
+
+    @Test
+    func `mayLog skips interaction blocking on past days and AppNavigator openAdherence deduplicates routes`() throws {
+        let now = date(2026, 12, 18, hour: 12, minute: 0)
+        let today = calendar.journalDay(for: now)
+        let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: today))
+        let model = AdherenceModel(now: now)
+        let med = DailyDoseItem(substance: "Tramadol", amount: 50, unit: "mg", route: .oral)
+        let slot = AdherenceDaySlot(
+            med: DailyMedSnapshot(med), itemID: med.persistentModelID,
+            slotMinutes: 8 * 60, slotIndex: 0, slotCount: 1,
+            state: .pending, satisfyingEntryID: nil, loggedTimestamp: nil, isScheduledOnDay: true,
+        )
+        let recentMAOI = DoseEntry(substance: "Phenelzine", amount: 15, unit: "mg", route: .oral, timestamp: now.addingTimeInterval(-600))
+        #expect(model.mayLog(slots: [slot], on: yesterday, at: nil, against: [recentMAOI], now: now))
+
+        let nav = AppNavigator(selectedTab: .journal, paths: [.insights: [.insight(.usage)]])
+        nav.openAdherence(on: yesterday)
+        #expect(nav.pendingAdherenceDay == yesterday)
+        #expect(nav.selectedTab == .insights)
+        #expect(nav.path(for: .insights) == [.insight(.adherence)])
+
+        // Calling again does not push a duplicate Adherence view; it bumps recordReopenings.
+        let beforeReopen = nav.recordReopenings[.insights, default: 0]
+        nav.openAdherence(on: yesterday)
+        #expect(nav.path(for: .insights) == [.insight(.adherence)])
+        #expect(nav.recordReopenings[.insights, default: 0] == beforeReopen + 1)
     }
 }

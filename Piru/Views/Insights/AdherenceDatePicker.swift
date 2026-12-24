@@ -12,7 +12,7 @@ struct AdherenceDatePickerCard: View {
     @State private var showMonthPicker = false
     @AppStorage(AdherenceCalculator.splitsDayKey) private var splitsDay = true
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 7)
+    private static let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 7)
 
     private var calendar: Calendar { model.calendar }
 
@@ -22,10 +22,6 @@ struct AdherenceDatePickerCard: View {
 
     private var weekDays: [Date] {
         AdherenceModel.weekDays(containing: model.weekAnchor, calendar: calendar)
-    }
-
-    private var headerMonthDate: Date {
-        model.monthExpanded ? model.displayedMonth : (weekDays.last ?? model.weekAnchor)
     }
 
     private var showingTodayContext: Bool {
@@ -47,7 +43,7 @@ struct AdherenceDatePickerCard: View {
     var body: some View {
         VStack(spacing: Spacing.lg) {
             AdherencePickerHeader(
-                monthDate: headerMonthDate,
+                monthDate: model.displayedMonth,
                 monthExpanded: model.monthExpanded,
                 showsTodayButton: !showingTodayContext,
                 canStepNext: canStepNext,
@@ -57,11 +53,11 @@ struct AdherenceDatePickerCard: View {
                 onStepPeriod: { delta in withAnimation(.snappy) { model.stepPeriod(by: delta) } },
             )
 
-            AdherenceWeekdayHeader(columns: columns, calendar: calendar)
+            AdherenceWeekdayHeader(columns: Self.columns, calendar: calendar)
 
             if model.monthExpanded {
                 AdherenceMonthGrid(
-                    columns: columns,
+                    columns: Self.columns,
                     displayedMonth: model.displayedMonth,
                     selectedDay: model.selectedDay,
                     today: today,
@@ -73,7 +69,7 @@ struct AdherenceDatePickerCard: View {
                 AdherenceCalendarLegend(splitsDay: splitsDay)
             } else {
                 AdherenceWeekStrip(
-                    columns: columns,
+                    columns: Self.columns,
                     days: weekDays,
                     selectedDay: model.selectedDay,
                     today: today,
@@ -142,6 +138,7 @@ private struct AdherencePickerHeader: View {
                     ? Text("Collapses to week strip")
                     : Text("Expands to full month calendar"),
             )
+            .accessibilityAction(named: Text("Select Month…"), onPickMonth)
 
             Spacer(minLength: Spacing.xs)
 
@@ -189,15 +186,20 @@ private struct AdherenceWeekdayHeader: View {
     let columns: [GridItem]
     let calendar: Calendar
 
+    private static let maximumTypeSize = DynamicTypeSize.accessibility1
+
     var body: some View {
         LazyVGrid(columns: columns, spacing: Spacing.xs) {
             ForEach(Array(calendar.orderedShortWeekdaySymbols(locale: AppLanguageRuntime.locale).enumerated()), id: \.offset) { _, symbol in
                 Text(symbol)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(Theme.secondaryLabel)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
             }
         }
+        .dynamicTypeSize(...Self.maximumTypeSize)
         .accessibilityHidden(true)
     }
 }
@@ -304,8 +306,8 @@ private struct AdherenceMonthGrid: View {
 
 /// One day tile shared by the week strip and expanded month grid: day number
 /// above a compact adherence glyph (filled disc, AM/PM split disc, hollow ring,
-/// or subtle pre-start dot). Uses ``skinProminentFill(in:)`` when selected so
-/// every skin keeps legible foreground/background contrast.
+/// or horizontal pre-start dash). Uses ``skinProminentFill(in:)`` when selected
+/// so every skin keeps legible foreground/background contrast.
 struct AdherenceCalendarCell: View {
     let date: Date
     let day: Int
@@ -322,18 +324,35 @@ struct AdherenceCalendarCell: View {
     /// card width; the selected-day checklist right below scales without cap.
     private static let maximumTypeSize = DynamicTypeSize.accessibility1
 
+    private var selectedInk: Color {
+        let skin = SkinStore.shared.current
+        return skin.gilding?.ink ?? skin.onAccent
+    }
+
+    private var accessibilityDateLabel: Text {
+        let formatted = date.formatted(.dateTime.weekday(.wide).month(.wide).day())
+        return isToday ? Text("Today · \(formatted)") : Text(formatted)
+    }
+
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous)
         Group {
             if isFuture {
                 cellContent
                     .foregroundStyle(Theme.tertiaryLabel)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(accessibilityDateLabel)
+                    .accessibilityValue(Text("Upcoming"))
             } else if isSelected {
                 Button(action: onSelect) {
                     cellContent
                         .skinProminentFill(in: shape)
+                        .accessibilityElement(children: .ignore)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(accessibilityDateLabel)
+                .accessibilityValue(Text(statusDescription))
+                .accessibilityAddTraits(.isSelected)
             } else {
                 Button(action: onSelect) {
                     cellContent
@@ -347,15 +366,14 @@ struct AdherenceCalendarCell: View {
                                 shape.stroke(Theme.accent, lineWidth: 1.5)
                             }
                         }
+                        .accessibilityElement(children: .ignore)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(accessibilityDateLabel)
+                .accessibilityValue(Text(statusDescription))
             }
         }
         .dynamicTypeSize(...Self.maximumTypeSize)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(date.formatted(.dateTime.weekday(.wide).month(.wide).day())))
-        .accessibilityValue(isFuture ? Text("Upcoming") : Text(statusDescription))
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
     private var cellContent: some View {
@@ -376,9 +394,15 @@ struct AdherenceCalendarCell: View {
         if isFuture {
             Color.clear
         } else if status == .noData {
-            Circle()
-                .fill(isSelected ? SkinStore.shared.current.onAccent.opacity(0.6) : Color.platformTertiaryLabel.opacity(0.55))
-                .frame(width: 4, height: 4)
+            // Horizontal dash distinguishes pre-start days from circular taken
+            // dots in Dark mode and on the selected accent tile.
+            Capsule()
+                .fill(isSelected ? selectedInk.opacity(0.7) : Theme.secondaryLabel.opacity(0.55))
+                .frame(width: 7, height: 1.75)
+        } else if isToday, status == .missed {
+            // Today is still in progress: never brand an open day with the
+            // closed-day "Missed" ring before the day ends.
+            Color.clear
         } else if let halves, !isSelected, status == .partial {
             ZStack {
                 HalfDisc(side: .leading).fill(Self.halfFill(for: halves.morning))
@@ -388,17 +412,17 @@ struct AdherenceCalendarCell: View {
             switch status {
             case .complete:
                 Circle()
-                    .fill(isSelected ? SkinStore.shared.current.onAccent : Color.successAccent)
+                    .fill(isSelected ? selectedInk : Color.successAccent)
                     .frame(width: 8, height: 8)
             case .partial:
                 Image(systemName: "circle.lefthalf.filled")
                     .font(.system(size: 9))
-                    .foregroundStyle(isSelected ? SkinStore.shared.current.onAccent : Color.successAccent)
+                    .foregroundStyle(isSelected ? selectedInk : Color.successAccent)
                     .accessibilityHidden(true)
             case .missed:
                 Circle()
                     .stroke(
-                        isSelected ? SkinStore.shared.current.onAccent.opacity(0.85) : Theme.secondaryLabel.opacity(0.6),
+                        isSelected ? selectedInk.opacity(0.85) : Theme.secondaryLabel.opacity(0.6),
                         lineWidth: 1.5,
                     )
                     .frame(width: 8, height: 8)
@@ -411,6 +435,9 @@ struct AdherenceCalendarCell: View {
     private var statusDescription: LocalizedStringResource {
         if let description = halves?.mismatchDescription {
             return description
+        }
+        if isToday, status == .missed {
+            return "Not logged yet"
         }
         switch status {
         case .complete: return "All taken"
@@ -464,19 +491,23 @@ private struct AdherenceCalendarLegend: View {
     let splitsDay: Bool
 
     var body: some View {
-        HStack(spacing: Spacing.lg) {
+        FlowLayout(spacing: Spacing.lg) {
             legendItem(label: "All taken") {
                 Circle()
                     .fill(Color.successAccent)
                     .frame(width: 8, height: 8)
             }
-            if splitsDay {
-                legendItem(label: "AM/PM") {
+            legendItem(label: "Partial") {
+                if splitsDay {
                     ZStack {
                         HalfDisc(side: .leading).fill(Color.successAccent)
                         HalfDisc(side: .trailing).fill(Color.platformTertiaryLabel.opacity(0.45))
                     }
                     .frame(width: 9, height: 9)
+                } else {
+                    Image(systemName: "circle.lefthalf.filled")
+                        .font(.system(size: 9))
+                        .foregroundStyle(Color.successAccent)
                 }
             }
             legendItem(label: "Missed") {
@@ -485,12 +516,12 @@ private struct AdherenceCalendarLegend: View {
                     .frame(width: 8, height: 8)
             }
             legendItem(label: "Pre-start") {
-                Circle()
-                    .fill(Color.platformTertiaryLabel.opacity(0.55))
-                    .frame(width: 4, height: 4)
+                Capsule()
+                    .fill(Theme.secondaryLabel.opacity(0.55))
+                    .frame(width: 7, height: 1.75)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, Spacing.sm)
         .overlay(alignment: .top) { Divider() }
         .accessibilityHidden(true)
@@ -516,13 +547,19 @@ struct AdherenceMonthPicker: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var pickerYear: Int
-    private let monthColumns = Array(repeating: GridItem(.flexible(), spacing: Spacing.md), count: 3)
+    private static let monthColumns = Array(repeating: GridItem(.flexible(), spacing: Spacing.md), count: 3)
 
     init(displayedMonth: Binding<Date>, calendar: Calendar, onPicked: @escaping (Date) -> Void = { _ in }) {
         _displayedMonth = displayedMonth
         self.calendar = calendar
         self.onPicked = onPicked
         _pickerYear = State(initialValue: calendar.component(.year, from: displayedMonth.wrappedValue))
+    }
+
+    private var localizedMonthSymbols: [String] {
+        var localized = calendar
+        localized.locale = AppLanguageRuntime.locale
+        return localized.monthSymbols
     }
 
     private var currentYear: Int {
@@ -550,6 +587,7 @@ struct AdherenceMonthPicker: View {
                     } label: {
                         Image(systemName: "chevron.left")
                             .font(.body.weight(.semibold))
+                            .minimumHitTarget()
                     }
                     .accessibilityLabel(Text("Previous Year"))
                     Spacer()
@@ -561,20 +599,21 @@ struct AdherenceMonthPicker: View {
                     } label: {
                         Image(systemName: "chevron.right")
                             .font(.body.weight(.semibold))
+                            .minimumHitTarget()
                     }
                     .accessibilityLabel(Text("Next Year"))
                     .disabled(pickerYear >= currentYear)
                 }
                 .padding(.horizontal)
 
-                LazyVGrid(columns: monthColumns, spacing: Spacing.lg) {
+                LazyVGrid(columns: Self.monthColumns, spacing: Spacing.lg) {
                     ForEach(1 ... 12, id: \.self) { month in
                         let isFuture = pickerYear > currentYear || (pickerYear == currentYear && month > currentMonth)
                         let isSelected = pickerYear == selectedYear && month == selectedMonth
                         Button {
                             select(month: month)
                         } label: {
-                            Text(calendar.monthSymbols[month - 1])
+                            Text(localizedMonthSymbols[month - 1])
                                 .font(.subheadline.weight(isSelected ? .bold : .regular))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, Spacing.xl)

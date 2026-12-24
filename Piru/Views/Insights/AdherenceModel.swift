@@ -126,13 +126,11 @@ final class AdherenceModel {
         displayedMonth = Self.startOfMonth(for: normalized, calendar: calendar)
     }
 
-    /// Expands the week strip into the full month calendar or collapses back
-    /// onto ``selectedDay``'s week.
+    /// Expands the week strip into the full month calendar (keeping whichever
+    /// month the strip was paged to) or collapses back onto ``selectedDay``'s week.
     func toggleMonthExpanded() {
         monthExpanded.toggle()
-        if monthExpanded {
-            displayedMonth = Self.startOfMonth(for: selectedDay, calendar: calendar)
-        } else {
+        if !monthExpanded {
             weekAnchor = selectedDay
             displayedMonth = Self.startOfMonth(for: selectedDay, calendar: calendar)
         }
@@ -365,28 +363,54 @@ final class AdherenceModel {
             skippedKeys.insert(RoutineOccurrenceService.slotKey(for: occurrence))
         }
 
-        var slots: [AdherenceDaySlot] = []
-        var scheduledOrBackfilledTaken = 0
-        var scheduledOrBackfilledTotal = 0
-        var hasScheduledMed = false
+        struct EvaluatedMed {
+            let item: DailyDoseItem
+            let doses: [DoseEntry]
+            let scheduled: Bool
+            let loggedBeforeStart: Bool
+            let beforeStart: Bool
+        }
 
-        for item in dailyItems where !item.isAsNeeded {
+        let evaluated: [EvaluatedMed] = dailyItems.compactMap { item in
+            guard !item.isAsNeeded else { return nil }
             let matcher = AdherenceCalculator.MedMatcher(item, products: products)
             let itemDoses = dayEntries
                 .filter { matcher.matches($0) }
                 .sorted { $0.timestamp < $1.timestamp }
-
             let opensDay = scheduleOpens[ObjectIdentifier(item)]
             let startDay = calendar.startOfDay(for: item.startDate)
             let beforeStart = normalizedDay < startDay || (opensDay.map { normalizedDay < $0 } ?? false)
             let scheduled = AdherenceCalculator.isDue(item, on: normalizedDay, calendar: calendar)
                 && (opensDay.map { normalizedDay >= $0 } ?? true)
+            let loggedBeforeStart = !itemDoses.isEmpty && normalizedDay < startDay
+            return EvaluatedMed(
+                item: item,
+                doses: itemDoses,
+                scheduled: scheduled,
+                loggedBeforeStart: loggedBeforeStart,
+                beforeStart: beforeStart,
+            )
+        }
 
-            // Include scheduled items, any item already logged on this day, and
-            // pre-start items (so earlier days can be backfilled). Off-cycle
-            // days after startDate stay hidden unless a dose was logged.
-            guard scheduled || !itemDoses.isEmpty || beforeStart else { continue }
-            if scheduled { hasScheduledMed = true }
+        // Only offer unstarted pre-start backfill rows on genuine pre-start days
+        // where no med was scheduled yet, so scheduled days stay clean and never
+        // show unstarted meds beside a "taken" total or inside Take All.
+        let hasScheduledMed = evaluated.contains(where: \.scheduled)
+        let activeMeds = evaluated.filter { med in
+            if hasScheduledMed {
+                return med.scheduled || med.loggedBeforeStart
+            }
+            return med.beforeStart || !med.doses.isEmpty
+        }
+
+        var slots: [AdherenceDaySlot] = []
+        var scheduledOrBackfilledTaken = 0
+        var scheduledOrBackfilledTotal = 0
+
+        for med in activeMeds {
+            let item = med.item
+            let itemDoses = med.doses
+            let scheduled = med.scheduled
 
             let times = item.reminderTimesMinutes.sorted()
             let slotTimes: [Int?] = times.isEmpty ? [nil] : times.map { Optional($0) }
@@ -454,7 +478,7 @@ final class AdherenceModel {
                 ))
             }
 
-            if scheduled || !itemDoses.isEmpty {
+            if scheduled || med.loggedBeforeStart {
                 scheduledOrBackfilledTotal += slotTimes.count
                 scheduledOrBackfilledTaken += min(itemDoses.count, slotTimes.count)
             }

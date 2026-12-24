@@ -131,10 +131,33 @@ final class AppNavigator {
     }
 
     /// Opens the Adherence screen pre-selected to `day` (e.g. yesterday from
-    /// the My Meds missed-yesterday info line).
+    /// the My Meds missed-yesterday info line). Replaces rather than stacking
+    /// duplicate Adherence routes so Split View and `pendingAdherenceDay` stay
+    /// single-instance.
     func openAdherence(on day: Date) {
+        let route = PushRoute.insight(.adherence)
+        guard opens(route) else { return }
         pendingAdherenceDay = day
-        open(.insight(.adherence), home: .insights)
+        switch TabRouting.target(for: route, home: .insights, visible: layout.layout.visible) {
+        case let .pinned(tab):
+            selectedTab = tab
+            setPath([], in: tab)
+        case let .home(tab):
+            selectedTab = tab
+            if path(for: tab) == [route] {
+                recordReopenings[tab, default: 0] += 1
+            } else {
+                setPath([route], in: tab)
+            }
+        case .current:
+            let tab = selectedTab
+            if path(for: tab).last == route {
+                recordReopenings[tab, default: 0] += 1
+            } else {
+                let trimmed = path(for: tab).filter { $0 != route }
+                setPath(trimmed + [route], in: tab)
+            }
+        }
     }
 
     // MARK: - Push

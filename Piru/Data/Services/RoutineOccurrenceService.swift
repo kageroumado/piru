@@ -103,10 +103,17 @@ enum RoutineOccurrenceService {
         }
     }
 
-    /// Read today's inputs from `context` and plan the reconcile.
+    /// Read today's (and yesterday's existing) inputs from `context` and plan
+    /// the reconcile. Yesterday's existing occurrences re-match against
+    /// yesterday's entries so backfilling or removing a past dose clears or
+    /// restores the Journal's missed-yesterday notice automatically.
     private nonisolated static func plan(
         from context: ModelContext, today: Date, products: [String: MedSchedule.ProductMed],
     ) -> Plan {
+        let calendar = Calendar.current
+        let boundaryHour = Calendar.sessionDayBoundaryHour
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today.addingTimeInterval(-86_400)
+
         let pendingRaw = RoutineOccurrence.State.pending.rawValue
         let expiredPredicate = #Predicate<RoutineOccurrence> { $0.dueDay < today && $0.stateRaw == pendingRaw }
         let expired = ((try? context.fetch(FetchDescriptor(predicate: expiredPredicate))) ?? []).map(\.persistentModelID)
@@ -124,27 +131,114 @@ enum RoutineOccurrenceService {
                 slotMinutes: $0.slotMinutes, state: $0.state, satisfyingEntryID: $0.satisfyingEntryID,
             )
         }
-        // A window wide enough for a dose logged in any zone, narrowed to the
-        // doses whose own journal day is today.
-        let calendar = Calendar.current
-        let boundaryHour = Calendar.sessionDayBoundaryHour
-        let window = calendar.doseFetchWindow(forJournalDay: today, boundaryHour: boundaryHour)
-        let windowStart = window.start, windowEnd = window.end
+        let yesterdayPredicate = #Predicate<RoutineOccurrence> { $0.dueDay == yesterday }
+        let yesterdayOccurrences = ((try? context.fetch(FetchDescriptor(predicate: yesterdayPredicate))) ?? []).map {
+            OccurrenceSnapshot(
+                id: $0.persistentModelID, substance: $0.substance, substanceUID: $0.substanceUID, route: $0.route,
+                slotMinutes: $0.slotMinutes, state: $0.state, satisfyingEntryID: $0.satisfyingEntryID,
+            )
+        }
+        // A window wide enough for a dose logged in any zone covering yesterday
+        // and today, narrowed per day by each entry's own journal day.
+        let windowStart = calendar.doseFetchWindow(forJournalDay: yesterday, boundaryHour: boundaryHour).start
+        let windowEnd = calendar.doseFetchWindow(forJournalDay: today, boundaryHour: boundaryHour).end
         let entryPredicate = #Predicate<DoseEntry> { $0.timestamp >= windowStart && $0.timestamp < windowEnd }
-        let entries = ((try? context.fetch(FetchDescriptor(predicate: entryPredicate))) ?? [])
-            .filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) == today }
-            .map {
-                EntrySnapshot(
-                    id: $0.id, substance: $0.substance, substanceUID: $0.substanceUID, route: $0.route,
-                    timestamp: $0.timestamp, combinationName: $0.combinationName,
-                    timeZoneIdentifier: $0.timeZoneIdentifier, medSlotMinutes: $0.medSlotMinutes,
-                )
+        let fetched = (try? context.fetch(FetchDescriptor(predicate: entryPredicate))) ?? []
+        var entries: [EntrySnapshot] = []
+        var yesterdayEntries: [EntrySnapshot] = []
+        for entry in fetched {
+            let day = entry.journalDay(in: calendar, boundaryHour: boundaryHour)
+            guard day == today || day == yesterday else { continue }
+            let snapshot = EntrySnapshot(
+                id: entry.id, substance: entry.substance, substanceUID: entry.substanceUID, route: entry.route,
+                timestamp: entry.timestamp, combinationName: entry.combinationName,
+                timeZoneIdentifier: entry.timeZoneIdentifier, medSlotMinutes: entry.medSlotMinutes,
+            )
+            if day == today {
+                entries.append(snapshot)
+            } else {
+                yesterdayEntries.append(snapshot)
             }
+        }
 
-        return plan(
+        var result = plan(
             dueItems: items, occurrences: occurrences, expired: expired, entries: entries,
-            products: products,
+            products: products, calendar: calendar, boundaryHour: boundaryHour,
         )
+        reconcilePastOccurrences(
+            yesterdayOccurrences,
+            entries: yesterdayEntries,
+            products: products,
+            calendar: calendar,
+            boundaryHour: boundaryHour,
+            into: &result,
+        )
+        return result
+    }
+
+    /// Re-matches already-materialized occurrences for a closed day (such as
+    /// yesterday) against that day's entries: backfilling a missed slot marks
+    /// it `.logged`, deleting its dose restores `.missed`, and `.skipped`
+    /// stays sticky.
+    nonisolated static func reconcilePastOccurrences(
+        _ occurrences: [OccurrenceSnapshot],
+        entries: [EntrySnapshot],
+        products: [String: MedSchedule.ProductMed] = [:],
+        calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+        into plan: inout Plan,
+    ) {
+        guard !occurrences.isEmpty else { return }
+        let expiredSet = Set(plan.expire)
+        var claimed = Set<Int>()
+        var assignment: [Int: UUID] = [:]
+
+        func open(_ index: Int, for entry: EntrySnapshot) -> Bool {
+            occurrences[index].state != .skipped && !claimed.contains(index)
+                && matches(entry: entry, occurrence: occurrences[index], products: products)
+        }
+
+        let byTime = entries.sorted { $0.timestamp < $1.timestamp }
+        var unplaced: [EntrySnapshot] = []
+        for entry in byTime {
+            guard let slot = entry.medSlotMinutes,
+                  let named = occurrences.indices.first(where: { occurrences[$0].slotMinutes == slot && open($0, for: entry) })
+            else {
+                unplaced.append(entry)
+                continue
+            }
+            claimed.insert(named)
+            assignment[named] = entry.id
+        }
+        for entry in unplaced {
+            let entryMinutes = calendar.journalMinutes(
+                for: entry.timestamp, loggedIn: entry.timeZoneIdentifier, boundaryHour: boundaryHour,
+            )
+            let best = occurrences.indices
+                .filter { open($0, for: entry) }
+                .min {
+                    distance(entryMinutes, toSlotAt: occurrences[$0].slotMinutes, boundaryHour: boundaryHour)
+                        < distance(entryMinutes, toSlotAt: occurrences[$1].slotMinutes, boundaryHour: boundaryHour)
+                }
+            guard let best else { continue }
+            claimed.insert(best)
+            assignment[best] = entry.id
+        }
+
+        for (index, occurrence) in occurrences.enumerated() where occurrence.state != .skipped {
+            let target: (state: RoutineOccurrence.State, satisfyingEntryID: UUID?) = if let entryID = assignment[index] {
+                (.logged, entryID)
+            } else if occurrence.state == .logged, occurrence.satisfyingEntryID == nil {
+                // Historical `.logged` rows with no linked entry survive untouched.
+                (.logged, nil)
+            } else {
+                (.missed, nil)
+            }
+            let effectiveState: RoutineOccurrence.State = expiredSet.contains(occurrence.id) ? .missed : occurrence.state
+            if effectiveState != target.state || occurrence.satisfyingEntryID != target.satisfyingEntryID {
+                plan.updates[occurrence.id] = target
+            }
+        }
     }
 
     /// The pure reconcile: which occurrences to create, drop, expire, and

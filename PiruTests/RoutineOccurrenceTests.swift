@@ -320,4 +320,43 @@ struct RoutineOccurrenceTests {
         let satisfied = RoutineOccurrenceService.satisfiedSlotKeys(in: context, now: suiteNow)
         #expect(satisfied.contains(key(item, slot: 21 * 60)))
     }
+
+    @Test
+    func `Backfilling yesterday clears its missed occurrence while keeping skipped sticky`() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let calendar = Calendar.current
+        let today = calendar.journalDay(for: suiteNow)
+        let yesterday = try #require(calendar.date(byAdding: .day, value: -1, to: today))
+
+        _ = addItem("Memantine", times: [8 * 60, 20 * 60], in: context)
+        let missedMorning = RoutineOccurrence(substance: "Memantine", route: .oral, dueDay: yesterday, slotMinutes: 8 * 60)
+        missedMorning.state = .missed
+        let skippedEvening = RoutineOccurrence(substance: "Memantine", route: .oral, dueDay: yesterday, slotMinutes: 20 * 60)
+        skippedEvening.state = .skipped
+        context.insert(missedMorning)
+        context.insert(skippedEvening)
+        try context.save()
+
+        let backfill = DoseEntry(
+            substance: "Memantine", amount: 10, unit: "mg", route: .oral,
+            timestamp: AdherenceCalculator.slotDate(minutes: 8 * 60, on: yesterday),
+            medSlotMinutes: 8 * 60,
+        )
+        context.insert(backfill)
+        try context.save()
+
+        RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
+        #expect(missedMorning.state == .logged)
+        #expect(missedMorning.satisfyingEntryID == backfill.id)
+        #expect(skippedEvening.state == .skipped)
+
+        // Removing the backfilled dose restores missed without touching skipped.
+        context.delete(backfill)
+        try context.save()
+        RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
+        #expect(missedMorning.state == .missed)
+        #expect(missedMorning.satisfyingEntryID == nil)
+        #expect(skippedEvening.state == .skipped)
+    }
 }

@@ -348162,7 +348162,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "予定"
+            "value" : "今後"
           }
         },
         "ko" : {
@@ -348174,7 +348174,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em breve"
+            "value" : "Futuro"
           }
         },
         "ru" : {
@@ -348263,6 +348263,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "早/晚"
+          }
+        }
+      }
+    },
+    "Partial" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcial"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcial"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partiel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部服用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일부 복용"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcial"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Частично"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısmi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分已服"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分已服"
           }
         }
       }
@@ -348395,6 +348459,134 @@
         }
       }
     },
+    "Not logged yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin registrar"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin registrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore noté"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 기록 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não registrado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не записано"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz kaydedilmedi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未記錄"
+          }
+        }
+      }
+    },
+    "%lld logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld registradas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld registradas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld notées"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件記録済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld건 기록됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld registrados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записано: %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kayıt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已记录 %lld 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已記錄 %lld 次"
+          }
+        }
+      }
+    },
     "Today · %@" : {
       "localizations" : {
         "es" : {
@@ -348523,66 +348715,66 @@
         }
       }
     },
-    "Before schedule start. Tapping a row logs it without marking earlier days missed." : {
+    "Before your schedule started. Tap any row to log a dose for this day." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antes del inicio del esquema. Tocar una fila la registra sin marcar días anteriores como omitidos."
+            "value" : "Antes de que empezara tu esquema. Toca cualquier fila para registrar una dosis de este día."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antes del inicio del esquema. Tocar una fila la registra sin marcar días anteriores como omitidos."
+            "value" : "Antes de que empezara tu esquema. Toca cualquier fila para registrar una dosis de este día."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avant le début du suivi. Toucher une ligne la note sans marquer les jours précédents comme oubliés."
+            "value" : "Avant le début de ton suivi. Touche une ligne pour noter une dose pour ce jour."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スケジュール開始前です。行をタップすると、それ以前の日を未服用にせず記録できます。"
+            "value" : "スケジュール開始前です。行をタップすると、この日の記録を追加できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일정 시작 전입니다. 항목을 탭하면 이전 날짜를 놓침으로 표시하지 않고 기록합니다."
+            "value" : "일정 시작 전입니다. 항목을 탭하면 이날의 복용 기록을 추가할 수 있습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Antes do início da rotina. Tocar em um item registra a dose sem marcar dias anteriores como perdidos."
+            "value" : "Antes do início da sua rotina. Toque em qualquer linha para registrar uma dose neste dia."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "До начала расписания. Нажатие на строку запишет приём, не помечая более ранние дни как пропущенные."
+            "value" : "До начала расписания. Нажми на любую строку, чтобы записать дозу за этот день."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Program başlangıcından önce. Bir satıra dokunmak, daha önceki günleri kaçırılmış işaretlemeden kaydı ekler."
+            "value" : "Programın başlamadan önce. Bu gün için doz kaydetmek üzere herhangi bir satıra dokun."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早于计划开始日期。轻点某行即可补录，不会把更早的日期标为漏服。"
+            "value" : "早于计划开始日期。轻点任一行即可为这一天补录剂量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "早於計畫開始日期。點按任一列即可補錄，不會把更早的日期標為漏服。"
+            "value" : "早於計畫開始日期。點按任一列即可為這一天補錄劑量。"
           }
         }
       }
@@ -348848,13 +349040,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · registrada a las %2$@"
+            "value" : "%1$@ · registrado a las %2$@"
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · registrada a las %2$@"
+            "value" : "%1$@ · registrado a las %2$@"
           }
         },
         "fr" : {
@@ -348912,13 +349104,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrada %1$@ a las %2$@"
+            "value" : "%1$@ registrado a las %2$@"
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrada %1$@ a las %2$@"
+            "value" : "%1$@ registrado a las %2$@"
           }
         },
         "fr" : {
@@ -348971,70 +349163,6 @@
         }
       }
     },
-    "Logged %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrada %@"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrada %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ noté"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@を記録しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 기록함"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ registrado"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Записано: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaydedildi: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已记录 %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已記錄 %@"
-          }
-        }
-      }
-    },
     "Logged %lld doses" : {
       "localizations" : {
         "es" : {
@@ -349064,7 +349192,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "복용량 %lld건 기록함"
+            "value" : "복용 %lld회 기록함"
           }
         },
         "pt-BR" : {

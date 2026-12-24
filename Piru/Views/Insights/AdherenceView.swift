@@ -5,6 +5,7 @@ struct AdherenceView: View {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.modelContext) private var modelContext
     @Environment(\.opensRecordsBesideList) private var opensRecordsBesideList
+    @Environment(\.profileDirectory) private var directory
 
     /// Every dose, newest first, current for the dose log's revision
     /// (``DoseLogEntries``), shared with every other screen that reads it.
@@ -32,14 +33,21 @@ struct AdherenceView: View {
         return hasher.finalize()
     }
 
+    private var allowsEditing: Bool {
+        !directory.showsLinkedProfile
+    }
+
     var body: some View {
         Group {
             if dailyItems.isEmpty {
-                AdherenceEmptyState { navigator.push(.myMeds) }
+                AdherenceEmptyState(showsAddButton: allowsEditing) {
+                    navigator.push(.myMeds)
+                }
             } else {
                 adherenceContent
             }
         }
+        .rebuildsEachJournalDay()
         .toolbar {
             if !dailyItems.isEmpty {
                 ToolbarItem(placement: .platformTopBarTrailing) {
@@ -59,6 +67,7 @@ struct AdherenceView: View {
                     AdherenceDayChecklistCard(
                         snapshot: snapshot,
                         calendar: model.calendar,
+                        allowsEditing: allowsEditing,
                         supplementsExpanded: $model.supplementsExpanded,
                         onLogSlot: { slot, timestamp in
                             attemptLog(slots: [slot], on: snapshot.day, at: timestamp)
@@ -66,10 +75,14 @@ struct AdherenceView: View {
                         onTapTakenSlot: { slot in
                             slotPendingAction = slot
                         },
+                        onRemoveTakenSlot: { slot in
+                            removeLoggedEntry(for: slot)
+                        },
                         onTakeAllSupplements: { slots in
                             attemptLog(slots: slots, on: snapshot.day, at: nil)
                         },
                         onOpenMed: { slot in
+                            guard allowsEditing else { return }
                             navigator.openRecord(
                                 .medDetail(identityKey: slot.med.identityKey, sortOrder: slot.med.sortOrder),
                                 besideList: opensRecordsBesideList,
@@ -84,28 +97,17 @@ struct AdherenceView: View {
                     monthName: model.displayedMonth.formatted(.dateTime.month(.wide)),
                 )
                 AdherenceRemindersLink()
+                    .ownRecordsOnly()
             }
             .padding()
         }
-        .skinBackdrop()
         .safeAreaInset(edge: .bottom) {
-            if let notice = model.undoNotice {
-                AdherenceUndoToast(message: notice.message) {
-                    undo(notice)
-                }
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
+            AdherenceUndoToastHost(model: model, onUndo: undo(_:))
         }
-        .animation(.snappy, value: model.undoNotice?.id)
+        .skinBackdrop()
         .task(id: refreshKey) {
+            await SubstanceStore.shared.ensureAllLoaded()
             model.recompute(entries: allEntries, dailyItems: dailyItems, occurrences: skippedOccurrences)
-        }
-        .task(id: model.undoNotice?.id) {
-            guard let currentID = model.undoNotice?.id else { return }
-            try? await Task.sleep(for: .seconds(4.5))
-            if model.undoNotice?.id == currentID {
-                model.undoNotice = nil
-            }
         }
         .sheet(isPresented: $showInteractionSheet) {
             InteractionWarningSheet(
@@ -140,9 +142,11 @@ struct AdherenceView: View {
                         openEntry(id: entryID)
                     }
                 }
-                Button("Remove Entry", role: .destructive) {
-                    removeLoggedEntry(for: slot)
-                    slotPendingAction = nil
+                if allowsEditing {
+                    Button("Remove Entry", role: .destructive) {
+                        removeLoggedEntry(for: slot)
+                        slotPendingAction = nil
+                    }
                 }
             }
             Button("Cancel", role: .cancel) {
@@ -169,7 +173,7 @@ struct AdherenceView: View {
     }
 
     private func attemptLog(slots: [AdherenceDaySlot], on day: Date, at timestamp: Date?) {
-        guard !slots.isEmpty else { return }
+        guard allowsEditing, !slots.isEmpty else { return }
         let cutoff = Date.now.addingTimeInterval(-72 * 3_600)
         let recent = allEntries.filter { $0.timestamp >= cutoff }
         if model.mayLog(slots: slots, on: day, at: timestamp, against: recent) {
@@ -180,20 +184,20 @@ struct AdherenceView: View {
     }
 
     private func log(slots: [AdherenceDaySlot], on day: Date, at explicitTimestamp: Date?) {
-        guard !slots.isEmpty else { return }
+        guard allowsEditing, !slots.isEmpty else { return }
         var batch: [(entry: DoseEntry, substance: Substance?)] = []
-        var firstTimestamp: Date?
+        var loggedSlots: [(slot: AdherenceDaySlot, timestamp: Date)] = []
 
         for slot in slots {
             guard let item = dailyItems.first(where: { $0.persistentModelID == slot.itemID && !$0.isDeleted }) else { continue }
             let stamp = explicitTimestamp
                 ?? AdherenceModel.defaultTimestamp(for: slot.slotMinutes, on: day, calendar: model.calendar)
-            if firstTimestamp == nil { firstTimestamp = stamp }
             let entry = DoseEntry.medication(item, at: stamp, slotMinutes: slot.slotMinutes)
             let matched = SubstanceLibrary.lookup(item.substance).flatMap {
                 $0.name.lowercased() == item.substance.lowercased() ? $0 : nil
             }
             batch.append((entry, matched))
+            loggedSlots.append((slot, stamp))
         }
         guard !batch.isEmpty else {
             model.clearPending()
@@ -204,12 +208,8 @@ struct AdherenceView: View {
         PlatformHaptics.success()
 
         let createdIDs = batch.map(\.entry.id)
-        let message = if batch.count == 1, let slot = slots.first {
-            if let stamp = firstTimestamp {
-                String(localized: "Logged \(slot.med.displayName) at \(stamp.formatted(date: .omitted, time: .shortened))")
-            } else {
-                String(localized: "Logged \(slot.med.displayName)")
-            }
+        let message = if loggedSlots.count == 1, let single = loggedSlots.first {
+            String(localized: "Logged \(single.slot.med.displayName) at \(single.timestamp.formatted(date: .omitted, time: .shortened))")
         } else {
             String(localized: "Logged \(batch.count) doses")
         }
@@ -227,9 +227,10 @@ struct AdherenceView: View {
     }
 
     private func removeLoggedEntry(for slot: AdherenceDaySlot) {
+        guard allowsEditing else { return }
         if let entryID = slot.satisfyingEntryID,
            let entry = allEntries.first(where: { $0.id == entryID }) {
-            SessionEditingService.shared.delete(entry, in: modelContext)
+            deleteMatchingEntries(startingFrom: entry)
             return
         }
         guard let item = dailyItems.first(where: { $0.persistentModelID == slot.itemID && !$0.isDeleted }) else { return }
@@ -239,6 +240,21 @@ struct AdherenceView: View {
                 && AdherenceCalculator.entryMatches(entry: $0, item: item)
         }
         if let entry = dayMatches.max(by: { $0.timestamp < $1.timestamp }) {
+            deleteMatchingEntries(startingFrom: entry)
+        }
+    }
+
+    /// Removes `entry` (and sibling component rows logged together as one
+    /// combination product at the same instant, if any).
+    private func deleteMatchingEntries(startingFrom entry: DoseEntry) {
+        if let combo = entry.combinationName {
+            let siblings = allEntries.filter {
+                $0.combinationName == combo && abs($0.timestamp.timeIntervalSince(entry.timestamp)) < 1
+            }
+            for sibling in siblings {
+                SessionEditingService.shared.delete(sibling, in: modelContext)
+            }
+        } else {
             SessionEditingService.shared.delete(entry, in: modelContext)
         }
     }
@@ -267,7 +283,13 @@ private struct AdherenceSplitToolbarButton: View {
                 Text("AM/PM")
                     .font(.footnote.weight(.semibold))
             }
-            .foregroundStyle(splitsDay ? Theme.accent : Theme.secondaryLabel)
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, 4)
+            .background(
+                splitsDay ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.clear),
+                in: Capsule(),
+            )
+            .foregroundStyle(splitsDay ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.secondaryLabel))
         }
         .accessibilityLabel(Text("Split Days at Noon"))
         .accessibilityAddTraits(splitsDay ? [.isSelected] : [])
@@ -277,6 +299,7 @@ private struct AdherenceSplitToolbarButton: View {
 // MARK: - Empty State
 
 private struct AdherenceEmptyState: View {
+    let showsAddButton: Bool
     let onAddMeds: () -> Void
 
     var body: some View {
@@ -286,13 +309,15 @@ private struct AdherenceEmptyState: View {
                 systemImage: "pills",
                 description: Text("Adherence tracks how consistently you take your scheduled meds. Add one and this screen starts working."),
             )
-            Button(action: onAddMeds) {
-                Label("Add Your Meds", systemImage: "plus")
-                    .font(.body.weight(.semibold))
-                    .padding(.horizontal, Spacing.xxxl)
+            if showsAddButton {
+                Button(action: onAddMeds) {
+                    Label("Add Your Meds", systemImage: "plus")
+                        .font(.body.weight(.semibold))
+                        .padding(.horizontal, Spacing.xxxl)
+                }
+                .skinButtonStyle(.prominent)
+                .tint(Theme.accent)
             }
-            .skinButtonStyle(.prominent)
-            .tint(Theme.accent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .skinBackdrop()

@@ -10,11 +10,13 @@ struct MedSlotCheck: View {
     /// Pending and past its time.
     let due: Bool
 
+    @ScaledMetric(relativeTo: .body) private var glyphSize: CGFloat = 18
+
     var body: some View {
         image
-            .font(.system(size: 16))
+            .font(.system(size: glyphSize * 0.9))
             .foregroundStyle(color)
-            .frame(width: 18, height: 18)
+            .frame(width: glyphSize, height: glyphSize)
             .accessibilityHidden(true)
     }
 
@@ -30,7 +32,7 @@ struct MedSlotCheck: View {
         switch state {
         case .taken: Color.successAccent
         case .skipped: Theme.secondaryLabel.opacity(Theme.Opacity.muted)
-        case .pending: due ? Theme.accent : Color.platformTertiarySystemFill
+        case .pending: due ? Theme.accent : Theme.secondaryLabel.opacity(0.6)
         }
     }
 }

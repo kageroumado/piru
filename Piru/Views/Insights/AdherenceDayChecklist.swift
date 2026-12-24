@@ -8,12 +8,16 @@ import SwiftUI
 struct AdherenceDayChecklistCard: View {
     let snapshot: AdherenceDaySnapshot
     let calendar: Calendar
+    let allowsEditing: Bool
     @Binding var supplementsExpanded: Bool
     let onLogSlot: (AdherenceDaySlot, Date?) -> Void
     let onTapTakenSlot: (AdherenceDaySlot) -> Void
+    let onRemoveTakenSlot: (AdherenceDaySlot) -> Void
     let onTakeAllSupplements: ([AdherenceDaySlot]) -> Void
     let onOpenMed: (AdherenceDaySlot) -> Void
     let onOpenEntry: (UUID) -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isToday: Bool {
         calendar.isJournalDayToday(snapshot.day)
@@ -35,31 +39,28 @@ struct AdherenceDayChecklistCard: View {
     }
 
     var body: some View {
+        if isToday {
+            // Minute ticks keep `due` and `isLate` current while today stays open.
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                cardBody(nowMinutes: calendar.journalMinutes(for: context.date, loggedIn: nil))
+            }
+        } else {
+            cardBody(nowMinutes: 0)
+        }
+    }
+
+    private func cardBody(nowMinutes: Int) -> some View {
         let slots = snapshot.slots
         let collapseQuiet = slots.count(where: \.med.isQuiet) >= 2
         let loudSlots = collapseQuiet ? slots.filter { !$0.med.isQuiet } : slots
         let quietSlots = collapseQuiet ? slots.filter(\.med.isQuiet) : []
-        let nowMinutes = MyMedsCard.MedSlot.nowMinutes
 
-        VStack(alignment: .leading, spacing: Spacing.lg) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(dayTitle)
-                    .cardTitle()
-                Spacer()
-                if snapshot.totalCount > 0 {
-                    Text("\(snapshot.takenCount)/\(snapshot.totalCount) taken")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(Theme.secondaryLabel)
-                }
-            }
+        return VStack(alignment: .leading, spacing: Spacing.lg) {
+            header
 
             if snapshot.isPreStartOnly {
-                Text("Before schedule start. Tapping a row logs it without marking earlier days missed.")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.secondaryLabel)
-                    .padding(Spacing.lg)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.platformSecondarySystemFill, in: RoundedRectangle(cornerRadius: Theme.CornerRadius.medium))
+                Text("Before your schedule started. Tap any row to log a dose for this day.")
+                    .captionSecondary()
             }
 
             if slots.isEmpty {
@@ -76,6 +77,7 @@ struct AdherenceDayChecklistCard: View {
                         AdherenceSupplementsRow(
                             takenCount: quietSlots.count(where: \.taken),
                             total: quietSlots.count,
+                            allowsEditing: allowsEditing,
                             expanded: $supplementsExpanded,
                             onTakeAll: {
                                 let remaining = quietSlots.filter { $0.state == .pending }
@@ -96,6 +98,31 @@ struct AdherenceDayChecklistCard: View {
         .themeCard()
     }
 
+    @ViewBuilder
+    private var header: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        layout {
+            Text(dayTitle)
+                .cardTitle()
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer()
+            }
+            if snapshot.isPreStartOnly {
+                if snapshot.takenCount > 0 {
+                    Text("\(snapshot.takenCount) logged")
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
+            } else if snapshot.totalCount > 0 {
+                Text("\(snapshot.takenCount)/\(snapshot.totalCount) taken")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
+        }
+    }
+
     private func slotRow(_ slot: AdherenceDaySlot, indented: Bool, nowMinutes: Int) -> some View {
         let doseText = "\(slot.med.amount.doseFormatted) \(slot.med.unit.unitDisplay(for: slot.med.amount))"
         let subtitle = slot.slotCount > 1
@@ -103,7 +130,14 @@ struct AdherenceDayChecklistCard: View {
             : doseText
         let scheduledTimeText = slot.slotMinutes.map(ClockTime.text)
         let loggedTimeText = slot.loggedTimestamp?.formatted(date: .omitted, time: .shortened)
-        let slotDate = slot.slotMinutes.map { AdherenceCalculator.slotDate(minutes: $0, on: snapshot.day, calendar: calendar) }
+        let due = slot.isDueNow(isToday: isToday, nowMinutes: nowMinutes)
+        // Offer "Taken at <slot time>" only on Today once that slot's time has
+        // passed — never for a future time later today or redundantly on past days.
+        let slotDate: Date? = if isToday, due, let minutes = slot.slotMinutes {
+            AdherenceCalculator.slotDate(minutes: minutes, on: snapshot.day, calendar: calendar)
+        } else {
+            nil
+        }
 
         return AdherenceSlotRow(
             title: slot.med.displayName,
@@ -111,13 +145,15 @@ struct AdherenceDayChecklistCard: View {
             scheduledTimeText: scheduledTimeText,
             loggedTimeText: loggedTimeText,
             slotState: slot.state,
-            due: slot.isDueNow(isToday: isToday, nowMinutes: nowMinutes),
+            due: due,
             asksWhenTaken: slot.isLate(isToday: isToday, nowMinutes: nowMinutes),
             indented: indented,
+            allowsEditing: allowsEditing,
             entryID: slot.satisfyingEntryID,
             onLogDefault: { onLogSlot(slot, nil) },
             onLogAtSlotTime: slotDate.map { date in { onLogSlot(slot, date) } },
             onTapTaken: { onTapTakenSlot(slot) },
+            onRemoveTaken: { onRemoveTakenSlot(slot) },
             onOpenMed: { onOpenMed(slot) },
             onOpenEntry: onOpenEntry,
         )
@@ -129,6 +165,7 @@ struct AdherenceDayChecklistCard: View {
 private struct AdherenceSupplementsRow: View {
     let takenCount: Int
     let total: Int
+    let allowsEditing: Bool
     @Binding var expanded: Bool
     let onTakeAll: () -> Void
 
@@ -154,14 +191,14 @@ private struct AdherenceSupplementsRow: View {
             .accessibilityValue("\(takenCount) of \(total) taken")
             .accessibilityHint(expanded ? Text("Collapses the list") : Text("Expands the list"))
 
-            if takenCount < total {
+            if allowsEditing, takenCount < total {
                 Button(action: onTakeAll) {
                     Text("Take All")
-                        .capsuleChip(
-                            text: SkinStore.shared.current.onAccent,
-                            fill: Theme.accent,
-                            size: .hero,
-                        )
+                        .font(.piruLabel(.caption, weight: .semibold))
+                        .padding(.horizontal, Spacing.lg)
+                        .padding(.vertical, 6)
+                        .skinProminentFill(in: skinChipShape())
+                        .minimumHitTarget()
                 }
                 .buttonStyle(.plain)
             }
@@ -186,7 +223,7 @@ private struct AdherenceSupplementsRow: View {
                 MedSlotCheck(state: .taken, due: false)
             } else {
                 Circle()
-                    .stroke(Color.platformTertiarySystemFill, lineWidth: 2)
+                    .stroke(Theme.secondaryLabel.opacity(0.35), lineWidth: 2)
                 Circle()
                     .trim(from: 0, to: total == 0 ? 0 : CGFloat(takenCount) / CGFloat(total))
                     .stroke(Color.successAccent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
@@ -210,10 +247,12 @@ private struct AdherenceSlotRow: View {
     let due: Bool
     let asksWhenTaken: Bool
     let indented: Bool
+    let allowsEditing: Bool
     let entryID: UUID?
     let onLogDefault: () -> Void
     let onLogAtSlotTime: (() -> Void)?
     let onTapTaken: () -> Void
+    let onRemoveTaken: () -> Void
     let onOpenMed: () -> Void
     let onOpenEntry: (UUID) -> Void
 
@@ -247,12 +286,14 @@ private struct AdherenceSlotRow: View {
                     .minimumHitTarget()
             }
             .buttonStyle(.plain)
-            .disabled(slotState == .skipped)
+            .disabled(!allowsEditing || slotState == .skipped)
             .contextMenu {
                 if taken, let entryID {
                     Button("Open Entry", systemImage: "doc.text") { onOpenEntry(entryID) }
-                    Button("Remove Entry", systemImage: "trash", role: .destructive, action: onTapTaken)
-                } else if !taken, slotState != .skipped, let onLogAtSlotTime, let scheduledTimeText {
+                    if allowsEditing {
+                        Button("Remove Entry", systemImage: "trash", role: .destructive, action: onRemoveTaken)
+                    }
+                } else if allowsEditing, !taken, slotState != .skipped, let onLogAtSlotTime, let scheduledTimeText {
                     Button("Taken at \(scheduledTimeText)", systemImage: "clock.arrow.circlepath", action: onLogAtSlotTime)
                 }
             }
@@ -265,11 +306,7 @@ private struct AdherenceSlotRow: View {
             .accessibilityLabel(title)
             .accessibilityValue(accessibilityStateValue)
             .accessibilityInputLabels([Text("Check \(title)"), Text("Log \(title)")])
-            .accessibilityHint(
-                slotState == .skipped
-                    ? Text("Skipped")
-                    : taken ? Text("Options for this logged entry") : Text("Records this entry"),
-            )
+            .accessibilityHint(accessibilityHintText)
 
             Button(action: onOpenMed) {
                 if dynamicTypeSize.isAccessibilitySize {
@@ -295,9 +332,10 @@ private struct AdherenceSlotRow: View {
                 }
             }
             .buttonStyle(.plain)
+            .disabled(!allowsEditing)
             .accessibilityLabel(Text("\(title) details"))
             .accessibilityInputLabels([Text(title), Text("\(title) details")])
-            .accessibilityHint(Text("Opens this med"))
+            .accessibilityHint(allowsEditing ? Text("Opens this med") : Text(""))
         }
         .padding(.vertical, Spacing.xs)
         .padding(.leading, indented ? Spacing.xxl : 0)
@@ -328,7 +366,7 @@ private struct AdherenceSlotRow: View {
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(Theme.secondaryLabel)
             if let displayedTimeText {
-                Text("·")
+                Middot()
                     .foregroundStyle(Theme.secondaryLabel)
                 Text(displayedTimeText)
                     .font(.footnote.monospacedDigit())
@@ -348,9 +386,42 @@ private struct AdherenceSlotRow: View {
         case .pending: return Text("Not taken yet")
         }
     }
+
+    private var accessibilityHintText: Text {
+        if !allowsEditing || slotState == .skipped {
+            return Text("")
+        }
+        return taken ? Text("Options for this logged entry") : Text("Records this entry")
+    }
 }
 
 // MARK: - Non-Blocking Undo Toast
+
+/// Isolated host observing only `model.undoNotice`, so its 4.5s auto-dismiss
+/// never re-evaluates the calendar grid or checklist.
+struct AdherenceUndoToastHost: View {
+    let model: AdherenceModel
+    let onUndo: (AdherenceUndoNotice) -> Void
+
+    var body: some View {
+        Group {
+            if let notice = model.undoNotice {
+                AdherenceUndoToast(message: notice.message) {
+                    onUndo(notice)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: model.undoNotice?.id)
+        .task(id: model.undoNotice?.id) {
+            guard let currentID = model.undoNotice?.id else { return }
+            try? await Task.sleep(for: .seconds(4.5))
+            if model.undoNotice?.id == currentID {
+                model.undoNotice = nil
+            }
+        }
+    }
+}
 
 /// Brief confirmation bar after a 1-tap check-off with one-tap Undo. Hosted in
 /// `.safeAreaInset(edge: .bottom)` so it never overlaps scroll content.
