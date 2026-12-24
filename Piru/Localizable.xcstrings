@@ -391961,6 +391961,70 @@
           }
         }
       }
+    },
+    "Piru cannot assess emergencies. Call or text a service above to reach a trained responder." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no puede evaluar emergencias. Llama o envía un mensaje a uno de los servicios de arriba para contactar a personal capacitado."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no puede evaluar emergencias. Llama o envía un mensaje a uno de los servicios de arriba para contactar a personal capacitado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru ne peut pas évaluer les urgences. Appelle ou écris à un service ci-dessus pour joindre un intervenant formé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruでは緊急事態を判断できません。上の窓口へ電話またはメッセージで連絡し、専門の対応者に相談してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru는 응급 상황을 평가할 수 없습니다. 위 번호로 전화하거나 문자를 보내 전문 상담원에게 연결하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru não pode avaliar emergências. Ligue ou mande mensagem para um serviço acima para falar com um atendente treinado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru не может оценивать экстренные ситуации. Позвони или напиши в одну из служб выше, чтобы связаться со специалистом."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru acil durumları değerlendiremez. Eğitimli bir uzmana ulaşmak için yukarıdaki hatlardan birini ara veya mesaj gönder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 无法评估紧急情况。请拨打或发短信联系上方服务，与受过培训的应急人员取得联系。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 無法評估緊急情況。請撥打電話或傳送簡訊聯繫上方服務，與受過訓練的應變人員取得聯繫。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

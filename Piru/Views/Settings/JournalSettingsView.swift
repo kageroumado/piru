@@ -63,6 +63,7 @@ struct JournalSettingsView: View {
                             HStack {
                                 CaptionedRowLabel(
                                     title: "Split At",
+                                    systemImage: "square.split.1x2",
                                     caption: Text("Minimum substances before curves split into lanes."),
                                 )
                                 Spacer()

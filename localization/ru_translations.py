@@ -5863,6 +5863,7 @@ RU = {
     "Pharmacology Table": "Таблица фармакологии",
     "Pipe or Bong": "Трубка или бонг",
     "Piru Club is active. Thanks for supporting Piru.": "Piru Club активен. Спасибо за поддержку Piru.",
+    "Piru cannot assess emergencies. Call or text a service above to reach a trained responder.": "Piru не может оценивать экстренные ситуации. Позвони или напиши в одну из служб выше, чтобы связаться со специалистом.",
     "Piru cannot assess emergencies. Call or text a service below to reach a trained responder.": "Piru не может оценивать экстренные ситуации. Позвони или напиши в одну из служб ниже, чтобы связаться со специалистом.",
     "Piru connects to backup servers over HTTPS only.": "Piru подключается к серверам резервного копирования только по HTTPS.",
     "Piru couldn't create your invite because Keychain is locked or unavailable.": "Piru не смог создать приглашение, потому что связка ключей заблокирована или недоступна.",

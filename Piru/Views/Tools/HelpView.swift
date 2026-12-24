@@ -42,19 +42,19 @@ struct HelpView: View {
         NavigationStack {
             List {
                 Group {
-                    reassuranceSection
                     emergencySection
                     if !activeSubstances.isEmpty {
                         activeSubstancesSection
                     }
+                    if !activeSubstances.isEmpty || !last24hEntries.isEmpty {
+                        copySection
+                    }
+                    reassuranceSection
                     if !activeCategories.isEmpty {
                         recoverySection
                     }
                     if !last24hEntries.isEmpty {
                         recentDosesSection
-                    }
-                    if !activeSubstances.isEmpty || !last24hEntries.isEmpty {
-                        copySection
                     }
                 }
                 .listRowBackground(CardBackground())
@@ -97,26 +97,7 @@ struct HelpView: View {
     // MARK: - Reassurance
 
     private var reassuranceSection: some View {
-        Section {
-            VStack(spacing: Spacing.xl) {
-                Image(systemName: "heart.fill")
-                    .font(.piru(.largeTitle))
-                    .foregroundStyle(Theme.accent)
-                    .accessibilityHidden(true)
-
-                Text("Talk to Someone")
-                    .font(.piru(.title2, weight: .semibold))
-                    .accessibilityAddTraits(.isHeader)
-
-                Text("Piru cannot assess emergencies. Call or text a service below to reach a trained responder.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryLabel)
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Spacing.md)
-            .accessibilityElement(children: .combine)
-
+        Section("Talk to Someone") {
             groundingTip(
                 icon: "music.note",
                 color: .purple,
@@ -128,7 +109,7 @@ struct HelpView: View {
 
             groundingTip(
                 icon: "person.2.fill",
-                color: .pink,
+                color: Theme.accent,
                 title: "Call a friend or family member",
                 detail: "Reach out to someone you trust. You don't have to explain everything.",
             )
@@ -229,7 +210,7 @@ struct HelpView: View {
 
                             Image(systemName: "arrow.up.right")
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(Theme.tertiaryLabel)
+                                .foregroundStyle(Theme.secondaryLabel)
                                 .accessibilityHidden(true)
                         }
                     }
@@ -241,6 +222,8 @@ struct HelpView: View {
             } else {
                 Text("Crisis & Emergency Lines")
             }
+        } footer: {
+            Text("Piru cannot assess emergencies. Call or text a service above to reach a trained responder.")
         }
     }
 

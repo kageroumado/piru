@@ -5878,6 +5878,7 @@ JA: dict[str, str] = {
     "Pharmacology Table": "薬理一覧表",
     "Pipe or Bong": "パイプ・ボング",
     "Piru Club is active. Thanks for supporting Piru.": "Piru Clubは有効です。Piruへのご支援ありがとうございます。",
+    "Piru cannot assess emergencies. Call or text a service above to reach a trained responder.": "Piruでは緊急事態を判断できません。上の窓口へ電話またはメッセージで連絡し、専門の対応者に相談してください。",
     "Piru cannot assess emergencies. Call or text a service below to reach a trained responder.": "Piruでは緊急事態を判断できません。下の窓口へ電話またはメッセージで連絡し、専門の対応者に相談してください。",
     "Piru connects to backup servers over HTTPS only.": "PiruはHTTPSでのみバックアップサーバーに接続します。",
     "Piru couldn't create your invite because Keychain is locked or unavailable.": "キーチェーンがロックされているか利用できないため、招待を作成できませんでした。",

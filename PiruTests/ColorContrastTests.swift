@@ -287,12 +287,11 @@ struct ColorContrastTests {
             for style in [InterfaceStyle.light, .dark] {
                 let surface = Self.card(for: skin, style: style)
                 let mode = style == .light ? "light" : "dark"
-                // The default skin's accent is pinned below, not gated here.
-                var texts: [(String, Color)] = [
+                let texts: [(String, Color)] = [
                     ("secondaryLabel", skin.secondaryLabel),
                     ("eyebrow", skin.eyebrow),
+                    ("accent", skin.accent),
                 ] + SemanticRole.allCases.map { ("\($0) text", skin.semantic($0, .text)) }
-                if skin != .piru { texts.append(("accent", skin.accent)) }
                 for (name, color) in texts {
                     let resolved = RGB(color, style: style)
                     let ratio = resolved.contrastRatio(against: surface)
@@ -306,7 +305,7 @@ struct ColorContrastTests {
     /// background, not on a card — so text tokens are gated there as well.
     @Test
     func `Every skin's text tokens are legible on its page background`() {
-        for skin in Skin.allCases where skin != .piru {
+        for skin in Skin.allCases {
             for style in [InterfaceStyle.light, .dark] {
                 let surface = RGB(skin.background, style: style)
                 let mode = style == .light ? "light" : "dark"
@@ -356,43 +355,25 @@ struct ColorContrastTests {
         }
     }
 
-    // MARK: - Known gaps, pinned so they can only improve
+    // MARK: - Default accent Increase Contrast
 
-    /// The default skin's `AccentColor` — soft pink `#F57896` in light — is
-    /// **2.41:1** on the light card: below the 4.5 text gate *and* the 3.0
-    /// non-text floor, while `Theme.accent` is used as small copy at ~250 call
-    /// sites. It is the one hand-authored, designer-owned colorset
-    /// (`generate_colorsets.py` refuses to touch it), so it is not retuned by
-    /// the skin system; it is pinned here so it can only improve. ely.pink and
-    /// every later skin are gated for real by the tests above.
-    @Test
-    func `Default skin accent on the light card is a known gap, pinned at 2.41`() {
-        let resolved = RGB(Skin.piru.accent, style: .light)
-        let ratio = resolved.contrastRatio(against: Self.cardLight)
-        #expect(ratio >= 2.35, "Default accent \(resolved.hex) regressed to \(ratio.to2dp):1 on the light card")
-        #expect(
-            ratio < Self.textGate,
-            "Default accent now clears \(Self.textGate):1 (\(ratio.to2dp)) — remove this pin and gate it with the other skins",
-        )
-    }
-
-    /// Increase Contrast is where the default accent meets the text gate: its
-    /// Any+HC and Dark+HC slots, not a retuned brand pink.
-    ///
-    /// Light clears 4.5:1 both as copy on the card and under a white label.
-    /// Dark cannot do both with one color (copy on `#111` needs luminance ≥ 0.20,
-    /// a white label on it ≤ 0.18), so it favors copy and holds the 3:1
-    /// large-text floor for the bold white button titles drawn on it.
+    /// The default skin's `accent/text` clears AA in normal mode (gated across
+    /// every skin above) and reaches AAA in light Increase Contrast. Dark mode
+    /// cannot clear 4.5:1 both ways with one pink, so it favors copy and holds
+    /// the 3:1 large-text floor for bold white button titles drawn on it.
     @Test
     func `Default accent under Increase Contrast clears the text gate`() {
         let white = RGB(hex: "FFFFFF")
+        let lightNormal = RGB(Skin.piru.accent, style: .light)
+        #expect(lightNormal.contrastRatio(against: white) >= Self.textGate, "white label on light accent \(lightNormal.hex)")
+
         let light = RGB(Skin.piru.accent, style: .light, contrast: .high)
-        #expect(light.hex != RGB(Skin.piru.accent, style: .light).hex, "AccentColor has no Any+HC slot")
-        #expect(light.contrastRatio(against: Self.cardLight) >= Self.textGate, "HC accent \(light.hex) on the light card")
-        #expect(light.contrastRatio(against: white) >= Self.textGate, "white label on HC accent \(light.hex)")
+        #expect(light.hex != lightNormal.hex, "accent/text has no Any+HC slot")
+        #expect(light.contrastRatio(against: Self.cardLight) >= 7.0, "HC accent \(light.hex) on the light card")
+        #expect(light.contrastRatio(against: white) >= 7.0, "white label on HC accent \(light.hex)")
 
         let dark = RGB(Skin.piru.accent, style: .dark, contrast: .high)
-        #expect(dark.hex != RGB(Skin.piru.accent, style: .dark).hex, "AccentColor has no Dark+HC slot")
+        #expect(dark.hex != RGB(Skin.piru.accent, style: .dark).hex, "accent/text has no Dark+HC slot")
         #expect(dark.contrastRatio(against: Self.cardDark) >= Self.textGate, "HC accent \(dark.hex) on the dark card")
         #expect(dark.contrastRatio(against: white) >= 3.0, "white bold label on HC accent \(dark.hex)")
     }

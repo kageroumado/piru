@@ -5928,6 +5928,7 @@ KO = {
     "Pharmacology Table": "약리 표",
     "Pipe or Bong": "파이프 또는 봉",
     "Piru Club is active. Thanks for supporting Piru.": "Piru Club이 활성화되었습니다. Piru를 후원해 주셔서 감사합니다.",
+    "Piru cannot assess emergencies. Call or text a service above to reach a trained responder.": "Piru는 응급 상황을 평가할 수 없습니다. 위 번호로 전화하거나 문자를 보내 전문 상담원에게 연결하세요.",
     "Piru cannot assess emergencies. Call or text a service below to reach a trained responder.": "Piru는 응급 상황을 평가할 수 없습니다. 아래 번호로 전화하거나 문자를 보내 전문 상담원에게 연결하세요.",
     "Piru connects to backup servers over HTTPS only.": "Piru는 HTTPS를 통해서만 백업 서버에 연결합니다.",
     "Piru couldn't create your invite because Keychain is locked or unavailable.": "키체인이 잠겨 있거나 사용할 수 없어 초대를 만들지 못했습니다.",

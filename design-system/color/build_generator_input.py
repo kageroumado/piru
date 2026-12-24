@@ -29,6 +29,18 @@ HERE = Path(__file__).parent
 # Chrome tokens: neutral, no semantic meaning, so they live outside the L1
 # ladder. Values are Oklch (L, C, H) per the AGENTS.md color convention.
 CHROME: dict[str, dict[str, tuple[float, float, float]]] = {
+    "accent/text": {
+        # Text-safe twin of Piru's signature pink at the same hue (6.3 deg).
+        # Clears 4.5:1 both as copy on the light card (4.77:1) and behind a
+        # white CTA label (5.20:1); `AccentColor` stays the soft pink mark.
+        "light": (0.560, 0.205, 6.3),
+        # Dark mode matches Piru's hot pink (5.27:1 on #111, 3.59:1 on white).
+        "dark": (0.6548, 0.2400, 9.86),
+        # Increase Contrast: AAA on the light card (7.37:1) and under white
+        # labels (8.03:1); dark HC matches AccentColor's Dark+HC slot (5.75:1).
+        "light_hc": (0.455, 0.175, 6.3),
+        "dark_hc": (0.6751, 0.2249, 9.92),
+    },
     "text/secondary": {
         # Clears 4.5:1 on the real card with headroom past rounding. Measure
         # against the card, never pure white, which flatters the ratio.
@@ -48,12 +60,12 @@ CHROME: dict[str, dict[str, tuple[float, float, float]]] = {
     #
     # The light values are the system colors (`systemBackground` white,
     # `systemGray6`, `systemGroupedBackground`), fixed published values, so
-    # pinning them loses nothing. The dark values are the app's OLED choice:
-    # the system's own dark surfaces are never true black.
+    # pinning them loses nothing. `surface/input` sits one step deeper than
+    # `surface/card` in light mode so text fields separate from cards.
     "surface/background": {"light": (1.0, 0.0, 260.0), "dark": (0.0, 0.0, 0.0)},
     "surface/card": {"light": (0.96257, 0.00676, 285.8), "dark": (0.17764, 0.00002, 260.0)},
     "surface/grouped": {"light": (0.96257, 0.00676, 285.8), "dark": (0.14479, 0.00002, 260.0)},
-    "surface/input": {"light": (0.96257, 0.00676, 285.8), "dark": (0.22771, 0.00577, 285.8)},
+    "surface/input": {"light": (0.925, 0.007, 285.8), "dark": (0.22771, 0.00577, 285.8)},
 }
 
 

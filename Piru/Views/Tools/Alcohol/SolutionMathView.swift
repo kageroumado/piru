@@ -81,6 +81,10 @@ struct SolutionMathView: View {
                     .padding(.trailing, Spacing.xl)
             }
             .background(Theme.inputBackground, in: RoundedRectangle(cornerRadius: Theme.CornerRadius.inner))
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.CornerRadius.inner)
+                    .strokeBorder(Theme.secondaryLabel.opacity(0.22), lineWidth: 1),
+            )
         }
     }
 

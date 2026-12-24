@@ -267,6 +267,7 @@ struct SkinsView: View {
             .task {
                 guard SkinsStudioShot.wanted else { return }
                 SkinsStudioShot.wanted = false
+                guard focused == .kaleidoscope else { return }
                 try? await Task.sleep(for: .milliseconds(700))
                 proxy.scrollTo(Anchor.studio, anchor: .top)
                 // As after a person's own scroll: see `opensGrid` below.

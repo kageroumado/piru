@@ -920,7 +920,7 @@ struct SkinPalette: Sendable {
     )
 
     static let piru = SkinPalette(
-        accent: .accent, accentMark: .accent, onAccent: .white,
+        accent: .Accent.text, accentMark: .accent, onAccent: .white,
         secondaryLabel: .Text.secondary,
         background: .Surface.background, cardBackground: .Surface.card, inputBackground: .Surface.input,
         eyebrow: .Text.secondary, stroke: .Text.secondary, shadow: .black,

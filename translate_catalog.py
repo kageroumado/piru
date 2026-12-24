@@ -13172,6 +13172,10 @@ T = {
     "peak vs. single dose": ("峰值较单次剂量", "峰值較單次劑量"),
     "Pharmacology Table": ("药理学总表", "藥理學總表"),
     "Pipe or Bong": ("烟斗或水烟壶", "菸斗或水菸壺"),
+    "Piru cannot assess emergencies. Call or text a service above to reach a trained responder.": (
+        "Piru 无法评估紧急情况。请拨打或发短信联系上方服务，与受过培训的应急人员取得联系。",
+        "Piru 無法評估緊急情況。請撥打電話或傳送簡訊聯繫上方服務，與受過訓練的應變人員取得聯繫。",
+    ),
     "Piru cannot assess emergencies. Call or text a service below to reach a trained responder.": (
         "Piru 无法评估紧急情况。请拨打或发短信联系下方服务，与受过培训的应急人员取得联系。",
         "Piru 無法評估緊急情況。請撥打電話或傳送簡訊聯繫下方服務，與受過訓練的應變人員取得聯繫。",

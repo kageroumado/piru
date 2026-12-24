@@ -5922,6 +5922,7 @@ ES = {
     "Pharmacology Table": "Tabla de farmacología",
     "Pipe or Bong": "Pipa o bong",
     "Piru Club is active. Thanks for supporting Piru.": "Piru Club está activo. Gracias por apoyar a Piru.",
+    "Piru cannot assess emergencies. Call or text a service above to reach a trained responder.": "Piru no puede evaluar emergencias. Llama o envía un mensaje a uno de los servicios de arriba para contactar a personal capacitado.",
     "Piru cannot assess emergencies. Call or text a service below to reach a trained responder.": "Piru no puede evaluar emergencias. Llama o envía un mensaje a uno de los servicios de abajo para contactar a personal capacitado.",
     "Piru connects to backup servers over HTTPS only.": "Piru se conecta a servidores de copias de seguridad solo por HTTPS.",
     "Piru couldn't create your invite because Keychain is locked or unavailable.": "Piru no pudo crear tu invitación porque el llavero está bloqueado o no está disponible.",

@@ -5813,6 +5813,7 @@ TR: dict[str, str] = {
     "Pharmacology Table": "Farmakoloji tablosu",
     "Pipe or Bong": "Pipo ya da bong",
     "Piru Club is active. Thanks for supporting Piru.": "Piru Club etkin. Piru’yu desteklediğin için teşekkürler.",
+    "Piru cannot assess emergencies. Call or text a service above to reach a trained responder.": "Piru acil durumları değerlendiremez. Eğitimli bir uzmana ulaşmak için yukarıdaki hatlardan birini ara veya mesaj gönder.",
     "Piru cannot assess emergencies. Call or text a service below to reach a trained responder.": "Piru acil durumları değerlendiremez. Eğitimli bir uzmana ulaşmak için aşağıdaki hatlardan birini ara veya mesaj gönder.",
     "Piru connects to backup servers over HTTPS only.": "Piru yedekleme sunucularına yalnızca HTTPS üzerinden bağlanır.",
     "Piru couldn't create your invite because Keychain is locked or unavailable.": "Anahtar Zinciri kilitli veya kullanılamıyor olduğundan Piru davetini oluşturamadı.",

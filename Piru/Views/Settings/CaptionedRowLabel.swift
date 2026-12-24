@@ -23,6 +23,7 @@ struct CaptionedRowLabel: View {
                 titleStack
             } icon: {
                 Image(systemName: systemImage)
+                    .foregroundStyle(Theme.accent)
             }
         } else {
             titleStack

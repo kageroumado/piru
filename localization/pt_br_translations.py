@@ -5886,6 +5886,7 @@ PT_BR: dict[str, str] = {
     "Pharmacology Table": "Tabela farmacológica",
     "Pipe or Bong": "Pipe ou bong",
     "Piru Club is active. Thanks for supporting Piru.": "O Piru Club está ativo. Obrigado por apoiar o Piru.",
+    "Piru cannot assess emergencies. Call or text a service above to reach a trained responder.": "O Piru não pode avaliar emergências. Ligue ou mande mensagem para um serviço acima para falar com um atendente treinado.",
     "Piru cannot assess emergencies. Call or text a service below to reach a trained responder.": "O Piru não pode avaliar emergências. Ligue ou mande mensagem para um serviço abaixo para falar com um atendente treinado.",
     "Piru connects to backup servers over HTTPS only.": "O Piru se conecta a servidores de backup apenas por HTTPS.",
     "Piru couldn't create your invite because Keychain is locked or unavailable.": "O Piru não conseguiu criar seu convite porque as Chaves estão bloqueadas ou indisponíveis.",
