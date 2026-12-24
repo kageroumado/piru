@@ -167,4 +167,41 @@ struct PsylogsWebImportTests {
         #expect(try DataExportImport.importErrorMessage(for: #require(error)).contains("doses[1].timestamp"))
         #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 1)
     }
+
+    // swiftlint:disable line_length
+    /// What the web app itself exported on 2026-12-24, from entries made up for
+    /// this test. The last dose was logged as "2 cup", a custom unit of 80 mg.
+    private static let exported = """
+    {"version": 2, "exportedAt": "2026-12-24T21:37:23.706Z", "settings": {},
+     "doses": [
+      {"substance": "caffeine", "originalInput": "100mg caffeine oral", "amount": 100, "unit": "mg", "route": "oral", "timestamp": "2026-12-24T20:36:05.674Z", "tags": [], "eventId": "9d806164-6eb5-482c-a0a9-61e294ed044f", "substanceRef": {"authority": "drug.community", "catalogRevision": "41831c4383a50ef74ffcf19689351a50304cedd58531c199a817b4a6e88f2c30", "matchedLabel": "caffeine", "status": "resolved", "id": "68d51d4a-e744-59b9-8fc1-019415c6bc05", "method": "canonical"}, "notes": [{"id": "97fc1f1f-ca58-40f3-8923-93172b8e0355", "timestamp": "2026-12-24T21:36:50.689Z", "text": "with toast (made up)"}], "id": 1},
+      {"substance": "lsd", "originalInput": "200ug lsd sublingual", "amount": 0.2, "unit": "mg", "route": "sublingual", "timestamp": "2026-12-24T21:21:07.746Z", "tags": [], "eventId": "51bc6bdc-f170-483b-badc-e1e7bbcc0cb7", "substanceRef": {"authority": "drug.community", "catalogRevision": "41831c4383a50ef74ffcf19689351a50304cedd58531c199a817b4a6e88f2c30", "matchedLabel": "lsd", "status": "resolved", "id": "9e71230c-b173-415f-b9d4-418d85740aa3", "method": "canonical"}, "notes": [], "id": 2},
+      {"substance": "ketamine", "originalInput": "30mg ketamine nasal", "amount": 30, "unit": "mg", "route": "intranasal", "timestamp": "2026-12-24T21:36:09.826Z", "tags": [], "eventId": "43c2ff1d-bc19-429a-b799-6aba6a509397", "substanceRef": {"authority": "drug.community", "catalogRevision": "41831c4383a50ef74ffcf19689351a50304cedd58531c199a817b4a6e88f2c30", "matchedLabel": "ketamine", "status": "resolved", "id": "3b4aa99b-5300-567b-b389-ff4feb978dff", "method": "canonical"}, "notes": [], "id": 3},
+      {"substance": "caffeine", "originalInput": "2 cup caffeine oral", "amount": 160, "unit": "mg", "route": "oral", "timestamp": "2026-12-24T21:37:21.658Z", "tags": [], "eventId": "ed84c54c-3a05-4b83-9afc-684309f1f408", "substanceRef": {"authority": "drug.community", "catalogRevision": "41831c4383a50ef74ffcf19689351a50304cedd58531c199a817b4a6e88f2c30", "matchedLabel": "caffeine", "status": "resolved", "id": "68d51d4a-e744-59b9-8fc1-019415c6bc05", "method": "canonical"}, "notes": [], "id": 4}],
+     "generalNotes": [
+      {"timestamp": "2026-12-24T21:36:54.258Z", "text": "Made-up general note.", "title": "Test note", "id": "67dab303-4bdc-496b-b6f2-b401cda270c6"},
+      {"id": "6ff126e1-cebc-4aea-8451-4be769ffe14a", "title": "Invented evening", "text": "Made-up account.", "timestamp": "2026-12-24T21:36:00.000Z", "experience": {"schemaVersion": 1, "recordedAt": "2026-12-24T21:36:57.192Z", "updatedAt": "2026-12-24T21:36:57.192Z", "context": "At a desk", "rating": "++", "events": [{"eventId": "43c2ff1d-bc19-429a-b799-6aba6a509397", "capturedAt": "2026-12-24T21:36:57.192Z", "substance": "ketamine", "amount": 30, "unit": "mg", "route": "intranasal", "timestamp": "2026-12-24T21:36:09.826Z", "substanceRef": {"status": "resolved", "authority": "drug.community", "id": "3b4aa99b-5300-567b-b389-ff4feb978dff", "catalogRevision": "41831c4383a50ef74ffcf19689351a50304cedd58531c199a817b4a6e88f2c30", "matchedLabel": "ketamine", "method": "canonical"}}, {"eventId": "51bc6bdc-f170-483b-badc-e1e7bbcc0cb7", "capturedAt": "2026-12-24T21:36:57.192Z", "substance": "lsd", "amount": 0.2, "unit": "mg", "route": "sublingual", "timestamp": "2026-12-24T21:21:07.746Z", "substanceRef": {"status": "resolved", "authority": "drug.community", "id": "9e71230c-b173-415f-b9d4-418d85740aa3", "catalogRevision": "41831c4383a50ef74ffcf19689351a50304cedd58531c199a817b4a6e88f2c30", "matchedLabel": "lsd", "method": "canonical"}}], "observations": [{"id": "2e6f5e21-66b3-47e5-b134-41791aa25b77", "description": "Made-up observation", "observedAt": null, "timePrecision": "unknown", "certainty": "uncertain", "intensity": null, "effectRef": {"status": "unmapped"}}]}, "tags": []}],
+     "customUnits": [
+      {"name": "cup", "unitSingular": "cup", "unitPlural": "cups", "conversionFactor": 80, "conversionUnit": "mg", "substance": "Caffeine", "route": "", "note": "", "doseTiers": {"threshold": 0.4, "light": 2, "common": 4, "strong": 10, "heavy": 10}, "isEstimate": false, "archived": false, "id": "3aedacec-eb02-4446-b7bb-47304fbcd618", "createdAt": "2026-12-24T21:37:17.778Z", "updatedAt": "2026-12-24T21:37:17.778Z"}]}
+    """
+    // swiftlint:enable line_length
+
+    @Test
+    func `a file the web app wrote imports whole`() throws {
+        let context = try makeContext()
+        try imported(Self.exported, into: context)
+
+        let doses = try context.fetch(FetchDescriptor<DoseEntry>()).sorted { $0.timestamp < $1.timestamp }
+        #expect(doses.map(\.amount) == [100, 0.2, 30, 160])
+        #expect(doses.map(\.unit) == ["mg", "mg", "mg", "mg"])
+        #expect(doses.map(\.route) == [.oral, .sublingual, .insufflation, .oral])
+        #expect(doses.first?.notes == "with toast (made up)")
+
+        let evening = try #require(context.fetch(FetchDescriptor<Session>()).first { $0.title == "Invented evening" })
+        #expect(evening.orderedDoses.map(\.amount) == [0.2, 30])
+        #expect(evening.note == "Made-up account.\nAt a desk")
+        #expect(SessionNoteService.summaryNote(of: evening)?.shulgin == 2)
+        #expect(Set(evening.orderedNotes.filter { $0.kind == .observation }.map(\.text)) == ["Made-up observation", "Test note\nMade-up general note."])
+        #expect(try context.fetchCount(FetchDescriptor<DiaryPage>()) == 0)
+    }
 }
