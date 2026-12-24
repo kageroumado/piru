@@ -24,7 +24,29 @@ final class AdherenceModel {
     /// Today strip survives browsing back through the calendar.
     private(set) var today: DayAdherence?
 
-    let calendar = Calendar.current
+    var calendar: Calendar { .current }
+
+    /// Hash of every input that can change adherence figures: the dose log
+    /// revision, the journal-day boundary, and each scheduled med's cadence and
+    /// identity fields.
+    static func refreshToken(dailyItems: [DailyDoseItem]) -> Int {
+        var hasher = Hasher()
+        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(Calendar.sessionDayBoundaryHour)
+        for item in dailyItems {
+            hasher.combine(item.substance)
+            hasher.combine(item.substanceUID)
+            hasher.combine(item.route)
+            hasher.combine(item.startDate)
+            hasher.combine(item.frequency)
+            hasher.combine(item.frequencyDays)
+            hasher.combine(item.frequencyIntervalDays)
+            hasher.combine(item.reminderTimesMinutes)
+            hasher.combine(item.isAsNeeded)
+            hasher.combine(item.isDeleted)
+        }
+        return hasher.finalize()
+    }
 
     /// The displayed month's days that had something due and have already
     /// happened — the only ones a count can honestly be taken over.

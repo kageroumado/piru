@@ -2,7 +2,7 @@
 
 Rows and cells the build refused: a class or tag ceiling, a cited toxic floor (`data/curated/toxic-dose-floors.json`), a phase too short for its route, a Shulgin no-activity bound, a ladder ten times from every other source, or characters from a script no source text uses. Each is a value to report upstream; each rule is in `pipeline/build/dose_gates.py`.
 
-99 row(s) deleted.
+98 row(s) deleted.
 
 ## Shulgin no-activity bound · the DOSAGE line is not a dose
 
@@ -123,8 +123,7 @@ Rows and cells the build refused: a class or tag ceiling, a cited toxic floor (`
 | Dipentylone | drug.community | insufflated | drug_community_timelines.duration_text_json: 1 JSON value(s) nulled; “…:"2–3 h","onset":"10ጰ min (oral) / 2–5 m…” (U+1330 ETHIOPIC SYLLABLE PHA) |
 | Dipentylone | drug.community | oral | drug_community_timelines.entry_json: 1 JSON value(s) nulled; “…icate oral onset ~15ጰ min, peak ~1–2 h, …” (U+1330 ETHIOPIC SYLLABLE PHA) |
 | Dipentylone | drug.community | oral | drug_community_timelines.duration_text_json: 1 JSON value(s) nulled; “…:"2–3 h","onset":"10ጰ min (oral) / 2–5 m…” (U+1330 ETHIOPIC SYLLABLE PHA) |
-| Tapentadol | drug.community | oral | drug_community_timelines.duration_text_json: 2 JSON value(s) nulled; “…2 h","onset":"IR: 20Ѡ min; ER: 26 h to n…” (U+0412 CYRILLIC CAPITAL LETTER VE, U+0460 CYRILLIC CAPITAL LETTER OMEGA) |
-| Tapentadol | drug.community | oral | drug_community_timelines.duration_text_json: 2 JSON value(s) nulled; “…2 h","onset":"IR: 20Ѡ min; ER: 26 h to n…” (U+0412 CYRILLIC CAPITAL LETTER VE, U+0460 CYRILLIC CAPITAL LETTER OMEGA) |
+| Dipentylone | drug.community | — | drug_community_dose_references.model_json: 6 JSON value(s) nulled; “…nverified","text":"5ጕ mg"},{"amount":{"b…” (U+1312 ETHIOPIC SYLLABLE GWI, U+1315 ETHIOPIC SYLLABLE GWE, U+1325 ETHIOPIC SYLLABLE THE, U+1340 ETHIOPIC SYLLABLE TZA, U+1350 ETHIOPIC SYLLABLE PA, U+1380 ETHIOPIC SYLLABLE SEBATBEIT MWA) |
 
 ## tag ceiling (ingest) · benzodiazepine ≤ 300 mg
 

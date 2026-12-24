@@ -36,7 +36,7 @@ struct AdherenceView: View {
                 .padding()
             }
             .skinBackdrop()
-            .task(id: DoseLogService.shared.revision) {
+            .task(id: AdherenceModel.refreshToken(dailyItems: dailyItems)) {
                 model.recompute(entries: allEntries, dailyItems: dailyItems, month: displayedMonth)
             }
             .onChange(of: displayedMonth) {

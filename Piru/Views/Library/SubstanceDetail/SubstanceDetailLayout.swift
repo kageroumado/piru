@@ -66,6 +66,7 @@ struct SubstanceDetailLayout: View {
                 model: model,
                 initialBrand: initialBrand,
             )
+            WikiDoseReferenceSection(records: model.wikiDoseReferences)
         }
 
         WikiTimingSection(records: model.wikiTimings)

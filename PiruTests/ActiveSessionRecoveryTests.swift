@@ -289,6 +289,15 @@ struct ActiveSessionRecoveryTests {
         ActiveSessionManager.shared.clearSession()
     }
 
+    /// A future timestamp that stays inside the current session day even in the
+    /// last 90 minutes before ``Calendar/sessionDayBoundaryHour``.
+    private func laterToday(from now: Date = .now) -> Date {
+        let dayStart = Calendar.current.sessionDayStart(for: now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
+        let remaining = endOfDay.timeIntervalSince(now)
+        return now.addingTimeInterval(min(90 * 60, max(5, remaining / 2)))
+    }
+
     @Test
     func `A dose logged for later is tracked, and joins the live session at its time`() throws {
         ActiveSessionManager.shared.clearSession()
@@ -297,7 +306,7 @@ struct ActiveSessionRecoveryTests {
 
         try insert([
             DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral, timestamp: now.addingTimeInterval(-30 * 60)),
-            DoseEntry(substance: "Kratom", amount: 1, unit: "g", route: .oral, timestamp: now.addingTimeInterval(90 * 60)),
+            DoseEntry(substance: "Kratom", amount: 1, unit: "g", route: .oral, timestamp: laterToday(from: now)),
         ], into: container)
 
         ActiveSessionManager.shared.recoverSession(container: container)
@@ -319,7 +328,7 @@ struct ActiveSessionRecoveryTests {
         try insert([
             DoseEntry(
                 substance: "Caffeine", amount: 100, unit: "mg", route: .oral,
-                timestamp: Date.now.addingTimeInterval(90 * 60),
+                timestamp: laterToday(),
             ),
         ], into: container)
 

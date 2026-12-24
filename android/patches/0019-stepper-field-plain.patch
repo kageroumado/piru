@@ -1,13 +1,11 @@
 The amount stepper's field on Android: Compose's text field fills its row and draws an outline, so the unit stacked over the number and the outline ran under the minus button; the number and unit split the row and the field is plain, as on iOS
 
 diff --git a/Piru/Views/Tools/Inventory/InventorySupport.swift b/Piru/Views/Tools/Inventory/InventorySupport.swift
-index 73cb2f35..92f20538 100644
 --- a/Piru/Views/Tools/Inventory/InventorySupport.swift
 +++ b/Piru/Views/Tools/Inventory/InventorySupport.swift
-@@ -327,6 +327,30 @@ struct InventoryStepperRow: View {
-     /// fixed-size `TextField` takes its ideal width from the "0" placeholder and
-     /// truncates "20" to "2…". While focused it holds one digit of slack, so the
-     /// digit being typed has room before the binding catches up.
+@@ -357,5 +357,29 @@ struct InventoryStepperRow: View {
+     /// overlaid `TextField` takes over inside a box sized to whichever of the
+     /// skin face and system monospaced digits is wider, with one digit of slack.
 +    #if os(Android)
 +        private func amountField(fills _: Bool) -> some View {
 +            // Compose's text field fills its row and has no intrinsic width to fix, so the number
@@ -34,12 +32,12 @@ index 73cb2f35..92f20538 100644
 +    #else
      private func amountField(fills: Bool) -> some View {
          HStack(alignment: .firstTextBaseline, spacing: 5) {
-             Text(verbatim: amountSizingText)
-@@ -351,6 +375,7 @@ struct InventoryStepperRow: View {
+             ZStack(alignment: .trailing) {
+@@ -401,6 +425,7 @@ struct InventoryStepperRow: View {
          .accessibilityAddTraits(.isButton)
          .onTapGesture { focused = true }
      }
 +    #endif
  
-     /// The widest string the amount field must show: the amount as the
-     /// field's `.number` format renders it, plus a digit while typing.
+     private var amountDisplayText: String {
+         value.formatted(.number.locale(locale))

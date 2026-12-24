@@ -183,7 +183,10 @@ extension SubstanceReadModel {
                 let referenceLeg = try db.tableExists("drug_community_timelines")
                     ? " UNION ALL SELECT source_id AS sid, 'duration' AS facet FROM drug_community_timelines WHERE substance_id = :id"
                     : ""
-                let sourceLegs = baseSourceLegs + referenceLeg
+                let doseReferenceLeg = try db.tableExists("drug_community_dose_references")
+                    ? " UNION ALL SELECT source_id AS sid, 'dose' AS facet FROM drug_community_dose_references WHERE substance_id = :id"
+                    : ""
+                let sourceLegs = baseSourceLegs + referenceLeg + doseReferenceLeg
                 let sourceRows = try Row.fetchAll(db, sql: """
                     SELECT DISTINCT src.slug AS slug, u.facet AS facet
                       FROM (\(sourceLegs)) AS u

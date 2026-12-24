@@ -370,6 +370,74 @@ T = {
         "高于基线即为舒适。多巴胺储存偏低不会拉低感受：它显示在储存图上，并拖低精力。",
         "高於基線即為舒適。多巴胺儲存偏低不會拉低感受：它顯示在儲存圖上，並拖低精力。",
     ),
+    "Additional source context": ("补充来源背景", "補充來源背景"),
+    # substance.wiki dose references (read-only evidence).
+    "substance.wiki dose references": ("substance.wiki 剂量参考", "substance.wiki 劑量參考"),
+    "These references do not set dose prefills, dose classifications or calculations. They are not dosing recommendations.": (
+        "这些参考不会用于预填剂量、划分剂量等级或计算，也不是剂量建议。",
+        "這些參考不會用於預填劑量、劃分劑量等級或計算，也不是劑量建議。",
+    ),
+    "These dose references have been withdrawn. No bands are shown.": (
+        "这些剂量参考已撤回，不显示任何区间。",
+        "這些劑量參考已撤回，不顯示任何區間。",
+    ),
+    "No dose references are available in this release.": (
+        "此版本没有可用的剂量参考。",
+        "此版本沒有可用的劑量參考。",
+    ),
+    "These proposed bands are editorial hypotheses. Human observations do not establish population-wide intensity bands or a safe upper limit.": (
+        "这些拟议区间是编辑假设。人体观察不能确立适用于总体的强度区间或安全上限。",
+        "這些擬議區間是編輯假設。人體觀察不能確立適用於總體的強度區間或安全上限。",
+    ),
+    "Published units": ("来源公布的单位", "來源公布的單位"),
+    "Material basis": ("物质量的计量依据", "物質量的計量依據"),
+    "Population and limits": ("人群与局限", "族群與限制"),
+    "Excluded from calculations by the source.": (
+        "来源明确排除其用于计算。",
+        "來源明確排除其用於計算。",
+    ),
+    "All evidence and source context": ("全部证据与来源背景", "全部證據與來源背景"),
+    "Provisional human reference · editorial hypotheses": (
+        "暂定人体参考 · 编辑假设",
+        "暫定人體參考 · 編輯假設",
+    ),
+    "Published dose reference": ("已发表的剂量参考", "已發表的劑量參考"),
+    "Confidence: %@": ("可信度：%@", "可信度：%@"),
+    "Evidence and qualifications": ("证据与限定条件", "證據與限定條件"),
+    "Source explanation": ("来源说明", "來源說明"),
+    "No supporting sources or observations are linked to this band.": (
+        "此区间未关联支持来源或观察。",
+        "此區間未關聯支持來源或觀察。",
+    ),
+    "Human observation": ("人体观察", "人體觀察"),
+    "Reported amount": ("报告的用量", "報告的用量"),
+    "Population and context": ("人群与背景", "族群與背景"),
+    "Chemical form": ("化学形式", "化學形式"),
+    "Observed effects": ("观察到的效应", "觀察到的效應"),
+    "Adverse effects": ("不良效应", "不良效應"),
+    "Source date": ("来源日期", "來源日期"),
+    "Source revision": ("来源版本", "來源版本"),
+    "Source context": ("来源背景", "來源背景"),
+    "Citation": ("文献引用", "文獻引用"),
+    "Source location": ("来源位置", "來源位置"),
+    "Source link unavailable": ("来源链接不可用", "來源連結無法使用"),
+    "Warnings": ("警示", "警示"),
+    "Source-supported": ("有来源支持", "有來源支持"),
+    "Low-confidence reference": ("低可信度参考", "低可信度參考"),
+    "Editorial hypothesis": ("编辑假设", "編輯假設"),
+    "Unverified legacy reference": ("未经验证的既有参考", "未經驗證的既有參考"),
+    "Status not specified": ("状态未注明", "狀態未註明"),
+    "Not specified": ("未注明", "未註明"),
+    "Not reported": ("未报告", "未報告"),
+    "Historical self-experiment": ("历史自我实验", "歷史自我實驗"),
+    "Historical summary": ("历史综述", "歷史綜述"),
+    "Clinical trial": ("临床试验", "臨床試驗"),
+    "Unverified personal report": ("未经验证的个人报告", "未經驗證的個人報告"),
+    "Primary source · full text reviewed": ("一手来源 · 已审阅全文", "第一手來源 · 已審閱全文"),
+    "Primary source · abstract reviewed": ("一手来源 · 已审阅摘要", "第一手來源 · 已審閱摘要"),
+    "Primary source · metadata only": ("一手来源 · 仅元数据", "第一手來源 · 僅後設資料"),
+    "Authoritative reproduction": ("权威转载", "權威轉載"),
+    "First-person report": ("第一人称报告", "第一人稱報告"),
     "Bar: participant range; dot: mean.": (
         "横条：参与者范围；圆点：均值。",
         "橫條：參與者範圍；圓點：平均值。",
@@ -12006,6 +12074,11 @@ from ja_moa_translations import JA_MOA  # noqa: E402
 from ja_translations import JA  # noqa: E402
 
 try:
+    from ko_moa_translations import KO_MOA
+except ImportError:
+    KO_MOA: dict[str, str] = {}
+
+try:
     from moa_translations import MOA_DESCRIPTIONS, MOA_SUMMARIES
 
     T.update(MOA_SUMMARIES)
@@ -15011,6 +15084,57 @@ if __name__ == "__main__":
             "Log %lld entries for %@",
         }
     )
+    NEW_KEYS.add("Additional source context")
+    # Dose-reference strings are not extracted by Xcode on a CLI-only checkout.
+    NEW_KEYS.update(
+        {
+            "substance.wiki dose references",
+            "These references do not set dose prefills, dose classifications or calculations. They are not dosing recommendations.",
+            "These dose references have been withdrawn. No bands are shown.",
+            "No dose references are available in this release.",
+            "These proposed bands are editorial hypotheses. Human observations do not establish population-wide intensity bands or a safe upper limit.",
+            "Published units",
+            "Material basis",
+            "Population and limits",
+            "Excluded from calculations by the source.",
+            "All evidence and source context",
+            "Provisional human reference · editorial hypotheses",
+            "Published dose reference",
+            "Confidence: %@",
+            "Evidence and qualifications",
+            "Source explanation",
+            "No supporting sources or observations are linked to this band.",
+            "Human observation",
+            "Reported amount",
+            "Population and context",
+            "Chemical form",
+            "Observed effects",
+            "Adverse effects",
+            "Source date",
+            "Source revision",
+            "Source context",
+            "Citation",
+            "Source location",
+            "Source link unavailable",
+            "Warnings",
+            "Source-supported",
+            "Low-confidence reference",
+            "Editorial hypothesis",
+            "Unverified legacy reference",
+            "Status not specified",
+            "Not specified",
+            "Not reported",
+            "Historical self-experiment",
+            "Historical summary",
+            "Clinical trial",
+            "Unverified personal report",
+            "Primary source · full text reviewed",
+            "Primary source · abstract reviewed",
+            "Primary source · metadata only",
+            "Authoritative reproduction",
+            "First-person report",
+        }
+    )
     print("--- Piru main app catalog ---")
     n, added, missing = apply_translations(
         project_root / "Piru/Localizable.xcstrings",
@@ -15097,7 +15221,14 @@ if __name__ == "__main__":
         "strings": {
             source: {
                 "extractionState": "manual",
-                "localizations": {"ja": {"stringUnit": {"state": "translated", "value": text}}},
+                "localizations": {
+                    "ja": {"stringUnit": {"state": "translated", "value": text}},
+                    **(
+                        {"ko": {"stringUnit": {"state": "translated", "value": KO_MOA[source]}}}
+                        if source in KO_MOA
+                        else {}
+                    ),
+                },
             }
             for source, text in sorted(JA_MOA.items(), key=lambda pair: pair[0].casefold())
         },
@@ -15107,6 +15238,7 @@ if __name__ == "__main__":
         serialize_catalog(mechanism_catalog), encoding="utf-8"
     )
     print(f"Japanese mechanism strings: {len(JA_MOA)}")
+    print(f"Korean mechanism strings: {sum(1 for source in JA_MOA if source in KO_MOA)}")
 
     # Hand the catalogs back to Xcode to re-collate every key into its
     # canonical order, which stops the IDE from churning the file on the next

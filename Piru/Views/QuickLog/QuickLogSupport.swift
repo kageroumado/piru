@@ -209,6 +209,8 @@ struct QuickLogCardList: View {
                 scrollContentInner(staged: staged)
             }
         }
+        // Keep assistive technology in the editor while a dose is expanded.
+        .accessibilityHidden(!tray.expandedItemIDs.isEmpty)
     }
 
     @ViewBuilder
@@ -231,12 +233,19 @@ struct QuickLogCardList: View {
         let products = customSubstanceStore.all.filter(\.isCombination)
         let medAmounts = productMedAmounts
 
-        if content.cachedCards.isEmpty, content.cachedDailyGroups.isEmpty, products.isEmpty {
-            ContentUnavailableView {
-                Label(String(localized: "No Previous Substances"), systemImage: "magnifyingglass")
-            } description: {
+        if content.cachedCards.isEmpty, content.cachedDailyGroups.isEmpty,
+           content.cachedFavoriteLibrarySubstances.isEmpty, products.isEmpty {
+            #if os(Android)
                 Text("Search for a substance to log your first entry.")
-            }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            #else
+                ContentUnavailableView {
+                    Label(String(localized: "No Previous Substances"), systemImage: "magnifyingglass")
+                } description: {
+                    Text("Search for a substance to log your first entry.")
+                }
+            #endif
         }
 
         // One run of substance cards under no header: favorites first in their

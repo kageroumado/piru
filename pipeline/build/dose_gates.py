@@ -521,6 +521,47 @@ def foreign_cells(cur: sqlite3.Cursor):
                     }
 
 
+def _prune_nulled_dose_reference(model: object) -> object:
+    """Keep a cleaned drug-community-dose-bands/1 JSON document schema-valid.
+
+    Dropping a corrupted band's text or a corrupted note prevents mojibake from
+    reaching the screen without causing the strict Swift decoder to discard the
+    substance's clean bands beside it.
+    """
+    if not isinstance(model, dict):
+        return model
+    for key in ("notes", "warnings"):
+        if isinstance(model.get(key), list):
+            model[key] = [item for item in model[key] if isinstance(item, str)]
+    groups = model.get("groups")
+    if isinstance(groups, list):
+        for group in groups:
+            if not isinstance(group, dict):
+                continue
+            for key in ("notes", "warnings"):
+                if isinstance(group.get(key), list):
+                    group[key] = [item for item in group[key] if isinstance(item, str)]
+            bands = group.get("bands")
+            if isinstance(bands, list):
+                kept = []
+                for band in bands:
+                    if not isinstance(band, dict):
+                        continue
+                    if not isinstance(band.get("text"), str) or not isinstance(
+                        band.get("label"), str
+                    ):
+                        continue
+                    if isinstance(band.get("notes"), list):
+                        band["notes"] = [item for item in band["notes"] if isinstance(item, str)]
+                    kept.append(band)
+                group["bands"] = kept
+        if model.get("status") == "available" and not any(
+            isinstance(g, dict) and g.get("bands") for g in groups
+        ):
+            model["status"] = "unavailable"
+    return model
+
+
 def apply_script_gate(cur: sqlite3.Cursor, result: GateResult) -> int:
     """Drop every shipped text cell carrying characters from a script that does
     not belong there (Ethiopic syllables standing in for an en dash in a dose
@@ -547,6 +588,8 @@ def apply_script_gate(cur: sqlite3.Cursor, result: GateResult) -> int:
                 parsed = None
         if parsed is not None:
             cleaned, n = _null_json_leaves(parsed, bad)
+            if table == "drug_community_dose_references" and column == "model_json":
+                cleaned = _prune_nulled_dose_reference(cleaned)
             cur.execute(
                 f'UPDATE "{table}" SET "{column}" = ? WHERE rowid = ?',
                 (json.dumps(cleaned, ensure_ascii=False, separators=(",", ":")), rowid),

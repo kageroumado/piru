@@ -103,10 +103,10 @@ enum AdherenceCalculator {
     }
 
     /// Whether a prescription item is due on a given date, based on its frequency and start date.
-    static func isDue(_ item: DailyDoseItem, on date: Date) -> Bool {
+    static func isDue(_ item: DailyDoseItem, on date: Date, calendar: Calendar = .current) -> Bool {
         isDue(
             startDate: item.startDate, frequency: item.frequency, frequencyDays: item.frequencyDays,
-            intervalDays: item.frequencyIntervalDays, on: date,
+            intervalDays: item.frequencyIntervalDays, on: date, calendar: calendar,
         )
     }
 
@@ -115,10 +115,11 @@ enum AdherenceCalculator {
     /// (Shared/) so the Today's Meds widget computes "due today" with the same rule.
     nonisolated static func isDue(
         startDate: Date, frequency: DoseFrequency, frequencyDays: [Int], intervalDays: Int, on date: Date,
+        calendar: Calendar = .current,
     ) -> Bool {
         MedSchedule.isDue(
             startDate: startDate, frequency: frequency, frequencyDays: frequencyDays,
-            intervalDays: intervalDays, on: date,
+            intervalDays: intervalDays, on: date, calendar: calendar,
         )
     }
 
@@ -254,16 +255,26 @@ enum AdherenceCalculator {
     ) -> DayAdherence {
         let day = calendar.startOfDay(for: date)
         let dayEntries = entries.filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) == day }
+        let products = CustomSubstanceStore.shared.productMeds
 
-        // Filter to only items due on this date. As-needed (PRN) meds carry
-        // no expectation and are never counted (or marked missed).
-        let dueItems = dailyItems.filter { item in
-            guard !item.isAsNeeded, isDue(item, on: day) else { return false }
-            guard let opens = scheduleOpens[ObjectIdentifier(item)] else { return true }
-            return day >= opens
+        // Filter to items due on this date, plus any scheduled med with a
+        // matching dose logged before its start date (so a past custom-time
+        // dose shows on Insights without turning unlogged earlier days into
+        // misses). As-needed (PRN) meds carry no expectation and are never
+        // counted.
+        var dueEntries: [(item: DailyDoseItem, doses: [DoseEntry])] = []
+        for item in dailyItems where !item.isAsNeeded {
+            let matcher = MedMatcher(item, products: products)
+            let itemDoses = dayEntries.filter { matcher.matches($0) }
+            let scheduled = isDue(item, on: day, calendar: calendar)
+                && (scheduleOpens[ObjectIdentifier(item)].map { day >= $0 } ?? true)
+            let loggedBeforeStart = !itemDoses.isEmpty && day < calendar.startOfDay(for: item.startDate)
+            if scheduled || loggedBeforeStart {
+                dueEntries.append((item, itemDoses))
+            }
         }
 
-        guard !dueItems.isEmpty else {
+        guard !dueEntries.isEmpty else {
             return DayAdherence(date: date, status: .noData, takenCount: 0, totalCount: 0, items: [])
         }
 
@@ -277,12 +288,9 @@ enum AdherenceCalculator {
         // headline count.
         var morningTaken = 0, morningTotal = 0, eveningTaken = 0, eveningTotal = 0
         var splittable = true
-        let products = CustomSubstanceStore.shared.productMeds
-        for item in dueItems {
+        for (item, itemDoses) in dueEntries {
             // A multi-time med expects one dose slot per reminder time.
             let itemExpected = max(1, item.reminderTimesMinutes.count)
-            let matcher = MedMatcher(item, products: products)
-            let itemDoses = dayEntries.filter { matcher.matches($0) }
             let hits = itemDoses.count
             let itemTaken = min(hits, itemExpected)
             itemResults.append(ItemAdherence(item: item, takenCount: itemTaken, totalCount: itemExpected))

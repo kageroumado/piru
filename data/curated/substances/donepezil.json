@@ -1,0 +1,31 @@
+{
+  "name": "Donepezil",
+  "aliases": [
+    "Aricept",
+    "Aricept Evess",
+    "Donecept",
+    "Eranz"
+  ],
+  "category": "Other",
+  "defaultRoute": "oral",
+  "routes": [],
+  "halfLifeMinutes": 4200,
+  "halfLifeSource": "DailyMed: ARICEPT (donepezil hydrochloride) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=98e451e1-e4d7-4439-a675-c5457ba20975",
+  "halfLifeEvidence": {
+    "quote": "The elimination half life of donepezil is about 70 hours",
+    "section": "12.3 Pharmacokinetics",
+    "identity": "active ingredient names 'Donepezil' as whole words",
+    "value": "70 hours",
+    "accessed": "2026-12-23"
+  },
+  "halfLifeNotes": "ARICEPT label (12.3): oral Tmax about 3 h (10 mg) or 8 h (23 mg); accumulates 4-7 fold on multiple once-daily dosing and reaches steady state within 15 days; steady-state volume of distribution 12-16 L/kg; about 96% plasma-protein bound.",
+  "sources": [
+    "ARICEPT (donepezil hydrochloride) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=98e451e1-e4d7-4439-a675-c5457ba20975",
+    "https://en.wikipedia.org/wiki/Donepezil"
+  ],
+  "tags": [
+    "AChE-inhibitor",
+    "prescription-only",
+    "nootropic"
+  ]
+}
