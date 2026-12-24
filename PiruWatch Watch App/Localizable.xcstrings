@@ -473,6 +473,71 @@
         }
       }
     },
+    "≈ %@ g · ≈ %@ units" : {
+      "comment" : "Grams of ethanol, then UK units of alcohol, 10 mL of ethanol each",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ g · ≈ %@ unidades"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ g · ≈ %@ unidades"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ g · ≈ %@ unités"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約 %@ g · 約 %@ユニット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ g · 약 %@유닛"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ g · ≈ %@ unidades"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ г · ≈ %@ ед."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ g · ≈ %@ ünite"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %1$@ g · ≈ %2$@ 酒精单位"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %1$@ g · ≈ %2$@ 酒精單位"
+          }
+        }
+      }
+    },
     "alcohol.strength" : {
       "comment" : "Alcohol drink: percentage of alcohol by volume",
       "extractionState" : "extracted_with_value",

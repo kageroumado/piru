@@ -371,9 +371,8 @@ struct StagedDoseByDrinkBlock: View {
                     .foregroundStyle(level?.labelColor ?? .primary)
                     .contentTransition(.numericText())
                 if !capability.isMassPerVolume {
-                    // The US-standard-drink gloss is alcohol-only.
-                    let drinks = ByVolumeDosing.standardDrinks(grams: grams)
-                    Text("· \(drinks, format: .number.precision(.fractionLength(1))) std drinks")
+                    // The standard-drink or UK-unit gloss is alcohol-only.
+                    alcoholGloss(grams: grams)
                         .foregroundStyle(Theme.secondaryLabel)
                 }
                 if let level {
@@ -396,6 +395,17 @@ struct StagedDoseByDrinkBlock: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         // No placeholder for the empty alcohol case — the steppers are right above.
+    }
+
+    private func alcoholGloss(grams: Double) -> Text {
+        let measure = AlcoholMeasure.current
+        let count = measure.count(ethanolGrams: grams)
+        return switch measure {
+        case .usStandardDrink:
+            Text("· \(count, format: .number.precision(.fractionLength(1))) std drinks")
+        case .ukUnit:
+            Text("· \(count, format: .number.precision(.fractionLength(1))) units", comment: "UK units of alcohol")
+        }
     }
 }
 

@@ -90,6 +90,43 @@ struct ByVolumeDosingTests {
         #expect(ByVolumeDosing.standardDrinks(grams: -5) == 0)
     }
 
+    // MARK: - Regional measure
+
+    @Test(arguments: [
+        ("GB", AlcoholMeasure.ukUnit), ("JE", .ukUnit), ("GG", .ukUnit), ("IM", .ukUnit),
+        ("US", .usStandardDrink), ("IE", .usStandardDrink), ("AU", .usStandardDrink),
+    ])
+    func `Each region counts alcohol in its own measure`(region: String, measure: AlcoholMeasure) {
+        #expect(AlcoholMeasure.inRegion(Locale.Region(region)) == measure)
+    }
+
+    @Test
+    func `No region reads as US standard drinks`() {
+        #expect(AlcoholMeasure.inRegion(nil) == .usStandardDrink)
+    }
+
+    /// The units printed on a UK label are volume (mL) × ABV ÷ 1,000, to the tenth.
+    @Test(arguments: [
+        (25.0, 40.0, 1.0), (175, 13, 2.3), (330, 5, 1.7), (440, 5, 2.2), (568, 5, 2.8), (568, 5.2, 3.0), (750, 13.5, 10.1),
+    ])
+    func `UK units match the label on the drink`(volumeML: Double, abv: Double, units: Double) {
+        let grams = ByVolumeDosing.grams(volumeML: volumeML, abv: abv)
+        #expect(AlcoholMeasure.ukUnit.count(ethanolGrams: grams) == units)
+    }
+
+    @Test
+    func `The US measure counts 14 g drinks to the tenth`() {
+        #expect(AlcoholMeasure.usStandardDrink.count(ethanolGrams: 14) == 1)
+        #expect(AlcoholMeasure.usStandardDrink.count(ethanolGrams: 19.7) == 1.4)
+    }
+
+    @Test(arguments: [AlcoholMeasure.usStandardDrink, .ukUnit])
+    func `No ethanol counts as zero`(measure: AlcoholMeasure) {
+        for grams in [0, -5, .nan, .infinity] {
+            #expect(measure.count(ethanolGrams: grams) == 0)
+        }
+    }
+
     // MARK: - Breadcrumb codec (Stage 1 storage / Stage 2 round-trip)
 
     @Test

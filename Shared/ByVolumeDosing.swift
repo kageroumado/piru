@@ -125,12 +125,54 @@ nonisolated struct ByVolumeDosing: Hashable {
         return mass / concentrationPerML
     }
 
-    /// Approximate US standard-drink equivalent of a grams-of-ethanol amount —
-    /// the intuitive gloss shown alongside the canonical grams. Convention-dependent
-    /// (US 14 g); label it as such, never a safety line.
+    /// US standard drinks (14 g) in a grams-of-ethanol amount, the same number
+    /// everywhere: `AcetaldehydeCard.Load` grades a dose on it, so a regional count
+    /// here would move that card's bands with the phone's region. The count a person
+    /// reads beside the grams is ``AlcoholMeasure``.
     nonisolated static func standardDrinks(grams: Double) -> Double {
         guard grams.isFinite, grams > 0 else { return 0 }
         return grams / usStandardDrinkGrams
+    }
+}
+
+// MARK: - Alcohol Measure
+
+/// What an amount of ethanol is counted in where the user lives: units in the UK
+/// and the Crown Dependencies, US standard drinks everywhere else.
+nonisolated enum AlcoholMeasure: Hashable {
+    /// 14 g of ethanol (NIAAA).
+    case usStandardDrink
+    /// 10 mL of ethanol
+    /// ([NHS](https://www.nhs.uk/live-well/alcohol-advice/calculating-alcohol-units/)).
+    case ukUnit
+
+    /// The measure of the region set on this device.
+    static var current: AlcoholMeasure {
+        inRegion(Locale.current.region)
+    }
+
+    static func inRegion(_ region: Locale.Region?) -> AlcoholMeasure {
+        guard let id = region?.identifier else { return .usStandardDrink }
+        return ukUnitRegions.contains(id) ? .ukUnit : .usStandardDrink
+    }
+
+    private static let ukUnitRegions: Set<String> = ["GB", "GG", "IM", "JE"]
+
+    /// Mass of ethanol in one of this measure.
+    var grams: Double {
+        switch self {
+        case .usStandardDrink: ByVolumeDosing.usStandardDrinkGrams
+        case .ukUnit: 10 * ByVolumeDosing.ethanolDensityGramsPerML
+        }
+    }
+
+    /// How many of this measure `grams` of ethanol is, to the tenth it is shown at.
+    /// Half a tenth rounds up, as drink labels print it (1.65 units is "1.7"); the
+    /// sliver added first keeps a half that floating point left just short.
+    /// Non-finite or non-positive grams are 0.
+    func count(ethanolGrams grams: Double) -> Double {
+        guard grams.isFinite, grams > 0 else { return 0 }
+        return (grams / self.grams * 10 + 1e-9).rounded() / 10
     }
 }
 

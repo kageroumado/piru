@@ -5,7 +5,7 @@ import SwiftUI
 /// Volume). Pure presentation: the parent owns `volumeText`/`abvText`/
 /// `volumeUnit` and computes the canonical amount; this view renders the drink
 /// presets, the strength + volume fields, and the live readout (grams of ethanol
-/// and standard drinks for alcohol, the mass for a solution). Copy follows
+/// and standard drinks or UK units for alcohol, the mass for a solution). Copy follows
 /// the capability's concentration kind. Preset taps are reported back so the
 /// parent can pre-fill the fields (converting the preset volume into the chosen
 /// display unit).
@@ -147,8 +147,7 @@ struct ByVolumeDoseInputView: View {
                         .fontWeight(.semibold)
                         .foregroundStyle(readoutColor ?? .primary)
                         .contentTransition(.numericText())
-                    let standardDrinks = ByVolumeDosing.standardDrinks(grams: grams)
-                    Text("ethanol · ≈ \(standardDrinks, format: .number.precision(.fractionLength(1))) standard drinks")
+                    ethanolGloss(grams: grams)
                         .captionSecondary()
                 }
             }
@@ -161,6 +160,17 @@ struct ByVolumeDoseInputView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         // No placeholder for empty alcohol fields — they are right above.
+    }
+
+    private func ethanolGloss(grams: Double) -> Text {
+        let measure = AlcoholMeasure.current
+        let count = measure.count(ethanolGrams: grams)
+        return switch measure {
+        case .usStandardDrink:
+            Text("ethanol · ≈ \(count, format: .number.precision(.fractionLength(1))) standard drinks")
+        case .ukUnit:
+            Text("ethanol · ≈ \(count, format: .number.precision(.fractionLength(1))) units", comment: "UK units of alcohol")
+        }
     }
 }
 
