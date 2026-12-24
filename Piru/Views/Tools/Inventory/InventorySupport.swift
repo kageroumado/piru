@@ -255,6 +255,7 @@ struct InventoryStepperRow: View {
     /// widest amount's width, so the − and + buttons stand in two columns.
     var column: StepperColumn?
 
+    @Environment(\.locale) private var locale
     @State private var stepTick = 0
     @FocusState private var focused: Bool
 
@@ -350,26 +351,45 @@ struct InventoryStepperRow: View {
     /// figure; the pair is centered between the step buttons. The whole field is
     /// tappable to type an exact amount.
     ///
-    /// A hidden `Text` of the formatted amount sets the field's width, because a
-    /// fixed-size `TextField` takes its ideal width from the "0" placeholder and
-    /// truncates "20" to "2…". While focused it holds one digit of slack, so the
-    /// digit being typed has room before the binding catches up.
+    /// At rest, a visible `Text` renders the formatted figure in the skin's
+    /// display face so `UITextField` never clips proportional faces (such as
+    /// Fredoka) or drops the custom font when unfocused. While focused, the
+    /// overlaid `TextField` takes over inside a box sized to whichever of the
+    /// skin face and system monospaced digits is wider, with one digit of slack.
     private func amountField(fills: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
-            Text(verbatim: amountSizingText)
-                .font(.piru(.title2, weight: .semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
-                .hidden()
-                .overlay(alignment: .trailing) {
-                    TextField("0", value: $value, format: .number)
-                        .decimalKeyboard()
-                        .multilineTextAlignment(.trailing)
+            ZStack(alignment: .trailing) {
+                Text(verbatim: amountDisplayText)
+                    .font(.piru(.title2, weight: .semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
+                    .opacity(focused ? 0 : 1)
+                if focused {
+                    let sizing = amountSizingText(fills: fills)
+                    Text(verbatim: sizing)
                         .font(.piru(.title2, weight: .semibold))
                         .monospacedDigit()
-                        .focused($focused)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .hidden()
+                    Text(verbatim: sizing)
+                        .font(.title2.weight(.semibold))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize()
+                        .hidden()
                 }
+            }
+            .overlay(alignment: .trailing) {
+                TextField("0", value: $value, format: .number)
+                    .decimalKeyboard()
+                    .multilineTextAlignment(.trailing)
+                    .font(.piru(.title2, weight: .semibold))
+                    .monospacedDigit()
+                    .focused($focused)
+                    .opacity(focused ? 1 : 0)
+            }
             unitView
         }
         .frame(maxWidth: fills ? .infinity : nil)
@@ -379,11 +399,18 @@ struct InventoryStepperRow: View {
         .onTapGesture { focused = true }
     }
 
-    /// The widest string the amount field must show: the amount as the
-    /// field's `.number` format renders it, plus a digit while typing.
-    private var amountSizingText: String {
-        let shown = value.formatted(.number)
-        return focused ? shown + "0" : shown
+    private var amountDisplayText: String {
+        value.formatted(.number.locale(locale))
+    }
+
+    /// The widest string the amount field must hold while typing: the formatted
+    /// amount plus one digit of slack before the binding updates (and at least
+    /// four digits when the field spans a full row, so typing into an empty
+    /// weight field never clips before commit).
+    private func amountSizingText(fills: Bool) -> String {
+        let base = amountDisplayText + "0"
+        if fills, base.count < 4 { return "0000" }
+        return base
     }
 
     @ViewBuilder
