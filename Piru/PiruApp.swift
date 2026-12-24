@@ -236,6 +236,7 @@ struct PiruApp: App {
                 // for this launch: the simulator's Accessibility
                 // preference can't be set from simctl.
                 ContentView()
+                    .modifier(ScreenshotTour.HostModifier())
                     .transformEnvironment(\._accessibilityDifferentiateWithoutColor) { value in
                         if Self.forcesDifferentiateWithoutColor { value = true }
                     }

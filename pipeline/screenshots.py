@@ -123,16 +123,16 @@ def simctl(*args: str, check: bool = True) -> str:
 # MARK: - Catalog (parsed from the Swift, so --list never drifts)
 
 
-SCREEN_SETS = ("charts", "charts-static")
+SCREEN_SETS = ("charts", "charts-static", "onboarding")
 
 
 def catalog_screens() -> list[str]:
     """Every screen name, the chart screens by their first page: `chart-x-p2`
     is the screen `chart-x` scrolled one screen down."""
     source = TOUR_SOURCE.read_text()
-    return re.findall(r'Screen\(name: "([^"]+)"', source) + re.findall(
-        r'chart\(\s*"([^"]+)"', source
-    )
+    # `let wallpaper = Screen(name: "wallpaper", …)` is only for `--wallpapers`, not `catalog`.
+    names = [n for n in re.findall(r'Screen\(name: "([^"]+)"', source) if n != "wallpaper"]
+    return names + re.findall(r'chart\(\s*"([^"]+)"', source)
 
 
 def known_screen(name: str, screens: list[str]) -> bool:
@@ -536,7 +536,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--screens",
         default="all",
-        help="comma list of screen names, all, or a set: charts (per persona), charts-static (once)",
+        help="comma list of screen names, all, or a set: onboarding, charts (per persona), charts-static (once)",
     )
     parser.add_argument("--skins", default="all", help="all, none, or a comma list of skin ids")
     parser.add_argument(
