@@ -209,12 +209,20 @@ final class ActiveSessionManager {
         let colorMap = Self.buildColorMap(from: allColors)
         cachedColorMap = colorMap
 
+        let now = Date.now
+        var addedAny = false
         for (entry, substance) in entries {
             let snapshot = DoseSnapshot(entry: entry)
             let tint = colorMap[snapshot.substance.lowercased()] ?? SubstancePalette.fallback(for: snapshot.substance)
             let duration = Self.resolveDuration(substance: substance, entry: entry)
-            activeEntries.append((snapshot: snapshot, duration: duration, tint: tint))
+            let candidate = (snapshot: snapshot, duration: duration, tint: tint)
+            // Backfilled past-day doses whose window has already closed never
+            // join the active list or trigger a Live Activity refresh.
+            guard let endTime = Self.activeEndDate(for: candidate), now <= endTime else { continue }
+            activeEntries.append(candidate)
+            addedAny = true
         }
+        guard addedAny else { return }
 
         pruneCompleted()
 

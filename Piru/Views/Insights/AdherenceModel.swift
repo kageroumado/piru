@@ -1,42 +1,188 @@
+import Foundation
 import SwiftData
 import SwiftUI
 
-/// The adherence figures ``AdherenceView`` renders: the displayed month and
-/// today.
+/// One checkable dose slot on a single journal day in ``AdherenceView``.
 ///
-/// The month pass groups a whole journal by day and calls
-/// ``AdherenceCalculator/adherence(for:entries:dailyItems:)`` once per day, so it
-/// runs on an explicit refresh — a dose logged, or the user paging the calendar —
-/// rather than on every `body` evaluation.
+/// Mirrors ``MyMedsCard/MedSlot`` for any date — today, yesterday, earlier this
+/// month, or a pre-start backfill day — while holding a value snapshot
+/// (``DailyMedSnapshot``) instead of the live `@Model`.
+struct AdherenceDaySlot: Identifiable, Equatable {
+    let med: DailyMedSnapshot
+    let itemID: PersistentIdentifier
+    /// Reminder time in minutes from midnight, or `nil` for an anytime med.
+    let slotMinutes: Int?
+    /// Zero-based position among this med's slots on this day.
+    let slotIndex: Int
+    /// Total expected slots for this med on this day (`max(1, reminderTimesMinutes.count)`).
+    let slotCount: Int
+    let state: MyMedsCard.SlotState
+    /// The `DoseEntry.id` satisfying this slot when ``state`` is `.taken`.
+    let satisfyingEntryID: UUID?
+    /// When the satisfying dose was actually logged, when ``state`` is `.taken`.
+    let loggedTimestamp: Date?
+    /// `true` when the med was scheduled on this day; `false` when offered for
+    /// pre-start backfill before `startDate`.
+    let isScheduledOnDay: Bool
+
+    var id: String {
+        "\(med.substance)#\(med.sortOrder)#\(slotIndex)"
+    }
+
+    var taken: Bool {
+        state == .taken
+    }
+
+    /// Pending and at or past its scheduled time on today's journal-day clock.
+    func isDueNow(isToday: Bool, nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> Bool {
+        guard isToday, state == .pending else { return false }
+        guard let slotMinutes else { return true }
+        return Calendar.journalMinutes(ofSlot: slotMinutes, boundaryHour: boundaryHour) <= nowMinutes
+    }
+
+    /// Pending on today and more than ``MyMedsCard/MedSlot/lateAfterMinutes``
+    /// past its reminder time. An anytime slot or a past day never prompts.
+    func isLate(isToday: Bool, nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> Bool {
+        guard isToday, state == .pending, let slotMinutes else { return false }
+        return Calendar.journalMinutes(ofSlot: slotMinutes, boundaryHour: boundaryHour)
+            + MyMedsCard.MedSlot.lateAfterMinutes < nowMinutes
+    }
+}
+
+/// The selected day's complete checklist state derived by ``AdherenceModel``.
+struct AdherenceDaySnapshot: Equatable {
+    let day: Date
+    let slots: [AdherenceDaySlot]
+    /// Taken count across scheduled + backfilled items (matches ``DayAdherence/takenCount``).
+    let takenCount: Int
+    /// Expected count across scheduled + backfilled items (matches ``DayAdherence/totalCount``).
+    let totalCount: Int
+    /// `true` when no med had started yet on ``day`` — every slot is offered for
+    /// optional backfill without counting the day as missed.
+    let isPreStartOnly: Bool
+}
+
+/// Ephemeral confirmation shown after a 1-tap log in ``AdherenceView``.
+struct AdherenceUndoNotice: Equatable {
+    let id: UUID
+    let message: String
+    let entryIDs: [UUID]
+}
+
+/// The adherence figures and selected-day checklist ``AdherenceView`` renders.
+///
+/// The calendar pass groups the journal once by day and calls
+/// ``AdherenceCalculator/adherence(for:entries:dailyItems:)`` once per day in
+/// the displayed month and visible week, plus builds the selected day's
+/// checkable slot list. Recomputing runs on explicit refreshes (dose commits,
+/// med schedule edits, paging, or day selection) rather than on every `body`.
 @Observable
 @MainActor
 final class AdherenceModel {
     /// The displayed month, day by day, in calendar order.
     private(set) var monthAdherence: [DayAdherence] = []
 
-    /// The same days keyed by journal day (the start of the calendar date
-    /// each is named after) so each calendar cell is an O(1)
-    /// lookup instead of a linear scan — the grid is O(days²) per body pass
-    /// without it.
-    private(set) var monthAdherenceByDay: [Date: DayAdherence] = [:]
+    /// Adherence keyed by journal day (`startOfDay`) across the displayed month
+    /// plus the visible week strip (which can straddle two months), so every
+    /// cell is an O(1) lookup.
+    private(set) var adherenceByDay: [Date: DayAdherence] = [:]
 
-    /// Today's adherence, computed independently of the displayed month so the
-    /// Today strip survives browsing back through the calendar.
-    private(set) var today: DayAdherence?
+    /// The currently selected day's checkable slots and totals.
+    private(set) var selectedDaySnapshot: AdherenceDaySnapshot?
+
+    /// Picker selection and layout state owned by the model so navigation logic
+    /// stays unit-testable and ``AdherenceView`` stays thin.
+    var selectedDay: Date
+    var weekAnchor: Date
+    var displayedMonth: Date
+    var monthExpanded = false
+    var supplementsExpanded = false
+
+    /// Interaction warnings blocking a tap on today's checklist.
+    private(set) var interactionWarnings: [InteractionResult] = []
+    private(set) var pendingSlots: [AdherenceDaySlot] = []
+    private(set) var pendingTimestamp: Date?
+    private(set) var pendingDay: Date?
+
+    /// Non-blocking Undo banner shown briefly after a direct log.
+    var undoNotice: AdherenceUndoNotice?
 
     var calendar: Calendar { .current }
 
-    /// Hash of every input that can change adherence figures: the dose log
-    /// revision, the journal-day boundary, and each scheduled med's cadence and
-    /// identity fields.
-    static func refreshToken(dailyItems: [DailyDoseItem]) -> Int {
+    init(now: Date = .now) {
+        let cal = Calendar.current
+        let today = cal.journalDay(for: now)
+        selectedDay = today
+        weekAnchor = today
+        displayedMonth = Self.startOfMonth(for: today, calendar: cal)
+    }
+
+    /// Selects `day` (clamped to `today`), syncing the week strip and displayed month.
+    func selectDay(_ day: Date, now: Date = .now) {
+        let today = calendar.journalDay(for: now)
+        let normalized = min(calendar.startOfDay(for: day), today)
+        selectedDay = normalized
+        weekAnchor = normalized
+        displayedMonth = Self.startOfMonth(for: normalized, calendar: calendar)
+    }
+
+    /// Expands the week strip into the full month calendar (keeping whichever
+    /// month the strip was paged to) or collapses back onto ``selectedDay``'s week.
+    func toggleMonthExpanded() {
+        monthExpanded.toggle()
+        if !monthExpanded {
+            weekAnchor = selectedDay
+            displayedMonth = Self.startOfMonth(for: selectedDay, calendar: calendar)
+        }
+    }
+
+    /// Shifts by ±1 month when expanded, or ±7 days when collapsed, clamped to `today`.
+    func stepPeriod(by delta: Int, now: Date = .now) {
+        let today = calendar.journalDay(for: now)
+        if monthExpanded {
+            guard let next = calendar.date(byAdding: .month, value: delta, to: displayedMonth) else { return }
+            displayedMonth = min(
+                Self.startOfMonth(for: next, calendar: calendar),
+                Self.startOfMonth(for: today, calendar: calendar),
+            )
+        } else {
+            guard let next = calendar.date(byAdding: .day, value: delta * 7, to: weekAnchor) else { return }
+            let normalized = min(calendar.startOfDay(for: next), today)
+            weekAnchor = normalized
+            displayedMonth = Self.startOfMonth(for: normalized, calendar: calendar)
+        }
+    }
+
+    /// Recomputes the displayed month, visible week strip, and selected day's
+    /// live checklist using the model's current picker state.
+    func recompute(entries: [DoseEntry], dailyItems: [DailyDoseItem], occurrences: [RoutineOccurrence]) {
+        recompute(
+            entries: entries,
+            dailyItems: dailyItems,
+            occurrences: occurrences,
+            displayedMonth: displayedMonth,
+            weekAnchor: weekAnchor,
+            selectedDay: selectedDay,
+        )
+    }
+
+    /// Hash of every input that can change adherence figures or checklist rows.
+    static func refreshToken(
+        dailyItems: [DailyDoseItem],
+        occurrences: [RoutineOccurrence] = [],
+    ) -> Int {
         var hasher = Hasher()
         hasher.combine(DoseLogService.shared.revision)
         hasher.combine(Calendar.sessionDayBoundaryHour)
         for item in dailyItems {
             hasher.combine(item.substance)
             hasher.combine(item.substanceUID)
+            hasher.combine(item.productName)
+            hasher.combine(item.amount)
+            hasher.combine(item.unit)
             hasher.combine(item.route)
+            hasher.combine(item.isQuiet)
+            hasher.combine(item.sortOrder)
             hasher.combine(item.startDate)
             hasher.combine(item.frequency)
             hasher.combine(item.frequencyDays)
@@ -44,6 +190,12 @@ final class AdherenceModel {
             hasher.combine(item.reminderTimesMinutes)
             hasher.combine(item.isAsNeeded)
             hasher.combine(item.isDeleted)
+        }
+        for occurrence in occurrences where occurrence.state == .skipped {
+            hasher.combine(occurrence.dueDay)
+            hasher.combine(occurrence.substance)
+            hasher.combine(occurrence.slotMinutes)
+            hasher.combine(occurrence.stateRaw)
         }
         return hasher.finalize()
     }
@@ -55,7 +207,7 @@ final class AdherenceModel {
         return monthAdherence.filter { $0.status != .noData && $0.date <= today }
     }
 
-    /// Scheduled doses taken so far this month, and how many were scheduled.
+    /// Scheduled doses taken so far in the displayed month, and how many were scheduled.
     var monthDosesTaken: Int {
         actionableDays.reduce(0) { $0 + $1.takenCount }
     }
@@ -64,25 +216,292 @@ final class AdherenceModel {
         actionableDays.reduce(0) { $0 + $1.totalCount }
     }
 
-    func recompute(entries: [DoseEntry], dailyItems: [DailyDoseItem], month: Date) {
+    /// Recomputes the displayed month, visible week strip, and selected day's
+    /// live checklist in one pass over the journal.
+    func recompute(
+        entries: [DoseEntry],
+        dailyItems: [DailyDoseItem],
+        occurrences: [RoutineOccurrence],
+        displayedMonth: Date,
+        weekAnchor: Date,
+        selectedDay: Date,
+    ) {
         let boundaryHour = Calendar.sessionDayBoundaryHour
         let entriesByDay = Self.entriesByDay(entries, calendar: calendar, boundaryHour: boundaryHour)
-        let scheduleOpens = AdherenceCalculator.scheduleOpens(for: dailyItems, entries: entries, boundaryHour: boundaryHour)
-        recomputeMonth(entriesByDay: entriesByDay, dailyItems: dailyItems, month: month, scheduleOpens: scheduleOpens)
-        let todayStart = calendar.journalDay(for: .now, boundaryHour: boundaryHour)
-        today = AdherenceCalculator.adherence(
-            for: todayStart, entries: entriesByDay[todayStart] ?? [], dailyItems: dailyItems,
-            boundaryHour: boundaryHour, scheduleOpens: scheduleOpens,
+        let scheduleOpens = AdherenceCalculator.scheduleOpens(for: dailyItems, entries: entries, calendar: calendar, boundaryHour: boundaryHour)
+
+        let monthStart = Self.startOfMonth(for: displayedMonth, calendar: calendar)
+        let monthRange = calendar.range(of: .day, in: .month, for: monthStart)!
+
+        var data: [DayAdherence] = []
+        var byDay: [Date: DayAdherence] = [:]
+        for dayOffset in monthRange {
+            let date = calendar.date(byAdding: .day, value: dayOffset - 1, to: monthStart)!
+            let dayStart = calendar.startOfDay(for: date)
+            let adherence = AdherenceCalculator.adherence(
+                for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
+                calendar: calendar, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens,
+            )
+            data.append(adherence)
+            byDay[dayStart] = adherence
+        }
+
+        // Fill any week-strip days that spill into an adjacent month.
+        for dayStart in Self.weekDays(containing: weekAnchor, calendar: calendar) where byDay[dayStart] == nil {
+            byDay[dayStart] = AdherenceCalculator.adherence(
+                for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
+                calendar: calendar, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens,
+            )
+        }
+
+        monthAdherence = data
+        adherenceByDay = byDay
+
+        let normalizedSelected = calendar.startOfDay(for: selectedDay)
+        selectedDaySnapshot = Self.daySnapshot(
+            for: normalizedSelected,
+            dayEntries: entriesByDay[normalizedSelected] ?? [],
+            dailyItems: dailyItems,
+            occurrences: occurrences,
+            scheduleOpens: scheduleOpens,
+            calendar: calendar,
+            boundaryHour: boundaryHour,
         )
     }
 
-    func recomputeMonth(entries: [DoseEntry], dailyItems: [DailyDoseItem], month: Date) {
-        let boundaryHour = Calendar.sessionDayBoundaryHour
-        recomputeMonth(
-            entriesByDay: Self.entriesByDay(entries, calendar: calendar, boundaryHour: boundaryHour),
-            dailyItems: dailyItems, month: month,
-            scheduleOpens: AdherenceCalculator.scheduleOpens(for: dailyItems, entries: entries, boundaryHour: boundaryHour),
+    // MARK: - Interaction guard (today only)
+
+    /// Whether `slots` may log straight away on `day`. Past days backfill
+    /// already-taken doses and skip active-right-now interaction warnings; today
+    /// runs the same `.notable`-and-above check as ``MyMedsModel``.
+    func mayLog(
+        slots: [AdherenceDaySlot],
+        on day: Date,
+        at timestamp: Date?,
+        against recentEntries: [DoseEntry],
+        now: Date = .now,
+    ) -> Bool {
+        guard calendar.isJournalDayToday(day, now: now) else { return true }
+        let names = slots.map(\.med.substance)
+        let active = InteractionChecker.activeEntries(from: recentEntries)
+        let warnings = InteractionChecker.checkBatch(names, against: active).admitted(.notable)
+        guard !warnings.isEmpty else { return true }
+        pendingSlots = slots
+        pendingTimestamp = timestamp
+        pendingDay = day
+        interactionWarnings = warnings
+        return false
+    }
+
+    func clearPending() {
+        pendingSlots = []
+        pendingTimestamp = nil
+        pendingDay = nil
+        interactionWarnings = []
+    }
+
+    // MARK: - Pure calendar & slot derivation
+
+    /// Start of the calendar month containing `date`.
+    nonisolated static func startOfMonth(for date: Date, calendar: Calendar) -> Date {
+        let comps = calendar.dateComponents([.year, .month], from: date)
+        return calendar.date(from: comps).map(calendar.startOfDay(for:)) ?? calendar.startOfDay(for: date)
+    }
+
+    /// The seven consecutive journal days (as `startOfDay`) of the week
+    /// containing `date`, anchored to `calendar.firstWeekday`.
+    nonisolated static func weekDays(containing date: Date, calendar: Calendar) -> [Date] {
+        let day = calendar.startOfDay(for: date)
+        let weekday = calendar.component(.weekday, from: day)
+        let offsetFromWeekStart = (weekday - calendar.firstWeekday + 7) % 7
+        let start = calendar.date(byAdding: .day, value: -offsetFromWeekStart, to: day) ?? day
+        return (0 ..< 7).compactMap { offset in
+            calendar.date(byAdding: .day, value: offset, to: start).map(calendar.startOfDay(for:))
+        }
+    }
+
+    /// The timestamp a 1-tap check-off stamps on `day`:
+    /// - Today: `now` (late timed slots prompt separately for slot time vs now).
+    /// - Past day with a scheduled reminder time: that wall-clock slot time on `day`.
+    /// - Past day with no reminder time ("Anytime"): noon on `day`.
+    static func defaultTimestamp(
+        for slotMinutes: Int?,
+        on day: Date,
+        now: Date = .now,
+        calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> Date {
+        if calendar.isJournalDayToday(day, now: now, boundaryHour: boundaryHour) {
+            return now
+        }
+        let targetMinutes = slotMinutes ?? AdherenceCalculator.noonMinutes
+        return AdherenceCalculator.slotDate(
+            minutes: targetMinutes, on: day, calendar: calendar, boundaryHour: boundaryHour,
         )
+    }
+
+    /// Derives the complete slot checklist for `day` (today, any past day, or a
+    /// pre-start backfill day). Matches entries to slots using the same two-pass
+    /// algorithm as ``RoutineOccurrenceService/plan``: explicit
+    /// `DoseEntry.medSlotMinutes` claims its slot first, then remaining doses
+    /// claim the nearest open slot on the journal-day clock.
+    static func daySnapshot(
+        for day: Date,
+        dayEntries: [DoseEntry],
+        dailyItems: [DailyDoseItem],
+        occurrences: [RoutineOccurrence],
+        scheduleOpens: [ObjectIdentifier: Date] = [:],
+        calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> AdherenceDaySnapshot {
+        let normalizedDay = calendar.startOfDay(for: day)
+        let products = CustomSubstanceStore.shared.productMeds
+
+        var skippedKeys: Set<String> = []
+        for occurrence in occurrences where occurrence.state == .skipped
+            && calendar.startOfDay(for: occurrence.dueDay) == normalizedDay {
+            skippedKeys.insert(RoutineOccurrenceService.slotKey(for: occurrence))
+        }
+
+        struct EvaluatedMed {
+            let item: DailyDoseItem
+            let doses: [DoseEntry]
+            let scheduled: Bool
+            let loggedBeforeStart: Bool
+            let beforeStart: Bool
+        }
+
+        let evaluated: [EvaluatedMed] = dailyItems.compactMap { item in
+            guard !item.isAsNeeded else { return nil }
+            let matcher = AdherenceCalculator.MedMatcher(item, products: products)
+            let itemDoses = dayEntries
+                .filter { matcher.matches($0) }
+                .sorted { $0.timestamp < $1.timestamp }
+            let opensDay = scheduleOpens[ObjectIdentifier(item)]
+            let startDay = calendar.startOfDay(for: item.startDate)
+            let beforeStart = normalizedDay < startDay || (opensDay.map { normalizedDay < $0 } ?? false)
+            let scheduled = AdherenceCalculator.isDue(item, on: normalizedDay, calendar: calendar)
+                && (opensDay.map { normalizedDay >= $0 } ?? true)
+            let loggedBeforeStart = !itemDoses.isEmpty && normalizedDay < startDay
+            return EvaluatedMed(
+                item: item,
+                doses: itemDoses,
+                scheduled: scheduled,
+                loggedBeforeStart: loggedBeforeStart,
+                beforeStart: beforeStart,
+            )
+        }
+
+        // Only offer unstarted pre-start backfill rows on genuine pre-start days
+        // where no med was scheduled yet, so scheduled days stay clean and never
+        // show unstarted meds beside a "taken" total or inside Take All.
+        let hasScheduledMed = evaluated.contains(where: \.scheduled)
+        let activeMeds = evaluated.filter { med in
+            if hasScheduledMed {
+                return med.scheduled || med.loggedBeforeStart
+            }
+            return med.beforeStart || !med.doses.isEmpty
+        }
+
+        var slots: [AdherenceDaySlot] = []
+        var scheduledOrBackfilledTaken = 0
+        var scheduledOrBackfilledTotal = 0
+
+        for med in activeMeds {
+            let item = med.item
+            let itemDoses = med.doses
+            let scheduled = med.scheduled
+
+            let times = item.reminderTimesMinutes.sorted()
+            let slotTimes: [Int?] = times.isEmpty ? [nil] : times.map { Optional($0) }
+            let snapshot = DailyMedSnapshot(item)
+
+            // Determine skipped status per slot index.
+            let skippedIndices: Set<Int> = Set(slotTimes.indices.filter { idx in
+                let key = RoutineOccurrenceService.slotKey(
+                    substance: item.substance,
+                    substanceUID: item.substanceUID,
+                    route: item.route,
+                    slotMinutes: slotTimes[idx],
+                )
+                return skippedKeys.contains(key)
+            })
+
+            // Two-pass dose-to-slot assignment matching RoutineOccurrenceService.
+            var assigned: [Int: DoseEntry] = [:]
+            var unplaced: [DoseEntry] = []
+
+            func isOpen(_ index: Int) -> Bool {
+                !skippedIndices.contains(index) && assigned[index] == nil
+            }
+
+            for dose in itemDoses {
+                if let tagged = dose.medSlotMinutes,
+                   let matchIdx = slotTimes.indices.first(where: { slotTimes[$0] == tagged && isOpen($0) }) {
+                    assigned[matchIdx] = dose
+                } else {
+                    unplaced.append(dose)
+                }
+            }
+            for dose in unplaced {
+                let doseMinutes = dose.journalMinutes(in: calendar, boundaryHour: boundaryHour)
+                let bestIdx = slotTimes.indices
+                    .filter { isOpen($0) }
+                    .min { lhs, rhs in
+                        slotDistance(doseMinutes, to: slotTimes[lhs], boundaryHour: boundaryHour)
+                            < slotDistance(doseMinutes, to: slotTimes[rhs], boundaryHour: boundaryHour)
+                    }
+                if let bestIdx {
+                    assigned[bestIdx] = dose
+                }
+            }
+
+            for idx in slotTimes.indices {
+                let matchedDose = assigned[idx]
+                let state: MyMedsCard.SlotState = if skippedIndices.contains(idx) {
+                    .skipped
+                } else if matchedDose != nil {
+                    .taken
+                } else {
+                    .pending
+                }
+                slots.append(AdherenceDaySlot(
+                    med: snapshot,
+                    itemID: item.persistentModelID,
+                    slotMinutes: slotTimes[idx],
+                    slotIndex: idx,
+                    slotCount: slotTimes.count,
+                    state: state,
+                    satisfyingEntryID: matchedDose?.id,
+                    loggedTimestamp: matchedDose?.timestamp,
+                    isScheduledOnDay: scheduled,
+                ))
+            }
+
+            if scheduled || med.loggedBeforeStart {
+                scheduledOrBackfilledTotal += slotTimes.count
+                scheduledOrBackfilledTaken += min(itemDoses.count, slotTimes.count)
+            }
+        }
+
+        func slotOrder(_ slot: AdherenceDaySlot) -> (Int, Int, Int) {
+            let minuteOrder = slot.slotMinutes.map { Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) } ?? .max
+            return (minuteOrder, slot.med.sortOrder, slot.slotIndex)
+        }
+        slots.sort { slotOrder($0) < slotOrder($1) }
+
+        return AdherenceDaySnapshot(
+            day: normalizedDay,
+            slots: slots,
+            takenCount: scheduledOrBackfilledTaken,
+            totalCount: scheduledOrBackfilledTotal,
+            isPreStartOnly: !hasScheduledMed && !slots.isEmpty,
+        )
+    }
+
+    private nonisolated static func slotDistance(_ entryMinutes: Int, to slotMinutes: Int?, boundaryHour: Int) -> Int {
+        guard let slotMinutes else { return .max / 2 }
+        return abs(entryMinutes - Calendar.journalMinutes(ofSlot: slotMinutes, boundaryHour: boundaryHour))
     }
 
     /// Doses bucketed by each one's own journal day, read on the clock of the
@@ -95,31 +514,5 @@ final class AdherenceModel {
             entriesByDay[entry.journalDay(in: calendar, boundaryHour: boundaryHour), default: []].append(entry)
         }
         return entriesByDay
-    }
-
-    private func recomputeMonth(
-        entriesByDay: [Date: [DoseEntry]], dailyItems: [DailyDoseItem], month: Date,
-        scheduleOpens: [ObjectIdentifier: Date],
-    ) {
-        let boundaryHour = Calendar.sessionDayBoundaryHour
-
-        let start = calendar.date(from: calendar.dateComponents([.year, .month], from: month))!
-        let range = calendar.range(of: .day, in: .month, for: start)!
-
-        var data: [DayAdherence] = []
-        var byDay: [Date: DayAdherence] = [:]
-        for dayOffset in range {
-            let date = calendar.date(byAdding: .day, value: dayOffset - 1, to: start)!
-            let dayStart = calendar.startOfDay(for: date)
-            let adherence = AdherenceCalculator.adherence(
-                for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems, boundaryHour: boundaryHour,
-                scheduleOpens: scheduleOpens,
-            )
-            data.append(adherence)
-            byDay[dayStart] = adherence
-        }
-
-        monthAdherence = data
-        monthAdherenceByDay = byDay
     }
 }

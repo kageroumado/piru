@@ -437,7 +437,7 @@ struct MyMedsCard: View {
         case let .missedYesterday(notice):
             MissedYesterdayInfoLine(
                 notice: notice,
-                onTap: { navigator.openRecord(.myMeds, besideList: opensRecordsBesideList) },
+                onTap: { navigator.openAdherence(on: Self.yesterdayStart) },
                 onDismiss: { withAnimation(.snappy) { info.dismiss(notice.dayKey) } },
             )
         }

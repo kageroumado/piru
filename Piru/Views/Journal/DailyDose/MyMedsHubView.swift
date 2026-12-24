@@ -221,6 +221,9 @@ struct MyMedsHubView: View {
                 }
 
                 Section {
+                    NavigationLink(value: PushRoute.insight(.adherence)) {
+                        Label("Adherence", systemImage: "calendar")
+                    }
                     NavigationLink {
                         NotificationSettingsView()
                     } label: {
