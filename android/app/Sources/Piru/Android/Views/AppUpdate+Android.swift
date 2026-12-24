@@ -65,13 +65,15 @@ struct UpdateCheckSection: View {
     @AppStorage(AppUpdateCheck.enabledKey) private var isEnabled = true
 
     var body: some View {
-        Section {
-            Toggle(isOn: $isEnabled) {
-                Label("Check for Updates", systemImage: "arrow.triangle.2.circlepath")
+        if AppUpdateCheck.isOffered {
+            Section {
+                Toggle(isOn: $isEnabled) {
+                    Label("Check for Updates", systemImage: "arrow.triangle.2.circlepath")
+                }
+                .onChange(of: isEnabled) { AppUpdateCheck.shared.enabledChanged() }
+            } footer: {
+                Text("Once a day, Piru asks GitHub for the newest release. Nothing about you or your journal is sent.")
             }
-            .onChange(of: isEnabled) { AppUpdateCheck.shared.enabledChanged() }
-        } footer: {
-            Text("Once a day, Piru asks GitHub for the newest release. Nothing about you or your journal is sent.")
         }
     }
 }

@@ -49,6 +49,21 @@ android {
         // versionName = MARKETING_VERSION
     }
 
+    // package-bundle.sh sets PIRU_DISTRIBUTION=play: Google Play's copy offers no update from
+    // GitHub and no donation link.
+    val distribution = providers.environmentVariable("PIRU_DISTRIBUTION").orNull ?: "direct"
+    require(distribution == "direct" || distribution == "play") {
+        "PIRU_DISTRIBUTION is direct or play, not $distribution"
+    }
+    defaultConfig.manifestPlaceholders["distribution"] = distribution
+
+    // Every language stays in each install: a split would hold back a few kilobytes of strings.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     buildFeatures {
         buildConfig = true
     }
@@ -78,7 +93,7 @@ android {
 
     buildTypes {
         release {
-            // Unsigned: package-apk.sh signs the release APK with the key from the macOS
+            // Unsigned: package-apk.sh and package-bundle.sh sign with the key from the macOS
             // keychain, and a release without that key fails rather than falling back.
             signingConfig = null
             isMinifyEnabled = true
