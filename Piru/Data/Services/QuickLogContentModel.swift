@@ -85,8 +85,22 @@ final class QuickLogContentModel {
     /// Substances" on every open before the caches fill.
     private(set) var hasLoaded = false
 
+    private(set) var isJournalEmpty = false
+
     func markLoaded() {
         hasLoaded = true
+        refreshJournalEmptiness()
+    }
+
+    func refreshJournalEmptiness() {
+        let isEmpty = hasLoaded
+            && cachedCards.isEmpty
+            && cachedDailyGroups.isEmpty
+            && cachedFavoriteLibrarySubstances.isEmpty
+            && !CustomSubstanceStore.shared.all.contains(where: \.isCombination)
+        if isJournalEmpty != isEmpty {
+            isJournalEmpty = isEmpty
+        }
     }
 
     // MARK: Dock browse
@@ -348,6 +362,7 @@ final class QuickLogContentModel {
             .filter { !cachedHistoryNames.contains($0.identityKey) }
             .compactMap { SubstanceLibrary.lookup($0.substance.lowercased()) }
             .uniqued(by: \.id)
+        refreshJournalEmptiness()
     }
 
     /// Rebuild only what comes from My Meds: the pills and the search badge (the settings sheet edited a routine
@@ -359,6 +374,7 @@ final class QuickLogContentModel {
                 .flatMap { [$0.substance.lowercased(), $0.substanceUID].compactMap(\.self) },
         )
         if identities != myMedIdentities { myMedIdentities = identities }
+        refreshJournalEmptiness()
     }
 
     /// The group pills: one pill per derived time-of-day

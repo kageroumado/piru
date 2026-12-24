@@ -54,7 +54,7 @@ index 67905e4..eb3eb81 100644
 +                // One presentation: the dock is the foot of the cover itself, sized as its
 +                // detent would size it. A detented sheet over the cover is a second window
 +                // that takes every tap, and Compose sheets have no undimmed detents.
-+                .androidSafeAreaInset(edge: .bottom, spacing: 0) {
++                .androidSafeAreaInset(edge: androidDockEdge, spacing: 0) {
 +                    DockSheetHost(
 +                        tray: tray,
 +                        content: content,
@@ -87,11 +87,15 @@ index 67905e4..eb3eb81 100644
              #if canImport(UIKit)
                  .background(CoverAccessibilityUnmasker())
              #endif
-@@ -353,6 +390,16 @@ struct QuickLogView: View {
+@@ -353,6 +390,20 @@ struct QuickLogView: View {
          }
      #endif
  
 +    #if os(Android)
++        private var androidDockEdge: VerticalEdge {
++            content.isJournalEmpty ? .top : .bottom
++        }
++
 +        /// The height the dock's detent gives it on iOS: the search pill alone, room for the
 +        /// tray and its Log button, or most of the screen while searching.
 +        private var androidDockHeight: CGFloat {
