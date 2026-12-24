@@ -46,11 +46,11 @@ nonisolated struct MedicationChoice: Hashable, Identifiable {
     }
 
     /// The substance under a brand's name, by the form the brand sells
-    /// (escitalopram under Lexapro). A hormone says how it is taken, since the
-    /// same one comes as a tablet, a patch and an injection.
+    /// (escitalopram under Lexapro). Unbranded rows stay single-line; route is
+    /// chosen on the setup screen rather than locked in the starter list.
     @MainActor
-    func detail(for kind: LogKind) -> String? {
-        guard productName != nil else { return kind == .hormones ? route.displayName : nil }
+    func detail(for _: LogKind) -> String? {
+        guard productName != nil else { return nil }
         return DoseTitle.resolve(
             substance: substance, productName: nil, namesForm: isomer != nil,
             isomer: isomer, releaseForm: nil, saltForm: saltForm,
@@ -154,9 +154,19 @@ nonisolated enum StarterList {
 
     private static let hormones = [
         MedicationChoice(substance: "Estradiol", unit: "mg"),
-        MedicationChoice(substance: "Estradiol", route: .transdermal),
-        MedicationChoice(substance: "Estradiol", saltForm: "Valerate", route: .intramuscular, unit: "mg", rhythm: .everyDays(7)),
+        MedicationChoice(substance: "Estradiol", saltForm: "Valerate", route: .subcutaneous, unit: "mg", rhythm: .everyDays(5)),
+        MedicationChoice(substance: "Estradiol", saltForm: "Enanthate", route: .subcutaneous, unit: "mg", rhythm: .everyDays(7)),
+        MedicationChoice(substance: "Estradiol", saltForm: "Cypionate", route: .subcutaneous, unit: "mg", rhythm: .everyDays(7)),
         MedicationChoice(substance: "Progesterone", rhythm: .daily(minutes: MedicationChoice.Rhythm.night)),
-        MedicationChoice(substance: "Testosterone", saltForm: "Cypionate", route: .intramuscular, unit: "mg", rhythm: .everyDays(7)),
+        MedicationChoice(substance: "Testosterone", route: .transdermal, unit: "mg"),
+        MedicationChoice(substance: "Testosterone", saltForm: "Cypionate", route: .subcutaneous, unit: "mg", rhythm: .everyDays(7)),
+        MedicationChoice(substance: "Testosterone", saltForm: "Enanthate", route: .subcutaneous, unit: "mg", rhythm: .everyDays(7)),
     ]
+}
+
+extension String? {
+    /// The country whose boxes and units the first run speaks in.
+    static var firstRunRegion: String? {
+        Locale.current.region?.identifier
+    }
 }

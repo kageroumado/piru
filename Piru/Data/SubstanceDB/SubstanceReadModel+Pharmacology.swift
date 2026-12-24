@@ -1035,6 +1035,43 @@ extension SubstanceReadModel {
         return out
     }
 
+    /// Curated flagship brands (`aliases.brand_rank = 0`) with their marketed
+    /// countries, keyed by lowercased canonical name — see ``LocalBrandName``.
+    nonisolated static func localBrands(db queue: DatabaseQueue) -> [String: [LocalBrandName.Entry]] {
+        let rows: [Row] = (try? queue.read { db in
+            let cols = try Set(
+                Row.fetchAll(db, sql: "PRAGMA table_info(aliases)")
+                    .compactMap { $0["name"] as String? },
+            )
+            guard cols.contains("brand_rank") else { return [] }
+            let countryExpr = cols.contains("country_codes") ? "a.country_codes" : "NULL"
+            return try Row.fetchAll(db, sql: """
+                SELECT s.canonical_name AS name, a.alias AS brand, \(countryExpr) AS countries
+                  FROM aliases a
+                  JOIN substances s ON s.id = a.substance_id
+                 WHERE a.kind = 'brand'
+                   AND a.brand_rank = 0
+                   AND (a.isomer IS NULL OR a.isomer = '')
+                   AND (a.release_form IS NULL OR a.release_form = '')
+                 ORDER BY s.canonical_name, a.alias
+            """)
+        }) ?? []
+        var out: [String: [LocalBrandName.Entry]] = [:]
+        for row in rows {
+            guard let name: String = row["name"],
+                  let brand: String = row["brand"], !brand.isEmpty else { continue }
+            let rawCountries = (row["countries"] as String?) ?? ""
+            let countries = Set(
+                rawCountries
+                    .split(separator: ",")
+                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() }
+                    .filter { !$0.isEmpty },
+            )
+            out[name.lowercased(), default: []].append(LocalBrandName.Entry(brand: brand, countries: countries))
+        }
+        return out
+    }
+
     /// The whole `localized_names` table, keyed by lowercased canonical name then app language tag.
     /// Read once at index build; see ``LocalizedSubstanceName``. A DB built before the table existed
     /// fails the query and yields an empty map, so every title keeps its canonical name.

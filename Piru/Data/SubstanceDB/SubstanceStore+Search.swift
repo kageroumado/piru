@@ -77,12 +77,18 @@ extension SubstanceStore {
     /// kept for tests and non-interactive callers; the interactive search field
     /// uses ``searchMatchesAsync(_:limit:)`` so the ranking never runs on the
     /// main thread.
-    func searchMatches(_ query: String, limit: Int = 50, personal: PersonalSearchKeys = .empty) -> [SubstanceMatch] {
+    func searchMatches(
+        _ query: String,
+        limit: Int = 50,
+        personal: PersonalSearchKeys = .empty,
+        medicalOnly: Bool = false,
+    ) -> [SubstanceMatch] {
         Self.rankedSearch(
             query, nameIndex: nameIndex, aliasIndex: aliasIndex,
             aliasDisplayIndex: aliasDisplayIndex,
             idToSubstance: batchByIDIndex(), limit: limit, personal: personal,
             exactMatchOnlyAliases: aliasSearchMetadata().exactMatchOnlyKeys,
+            medicalOnly: medicalOnly,
         )
     }
 
@@ -91,7 +97,12 @@ extension SubstanceStore {
     /// instead of calling `searchMatches` directly, so neither the index scan /
     /// fuzzy pass nor result resolution stalls the keyboard. The snapshots are
     /// copy-on-write dictionaries, so handing them to the detached task is cheap.
-    func searchMatchesAsync(_ query: String, limit: Int = 50, personal: PersonalSearchKeys = .empty) async -> [SubstanceMatch] {
+    func searchMatchesAsync(
+        _ query: String,
+        limit: Int = 50,
+        personal: PersonalSearchKeys = .empty,
+        medicalOnly: Bool = false,
+    ) async -> [SubstanceMatch] {
         await ensureAllLoaded()
         let names = nameIndex
         let aliases = aliasIndex
@@ -103,6 +114,7 @@ extension SubstanceStore {
                 query, nameIndex: names, aliasIndex: aliases,
                 aliasDisplayIndex: aliasDisplay, idToSubstance: byID, limit: limit,
                 personal: personal, exactMatchOnlyAliases: exactOnly,
+                medicalOnly: medicalOnly,
             )
         }.value
     }
@@ -124,6 +136,7 @@ extension SubstanceStore {
         limit: Int,
         personal: PersonalSearchKeys = .empty,
         exactMatchOnlyAliases: Set<String> = [],
+        medicalOnly: Bool = false,
     ) -> [SubstanceMatch] {
         let q = searchKey(query)
         guard !q.isEmpty else { return [] }
@@ -134,6 +147,12 @@ extension SubstanceStore {
         let idToSubstance = personal.substances.isEmpty
             ? catalogSubstances
             : catalogSubstances.merging(personal.substances) { catalog, _ in catalog }
+        let personalIDs = Set(personal.names.values)
+        func isAllowed(_ id: Int64) -> Bool {
+            guard medicalOnly else { return true }
+            if id < 0 || personalIDs.contains(id) { return true }
+            return idToSubstance[id]?.isVisibleInMedicalSearch == true
+        }
         let hangulStem = HangulQuery.stem(of: q)
         func startsWithQuery(_ key: String) -> Bool {
             if key.hasPrefix(q) || kanaAlternatives.contains(where: key.hasPrefix) { return true }
@@ -166,11 +185,11 @@ extension SubstanceStore {
         }
 
         for key in [q] + kanaAlternatives {
-            if let id = nameIndex[key] {
+            if let id = nameIndex[key], isAllowed(id) {
                 exactIDs.append(id); seen.insert(id)
                 break
             }
-            if let id = aliasIndex[key] {
+            if let id = aliasIndex[key], isAllowed(id) {
                 exactIDs.append(id); seen.insert(id); noteAlias(key, id)
                 break
             }
@@ -180,7 +199,7 @@ extension SubstanceStore {
         }
         var namePrefix: [(key: String, id: Int64)] = []
         var nameContains: [(key: String, id: Int64)] = []
-        for (key, id) in nameIndex where !seen.contains(id) {
+        for (key, id) in nameIndex where !seen.contains(id) && isAllowed(id) {
             if startsWithQuery(key) { namePrefix.append((key, id)) } else if containsQuery(key) { nameContains.append((key, id)) }
         }
         for hit in namePrefix.sorted(by: byKey) where seen.insert(hit.id).inserted {
@@ -193,14 +212,14 @@ extension SubstanceStore {
         // lexicographic), so both the ranking and the displayed alias are
         // deterministic and the shortest alias wins. Short ambiguous aliases
         // flagged `exact_match_only` match only in the exact tier above.
-        for (key, id) in aliasIndex where !seen.contains(id) && !exactMatchOnlyAliases.contains(key) && startsWithQuery(key) {
+        for (key, id) in aliasIndex where !seen.contains(id) && isAllowed(id) && !exactMatchOnlyAliases.contains(key) && startsWithQuery(key) {
             noteAlias(key, id)
         }
         for (id, _) in aliasHits.sorted(by: { ($0.value.count, $0.value) < ($1.value.count, $1.value) })
             where !seen.contains(id) {
             prefixIDs.append(id); seen.insert(id)
         }
-        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && !exactMatchOnlyAliases.contains($0.key) && containsQuery($0.key) }
+        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && isAllowed($0.value) && !exactMatchOnlyAliases.contains($0.key) && containsQuery($0.key) }
             .map { (key: $0.key, id: $0.value) }
         for hit in aliasContains.sorted(by: byKey) where seen.insert(hit.id).inserted {
             containsIDs.append(hit.id)
@@ -212,7 +231,7 @@ extension SubstanceStore {
         }
         if ranked.count < limit, q.count >= 4 {
             let needed = limit - ranked.count
-            ranked.append(contentsOf: fuzzyMatch(q, nameIndex: nameIndex, excluding: seen, limit: needed))
+            ranked.append(contentsOf: fuzzyMatch(q, nameIndex: nameIndex, excluding: seen, isAllowed: isAllowed, limit: needed))
         }
         return ranked.prefix(limit).compactMap { id in
             guard let substance = idToSubstance[id] else { return nil }
@@ -225,11 +244,17 @@ extension SubstanceStore {
         }
     }
 
-    private nonisolated static func fuzzyMatch(_ query: String, nameIndex: [String: Int64], excluding seen: Set<Int64>, limit: Int) -> [Int64] {
+    private nonisolated static func fuzzyMatch(
+        _ query: String,
+        nameIndex: [String: Int64],
+        excluding seen: Set<Int64>,
+        isAllowed: (Int64) -> Bool,
+        limit: Int,
+    ) -> [Int64] {
         let maxDist = max(1, Int(Double(query.count) * 0.3))
         let queryChars = Array(query)
         var matches: [(id: Int64, distance: Int, key: String)] = []
-        for (key, id) in nameIndex where !seen.contains(id) {
+        for (key, id) in nameIndex where !seen.contains(id) && isAllowed(id) {
             // Distance is at least the length difference — skip most of the
             // catalog without touching the DP table (or allocating for it).
             guard abs(key.count - queryChars.count) <= maxDist else { continue }

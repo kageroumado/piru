@@ -70,7 +70,7 @@ struct OnboardingLinkRow: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.platformTertiaryLabel)
+                    .foregroundStyle(Theme.secondaryLabel)
                     .accessibilityHidden(true)
             }
             .onboardingRow(isFirst: isFirst)

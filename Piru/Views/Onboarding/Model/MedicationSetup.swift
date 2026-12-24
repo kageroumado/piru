@@ -27,7 +27,24 @@ final class MedicationSetup {
     let choice: MedicationChoice
     let kind: LogKind
     let title: String
-    let unit: String
+    private(set) var unit: String
+    /// Routes the user can switch between on the setup screen (e.g. subcutaneous
+    /// vs intramuscular for hormone esters, or oral/sublingual/transdermal/rectal
+    /// for base hormones).
+    let availableRoutes: [RouteOfAdministration]
+    var route: RouteOfAdministration {
+        didSet {
+            guard route != oldValue else { return }
+            if let resolved = Self.resolvedUnit(
+                for: choice,
+                route: route,
+                substance: SubstanceLibrary.lookup(choice.substance),
+                boxUnit: boxUnit,
+            ) {
+                unit = resolved
+            }
+        }
+    }
     /// The strengths the box is sold in, smallest first; empty when the catalog
     /// doesn't say.
     let strengths: [Double]
@@ -40,9 +57,8 @@ final class MedicationSetup {
     var intervalDays: Int
     /// Reminder times in minutes after midnight, in the order they were added.
     private(set) var times: [Int]
-    /// When a dose taken as needed was taken.
-    var takenAt = Date.now
     private(set) var isSaving = false
+    @ObservationIgnored private let boxUnit: String?
 
     static let maximumTimes = 4
 
@@ -54,8 +70,10 @@ final class MedicationSetup {
         let box = choice.productName.flatMap {
             SubstanceStore.shared.boxStrengths(brand: $0, substance: choice.substance, region: region)
         }
-        let unit = box?.unit ?? choice.unit ?? substance?.unit(for: choice.route) ?? "mg"
-        self.unit = unit
+        boxUnit = box?.unit
+        availableRoutes = Self.routes(for: choice, kind: kind, substance: substance)
+        route = choice.route
+        unit = Self.resolvedUnit(for: choice, route: choice.route, substance: substance, boxUnit: box?.unit) ?? "mg"
         strengths = box?.amounts ?? []
         // Several strengths leave the choice open: a dose accepted by default
         // would be logged every day after.
@@ -140,15 +158,19 @@ final class MedicationSetup {
         ClockTime.text(sortedTimes.first ?? MedicationChoice.Rhythm.morning)
     }
 
-    /// The reminder's own words, from the scheduler that will send it. An
-    /// amount still to be entered leaves only the title.
+    /// The reminder's own words, from the scheduler that will send it. Before
+    /// a strength is picked, falls back to the un-dosed prompt so the preview
+    /// reads as a notification and holds its height.
     func reminder(hidingName: Bool) -> (title: String, message: String?) {
         let item = makeItem(amount: amount ?? 0, remind: true, sortOrder: 0)
         let plan = DoseNotificationManager.planMedRequests(
             items: [item], satisfiedSlots: [], askAgainDefault: [], followUpsAllowed: false, hidesNames: hidingName,
         )
         guard let notice = plan.primaries.first?.notice else { return (title, nil) }
-        return (notice.title, amount == nil && !item.isQuiet ? nil : notice.body)
+        if amount == nil, !hidingName, !item.isQuiet {
+            return (notice.title, String(localized: "Time to log \(title)."))
+        }
+        return (notice.title, notice.body)
     }
 
     // MARK: Saving
@@ -169,34 +191,62 @@ final class MedicationSetup {
         DoseNotificationManager.syncMedReminders(in: context)
     }
 
+    private static func resolvedUnit(
+        for choice: MedicationChoice,
+        route: RouteOfAdministration,
+        substance: Substance?,
+        boxUnit: String?,
+    ) -> String? {
+        if let boxUnit { return boxUnit }
+        if route == choice.route, let preferred = choice.unit { return preferred }
+        if let catalogUnit = substance?.unit(for: route) { return catalogUnit }
+        return choice.unit ?? substance?.defaultUnit
+    }
+
+    private static func routes(
+        for choice: MedicationChoice,
+        kind: LogKind,
+        substance: Substance?,
+    ) -> [RouteOfAdministration] {
+        guard kind == .hormones else {
+            return [choice.route]
+        }
+        if choice.saltForm != nil {
+            return orderedUnique([.subcutaneous, .intramuscular, choice.route])
+        }
+        switch choice.substance.lowercased() {
+        case "estradiol":
+            return orderedUnique([.oral, .sublingual, .transdermal, .subcutaneous, .intramuscular, choice.route])
+        case "progesterone":
+            return orderedUnique([.oral, .rectal, .sublingual, .transdermal, .intramuscular, choice.route])
+        case "testosterone":
+            return orderedUnique([.transdermal, .subcutaneous, .intramuscular, .oral, choice.route])
+        default:
+            let catalog = substance?.routes.map(\.route) ?? []
+            return orderedUnique(
+                [choice.route] + catalog + [.oral, .sublingual, .transdermal, .subcutaneous, .intramuscular, .rectal],
+            )
+        }
+    }
+
+    private static func orderedUnique(_ routes: [RouteOfAdministration]) -> [RouteOfAdministration] {
+        var seen = Set<RouteOfAdministration>()
+        return routes.filter { seen.insert($0).inserted }
+    }
+
     func makeItem(amount: Double, remind: Bool, sortOrder: Int, now: Date = .now) -> DailyDoseItem {
         let named = choice.productName ?? choice.substance
         // Supplements fold into one quiet reminder and into the session under
         // way, as the My Meds form saves them.
         let isQuiet = kind == .supplements
         return DailyDoseItem(
-            substance: choice.substance, amount: amount, unit: unit, route: choice.route, sortOrder: sortOrder,
+            substance: choice.substance, amount: amount, unit: unit, route: route, sortOrder: sortOrder,
             frequency: rhythm == .everyDays ? .everyNDays : .daily, frequencyIntervalDays: intervalDays,
             startDate: Calendar.current.journalDay(for: now), isBackgroundMed: isQuiet,
             substanceUID: SubstanceLibrary.lookup(choice.substance)?.substanceUID,
             isomer: choice.isomer, releaseForm: SubstanceLibrary.releaseForm(for: named),
             saltForm: choice.saltForm, productName: choice.productName,
             reminderTimesMinutes: sortedTimes, remind: remind, isQuiet: isQuiet,
-        )
-    }
-
-    /// Logs one dose taken as needed.
-    func logDose(in context: ModelContext) -> LoggedLine? {
-        guard let amount else { return nil }
-        let dose = StagedDose(
-            substanceName: choice.substance, amount: amount, unit: unit, route: choice.route,
-            saltForm: choice.saltForm, isomer: choice.isomer, productName: choice.productName,
-            librarySubstance: SubstanceLibrary.lookup(choice.substance),
-        )
-        let entry = FirstLog.log(dose, at: takenAt, in: context)
-        return LoggedLine(
-            title: title, detail: doseLabel ?? "", time: entry.timestamp,
-            tint: SubstanceColorStore.defaultTint(for: choice.substance),
         )
     }
 }

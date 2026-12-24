@@ -70,8 +70,8 @@ final class UserProfileStore {
     /// off by default; gates the acetaldehyde readout in the alcohol vertical.
     private(set) var aldh2Deficient: Bool = false
 
-    /// How the Library tab and Search class browser frame the catalog (`.standard` or `.medical`).
-    private(set) var libraryMode: LibraryMode = .standard
+    /// How the Library, Search, and Quick Log frame the catalog (`.full` or `.medical`).
+    private(set) var libraryMode: LibraryMode = .full
 
     // MARK: - Configuration
 
@@ -105,7 +105,8 @@ final class UserProfileStore {
             weightSource = .estimated
             grapefruitLoggingEnabled = false
             aldh2Deficient = false
-            libraryMode = .standard
+            libraryMode = .full
+            if self === Self.shared { LocalBrandName.setActive(false) }
             return
         }
         disclosureTier = UserProfile(wire: record.disclosureTierRaw) ?? .curious
@@ -114,7 +115,8 @@ final class UserProfileStore {
             ?? (record.bodyWeightKg == nil ? .estimated : .manual)
         grapefruitLoggingEnabled = record.grapefruitLoggingEnabled
         aldh2Deficient = record.aldh2Deficient
-        libraryMode = LibraryMode(rawValue: record.libraryModeRaw) ?? .standard
+        libraryMode = LibraryMode(rawValue: record.libraryModeRaw) ?? .full
+        if self === Self.shared { LocalBrandName.setActive(libraryMode == .medical) }
     }
 
     private static var defaultLegacyPrefsDBURL: URL {
@@ -123,10 +125,11 @@ final class UserProfileStore {
         return docs.appendingPathComponent("piru-user-prefs.sqlite")
     }
 
-    /// Persist the chosen library browse mode (`.standard` or `.medical`).
+    /// Persist the chosen catalog mode (`.full` or `.medical`).
     func setLibraryMode(_ mode: LibraryMode) {
         guard mode != libraryMode else { return }
         libraryMode = mode
+        if self === Self.shared { LocalBrandName.setActive(mode == .medical) }
         ensureRecord().libraryModeRaw = mode.rawValue
         save()
     }

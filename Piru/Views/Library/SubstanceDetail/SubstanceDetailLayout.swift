@@ -216,9 +216,21 @@ private struct SubstanceDetailHeader: View {
     @State private var profileStore = UserProfileStore.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Popular aliases shown as chips before the overflow count.
+    /// Popular aliases shown as chips before the overflow count. When Medical
+    /// mode leads the hero title with a local brand ("Doliprane", "Tylenol"),
+    /// the generic name ("Paracétamol", "Acetaminophen") leads here.
     private var shownAliases: [String] {
-        Array(substance.popularAliases.prefix(4))
+        var list: [String] = []
+        let generic = substance.genericDisplayTitle
+        if generic.caseInsensitiveCompare(substance.displayTitle) != .orderedSame {
+            list.append(generic)
+        }
+        for alias in substance.popularAliases where list.count < 4 {
+            let duplicate = alias.caseInsensitiveCompare(substance.displayTitle) == .orderedSame
+                || list.contains { $0.caseInsensitiveCompare(alias) == .orderedSame }
+            if !duplicate { list.append(alias) }
+        }
+        return list
     }
 
     /// Additional chemical/search names beyond the shown chips — the full alias

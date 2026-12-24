@@ -292,23 +292,43 @@ struct Substance: Identifiable {
         return regulatoryByCountry.first { $0.countryCode == code }
     }
 
+    /// Whether this substance appears in search when ``LibraryMode/medical`` is
+    /// active. Keeps approved medicines (excluding research-chemical-tagged rows),
+    /// clean OTC supplements, and alcohol while hiding research chemicals (NEP,
+    /// ADB-BUTINACA, …) and unapproved recreational substances.
+    nonisolated var isVisibleInMedicalSearch: Bool {
+        if tags.contains("research-chemical") { return false }
+        if isApprovedMedicine { return true }
+        if category == .supplement { return true }
+        return name == "Alcohol"
+    }
+
+    /// Title without local brand substitution: user relabel, else localized
+    /// generic name, else regional spelling, else canonical name.
+    nonisolated var genericDisplayTitle: String {
+        let base = displayName
+            ?? LocalizedSubstanceName.resolve(canonicalName: name)
+            ?? RegionalSubstanceName.resolve(canonicalName: name)
+            ?? name
+        return Substance.strippingLeadingPictograph(base).text
+    }
+
     /// Title shown in lists and the detail header — the display-name override
-    /// (a user relabel or curated title), else the name in the app language
-    /// (Ketamina, 氯胺酮) unless the user prefers English names, else the
-    /// region-appropriate spelling for drugs with US/international name variants
-    /// (Acetaminophen vs Paracetamol), else the canonical `name`. A leading
-    /// pictograph is stripped.
+    /// (a user relabel or curated title), else the local flagship brand when
+    /// ``LibraryMode/medical`` is active (Tylenol / Doliprane), else the name in
+    /// the app language (Ketamina, 氯胺酮) unless the user prefers English names,
+    /// else the region-appropriate spelling (Acetaminophen vs Paracetamol), else
+    /// the canonical `name`. A leading pictograph is stripped.
     ///
     /// `nonisolated` (pure — name resolves + pictograph strip over the struct's
     /// own stored fields) so off-main callers can read it: the Library's sort
     /// runs in a `Task.detached` where the project-default `MainActor`
     /// isolation would otherwise forbid the access (a Release-only warning).
     nonisolated var displayTitle: String {
-        // The user's own relabel outranks both defaults: naming a med the way
-        // you say it is a stronger signal than the name your language or region
-        // prefers, and the substances carrying such rows (paracetamol above all)
-        // are exactly the ones someone relabels.
+        // The user's own relabel outranks every default: naming a med the way
+        // you say it is a stronger signal than any brand, language, or region.
         let base = displayName
+            ?? LocalBrandName.resolve(canonicalName: name)
             ?? LocalizedSubstanceName.resolve(canonicalName: name)
             ?? RegionalSubstanceName.resolve(canonicalName: name)
             ?? name
@@ -408,8 +428,10 @@ struct Substance: Identifiable {
     ) -> String? {
         // A regional spelling ("Paracetamol") is the reader's own word for the
         // same name, so the canonical "Acetaminophen" never rides under it.
+        // When Medical mode leads with a local brand ("Doliprane", "Tylenol"),
+        // `genericDisplayTitle` leads the subtitle ("Paracétamol", "Acetaminophen").
         let replacesCanonical = displayName != nil || LocalizedSubstanceName.resolve(canonicalName: name) != nil
-        var candidates = [displayTitle]
+        var candidates = [displayTitle, genericDisplayTitle]
         if replacesCanonical { candidates.append(name) }
         if let matchedAlias { candidates.append(matchedAlias) }
         candidates += (popularAliases + curatedBrands).filter { language.writesScript(of: $0) }

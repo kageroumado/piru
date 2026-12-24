@@ -5,10 +5,11 @@ struct GlassTile: Identifiable {
     let id: String
     let title: LocalizedStringResource
     let artwork: GlassArtwork
+    var isSelected = false
     let action: () -> Void
 }
 
-/// Pictures three to a row, two at accessibility text sizes. One tap moves on.
+/// Pictures three to a row, two at accessibility text sizes.
 struct GlassTileGrid: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let tiles: [GlassTile]
@@ -33,6 +34,10 @@ struct GlassTileGrid: View {
 private struct GlassTileButton: View {
     let tile: GlassTile
 
+    private var tileShape: ConcentricRectangle {
+        ConcentricRectangle(corners: .concentric(minimum: .fixed(Theme.cardCornerRadius)), isUniform: true)
+    }
+
     var body: some View {
         Button(action: tile.action) {
             VStack(spacing: Spacing.xl) {
@@ -47,8 +52,27 @@ private struct GlassTileButton: View {
             .padding(.horizontal, Spacing.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .themeCard()
+            .overlay {
+                if tile.isSelected {
+                    ZStack {
+                        tileShape.fill(Theme.accent.opacity(0.08))
+                        tileShape.stroke(Theme.accent, lineWidth: 2)
+                    }
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if tile.isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .padding(Spacing.md)
+                        .accessibilityHidden(true)
+                }
+            }
             .contentShape(.rect)
         }
         .buttonStyle(PressableCardStyle())
+        .accessibilityAddTraits(tile.isSelected ? .isSelected : [])
+        .sensoryFeedback(.selection, trigger: tile.isSelected)
     }
 }

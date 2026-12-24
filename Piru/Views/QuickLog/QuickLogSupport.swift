@@ -116,13 +116,16 @@ struct StagingHaptics: View {
 struct QuickLogLibrarySearch: View {
     @Binding var searchText: String
     let content: QuickLogContentModel
+    @State private var profileStore = UserProfileStore.shared
 
     var body: some View {
         Color.clear
-            .task(id: searchText) { await search(searchText) }
+            .task(id: "\(searchText)|\(profileStore.libraryMode.rawValue)") {
+                await search(searchText, mode: profileStore.libraryMode)
+            }
     }
 
-    private func search(_ query: String) async {
+    private func search(_ query: String, mode: LibraryMode) async {
         guard !query.isEmpty else {
             content.setLibraryResults([])
             return
@@ -131,7 +134,7 @@ struct QuickLogLibrarySearch: View {
         guard !Task.isCancelled else { return }
         // Ranked off-main: the sync form runs the whole ranking pass — fuzzy
         // tail included — on the main actor, per keystroke.
-        let matches = await SubstanceLibrary.searchMatchesAsync(query)
+        let matches = await SubstanceLibrary.searchMatchesAsync(query, mode: mode)
         guard !Task.isCancelled else { return }
         content.setLibraryResults(
             matches.filter { match in

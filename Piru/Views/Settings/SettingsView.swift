@@ -95,10 +95,10 @@ private struct DetailLevelSection: View {
                     Text(mode.displayName).tag(mode)
                 }
             } label: {
-                Label("Library", systemImage: "books.vertical")
+                Label("Catalog Mode", systemImage: "books.vertical")
             }
         } footer: {
-            Text("Medical organizes the Library by clinical drug classes and keeps recreational and withdrawn substances out of browse categories. Search still finds everything.")
+            Text("Medical shows approved medicines and supplements with local brand names first, and hides recreational and research compounds from browse and search. Full shows the entire catalog.")
         }
     }
 

@@ -50,15 +50,18 @@ enum UserProfile: String, CaseIterable, Codable, Identifiable {
     }
 }
 
-/// How the Library and Search class browser organize substances.
+/// How the Library, Search, and Quick Log frame the catalog.
 ///
-/// - ``standard`` — full effect-family taxonomy (Common, Stimulants, Empathogens,
-///   Hallucinogens, Pharmaceuticals, Supplements, Research Chemicals).
-/// - ``medical`` — clinical therapeutic classes over approved medicines (`is_approved_medicine`),
-///   framing dual-use drugs clinically (Ketamine under Anesthetics) and keeping recreational or
-///   withdrawn compounds out of browse categories. Search stays complete for safety lookups.
+/// - ``full`` — full catalog organized by effect family (Common, Stimulants,
+///   Empathogens, Hallucinogens, Pharmaceuticals, Supplements, Research Chemicals),
+///   using generic names. Wire raw value stays `"standard"` for persisted records
+///   and backups.
+/// - ``medical`` — clinical therapeutic classes over approved medicines and
+///   supplements, showing local brand names first and keeping recreational and
+///   research compounds out of browse and search.
 nonisolated enum LibraryMode: String, CaseIterable, Codable, Identifiable {
-    case standard
+    /// Wire value `"standard"` is preserved for existing stores and backups.
+    case full = "standard"
     case medical
 
     var id: String {
@@ -67,21 +70,21 @@ nonisolated enum LibraryMode: String, CaseIterable, Codable, Identifiable {
 
     var displayName: LocalizedStringResource {
         switch self {
-        case .standard: "Standard"
+        case .full: "Full"
         case .medical: "Medical"
         }
     }
 
     var summary: LocalizedStringResource {
         switch self {
-        case .standard: "Full catalog organized by effect family."
-        case .medical: "Clinical drug classes for approved medicines."
+        case .full: "All substances by effect family, with generic names."
+        case .medical: "Approved medicines and supplements, local brand names first, with recreational and research compounds hidden."
         }
     }
 
     var icon: String {
         switch self {
-        case .standard: "books.vertical"
+        case .full: "books.vertical"
         case .medical: "cross.case"
         }
     }
