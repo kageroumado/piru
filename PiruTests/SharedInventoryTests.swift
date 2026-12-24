@@ -217,4 +217,35 @@ struct SharedInventoryTests {
         let restoredBob = try Self.context(restored, bob.id).fetch(FetchDescriptor<InventoryItem>())
         #expect(restoredBob.map(\.sharedWith) == [[restored.owner.id]])
     }
+
+    @Test
+    func `A sharee's opted-out dose never deducts from shared stock`() async throws {
+        let (directory, _) = try makeScratchProfileDirectory()
+        let alice = try directory.addProfile(name: "Alice")
+        let mine = directory.activeContainer.mainContext
+        let stock = Self.item("Caffeine", amount: 500, sharedWith: [alice.id])
+        mine.insert(stock)
+        try mine.save()
+
+        let theirs = try Self.context(directory, alice.id)
+        let optedOut = DoseEntry(
+            substance: "Caffeine", amount: 150, unit: "mg",
+            timestamp: Self.at(1), isExcludedFromInventory: true,
+        )
+        let normal = Self.dose("Caffeine", 50, at: Self.at(2))
+        theirs.insert(optedOut)
+        theirs.insert(normal)
+        try theirs.save()
+
+        let shared = SharedInventory(directory: directory)
+        await shared.refresh(notify: false)
+
+        #expect(stock.currentQuantity == 450)
+        #expect(SharedInventory.foreignDoses(for: stock).map(\.entryID) == [normal.id])
+
+        optedOut.isExcludedFromInventory = false
+        try theirs.save()
+        await shared.refresh(notify: false)
+        #expect(stock.currentQuantity == 300)
+    }
 }

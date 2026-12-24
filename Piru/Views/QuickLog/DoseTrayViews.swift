@@ -47,6 +47,8 @@ struct TrayStagedListCard: View {
                             } else if model.expandedItemIDs.contains(item.id) {
                                 StagedDoseEditor(
                                     item: $item,
+                                    trayTime: model.time,
+                                    recipientID: model.recipientID,
                                     namespace: morphNamespace,
                                     onCollapse: {
                                         withAnimation(.snappy) { _ = model.expandedItemIDs.remove(item.id) }
@@ -532,8 +534,11 @@ struct TrayRow: View {
                     .foregroundStyle(.primary)
                     .trayMorph(id: "title-\(dose.id)", in: namespace)
                 // Secondary context under the title: dose level (read via
-                // color), component breakdown, note.
+                // color), component breakdown, inventory opt-out, note.
                 HStack(spacing: 5) {
+                    let hasLevel = dose.totalAmount > 0 && dose.doseLevel != nil
+                    let hasBreakdown = dose.breakdownLabel != nil
+                    let hasOptOut = dose.isExcludedFromInventory && !dose.isUnknownAmount
                     // No level for a zero amount — "0 g · sub-threshold" reads
                     // like a valid dose; the trailing warning marks it instead.
                     if dose.totalAmount > 0, let level = dose.doseLevel {
@@ -542,14 +547,22 @@ struct TrayRow: View {
                             .foregroundStyle(level.labelColor)
                     }
                     if let breakdown = dose.breakdownLabel {
-                        if dose.totalAmount > 0, dose.doseLevel != nil {
+                        if hasLevel {
                             Middot().foregroundStyle(.tertiary)
                         }
                         Text(verbatim: breakdown)
                             .foregroundStyle(Theme.secondaryLabel)
                     }
+                    if hasOptOut {
+                        if hasLevel || hasBreakdown {
+                            Middot().foregroundStyle(.tertiary)
+                        }
+                        Text("Not from stock")
+                            .textCase(.lowercase)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
                     if !dose.note.isEmpty {
-                        if (dose.totalAmount > 0 && dose.doseLevel != nil) || dose.breakdownLabel != nil {
+                        if hasLevel || hasBreakdown || hasOptOut {
                             Middot().foregroundStyle(.tertiary)
                         }
                         Text(dose.note)

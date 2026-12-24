@@ -5456,4 +5456,6 @@ JA: dict[str, str] = {
     "Last %lldh": "直近%lld時間",
     "Last %lldh %lldm": "直近%lld時間%lld分",
     "over %@": "%@かけて",
+    "Not from stock": "残量に含めない",
+    "Keeps this dose out of your tracked inventory.": "この記録を管理中の残量から差し引きません。",
 }

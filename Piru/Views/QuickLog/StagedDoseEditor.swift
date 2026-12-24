@@ -12,6 +12,8 @@ import SwiftUI
 /// ``StagedDoseEditorModel``. Only the genuine UI toggles stay here.
 struct StagedDoseEditor: View {
     @Binding var item: StagedDose
+    let trayTime: TrayTime
+    let recipientID: UUID?
     let namespace: Namespace.ID
     let onCollapse: () -> Void
 
@@ -82,10 +84,10 @@ struct StagedDoseEditor: View {
 
             inputBlock
 
-            // Pills wrap onto further rows as they run out of width — nine of
+            // Pills wrap onto further rows as they run out of width — ten of
             // them can be live at once (drink, route, salt, ester, brand,
-            // isomer, approximate, note, grapefruit), and at accessibility sizes
-            // even two won't share a row without truncating each other.
+            // isomer, approximate, note, not from stock, grapefruit), and at
+            // accessibility sizes even two won't share a row without truncating each other.
             FlowLayout(spacing: Spacing.md) {
                 if byVolumeCapability != nil, byDrinkPreferred, !isSolution {
                     drinkTypeChip
@@ -143,6 +145,9 @@ struct StagedDoseEditor: View {
                     withAnimation(.snappy) { noteExpanded.toggle() }
                     if noteExpanded { noteFocused = true }
                 }
+                if !item.isUnknownAmount, item.isExcludedFromInventory || model.hasMatchingInventory {
+                    StagedDoseInventoryOptOutPill(isOn: $item.isExcludedFromInventory, pillHeight: pillHeight)
+                }
                 if profileStore.grapefruitLoggingEnabled, model.isGrapefruitSubstrate {
                     StagedDoseGrapefruitPill(isOn: $item.hadGrapefruit, pillHeight: pillHeight)
                 }
@@ -162,6 +167,7 @@ struct StagedDoseEditor: View {
         .sensoryFeedback(.increase, trigger: model.stepTick)
         .onAppear(perform: seedOnAppear)
         .onChange(of: item.route) { seedInjectionSite() }
+        .onChange(of: inventoryMatchKey) { refreshMatchingInventory() }
         .onChange(of: noteFocused) {
             // Fold an untouched note row back into the pill.
             if !noteFocused, item.note.isEmpty {
@@ -400,6 +406,7 @@ struct StagedDoseEditor: View {
         }
         focusAmountIfWanted()
         seedInjectionSite()
+        refreshMatchingInventory()
         if profileStore.grapefruitLoggingEnabled {
             model.resolveGrapefruitSubstrate(substanceName: item.substanceName)
         }
@@ -414,6 +421,21 @@ struct StagedDoseEditor: View {
             model.drinkEmoji = item.emoji ?? ""
             syncCustomDrink()
         }
+    }
+
+    /// Identity facets and timing that can change which tracked inventory item
+    /// claims this staged dose.
+    private var inventoryMatchKey: String {
+        "\(item.saltForm ?? "")|\(item.isomer ?? "")|\(item.productName ?? "")|\(trayTime)|\(recipientID?.uuidString ?? "")"
+    }
+
+    private func refreshMatchingInventory() {
+        model.resolveMatchingInventory(
+            for: item,
+            at: trayTime.resolved,
+            recipientID: recipientID,
+            context: modelContext,
+        )
     }
 
     /// Offer the rotation's next site for an injected route, and fill it in

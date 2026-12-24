@@ -30,6 +30,8 @@ final class EntryDraft {
     /// The dose has no amount at all — committed as `amount = 0` with
     /// ``DoseEntry/isUnknownDose`` set, and the amount field is irrelevant.
     var isUnknownDose = false
+    /// Keeps the entry out of tracked inventory (``DoseEntry/isExcludedFromInventory``).
+    var isExcludedFromInventory = false
 
     /// Whether Done may commit: an unknown dose needs no number; any other needs
     /// a parseable, positive one.
@@ -117,6 +119,7 @@ final class EntryDraft {
         isApproximate = entry.isApproximate
         deviation = entry.amountDeviation.map { DecimalInput.editingText($0) } ?? ""
         isUnknownDose = entry.isUnknownDose
+        isExcludedFromInventory = entry.isExcludedFromInventory
         if entry.isUnknownDose { amount = "" }
         meal = entry.meal
         injectionSite = entry.injectionSite

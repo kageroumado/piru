@@ -25,7 +25,7 @@ struct SchemaChangeTests {
     @Test
     func `A row stored before a defaulted property existed reads with its default`() throws {
         try seedJournal(store)
-        try store.rewrite("DoseEntry", "json_remove(CAST(data AS TEXT), '$.isUnknownDose', '$.isApproximate', '$.isBackgroundMed')")
+        try store.rewrite("DoseEntry", "json_remove(CAST(data AS TEXT), '$.isUnknownDose', '$.isApproximate', '$.isBackgroundMed', '$.isExcludedFromInventory')")
         try store.rewrite("Session", "json_remove(CAST(data AS TEXT), '$.checkInOffered', '$.checkInOffsetsData')")
         try store.rewrite("NotificationPreferences", "json_remove(CAST(data AS TEXT), '$.quietHoursStartMinutes')")
 
@@ -33,7 +33,7 @@ struct SchemaChangeTests {
         let context = ModelContext(container)
         let doses = try context.doses()
         #expect(doses.count == 3)
-        #expect(doses.allSatisfy { !$0.isUnknownDose && !$0.isApproximate && !$0.isBackgroundMed })
+        #expect(doses.allSatisfy { !$0.isUnknownDose && !$0.isApproximate && !$0.isBackgroundMed && !$0.isExcludedFromInventory })
         let session = try #require(try context.sessions().first)
         #expect(!session.checkInOffered)
         #expect(session.doses?.count == 3)

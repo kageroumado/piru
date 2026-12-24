@@ -307,4 +307,22 @@ struct SessionEditingServiceTests {
         #expect(SessionEditingService.shared.commit(draft, to: doses[0], substance: nil, in: store.context))
         #expect(doses[0].meal == nil)
     }
+
+    @Test
+    func `Commit writes isExcludedFromInventory onto the entry`() throws {
+        let store = try makeStore()
+        let (_, doses) = try session(in: store.context, dosesAt: [0])
+        #expect(!doses[0].isExcludedFromInventory)
+
+        let optOut = draft(for: doses[0])
+        optOut.isExcludedFromInventory = true
+        #expect(SessionEditingService.shared.commit(optOut, to: doses[0], substance: nil, in: store.context))
+        #expect(doses[0].isExcludedFromInventory)
+
+        let optBackIn = draft(for: doses[0])
+        #expect(optBackIn.isExcludedFromInventory)
+        optBackIn.isExcludedFromInventory = false
+        #expect(SessionEditingService.shared.commit(optBackIn, to: doses[0], substance: nil, in: store.context))
+        #expect(!doses[0].isExcludedFromInventory)
+    }
 }

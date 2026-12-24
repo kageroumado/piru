@@ -24,6 +24,7 @@ struct StagedDoseEntryTests {
         dose.note = "with breakfast"
         dose.isBackgroundMed = true
         dose.hadGrapefruit = true
+        dose.isExcludedFromInventory = true
         dose.combinationName = "Morning stack"
         let location = PickedLocation(name: "Home", latitude: 48.85, longitude: 2.35)
 
@@ -38,6 +39,7 @@ struct StagedDoseEntryTests {
         #expect(entry.tags == ["work", "focus"])
         #expect(entry.isBackgroundMed)
         #expect(entry.hadGrapefruit == true)
+        #expect(entry.isExcludedFromInventory)
         #expect(entry.meal == .light)
         #expect(entry.locationName == "Home")
         #expect(entry.latitude == 48.85)
@@ -57,6 +59,7 @@ struct StagedDoseEntryTests {
         #expect(entry.tags.isEmpty)
         #expect(entry.meal == .full)
         #expect(!entry.isBackgroundMed)
+        #expect(!entry.isExcludedFromInventory)
         #expect(entry.hadGrapefruit == nil)
         #expect(entry.locationName == nil)
         #expect(entry.latitude == nil)

@@ -62,6 +62,12 @@ final class StagedDoseEditorModel {
     /// render.
     var isGrapefruitSubstrate = false
 
+    // MARK: Inventory
+
+    /// Whether a tracked own or shared inventory item would deduct this staged
+    /// dose — gates the per-dose "Not from stock" pill.
+    var hasMatchingInventory = false
+
     private static let unitChoices = ["µg", "mg", "g", "mL"]
 
     /// Count units offered alongside mass/volume units for a given route.
@@ -419,5 +425,24 @@ final class StagedDoseEditorModel {
         isGrapefruitSubstrate = MetabolicModulation
             .clearanceEnzymes(forSubstanceName: substanceName)
             .contains(.cyp3a4)
+    }
+
+    // MARK: - Inventory
+
+    func resolveMatchingInventory(
+        for item: StagedDose,
+        at date: Date,
+        recipientID: UUID?,
+        context: ModelContext,
+    ) {
+        hasMatchingInventory = InventoryService.matchingTrackedItem(
+            substance: item.substanceName,
+            saltForm: item.saltForm,
+            isomer: item.isomer,
+            productName: item.productName,
+            at: date,
+            in: context,
+            recipientID: recipientID,
+        ) != nil
     }
 }

@@ -166,6 +166,7 @@ final class SessionEditingService {
         entry.timestamp = draft.timestamp
         entry.endTime = draft.resolvedEndTime
         entry.isUnknownDose = draft.isUnknownDose
+        entry.isExcludedFromInventory = draft.isExcludedFromInventory
         if !draft.isUnknownDose { entry.relativeAmount = nil }
         entry.isApproximate = draft.isApproximate && !draft.isUnknownDose
         entry.amountDeviation = draft.parsedDeviation

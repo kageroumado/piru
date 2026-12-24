@@ -221,6 +221,13 @@ final class DoseEntry {
     /// Defaults `false`, keeping the field-add a lightweight migration.
     var isUnknownDose: Bool = false
 
+    /// Whether this dose is kept out of tracked inventory — e.g. a friend's
+    /// supply, a sample, or a dose taken away from the user's own stock. Both
+    /// personal and shared-stock replays skip it while keeping the dose in
+    /// curves, totals, tolerance, and adherence. Defaults `false`, keeping the
+    /// field-add a lightweight migration.
+    var isExcludedFromInventory: Bool = false
+
     /// How much an unmeasured dose was, as ``RelativeAmount``'s raw value. Set
     /// only beside ``isUnknownDose``: it says "a bit more than usual" about a
     /// dose that has no number. `nil` for every other dose, keeping the
@@ -334,6 +341,7 @@ final class DoseEntry {
         isApproximate: Bool = false,
         amountDeviation: Double? = nil,
         isUnknownDose: Bool = false,
+        isExcludedFromInventory: Bool = false,
         relativeAmount: RelativeAmount? = nil,
         volumeML: Double? = nil,
         abv: Double? = nil,
@@ -368,6 +376,7 @@ final class DoseEntry {
         self.isApproximate = (isApproximate || deviation != nil) && !isUnknownDose
         self.amountDeviation = deviation
         self.isUnknownDose = isUnknownDose
+        self.isExcludedFromInventory = isExcludedFromInventory
         self.relativeAmountRaw = isUnknownDose ? relativeAmount?.rawValue : nil
         self.volumeML = volumeML
         self.abv = abv

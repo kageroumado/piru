@@ -5505,4 +5505,6 @@ KO = {
     "Last %lldh": "지난 %lld시간",
     "Last %lldh %lldm": "지난 %lld시간 %lld분",
     "over %@": "%@ 동안",
+    "Not from stock": "재고에서 제외",
+    "Keeps this dose out of your tracked inventory.": "이 복용을 추적 중인 재고에서 제외합니다.",
 }

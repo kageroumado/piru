@@ -673,6 +673,40 @@ struct StagedDoseApproximatePill: View {
     }
 }
 
+/// Per-dose "not from stock" toggle — shown only when a tracked own or shared
+/// inventory item would deduct this dose. Neutral when off; accent-tinted when
+/// on so the user can opt out a friend's supply or sample right from Quick Log.
+struct StagedDoseInventoryOptOutPill: View {
+    @Binding var isOn: Bool
+    let pillHeight: CGFloat
+
+    var body: some View {
+        Button {
+            withAnimation(.snappy) { isOn.toggle() }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "shippingbox")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+                Text("Not from stock")
+                    .lineLimit(1)
+            }
+            .font(.footnote.weight(.semibold))
+            .padding(.horizontal, 11)
+            .frame(height: pillHeight)
+            .background(
+                isOn ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
+                in: Capsule(),
+            )
+            .foregroundStyle(isOn ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Not from stock"))
+        .accessibilityHint(Text("Keeps this dose out of your tracked inventory."))
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    }
+}
+
 /// Per-dose "had grapefruit" toggle — shown only for CYP3A4-heavy substrates when
 /// grapefruit logging is enabled in Settings. Tinted when on; recorded on the
 /// committed dose.

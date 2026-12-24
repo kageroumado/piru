@@ -5390,4 +5390,6 @@ TR: dict[str, str] = {
     "Last %lldh": "Son %lld sa",
     "Last %lldh %lldm": "Son %lld sa %lld dk",
     "over %@": "%@ boyunca",
+    "Not from stock": "Stoktan düşme",
+    "Keeps this dose out of your tracked inventory.": "Bu dozu takip ettiğin envanterden hariç tutar.",
 }

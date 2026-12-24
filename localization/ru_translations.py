@@ -5540,4 +5540,6 @@ RU_PLURALS: dict[str, tuple[str, str, str]] = {
     "Last %lldh": "За последние %lldч",
     "Last %lldh %lldm": "За последние %lldч %lldм",
     "over %@": "за %@",
+    "Not from stock": "Не из запасов",
+    "Keeps this dose out of your tracked inventory.": "Не списывает эту дозу из отслеживаемых запасов.",
 }

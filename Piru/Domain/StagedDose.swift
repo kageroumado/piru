@@ -75,6 +75,8 @@ struct StagedDose: Identifiable, Equatable {
     /// Per-dose "had grapefruit" flag. Only ever toggled for CYP3A4-heavy
     /// substrates when grapefruit logging is enabled; carried onto the committed entry.
     var hadGrapefruit = false
+    /// Keeps the committed dose out of tracked inventory (``DoseEntry/isExcludedFromInventory``).
+    var isExcludedFromInventory = false
     /// The user took this without knowing how much. The staged components are
     /// kept (toggling back restores them) but the row reads `?`, no level or
     /// breakdown is shown, and the dose commits as ``DoseEntry/isUnknownDose``

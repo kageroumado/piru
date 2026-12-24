@@ -5539,4 +5539,6 @@ ES_ES = {
     "Last %lldh": "Últimas %lldh",
     "Last %lldh %lldm": "Últimas %lldh %lldm",
     "over %@": "durante %@",
+    "Not from stock": "Excluir del inventario",
+    "Keeps this dose out of your tracked inventory.": "Deja esta dosis fuera de tu inventario registrado.",
 }

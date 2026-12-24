@@ -36,7 +36,8 @@ private enum Fields {
         field("isBackgroundMed", \.isBackgroundMed), field("locationName", \.locationName),
         field("latitude", \.latitude), field("longitude", \.longitude), field("hadGrapefruit", \.hadGrapefruit), field("mealRaw", \.mealRaw),
         field("isApproximate", \.isApproximate), field("amountDeviation", \.amountDeviation),
-        field("isUnknownDose", \.isUnknownDose), field("relativeAmountRaw", \.relativeAmountRaw),
+        field("isUnknownDose", \.isUnknownDose), field("isExcludedFromInventory", \.isExcludedFromInventory),
+        field("relativeAmountRaw", \.relativeAmountRaw),
         field("volumeML", \.volumeML), field("abv", \.abv), field("drinkName", \.drinkName),
         field("combinationName", \.combinationName), field("injectionSiteRaw", \.injectionSiteRaw),
     ]
@@ -549,7 +550,7 @@ struct ExportRoundTripTests {
             timestamp: t0, endTime: t0.addingTimeInterval(1_800), timeZoneIdentifier: "Pacific/Chatham", medSlotMinutes: 480,
             notes: "dose notes", tags: ["a", "b"], isBackgroundMed: true,
             locationName: "Park", latitude: 51.5, longitude: -0.12, hadGrapefruit: true, meal: .light, isApproximate: true,
-            amountDeviation: 1.5, volumeML: 330, abv: 5, drinkName: "IPA", combinationName: "Shandy",
+            amountDeviation: 1.5, isExcludedFromInventory: true, volumeML: 330, abv: 5, drinkName: "IPA", combinationName: "Shandy",
             injectionSite: InjectionSite(area: .glute, side: .left),
         )
         drink.session = session

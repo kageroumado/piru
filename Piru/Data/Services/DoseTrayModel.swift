@@ -529,6 +529,14 @@ final class DoseTrayModel {
         }
     }
 
+    /// Mark every staged component of `combinationName` as excluded from (or
+    /// counted against) tracked inventory.
+    func setInventoryExcluded(_ excluded: Bool, ofCombination combinationName: String) {
+        for index in staged.indices where staged[index].combinationName == combinationName {
+            staged[index].isExcludedFromInventory = excluded
+        }
+    }
+
     /// Open a liquid combination's product row for editing, so its volume
     /// field is on screen the moment the product is picked: a liquid is staged
     /// at a placeholder 1 mL that the user is about to change. The tray draws

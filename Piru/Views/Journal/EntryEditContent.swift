@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// The edit-mode body of ``EntryDetailView``: the hero's facts turned into
@@ -82,6 +83,16 @@ struct EntryEditContent: View {
                     amountFocused = false
                 }
             }
+            EntryInventoryOptOutToggle(
+                isExcluded: $draft.isExcludedFromInventory,
+                isUnknownDose: draft.isUnknownDose,
+                substance: entry.substance,
+                saltForm: draft.saltForm,
+                isomer: draft.isomer,
+                productName: entry.productName,
+                timestamp: draft.timestamp,
+            )
+            .ownRecordsOnly()
             Picker("Route", selection: $draft.route) {
                 ForEach(availableRoutes) { route in
                     Text(route.localizedName).tag(route)
@@ -331,6 +342,45 @@ struct EntryEditContent: View {
     private var previewState: ActiveSubstanceState? {
         guard !draft.isUnknownDose else { return nil }
         return ActiveSubstanceState.from(entry: previewEntry ?? entry, tint: tint)
+    }
+}
+
+/// Isolated `@Query` boundary for the per-entry inventory opt-out toggle so
+/// stock changes never invalidate the rest of ``EntryEditContent``.
+private struct EntryInventoryOptOutToggle: View {
+    @Binding var isExcluded: Bool
+    let isUnknownDose: Bool
+    let substance: String
+    let saltForm: String?
+    let isomer: String?
+    let productName: String?
+    let timestamp: Date
+
+    @Query(sort: \InventoryItem.createdAt) private var inventoryItems: [InventoryItem]
+
+    private var showsToggle: Bool {
+        isExcluded
+            || InventoryService.matchingTrackedItem(
+                substance: substance,
+                saltForm: saltForm,
+                isomer: isomer,
+                productName: productName,
+                at: timestamp,
+                own: inventoryItems,
+            ) != nil
+    }
+
+    var body: some View {
+        if showsToggle {
+            Toggle(isOn: $isExcluded) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("Not from stock")
+                    Text("Keeps this dose out of your tracked inventory.")
+                        .captionSecondary()
+                }
+            }
+            .disabled(isUnknownDose)
+        }
     }
 }
 

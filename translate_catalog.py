@@ -11987,6 +11987,11 @@ T = {
     "Last %lldh": ("过去 %lld 小时", "過去 %lld 小時"),
     "Last %lldh %lldm": ("过去 %1$lld 小时 %2$lld 分钟", "過去 %1$lld 小時 %2$lld 分鐘"),
     "over %@": ("历时 %@", "歷時 %@"),
+    "Not from stock": ("不计入库存", "不計入庫存"),
+    "Keeps this dose out of your tracked inventory.": (
+        "此剂量不会从追踪库存中扣除。",
+        "此劑量不會從追蹤庫存中扣除。",
+    ),
 }
 
 # Widget translations
@@ -15448,6 +15453,8 @@ if __name__ == "__main__":
             "Last %lldh",
             "Last %lldh %lldm",
             "over %@",
+            "Not from stock",
+            "Keeps this dose out of your tracked inventory.",
         }
     )
     print("--- Piru main app catalog ---")

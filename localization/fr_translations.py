@@ -5467,4 +5467,6 @@ FR: dict[str, str] = {
     "Last %lldh": "%lld dernières h",
     "Last %lldh %lldm": "%lld h %lld min passées",
     "over %@": "sur %@",
+    "Not from stock": "Exclure du stock",
+    "Keeps this dose out of your tracked inventory.": "Exclut cette dose de ton stock suivi.",
 }

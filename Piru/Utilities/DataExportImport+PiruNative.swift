@@ -249,6 +249,9 @@ nonisolated struct PiruDoseData: Codable {
     /// written before either flag existed import with both `false`.
     var isApproximate: Bool?
     var isUnknownDose: Bool?
+    /// ``DoseEntry/isExcludedFromInventory``: keeps the dose out of tracked
+    /// stock. Optional on decode so older files import as `false`.
+    var isExcludedFromInventory: Bool?
     /// ``DoseEntry/amountDeviation``: the ± on an estimated amount. Optional on
     /// both sides: omitted for a dose without one, absent from older files.
     var amountDeviation: Double?
@@ -438,6 +441,7 @@ extension DataExportImport {
                 isBackgroundMed: e.isBackgroundMed,
                 locationName: e.locationName, latitude: e.latitude, longitude: e.longitude,
                 isApproximate: e.isApproximate, isUnknownDose: e.isUnknownDose,
+                isExcludedFromInventory: e.isExcludedFromInventory,
                 amountDeviation: e.amountDeviation, relativeAmount: e.relativeAmount?.rawValue,
                 hadGrapefruit: e.hadGrapefruit, meal: e.mealRaw,
                 volumeML: e.volumeML, abv: e.abv, drinkName: e.drinkName,
@@ -605,6 +609,7 @@ extension DataExportImport {
                 meal: d.meal.flatMap(MealState.init(rawValue:)),
                 isApproximate: d.isApproximate ?? false, amountDeviation: d.amountDeviation,
                 isUnknownDose: d.isUnknownDose ?? false,
+                isExcludedFromInventory: d.isExcludedFromInventory ?? false,
                 relativeAmount: d.relativeAmount.flatMap(RelativeAmount.init(rawValue:)),
                 volumeML: d.volumeML, abv: d.abv, drinkName: d.drinkName,
                 combinationName: d.combinationName,

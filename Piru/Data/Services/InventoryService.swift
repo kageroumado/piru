@@ -128,8 +128,9 @@ enum InventoryMath {
         }
         var assigned: [ObjectIdentifier: [DoseEntry]] = [:]
         for (group, siblings) in groups {
-            // A dose of unknown amount cannot be drawn down from stock.
-            for dose in buckets[group.key] ?? [] where dose.saltForm == group.saltForm && !dose.isUnknownDose {
+            // A dose of unknown amount or opted out of inventory never draws down stock.
+            for dose in buckets[group.key] ?? []
+                where dose.saltForm == group.saltForm && !dose.isUnknownDose && !dose.isExcludedFromInventory {
                 guard let owner = owner(of: dose, among: siblings) else { continue }
                 assigned[ObjectIdentifier(owner), default: []].append(dose)
             }
@@ -398,6 +399,66 @@ enum InventoryService {
             )
         }
         return owner(salt: saltForm) ?? (saltForm == nil ? nil : owner(salt: nil))
+    }
+
+    /// The tracked item — own first, else shared-in — that a dose with these
+    /// facets taken at `date` would deduct from. Uses the exact salt + form
+    /// routing and `trackingStart` rules of ``InventoryMath/assignedDoses(for:in:)``
+    /// and ``SharedInventory/route(_:known:)``, so UI opt-out controls appear
+    /// only when the dose would actually draw down stock.
+    static func matchingTrackedItem(
+        substance: String,
+        saltForm: String?,
+        isomer: String?,
+        productName: String?,
+        at date: Date,
+        own: [InventoryItem],
+        shared: [InventoryItem] = SharedInventory.shared.sharedIn.map(\.item),
+    ) -> InventoryItem? {
+        let key = InventoryMath.matchKey(for: substance)
+        func routed(among items: [InventoryItem]) -> InventoryItem? {
+            let siblings = items.filter {
+                $0.saltForm == saltForm && InventoryMath.matchKey(for: $0.substance) == key
+            }
+            return InventoryMath.owner(isomer: isomer, productName: productName, at: date, among: siblings)
+        }
+        return routed(among: own) ?? routed(among: shared)
+    }
+
+    /// Context-backed overload of ``matchingTrackedItem(substance:saltForm:isomer:productName:at:own:shared:)``
+    /// that resolves the target profile's own and shared-in items, honoring the
+    /// quick-log `For` recipient and skipping linked mirrors.
+    static func matchingTrackedItem(
+        substance: String,
+        saltForm: String?,
+        isomer: String?,
+        productName: String?,
+        at date: Date,
+        in context: ModelContext,
+        recipientID: UUID? = nil,
+        directory: ProfileDirectory = .shared,
+        sharedInventory: SharedInventory = .shared,
+    ) -> InventoryItem? {
+        let targetProfile = recipientID ?? ProfileScope.currentID
+        guard DoseLogService.takesBookkeeping(targetProfile) else { return nil }
+        let targetContext: ModelContext
+        if let recipientID, recipientID != directory.activeProfileID {
+            guard let container = directory.container(for: recipientID, writable: false) else { return nil }
+            targetContext = container.mainContext
+        } else {
+            targetContext = context
+        }
+        let own = (try? targetContext.fetch(FetchDescriptor<InventoryItem>())) ?? []
+        let shared = sharedInventory.inboundItems(for: targetProfile)
+        return matchingTrackedItem(
+            substance: substance,
+            saltForm: saltForm,
+            isomer: isomer,
+            productName: productName,
+            at: date,
+            own: own,
+            shared: shared,
+        )
     }
 
     /// The tracked item to *show* for a substance among `items`: the exact salt

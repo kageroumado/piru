@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 // MARK: - Product cell
@@ -73,6 +74,12 @@ private struct TrayProductRow: View {
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
                     .lineLimit(2)
+                if !rows.isEmpty, rows.allSatisfy(\.isExcludedFromInventory) {
+                    Text("Not from stock")
+                        .textCase(.lowercase)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
             }
             Spacer(minLength: 8)
             if let quantity {
@@ -110,7 +117,18 @@ private struct StagedProductEditor: View {
     let namespace: Namespace.ID
 
     @State private var volume = StagedProductVolumeModel()
+    @State private var hasMatchingInventory = false
     @FocusState private var volumeFocused: Bool
+    @Environment(\.modelContext) private var modelContext
+    @ScaledMetric(relativeTo: .footnote) private var pillHeight: CGFloat = 33
+
+    private var allExcludedFromInventory: Bool {
+        !rows.isEmpty && rows.allSatisfy(\.isExcludedFromInventory)
+    }
+
+    private var inventoryMatchKey: String {
+        "\(rows.map(\.identityKey).joined(separator: ","))|\(model.time)|\(model.recipientID?.uuidString ?? "")"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xl) {
@@ -144,9 +162,23 @@ private struct StagedProductEditor: View {
                     StagedProductComponentLine(row: row)
                 }
             }
+
+            if allExcludedFromInventory || hasMatchingInventory {
+                StagedDoseInventoryOptOutPill(
+                    isOn: Binding(
+                        get: { allExcludedFromInventory },
+                        set: { model.setInventoryExcluded($0, ofCombination: product.name) },
+                    ),
+                    pillHeight: pillHeight,
+                )
+            }
         }
         .sensoryFeedback(.increase, trigger: volume.stepTick)
-        .onAppear(perform: seed)
+        .onAppear {
+            seed()
+            refreshMatchingInventory()
+        }
+        .onChange(of: inventoryMatchKey) { refreshMatchingInventory() }
         .onChange(of: volume.text) {
             // Compared as shown, so seeding the field with a rounded volume
             // (0.125 mL reads "0.13") never writes the rounding back.
@@ -191,6 +223,22 @@ private struct StagedProductEditor: View {
         if let index = model.staged.firstIndex(where: { $0.id == leadID }), model.staged[index].wantsAmountFocus {
             model.staged[index].wantsAmountFocus = false
             volumeFocused = true
+        }
+    }
+
+    private func refreshMatchingInventory() {
+        let date = model.time.resolved
+        let recipientID = model.recipientID
+        hasMatchingInventory = rows.contains { row in
+            InventoryService.matchingTrackedItem(
+                substance: row.substanceName,
+                saltForm: row.saltForm,
+                isomer: row.isomer,
+                productName: row.productName,
+                at: date,
+                in: modelContext,
+                recipientID: recipientID,
+            ) != nil
         }
     }
 }

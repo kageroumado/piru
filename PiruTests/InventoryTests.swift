@@ -686,4 +686,81 @@ struct InventoryTests {
         let liquid = makeItem(ctx, substance: "ZZLiquid", unit: "mL", initial: 30)
         #expect(draft.restockAmount(for: liquid) == nil)
     }
+
+    // MARK: - Per-entry inventory opt-out
+
+    @Test
+    func `An opted-out dose is skipped by stock replay, history, and run-out`() throws {
+        let ctx = try makeContext()
+        let item = makeItem(ctx, unit: "mg", initial: 100)
+        let normal = logDose(ctx, amount: 25, at: 1)
+        let external = DoseEntry(
+            substance: drug, amount: 40, unit: "mg",
+            timestamp: now.addingTimeInterval(2 * 3_600), isExcludedFromInventory: true,
+        )
+        ctx.insert(external)
+
+        #expect(InventoryMath.quantity(for: item, in: ctx) == 75)
+        #expect(InventoryMath.doses(for: item, in: ctx).map(\.id) == [normal.id])
+
+        // Retrospective toggle: marking the normal dose opted out restores stock;
+        // opting the external dose back in deducts it.
+        normal.isExcludedFromInventory = true
+        InventoryService.recompute(item, in: ctx, notify: false)
+        #expect(item.currentQuantity == 100)
+
+        external.isExcludedFromInventory = false
+        InventoryService.recompute(item, in: ctx, notify: false)
+        #expect(item.currentQuantity == 60)
+    }
+
+    @Test
+    func `Opted-out doses stay out of the 7-day run-out rate`() throws {
+        let ctx = try makeContext()
+        let start = now.addingTimeInterval(-8 * 86_400)
+        let item = makeItem(ctx, unit: "mg", trackingStart: start, initial: 1_000)
+        for day in 1 ... 6 {
+            let entry = DoseEntry(
+                substance: drug, amount: 20, unit: "mg",
+                timestamp: now.addingTimeInterval(-Double(day) * 86_400),
+                isExcludedFromInventory: true,
+            )
+            ctx.insert(entry)
+        }
+        InventoryService.recompute(item, in: ctx, notify: false)
+        #expect(item.currentQuantity == 1_000)
+        #expect(InventoryMath.runOut(for: item, in: ctx, now: now) == nil)
+    }
+
+    @Test
+    func `matchingTrackedItem follows salt, form routing, trackingStart, and shared fallback`() throws {
+        let ctx = try makeContext()
+        let plain = makeItem(ctx, unit: "mg", trackingStart: now, initial: 100)
+        let salted = makeItem(ctx, unit: "mg", trackingStart: now, saltForm: "HCl", initial: 50)
+        let sharedOnly = InventoryItem(
+            substance: "ZZSharedOnly", unit: "mg", trackingStart: now,
+            manualEvents: [ManualEvent(kind: .initial, amount: 50, date: now)],
+        )
+
+        #expect(InventoryService.matchingTrackedItem(
+            substance: drug, saltForm: nil, isomer: nil, productName: nil,
+            at: now.addingTimeInterval(60), own: [plain, salted], shared: [sharedOnly],
+        ) === plain)
+        #expect(InventoryService.matchingTrackedItem(
+            substance: drug, saltForm: "HCl", isomer: nil, productName: nil,
+            at: now.addingTimeInterval(60), own: [plain, salted], shared: [sharedOnly],
+        ) === salted)
+        #expect(InventoryService.matchingTrackedItem(
+            substance: drug, saltForm: "Citrate", isomer: nil, productName: nil,
+            at: now.addingTimeInterval(60), own: [plain, salted], shared: [sharedOnly],
+        ) == nil)
+        #expect(InventoryService.matchingTrackedItem(
+            substance: drug, saltForm: nil, isomer: nil, productName: nil,
+            at: now.addingTimeInterval(-60), own: [plain, salted], shared: [sharedOnly],
+        ) == nil)
+        #expect(InventoryService.matchingTrackedItem(
+            substance: "ZZSharedOnly", saltForm: nil, isomer: nil, productName: nil,
+            at: now.addingTimeInterval(60), own: [plain, salted], shared: [sharedOnly],
+        ) === sharedOnly)
+    }
 }

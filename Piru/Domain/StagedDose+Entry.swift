@@ -44,6 +44,7 @@ extension StagedDose {
             isApproximate: isApproximate,
             amountDeviation: isApproximate ? amountDeviation.map { $0 * factor } : nil,
             isUnknownDose: isUnknownAmount,
+            isExcludedFromInventory: isExcludedFromInventory,
             relativeAmount: relativeAmount,
             volumeML: isUnknownAmount ? nil : volumeML,
             abv: isUnknownAmount ? nil : abv,

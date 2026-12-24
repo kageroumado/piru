@@ -79,6 +79,17 @@ final class SharedInventory {
 
     // MARK: - Reading
 
+    /// The items other profiles share with `profileID`, each in its owner's store.
+    func inboundItems(for profileID: UUID) -> [InventoryItem] {
+        entries.compactMap { entry in
+            guard entry.ownerID != profileID, entry.item.isLive,
+                  directory.profile(id: entry.ownerID) != nil,
+                  entry.item.sharedWith.contains(profileID)
+            else { return nil }
+            return entry.item
+        }
+    }
+
     /// The items other profiles share with the active one, each in its
     /// owner's store.
     var sharedIn: [Entry] {
@@ -376,8 +387,8 @@ extension SharedInventory {
             guard let start = since[store.profileID] else { continue }
             let context = ModelContext(store.container)
             let fetched = (try? context.fetch(FetchDescriptor<DoseEntry>(predicate: #Predicate { $0.timestamp >= start }))) ?? []
-            // A dose of unknown amount cannot be drawn down from stock.
-            for dose in fetched where !dose.isUnknownDose {
+            // A dose of unknown amount or opted out of inventory never draws down stock.
+            for dose in fetched where !dose.isUnknownDose && !dose.isExcludedFromInventory {
                 doses.append(DoseRecord(
                     profileID: store.profileID, id: dose.id, substance: dose.substance, substanceUID: dose.substanceUID,
                     saltForm: dose.saltForm, isomer: dose.isomer, productName: dose.productName,
