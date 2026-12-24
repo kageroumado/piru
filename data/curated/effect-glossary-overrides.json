@@ -1,0 +1,43 @@
+{
+  "_meta": {
+    "what": "Reader-facing definitions overriding SubFxOnEx concepts whose upstream text was written as a text-mining annotation rubric.",
+    "why": "data/sources/subfxonex.json stays verbatim so ontology hashes and concept IDs stay intact. These overrides replace coding-guide language ('A broad fallback...', 'cannot be determined from the report') with clear phenomenological definitions for the Effect Glossary and descriptor picker."
+  },
+  "overrides": {
+    "visual-distortions": "A directly perceived alteration in visual appearance, texture, geometry, or motion when a more specific visual effect does not fit.",
+    "auditory-distortions": "A directly perceived alteration in how sounds are heard—such as tone, clarity, echo, or texture—when a more specific auditory effect does not fit.",
+    "auditory-enhancement": "Sound feels globally richer, more vivid, detailed, or immersive across multiple qualities at once.",
+    "olfactory-change": "A directly perceived alteration in smell sensitivity, intensity, or quality.",
+    "gustatory-change": "A directly perceived alteration in taste sensitivity, intensity, or quality.",
+    "synesthetic-change": "An unusual cross-sensory coupling where stimulation in one sense or concept evokes a perception in another.",
+    "vestibular-change": "A directly perceived alteration in balance, gravity, acceleration, or bodily motion.",
+    "body-awareness-change": "A directly perceived alteration in bodily position, posture awareness, or internal somatic sensation.",
+    "body-load": "A general feeling of physical heaviness, tension, discomfort, or bodily strain across the body.",
+    "pressure-sensation": "A body area feels pressed upon, compressed, full, or under internal or external pressure without sharp pain.",
+    "dizziness": "A general sense of unsteadiness, disorientation, or disequilibrium distinct from spinning vertigo or near-faint lightheadedness.",
+    "malaise": "A diffuse bodily sense of feeling unwell, sick, or physically depleted.",
+    "motor-change": "A directly perceived alteration in voluntary movement, posture, coordination, or motor control.",
+    "nystagmus": "Involuntary, repetitive oscillating or jerking eye movements, distinct from visual-field vibration alone.",
+    "gastrointestinal-effects": "A digestive, oral, abdominal, or bowel sensation or disturbance.",
+    "vomiting": "Forceful expulsion of stomach contents through the mouth, distinct from nausea alone.",
+    "flatulence": "Unusually prominent intestinal gas production, abdominal pressure, or gas passage.",
+    "emotional-change": "A directly felt shift in mood, emotion, or motivation.",
+    "impending-doom": "An acute, compelling sense that catastrophe, death, or severe danger is imminent, even without an identifiable external threat.",
+    "dysphoria": "A diffuse, unpleasant emotional state of unease, dissatisfaction, or feeling emotionally bad.",
+    "cognitive-change": "A directly experienced shift in thinking, attention, memory, language, or executive function.",
+    "memory-impairment": "Broadly reduced reliability in forming, holding, or recalling memories.",
+    "time-distortion": "A directly experienced shift in the perceived pace, continuity, direction, or flow of time.",
+    "spatial-change": "A directly perceived alteration in the scale, depth, layout, or boundaries of surrounding space.",
+    "world-experience-change": "A shift in how the surrounding world feels as a whole—such as its familiarity, vividness, or sense of reality.",
+    "selfhood-change": "A directly experienced shift in sense of self, identity, embodiment, ownership, or personal agency.",
+    "dissociation": "A general feeling of detachment or disconnection between awareness, emotion, memory, body, self, or surroundings.",
+    "spiritual-experience": "A directly felt sacred, transcendent, existential, or deeply meaningful shift in awareness.",
+    "social-change": "A directly experienced shift in social motivation, connection, empathy, or interpersonal stance.",
+    "talkativeness": "Increased frequency, volume, or flow of speech.",
+    "tactile-change": "A directly perceived alteration in the intensity, texture, or quality of touch.",
+    "sexual-change": "A directly experienced shift in sexual desire, sensuality, arousal, function, or orgasm.",
+    "sexual-dysfunction": "Difficulty with sexual arousal, performance, or orgasm.",
+    "sleep-disturbance": "A change in sleep onset, sleep depth, dreaming, or the transition between waking and sleep.",
+    "dream-recall-enhancement": "Dreams are remembered after waking with greater frequency, length, or detail than usual."
+  }
+}

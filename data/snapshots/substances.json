@@ -27321,7 +27321,7 @@
       "habit-forming",
       "hepatotoxic",
       "tentative",
-      "volatile-anaesthetic"
+      "volatile-anesthetic"
     ],
     "default_route": "",
     "all_routes": [],
@@ -30355,7 +30355,7 @@
       "Svensson M et al. Effect of Q10 supplementation on tissue Q10 levels and adenine nucleotide catabolism during high-intensity exercise. Int J Sport Nutr 1999;9(2):166-180",
       "Rosenfeldt F et al. Coenzyme Q10 therapy before cardiac surgery improves mitochondrial function and in vitro contractility of myocardial tissue. J Thorac Cardiovasc Surg 2005;129(1):25-32",
       "Zhang Y, Turunen M, Appelkvist EL. Restricted uptake of dietary coenzyme Q is in contrast to the unrestricted uptake of alpha-tocopherol into rat organs and cells. J Nutr 1996;126(9):2089-2097",
-      "Tomono Y et al. Pharmacokinetic study of deuterium-labelled coenzyme Q10 in man. Int J Clin Pharmacol Ther Toxicol 1986;24(10):536-541",
+      "Tomono Y et al. Pharmacokinetic study of deuterium-labeled coenzyme Q10 in man. Int J Clin Pharmacol Ther Toxicol 1986;24(10):536-541",
       "López-Lluch G et al. Bioavailability of coenzyme Q10 supplements depends on carrier lipids and solubilization. Nutrition 2019;57:133-140",
       "Parkinson Study Group QE3 Investigators, Beal MF et al. A randomized clinical trial of high-dosage coenzyme Q10 in early Parkinson disease: no evidence of benefit. JAMA Neurol 2014;71(5):543-552",
       "Shults CW, Beal MF, Song D, Fontaine D. Pilot trial of high dosages of coenzyme Q10 in patients with Parkinson's disease. Exp Neurol 2004;188(2):491-494; doi:10.1016/j.expneurol.2004.05.003"
@@ -31625,7 +31625,7 @@
   },
   {
     "name": "Dalt",
-    "display_name": "",
+    "display_name": "DALT",
     "aliases": [
       "diallyltryptamine",
       "n,n-diallyltryptamine"
@@ -34526,7 +34526,7 @@
       "habit-forming",
       "historic",
       "tentative",
-      "volatile-anaesthetic"
+      "volatile-anesthetic"
     ],
     "default_route": "",
     "all_routes": [],
@@ -38121,7 +38121,7 @@
   },
   {
     "name": "Dxme",
-    "display_name": "",
+    "display_name": "DXME",
     "aliases": [],
     "category": "Dissociative",
     "display_class": "recreational",
@@ -48456,7 +48456,7 @@
       "MH-trigger",
       "halothane-hepatitis",
       "tentative",
-      "volatile-anaesthetic"
+      "volatile-anesthetic"
     ],
     "default_route": "",
     "all_routes": [],
@@ -58528,7 +58528,7 @@
   },
   {
     "name": "Mdea",
-    "display_name": "",
+    "display_name": "MDEA",
     "aliases": [
       "Eve",
       "MDE",
@@ -60743,7 +60743,7 @@
   },
   {
     "name": "Met",
-    "display_name": "",
+    "display_name": "MET",
     "aliases": [
       "Methylethyltryptamine",
       "N-乙基-N-甲基色胺",
@@ -67258,7 +67258,7 @@
   },
   {
     "name": "Neb",
-    "display_name": "",
+    "display_name": "NEB",
     "aliases": [
       "n-ethylbuphedrone",
       "α-ethylaminobutyrophenone"
@@ -72842,7 +72842,7 @@
     "tags": [
       "CYP-inducer",
       "GABA-A-direct-agonist",
-      "anaesthetic-grade-lethality",
+      "anesthetic-grade-lethality",
       "barbiturate",
       "habit-forming"
     ],
@@ -73375,7 +73375,7 @@
   },
   {
     "name": "Pfbt",
-    "display_name": "",
+    "display_name": "pFBT",
     "aliases": [
       "4-fluorotropacocaine"
     ],
@@ -73383,7 +73383,7 @@
     "display_class": "recreational",
     "tags": [
       "habit-forming",
-      "local-anaesthetic",
+      "local-anesthetic",
       "research-chemical",
       "tentative",
       "weak-DAT"
@@ -77212,7 +77212,7 @@
     "display_class": "recreational",
     "tags": [
       "GABA-A-PAM-beta-pocket",
-      "IV-anaesthetic",
+      "IV-anesthetic",
       "PRIS-risk",
       "UGT1A9-substrate",
       "habit-forming"
@@ -87517,7 +87517,7 @@
     "category": "Depressant",
     "display_class": "recreational",
     "tags": [
-      "IV-anaesthetic",
+      "IV-anesthetic",
       "barbiturate",
       "context-sensitive-half-life",
       "habit-forming",

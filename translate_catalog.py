@@ -3540,27 +3540,27 @@ T = {
         "%lld小时",
         "%lld小時",
     ),
-    "Both raise serotonin, so serotonin syndrome is possible (agitation, tremor, sweating, a racing heart), most likely in the first weeks. This pairing is prescribed and monitored on purpose; SSRIs do not raise lithium levels.": (
+    "Both raise serotonin, creating a risk of serotonin syndrome (agitation, tremor, sweating, rapid heart rate), highest during the first weeks. This pairing is commonly prescribed under clinical monitoring; SSRIs do not raise lithium levels.": (
         "两者都会升高血清素，因此可能出现血清素综合征（躁动、震颤、出汗、心跳加快），最常见于开始用药的头几周。这个组合本就是医生有意开出并加以监测的；SSRI 不会升高锂的血药浓度。",
         "兩者都會升高血清素，因此可能出現血清素症候群（躁動、顫抖、出汗、心跳加快），最常見於開始用藥的頭幾週。這個組合本就是醫師有意開出並加以監測的；SSRI 不會升高鋰的血中濃度。",
     ),
-    "Both raise serotonin, so serotonin syndrome is possible (agitation, tremor, sweating, a racing heart), most likely in the first weeks. This pairing is prescribed and monitored on purpose; SNRIs do not raise lithium levels.": (
+    "Both raise serotonin, creating a risk of serotonin syndrome (agitation, tremor, sweating, rapid heart rate), highest during the first weeks. This pairing is commonly prescribed under clinical monitoring; SNRIs do not raise lithium levels.": (
         "两者都会升高血清素，因此可能出现血清素综合征（躁动、震颤、出汗、心跳加快），最常见于开始用药的头几周。这个组合本就是医生有意开出并加以监测的；SNRI 不会升高锂的血药浓度。",
         "兩者都會升高血清素，因此可能出現血清素症候群（躁動、顫抖、出汗、心跳加快），最常見於開始用藥的頭幾週。這個組合本就是醫師有意開出並加以監測的；SNRI 不會升高鋰的血中濃度。",
     ),
-    "A large serotonin load on top of lithium's own. The lithium label names tramadol and fentanyl in this group; serotonin syndrome can start within hours.": (
+    "High serotonin load added to lithium's serotonergic activity. The lithium label cites tramadol and fentanyl in this group; serotonin syndrome can develop within hours.": (
         "在锂本身的血清素负荷之上再叠加一份很大的负荷。锂的说明书把曲马多和芬太尼列在这一组里；血清素综合征可在数小时内发作。",
         "在鋰本身的血清素負荷之上再疊加一份很大的負荷。鋰的仿單把特拉瑪竇和吩坦尼列在這一組裡；血清素症候群可在數小時內發作。",
     ),
-    "MAOIs block the enzyme that clears serotonin, so the load builds instead of levelling off. Serotonin syndrome is the risk; MAOIs do not raise lithium levels.": (
+    "MAOIs block the enzyme that clears serotonin, allowing serotonin to accumulate instead of leveling off. Serotonin syndrome is the primary risk; MAOIs do not raise lithium levels.": (
         "MAOI 阻断清除血清素的酶，因此负荷会不断累积而不是趋于平稳。风险是血清素综合征；MAOI 不会升高锂的血药浓度。",
         "MAOI 阻斷清除血清素的酵素，因此負荷會不斷累積而不是趨於平穩。風險是血清素症候群；MAOI 不會升高鋰的血中濃度。",
     ),
-    "Of 62 reports of this combination, 47% described a seizure and 39% involved medical attention, against none of 34 reports for lamotrigine. Self-reported, so the rate is not a measured one, but no other pairing shows a signal like it.": (
+    "In 62 reports of this combination, 47% described a seizure and 39% involved medical attention, compared with 0 of 34 reports for lamotrigine. These are self-reports rather than measured incidence rates, but no other pairing shows a comparable signal.": (
         "在这一组合的62份报告中，47% 描述了癫痫发作，39% 涉及就医，而拉莫三嗪的34份报告中一例也没有。这些都是自我报告，所以这个比例并非实测值，但没有别的组合出现过这样的信号。",
         "在這一組合的62份報告中，47% 描述了癲癇發作，39% 涉及就醫，而拉莫三嗪的34份報告中一例也沒有。這些都是自我報告，所以這個比例並非實測值，但沒有別的組合出現過這樣的訊號。",
     ),
-    "MDMA releases serotonin in bulk and lithium adds to it, so serotonin syndrome is the main risk. Seizures are reported for lithium with classic psychedelics; MDMA has not been looked at the same way.": (
+    "MDMA releases large amounts of serotonin and lithium adds serotonergic load, making serotonin syndrome the primary risk. Seizures are reported for lithium with classic psychedelics; MDMA has not been studied similarly.": (
         "MDMA 会大量释放血清素，锂在此之上再加一份，因此主要风险是血清素综合征。锂与经典迷幻剂合用有癫痫发作的报告；MDMA 没有被同样地研究过。",
         "MDMA 會大量釋放血清素，鋰在此之上再加一份，因此主要風險是血清素症候群。鋰與經典迷幻劑合用有癲癇發作的報告；MDMA 沒有被同樣地研究過。",
     ),
@@ -3649,7 +3649,7 @@ T = {
         "血清素综合征风险。两种升高血清素的药物叠加使用。",
         "血清素症候群風險。兩種升高血清素的藥物疊加使用。",
     ),
-    "Tap beer can spike blood pressure. In 98 beer samples, every bottled or canned one was low in tyramine; the four high enough to matter on an irreversible MAOI (phenelzine, tranylcypromine) were all on tap.": (
+    "Draft beer can spike blood pressure. In 98 beer samples, every bottled or canned sample was low in tyramine; the four high enough to react with an irreversible MAOI (phenelzine, tranylcypromine) were all draft beers.": (
         "生啤可能让血压骤升。在 98 份啤酒样本中，瓶装和罐装的酪胺含量都很低；高到足以对不可逆 MAOI（苯乙肼、反苯环丙胺）构成风险的 4 份全是生啤。",
         "生啤酒可能讓血壓驟升。在 98 份啤酒樣本中，瓶裝和罐裝的酪胺含量都很低；高到足以對不可逆 MAOI（苯乙肼、反苯環丙胺）構成風險的 4 份全是生啤酒。",
     ),
@@ -3661,7 +3661,7 @@ T = {
         "头晕和嗜睡叠加。加巴喷丁类本身就会引起这两种反应，屈大麻酚（THC）的说明书也提醒，会引起这些反应的药物会加重它的效果。",
         "頭暈和嗜睡疊加。加巴噴丁類本身就會引起這兩種反應，屈大麻酚（THC）的仿單也提醒，會引起這些反應的藥物會加重它的效果。",
     ),
-    "Heart rate and blood pressure add up. THC raises heart rate on its own, and the dronabinol (THC) label advises against combining it with amphetamines and similar stimulants.": (
+    "Additive increases in heart rate and blood pressure. THC raises heart rate on its own, and the dronabinol (THC) label advises against combining it with amphetamines and similar stimulants.": (
         "心率和血压叠加。THC 本身就会让心率加快，屈大麻酚（THC）的说明书也建议避免与苯丙胺类及类似兴奋剂合用。",
         "心率和血壓疊加。THC 本身就會讓心率加快，屈大麻酚（THC）的仿單也建議避免與安非他命類及類似興奮劑併用。",
     ),
@@ -3681,7 +3681,7 @@ T = {
         "突然失去意识和呼吸减慢。羟丁酸钠（GHB）的说明书警告，全身麻醉药和其他中枢抑制药会增加它的呼吸抑制和死亡风险。",
         "突然失去意識和呼吸減慢。羥丁酸鈉（GHB）的仿單警告，全身麻醉藥和其他中樞抑制藥會增加它的呼吸抑制和死亡風險。",
     ),
-    "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form.": (
+    "Severe drop in blood pressure. Both dilate blood vessels through the nitric oxide pathway, which can cause fainting or reduce oxygen supply to the heart. The sildenafil label contraindicates nitrates and nitrites, including poppers, in any form.": (
         "血压严重下降。两者通过同一条一氧化氮通路舒张血管，可能导致晕厥或心脏缺氧。西地那非的说明书禁止与任何形式的硝酸酯和亚硝酸酯（包括 Poppers）合用。",
         "血壓嚴重下降。兩者透過同一條一氧化氮路徑舒張血管，可能導致昏厥或心臟缺氧。西地那非的仿單禁止與任何形式的硝酸酯和亞硝酸酯（包括 Poppers）併用。",
     ),
@@ -3698,7 +3698,7 @@ T = {
         "血清素症候群風險。升高血清素的藥物與三環類抗憂鬱藥疊加。",
     ),
     # Alpha-2 agonists + beta-blockers
-    "Heavy sedation with a dangerously slow heart rate and breathing. Naloxone reverses the opioid but NOT the alpha-2 part. Give rescue breaths and call for help even after naloxone.": (
+    "Heavy sedation with dangerously slow heart rate and breathing. Naloxone reverses the opioid component, not the alpha-2 agonist. Give rescue breaths and call emergency services even after naloxone.": (
         "强烈镇静，伴心率和呼吸危险性减慢。纳洛酮能逆转阿片，但无法逆转 alpha-2 的作用。即使用了纳洛酮，也要进行人工呼吸并呼叫求助。",
         "強烈鎮靜，伴心率和呼吸危險性減慢。納洛酮能逆轉鴉片，但無法逆轉 alpha-2 的作用。即使用了納洛酮，也要進行人工呼吸並呼叫求助。",
     ),
@@ -3710,7 +3710,7 @@ T = {
         "镇静与低血压叠加。困倦和头晕增加。",
         "鎮靜與低血壓疊加。睏倦和頭暈增加。",
     ),
-    "Tricyclics can cancel out clonidine-type blood-pressure lowering, so blood pressure may rise. That is a medical issue more than an overdose risk.": (
+    "Tricyclics can antagonize the blood-pressure lowering of clonidine-like drugs, causing blood pressure to rise. This is primarily a clinical management concern rather than an acute overdose risk.": (
         "三环类抗抑郁药可能抵消可乐定类药物的降压作用，使血压升高。这更多是医疗问题，而非过量风险。",
         "三環類抗憂鬱藥可能抵消可樂定類藥物的降壓作用，使血壓升高。這更多是醫療問題，而非過量風險。",
     ),
@@ -4426,7 +4426,7 @@ T = {
     "Eugeroic": ("促醒剂", "促醒劑"),
     "Depressant": ("抑制剂", "抑制劑"),
     "Orexin Antagonist": ("食欲素拮抗剂", "食慾素拮抗劑"),
-    "Alcohol stacks psychomotor and memory impairment on top of the sleep med (and raises lemborexant's blood levels). Expect worse next-day grogginess and unsteadiness. The labels advise against drinking with these.": (
+    "Alcohol compounds psychomotor and memory impairment with dual orexin receptor antagonists (and raises lemborexant blood levels), increasing next-day drowsiness and unsteadiness. Prescribing labels advise avoiding alcohol.": (
         "酒精会在这类安眠药之上叠加精神运动和记忆损害（并会升高莱博雷生的血药浓度）。次日昏沉和站立不稳会更明显。药品说明书建议服用期间不要饮酒。",
         "酒精會在這類安眠藥之上疊加精神運動和記憶損害（並會升高萊博雷生的血中濃度）。隔日昏沉和站立不穩會更明顯。藥品仿單建議服用期間不要飲酒。",
     ),
@@ -5374,7 +5374,7 @@ T = {
         "严重呼吸抑制。两种直接起效的中枢抑制药，两者之间没有共同的上限。",
         "嚴重呼吸抑制。兩種直接起效的中樞抑制藥，兩者之間沒有共同的上限。",
     ),
-    "Doses add with no plateau, and the gap between a sedating dose and a fatal one is narrow to begin with.": (
+    "Additive depression with no ceiling, and the margin between a sedating dose and a fatal dose is already narrow.": (
         "剂量相加且不会趋于平缓，而镇静剂量与致死剂量之间的差距本就很窄。",
         "劑量相加且不會趨於平緩，而鎮靜劑量與致死劑量之間的差距本就很窄。",
     ),
@@ -7266,7 +7266,7 @@ T = {
     "Strong encryption": ("强加密", "強加密"),
     "Substance contains…": ("物质包含…", "物質包含…"),
     "Supplied as": ("供应形式", "供應形式"),
-    "TCAs usually blunt MDMA rather than boosting it, which leads people to take more; the bigger concern is added strain on heart rate and blood pressure.": (
+    "TCAs typically blunt MDMA rather than potentiating it, which can prompt redosing; the main risk is added strain on heart rate and blood pressure.": (
         "TCA 通常会削弱而不是增强 MDMA，这会让人服用更多；更大的问题是对心率和血压的额外负担。",
         "TCA 通常會削弱而不是增強 MDMA，這會讓人服用更多；更大的問題是對心率和血壓的額外負擔。",
     ),
@@ -7308,7 +7308,7 @@ T = {
         "模型估计你 %3$@ %4$@ 的剂量（%5$@）中约有 ≈%1$@ %2$@ 仍在活跃，约 %6$lld%%",
         "模型估計你 %3$@ %4$@ 的劑量（%5$@）中約有 ≈%1$@ %2$@ 仍在活躍，約 %6$lld%%",
     ),
-    "The old “never mix” warning rests on little: large reviews did not find the harm it predicts. Both still strain the heart.": (
+    "Large reviews do not support the traditional contraindication for this pairing. Both agents still strain the heart.": (
         "过去那条“绝不可混用”的警告依据很少：大型综述并未发现它所预言的危害。两者仍然都会给心脏增加负担。",
         "過去那條「絕不可混用」的警告依據很少：大型綜述並未發現它所預言的危害。兩者仍然都會給心臟增加負擔。",
     ),
@@ -7365,7 +7365,7 @@ T = {
         "Tryptamines I Have Known and Loved，Shulgin & Shulgin (1997)",
         "Tryptamines I Have Known and Loved，Shulgin & Shulgin (1997)",
     ),
-    "Stacking two sleep-promoting drugs adds next-day sedation, fall risk and impaired coordination. The labels warn about combining with other CNS depressants.": (
+    "Combining two sleep-promoting drugs increases next-day sedation, fall risk, and impaired coordination. Prescribing labels warn against combining with other CNS depressants.": (
         "叠加两种助眠药会增加次日镇静、跌倒风险和协调性受损。说明书对与其他中枢抑制剂合用提出了警示。",
         "疊加兩種助眠藥會增加隔日鎮靜、跌倒風險和協調性受損。藥品仿單對與其他中樞抑制劑併用提出了警示。",
     ),
@@ -7501,7 +7501,7 @@ T = {
         "镇静与次日昏沉相叠加。更困、更晕，跌倒风险更高。",
         "鎮靜與次日昏沉相疊加。更睏、更暈，跌倒風險更高。",
     ),
-    "Adds up sedation and lowers blood pressure further. Stronger drowsiness and dizziness.": (
+    "Additive sedation and further drops in blood pressure. Stronger drowsiness and dizziness.": (
         "镇静叠加，血压进一步降低。困倦和头晕更强。",
         "鎮靜疊加，血壓進一步降低。睏倦和頭暈更強。",
     ),

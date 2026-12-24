@@ -74,6 +74,8 @@ from prose import (  # noqa: E402
     clean_label_prose,
     clean_wiki_prose,
     enforce_voice,
+    format_diazepam_display,
+    normalize_class_quotes,
     strip_curator_notes,
 )
 from pw_effect_categories import PW_EFFECT_CATEGORY, normalize_effect  # noqa: E402
@@ -276,6 +278,7 @@ LINK_CACHE = REPO / "data/sources/link-cache.json"
 PSYCHONAUTWIKI = REPO / "data/sources/psychonautwiki.json"
 # SubFxOnEx ontology release, verbatim — see pipeline/fetch/subfxonex.py.
 SUBFXONEX = REPO / "data/sources/subfxonex.json"
+EFFECT_GLOSSARY_OVERRIDES = REPO / "data/curated/effect-glossary-overrides.json"
 PUBMED_PUBTYPES = REPO / "data/sources/pubmed-pubtypes.json"
 ENRICHMENT_DIR = REPO / "data/enrichment/raw"
 
@@ -8504,10 +8507,10 @@ class Build:
                     slug,
                     name,
                     subtitle,
-                    ctx.get("shared_mechanism"),
-                    ctx.get("shared_pk_summary") or ctx.get("shared_pk"),
-                    ctx.get("shared_safety"),
-                    ctx.get("sar_summary"),
+                    normalize_class_quotes(ctx.get("shared_mechanism")),
+                    normalize_class_quotes(ctx.get("shared_pk_summary") or ctx.get("shared_pk")),
+                    normalize_class_quotes(ctx.get("shared_safety")),
+                    normalize_class_quotes(ctx.get("sar_summary")),
                     src,
                 ),
             )
@@ -9079,7 +9082,7 @@ class Build:
                         {
                             **b,
                             "reference": None,
-                            "notes": f"class-level generalisation ({rec.get('class')})",
+                            "notes": f"class-level generalization ({rec.get('class')})",
                         },
                     )
                     have.add(fold(b["target"]))
@@ -9232,32 +9235,45 @@ class Build:
         data = json.loads(path.read_text())
         concepts = data.get("concepts") or []
         aliases = data.get("aliases") or []
+        overrides: dict[str, str] = {}
+        if EFFECT_GLOSSARY_OVERRIDES.exists():
+            overrides = json.loads(EFFECT_GLOSSARY_OVERRIDES.read_text()).get("overrides") or {}
         by_kind = {"rollup": 0, "atomic": 1}
         ordered = sorted(
             concepts, key=lambda c: (by_kind.get(c.get("kind"), 2), c.get("position", 0), c["id"])
         )
         known: set[str] = set()
+        used_overrides: set[str] = set()
         for c in ordered:
             parent = c.get("parent_id")
             if parent is not None and parent not in known:
                 raise ValueError(
                     f"SubFxOnEx concept {c['id']} ({c.get('name')}) names unknown parent {parent}"
                 )
+            slug = c["slug"]
+            definition = overrides.get(slug, c.get("definition"))
+            if slug in overrides:
+                used_overrides.add(slug)
             self.cur.execute(
                 "INSERT INTO subjective_effect_concepts(id, name, slug, domain, kind, parent_id, position, definition)"
                 " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     c["id"],
                     c["name"],
-                    c["slug"],
+                    slug,
                     c["domain"],
                     c["kind"],
                     parent,
                     int(c.get("position", 0)),
-                    c.get("definition"),
+                    definition,
                 ),
             )
             known.add(c["id"])
+        unused_overrides = sorted(set(overrides) - used_overrides)
+        if unused_overrides:
+            raise ValueError(
+                f"effect-glossary-overrides.json names unknown SubFxOnEx slugs: {unused_overrides}"
+            )
         alias_rows = 0
         for a in aliases:
             if a.get("effect_id") not in known:
@@ -11006,7 +11022,7 @@ class Build:
                     if m:
                         dose_mg = float(m.group(1))
                         equiv_mg = float(m.group(2))
-                    display = self._BENZO_EQUIV_BAND_TEXT.get(canon, prose.strip())
+                    display = self._BENZO_EQUIV_BAND_TEXT.get(canon, format_diazepam_display(prose))
                 # The citation is EARNED, not asserted: attached only where the
                 # shipped number agrees with the Ashton range for that drug. An
                 # upstream value that drifts out of range loses its citation, and

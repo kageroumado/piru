@@ -27,6 +27,8 @@ __all__ = [
     "strip_advice",
     "enforce_voice",
     "clean_label_prose",
+    "format_diazepam_display",
+    "normalize_class_quotes",
     "BANNED_PHRASE",
 ]
 
@@ -343,8 +345,52 @@ _US_SPELLINGS: dict[str, str] = {
     "hydrolysed": "hydrolyzed",
     "hydrolyse": "hydrolyze",
     "hydrolysing": "hydrolyzing",
+    "hydrolysable": "hydrolyzable",
     "polarised": "polarized",
     "polarise": "polarize",
+    "depolarise": "depolarize",
+    "hyperpolarise": "hyperpolarize",
+    "repolarise": "repolarize",
+    "desensitise": "desensitize",
+    "sensitise": "sensitize",
+    "internalise": "internalize",
+    "ionise": "ionize",
+    "oxidise": "oxidize",
+    "synthesise": "synthesize",
+    "optimise": "optimize",
+    "generalise": "generalize",
+    "localise": "localize",
+    "neutralise": "neutralize",
+    "visualise": "visualize",
+    "realise": "realize",
+    "agonise": "agonize",
+    "antagonise": "antagonize",
+    "vaporise": "vaporize",
+    "solubilise": "solubilize",
+    "crystallise": "crystallize",
+    "dimerise": "dimerize",
+    "isomerise": "isomerize",
+    "catalyse": "catalyze",
+    "catalysed": "catalyzed",
+    "catalyses": "catalyzes",
+    "catalysing": "catalyzing",
+    "signalling": "signaling",
+    "signalled": "signaled",
+    "levelling": "leveling",
+    "levelled": "leveled",
+    "modelling": "modeling",
+    "modelled": "modeled",
+    "labelling": "labeling",
+    "labelled": "labeled",
+    "counselling": "counseling",
+    "counselled": "counseled",
+    "anaesthesia": "anesthesia",
+    "anaesthetic": "anesthetic",
+    "anaesthetics": "anesthetics",
+    "anaesthetised": "anesthetized",
+    "oestrogen": "estrogen",
+    "oestrogens": "estrogens",
+    "oestrogenic": "estrogenic",
     "labour": "labor",
     "honour": "honor",
     "humour": "humor",
@@ -456,3 +502,37 @@ def americanize(text: str | None) -> str:
     return _BRITISH_WORD.sub(
         lambda m: _match_case(_US_SPELLINGS[m.group(1).lower()], m.group(1)), text
     )
+
+
+#: TripSit-style diazepam equivalence string, e.g.
+#: "Bromazepam - 5-6mg's ~=10mg Diazepam." or "25mg ~=10mg Diazepam".
+_TRIPSIT_DIAZEPAM_DISPLAY = re.compile(
+    r"^\s*(?:[^-]+?\s*-\s*)?(~?\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?)"
+    r"\s*mg(?:'s|s)?\s*~=\s*(\d+(?:\.\d+)?)\s*mg\s+diazepam\.?\s*$",
+    re.IGNORECASE,
+)
+
+
+def format_diazepam_display(text: str) -> str:
+    """Normalize TripSit-formatted diazepam equivalence lines into clean technical
+    English (`5–6 mg ≈ 10 mg diazepam`), leaving custom prose notes untouched."""
+    cleaned = text.strip()
+    m = _TRIPSIT_DIAZEPAM_DISPLAY.match(cleaned)
+    if not m:
+        return cleaned
+    lhs = re.sub(r"\s*-\s*", "\u2013", m.group(1))
+    rhs = m.group(2)
+    return f"{lhs} mg \u2248 {rhs} mg diazepam"
+
+
+#: British-style single-quoted terms in class context prose (`'non-exocytotic release'`),
+#: skipping chemical prime notation (`4'-fluoro`, where a word character precedes `'`)
+#: and contractions (`don't`, where word characters flank `'`).
+_SINGLE_QUOTED_TERM = re.compile(r"(?<!\w)'([^'\n]{2,45})'(?!\w)")
+
+
+def normalize_class_quotes(text: str | None) -> str | None:
+    """Convert single-quoted terms in class context prose to US double quotes."""
+    if not text:
+        return text
+    return _SINGLE_QUOTED_TERM.sub(r'"\1"', text)

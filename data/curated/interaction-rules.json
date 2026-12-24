@@ -98,7 +98,7 @@
       "classA": "lithium",
       "classB": "psychedelic",
       "severity": "dangerous",
-      "note": "Of 62 reports of this combination, 47% described a seizure and 39% involved medical attention, against none of 34 reports for lamotrigine. Self-reported, so the rate is not a measured one, but no other pairing shows a signal like it.",
+      "note": "In 62 reports of this combination, 47% described a seizure and 39% involved medical attention, compared with 0 of 34 reports for lamotrigine. These are self-reports rather than measured incidence rates, but no other pairing shows a comparable signal.",
       "citation": "doi:10.1055/a-1524-2794"
     },
     {
@@ -183,7 +183,7 @@
       "classA": "tca",
       "classB": "empathogen",
       "severity": "caution",
-      "note": "TCAs usually blunt MDMA rather than boosting it, which leads people to take more; the bigger concern is added strain on heart rate and blood pressure."
+      "note": "TCAs typically blunt MDMA rather than potentiating it, which can prompt redosing; the main risk is added strain on heart rate and blood pressure."
     },
     {
       "classA": "dissociative",
@@ -286,14 +286,14 @@
       "classA": "serotonergic",
       "classB": "lithium",
       "severity": "unsafe",
-      "note": "A large serotonin load on top of lithium's own. The lithium label names tramadol and fentanyl in this group; serotonin syndrome can start within hours.",
+      "note": "High serotonin load added to lithium's serotonergic activity. The lithium label cites tramadol and fentanyl in this group; serotonin syndrome can develop within hours.",
       "citation": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01c4facd-ed79-4078-ba33-2044de372d0f"
     },
     {
       "classA": "alpha2Agonist",
       "classB": "opioid",
       "severity": "dangerous",
-      "note": "Heavy sedation with a dangerously slow heart rate and breathing. Naloxone reverses the opioid but NOT the alpha-2 part. Give rescue breaths and call for help even after naloxone.",
+      "note": "Heavy sedation with dangerously slow heart rate and breathing. Naloxone reverses the opioid component, not the alpha-2 agonist. Give rescue breaths and call emergency services even after naloxone.",
       "citation": "NIDA: Xylazine research topic; https://nida.nih.gov/research-topics/xylazine",
       "citationEvidence": {
         "quote": "Opioid overdose reversal medications such as naloxone and nalmefene do not reverse xylazine's effects. … Xylazine can slow breathing, heart rate, and blood pressure to dangerously low levels. … Xylazine is a central nervous system depressant.",
@@ -309,7 +309,7 @@
       "classA": "alpha2Agonist",
       "classB": "alcohol",
       "severity": "caution",
-      "note": "Adds up sedation and lowers blood pressure further. Stronger drowsiness and dizziness."
+      "note": "Additive sedation and further drops in blood pressure. Stronger drowsiness and dizziness."
     },
     {
       "classA": "alpha2Agonist",
@@ -336,7 +336,7 @@
       "classA": "alpha2Agonist",
       "classB": "tca",
       "severity": "caution",
-      "note": "Tricyclics can cancel out clonidine-type blood-pressure lowering, so blood pressure may rise. That is a medical issue more than an overdose risk.",
+      "note": "Tricyclics can antagonize the blood-pressure lowering of clonidine-like drugs, causing blood pressure to rise. This is primarily a clinical management concern rather than an acute overdose risk.",
       "citation": "DailyMed: Duraclon (clonidine) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8c126bb8-732a-4949-8754-2f50b5543638",
       "citationEvidence": {
         "quote": "Tricyclic anti-depressants may antagonize the hypotensive effects of clonidine.",
@@ -364,7 +364,7 @@
       "classA": "betaBlocker",
       "classB": "stimulant",
       "severity": "caution",
-      "note": "The old “never mix” warning rests on little: large reviews did not find the harm it predicts. Both still strain the heart."
+      "note": "Large reviews do not support the traditional contraindication for this pairing. Both agents still strain the heart."
     },
     {
       "classA": "betaBlocker",
@@ -383,13 +383,13 @@
       "classA": "orexinAntagonist",
       "classB": "alcohol",
       "severity": "caution",
-      "note": "Alcohol stacks psychomotor and memory impairment on top of the sleep med (and raises lemborexant's blood levels). Expect worse next-day grogginess and unsteadiness. The labels advise against drinking with these."
+      "note": "Alcohol compounds psychomotor and memory impairment with dual orexin receptor antagonists (and raises lemborexant blood levels), increasing next-day drowsiness and unsteadiness. Prescribing labels advise avoiding alcohol."
     },
     {
       "classA": "orexinAntagonist",
       "classB": "benzodiazepine",
       "severity": "caution",
-      "note": "Stacking two sleep-promoting drugs adds next-day sedation, fall risk and impaired coordination. The labels warn about combining with other CNS depressants.",
+      "note": "Combining two sleep-promoting drugs increases next-day sedation, fall risk, and impaired coordination. Prescribing labels warn against combining with other CNS depressants.",
       "citation": "DailyMed: BELSOMRA (suvorexant) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5b72731-1acb-45b7-9c13-290ad12d3951",
       "citationEvidence": {
         "quote": "Co-administration with other CNS depressants (e.g., benzodiazepines, opioids, tricyclic antidepressants, alcohol) increases the risk of CNS depression. … Dosage adjustments of BELSOMRA and of concomitant CNS depressants may be necessary when administered together because of potentially additive effects.",
@@ -441,14 +441,14 @@
       "classA": "lithium",
       "classB": "ssri",
       "severity": "caution",
-      "note": "Both raise serotonin, so serotonin syndrome is possible (agitation, tremor, sweating, a racing heart), most likely in the first weeks. This pairing is prescribed and monitored on purpose; SSRIs do not raise lithium levels.",
+      "note": "Both raise serotonin, creating a risk of serotonin syndrome (agitation, tremor, sweating, rapid heart rate), highest during the first weeks. This pairing is commonly prescribed under clinical monitoring; SSRIs do not raise lithium levels.",
       "citation": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01c4facd-ed79-4078-ba33-2044de372d0f"
     },
     {
       "classA": "lithium",
       "classB": "snri",
       "severity": "caution",
-      "note": "Both raise serotonin, so serotonin syndrome is possible (agitation, tremor, sweating, a racing heart), most likely in the first weeks. This pairing is prescribed and monitored on purpose; SNRIs do not raise lithium levels.",
+      "note": "Both raise serotonin, creating a risk of serotonin syndrome (agitation, tremor, sweating, rapid heart rate), highest during the first weeks. This pairing is commonly prescribed under clinical monitoring; SNRIs do not raise lithium levels.",
       "citation": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01c4facd-ed79-4078-ba33-2044de372d0f"
     },
     {
@@ -495,7 +495,7 @@
       "classA": "barbiturate",
       "classB": "barbiturate",
       "severity": "dangerous",
-      "note": "Doses add with no plateau, and the gap between a sedating dose and a fatal one is narrow to begin with."
+      "note": "Additive depression with no ceiling, and the margin between a sedating dose and a fatal dose is already narrow."
     },
     {
       "classA": "barbiturate",
@@ -631,14 +631,14 @@
       "classA": "lithium",
       "classB": "empathogen",
       "severity": "dangerous",
-      "note": "MDMA releases serotonin in bulk and lithium adds to it, so serotonin syndrome is the main risk. Seizures are reported for lithium with classic psychedelics; MDMA has not been looked at the same way.",
+      "note": "MDMA releases large amounts of serotonin and lithium adds serotonergic load, making serotonin syndrome the primary risk. Seizures are reported for lithium with classic psychedelics; MDMA has not been studied similarly.",
       "citation": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01c4facd-ed79-4078-ba33-2044de372d0f"
     },
     {
       "classA": "lithium",
       "classB": "maoi",
       "severity": "unsafe",
-      "note": "MAOIs block the enzyme that clears serotonin, so the load builds instead of levelling off. Serotonin syndrome is the risk; MAOIs do not raise lithium levels.",
+      "note": "MAOIs block the enzyme that clears serotonin, allowing serotonin to accumulate instead of leveling off. Serotonin syndrome is the primary risk; MAOIs do not raise lithium levels.",
       "citation": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01c4facd-ed79-4078-ba33-2044de372d0f"
     },
     {
@@ -695,7 +695,7 @@
       "classA": "alcohol",
       "classB": "maoi",
       "severity": "unsafe",
-      "note": "Tap beer can spike blood pressure. In 98 beer samples, every bottled or canned one was low in tyramine; the four high enough to matter on an irreversible MAOI (phenelzine, tranylcypromine) were all on tap.",
+      "note": "Draft beer can spike blood pressure. In 98 beer samples, every bottled or canned sample was low in tyramine; the four high enough to react with an irreversible MAOI (phenelzine, tranylcypromine) were all draft beers.",
       "citation": "doi:10.1097/00004714-199402000-00002",
       "citationEvidence": {
         "quote": "Of these 98 beers, 49 were bottled or canned beers and 49 were beers on tap. All of the bottled beers analyzed had safe tyramine concentrations (< or = 10 mg/liter; range, 0 to 3.16 mg/liter) … Only 4 of 98 beer samples studied were found to have a dangerous (> 10 mg/liter) tyramine concentration … All four of these beers were tap beers … it is recommended that patients on irreversible MAOIs avoid beers on tap.",
@@ -743,7 +743,7 @@
       "classA": "cannabinoid",
       "classB": "stimulant",
       "severity": "caution",
-      "note": "Heart rate and blood pressure add up. THC raises heart rate on its own, and the dronabinol (THC) label advises against combining it with amphetamines and similar stimulants.",
+      "note": "Additive increases in heart rate and blood pressure. THC raises heart rate on its own, and the dronabinol (THC) label advises against combining it with amphetamines and similar stimulants.",
       "citation": "DailyMed: MARINOL (dronabinol) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d0efeeec-640d-43c3-8f0a-d31324a11c68",
       "citationEvidence": {
         "quote": "Patients may experience occasional hypotension, possible hypertension, syncope, or tachycardia while taking MARINOL … Avoid concomitant use of other drugs that are also associated with similar cardiac effects (e.g., amphetamines, other sympathomimetic agents, … ). … Dronabinol-induced sympathomimetic activity may result in tachycardia",
@@ -819,7 +819,7 @@
       "classA": "pde5Inhibitor",
       "classB": "nitricOxideDonor",
       "severity": "dangerous",
-      "note": "Severe drop in blood pressure. Both relax blood vessels through the same nitric oxide pathway, which can cause fainting or starve the heart of oxygen. The sildenafil label rules out nitrates and nitrites, poppers included, in any form.",
+      "note": "Severe drop in blood pressure. Both dilate blood vessels through the nitric oxide pathway, which can cause fainting or reduce oxygen supply to the heart. The sildenafil label contraindicates nitrates and nitrites, including poppers, in any form.",
       "citation": "DailyMed: VIAGRA (sildenafil citrate) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b0be196-0c62-461c-94f4-9a35339b4501",
       "citationEvidence": {
         "quote": "VIAGRA was shown to potentiate the hypotensive effects of nitrates, and its administration to patients who are using nitric oxide donors such as organic nitrates or organic nitrites in any form either regularly and/or intermittently is therefore contraindicated.",

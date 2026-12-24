@@ -392025,6 +392025,1094 @@
           }
         }
       }
+    },
+    "Both raise serotonin, creating a risk of serotonin syndrome (agitation, tremor, sweating, rapid heart rate), highest during the first weeks. This pairing is commonly prescribed under clinical monitoring; SSRIs do not raise lithium levels." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos elevan la serotonina, así que es posible un síndrome serotoninérgico (agitación, temblor, sudoración, taquicardia), sobre todo en las primeras semanas. Esta combinación se prescribe y se supervisa a propósito; los ISRS no elevan los niveles de litio."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos elevan la serotonina, así que es posible un síndrome serotoninérgico (agitación, temblor, sudoración, taquicardia), sobre todo en las primeras semanas. Esta combinación se prescribe y se supervisa a propósito; los ISRS no elevan los niveles de litio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux augmentent la sérotonine, donc un syndrome sérotoninergique est possible (agitation, tremblements, sueurs, cœur qui s’emballe), surtout les premières semaines. Cette association est prescrite et surveillée à dessein ; les ISRS n’augmentent pas le taux de lithium."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どちらもセロトニンを増やすため、セロトニン症候群（焦燥、ふるえ、発汗、頻脈）が起こる可能性があり、特に開始後の数週間に起こりやすくなります。この組み合わせは意図して処方され、経過観察のもとで使われます。SSRIはリチウム濃度を上げません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "둘 다 세로토닌을 높이므로 세로토닌 증후군이 가능합니다(초조, 떨림, 발한, 빠른 심박). 첫 몇 주에 가장 흔합니다. 이 조합은 목적을 두고 처방·관찰되며, SSRI는 리튬 수치를 올리지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos elevam a serotonina, então a síndrome serotoninérgica é possível (agitação, tremor, suor, coração acelerado), principalmente nas primeiras semanas. Essa combinação é prescrita e monitorada de propósito; os ISRS não elevam os níveis de lítio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оба повышают серотонин, поэтому возможен серотониновый синдром (возбуждение, тремор, потливость, учащённое сердцебиение), чаще всего в первые недели. Это сочетание назначают и отслеживают намеренно; СИОЗС не повышают уровни лития."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İkisi de serotonini yükseltir, bu yüzden serotonin sendromu mümkündür (ajitasyon, titreme, terleme, hızlı kalp atışı); en olası dönem ilk haftalardır. Bu ikili bilerek reçete edilir ve izlenir; SSRI’lar lityum düzeyini yükseltmez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两者都会升高血清素，因此可能出现血清素综合征（躁动、震颤、出汗、心跳加快），最常见于开始用药的头几周。这个组合本就是医生有意开出并加以监测的；SSRI 不会升高锂的血药浓度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩者都會升高血清素，因此可能出現血清素症候群（躁動、顫抖、出汗、心跳加快），最常見於開始用藥的頭幾週。這個組合本就是醫師有意開出並加以監測的；SSRI 不會升高鋰的血中濃度。"
+          }
+        }
+      }
+    },
+    "Both raise serotonin, creating a risk of serotonin syndrome (agitation, tremor, sweating, rapid heart rate), highest during the first weeks. This pairing is commonly prescribed under clinical monitoring; SNRIs do not raise lithium levels." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos elevan la serotonina, así que es posible un síndrome serotoninérgico (agitación, temblor, sudoración, taquicardia), sobre todo en las primeras semanas. Esta combinación se prescribe y se supervisa a propósito; los IRSN no elevan los niveles de litio."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos elevan la serotonina, así que es posible un síndrome serotoninérgico (agitación, temblor, sudoración, taquicardia), sobre todo en las primeras semanas. Esta combinación se prescribe y se supervisa a propósito; los IRSN no elevan los niveles de litio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux augmentent la sérotonine, donc un syndrome sérotoninergique est possible (agitation, tremblements, sueurs, cœur qui s’emballe), surtout les premières semaines. Cette association est prescrite et surveillée à dessein ; les IRSNa n’augmentent pas le taux de lithium."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どちらもセロトニンを増やすため、セロトニン症候群（焦燥、ふるえ、発汗、頻脈）が起こる可能性があり、特に開始後の数週間に起こりやすくなります。この組み合わせは意図して処方され、経過観察のもとで使われます。SNRIはリチウム濃度を上げません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "둘 다 세로토닌을 높이므로 세로토닌 증후군이 가능합니다(초조, 떨림, 발한, 빠른 심박). 첫 몇 주에 가장 흔합니다. 이 조합은 목적을 두고 처방·관찰되며, SNRI는 리튬 수치를 올리지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos elevam a serotonina, então a síndrome serotoninérgica é possível (agitação, tremor, suor, coração acelerado), principalmente nas primeiras semanas. Essa combinação é prescrita e monitorada de propósito; os IRSN não elevam os níveis de lítio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оба повышают серотонин, поэтому возможен серотониновый синдром (возбуждение, тремор, потливость, учащённое сердцебиение), чаще всего в первые недели. Это сочетание назначают и отслеживают намеренно; СИОЗСН не повышают уровни лития."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İkisi de serotonini yükseltir, bu yüzden serotonin sendromu mümkündür (ajitasyon, titreme, terleme, hızlı kalp atışı); en olası dönem ilk haftalardır. Bu ikili bilerek reçete edilir ve izlenir; SNRI’lar lityum düzeyini yükseltmez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两者都会升高血清素，因此可能出现血清素综合征（躁动、震颤、出汗、心跳加快），最常见于开始用药的头几周。这个组合本就是医生有意开出并加以监测的；SNRI 不会升高锂的血药浓度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩者都會升高血清素，因此可能出現血清素症候群（躁動、顫抖、出汗、心跳加快），最常見於開始用藥的頭幾週。這個組合本就是醫師有意開出並加以監測的；SNRI 不會升高鋰的血中濃度。"
+          }
+        }
+      }
+    },
+    "High serotonin load added to lithium's serotonergic activity. The lithium label cites tramadol and fentanyl in this group; serotonin syndrome can develop within hours." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una gran carga serotoninérgica sumada a la propia del litio. La ficha técnica del litio menciona el tramadol y el fentanilo en este grupo; el síndrome serotoninérgico puede empezar en cuestión de horas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una gran carga serotoninérgica sumada a la propia del litio. La ficha técnica del litio menciona el tramadol y el fentanilo en este grupo; el síndrome serotoninérgico puede empezar en cuestión de horas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’effet du lithium s’ajoute une forte augmentation de la sérotonine. La notice du lithium cite le tramadol et le fentanyl dans ce groupe. Un syndrome sérotoninergique peut apparaître en quelques heures."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リチウム自体の作用に、大きなセロトニン負荷が加わります。リチウムの添付文書では、このグループとしてトラマドールとフェンタニルが挙げられています。セロトニン症候群は数時間以内に始まることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리튬 자체의 부담 위에 큰 세로토닌 부하가 더해집니다. 리튬 허가사항은 이 계열에 트라마돌과 펜타닐을 적고 있으며, 세로토닌 증후군은 몇 시간 안에 시작될 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma grande carga serotoninérgica somada à do próprio lítio. A bula do lítio cita o tramadol e a fentanila neste grupo; a síndrome serotoninérgica pode começar em poucas horas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Большая серотониновая нагрузка поверх собственной у лития. Инструкция лития называет в этой группе трамадол и фентанил; серотониновый синдром может начаться в течение часов."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lityumun kendi serotonin yükünün üstüne binen büyük bir serotonin yükü. Lityum prospektüsü bu grupta tramadol ve fentanili anar; serotonin sendromu saatler içinde başlayabilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在锂本身的血清素负荷之上再叠加一份很大的负荷。锂的说明书把曲马多和芬太尼列在这一组里；血清素综合征可在数小时内发作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在鋰本身的血清素負荷之上再疊加一份很大的負荷。鋰的仿單把特拉瑪竇和吩坦尼列在這一組裡；血清素症候群可在數小時內發作。"
+          }
+        }
+      }
+    },
+    "MAOIs block the enzyme that clears serotonin, allowing serotonin to accumulate instead of leveling off. Serotonin syndrome is the primary risk; MAOIs do not raise lithium levels." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los IMAO bloquean la enzima que elimina la serotonina, así que la carga se acumula en vez de estabilizarse. El riesgo es el síndrome serotoninérgico; los IMAO no elevan los niveles de litio."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los IMAO bloquean la enzima que elimina la serotonina, así que la carga se acumula en vez de estabilizarse. El riesgo es el síndrome serotoninérgico; los IMAO no elevan los niveles de litio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les IMAO bloquent l’enzyme qui élimine la sérotonine : la charge s’accumule donc au lieu de se stabiliser. Le risque est le syndrome sérotoninergique ; les IMAO n’augmentent pas le taux de lithium."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOIはセロトニンを分解する酵素を阻害するため、負荷は頭打ちにならず蓄積していきます。リスクはセロトニン症候群です。MAOIはリチウム濃度を上げません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOI는 세로토닌을 지우는 효소를 막아, 부하가 평평해지지 않고 쌓입니다. 위험은 세로토닌 증후군이며, MAOI는 리튬 수치를 올리지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os IMAO bloqueiam a enzima que elimina a serotonina, então a carga se acumula em vez de se estabilizar. O risco é a síndrome serotoninérgica; os IMAO não aumentam os níveis de lítio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ИМАО блокируют фермент, выводящий серотонин, поэтому нагрузка накапливается, а не выравнивается. Риск — серотониновый синдром; ИМАО не повышают уровни лития."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOI’ler serotonini temizleyen enzimi bloke eder; bu yüzden yük düzleşmek yerine birikir. Risk serotonin sendromudur; MAOI’ler lityum düzeylerini yükseltmez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOI 阻断清除血清素的酶，因此负荷会不断累积而不是趋于平稳。风险是血清素综合征；MAOI 不会升高锂的血药浓度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MAOI 阻斷清除血清素的酵素，因此負荷會不斷累積而不是趨於平穩。風險是血清素症候群；MAOI 不會升高鋰的血中濃度。"
+          }
+        }
+      }
+    },
+    "In 62 reports of this combination, 47% described a seizure and 39% involved medical attention, compared with 0 of 34 reports for lamotrigine. These are self-reports rather than measured incidence rates, but no other pairing shows a comparable signal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 62 relatos de esta combinación, el 47% describió una convulsión y el 39% implicó atención médica, frente a ninguno de los 34 relatos con lamotrigina. Son relatos en primera persona, así que la tasa no es una medida real, pero ninguna otra combinación muestra una señal así."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 62 relatos de esta combinación, el 47% describió una convulsión y el 39% implicó atención médica, frente a ninguno de los 34 relatos con lamotrigina. Son relatos en primera persona, así que la tasa no es una medida real, pero ninguna otra combinación muestra una señal así."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur 62 signalements de cette association, 47 % décrivaient une crise convulsive et 39 % mentionnaient une prise en charge médicale. Aucun des 34 signalements concernant la lamotrigine n’en faisait état. Ces déclarations spontanées ne permettent pas de mesurer la fréquence réelle, mais aucune autre association ne présente un signal comparable."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この併用に関する62件の報告のうち、47%でけいれん発作が、39%で医療機関の受診が報告されています。一方、ラモトリギンの34件の報告ではいずれもありませんでした。自己申告のため実測された割合ではありませんが、ほかのどの組み合わせにもこのような兆候は見られません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 조합의 보고 62건 중 47%가 경련을, 39%가 진료를 언급했으며, 라모트리진의 보고 34건에서는 하나도 없었습니다. 자가 보고라 비율이 측정된 값은 아니지만, 다른 어떤 짝도 이 정도 신호를 보이지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 62 relatos dessa combinação, 47% descreveram uma convulsão e 39% envolveram atendimento médico, contra nenhum dos 34 relatos de lamotrigina. São relatos dos próprios usuários, então a taxa não é medida, mas nenhuma outra combinação mostra um sinal assim."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из 62 отчётов об этом сочетании 47% описывали судороги и 39% требовали медицинской помощи, против нуля из 34 отчётов для ламотриджина. Данные самоотчётные, поэтому цифра не измеренная, но ни одно другое сочетание не показывает такого сигнала."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kombinasyona ilişkin 62 bildirimin %47’sinde nöbet anlatıldı ve %39’unda tıbbi müdahale gerekti; lamotrijine ilişkin 34 bildirimin ise hiçbirinde bunlar yoktu. Veriler kişilerin kendi bildirimi olduğu için oran ölçülmüş bir oran değildir, ancak başka hiçbir eşleşme böyle bir sinyal göstermiyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这一组合的62份报告中，47% 描述了癫痫发作，39% 涉及就医，而拉莫三嗪的34份报告中一例也没有。这些都是自我报告，所以这个比例并非实测值，但没有别的组合出现过这样的信号。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這一組合的62份報告中，47% 描述了癲癇發作，39% 涉及就醫，而拉莫三嗪的34份報告中一例也沒有。這些都是自我報告，所以這個比例並非實測值，但沒有別的組合出現過這樣的訊號。"
+          }
+        }
+      }
+    },
+    "MDMA releases large amounts of serotonin and lithium adds serotonergic load, making serotonin syndrome the primary risk. Seizures are reported for lithium with classic psychedelics; MDMA has not been studied similarly." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La MDMA libera serotonina en masa y el litio se suma a ello, así que el síndrome serotoninérgico es el riesgo principal. Se han descrito convulsiones con litio y psicodélicos clásicos; la MDMA no se ha estudiado de la misma manera."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La MDMA libera serotonina en masa y el litio se suma a ello, así que el síndrome serotoninérgico es el riesgo principal. Se han descrito convulsiones con litio y psicodélicos clásicos; la MDMA no se ha estudiado de la misma manera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La MDMA libère beaucoup de sérotonine et le lithium s’y ajoute : le principal risque est donc le syndrome sérotoninergique. Des crises convulsives ont été signalées avec le lithium associé aux psychédéliques classiques ; la MDMA n’a pas été étudiée de la même façon."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDMAはセロトニンを大量に放出し、リチウムがそれに加わるため、主なリスクはセロトニン症候群です。リチウムと古典的サイケデリックの併用ではけいれんが報告されていますが、MDMAについては同じようには調べられていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDMA는 세로토닌을 대량 방출하고 리튬이 여기에 더해져, 주된 위험은 세로토닌 증후군입니다. 리튬과 고전적 환각제에서는 경련이 보고되었으나, MDMA는 같은 방식으로 연구되지 않았습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MDMA libera serotonina em grande quantidade e o lítio se soma a isso, então a síndrome serotoninérgica é o principal risco. Há relatos de convulsões com lítio e psicodélicos clássicos; o MDMA não foi estudado da mesma forma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDMA массово высвобождает серотонин, и литий добавляет к нему, поэтому главный риск — серотониновый синдром. Судороги описаны для лития с классическими психоделиками; MDMA таким образом не изучался."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDMA serotonini toplu halde salar, lityum da buna eklenir; bu yüzden başlıca risk serotonin sendromudur. Lityumun klasik psikedeliklerle birlikteliğinde nöbetler bildirilmiştir; MDMA aynı şekilde incelenmemiştir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDMA 会大量释放血清素，锂在此之上再加一份，因此主要风险是血清素综合征。锂与经典迷幻剂合用有癫痫发作的报告；MDMA 没有被同样地研究过。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MDMA 會大量釋放血清素，鋰在此之上再加一份，因此主要風險是血清素症候群。鋰與經典迷幻劑合用有癲癇發作的報告；MDMA 沒有被同樣地研究過。"
+          }
+        }
+      }
+    },
+    "Draft beer can spike blood pressure. In 98 beer samples, every bottled or canned sample was low in tyramine; the four high enough to react with an irreversible MAOI (phenelzine, tranylcypromine) were all draft beers." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cerveza de barril puede disparar la presión arterial. En 98 muestras de cerveza, todas las embotelladas o enlatadas tenían poca tiramina; las cuatro con suficiente para importar con un IMAO irreversible (fenelzina, tranilcipromina) eran de barril."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cerveza de barril puede disparar la presión arterial. En 98 muestras de cerveza, todas las embotelladas o enlatadas tenían poca tiramina; las cuatro con suficiente para importar con un IMAO irreversible (fenelzina, tranilcipromina) eran de barril."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bière pression peut faire monter brutalement la pression artérielle. Sur 98 échantillons, toutes les bières en bouteille ou en canette avaient une faible teneur en tyramine. Les quatre échantillons assez riches en tyramine pour poser problème sous IMAO irréversible (phénelzine, tranylcypromine) provenaient tous de bières pression."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "樽から注ぐビールで血圧が急上昇することがあります。ビール98検体を調べた研究では、瓶入りや缶入りの検体はいずれもチラミン含有量が低く、不可逆的MAOI（フェネルジン、トラニルシプロミン）の使用時に問題になるほど高かった4検体は、すべて樽から注いだビールでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생맥주는 혈압을 확 올릴 수 있습니다. 맥주 98종 검사에서 병·캔 제품은 모두 티라민이 낮았고, 비가역적 MAOI(페넬진, 트라닐시프로민)에서 문제가 될 만큼 높았던 네 가지는 모두 생맥주였습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chope pode disparar a pressão arterial. Em 98 amostras de cerveja, todas as de garrafa ou lata tinham pouca tiramina; as quatro com tiramina suficiente para fazer diferença em quem toma um IMAO irreversível (fenelzina, tranilcipromina) eram todas de chope."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разливное пиво может поднимать давление. Из 98 образцов пива все бутылочные и баночные были низкими по тирамину; четыре достаточно высоких, чтобы иметь значение при необратимом ИМАО (фенелзин, транилципромин), были разливными."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fıçı bira tansiyonu fırlatabilir. 98 bira örneğinde, şişe ve kutu biraların hepsinde tiramin düşüktü; geri dönüşümsüz bir MAOI (fenelzin, tranilsipromin) ile önem taşıyacak kadar yüksek olan dört örneğin tamamı fıçı biraydı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生啤可能让血压骤升。在 98 份啤酒样本中，瓶装和罐装的酪胺含量都很低；高到足以对不可逆 MAOI（苯乙肼、反苯环丙胺）构成风险的 4 份全是生啤。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生啤酒可能讓血壓驟升。在 98 份啤酒樣本中，瓶裝和罐裝的酪胺含量都很低；高到足以對不可逆 MAOI（苯乙肼、反苯環丙胺）構成風險的 4 份全是生啤酒。"
+          }
+        }
+      }
+    },
+    "Additive increases in heart rate and blood pressure. THC raises heart rate on its own, and the dronabinol (THC) label advises against combining it with amphetamines and similar stimulants." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardíaca y la presión arterial se suman. El THC acelera el pulso por sí solo, y la ficha técnica del dronabinol (THC) desaconseja combinarlo con anfetaminas y estimulantes similares."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardíaca y la presión arterial se suman. El THC acelera el pulso por sí solo, y la ficha técnica del dronabinol (THC) desaconseja combinarlo con anfetaminas y estimulantes similares."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les effets sur la fréquence cardiaque et la pression artérielle s’additionnent. Le THC accélère à lui seul le cœur, et la notice du dronabinol (THC) déconseille de l’associer aux amphétamines et aux stimulants similaires."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心拍数と血圧への作用が重なります。THCは単独でも心拍数を上げます。ドロナビノール（THC）の添付文書には、アンフェタミン類など同様の刺激薬との併用を避けるよう記載されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "심박과 혈압이 더해집니다. THC는 그 자체로 심박을 올리고, 드로나비놀(THC) 허가사항은 암페타민류 각성제와의 병용을 권고하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os efeitos na frequência cardíaca e na pressão arterial se somam. O THC sozinho já aumenta a frequência cardíaca, e a bula do dronabinol (THC) desaconselha combiná-lo com anfetaminas e estimulantes semelhantes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Частота сердцебиения и давление складываются. THC сам повышает пульс, а инструкция дронабинола (THC) не советует сочетать его с амфетаминами и подобными стимуляторами."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp atış hızı ve kan basıncı üst üste biner. THC kalp atış hızını tek başına artırır ve dronabinol (THC) prospektüsü, amfetaminler ve benzeri uyarıcılarla birlikte kullanılmamasını tavsiye eder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率和血压叠加。THC 本身就会让心率加快，屈大麻酚（THC）的说明书也建议避免与苯丙胺类及类似兴奋剂合用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心率和血壓疊加。THC 本身就會讓心率加快，屈大麻酚（THC）的仿單也建議避免與安非他命類及類似興奮劑併用。"
+          }
+        }
+      }
+    },
+    "Severe drop in blood pressure. Both dilate blood vessels through the nitric oxide pathway, which can cause fainting or reduce oxygen supply to the heart. The sildenafil label contraindicates nitrates and nitrites, including poppers, in any form." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caída grave de la presión arterial. Ambos relajan los vasos sanguíneos por la misma vía del óxido nítrico, lo que puede causar desmayos o dejar al corazón sin oxígeno. La ficha técnica del sildenafilo excluye los nitratos y nitritos en cualquier forma, poppers incluidos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caída grave de la presión arterial. Ambos relajan los vasos sanguíneos por la misma vía del óxido nítrico, lo que puede causar desmayos o dejar al corazón sin oxígeno. La ficha técnica del sildenafilo excluye los nitratos y nitritos en cualquier forma, poppers incluidos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chute sévère de la tension artérielle. Les deux relâchent les vaisseaux sanguins par la même voie du monoxyde d’azote, ce qui peut provoquer un malaise ou priver le cœur d’oxygène. La notice du sildénafil exclut les nitrates et les nitrites sous toutes leurs formes, poppers compris."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血圧が大きく下がるおそれがあります。どちらも同じ一酸化窒素の経路で血管を広げるため、失神や心臓の酸素不足を招くことがあります。シルデナフィルの添付文書では、ポッパーを含むあらゆる形態の硝酸薬・亜硝酸薬との併用が禁忌とされています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "혈압이 심하게 떨어집니다. 둘 다 같은 산화질소 경로로 혈관을 이완시켜 실신하거나 심장에 산소가 부족해질 수 있습니다. 실데나필 허가사항은 팝퍼스를 포함해 어떤 형태의 질산염·아질산염과도 함께 쓰지 못하게 합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda grave da pressão arterial. Os dois relaxam os vasos sanguíneos pela mesma via do óxido nítrico, o que pode causar desmaio ou deixar o coração sem oxigênio. A bula da sildenafila exclui nitratos e nitritos em qualquer forma, poppers incluídos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резкое падение давления. Оба расширяют сосуды через один и тот же путь оксида азота, что может вызвать обморок или кислородное голодание сердца. Инструкция силденафила запрещает нитраты и нитриты в любой форме, включая попперсы."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan basıncında ciddi düşüş. İkisi de kan damarlarını aynı nitrik oksit yolu üzerinden gevşetir; bu bayılmaya ya da kalbin oksijensiz kalmasına yol açabilir. Sildenafil prospektüsü, popperlar dahil her türlü nitrat ve nitriti yasaklar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血压严重下降。两者通过同一条一氧化氮通路舒张血管，可能导致晕厥或心脏缺氧。西地那非的说明书禁止与任何形式的硝酸酯和亚硝酸酯（包括 Poppers）合用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "血壓嚴重下降。兩者透過同一條一氧化氮路徑舒張血管，可能導致昏厥或心臟缺氧。西地那非的仿單禁止與任何形式的硝酸酯和亞硝酸酯（包括 Poppers）併用。"
+          }
+        }
+      }
+    },
+    "Heavy sedation with dangerously slow heart rate and breathing. Naloxone reverses the opioid component, not the alpha-2 agonist. Give rescue breaths and call emergency services even after naloxone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedación intensa con frecuencia cardíaca y respiración peligrosamente lentas. La naloxona revierte el opioide pero NO la parte alfa-2. Haz respiraciones de rescate y pide ayuda incluso después de la naloxona."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedación intensa con frecuencia cardíaca y respiración peligrosamente lentas. La naloxona revierte el opioide pero NO la parte alfa-2. Haz respiraciones de rescate y pide ayuda incluso después de la naloxona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sédation profonde avec un cœur et une respiration dangereusement ralentis. La naloxone neutralise l’opioïde, mais PAS la composante alpha-2. Pratique des insufflations et appelle les secours, même après la naloxone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強い鎮静とともに、心拍数や呼吸が危険なほど遅くなります。ナロキソンはオピオイドの作用は打ち消しますが、α₂受容体を介する作用は打ち消しません。ナロキソンを使った後も、人工呼吸を行い、助けを呼んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위험할 만큼 느린 심박과 호흡을 동반한 강한 진정. 날록손은 오피오이드 부분만 되돌리고 알파-2 부분은 되돌리지 못합니다. 날록손을 준 뒤에도 구조 호흡을 하고 도움을 청하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedação intensa, com frequência cardíaca e respiração perigosamente lentas. A naloxona reverte o opioide, mas NÃO a parte alfa-2. Faça ventilações de resgate e peça ajuda mesmo depois da naloxona."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильная седация с опасно медленным пульсом и дыханием. Налоксон снимает опиоидную часть, но НЕ альфа-2. Делай искусственное дыхание и зови на помощь даже после налоксона."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tehlikeli derecede yavaş kalp atışı ve solunumla birlikte ağır sedasyon. Nalokson opioidi geri çevirir ama alfa-2 kısmını ÇEVİRMEZ. Naloksondan sonra bile kurtarıcı soluk ver ve yardım çağır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强烈镇静，伴心率和呼吸危险性减慢。纳洛酮能逆转阿片，但无法逆转 alpha-2 的作用。即使用了纳洛酮，也要进行人工呼吸并呼叫求助。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強烈鎮靜，伴心率和呼吸危險性減慢。納洛酮能逆轉鴉片，但無法逆轉 alpha-2 的作用。即使用了納洛酮，也要進行人工呼吸並呼叫求助。"
+          }
+        }
+      }
+    },
+    "Tricyclics can antagonize the blood-pressure lowering of clonidine-like drugs, causing blood pressure to rise. This is primarily a clinical management concern rather than an acute overdose risk." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los tricíclicos pueden anular la bajada de presión arterial de fármacos tipo clonidina, así que la presión puede subir. Es más una cuestión médica que un riesgo de sobredosis."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los tricíclicos pueden anular la bajada de presión arterial de fármacos tipo clonidina, así que la presión puede subir. Es más una cuestión médica que un riesgo de sobredosis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les antidépresseurs tricycliques peuvent annuler l’effet hypotenseur des médicaments de type clonidine. La pression artérielle peut donc augmenter. Il s’agit surtout d’un problème médical, avec un risque de surdose moins marqué."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三環系抗うつ薬はクロニジン系薬の降圧作用を打ち消すことがあり、血圧が上がる可能性があります。これは過剰摂取のリスクというより、医療上の問題です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삼환계는 클로니딘 계열의 혈압 강하를 상쇄할 수 있어 혈압이 오를 수 있습니다. 이는 과다 위험보다는 의학적 문제입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os tricíclicos podem anular a queda de pressão arterial causada por medicamentos do tipo clonidina, então a pressão pode subir. É mais uma questão médica do que um risco de overdose."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трициклики могут отменять снижение давления клонидинового типа, поэтому давление может расти. Это скорее медицинская проблема, чем риск передозировки."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trisiklikler klonidin türü kan basıncı düşüşünü ortadan kaldırabilir, bu yüzden kan basıncı yükselebilir. Bu, aşırı doz riskinden çok tıbbi bir sorundur."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三环类抗抑郁药可能抵消可乐定类药物的降压作用，使血压升高。这更多是医疗问题，而非过量风险。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三環類抗憂鬱藥可能抵消可樂定類藥物的降壓作用，使血壓升高。這更多是醫療問題，而非過量風險。"
+          }
+        }
+      }
+    },
+    "Alcohol compounds psychomotor and memory impairment with dual orexin receptor antagonists (and raises lemborexant blood levels), increasing next-day drowsiness and unsteadiness. Prescribing labels advise avoiding alcohol." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El alcohol suma deterioro psicomotor y de memoria al del hipnótico (y eleva los niveles en sangre de lemborexant). Es probable que haya más aturdimiento e inestabilidad al día siguiente. Las fichas técnicas desaconsejan beber con estos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El alcohol suma deterioro psicomotor y de memoria al del hipnótico (y eleva los niveles en sangre de lemborexant). Es probable que haya más aturdimiento e inestabilidad al día siguiente. Las fichas técnicas desaconsejan beber con estos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’alcool aggrave les troubles psychomoteurs et de la mémoire liés au somnifère et augmente la concentration sanguine du lemborexant. La vigilance et l’équilibre peuvent être davantage altérés le lendemain. Les notices déconseillent de boire de l’alcool avec ces traitements."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アルコールは睡眠薬による精神運動機能と記憶の低下をさらに強めます（また、レンボレキサントの血中濃度を上げます）。翌日の眠気やふらつきが強くなると考えられます。添付文書では、これらの薬を使用中の飲酒を控えるよう勧めています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알코올은 수면제 위에 정신운동과 기억 저하를 더합니다(그리고 렘보렉산트의 혈중 농도를 높입니다). 다음 날의 멍함과 비틀거림이 더 심해질 수 있습니다. 허가사항은 이 약들과 음주를 병용하지 말 것을 권고합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O álcool soma comprometimento psicomotor e de memória ao do medicamento para dormir (e eleva os níveis sanguíneos do lemborexante). Espere mais moleza e instabilidade no dia seguinte. As bulas desaconselham beber com esses medicamentos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Алкоголь накладывает психомоторное и мнестическое ухудшение поверх снотворного (и повышает уровни лемборексанта в крови). Ожидай более сильной сонливости и неустойчивости на следующий день. Инструкции не советуют пить с этими препаратами."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alkol, uyku ilacının üstüne psikomotor ve bellek bozulması ekler (ve lemborexant’ın kan düzeyini yükseltir). Ertesi gün daha fazla sersemlik ve dengesizlik bekle. Prospektüsler bunlarla birlikte içki içilmemesini öneriyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酒精会在这类安眠药之上叠加精神运动和记忆损害（并会升高莱博雷生的血药浓度）。次日昏沉和站立不稳会更明显。药品说明书建议服用期间不要饮酒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "酒精會在這類安眠藥之上疊加精神運動和記憶損害（並會升高萊博雷生的血中濃度）。隔日昏沉和站立不穩會更明顯。藥品仿單建議服用期間不要飲酒。"
+          }
+        }
+      }
+    },
+    "Additive depression with no ceiling, and the margin between a sedating dose and a fatal dose is already narrow." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las dosis se suman sin meseta, y la distancia entre una dosis sedante y una mortal ya es estrecha de por sí."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las dosis se suman sin meseta, y la distancia entre una dosis sedante y una mortal ya es estrecha de por sí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les doses s’additionnent sans plateau, et l’écart entre une dose sédative et une dose mortelle est étroit au départ."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用量を重ねても頭打ちにならずに作用が強まり、鎮静量と致死量の差はもともと小さいです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복용량이 정상 상태 없이 계속 더해지고, 진정되는 복용량과 치명적인 복용량 사이의 간격이 애초에 좁습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As doses se somam sem platô, e a distância entre uma dose sedativa e uma fatal já é estreita de início."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозы складываются без плато, а зазор между седативной и смертельной дозой изначально узок."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dozlar plato yapmadan birbirine eklenir ve sedasyon yapan dozla ölümcül doz arasındaki fark zaten dardır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剂量相加且不会趋于平缓，而镇静剂量与致死剂量之间的差距本就很窄。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "劑量相加且不會趨於平緩，而鎮靜劑量與致死劑量之間的差距本就很窄。"
+          }
+        }
+      }
+    },
+    "TCAs typically blunt MDMA rather than potentiating it, which can prompt redosing; the main risk is added strain on heart rate and blood pressure." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ATC suelen atenuar la MDMA en vez de potenciarla, lo que lleva a la gente a tomar más; la mayor preocupación es la carga adicional sobre la frecuencia cardíaca y la presión arterial."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ATC suelen atenuar la MDMA en vez de potenciarla, lo que lleva a la gente a tomar más; la mayor preocupación es la carga adicional sobre la frecuencia cardíaca y la presión arterial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les antidépresseurs tricycliques atténuent généralement les effets de la MDMA, ce qui peut inciter à en reprendre. La principale préoccupation est l’augmentation des contraintes sur le rythme cardiaque et la pression artérielle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TCAは通常、MDMAの効果を強めるのではなく弱めるため、かえって使用量が増えがちです。より大きな懸念は、心拍数と血圧への負担が増すことです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삼환계 항우울제는 대개 MDMA를 강화하기보다 깎아서, 사람들이 더 쓰게 됩니다. 더 큰 우려는 심박과 혈압에 부담이 더해지는 것입니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os antidepressivos tricíclicos geralmente atenuam o MDMA em vez de potencializá-lo, o que leva as pessoas a tomar mais; a maior preocupação é a sobrecarga extra na frequência cardíaca e na pressão arterial."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ТЦА обычно притупляют действие MDMA, а не усиливают его, что подталкивает принимать большую дозу; основная опасность — дополнительная нагрузка на пульс и давление."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TCA’lar MDMA etkisini artırmak yerine genellikle köreltir ve bu da insanları daha fazla almaya iter; asıl kaygı, nabız ve tansiyona binen ek yüktür."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TCA 通常会削弱而不是增强 MDMA，这会让人服用更多；更大的问题是对心率和血压的额外负担。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TCA 通常會削弱而不是增強 MDMA，這會讓人服用更多；更大的問題是對心率和血壓的額外負擔。"
+          }
+        }
+      }
+    },
+    "Large reviews do not support the traditional contraindication for this pairing. Both agents still strain the heart." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vieja advertencia de “nunca mezclar” se apoya en poco: grandes revisiones no encontraron el daño que predice. Ambos siguen exigiendo al corazón."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vieja advertencia de “nunca mezclar” se apoya en poco: grandes revisiones no encontraron el daño que predice. Ambos siguen exigiendo al corazón."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ancienne mise en garde « ne jamais mélanger » repose sur peu de choses : de grandes revues n’ont pas trouvé le danger qu’elle annonce. Les deux sollicitent tout de même le cœur."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昔からの「併用してはいけない」という警告には、ほとんど根拠がありません。大規模なレビューでは、予想されたような害は見られませんでした。それでも、どちらも心臓に負担をかけます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“절대 섞지 말라”는 오래된 경고는 근거가 빈약합니다. 대규모 문헌 검토에서는 예측된 피해가 확인되지 않았습니다. 다만 둘 다 심장에 부담을 줍니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O antigo alerta de “nunca misturar” se apoia em pouca coisa: revisões grandes não encontraram o dano que ele prevê. Mesmo assim, os dois sobrecarregam o coração."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Старое предупреждение «никогда не смешивать» мало на чём основано: крупные обзоры не нашли предсказываемого вреда. Оба всё же нагружают сердце."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eski “asla karıştırma” uyarısının dayanağı zayıf: büyük derlemeler öngördüğü zararı bulmadı. Yine de ikisi de kalbi zorlar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "过去那条“绝不可混用”的警告依据很少：大型综述并未发现它所预言的危害。两者仍然都会给心脏增加负担。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去那條「絕不可混用」的警告依據很少：大型綜述並未發現它所預言的危害。兩者仍然都會給心臟增加負擔。"
+          }
+        }
+      }
+    },
+    "Combining two sleep-promoting drugs increases next-day sedation, fall risk, and impaired coordination. Prescribing labels warn against combining with other CNS depressants." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinar dos fármacos que favorecen el sueño suma sedación al día siguiente, riesgo de caídas y deterioro de la coordinación. Las fichas técnicas advierten sobre combinarlos con otros depresores del SNC."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinar dos fármacos que favorecen el sueño suma sedación al día siguiente, riesgo de caídas y deterioro de la coordinación. Las fichas técnicas advierten sobre combinarlos con otros depresores del SNC."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Associer deux médicaments favorisant le sommeil augmente la sédation le lendemain, le risque de chute et les troubles de la coordination. Les notices mettent en garde contre l’association avec d’autres dépresseurs du système nerveux central."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠を促す薬を2種類重ねて使うと、翌日の眠気、転倒のリスク、協調運動の低下が増します。添付文書では、ほかの中枢神経抑制薬との併用について注意を促しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수면을 돕는 약 두 가지를 겹치면 다음 날 진정, 낙상 위험, 협응 저하가 더해집니다. 허가사항은 다른 중추신경 억제제와의 병용을 경고합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somar dois medicamentos que induzem o sono aumenta a sedação no dia seguinte, o risco de queda e o comprometimento da coordenação. As bulas alertam sobre a combinação com outros depressores do SNC."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Совмещение двух снотворных добавляет седацию на следующий день, риск падений и нарушение координации. Инструкции предупреждают о сочетании с другими депрессантами ЦНС."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku getiren iki ilacı üst üste almak ertesi gün sedasyonu, düşme riskini ve koordinasyon bozukluğunu artırır. Prospektüsler diğer MSS depresanlarıyla birlikte kullanım konusunda uyarır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "叠加两种助眠药会增加次日镇静、跌倒风险和协调性受损。说明书对与其他中枢抑制剂合用提出了警示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "疊加兩種助眠藥會增加隔日鎮靜、跌倒風險和協調性受損。藥品仿單對與其他中樞抑制劑併用提出了警示。"
+          }
+        }
+      }
+    },
+    "Additive sedation and further drops in blood pressure. Stronger drowsiness and dizziness." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suma sedación y baja aún más la presión arterial. Somnolencia y mareo más intensos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suma sedación y baja aún más la presión arterial. Somnolencia y mareo más intensos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sédation s’accentue et la pression artérielle baisse davantage. Somnolence et vertiges plus marqués."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎮静が重なり、血圧がさらに下がります。眠気とめまいが強まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진정을 더하고 혈압을 더 낮춥니다. 졸림과 어지럼이 강해집니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soma sedação e baixa ainda mais a pressão. Sonolência e tontura mais fortes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Складывает седацию и ещё больше снижает давление. Более сильные сонливость и головокружение."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedasyonu daha da artırır ve tansiyonu daha da düşürür. Daha güçlü uyku hâli ve baş dönmesi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "镇静叠加，血压进一步降低。困倦和头晕更强。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎮靜疊加，血壓進一步降低。睏倦和頭暈更強。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -82,6 +82,7 @@ nonisolated struct SignatureLeg: Identifiable, Hashable, Sendable {
     /// their rows independently, so a bare integer would collide across the union.
     let id: String
     let substanceName: String
+    let displayName: String?
     let target: SignatureTarget
     /// Raw `action` string (`"releasingAgent"`, `"partialAgonist"`, …); `nil` for functional rows,
     /// which carry a readout rather than an action.
@@ -108,9 +109,15 @@ nonisolated struct SignatureLeg: Identifiable, Hashable, Sendable {
     /// naming, never which are comparable.
     let popularity: Double
 
+    /// Curated display title when present (e.g. `MDEA`, `4-FA`), falling back to canonical name.
+    var labelName: String {
+        displayName ?? substanceName
+    }
+
     init(
         id: String,
         substanceName: String,
+        displayName: String? = nil,
         target: SignatureTarget,
         action: String? = nil,
         kiNm: Double? = nil,
@@ -132,6 +139,7 @@ nonisolated struct SignatureLeg: Identifiable, Hashable, Sendable {
     ) {
         self.id = id
         self.substanceName = substanceName
+        self.displayName = displayName
         self.target = target
         self.action = action
         self.kiNm = kiNm

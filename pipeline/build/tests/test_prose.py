@@ -281,5 +281,45 @@ class LeadingSectionHeading(unittest.TestCase):
                 self.assertEqual(self.clean(text), text)
 
 
+class PharmacologyProse(unittest.TestCase):
+    def test_americanize_covers_pharmacology_stems(self):
+        self.assertEqual(
+            _mod.americanize(
+                "TAAR1 activation desensitising DAT, hyperpolarisation, internalisation, "
+                "non-hydrolysable bond, downstream signalling, and anaesthesia."
+            ),
+            "TAAR1 activation desensitizing DAT, hyperpolarization, internalization, "
+            "non-hydrolyzable bond, downstream signaling, and anesthesia.",
+        )
+
+    def test_format_diazepam_display_normalizes_tripsit_lines(self):
+        self.assertEqual(
+            _mod.format_diazepam_display("Alprazolam - 0.5mg ~=10mg Diazepam."),
+            "0.5 mg ≈ 10 mg diazepam",
+        )
+        self.assertEqual(
+            _mod.format_diazepam_display("Bromazepam - 5-6mg's ~=10mg Diazepam."),
+            "5–6 mg ≈ 10 mg diazepam",
+        )
+        self.assertEqual(
+            _mod.format_diazepam_display("25mg ~=10mg Diazepam"),
+            "25 mg ≈ 10 mg diazepam",
+        )
+        self.assertEqual(
+            _mod.format_diazepam_display("Flutoprazepam - ~2.5mg ~=10mg Diazepam."),
+            "~2.5 mg ≈ 10 mg diazepam",
+        )
+        custom = "No validated diazepam-equivalence. Designer benzodiazepine."
+        self.assertEqual(_mod.format_diazepam_display(custom), custom)
+
+    def test_normalize_class_quotes_preserves_primes_and_contractions(self):
+        self.assertEqual(
+            _mod.normalize_class_quotes(
+                "Reverse transport ('non-exocytotic release') in 4'-fluoro compounds doesn't differ."
+            ),
+            "Reverse transport (\"non-exocytotic release\") in 4'-fluoro compounds doesn't differ.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -143,7 +143,7 @@ nonisolated extension ClassSignature {
             guard let raw = basis.value(in: leg) else { return nil }
             return EfficacyAxisModel.Mark(
                 id: leg.id,
-                name: leg.substanceName,
+                name: leg.labelName,
                 percent: basis == .tau ? raw * 100 : raw,
                 valueText: efficacyValueText(raw, basis: basis),
                 isFocus: leg.substanceName == substanceName,
@@ -291,7 +291,7 @@ nonisolated extension ClassSignature {
                 seen.insert(name)
                 ticks.append(TargetBalanceModel.Tick(
                     id: "\(candidate.id):\(name)",
-                    name: name,
+                    name: one.labelName,
                     ratio: twoValue / oneValue,
                     isFocus: name == substanceName,
                     isGated: group.map { $0.id == candidate.id } ?? false,
@@ -431,18 +431,19 @@ nonisolated extension ClassSignature {
 
         func point(_ group: ComparableGroup, _ name: String, isGated: Bool) -> TransporterTernaryModel.Point? {
             guard let sert = group.leg(substance: name, target: .sert).flatMap({ group.basis.value(in: $0) }),
-                  let dat = group.leg(substance: name, target: .dat).flatMap({ group.basis.value(in: $0) }),
+                  let datLeg = group.leg(substance: name, target: .dat),
+                  let dat = group.basis.value(in: datLeg),
                   let net = group.leg(substance: name, target: .net).flatMap({ group.basis.value(in: $0) }),
                   sert > 0, dat > 0, net > 0
             else { return nil }
             return TransporterTernaryModel.Point(
                 id: "\(group.id):\(name)",
-                name: name,
+                name: datLeg.labelName,
                 shares: .potencyShare(sert: sert, dat: dat, net: net),
                 values: .init(sert: sert, dat: dat, net: net),
                 isFocus: name == substanceName,
                 isGated: isGated,
-                popularity: group.leg(substance: name, target: .dat)?.popularity ?? 0,
+                popularity: datLeg.popularity,
             )
         }
 
@@ -460,8 +461,11 @@ nonisolated extension ClassSignature {
             var seenGhost: Set<String> = []
             let ghosts = groups
                 .filter { $0.id != group.id && $0.basis == group.basis }
-                .flatMap { other in other.substanceNames.compactMap { point(other, $0, isGated: false) } }
-                .filter { $0.name != substanceName }
+                .flatMap { other in
+                    other.substanceNames
+                        .filter { $0 != substanceName }
+                        .compactMap { point(other, $0, isGated: false) }
+                }
                 .sorted { $0.popularity > $1.popularity }
                 .filter { seenGhost.insert($0.name).inserted }
             triples.append(TransporterTernaryModel.Triple(

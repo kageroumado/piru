@@ -3665,8 +3665,8 @@ class TestSignatureGates(unittest.TestCase):
                         continue
                     # Scoped by the ingester's marker: a per-substance curated row from
                     # mechanisms.json may legitimately sit beside a measurement (a curator graded
-                    # that target on purpose); a class generalisation may not.
-                    if tier is not None and (notes or "").startswith("class-level generalisation"):
+                    # that target on purpose); a class generalization may not.
+                    if tier is not None and (notes or "").startswith("class-level generalization"):
                         class_level.add(key)
                         if cid is not None:
                             cited_class.add(key)

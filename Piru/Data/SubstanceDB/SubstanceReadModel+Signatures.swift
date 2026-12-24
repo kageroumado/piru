@@ -31,6 +31,7 @@ extension SubstanceReadModel {
                            b.comparable_set, b.citation_id, b.species, b.assay_system,
                            b.reference_agonist,
                            s.canonical_name AS substance_name,
+                           s.display_name AS display_name,
                            CASE WHEN r.substance_id IS NOT NULL
                                 THEN 100.0 - COALESCE(r.rank, 0) * 0.1
                                 ELSE s.popularity END AS popularity,
@@ -48,6 +49,7 @@ extension SubstanceReadModel {
                     return SignatureLeg(
                         id: "b:\(id)",
                         substanceName: row["substance_name"],
+                        displayName: row["display_name"],
                         target: target,
                         action: row["action"],
                         kiNm: row["ki_nm"],
@@ -82,6 +84,7 @@ extension SubstanceReadModel {
                     SELECT f.id, f.target, f.ec50_nm, f.ic50_nm, f.emax_pct, f.reference_agonist,
                            f.species, f.assay_system, f.citation_id,
                            s.canonical_name AS substance_name,
+                           s.display_name AS display_name,
                            CASE WHEN r.substance_id IS NOT NULL
                                 THEN 100.0 - COALESCE(r.rank, 0) * 0.1
                                 ELSE s.popularity END AS popularity,
@@ -99,6 +102,7 @@ extension SubstanceReadModel {
                     return SignatureLeg(
                         id: "f:\(id)",
                         substanceName: row["substance_name"],
+                        displayName: row["display_name"],
                         target: target,
                         action: nil,
                         ec50Nm: row["ec50_nm"],
