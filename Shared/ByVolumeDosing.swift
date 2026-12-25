@@ -198,12 +198,35 @@ nonisolated struct DrinkPreset: Hashable, Identifiable {
         case blackTea = "black_tea"
         case greenTea = "green_tea"
         case matcha
+        case energyDrink = "energy_drink"
+        case largeEnergyDrink = "energy_drink_large"
+        case cola
     }
 
     let kind: Kind
     let volume: Measurement<UnitVolume>
     /// Pre-filled strength (% ABV for alcohol, mg/mL for coffee/tea), user-adjustable.
     let defaultABV: Double
+
+    /// Supplemental caffeine beverage presets (energy drinks and cola) appended
+    /// alongside the bundled DB's coffee and tea rows when absent from `drink_presets`.
+    static let supplementalCaffeinePresets: [DrinkPreset] = [
+        DrinkPreset(
+            kind: .energyDrink,
+            volume: Measurement(value: 250, unit: .milliliters),
+            defaultABV: 0.32,
+        ),
+        DrinkPreset(
+            kind: .largeEnergyDrink,
+            volume: Measurement(value: 500, unit: .milliliters),
+            defaultABV: 0.32,
+        ),
+        DrinkPreset(
+            kind: .cola,
+            volume: Measurement(value: 330, unit: .milliliters),
+            defaultABV: 0.10,
+        ),
+    ]
 
     var id: Kind {
         kind
@@ -222,6 +245,9 @@ nonisolated struct DrinkPreset: Hashable, Identifiable {
         case .blackTea: "Black Tea"
         case .greenTea: "Green Tea"
         case .matcha: "Matcha"
+        case .energyDrink: "Energy Drink"
+        case .largeEnergyDrink: "Large Energy Drink"
+        case .cola: "Cola"
         }
     }
 
@@ -239,6 +265,9 @@ nonisolated struct DrinkPreset: Hashable, Identifiable {
         case .blackTea: "cup.and.saucer"
         case .greenTea: "leaf"
         case .matcha: "leaf.fill"
+        case .energyDrink: "bolt.fill"
+        case .largeEnergyDrink: "bolt.circle.fill"
+        case .cola: "cup.and.straw.fill"
         }
     }
 }
@@ -259,6 +288,9 @@ extension DrinkPreset.Kind {
         case .blackTea: "🫖"
         case .greenTea: "🍵"
         case .matcha: "🍵"
+        case .energyDrink: "⚡"
+        case .largeEnergyDrink: "⚡"
+        case .cola: "🥤"
         }
     }
 }

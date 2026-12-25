@@ -178,6 +178,13 @@ struct SessionBodyLoadSection: View {
     /// circulating — a fully cleared dose shows nothing at all rather than a
     /// "cleared" placeholder row (the dose detail's behavior).
     var activeOnly = false
+    /// Optional pre-resolved effect state for a single logged dose so the PK
+    /// curve can overlay felt effect without re-resolving the entry.
+    var effectState: ActiveSubstanceState?
+    /// Whether an expanded single-dose prodrug row also displays the dual
+    /// parent/metabolite conversion chart inline. Disabled on the dose detail
+    /// screen, where ``ActiveMetaboliteEntrySection`` directly beneath owns it.
+    var showsProdrugCurve = true
 
     /// The minute the model is computed for, advanced by the section header's
     /// task: a `TimelineView` here would wrap the `Section`, and a `List` then
@@ -185,11 +192,17 @@ struct SessionBodyLoadSection: View {
     @State private var now = DebugClock.now
 
     var body: some View {
-        let model = SessionBodyLoadModel.make(entries: entries, colorMap: colorMap, now: now)
+        let model = SessionBodyLoadModel.make(
+            entries: entries,
+            colorMap: colorMap,
+            now: now,
+            singleDoseEffectState: effectState,
+        )
         SessionBodyLoadRows(
             model: model,
             header: header,
             isShown: !model.isEmpty && !(activeOnly && model.active.isEmpty),
+            showsProdrugCurve: showsProdrugCurve,
             advanceClock: { now = DebugClock.now },
         )
     }
@@ -201,6 +214,7 @@ private struct SessionBodyLoadRows: View {
     let model: SessionBodyLoadModel
     let header: LocalizedStringKey
     let isShown: Bool
+    let showsProdrugCurve: Bool
     /// Moves the model to the current minute.
     let advanceClock: () -> Void
 
@@ -299,8 +313,21 @@ private struct SessionBodyLoadRows: View {
         .accessibilityValue(isOpen ? Text("Expanded") : Text("Collapsed"))
         .accessibilityHint(isOpen ? Text("Hides the elimination curve") : Text("Shows the elimination curve"))
         if isOpen {
-            SubstanceEliminationCurve(active: row.active, displayName: row.displayName)
+            if showsProdrugCurve, let prodrug = row.prodrugKinetics, let firstDose = row.active.doses.first {
+                ProdrugConversionChart(
+                    kinetics: prodrug,
+                    doseTimestamp: firstDose.timestamp,
+                    parentColor: row.active.color,
+                )
                 .padding(.top, Spacing.xs)
+            } else {
+                SubstanceEliminationCurve(
+                    active: row.active,
+                    displayName: row.displayName,
+                    effectState: row.singleDoseEffectState,
+                )
+                .padding(.top, Spacing.xs)
+            }
         }
     }
 }

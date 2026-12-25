@@ -27,6 +27,7 @@ struct InYourBodyView: View {
     @State private var activeSubstances: [ActiveSubstance] = []
     /// Modeled blood alcohol per active alcohol row, keyed by ``ActiveSubstance/id``.
     @State private var bloodAlcohol: [String: BloodAlcoholEstimate] = [:]
+    @State private var caffeineBedtime: CaffeineBedtimeEstimate?
     @State private var projections: [SteadyStateProjection] = []
     @State private var expandedSubstance: String?
     @State private var substanceProjections: [String: SteadyStateProjection] = [:]
@@ -43,6 +44,7 @@ struct InYourBodyView: View {
         hasher.combine(ColorsFingerprint.make(substanceColors))
         hasher.combine(range)
         hasher.combine(UserProfileStore.shared.effectiveWeightKg)
+        hasher.combine(UserProfileStore.shared.effectiveBedtimeMinutes)
         return hasher.finalize()
     }
 
@@ -58,6 +60,12 @@ struct InYourBodyView: View {
                     HormoneLevelsInsightCard()
                 }
                 activeSection
+                if let caffeineBedtime {
+                    let caffeineColor = activeSubstances.first {
+                        $0.name.caseInsensitiveCompare("Caffeine") == .orderedSame
+                    }?.color ?? SubstancePalette.color(for: "Caffeine", colorMap: substanceColors.colorMap)
+                    CaffeineBedtimeLiveCard(estimate: caffeineBedtime, accent: caffeineColor)
+                }
                 steadyStateSection
                 relatedSection
             }
@@ -112,6 +120,11 @@ struct InYourBodyView: View {
         bloodAlcohol = activeSubstances.reduce(into: [:]) { result, active in
             result[active.id] = BloodAlcoholEstimate.make(for: active, at: now)
         }
+        caffeineBedtime = CaffeineBedtimeEstimate.from(
+            entries: allEntries,
+            bedtimeMinutes: UserProfileStore.shared.effectiveBedtimeMinutes,
+            now: now,
+        )
     }
 
     // MARK: - Toolbar
@@ -284,6 +297,7 @@ struct InYourBodyView: View {
                 SubstanceEliminationCurve(
                     active: active,
                     projection: substanceProjections[active.name.lowercased()],
+                    effectState: singleDoseEffectState(for: active),
                 )
                 .padding(.top, 14)
             }
@@ -368,6 +382,18 @@ struct InYourBodyView: View {
     /// The share still in the body, as the label prints it and the bar fills.
     private func remainingPercent(_ active: ActiveSubstance) -> Int {
         Int(((1 - active.eliminatedFraction) * 100).rounded())
+    }
+
+    /// Resolve a felt-effect overlay for an active substance backed by a single logged dose.
+    private func singleDoseEffectState(for active: ActiveSubstance) -> ActiveSubstanceState? {
+        guard active.doses.count == 1, let only = active.doses.first else { return nil }
+        guard let entry = allEntries.first(where: { entry in
+            abs(entry.timestamp.timeIntervalSince(only.timestamp)) < 1
+                && (SubstanceLibrary.lookup(entry.substance)?.name ?? entry.substance)
+                .caseInsensitiveCompare(active.name) == .orderedSame
+        }) else { return nil }
+        let tint = SubstancePalette.tint(for: entry.substance, tintMap: substanceColors.tintMap)
+        return ActiveSubstanceState.from(entry: entry, tint: tint)
     }
 
     /// How long ago the newest dose was, and until when the model keeps the

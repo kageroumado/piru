@@ -80,6 +80,8 @@ struct EntryReadContent: View {
             colorMap: colorMap,
             header: "In Your Body",
             activeOnly: true,
+            effectState: state,
+            showsProdrugCurve: false,
         )
 
         // A depot ester's serum curve — the Injection Levels tool's chart, drawn
@@ -95,6 +97,8 @@ struct EntryReadContent: View {
         if let substance {
             ActiveMetaboliteEntrySection(
                 metabolites: metaboliteModel.metabolites,
+                prodrugKinetics: metaboliteModel.prodrugKinetics,
+                doseTimestamp: entry.timestamp,
                 substance: substance,
                 accent: substanceColor,
             )

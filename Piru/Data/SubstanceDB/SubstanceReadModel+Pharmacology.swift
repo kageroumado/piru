@@ -1163,12 +1163,19 @@ extension SubstanceReadModel {
             default:
                 continue
             }
+            var substancePresets = presets[sid] ?? []
+            if name.caseInsensitiveCompare("Caffeine") == .orderedSame {
+                let existingKinds = Set(substancePresets.map(\.kind))
+                for extra in DrinkPreset.supplementalCaffeinePresets where !existingKinds.contains(extra.kind) {
+                    substancePresets.append(extra)
+                }
+            }
             let capability = ByVolumeDosing(
                 concentration: concentration,
                 canonicalUnit: unit,
                 standardUnitMass: row["standard_unit_mass"] ?? 0,
                 standardUnitLabel: row["standard_unit_label"] ?? "",
-                drinkPresets: presets[sid] ?? [],
+                drinkPresets: substancePresets,
             )
             byID[sid] = capability
             out[name.lowercased()] = capability
@@ -1325,6 +1332,121 @@ extension SubstanceReadModel {
                 .filter { !$0.isEmpty },
         )
         return (name, fields, ConfidenceTier(grade: row["pk_reference_confidence"] as String?))
+    }
+
+    /// Resolve a prodrug → primary active metabolite kinetic profile from the bundled DB's
+    /// `substance_flags`, `half_lives`, `pk_routes`, and `metabolism` tables.
+    ///
+    /// Returns `nil` for non-prodrugs (substances lacking both a `prodrug` / `prodrug-cyp-activated`
+    /// flag and a curated felt-duration prodrug half-life note) or when either parent or active
+    /// metabolite half-life is absent.
+    nonisolated static func prodrugKinetics(
+        substanceID: Int64,
+        db queue: DatabaseQueue,
+        order: [String],
+    ) -> ProdrugKinetics? {
+        let enabledSourceListSQL = SubstanceReadModel.enabledSourceListSQL(order)
+        let priorityCaseSQL = SubstanceReadModel.priorityCaseSQL(order)
+        do {
+            return try queue.read { db -> ProdrugKinetics? in
+                guard let parentName = try String.fetchOne(
+                    db,
+                    sql: "SELECT canonical_name FROM substances WHERE id = ?",
+                    arguments: [substanceID],
+                ) else { return nil }
+
+                let isProdrug = try Int64.fetchOne(db, sql: """
+                    SELECT 1 FROM substance_flags
+                     WHERE substance_id = ? AND flag IN ('prodrug', 'prodrug-cyp-activated')
+                    UNION ALL
+                    SELECT 1 FROM half_lives
+                     WHERE substance_id = ? AND notes LIKE 'Felt-duration%'
+                    LIMIT 1
+                """, arguments: [substanceID, substanceID]) != nil
+                guard isProdrug else { return nil }
+
+                // Parent molecule's own half-life, excluding curated felt-duration overrides
+                // that substitute the active metabolite's half-life for single-curve washout.
+                let parentHalfLife: Double? = try Double.fetchOne(db, sql: """
+                    SELECT h.half_life_minutes
+                      FROM half_lives h
+                      JOIN sources src ON src.id = h.source_id
+                     WHERE h.substance_id = ?
+                       AND h.half_life_minutes > 0
+                       AND COALESCE(h.notes, '') NOT LIKE 'Felt-duration%'
+                     ORDER BY (src.slug = 'peer-review-primary') DESC, \(priorityCaseSQL) ASC
+                     LIMIT 1
+                """, arguments: [substanceID]) ?? Double.fetchOne(db, sql: """
+                    SELECT p.half_life_min
+                      FROM pk_routes p
+                     WHERE p.substance_id = ?
+                       AND p.half_life_min > 0
+                     ORDER BY (lower(p.route) = 'oral') DESC, p.id ASC
+                     LIMIT 1
+                """, arguments: [substanceID])
+                guard let parentHalfLife, parentHalfLife > 0 else { return nil }
+
+                guard let metRow = try Row.fetchOne(db, sql: """
+                    SELECT m.enzyme,
+                           m.metabolite_name,
+                           ms.canonical_name AS metabolite_substance_name,
+                           m.metabolite_half_life_min,
+                           m.metabolite_tmax_min,
+                           m.formation_fraction_pct,
+                           (SELECT h.half_life_minutes
+                              FROM half_lives h
+                              JOIN sources src ON src.id = h.source_id
+                             WHERE h.substance_id = m.metabolite_substance_id
+                               AND h.half_life_minutes > 0
+                               AND src.slug IN (\(enabledSourceListSQL))
+                             ORDER BY \(priorityCaseSQL) ASC
+                             LIMIT 1) AS metabolite_own_half_life_min
+                      FROM metabolism m
+                      LEFT JOIN substances ms ON ms.id = m.metabolite_substance_id
+                     WHERE m.substance_id = ?
+                       AND m.metabolite_active = 1
+                       AND m.conditional_combination_id IS NULL
+                       AND m.metabolite_name IS NOT NULL
+                       AND LOWER(m.metabolite_name) NOT LIKE 'unchanged%'
+                       AND COALESCE(m.metabolite_half_life_min, (
+                           SELECT h.half_life_minutes
+                             FROM half_lives h
+                             JOIN sources src ON src.id = h.source_id
+                            WHERE h.substance_id = m.metabolite_substance_id
+                              AND h.half_life_minutes > 0
+                              AND src.slug IN (\(enabledSourceListSQL))
+                            ORDER BY \(priorityCaseSQL) ASC
+                            LIMIT 1
+                       )) > 0
+                     ORDER BY (m.metabolite_tmax_min IS NOT NULL) DESC,
+                              COALESCE(m.metabolite_half_life_min, metabolite_own_half_life_min) DESC,
+                              (m.formation_fraction_pct IS NOT NULL) DESC,
+                              m.id ASC
+                     LIMIT 1
+                """, arguments: [substanceID]) else { return nil }
+
+                let metHalfLife: Double? = (metRow["metabolite_half_life_min"] as Double?)
+                    ?? (metRow["metabolite_own_half_life_min"] as Double?)
+                guard let metHalfLife, metHalfLife > 0,
+                      let metName: String = metRow["metabolite_name"],
+                      let enzyme: String = metRow["enzyme"]
+                else { return nil }
+
+                return ProdrugKinetics(
+                    parentName: parentName,
+                    metaboliteName: metName,
+                    metaboliteSubstanceName: metRow["metabolite_substance_name"],
+                    enzyme: enzyme,
+                    parentHalfLifeMinutes: parentHalfLife,
+                    metaboliteHalfLifeMinutes: metHalfLife,
+                    reportedMetaboliteTmaxMinutes: metRow["metabolite_tmax_min"],
+                    formationFractionPct: metRow["formation_fraction_pct"],
+                )
+            }
+        } catch {
+            Logger.substanceStore.error("prodrugKinetics failed: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 
     /// Metabolism rows for one substance id on the given connection — `nonisolated static` so the

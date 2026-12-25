@@ -40,6 +40,12 @@ struct SessionBodyLoadModel {
         let clearText: String?
         /// Modeled blood alcohol, for an alcohol row.
         let bloodAlcohol: BloodAlcoholEstimate?
+        /// Subjective effect state when this row represents a single dose, so the
+        /// PK elimination curve can offer an aligned felt-effect overlay.
+        let singleDoseEffectState: ActiveSubstanceState?
+        /// Prodrug → active metabolite kinetics when this row is a single logged
+        /// dose of a supported prodrug.
+        let prodrugKinetics: ProdrugKinetics?
 
         var id: String {
             "\(active.name)|\(unit)"
@@ -88,7 +94,12 @@ struct SessionBodyLoadModel {
     /// keying) and join with the live body-load result. Cheap for a session's
     /// handful of doses — the library lookups behind it are cached.
     @MainActor
-    static func make(entries: [DoseEntry], colorMap: [String: Color], now: Date = DebugClock.now) -> SessionBodyLoadModel {
+    static func make(
+        entries: [DoseEntry],
+        colorMap: [String: Color],
+        now: Date = DebugClock.now,
+        singleDoseEffectState: ActiveSubstanceState? = nil,
+    ) -> SessionBodyLoadModel {
         struct Group {
             var name: String
             var total = 0.0
@@ -96,6 +107,9 @@ struct SessionBodyLoadModel {
             /// The group's first dose; every later one is summed in its unit.
             var unitOf: DoseQuantity
             var count = 0
+            /// Retained when `count == 1` so a single-dose active row can overlay
+            /// its felt-effect curve on the PK plot.
+            var loneEntry: DoseEntry?
             /// Every product title the group's doses were logged under — the
             /// user's own word for the substance (a brand, "OxyContin · crushed",
             /// or a Chinese alias like 美金刚). Empty string stands for "logged under the canonical
@@ -122,12 +136,13 @@ struct SessionBodyLoadModel {
                 guard let amount = dose.value(inUnitOf: group.unitOf) else { continue }
                 group.total += amount
                 group.count += 1
+                group.loneEntry = nil
                 group.products.insert(product)
                 groups[key] = group
             } else {
                 groups[key] = Group(
                     name: canonical, total: entry.amount, unit: entry.unit, unitOf: dose,
-                    count: 1, products: [product],
+                    count: 1, loneEntry: entry, products: [product],
                 )
             }
         }
@@ -185,6 +200,24 @@ struct SessionBodyLoadModel {
                 // the displayed one.
                 let unit = group?.unit ?? active.unit
                 let remaining = group.flatMap { activeTotal.value(inUnitOf: $0.unitOf) } ?? active.totalRemaining
+                let resolvedEffectState: ActiveSubstanceState? = if active.doses.count == 1 {
+                    if let provided = singleDoseEffectState,
+                       provided.canonicalName.caseInsensitiveCompare(active.name) == .orderedSame {
+                        provided
+                    } else if let lone = group?.loneEntry {
+                        ActiveSubstanceState.from(
+                            entry: lone,
+                            tint: SubstancePalette.fallback(for: lone.substance),
+                        )
+                    } else {
+                        nil
+                    }
+                } else {
+                    nil
+                }
+                let prodrugKinetics: ProdrugKinetics? = active.doses.count == 1
+                    ? SubstanceStore.shared.prodrugKinetics(forSubstanceName: active.name)
+                    : nil
                 model.active.append(Active(
                     active: active,
                     displayName: title(canonical: active.name, products: group?.products),
@@ -194,6 +227,8 @@ struct SessionBodyLoadModel {
                     remaining: remaining,
                     clearText: clearText(for: active, meds: scheduled[active.name.lowercased()] ?? [], now: now),
                     bloodAlcohol: BloodAlcoholEstimate.make(for: active, at: now),
+                    singleDoseEffectState: resolvedEffectState,
+                    prodrugKinetics: prodrugKinetics,
                 ))
             }
         }

@@ -275,4 +275,40 @@ struct ByVolumeDosingTests {
         #expect(!caffeineDetail.contains("By glass or g"))
         #expect(caffeineDetail.contains("mg"))
     }
+
+    // MARK: - Caffeine beverage presets (energy drink & cola)
+
+    @Test
+    func `Energy drink and cola presets calculate expected caffeine milligrams and round-trip volume`() throws {
+        let presets = DrinkPreset.supplementalCaffeinePresets
+        let energy250 = try #require(presets.first { $0.kind == .energyDrink })
+        let energy500 = try #require(presets.first { $0.kind == .largeEnergyDrink })
+        let cola = try #require(presets.first { $0.kind == .cola })
+
+        let cap = ByVolumeDosing(
+            concentration: .massPerVolume,
+            canonicalUnit: "mg",
+            standardUnitMass: 0,
+            standardUnitLabel: "",
+            drinkPresets: presets,
+        )
+
+        let mg250 = cap.canonicalAmount(
+            volumeML: energy250.volume.converted(to: .milliliters).value,
+            strength: energy250.defaultABV,
+        )
+        let mg500 = cap.canonicalAmount(
+            volumeML: energy500.volume.converted(to: .milliliters).value,
+            strength: energy500.defaultABV,
+        )
+        let mgCola = cap.canonicalAmount(
+            volumeML: cola.volume.converted(to: .milliliters).value,
+            strength: cola.defaultABV,
+        )
+        #expect(abs(mg250 - 80.0) < 1e-6)
+        #expect(abs(mg500 - 160.0) < 1e-6)
+        #expect(abs(mgCola - 33.0) < 1e-6)
+        #expect(abs(cap.volumeML(forAmount: 80.0, strength: energy250.defaultABV) - 250.0) < 1e-6)
+        #expect(abs(cap.volumeML(forAmount: 33.0, strength: cola.defaultABV) - 330.0) < 1e-6)
+    }
 }

@@ -6,20 +6,45 @@ struct PharmacogeneticsSection: View {
     let substance: Substance
     let model: SubstanceDetailModel
 
-    /// Folded at every tier, like its Metabolism and Off-Target neighbours.
-    @State private var isExpanded = false
+    @State private var profileStore = UserProfileStore.shared
+    /// Folded by default unless a row matches the user's configured metabolizer status.
+    @State private var isExpanded: Bool?
+
+    private var profile: PharmacogeneticProfile {
+        profileStore.pharmacogeneticProfile
+    }
+
+    private var hasAnyMatch: Bool {
+        model.pharmacogenetics.contains {
+            !PharmacogeneticMatch.matches(gene: $0.gene, profile: profile).isEmpty
+        }
+    }
+
+    private var expandedBinding: Binding<Bool> {
+        Binding(
+            get: { isExpanded ?? hasAnyMatch },
+            set: { isExpanded = $0 },
+        )
+    }
 
     var body: some View {
         if !model.pharmacogenetics.isEmpty {
             CollapsibleSection(
                 "Genetics",
                 count: model.pharmacogenetics.count,
-                isExpanded: $isExpanded,
+                isExpanded: expandedBinding,
             ) {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     ForEach(model.pharmacogenetics) { hit in
-                        PharmacogeneticRow(hit: hit, accent: substance.category.color)
+                        let matches = PharmacogeneticMatch.matches(gene: hit.gene, profile: profile)
+                        PharmacogeneticRow(hit: hit, accent: substance.category.color, matches: matches)
                         if hit.id != model.pharmacogenetics.last?.id { Divider() }
+                    }
+                    if hasAnyMatch {
+                        Text("Reference highlight only — modeled curves remain unchanged.")
+                            .font(.caption2)
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .padding(.vertical, Spacing.xs)
@@ -32,6 +57,7 @@ struct PharmacogeneticsSection: View {
 struct PharmacogeneticRow: View {
     let hit: SubstanceStore.PharmacogeneticHit
     let accent: Color
+    var matches: [PharmacogeneticMatch] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -39,12 +65,34 @@ struct PharmacogeneticRow: View {
             Text(verbatim: hit.gene)
                 .font(.subheadline.weight(.semibold).monospaced())
                 .fixedSize(horizontal: false, vertical: true)
+            if !matches.isEmpty {
+                FlowLayout(spacing: Spacing.xs) {
+                    ForEach(matches) { match in
+                        let statusText = String(localized: match.status.displayName)
+                        let tint: Color = match.status.isNonStandard ? .cautionText : Theme.accent
+                        let fill: Color = match.status.isNonStandard ? .cautionAccent : Theme.accent
+                        Text("Matches your \(match.enzyme.rawValue) status: \(statusText)")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(tint)
+                            .padding(.horizontal, Spacing.sm)
+                            .padding(.vertical, 3)
+                            .background(fill.opacity(Theme.Opacity.tint), in: skinChipShape())
+                    }
+                }
+            }
             Text(verbatim: hit.phenotypeEffects)
                 .captionSecondary()
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             sourceLine(slug: hit.sourceSlug, detail: nil, citation: hit.citation, accent: accent)
         }
+        .padding(matches.isEmpty ? 0 : Spacing.sm)
+        .background(
+            matches.isEmpty
+                ? Color.clear
+                : (matches.contains(where: \.status.isNonStandard) ? Color.cautionAccent : Theme.accent).opacity(0.08),
+            in: .rect(cornerRadius: Theme.CornerRadius.input, style: .continuous),
+        )
         .accessibilityElement(children: .combine)
     }
 }

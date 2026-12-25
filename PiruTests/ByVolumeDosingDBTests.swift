@@ -90,7 +90,10 @@ struct ByVolumeDosingDBTests {
         #expect(!capability.offersVolumeInput(on: .intramuscular))
 
         let kinds = capability.drinkPresets.map(\.kind)
-        #expect(kinds == [.espresso, .filterCoffee, .latte, .coldBrew, .blackTea, .greenTea, .matcha])
+        #expect(kinds == [
+            .espresso, .filterCoffee, .latte, .coldBrew, .blackTea, .greenTea, .matcha,
+            .energyDrink, .largeEnergyDrink, .cola,
+        ])
         let espresso = try #require(capability.drinkPresets.first { $0.kind == .espresso })
         let espressoMg = capability.canonicalAmount(
             volumeML: espresso.volume.converted(to: .milliliters).value,
@@ -103,6 +106,24 @@ struct ByVolumeDosingDBTests {
             strength: filter.defaultABV,
         )
         #expect(abs(filterMg - 96.0) < 0.1)
+        let energy = try #require(capability.drinkPresets.first { $0.kind == .energyDrink })
+        let energyMg = capability.canonicalAmount(
+            volumeML: energy.volume.converted(to: .milliliters).value,
+            strength: energy.defaultABV,
+        )
+        #expect(abs(energyMg - 80.0) < 0.1)
+        let largeEnergy = try #require(capability.drinkPresets.first { $0.kind == .largeEnergyDrink })
+        let largeEnergyMg = capability.canonicalAmount(
+            volumeML: largeEnergy.volume.converted(to: .milliliters).value,
+            strength: largeEnergy.defaultABV,
+        )
+        #expect(abs(largeEnergyMg - 160.0) < 0.1)
+        let cola = try #require(capability.drinkPresets.first { $0.kind == .cola })
+        let colaMg = capability.canonicalAmount(
+            volumeML: cola.volume.converted(to: .milliliters).value,
+            strength: cola.defaultABV,
+        )
+        #expect(abs(colaMg - 33.0) < 0.1)
     }
 
     /// The capability converts through its own stored density, not the compiled default — the

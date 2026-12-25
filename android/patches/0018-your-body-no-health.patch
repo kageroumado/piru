@@ -4,9 +4,10 @@ diff --git a/Piru/Views/Settings/YourBodyView.swift b/Piru/Views/Settings/YourBo
 index c83e9e58..9e22b3b1 100644
 --- a/Piru/Views/Settings/YourBodyView.swift
 +++ b/Piru/Views/Settings/YourBodyView.swift
-@@ -27,12 +27,16 @@ struct YourBodyView: View {
+@@ -27,13 +27,17 @@ struct YourBodyView: View {
          Form {
              weightSection
+             sleepSection
              metabolismSection
 +            #if os(Android)
 +                // Android has no Apple Health, and saying so is noise there.

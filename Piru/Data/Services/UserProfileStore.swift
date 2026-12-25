@@ -28,6 +28,9 @@ final class UserProfileStore {
     /// Plausible manual-entry bounds (kg). Input outside this range is rejected as a typo.
     static let weightRangeKg = 20.0 ... 300.0
 
+    /// Default usual bedtime in minutes from midnight (23:00 / 11:00 PM).
+    static let defaultBedtimeMinutes = 23 * 60
+
     /// Provenance of the stored body weight — drives the "estimated" badge and Settings copy.
     enum WeightSource: String, Codable {
         case healthKit
@@ -73,6 +76,30 @@ final class UserProfileStore {
     /// How the Library, Search, and Quick Log frame the catalog (`.full` or `.medical`).
     private(set) var libraryMode: LibraryMode = .full
 
+    /// Optional self-reported metabolizer phenotypes (readout highlights only;
+    /// modeled curves remain unchanged).
+    private(set) var cyp2d6Status: MetabolizerStatus?
+    private(set) var cyp2c19Status: MetabolizerStatus?
+    private(set) var cyp2c9Status: MetabolizerStatus?
+
+    /// User's usual bedtime as minutes from midnight (`0...1439`), or `nil` for default (23:00).
+    private(set) var bedtimeMinutes: Int?
+
+    /// Effective bedtime in minutes from midnight (user choice or 23:00 default).
+    var effectiveBedtimeMinutes: Int {
+        bedtimeMinutes ?? Self.defaultBedtimeMinutes
+    }
+
+    /// Effective bedtime in continuous 24h clock hours (e.g. `23.0` for 23:00).
+    var effectiveBedtimeClockHour: Double {
+        Double(effectiveBedtimeMinutes) / 60.0
+    }
+
+    /// Combined snapshot for pure pharmacogenetic row matching.
+    var pharmacogeneticProfile: PharmacogeneticProfile {
+        PharmacogeneticProfile(cyp2d6: cyp2d6Status, cyp2c19: cyp2c19Status, cyp2c9: cyp2c9Status)
+    }
+
     // MARK: - Configuration
 
     /// Bind to the app's shared container. Call once at launch, before any view reads profile state.
@@ -106,6 +133,10 @@ final class UserProfileStore {
             grapefruitLoggingEnabled = false
             aldh2Deficient = false
             libraryMode = .full
+            cyp2d6Status = nil
+            cyp2c19Status = nil
+            cyp2c9Status = nil
+            bedtimeMinutes = nil
             if self === Self.shared { LocalBrandName.setActive(false) }
             return
         }
@@ -116,6 +147,10 @@ final class UserProfileStore {
         grapefruitLoggingEnabled = record.grapefruitLoggingEnabled
         aldh2Deficient = record.aldh2Deficient
         libraryMode = LibraryMode(rawValue: record.libraryModeRaw) ?? .full
+        cyp2d6Status = record.cyp2d6StatusRaw.flatMap(MetabolizerStatus.init(rawValue:))
+        cyp2c19Status = record.cyp2c19StatusRaw.flatMap(MetabolizerStatus.init(rawValue:))
+        cyp2c9Status = record.cyp2c9StatusRaw.flatMap(MetabolizerStatus.init(rawValue:))
+        bedtimeMinutes = record.bedtimeMinutes.flatMap { (0 ..< 1_440).contains($0) ? $0 : nil }
         if self === Self.shared { LocalBrandName.setActive(libraryMode == .medical) }
     }
 
@@ -160,6 +195,56 @@ final class UserProfileStore {
         guard value != aldh2Deficient else { return }
         aldh2Deficient = value
         ensureRecord().aldh2Deficient = value
+        save()
+    }
+
+    // MARK: - Pharmacogenetic metabolizer status
+
+    func metabolizerStatus(for enzyme: PharmacogeneticEnzyme) -> MetabolizerStatus? {
+        switch enzyme {
+        case .cyp2d6: cyp2d6Status
+        case .cyp2c19: cyp2c19Status
+        case .cyp2c9: cyp2c9Status
+        }
+    }
+
+    func setCYP2D6Status(_ status: MetabolizerStatus?) {
+        guard status != cyp2d6Status else { return }
+        cyp2d6Status = status
+        ensureRecord().cyp2d6StatusRaw = status?.rawValue
+        save()
+    }
+
+    func setCYP2C19Status(_ status: MetabolizerStatus?) {
+        guard status != cyp2c19Status else { return }
+        cyp2c19Status = status
+        ensureRecord().cyp2c19StatusRaw = status?.rawValue
+        save()
+    }
+
+    func setCYP2C9Status(_ status: MetabolizerStatus?) {
+        guard status != cyp2c9Status else { return }
+        cyp2c9Status = status
+        ensureRecord().cyp2c9StatusRaw = status?.rawValue
+        save()
+    }
+
+    func setMetabolizerStatus(_ status: MetabolizerStatus?, for enzyme: PharmacogeneticEnzyme) {
+        switch enzyme {
+        case .cyp2d6: setCYP2D6Status(status)
+        case .cyp2c19: setCYP2C19Status(status)
+        case .cyp2c9: setCYP2C9Status(status)
+        }
+    }
+
+    // MARK: - Usual bedtime
+
+    /// Persist usual bedtime in minutes from midnight (`0...1439`), or `nil` to reset to 23:00.
+    func setBedtimeMinutes(_ minutes: Int?) {
+        if let minutes, !(0 ..< 1_440).contains(minutes) { return }
+        guard minutes != bedtimeMinutes else { return }
+        bedtimeMinutes = minutes
+        ensureRecord().bedtimeMinutes = minutes
         save()
     }
 
