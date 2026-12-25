@@ -8,7 +8,7 @@
     "shared_safety": "Acute risks scale with potency. 2C-B and the parent 2C drugs have a wide therapeutic window. DOx amphetamines have a steep dose-response curve and 18–36 h duration making accidental re-dosing common. NBOMe series (especially 25I-, 25C-, 25B-NBOMe) have caused dozens of deaths from sympathomimetic toxicity: tachycardia, hypertension, hyperthermia, rhabdomyolysis, seizures, multi-organ failure. Mechanism is primarily α1-adrenergic engagement plus 5-HT2A-mediated vasoconstriction. Bromo-DragonFLY combines 5-HT2A super-potency (Ki ~0.04 nM) with α1 agonism and 12–48 h duration, causing peripheral vasospasm/necrosis. 5-HT2B partial agonism across the class raises long-term cardiac valvulopathy concern with chronic use (Roth 2007, PMID 17202450). hERG data are sparse for the NBOMe series specifically but QT prolongation is reported in clinical case series.",
     "sar_summary": "2C-x → DOx: adding an α-methyl protects from MAO, increases potency ~10× and duration ~5×. 2C-x → 25x-NBOMe: N-benzyl with 2'-methoxy increases 5-HT2A binding 14–100× (the 2'-OMe is critical; ortho-OH gives the NBOH series which is slightly less potent at 5-HT2A but is rapidly hydrolysed in vivo to the parent 2C). NBOMe → NBOH: similar 5-HT2A affinity but NBOH is metabolised faster (CYP2D6) and partly releases the parent 2C in vivo. NBOMe → NBF/NBMD: para-fluoro or methylenedioxy on the benzyl ring; comparable potency, less human data. 4-position halogen size: Br (2C-B) > I (2C-I) > Cl (2C-C) > F gives the strongest 5-HT2A binding at Br/I. 4-alkoxy (escaline series) is selective for 5-HT2C in some studies. Adding constraining rings (FLY, DragonFLY) locks the 2,5-dimethoxy groups out-of-plane and dramatically increases 5-HT2A affinity (DragonFLY > FLY > 2C-B).",
     "key_references": [
-      "doi:10.1016/j.bcp.2018.10.025",
+      "doi:10.1016/j.bcp.2018.09.024",
       "doi:10.1016/j.neuropharm.2015.08.034",
       "doi:10.1371/journal.pone.0009019",
       "doi:10.1007/PL00005315",
@@ -54,8 +54,8 @@
           "action": "agonist",
           "species": "human",
           "tissue_or_cell": "HEK293 expressing human 5-HT2A",
-          "radioligand_or_probe": "[3H]-ketanserin",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "radioligand_or_probe": "[125I]-DOI",
+          "reference": "doi:10.1124/mol.106.028720"
         },
         {
           "target": "5-HT2A",
@@ -326,14 +326,15 @@
     ],
     "references_consulted": [
       "doi:10.1016/j.neuropharm.2015.08.034",
-      "doi:10.1016/j.bcp.2018.10.025",
+      "doi:10.1016/j.bcp.2018.09.024",
       "doi:10.1002/dta.2031",
       "doi:10.1002/dta.2044",
       "pmid:26378143",
       "pmid:20956470",
       "doi:10.1021/acs.jmedchem.2c00702",
       "https://en.wikipedia.org/wiki/25I-NBOMe",
-      "https://psychonautwiki.org/wiki/25I-NBOMe"
+      "https://psychonautwiki.org/wiki/25I-NBOMe",
+      "doi:10.1124/mol.106.028720"
     ]
   },
   {
@@ -789,7 +790,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293 expressing human 5-HT2A",
           "radioligand_or_probe": "[3H]-ketanserin",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2B",
@@ -807,7 +808,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": "[3H]-mesulergine",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2C",
@@ -822,7 +823,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": "[3H]-mesulergine",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "functional": [
@@ -834,7 +835,7 @@
           "reference_agonist": "5-HT",
           "species": "human",
           "cell_system": "HEK293",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2C",
@@ -844,7 +845,7 @@
           "reference_agonist": "5-HT",
           "species": "human",
           "cell_system": "HEK293",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "biased_agonism": [],
@@ -900,7 +901,7 @@
       "Reported recreational doses"
     ],
     "references_consulted": [
-      "doi:10.1016/j.bcp.2018.10.025"
+      "doi:10.1016/j.bcp.2018.09.024"
     ]
   },
   {
@@ -937,7 +938,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": "[3H]-ketanserin",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2B",
@@ -952,7 +953,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2C",
@@ -967,7 +968,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "functional": [
@@ -979,7 +980,7 @@
           "reference_agonist": "5-HT",
           "species": "human",
           "cell_system": "HEK293",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "biased_agonism": [],
@@ -1034,7 +1035,7 @@
       "Reported recreational dose ranges"
     ],
     "references_consulted": [
-      "doi:10.1016/j.bcp.2018.10.025"
+      "doi:10.1016/j.bcp.2018.09.024"
     ]
   },
   {
@@ -1085,7 +1086,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": "[3H]-ketanserin",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2B",
@@ -1100,7 +1101,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2C",
@@ -1115,7 +1116,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "functional": [
@@ -1175,7 +1176,7 @@
       "Active dose in humans"
     ],
     "references_consulted": [
-      "doi:10.1016/j.bcp.2018.10.025"
+      "doi:10.1016/j.bcp.2018.09.024"
     ]
   },
   {
@@ -1211,7 +1212,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": "[3H]-ketanserin",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2B",
@@ -1226,7 +1227,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2C",
@@ -1241,7 +1242,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "functional": [
@@ -1253,7 +1254,7 @@
           "reference_agonist": "5-HT",
           "species": "human",
           "cell_system": "HEK293",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "biased_agonism": [],
@@ -1296,7 +1297,7 @@
       "Human PK"
     ],
     "references_consulted": [
-      "doi:10.1016/j.bcp.2018.10.025"
+      "doi:10.1016/j.bcp.2018.09.024"
     ]
   },
   {
@@ -1333,7 +1334,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": "[3H]-ketanserin",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2B",
@@ -1348,7 +1349,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2C",
@@ -1363,7 +1364,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "functional": [
@@ -1375,7 +1376,7 @@
           "reference_agonist": "5-HT",
           "species": "human",
           "cell_system": "HEK293",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "biased_agonism": [],
@@ -1441,7 +1442,7 @@
       "Clinical doses"
     ],
     "references_consulted": [
-      "doi:10.1016/j.bcp.2018.10.025",
+      "doi:10.1016/j.bcp.2018.09.024",
       "doi:10.1002/dta.2031"
     ]
   },
@@ -1475,7 +1476,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": "[3H]-ketanserin",
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "functional": [],
@@ -1530,7 +1531,7 @@
       "Active dose"
     ],
     "references_consulted": [
-      "doi:10.1016/j.bcp.2018.10.025"
+      "doi:10.1016/j.bcp.2018.09.024"
     ]
   },
   {
@@ -1593,7 +1594,7 @@
       "Human PK"
     ],
     "references_consulted": [
-      "doi:10.1016/j.bcp.2018.10.025"
+      "doi:10.1016/j.bcp.2018.09.024"
     ]
   },
   {
@@ -1748,7 +1749,7 @@
           "species": "human",
           "tissue_or_cell": null,
           "radioligand_or_probe": null,
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "functional": [],
@@ -1793,7 +1794,7 @@
       "Human PK"
     ],
     "references_consulted": [
-      "doi:10.1016/j.bcp.2018.10.025"
+      "doi:10.1016/j.bcp.2018.09.024"
     ]
   },
   {
@@ -1975,7 +1976,7 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1016/j.bcp.2018.10.025"
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "functional": [],
@@ -2013,7 +2014,7 @@
       "Human PK"
     ],
     "references_consulted": [
-      "doi:10.1016/j.bcp.2018.10.025"
+      "doi:10.1016/j.bcp.2018.09.024"
     ]
   },
   {
@@ -2093,7 +2094,7 @@
           "action": "partialAgonist",
           "species": "human",
           "tissue_or_cell": "HEK293",
-          "radioligand_or_probe": "[3H]-ketanserin",
+          "radioligand_or_probe": "[125I]-DOI",
           "reference": "doi:10.1007/s00213-013-3303-6"
         },
         {
@@ -2108,12 +2109,12 @@
           "action": "agonist",
           "species": "human",
           "tissue_or_cell": "HEK293",
-          "radioligand_or_probe": "[3H]-mesulergine",
+          "radioligand_or_probe": "[125I]-DOI",
           "reference": "doi:10.1007/s00213-013-3303-6"
         },
         {
           "target": "5-HT1A",
-          "ki_nm": 440,
+          "ki_nm": 1630,
           "ki_ci_nm": null,
           "kd_nm": null,
           "ec50_nm": null,
@@ -3107,21 +3108,18 @@
         },
         {
           "target": "5-HT2C",
-          "ki_nm": 1.3,
-          "ki_ci_nm": [
-            1.3,
-            78
-          ],
+          "ki_nm": null,
+          "ki_ci_nm": null,
           "kd_nm": null,
-          "ec50_nm": 0.25,
+          "ec50_nm": 7.76,
           "ic50_nm": null,
-          "intrinsic_activity_pct": 58,
+          "intrinsic_activity_pct": 65,
           "reference_agonist": "5-HT",
           "action": "partialAgonist",
           "species": "human",
-          "tissue_or_cell": "HEK293",
+          "tissue_or_cell": "CHO-K1",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1007/PL00005315"
+          "reference": "pmid:10498829"
         },
         {
           "target": "MAO-A",
@@ -3143,13 +3141,13 @@
       "functional": [
         {
           "target": "5-HT2A",
-          "readout": "PIP2 hydrolysis",
-          "ec50_nm": 0.52,
-          "emax_pct": 57,
+          "readout": "Intracellular Ca2+ (FLIPR)",
+          "ec50_nm": 1.51,
+          "emax_pct": 74,
           "reference_agonist": "5-HT",
           "species": "human",
-          "cell_system": "HEK293",
-          "reference": "doi:10.1007/PL00005315"
+          "cell_system": "CHO-K1",
+          "reference": "pmid:10498829"
         }
       ],
       "biased_agonism": [],
@@ -3232,25 +3230,22 @@
       "binding": [
         {
           "target": "5-HT2A",
-          "ki_nm": 1.4,
-          "ki_ci_nm": [
-            1.4,
-            12
-          ],
+          "ki_nm": 4.0,
+          "ki_ci_nm": null,
           "kd_nm": null,
-          "ec50_nm": null,
+          "ec50_nm": 2.91,
           "ic50_nm": null,
           "intrinsic_activity_pct": null,
           "reference_agonist": "5-HT",
           "action": "agonist",
           "species": "human",
           "tissue_or_cell": "HEK293",
-          "radioligand_or_probe": "[3H]-ketanserin",
+          "radioligand_or_probe": "[125I]-DOI",
           "reference": "doi:10.1007/s00213-013-3303-6"
         },
         {
           "target": "5-HT2B",
-          "ki_nm": 32,
+          "ki_nm": null,
           "ki_ci_nm": null,
           "kd_nm": null,
           "ec50_nm": null,
@@ -3260,25 +3255,22 @@
           "action": "agonist",
           "species": "human",
           "tissue_or_cell": "HEK293",
-          "radioligand_or_probe": "[3H]-mesulergine",
-          "reference": "doi:10.1007/s00213-013-3303-6"
+          "radioligand_or_probe": "[3H]-5-HT",
+          "reference": "doi:10.1007/PL00005315"
         },
         {
           "target": "5-HT2C",
-          "ki_nm": 2,
-          "ki_ci_nm": [
-            2,
-            143
-          ],
+          "ki_nm": 3.57,
+          "ki_ci_nm": null,
           "kd_nm": null,
-          "ec50_nm": null,
+          "ec50_nm": 14.6,
           "ic50_nm": null,
           "intrinsic_activity_pct": null,
           "reference_agonist": "5-HT",
           "action": "agonist",
           "species": "human",
           "tissue_or_cell": "HEK293",
-          "radioligand_or_probe": null,
+          "radioligand_or_probe": "[125I]-DOI",
           "reference": "doi:10.1007/s00213-013-3303-6"
         }
       ],
@@ -3338,7 +3330,8 @@
     ],
     "references_consulted": [
       "doi:10.1007/s00213-013-3303-6",
-      "https://en.wikipedia.org/wiki/DOC_(drug)"
+      "https://en.wikipedia.org/wiki/DOC_(drug)",
+      "doi:10.1007/PL00005315"
     ]
   },
   {
@@ -3362,47 +3355,23 @@
       "binding": [
         {
           "target": "5-HT2A",
-          "ki_nm": 2.1,
-          "ki_ci_nm": [
-            2.1,
-            507
-          ],
+          "ki_nm": 18.3,
+          "ki_ci_nm": null,
           "kd_nm": null,
-          "ec50_nm": null,
+          "ec50_nm": 39.9,
           "ic50_nm": null,
-          "intrinsic_activity_pct": null,
+          "intrinsic_activity_pct": 94.6,
           "reference_agonist": "5-HT",
           "action": "agonist",
           "species": "human",
           "tissue_or_cell": "HEK293",
-          "radioligand_or_probe": "[3H]-ketanserin",
-          "reference": "doi:10.1007/PL00005315"
+          "radioligand_or_probe": "[125I]-DOI",
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         },
         {
           "target": "5-HT2B",
-          "ki_nm": 12,
-          "ki_ci_nm": [
-            12,
-            149
-          ],
-          "kd_nm": null,
-          "ec50_nm": null,
-          "ic50_nm": null,
-          "intrinsic_activity_pct": null,
-          "reference_agonist": "5-HT",
-          "action": "partialAgonist",
-          "species": "human",
-          "tissue_or_cell": "HEK293/CHO-K1",
-          "radioligand_or_probe": "[3H]-mesulergine",
-          "reference": "doi:10.1007/PL00005315"
-        },
-        {
-          "target": "5-HT2C",
-          "ki_nm": 19,
-          "ki_ci_nm": [
-            19,
-            3980
-          ],
+          "ki_nm": 41.0,
+          "ki_ci_nm": null,
           "kd_nm": null,
           "ec50_nm": null,
           "ic50_nm": null,
@@ -3410,9 +3379,24 @@
           "reference_agonist": "5-HT",
           "action": "agonist",
           "species": "human",
+          "tissue_or_cell": "HEK293/CHO-K1",
+          "radioligand_or_probe": "[3H]-5-HT",
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
+        },
+        {
+          "target": "5-HT2C",
+          "ki_nm": 18.9,
+          "ki_ci_nm": null,
+          "kd_nm": null,
+          "ec50_nm": 21.9,
+          "ic50_nm": null,
+          "intrinsic_activity_pct": null,
+          "reference_agonist": "5-HT",
+          "action": "agonist",
+          "species": "human",
           "tissue_or_cell": "HEK293",
-          "radioligand_or_probe": null,
-          "reference": "doi:10.1007/PL00005315"
+          "radioligand_or_probe": "[125I]-DOI",
+          "reference": "doi:10.1016/j.bcp.2018.09.024"
         }
       ],
       "functional": [],
@@ -3488,7 +3472,8 @@
     ],
     "references_consulted": [
       "doi:10.1007/PL00005315",
-      "https://en.wikipedia.org/wiki/DOM_(drug)"
+      "https://en.wikipedia.org/wiki/DOM_(drug)",
+      "doi:10.1016/j.bcp.2018.09.024"
     ]
   },
   {
@@ -3511,43 +3496,22 @@
       "binding": [
         {
           "target": "5-HT2A",
-          "ki_nm": 12,
-          "ki_ci_nm": [
-            12,
-            100
-          ],
+          "ki_nm": 137,
+          "ki_ci_nm": null,
           "kd_nm": null,
           "ec50_nm": null,
           "ic50_nm": null,
           "intrinsic_activity_pct": null,
           "reference_agonist": "5-HT",
           "action": "agonist",
-          "species": "human",
-          "tissue_or_cell": "HEK293",
+          "species": "rat",
+          "tissue_or_cell": "rat frontal cortex",
           "radioligand_or_probe": "[3H]-ketanserin",
-          "reference": "doi:10.1007/PL00005315"
+          "reference": "doi:10.1177/108705710000500410"
         },
         {
           "target": "5-HT2B",
-          "ki_nm": 29,
-          "ki_ci_nm": [
-            29,
-            174
-          ],
-          "kd_nm": null,
-          "ec50_nm": null,
-          "ic50_nm": null,
-          "intrinsic_activity_pct": null,
-          "reference_agonist": "5-HT",
-          "action": "partialAgonist",
-          "species": "human",
-          "tissue_or_cell": "HEK293",
-          "radioligand_or_probe": null,
-          "reference": "doi:10.1007/PL00005315"
-        },
-        {
-          "target": "5-HT2C",
-          "ki_nm": 101,
+          "ki_nm": null,
           "ki_ci_nm": null,
           "kd_nm": null,
           "ec50_nm": null,
@@ -3558,7 +3522,22 @@
           "species": "human",
           "tissue_or_cell": "HEK293",
           "radioligand_or_probe": null,
-          "reference": "doi:10.1007/PL00005315"
+          "reference": "doi:10.1371/journal.pone.0009019"
+        },
+        {
+          "target": "5-HT2C",
+          "ki_nm": null,
+          "ki_ci_nm": null,
+          "kd_nm": null,
+          "ec50_nm": null,
+          "ic50_nm": null,
+          "intrinsic_activity_pct": null,
+          "reference_agonist": "5-HT",
+          "action": "partialAgonist",
+          "species": "human",
+          "tissue_or_cell": "HEK293",
+          "radioligand_or_probe": null,
+          "reference": "doi:10.1371/journal.pone.0009019"
         }
       ],
       "functional": [],
@@ -3617,7 +3596,9 @@
     ],
     "references_consulted": [
       "doi:10.1007/PL00005315",
-      "https://en.wikipedia.org/wiki/DOET"
+      "https://en.wikipedia.org/wiki/DOET",
+      "doi:10.1177/108705710000500410",
+      "doi:10.1371/journal.pone.0009019"
     ]
   },
   {
