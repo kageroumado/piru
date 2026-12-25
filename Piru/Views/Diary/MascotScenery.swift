@@ -38,6 +38,27 @@ enum MascotScenery: String, CaseIterable, Identifiable {
         case .rain, .stars, .library: true
         }
     }
+    /// Deterministic scattered unit value in `[0, 1)`.
+    nonisolated static func scatter(_ index: Int, _ salt: Int = 0) -> Double {
+        let value = sin(Double(index) * 127.1 + Double(salt) * 311.7) * 43_758.5453
+        return value - value.rounded(.down)
+    }
+
+    /// Twinkle opacity in `[0.45, 1]` for one star in `.stars` scenery, with
+    /// per-star phase reduction so wall-clock timestamps stay continuous with
+    /// no hourly wrap jump.
+    nonisolated static func starGlow(star: Int, time: TimeInterval) -> Double {
+        let rate = 0.5 + scatter(star, 3)
+        let period = 2 * .pi / rate
+        let phase = SceneRenderer.wrappedPhase(time: time, period: period, offset: Double(star))
+        return 0.45 + 0.55 * (0.5 + 0.5 * sin(phase))
+    }
+
+    /// Normalized fall progress in `[0, 1)` for one drop in `.rain` scenery.
+    nonisolated static func rainFall(drop: Int, time: TimeInterval) -> Double {
+        let speed = 0.7 + 0.6 * scatter(drop, 4)
+        return SceneRenderer.wrappedUnit(start: scatter(drop, 5), rate: speed, time: time)
+    }
 }
 
 extension Outfit {
@@ -56,6 +77,7 @@ struct MascotSceneryView: View {
     var date = DebugClock.now
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     private static let frameInterval = 1.0 / 15
 
@@ -72,8 +94,8 @@ struct MascotSceneryView: View {
         if scenery == .plain {
             Color.clear
         } else if moves {
-            TimelineView(.animation(minimumInterval: Self.frameInterval)) { timeline in
-                canvas(at: timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3_600))
+            TimelineView(.animation(minimumInterval: Self.frameInterval, paused: scenePhase == .background)) { timeline in
+                canvas(at: timeline.date.timeIntervalSinceReferenceDate)
             }
         } else {
             canvas(at: 12)
@@ -141,8 +163,7 @@ private struct SceneryPainter {
 
     /// The same scattered numbers every frame.
     private func scatter(_ index: Int, _ salt: Int = 0) -> Double {
-        let value = sin(Double(index) * 127.1 + Double(salt) * 311.7) * 43758.5453
-        return value - value.rounded(.down)
+        MascotScenery.scatter(index, salt)
     }
 
     private func hill(from left: CGFloat, over top: CGFloat, to right: CGFloat, in frame: CGRect, _ color: Color, into layer: GraphicsContext) {
@@ -261,8 +282,7 @@ private struct SceneryPainter {
                 }
             }
             for drop in 0 ..< 90 {
-                let speed = 0.7 + 0.6 * scatter(drop, 4)
-                let fall = (scatter(drop, 5) + time * speed).truncatingRemainder(dividingBy: 1)
+                let fall = MascotScenery.rainFall(drop: drop, time: time)
                 let x = frame.minX + frame.width * scatter(drop, 6), y = frame.minY + frame.height * (fall * 1.1 - 0.05)
                 var streak = Path()
                 streak.move(to: CGPoint(x: x, y: y))
@@ -276,7 +296,7 @@ private struct SceneryPainter {
     private func stars() {
         fill(CGRect(origin: .zero, size: size), [ink(0.17, 0.06, 280), ink(0.27, 0.09, 295), ink(0.40, 0.10, 330)])
         for star in 0 ..< 110 {
-            let glow = 0.45 + 0.55 * (0.5 + 0.5 * sin(time * (0.5 + scatter(star, 3)) + Double(star)))
+            let glow = MascotScenery.starGlow(star: star, time: time)
             let r = 0.8 + 2.2 * pow(scatter(star, 2), 3)
             let point = CGPoint(x: w * scatter(star), y: h * 0.86 * scatter(star, 1))
             context.fill(Path(ellipseIn: CGRect(x: point.x, y: point.y, width: r, height: r)), with: .color(.white.opacity(glow)))

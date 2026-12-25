@@ -108,7 +108,7 @@ nonisolated extension SceneRenderer {
                 let x = rng.unit() * size.width + shift.width
                 let y = rng.unit() * size.height * 0.62 + shift.height
                 let r = (0.8 + depth * 1.1) * unit
-                let a = (0.45 + rng.unit() * 0.5) * (0.7 + 0.3 * sin(time * (0.6 + depth) + depth * 12)) * clear
+                let a = (0.45 + rng.unit() * 0.5) * (0.7 + 0.3 * sin(Self.wrappedPhase(time: time, period: 2 * .pi / (0.6 + depth), offset: depth * 12))) * clear
                 context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(snow.frost.opacity(a)))
             }
         }

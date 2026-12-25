@@ -88,5 +88,62 @@ struct SkinParticleLayoutTests {
         let p1 = SceneRenderer.wrappedUnit(start: 0.25, rate: 0.05, time: Self.wallTime + 0.1)
         let delta = abs(p1 - p0)
         #expect(min(delta, 1 - delta) < 0.01)
+
+        // Non-finite inputs clamp cleanly instead of propagating NaN into transforms.
+        #expect(SceneRenderer.wrappedUnit(start: 0, rate: 1, time: .nan) == 0)
+        #expect(SceneRenderer.wrappedUnit(start: 0, rate: 1, time: .infinity) == 0)
+    }
+
+    @Test
+    func `Glyph stickers keep rotation bounded in [0, 360) and move smoothly per frame at wall-clock time`() {
+        let dt = 1.0 / 30.0
+        for item in SceneRenderer.glyphPlacements(glyphCount: 6) {
+            let f0 = SceneRenderer.glyphFrame(for: item, spins: true, twinkles: true, time: Self.wallTime)
+            let f1 = SceneRenderer.glyphFrame(for: item, spins: true, twinkles: true, time: Self.wallTime + dt)
+            #expect(f0.spinDegrees >= 0 && f0.spinDegrees < 360)
+            #expect(f1.spinDegrees >= 0 && f1.spinDegrees < 360)
+            let rawAngleDelta = abs(f1.spinDegrees - f0.spinDegrees)
+            let angleDelta = min(rawAngleDelta, 360 - rawAngleDelta)
+            // Fastest glyph rotates once every 8 s -> 45 deg/s -> 1.5 deg per 30 fps frame.
+            #expect(angleDelta <= 1.6)
+            #expect(abs(f1.dx - f0.dx) < 0.5)
+            #expect(abs(f1.dy - f0.dy) < 1.0)
+            #expect(abs(f1.brightness - f0.brightness) < 0.1)
+        }
+    }
+
+    @Test
+    func `Night-sky stars drift and twinkle smoothly per frame at wall-clock time`() {
+        let dt = 1.0 / 30.0
+        let stars = SceneRenderer.starPlacements(seed: 0x7511, density: 0.55)
+        for (i, star) in stars.enumerated() {
+            let f0 = SceneRenderer.starFrame(for: star, index: i, time: Self.wallTime)
+            let f1 = SceneRenderer.starFrame(for: star, index: i, time: Self.wallTime + dt)
+            #expect(f0.driftY.isFinite && f1.driftY.isFinite)
+            #expect(abs(f1.driftY - f0.driftY) < 0.1)
+            #expect((0 ... 1).contains(f0.twinkle))
+            #expect((0.35 ... 1.0).contains(f0.brightness))
+            #expect(abs(f1.brightness - f0.brightness) < 0.15)
+        }
+    }
+
+    @Test
+    func `MascotScenery stars and rain stay smooth across the 3600s boundary and wall-clock time`() {
+        let dt = 1.0 / 15.0
+        for t0 in [3_599.96, Self.wallTime] {
+            for star in 0 ..< 40 {
+                let g0 = MascotScenery.starGlow(star: star, time: t0)
+                let g1 = MascotScenery.starGlow(star: star, time: t0 + dt)
+                #expect((0.44 ... 1.01).contains(g0))
+                #expect(abs(g1 - g0) < 0.1)
+            }
+            for drop in 0 ..< 40 {
+                let r0 = MascotScenery.rainFall(drop: drop, time: t0)
+                let r1 = MascotScenery.rainFall(drop: drop, time: t0 + dt)
+                #expect(r0 >= 0 && r0 < 1)
+                let rawDelta = abs(r1 - r0)
+                #expect(min(rawDelta, 1 - rawDelta) < 0.12)
+            }
+        }
     }
 }

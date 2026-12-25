@@ -127,7 +127,7 @@ nonisolated extension SceneRenderer {
             let depth = rng.unit()
             let x = rng.unit() * size.width + parallax(0.1 + depth * 0.4).width
             let y = rng.unit() * vp * 0.95
-            let a = 0.3 + 0.7 * (0.5 + 0.5 * sin(time * (1 + depth * 2) + depth * 20))
+            let a = 0.3 + 0.7 * (0.5 + 0.5 * sin(Self.wrappedPhase(time: time, period: 2 * .pi / (1 + depth * 2), offset: depth * 20)))
             context.fill(Path(CGRect(x: x.rounded(), y: y.rounded(), width: 2, height: 2)), with: .color(arcade.star.opacity(a * (dark ? 0.9 : 0.6))))
         }
         // The sun, sitting on the horizon: its top half, pale pink to
@@ -259,7 +259,7 @@ nonisolated extension SceneRenderer {
                 for _ in 0 ..< 80 {
                     let x = rng.unit() * size.width, y = rng.unit() * size.height * 0.6
                     let sz = 1 + rng.unit() * 2, speed = 0.5 + rng.unit() * 2.5, phase = rng.unit() * 6.28, b = 0.5 + rng.unit() * 0.5
-                    let tw = (sin(time * speed + phase) + 1) / 2
+                    let tw = (sin(Self.wrappedPhase(time: time, period: 2 * .pi / speed, offset: phase)) + 1) / 2
                     let a = b * (0.4 + tw * 0.6), cs = sz * (0.8 + tw * 0.2)
                     context.fill(Path(ellipseIn: CGRect(x: x - cs * 2, y: y - cs * 2, width: cs * 4, height: cs * 4)), with: .color(sky.star.opacity(a * 0.12)))
                     context.fill(Path(ellipseIn: CGRect(x: x - cs, y: y - cs, width: cs * 2, height: cs * 2)), with: .color(sky.star.opacity(a)))
@@ -455,7 +455,7 @@ nonisolated extension SceneRenderer {
             y: size.height * 0.44 + parallax(0.3).height,
         )
         let outer = min(size.width, size.height) * 0.74
-        let spin = time * (2 * .pi / 720)
+        let spin = Self.wrappedPhase(time: time, period: 720)
         let inkA = dark ? 0.28 : 0.32
         let ringA = dark ? 0.22 : 0.28
 
@@ -530,7 +530,7 @@ nonisolated extension SceneRenderer {
         for planet in 0 ..< 7 {
             let longitude = placed.unit() * 2 * .pi
             // Each drifts on its own period — the slowest barely at all.
-            let a = spin + longitude + time * (2 * .pi / (900 + Double(planet) * 420))
+            let a = spin + Self.wrappedPhase(time: time, period: 900 + Double(planet) * 420, offset: longitude)
             let c = cos(a), sn = sin(a)
             let at = CGPoint(x: centre.x + c * outer * 0.565, y: centre.y + sn * outer * 0.565)
             var stem = Path()

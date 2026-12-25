@@ -311,7 +311,11 @@ nonisolated struct SceneRenderer {
             let y = rng.unit() * size.height
             let r = 0.6 + rng.unit() * 1.1
             var a = alpha.lowerBound + rng.unit() * (alpha.upperBound - alpha.lowerBound)
-            if twinkle { a *= 0.6 + 0.4 * sin(time / (1.5 + rng.unit() * 2) + rng.unit() * 6.28) }
+            if twinkle {
+                let period = (1.5 + rng.unit() * 2) * 2 * .pi
+                let offset = rng.unit() * 2 * .pi
+                a *= 0.6 + 0.4 * sin(Self.wrappedPhase(time: time, period: period, offset: offset))
+            }
             context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)), with: .color(color.opacity(a)))
         }
     }
@@ -348,8 +352,66 @@ nonisolated struct SceneRenderer {
     /// coordinates linearly instead of shifting `time mod size` by millions of
     /// points when `time` is `timeIntervalSinceReferenceDate`.
     static func wrappedUnit(start: Double, rate: Double, time: TimeInterval) -> Double {
+        guard start.isFinite, rate.isFinite, time.isFinite else { return 0 }
         let raw = (start + time * rate).truncatingRemainder(dividingBy: 1)
         return raw < 0 ? raw + 1 : raw
+    }
+
+    /// Periodic phase in `[0, 2π)` reduced in `Double` before trig calls so
+    /// wall-clock timestamps (~8.2 × 10⁸ s) stay bounded and smooth.
+    static func wrappedPhase(time: TimeInterval, period: Double, offset: Double = 0) -> Double {
+        guard time.isFinite, period.isFinite, period > 0, offset.isFinite else { return 0 }
+        return wrappedUnit(start: offset / (2 * .pi), rate: 1 / period, time: time) * 2 * .pi
+    }
+
+    /// Rotation angle in `[0, 360)` reduced in `Double` so `GraphicsContext.rotate`
+    /// receives a bounded angle instead of tens of billions of degrees.
+    static func wrappedDegrees(time: TimeInterval, period: Double, direction: Double = 1) -> Double {
+        guard time.isFinite, period.isFinite, period > 0, direction.isFinite else { return 0 }
+        return wrappedUnit(start: 0, rate: direction / period, time: time) * 360
+    }
+
+    struct GlyphFrame: Equatable, Sendable {
+        let dx: Double
+        let dy: Double
+        let spinDegrees: Double
+        let brightness: Double
+    }
+
+    /// Per-frame bob, sway, bounded rotation, and twinkle for one glyph sticker.
+    static func glyphFrame(
+        for item: GlyphPlacement,
+        spins: Bool,
+        twinkles: Bool,
+        time: TimeInterval,
+    ) -> GlyphFrame {
+        let phase = item.phase
+        let bob = 4 + phase * 4
+        let sway = 5 + (1 - phase) * 5
+        let dy = 8 * sin(wrappedPhase(time: time, period: bob, offset: phase * 2 * .pi))
+        let dx = 4 * sin(wrappedPhase(time: time, period: sway, offset: phase * 6 * .pi))
+        let spin = spins
+            ? wrappedDegrees(time: time, period: 8 + phase * 4, direction: phase < 0.5 ? 1 : -1)
+            : 0
+        let brightness = twinkles
+            ? 0.55 + 0.45 * (0.5 + 0.5 * sin(wrappedPhase(time: time, period: 1.6, offset: phase * 2 * .pi)))
+            : 1
+        return GlyphFrame(dx: dx, dy: dy, spinDegrees: spin, brightness: brightness)
+    }
+
+    struct StarFrame: Equatable, Sendable {
+        let driftY: Double
+        let twinkle: Double
+        let brightness: Double
+    }
+
+    /// Per-frame vertical drift and twinkle for one night-sky star.
+    static func starFrame(for star: StarPlacement, index: Int, time: TimeInterval) -> StarFrame {
+        let driftPeriod = (5 + Double(index % 5)) * 2 * .pi
+        let driftY = star.drift * sin(wrappedPhase(time: time, period: driftPeriod, offset: star.phase))
+        let twinkle = 0.5 + 0.5 * sin(wrappedPhase(time: time, period: star.period, offset: star.phase))
+        let brightness = 0.35 + 0.65 * twinkle
+        return StarFrame(driftY: driftY, twinkle: twinkle, brightness: brightness)
     }
 
     struct GlyphPlacement: Equatable, Sendable {
@@ -490,32 +552,26 @@ nonisolated struct SceneRenderer {
             let glyph = glyphs[item.glyphIndex]
             let fontSize = item.fontSize
             let opacity = item.opacity
-            let phase = item.phase
 
             let spins = ["✦", "✧", "✿", "✗", "✚", "⋆", "✩"].contains(glyph.symbol)
             let twinkles = ["✦", "✧", "☆", "⋆", "✩"].contains(glyph.symbol)
             // The site's `drift` (a slow bob), `.bob` sway, `.spin` (8–12s)
             // and the ✦ twinkle, each on this sticker's own phase.
-            let bob = 4 + phase * 4
-            let sway = 5 + (1 - phase) * 5
-            let dy = 8 * sin((time / bob + phase) * 2 * .pi)
-            let dx = 4 * sin((time / sway + phase * 3) * 2 * .pi)
-            let spin = spins ? (time / (8 + phase * 4)) * 360 * (phase < 0.5 ? 1 : -1) : 0
-            let brightness = twinkles ? 0.55 + 0.45 * (0.5 + 0.5 * sin((time / 1.6 + phase) * 2 * .pi)) : 1
+            let frame = Self.glyphFrame(for: item, spins: spins, twinkles: twinkles, time: time)
 
             let shift = parallax(0.35 + 0.5 * (1 - item.edge))
-            let center = CGPoint(x: x + dx + shift.width, y: y + dy + shift.height)
+            let center = CGPoint(x: x + frame.dx + shift.width, y: y + frame.dy + shift.height)
             if twinkles {
-                bloom(glyph.color, at: center, radius: fontSize * 0.9, alpha: 0.35 * opacity * brightness, in: &context)
+                bloom(glyph.color, at: center, radius: fontSize * 0.9, alpha: 0.35 * opacity * frame.brightness, in: &context)
             }
             let bucket = Self.glyphSizes.indices.min { abs(Self.glyphSizes[$0] - fontSize) < abs(Self.glyphSizes[$1] - fontSize) } ?? 0
             let index = Self.atlasIndex(glyph: item.glyphIndex, bucket: bucket)
             guard atlas.indices.contains(index) else { continue }
             let image = context.resolve(atlas[index])
             context.drawLayer { layer in
-                layer.opacity = opacity * brightness
+                layer.opacity = opacity * frame.brightness
                 layer.translateBy(x: center.x, y: center.y)
-                layer.rotate(by: .degrees(spin))
+                layer.rotate(by: .degrees(frame.spinDegrees))
                 layer.draw(image, at: .zero, anchor: .center)
             }
         }
@@ -534,10 +590,11 @@ nonisolated struct SceneRenderer {
             let baseY = star.v * size.height
             let r = star.radius
             let shift = parallax(0.15 + 0.6 * star.tier)
-            let y = baseY + star.drift * sin(time / (5 + Double(i % 5)) + star.phase) + shift.height
+            let frame = Self.starFrame(for: star, index: i, time: time)
+            let y = baseY + frame.driftY + shift.height
             let x = baseX + shift.width
-            let twinkle = 0.5 + 0.5 * sin(time * 2 * .pi / star.period + star.phase)
-            let brightness = 0.35 + 0.65 * twinkle
+            let twinkle = frame.twinkle
+            let brightness = frame.brightness
             let center = CGPoint(x: x, y: y)
             if star.tier > 0.6 {
                 bloom(sky.haloColor, at: center, radius: r * 4.5, alpha: (dark ? 0.55 : 0.35) * brightness, in: &context)
@@ -567,7 +624,7 @@ nonisolated struct SceneRenderer {
         let r: CGFloat = 38
         let shift = parallax(0.9)
         let center = CGPoint(x: size.width - 74 + shift.width, y: size.height * 0.42 + shift.height)
-        let breathe = 0.5 + 0.5 * sin(time * 2 * .pi / 3)
+        let breathe = 0.5 + 0.5 * sin(Self.wrappedPhase(time: time, period: 3))
         bloom(sky.haloColor, at: center, radius: r * 2.4 + 6 * breathe, alpha: (dark ? 0.5 : 0.3) * (0.7 + 0.3 * breathe) * figureStrength, in: &context)
         if let resource = sky.moonImage {
             // The icon's own moon, face and glow included; its crescent spans
