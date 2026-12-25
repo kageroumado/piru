@@ -24,7 +24,7 @@ nonisolated struct PsylogsWebFile: Decodable {
 }
 
 nonisolated struct PsylogsWebDose: Decodable {
-    struct Note: Decodable {
+    nonisolated struct Note: Decodable {
         var text: String
     }
 
@@ -54,7 +54,9 @@ nonisolated struct PsylogsWebDose: Decodable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         substance = try c.decode(String.self, forKey: .substance).trimmingCharacters(in: .whitespacesAndNewlines)
         amount = try c.decodeIfPresent(Double.self, forKey: .amount)
-        unit = try c.decode(String.self, forKey: .unit).trimmingCharacters(in: .whitespacesAndNewlines)
+        let rawUnit = try (c.decodeIfPresent(String.self, forKey: .unit) ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        unit = rawUnit.isEmpty ? "mg" : rawUnit
         route = try c.decodeIfPresent(String.self, forKey: .route) ?? ""
         timestamp = try PsylogsWebTime.decode(from: c, forKey: .timestamp)
         tags = try c.decodeIfPresent([String].self, forKey: .tags) ?? []
@@ -65,8 +67,8 @@ nonisolated struct PsylogsWebDose: Decodable {
 
 /// A note of its own: free text, or an experience when ``experience`` is set.
 nonisolated struct PsylogsWebNote: Decodable {
-    struct Experience: Decodable {
-        struct Event: Decodable {
+    nonisolated struct Experience: Decodable {
+        nonisolated struct Event: Decodable {
             var eventId: String
         }
 
@@ -93,7 +95,7 @@ nonisolated struct PsylogsWebNote: Decodable {
         }
     }
 
-    struct Observation: Decodable {
+    nonisolated struct Observation: Decodable {
         var description: String
         /// `nil` for one recorded without a time.
         var observedAt: Date?
@@ -161,9 +163,11 @@ private nonisolated enum PsylogsWebTime {
     /// or the `2026-12-23T21:41` of a date field, which is local time. Held to
     /// the range and precision a millisecond timestamp has everywhere else.
     static func date(_ text: String) -> Date? {
-        let moment = (try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
-            ?? (try? Date(text, strategy: .iso8601))
-            ?? local(text)
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let whole = ISO8601DateFormatter()
+        whole.formatOptions = [.withInternetDateTime]
+        let moment = fractional.date(from: text) ?? whole.date(from: text) ?? local(text)
         return moment.map { Date(ms: $0.msSince1970) }
     }
 
@@ -270,7 +274,8 @@ extension DataExportImport {
         var byEventID: [String: DoseEntry] = [:]
         // A missing amount is an unknown dose; a zero is no dose at all.
         for dose in doses {
-            guard !dose.substance.isEmpty, (dose.amount ?? 1) > 0 else {
+            let validAmount = dose.amount.map { $0.isFinite && $0 > 0 } ?? true
+            guard !dose.substance.isEmpty, validAmount else {
                 summary.invalidSkipped += 1
                 continue
             }

@@ -139,7 +139,7 @@ nonisolated struct ByVolumeDosing: Hashable {
 
 /// What an amount of ethanol is counted in where the user lives: units in the UK
 /// and the Crown Dependencies, US standard drinks everywhere else.
-nonisolated enum AlcoholMeasure: Hashable {
+nonisolated enum AlcoholMeasure: Hashable, Sendable {
     /// 14 g of ethanol (NIAAA).
     case usStandardDrink
     /// 10 mL of ethanol

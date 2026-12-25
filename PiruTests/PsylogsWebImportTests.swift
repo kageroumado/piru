@@ -32,9 +32,15 @@ struct PsylogsWebImportTests {
       {"id":"n3","title":"","text":"A quiet day.","timestamp":"2026-09-15T12:00:00.000Z","tags":["rest day"]}]}
     """
 
-    private func makeContext() throws -> ModelContext {
+    private struct TestStore {
+        let container: ModelContainer
+        let context: ModelContext
+    }
+
+    private func makeStore() throws -> TestStore {
         let config = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-        return try ModelContext(ModelContainer(for: Schema(PiruSchema.models), configurations: config))
+        let container = try ModelContainer(for: Schema(PiruSchema.models), configurations: config)
+        return TestStore(container: container, context: ModelContext(container))
     }
 
     private func imported(_ text: String = file, into context: ModelContext) throws {
@@ -51,7 +57,8 @@ struct PsylogsWebImportTests {
         #expect(try DataExportImport.classify(data) == .psylogsWeb)
         try DataExportImport.validate(data)
 
-        let context = try makeContext()
+        let store = try makeStore()
+        let context = store.context
         try imported(#"{"version":2,"doses":[],"generalNotes":[],"customUnits":[],"settings":{}}"#, into: context)
         #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<Session>()) == 0)
@@ -60,7 +67,8 @@ struct PsylogsWebImportTests {
     @Test
     func `doses keep their amount, route, time, tags and notes`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
-        let context = try makeContext()
+        let store = try makeStore()
+        let context = store.context
         try imported(into: context)
         #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 4)
 
@@ -80,7 +88,8 @@ struct PsylogsWebImportTests {
 
     @Test
     func `an experience becomes the session of its doses`() throws {
-        let context = try makeContext()
+        let store = try makeStore()
+        let context = store.context
         try imported(into: context)
         let session = try #require(try dose("mdma", in: context).session)
         #expect(try dose("ketamine", in: context).session?.id == session.id)
@@ -95,7 +104,8 @@ struct PsylogsWebImportTests {
 
     @Test
     func `a note joins the session it was written in, else its day in the Diary`() throws {
-        let context = try makeContext()
+        let store = try makeStore()
+        let context = store.context
         try imported(into: context)
         let session = try #require(try dose("caffeine", in: context).session)
         #expect(session.orderedNotes.map(\.text) == ["Morning\nClear head."])
@@ -107,7 +117,8 @@ struct PsylogsWebImportTests {
 
     @Test
     func `importing twice adds nothing, and a Diary page keeps its own words`() throws {
-        let context = try makeContext()
+        let store = try makeStore()
+        let context = store.context
         let page = DiaryPage(dayKey: Diary.dayKey(for: Date(timeIntervalSince1970: 1_789_473_600)))
         page.note = "Mine."
         page.mood = 4
@@ -125,7 +136,8 @@ struct PsylogsWebImportTests {
 
     @Test
     func `the summary counts what arrived, and nothing the second time`() throws {
-        let context = try makeContext()
+        let store = try makeStore()
+        let context = store.context
         let first = try DataExportImport.importJSON(data: Data(Self.file.utf8), context: context)
         #expect(first.dosesImported == 4)
         #expect(first.notesImported == 5)
@@ -137,7 +149,8 @@ struct PsylogsWebImportTests {
 
     @Test
     func `two experiences about one dose both keep their text`() throws {
-        let context = try makeContext()
+        let store = try makeStore()
+        let context = store.context
         let experience = { (title: String) in
             #"{"title":"\#(title)","text":"\#(title) text","timestamp":"2026-05-02T10:00:00Z","experience":{"events":[{"eventId":"x"}]}}"#
         }
@@ -155,7 +168,8 @@ struct PsylogsWebImportTests {
 
     @Test
     func `times are read with an offset or as local time`() throws {
-        let context = try makeContext()
+        let store = try makeStore()
+        let context = store.context
         try imported("""
         {"doses":[{"substance":"offset","amount":1,"unit":"mg","route":"oral","timestamp":"2026-05-01T20:00:00.000+02:00"},
                   {"substance":"local","amount":1,"unit":"mg","route":"oral","timestamp":"2026-05-01T20:00"}]}
@@ -167,7 +181,8 @@ struct PsylogsWebImportTests {
 
     @Test
     func `a dose with no amount is unknown and a broken one stops the import by name`() throws {
-        let context = try makeContext()
+        let store = try makeStore()
+        let context = store.context
         try imported(#"{"doses":[{"substance":"a","unit":"mg","route":"oral","timestamp":"2026-05-01T20:00:00Z"}]}"#, into: context)
         #expect(try dose("a", in: context).isUnknownDose)
 
@@ -200,7 +215,8 @@ struct PsylogsWebImportTests {
 
     @Test
     func `a file the web app wrote imports whole`() throws {
-        let context = try makeContext()
+        let store = try makeStore()
+        let context = store.context
         try imported(Self.exported, into: context)
 
         let doses = try context.fetch(FetchDescriptor<DoseEntry>()).sorted { $0.timestamp < $1.timestamp }
