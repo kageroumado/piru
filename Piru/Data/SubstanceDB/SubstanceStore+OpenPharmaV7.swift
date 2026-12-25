@@ -16,6 +16,7 @@ final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
         var regulatoryBySubstanceID: [Int64: [SubstanceRegulatoryEntry]] = [:]
         var catalogDataDateLoaded = false
         var catalogDataDate: String?
+        var travelCountries: [String]?
     }
 
     private let lock = OSAllocatedUnfairLock(initialState: State())
@@ -107,6 +108,13 @@ final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
             $0.catalogDataDate = loaded
             $0.catalogDataDateLoaded = true
         }
+        return loaded
+    }
+
+    func travelCountries(loader: () -> [String]) -> [String] {
+        if let cached = lock.withLock({ $0.travelCountries }) { return cached }
+        let loaded = loader()
+        lock.withLock { $0.travelCountries = loaded }
         return loaded
     }
 
@@ -271,6 +279,62 @@ extension SubstanceStore {
                 SubstanceReadModel.catalogDataDate(db: db)
             }
         }
+    }
+
+    /// All two-letter ISO country codes represented in regional brands or regulatory data.
+    func availableTravelCountries() -> [String] {
+        v7Cache.travelCountries {
+            SubstanceReadModel.availableTravelCountries(db: substancesDB)
+        }
+    }
+
+    /// Look up one medication (by canonical name or brand/alias) across a home country
+    /// and a destination country, returning active-ingredient metadata, both regulatory
+    /// statuses, and the brands marketed in each country.
+    func travelLookup(
+        forSubstanceName nameOrAlias: String,
+        homeCountry: String,
+        destinationCountry: String,
+    ) -> TravelMedicationLookupResult? {
+        guard let sid = substanceID(forNameOrAlias: nameOrAlias) else { return nil }
+
+        let homeCode = homeCountry.uppercased()
+        let destCode = destinationCountry.uppercased()
+
+        let fetched: (canonical: String, home: [RegionalBrandListing], dest: [RegionalBrandListing])? = try? substancesDB.read { db in
+            guard let canonical = try String.fetchOne(
+                db,
+                sql: "SELECT canonical_name FROM substances WHERE id = ?",
+                arguments: [sid],
+            ) else { return nil }
+            let home = try SubstanceReadModel.regionalBrands(
+                db: db, substanceID: sid, canonicalName: canonical, countryCode: homeCode,
+            )
+            let dest = try SubstanceReadModel.regionalBrands(
+                db: db, substanceID: sid, canonicalName: canonical, countryCode: destCode,
+            )
+            return (canonical, home, dest)
+        }
+        guard let fetched else { return nil }
+
+        let canonical = fetched.canonical
+        let substance = SubstanceLibrary.lookup(canonical)
+        let regulatory = regulatoryEntries(forSubstanceName: canonical)
+        let homeReg = regulatory.first { $0.countryCode == homeCode }
+        let destReg = regulatory.first { $0.countryCode == destCode }
+
+        return TravelMedicationLookupResult(
+            substanceName: canonical,
+            genericTitle: substance?.genericDisplayTitle ?? canonical,
+            atcCode: substance?.atcPrimary ?? atcCodes(forSubstanceName: canonical).first?.code,
+            homeCountryCode: homeCode,
+            homeRegulatory: homeReg,
+            homeBrands: fetched.home,
+            destinationCountryCode: destCode,
+            destinationRegulatory: destReg,
+            destinationBrands: fetched.dest,
+            dataDate: catalogDataDate,
+        )
     }
 
     /// Approved medicines in the catalog (`substances.is_approved_medicine = 1`,
