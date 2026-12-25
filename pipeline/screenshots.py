@@ -91,7 +91,7 @@ LOCALES = {
     "ru": "ru_RU",
     "tr": "tr_TR",
 }
-TOUR_SOURCE = REPO / "Piru/Utilities/ScreenshotTour.swift"
+TOUR_SOURCE = REPO / "Piru/Debug/ScreenshotTour.swift"
 # With a build root set (see local_paths), builds use its numbered DerivedData
 # slots, which let parallel builds stay warm. Without one xcodebuild keeps its
 # default under ~/Library.

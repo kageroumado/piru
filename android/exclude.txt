@@ -32,11 +32,11 @@ Piru/Utilities/PlatformCompat.swift
 
 # Built on Apple frameworks Android lacks; Android/Platform/Frameworks+Android.swift declares
 # the same API with the feature off (Health, StoreKit, MapKit search, TipKit).
-Piru/Utilities/HealthKitVitals.swift
-Piru/Utilities/HealthKitBodyMass.swift
+Piru/Integrations/HealthKitVitals.swift
+Piru/Integrations/HealthKitBodyMass.swift
 Piru/Data/Services/SkinShop.swift
 Piru/Views/Journal/DailyDose/LocationPickerView.swift
-Piru/Utilities/OnboardingTips.swift
+Piru/Integrations/OnboardingTips.swift
 
 # Custom ShapeStyles, which SkipFuseUI cannot bridge; Android/ContrastAwareStyles+Android.swift.
 Shared/ContrastAwareStyles.swift
@@ -68,7 +68,7 @@ Piru/Views/Profiles/Sharing/PairingPhotoScan.swift
 
 # The perf pipeline's in-app half (pipeline/perf/): Mach task and thread readings, run-loop
 # observers and UIKit scroll views. Android is measured from outside the process instead.
-Piru/Utilities/Perf/*
+Piru/Debug/Perf/*
 
 # The Kaleidoscope skin's controls on the Skins page. Android wears no skin, so they never show;
 # Android/Views/Kaleidoscope+Android.swift stands in the two rows the page names.

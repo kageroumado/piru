@@ -46,7 +46,7 @@ struct UTType: Hashable, Sendable {
     ]
 }
 
-// MARK: - HealthKit (Piru/Utilities/HealthKitVitals.swift, HealthKitBodyMass.swift)
+// MARK: - HealthKit (Piru/Integrations/HealthKitVitals.swift, HealthKitBodyMass.swift)
 
 /// Android has no HealthKit; Health Connect is not wired. Every read is "unavailable",
 /// which the session vitals and body-weight screens already present.
@@ -298,7 +298,7 @@ final class MKMapItem {
     }
 }
 
-// MARK: - TipKit (Piru/Utilities/OnboardingTips.swift)
+// MARK: - TipKit (Piru/Integrations/OnboardingTips.swift)
 
 /// Contextual tips are an iOS affordance; Android shows none, so every entry point is a no-op
 /// and the tip types exist only to be named.

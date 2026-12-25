@@ -1,6 +1,6 @@
 """iOS side of the perf pipeline: build, simulator, seeding and recording.
 
-The app does the walking (`Piru/Utilities/Perf/`); this module builds it,
+The app does the walking (`Piru/Debug/Perf/`); this module builds it,
 installs it on a simulator of its own, seeds the fixture in one launch and
 records the flows in a second, cold one under `xctrace`.
 """
