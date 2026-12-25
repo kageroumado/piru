@@ -6,30 +6,27 @@ import SwiftUI
 struct SyncDeviceDetailView: View {
     let member: SyncMembershipRecord.Member
     let isThisDevice: Bool
+    var displayName: String?
+    var sharesName = false
     @Environment(\.dismiss) private var dismiss
     @State private var removing = false
     @State private var model = SyncDevicesModel.shared
 
+    private var shownName: String {
+        displayName ?? member.displayName
+    }
+
     var body: some View {
         List {
-            Section {
-                VStack(spacing: Spacing.md) {
-                    DeviceSymbolTile(symbol: member.symbol)
-                    Text(verbatim: member.displayName)
-                        .font(.title3.weight(.semibold))
-                    if isThisDevice {
-                        Text(ThisDevice.title)
-                            .captionSecondary()
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Spacing.md)
-            }
-            .listRowBackground(Color.clear)
+            SyncDeviceDetailHeader(symbol: member.symbol, name: shownName, isThisDevice: isThisDevice)
 
             Section {
                 LabeledContent("Added") {
-                    Text(member.addedDate, format: .dateTime.day().month().year())
+                    if sharesName {
+                        Text(member.addedDate.formatted(date: .abbreviated, time: .shortened))
+                    } else {
+                        Text(member.addedDate, format: .dateTime.day().month().year())
+                    }
                 }
                 if let heard = isThisDevice ? model.lastPass : model.lastHeard[member.device] {
                     LabeledContent("Last Update") {
@@ -46,7 +43,7 @@ struct SyncDeviceDetailView: View {
                     if isThisDevice {
                         Text("Remove This Device…")
                     } else {
-                        Text("Remove \(member.displayName)…")
+                        Text("Remove \(shownName)…")
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -63,7 +60,7 @@ struct SyncDeviceDetailView: View {
         .confirmationDialog(
             isThisDevice
                 ? String(localized: "Remove this device from your devices?")
-                : String(localized: "Remove \(member.displayName)?"),
+                : String(localized: "Remove \(shownName)?"),
             isPresented: $removing, titleVisibility: .visible,
         ) {
             if isThisDevice {
@@ -75,7 +72,7 @@ struct SyncDeviceDetailView: View {
                     }
                 }
             } else {
-                Button("Remove \(member.displayName)", role: .destructive) {
+                Button("Remove \(shownName)", role: .destructive) {
                     Task(name: "Remove a device") {
                         if await model.remove(member.device) {
                             dismiss()
@@ -90,6 +87,30 @@ struct SyncDeviceDetailView: View {
                 Text("It stops receiving journal updates. Entries already on it stay there.")
             }
         }
+    }
+}
+
+/// The device's symbol, disambiguated name, and "This iPhone" caption at the top of its detail page.
+private struct SyncDeviceDetailHeader: View {
+    let symbol: String
+    let name: String
+    let isThisDevice: Bool
+
+    var body: some View {
+        Section {
+            VStack(spacing: Spacing.md) {
+                DeviceSymbolTile(symbol: symbol)
+                Text(verbatim: name)
+                    .font(.title3.weight(.semibold))
+                if isThisDevice {
+                    Text(ThisDevice.title)
+                        .captionSecondary()
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Spacing.md)
+        }
+        .listRowBackground(Color.clear)
     }
 }
 

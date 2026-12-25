@@ -176,12 +176,17 @@ nonisolated enum SyncSameAccount {
     }
 
     /// Leaves `key` and `record` for the account's other devices: after founding a journal, and
-    /// after Turn On Automatic Joining named `key`. Writes over an item for the same journal, an unusable
-    /// one, or none; an item naming another journal whose key still admits stays, since that is
-    /// the journal the account's devices join.
-    static func publish(_ record: SyncMembershipRecord, key: SyncAdmissionKey, to storage: any SecretStorage = storage) {
+    /// after turning automatic joining back on. Writes over an item for the same journal, an
+    /// unusable one, or none; when `replacingOtherJournal` is false, an item naming another
+    /// journal whose key still admits stays, since that is the journal the account's devices join.
+    static func publish(
+        _ record: SyncMembershipRecord, key: SyncAdmissionKey, to storage: any SecretStorage = storage,
+        replacingOtherJournal: Bool = false,
+    ) {
         do {
-            if let existing = try usable(in: storage), existing.account.journal != record.journal { return }
+            if let existing = try usable(in: storage), !replacingOtherJournal, existing.account.journal != record.journal {
+                return
+            }
         } catch {
             return
         }
@@ -259,16 +264,23 @@ nonisolated enum SyncSameAccount {
     static let platformOutsideTheAccount = "Android"
 
     /// Turn On Automatic Joining: names a fresh admission key on `identity`'s signature and
-    /// leaves it, with the record, for the account's other devices.
+    /// leaves it, with the record, for the account's other devices. Checks Keychain availability
+    /// before signing the rekey so a locked Keychain or (when `replacingOtherJournal` is false)
+    /// another active account journal never leaves behind a signed key whose private half was
+    /// dropped.
     static func resumeJoining(
         journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity, now: Int64,
-        storage: any SecretStorage = storage,
+        storage: any SecretStorage = storage, replacingOtherJournal: Bool = false,
     ) throws {
         // A key named in the record and kept nowhere would read as joining on, with no device able to join.
         guard !(storage is NoSecretStorage) else { throw NoAccountKeychain() }
+        let existing = try usable(in: storage)
+        if !replacingOtherJournal, let existing, existing.account.journal != journal {
+            return
+        }
         let key = SyncAdmissionKey.random()
         let record = try members.rekey(journal: journal, to: key.publicKeys, by: identity, now: now)
-        publish(record, key: key, to: storage)
+        publish(record, key: key, to: storage, replacingOtherJournal: replacingOtherJournal)
     }
 
     /// Whether automatic joining is paused in `resolved`: a removal retired the journal's

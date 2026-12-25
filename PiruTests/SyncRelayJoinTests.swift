@@ -673,4 +673,95 @@ struct SyncRelayJoinTests {
         try await mac.pass(journal)
         #expect(try mac.active(journal) == [mac.identity.device, tablet.identity.device])
     }
+
+    @Test
+    func `Resuming automatic joining checks Keychain lock and handles another journal on the account`() async throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        try foundForAccount(mac, account: account)
+        try await joinByAccount(phone, account: account)
+        try await mac.pass(journal)
+
+        // Phone departs and founds a new journal on the same Apple Account.
+        try SyncSameAccount.remove(
+            phone.identity.device, journal: journal, in: mac.members, by: mac.identity, now: 5, storage: account,
+        )
+        let otherJournal = UUID()
+        let otherMembers = SyncMembershipStore(
+            stateDirectory: FileManager.default.temporaryDirectory.appending(path: "other-\(UUID().uuidString)"),
+        )
+        defer { try? FileManager.default.removeItem(at: otherMembers.directory.deletingLastPathComponent()) }
+        _ = try SyncSameAccount.foundIfNeeded(
+            in: otherMembers, journal: otherJournal, owner: owner, identity: phone.identity, name: "Phone",
+            platform: "iOS", now: 6, storage: account,
+        )
+        #expect(try SyncSameAccount.usable(in: account)?.account.journal == otherJournal)
+
+        // Locked Keychain fails before signing a rekey so joining stays paused rather than dropping a key.
+        account.setDeviceLocked(true)
+        #expect(throws: SyncSameAccount.ReadError.self) {
+            try SyncSameAccount.resumeJoining(
+                journal: journal, in: mac.members, by: mac.identity, now: 7, storage: account,
+                replacingOtherJournal: true,
+            )
+        }
+        account.setDeviceLocked(false)
+        #expect(try SyncSameAccount.isPaused(#require(try mac.members.record(for: journal)).resolve()))
+
+        // Without replacingOtherJournal, resumeJoining leaves the other account journal intact and does not sign an orphaned key.
+        try SyncSameAccount.resumeJoining(
+            journal: journal, in: mac.members, by: mac.identity, now: 8, storage: account,
+            replacingOtherJournal: false,
+        )
+        #expect(try SyncSameAccount.usable(in: account)?.account.journal == otherJournal)
+        #expect(try SyncSameAccount.isPaused(#require(try mac.members.record(for: journal)).resolve()))
+
+        // Explicit user resume (replacingOtherJournal: true) rekeys and publishes this journal as the account's.
+        try SyncSameAccount.resumeJoining(
+            journal: journal, in: mac.members, by: mac.identity, now: 9, storage: account,
+            replacingOtherJournal: true,
+        )
+        let active = try #require(try SyncSameAccount.usable(in: account))
+        #expect(active.account.journal == journal)
+        #expect(!SyncSameAccount.isPaused(active.resolved))
+    }
+
+    @Test
+    func `Staging a fresh reset state swaps atomically and recordResetCutoff surfaces the removal notice`() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "reset-stage-\(UUID().uuidString)")
+        let stateDir = root.appending(path: "Sync")
+        try FileManager.default.createDirectory(at: stateDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let oldStore = SyncMembershipStore(stateDirectory: stateDir)
+        try oldStore.startFresh()
+        let oldJournal = try #require(oldStore.joinedJournal)
+
+        let staged = try SyncCoordinator.stageFreshState(beside: stateDir)
+        let stagedJournal = try #require(SyncMembershipStore(stateDirectory: staged).joinedJournal)
+        #expect(stagedJournal != oldJournal)
+
+        try SyncCoordinator.installStagedState(staged, replacing: stateDir)
+        #expect(SyncMembershipStore(stateDirectory: stateDir).joinedJournal == stagedJournal)
+        #expect(!FileManager.default.fileExists(atPath: staged.path))
+
+        // If the swap itself fails (e.g. missing staged source), the existing state directory stays intact.
+        let missingStaged = root.appending(path: ".missing-staged")
+        #expect(throws: (any Error).self) {
+            try SyncCoordinator.installStagedState(missingStaged, replacing: stateDir)
+        }
+        #expect(SyncMembershipStore(stateDirectory: stateDir).joinedJournal == stagedJournal)
+
+        // recordResetCutoff turns sync off and sets the removal notice so the user is never left silently cut off.
+        let suite = "piru.tests.reset-cutoff.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: SyncCoordinator.enabledKey)
+        defaults.set(true, forKey: SyncCoordinator.removedMutuallyKey)
+
+        SyncCoordinator.recordResetCutoff(defaults: defaults)
+        #expect(defaults.string(forKey: SyncCoordinator.removedFromKey) == "")
+        #expect(!defaults.bool(forKey: SyncCoordinator.removedMutuallyKey))
+        #expect(!defaults.bool(forKey: SyncCoordinator.enabledKey))
+    }
 }

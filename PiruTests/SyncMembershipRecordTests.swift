@@ -359,6 +359,38 @@ struct SyncMembershipRecordTests {
     }
 
     @Test
+    func `Identical and look-alike device names are disambiguated deterministically while unique names stay untouched`() {
+        func makeMember(_ name: String, platform: String = "iOS", addedAt: Int64) -> SyncMembershipRecord.Member {
+            let id = SyncDeviceID()
+            return SyncMembershipRecord.Member(
+                device: id, person: owner, signingKey: Data(), agreementKey: Data(),
+                name: name, platform: platform, addedBy: id, addedAt: addedAt, removed: false,
+            )
+        }
+
+        let phone1 = makeMember("iPhone 17 Pro", addedAt: 100)
+        let phone2 = makeMember("iPhone 17 Pro", addedAt: 200)
+        let phone3 = makeMember("iphone 17 pro ", addedAt: 300)
+        let mac = makeMember("Mac Studio", platform: "macOS", addedAt: 150)
+        let unnamed = makeMember("   ", platform: "Android", addedAt: 250)
+
+        let members = [phone3, mac, phone1, unnamed, phone2]
+        let names = SyncMembershipRecord.Member.disambiguatedNames(in: members)
+        #expect(names[phone1.device] == "iPhone 17 Pro (1)")
+        #expect(names[phone2.device] == "iPhone 17 Pro (2)")
+        #expect(names[phone3.device] == "iphone 17 pro (3)")
+        #expect(names[mac.device] == "Mac Studio")
+        #expect(names[unnamed.device] == "Android")
+
+        // Order-independent: reversing input yields the exact same labels.
+        #expect(SyncMembershipRecord.Member.disambiguatedNames(in: members.reversed()) == names)
+        #expect(
+            SyncMembershipRecord.Member.sharedNameDeviceIDs(in: members)
+                == Set([phone1.device, phone2.device, phone3.device]),
+        )
+    }
+
+    @Test
     func `A removed device's backdated removals of others do not count`() throws {
         let a = makeIdentity(), b = makeIdentity(), c = makeIdentity(), d = makeIdentity()
         var record = try founded(by: a)

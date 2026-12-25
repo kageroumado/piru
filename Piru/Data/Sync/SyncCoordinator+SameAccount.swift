@@ -110,8 +110,11 @@ extension SyncCoordinator {
         }
         // Counted with no await: every caller names the journal's store before it calls.
         if approved?.journal != usable.account.journal, holdsRecordsInStartedStore() {
+            let names = SyncMembershipRecord.Member.disambiguatedNames(in: usable.resolved.active)
             accountMerge = SyncAccountMerge(
-                journal: usable.account.journal, devices: others.map(\.name), deviceIDs: others.map(\.device),
+                journal: usable.account.journal,
+                devices: others.map { names[$0.device] ?? $0.displayName },
+                deviceIDs: others.map(\.device),
                 since: others.map(\.addedAt).min().map { Date(timeIntervalSince1970: Double($0) / 1000) },
             )
             log.notice("The account's journal waits for the merge question")

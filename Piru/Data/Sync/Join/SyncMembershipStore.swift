@@ -312,7 +312,9 @@ enum SyncDeviceInfo {
             #else
                 var system = utsname()
                 uname(&system)
-                return withUnsafeBytes(of: &system.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+                return withUnsafeBytes(of: &system.machine) {
+                    String(bytes: $0.prefix { $0 != 0 }, encoding: .utf8) ?? ""
+                }
             #endif
         }
     #endif
@@ -325,5 +327,49 @@ enum SyncDeviceInfo {
         #else
             "Android"
         #endif
+    }
+}
+
+extension SyncMembershipRecord.Member {
+    /// The device's display name, falling back to its platform when unnamed.
+    nonisolated var displayName: String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? platform : trimmed
+    }
+
+    /// Labels for `members` that leave unique names unchanged and disambiguate identical or
+    /// look-alike device names (such as two `"iPhone"`s or two `"iPhone 17 Pro"`s) as
+    /// `"<name> (1)"`, `"<name> (2)"`, ordered deterministically by `(addedAt, device)` so every
+    /// device in the journal assigns the same labels.
+    nonisolated static func disambiguatedNames(in members: [Self]) -> [SyncDeviceID: String] {
+        let ordered = members.sorted { ($0.addedAt, $0.device) < ($1.addedAt, $1.device) }
+        var groups: [[Self]] = []
+        for member in ordered {
+            let label = member.displayName
+            if let index = groups.firstIndex(where: { PairingCode.namesLookAlike($0[0].displayName, label) }) {
+                groups[index].append(member)
+            } else {
+                groups.append([member])
+            }
+        }
+        var names: [SyncDeviceID: String] = [:]
+        for group in groups {
+            if group.count == 1 {
+                names[group[0].device] = group[0].displayName
+            } else {
+                for (offset, member) in group.enumerated() {
+                    names[member.device] = "\(member.displayName) (\(offset + 1))"
+                }
+            }
+        }
+        return names
+    }
+
+    /// Device ids in `members` that share a name (or look-alike name) with another member.
+    nonisolated static func sharedNameDeviceIDs(in members: [Self]) -> Set<SyncDeviceID> {
+        let names = disambiguatedNames(in: members)
+        return Set(members.compactMap { member in
+            names[member.device] != member.displayName ? member.device : nil
+        })
     }
 }

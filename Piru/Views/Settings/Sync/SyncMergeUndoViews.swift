@@ -86,6 +86,8 @@ struct SyncAccountJournalSection: View {
             Button("Keep Them Separate") {
                 Task(name: "Keep the account's journal separate") { await model.declineAccountMerge() }
             }
+        } footer: {
+            Text(SyncMergeNote.text)
         }
         .disabled(model.isBusy)
         .listRowBackground(CardBackground())

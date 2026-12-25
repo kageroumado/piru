@@ -370,6 +370,19 @@ final class SyncCoordinator {
         guard !isResetting, let stateDirectory = lastStart?.stateDirectory else { return false }
         isResetting = true
         defer { isResetting = false }
+        let members = SyncMembershipStore(stateDirectory: stateDirectory)
+        let links = members.linkedJournals
+        let journal = running?.engine.replica.journal ?? members.joinedJournal ?? Self.relayJournal().journal
+        let oldRelay = running?.transport as? SyncRelayTransport ?? Self.idleRelay()
+        // Stage the fresh journal on disk before telling other devices this one is leaving:
+        // a disk failure stops the reset before any peer signs this device's removal.
+        let staged = try Self.stageFreshState(beside: stateDirectory)
+        var stagedKept = false
+        defer {
+            if !stagedKept {
+                try? FileManager.default.removeItem(at: staged)
+            }
+        }
         // The journal this device starts over with has no other devices.
         UserDefaults.standard.removeObject(forKey: Self.offWithDevicesKey)
         // A merge on record is into the journal being left: undoing it later would leave
@@ -377,12 +390,9 @@ final class SyncCoordinator {
         if !undoingMerge {
             SyncMergeUndoStore.clear()
         }
-        let members = SyncMembershipStore(stateDirectory: stateDirectory)
-        let links = members.linkedJournals
-        let journal = running?.engine.replica.journal ?? members.joinedJournal ?? Self.relayJournal().journal
-        let oldRelay = running?.transport as? SyncRelayTransport ?? Self.idleRelay()
+        var departed = false
         if leavingAccount {
-            await announceDeparture(undoingMerge: undoingMerge, stateDirectory: stateDirectory)
+            departed = await announceDeparture(undoingMerge: undoingMerge, stateDirectory: stateDirectory)
         }
         await unregisterPush()
         if leavingAccount {
@@ -396,16 +406,69 @@ final class SyncCoordinator {
         for link in links {
             await MainActor.run { _ = try? SyncLinkedMirror.endMirror(link) }
         }
-        if FileManager.default.fileExists(atPath: stateDirectory.path) {
-            try FileManager.default.removeItem(at: stateDirectory)
+        do {
+            try Self.installStagedState(staged, replacing: stateDirectory)
+            stagedKept = true
+        } catch {
+            // Peers already accepted the departure (with no removal notice owed) or the mailbox
+            // was removed: record a local removal notice and turn sync off so this device is
+            // never left silently cut off.
+            if departed || leavingAccount {
+                Self.recordResetCutoff()
+                await turnedOff()
+            }
+            throw error
         }
         SyncLinkedSharers.record([])
         SyncAdoptedPairings.shared.forgetAll()
-        try SyncMembershipStore(stateDirectory: stateDirectory).startFresh()
         if restarting {
             await resume()
         }
         return true
+    }
+
+    /// Creates a fresh sync-state folder beside `stateDirectory` holding a new journal id, before
+    /// any departure leaves the device.
+    nonisolated static func stageFreshState(beside stateDirectory: URL) throws -> URL {
+        let parent = stateDirectory.deletingLastPathComponent()
+        let staged = parent.appending(path: ".sync-reset-\(UUID().uuidString)")
+        do {
+            try SyncMembershipStore(stateDirectory: staged).startFresh()
+            return staged
+        } catch {
+            try? FileManager.default.removeItem(at: staged)
+            throw error
+        }
+    }
+
+    /// Swaps `staged` into `stateDirectory`, moving any existing directory aside first so a
+    /// mid-swap failure restores the previous directory instead of leaving half-deleted state.
+    nonisolated static func installStagedState(_ staged: URL, replacing stateDirectory: URL) throws {
+        let fm = FileManager.default
+        let backup = stateDirectory.deletingLastPathComponent().appending(path: ".sync-old-\(UUID().uuidString)")
+        let hadExisting = fm.fileExists(atPath: stateDirectory.path)
+        if hadExisting {
+            try fm.moveItem(at: stateDirectory, to: backup)
+        }
+        do {
+            try fm.moveItem(at: staged, to: stateDirectory)
+        } catch {
+            if hadExisting {
+                try? fm.moveItem(at: backup, to: stateDirectory)
+            }
+            throw error
+        }
+        if hadExisting {
+            try? fm.removeItem(at: backup)
+        }
+    }
+
+    /// Marks this device as removed and turns sync off when a reset fails after a departure went
+    /// out, so Your Devices surfaces the removal notice instead of leaving sync silently stranded.
+    nonisolated static func recordResetCutoff(defaults: UserDefaults = .standard) {
+        defaults.set("", forKey: removedFromKey)
+        defaults.set(false, forKey: removedMutuallyKey)
+        defaults.set(false, forKey: enabledKey)
     }
 
     /// Another device removed this one, and the record that says so arrived: sync turns off and
