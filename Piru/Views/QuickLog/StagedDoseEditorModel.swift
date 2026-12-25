@@ -68,7 +68,7 @@ final class StagedDoseEditorModel {
     /// dose — gates the per-dose "Not from stock" pill.
     var hasMatchingInventory = false
 
-    private static let unitChoices = ["µg", "mg", "g", "mL"]
+    static let unitChoices = ["µg", "mg", "g", "mL", "IU"]
 
     /// Count units offered alongside mass/volume units for a given route.
     static func countUnits(for route: RouteOfAdministration) -> [String] {
@@ -83,6 +83,7 @@ final class StagedDoseEditorModel {
     /// Whether `unit` is a whole-count unit (steps by 1 rather than fractional mass).
     static func isCountUnit(_ unit: String, aliases: [UnitAlias] = []) -> Bool {
         String.singularizableCountUnits.contains(unit.lowercased())
+            || DoseQuantity.isInternationalUnit(unit)
             || aliases.contains { $0.label == unit }
     }
 

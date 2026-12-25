@@ -121,22 +121,39 @@ extension SubstanceStore {
     }
 
     /// A branded product of a substance for the QuickLog brand picker — "Concerta",
-    /// "Ritalin LA", "Adderall XR". Sourced from `aliases` (kind='brand'), carrying
-    /// the release the brand names (`"XR"`/nil) and whether the build has a duration
-    /// curve or tablet strengths for it, so the menu can lead with the brands that
-    /// draw a real curve. Brands never carry an isomer — the enantiomer axis is
-    /// modeled as `distinct_substance` aliases (Focalin) reached by search — so
-    /// selecting one sets `productName` + `releaseForm` only.
+    /// "Ritalin LA", "Adderall XR", or an enantiomer-specific brand such as
+    /// "Dexedrine", "Zenzedi", or "Focalin XR". Carries the isomer and release
+    /// facets the brand names so the picker filters to brands matching the
+    /// active stereoisomer.
     struct BrandProduct: Hashable {
         let name: String
+        let isomer: String?
         let releaseForm: String?
         let brandRank: Int?
         let hasCurve: Bool
+        let hasStrengths: Bool
+
+        init(
+            name: String,
+            isomer: String? = nil,
+            releaseForm: String?,
+            brandRank: Int?,
+            hasCurve: Bool,
+            hasStrengths: Bool = false,
+        ) {
+            self.name = name
+            self.isomer = isomer
+            self.releaseForm = releaseForm
+            self.brandRank = brandRank
+            self.hasCurve = hasCurve
+            self.hasStrengths = hasStrengths
+        }
 
         /// A brand leads the menu (rather than hiding under "More…") when it draws a
-        /// real curve or is a curated flagship — the ones a person is likely to take.
+        /// real curve, ships curated strengths, or is a curated flagship — the ones
+        /// a person is likely to take.
         var isFlagship: Bool {
-            hasCurve || brandRank != nil
+            hasCurve || hasStrengths || brandRank != nil
         }
         /// Extended-release when the brand names the XR facet; immediate/unspecified
         /// otherwise (the "Regular" path, which draws the base curve).
@@ -145,12 +162,19 @@ extension SubstanceStore {
         }
     }
 
-    /// The branded products a substance ships under, keyed by its PSID FAMILY `uid`,
-    /// flagships (curve/curated) first then niche, each group alphabetical. Empty for
-    /// substances with no brands; the brand picker is shown only when this is
-    /// non-empty. Powers the pill that sets `productName` (→ the product-duration
-    /// curve, tablet-strength chips, and brand title) from a real product name.
-    func brandProducts(forUID uid: String) -> [BrandProduct] {
+    /// The branded products matching a substance's PSID FAMILY `uid` and active
+    /// `isomer` (`nil` for the racemic/mixed-salt parent, `"D"` for dextro-isomer
+    /// products such as Dexedrine / Zenzedi / Focalin XR), flagships first then
+    /// niche, each group alphabetical.
+    func brandProducts(forUID uid: String, isomer: String? = nil) -> [BrandProduct] {
+        let normalizedIsomer = isomer.flatMap { $0.isEmpty || $0 == PSID.unspecifiedFacet ? nil : $0 }
+        return (brandProductsByUID[uid] ?? []).filter { $0.isomer == normalizedIsomer }
+    }
+
+    /// Every branded product across all isomers of a PSID FAMILY `uid`. Used when
+    /// matching a searched brand name regardless of whether it names a racemate or
+    /// an enantiomer.
+    func allBrandProducts(forUID uid: String) -> [BrandProduct] {
         brandProductsByUID[uid] ?? []
     }
 

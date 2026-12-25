@@ -125,13 +125,25 @@ struct MedFormView: View {
     private let defaultUnits = ["mg", "g", "µg", "mL", "IU", "drops", "puffs"]
 
     private var currentUnits: [String] {
+        let aliases = CustomUnitStore.shared
+            .mergedAliases(for: draft.selectedSubstance, named: draft.substance)
+            .map(\.label)
+        var ordered: [String] = []
         if let sub = draft.selectedSubstance {
-            let routeUnits = sub.routes.map(\.unit)
-            let unique = Array(Set(routeUnits + defaultUnits))
-            let defaultUnit = sub.unit(for: draft.route)
-            return [defaultUnit] + unique.filter { $0 != defaultUnit }
+            ordered.append(sub.unit(for: draft.route))
         }
-        return defaultUnits
+        let current = draft.unit.trimmingCharacters(in: .whitespaces)
+        if !current.isEmpty, !ordered.contains(current) {
+            ordered.append(current)
+        }
+        for label in aliases where !ordered.contains(label) {
+            ordered.append(label)
+        }
+        let routeUnits = draft.selectedSubstance?.routes.map(\.unit) ?? []
+        for unit in routeUnits + defaultUnits where !ordered.contains(unit) {
+            ordered.append(unit)
+        }
+        return ordered
     }
 
     private var askAgainCadence: [Int] {

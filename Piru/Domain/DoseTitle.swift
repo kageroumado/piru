@@ -146,12 +146,24 @@ extension DoseEntry {
     /// A dose of the med `item`, logged in the app: its full identity plus the
     /// ``DoseTitle/snapshot(canonicalName:isomer:releaseForm:)`` every write site
     /// records. `slotMinutes` is the reminder slot it was checked off for.
+    /// Converts a med saved in a colloquial or user-defined alias unit (e.g.
+    /// `"capsule"` = 30 mg) into its canonical mass unit so curves, totals,
+    /// tolerance, and inventory read the real amount.
     @MainActor
     static func medication(_ item: DailyDoseItem, at timestamp: Date, slotMinutes: Int? = nil) -> DoseEntry {
-        DoseEntry(
+        let substance = SubstanceLibrary.lookup(item.substance)
+        let alias = CustomUnitStore.shared
+            .mergedAliases(for: substance, named: item.substance)
+            .first { $0.label.caseInsensitiveCompare(item.unit) == .orderedSame }
+        let entry = DoseEntry(
             medication: item, timestamp: timestamp, slotMinutes: slotMinutes,
             displayNameSnapshot: DoseTitle.snapshot(canonicalName: item.substance, isomer: item.isomer, releaseForm: item.releaseForm),
         )
+        if let alias {
+            entry.amount = item.amount * alias.amountPerUnit
+            entry.unit = alias.unit
+        }
+        return entry
     }
 
     /// Whether this dose records a form distinct from the substance's default —

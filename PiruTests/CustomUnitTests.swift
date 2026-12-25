@@ -77,4 +77,77 @@ struct CustomUnitTests {
         #expect(sub.unitAliases.first?.label == "can")
         #expect(sub.unitAliases.count == curatedCount + 1)
     }
+
+    // MARK: - Quick Log, My Meds, and Inventory
+
+    @Test
+    func `mergedAliases puts live custom presets ahead of curated ones and covers off-catalog names`() throws {
+        let (store, _) = try makeStore()
+        store.add(substanceName: "Alcohol", label: "drink", amountPerUnit: 16, unit: "g")
+        store.add(substanceName: "Alcohol", label: "pint", amountPerUnit: 20, unit: "g")
+        store.add(substanceName: "MyTincture", label: "dropper", amountPerUnit: 50, unit: "mg")
+
+        let alcohol = try #require(SubstanceLibrary.resolveFull("Alcohol"))
+        let merged = store.mergedAliases(for: alcohol, named: "Alcohol")
+        // User override of "drink" leads and deduplicates against curated "drink" (14 g).
+        #expect(merged.first == UnitAlias(label: "drink", amountPerUnit: 16, unit: "g"))
+        #expect(merged.count { $0.label.caseInsensitiveCompare("drink") == .orderedSame } == 1)
+        #expect(merged.contains(UnitAlias(label: "pint", amountPerUnit: 20, unit: "g")))
+
+        let offCatalog = store.mergedAliases(for: nil, named: "MyTincture")
+        #expect(offCatalog == [UnitAlias(label: "dropper", amountPerUnit: 50, unit: "mg")])
+    }
+
+    @Test
+    func `Quick Log stages and commits a custom unit alias as canonical mass`() throws {
+        var sub = try #require(SubstanceLibrary.resolveFull("Lisdexamfetamine"))
+        let alias = UnitAlias(label: "capsule", amountPerUnit: 30, unit: "mg")
+        sub.customUnitAliases = [alias]
+
+        var staged = StagedDose(
+            substanceName: sub.name, amount: 2, unit: "capsule", route: .oral, librarySubstance: sub,
+        )
+        staged.isApproximate = true
+        staged.amountDeviation = 0.5
+
+        let model = StagedDoseEditorModel()
+        #expect(StagedDoseEditorModel.isCountUnit("capsule", aliases: sub.unitAliases))
+        #expect(!model.standardUnitChoices(current: "capsule", route: .oral, aliases: sub.unitAliases).contains("capsule"))
+
+        let entry = staged.makeEntry(timestamp: .now)
+        #expect(entry.amount == 60)
+        #expect(entry.unit == "mg")
+        #expect(entry.amountDeviation == 15)
+    }
+
+    @Test
+    func `My Meds converts an alias unit med to canonical mass when logged`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let med = DailyDoseItem(
+            substance: "Alcohol", amount: 2, unit: "drink", route: .oral,
+        )
+        let entry = DoseEntry.medication(med, at: .now, slotMinutes: 20 * 60)
+        #expect(entry.amount == 28)
+        #expect(entry.unit == "g")
+        #expect(entry.medSlotMinutes == 20 * 60)
+    }
+
+    @Test
+    func `Inventory math converts and replays stock denominated in a custom unit alias`() throws {
+        let aliases = [UnitAlias(label: "scoop", amountPerUnit: 200, unit: "mg")]
+        // 1 scoop = 200 mg = 0.2 g
+        #expect(try #require(InventoryMath.convert(3, from: "scoop", to: "mg", aliases: aliases)) == 600)
+        #expect(try #require(InventoryMath.convert(500, from: "mg", to: "scoop", aliases: aliases)) == 2.5)
+        #expect(try #require(InventoryMath.convert(1, from: "g", to: "scoop", aliases: aliases)) == 5)
+
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let events = [ManualEvent(kind: .initial, amount: 10, date: t0)]
+        let doses = [
+            InventoryMath.DoseSnapshot(amount: 200, unit: "mg", timestamp: t0.addingTimeInterval(60)),
+            InventoryMath.DoseSnapshot(amount: 0.4, unit: "g", timestamp: t0.addingTimeInterval(120)),
+        ]
+        // 10 scoops − 1 scoop (200 mg) − 2 scoops (0.4 g) = 7 scoops remaining.
+        let remaining = InventoryMath.replayQuantity(unit: "scoop", aliases: aliases, events: events, doses: doses)
+        #expect(remaining == 7)
+    }
 }

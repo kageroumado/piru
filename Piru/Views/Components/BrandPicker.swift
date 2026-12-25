@@ -29,8 +29,9 @@ struct BrandPicker: View {
     @Binding var productName: String?
     /// The release facet the chosen brand names, matching `DoseEntry.releaseForm`.
     @Binding var releaseForm: String?
-    /// Cleared to the racemic parent (`nil`) whenever a brand is chosen — brands
-    /// never name an enantiomer.
+    /// The active stereoisomer facet, kept aligned with the picked brand's own
+    /// isomer (so picking Dexedrine preserves `"D"`, and choosing Unbranded keeps
+    /// the current isomer rather than jumping to the racemic parent).
     @Binding var isomer: String?
     let style: Style
 
@@ -74,7 +75,7 @@ struct BrandPicker: View {
     private func select(_ brand: SubstanceStore.BrandProduct) {
         productName = brand.name
         releaseForm = brand.releaseForm
-        isomer = nil
+        isomer = brand.isomer
     }
 
     /// Whether the chosen extended-release brand was taken crushed: the brand stays,
@@ -92,7 +93,6 @@ struct BrandPicker: View {
     private func selectRegular() {
         productName = nil
         releaseForm = nil
-        isomer = nil
     }
 
     var body: some View {

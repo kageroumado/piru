@@ -178,8 +178,9 @@ struct InventoryStockSection: View {
     /// True when any matching dose can't be converted into the item's unit, so
     /// the card can show a calm "not counted" hint.
     private func hasUnitMismatch(_ item: InventoryItem, doses: [DoseEntry]) -> Bool {
-        doses.contains {
-            InventoryMath.convert($0.amount, from: $0.unit, to: item.unit, unitStrengthMG: item.unitStrengthMG) == nil
+        let aliases = InventoryMath.unitAliases(for: item.substance)
+        return doses.contains {
+            InventoryMath.convert($0.amount, from: $0.unit, to: item.unit, unitStrengthMG: item.unitStrengthMG, aliases: aliases) == nil
         }
     }
 }

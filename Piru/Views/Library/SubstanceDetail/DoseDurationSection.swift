@@ -125,7 +125,7 @@ struct DoseDurationSection: View {
     /// which has no row to select.
     static func preselectedBrand(_ brand: String?, substanceUID: String?) -> String? {
         guard let brand, let substanceUID else { return nil }
-        return SubstanceLibrary.brandProducts(forUID: substanceUID)
+        return SubstanceLibrary.allBrandProducts(forUID: substanceUID)
             .first { $0.name.caseInsensitiveCompare(brand) == .orderedSame }
             .flatMap { SubstanceLibrary.productDuration(for: $0.name) != nil ? $0.name : nil }
     }
@@ -134,13 +134,12 @@ struct DoseDurationSection: View {
         routes.substance
     }
 
-    /// The substance's branded products that carry an authored duration envelope
-    /// (`product_durations`) — the options for the Branded formulations picker.
-    /// Empty unless the acute timeline is shown, so an implausible-duration or
-    /// no-duration compound never surfaces the section.
+    /// The substance's branded products matching the selected isomer that carry an
+    /// authored duration envelope (`product_durations`) — the options for the
+    /// Branded formulations picker.
     private var brandedDurations: [BrandedDurationOption] {
         guard routes.durationVisible, let uid = substance.substanceUID else { return [] }
-        return SubstanceLibrary.brandProducts(forUID: uid).compactMap { brand in
+        return SubstanceLibrary.brandProducts(forUID: uid, isomer: routes.selectedIsomer).compactMap { brand in
             guard let duration = SubstanceLibrary.productDuration(for: brand.name) else { return nil }
             return BrandedDurationOption(
                 name: brand.name, isExtendedRelease: brand.isExtendedRelease, duration: duration,
@@ -251,6 +250,12 @@ struct DoseDurationSection: View {
                     profiles: model.detailInsights.formulations,
                     foodEffects: model.detailInsights.foodEffects,
                 )
+            }
+        }
+        .onChange(of: isomerSelection) {
+            guard let selected = selectedBrandProduct else { return }
+            if !brandedDurations.contains(where: { $0.name == selected }) {
+                selectedBrandProduct = nil
             }
         }
     }

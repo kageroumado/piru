@@ -133,6 +133,12 @@ nonisolated enum DrugClass: String, Codable, CaseIterable {
     /// inhibitor labels contraindicate them as one group, "organic nitrates or
     /// organic nitrites in any form".
     case nitricOxideDonor
+    /// Drugs carrying a clinically significant QTc-prolongation trait
+    /// (`pd_risk_profiles.trait = 'qt_prolonging'`, grade ≥ 2 — Known or
+    /// Possible Risk of Torsades de Pointes). Stacking QT-prolonging drugs
+    /// widens QTc additively via `pd_interaction_rules` (`pd_qt_high_pair`,
+    /// `pd_qt_moderate_pair`).
+    case qtProlonging
     /// Vitamins, minerals, amino acids, herbal preparations. Like ``other`` it
     /// currently appears in **no rule**, so every substance routed here is
     /// interaction-invisible. Kept as its own case rather than folded into
@@ -309,6 +315,9 @@ struct InteractionResult: Equatable {
         if key.contains("maoi") || key.contains("serotonergic") || key.contains("ssri")
             || key.contains("snri") || key.contains("tca") || key.contains("lithium") {
             return .serotoninToxicity
+        }
+        if key.contains("qtprolonging") || key.contains("pd_qt") {
+            return .cardiovascular
         }
         if key.contains("stimulant") && (key.contains("stimulant") || key.contains("beta")) {
             return .cardiovascular
@@ -712,7 +721,8 @@ enum InteractionChecker {
                     )
                     merge(result, into: &byPair)
                 }
-            } else if let pd = layered?.bestPDFinding {
+            }
+            if let pd = layered?.bestPDFinding, !hasClassRule || pd.ruleKey.hasPrefix("pd:pd_qt_") {
                 var overlapFactor = 1.0
                 var doseFactor = 1.0
                 var gatedOut = false
@@ -945,7 +955,8 @@ enum InteractionChecker {
                             doseFactor: doseFactor,
                         ), into: &byPair)
                     }
-                } else if let pd = layered?.bestPDFinding {
+                }
+                if let pd = layered?.bestPDFinding, !hasClassRule || pd.ruleKey.hasPrefix("pd:pd_qt_") {
                     var doseFactor = 1.0
                     var gatedOut = false
                     if policy == .warn {
@@ -1142,27 +1153,45 @@ enum InteractionChecker {
     /// permanently poison a substance's interactions.
     static func drugClasses(for substanceName: String) -> [DrugClass] {
         let lower = substanceName.lowercased()
-        let overrides = SubstanceStore.shared.interactionClasses()
-
-        if let override = overrides[lower] {
-            return override
-        }
-
         if let cached = drugClassCache.withLock({ $0[lower] }) {
             return cached
         }
 
-        guard let substance = SubstanceLibrary.lookup(substanceName) else {
+        let store = SubstanceStore.shared
+        let overrides = store.interactionClasses()
+        let base: [DrugClass]
+        let canonical: String
+        if let override = overrides[lower] {
+            base = override
+            canonical = substanceName
+        } else if let substance = SubstanceLibrary.lookup(substanceName) {
+            // Re-check under the canonical name. The overrides already cover every
+            // catalog alias, but `SubstanceLibrary` also resolves a user's own
+            // relabel — someone who renames Alprazolam to "my anxiety pill" would
+            // otherwise fall through to the category.
+            base = overrides[substance.name.lowercased()]
+                ?? [categoryToDrugClass(substance.category)]
+            canonical = substance.name
+        } else {
             return []
         }
-        // Re-check under the canonical name. The overrides already cover every
-        // catalog alias, but `SubstanceLibrary` also resolves a user's own
-        // relabel — someone who renames Alprazolam to "my anxiety pill" would
-        // otherwise fall through to the category.
-        let resolved = overrides[substance.name.lowercased()]
-            ?? [categoryToDrugClass(substance.category)]
+
+        let resolved = appendingQTProlonging(to: base, substanceName: canonical, store: store)
         drugClassCache.withLock { $0[lower] = resolved }
         return resolved
+    }
+
+    private static func appendingQTProlonging(
+        to base: [DrugClass],
+        substanceName: String,
+        store: SubstanceStore,
+    ) -> [DrugClass] {
+        guard !base.contains(.qtProlonging),
+              store.qtProlongingGrade(forNameOrAlias: substanceName) >= 2 else { return base }
+        if base == [.other] {
+            return [.qtProlonging]
+        }
+        return base + [.qtProlonging]
     }
 
     /// The interaction class a substance's category falls back to.
@@ -1180,7 +1209,12 @@ enum InteractionChecker {
     /// Whether any rule mentions `drugClass`. A class no rule mentions makes
     /// every substance routed to it interaction-invisible.
     static func hasAnyRule(_ drugClass: DrugClass) -> Bool {
-        ruleLookup.values.contains { $0.classA == drugClass || $0.classB == drugClass }
+        if drugClass == .qtProlonging {
+            return SubstanceStore.shared.mechanisticDDITables().pdRules.contains {
+                $0.traitA == "qt_prolonging" || $0.traitB == "qt_prolonging"
+            }
+        }
+        return ruleLookup.values.contains { $0.classA == drugClass || $0.classB == drugClass }
     }
 
     /// Class pairs the database declares more than once. `UNIQUE (class_a,
@@ -1250,7 +1284,7 @@ enum InteractionChecker {
     /// and the dose. How long that is comes from ``activeEntries(from:at:)`` and
     /// the substance's duration, which ends before the labels' window (no safe
     /// interval set after sildenafil, 48 hours after tadalafil).
-    static let persistentClasses: Set<DrugClass> = [.maoi, .lithium, .ssri, .snri, .tca, .pde5Inhibitor]
+    static let persistentClasses: Set<DrugClass> = [.maoi, .lithium, .ssri, .snri, .tca, .pde5Inhibitor, .qtProlonging]
 
     /// Below this relevance (`overlap · dose`) the explorer marks a pair as
     /// low-likelihood; warn surfaces suppress earlier, on the confident-low

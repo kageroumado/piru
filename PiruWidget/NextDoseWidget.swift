@@ -147,23 +147,28 @@ private struct StoreSnapshot {
             ) else { continue }
 
             let times = item.reminderTimesMinutes.sorted { journal($0) < journal($1) }
+            let matchedDoses = todayEntries
+                .filter { entry in
+                    MedSchedule.matches(
+                        entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
+                        entryRoute: entry.route,
+                        itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
+                    )
+                }
+                .map { (minutes: $0.journalMinutes(in: calendar, boundaryHour: boundaryHour), slot: $0.medSlotMinutes) }
+            let takenSet = MedSchedule.takenSlots(times, doses: matchedDoses, boundaryHour: boundaryHour)
             let expected = max(1, times.count)
-            let matched = todayEntries.count { entry in
-                MedSchedule.matches(
-                    entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
-                    entryRoute: entry.route,
-                    itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
-                )
-            }
             let name = item.productName
                 ?? displayNames[item.substance.lowercased()]
                 ?? item.substance
             for index in 0 ..< expected {
+                let timeMinutes = times.indices.contains(index) ? times[index] : nil
+                let isTaken = timeMinutes.map { takenSet.contains($0) } ?? !matchedDoses.isEmpty
                 slots.append((
                     name: name,
                     doseText: "\(item.amount.doseFormatted) \(item.unit)",
-                    timeMinutes: times.indices.contains(index) ? times[index] : nil,
-                    taken: index < matched,
+                    timeMinutes: timeMinutes,
+                    taken: isTaken,
                 ))
             }
         }

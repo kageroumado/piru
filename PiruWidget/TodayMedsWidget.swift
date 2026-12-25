@@ -229,26 +229,31 @@ struct TodayMedsProvider: TimelineProvider {
             let times = item.reminderTimesMinutes.sorted {
                 Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
             }
+            let matchedDoses = dayEntries
+                .filter { entry in
+                    MedSchedule.matches(
+                        entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
+                        entryRoute: entry.route,
+                        itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
+                    )
+                }
+                .map { (minutes: $0.journalMinutes(in: calendar, boundaryHour: boundaryHour), slot: $0.medSlotMinutes) }
+            let takenSet = MedSchedule.takenSlots(times, doses: matchedDoses, boundaryHour: boundaryHour)
             let expected = max(1, times.count)
-            let matched = dayEntries.count { entry in
-                MedSchedule.matches(
-                    entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
-                    entryRoute: entry.route,
-                    itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
-                )
-            }
             let name = item.productName
                 ?? displayNames[item.substance.lowercased()]
                 ?? item.substance
             for index in 0 ..< expected {
+                let timeMinutes = times.indices.contains(index) ? times[index] : nil
+                let isTaken = timeMinutes.map { takenSet.contains($0) } ?? !matchedDoses.isEmpty
                 slots.append((
                     slot: TodayMedSlot(
                         identityKey: item.identityKey,
                         name: name,
                         doseText: "\(item.amount.doseFormatted) \(item.unit)",
-                        timeMinutes: times.indices.contains(index) ? times[index] : nil,
+                        timeMinutes: timeMinutes,
                         slotIndex: index,
-                        taken: index < matched,
+                        taken: isTaken,
                         isQuiet: item.isQuiet,
                     ),
                     order: item.sortOrder,

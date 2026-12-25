@@ -314,4 +314,62 @@ struct DoseTimeZoneTests {
         )
         #expect(!taken.isLate(at: 15 * 60, boundaryHour: 4))
     }
+
+    // MARK: - Shared slot matching across DueNowSlot, MedSchedule, and MedTimeGroup
+
+    @Test
+    func `MedSchedule slot matching honors explicit medSlotMinutes and journal-day wrap`() {
+        let slots = [8 * 60, 20 * 60]
+        // Ticking the 8:00 slot at 15:00 fills 8:00 and leaves 20:00 open.
+        #expect(MedSchedule.takenSlots(slots, doses: [(minutes: 15 * 60, slot: 8 * 60)], boundaryHour: 4) == [8 * 60])
+        #expect(MedSchedule.openSlots(times: slots, doses: [(minutes: 15 * 60, slot: 8 * 60)], boundaryHour: 4) == [20 * 60])
+
+        // Ticking 20:00 early at 15:00 fills 20:00 and leaves 8:00 open.
+        #expect(MedSchedule.takenSlots(slots, doses: [(minutes: 15 * 60, slot: 20 * 60)], boundaryHour: 4) == [20 * 60])
+        #expect(MedSchedule.openSlots(times: slots, doses: [(minutes: 15 * 60, slot: 20 * 60)], boundaryHour: 4) == [8 * 60])
+
+        // An after-midnight dose (01:00 under 4 AM boundary) claims 23:00 rather than 08:00.
+        let lateSlots = [8 * 60, 23 * 60]
+        #expect(MedSchedule.takenSlots(lateSlots, doses: [(minutes: 25 * 60, slot: nil)], boundaryHour: 4) == [23 * 60])
+        #expect(MedSchedule.openSlots(times: lateSlots, doses: [(minutes: 25 * 60, slot: nil)], boundaryHour: 4) == [8 * 60])
+    }
+
+    @Test
+    func `DueNowSlot respects medSlotMinutes when 8:00 is ticked at 15:00`() {
+        let paris = calendar(Self.paris)
+        let med = item(times: [8 * 60, 20 * 60])
+        let at15 = instant(day: 12, hour: 15, in: Self.paris)
+
+        // Checking off 8:00 at 15:00 satisfies 8:00; 20:00 is not due yet.
+        let tickedMorning = entry(at: at15, zone: Self.paris, slot: 8 * 60)
+        let dueAfterMorning = DueNowSlot.derive(
+            items: [med], todayEntries: [tickedMorning], now: at15, calendar: paris, boundaryHour: 4,
+        )
+        #expect(dueAfterMorning.isEmpty)
+
+        // Checking off 20:00 at 15:00 leaves 8:00 open and overdue.
+        let tickedEvening = entry(at: at15, zone: Self.paris, slot: 20 * 60)
+        let dueAfterEvening = DueNowSlot.derive(
+            items: [med], todayEntries: [tickedEvening], now: at15, calendar: paris, boundaryHour: 4,
+        )
+        #expect(dueAfterEvening.map(\.slotMinutes) == [8 * 60])
+    }
+
+    @Test
+    func `MedTimeGroup honors logged time zone and medSlotMinutes when staging open members`() {
+        let tokyo = calendar(Self.tokyo)
+        let med = item(times: [8 * 60, 20 * 60])
+        // Logged in Paris at 08:00 (which is 15:00 in Tokyo), untagged:
+        // on its Paris clock it is 08:00 (nearest 8:00), so Morning is satisfied and Evening stays open.
+        let parisMorning = entry(at: instant(day: 12, hour: 8, in: Self.paris), zone: Self.paris)
+        let nowTokyo = instant(day: 12, hour: 15, in: Self.tokyo)
+        let morningOpen = MedTimeGroup.membersToStage(
+            of: .morning, items: [med], todayEntries: [parisMorning], calendar: tokyo, now: nowTokyo, boundaryHour: 4,
+        )
+        let eveningOpen = MedTimeGroup.membersToStage(
+            of: .evening, items: [med], todayEntries: [parisMorning], calendar: tokyo, now: nowTokyo, boundaryHour: 4,
+        )
+        #expect(morningOpen.isEmpty)
+        #expect(eveningOpen.count == 1)
+    }
 }
