@@ -24,6 +24,13 @@ struct AdherenceDaySlot: Identifiable, Equatable {
     /// `true` when the med was scheduled on this day; `false` when offered for
     /// pre-start backfill before `startDate`.
     let isScheduledOnDay: Bool
+    /// Daily-window bounds when the med uses a cutoff window rather than fixed times.
+    var windowStartMinutes: Int?
+    var cutoffMinutes: Int?
+
+    var hasDailyWindow: Bool {
+        cutoffMinutes != nil
+    }
 
     var id: String {
         "\(med.substance)#\(med.sortOrder)#\(slotIndex)"
@@ -36,14 +43,54 @@ struct AdherenceDaySlot: Identifiable, Equatable {
     /// Pending and at or past its scheduled time on today's journal-day clock.
     func isDueNow(isToday: Bool, nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> Bool {
         guard isToday, state == .pending else { return false }
+        if let cutoffMinutes {
+            if case .open = MedSchedule.windowPhase(
+                windowStartMinutes: windowStartMinutes,
+                cutoffMinutes: cutoffMinutes,
+                nowMinutes: nowMinutes,
+                boundaryHour: boundaryHour,
+            ) {
+                return true
+            }
+            return false
+        }
         guard let slotMinutes else { return true }
         return Calendar.journalMinutes(ofSlot: slotMinutes, boundaryHour: boundaryHour) <= nowMinutes
     }
 
+    /// Whether a daily-window slot has passed its cutoff unlogged on today's clock.
+    func isWindowMissed(isToday: Bool, nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> Bool {
+        guard isToday, state == .pending, let cutoffMinutes else { return false }
+        if case .missed = MedSchedule.windowPhase(
+            windowStartMinutes: windowStartMinutes,
+            cutoffMinutes: cutoffMinutes,
+            nowMinutes: nowMinutes,
+            boundaryHour: boundaryHour,
+        ) {
+            return true
+        }
+        return false
+    }
+
+    /// Display text for a daily-window slot on the selected day.
+    func windowStatusText(isToday: Bool, nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> String? {
+        guard let cutoffMinutes else { return nil }
+        if isToday, state == .pending,
+           case let .upcoming(opensAt) = MedSchedule.windowPhase(
+               windowStartMinutes: windowStartMinutes,
+               cutoffMinutes: cutoffMinutes,
+               nowMinutes: nowMinutes,
+               boundaryHour: boundaryHour,
+           ) {
+            return String(localized: "Window opens at \(ClockTime.text(opensAt))")
+        }
+        return String(localized: "Take by \(ClockTime.text(cutoffMinutes))")
+    }
+
     /// Pending on today and more than ``MyMedsCard/MedSlot/lateAfterMinutes``
-    /// past its reminder time. An anytime slot or a past day never prompts.
+    /// past its reminder time. An anytime, daily-window, or past-day slot never prompts.
     func isLate(isToday: Bool, nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> Bool {
-        guard isToday, state == .pending, let slotMinutes else { return false }
+        guard isToday, state == .pending, !hasDailyWindow, let slotMinutes else { return false }
         return Calendar.journalMinutes(ofSlot: slotMinutes, boundaryHour: boundaryHour)
             + MyMedsCard.MedSlot.lateAfterMinutes < nowMinutes
     }
@@ -188,6 +235,9 @@ final class AdherenceModel {
             hasher.combine(item.frequencyDays)
             hasher.combine(item.frequencyIntervalDays)
             hasher.combine(item.reminderTimesMinutes)
+            hasher.combine(item.windowStartMinutes)
+            hasher.combine(item.cutoffMinutes)
+            hasher.combine(item.preCutoffReminderMinutes)
             hasher.combine(item.isAsNeeded)
             hasher.combine(item.isDeleted)
         }
@@ -415,7 +465,7 @@ final class AdherenceModel {
             let itemDoses = med.doses
             let scheduled = med.scheduled
 
-            let times = item.reminderTimesMinutes.sorted()
+            let times = item.hasDailyWindow ? [] : item.reminderTimesMinutes.sorted()
             let slotTimes: [Int?] = times.isEmpty ? [nil] : times.map { Optional($0) }
             let snapshot = DailyMedSnapshot(item)
 
@@ -478,6 +528,8 @@ final class AdherenceModel {
                     satisfyingEntryID: matchedDose?.id,
                     loggedTimestamp: matchedDose?.timestamp,
                     isScheduledOnDay: scheduled,
+                    windowStartMinutes: item.windowStartMinutes,
+                    cutoffMinutes: item.cutoffMinutes,
                 ))
             }
 
@@ -488,7 +540,8 @@ final class AdherenceModel {
         }
 
         func slotOrder(_ slot: AdherenceDaySlot) -> (Int, Int, Int) {
-            let minuteOrder = slot.slotMinutes.map { Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) } ?? .max
+            let anchor = slot.slotMinutes ?? slot.windowStartMinutes ?? slot.cutoffMinutes
+            let minuteOrder = anchor.map { Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) } ?? .max
             return (minuteOrder, slot.med.sortOrder, slot.slotIndex)
         }
         slots.sort { slotOrder($0) < slotOrder($1) }

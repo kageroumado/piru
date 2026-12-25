@@ -76,6 +76,9 @@ private enum Fields {
         field("useAlarm", \.useAlarm),
         field("askAgainOverrideData") { $0.askAgainOverrideMinutes == $1.askAgainOverrideMinutes },
         field("isQuiet", \.isQuiet), field("isAsNeeded", \.isAsNeeded), field("maxPerDay", \.maxPerDay),
+        field("windowStartMinutes", \.windowStartMinutes),
+        field("cutoffMinutes", \.cutoffMinutes),
+        field("preCutoffReminderMinutes", \.preCutoffReminderMinutes),
         field("frequencyRaw", \.frequencyRaw),
         field("frequencyDaysData") { $0.frequencyDays == $1.frequencyDays },
         field("frequencyIntervalDays", \.frequencyIntervalDays),
@@ -579,6 +582,7 @@ struct ExportRoundTripTests {
             frequency: .specificDays, frequencyDays: [2, 4], frequencyIntervalDays: 9, startDate: t0, isBackgroundMed: true,
             substanceUID: "uid-sertraline", isomer: "s", releaseForm: "ER", saltForm: "HCl", productName: "Zoloft",
             reminderTimesMinutes: [480, 1200], remind: false, useAlarm: true, isQuiet: true, isAsNeeded: true, maxPerDay: 2,
+            windowStartMinutes: 420, cutoffMinutes: 660, preCutoffReminderMinutes: 30,
         )
         med.askAgainOverrideMinutes = [5, 20]
         context.insert(med)

@@ -14,6 +14,9 @@ private struct MedEditSnapshot {
     let startDate: Date
     let maxPerDay: Int?
     let reminderTimesMinutes: [Int]
+    let windowStartMinutes: Int?
+    let cutoffMinutes: Int?
+    let preCutoffReminderMinutes: Int?
     let remind: Bool
     let useAlarm: Bool
     let askAgainOverrideMinutes: [Int]?
@@ -31,6 +34,9 @@ private struct MedEditSnapshot {
         startDate = item.startDate
         maxPerDay = item.maxPerDay
         reminderTimesMinutes = item.reminderTimesMinutes
+        windowStartMinutes = item.windowStartMinutes
+        cutoffMinutes = item.cutoffMinutes
+        preCutoffReminderMinutes = item.preCutoffReminderMinutes
         remind = item.remind
         useAlarm = item.useAlarm
         askAgainOverrideMinutes = item.askAgainOverrideMinutes
@@ -49,6 +55,9 @@ private struct MedEditSnapshot {
         item.startDate = startDate
         item.maxPerDay = maxPerDay
         item.reminderTimesMinutes = reminderTimesMinutes
+        item.windowStartMinutes = windowStartMinutes
+        item.cutoffMinutes = cutoffMinutes
+        item.preCutoffReminderMinutes = preCutoffReminderMinutes
         item.remind = remind
         item.useAlarm = useAlarm
         item.askAgainOverrideMinutes = askAgainOverrideMinutes
@@ -207,6 +216,7 @@ struct MedDetailView: View {
                     item.saltForm = saltForm
                     close(identityKey: identityKey, sortOrder: sortOrder)
                 } label: { Image(systemName: "checkmark") }
+                    .disabled(!canSave)
                     .accessibilityLabel("Save")
             }
         }
@@ -324,7 +334,18 @@ struct MedDetailView: View {
             }
 
             if !item.isAsNeeded {
-                timeRows
+                Picker("Timing", selection: timingModeBinding) {
+                    Text("Fixed Times").tag(MedTimingMode.fixedTimes)
+                    Text("Time Window").tag(MedTimingMode.timeWindow)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+
+                if item.hasDailyWindow {
+                    windowRows
+                } else {
+                    timeRows
+                }
             }
         } header: {
             Text("Schedule")
@@ -368,6 +389,15 @@ struct MedDetailView: View {
         }
     }
 
+    @ViewBuilder
+    private var windowRows: some View {
+        Toggle("Window Start", isOn: hasWindowStartBinding)
+        if item.windowStartMinutes != nil {
+            DatePicker("Opens at", selection: windowStartBinding, displayedComponents: .hourAndMinute)
+        }
+        DatePicker("Take by", selection: cutoffBinding, displayedComponents: .hourAndMinute)
+    }
+
     private var remindersSection: some View {
         Section {
             // Never `.disabled` on an empty time list: `remind` defaults on, so
@@ -376,7 +406,29 @@ struct MedDetailView: View {
                 Text("Remind Me")
             }
 
-            if item.remind, !item.reminderTimesMinutes.isEmpty {
+            if item.hasDailyWindow {
+                if item.remind, item.preCutoffReminderMinutes != nil {
+                    Picker("Before Cutoff", selection: preCutoffLeadBinding) {
+                        ForEach(PreCutoffLeadChoice.allCases) { choice in
+                            Text(choice.label).tag(choice)
+                        }
+                    }
+                    #if os(iOS) && !SKIP
+                        if !item.isQuiet, MedAlarmManager.isSupported {
+                            Toggle(isOn: alarmBinding) {
+                                Label("Alarm", systemImage: "alarm")
+                            }
+                        }
+                    #endif
+                    Picker(selection: askAgainBinding) {
+                        ForEach(AskAgainChoice.allCases) { choice in
+                            Text(choice.label).tag(choice)
+                        }
+                    } label: {
+                        Text("Follow-Up")
+                    }
+                }
+            } else if item.remind, !item.reminderTimesMinutes.isEmpty {
                 #if os(iOS) && !SKIP
                     if !item.isQuiet, MedAlarmManager.isSupported {
                         Toggle(isOn: alarmBinding) {
@@ -429,12 +481,91 @@ struct MedDetailView: View {
             Text("Never marked missed. Setting a daily limit enables cumulative dose warnings.")
         } else if item.frequency == .specificDays, item.frequencyDays.isEmpty {
             Text("Select at least one day.")
+        } else if let cutoff = item.cutoffMinutes {
+            if !MedSchedule.isValidWindow(startMinutes: item.windowStartMinutes, cutoffMinutes: cutoff) {
+                Text("Window start must be before the cutoff time.")
+            } else {
+                Text("Marked missed after \(ClockTime.text(cutoff)), still loggable if taken late.")
+            }
         } else if item.reminderTimesMinutes.isEmpty {
             Text("No set time. This med still counts toward adherence once per due day.")
         }
     }
 
     // MARK: Bindings & helpers
+
+    private var canSave: Bool {
+        if item.isAsNeeded { return true }
+        if item.frequency == .specificDays, item.frequencyDays.isEmpty { return false }
+        if let cutoff = item.cutoffMinutes {
+            return MedSchedule.isValidWindow(startMinutes: item.windowStartMinutes, cutoffMinutes: cutoff)
+        }
+        return true
+    }
+
+    private var timingModeBinding: Binding<MedTimingMode> {
+        Binding(
+            get: { item.hasDailyWindow ? .timeWindow : .fixedTimes },
+            set: { mode in
+                withAnimation(.snappy) {
+                    switch mode {
+                    case .fixedTimes:
+                        item.windowStartMinutes = nil
+                        item.cutoffMinutes = nil
+                        item.preCutoffReminderMinutes = nil
+                    case .timeWindow:
+                        item.reminderTimesMinutes = []
+                        if item.cutoffMinutes == nil {
+                            item.cutoffMinutes = MedTimingMode.defaultCutoffMinutes
+                        }
+                        if item.remind, item.preCutoffReminderMinutes == nil {
+                            item.preCutoffReminderMinutes = MedTimingMode.defaultPreCutoffLeadMinutes
+                        }
+                    }
+                }
+            },
+        )
+    }
+
+    private var hasWindowStartBinding: Binding<Bool> {
+        Binding(
+            get: { item.windowStartMinutes != nil },
+            set: { enabled in
+                withAnimation(.snappy) {
+                    if enabled {
+                        let cutoff = item.cutoffMinutes ?? MedTimingMode.defaultCutoffMinutes
+                        let fallback = MedTimingMode.defaultWindowStartMinutes
+                        item.windowStartMinutes = MedSchedule.isValidWindow(startMinutes: fallback, cutoffMinutes: cutoff)
+                            ? fallback
+                            : max(0, cutoff - 60)
+                    } else {
+                        item.windowStartMinutes = nil
+                    }
+                }
+            },
+        )
+    }
+
+    private var windowStartBinding: Binding<Date> {
+        Binding(
+            get: { ClockTime.date(item.windowStartMinutes ?? MedTimingMode.defaultWindowStartMinutes) },
+            set: { item.windowStartMinutes = ClockTime.minutes(of: $0) },
+        )
+    }
+
+    private var cutoffBinding: Binding<Date> {
+        Binding(
+            get: { ClockTime.date(item.cutoffMinutes ?? MedTimingMode.defaultCutoffMinutes) },
+            set: { item.cutoffMinutes = ClockTime.minutes(of: $0) },
+        )
+    }
+
+    private var preCutoffLeadBinding: Binding<PreCutoffLeadChoice> {
+        Binding(
+            get: { PreCutoffLeadChoice.nearest(to: item.preCutoffReminderMinutes) },
+            set: { item.preCutoffReminderMinutes = $0.rawValue },
+        )
+    }
 
     private var scheduleBinding: Binding<MedScheduleChoice> {
         Binding(
@@ -443,6 +574,9 @@ struct MedDetailView: View {
                 switch choice {
                 case .asNeeded:
                     item.isAsNeeded = true
+                    item.windowStartMinutes = nil
+                    item.cutoffMinutes = nil
+                    item.preCutoffReminderMinutes = nil
                 case let .frequency(freq):
                     // The first cadence that counts from a start date counts
                     // from today, never from the day the med was saved. A
@@ -470,13 +604,19 @@ struct MedDetailView: View {
         )
     }
 
-    /// Reads on only when a reminder can actually fire (a set time exists).
-    /// Turning it on for a med with no time adds the suggested first time,
-    /// since a reminder needs a time to fire at.
+    /// Reads on only when a reminder can actually fire (a set time or pre-cutoff
+    /// lead exists). Turning it on adds the suggested default time or lead.
     private var remindBinding: Binding<Bool> {
         Binding(
-            get: { item.remind && !item.reminderTimesMinutes.isEmpty },
+            get: { item.hasConfiguredReminder },
             set: { isOn in
+                if item.hasDailyWindow {
+                    if isOn, item.preCutoffReminderMinutes == nil {
+                        item.preCutoffReminderMinutes = MedTimingMode.defaultPreCutoffLeadMinutes
+                    }
+                    item.remind = isOn
+                    return
+                }
                 if isOn, item.reminderTimesMinutes.isEmpty {
                     withAnimation(.snappy) {
                         item.reminderTimesMinutes = [nextSuggestedTime(after: [])]
@@ -496,19 +636,40 @@ struct MedDetailView: View {
 
     @ViewBuilder
     private var remindersFooter: some View {
-        #if os(iOS) && !SKIP
-            if item.remind, !item.reminderTimesMinutes.isEmpty, !item.isQuiet, item.useAlarm, MedAlarmManager.isSupported {
-                if alarmAuthStatus == .denied {
-                    Text("Alarms are turned off in Settings. Piru will send a regular notification instead.")
+        if let cutoff = item.cutoffMinutes, item.remind, let lead = item.preCutoffReminderMinutes {
+            let fireMinutes = MedSchedule.preCutoffReminderMinutes(
+                cutoffMinutes: cutoff,
+                leadMinutes: lead,
+                windowStartMinutes: item.windowStartMinutes,
+            )
+            #if os(iOS) && !SKIP
+                if !item.isQuiet, item.useAlarm, MedAlarmManager.isSupported {
+                    if alarmAuthStatus == .denied {
+                        Text("Alarms are turned off in Settings. Piru will send a regular notification at \(ClockTime.text(fireMinutes)) if not yet logged.")
+                    } else {
+                        Text("Rings an alarm at \(ClockTime.text(fireMinutes)) only if not yet logged.")
+                    }
                 } else {
-                    Text("Rings an alarm at each time, even in Silent or Focus mode.")
+                    Text("Reminds at \(ClockTime.text(fireMinutes)) only if not yet logged.")
                 }
-            } else {
+            #else
+                Text("Reminds at \(ClockTime.text(fireMinutes)) only if not yet logged.")
+            #endif
+        } else {
+            #if os(iOS) && !SKIP
+                if item.remind, !item.reminderTimesMinutes.isEmpty, !item.isQuiet, item.useAlarm, MedAlarmManager.isSupported {
+                    if alarmAuthStatus == .denied {
+                        Text("Alarms are turned off in Settings. Piru will send a regular notification instead.")
+                    } else {
+                        Text("Rings an alarm at each time, even in Silent or Focus mode.")
+                    }
+                } else {
+                    Text("Sends a follow-up if no dose is logged. Default uses Notification Settings.")
+                }
+            #else
                 Text("Sends a follow-up if no dose is logged. Default uses Notification Settings.")
-            }
-        #else
-            Text("Sends a follow-up if no dose is logged. Default uses Notification Settings.")
-        #endif
+            #endif
+        }
     }
 
     #if os(iOS) && !SKIP

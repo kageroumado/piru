@@ -419,7 +419,7 @@ final class QuickLogContentModel {
         let dueSlots = DueNowSlot.derive(items: dailyDoseItems, todayEntries: todayEntries, now: now)
         func due(in group: MedTimeGroup) -> [DueNowSlot] {
             dueSlots.filter { slot in
-                slot.slotMinutes.map { MedTimeGroup.group(forMinutes: $0) == group } ?? (group == .anytime)
+                slot.groupAnchorMinutes.map { MedTimeGroup.group(forMinutes: $0) == group } ?? (group == .anytime)
             }
         }
 

@@ -91,7 +91,7 @@ struct SyncStoreTests {
             frequency: .specificDays, frequencyDays: [2, 3, 4], frequencyIntervalDays: 3, startDate: day,
             isBackgroundMed: true, substanceUID: "mph", isomer: "d", releaseForm: "XR", saltForm: "HCl",
             productName: "Concerta", reminderTimesMinutes: [480, 780], remind: true, isQuiet: false, isAsNeeded: false,
-            maxPerDay: 2,
+            maxPerDay: 2, windowStartMinutes: 420, cutoffMinutes: 660, preCutoffReminderMinutes: 30,
         )
         let routine = DoseRoutine(name: "Morning", sortOrder: 1, timeMinutes: 480, remind: true)
         routine.followUpMinutes = [15, 30]
@@ -151,7 +151,11 @@ struct SyncStoreTests {
         let storeA = SyncStore(context: contextA), storeB = SyncStore(context: contextB)
         try send(&replicaA, storeA, to: &replicaB, storeB, now: now)
 
-        #expect(try DailyDoseItem.fetchAllForSync(in: contextB).first?.productName == "Concerta")
+        let syncedMed = try DailyDoseItem.fetchAllForSync(in: contextB).first
+        #expect(syncedMed?.productName == "Concerta")
+        #expect(syncedMed?.windowStartMinutes == 420)
+        #expect(syncedMed?.cutoffMinutes == 660)
+        #expect(syncedMed?.preCutoffReminderMinutes == 30)
         #expect(try DoseRoutine.fetchAllForSync(in: contextB).first?.followUpMinutes == [15, 30])
         #expect(try RoutineOccurrence.fetchAllForSync(in: contextB).first?.state == .skipped)
         #expect(try InventoryItem.fetchAllForSync(in: contextB).first?.baselineQuantity == 5000)

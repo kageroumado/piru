@@ -9,6 +9,47 @@ enum MedScheduleChoice: Hashable {
     case asNeeded
 }
 
+/// How a scheduled (non-PRN) med specifies its daily timing: zero or more fixed
+/// clock times, or a daily administration window with a cutoff ("Take by").
+enum MedTimingMode: String, CaseIterable, Hashable, Identifiable {
+    case fixedTimes
+    case timeWindow
+
+    var id: String {
+        rawValue
+    }
+
+    static let defaultWindowStartMinutes = 7 * 60
+    static let defaultCutoffMinutes = 11 * 60
+    static let defaultPreCutoffLeadMinutes = PreCutoffLeadChoice.thirty.rawValue
+}
+
+/// Offered lead times for a conditional pre-cutoff reminder.
+enum PreCutoffLeadChoice: Int, CaseIterable, Identifiable {
+    case fifteen = 15
+    case thirty = 30
+    case oneHour = 60
+    case twoHours = 120
+
+    var id: Int {
+        rawValue
+    }
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .fifteen: "15 min"
+        case .thirty: "30 min"
+        case .oneHour: "1 hour"
+        case .twoHours: "2 hours"
+        }
+    }
+
+    static func nearest(to minutes: Int?) -> PreCutoffLeadChoice {
+        guard let minutes else { return .thirty }
+        return allCases.min { abs($0.rawValue - minutes) < abs($1.rawValue - minutes) } ?? .thirty
+    }
+}
+
 /// The Specific Days chips: one toggle per weekday, `selection` holding
 /// `Calendar` weekday numbers (1 = Sunday … 7 = Saturday).
 struct WeekdayPicker: View {

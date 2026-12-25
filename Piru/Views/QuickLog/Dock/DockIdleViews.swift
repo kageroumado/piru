@@ -245,8 +245,20 @@ extension DockLabelContext {
             Calendar.journalMinutes(ofSlot: minutes, boundaryHour: boundaryHour)
         }
         var today: [(item: DailyDoseItem, minutes: Int)] = []
-        for item in items where AdherenceCalculator.isDue(item, on: todayKey, calendar: calendar) {
+        for item in items where !item.isAsNeeded && AdherenceCalculator.isDue(item, on: todayKey, calendar: calendar) {
             let status = DueNowSlot.openSlots(of: item, todayEntries: todayEntries, calendar: calendar, boundaryHour: boundaryHour)
+            if let cutoff = item.cutoffMinutes {
+                if !status.hasDose,
+                   case let .upcoming(opensAt) = MedSchedule.windowPhase(
+                       windowStartMinutes: item.windowStartMinutes,
+                       cutoffMinutes: cutoff,
+                       nowMinutes: nowMinutes,
+                       boundaryHour: boundaryHour,
+                   ) {
+                    today.append((item, opensAt))
+                }
+                continue
+            }
             if let slot = status.open.first(where: { journal($0) > nowMinutes }) {
                 today.append((item, slot))
             }
@@ -258,8 +270,13 @@ extension DockLabelContext {
 
         let tomorrow = calendar.journalDay(after: todayKey)
         let first = items
-            .filter { AdherenceCalculator.isDue($0, on: tomorrow) }
-            .compactMap { item in item.reminderTimesMinutes.min(by: { journal($0) < journal($1) }).map { (item: item, minutes: $0) } }
+            .filter { !$0.isAsNeeded && AdherenceCalculator.isDue($0, on: tomorrow) }
+            .compactMap { item -> (item: DailyDoseItem, minutes: Int)? in
+                if let cutoff = item.cutoffMinutes {
+                    return (item, item.windowStartMinutes ?? cutoff)
+                }
+                return item.reminderTimesMinutes.min(by: { journal($0) < journal($1) }).map { (item: item, minutes: $0) }
+            }
             .min { journal($0.minutes) < journal($1.minutes) }
         guard let first else { return nil }
         let at = calendar.date(ofSlot: first.minutes, inJournalDay: tomorrow, boundaryHour: boundaryHour)

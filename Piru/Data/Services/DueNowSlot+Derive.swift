@@ -30,6 +30,25 @@ extension DueNowSlot {
         var slots: [DueNowSlot] = []
         for item in items where !item.isAsNeeded && AdherenceCalculator.isDue(item, on: today, calendar: calendar) {
             let status = openSlots(of: item, todayEntries: todayEntries, calendar: calendar, boundaryHour: boundaryHour)
+            if let cutoff = item.cutoffMinutes {
+                guard !status.hasDose else { continue }
+                let phase = MedSchedule.windowPhase(
+                    windowStartMinutes: item.windowStartMinutes,
+                    cutoffMinutes: cutoff,
+                    nowMinutes: nowMinutes,
+                    boundaryHour: boundaryHour,
+                )
+                if case .open = phase {
+                    slots.append(DueNowSlot(
+                        id: "\(item.identityKey)|window|\(cutoff)",
+                        item: DailyMedSnapshot(item),
+                        slotMinutes: cutoff,
+                        windowStartMinutes: item.windowStartMinutes,
+                        cutoffMinutes: cutoff,
+                    ))
+                }
+                continue
+            }
             if status.times.isEmpty {
                 guard !status.hasDose else { continue }
                 slots.append(DueNowSlot(id: "\(item.identityKey)|any", item: DailyMedSnapshot(item), slotMinutes: nil))

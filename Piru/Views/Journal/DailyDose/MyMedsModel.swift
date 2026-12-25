@@ -31,6 +31,31 @@ final class MyMedsModel {
         )
         let today = Calendar.current.journalDay(for: now, boundaryHour: boundaryHour)
         for item in items where !item.isAsNeeded && AdherenceCalculator.isDue(item, on: today) {
+            if let cutoff = item.cutoffMinutes {
+                let key = RoutineOccurrenceService.slotKey(
+                    substance: item.substance,
+                    substanceUID: item.substanceUID,
+                    route: item.route,
+                    slotMinutes: nil,
+                )
+                let state: MyMedsCard.SlotState = switch occurrencesByKey[key]?.state {
+                case .logged: .taken
+                case .skipped: .skipped
+                default: .pending
+                }
+                slots.append(MyMedsCard.MedSlot(
+                    med: DailyMedSnapshot(item),
+                    itemID: item.persistentModelID,
+                    time: nil,
+                    index: 0,
+                    state: state,
+                    satisfyingEntryID: occurrencesByKey[key]?.satisfyingEntryID,
+                    slotKey: key,
+                    windowStartMinutes: item.windowStartMinutes,
+                    cutoffMinutes: cutoff,
+                ))
+                continue
+            }
             let times = item.reminderTimesMinutes.sorted()
             let expected = max(1, times.count)
             for index in 0 ..< expected {
@@ -58,7 +83,8 @@ final class MyMedsModel {
             }
         }
         func order(_ slot: MyMedsCard.MedSlot) -> Int {
-            slot.time.map { Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) } ?? .max
+            let anchor = slot.time ?? slot.windowStartMinutes ?? slot.cutoffMinutes
+            return anchor.map { Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) } ?? .max
         }
         return slots.sorted { order($0) < order($1) }
     }

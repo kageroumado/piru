@@ -24,6 +24,10 @@ struct DailyDoseItemTests {
         #expect(item.isQuiet == false)
         #expect(item.isAsNeeded == false)
         #expect(item.maxPerDay == nil)
+        #expect(item.windowStartMinutes == nil)
+        #expect(item.cutoffMinutes == nil)
+        #expect(item.preCutoffReminderMinutes == nil)
+        #expect(item.hasDailyWindow == false)
     }
 
     @Test
@@ -105,5 +109,25 @@ struct DailyDoseItemTests {
         )
         #expect(item.frequency == .specificDays)
         #expect(item.frequencyDays == [2, 4, 6])
+    }
+
+    @Test
+    func `Daily window fields activate window mode and reminder state`() {
+        let item = DailyDoseItem(
+            substance: "Lisdexamfetamine",
+            amount: 40,
+            windowStartMinutes: 7 * 60,
+            cutoffMinutes: 11 * 60,
+            preCutoffReminderMinutes: 30,
+        )
+        #expect(item.hasDailyWindow)
+        #expect(item.hasConfiguredReminder)
+        #expect(item.windowStartMinutes == 420)
+        #expect(item.cutoffMinutes == 660)
+        #expect(item.preCutoffReminderMinutes == 30)
+
+        item.preCutoffReminderMinutes = nil
+        #expect(item.hasDailyWindow)
+        #expect(!item.hasConfiguredReminder)
     }
 }

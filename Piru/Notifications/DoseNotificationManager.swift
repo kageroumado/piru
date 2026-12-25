@@ -491,7 +491,7 @@ enum DoseNotificationManager {
         }
 
         if remindersAllowed {
-            let scheduled = items.filter { !$0.isAsNeeded && $0.remind && !$0.reminderTimesMinutes.isEmpty }
+            let scheduled = items.filter(\.hasConfiguredReminder)
 
             /// Per-(med × time) scheduling, frequency-aware: a daily med gets
             /// a repeating calendar trigger, every other cadence one-shots on
@@ -519,6 +519,46 @@ enum DoseNotificationManager {
                         startDate: schedule.start, frequency: schedule.frequency,
                         frequencyDays: schedule.days, intervalDays: schedule.interval, on: day,
                     )
+                }
+                if item.hasDailyWindow, let cutoff = item.cutoffMinutes, let lead = item.preCutoffReminderMinutes {
+                    let fireTime = MedSchedule.preCutoffReminderMinutes(
+                        cutoffMinutes: cutoff,
+                        leadMinutes: lead,
+                        windowStartMinutes: item.windowStartMinutes,
+                    )
+                    let slotKey = RoutineOccurrenceService.slotKey(
+                        substance: item.substance, substanceUID: item.substanceUID,
+                        route: item.route, slotMinutes: nil,
+                    )
+                    let cutoffText = ClockTime.text(cutoff)
+                    let windowBody = if let site = nextSites[item.substance] {
+                        String(localized: "Take \(name): \(doseText) by \(cutoffText). Next: \(site.inlineLabel).")
+                    } else {
+                        String(localized: "Take \(name): \(doseText) by \(cutoffText).")
+                    }
+                    let notice = SlotNotice(
+                        anchor: "\(anchorSlug(for: item)).\(item.sortOrder).window.\(cutoff)",
+                        title: hidesNames ? unnamedTitle : name,
+                        body: hidesNames ? "" : windowBody,
+                        followUpBody: hidesNames
+                            ? String(localized: "Still need to log it?") : String(localized: "Still need to log \(name)?"),
+                        threadID: medThreadIdentifier(anchor: anchorSlug(for: item)),
+                        skipTarget: "slot|\(slotKey)",
+                        deepLink: groupDeepLink(slug: MedTimeGroup.group(forMinutes: item.windowStartMinutes ?? cutoff).slug)?.absoluteString,
+                        quiet: item.isQuiet,
+                    )
+                    let cutoffJournal = Calendar.journalMinutes(ofSlot: cutoff)
+                    let fireJournal = Calendar.journalMinutes(ofSlot: fireTime)
+                    let maxFollowUpOffset = max(0, cutoffJournal - fireJournal)
+                    let windowCadence = cadence.filter { $0 > 0 && $0 < maxFollowUpOffset }
+                    let deliveredByAlarm = alarmDeliveryActive && item.useAlarm && !item.isQuiet
+                    appendRequests(
+                        for: notice, timeMinutes: fireTime, cadence: windowCadence,
+                        everyDay: item.frequency == .daily, isDue: isDue,
+                        satisfied: satisfiedSlots.contains(slotKey),
+                        includePrimary: !deliveredByAlarm,
+                    )
+                    return
                 }
                 // An injected med names the rotation's next site, so the
                 // reminder answers "which side?" before the app is open.
@@ -572,7 +612,7 @@ enum DoseNotificationManager {
             // A daily quiet med that has not started yet takes its own
             // one-shot too, so the group never reminds it early.
             let quiet = scheduled.filter(\.isQuiet)
-            let dailyQuiet = quiet.filter { $0.frequency == .daily && AdherenceCalculator.isDue($0, on: today) }
+            let dailyQuiet = quiet.filter { $0.frequency == .daily && !$0.hasDailyWindow && AdherenceCalculator.isDue($0, on: today) }
             for item in quiet where !dailyQuiet.contains(where: { $0 === item }) {
                 schedulePerMed(item)
             }

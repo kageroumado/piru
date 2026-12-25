@@ -207,4 +207,71 @@ nonisolated enum MedSchedule {
                     < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
             }
     }
+
+    // MARK: - Daily time windows
+
+    /// Where `nowMinutes` sits relative to a med's daily administration window
+    /// on the journal-day clock.
+    enum DailyWindowPhase: Equatable, Sendable {
+        /// Before `windowStartMinutes`: the window has not opened yet.
+        case upcoming(opensAtMinutes: Int)
+        /// Between `windowStartMinutes` (or day start) and `cutoffMinutes` (inclusive): due.
+        case open(cutoffMinutes: Int)
+        /// Strictly past `cutoffMinutes`: window closed (still 1-tap loggable if taken late).
+        case missed(cutoffMinutes: Int)
+    }
+
+    /// Evaluates the daily window phase at `nowMinutes` (journal-day clock).
+    static func windowPhase(
+        windowStartMinutes: Int?,
+        cutoffMinutes: Int,
+        nowMinutes: Int,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> DailyWindowPhase {
+        let cutoffJournal = Calendar.journalMinutes(ofSlot: cutoffMinutes, boundaryHour: boundaryHour)
+        if let start = windowStartMinutes {
+            let startJournal = Calendar.journalMinutes(ofSlot: start, boundaryHour: boundaryHour)
+            if startJournal <= cutoffJournal, nowMinutes < startJournal {
+                return .upcoming(opensAtMinutes: start)
+            }
+        }
+        if nowMinutes <= cutoffJournal {
+            return .open(cutoffMinutes: cutoffMinutes)
+        }
+        return .missed(cutoffMinutes: cutoffMinutes)
+    }
+
+    /// Whether an optional window start precedes `cutoffMinutes` on the journal-day clock.
+    static func isValidWindow(
+        startMinutes: Int?,
+        cutoffMinutes: Int,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> Bool {
+        guard let startMinutes else { return true }
+        return Calendar.journalMinutes(ofSlot: startMinutes, boundaryHour: boundaryHour)
+            < Calendar.journalMinutes(ofSlot: cutoffMinutes, boundaryHour: boundaryHour)
+    }
+
+    /// Wall-clock minute (`0 ..< 1440`) for a conditional pre-cutoff reminder
+    /// `leadMinutes` before `cutoffMinutes`, clamped to stay on the same journal
+    /// day and never earlier than `windowStartMinutes` (when set).
+    static func preCutoffReminderMinutes(
+        cutoffMinutes: Int,
+        leadMinutes: Int,
+        windowStartMinutes: Int? = nil,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> Int {
+        let cutoffJournal = Calendar.journalMinutes(ofSlot: cutoffMinutes, boundaryHour: boundaryHour)
+        let dayStartJournal = boundaryHour * 60
+        let raw = cutoffJournal - max(0, leadMinutes)
+        let floorJournal: Int
+        if let start = windowStartMinutes {
+            let startJournal = Calendar.journalMinutes(ofSlot: start, boundaryHour: boundaryHour)
+            floorJournal = startJournal <= cutoffJournal ? max(dayStartJournal, startJournal) : dayStartJournal
+        } else {
+            floorJournal = dayStartJournal
+        }
+        let clamped = max(floorJournal, raw)
+        return ((clamped % 1_440) + 1_440) % 1_440
+    }
 }

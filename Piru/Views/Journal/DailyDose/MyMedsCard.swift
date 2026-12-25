@@ -112,10 +112,17 @@ struct MyMedsCard: View {
         /// The ``RoutineOccurrenceService/slotKey(substance:substanceUID:route:slotMinutes:)``
         /// identifying this slot's occurrence for Skip Today / Undo Skip.
         var slotKey = ""
+        /// Daily-window bounds when the med uses a cutoff window rather than fixed times.
+        var windowStartMinutes: Int?
+        var cutoffMinutes: Int?
 
         /// How long after its time a slot stays plainly due. Past this, a tap
         /// asks whether the dose was taken at the slot's time or just now.
         static let lateAfterMinutes = 60
+
+        var hasDailyWindow: Bool {
+            cutoffMinutes != nil
+        }
 
         var taken: Bool {
             state == .taken
@@ -134,17 +141,61 @@ struct MyMedsCard: View {
             isLate(at: Self.nowMinutes)
         }
 
+        /// Pending and strictly past the daily window's cutoff time.
+        var isWindowMissedNow: Bool {
+            isWindowMissed(at: Self.nowMinutes)
+        }
+
+        /// Current phase of a daily-window slot at `nowMinutes`, or `nil` for fixed/anytime slots.
+        func windowPhase(
+            at nowMinutes: Int,
+            boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+        ) -> MedSchedule.DailyWindowPhase? {
+            guard let cutoffMinutes else { return nil }
+            return MedSchedule.windowPhase(
+                windowStartMinutes: windowStartMinutes,
+                cutoffMinutes: cutoffMinutes,
+                nowMinutes: nowMinutes,
+                boundaryHour: boundaryHour,
+            )
+        }
+
         /// ``isDueNow`` at `nowMinutes` on the journal-day clock.
         func isDue(at nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> Bool {
             guard state == .pending else { return false }
+            if let phase = windowPhase(at: nowMinutes, boundaryHour: boundaryHour) {
+                if case .open = phase { return true }
+                return false
+            }
             guard let time else { return true }
             return Calendar.journalMinutes(ofSlot: time, boundaryHour: boundaryHour) <= nowMinutes
         }
 
-        /// ``isLate`` at `nowMinutes` on the journal-day clock. An anytime
-        /// slot is never late.
+        /// Whether this daily-window slot has passed its cutoff unlogged at `nowMinutes`.
+        func isWindowMissed(at nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> Bool {
+            guard state == .pending, let phase = windowPhase(at: nowMinutes, boundaryHour: boundaryHour) else { return false }
+            if case .missed = phase { return true }
+            return false
+        }
+
+        /// Trailing status/time text for a daily-window slot at `nowMinutes`.
+        func windowStatusText(at nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> String? {
+            guard let cutoffMinutes else { return nil }
+            if state == .pending, let phase = windowPhase(at: nowMinutes, boundaryHour: boundaryHour) {
+                switch phase {
+                case let .upcoming(opensAt):
+                    return String(localized: "Window opens at \(ClockTime.text(opensAt))")
+                case let .open(cutoff), let .missed(cutoff):
+                    return String(localized: "Take by \(ClockTime.text(cutoff))")
+                }
+            }
+            return String(localized: "Take by \(ClockTime.text(cutoffMinutes))")
+        }
+
+        /// ``isLate`` at `nowMinutes` on the journal-day clock. An anytime or
+        /// daily-window slot is never late (daily-window meds stay 1-tap loggable).
         func isLate(at nowMinutes: Int, boundaryHour: Int = Calendar.sessionDayBoundaryHour) -> Bool {
-            guard state == .pending, let time else { return false }
+            guard state == .pending, !hasDailyWindow, let time else { return false }
             return Calendar.journalMinutes(ofSlot: time, boundaryHour: boundaryHour) + Self.lateAfterMinutes < nowMinutes
         }
 
@@ -301,13 +352,18 @@ struct MyMedsCard: View {
     /// only), so toggling `supplementsExpanded` or logging one slot doesn't
     /// re-evaluate every other row's body.
     private func slotRow(_ slot: MedSlot, indented: Bool) -> some View {
-        SlotRowView(
+        let nowMinutes = MedSlot.nowMinutes
+        let timeText = slot.hasDailyWindow
+            ? slot.windowStatusText(at: nowMinutes)
+            : slot.time.map(ClockTime.text)
+        return SlotRowView(
             title: slot.med.displayName,
             subtitle: "\(slot.med.amount.doseFormatted) \(slot.med.unit.unitDisplay(for: slot.med.amount))",
-            timeText: slot.time.map(ClockTime.text),
+            timeText: timeText,
             slotState: slot.state,
-            due: slot.isDueNow,
-            asksWhenTaken: slot.isLate,
+            due: slot.isDue(at: nowMinutes),
+            windowMissed: slot.isWindowMissed(at: nowMinutes),
+            asksWhenTaken: slot.isLate(at: nowMinutes),
             indented: indented,
             onLogAtSlotTime: logAtSlotTime(slot),
             onToggle: {
@@ -387,6 +443,9 @@ struct MyMedsCard: View {
         // Meds pass no deferredBookkeeping: routine medications skip the
         // ramp-down notifications on purpose.
         DoseLogService.shared.logBatch(batch, colors: Array(substanceColors), in: modelContext)
+        if slots.contains(where: \.hasDailyWindow) {
+            DoseNotificationManager.syncMedReminders(in: modelContext)
+        }
         model.clearPending()
     }
 
@@ -436,8 +495,26 @@ struct MyMedsCard: View {
     /// The two-at-most facts under the rows, chosen by ``MyMedsInfo/select``.
     private func infoLines(slots: [MedSlot]) -> [MyMedsInfoLine] {
         // On the journal-day clock, like `MedSlot.nowMinutes`.
-        let summaries = slots.map { slot in
-            MyMedsInfo.SlotSummary(
+        let nowMinutes = MedSlot.nowMinutes
+        let summaries = slots.map { slot -> MyMedsInfo.SlotSummary in
+            if slot.hasDailyWindow {
+                if slot.state == .pending, let phase = slot.windowPhase(at: nowMinutes) {
+                    switch phase {
+                    case let .upcoming(opensAt):
+                        return MyMedsInfo.SlotSummary(
+                            name: slot.med.displayName,
+                            minutes: Calendar.journalMinutes(ofSlot: opensAt),
+                            pending: true,
+                        )
+                    case .open:
+                        return MyMedsInfo.SlotSummary(name: slot.med.displayName, minutes: nil, pending: true)
+                    case .missed:
+                        return MyMedsInfo.SlotSummary(name: slot.med.displayName, minutes: nil, pending: false)
+                    }
+                }
+                return MyMedsInfo.SlotSummary(name: slot.med.displayName, minutes: nil, pending: false)
+            }
+            return MyMedsInfo.SlotSummary(
                 name: slot.med.displayName,
                 minutes: slot.time.map { Calendar.journalMinutes(ofSlot: $0) },
                 pending: slot.state == .pending,
@@ -727,6 +804,8 @@ private struct SlotRowView: View {
     let timeText: String?
     let slotState: MyMedsCard.SlotState
     let due: Bool
+    /// Pending daily-window slot strictly past its cutoff time.
+    let windowMissed: Bool
     /// Whether a tap on the check asks when the dose was taken — the slot's
     /// time or just now — instead of logging straight away: a slot well past
     /// its time (``MyMedsCard/MedSlot/isLate``).
@@ -838,6 +917,9 @@ private struct SlotRowView: View {
             Text("Skipped")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
+        } else if windowMissed {
+            Text("Missed")
+                .capsuleChip(text: Theme.secondaryLabel, fill: Theme.secondaryLabel)
         } else if due, timeText != nil {
             Text("due")
                 .capsuleChip(text: Theme.accent, fill: Theme.accent)
@@ -859,9 +941,16 @@ private struct SlotRowView: View {
 
     private var accessibilityStateValue: Text {
         switch slotState {
-        case .taken: Text("Taken")
-        case .skipped: Text("Skipped")
-        case .pending: Text("Not taken yet")
+        case .taken:
+            Text("Taken")
+        case .skipped:
+            Text("Skipped")
+        case .pending:
+            if windowMissed {
+                Text("Missed")
+            } else {
+                Text("Not taken yet")
+            }
         }
     }
 }

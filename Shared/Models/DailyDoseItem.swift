@@ -170,6 +170,32 @@ final class DailyDoseItem {
     /// Optional PRN daily cap ("up to N× daily") surfaced to the cumulative
     /// dose warning engine. Only meaningful while ``isAsNeeded`` is `true`.
     var maxPerDay: Int?
+    /// Optional earliest time for a daily time-window schedule (minutes from
+    /// midnight). Only meaningful while ``cutoffMinutes`` is non-nil; `nil`
+    /// means the window opens at the start of the journal day.
+    var windowStartMinutes: Int?
+    /// Latest administration time for a daily time-window schedule (minutes
+    /// from midnight). When non-nil (and not as-needed), the med operates in
+    /// time-window mode rather than fixed reminder times.
+    var cutoffMinutes: Int?
+    /// Lead time in minutes before ``cutoffMinutes`` for a conditional
+    /// pre-cutoff reminder (e.g. 15, 30, 60, 120), sent only if still unlogged
+    /// and unskipped today.
+    var preCutoffReminderMinutes: Int?
+
+    /// Whether this med runs on a daily cutoff window rather than fixed times.
+    var hasDailyWindow: Bool {
+        !isAsNeeded && cutoffMinutes != nil
+    }
+
+    /// Whether this med has at least one active reminder trigger configured.
+    var hasConfiguredReminder: Bool {
+        guard !isAsNeeded, remind else { return false }
+        if hasDailyWindow {
+            return preCutoffReminderMinutes != nil
+        }
+        return !reminderTimesMinutes.isEmpty
+    }
 
     /// Daily reminder times as minutes from midnight (480 = 8:00), 0–N
     /// entries — one med with a morning dose and an afternoon booster is ONE
@@ -251,6 +277,9 @@ final class DailyDoseItem {
         isQuiet: Bool = false,
         isAsNeeded: Bool = false,
         maxPerDay: Int? = nil,
+        windowStartMinutes: Int? = nil,
+        cutoffMinutes: Int? = nil,
+        preCutoffReminderMinutes: Int? = nil,
     ) {
         self.substance = substance
         self.amount = amount
@@ -274,6 +303,9 @@ final class DailyDoseItem {
         self.isQuiet = isQuiet
         self.isAsNeeded = isAsNeeded
         self.maxPerDay = maxPerDay
+        self.windowStartMinutes = windowStartMinutes
+        self.cutoffMinutes = cutoffMinutes
+        self.preCutoffReminderMinutes = preCutoffReminderMinutes
     }
 
     /// This daily item's substance-identity key — joined against a dose's

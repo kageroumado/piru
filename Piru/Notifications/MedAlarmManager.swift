@@ -113,7 +113,7 @@ enum MedAlarmManager {
 
         let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
         let eligible = items.filter {
-            !$0.isAsNeeded && !$0.isQuiet && $0.remind && $0.useAlarm && !$0.reminderTimesMinutes.isEmpty
+            !$0.isQuiet && $0.useAlarm && $0.hasConfiguredReminder
         }
 
         var planned: [PlannedAlarm] = []
@@ -150,12 +150,29 @@ enum MedAlarmManager {
                 )
             }
 
-            for timeMinutes in item.reminderTimesMinutes.sorted() {
+            let triggerSlots: [(fireTime: Int, occurrenceSlot: Int?)] = if item.hasDailyWindow,
+                                                                           let cutoff = item.cutoffMinutes,
+                                                                           let lead = item.preCutoffReminderMinutes {
+                [(
+                    fireTime: MedSchedule.preCutoffReminderMinutes(
+                        cutoffMinutes: cutoff,
+                        leadMinutes: lead,
+                        windowStartMinutes: item.windowStartMinutes,
+                        boundaryHour: boundaryHour,
+                    ),
+                    occurrenceSlot: nil,
+                )]
+            } else {
+                item.reminderTimesMinutes.sorted().map { (fireTime: $0, occurrenceSlot: $0) }
+            }
+
+            for triggerSlot in triggerSlots {
+                let timeMinutes = triggerSlot.fireTime
                 let slotKey = RoutineOccurrenceService.slotKey(
                     substance: item.substance,
                     substanceUID: item.substanceUID,
                     route: item.route,
-                    slotMinutes: timeMinutes,
+                    slotMinutes: triggerSlot.occurrenceSlot,
                 )
                 let satisfied = satisfiedSlots.contains(slotKey)
                 let skipTarget = "slot|\(slotKey)"
@@ -325,17 +342,18 @@ enum MedAlarmActionHandler {
         guard let item = items.first(where: { $0.syncID == medSyncID }) else { return false }
 
         RoutineOccurrenceService.reconcile(in: context, now: now)
+        let occurrenceSlotMinutes: Int? = item.hasDailyWindow ? nil : slotMinutes
         let slotKey = RoutineOccurrenceService.slotKey(
             substance: item.substance,
             substanceUID: item.substanceUID,
             route: item.route,
-            slotMinutes: slotMinutes,
+            slotMinutes: occurrenceSlotMinutes,
         )
         guard !RoutineOccurrenceService.satisfiedSlotKeys(in: context, now: now).contains(slotKey) else {
             return false
         }
 
-        let entries = DoseEntry.medicationEntries(item, at: now, slotMinutes: slotMinutes)
+        let entries = DoseEntry.medicationEntries(item, at: now, slotMinutes: occurrenceSlotMinutes)
         guard !entries.isEmpty else { return false }
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
         let batch: [(entry: DoseEntry, substance: Substance?)] = entries.map { entry in
