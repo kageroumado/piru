@@ -40,6 +40,8 @@ final class JournalModel {
         let fingerprint: Int
         let row: JournalEntryRow
     }
+    /// Distinct substances present in the data, for the substance filter sheet.
+    private(set) var substances: [UsageSubstanceRef] = []
     /// Categories present in the data, for the filter menu.
     private(set) var categories: [SubstanceCategory] = []
     /// Distinct tags across all entries, most-used first, for the filter menu.
@@ -82,6 +84,7 @@ final class JournalModel {
         let rows: [PersistentIdentifier: CachedRow]
         let fingerprints: [PersistentIdentifier: Int]
         let colorSignature: Int?
+        let substances: [UsageSubstanceRef]
         let categories: [SubstanceCategory]
         let tags: [String]
         let routes: [RouteOfAdministration]
@@ -120,7 +123,7 @@ final class JournalModel {
         Self.handoverContext = context
         Self.handover = Resolved(
             derived: derived, rows: rows, fingerprints: fingerprints, colorSignature: lastColorSignature,
-            categories: categories, tags: tags, routes: routes, logRevision: builtLogRevision,
+            substances: substances, categories: categories, tags: tags, routes: routes, logRevision: builtLogRevision,
             inputs: .current,
         )
     }
@@ -140,6 +143,7 @@ final class JournalModel {
         rows = resolved.rows
         fingerprints = resolved.fingerprints
         lastColorSignature = resolved.colorSignature
+        substances = resolved.substances
         categories = resolved.categories
         tags = resolved.tags
         routes = resolved.routes
@@ -181,9 +185,11 @@ final class JournalModel {
         guard hidden != hiddenCategories else { return }
         hiddenCategories = hidden
         rebuildFacets(entries: entries)
-        // A category the menu no longer lists cannot be unselected, and would
-        // leave the list filtered to nothing.
+        // A category or substance the menu no longer lists cannot be unselected,
+        // and would leave the list filtered to nothing.
         filters.categories.formIntersection(categories)
+        let visibleSubstances = Set(substances.map(\.name))
+        filters.substances.formIntersection(visibleSubstances)
     }
 
     func toggleCollapsed(substance: String) {
@@ -581,24 +587,46 @@ final class JournalModel {
         JournalDeriveCache.save(cacheRows, key: cacheKey)
     }
 
-    /// Recompute the category facets + tag list from the (already resolved)
-    /// `derived` map and the entries. Cheap aggregation — no SQL/PK — so running
-    /// it on every derive is fine even though only a diff was resolved.
+    /// Recompute the substance, category, tag, and route facets from the
+    /// (already resolved) `derived` map and the entries. Cheap aggregation — no
+    /// SQL/PK — so running it on every derive is fine even though only a diff
+    /// was resolved.
     private func rebuildFacets(entries: [DoseEntry]) {
+        let categoryIndices = Dictionary(
+            SubstanceCategory.allCases.enumerated().map { ($1, $0) },
+            uniquingKeysWith: { first, _ in first },
+        )
+        let otherCategoryIndex = categoryIndices[.other] ?? 0
         var seen = Set<SubstanceCategory>()
         var cats: [SubstanceCategory] = []
+        var seenSubstances = Set<String>()
+        var substanceRefs: [UsageSubstanceRef] = []
         var tagCounts: [String: Int] = [:]
         var seenRoutes = Set<RouteOfAdministration>()
         for entry in entries {
-            let category = derived[entry.persistentModelID]?.category
+            let entryDerived = derived[entry.persistentModelID]
+            let category = entryDerived?.category
             if let category, JournalVisibility.hides(entry, category: category, hiding: hiddenCategories) { continue }
             if let category, seen.insert(category).inserted {
                 cats.append(category)
+            }
+            let title = entryDerived?.title ?? entry.substance
+            if seenSubstances.insert(title.lowercased()).inserted {
+                let categoryIndex = category.flatMap { categoryIndices[$0] } ?? otherCategoryIndex
+                substanceRefs.append(UsageSubstanceRef(
+                    name: title,
+                    displayName: title,
+                    categoryIndex: categoryIndex,
+                    colorKey: entry.substance,
+                ))
             }
             for tag in entry.tags {
                 tagCounts[tag, default: 0] += 1
             }
             seenRoutes.insert(entry.route)
+        }
+        substances = substanceRefs.sorted {
+            $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending
         }
         categories = cats.sorted { $0.rawValue < $1.rawValue }
         tags = tagCounts.sorted { $0.value > $1.value }.map(\.key)
@@ -617,6 +645,7 @@ final class JournalModel {
         stackRedoses: Bool,
         revision: Int,
         dayBoundaryHour: Int,
+        hiddenTimelineSubstances: Set<String> = [],
     ) {
         groupedSearchText = searchText
         rebuildGroups(
@@ -624,10 +653,12 @@ final class JournalModel {
             grouping: grouping,
             groupKey: groupKey,
             searchText: searchText,
+            filterSubstances: filters.substances,
             filterTags: filters.tags,
             filterCategories: filters.categories,
             filterRoutes: filters.routes,
             hiddenCategories: hiddenCategories,
+            hiddenTimelineSubstances: hiddenTimelineSubstances,
             stackRedoses: stackRedoses,
             revision: revision,
             dayBoundaryHour: dayBoundaryHour,
@@ -642,10 +673,12 @@ final class JournalModel {
         grouping: JournalGrouping,
         groupKey: JournalGroupKey = .substance,
         searchText: String,
+        filterSubstances: Set<String> = [],
         filterTags: Set<String>,
         filterCategories: Set<SubstanceCategory>,
         filterRoutes: Set<RouteOfAdministration>,
         hiddenCategories: Set<SubstanceCategory> = [],
+        hiddenTimelineSubstances: Set<String> = [],
         stackRedoses: Bool,
         revision: Int,
         dayBoundaryHour: Int = Calendar.sessionDayBoundaryHour,
@@ -656,10 +689,12 @@ final class JournalModel {
         sigHasher.combine(dayBoundaryHour)
         sigHasher.combine(groupKey)
         sigHasher.combine(searchText)
+        sigHasher.combine(filterSubstances)
         sigHasher.combine(filterTags)
         sigHasher.combine(filterCategories)
         sigHasher.combine(filterRoutes)
         sigHasher.combine(hiddenCategories)
+        sigHasher.combine(hiddenTimelineSubstances)
         // Fold the dose-log revision in so a change that affects *grouping*
         // but not per-entry resolution — a session split/merge, a moved
         // timestamp — still re-buckets. (The derive step may legitimately no-op
@@ -687,6 +722,7 @@ final class JournalModel {
         let result = filteredEntries(
             entries: entries,
             searchText: searchText,
+            filterSubstances: filterSubstances,
             filterTags: filterTags,
             filterCategories: filterCategories,
             filterRoutes: filterRoutes,
@@ -734,6 +770,7 @@ final class JournalModel {
                 var markers: [DoseMarker] = []
                 for entry in sessionEntries {
                     guard let d = derived[entry.persistentModelID] else { continue }
+                    if TimelineVisibility.hides(entry: entry, hidden: hiddenTimelineSubstances) { continue }
                     if let state = d.state { states.append(state) }
                     if let marker = d.marker { markers.append(marker) }
                 }
@@ -791,6 +828,7 @@ final class JournalModel {
     private func filteredEntries(
         entries: [DoseEntry],
         searchText: String,
+        filterSubstances: Set<String>,
         filterTags: Set<String>,
         filterCategories: Set<SubstanceCategory>,
         filterRoutes: Set<RouteOfAdministration>,
@@ -807,8 +845,17 @@ final class JournalModel {
             }
         }
 
-        // Within a facet the selected values OR together (any matching tag);
-        // across facets they AND (must match tag *and* category *and* route).
+        // Within a facet the selected values OR together (any matching substance
+        // or tag); across facets they AND (must match substance *and* category
+        // *and* tag *and* route).
+        if !filterSubstances.isEmpty {
+            let selected = Set(filterSubstances.map { $0.lowercased() })
+            result = result.filter { entry in
+                let title = derived[entry.persistentModelID]?.title ?? entry.substance
+                return selected.contains(title.lowercased())
+            }
+        }
+
         if !filterTags.isEmpty {
             result = result.filter { entry in
                 entry.tags.contains(where: filterTags.contains)

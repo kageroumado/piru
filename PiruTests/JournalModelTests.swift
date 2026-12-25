@@ -408,4 +408,139 @@ struct JournalModelTests {
         #expect(meds.isSuperset(of: [.peptide, .antidepressant, .nootropic, .analgesic, .anticonvulsant, .other]))
         #expect(meds.isDisjoint(with: [.supplement, .stimulant, .psychedelic, .opioid, .benzodiazepine, .cannabinoid]))
     }
+
+    // MARK: - Per-substance filter (F011)
+
+    @Test
+    func `Per-substance filter narrows entries, sessions, and grouped buckets and clears cleanly`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = try makeContext()
+        let base = Date.now.addingTimeInterval(-20 * 3_600)
+        // Session 1: Caffeine + Amphetamine. Session 2 (12 h later): Alcohol only.
+        context.insert(DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", timestamp: base))
+        context.insert(DoseEntry(substance: "Amphetamine", amount: 15, unit: "mg", timestamp: base.addingTimeInterval(600)))
+        context.insert(DoseEntry(substance: "Alcohol", amount: 14, unit: "g", timestamp: base.addingTimeInterval(12 * 3_600)))
+        try context.save()
+        SessionService.assignUnassignedDoses(in: context)
+        try context.save()
+        let entries = try context.fetch(
+            FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)]),
+        )
+
+        let filters = JournalFilters()
+        let model = JournalModel(filters: filters)
+        model.refreshColorMap([])
+        await model.rebuildDerived(entries: entries, colors: [])
+
+        #expect(Set(model.substances.map(\.name)) == ["Alcohol", "Amphetamine", "Caffeine"])
+        #expect(!filters.hasActiveFilters)
+
+        let sigBefore = filters.signature
+        filters.substances = ["Amphetamine"]
+        #expect(filters.hasActiveFilters)
+        #expect(filters.signature != sigBefore)
+
+        model.regroup(
+            entries: entries, grouping: .byDay, groupKey: .substance, searchText: "",
+            stackRedoses: true, revision: 1, dayBoundaryHour: 4,
+        )
+        // Only the session holding Amphetamine remains, containing only its Amphetamine dose.
+        let cards = model.sessionDays.flatMap(\.sessions)
+        #expect(cards.count == 1)
+        #expect(cards.first?.entries.map(\.substance) == ["Amphetamine"])
+        #expect(model.filtered.map(\.substance) == ["Amphetamine"])
+
+        // OR within substances: picking both Amphetamine and Alcohol brings back both sessions.
+        filters.substances = ["Amphetamine", "Alcohol"]
+        model.regroup(
+            entries: entries, grouping: .byDay, groupKey: .substance, searchText: "",
+            stackRedoses: true, revision: 1, dayBoundaryHour: 4,
+        )
+        #expect(model.sessionDays.flatMap(\.sessions).count == 2)
+        #expect(Set(model.filtered.map(\.substance)) == ["Amphetamine", "Alcohol"])
+
+        // AND across facets: combining with category .depressant leaves only Alcohol.
+        filters.categories = [.depressant]
+        model.regroup(
+            entries: entries, grouping: .grouped, groupKey: .substance, searchText: "",
+            stackRedoses: true, revision: 1, dayBoundaryHour: 4,
+        )
+        #expect(model.substanceGroups.map(\.name) == ["Alcohol"])
+
+        // Clearing filters restores all 3 entries.
+        filters.clear()
+        #expect(!filters.hasActiveFilters)
+        #expect(filters.substances.isEmpty)
+        model.regroup(
+            entries: entries, grouping: .timeline, groupKey: .substance, searchText: "",
+            stackRedoses: true, revision: 1, dayBoundaryHour: 4,
+        )
+        #expect(model.filtered.count == 3)
+    }
+
+    @Test
+    func `Per-substance filter merges aliases to canonical title and keeps distinct isomer forms separate`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = try makeContext()
+        let now = Date.now
+        context.insert(DoseEntry(substance: "Alcohol", amount: 14, unit: "g", timestamp: now.addingTimeInterval(-3_600)))
+        context.insert(DoseEntry(substance: "Ethanol", amount: 14, unit: "g", timestamp: now.addingTimeInterval(-3_000)))
+        context.insert(DoseEntry(substance: "Amphetamine", amount: 15, unit: "mg", timestamp: now.addingTimeInterval(-1_800)))
+        context.insert(DoseEntry(substance: "Amphetamine", amount: 10, unit: "mg", isomer: "D", timestamp: now.addingTimeInterval(-600)))
+        try context.save()
+        let entries = try context.fetch(
+            FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)]),
+        )
+        let dex = try #require(entries.first { $0.isomer == "D" })
+        let dexTitle = DoseTitle.resolve(for: dex)
+
+        let model = JournalModel()
+        model.refreshColorMap([])
+        await model.rebuildDerived(entries: entries, colors: [])
+
+        // Alcohol + Ethanol collapse to one row; Amphetamine + Dexamfetamine stay distinct.
+        let names = model.substances.map(\.name)
+        #expect(names.filter { $0 == "Alcohol" }.count == 1)
+        #expect(names.contains("Amphetamine"))
+        #expect(names.contains(dexTitle))
+
+        model.filters.substances = ["Alcohol"]
+        model.regroup(
+            entries: entries, grouping: .timeline, groupKey: .substance, searchText: "",
+            stackRedoses: true, revision: 1, dayBoundaryHour: 4,
+        )
+        #expect(model.filtered.count == 2)
+
+        model.filters.substances = ["Amphetamine"]
+        model.regroup(
+            entries: entries, grouping: .timeline, groupKey: .substance, searchText: "",
+            stackRedoses: true, revision: 1, dayBoundaryHour: 4,
+        )
+        #expect(model.filtered.count == 1)
+        #expect(model.filtered.first?.isomer == nil)
+
+        // Handover preserves substances for the pushed Timeline screen.
+        model.markDerived(logRevision: 9)
+        model.handOver(in: context)
+        let pushed = JournalModel()
+        #expect(pushed.takeOver(in: context, revision: 9, colors: []))
+        #expect(pushed.substances == model.substances)
+        JournalModel.dropHandover()
+    }
+
+    @Test
+    func `Hiding a class drops its substances from the active substance filter`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = try makeContext()
+        let entries = try makeEntries(context)
+        let model = JournalModel()
+        model.refreshColorMap([])
+        await model.rebuildDerived(entries: entries, colors: [])
+
+        model.filters.substances = [substanceName]
+        model.setHiddenCategories(JournalVisibility.hiddenCategories(supplements: false, meds: true), entries: entries)
+        #expect(model.substances.isEmpty)
+        #expect(model.filters.substances.isEmpty)
+        #expect(!model.filters.hasActiveFilters)
+    }
 }

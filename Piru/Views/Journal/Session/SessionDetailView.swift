@@ -28,6 +28,7 @@ struct SessionDetailView: View {
     }
 
     @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
+    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
 
     @State private var showRename = false
     @State private var titleDraft = ""
@@ -175,7 +176,14 @@ struct SessionDetailView: View {
     var body: some View {
         @Bindable var editing = editing
         let day = resolvedDay
-        let ongoing = hasOngoingDose(day.states)
+        let hiddenCurves = TimelineVisibility.decode(hiddenTimelineRaw)
+        let visibleStates = hiddenCurves.isEmpty
+            ? day.states
+            : day.states.filter { !TimelineVisibility.hides(state: $0, hidden: hiddenCurves) }
+        let visibleMarkers = hiddenCurves.isEmpty
+            ? day.markers
+            : day.markers.filter { !TimelineVisibility.hides(substanceName: $0.substanceName, hidden: hiddenCurves) }
+        let ongoing = hasOngoingDose(visibleStates)
         let mechanisticSignature = SessionResolveModel.mechanisticSignature(doses: day.mechanisticDoses)
         return List {
             Group {
@@ -202,9 +210,9 @@ struct SessionDetailView: View {
                     // everyone adds the other people's curves, and a session whose
                     // only curves are theirs draws for them.
                     let people = graphShowsEveryone ? model.sharedTimeline : []
-                    let ownHasCurves = !day.states.isEmpty || !day.markers.isEmpty
+                    let ownHasCurves = !visibleStates.isEmpty || !visibleMarkers.isEmpty
                     let mix = SharedTimelineMix.mix(
-                        ownStates: day.states, ownMarkers: day.markers, people: people, hidden: hiddenLanes,
+                        ownStates: visibleStates, ownMarkers: visibleMarkers, people: people, hidden: hiddenLanes,
                     )
                     if !mix.states.isEmpty {
                         SessionTimelineSection(
@@ -222,7 +230,7 @@ struct SessionDetailView: View {
                             },
                             people: people,
                             ownHasCurves: ownHasCurves,
-                            ownDrawsCurve: !day.states.isEmpty,
+                            ownDrawsCurve: !visibleStates.isEmpty,
                             drawsOthers: mix.drawsOthers,
                             hiddenLanes: $hiddenLanes,
                         )
@@ -253,7 +261,7 @@ struct SessionDetailView: View {
                     // A linked profile's session is the sharer's: Health, check-ins and their
                     // schedule are the owner's own journal's.
                     let linked = directory.showsLinkedProfile
-                    if !linked, shouldOfferVitals(day.states) {
+                    if !linked, shouldOfferVitals(visibleStates) {
                         VitalsOfferBanner()
                     }
 

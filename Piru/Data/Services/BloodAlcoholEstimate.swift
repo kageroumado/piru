@@ -82,3 +82,84 @@ private enum BloodAlcoholRegions {
         "SE", "NO", "FI", "DK", "IS", "EE", "LV", "LT", "UA", "BY", "KZ", "BG", "TR",
     ]
 }
+
+// MARK: - Clearance band
+
+/// Modeled 80% inter-individual clearance window (10th–90th percentile
+/// elimination rate) for an ethanol dose across its consumption span. Shown as
+/// a band rather than a single clock time because ethanol elimination varies
+/// substantially between people (`omegaCL = 0.22`).
+nonisolated struct AlcoholClearanceBand: Equatable, Sendable {
+    /// Start of the consumption span this band was anchored to.
+    let start: Date
+    /// Earlier end of the band (90th-percentile elimination rate).
+    let earliest: Date
+    /// Later end of the band (10th-percentile elimination rate).
+    let latest: Date
+
+    /// Log-normal SD of inter-individual ethanol elimination rate (`Vmax`),
+    /// matching Alcohol's `omega_cl` in `model_overrides`.
+    static let clearanceLogSD: Double = 0.22
+    /// 90th-percentile standard normal quantile (`Φ⁻¹(0.90)`), spanning an 80% band.
+    static let quantile80: Double = 1.2815515655
+
+    /// Computes the clearance band for `grams` of ethanol consumed across
+    /// `[start, end]` (bolus when `end == nil`) under `kinetics`. Returns `nil`
+    /// when the amount or kinetics are non-positive or when intake stays below
+    /// elimination saturation.
+    static func make(
+        grams: Double,
+        start: Date,
+        end: Date? = nil,
+        kinetics: PKModel.ZeroOrderKinetics,
+    ) -> Self? {
+        guard grams.isFinite, grams > 0,
+              kinetics.vmaxMgPerMin > 0, kinetics.ka > 0, kinetics.bioavailability > 0
+        else { return nil }
+        let dose = PKModel.ZeroOrderCourse.Dose(timestamp: start, amountMg: grams * 1_000, endTime: end)
+        let fastFactor = exp(quantile80 * clearanceLogSD)
+        let slowFactor = exp(-quantile80 * clearanceLogSD)
+        let fast = PKModel.ZeroOrderKinetics(
+            bioavailability: kinetics.bioavailability,
+            vmaxMgPerMin: kinetics.vmaxMgPerMin * fastFactor,
+            ka: kinetics.ka,
+        )
+        let slow = PKModel.ZeroOrderKinetics(
+            bioavailability: kinetics.bioavailability,
+            vmaxMgPerMin: kinetics.vmaxMgPerMin * slowFactor,
+            ka: kinetics.ka,
+        )
+        guard let earliest = PKModel.ZeroOrderCourse(doses: [dose], kinetics: fast).circulationEnd,
+              let latest = PKModel.ZeroOrderCourse(doses: [dose], kinetics: slow).circulationEnd,
+              latest > earliest
+        else { return nil }
+        return Self(start: start, earliest: earliest, latest: latest)
+    }
+
+    /// Resolves `substanceName`'s zero-order kinetics at `weightKg` and computes
+    /// its clearance band, or `nil` for substances without zero-order clearance.
+    @MainActor
+    static func make(
+        substanceName: String,
+        grams: Double,
+        start: Date,
+        end: Date? = nil,
+        weightKg: Double,
+    ) -> Self? {
+        guard let kinetics = SubstanceStore.shared.zeroOrderKinetics(
+            forSubstanceName: substanceName,
+            weightKg: weightKg,
+        ) else { return nil }
+        return make(grams: grams, start: start, end: end, kinetics: kinetics)
+    }
+
+    /// Formats the clearance range as compact local clock times ("1:15 AM–3:05 AM"),
+    /// adding abbreviated weekdays when the upper bound extends 24 hours or more
+    /// past `start`.
+    func formattedRange(locale: Locale = AppLanguageRuntime.locale) -> String {
+        let style: Date.FormatStyle = latest.timeIntervalSince(start) >= 24 * 3_600
+            ? Date.FormatStyle.dateTime.weekday(.abbreviated).hour().minute().locale(locale)
+            : Date.FormatStyle.dateTime.hour().minute().locale(locale)
+        return "\(earliest.formatted(style))–\(latest.formatted(style))"
+    }
+}

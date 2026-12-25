@@ -23,27 +23,41 @@ final class UnifiedTimelineModel {
         builtKey != nil
     }
 
+    /// The strip's display preferences shared by ``rebuild`` and
+    /// ``restoreCached``.
+    struct Options: Equatable {
+        let zoom: Double
+        let compressGaps: Bool
+        let pkCurves: Bool
+        let curveScale: TimelineCurveScale
+        let showsAxis: Bool
+        let bubbleStyle: TimelineBubbleStyle
+        let showsVitals: Bool
+
+        @MainActor
+        var key: String {
+            "\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(TimelineDoseBubble.heightScale)"
+        }
+    }
+
     /// `cacheable` is true only for the unfiltered journal strip: the launch
     /// cache (``TimelineStripCache``) is keyed by the whole log, so a filtered
     /// or searched strip must neither read nor write it. Neither does one with
-    /// classes hidden (`hiding`, ``JournalVisibility``).
+    /// classes hidden (`hiding`, ``JournalVisibility``) or hidden curve
+    /// substances (`hidingCurves`, ``TimelineVisibility``).
     func rebuild(
         entries: [DoseEntry],
         colors: [SubstanceColor],
         colorMap: [String: Color],
         revision: Int,
-        zoom: Double,
-        compressGaps: Bool,
-        pkCurves: Bool,
-        curveScale: TimelineCurveScale,
-        showsAxis: Bool,
-        bubbleStyle: TimelineBubbleStyle,
-        showsVitals: Bool,
+        options: Options,
         hiding hiddenCategories: Set<SubstanceCategory> = [],
+        hidingCurves hiddenCurveSubstances: Set<String> = [],
         cacheable: Bool = true,
     ) async {
-        let preferences = "\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(TimelineDoseBubble.heightScale)"
-        let key = "\(revision)|\(preferences)|\(entries.count)"
+        let preferences = options.key
+        let hiddenCurvesKey = hiddenCurveSubstances.sorted().joined(separator: ",")
+        let key = "\(revision)|\(preferences)|\(entries.count)|\(hiddenCurvesKey)"
         if key == builtKey, !days.isEmpty { return }
         // The build reads `entries` across suspension points. A commit meanwhile
         // (a wipe, a restore) can delete them underneath it, and a deleted
@@ -67,7 +81,7 @@ final class UnifiedTimelineModel {
         let sessions = Self.sessionsByID(of: entries)
 
         // A linked profile's timeline is the sharer's: the device owner's heart rate stays off it.
-        let readsHealth = showsAxis && ProfileScope.linkedProfile == nil && HealthKitVitals.shared.isOn(overlay: showsVitals)
+        let readsHealth = options.showsAxis && ProfileScope.linkedProfile == nil && HealthKitVitals.shared.isOn(overlay: options.showsVitals)
         let heartRate = readsHealth ? await Self.recentHeartRate(entries: entries) : []
         guard !logMoved() else { return }
         // The per-dose work (catalog, bubbles, days, sessions), in yielding
@@ -81,17 +95,18 @@ final class UnifiedTimelineModel {
             entries: entries,
             colors: colors,
             colorMap: colorMap,
-            zoom: zoom,
-            compressGaps: compressGaps,
+            zoom: options.zoom,
+            compressGaps: options.compressGaps,
             style: TimelineDayLayout.Style(
-                showsAxis: showsAxis,
-                bubbleStyle: bubbleStyle,
-                pkMode: pkCurves,
+                showsAxis: options.showsAxis,
+                bubbleStyle: options.bubbleStyle,
+                pkMode: options.pkCurves,
             ),
-            curveScale: curveScale,
+            curveScale: options.curveScale,
             heartRate: heartRate,
             sessions: sessions,
             resolved: resolved,
+            hiddenCurveSubstances: hiddenCurveSubstances,
         ) else {
             days = []
             builtKey = key
@@ -121,7 +136,7 @@ final class UnifiedTimelineModel {
         days = built
         builtKey = key
         builtPreferences = preferences
-        if cacheable, hiddenCategories.isEmpty {
+        if cacheable, hiddenCategories.isEmpty, hiddenCurveSubstances.isEmpty {
             TimelineStripCache.save(built, key: cacheKey, now: now)
         }
     }
@@ -131,20 +146,14 @@ final class UnifiedTimelineModel {
     /// comes from a `COUNT` and a one-row fetch on ``DatabaseActor``, so a hit
     /// never materializes the dose log on the main actor; the file decodes
     /// off the main actor. `false` on a miss, leaving the build to
-    /// ``rebuild(entries:colors:colorMap:revision:zoom:compressGaps:pkCurves:curveScale:showsAxis:bubbleStyle:showsVitals:hiding:cacheable:)``.
+    /// ``rebuild(entries:colors:colorMap:revision:options:hiding:hidingCurves:cacheable:)``.
     func restoreCached(
         container: ModelContainer,
         revision: Int,
-        zoom: Double,
-        compressGaps: Bool,
-        pkCurves: Bool,
-        curveScale: TimelineCurveScale,
-        showsAxis: Bool,
-        bubbleStyle: TimelineBubbleStyle,
-        showsVitals: Bool,
+        options: Options,
     ) async -> Bool {
         guard days.isEmpty else { return false }
-        let preferences = "\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(TimelineDoseBubble.heightScale)"
+        let preferences = options.key
         let now = DebugClock.now
         let identity = await DoseLogIdentity.fetch(container: container)
         guard identity.entryCount > 0, !Task.isCancelled else { return false }
@@ -157,7 +166,7 @@ final class UnifiedTimelineModel {
         )
         guard let cached = await TimelineStripCache.load(matching: cacheKey, now: now), !Task.isCancelled else { return false }
         days = cached
-        builtKey = "\(revision)|\(preferences)|\(identity.entryCount)"
+        builtKey = "\(revision)|\(preferences)|\(identity.entryCount)|"
         builtPreferences = preferences
         return true
     }

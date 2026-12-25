@@ -21,6 +21,9 @@ struct ByVolumeDoseInputView: View {
     let grams: Double?
     /// Dose-level tint for the grams readout (matches the badge the manual field shows).
     let readoutColor: Color?
+    /// Modeled 80% clearance window for alcohol; `nil` for non-alcohol drinks
+    /// or sub-threshold amounts.
+    var clearanceBand: AlcoholClearanceBand?
     /// Whether to show the tappable drink presets. Off in the quick-log tray,
     /// where the presets live on the card and this panel is the custom path.
     var showsPresets: Bool = true
@@ -149,6 +152,15 @@ struct ByVolumeDoseInputView: View {
                         .contentTransition(.numericText())
                     ethanolGloss(grams: grams)
                         .captionSecondary()
+                    if let clearanceBand {
+                        HStack(spacing: Spacing.xs) {
+                            Image(systemName: "clock")
+                                .accessibilityHidden(true)
+                            Text("Modeled clearance ~\(clearanceBand.formattedRange())")
+                        }
+                        .captionSecondary()
+                        .accessibilityElement(children: .combine)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
