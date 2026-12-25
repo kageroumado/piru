@@ -1374,6 +1374,7 @@
           "intrinsic_activity_pct": 101,
           "action": "releasingAgent",
           "species": "rat",
+          "tissue_or_cell": "rat brain synaptosomes",
           "reference": "pmid:32875347"
         },
         {
@@ -1382,6 +1383,7 @@
           "intrinsic_activity_pct": 98,
           "action": "releasingAgent",
           "species": "rat",
+          "tissue_or_cell": "rat brain synaptosomes",
           "reference": "pmid:32875347"
         },
         {
@@ -1390,6 +1392,7 @@
           "intrinsic_activity_pct": null,
           "action": "releasingAgent",
           "species": "rat",
+          "tissue_or_cell": "rat brain synaptosomes",
           "reference": "pmid:32875347"
         },
         {

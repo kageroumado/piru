@@ -904,6 +904,8 @@
         "target": "DAT",
         "action": "releasingAgent",
         "ec50_nm": 41,
+        "species": "rat",
+        "tissue_or_cell": "rat brain synaptosomes",
         "confidence": "HIGH",
         "reference": "PMID 32875347"
       },
@@ -911,6 +913,8 @@
         "target": "NET",
         "action": "releasingAgent",
         "ec50_nm": 24,
+        "species": "rat",
+        "tissue_or_cell": "rat brain synaptosomes",
         "confidence": "HIGH",
         "reference": "PMID 32875347"
       },
@@ -918,6 +922,8 @@
         "target": "SERT",
         "action": "releasingAgent",
         "ec50_nm": 64,
+        "species": "rat",
+        "tissue_or_cell": "rat brain synaptosomes",
         "confidence": "HIGH",
         "reference": "PMID 32875347"
       }
@@ -930,6 +936,8 @@
         "target": "DAT",
         "action": "releasingAgent",
         "ec50_nm": 20,
+        "species": "rat",
+        "tissue_or_cell": "rat brain synaptosomes",
         "confidence": "HIGH",
         "reference": "PMID 32875347"
       },
@@ -937,6 +945,8 @@
         "target": "NET",
         "action": "releasingAgent",
         "ec50_nm": 14,
+        "species": "rat",
+        "tissue_or_cell": "rat brain synaptosomes",
         "confidence": "HIGH",
         "reference": "PMID 32875347"
       },
@@ -944,6 +954,8 @@
         "target": "SERT",
         "action": "releasingAgent",
         "ec50_nm": 33,
+        "species": "rat",
+        "tissue_or_cell": "rat brain synaptosomes",
         "confidence": "HIGH",
         "reference": "PMID 32875347"
       }

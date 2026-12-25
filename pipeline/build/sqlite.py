@@ -10896,13 +10896,30 @@ class Build:
             if not dosewiki_measure_fits_action(target, action, column):
                 self.stats["dosewiki_binding_measure_mismatch"] += 1
                 continue
+            target_display = spellings.get(
+                fold_receptor_target(target), display_receptor_target(target)
+            )
+            citation_id = self.cite(reference)
+            existing_query = {
+                "ki_nm": "SELECT 1 FROM bindings WHERE substance_id=? AND target_base=? AND citation_id=? AND ki_nm IS NOT NULL LIMIT 1",
+                "ec50_nm": "SELECT 1 FROM bindings WHERE substance_id=? AND target_base=? AND citation_id=? AND ec50_nm IS NOT NULL LIMIT 1",
+                "ic50_nm": "SELECT 1 FROM bindings WHERE substance_id=? AND target_base=? AND citation_id=? AND ic50_nm IS NOT NULL LIMIT 1",
+            }.get(column)
+            if (
+                citation_id is not None
+                and existing_query is not None
+                and self.cur.execute(
+                    existing_query,
+                    (sid, normalize_target(target_display).base, citation_id),
+                ).fetchone()
+            ):
+                self.stats["dosewiki_bindings_skipped"] += 1
+                continue
             self.add_binding(
                 sid,
                 slug,
                 {
-                    "target": spellings.get(
-                        fold_receptor_target(target), display_receptor_target(target)
-                    ),
+                    "target": target_display,
                     "action": action,
                     column: value,
                     "reference": reference,

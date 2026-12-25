@@ -385,6 +385,84 @@ struct ClassSignatureTests {
     }
 
     @Test
+    func `Same citation duplicate lacking species or assay metadata collapses into one triple`() {
+        let legs = [
+            // Primary rat-synaptosome panel (Brandt 2020 shape: 5-APB + MDA)
+            Self.leg("1", "5-APB", .sert, ec50: 19, citation: 1_934, species: "rat", assaySystem: "synaptosome", action: "releasingAgent"),
+            Self.leg("2", "5-APB", .dat, ec50: 31, citation: 1_934, species: "rat", assaySystem: "synaptosome", action: "releasingAgent"),
+            Self.leg("3", "5-APB", .net, ec50: 21, citation: 1_934, species: "rat", assaySystem: "synaptosome", action: "releasingAgent"),
+            Self.leg("4", "MDA", .sert, ec50: 162, citation: 1_934, species: "rat", assaySystem: "synaptosome", action: "releasingAgent"),
+            Self.leg("5", "MDA", .dat, ec50: 106, citation: 1_934, species: "rat", assaySystem: "synaptosome", action: "releasingAgent"),
+            Self.leg("6", "MDA", .net, ec50: 47, citation: 1_934, species: "rat", assaySystem: "synaptosome", action: "releasingAgent"),
+            // Unannotated wiki copy of the same citation + peer rows missing species/assay
+            Self.leg("7", "5-APB", .sert, ec50: 19, citation: 1_934, species: nil, assaySystem: nil, action: "releasingAgent"),
+            Self.leg("8", "5-APB", .dat, ec50: 31, citation: 1_934, species: nil, assaySystem: nil, action: "releasingAgent"),
+            Self.leg("9", "5-APB", .net, ec50: 21, citation: 1_934, species: nil, assaySystem: nil, action: "releasingAgent"),
+            Self.leg("10", "5-MAPB", .sert, ec50: 64, citation: 1_934, species: nil, assaySystem: nil, action: "releasingAgent"),
+            Self.leg("11", "5-MAPB", .dat, ec50: 41, citation: 1_934, species: nil, assaySystem: nil, action: "releasingAgent"),
+            Self.leg("12", "5-MAPB", .net, ec50: 24, citation: 1_934, species: nil, assaySystem: nil, action: "releasingAgent"),
+            // Separate uptake IC50 study
+            Self.leg("13", "5-APB", .sert, ic50: 290, citation: 54, species: "human", assaySystem: "recombinant", action: "reuptakeInhibitor"),
+            Self.leg("14", "5-APB", .dat, ic50: 6_100, citation: 54, species: "human", assaySystem: "recombinant", action: "reuptakeInhibitor"),
+            Self.leg("15", "5-APB", .net, ic50: 160, citation: 54, species: "human", assaySystem: "recombinant", action: "reuptakeInhibitor"),
+        ]
+        guard case let .ternary(model)? = ClassSignature.resolve(
+            substanceName: "5-APB", category: .empathogen, legs: legs,
+        ) else {
+            Issue.record("expected a ternary for 5-APB")
+            return
+        }
+        #expect(model.triples.count == 2)
+        #expect(Set(model.triples.map(\.provenance.basis)) == [.ec50, .ic50])
+        let release = model.triples.first { $0.provenance.basis == .ec50 }
+        #expect(release?.provenance.species == "rat")
+        #expect(Set(release?.peers.map(\.name) ?? []) == ["MDA", "5-MAPB"])
+    }
+
+    @Test
+    func `Distinct studies sharing one basis stay separate and get disambiguated segment titles`() {
+        let legs = [
+            SignatureLeg(id: "1", substanceName: "Testamine", target: .sert, action: "releasingAgent", ec50Nm: 20, citationID: 100, species: "rat", assaySystem: "synaptosome", year: 2012),
+            SignatureLeg(id: "2", substanceName: "Testamine", target: .dat, action: "releasingAgent", ec50Nm: 30, citationID: 100, species: "rat", assaySystem: "synaptosome", year: 2012),
+            SignatureLeg(id: "3", substanceName: "Testamine", target: .net, action: "releasingAgent", ec50Nm: 25, citationID: 100, species: "rat", assaySystem: "synaptosome", year: 2012),
+            SignatureLeg(id: "4", substanceName: "Testamine", target: .sert, action: "releasingAgent", ec50Nm: 50, citationID: 101, species: "human", assaySystem: "recombinant", year: 2018),
+            SignatureLeg(id: "5", substanceName: "Testamine", target: .dat, action: "releasingAgent", ec50Nm: 80, citationID: 101, species: "human", assaySystem: "recombinant", year: 2018),
+            SignatureLeg(id: "6", substanceName: "Testamine", target: .net, action: "releasingAgent", ec50Nm: 60, citationID: 101, species: "human", assaySystem: "recombinant", year: 2018),
+        ]
+        guard case let .ternary(model)? = ClassSignature.resolve(
+            substanceName: "Testamine", category: .stimulant, legs: legs,
+        ) else {
+            Issue.record("expected two distinct release triples")
+            return
+        }
+        #expect(model.triples.count == 2)
+        let titles = TransporterTernaryView.segmentTitles(for: model.triples)
+        #expect(Set(titles).count == 2)
+        #expect(titles.contains { $0.contains("rat") })
+        #expect(titles.contains { $0.contains("human") })
+
+        // Same species, different publication years disambiguate by year.
+        let sameSpecies = [
+            SignatureLeg(id: "a", substanceName: "Testamine", target: .sert, action: "reuptakeInhibitor", ic50Nm: 100, citationID: 200, species: "human", assaySystem: "recombinant", year: 2013),
+            SignatureLeg(id: "b", substanceName: "Testamine", target: .dat, action: "reuptakeInhibitor", ic50Nm: 200, citationID: 200, species: "human", assaySystem: "recombinant", year: 2013),
+            SignatureLeg(id: "c", substanceName: "Testamine", target: .net, action: "reuptakeInhibitor", ic50Nm: 150, citationID: 200, species: "human", assaySystem: "recombinant", year: 2013),
+            SignatureLeg(id: "d", substanceName: "Testamine", target: .sert, action: "reuptakeInhibitor", ic50Nm: 120, citationID: 201, species: "human", assaySystem: "recombinant", year: 2015),
+            SignatureLeg(id: "e", substanceName: "Testamine", target: .dat, action: "reuptakeInhibitor", ic50Nm: 220, citationID: 201, species: "human", assaySystem: "recombinant", year: 2015),
+            SignatureLeg(id: "f", substanceName: "Testamine", target: .net, action: "reuptakeInhibitor", ic50Nm: 170, citationID: 201, species: "human", assaySystem: "recombinant", year: 2015),
+        ]
+        guard case let .ternary(byYear)? = ClassSignature.resolve(
+            substanceName: "Testamine", category: .stimulant, legs: sameSpecies,
+        ) else {
+            Issue.record("expected two distinct year triples")
+            return
+        }
+        let yearTitles = TransporterTernaryView.segmentTitles(for: byYear.triples)
+        #expect(Set(yearTitles).count == 2)
+        #expect(yearTitles.contains { $0.contains("2013") })
+        #expect(yearTitles.contains { $0.contains("2015") })
+    }
+
+    @Test
     func `A compound whose transporter rows share no basis plots nothing`() {
         let legs = [
             Self.leg("1", "Ghostamine", .sert, ec50: 100, citation: 90),
@@ -483,6 +561,29 @@ struct ClassSignatureDatabaseTests {
         }
         #expect(model.triples.count >= 2)
         #expect(Set(model.triples.map(\.provenance.basis)).count >= 2)
+    }
+
+    @Test
+    @MainActor
+    func `5-APB collapses duplicate Release EC50 rows and every transporter ternary has unique segment labels`() {
+        let legs = SubstanceStore.shared.signatureLegs(family: .transporters)
+        guard case let .ternary(fiveAPB)? = ClassSignature.resolve(
+            substanceName: "5-APB", category: .empathogen, legs: legs,
+        ) else {
+            Issue.record("5-APB lost its gated transporter ternary")
+            return
+        }
+        #expect(fiveAPB.triples.count == 2)
+        #expect(Set(fiveAPB.triples.map(\.provenance.basis)) == [.ec50, .ic50])
+        let fiveAPBTitles = TransporterTernaryView.segmentTitles(for: fiveAPB.triples)
+        #expect(Set(fiveAPBTitles).count == fiveAPBTitles.count)
+
+        let substances = Set(legs.map(\.substanceName))
+        for name in substances {
+            guard case let .ternary(model)? = ClassSignature.ternary(substanceName: name, legs: legs) else { continue }
+            let titles = TransporterTernaryView.segmentTitles(for: model.triples)
+            #expect(Set(titles).count == titles.count, "duplicate ternary segment labels for \(name): \(titles)")
+        }
     }
 
     @Test

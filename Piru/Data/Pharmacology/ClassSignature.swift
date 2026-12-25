@@ -242,6 +242,7 @@ nonisolated extension ClassSignature {
                 species: group.species,
                 referenceAgonist: group.referenceAgonist,
                 citationURL: group.citationURL,
+                year: group.year,
             )
         }
         return SignatureProvenance(
@@ -250,6 +251,7 @@ nonisolated extension ClassSignature {
             species: fallback.species,
             referenceAgonist: fallback.referenceAgonist,
             citationURL: RowCitation(doi: fallback.doi, pmid: fallback.pmid, url: fallback.url)?.link,
+            year: fallback.year,
         )
     }
 }
@@ -427,7 +429,9 @@ nonisolated extension ClassSignature {
         let mine = relevant.filter { $0.substanceName == substanceName }
         guard !mine.isEmpty else { return nil }
 
-        let groups = SignatureComparability.partition(relevant).filter(\.basis.isPotency)
+        let groups = collapseCompatibleCitationGroups(
+            SignatureComparability.partition(relevant).filter(\.basis.isPotency),
+        )
 
         func point(_ group: ComparableGroup, _ name: String, isGated: Bool) -> TransporterTernaryModel.Point? {
             guard let sert = group.leg(substance: name, target: .sert).flatMap({ group.basis.value(in: $0) }),
@@ -447,7 +451,12 @@ nonisolated extension ClassSignature {
             )
         }
 
-        var triples: [TransporterTernaryModel.Triple] = []
+        struct Candidate {
+            let group: ComparableGroup
+            let triple: TransporterTernaryModel.Triple
+        }
+
+        var candidates: [Candidate] = []
         for group in groups {
             guard let focus = point(group, substanceName, isGated: true) else { continue }
             let peers = group.substanceNames
@@ -468,15 +477,40 @@ nonisolated extension ClassSignature {
                 }
                 .sorted { $0.popularity > $1.popularity }
                 .filter { seenGhost.insert($0.name).inserted }
-            triples.append(TransporterTernaryModel.Triple(
-                id: group.id,
-                focus: focus,
-                peers: peers,
-                ghosts: Array(ghosts.prefix(40)),
-                provenance: provenance(group, fallback: group.legs[0], basis: group.basis),
-                action: dominantAction(group.legs),
+            candidates.append(Candidate(
+                group: group,
+                triple: TransporterTernaryModel.Triple(
+                    id: group.id,
+                    focus: focus,
+                    peers: peers,
+                    ghosts: Array(ghosts.prefix(40)),
+                    provenance: provenance(group, fallback: group.legs[0], basis: group.basis),
+                    action: dominantAction(group.legs),
+                ),
             ))
         }
+
+        // Drop an under-annotated citation duplicate when a richer group from the same
+        // citation and basis carries the identical focus measurement (e.g. a wiki copy
+        // omitting species/assay alongside the primary paper's rat-synaptosome rows).
+        var triples = candidates.filter { candidate in
+            guard case let .citation(cid, species, assay) = candidate.group.key,
+                  species == nil || assay == nil
+            else { return true }
+            let hasRicherDuplicate = candidates.contains { other in
+                guard other.group.id != candidate.group.id,
+                      other.group.basis == candidate.group.basis,
+                      other.group.citationID == cid,
+                      other.triple.focus.values == candidate.triple.focus.values
+                else { return false }
+                let otherRichness = (other.group.key.isDeclaredPanel ? 4 : 0)
+                    + (other.group.species != nil ? 2 : 0)
+                    + (other.group.assaySystem != nil ? 1 : 0)
+                let myRichness = (species != nil ? 2 : 0) + (assay != nil ? 1 : 0)
+                return otherRichness > myRichness
+            }
+            return !hasRicherDuplicate
+        }.map(\.triple)
 
         guard !triples.isEmpty else { return nil }
         triples.sort { lhs, rhs in
@@ -485,6 +519,52 @@ nonisolated extension ClassSignature {
             return lp > rp
         }
         return .ternary(TransporterTernaryModel(triples: triples))
+    }
+
+    /// Merge citation-keyed groups from the same `(citationID, basis)` when their
+    /// non-nil species and assay-system annotations agree. Declared `comparable_set`
+    /// panels and papers reporting conflicting assays (e.g. rat synaptosomes beside
+    /// human recombinant cells) remain separate.
+    private static func collapseCompatibleCitationGroups(_ groups: [ComparableGroup]) -> [ComparableGroup] {
+        struct CiteBasis: Hashable {
+            let citationID: Int64
+            let basis: SignatureBasis
+        }
+        var byCiteBasis: [CiteBasis: [ComparableGroup]] = [:]
+        for group in groups {
+            if case let .citation(cid, _, _) = group.key {
+                byCiteBasis[CiteBasis(citationID: cid, basis: group.basis), default: []].append(group)
+            }
+        }
+        var collapsed: [CiteBasis: ComparableGroup] = [:]
+        for (citeBasis, bucket) in byCiteBasis where bucket.count > 1 {
+            let speciesSet = Set(bucket.compactMap(\.species))
+            let assaySet = Set(bucket.compactMap(\.assaySystem))
+            guard speciesSet.count <= 1, assaySet.count <= 1 else { continue }
+            let key = ComparabilityKey.citation(
+                citeBasis.citationID,
+                species: speciesSet.first,
+                assaySystem: assaySet.first,
+            )
+            collapsed[citeBasis] = ComparableGroup(
+                key: key,
+                basis: citeBasis.basis,
+                legs: bucket.flatMap(\.legs),
+            )
+        }
+        var emitted: Set<CiteBasis> = []
+        var result: [ComparableGroup] = []
+        for group in groups {
+            if case let .citation(cid, _, _) = group.key {
+                let citeBasis = CiteBasis(citationID: cid, basis: group.basis)
+                if let merged = collapsed[citeBasis] {
+                    if emitted.insert(citeBasis).inserted { result.append(merged) }
+                    continue
+                }
+            }
+            result.append(group)
+        }
+        return result
     }
 
     private static func dominantAction(_ legs: [SignatureLeg]) -> BindingAction? {
@@ -542,6 +622,23 @@ nonisolated struct SignatureProvenance: Hashable, Sendable {
     let species: String?
     let referenceAgonist: String?
     let citationURL: URL?
+    let year: Int?
+
+    init(
+        basis: SignatureBasis,
+        isDeclaredPanel: Bool,
+        species: String?,
+        referenceAgonist: String?,
+        citationURL: URL?,
+        year: Int? = nil,
+    ) {
+        self.basis = basis
+        self.isDeclaredPanel = isDeclaredPanel
+        self.species = species
+        self.referenceAgonist = referenceAgonist
+        self.citationURL = citationURL
+        self.year = year
+    }
 }
 
 /// The partial→full efficacy axis.

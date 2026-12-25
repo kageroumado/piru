@@ -26,9 +26,10 @@ struct TransporterTernaryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             if model.triples.count > 1 {
+                let titles = Self.segmentTitles(for: model.triples)
                 Picker(selection: $selection) {
-                    ForEach(Array(model.triples.enumerated()), id: \.element.id) { index, item in
-                        Text(Self.basisTitle(item)).tag(index)
+                    ForEach(Array(model.triples.enumerated()), id: \.element.id) { index, _ in
+                        Text(titles[index]).tag(index)
                     }
                 } label: {
                     Text("Measurement basis", comment: "Picker label for the transporter ternary basis switch")
@@ -97,13 +98,61 @@ struct TransporterTernaryView: View {
 
     /// "Release EC₅₀" / "Reuptake IC₅₀" — the two things that must never share a triangle, so the
     /// switch between them is labeled with exactly that distinction.
-    private static func basisTitle(_ triple: TransporterTernaryModel.Triple) -> String {
+    nonisolated static func basisTitle(_ triple: TransporterTernaryModel.Triple) -> String {
         switch (triple.provenance.basis, triple.action) {
         case (.ec50, .releasingAgent): String(localized: "Release EC₅₀", comment: "Ternary basis option")
         case (.ec50, _): String(localized: "Functional EC₅₀", comment: "Ternary basis option")
         case (.ic50, _): String(localized: "Reuptake IC₅₀", comment: "Ternary basis option")
         default: String(localized: "Binding Kᵢ", comment: "Ternary basis option")
         }
+    }
+
+    /// Segment labels for the basis switch, guaranteed unique across `triples`.
+    /// When two distinct studies share the same basis (e.g. rat vs human release EC₅₀,
+    /// or two years on the same basis), appends the distinguishing species or year.
+    nonisolated static func segmentTitles(for triples: [TransporterTernaryModel.Triple]) -> [String] {
+        var titles = triples.map(basisTitle)
+        var groups: [String: [Int]] = [:]
+        for (index, title) in titles.enumerated() {
+            groups[title, default: []].append(index)
+        }
+        for (base, indices) in groups where indices.count > 1 {
+            let species = indices.map { triples[$0].provenance.species }
+            if species.allSatisfy({ $0 != nil }), Set(species).count == indices.count {
+                for (i, sp) in zip(indices, species) {
+                    titles[i] = "\(base) · \(sp ?? "")"
+                }
+                continue
+            }
+            let years = indices.map { triples[$0].provenance.year }
+            if years.allSatisfy({ $0 != nil }), Set(years).count == indices.count {
+                for (i, yr) in zip(indices, years) {
+                    titles[i] = "\(base) · \(yr ?? 0)"
+                }
+                continue
+            }
+            let combined = indices.map { index -> String? in
+                let parts = [
+                    triples[index].provenance.species,
+                    triples[index].provenance.year.map(String.init),
+                ].compactMap(\.self)
+                return parts.isEmpty ? nil : parts.joined(separator: " ")
+            }
+            if combined.allSatisfy({ $0 != nil }), Set(combined).count == indices.count {
+                for (i, suffix) in zip(indices, combined) {
+                    titles[i] = "\(base) · \(suffix ?? "")"
+                }
+                continue
+            }
+            for (ordinal, i) in indices.enumerated() {
+                let qualifier = [
+                    triples[i].provenance.species,
+                    triples[i].provenance.year.map(String.init),
+                ].compactMap(\.self).joined(separator: " ")
+                titles[i] = qualifier.isEmpty ? "\(base) \(ordinal + 1)" : "\(base) · \(qualifier) (\(ordinal + 1))"
+            }
+        }
+        return titles
     }
 
     /// The same distinction as the switch, in caption case — a releaser's EC₅₀ is a *release* EC₅₀,

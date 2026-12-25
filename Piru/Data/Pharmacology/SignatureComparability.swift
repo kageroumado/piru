@@ -311,6 +311,25 @@ nonisolated struct ComparableGroup: Identifiable, Hashable, Sendable {
         return all.count == 1 ? all.first : nil
     }
 
+    /// Every leg in the group carries the same assay system, or the group is mixed.
+    var assaySystem: String? {
+        let all = Set(legs.compactMap(\.assaySystem))
+        return all.count == 1 ? all.first : nil
+    }
+
+    /// The single citation id shared by the group, if any.
+    var citationID: Int64? {
+        if case let .citation(cid, _, _) = key { return cid }
+        let all = Set(legs.compactMap(\.citationID))
+        return all.count == 1 ? all.first : nil
+    }
+
+    /// Publication year of the group's study, when uniform or present.
+    var year: Int? {
+        let all = Set(legs.compactMap(\.year))
+        return all.count == 1 ? all.first : legs.lazy.compactMap(\.year).first
+    }
+
     var isHuman: Bool {
         legs.allSatisfy(\.isHuman)
     }
