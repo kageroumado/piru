@@ -486,9 +486,8 @@ nonisolated extension SceneRenderer {
             for _ in 0 ..< 4 {
                 let length = (14 + 60 * depth) * stage.unit * (0.6 + 0.8 * rng.unit())
                 let speed = (3 + 9 * depth) * (rng.unit() < 0.5 ? -1 : 1)
-                var x = (rng.unit() * (w + 200) + time * speed).truncatingRemainder(dividingBy: w + 200)
-                if x < 0 { x += w + 200 }
-                x -= 100
+                let u = Self.wrappedUnit(start: rng.unit(), rate: speed / 600.0, time: time)
+                let x = CGFloat(u) * (w + 200) - 100
                 let glint = rng.unit() < 0.28
                 if glint {
                     glints.move(to: auroraSpot(x, y))

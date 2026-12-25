@@ -229,9 +229,9 @@ nonisolated extension SceneRenderer {
         guard amount > 0.01 else { return }
         var rng = SeededRNG(seed: 0x5000)
         let span = size.height + 60
-        func fall(_ y0: Double, _ speed: Double, _ birth: Double) -> CGFloat {
-            let wrapped = (y0 + (time + birth) * speed).truncatingRemainder(dividingBy: Double(span))
-            return CGFloat(wrapped < 0 ? wrapped + Double(span) : wrapped) - 30
+        let referenceSpan = 900.0
+        func fall(_ startFrac: Double, _ speed: Double, _ birth: Double) -> CGFloat {
+            CGFloat(Self.wrappedUnit(start: startFrac, rate: speed / referenceSpan, time: time + birth)) * span - 30
         }
         for _ in 0 ..< 64 {
             let depth = rng.unit()
@@ -242,7 +242,7 @@ nonisolated extension SceneRenderer {
             let driftFreq = 0.3 + rng.unit() * 0.7
             let driftPhase = rng.unit() * 6.28
             let x0 = rng.unit()
-            let y = fall(rng.unit() * Double(span), speed, rng.unit() * 20)
+            let y = fall(rng.unit(), speed, rng.unit() * 20)
             let shift = parallax(0.2 + 0.6 * depth)
             let x = x0 * size.width + sin(time * driftFreq + driftPhase) * driftAmp * Double(unit) + shift.width
             let a = opacity * amount * (dark ? 1.5 : 1.2) * (depth > 0.6 ? strength : 1)
@@ -257,7 +257,7 @@ nonisolated extension SceneRenderer {
             let swayFreq = 0.25 + rng.unit() * 0.4
             let phase = rng.unit() * 6.28
             let spin = (rng.unit() < 0.5 ? -1.0 : 1.0) * (0.12 + rng.unit() * 0.2)
-            let y = fall(rng.unit() * Double(span), speed, rng.unit() * 40)
+            let y = fall(rng.unit(), speed, rng.unit() * 40)
             let shift = parallax(0.9)
             let centre = CGPoint(x: x0 * size.width + sin(time * swayFreq + phase) * swayAmp * Double(unit) + shift.width, y: y + shift.height)
             // Half strength, and thin: the cards are glass, so a crystal
