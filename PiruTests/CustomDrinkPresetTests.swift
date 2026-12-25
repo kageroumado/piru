@@ -80,6 +80,31 @@ struct CustomDrinkPresetTests {
         let preset = CustomDrinkPreset(name: "Beer", strengthABV: 5, volumeML: 330)
         #expect(preset.detailLabel == "330 mL · 5%")
     }
+
+    @Test
+    func `seeds the curated coffee and tea presets for caffeine with mg per mL labels`() throws {
+        let capability = try #require(
+            ByVolumeCatalog.capability(forAnyOf: ["Caffeine"]),
+            "no by_volume_dosing row for Caffeine in the bundled DB",
+        )
+        let ctx = try makeContext()
+        CustomDrinkPreset.seedIfNeeded(for: "caffeine", capability: capability, context: ctx)
+
+        let seeded = try ctx.fetch(FetchDescriptor<CustomDrinkPreset>(
+            predicate: #Predicate { $0.substanceName == "caffeine" },
+            sortBy: [SortDescriptor(\.sortOrder)],
+        ))
+        #expect(seeded.count == 7)
+        #expect(seeded.map(\.name) == [
+            "Espresso", "Filter Coffee", "Latte", "Cold Brew", "Black Tea", "Green Tea", "Matcha",
+        ])
+        let espresso = try #require(seeded.first)
+        #expect(espresso.volumeML == 30)
+        #expect(espresso.strengthABV == 2.12)
+        #expect(espresso.detailLabel.contains("2.12 mg/mL"))
+        let greenTea = try #require(seeded.first { $0.name == "Green Tea" })
+        #expect(greenTea.detailLabel.contains("0.12 mg/mL"))
+    }
 }
 
 /// The curated quick-log chip key folds in by-volume detail so distinct drinks

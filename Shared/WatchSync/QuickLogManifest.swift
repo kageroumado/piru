@@ -17,8 +17,11 @@ nonisolated struct QuickLogManifest: Codable, Hashable, Sendable {
     /// Favorites first, then recents, deduped by identity — most-recent order.
     var items: [QuickLogManifestItem]
     /// Drink presets for the alcohol by-volume flow, carried so the watch can log a
-    /// drink with no pharmacology data. Empty when no alcohol favorite/recent exists.
+    /// drink with no pharmacology data. Empty when no by-volume favorite/recent exists.
     var drinkPresets: [ManifestDrinkPreset]
+    /// Per-substance drink presets (keyed by lowercased substance name) when multiple
+    /// by-volume substances ship presets (alcohol, caffeine). Nil from older phone builds.
+    var drinkPresetsBySubstance: [String: [ManifestDrinkPreset]]?
     /// The My Meds checklist for today's journal day and the next, so a wrist that last
     /// heard from the phone before the day turned still opens on the right one. Nil from
     /// a phone build that doesn't send it.
@@ -31,6 +34,7 @@ nonisolated struct QuickLogManifest: Codable, Hashable, Sendable {
         generatedAt: Date,
         items: [QuickLogManifestItem],
         drinkPresets: [ManifestDrinkPreset] = [],
+        drinkPresetsBySubstance: [String: [ManifestDrinkPreset]]? = nil,
         medDays: [ManifestMedDay]? = nil,
         journalGeneration: Int? = nil,
     ) {
@@ -38,7 +42,14 @@ nonisolated struct QuickLogManifest: Codable, Hashable, Sendable {
         self.generatedAt = generatedAt
         self.items = items
         self.drinkPresets = drinkPresets
+        self.drinkPresetsBySubstance = drinkPresetsBySubstance
         self.medDays = medDays
+    }
+
+    /// Presets for `substance`, preferring the per-substance map and falling back to
+    /// the legacy flat list for older manifests.
+    func presets(forSubstance substance: String) -> [ManifestDrinkPreset] {
+        drinkPresetsBySubstance?[substance.lowercased()] ?? drinkPresets
     }
 
     /// The med day `date` falls in; nil once every day the manifest carries is over, or
@@ -146,13 +157,17 @@ nonisolated struct ManifestDrinkPreset: Codable, Hashable, Sendable, Identifiabl
     /// Stable preset identity — the curated `DrinkPreset.Kind` rawValue, or the custom
     /// preset's own key.
     var id: String
-    /// Display name ("Beer", "Wine", or a custom preset's name).
+    /// Display name ("Beer", "Wine", "Espresso", or a custom preset's name).
     var name: String
     var emoji: String
     /// Canonical volume in millilitres.
     var volumeML: Double
-    /// Pre-filled ABV %, nudgeable on the watch.
+    /// Pre-filled strength (% ABV for alcohol, mg/mL for mass-per-volume drinks).
     var defaultABV: Double
+    /// True for mass-per-volume drinks (coffee/tea mg/mL); nil/false for alcohol % ABV.
+    var isMassPerVolume: Bool?
+    /// Canonical dose unit ("mg" for caffeine, "g" for alcohol); nil defaults to "g".
+    var canonicalUnit: String?
 }
 
 /// One journal day of the phone's My Meds checklist: its span on the clock (Settings ▸

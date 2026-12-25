@@ -149,11 +149,18 @@ nonisolated struct DrinkPreset: Hashable, Identifiable {
         case wine
         case shot
         case pint
+        case espresso
+        case filterCoffee = "filter_coffee"
+        case latte
+        case coldBrew = "cold_brew"
+        case blackTea = "black_tea"
+        case greenTea = "green_tea"
+        case matcha
     }
 
     let kind: Kind
     let volume: Measurement<UnitVolume>
-    /// Pre-filled ABV %, user-adjustable.
+    /// Pre-filled strength (% ABV for alcohol, mg/mL for coffee/tea), user-adjustable.
     let defaultABV: Double
 
     var id: Kind {
@@ -166,6 +173,13 @@ nonisolated struct DrinkPreset: Hashable, Identifiable {
         case .wine: "Wine"
         case .shot: "Shot"
         case .pint: "Pint"
+        case .espresso: "Espresso"
+        case .filterCoffee: "Filter Coffee"
+        case .latte: "Latte"
+        case .coldBrew: "Cold Brew"
+        case .blackTea: "Black Tea"
+        case .greenTea: "Green Tea"
+        case .matcha: "Matcha"
         }
     }
 
@@ -176,6 +190,13 @@ nonisolated struct DrinkPreset: Hashable, Identifiable {
         case .wine: "wineglass"
         case .shot: "cup.and.saucer"
         case .pint: "mug.fill"
+        case .espresso: "cup.and.saucer.fill"
+        case .filterCoffee: "mug"
+        case .latte: "cup.and.saucer"
+        case .coldBrew: "takeoutbag.and.cup.and.straw"
+        case .blackTea: "cup.and.saucer"
+        case .greenTea: "leaf"
+        case .matcha: "leaf.fill"
         }
     }
 }
@@ -189,16 +210,34 @@ extension DrinkPreset.Kind {
         case .wine: "🍷"
         case .shot: "🥃"
         case .pint: "🍺"
+        case .espresso: "☕"
+        case .filterCoffee: "☕"
+        case .latte: "🥛"
+        case .coldBrew: "🧊"
+        case .blackTea: "🫖"
+        case .greenTea: "🍵"
+        case .matcha: "🍵"
         }
     }
 }
 
 extension ByVolumeDosing {
     /// A dissolved-solid concentration (mg/mL) rather than alcohol's %ABV. Drives
-    /// the shared By-Volume UI's copy so one component serves both adopters.
+    /// the math (`mass = volume × concentration`) and unit labels.
     var isMassPerVolume: Bool {
         if case .massPerVolume = concentration { return true }
         return false
+    }
+
+    /// True when the substance ships tappable drink presets (alcohol, coffee/tea).
+    var hasDrinkPresets: Bool {
+        !drinkPresets.isEmpty
+    }
+
+    /// True for a user-entered vial/solution concentration with no curated drink
+    /// presets (injectable estradiol esters, generic solutions).
+    var isVialConcentration: Bool {
+        isMassPerVolume && drinkPresets.isEmpty
     }
 
     /// The units a dose can be logged as a solution in: a mass, or IU, per mL.
@@ -240,16 +279,22 @@ extension ByVolumeDosing {
     /// both should meet the same two words.
     static let modeLabels: (volume: LocalizedStringResource, mass: LocalizedStringResource) = ("By Volume", "By Mass")
 
-    /// Trim a numeric value for display/storage: integer when whole, else one
-    /// decimal. Shared by the input field, the presets, and the breadcrumb.
+    /// Trim a numeric value for display/storage: integer when whole, else up to
+    /// two decimals with trailing zeros dropped (preserving 0.12 / 2.12 mg/mL
+    /// for tea and espresso while keeping 5 / 5.2 % ABV unchanged).
     /// Every double past 2^53 is whole and `Int(_:)` traps past 2^63, so only
     /// a value under 1e15 takes the integer form.
     nonisolated static func formatTrimmed(_ value: Double) -> String {
         guard value.isFinite else { return "0" }
-        if value.rounded() == value, abs(value) < 1e15 {
-            return String(Int(value))
+        let rounded = (value * 100).rounded() / 100
+        if rounded.rounded() == rounded, abs(rounded) < 1e15 {
+            return String(Int(rounded))
         }
-        return String(format: "%.1f", value)
+        let tenths = (rounded * 10).rounded() / 10
+        if abs(rounded - tenths) < 1e-9 {
+            return String(format: "%.1f", rounded)
+        }
+        return String(format: "%.2f", rounded)
     }
 }
 

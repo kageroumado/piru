@@ -100,10 +100,23 @@ enum QuickLogManifestBuilder {
             }
             .map(\.element)
 
-        let presets = ordered.first { $0.isByVolume }
-            .flatMap { ByVolumeCatalog.capability(forAnyOf: [$0.substance]) }
-            .map(ManifestDrinkPreset.wireForm(of:)) ?? []
-        return QuickLogManifest(generatedAt: generatedAt, items: ordered, drinkPresets: presets)
+        var presetsBySubstance: [String: [ManifestDrinkPreset]] = [:]
+        for item in ordered where item.isByVolume {
+            let key = item.substance.lowercased()
+            guard presetsBySubstance[key] == nil,
+                  let cap = ByVolumeCatalog.capability(forAnyOf: [item.substance]),
+                  cap.hasDrinkPresets else { continue }
+            presetsBySubstance[key] = ManifestDrinkPreset.wireForm(of: cap)
+        }
+        let presets = presetsBySubstance["alcohol"]
+            ?? ordered.first { $0.isByVolume }.flatMap { presetsBySubstance[$0.substance.lowercased()] }
+            ?? []
+        return QuickLogManifest(
+            generatedAt: generatedAt,
+            items: ordered,
+            drinkPresets: presets,
+            drinkPresetsBySubstance: presetsBySubstance.isEmpty ? nil : presetsBySubstance,
+        )
     }
 
     // MARK: - Item mapping
@@ -172,9 +185,9 @@ enum QuickLogManifestBuilder {
         )
     }
 
-    /// Whether a substance logs by volume (alcohol today) — drives the watch drink flow.
+    /// Whether a substance logs by drink presets on the watch (alcohol, coffee/tea).
     private static func isByVolume(_ substance: String) -> Bool {
-        ByVolumeCatalog.capability(forAnyOf: [substance]) != nil
+        ByVolumeCatalog.capability(forAnyOf: [substance])?.hasDrinkPresets == true
     }
 
     private static func recentsDescriptor() -> FetchDescriptor<QuickLogDose> {
@@ -300,6 +313,8 @@ extension ManifestDrinkPreset {
                 emoji: preset.kind.emoji,
                 volumeML: preset.volume.converted(to: .milliliters).value,
                 defaultABV: preset.defaultABV,
+                isMassPerVolume: capability.isMassPerVolume ? true : nil,
+                canonicalUnit: capability.isMassPerVolume ? capability.canonicalUnit : nil,
             )
         }
     }

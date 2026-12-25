@@ -272,12 +272,12 @@ struct EntryReadHero: View {
         if entry.combinationName != nil { return "drop" }
         // A solution of a substance with no by-volume input of its own.
         guard let capability = substance?.byVolumeDosing else { return "drop" }
-        if capability.isMassPerVolume { return "syringe" }
+        if capability.isVialConcentration { return "syringe" }
         let name = entry.drinkName?.trimmingCharacters(in: .whitespaces) ?? ""
         let preset = capability.drinkPresets.first {
             String(localized: $0.name).caseInsensitiveCompare(name) == .orderedSame
         }
-        return preset?.systemImage ?? "wineglass"
+        return preset?.systemImage ?? (capability.isMassPerVolume ? "cup.and.saucer" : "wineglass")
     }
 
     /// "IPA · 568 mL · 6% ABV" for alcohol, "40 mL · 40 mg/mL" for an injectable

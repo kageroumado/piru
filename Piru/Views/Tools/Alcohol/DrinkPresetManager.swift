@@ -30,8 +30,8 @@ struct DrinkPresetManagerView: View {
         )
     }
 
-    private var isMassPerVolume: Bool {
-        SubstanceLibrary.lookup(substanceName)?.byVolumeDosing?.isMassPerVolume ?? false
+    private var isVialConcentration: Bool {
+        SubstanceLibrary.lookup(substanceName)?.byVolumeDosing?.isVialConcentration ?? false
     }
 
     var body: some View {
@@ -54,7 +54,7 @@ struct DrinkPresetManagerView: View {
             .navigationDestination(for: CustomDrinkPreset.self) { preset in
                 DrinkPresetForm(preset: preset, substanceName: substanceName)
             }
-            .navigationTitle(isMassPerVolume ? Text("Concentrations") : Text("Drinks"))
+            .navigationTitle(isVialConcentration ? Text("Concentrations") : Text("Drinks"))
             .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -63,7 +63,7 @@ struct DrinkPresetManagerView: View {
                     } label: {
                         Image(systemName: "plus")
                     }
-                    .accessibilityLabel(isMassPerVolume ? Text("New concentration") : Text("New Drink"))
+                    .accessibilityLabel(isVialConcentration ? Text("New concentration") : Text("New Drink"))
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
@@ -156,12 +156,16 @@ struct DrinkPresetForm: View {
         capability?.isMassPerVolume ?? false
     }
 
+    private var isVialConcentration: Bool {
+        capability?.isVialConcentration ?? false
+    }
+
     private var strengthUnitLabel: String {
         capability?.strengthUnitLabel ?? "%"
     }
 
     private var defaultEmoji: String {
-        isMassPerVolume ? "💉" : "🍺"
+        capability?.drinkPresets.first?.kind.emoji ?? (isVialConcentration ? "💉" : "🍺")
     }
 
     /// Concentration/ABV cap: a percent tops out at 95; a mass concentration
@@ -189,14 +193,14 @@ struct DrinkPresetForm: View {
                         EmojiField(text: $emoji)
                             .frame(width: IconSize.touchTarget, height: IconSize.touchTarget)
                             .background(Color.platformSecondarySystemFill, in: RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous))
-                            .accessibilityLabel(isMassPerVolume ? Text("Concentration emoji") : Text("Drink emoji"))
+                            .accessibilityLabel(isVialConcentration ? Text("Concentration emoji") : Text("Drink emoji"))
                     #else
                         TextField("", text: $emoji)
                             .frame(width: IconSize.touchTarget, height: IconSize.touchTarget)
                             .multilineTextAlignment(.center)
-                            .accessibilityLabel(isMassPerVolume ? Text("Concentration emoji") : Text("Drink emoji"))
+                            .accessibilityLabel(isVialConcentration ? Text("Concentration emoji") : Text("Drink emoji"))
                     #endif
-                    TextField(isMassPerVolume ? String(localized: "Name (e.g. EV 40)") : String(localized: "Name (e.g. IPA)"), text: $name)
+                    TextField(isVialConcentration ? String(localized: "Name (e.g. EV 40)") : String(localized: "Name (e.g. IPA)"), text: $name)
                         .wordsAutocapitalize()
                 }
             }
@@ -215,9 +219,9 @@ struct DrinkPresetForm: View {
                 } label: {
                     Text(capability?.strengthFieldLabel ?? ByVolumeDosing.alcoholStrengthFieldLabel)
                 }
-                // A concentration (mg/mL) is the whole preset; the volume drawn
-                // varies per injection, so the fixed-serving section is alcohol-only.
-                if !isMassPerVolume {
+                // Vial concentrations vary in draw volume per injection; beverage
+                // presets (alcohol, coffee/tea) allow a fixed serving size.
+                if !isVialConcentration {
                     Toggle("Fixed serving size", isOn: $fixedVolume)
                         .tint(Theme.accent)
                     if fixedVolume {
@@ -256,7 +260,7 @@ struct DrinkPresetForm: View {
     }
 
     private var formTitle: Text {
-        if isMassPerVolume {
+        if isVialConcentration {
             return preset == nil ? Text("New concentration") : Text("Edit concentration")
         }
         return preset == nil ? Text("New Drink") : Text("Edit Drink")
@@ -265,7 +269,7 @@ struct DrinkPresetForm: View {
     private func seed() {
         guard let preset else {
             emoji = defaultEmoji
-            if isMassPerVolume { fixedVolume = false }
+            if isVialConcentration { fixedVolume = false }
             return
         }
         name = preset.name
@@ -281,8 +285,8 @@ struct DrinkPresetForm: View {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let abv = enteredStrength else { return }
         let glyph = emoji.isEmpty ? defaultEmoji : emoji
-        // A mass-per-volume preset is strength-only — never a fixed serving volume.
-        let volume = (!isMassPerVolume && fixedVolume) ? enteredVolumeML : nil
+        // A vial concentration preset is strength-only — never a fixed serving volume.
+        let volume = (!isVialConcentration && fixedVolume) ? enteredVolumeML : nil
 
         if let preset {
             preset.name = trimmed

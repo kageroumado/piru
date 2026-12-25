@@ -109,9 +109,10 @@ final class StagedDoseEditorModel {
 
     /// Volume-stepper step in the displayed unit. Kind- and unit-aware: an injectable
     /// ester is drawn in tenths of a millilitre (a syringe, ~0.1–2 mL), so it steps by
-    /// 0.1 mL; alcohol is poured in tens of millilitres (a glass), so it steps by 10 mL.
+    /// 0.1 mL; beverages (alcohol, coffee, tea) are poured in tens of millilitres, so
+    /// they step by 10 mL.
     func volumeStep(capability: ByVolumeDosing?) -> Double {
-        if capability?.isMassPerVolume == true {
+        if capability?.isVialConcentration == true {
             return volumeUnit == .fluidOunces ? 0.05 : 0.1
         }
         return volumeUnit == .fluidOunces ? 0.5 : 10
@@ -201,10 +202,10 @@ final class StagedDoseEditorModel {
     // MARK: - By-volume dials
 
     /// Bump the strength field by `delta`, reformatted. Alcohol %ABV clamps to
-    /// 0–95; a mg/mL concentration has no upper bound.
+    /// 0–95; a mg/mL concentration has no upper bound and retains two decimals.
     func adjustStrength(_ delta: Double, capability: ByVolumeDosing) {
         let current = DecimalInput.parse(abvText) ?? 0
-        let raw = max(0, ((current + delta) * 10).rounded() / 10)
+        let raw = max(0, ((current + delta) * 100).rounded() / 100)
         let next = capability.isMassPerVolume ? raw : min(95, raw)
         abvText = next > 0 ? ByVolumeDefaults.format(next) : ""
         stepTick += 1
@@ -258,7 +259,7 @@ final class StagedDoseEditorModel {
         else { return }
         item.abv = abv
         item.volumeML = ml
-        if capability.isMassPerVolume {
+        if capability.isVialConcentration {
             // A vial's concentration is the durable fact; the last draw's volume
             // is the first candidate for this one.
             item.drinkName = last.drinkName

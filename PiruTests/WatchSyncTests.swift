@@ -274,11 +274,37 @@ struct WatchSyncTests {
 
     @Test
     func `A manifest with no by-volume item ships no drink presets`() {
-        let caffeine = QuickLogDose(substance: "Caffeine", route: .oral, amount: 100, unit: "mg", sortOrder: 0)
+        let melatonin = QuickLogDose(substance: "Melatonin", route: .oral, amount: 3, unit: "mg", sortOrder: 0)
         let manifest = QuickLogManifestBuilder.build(
-            recents: [caffeine], favorites: [], generatedAt: Date(timeIntervalSince1970: 0),
+            recents: [melatonin], favorites: [], generatedAt: Date(timeIntervalSince1970: 0),
         )
         #expect(manifest.drinkPresets.isEmpty)
+        #expect(manifest.drinkPresetsBySubstance == nil)
+    }
+
+    @Test
+    func `A caffeine tile carries coffee and tea presets and converts without alcohol density`() {
+        _ = SubstanceStore.shared
+        let coffee = QuickLogDose(
+            substance: "Caffeine", route: .oral, amount: 96, unit: "mg", sortOrder: 0,
+            volumeML: 240, abv: 0.4, drinkName: "Filter Coffee",
+        )
+        let manifest = QuickLogManifestBuilder.build(
+            recents: [coffee], favorites: [], generatedAt: Date(timeIntervalSince1970: 0),
+        )
+        #expect(manifest.items.first?.isByVolume == true)
+        let presets = manifest.presets(forSubstance: "Caffeine")
+        #expect(presets.count == 7)
+        #expect(presets.allSatisfy { $0.isMassPerVolume == true && $0.canonicalUnit == "mg" })
+
+        let payload = WatchDosePayload(
+            id: UUID(), substance: "Caffeine", amount: 1, unit: "mg", route: "oral",
+            timestamp: Date(timeIntervalSince1970: 1_700_000_000),
+            volumeML: 240, abv: 0.4, drinkName: "Filter Coffee", emoji: "☕",
+        )
+        let entry = WatchDoseReceiver.makeEntry(from: payload)
+        #expect(abs(entry.amount - 96.0) < 1e-6)
+        #expect(entry.unit == "mg")
     }
 
     @Test

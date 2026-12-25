@@ -23,6 +23,21 @@
         {"kind": "shot", "volumeML": 44, "defaultStrength": 40},
         {"kind": "pint", "volumeML": 568, "defaultStrength": 5}
       ]
+    },
+    {
+      "substance": "Caffeine",
+      "concentrationKind": "mass_per_volume",
+      "canonicalUnit": "mg",
+      "notes": "Coffee and tea logged by cup volume and caffeine concentration (mg/mL); dose in mg = volume x concentration, no alcohol density term. Preset concentrations: espresso 2.12 mg/mL (USDA FoodData Central SR Legacy 171891, 212 mg/100 g), filter coffee 0.40 mg/mL (USDA FDC 171890, 40 mg/100 g; EFSA 2015, doi:10.2903/j.efsa.2015.4102), latte 0.27 mg/mL (one 30 mL USDA FDC 171891 espresso shot, 63.6 mg, in 240 mL milk), cold brew 1.0 mg/mL (Fuller & Rao 2017, doi:10.1038/s41598-017-18247-4, Table 2: 1:10 cold brew 930-1230 mg/L, 400 min mean 1023 mg/L), black tea 0.20 mg/mL (USDA FDC 173227, 20 mg/100 g; EFSA 2015), green tea 0.12 mg/mL (USDA FDC 171917, 12 mg/100 g), matcha 0.32 mg/mL (Kochman et al. 2020, doi:10.3390/molecules26010085, 18.9-44.4 mg/g dry matcha, 2 g in 200 mL). Oral route only.",
+      "presets": [
+        {"kind": "espresso", "volumeML": 30, "defaultStrength": 2.12},
+        {"kind": "filter_coffee", "volumeML": 240, "defaultStrength": 0.4},
+        {"kind": "latte", "volumeML": 240, "defaultStrength": 0.27},
+        {"kind": "cold_brew", "volumeML": 200, "defaultStrength": 1.0},
+        {"kind": "black_tea", "volumeML": 240, "defaultStrength": 0.2},
+        {"kind": "green_tea", "volumeML": 240, "defaultStrength": 0.12},
+        {"kind": "matcha", "volumeML": 200, "defaultStrength": 0.32}
+      ]
     }
   ]
 }

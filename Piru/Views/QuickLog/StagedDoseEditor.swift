@@ -31,6 +31,7 @@ struct StagedDoseEditor: View {
     /// to By Mass (concentration is user-entered, so typing mg is the
     /// low-friction path).
     @AppStorage("alcoholEditorByDrink") private var alcoholByVolume = true
+    @AppStorage("caffeineEditorByVolume") private var caffeineByVolume = true
     @AppStorage("esterEditorByVolume") private var esterByVolume = false
     /// Any other substance taken as a solution: per dose, By Mass unless the
     /// row was staged by volume (seeded on appear), since most doses of most
@@ -41,7 +42,9 @@ struct StagedDoseEditor: View {
     /// preference that matches this substance's concentration kind.
     private var byDrinkPreferred: Bool {
         if isSolution { return solutionByVolume }
-        return byVolumeCapability?.isMassPerVolume == true ? esterByVolume : alcoholByVolume
+        guard let capability = byVolumeCapability else { return false }
+        if capability.isVialConcentration { return esterByVolume }
+        return capability.isMassPerVolume ? caffeineByVolume : alcoholByVolume
     }
 
     /// Switches this dose between volume and mass. The unit menus offer it, so
@@ -50,8 +53,10 @@ struct StagedDoseEditor: View {
         withAnimation(.snappy) {
             if isSolution {
                 solutionByVolume = byVolume
-            } else if byVolumeCapability?.isMassPerVolume == true {
+            } else if byVolumeCapability?.isVialConcentration == true {
                 esterByVolume = byVolume
+            } else if byVolumeCapability?.isMassPerVolume == true {
+                caffeineByVolume = byVolume
             } else {
                 alcoholByVolume = byVolume
             }
@@ -234,7 +239,7 @@ struct StagedDoseEditor: View {
             StagedDoseLevelBlock(item: $item)
         } else if let capability = byVolumeCapability {
             if byDrinkPreferred {
-                if !capability.isMassPerVolume {
+                if capability.hasDrinkPresets {
                     DrinkPresetChips(
                         substanceName: item.substanceName,
                         selectedName: item.drinkName,
@@ -293,7 +298,7 @@ struct StagedDoseEditor: View {
             selectedName: item.drinkName,
             currentName: model.drinkName,
             currentEmoji: model.drinkEmoji,
-            isMassPerVolume: byVolumeCapability?.isMassPerVolume ?? false,
+            isMassPerVolume: byVolumeCapability?.isVialConcentration ?? false,
             pillHeight: pillHeight,
             onSelect: { apply(preset: $0) },
             onManage: { showDrinkManager = true },

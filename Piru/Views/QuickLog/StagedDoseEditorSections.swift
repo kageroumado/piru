@@ -329,7 +329,8 @@ struct StagedDoseByDrinkBlock: View {
     let onMeasureByMass: () -> Void
 
     private var strengthStep: Double {
-        capability.isMassPerVolume ? 5 : 0.5
+        if capability.isVialConcentration { return 5 }
+        return capability.isMassPerVolume ? 0.1 : 0.5
     }
 
     var body: some View {
@@ -366,11 +367,16 @@ struct StagedDoseByDrinkBlock: View {
     private var readout: some View {
         if let grams {
             HStack(spacing: Spacing.sm) {
-                Text("\(Int(grams.rounded())) \(capability.canonicalUnit)")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(level?.labelColor ?? .primary)
-                    .contentTransition(.numericText())
-                if !capability.isMassPerVolume {
+                if capability.isMassPerVolume {
+                    Text(verbatim: "\(grams.doseFormatted) \(capability.canonicalUnit)")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(level?.labelColor ?? .primary)
+                        .contentTransition(.numericText())
+                } else {
+                    Text("\(Int(grams.rounded())) \(capability.canonicalUnit)")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(level?.labelColor ?? .primary)
+                        .contentTransition(.numericText())
                     // The US-standard-drink gloss is alcohol-only.
                     let drinks = ByVolumeDosing.standardDrinks(grams: grams)
                     Text("· \(drinks, format: .number.precision(.fractionLength(1))) standard drinks")
@@ -387,7 +393,7 @@ struct StagedDoseByDrinkBlock: View {
             .frame(maxWidth: .infinity)
             // One spoken element instead of a run broken by a lone "·" stop.
             .accessibilityElement(children: .combine)
-        } else if capability.isMassPerVolume {
+        } else if capability.isVialConcentration {
             // A volume with no concentration can't become a dose — the mg on the
             // syringe depend entirely on the vial's mg/mL. Say so where it's typed.
             Text("Enter the vial's concentration. A volume alone isn't a dose.")
