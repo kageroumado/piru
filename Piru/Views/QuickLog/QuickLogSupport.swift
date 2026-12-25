@@ -136,18 +136,7 @@ struct QuickLogLibrarySearch: View {
         // tail included — on the main actor, per keystroke.
         let matches = await SubstanceLibrary.searchMatchesAsync(query, mode: mode)
         guard !Task.isCancelled else { return }
-        content.setLibraryResults(
-            matches.filter { match in
-                // Keep an ester match ("Estradiol Valerate") even when its base
-                // substance is in history — it stages a distinct form (the ester
-                // pre-set), so it must survive the history filter just as it
-                // survives the recents dedup below. Otherwise the ester is
-                // unsearchable for exactly the people who log the base, which is
-                // everyone injecting it.
-                if let alias = match.matchedAlias, SubstanceLibrary.saltForm(for: alias) != nil { return true }
-                return !content.cachedHistoryNames.contains(match.substance.name.lowercased())
-            },
-        )
+        content.setLibraryResults(content.filterLibraryMatches(matches))
     }
 }
 

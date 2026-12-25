@@ -270,7 +270,7 @@ struct DockMiddleContent: View {
             let displayLower = custom.displayName?.lowercased() ?? ""
             let matches = nameLower.contains(query) || (!displayLower.isEmpty && displayLower.contains(query))
             return matches
-                && !content.cachedHistoryNames.contains(nameLower)
+                && !content.hasPlainHistoryCard(named: custom.name)
                 && !libraryNames.contains(nameLower)
         }
     }
