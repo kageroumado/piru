@@ -96,6 +96,7 @@ enum ExportedSettings {
         .init(key: SessionGraphDefaults.everyoneKey, domain: .appGroup, kind: .bool),
         .init(key: DoseTimeDefaults.choicesKey, domain: .appGroup, kind: .string),
         .init(key: DoseTimeDefaults.durationChoicesKey, domain: .appGroup, kind: .string),
+        .init(key: TrayInteractionCheck.warnMilderActiveKey, domain: .appGroup, kind: .bool),
         .init(key: SearchHistoryStore.storageKey, domain: .appGroup, kind: .data, perProfile: true),
     ]
 

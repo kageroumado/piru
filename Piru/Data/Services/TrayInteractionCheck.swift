@@ -1,14 +1,51 @@
 import Foundation
 import SwiftData
 
+/// A single-substance redose whose combined active load (estimated remaining
+/// mass in the body plus the newly staged amount on the same route) reaches
+/// or exceeds the substance's published heavy threshold.
+struct TrayRedoseWarning: Equatable, Identifiable {
+    let substanceName: String
+    let displayName: String
+    let route: RouteOfAdministration
+    /// Estimated remaining active amount already in the body, in ``unit``.
+    let activeAmount: Double
+    /// Newly staged amount, in ``unit``.
+    let stagedAmount: Double
+    /// Combined estimated active load (`activeAmount + stagedAmount`), in ``unit``.
+    let combinedAmount: Double
+    /// Published heavy threshold on this route's ladder, in ``unit``.
+    let heavyThreshold: Double
+    let unit: String
+
+    var id: String {
+        "\(substanceName.lowercased())|\(route.rawValue)"
+    }
+
+    /// Headline shown in the Quick Log tray banner.
+    var headline: String {
+        let total = "\(combinedAmount.doseFormatted) \(unit.unitDisplay(for: combinedAmount))"
+        return String(localized: "With active \(displayName), total reaches heavy range (~\(total))")
+    }
+
+    /// Secondary detail naming the estimated active load and the heavy bound.
+    var detail: String {
+        let active = "\(activeAmount.doseFormatted) \(unit.unitDisplay(for: activeAmount))"
+        let heavy = "\(heavyThreshold.doseFormatted) \(unit.unitDisplay(for: heavyThreshold))"
+        return String(localized: "est. \(active) active · heavy ≥ \(heavy)")
+    }
+}
+
 /// The interactions the quick-log tray states before Log is pressed.
 ///
 /// Two kinds of pair, held to different floors. Doses staged together are
 /// co-administered, so any pair among them at ``InteractionProminence/notable``
 /// or above is stated. A staged dose against one already in the body is stated
-/// only when it is `dangerous`: the tray is a place to record, the journal is
-/// the place to review, and a logged dose is out of sight here — so that row
-/// names the dose it means (``InteractionCounterpart/trayLine``).
+/// by default only when it is `dangerous`: the tray is a place to record, the
+/// journal is the place to review, and a logged dose is out of sight here — so
+/// that row names the dose it means (``InteractionCounterpart/trayLine``). When
+/// the user enables ``warnMilderActiveKey`` in Journal settings, milder active
+/// interactions (`.unsafe` and `.caution`) also surface in the tray.
 ///
 /// The gate itself is the checker's ``InteractionPolicy/warn``: a pair whose
 /// curves never meet, or with a confidently trivial dose on either side, is
@@ -19,17 +56,36 @@ enum TrayInteractionCheck {
     /// then keeps only what is still running.
     static let lookback: TimeInterval = 48 * 3_600
 
+    /// Opt-in preference key stored in the app-group defaults. When `true`,
+    /// `.unsafe` and `.caution` interactions against active doses also surface
+    /// in the Quick Log tray alongside `.dangerous` ones.
+    static let warnMilderActiveKey = "warnMilderActiveInteractions"
+    static let settingsSuite = AppIdentity.appGroup
+
+    /// Current value of the opt-in milder active-interaction warning setting.
+    static var warnMilderActive: Bool {
+        UserDefaults(suiteName: settingsSuite)?.bool(forKey: warnMilderActiveKey) ?? false
+    }
+
     /// - Parameters:
     ///   - names: The staged doses' substance names (amount unknown).
     ///   - history: Logged doses, in any order; only those in ``lookback``
     ///     before `time` are read.
     ///   - time: When the staged doses are being filed — the When chip, so a
     ///     backdated dose meets what was running then.
-    static func warnings(staged names: [String], history: [DoseEntry], at time: Date) -> [InteractionResult] {
+    ///   - includeMilderActive: When `true`, also surfaces `.unsafe` and
+    ///     `.caution` interactions that pass ``InteractionPolicy/warn``.
+    static func warnings(
+        staged names: [String],
+        history: [DoseEntry],
+        at time: Date,
+        includeMilderActive: Bool = TrayInteractionCheck.warnMilderActive,
+    ) -> [InteractionResult] {
         warnings(
             stagedDoses: names.map { InteractionChecker.ProspectiveDose(substanceName: $0) },
             history: history,
             at: time,
+            includeMilderActive: includeMilderActive,
         )
     }
 
@@ -40,10 +96,13 @@ enum TrayInteractionCheck {
     ///     before `time` are read.
     ///   - time: When the staged doses are being filed — the When chip, so a
     ///     backdated dose meets what was running then.
+    ///   - includeMilderActive: When `true`, also surfaces `.unsafe` and
+    ///     `.caution` interactions that pass ``InteractionPolicy/warn``.
     static func warnings(
         stagedDoses doses: [InteractionChecker.ProspectiveDose],
         history: [DoseEntry],
         at time: Date,
+        includeMilderActive: Bool = TrayInteractionCheck.warnMilderActive,
     ) -> [InteractionResult] {
         guard !doses.isEmpty else { return [] }
         let earliest = time.addingTimeInterval(-lookback)
@@ -55,8 +114,147 @@ enum TrayInteractionCheck {
         return InteractionChecker.checkBatch(doses: doses, against: active, policy: .warn, at: time).filter { result in
             let isStagedPair = stagedNames.contains(result.substanceA.lowercased())
                 && stagedNames.contains(result.substanceB.lowercased())
-            if isStagedPair { return result.prominence >= .notable }
-            return result.counterpart != nil && result.severity == .dangerous
+            if isStagedPair {
+                return includeMilderActive ? true : result.prominence >= .notable
+            }
+            guard result.counterpart != nil else { return false }
+            return includeMilderActive ? true : result.severity == .dangerous
+        }
+    }
+
+    /// Single-substance redose check: warns when staging a dose of a substance
+    /// that already has active remaining mass on the same route pushes the
+    /// combined active load to or past the substance's published heavy bound.
+    ///
+    /// Respects ``CompoundDisplayClass/showsDoseLadder`` and
+    /// ``Substance/tierLadder(for:saltForm:isomer:releaseForm:)`` so medical
+    /// compounds without a dose ladder and unmodeled extended-release forms
+    /// never fire.
+    @MainActor
+    static func heavyRedoseWarnings(
+        staged: [StagedDose],
+        history: [DoseEntry],
+        at time: Date,
+    ) -> [TrayRedoseWarning] {
+        let validStaged = staged.filter { !$0.isUnknownAmount && $0.totalAmount > 0 }
+        guard !validStaged.isEmpty else { return [] }
+
+        let validHistory = history.filter {
+            !$0.isDeleted && !$0.isUnknownDose && $0.amount > 0 && $0.timestamp <= time
+        }
+        guard !validHistory.isEmpty else { return [] }
+
+        struct BucketKey: Hashable {
+            let canonicalLower: String
+            let route: RouteOfAdministration
+            let saltForm: String?
+            let isomer: String?
+            let releaseForm: String?
+        }
+
+        struct StagedBucket {
+            let substance: Substance
+            let displayName: String
+            let route: RouteOfAdministration
+            let ladder: DoseLadder
+            let heavy: Double
+            var stagedAmount: Double
+        }
+
+        var buckets: [BucketKey: StagedBucket] = [:]
+        var bucketOrder: [BucketKey] = []
+
+        for dose in validStaged {
+            guard let substance = dose.librarySubstance ?? SubstanceLibrary.lookup(dose.substanceName),
+                  substance.displayClass.showsDoseLadder,
+                  let ladder = substance.tierLadder(
+                      for: dose.route,
+                      saltForm: dose.saltForm,
+                      isomer: dose.isomer,
+                      releaseForm: dose.releaseForm,
+                  ),
+                  let heavy = ladder.range.heavy, heavy > 0,
+                  let stagedReading = ladder.reading(of: substance.quantity(dose.totalAmount, unit: dose.unit)),
+                  stagedReading > 0
+            else { continue }
+
+            let key = BucketKey(
+                canonicalLower: substance.name.lowercased(),
+                route: dose.route,
+                saltForm: dose.saltForm,
+                isomer: dose.isomer,
+                releaseForm: dose.releaseForm,
+            )
+            if var existing = buckets[key] {
+                existing.stagedAmount += stagedReading
+                buckets[key] = existing
+            } else {
+                bucketOrder.append(key)
+                buckets[key] = StagedBucket(
+                    substance: substance,
+                    displayName: dose.displayTitle.isEmpty ? substance.displayTitle : dose.displayTitle,
+                    route: dose.route,
+                    ladder: ladder,
+                    heavy: heavy,
+                    stagedAmount: stagedReading,
+                )
+            }
+        }
+
+        guard !bucketOrder.isEmpty else { return [] }
+
+        var canonicalCache: [String: String] = [:]
+        func canonicalLower(of name: String) -> String {
+            let lower = name.lowercased()
+            if let cached = canonicalCache[lower] { return cached }
+            let resolved = (SubstanceLibrary.lookup(name)?.name ?? name).lowercased()
+            canonicalCache[lower] = resolved
+            return resolved
+        }
+
+        var warnings: [TrayRedoseWarning] = []
+        for key in bucketOrder {
+            guard let bucket = buckets[key] else { continue }
+            let matchingHistory = validHistory.filter {
+                $0.route == bucket.route && canonicalLower(of: $0.substance) == key.canonicalLower
+            }
+            guard !matchingHistory.isEmpty else { continue }
+
+            let activeSubstances = ActiveSubstanceCalculator.compute(
+                from: matchingHistory,
+                colorMap: [:],
+                now: time,
+            )
+            let activeReading = activeSubstances
+                .filter { $0.name.lowercased() == key.canonicalLower && $0.totalRemaining > 0 }
+                .compactMap { active in
+                    bucket.ladder.reading(of: bucket.substance.quantity(active.totalRemaining, unit: active.unit))
+                }
+                .reduce(0, +)
+
+            guard activeReading > 0 else { continue }
+            let combined = activeReading + bucket.stagedAmount
+            guard combined >= bucket.heavy else { continue }
+            let meaningfulResidual = activeReading >= bucket.heavy * ActiveSubstanceState.minimumIntensity
+            guard bucket.stagedAmount < bucket.heavy || meaningfulResidual else { continue }
+
+            warnings.append(TrayRedoseWarning(
+                substanceName: bucket.substance.name,
+                displayName: bucket.displayName,
+                route: bucket.route,
+                activeAmount: activeReading,
+                stagedAmount: bucket.stagedAmount,
+                combinedAmount: combined,
+                heavyThreshold: bucket.heavy,
+                unit: bucket.ladder.unit,
+            ))
+        }
+
+        return warnings.sorted { lhs, rhs in
+            let ratioL = lhs.combinedAmount / lhs.heavyThreshold
+            let ratioR = rhs.combinedAmount / rhs.heavyThreshold
+            if ratioL != ratioR { return ratioL > ratioR }
+            return lhs.substanceName < rhs.substanceName
         }
     }
 }

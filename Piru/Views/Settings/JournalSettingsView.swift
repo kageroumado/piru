@@ -140,6 +140,8 @@ struct JournalSettingsView: View {
                 } header: {
                     Text("Adherence")
                 }
+
+                QuickLogInteractionSettingsSection()
             }
             .listRowBackground(CardBackground())
         }
@@ -153,5 +155,25 @@ struct JournalSettingsView: View {
         components.hour = dayBoundaryHour
         let date = Calendar.current.date(from: components) ?? .now
         return date.formatted(.dateTime.hour())
+    }
+}
+
+private struct QuickLogInteractionSettingsSection: View {
+    @AppStorage(TrayInteractionCheck.warnMilderActiveKey, store: UserDefaults(suiteName: TrayInteractionCheck.settingsSuite))
+    private var warnMilderActiveInteractions = false
+
+    var body: some View {
+        Section {
+            Toggle(isOn: $warnMilderActiveInteractions) {
+                CaptionedRowLabel(
+                    title: "Warn on Milder Active Interactions",
+                    systemImage: "exclamationmark.triangle",
+                    caption: Text("Also flags unsafe and caution interactions against active doses in the Quick Log tray."),
+                )
+            }
+            .tint(Theme.accent)
+        } header: {
+            Text("Quick Log")
+        }
     }
 }

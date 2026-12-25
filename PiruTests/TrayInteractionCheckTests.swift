@@ -128,4 +128,164 @@ struct TrayInteractionCheckTests {
         #expect(warning.severity == .dangerous)
         #expect(warning.counterpart?.entryID == alcohol.id)
     }
+
+    // MARK: - Opt-in milder active interactions
+
+    @Test
+    func `milder active interactions opt-in surfaces unsafe and caution pairs against active doses`() {
+        let alcohol = entry("Alcohol", amount: 20, hoursAgo: 0.5)
+
+        // Default off: neither unsafe (Ketamine) nor caution (Lemborexant) shows.
+        #expect(TrayInteractionCheck.warnings(staged: ["Ketamine"], history: [alcohol], at: .now, includeMilderActive: false).isEmpty)
+        #expect(TrayInteractionCheck.warnings(staged: ["Lemborexant"], history: [alcohol], at: .now, includeMilderActive: false).isEmpty)
+
+        // Opt-in on: both surface with the logged alcohol counterpart.
+        let unsafeWarnings = TrayInteractionCheck.warnings(staged: ["Ketamine"], history: [alcohol], at: .now, includeMilderActive: true)
+        #expect(unsafeWarnings.contains { $0.severity == .unsafe && $0.counterpart?.entryID == alcohol.id })
+
+        let cautionWarnings = TrayInteractionCheck.warnings(staged: ["Lemborexant"], history: [alcohol], at: .now, includeMilderActive: true)
+        #expect(cautionWarnings.contains { $0.severity == .caution && $0.counterpart?.entryID == alcohol.id })
+    }
+
+    @Test
+    func `milder active interactions opt-in still suppresses trivially small active doses`() {
+        let tinyMorphine = entry("Morphine", amount: 0.001, hoursAgo: 0.5)
+        let warnings = TrayInteractionCheck.warnings(
+            staged: ["Alprazolam"],
+            history: [tinyMorphine],
+            at: .now,
+            includeMilderActive: true,
+        )
+        #expect(warnings.isEmpty)
+    }
+
+    @Test
+    func `one beer against active lorazepam surfaces as unsafe only when milder active warnings are enabled`() throws {
+        let lorazepam = entry("Lorazepam", amount: 1, hoursAgo: 3.5)
+        let beer = InteractionChecker.ProspectiveDose(substanceName: "Alcohol", amount: 13, unit: "g", route: .oral)
+
+        #expect(TrayInteractionCheck.warnings(stagedDoses: [beer], history: [lorazepam], at: .now, includeMilderActive: false).isEmpty)
+
+        let optedIn = TrayInteractionCheck.warnings(stagedDoses: [beer], history: [lorazepam], at: .now, includeMilderActive: true)
+        let warning = try #require(optedIn.first)
+        #expect(warning.severity == .unsafe)
+        #expect(warning.counterpart?.entryID == lorazepam.id)
+    }
+
+    // MARK: - Single-substance heavy-threshold redose warnings
+
+    private func stagedDose(
+        _ name: String,
+        amount: Double,
+        unit: String? = nil,
+        route: RouteOfAdministration = .oral,
+        productName: String? = nil,
+        isUnknown: Bool = false,
+    ) -> StagedDose {
+        let substance = SubstanceLibrary.lookup(name)
+        var dose = StagedDose(
+            substanceName: substance?.name ?? name,
+            amount: amount,
+            unit: unit ?? substance?.unit(for: route) ?? "mg",
+            route: route,
+            productName: productName,
+            librarySubstance: substance,
+        )
+        dose.isUnknownAmount = isUnknown
+        return dose
+    }
+
+    @Test
+    func `redosing caffeine past its heavy bound warns with combined active load`() throws {
+        let now = Date.now
+        let activeCaffeine = DoseEntry(
+            substance: "Caffeine",
+            amount: 250,
+            unit: "mg",
+            route: .oral,
+            timestamp: now.addingTimeInterval(-30 * 60),
+        )
+        let staged = stagedDose("Caffeine", amount: 220, unit: "mg", route: .oral)
+
+        let warnings = TrayInteractionCheck.heavyRedoseWarnings(
+            staged: [staged],
+            history: [activeCaffeine],
+            at: now,
+        )
+        let warning = try #require(warnings.first)
+        #expect(warnings.count == 1)
+        #expect(warning.substanceName == "Caffeine")
+        #expect(warning.route == .oral)
+        #expect(warning.activeAmount > 200)
+        #expect(warning.stagedAmount == 220)
+        #expect(warning.combinedAmount >= warning.heavyThreshold)
+        #expect(warning.headline.contains("Caffeine"))
+        #expect(warning.detail.contains("active"))
+    }
+
+    @Test
+    func `redosing alcohol past heavy warns using zero-order active mass`() throws {
+        let now = Date.now
+        let priorDrink = DoseEntry(
+            substance: "Alcohol",
+            amount: 30,
+            unit: "g",
+            route: .oral,
+            timestamp: now.addingTimeInterval(-30 * 60),
+        )
+        let stagedDrink = stagedDose("Alcohol", amount: 20, unit: "g", route: .oral)
+
+        let warnings = TrayInteractionCheck.heavyRedoseWarnings(
+            staged: [stagedDrink],
+            history: [priorDrink],
+            at: now,
+        )
+        let warning = try #require(warnings.first)
+        #expect(warning.substanceName == "Alcohol")
+        #expect(warning.combinedAmount >= warning.heavyThreshold)
+        #expect(warning.unit == "g")
+    }
+
+    @Test
+    func `redose below heavy threshold or without active load produces no heavy redose warning`() {
+        let now = Date.now
+        let activeCaffeine = DoseEntry(
+            substance: "Caffeine",
+            amount: 100,
+            unit: "mg",
+            route: .oral,
+            timestamp: now.addingTimeInterval(-60 * 60),
+        )
+        let smallRedose = stagedDose("Caffeine", amount: 100, unit: "mg", route: .oral)
+        #expect(TrayInteractionCheck.heavyRedoseWarnings(staged: [smallRedose], history: [activeCaffeine], at: now).isEmpty)
+
+        // Heavy single dose with nothing active does not emit a redose line.
+        let heavyFresh = stagedDose("Caffeine", amount: 500, unit: "mg", route: .oral)
+        #expect(TrayInteractionCheck.heavyRedoseWarnings(staged: [heavyFresh], history: [], at: now).isEmpty)
+    }
+
+    @Test
+    func `substances without a dose ladder, extended-release forms, different routes, and unknown staged doses do not trigger heavy redose`() {
+        let now = Date.now
+
+        // Non-ladder medication (Naproxen) stays silent.
+        let activeNaproxen = DoseEntry(substance: "Naproxen", amount: 500, unit: "mg", route: .oral, timestamp: now.addingTimeInterval(-60 * 60))
+        let stagedNaproxen = stagedDose("Naproxen", amount: 500, unit: "mg", route: .oral)
+        #expect(TrayInteractionCheck.heavyRedoseWarnings(staged: [stagedNaproxen], history: [activeNaproxen], at: now).isEmpty)
+
+        // Extended-release product (Concerta -> XR) has no tier ladder.
+        let activeConcerta = DoseEntry(substance: "Methylphenidate", amount: 36, unit: "mg", route: .oral, releaseForm: "XR", productName: "Concerta", timestamp: now.addingTimeInterval(-60 * 60))
+        let stagedConcerta = stagedDose("Methylphenidate", amount: 36, unit: "mg", route: .oral, productName: "Concerta")
+        #expect(TrayInteractionCheck.heavyRedoseWarnings(staged: [stagedConcerta], history: [activeConcerta], at: now).isEmpty)
+
+        // Different route does not add cross-route mass.
+        let activeOralKetamine = DoseEntry(substance: "Ketamine", amount: 250, unit: "mg", route: .oral, timestamp: now.addingTimeInterval(-20 * 60))
+        let stagedNasalKetamine = stagedDose("Ketamine", amount: 40, unit: "mg", route: .insufflation)
+        #expect(TrayInteractionCheck.heavyRedoseWarnings(staged: [stagedNasalKetamine], history: [activeOralKetamine], at: now).isEmpty)
+
+        // Unknown staged amount stays silent.
+        let activeCaffeine = DoseEntry(substance: "Caffeine", amount: 300, unit: "mg", route: .oral, timestamp: now.addingTimeInterval(-20 * 60))
+        let unknownCaffeine = stagedDose("Caffeine", amount: 0, unit: "mg", route: .oral, isUnknown: true)
+        #expect(TrayInteractionCheck.heavyRedoseWarnings(staged: [unknownCaffeine], history: [activeCaffeine], at: now).isEmpty)
+    }
 }

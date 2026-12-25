@@ -175,7 +175,11 @@ struct TrayWarningBanner: View {
     /// is checked against what is already in the body.
     let content: QuickLogContentModel
 
+    @AppStorage(TrayInteractionCheck.warnMilderActiveKey, store: UserDefaults(suiteName: TrayInteractionCheck.settingsSuite))
+    private var warnMilderActiveInteractions = false
+
     @State private var interactions: [InteractionResult] = []
+    @State private var redoseWarnings: [TrayRedoseWarning] = []
     @State private var sleepWarnings: [SleepWarning] = []
 
     /// A staged dose whose class holds sleep off and whose modeled effects run
@@ -189,13 +193,27 @@ struct TrayWarningBanner: View {
         }
     }
 
-    private var stagedInputs: [InteractionChecker.ProspectiveDose] {
+    private struct StagedCheckInput: Equatable {
+        let prospective: InteractionChecker.ProspectiveDose
+        let saltForm: String?
+        let isomer: String?
+        let releaseForm: String?
+        let productName: String?
+    }
+
+    private var stagedInputs: [StagedCheckInput] {
         model.staged.map {
-            InteractionChecker.ProspectiveDose(
-                substanceName: $0.substanceName,
-                amount: $0.isUnknownAmount ? nil : $0.totalAmount,
-                unit: $0.unit,
-                route: $0.route,
+            StagedCheckInput(
+                prospective: InteractionChecker.ProspectiveDose(
+                    substanceName: $0.substanceName,
+                    amount: $0.isUnknownAmount ? nil : $0.totalAmount,
+                    unit: $0.unit,
+                    route: $0.route,
+                ),
+                saltForm: $0.saltForm,
+                isomer: $0.isomer,
+                releaseForm: $0.releaseForm,
+                productName: $0.productName,
             )
         }
     }
@@ -214,6 +232,7 @@ struct TrayWarningBanner: View {
             }
             .onChange(of: content.recentEntriesGeneration) { recheckInteractions() }
             .onChange(of: model.recipientID) { recheckInteractions() }
+            .onChange(of: warnMilderActiveInteractions) { recheckInteractions() }
             .task {
                 recheckInteractions()
                 recheckSleep()
@@ -228,7 +247,7 @@ struct TrayWarningBanner: View {
         let mealLines = TrayMealConsequence.lines(staged: model.staged, meal: model.meal)
         return VStack(spacing: 0) {
             Color.clear.frame(height: 0)
-            if !shown.isEmpty || !sleepWarnings.isEmpty || !mealLines.isEmpty {
+            if !shown.isEmpty || !redoseWarnings.isEmpty || !sleepWarnings.isEmpty || !mealLines.isEmpty {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     ForEach(Array(shown.prefix(3).enumerated()), id: \.offset) { _, warning in
                         warningRow(
@@ -238,6 +257,15 @@ struct TrayWarningBanner: View {
                             detail: warning.counterpart?.trayLine,
                         ) {
                             Text(warning.leadClause)
+                        }
+                    }
+                    ForEach(redoseWarnings) { warning in
+                        warningRow(
+                            symbol: "exclamationmark.triangle.fill",
+                            color: DoseLevel.heavy.labelColor,
+                            detail: warning.detail,
+                        ) {
+                            Text(verbatim: warning.headline)
                         }
                     }
                     ForEach(Array(mealLines.enumerated()), id: \.offset) { _, line in
@@ -290,17 +318,26 @@ struct TrayWarningBanner: View {
         date.formatted(date: .omitted, time: .shortened)
     }
 
-    /// Staged doses against each other and against what is already in the
-    /// body at the When chip's time. Recomputed on staging, on the chip, and on
+    /// Staged doses against each other, against what is already in the body,
+    /// and against single-substance heavy redose bounds at the When chip's
+    /// time. Recomputed on staging, on the chip, on the setting toggle, and on
     /// a change to the dose log.
     /// Weighed against the history of whoever the doses are for: a dose
     /// logged for someone else meets their recent doses, never the active
     /// profile's.
     private func recheckInteractions() {
+        let history = model.recipientID.map { DoseRecipient.recentDoses(of: $0) } ?? content.recentEntries
+        let time = model.time.resolved
         interactions = TrayInteractionCheck.warnings(
-            stagedDoses: stagedInputs,
-            history: model.recipientID.map { DoseRecipient.recentDoses(of: $0) } ?? content.recentEntries,
-            at: model.time.resolved,
+            stagedDoses: stagedInputs.map(\.prospective),
+            history: history,
+            at: time,
+            includeMilderActive: warnMilderActiveInteractions,
+        )
+        redoseWarnings = TrayInteractionCheck.heavyRedoseWarnings(
+            staged: model.staged,
+            history: history,
+            at: time,
         )
     }
 
