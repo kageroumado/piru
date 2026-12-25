@@ -49,6 +49,8 @@ struct SubstanceDetailView: View {
     @State private var showAllEffects = false
     /// Presents the "Share Substance" sheet (colorful specimen card + detail picker).
     @State private var showShareSheet = false
+    /// Presents the reconstitution calculator sheet prefilled for this substance.
+    @State private var showReconstitutionCalculator = false
     /// Whether the header's 40pt display title is still on screen. The bar title
     /// cross-fades in as it leaves, so the name is never printed twice at rest —
     /// `.inline` alone draws the bar title at every offset, including zero.
@@ -264,6 +266,12 @@ struct SubstanceDetailView: View {
         .sheet(isPresented: $showShareSheet) {
             SubstanceShareSheet(substance: substance, route: routes.activeSubstanceRoute)
         }
+        .sheet(isPresented: $showReconstitutionCalculator) {
+            ReconstitutionCalculatorSheet(
+                defaults: ReconstitutionDefaults.forSubstance(substance, route: routes.activeSubstanceRoute),
+            )
+            .presentationDetents([.medium, .large])
+        }
         .toolbar { toolbarContent }
         .task(id: TaskKey(
             substanceName: substance.name,
@@ -331,6 +339,12 @@ struct SubstanceDetailView: View {
                         isFavorite ? "Remove from Favorites" : "Add to Favorites",
                         systemImage: isFavorite ? "star.slash" : "star",
                     )
+                }
+
+                Button {
+                    showReconstitutionCalculator = true
+                } label: {
+                    Label("Reconstitution Calculator", systemImage: "syringe")
                 }
 
                 // Personalizations are the owner's own journals' to keep, never a linked profile's.

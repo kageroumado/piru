@@ -98,6 +98,7 @@ struct MedDetailView: View {
     @Query private var substanceColors: [SubstanceColor]
 
     @State private var showingProductEditor = false
+    @State private var showingReconstitutionCalculator = false
     @State private var snapshot: MedEditSnapshot?
     /// The ester chosen in this editor, written to the med on ✓.
     @State private var saltForm: String?
@@ -169,6 +170,18 @@ struct MedDetailView: View {
             if let product = CustomSubstanceStore.shared.combination(named: item.substance) {
                 MedProductEditSheet(product: product)
             }
+        }
+        .sheet(isPresented: $showingReconstitutionCalculator) {
+            let title = item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
+            ReconstitutionCalculatorSheet(
+                defaults: ReconstitutionDefaults.forMedication(
+                    name: title,
+                    amount: item.amount,
+                    unit: item.unit,
+                    substance: resolvedSubstance,
+                ),
+            )
+            .presentationDetents([.medium, .large])
         }
         .themedPage()
         // Titled as the editor it is: every row below writes straight to the
@@ -263,6 +276,13 @@ struct MedDetailView: View {
                 }
             }
             EsterPicker(forms: esterForms, selection: $saltForm, style: .formRow)
+            if offersReconstitutionCalculator {
+                Button {
+                    showingReconstitutionCalculator = true
+                } label: {
+                    Label("Reconstitution Calculator", systemImage: "syringe")
+                }
+            }
         } header: {
             Text("Dosage")
         } footer: {
@@ -495,6 +515,14 @@ struct MedDetailView: View {
         guard let substance = SubstanceLibrary.lookup(item.substance),
               substance.name.lowercased() == item.substance.lowercased() else { return nil }
         return substance
+    }
+
+    private var offersReconstitutionCalculator: Bool {
+        ReconstitutionDefaults.appliesToMedication(
+            unit: item.unit,
+            route: item.route,
+            suppliedForm: resolvedSubstance?.peptideProfile?.suppliedForm,
+        )
     }
 
     /// The esters offered for this med's substance on its current route
