@@ -6372,6 +6372,12 @@ _INERT_TAGS: set[str] = {
 # Keys are normalized canonical names (lowercase). Values are sets of
 # normalized alias strings to drop on insert.
 _ALIAS_BLOCKLIST: dict[str, set[str]] = {
+    # Generic chemical-class names that upstream pages attached to one specific
+    # member, plus a wrong-molecule family code ("25I" on 2C-I — 25I is the
+    # µg-dosed N-benzyl series, not mg-dosed 2C-I).
+    "2c-p-nbome": {"nbome"},
+    "n-desethylprotonitazene": {"nitazene"},
+    "2c-i": {"25i"},
     # FreeOD's kava page lists "ava", which is also apovincaminic acid (AVA),
     # vinpocetine's metabolite.
     "kava": {"ava"},

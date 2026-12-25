@@ -111,6 +111,37 @@ extension SubstanceStore {
         return longestLetters < 6
     }
 
+    /// True when `aliasKey` is a hyphen-bounded chemical affix of the substance's
+    /// own canonical name (e.g. `"nbome"` on `"2c-p-nbome"`) and also appears as
+    /// a hyphen-bounded affix in at least 4 sibling canonical names. Such
+    /// class-level affixes must not hijack exact-alias matching or title one
+    /// member with the bare class name.
+    nonisolated static func isSharedChemicalAffix(
+        _ aliasKey: String,
+        forSubstanceID id: Int64,
+        nameIndex: [String: Int64],
+        idToSubstance: [Int64: Substance],
+    ) -> Bool {
+        guard !aliasKey.isEmpty, let substance = idToSubstance[id] else { return false }
+        let ownName = searchKey(substance.name)
+        guard isHyphenBoundedAffix(aliasKey, in: ownName) else { return false }
+        var siblingCount = 0
+        for (nameKey, otherID) in nameIndex where otherID != id {
+            if isHyphenBoundedAffix(aliasKey, in: nameKey) {
+                siblingCount += 1
+                if siblingCount >= 4 { return true }
+            }
+        }
+        return false
+    }
+
+    private nonisolated static func isHyphenBoundedAffix(_ token: String, in name: String) -> Bool {
+        guard name != token, name.count > token.count else { return false }
+        return name.hasPrefix("\(token)-")
+            || name.hasSuffix("-\(token)")
+            || name.contains("-\(token)-")
+    }
+
     /// Ranked search: exact name → alias → prefix → contains → fuzzy, keeping
     /// the matched alias on each hit.
     ///
@@ -249,7 +280,8 @@ extension SubstanceStore {
         }
         if exactIDs.isEmpty {
             for key in [q] + kanaAlternatives {
-                if let id = aliasIndex[key], isAllowed(id) {
+                if let id = aliasIndex[key], isAllowed(id),
+                   !isSharedChemicalAffix(key, forSubstanceID: id, nameIndex: nameIndex, idToSubstance: idToSubstance) {
                     exactIDs.append(id); seen.insert(id); noteAlias(key, id)
                     break
                 }
@@ -257,7 +289,12 @@ extension SubstanceStore {
         }
         if exactIDs.isEmpty, !compactQ.isEmpty {
             let compactAliasExact = aliasIndex
-                .filter { !seen.contains($0.value) && isAllowed($0.value) && compactNormalized($0.key) == compactQ }
+                .filter {
+                    !seen.contains($0.value)
+                        && isAllowed($0.value)
+                        && compactNormalized($0.key) == compactQ
+                        && !isSharedChemicalAffix($0.key, forSubstanceID: $0.value, nameIndex: nameIndex, idToSubstance: idToSubstance)
+                }
                 .map { (key: $0.key, id: $0.value) }
                 .sorted(by: byKey)
             for hit in compactAliasExact where seen.insert(hit.id).inserted {
@@ -281,6 +318,9 @@ extension SubstanceStore {
         // deterministic and the shortest alias wins. Short ambiguous aliases
         // flagged `exact_match_only` match only in the exact tier above.
         for (key, id) in aliasIndex where !seen.contains(id) && isAllowed(id) && !exactMatchOnlyAliases.contains(key) && startsWithQuery(key) {
+            guard !isSharedChemicalAffix(key, forSubstanceID: id, nameIndex: nameIndex, idToSubstance: idToSubstance) else {
+                continue
+            }
             noteAlias(key, id)
         }
         for (id, _) in aliasHits.sorted(by: { ($0.value.count, $0.value) < ($1.value.count, $1.value) })

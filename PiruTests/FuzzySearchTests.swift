@@ -151,4 +151,50 @@ struct FuzzySearchTests {
         #expect(fiveAPB.first == "5-APB")
         #expect(!fiveAPB.contains("6-APB"))
     }
+
+    // MARK: - Generic chemical class affixes
+
+    @Test
+    func `A shared chemical class affix alias does not replace the substance title`() {
+        let names = ["25B-NBOMe", "25C-NBOMe", "25I-NBOMe", "25N-NBOMe", "2C-P-NBOMe"]
+        var nameIndex: [String: Int64] = [:]
+        var byID: [Int64: Substance] = [:]
+        for (offset, name) in names.enumerated() {
+            let id = Int64(offset + 1)
+            nameIndex[name.lowercased()] = id
+            byID[id] = Substance(
+                name: name,
+                aliases: name == "2C-P-NBOMe" ? ["NBOMe"] : [],
+                category: .psychedelic,
+                defaultRoute: .sublingual,
+                routes: [],
+                effects: [],
+            )
+        }
+        let hits = SubstanceStore.rankedSearch(
+            "NBOMe",
+            nameIndex: nameIndex,
+            aliasIndex: ["nbome": 5],
+            aliasDisplayIndex: ["nbome": "NBOMe"],
+            idToSubstance: byID,
+            limit: 20,
+        )
+        #expect(hits.count == 5)
+        #expect(hits.allSatisfy { $0.displayName != "NBOMe" && $0.matchedAlias == nil })
+        #expect(hits.first { $0.substance.name == "2C-P-NBOMe" }?.displayName == "2C-P-NBOMe")
+    }
+
+    @Test(arguments: ["NBOMe", "nbome"])
+    @MainActor
+    func `Searching NBOMe never titles 2C-P-NBOMe as bare NBOMe`(query: String) async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let hits = SubstanceLibrary.searchMatches(query, limit: 30)
+        #expect(!hits.isEmpty)
+        for hit in hits {
+            #expect(hit.displayName.caseInsensitiveCompare("NBOMe") != .orderedSame, "unexpected bare NBOMe title on \(hit.substance.name)")
+        }
+        let twoCP = try #require(hits.first { $0.substance.name == "2C-P-NBOMe" })
+        #expect(twoCP.displayName == "2C-P-NBOMe")
+        #expect(twoCP.matchedAlias == nil)
+    }
 }

@@ -3109,6 +3109,10 @@ class TestAliasBlocklistIntegrity(unittest.TestCase):
         self.assertIn("1,4-bd", blocklist["ghb"])
         # 内酯 = lactone: every 内酯 name is GBL, not GHB.
         self.assertIn("γ-丁内酯", blocklist["ghb"])
+        # Generic chemical-class names and wrong-family codes never alias one member.
+        self.assertIn("nbome", blocklist["2c-p-nbome"])
+        self.assertIn("nitazene", blocklist["n-desethylprotonitazene"])
+        self.assertIn("25i", blocklist["2c-i"])
 
 
 class TestIsomerSynonymCoverage(unittest.TestCase):
