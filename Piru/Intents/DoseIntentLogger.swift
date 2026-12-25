@@ -186,6 +186,8 @@ enum DoseIntentLogger {
         let tray = DoseTrayModel()
         if combination.isLiquidCombination {
             tray.stage(combination: combination, volumeML: CombinationComponent.volumeML(for: request.amount))
+        } else if combination.isWeightCombination {
+            tray.stage(combination: combination, measuredQuantity: CombinationComponent.measuredAmount(for: request.amount))
         } else {
             tray.stage(combination: combination, quantity: CombinationComponent.units(for: request.amount))
         }

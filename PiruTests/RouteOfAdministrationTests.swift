@@ -9,12 +9,14 @@ struct RouteOfAdministrationTests {
     @Test(arguments: [
         (RouteOfAdministration.oral, "Oral"),
         (.sublingual, "Sublingual"),
+        (.buccal, "Buccal"),
         (.insufflation, "Insufflation"),
         (.inhalation, "Inhalation"),
         (.intravenous, "Intravenous"),
         (.intramuscular, "Intramuscular"),
         (.subcutaneous, "Subcutaneous"),
         (.transdermal, "Transdermal"),
+        (.topical, "Topical"),
         (.rectal, "Rectal"),
         (.other, "Other"),
     ])
@@ -32,9 +34,12 @@ struct RouteOfAdministrationTests {
     // MARK: - CaseIterable
 
     @Test
-    func `Has exactly 11 cases`() {
-        #expect(RouteOfAdministration.allCases.count == 11)
+    func `Has exactly 12 cases`() {
+        #expect(RouteOfAdministration.allCases.count == 12)
         #expect(RouteOfAdministration.allCases.contains(.buccal))
+        #expect(RouteOfAdministration.allCases.contains(.topical))
+        #expect(RouteOfAdministration.topical.isLocalOnly)
+        #expect(!RouteOfAdministration.transdermal.isLocalOnly)
     }
 
     // MARK: - Codable

@@ -90,6 +90,11 @@ final class DoseLogService {
             SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context)
         }
         try? context.save()
+        if Self.takesBookkeeping(ProfileScope.currentID) {
+            let names = Set([entry.substance] + [entry.combinationName].compactMap(\.self))
+            InventoryService.recompute(forSubstances: names, in: context)
+            try? context.save()
+        }
         DoseNotificationManager.doseLogged(entry: entry, recentEntries: recentEntries)
         CheckInScheduler.dosesLogged(in: [entry.session].compactMap(\.self))
         // A logged dose may satisfy a routine — reconcile so its remaining
@@ -174,7 +179,7 @@ final class DoseLogService {
         CheckInScheduler.dosesLogged(in: doses.compactMap(\.entry.session))
         changed()
         scheduleDeferredBookkeeping(
-            forSubstances: Set(doses.map(\.entry.substance)),
+            forSubstances: Set(doses.map(\.entry.substance) + doses.compactMap(\.entry.combinationName)),
             in: context,
             bookkeeping: deferredBookkeeping,
         )

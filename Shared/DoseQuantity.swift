@@ -23,7 +23,7 @@ nonisolated enum DoseQuantity: Hashable, Sendable {
             self = .mass(Measurement(value: amount, unit: mass))
         } else if let volume = Self.volumeUnit(unit) {
             self = .volume(Measurement(value: amount, unit: volume))
-        } else if let alias = aliases.first(where: { $0.label.caseInsensitiveCompare(unit) == .orderedSame }),
+        } else if let alias = aliases.first(where: { Self.key($0.label) == Self.key(unit) }),
                   let aliasUnit = alias.massUnit {
             self = .mass(Measurement(value: amount, unit: aliasUnit))
         } else {
@@ -168,10 +168,34 @@ nonisolated enum DoseQuantity: Hashable, Sendable {
         "iu", "international unit", "international units",
     ]
 
+    /// Singular/plural and common abbreviation synonyms for count units, folded
+    /// onto one canonical key so "1 pump" reconciles with "pumps" stock and
+    /// "1 tablet" reconciles with "tabs" stock while keeping distinct pieces
+    /// ("tabs" vs "caps") separate.
+    private static let countUnitSynonyms: [String: String] = [
+        "tab": "tabs", "tabs": "tabs", "tablet": "tabs", "tablets": "tabs",
+        "pill": "pills", "pills": "pills",
+        "cap": "caps", "caps": "caps", "capsule": "caps", "capsules": "caps",
+        "drop": "drops", "drops": "drops",
+        "pump": "pumps", "pumps": "pumps",
+        "puff": "puffs", "puffs": "puffs",
+        "scoop": "scoops", "scoops": "scoops",
+        "hit": "hits", "hits": "hits",
+        "pouch": "pouches", "pouches": "pouches",
+        "unit": "units", "units": "units",
+        "cigarette": "cigarettes", "cigarettes": "cigarettes",
+        "joint": "joints", "joints": "joints",
+        "bowl": "bowls", "bowls": "bowls",
+    ]
+
+    static func unitKey(_ unit: String) -> String {
+        key(unit)
+    }
+
     private static func key(_ unit: String) -> String {
         let lower = unit.trimmingCharacters(in: .whitespaces).lowercased()
         if internationalUnits.contains(lower) { return "iu" }
-        return lower
+        return countUnitSynonyms[lower] ?? lower
     }
 
     /// True when `unit` names International Units (`"IU"`, `"iu"`,

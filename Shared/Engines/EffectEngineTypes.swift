@@ -66,6 +66,7 @@ nonisolated struct EffectRouteProfile: Hashable, Sendable {
     static let intramuscular = Self(kaMul: 4.0, k12: 1.0, k21Frac: 0.40, lagMul: 0.15, nTransit: 1, fMul: 1.20, isOralFamily: false)
     static let subcutaneous = Self(kaMul: 3.0, k12: 0.6, k21Frac: 0.40, lagMul: 0.25, nTransit: 1, fMul: 1.15, isOralFamily: false)
     static let transdermal = Self(kaMul: 0.4, k12: 0.0, k21Frac: 0.22, lagMul: 1.50, nTransit: 2, fMul: 1.0, isOralFamily: false)
+    static let topical = Self(kaMul: 0.0, k12: 0.0, k21Frac: 0.22, lagMul: 1.0, nTransit: 1, fMul: 0.0, isOralFamily: false)
     static let rectal = Self(kaMul: 3.0, k12: 0.8, k21Frac: 0.45, lagMul: 0.15, nTransit: 1, fMul: 1.15, isOralFamily: false)
 
     static func from(_ route: RouteOfAdministration) -> Self {
@@ -79,6 +80,7 @@ nonisolated struct EffectRouteProfile: Hashable, Sendable {
         case .intramuscular: .intramuscular
         case .subcutaneous: .subcutaneous
         case .transdermal: .transdermal
+        case .topical: .topical
         case .rectal: .rectal
         }
     }
@@ -95,6 +97,7 @@ nonisolated struct EffectRouteProfile: Hashable, Sendable {
         case "intramuscular", "im": .intramuscular
         case "subcutaneous", "sc", "subq": .subcutaneous
         case "transdermal": .transdermal
+        case "topical", "cutaneous": .topical
         case "rectal": .rectal
         default: .oral
         }

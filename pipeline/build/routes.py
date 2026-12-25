@@ -35,6 +35,8 @@ _ROUTE_ALIASES: dict[str, str] = {
     "subq": "subcutaneous",
     "sublingually": "sublingual",
     "buccally": "buccal",
+    "cutaneous": "topical",
+    "topically": "topical",
     "rectally": "rectal",
     "po": "oral",
     "by mouth": "oral",

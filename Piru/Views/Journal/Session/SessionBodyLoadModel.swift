@@ -110,7 +110,7 @@ struct SessionBodyLoadModel {
             let family: DoseQuantity.Family
         }
         var groups: [GroupKey: Group] = [:]
-        for entry in entries {
+        for entry in entries where !entry.route.isLocalOnly {
             let substance = SubstanceLibrary.lookup(entry.substance)
             guard let dose = substance?.quantity(of: entry) ?? entry.quantity else { continue }
             let canonical = substance?.name ?? entry.substance

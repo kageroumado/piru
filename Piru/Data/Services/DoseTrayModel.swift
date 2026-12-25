@@ -451,6 +451,10 @@ final class DoseTrayModel {
             stage(combination: combination, volumeML: CombinationComponent.defaultVolumeML, colorLookup: colorLookup)
             return
         }
+        if combination.isWeightCombination {
+            stage(combination: combination, measuredQuantity: CombinationComponent.defaultVolumeML, colorLookup: colorLookup)
+            return
+        }
         guard quantity > 0 else { return }
         for component in combination.components ?? [] {
             let library = SubstanceLibrary.lookup(component.substance)
@@ -514,6 +518,43 @@ final class DoseTrayModel {
         }
     }
 
+    /// Stage `measuredQuantity` (`g` or `mg`) of a weight-measured combination
+    /// product (topical cream, ointment, compounded powder): one row per
+    /// component at quantity × its amount per unit, with no liquid `volumeML`.
+    func stage(combination: CustomSubstanceEntry, measuredQuantity: Double, colorLookup: [String: P3Color] = [:]) {
+        guard measuredQuantity.isFinite, measuredQuantity > 0 else { return }
+        let qty = min(measuredQuantity, CombinationComponent.maximumVolumeML)
+        for component in combination.components ?? [] {
+            let library = SubstanceLibrary.lookup(component.substance)
+            let name = library?.name ?? component.substance
+            let amount = component.amount(inMeasuredQuantity: qty)
+            stage(
+                substance: name,
+                route: component.route,
+                amount: amount,
+                unit: component.unit,
+                tint: SubstancePalette.tint(for: name, tintMap: colorLookup),
+                librarySubstance: library,
+                combinationName: combination.name,
+            )
+        }
+    }
+
+    /// Set the weight (`g` or `mg`) of a weight-measured combination already in
+    /// the tray: each component row is re-derived as `quantity` × its amount per unit.
+    func setMeasuredQuantity(_ quantity: Double, of product: CustomSubstanceEntry) {
+        guard quantity.isFinite, quantity > 0 else { return }
+        let qty = min(quantity, CombinationComponent.maximumVolumeML)
+        for component in product.components ?? [] {
+            let name = Self.stagedName(of: component)
+            for index in staged.indices where staged[index].combinationName == product.name
+                && staged[index].substanceName == name && staged[index].unit == component.unit {
+                staged[index].components = [.init(amount: component.amount(inMeasuredQuantity: qty))]
+                staged[index].isUnknownAmount = false
+            }
+        }
+    }
+
     /// Set the volume of a liquid combination already in the tray: every row
     /// staged from `combinationName` that records a volume is re-derived as
     /// `volumeML` × its amount per mL. The editor's volume field calls this,
@@ -553,6 +594,8 @@ final class DoseTrayModel {
     func stage(product: CustomSubstanceEntry, amount: Double, colorLookup: [String: P3Color] = [:]) {
         if product.isLiquidCombination {
             stage(combination: product, volumeML: CombinationComponent.volumeML(for: amount), colorLookup: colorLookup)
+        } else if product.isWeightCombination {
+            stage(combination: product, measuredQuantity: CombinationComponent.measuredAmount(for: amount), colorLookup: colorLookup)
         } else {
             stage(combination: product, quantity: CombinationComponent.units(for: amount), colorLookup: colorLookup)
         }
@@ -573,8 +616,12 @@ final class DoseTrayModel {
         if product.isLiquidCombination { return lead.volumeML }
         guard let component = product.components?.first(where: {
             Self.stagedName(of: $0) == lead.substanceName && $0.unit == lead.unit
-        }),
-            let units = lead.components.first(where: { Self.sameAmount($0.amount, component.amountPerUnit) })?.count
+        }) else { return nil }
+        if product.isWeightCombination {
+            guard component.amountPerUnit > 0 else { return nil }
+            return lead.totalAmount / component.amountPerUnit
+        }
+        guard let units = lead.components.first(where: { Self.sameAmount($0.amount, component.amountPerUnit) })?.count
         else { return nil }
         return Double(units)
     }

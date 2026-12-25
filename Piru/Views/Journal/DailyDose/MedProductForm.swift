@@ -68,11 +68,21 @@ struct ProductComponentDraft: Identifiable {
 @MainActor
 final class MedProductDraft {
     var name = ""
-    /// Each component's amount is per mL and the product is taken by volume.
-    /// Saved as the unit word "mL" (``CombinationComponent/volumeUnitWord``),
-    /// which is what makes a product a liquid.
-    var isLiquid = false
-    /// What one unit of a solid product is called, saved as the product's unit.
+    /// Each component's amount is measured continuously (mL for liquids, or g
+    /// for topical creams/gels) rather than as counted solid pieces.
+    var isLiquid = false {
+        didSet {
+            guard isLiquid != oldValue else { return }
+            if isLiquid {
+                if !CombinationComponent.isVolumeUnitWord(unitWord), !CombinationComponent.isWeightUnitWord(unitWord) {
+                    unitWord = CombinationComponent.volumeUnitWord
+                }
+            } else if CombinationComponent.isVolumeUnitWord(unitWord) {
+                unitWord = ProductUnitWord.standard.rawValue
+            }
+        }
+    }
+    /// What one unit of the product is called, saved as the product's unit.
     var unitWord = ProductUnitWord.standard.rawValue
     var components: [ProductComponentDraft] = []
     /// The saved product this draft edits. `nil` for a new one.
@@ -86,7 +96,7 @@ final class MedProductDraft {
         existing = product
         name = product.name
         isLiquid = product.isLiquidCombination
-        if !product.isLiquidCombination { unitWord = product.unit }
+        unitWord = product.unit
         components = (product.components ?? []).map(ProductComponentDraft.init(component:))
     }
 
@@ -96,8 +106,16 @@ final class MedProductDraft {
 
     /// The word the product is saved under and its amounts are "per".
     var savedUnitWord: String {
-        isLiquid ? CombinationComponent.volumeUnitWord : unitWord
+        if isLiquid {
+            return CombinationComponent.isMeasuredUnitWord(unitWord)
+                ? unitWord
+                : CombinationComponent.volumeUnitWord
+        }
+        return unitWord
     }
+
+    /// Continuous units offered when the product is a liquid or topical weight preparation.
+    static let liquidUnitWordChoices = [CombinationComponent.volumeUnitWord, CombinationComponent.weightUnitWord]
 
     /// The solid unit words the picker offers: the standard ones, and a word
     /// an older product was typed with ("dose") so it keeps its own.
@@ -166,7 +184,15 @@ struct MedProductUnitSection: View {
 
     var body: some View {
         Section {
-            if !draft.isLiquid {
+            if draft.isLiquid {
+                if draft.existing == nil {
+                    Picker("Unit", selection: $draft.unitWord) {
+                        ForEach(MedProductDraft.liquidUnitWordChoices, id: \.self) { unit in
+                            Text(verbatim: unit).tag(unit)
+                        }
+                    }
+                }
+            } else {
                 Picker("Unit", selection: $draft.unitWord) {
                     ForEach(draft.unitWordChoices, id: \.self) { word in
                         if let known = ProductUnitWord(rawValue: word) {
@@ -178,8 +204,10 @@ struct MedProductUnitSection: View {
                 }
             }
         } footer: {
-            if draft.isLiquid {
+            if CombinationComponent.isVolumeUnitWord(draft.savedUnitWord) {
                 Text("Each component's amount is per mL, and logging it asks for the volume you took.")
+            } else if CombinationComponent.isWeightUnitWord(draft.savedUnitWord) {
+                Text("Each component's amount is per \(draft.savedUnitWord), and logging it asks for the weight you took.")
             } else {
                 Text("Each component's amount is per unit.")
             }
@@ -226,7 +254,7 @@ extension View {
                 withAnimation(.snappy) { draft.components.append(picked) }
                 // A single compound's liquid is named after it until the user
                 // names it otherwise.
-                if !allowsSeveral, draft.trimmedName.isEmpty {
+                if !allowsSeveral, draft.trimmedName.isEmpty, CombinationComponent.isVolumeUnitWord(draft.savedUnitWord) {
                     draft.name = String(localized: "\(picked.displayName) solution")
                 }
             }
@@ -235,20 +263,36 @@ extension View {
 }
 
 /// How much of the product one dose of the med is: a count of units for a
-/// solid, a volume in mL for a liquid.
+/// counted solid, a decimal volume in mL for a liquid, or a decimal weight in
+/// g/mg for a cream or compounded powder.
 struct MedProductDoseSection: View {
     @Binding var amount: Double?
     let unitWord: String
     let isLiquid: Bool
 
+    private var resolvedUnit: String {
+        if isLiquid, !CombinationComponent.isMeasuredUnitWord(unitWord) {
+            return CombinationComponent.volumeUnitWord
+        }
+        return unitWord
+    }
+
+    private var isMeasured: Bool {
+        isLiquid || CombinationComponent.isMeasuredUnitWord(resolvedUnit)
+    }
+
+    private var isVolume: Bool {
+        CombinationComponent.isVolumeUnitWord(resolvedUnit)
+    }
+
     var body: some View {
         Section {
-            if isLiquid {
+            if isMeasured {
                 HStack {
-                    TextField("Volume", value: $amount, format: .number)
-                        .accessibilityLabel(Text("Volume"))
+                    TextField(isVolume ? "Volume" : "Amount", value: $amount, format: .number)
+                        .accessibilityLabel(Text(isVolume ? "Volume" : "Amount"))
                         .decimalKeyboard()
-                    Text(verbatim: CombinationComponent.volumeUnitWord)
+                    Text(verbatim: resolvedUnit)
                         .foregroundStyle(Theme.secondaryLabel)
                 }
             } else {
@@ -431,12 +475,12 @@ struct MedProductDetailSection: View {
 
     var body: some View {
         Section {
-            if product.isLiquidCombination {
+            if product.isMeasuredCombination {
                 HStack {
-                    TextField("Volume", value: $item.amount, format: .number)
-                        .accessibilityLabel(Text("Volume"))
+                    TextField(product.isLiquidCombination ? "Volume" : "Amount", value: $item.amount, format: .number)
+                        .accessibilityLabel(Text(product.isLiquidCombination ? "Volume" : "Amount"))
                         .decimalKeyboard()
-                    Text(verbatim: CombinationComponent.volumeUnitWord)
+                    Text(verbatim: product.isLiquidCombination ? CombinationComponent.volumeUnitWord : product.unit)
                         .foregroundStyle(Theme.secondaryLabel)
                 }
             } else {

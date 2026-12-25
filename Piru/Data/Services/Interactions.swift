@@ -1619,6 +1619,7 @@ enum InteractionChecker {
     /// and the effect-overlap gate decides whether that matters.
     static func activeEntries(from entries: [DoseEntry], at time: Date = .now) -> [DoseEntry] {
         entries.filter { entry in
+            if entry.route.isLocalOnly { return false }
             // The batch projection carries the durations and half-life this
             // filter reads — several callers pass the whole dose log, so the
             // full `resolveFull` here would be ~21 SQL per uncached substance.

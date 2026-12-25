@@ -57,9 +57,11 @@ struct RouteParsingTests {
     }
 
     @Test
-    func `Parses transdermal and topical`() {
+    func `Parses transdermal and topical separately`() {
         #expect(RouteOfAdministration.from(string: "transdermal") == .transdermal)
-        #expect(RouteOfAdministration.from(string: "topical") == .transdermal)
+        #expect(RouteOfAdministration.from(string: "topical") == .topical)
+        #expect(RouteOfAdministration.from(string: "cutaneous") == .topical)
+        #expect(RouteOfAdministration.from(string: "topically") == .topical)
     }
 
     @Test

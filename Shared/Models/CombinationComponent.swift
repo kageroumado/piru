@@ -66,4 +66,40 @@ nonisolated struct CombinationComponent: Codable, Hashable, Sendable {
     func amount(inVolumeML volumeML: Double) -> Double {
         ByVolumeDosing.mass(volumeML: volumeML, concentrationPerML: amountPerUnit)
     }
+
+    // MARK: - Weight-measured products (creams, gels, powders)
+
+    /// The default unit word for a weight-measured product (topical creams,
+    /// compounded powders): each component's amount is per gram.
+    static let weightUnitWord = "g"
+
+    /// Whether a product's unit word names a mass unit (`g` or `mg`), making
+    /// it a weight-measured product logged as a decimal weight rather than a
+    /// whole-piece count.
+    static func isWeightUnitWord(_ word: String) -> Bool {
+        switch word.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "g", "gram", "grams", "gm", "mg", "milligram", "milligrams": true
+        default: false
+        }
+    }
+
+    /// Whether a product is logged by a continuous measured quantity (volume
+    /// in mL or weight in g/mg) rather than a whole count of pieces.
+    static func isMeasuredUnitWord(_ word: String) -> Bool {
+        isVolumeUnitWord(word) || isWeightUnitWord(word)
+    }
+
+    /// The measured amount (in mL, g, or mg) an automation's amount means:
+    /// fractional, at most ``maximumVolumeML``, and ``defaultVolumeML`` when
+    /// missing, non-finite, or non-positive.
+    static func measuredAmount(for amount: Double?) -> Double {
+        volumeML(for: amount)
+    }
+
+    /// This component's amount in `quantity` measured units (`g` or `mg`) of
+    /// the product, in its own ``unit``. 0 for non-positive or non-finite inputs.
+    func amount(inMeasuredQuantity quantity: Double) -> Double {
+        guard quantity.isFinite, quantity > 0, amountPerUnit.isFinite, amountPerUnit > 0 else { return 0 }
+        return quantity * amountPerUnit
+    }
 }

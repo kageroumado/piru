@@ -101,6 +101,7 @@ ROUTE_SOURCE: dict[str, tuple[float, float, float]] = {
     "intramuscular": (0.650, 0.238, 17.9),
     "subcutaneous": (0.556, 0.203, 278.1),
     "transdermal": (0.730, 0.194, 147.5),
+    "topical": (0.720, 0.145, 118.0),
     "rectal": (0.632, 0.064, 72.8),
     "other": (0.648, 0.007, 285.9),
 }

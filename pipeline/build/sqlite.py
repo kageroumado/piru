@@ -11563,7 +11563,7 @@ class Build:
     _ROUTE_SUFFIX_MAP = {
         "inhaled": "inhalation",
         "nasal": "insufflation",
-        "topical": "transdermal",
+        "topical": "topical",
         "ophthalmic": "other",
     }
     _ROUTE_SUFFIX_RE = re.compile(

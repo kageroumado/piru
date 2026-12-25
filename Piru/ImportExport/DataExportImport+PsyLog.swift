@@ -97,6 +97,8 @@ private extension RouteOfAdministration {
         case .intramuscular: "INTRAMUSCULAR"
         case .subcutaneous: "SUBCUTANEOUS"
         case .transdermal: "TRANSDERMAL"
+        // PsychonautWiki's journal `AdministrationRoute` has no TOPICAL case.
+        case .topical: "TRANSDERMAL"
         case .rectal: "RECTAL"
         case .other: "ORAL"
         }

@@ -190,6 +190,7 @@ struct DoseWikiReportDraft {
         case .intramuscular: "intramuscular"
         case .subcutaneous: "subcutaneous"
         case .transdermal: "transdermal"
+        case .topical: "topical"
         case .rectal: "rectal"
         case .other: "other"
         }

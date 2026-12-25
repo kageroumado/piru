@@ -222,6 +222,7 @@ enum PKResolver {
     /// substance model (no product envelope) — the convenience the single-dose
     /// PK tools use.
     static func params(substance: Substance?, route: RouteOfAdministration) -> Params? {
-        params(substance: substance, duration: substance?.resolveDuration(for: route))
+        guard !route.isLocalOnly else { return nil }
+        return params(substance: substance, duration: substance?.resolveDuration(for: route))
     }
 }

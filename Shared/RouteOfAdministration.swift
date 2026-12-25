@@ -15,11 +15,22 @@ enum RouteOfAdministration: String, Codable, CaseIterable, Identifiable, Sendabl
     case intramuscular
     case subcutaneous
     case transdermal
+    /// Local surface application — creams, ointments, gels, and lotions applied
+    /// to skin or mucosa for local action rather than systemic delivery.
+    /// Distinct from `.transdermal` (systemic patches), so it draws no systemic
+    /// effect or body-load curve.
+    case topical
     case rectal
     case other
 
     var id: String {
         rawValue
+    }
+
+    /// True for routes that act locally at the application site without
+    /// meaningful systemic exposure modeled by Piru's PK/PD curves.
+    nonisolated var isLocalOnly: Bool {
+        self == .topical
     }
 
     var displayName: String {
@@ -33,6 +44,7 @@ enum RouteOfAdministration: String, Codable, CaseIterable, Identifiable, Sendabl
         case .intramuscular: "Intramuscular"
         case .subcutaneous: "Subcutaneous"
         case .transdermal: "Transdermal"
+        case .topical: "Topical"
         case .rectal: "Rectal"
         case .other: "Other"
         }
@@ -49,6 +61,7 @@ enum RouteOfAdministration: String, Codable, CaseIterable, Identifiable, Sendabl
         case .intramuscular: "Intramuscular"
         case .subcutaneous: "Subcutaneous"
         case .transdermal: "Transdermal"
+        case .topical: "Topical"
         case .rectal: "Rectal"
         case .other: "Other"
         }
@@ -67,7 +80,8 @@ extension RouteOfAdministration {
         case "intravenous", "iv", "i.v.": .intravenous
         case "intramuscular", "im", "i.m.": .intramuscular
         case "subcutaneous": .subcutaneous
-        case "transdermal", "topical": .transdermal
+        case "transdermal": .transdermal
+        case "topical", "cutaneous", "topically": .topical
         case "rectal", "plugged": .rectal
         default: .other
         }

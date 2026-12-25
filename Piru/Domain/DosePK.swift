@@ -9,6 +9,7 @@ enum DosePK {
         lastDoseTimestamp: Date,
         consumptionDurationMinutes: Double = 0,
     ) -> Double? {
+        guard !route.isLocalOnly else { return nil }
         // Only half-life + duration are needed, both carried by the lightweight batch
         // cache — resolve **once** through it rather than two full overlay-aware
         // `lookupByNameOrAlias` calls (≈18 SQL + chem/mechanism decode each). This runs

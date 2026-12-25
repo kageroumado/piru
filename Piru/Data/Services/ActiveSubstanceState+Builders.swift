@@ -94,10 +94,10 @@ extension ActiveSubstanceState {
     /// `weightKg` is the body weight of the person who took the dose; `nil`
     /// reads the active profile's.
     static func from(entry: DoseEntry, tint: P3Color, weightKg: Double? = nil) -> ActiveSubstanceState? {
-        // A dose of unknown amount has no intensity to draw; it lands as a
-        // timestamp marker. This one guard is what keeps it out of Active Now,
-        // the Live Activity, the timeline curves, and the session effect models.
-        if entry.isUnknownDose { return nil }
+        // A dose of unknown amount has no intensity to draw; a local-only
+        // route (topical cream/ointment) acts at the surface without a systemic
+        // effect curve. Both land as timestamp markers.
+        if entry.isUnknownDose || entry.route.isLocalOnly { return nil }
         // Timeline path: the lightweight batch row carries everything used below
         // (category, dose-ranges, durations, half-life, aliases) without the
         // heavy per-substance chem/mechanism SQL. Falls back to the full lookup
@@ -109,7 +109,7 @@ extension ActiveSubstanceState {
     /// resolved (``SubstanceLibrary/lookup(_:)`` of `entry.substance`), for a
     /// caller resolving many doses of a few substances.
     static func from(entry: DoseEntry, substance: Substance?, tint: P3Color, weightKg: Double? = nil) -> ActiveSubstanceState? {
-        if entry.isUnknownDose { return nil }
+        if entry.isUnknownDose || entry.route.isLocalOnly { return nil }
         guard let substance else { return nil }
         // A depot administration (an injectable ester; a formulation flagged depot)
         // releases over days-to-weeks and has no acute psychoactive curve — the same

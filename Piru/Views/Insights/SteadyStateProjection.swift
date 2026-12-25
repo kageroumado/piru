@@ -264,6 +264,7 @@ enum SteadyStateProjectionBuilder {
         }
 
         for entry in entries where entry.timestamp >= cutoff && entry.timestamp <= now {
+            if entry.route.isLocalOnly { continue }
             let substance = lookup(entry.substance)
             guard let dose = substance?.quantity(of: entry) ?? entry.quantity else { continue }
             if !entry.hasModeledRelease { continue }

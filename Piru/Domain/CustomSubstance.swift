@@ -121,12 +121,25 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         isCombination && CombinationComponent.isVolumeUnitWord(unit)
     }
 
+    /// Whether this combination is measured by weight (`g` or `mg`) — topical
+    /// creams, gels, ointments, or compounded powders logged as a decimal weight.
+    var isWeightCombination: Bool {
+        isCombination && CombinationComponent.isWeightUnitWord(unit)
+    }
+
+    /// Whether this combination is logged by a continuous measured quantity
+    /// (volume in mL or weight in g/mg) rather than a whole count of pieces.
+    var isMeasuredCombination: Bool {
+        isLiquidCombination || isWeightCombination
+    }
+
     /// The components with what they are measured against, for a row that
     /// lists a product away from its unit: "2 g Morphine · per mL" for a
-    /// liquid. A per-unit product keeps the bare ``componentsSummary``.
+    /// liquid or "10 mg Clotrimazole · per g" for a topical cream. A counted
+    /// per-unit product keeps the bare ``componentsSummary``.
     @MainActor var componentsListing: String? {
         guard let summary = componentsSummary else { return nil }
-        guard isLiquidCombination else { return summary }
+        guard isMeasuredCombination else { return summary }
         return String(localized: "\(summary) · per \(unit)")
     }
 

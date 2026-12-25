@@ -85,7 +85,8 @@ enum LabelMatcher {
             case "INTRAVENOUS": return .intravenous
             case "INTRAMUSCULAR": return .intramuscular
             case "SUBCUTANEOUS": return .subcutaneous
-            case "TRANSDERMAL", "TOPICAL": return .transdermal
+            case "TRANSDERMAL": return .transdermal
+            case "TOPICAL", "CUTANEOUS": return .topical
             case "RECTAL": return .rectal
             default: continue
             }

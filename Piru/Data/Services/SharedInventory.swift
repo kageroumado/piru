@@ -10,11 +10,21 @@ nonisolated struct ForeignDose: Hashable, Sendable {
     let amount: Double
     let unit: String
     let timestamp: Date
+    let volumeML: Double?
+
+    init(profileID: UUID, entryID: UUID, amount: Double, unit: String, timestamp: Date, volumeML: Double? = nil) {
+        self.profileID = profileID
+        self.entryID = entryID
+        self.amount = amount
+        self.unit = unit
+        self.timestamp = timestamp
+        self.volumeML = volumeML
+    }
 }
 
 extension ForeignDose {
     var snapshot: InventoryMath.DoseSnapshot {
-        InventoryMath.DoseSnapshot(amount: amount, unit: unit, timestamp: timestamp)
+        InventoryMath.DoseSnapshot(amount: amount, unit: unit, timestamp: timestamp, volumeML: volumeML)
     }
 }
 
@@ -357,6 +367,7 @@ extension SharedInventory {
         let amount: Double
         let unit: String
         let timestamp: Date
+        let volumeML: Double?
     }
 
     /// Every store's items, and the doses of each profile something is shared
@@ -392,7 +403,7 @@ extension SharedInventory {
                 doses.append(DoseRecord(
                     profileID: store.profileID, id: dose.id, substance: dose.substance, substanceUID: dose.substanceUID,
                     saltForm: dose.saltForm, isomer: dose.isomer, productName: dose.productName,
-                    amount: dose.amount, unit: dose.unit, timestamp: dose.timestamp,
+                    amount: dose.amount, unit: dose.unit, timestamp: dose.timestamp, volumeML: dose.volumeML,
                 ))
             }
         }
@@ -434,6 +445,7 @@ extension SharedInventory {
                 ) else { continue }
                 routed[target.key, default: []].append(ForeignDose(
                     profileID: profile, entryID: dose.id, amount: dose.amount, unit: dose.unit, timestamp: dose.timestamp,
+                    volumeML: dose.volumeML,
                 ))
             }
         }

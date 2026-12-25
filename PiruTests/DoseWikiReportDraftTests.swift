@@ -154,7 +154,7 @@ struct DoseWikiReportDraftTests {
         let expected: [RouteOfAdministration: String] = [
             .oral: "oral", .sublingual: "sublingual", .buccal: "buccal", .insufflation: "insufflated",
             .inhalation: "inhaled", .intravenous: "intravenous", .intramuscular: "intramuscular",
-            .subcutaneous: "subcutaneous", .transdermal: "transdermal", .rectal: "rectal", .other: "other",
+            .subcutaneous: "subcutaneous", .transdermal: "transdermal", .topical: "topical", .rectal: "rectal", .other: "other",
         ]
         for route in RouteOfAdministration.allCases {
             #expect(DoseWikiReportDraft.roa(route.displayName) == expected[route])

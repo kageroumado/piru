@@ -127,6 +127,7 @@ enum TimelineActivity {
         substance: Substance?,
         baseConstants: PKConstants,
     ) -> DoseKinetics? {
+        if entry.route.isLocalOnly { return nil }
         let isDepot = PKResolver.isDepot(entry: entry)
         if !isDepot, !entry.hasModeledRelease { return nil }
         if entry.productRelease != nil || entry.meal != nil || isDepot
@@ -154,6 +155,7 @@ enum TimelineActivity {
         var substanceCache: [String: Substance?] = [:]
         var spans: [ActiveSpan] = []
         for entry in entries {
+            if entry.route.isLocalOnly { continue }
             let key = entry.substance.lowercased()
             let substance: Substance?
             if let cached = substanceCache[key] {
@@ -201,6 +203,7 @@ enum TimelineActivity {
         var substanceCache: [String: Substance?] = [:]
         var intervals: [DateInterval] = []
         for entry in entries {
+            if entry.route.isLocalOnly { continue }
             let key = entry.substance.lowercased()
             let substance: Substance?
             if let cached = substanceCache[key] {

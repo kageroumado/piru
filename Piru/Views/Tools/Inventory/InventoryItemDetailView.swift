@@ -214,12 +214,13 @@ struct InventoryItemDetailView: View {
             )
 
         case let .dose(dose):
+            let snap = InventoryMath.snapshot(for: dose, trackedItem: item)
             RouteLink(PushRoute.entry(timestamp: dose.timestamp, id: dose.id)) {
                 HistoryRowLabel(
                     glyph: "pills",
                     tint: Theme.secondaryLabel,
                     title: String(localized: "Dose"),
-                    amount: "−\(dose.amount.inventoryFormatted) \(dose.unit.unitDisplay(for: dose.amount))",
+                    amount: "−\(snap.amount.inventoryFormatted) \(snap.unit.unitDisplay(for: snap.amount))",
                     amountColor: Theme.secondaryLabel,
                     date: dose.timestamp,
                     note: nil,

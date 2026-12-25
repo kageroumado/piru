@@ -168,8 +168,8 @@ _ROUTE_MAP: dict[str, str] = {
     "subcutaneous": "subcutaneous",
     "sc": "subcutaneous",
     "transdermal": "transdermal",
-    "topical": "transdermal",
-    "cutaneous": "transdermal",
+    "topical": "topical",
+    "cutaneous": "topical",
     "rectal": "rectal",
     "plugged": "rectal",
 }

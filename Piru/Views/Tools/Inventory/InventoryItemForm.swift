@@ -49,7 +49,7 @@ final class InventoryAmountDraft {
         let unitStrengthMG: Double?
     }
 
-    static let unitOptions = ["µg", "mg", "g", "mL", "IU", "caps", "tabs", "drops"]
+    static let unitOptions = ["µg", "mg", "g", "mL", "IU", "caps", "tabs", "drops", "pumps"]
     static let countUnitOptions = ["tabs", "caps"]
 
     var mode: Mode = .amount

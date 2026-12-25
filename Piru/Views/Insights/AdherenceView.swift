@@ -192,11 +192,12 @@ struct AdherenceView: View {
             guard let item = dailyItems.first(where: { $0.persistentModelID == slot.itemID && !$0.isDeleted }) else { continue }
             let stamp = explicitTimestamp
                 ?? AdherenceModel.defaultTimestamp(for: slot.slotMinutes, on: day, calendar: model.calendar)
-            let entry = DoseEntry.medication(item, at: stamp, slotMinutes: slot.slotMinutes)
-            let matched = SubstanceLibrary.lookup(item.substance).flatMap {
-                $0.name.lowercased() == item.substance.lowercased() ? $0 : nil
+            for entry in DoseEntry.medicationEntries(item, at: stamp, slotMinutes: slot.slotMinutes) {
+                let matched = SubstanceLibrary.lookup(entry.substance).flatMap {
+                    $0.name.lowercased() == entry.substance.lowercased() ? $0 : nil
+                }
+                batch.append((entry, matched))
             }
-            batch.append((entry, matched))
             loggedSlots.append((slot, stamp))
         }
         guard !batch.isEmpty else {

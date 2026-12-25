@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 /// What to call a logged dose.
 ///
@@ -207,6 +208,43 @@ extension DoseEntry {
             entry.unit = alias.unit
         }
         return entry
+    }
+
+    /// Every dose entry produced by logging the med `item`: when `item` names a
+    /// combination product (liquid solution, topical cream, or compounded
+    /// tablets), expands into one component entry per ingredient with
+    /// `combinationName` (and `volumeML`/`abv` for liquids) matching Quick Log,
+    /// so inventory deduction, curves, and adherence stay consistent across all
+    /// surfaces. Plain single-compound meds return `[medication(...)]`.
+    @MainActor
+    static func medicationEntries(
+        _ item: DailyDoseItem,
+        at timestamp: Date,
+        slotMinutes: Int? = nil,
+        customs: [CustomSubstanceEntry]? = nil,
+    ) -> [DoseEntry] {
+        let combination: CustomSubstanceEntry? = if let customs {
+            CustomSubstanceStore.combination(named: item.substance, in: customs)
+        } else if let live = CustomSubstanceStore.shared.combination(named: item.substance) {
+            live
+        } else if let ctx = item.modelContext,
+                  let records = try? ctx.fetch(FetchDescriptor<CustomSubstanceRecord>()) {
+            CustomSubstanceStore.combination(named: item.substance, in: records.map(\.asEntry))
+        } else {
+            nil
+        }
+        guard let combination else {
+            return [medication(item, at: timestamp, slotMinutes: slotMinutes)]
+        }
+        let tray = DoseTrayModel()
+        tray.stage(product: combination, amount: item.amount)
+        let expanded = tray.staged.map { row -> DoseEntry in
+            let entry = row.makeEntry(timestamp: timestamp)
+            entry.isBackgroundMed = item.isBackgroundMed
+            entry.medSlotMinutes = slotMinutes
+            return entry
+        }
+        return expanded.isEmpty ? [medication(item, at: timestamp, slotMinutes: slotMinutes)] : expanded
     }
 
     /// Whether this dose records a form distinct from the substance's default —

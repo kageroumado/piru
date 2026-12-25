@@ -232,7 +232,16 @@ struct MyMedsCard: View {
             ) {
                 Button("Remove Entry", role: .destructive) {
                     guard let entry = entryPendingRemoval else { return }
-                    SessionEditingService.shared.delete(entry, in: modelContext)
+                    if let combo = entry.combinationName {
+                        let siblings = todayEntries.filter {
+                            $0.combinationName == combo && abs($0.timestamp.timeIntervalSince(entry.timestamp)) < 1
+                        }
+                        for sibling in siblings {
+                            SessionEditingService.shared.delete(sibling, in: modelContext)
+                        }
+                    } else {
+                        SessionEditingService.shared.delete(entry, in: modelContext)
+                    }
                     entryPendingRemoval = nil
                 }
                 Button("Cancel", role: .cancel) {
@@ -349,12 +358,15 @@ struct MyMedsCard: View {
         for slot in slots {
             guard let item = liveItem(for: slot) else { continue }
             // The slot rides on the dose, so the checklist ticks this slot
-            // whenever it was taken (`DoseEntry.medSlotMinutes`).
-            let entry = DoseEntry.medication(item, at: now, slotMinutes: slot.time)
-            let matched = SubstanceLibrary.lookup(item.substance).flatMap {
-                $0.name.lowercased() == item.substance.lowercased() ? $0 : nil
+            // whenever it was taken (`DoseEntry.medSlotMinutes`). Combination
+            // products (liquids, creams, compounded pills) expand to their
+            // component entries just like Quick Log so inventory deducts cleanly.
+            for entry in DoseEntry.medicationEntries(item, at: now, slotMinutes: slot.time) {
+                let matched = SubstanceLibrary.lookup(entry.substance).flatMap {
+                    $0.name.lowercased() == entry.substance.lowercased() ? $0 : nil
+                }
+                batch.append((entry, matched))
             }
-            batch.append((entry, matched))
         }
         guard !batch.isEmpty else {
             model.clearPending()

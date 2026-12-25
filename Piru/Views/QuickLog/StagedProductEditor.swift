@@ -32,12 +32,12 @@ struct TrayProductCell: View {
             .padding(.vertical, Spacing.md)
         } else {
             TrayProductRow(product: product, leadID: leadID, rows: rows, quantity: quantity, namespace: namespace) {
-                withAnimation(.snappy) { model.openForEditing(leadID, focusesAmount: product.isLiquidCombination) }
+                withAnimation(.snappy) { model.openForEditing(leadID, focusesAmount: product.isMeasuredCombination) }
             }
             .contextMenuPreviewShape(Rectangle())
             .contextMenu {
                 Button {
-                    withAnimation(.snappy) { model.openForEditing(leadID, focusesAmount: product.isLiquidCombination) }
+                    withAnimation(.snappy) { model.openForEditing(leadID, focusesAmount: product.isMeasuredCombination) }
                 } label: {
                     Label("Edit", systemImage: "slider.horizontal.3")
                 }
@@ -141,18 +141,18 @@ private struct StagedProductEditor: View {
                 onCollapse: { withAnimation(.snappy) { _ = model.expandedItemIDs.remove(leadID) } },
             )
 
-            if product.isLiquidCombination {
+            if product.isMeasuredCombination {
                 StagedDoseByDrinkRow(
-                    label: Text("Volume"),
+                    label: Text(product.isLiquidCombination ? "Volume" : "Amount"),
                     text: $volume.text,
                     focus: $volumeFocused,
-                    trailing: Text(verbatim: CombinationComponent.volumeUnitWord)
+                    trailing: Text(verbatim: product.isLiquidCombination ? CombinationComponent.volumeUnitWord : product.unit)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Theme.secondaryLabel),
                     onDec: { volume.adjust(-1) },
                     onInc: { volume.adjust(1) },
-                    decLabel: "Lower volume",
-                    incLabel: "Raise volume",
+                    decLabel: product.isLiquidCombination ? "Lower volume" : "Lower amount",
+                    incLabel: product.isLiquidCombination ? "Raise volume" : "Raise amount",
                 )
             } else {
                 unitStepper
@@ -181,13 +181,17 @@ private struct StagedProductEditor: View {
         }
         .onChange(of: inventoryMatchKey) { refreshMatchingInventory() }
         .onChange(of: volume.text) {
-            // Compared as shown, so seeding the field with a rounded volume
-            // (0.125 mL reads "0.13") never writes the rounding back.
+            // Compared as shown, so seeding the field with a rounded value
+            // (0.125 reads "0.13") never writes the rounding back.
             guard let entered = volume.enteredML, entered.doseFormatted != quantity?.doseFormatted else { return }
-            model.setVolume(entered, ofCombination: product.name)
+            if product.isLiquidCombination {
+                model.setVolume(entered, ofCombination: product.name)
+            } else if product.isWeightCombination {
+                model.setMeasuredQuantity(entered, of: product)
+            }
         }
         .onChange(of: quantity) {
-            guard product.isLiquidCombination else { return }
+            guard product.isMeasuredCombination else { return }
             volume.show(quantity)
         }
     }
@@ -217,10 +221,10 @@ private struct StagedProductEditor: View {
     }
 
     private func seed() {
-        guard product.isLiquidCombination else { return }
+        guard product.isMeasuredCombination else { return }
         volume.show(quantity)
-        // A liquid is picked at a placeholder 1 mL; the volume is what the
-        // row was opened to type.
+        // A measured product is picked at a placeholder 1 unit; the amount is
+        // what the row was opened to type.
         if let index = model.staged.firstIndex(where: { $0.id == leadID }), model.staged[index].wantsAmountFocus {
             model.staged[index].wantsAmountFocus = false
             volumeFocused = true

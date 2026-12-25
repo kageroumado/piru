@@ -111,6 +111,7 @@ enum SessionResolveModel {
             return resolved
         }
         return entries.compactMap { entry in
+            guard !entry.route.isLocalOnly else { return nil }
             guard inLibrary(entry.substance) else { return nil }
             let release = entry.productRelease
             // Extended-release products with an authored `product_release` schedule (Concerta, Adderall XR,

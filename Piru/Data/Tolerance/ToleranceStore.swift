@@ -406,7 +406,8 @@ final class ToleranceStore {
     /// dexmethylphenidate enters as the 20 mg of racemic methylphenidate it equals.
     nonisolated static func snapshots(of entries: [DoseEntry]) -> [DoseSnapshot] {
         entries.compactMap { entry in
-            entry.quantity.map { quantity in
+            guard !entry.route.isLocalOnly else { return nil }
+            return entry.quantity.map { quantity in
                 let equivalent = SubstanceModelDatabase.defaultFormEquivalent(name: entry.substance, isomer: entry.isomer)
                 return DoseSnapshot(
                     substance: entry.substance,

@@ -123,18 +123,23 @@ enum WatchDoseReceiver {
         // stalls the main actor: then the dose goes without the library's title, as a
         // Take from the Today's Meds widget does, and the live session without its match.
         let warm = SubstanceStore.shared.isBatchCacheWarm
-        let entry = warm
-            ? DoseEntry.medication(item, at: payload.timestamp, slotMinutes: slotMinutes)
-            : DoseEntry(medication: item, timestamp: payload.timestamp, slotMinutes: slotMinutes)
-        entry.id = payload.id
-        entry.timeZoneIdentifier = zone ?? entry.timeZoneIdentifier
-        let matched = warm ? SubstanceLibrary.lookup(item.substance).flatMap {
-            $0.name.lowercased() == item.substance.lowercased() ? $0 : nil
-        } : nil
+        let entries = warm
+            ? DoseEntry.medicationEntries(item, at: payload.timestamp, slotMinutes: slotMinutes)
+            : [DoseEntry(medication: item, timestamp: payload.timestamp, slotMinutes: slotMinutes)]
+        entries.first?.id = payload.id
+        for entry in entries {
+            entry.timeZoneIdentifier = zone ?? entry.timeZoneIdentifier
+        }
+        let batch: [(entry: DoseEntry, substance: Substance?)] = entries.map { entry in
+            let matched = warm ? SubstanceLibrary.lookup(entry.substance).flatMap {
+                $0.name.lowercased() == entry.substance.lowercased() ? $0 : nil
+            } : nil
+            return (entry, matched)
+        }
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
         // No deferredBookkeeping, as on the phone card: routine medications skip the
         // ramp-down notifications on purpose.
-        DoseLogService.shared.logBatch([(entry, matched)], colors: colors, in: context, fromThisScreen: false)
+        DoseLogService.shared.logBatch(batch, colors: colors, in: context, fromThisScreen: false)
         return .inserted(payload.id)
     }
 

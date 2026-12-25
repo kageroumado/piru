@@ -145,6 +145,7 @@ extension DoseEntry {
     /// `substance` is the catalog's resolve of ``substance``.
     @MainActor
     func modeledKinetics(substance resolved: Substance?) -> (kinetics: DoseKinetics, halfLifeMinutes: Double?)? {
+        if route.isLocalOnly { return nil }
         if resolved?.modelsBodyLoad == false { return nil }
         let isDepot = PKResolver.isDepot(entry: self)
         if !isDepot, !hasModeledRelease { return nil }

@@ -70,6 +70,7 @@ ROUTES = {
     "intramuscular",
     "subcutaneous",
     "transdermal",
+    "topical",
     "rectal",
     "other",
 }

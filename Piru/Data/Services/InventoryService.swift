@@ -62,7 +62,14 @@ enum InventoryMath {
         let all = (try? ctx.fetch(FetchDescriptor<DoseEntry>(
             predicate: #Predicate { $0.timestamp >= earliestStart },
         ))) ?? []
-        return Dictionary(grouping: all) { matchKey(for: $0) }
+        var buckets = Dictionary(grouping: all) { matchKey(for: $0) }
+        for entry in all {
+            guard let combo = entry.combinationName?.trimmingCharacters(in: .whitespaces), !combo.isEmpty else { continue }
+            let comboKey = matchKey(for: combo)
+            guard comboKey != matchKey(for: entry) else { continue }
+            buckets[comboKey, default: []].append(entry)
+        }
+        return buckets
     }
 
     /// How narrowly an item names its stock: a product (2) outranks an isomer
@@ -115,6 +122,58 @@ enum InventoryMath {
             }
     }
 
+    /// The combination product `item` tracks when the user tracks stock under
+    /// the product's own name (e.g. a topical cream in g or a solution in mL).
+    /// Reads the live store first, falling back to `CustomSubstanceRecord` rows
+    /// in the item's own `ModelContext` (multi-profile stores and in-memory tests).
+    static func trackedCombination(for item: InventoryItem, customs: [CustomSubstanceEntry]? = nil) -> CustomSubstanceEntry? {
+        if let customs {
+            return CustomSubstanceStore.combination(named: item.substance, in: customs)
+        }
+        if let hit = CustomSubstanceStore.shared.combination(named: item.substance) {
+            return hit
+        }
+        guard let ctx = item.modelContext else { return nil }
+        let records = (try? ctx.fetch(FetchDescriptor<CustomSubstanceRecord>())) ?? []
+        return CustomSubstanceStore.combination(named: item.substance, in: records.map(\.asEntry))
+    }
+
+    /// True when `dose` is the lead component entry of `product`, so a logged
+    /// multi-component product deducts once from product-named stock.
+    static func isLeadComponentEntry(_ dose: DoseEntry, of product: CustomSubstanceEntry) -> Bool {
+        guard let combo = dose.combinationName,
+              combo.caseInsensitiveCompare(product.name) == .orderedSame,
+              let lead = product.components?.first
+        else { return false }
+        let leadName = DoseTrayModel.stagedName(of: lead)
+        return leadName.caseInsensitiveCompare(dose.substance) == .orderedSame
+            && DoseQuantity.unitKey(lead.unit) == DoseQuantity.unitKey(dose.unit)
+    }
+
+    /// Snapshot of `dose` in the units that draw down `item`. For an expanded
+    /// lead-component entry matched to product-named stock, reports the product
+    /// quantity (`mL` for liquids, derived product weight/count otherwise) so a
+    /// cream tracked in `g` or solution tracked in `mL` deducts in its own unit.
+    static func snapshot(
+        for dose: DoseEntry,
+        trackedItem item: InventoryItem,
+        customs: [CustomSubstanceEntry]? = nil,
+    ) -> DoseSnapshot {
+        if let product = trackedCombination(for: item, customs: customs),
+           isLeadComponentEntry(dose, of: product),
+           let lead = product.components?.first {
+            if product.isLiquidCombination {
+                let ml = dose.volumeML ?? (lead.amountPerUnit > 0 ? dose.amount / lead.amountPerUnit : 0)
+                return DoseSnapshot(amount: ml, unit: CombinationComponent.volumeUnitWord, timestamp: dose.timestamp, volumeML: ml)
+            }
+            if lead.amountPerUnit > 0 {
+                let qty = dose.amount / lead.amountPerUnit
+                return DoseSnapshot(amount: qty, unit: product.unit, timestamp: dose.timestamp, volumeML: dose.volumeML)
+            }
+        }
+        return DoseSnapshot(amount: dose.amount, unit: dose.unit, timestamp: dose.timestamp, volumeML: dose.volumeML)
+    }
+
     /// Every item's consumption doses, keyed by `ObjectIdentifier(item)`: each
     /// dose in `buckets` that matches an item's substance identity and salt
     /// (strict, `nil == nil`) is handed to exactly one item by
@@ -128,9 +187,13 @@ enum InventoryMath {
         }
         var assigned: [ObjectIdentifier: [DoseEntry]] = [:]
         for (group, siblings) in groups {
+            let combo = siblings.first.flatMap { trackedCombination(for: $0) }
             // A dose of unknown amount or opted out of inventory never draws down stock.
             for dose in buckets[group.key] ?? []
                 where dose.saltForm == group.saltForm && !dose.isUnknownDose && !dose.isExcludedFromInventory {
+                if matchKey(for: dose) != group.key {
+                    guard let combo, isLeadComponentEntry(dose, of: combo) else { continue }
+                }
                 guard let owner = owner(of: dose, among: siblings) else { continue }
                 assigned[ObjectIdentifier(owner), default: []].append(dose)
             }
@@ -173,7 +236,7 @@ enum InventoryMath {
     nonisolated static let countUnits: Set<String> = ["tabs", "caps"]
 
     nonisolated static func isCountUnit(_ unit: String) -> Bool {
-        countUnits.contains(unit.trimmingCharacters(in: .whitespaces).lowercased())
+        countUnits.contains(DoseQuantity.unitKey(unit))
     }
 
     /// Curated and user-defined unit aliases for `substance`, used when
@@ -186,10 +249,11 @@ enum InventoryMath {
 
     /// Convert an amount into the item's unit. The mass family (µg ↔ mg ↔ g),
     /// substance unit aliases ("scoop" = 200 mg), and an exact-unit match
-    /// (mL→mL, caps→caps) convert directly; a mass meets a count unit through
-    /// `unitStrengthMG` (36 mg against 36 mg tabs is one tab; 2 tabs against a
-    /// milligram stock is 72 mg). Anything else (mg vs mL, IU, drops, a count
-    /// with no strength) returns `nil` → that dose is skipped, never blocked.
+    /// (mL→mL, caps→caps, pump→pumps) convert directly; a mass meets a count
+    /// unit through `unitStrengthMG` (36 mg against 36 mg tabs is one tab; 2
+    /// tabs against a milligram stock is 72 mg). Anything else (mg vs mL, IU,
+    /// drops, a count with no strength) returns `nil` → that dose is skipped,
+    /// never blocked.
     nonisolated static func convert(
         _ amount: Double,
         from: String,
@@ -197,12 +261,13 @@ enum InventoryMath {
         unitStrengthMG: Double? = nil,
         aliases: [UnitAlias] = [],
     ) -> Double? {
-        let fromIsAlias = aliases.contains { $0.label.caseInsensitiveCompare(from) == .orderedSame }
-        let toIsAlias = aliases.contains { $0.label.caseInsensitiveCompare(to) == .orderedSame }
+        let fromKey = DoseQuantity.unitKey(from)
+        let toKey = DoseQuantity.unitKey(to)
+        let fromIsAlias = aliases.contains { DoseQuantity.unitKey($0.label) == fromKey }
+        let toIsAlias = aliases.contains { DoseQuantity.unitKey($0.label) == toKey }
         // The strength is the stock's, and says nothing of a different piece: a
         // tab is never deducted as a cap unless a substance alias defines it.
-        if !fromIsAlias, !toIsAlias, isCountUnit(from), isCountUnit(to),
-           from.trimmingCharacters(in: .whitespaces).lowercased() != to.trimmingCharacters(in: .whitespaces).lowercased() {
+        if !fromIsAlias, !toIsAlias, isCountUnit(from), isCountUnit(to), fromKey != toKey {
             return nil
         }
         // With a strength, a tab or cap is a mass unit of its own (one 36 mg tab).
@@ -214,6 +279,25 @@ enum InventoryMath {
             .value(inUnitOf: DoseQuantity(1, unit: to, aliases: allAliases))
     }
 
+    /// Amount to deduct from a stock denominated in `unit` for `dose`. Tries
+    /// direct unit conversion first, then falls back to `dose.volumeML` (`mL`)
+    /// when a liquid dose logged as active mass (`mg`/`g`) draws from a bottle
+    /// or vial tracked in `mL`.
+    nonisolated static func deduction(
+        for dose: DoseSnapshot,
+        unit: String,
+        unitStrengthMG: Double? = nil,
+        aliases: [UnitAlias] = [],
+    ) -> Double? {
+        if let converted = convert(dose.amount, from: dose.unit, to: unit, unitStrengthMG: unitStrengthMG, aliases: aliases) {
+            return converted
+        }
+        if let volumeML = dose.volumeML, volumeML > 0 {
+            return convert(volumeML, from: CombinationComponent.volumeUnitWord, to: unit, unitStrengthMG: unitStrengthMG, aliases: aliases)
+        }
+        return nil
+    }
+
     /// A `Sendable` snapshot of one consumption dose, so the stock replay can run
     /// **off the main actor** over plain values (a `DoseEntry` is a non-`Sendable`
     /// `@Model`). Built on the actor that owns the entries; replayed anywhere.
@@ -221,6 +305,14 @@ enum InventoryMath {
         let amount: Double
         let unit: String
         let timestamp: Date
+        let volumeML: Double?
+
+        nonisolated init(amount: Double, unit: String, timestamp: Date, volumeML: Double? = nil) {
+            self.amount = amount
+            self.unit = unit
+            self.timestamp = timestamp
+            self.volumeML = volumeML
+        }
     }
 
     /// Every dose that draws `item` down, as snapshots: the ones in its own
@@ -231,7 +323,7 @@ enum InventoryMath {
     /// read from there, where an unbounded read walks every dose since the
     /// item's tracking began.
     static func consumption(for item: InventoryItem, in ctx: ModelContext, since earliest: Date = .distantPast) -> [DoseSnapshot] {
-        let own = doses(for: item, in: ctx, since: earliest).map { DoseSnapshot(amount: $0.amount, unit: $0.unit, timestamp: $0.timestamp) }
+        let own = doses(for: item, in: ctx, since: earliest).map { snapshot(for: $0, trackedItem: item) }
         let foreign = SharedInventory.foreignDoses(for: item).map(\.snapshot)
         return own + (earliest == .distantPast ? foreign : foreign.filter { $0.timestamp >= earliest })
     }
@@ -266,7 +358,7 @@ enum InventoryMath {
             Tick(date: $0.date, delta: $0.amount, floors: $0.kind == .adjustment)
         }
         for dose in doses {
-            guard let converted = convert(dose.amount, from: dose.unit, to: unit, unitStrengthMG: unitStrengthMG, aliases: aliases) else { continue }
+            guard let converted = deduction(for: dose, unit: unit, unitStrengthMG: unitStrengthMG, aliases: aliases) else { continue }
             ticks.append(Tick(date: dose.timestamp, delta: -converted, floors: true))
         }
         var balance = 0.0
@@ -358,7 +450,7 @@ enum InventoryMath {
         guard daysWithADose >= 5 else { return nil }
         let aliases = unitAliases(for: item.substance)
         let consumed = recent.reduce(0.0) { sum, dose in
-            sum + (convert(dose.amount, from: dose.unit, to: item.unit, unitStrengthMG: item.unitStrengthMG, aliases: aliases) ?? 0)
+            sum + (deduction(for: dose, unit: item.unit, unitStrengthMG: item.unitStrengthMG, aliases: aliases) ?? 0)
         }
         let dailyAvg = consumed / 7
         guard dailyAvg > 0 else { return nil }
@@ -498,7 +590,7 @@ enum InventoryService {
               )
         else { return false }
         return doses.contains { row in
-            matchingTrackedItem(
+            if matchingTrackedItem(
                 substance: row.substanceName,
                 substanceUID: row.librarySubstance?.substanceUID,
                 saltForm: row.saltForm,
@@ -507,7 +599,22 @@ enum InventoryService {
                 at: date,
                 own: items.own,
                 shared: items.shared,
-            ) != nil
+            ) != nil {
+                return true
+            }
+            if let combo = row.combinationName, !combo.isEmpty {
+                return matchingTrackedItem(
+                    substance: combo,
+                    substanceUID: nil,
+                    saltForm: nil,
+                    isomer: nil,
+                    productName: nil,
+                    at: date,
+                    own: items.own,
+                    shared: items.shared,
+                ) != nil
+            }
+            return false
         }
     }
 
@@ -842,7 +949,7 @@ enum InventoryService {
                 aliases: InventoryMath.unitAliases(for: item.substance),
                 events: item.manualEvents,
                 doses: (assigned[ObjectIdentifier(item)] ?? []).map {
-                    InventoryMath.DoseSnapshot(amount: $0.amount, unit: $0.unit, timestamp: $0.timestamp)
+                    InventoryMath.snapshot(for: $0, trackedItem: item)
                 } + SharedInventory.foreignDoses(for: item).map(\.snapshot),
             )
             if evaluateLowStock(item, notify: notify) { fired.append(item.id) }
@@ -870,7 +977,7 @@ enum InventoryService {
         let assigned = InventoryMath.assignedDoses(for: affected, in: InventoryMath.dosesByMatchKey(since: earliest, in: ctx))
         let snapshots: [(unit: String, strength: Double?, aliases: [UnitAlias], events: [ManualEvent], doses: [InventoryMath.DoseSnapshot])] = affected.map { item in
             let doses = (assigned[ObjectIdentifier(item)] ?? []).map {
-                InventoryMath.DoseSnapshot(amount: $0.amount, unit: $0.unit, timestamp: $0.timestamp)
+                InventoryMath.snapshot(for: $0, trackedItem: item)
             } + SharedInventory.foreignDoses(for: item).map(\.snapshot)
             return (item.unit, item.unitStrengthMG, InventoryMath.unitAliases(for: item.substance), item.manualEvents, doses)
         }

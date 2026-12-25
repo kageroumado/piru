@@ -18,6 +18,7 @@ nonisolated extension RouteOfAdministration: AppEnum {
         .intramuscular: "Intramuscular",
         .subcutaneous: "Subcutaneous",
         .transdermal: "Transdermal",
+        .topical: "Topical",
         .rectal: "Rectal",
         .other: "Other",
     ]

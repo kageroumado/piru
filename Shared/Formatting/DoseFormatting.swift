@@ -90,7 +90,7 @@ nonisolated extension String {
     /// The plural count units that read singular at exactly one: "units"
     /// (legacy/imported alcohol doses), counted pieces, and inhaled/buccal counts.
     static let singularizableCountUnits: Set<String> = [
-        "units", "tabs", "caps", "drops",
+        "units", "tabs", "caps", "drops", "pumps", "scoops",
         "puffs", "hits", "cigarettes", "pouches", "joints", "bowls",
     ]
 
@@ -138,6 +138,10 @@ nonisolated extension String {
         case "caps": String(localized: "caps", comment: "Count unit after a number: capsules")
         case "drop": String(localized: "drop", comment: "Count unit after a number: one drop")
         case "drops": String(localized: "drops", comment: "Count unit after a number: drops")
+        case "pump": String(localized: "pump", comment: "Count unit after a number: one metered pump")
+        case "pumps": String(localized: "pumps", comment: "Count unit after a number: metered pumps")
+        case "scoop": String(localized: "scoop", comment: "Count unit after a number: one scoop")
+        case "scoops": String(localized: "scoops", comment: "Count unit after a number: scoops")
         case "unit": String(localized: "unit", comment: "Count unit after a number: one unit")
         case "units": String(localized: "units", comment: "Count unit after a number: units")
         case "puff": String(localized: "puff", comment: "Count unit after a number: one puff")

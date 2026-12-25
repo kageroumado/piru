@@ -204,7 +204,7 @@ struct DockMiddleContent: View {
     private func stageCombination(_ entry: CustomSubstanceEntry) {
         withAnimation(.snappy) {
             tray.stage(combination: entry, colorLookup: content.cachedColorLookup)
-            if entry.isLiquidCombination { tray.openVolume(ofCombination: entry.name) }
+            if entry.isMeasuredCombination { tray.openVolume(ofCombination: entry.name) }
         }
         onDidStage()
     }

@@ -154,11 +154,12 @@ struct LogMedicationsView: View {
             let isOn = toggleStates[itemKey(for: item)] ?? true
             guard isOn else { continue }
 
-            let entry = DoseEntry.medication(item, at: now)
-            let matchedSubstance = SubstanceLibrary.lookup(item.substance).flatMap {
-                $0.name.lowercased() == item.substance.lowercased() ? $0 : nil
+            for entry in DoseEntry.medicationEntries(item, at: now) {
+                let matchedSubstance = SubstanceLibrary.lookup(entry.substance).flatMap {
+                    $0.name.lowercased() == entry.substance.lowercased() ? $0 : nil
+                }
+                batch.append((entry, matchedSubstance))
             }
-            batch.append((entry, matchedSubstance))
         }
 
         // Meds pass no deferredBookkeeping: routine medications skip the

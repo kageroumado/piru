@@ -49,6 +49,7 @@ extension BodyLevelsManager {
             var doses: [BodyLoadDose] = []
 
             for entry in entries where entry.timestamp <= now {
+                if entry.route.isLocalOnly { continue }
                 let substance = lookup(entry.substance)
                 // Same exclusions as `ActiveSubstanceCalculator`: supplements clear
                 // over days-to-weeks (their body-load readout is noise), and a

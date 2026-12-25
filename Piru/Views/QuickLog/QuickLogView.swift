@@ -438,6 +438,10 @@ struct QuickLogView: View {
                     let volume = CombinationComponent.volumeML(for: prefillDose?.amount)
                     tray.stage(combination: combination, volumeML: volume, colorLookup: content.cachedColorLookup)
                     if prefillDose?.amount == nil { tray.openVolume(ofCombination: combination.name) }
+                } else if combination.isWeightCombination {
+                    let weight = CombinationComponent.measuredAmount(for: prefillDose?.amount)
+                    tray.stage(combination: combination, measuredQuantity: weight, colorLookup: content.cachedColorLookup)
+                    if prefillDose?.amount == nil { tray.openVolume(ofCombination: combination.name) }
                 } else {
                     let quantity = CombinationComponent.units(for: prefillDose?.amount)
                     tray.stage(combination: combination, quantity: quantity, colorLookup: content.cachedColorLookup)

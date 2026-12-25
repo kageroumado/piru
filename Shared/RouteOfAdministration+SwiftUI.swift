@@ -19,6 +19,7 @@ extension RouteOfAdministration {
         case .intramuscular: .Route.Intramuscular.accent
         case .subcutaneous: .Route.Subcutaneous.accent
         case .transdermal: .Route.Transdermal.accent
+        case .topical: .Route.Topical.accent
         case .rectal: .Route.Rectal.accent
         case .other: .Route.Other.accent
         }
@@ -42,6 +43,7 @@ extension RouteOfAdministration {
         case .intramuscular: .Route.Intramuscular.text
         case .subcutaneous: .Route.Subcutaneous.text
         case .transdermal: .Route.Transdermal.text
+        case .topical: .Route.Topical.text
         case .rectal: .Route.Rectal.text
         case .other: .Route.Other.text
         }

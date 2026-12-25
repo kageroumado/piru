@@ -180,7 +180,8 @@ struct InventoryStockSection: View {
     private func hasUnitMismatch(_ item: InventoryItem, doses: [DoseEntry]) -> Bool {
         let aliases = InventoryMath.unitAliases(for: item.substance)
         return doses.contains {
-            InventoryMath.convert($0.amount, from: $0.unit, to: item.unit, unitStrengthMG: item.unitStrengthMG, aliases: aliases) == nil
+            let snap = InventoryMath.snapshot(for: $0, trackedItem: item)
+            return InventoryMath.deduction(for: snap, unit: item.unit, unitStrengthMG: item.unitStrengthMG, aliases: aliases) == nil
         }
     }
 }
