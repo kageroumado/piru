@@ -358,24 +358,93 @@ struct ColorContrastTests {
     // MARK: - Default accent Increase Contrast
 
     /// The default skin's `accent/text` clears AA in normal mode (gated across
-    /// every skin above) and reaches AAA in light Increase Contrast. Dark mode
-    /// cannot clear 4.5:1 both ways with one pink, so it favors copy and holds
-    /// the 3:1 large-text floor for bold white button titles drawn on it.
+    /// every skin above) and reaches AAA in light Increase Contrast. In dark
+    /// Increase Contrast the pink lifts to stay legible as text on `#111`
+    /// (5.75:1), and `accent/on` switches from white to dark ink (6.40:1) so
+    /// small text on pink clears WCAG AA as well.
     @Test
     func `Default accent under Increase Contrast clears the text gate`() {
-        let white = RGB(hex: "FFFFFF")
         let lightNormal = RGB(Skin.piru.accent, style: .light)
-        #expect(lightNormal.contrastRatio(against: white) >= Self.textGate, "white label on light accent \(lightNormal.hex)")
+        let lightOnNormal = RGB(Skin.piru.onAccent, style: .light)
+        #expect(
+            lightOnNormal.contrastRatio(against: lightNormal) >= Self.textGate,
+            "onAccent \(lightOnNormal.hex) on light accent \(lightNormal.hex) is \(lightOnNormal.contrastRatio(against: lightNormal).to2dp):1",
+        )
 
         let light = RGB(Skin.piru.accent, style: .light, contrast: .high)
+        let lightOnHC = RGB(Skin.piru.onAccent, style: .light, contrast: .high)
         #expect(light.hex != lightNormal.hex, "accent/text has no Any+HC slot")
         #expect(light.contrastRatio(against: Self.cardLight) >= 7.0, "HC accent \(light.hex) on the light card")
-        #expect(light.contrastRatio(against: white) >= 7.0, "white label on HC accent \(light.hex)")
+        #expect(
+            lightOnHC.contrastRatio(against: light) >= 7.0,
+            "onAccent \(lightOnHC.hex) on light HC accent \(light.hex) is \(lightOnHC.contrastRatio(against: light).to2dp):1",
+        )
 
+        let darkNormal = RGB(Skin.piru.accent, style: .dark)
+        let darkOnNormal = RGB(Skin.piru.onAccent, style: .dark)
         let dark = RGB(Skin.piru.accent, style: .dark, contrast: .high)
-        #expect(dark.hex != RGB(Skin.piru.accent, style: .dark).hex, "accent/text has no Dark+HC slot")
+        let darkOnHC = RGB(Skin.piru.onAccent, style: .dark, contrast: .high)
+        #expect(dark.hex != darkNormal.hex, "accent/text has no Dark+HC slot")
+        #expect(darkOnHC.hex != darkOnNormal.hex, "accent/on has no Dark+HC slot — fell back to white")
         #expect(dark.contrastRatio(against: Self.cardDark) >= Self.textGate, "HC accent \(dark.hex) on the dark card")
-        #expect(dark.contrastRatio(against: white) >= 3.0, "white bold label on HC accent \(dark.hex)")
+        #expect(
+            darkOnHC.contrastRatio(against: dark) >= Self.textGate,
+            "Dark HC onAccent \(darkOnHC.hex) on accent \(dark.hex) is \(darkOnHC.contrastRatio(against: dark).to2dp):1, below \(Self.textGate)",
+        )
+    }
+
+    /// Kumo's light-mode sky gradient sits directly behind text outside cards
+    /// (headers, timeline hour labels, eyebrows). Every sky stop and every
+    /// blended hour across the 24-hour clock must clear WCAG AA against every
+    /// Kumo light text token.
+    @Test
+    func `Kumo light sky clears the text gate at every hour`() throws {
+        guard case let .sky(sky) = Skin.kumo.decorations?.scene else {
+            Issue.record("Kumo scene is no longer .sky")
+            return
+        }
+        let texts: [(String, RGB)] = [
+            ("secondaryLabel", RGB(Skin.kumo.secondaryLabel, style: .light)),
+            ("eyebrow", RGB(Skin.kumo.eyebrow, style: .light)),
+            ("accent", RGB(Skin.kumo.accent, style: .light)),
+        ] + SemanticRole.allCases.map { ("\($0) text", RGB(Skin.kumo.semantic($0, .text), style: .light)) }
+
+        let stops: [(String, Color)] = [
+            ("day1", sky.day.0), ("day2", sky.day.1),
+            ("sunset1", sky.sunset.0), ("sunset2", sky.sunset.1),
+            ("night1", sky.night.0), ("night2", sky.night.1),
+        ]
+        for (stopName, stopColor) in stops {
+            let bg = RGB(stopColor, style: .light)
+            for (textName, fg) in texts {
+                let ratio = fg.contrastRatio(against: bg)
+                #expect(
+                    ratio >= Self.textGate,
+                    "Kumo light \(textName) \(fg.hex) is \(ratio.to2dp):1 on \(stopName) \(bg.hex)",
+                )
+            }
+        }
+
+        // Sweep every 30 minutes across the 24-hour clock using the same blend
+        // as `SceneRenderer.drawSky`.
+        for step in 0 ..< 48 {
+            let hour = Double(step) * 0.5
+            let dawn = max(0, min(1, (hour - 5) / 2))
+            let dusk = max(0, min(1, (hour - 17) / 3))
+            let dayness: Double = if hour < 5 { 0 } else if hour < 7 { dawn } else if hour < 17 { 1 } else if hour < 20 { 1 - dusk } else { 0 }
+            let sunset: Double = if hour >= 5 && hour < 7 { sin(dawn * .pi) } else if hour >= 17 && hour < 20 { sin(dusk * .pi) } else { 0 }
+            let top = RGB(sky.night.0.mix(with: sky.day.0, by: dayness).mix(with: sky.sunset.0, by: sunset * 0.7), style: .light)
+            let bottom = RGB(sky.night.1.mix(with: sky.day.1, by: dayness).mix(with: sky.sunset.1, by: sunset * 0.7), style: .light)
+            for (edge, bg) in [("top", top), ("bottom", bottom)] {
+                for (textName, fg) in texts {
+                    let ratio = fg.contrastRatio(against: bg)
+                    #expect(
+                        ratio >= Self.textGate,
+                        "Kumo light \(textName) \(fg.hex) at \(hour)h (\(edge)) is \(ratio.to2dp):1 on \(bg.hex)",
+                    )
+                }
+            }
+        }
     }
 
     /// `text/secondary` under Increase Contrast reaches AAA on both cards. It is

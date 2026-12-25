@@ -68,7 +68,7 @@ private struct JournalFilterChip: View {
             .padding(.horizontal, Spacing.xl)
             .padding(.vertical, Spacing.md)
             .background(Theme.accent, in: skinChipShape())
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.onAccent)
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text("Removes this filter."))

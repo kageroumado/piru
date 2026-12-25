@@ -140,7 +140,7 @@ struct SessionNoteRow: View, Equatable {
             // above the graph, so a marker reads as this row.
             Image(systemName: glyph)
                 .font(.caption2.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.onAccent)
                 .frame(width: IconSize.iconMini, height: IconSize.iconMini)
                 .background(Theme.accent, in: Circle())
                 .accessibilityHidden(true)

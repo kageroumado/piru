@@ -237,7 +237,7 @@ struct TrayMetaChips: View {
                     Text(verbatim: "\(model.tags.count)")
                         .font(.caption2.weight(.bold))
                         .monospacedDigit()
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.onAccent)
                         .padding(.horizontal, 5)
                         .frame(minWidth: 17, minHeight: 17)
                         .background(Theme.accent, in: Capsule())

@@ -284,7 +284,7 @@ struct DockDueBadge: View {
             Text(verbatim: "\(count)")
                 .font(.caption2.weight(.bold))
                 .monospacedDigit()
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.onAccent)
                 .padding(.horizontal, 5)
                 .frame(minWidth: 16, minHeight: 16)
                 .background(Theme.accent, in: skinChipShape())

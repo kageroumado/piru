@@ -41,6 +41,17 @@ CHROME: dict[str, dict[str, tuple[float, float, float]]] = {
         "light_hc": (0.455, 0.175, 6.3),
         "dark_hc": (0.6751, 0.2249, 9.92),
     },
+    "accent/on": {
+        # Foreground drawn on `accent/text` (prominent buttons, count badges,
+        # active filter pills). White clears AA in light mode (5.20:1) and AAA
+        # in light Increase Contrast (8.03:1). Dark Increase Contrast lifts
+        # `accent/text` to L = 0.675 (3.28:1 vs white), so small text switches
+        # to dark ink (6.40:1).
+        "light": (1.0, 0.0, 0.0),
+        "dark": (1.0, 0.0, 0.0),
+        "light_hc": (1.0, 0.0, 0.0),
+        "dark_hc": (0.0, 0.0, 0.0),
+    },
     "text/secondary": {
         # Clears 4.5:1 on the real card with headroom past rounding. Measure
         # against the card, never pure white, which flatters the ratio.
