@@ -238,12 +238,19 @@ private struct SubstanceDetailHeader: View {
     }
 
     /// Popular aliases shown as text before the overflow count. When Medical mode
-    /// leads the hero title with a local brand, the generic name leads here.
+    /// leads the hero title with a local brand, the generic name leads here; in
+    /// Full mode, the user's regional flagship brand leads before generic aliases.
     private var shownAliases: [String] {
         var list: [String] = []
         let generic = substance.genericDisplayTitle
         if generic.caseInsensitiveCompare(substance.displayTitle) != .orderedSame {
             list.append(generic)
+        }
+        if substance.displayName == nil,
+           let localBrand = LocalBrandName.resolve(canonicalName: substance.name, active: true),
+           localBrand.caseInsensitiveCompare(substance.displayTitle) != .orderedSame,
+           !list.contains(where: { $0.caseInsensitiveCompare(localBrand) == .orderedSame }) {
+            list.append(localBrand)
         }
         for alias in substance.popularAliases where list.count < 4 {
             let duplicate = alias.caseInsensitiveCompare(substance.displayTitle) == .orderedSame

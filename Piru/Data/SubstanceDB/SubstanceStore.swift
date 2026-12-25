@@ -1138,41 +1138,9 @@ final class SubstanceStore {
 
         // Branded products (`aliases` kind='brand') grouped by FAMILY uid for the
         // QuickLog brand picker, tagged with whether the build carries a curve /
-        // tablet strengths so the menu can lead with the ones that draw a real
-        // curve. Read separately for the same degrade-gracefully reason: a failure
-        // drops to "no brand pill" rather than failing the whole index build.
+        // tablet strengths and optional Schema v7 regulatory metadata.
         do {
-            let rows = try substancesDB.read { db in
-                try Row.fetchAll(db, sql: """
-                SELECT s.substance_uid AS uid, a.alias, a.release_form AS rel, a.brand_rank AS rank,
-                       (pd.product_normalized IS NOT NULL) AS has_curve
-                  FROM aliases a
-                  JOIN substances s ON s.id = a.substance_id
-                  LEFT JOIN product_durations pd ON pd.product_normalized = a.alias_normalized
-                 WHERE a.kind = 'brand' AND s.substance_uid IS NOT NULL
-                """)
-            }
-            var index: [String: [BrandProduct]] = [:]
-            for row in rows {
-                let rel = row["rel"] as String?
-                index[row["uid"] as String, default: []].append(BrandProduct(
-                    name: row["alias"] as String,
-                    releaseForm: (rel?.isEmpty == true) ? nil : rel,
-                    brandRank: (row["rank"] as Int64?).map(Int.init),
-                    hasCurve: (row["has_curve"] as Int64? ?? 0) != 0,
-                ))
-            }
-            // Flagships (curve/curated) first, then niche; each group alphabetical —
-            // the order the picker menu renders top-to-bottom.
-            for uid in index.keys {
-                index[uid]?.sort { a, b in
-                    if a.isFlagship != b.isFlagship { return a.isFlagship }
-                    if a.hasCurve != b.hasCurve { return a.hasCurve }
-                    if (a.brandRank ?? .max) != (b.brandRank ?? .max) { return (a.brandRank ?? .max) < (b.brandRank ?? .max) }
-                    return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
-                }
-            }
-            self.brandProductsByUID = index
+            self.brandProductsByUID = try SubstanceReadModel.loadBrandProducts(db: substancesDB)
         } catch {
             Logger.substanceStore.warning("buildIndexes: brand aliases unavailable (\(error.localizedDescription, privacy: .public)) — brand pill disabled")
         }

@@ -13,6 +13,9 @@ final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
         var mechanisticDDI: MechanisticDDITables?
         var commonMedicationsByCountry: [String: [CountryCommonMedication]]?
         var aliasMetadata: AliasSearchMetadata?
+        var regulatoryBySubstanceID: [Int64: [SubstanceRegulatoryEntry]] = [:]
+        var catalogDataDateLoaded = false
+        var catalogDataDate: String?
     }
 
     private let lock = OSAllocatedUnfairLock(initialState: State())
@@ -82,6 +85,28 @@ final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
         if let cached = lock.withLock({ $0.aliasMetadata }) { return cached }
         let loaded = loader()
         lock.withLock { $0.aliasMetadata = loaded }
+        return loaded
+    }
+
+    func regulatoryEntries(
+        substanceID: Int64,
+        loader: () -> [SubstanceRegulatoryEntry],
+    ) -> [SubstanceRegulatoryEntry] {
+        if let cached = lock.withLock({ $0.regulatoryBySubstanceID[substanceID] }) { return cached }
+        let loaded = loader()
+        lock.withLock { $0.regulatoryBySubstanceID[substanceID] = loaded }
+        return loaded
+    }
+
+    func catalogDataDate(loader: () -> String?) -> String? {
+        if let cached = lock.withLock({ $0.catalogDataDateLoaded ? ($0.catalogDataDate ?? "") : nil }) {
+            return cached.isEmpty ? nil : cached
+        }
+        let loaded = loader()
+        lock.withLock {
+            $0.catalogDataDate = loaded
+            $0.catalogDataDateLoaded = true
+        }
         return loaded
     }
 
@@ -220,12 +245,32 @@ extension SubstanceStore {
         }) ?? []
     }
 
-    /// Per-country regulatory / Rx / OTC statuses for a substance name or alias.
+    /// Per-country regulatory / Rx / OTC statuses for a substance name or alias, memoized.
     func regulatoryEntries(forSubstanceName name: String) -> [SubstanceRegulatoryEntry] {
         guard let sid = substanceID(forNameOrAlias: name) else { return [] }
-        return (try? substancesDB.read { db in
-            try SubstanceReadModel.regulatoryEntries(db: db, substanceID: sid)
-        }) ?? []
+        return v7Cache.regulatoryEntries(substanceID: sid) {
+            (try? substancesDB.read { db in
+                try SubstanceReadModel.regulatoryEntries(db: db, substanceID: sid)
+            }) ?? []
+        }
+    }
+
+    /// Country-specific regulatory / Rx / OTC status for `name` in `countryCode` (defaults to current region).
+    func regulatoryEntry(
+        forSubstanceName name: String,
+        countryCode: String? = Locale.current.region?.identifier,
+    ) -> SubstanceRegulatoryEntry? {
+        guard let code = countryCode?.uppercased(), !code.isEmpty else { return nil }
+        return regulatoryEntries(forSubstanceName: name).first { $0.countryCode == code }
+    }
+
+    /// ISO calendar date (`YYYY-MM-DD`) of the bundled database snapshot.
+    var catalogDataDate: String? {
+        v7Cache.catalogDataDate {
+            try? substancesDB.read { db in
+                SubstanceReadModel.catalogDataDate(db: db)
+            }
+        }
     }
 
     /// Approved medicines in the catalog (`substances.is_approved_medicine = 1`,

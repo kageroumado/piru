@@ -32,6 +32,10 @@ struct BrandPicker: View {
     /// Cleared to the racemic parent (`nil`) whenever a brand is chosen — brands
     /// never name an enantiomer.
     @Binding var isomer: String?
+    /// Per-country regulatory status for the base substance (fallback for brands
+    /// without a distinct product-level status, plus regulator + data date).
+    var regulatoryEntry: SubstanceRegulatoryEntry?
+    var regionCode: String? = Locale.current.region?.identifier
     let style: Style
 
     /// Presentation surface — mirrors ``IsomerPicker/Style``. Only the tray pill is
@@ -161,6 +165,15 @@ struct BrandPicker: View {
                 }
             }
         }
+
+        if let regulatoryEntry, let badge = regulatoryEntry.shortBadge {
+            let attribution = regulatoryEntry.attributionLine
+            let summary = attribution.map { "\(regulatoryEntry.countryCode) · \(badge) · \($0)" }
+                ?? "\(regulatoryEntry.countryCode) · \(badge)"
+            Section {
+                Text(verbatim: summary)
+            }
+        }
     }
 
     /// One release-form submenu: the flagship brands, with the niche ones tucked
@@ -184,14 +197,28 @@ struct BrandPicker: View {
     }
 
     private func brandButton(_ brand: SubstanceStore.BrandProduct) -> some View {
-        Button {
+        let badge = brand.legalBadge(countryCode: regionCode, fallbackRegulatory: regulatoryEntry)
+        return Button {
             select(brand)
         } label: {
             if isSelected(brand) {
-                Label(brand.name, systemImage: "checkmark")
+                Label {
+                    brandRowText(brand.name, badge: badge)
+                } icon: {
+                    Image(systemName: "checkmark")
+                }
             } else {
-                Text(brand.name)
+                brandRowText(brand.name, badge: badge)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func brandRowText(_ name: String, badge: String?) -> some View {
+        if let badge {
+            Text(verbatim: "\(name) · \(badge)")
+        } else {
+            Text(verbatim: name)
         }
     }
 }

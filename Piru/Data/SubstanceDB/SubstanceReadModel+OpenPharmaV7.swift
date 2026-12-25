@@ -10,13 +10,164 @@ nonisolated struct SubstanceATCEntry: Hashable, Sendable {
     let isPrimary: Bool
 }
 
+/// Formats country-specific legal/dispensing status codes (`rx`, `otc`, `pharmacy_only`,
+/// `controlled_rx`, `rx_otc_dependent`, …) into concise country-idiomatic labels
+/// (`POM` / `P` / `GSL` in the UK; `Rx` / `OTC` / `Controlled` elsewhere).
+nonisolated enum SubstanceRegulatoryStatusFormatter {
+    /// Short badge for compact rows and menus (e.g. `BrandPicker`, `MedicationAbroadView`).
+    /// Returns `nil` when the status is unspecified and carries no schedule.
+    static func shortBadge(
+        status: String,
+        countryCode: String?,
+        schedule: String? = nil,
+    ) -> String? {
+        if let schedule, !schedule.trimmingCharacters(in: .whitespaces).isEmpty {
+            return schedule
+        }
+        let code = countryCode?.uppercased()
+        let normalized = status.lowercased()
+        if code == "GB" {
+            switch normalized {
+            case "rx", "controlled_rx": return "POM"
+            case "pharmacy_only": return "P"
+            case "otc": return "GSL"
+            case "rx_otc_dependent": return "POM / P"
+            case "controlled", "restricted", "illicit": return String(localized: "Controlled")
+            default: return nil
+            }
+        }
+        switch normalized {
+        case "rx": return "Rx"
+        case "otc": return "OTC"
+        case "pharmacy_only": return String(localized: "Pharmacy")
+        case "rx_otc_dependent": return "Rx / OTC"
+        case "controlled_rx": return String(localized: "Rx · Controlled")
+        case "controlled", "illicit": return String(localized: "Controlled")
+        case "restricted": return String(localized: "Restricted")
+        default:
+            if normalized.hasPrefix("controlled_schedule_"), let n = normalized.split(separator: "_").last {
+                return String(localized: "Schedule \(String(n))")
+            }
+            return nil
+        }
+    }
+
+    /// Full human-readable dispensing label for detail grids and travel comparisons.
+    static func fullDescription(status: String, countryCode: String?) -> String {
+        let code = countryCode?.uppercased()
+        let normalized = status.lowercased()
+        if code == "GB" {
+            switch normalized {
+            case "rx": return String(localized: "Prescription only (POM)")
+            case "controlled_rx": return String(localized: "Controlled prescription (POM)")
+            case "pharmacy_only": return String(localized: "Pharmacy medicine (P)")
+            case "otc": return String(localized: "General sales list (GSL)")
+            case "rx_otc_dependent": return String(localized: "Pharmacy / Prescription (P / POM)")
+            default: break
+            }
+        }
+        switch normalized {
+        case "otc": return String(localized: "Over-the-counter (OTC)")
+        case "rx": return String(localized: "Prescription only (Rx)")
+        case "pharmacy_only": return String(localized: "Pharmacy only")
+        case "rx_otc_dependent": return String(localized: "OTC / Prescription")
+        case "controlled_rx": return String(localized: "Controlled prescription")
+        case "controlled": return String(localized: "Controlled")
+        case "restricted": return String(localized: "Restricted")
+        case "illicit": return String(localized: "Controlled / Unapproved")
+        case "approved_unspecified": return String(localized: "Approved medicine")
+        default:
+            if normalized.hasPrefix("controlled_schedule_"), let n = normalized.split(separator: "_").last {
+                return String(localized: "Schedule \(String(n)) (controlled)")
+            }
+            return status
+        }
+    }
+
+    /// Clean regulator authority name from a `sources.slug` / `sources.display_name` pair.
+    static func regulatorDisplayName(slug: String?, displayName: String?) -> String? {
+        switch slug?.lowercased() {
+        case "openfda-ndc": return "FDA (openFDA NDC)"
+        case "ansm-bdpm": return "ANSM (BDPM)"
+        case "aemps-cima": return "AEMPS (CIMA)"
+        case "health-canada-dpd": return "Health Canada (DPD)"
+        case "mhlw-nhi": return "MHLW (NHI)"
+        case "anvisa": return "ANVISA"
+        case "tfda": return "TFDA"
+        case "juriscription": return "Juriscription"
+        default:
+            if let displayName, !displayName.isEmpty { return displayName }
+            if let slug, !slug.isEmpty { return slug }
+            return nil
+        }
+    }
+}
+
 /// Country-specific regulatory / prescription status for a substance (`substance_regulatory`).
 nonisolated struct SubstanceRegulatoryEntry: Hashable, Sendable {
     let countryCode: String
-    /// Canonical status (`otc`, `rx`, `rx_otc_dependent`, `controlled`, `restricted`, `unapproved`).
+    /// Canonical status (`otc`, `rx`, `rx_otc_dependent`, `controlled_rx`, `pharmacy_only`, `controlled`, `restricted`, `approved_unspecified`, `unapproved`).
     let status: String
     let schedule: String?
     let approvedGenericName: String?
+    let regulatorSlug: String?
+    let regulatorName: String?
+    /// ISO date (`YYYY-MM-DD`) of the bundled catalog snapshot supplying this record.
+    let dataDate: String?
+
+    init(
+        countryCode: String,
+        status: String,
+        schedule: String? = nil,
+        approvedGenericName: String? = nil,
+        regulatorSlug: String? = nil,
+        regulatorName: String? = nil,
+        dataDate: String? = nil,
+    ) {
+        self.countryCode = countryCode
+        self.status = status
+        self.schedule = schedule
+        self.approvedGenericName = approvedGenericName
+        self.regulatorSlug = regulatorSlug
+        self.regulatorName = regulatorName
+        self.dataDate = dataDate
+    }
+
+    /// Short legal badge (`Rx`, `OTC`, `POM`, `P`, `GSL`, schedule), or `nil` when unspecified.
+    var shortBadge: String? {
+        SubstanceRegulatoryStatusFormatter.shortBadge(
+            status: status,
+            countryCode: countryCode,
+            schedule: schedule,
+        )
+    }
+
+    /// Full dispensing description without the country code suffix.
+    var localizedFullDescription: String {
+        if let schedule, !schedule.trimmingCharacters(in: .whitespaces).isEmpty {
+            return schedule
+        }
+        return SubstanceRegulatoryStatusFormatter.fullDescription(status: status, countryCode: countryCode)
+    }
+
+    /// Country-scoped availability readout ("Prescription only (POM) · GB", "Schedule II · US").
+    var countryReadout: String {
+        "\(localizedFullDescription) (\(countryCode))"
+    }
+
+    /// Human-readable regulator name ("FDA (openFDA NDC)", "ANSM (BDPM)", "Juriscription").
+    var regulatorDisplayName: String? {
+        SubstanceRegulatoryStatusFormatter.regulatorDisplayName(slug: regulatorSlug, displayName: regulatorName)
+    }
+
+    /// Combined source + snapshot date ("ANSM (BDPM) · 2026-12-25"), or `nil` if neither is set.
+    var attributionLine: String? {
+        let parts = [regulatorDisplayName, dataDate].compactMap { value -> String? in
+            guard let value, !value.isEmpty else { return nil }
+            return value
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
 }
 
 /// One top-prescribed or common medication for a country (`common_medications_by_country`).
@@ -289,16 +440,35 @@ extension SubstanceReadModel {
         }
     }
 
-    /// Country-scoped regulatory / Rx / OTC entries for `substanceID`. Empty on pre-v7 DBs.
+    /// ISO calendar date (`YYYY-MM-DD`) of the bundled database snapshot from `manifest`.
+    nonisolated static func catalogDataDate(db: Database) -> String? {
+        guard (try? db.tableExists("manifest")) == true else { return nil }
+        for key in ["generated_at", "content_version"] {
+            if let raw = try? String.fetchOne(db, sql: "SELECT value FROM manifest WHERE key = ?", arguments: [key]),
+               raw.count >= 10 {
+                let prefix = String(raw.prefix(10))
+                if prefix.count == 10, prefix[prefix.index(prefix.startIndex, offsetBy: 4)] == "-" {
+                    return prefix
+                }
+            }
+        }
+        return nil
+    }
+
+    /// Country-scoped regulatory / Rx / OTC entries for `substanceID`, enriched with
+    /// regulator name and catalog date. Empty on pre-v7 DBs.
     nonisolated static func regulatoryEntries(db: Database, substanceID: Int64) throws -> [SubstanceRegulatoryEntry] {
         guard try db.tableExists("substance_regulatory") else { return [] }
+        let dataDate = catalogDataDate(db: db)
         return try Row.fetchAll(
             db,
             sql: """
-                SELECT country_code, status, schedule, approved_generic_name
-                  FROM substance_regulatory
-                 WHERE substance_id = ?
-                 ORDER BY country_code ASC
+                SELECT sr.country_code, sr.status, sr.schedule, sr.approved_generic_name,
+                       src.slug AS regulator_slug, src.display_name AS regulator_name
+                  FROM substance_regulatory sr
+                  LEFT JOIN sources src ON src.id = sr.source_id
+                 WHERE sr.substance_id = ?
+                 ORDER BY sr.country_code ASC
             """,
             arguments: [substanceID],
         ).map { row in
@@ -307,7 +477,58 @@ extension SubstanceReadModel {
                 status: row["status"] as String,
                 schedule: row["schedule"] as String?,
                 approvedGenericName: row["approved_generic_name"] as String?,
+                regulatorSlug: row["regulator_slug"] as String?,
+                regulatorName: row["regulator_name"] as String?,
+                dataDate: dataDate,
             )
+        }
+    }
+
+    /// Branded products (`aliases` kind='brand') grouped by FAMILY uid for the
+    /// QuickLog brand picker, including optional Schema v7 `country_codes` and
+    /// `rx_otc_status` columns when present.
+    nonisolated static func loadBrandProducts(db queue: DatabaseQueue) throws -> [String: [SubstanceStore.BrandProduct]] {
+        try queue.read { db in
+            let cols = try Set(
+                Row.fetchAll(db, sql: "PRAGMA table_info(aliases)")
+                    .compactMap { $0["name"] as String? },
+            )
+            let hasCountries = cols.contains("country_codes")
+            let hasRxOTC = cols.contains("rx_otc_status")
+            let countrySelect = hasCountries ? "a.country_codes AS country_codes" : "NULL AS country_codes"
+            let rxSelect = hasRxOTC ? "a.rx_otc_status AS rx_otc_status" : "NULL AS rx_otc_status"
+
+            let rows = try Row.fetchAll(db, sql: """
+                SELECT s.substance_uid AS uid, a.alias, a.release_form AS rel, a.brand_rank AS rank,
+                       (pd.product_normalized IS NOT NULL) AS has_curve,
+                       \(countrySelect), \(rxSelect)
+                  FROM aliases a
+                  JOIN substances s ON s.id = a.substance_id
+                  LEFT JOIN product_durations pd ON pd.product_normalized = a.alias_normalized
+                 WHERE a.kind = 'brand' AND s.substance_uid IS NOT NULL
+            """)
+            var index: [String: [SubstanceStore.BrandProduct]] = [:]
+            for row in rows {
+                let rel = row["rel"] as String?
+                let rx = row["rx_otc_status"] as String?
+                index[row["uid"] as String, default: []].append(SubstanceStore.BrandProduct(
+                    name: row["alias"] as String,
+                    releaseForm: (rel?.isEmpty == true) ? nil : rel,
+                    brandRank: (row["rank"] as Int64?).map(Int.init),
+                    hasCurve: (row["has_curve"] as Int64? ?? 0) != 0,
+                    countryCodes: parseCountryCodes(row["country_codes"] as String?),
+                    rxOTCStatus: (rx?.isEmpty == true) ? nil : rx,
+                ))
+            }
+            for uid in index.keys {
+                index[uid]?.sort { a, b in
+                    if a.isFlagship != b.isFlagship { return a.isFlagship }
+                    if a.hasCurve != b.hasCurve { return a.hasCurve }
+                    if (a.brandRank ?? .max) != (b.brandRank ?? .max) { return (a.brandRank ?? .max) < (b.brandRank ?? .max) }
+                    return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
+                }
+            }
+            return index
         }
     }
 

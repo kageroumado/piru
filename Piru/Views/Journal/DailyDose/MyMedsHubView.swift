@@ -359,12 +359,19 @@ private struct MedRow: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance))
+                    let rowTitle = item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
+                    Text(rowTitle)
                         .font(.body)
                         .foregroundStyle(.primary)
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.secondaryLabel)
+                    if let brandSubtitle = DoseTitle.localBrandSubtitle(forSubstance: item.substance, displayedTitle: rowTitle) {
+                        Text(verbatim: "\(brandSubtitle) · \(subtitle)")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    } else {
+                        Text(subtitle)
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
                 }
 
                 Spacer()

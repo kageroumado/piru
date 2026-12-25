@@ -219,14 +219,22 @@ struct MedDetailView: View {
     // MARK: Sections
 
     private var headerSection: some View {
-        Section {
+        let title = item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
+        let brandSubtitle = DoseTitle.localBrandSubtitle(forSubstance: item.substance, displayedTitle: title)
+        return Section {
             HStack(spacing: Spacing.xl) {
                 Circle()
                     .fill(SubstancePalette.color(for: item.substance, colorMap: substanceColors.colorMap))
                     .frame(width: 10, height: 10)
                     .accessibilityHidden(true)
-                Text(item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance))
-                    .substanceTitle()
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(title)
+                        .substanceTitle()
+                    if let brandSubtitle {
+                        Text(verbatim: brandSubtitle)
+                            .captionSecondary()
+                    }
+                }
             }
         }
         .listRowBackground(CardBackground())
