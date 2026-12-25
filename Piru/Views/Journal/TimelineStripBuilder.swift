@@ -294,14 +294,16 @@ struct TimelineStripBuilder {
                 protectingStates.append(state)
             }
         }
-        let grouped = Dictionary(grouping: states) { $0.substanceName.lowercased() }
+        let grouped = Dictionary(grouping: states) { Self.seriesKey(for: $0) }
             .mapValues { $0.sorted { $0.doseTimestamp < $1.doseTimestamp } }
         statesBySubstance = grouped
         let zeroOrderCourses = grouped.compactMapValues { TimelineCurveModel.zeroOrderCourse(for: $0) }
         statesByTime = states.sorted { $0.doseTimestamp < $1.doseTimestamp }
         longestWindowSeconds = states.map { Self.milestoneWindow($0).duration }.max() ?? 0
         let relative: [String: [Double]] = if let lookback = curveScale.lookback, !style.pkMode {
-            grouped.mapValues { Self.relativeWeights(states: $0, lookback: lookback) }
+            grouped.compactMapValues { substanceStates in
+                substanceStates.allSatisfy(\.isShapeOnly) ? nil : Self.relativeWeights(states: substanceStates, lookback: lookback)
+            }
         } else {
             [:]
         }
@@ -1111,10 +1113,12 @@ struct TimelineStripBuilder {
             }
 
             guard sliceMax > Self.minimumVisibleIntensity else { continue }
-            // With no ladder there is no strength to read, only the neutral
-            // `unknownIntensity`; the dotted stroke says so. A relative scale
-            // reads the amounts themselves, so every curve there is measured.
-            let isUnscaled = relativeWeightsBySubstance[key] == nil && states.allSatisfy(\.doseIsUnscaled)
+            // With no ladder or no numeric dose there is no strength to read,
+            // only the neutral `unknownIntensity`; the dotted stroke says so.
+            // A relative scale reads measured amounts, while shape-only
+            // (unknown/level) curves remain dotted under every scale.
+            let isShapeOnly = relevant.allSatisfy(\.isShapeOnly)
+            let isUnscaled = isShapeOnly || (relativeWeightsBySubstance[key] == nil && relevant.allSatisfy(\.doseIsUnscaled))
 
             let color = SubstancePalette.color(for: relevant[0].canonicalName, colorMap: colorMap)
             // The weights already bring every stack within the lane; the clamp
@@ -1256,19 +1260,31 @@ struct TimelineStripBuilder {
         pkDoseWeights[entry.persistentModelID] ?? 0
     }
 
+    /// Series grouping key separating shape-only (unknown/level) doses from
+    /// measured doses of the same substance so a measured solid curve and an
+    /// unmeasured dotted timing curve never merge.
+    private nonisolated static func seriesKey(for state: ActiveSubstanceState) -> String {
+        let base = state.substanceName.lowercased()
+        return state.isShapeOnly ? "\(base)|shape-only" : base
+    }
+
     /// Stacked effect intensity for one substance at `t` — each dose's
     /// phase-curve shape scaled by its weight (`weights[i]` for `states[i]`),
     /// summed, each drawn up to `ends[i]` minutes past its dose. Unit weight
-    /// would send every dose to the lane cap and flatten the peaks.
+    /// would send every dose to the lane cap and flatten the peaks. Shape-only
+    /// (unknown/level) series take the upper envelope so overlapping unmeasured
+    /// doses remain at neutral height.
     nonisolated static func effectValue(at t: Date, states: [ActiveSubstanceState], weights: [Double], ends: [Double]) -> Double {
         if let curve = TimelineCurveModel.zeroOrderDisplayCurve(for: states, weights: weights) {
             return curve.value(at: t)
         }
+        let shapeOnly = !states.isEmpty && states.allSatisfy(\.isShapeOnly)
         var total = 0.0
         for i in states.indices where i < weights.count && i < ends.count {
             let minutes = t.timeIntervalSince(states[i].doseTimestamp) / 60
             guard minutes >= 0, minutes <= ends[i] else { continue }
-            total += weights[i] * TimelineCurveModel.intensity(at: minutes, for: states[i])
+            let value = weights[i] * TimelineCurveModel.intensity(at: minutes, for: states[i])
+            total = shapeOnly ? max(total, value) : total + value
         }
         return total
     }
@@ -1380,9 +1396,9 @@ struct TimelineStripBuilder {
     /// stacked curve continuous where the reference changes.
     static func relativeWeights(states: [ActiveSubstanceState], lookback: TimeInterval) -> [Double] {
         guard !states.isEmpty else { return [] }
-        // Raw amounts only when no dose can be read on a ladder; one unreadable
-        // dose must not put every other dose of the substance on its raw number.
-        let usesAmount = states.allSatisfy(\.doseIsUnscaled)
+        // Raw amounts only when no dose can be read on a ladder and every dose
+        // carries a numeric amount; an unknown-amount dose has no number to rank.
+        let usesAmount = states.allSatisfy { $0.doseIsUnscaled && $0.amount > 0 }
         let raw = states.map { usesAmount ? $0.amount : $0.doseMagnitude }
         let ends = states.map(drawMinutes(for:))
         let longest = ends.max() ?? 0

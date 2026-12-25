@@ -155,6 +155,24 @@ struct StagedDoseEditor: View {
                         if item.isApproximate { deviationFocused = true }
                     }
                 }
+                if item.everydayForm?.measure != .level {
+                    StagedDoseUnknownPill(
+                        isOn: item.isUnknownAmount,
+                        pillHeight: pillHeight,
+                    ) {
+                        withAnimation(.snappy) {
+                            model.toggleUnknownAmount(item: &item)
+                        }
+                        if item.isUnknownAmount {
+                            amountFocused = false
+                            deviationFocused = false
+                            abvFocused = false
+                            volumeFocused = false
+                        } else if item.amount <= 0 {
+                            amountFocused = true
+                        }
+                    }
+                }
                 StagedDoseNotePill(note: item.note, pillHeight: pillHeight) {
                     withAnimation(.snappy) { noteExpanded.toggle() }
                     if noteExpanded { noteFocused = true }
@@ -256,6 +274,14 @@ struct StagedDoseEditor: View {
         }
         if item.everydayForm?.measure == .level {
             StagedDoseLevelBlock(item: $item)
+        } else if item.isUnknownAmount {
+            StagedDoseStepperBlock(
+                item: $item,
+                model: model,
+                namespace: namespace,
+                amountFocus: $amountFocused,
+                onMeasureByVolume: byVolumeCapability != nil ? { measure(byVolume: true) } : nil,
+            )
         } else if let capability = byVolumeCapability {
             if byDrinkPreferred {
                 if capability.hasDrinkPresets {

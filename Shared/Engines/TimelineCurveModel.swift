@@ -966,15 +966,19 @@ nonisolated enum TimelineCurveModel {
     /// Groups substance states by lowercased substance name, preserving original order.
     nonisolated static func stackedGroups(of substances: [ActiveSubstanceState]) -> [[ActiveSubstanceState]] {
         // Group by (substance, route) so that e.g. insufflated heroin and smoked
-        // heroin draw as separate curves even when "Combine Repeated Entries" is on. Doses
-        // of the same substance via the same route still stack into a combined
-        // curve as before.
+        // heroin draw as separate curves even when "Combine Repeated Entries" is on.
+        // Shape-only (unknown/level) doses stay in their own group so they draw
+        // dotted at neutral height without altering a measured dose's solid curve.
         var order: [String] = []
         var buckets: [String: [ActiveSubstanceState]] = [:]
         for s in substances {
-            let key = zeroOrderKinetics(for: s) != nil
-                ? "\(s.canonicalName.lowercased())|zero-order"
-                : "\(s.substanceName.lowercased())|\(s.route.lowercased())"
+            let key: String = if zeroOrderKinetics(for: s) != nil {
+                "\(s.canonicalName.lowercased())|zero-order"
+            } else if s.isShapeOnly {
+                "\(s.substanceName.lowercased())|\(s.route.lowercased())|shape-only"
+            } else {
+                "\(s.substanceName.lowercased())|\(s.route.lowercased())"
+            }
             if buckets[key] == nil {
                 order.append(key)
                 buckets[key] = [s]
@@ -987,14 +991,25 @@ nonisolated enum TimelineCurveModel {
 
     /// Combined intensity of a group at a given global time (minutes since
     /// `earliestDose`) — linear dose superposition passed through one saturating
-    /// Hill link. The caller normalizes by the combined peak
-    /// (``peakCurveValue(substances:stackedGroups:earliestDose:maxDose:stackRedoses:)``).
+    /// Hill link. Shape-only (unknown/level) groups take the upper envelope so
+    /// overlapping unmeasured doses stay at neutral height instead of claiming
+    /// additive intensity.
     nonisolated static func stackedIntensity(atGlobalMinutes global: Double, group: [ActiveSubstanceState], earliestDose: Date) -> Double {
         if let course = zeroOrderCourse(for: group) {
             let doseMg = course.doses.reduce(0) { $0 + $1.amountMg }
             let magnitude = group.reduce(0) { $0 + $1.doseMagnitude }
             let content = course.content(at: earliestDose.addingTimeInterval(global * 60)).circulatingMg
             return Self.hill(content * magnitude / doseMg)
+        }
+        if group.allSatisfy(\.isShapeOnly) {
+            var peak = 0.0
+            for dose in group {
+                let offset = dose.doseTimestamp.timeIntervalSince(earliestDose) / 60
+                let local = global - offset
+                guard local >= 0 else { continue }
+                peak = max(peak, dose.doseMagnitude * Self.intensity(at: local, for: dose))
+            }
+            return Self.hill(peak)
         }
         // Linear dose superposition, then ONE saturating Hill link. Each dose
         // contributes `magnitude × bell`; summing the *unclamped* magnitudes

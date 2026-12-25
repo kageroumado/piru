@@ -165,7 +165,7 @@ struct StagedDoseStepperBlock: View {
                 .snappy(duration: 0.15)
             }
             if item.isUnknownAmount {
-                Text("Saved without a numeric dose. Excluded from level curves, totals, and tolerance.")
+                Text("Saved without a numeric dose. Draws a dotted timing curve; excluded from body load, totals, and tolerance.")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(Theme.secondaryLabel)
                     .multilineTextAlignment(.center)
@@ -661,6 +661,38 @@ struct StagedDoseNotePill: View {
         .accessibilityLabel("Note")
         .accessibilityValue(note.isEmpty ? Text("None") : Text(note))
         .accessibilityHint("Adds a note to this entry")
+    }
+}
+
+/// Explicitly marks the staged dose as having an unknown amount, without
+/// requiring the user to guess that clearing the amount field does the same.
+struct StagedDoseUnknownPill: View {
+    let isOn: Bool
+    let pillHeight: CGFloat
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: isOn ? "questionmark.circle.fill" : "questionmark.circle")
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+                Text("Unknown")
+                    .lineLimit(1)
+            }
+            .font(.footnote.weight(.semibold))
+            .padding(.horizontal, 11)
+            .frame(height: pillHeight)
+            .background(
+                isOn ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
+                in: Capsule(),
+            )
+            .foregroundStyle(isOn ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Unknown amount"))
+        .accessibilityHint(Text("Logs the dose without a numeric amount."))
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 }
 

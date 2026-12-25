@@ -599,6 +599,24 @@ struct TimelineGraphRenderer {
         )
     }
 
+    /// Stroke style for an effect curve: solid for a measured dose on a ladder,
+    /// round dots for an unscaled or shape-only curve (unknown amount,
+    /// level-based dose, or a substance without a dose ladder) so the curve
+    /// shows onset, come-up, peak, and end timing without claiming an intensity.
+    nonisolated static func curveStrokeStyle(
+        isUnscaled: Bool,
+        compact: Bool,
+        laneMode: Bool = false,
+    ) -> StrokeStyle {
+        if isUnscaled {
+            let dotSize: CGFloat = compact ? 1.8 : (laneMode ? 2.0 : 2.4)
+            let spacing: CGFloat = compact ? 4.0 : 5.5
+            return StrokeStyle(lineWidth: dotSize, lineCap: .round, dash: [0, spacing])
+        }
+        let width: CGFloat = laneMode ? 1.6 : (compact ? 1.5 : 2.0)
+        return StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
+    }
+
     // MARK: - Canvas draw pass
 
     func draw(in context: GraphicsContext, size: CGSize, geom: GraphGeometry, viewport: Viewport) {
@@ -867,7 +885,8 @@ struct TimelineGraphRenderer {
                 // once several curves overlap, so drop it on busy compact
                 // graphs and let the strokes carry the shape.
                 if !compact || substances.count <= 3 {
-                    context.fill(fillPath, with: .color(color.opacity(emph.fillOpacity)))
+                    let fillAlpha = emph.fillOpacity * (substance.isShapeOnly ? 0.65 : 1)
+                    context.fill(fillPath, with: .color(color.opacity(fillAlpha)))
                 }
 
                 let strokePath = intensityStrokePath(
@@ -884,7 +903,7 @@ struct TimelineGraphRenderer {
                 context.stroke(
                     strokePath,
                     with: .color(color.opacity(emph.strokeOpacity)),
-                    lineWidth: compact ? 1.5 : 2,
+                    style: Self.curveStrokeStyle(isUnscaled: substance.doseIsUnscaled, compact: compact),
                 )
 
                 // Resting now-dot: one on EVERY active curve at the current
@@ -1203,7 +1222,7 @@ struct TimelineGraphRenderer {
                         graphTop: laneGraphTop,
                         scale: scale,
                     )
-                    context.fill(fill, with: .color(color.opacity(0.16)))
+                    context.fill(fill, with: .color(color.opacity(dose.isShapeOnly ? 0.10 : 0.16)))
                     let stroke = intensityStrokePath(
                         for: dose,
                         substanceOffset: offset,
@@ -1215,7 +1234,11 @@ struct TimelineGraphRenderer {
                         graphTop: laneGraphTop,
                         scale: scale,
                     )
-                    context.stroke(stroke, with: .color(color.opacity(0.9)), lineWidth: 1.6)
+                    context.stroke(
+                        stroke,
+                        with: .color(color.opacity(0.9)),
+                        style: Self.curveStrokeStyle(isUnscaled: dose.doseIsUnscaled, compact: compact, laneMode: true),
+                    )
                 }
 
                 // "You are here" dot on this lane's frontmost active dose, so a
@@ -1349,11 +1372,17 @@ struct TimelineGraphRenderer {
         let endX = graphInset + CGFloat((gEnd - visibleStart) / visibleSpan) * graphWidth
         fill.addLine(to: CGPoint(x: endX, y: baseline))
         fill.closeSubpath()
-        context.fill(fill, with: .color(color.opacity(0.16)))
+        let isUnscaled = group.allSatisfy(\.doseIsUnscaled)
+        let isShapeOnly = group.allSatisfy(\.isShapeOnly)
+        context.fill(fill, with: .color(color.opacity(isShapeOnly ? 0.10 : 0.16)))
 
         var stroke = Path()
         addSmoothCurve(pts, to: &stroke, startNew: true)
-        context.stroke(stroke, with: .color(color.opacity(0.9)), lineWidth: 1.6)
+        context.stroke(
+            stroke,
+            with: .color(color.opacity(0.9)),
+            style: Self.curveStrokeStyle(isUnscaled: isUnscaled, compact: compact, laneMode: true),
+        )
 
         // "You are here" dot, read from the same smoothed sample array so it
         // stays glued to the rendered envelope.
@@ -1669,16 +1698,23 @@ struct TimelineGraphRenderer {
             let endX = graphInset + CGFloat((gEnd - visibleStart) / visibleSpan) * graphWidth
             fillPath.addLine(to: CGPoint(x: endX, y: baseline))
             fillPath.closeSubpath()
+            let isUnscaled = group.allSatisfy(\.doseIsUnscaled)
+            let isShapeOnly = group.allSatisfy(\.isShapeOnly)
             // On the home-page thumbnails the fills turn into a single blob once
             // several curves overlap, so drop them on busy compact graphs and
             // let the strokes carry the shape.
             if !compact || stackedGroups.count <= 3 {
-                context.fill(fillPath, with: .color(color.opacity(emph.fillOpacity)))
+                let fillAlpha = emph.fillOpacity * (isShapeOnly ? 0.65 : 1)
+                context.fill(fillPath, with: .color(color.opacity(fillAlpha)))
             }
 
             var strokePath = Path()
             addSmoothCurve(pts, to: &strokePath, startNew: true)
-            context.stroke(strokePath, with: .color(color.opacity(emph.strokeOpacity)), lineWidth: compact ? 1.5 : 2)
+            context.stroke(
+                strokePath,
+                with: .color(color.opacity(emph.strokeOpacity)),
+                style: Self.curveStrokeStyle(isUnscaled: isUnscaled, compact: compact),
+            )
 
             // Small tick glyphs at each redose time along the baseline so the user
             // can see where additional doses contributed to the curve.

@@ -130,6 +130,14 @@ nonisolated struct ActiveSubstanceState: Codable, Hashable {
     /// dotted, so it never reads as the substance's strongest dose.
     let doseIsUnscaled: Bool
 
+    /// `true` when this curve carries no numeric dose (an unknown-amount or
+    /// level-based dose), so it renders as a dotted, neutral-height timing
+    /// curve without claiming an intensity — even under relative scaling or
+    /// alongside measured doses of the same substance.
+    var isShapeOnly: Bool {
+        doseIsUnscaled && amount <= 0
+    }
+
     /// Acute-tolerance (tachyphylaxis) strength, `0...1`, from the substance's
     /// category (`SubstanceCategory.acuteToleranceFactor`). Drives the timeline
     /// curve's descending-limb gate: stimulants/empathogens crash faster than

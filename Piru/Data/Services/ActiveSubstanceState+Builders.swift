@@ -94,10 +94,11 @@ extension ActiveSubstanceState {
     /// `weightKg` is the body weight of the person who took the dose; `nil`
     /// reads the active profile's.
     static func from(entry: DoseEntry, tint: P3Color, weightKg: Double? = nil) -> ActiveSubstanceState? {
-        // A dose of unknown amount has no intensity to draw; a local-only
-        // route (topical cream/ointment) acts at the surface without a systemic
-        // effect curve. Both land as timestamp markers.
-        if entry.isUnknownDose || entry.route.isLocalOnly { return nil }
+        // A local-only route (topical cream/ointment) acts at the surface
+        // without a systemic effect curve and lands as a timestamp marker.
+        // Unknown-amount and level-based doses resolve a dotted, neutral-height
+        // shape-only curve when the substance has duration data.
+        if entry.route.isLocalOnly { return nil }
         // Timeline path: the lightweight batch row carries everything used below
         // (category, dose-ranges, durations, half-life, aliases) without the
         // heavy per-substance chem/mechanism SQL. Falls back to the full lookup
@@ -109,7 +110,7 @@ extension ActiveSubstanceState {
     /// resolved (``SubstanceLibrary/lookup(_:)`` of `entry.substance`), for a
     /// caller resolving many doses of a few substances.
     static func from(entry: DoseEntry, substance: Substance?, tint: P3Color, weightKg: Double? = nil) -> ActiveSubstanceState? {
-        if entry.isUnknownDose || entry.route.isLocalOnly { return nil }
+        if entry.route.isLocalOnly { return nil }
         guard let substance else { return nil }
         // A depot administration (an injectable ester; a formulation flagged depot)
         // releases over days-to-weeks and has no acute psychoactive curve — the same
@@ -132,9 +133,13 @@ extension ActiveSubstanceState {
         let ladder = substance.scalingLadder(for: entry.route)
         let dose = substance.quantity(of: entry)
         let intensity = Self.computeDoseIntensity(dose: dose, ladder: ladder)
-        let isUnscaled = Self.heavyFraction(of: dose, on: ladder) == nil
+        let isUnscaled = entry.isUnknownDose || Self.heavyFraction(of: dose, on: ladder) == nil
         let weightKg = weightKg ?? UserProfileStore.shared.effectiveWeightKg
-        let zeroOrder = SubstanceStore.shared.zeroOrderKinetics(forSubstanceName: substance.name, weightKg: weightKg)
+        // Unknown-amount doses carry no mass to feed a zero-order clearance pool,
+        // so they follow the substance's phase duration profile as a dotted shape.
+        let zeroOrder = entry.isUnknownDose
+            ? nil
+            : SubstanceStore.shared.zeroOrderKinetics(forSubstanceName: substance.name, weightKg: weightKg)
         // A shared mass pool needs a linear scale even for tiny logged sips.
         // A per-entry visibility floor would make splitting a drink raise it.
         let magnitude = Self.computeDoseMagnitude(dose: dose, ladder: ladder, minimum: zeroOrder == nil ? minimumIntensity : 0)

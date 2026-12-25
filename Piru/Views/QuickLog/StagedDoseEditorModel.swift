@@ -140,6 +140,27 @@ final class StagedDoseEditorModel {
         showAmount(value)
     }
 
+    /// Toggle unknown-amount mode from the editor's Unknown pill. Turning it
+    /// on preserves the staged components so toggling back restores them;
+    /// turning it off repopulates the field from the preserved amount.
+    func toggleUnknownAmount(item: inout StagedDose) {
+        if item.isUnknownAmount {
+            item.isUnknownAmount = false
+            showAmount(item.amount)
+        } else {
+            item.isUnknownAmount = true
+            item.isApproximate = false
+            item.amountDeviation = nil
+            item.isExcludedFromInventory = false
+            amountTextIsUnreadable = false
+            if !amountText.isEmpty {
+                suppressAmountSync = true
+                amountText = ""
+            }
+        }
+        stepTick += 1
+    }
+
     /// Measure the dose as `form`, or weigh it again when `nil`: a weighed dose
     /// restarts at the substance's reference amount, as a fresh draft does.
     func measure(as form: EverydayForm?, item: inout StagedDose) {

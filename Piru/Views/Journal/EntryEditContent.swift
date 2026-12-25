@@ -75,7 +75,7 @@ struct EntryEditContent: View {
             Toggle(isOn: $draft.isUnknownDose) {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("Unknown amount")
-                    Text("Logs the dose with no number; it stays out of curves, totals, and tolerance.")
+                    Text("Logs the dose with no number. Draws a dotted timing curve; excluded from body load, totals, and tolerance.")
                         .captionSecondary()
                 }
             }
@@ -328,25 +328,44 @@ struct EntryEditContent: View {
     }
 
     /// A throwaway, uninserted entry mirroring the in-progress drafts so the graph
-    /// tracks edits live; an unparseable amount falls back to the committed entry.
+    /// tracks edits live — including switching to a dotted shape-only timing curve
+    /// while Unknown amount is on.
     private var previewEntry: DoseEntry? {
-        guard !draft.isUnknownDose, let amount = draft.parsedAmount else { return nil }
+        if draft.isUnknownDose {
+            return DoseEntry(
+                substance: entry.substance,
+                amount: 0,
+                unit: draft.unit,
+                route: draft.route,
+                saltForm: draft.saltForm,
+                isomer: draft.isomer,
+                releaseForm: entry.releaseForm,
+                productName: entry.productName,
+                timestamp: draft.timestamp,
+                endTime: draft.resolvedEndTime,
+                meal: draft.meal,
+                isUnknownDose: true,
+                relativeAmount: entry.relativeAmount,
+            )
+        }
+        guard let amount = draft.parsedAmount else { return nil }
         return DoseEntry(
             substance: entry.substance,
             amount: amount,
             unit: draft.unit,
             route: draft.route,
+            saltForm: draft.saltForm,
+            isomer: draft.isomer,
+            releaseForm: entry.releaseForm,
+            productName: entry.productName,
             timestamp: draft.timestamp,
             endTime: draft.resolvedEndTime,
+            meal: draft.meal,
         )
     }
 
-    /// `nil` while the draft is an unknown dose — there is no number to draw a
-    /// curve from, and the committed entry's curve would preview a state the
-    /// edit is about to discard.
     private var previewState: ActiveSubstanceState? {
-        guard !draft.isUnknownDose else { return nil }
-        return ActiveSubstanceState.from(entry: previewEntry ?? entry, tint: tint)
+        ActiveSubstanceState.from(entry: previewEntry ?? entry, tint: tint)
     }
 
     private func alcoholClearanceBand(grams: Double?, capability: ByVolumeDosing) -> AlcoholClearanceBand? {

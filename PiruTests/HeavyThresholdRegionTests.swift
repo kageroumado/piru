@@ -168,4 +168,19 @@ struct HeavyThresholdRegionTests {
         let decoded = try JSONDecoder().decode(ActiveSubstanceState.self, from: encoded)
         #expect(decoded.heavyThresholdMagnitude == 1.0)
     }
+
+    @Test @MainActor
+    func `Shape-only unknown and level doses never shade a heavy threshold region`() throws {
+        let unknownCaffeine = DoseEntry(
+            substance: "Caffeine",
+            amount: 0,
+            unit: "mg",
+            route: .oral,
+            timestamp: t0,
+            isUnknownDose: true,
+        )
+        let state = try #require(ActiveSubstanceState.from(entry: unknownCaffeine, tint: .neutral))
+        #expect(state.heavyThresholdMagnitude == nil)
+        #expect(stacked([state]) == nil)
+    }
 }
