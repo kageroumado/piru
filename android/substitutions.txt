@@ -166,6 +166,7 @@ TimelineDayContent\(day: day\)(\n[ \t]*)\.equatable\(\)	TimelineDayContent(day: 
 Bundle\.main\.object\(forInfoDictionaryKey:	AndroidInfoPlist.object(forInfoDictionaryKey:
 Bundle\.main\.infoDictionary	AndroidInfoPlist.infoDictionary
 Bundle\.main\.url\(forResource:	AndroidResources.url(forResource:
+Bundle\.main\.localizedString\(forKey:	AndroidResources.localizedString(forKey:
 
 # semantic: which launch arguments a debug build sees. An intent carries no command line, so the
 # debug twin adds the ones in the app's launch-arguments file (`droid args`), which is how a

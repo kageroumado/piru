@@ -48,20 +48,117 @@
             return try? copiedURL(for: ext.map { "\(name).\($0)" } ?? name).get()
         }
 
+        /// Resolves a string from a bundled table (such as `MechanismOfAction`), checking the
+        /// module's resource bundle first and falling back to the staged `.xcstrings` catalog
+        /// asset when Skip does not compile secondary string catalogs into `.strings` files.
+        static func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
+            let fallback = value ?? key
+            let fromBundle = bundle.localizedString(forKey: key, value: value, table: tableName)
+            if fromBundle != fallback {
+                return fromBundle
+            }
+            guard let tableName, !tableName.isEmpty else { return fallback }
+            guard let localizations = stringCatalog(named: tableName)[key] else { return fallback }
+            for candidate in localizationCandidates() {
+                if let translated = localizations[candidate], !translated.isEmpty {
+                    return translated
+                }
+            }
+            return fallback
+        }
+
+        /// Copies confirmed current this process, by file name.
+        private static let verified = Mutex<[String: URL]>([:])
+
+        /// Parsed `.xcstrings` tables (`table -> key -> language -> value`), cached on first read.
+        private static let stringCatalogs = Mutex<[String: [String: [String: String]]]>([:])
+
+        private struct XCStringsCatalog: Decodable {
+            struct Entry: Decodable {
+                struct Localization: Decodable {
+                    struct StringUnit: Decodable {
+                        let value: String
+                    }
+
+                    let stringUnit: StringUnit?
+                }
+
+                let localizations: [String: Localization]?
+            }
+
+            let strings: [String: Entry]
+        }
+
+        private static func stringCatalog(named tableName: String) -> [String: [String: String]] {
+            stringCatalogs.withLock { cache in
+                if let cached = cache[tableName] {
+                    return cached
+                }
+                let loaded = loadStringCatalog(named: tableName)
+                cache[tableName] = loaded
+                return loaded
+            }
+        }
+
+        private static func loadStringCatalog(named tableName: String) -> [String: [String: String]] {
+            guard case let .success(url) = copiedURL(for: "\(tableName).xcstrings"),
+                  let data = try? Data(contentsOf: url),
+                  let catalog = try? JSONDecoder().decode(XCStringsCatalog.self, from: data)
+            else { return [:] }
+            var table: [String: [String: String]] = [:]
+            table.reserveCapacity(catalog.strings.count)
+            for (key, entry) in catalog.strings {
+                guard let localizations = entry.localizations else { continue }
+                var translations: [String: String] = [:]
+                for (lang, loc) in localizations {
+                    if let value = loc.stringUnit?.value, !value.isEmpty {
+                        translations[lang] = value
+                    }
+                }
+                if !translations.isEmpty {
+                    table[key] = translations
+                }
+            }
+            return table
+        }
+
+        private static func localizationCandidates() -> [String] {
+            var result: [String] = []
+            var seen = Set<String>()
+            func append(_ tag: String) {
+                if !tag.isEmpty, seen.insert(tag).inserted {
+                    result.append(tag)
+                }
+            }
+            for raw in Bundle.androidPreferredLocalizations {
+                let normalized = raw.replacingOccurrences(of: "_", with: "-")
+                append(normalized)
+                let parts = normalized.split(separator: "-").map(String.init)
+                if parts.count >= 2 {
+                    append("\(parts[0])-\(parts[1])")
+                }
+                if let base = parts.first {
+                    append(base)
+                }
+            }
+            return result
+        }
+
         /// The resource's copy in no_backup/Resources, made on first use and again whenever the
         /// APK's resources change: `PiruResourceStamp` hashes every staged resource, so a rebuilt
         /// catalog of the same size still replaces the old copy.
         static func copiedURL(for file: String) -> Result<URL, CopyFailure> {
             verified.withLock { copies in
-                if let url = copies[file] { return .success(url) }
+                if let url = copies[file] {
+                    return .success(url)
+                }
                 let result = copy(file)
-                if case let .success(url) = result { copies[file] = url }
+                if case let .success(url) = result {
+                    copies[file] = url
+                }
                 return result
             }
         }
-
-        /// Copies confirmed current this process, by file name.
-        private static let verified = Mutex<[String: URL]>([:])
 
         /// Streams the asset into a staging file beside the copy, then renames it over the copy,
         /// so the copy on disk is always whole: the previous one stays until its replacement is in
@@ -133,7 +230,9 @@
                     while offset < buffer.count {
                         let written = Android.write(descriptor, base + offset, buffer.count - offset)
                         if written < 0 {
-                            if errno == EINTR { continue }
+                            if errno == EINTR {
+                                continue
+                            }
                             throw WriteError.system(errno)
                         }
                         offset += written
