@@ -114,6 +114,10 @@ nonisolated enum DrugClass: String, Codable, CaseIterable {
     /// load rather than competing it away, so they get danger rules, not the antidepressant blunting
     /// readout.
     case serotonergic
+    /// Buspirone (azapirone 5-HT1A partial agonist). Distinct from ``ssri`` (does not inhibit SERT
+    /// or blunt empathogens) and from ``serotonergic`` (does not carry the MDMA-dangerous or
+    /// stimulant-unsafe rules of serotonin releasers/reuptake inhibitors).
+    case buspirone
     case lithium
     case antipsychotic
     /// Centrally-acting alpha-2 adrenergic agonists (clonidine, guanfacine, tizanidine, dexmedetomidine,
@@ -314,7 +318,8 @@ struct InteractionResult: Equatable {
             return .cardiovascular
         }
         if key.contains("antihistamine") || key.contains("orexin")
-            || (key.contains("alpha2") && !key.contains("stimulant")) {
+            || (key.contains("alpha2") && !key.contains("stimulant"))
+            || (key.contains("buspirone") && key.contains("alcohol")) {
             return .sedation
         }
         return .generic
@@ -1250,7 +1255,7 @@ enum InteractionChecker {
     /// and the dose. How long that is comes from ``activeEntries(from:at:)`` and
     /// the substance's duration, which ends before the labels' window (no safe
     /// interval set after sildenafil, 48 hours after tadalafil).
-    static let persistentClasses: Set<DrugClass> = [.maoi, .lithium, .ssri, .snri, .tca, .pde5Inhibitor]
+    static let persistentClasses: Set<DrugClass> = [.maoi, .lithium, .ssri, .snri, .tca, .pde5Inhibitor, .buspirone]
 
     /// Below this relevance (`overlap · dose`) the explorer marks a pair as
     /// low-likelihood; warn surfaces suppress earlier, on the confident-low

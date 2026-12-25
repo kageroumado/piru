@@ -137,5 +137,10 @@ enum InteractionRuleCopy {
         (.dissociative, .ghb, "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death."),
         (.pde5Inhibitor, .nitricOxideDonor, "Severe drop in blood pressure. Both dilate blood vessels through the nitric oxide pathway, which can cause fainting or reduce oxygen supply to the heart. The sildenafil label contraindicates nitrates and nitrites, including poppers, in any form."),
         (.dissociative, .gabapentinoid, "Additive sedation, dizziness, and slowed breathing. Gabapentinoids warn of serious respiratory depression when combined with other CNS depressants."),
+        (.buspirone, .maoi, "Risk of serotonin syndrome and elevated blood pressure. The buspirone label contraindicates combining it with MAOIs (including linezolid and intravenous methylene blue) and requires a 14-day washout."),
+        (.buspirone, .serotonergic, "Serotonin syndrome risk. Buspirone activates 5-HT1A receptors alongside a serotonin-raising drug, and the buspirone label advises monitoring for serotonin syndrome."),
+        (.buspirone, .ssri, "Added serotonergic activity. Buspirone is often prescribed with SSRIs, and the buspirone label advises monitoring for serotonin syndrome when combined with other serotonergic drugs."),
+        (.buspirone, .snri, "Added serotonergic activity. Buspirone is often prescribed with SNRIs, and the buspirone label advises monitoring for serotonin syndrome when combined with other serotonergic drugs."),
+        (.alcohol, .buspirone, "Trials found no added motor or cognitive impairment with alcohol. Individual CNS effects can vary, and the buspirone label still advises avoiding alcohol."),
     ]
 }

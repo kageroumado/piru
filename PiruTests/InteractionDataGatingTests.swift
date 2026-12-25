@@ -41,6 +41,7 @@ struct InteractionDataGatingTests {
         .snri: "Venlafaxine",
         .tca: "Amitriptyline",
         .serotonergic: "Tramadol",
+        .buspirone: "Buspirone",
         .lithium: "Lithium",
         .antipsychotic: "Risperidone",
         .alpha2Agonist: "Clonidine",

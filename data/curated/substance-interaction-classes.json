@@ -303,9 +303,9 @@
     },
     {
       "classes": [
-        "ssri"
+        "buspirone"
       ],
-      "why": "Buspirone (5-HT1A partial agonist — serotonin syndrome risk) Serotonergic proxy for interaction matching",
+      "why": "Buspirone is a 5-HT1A partial agonist (azapirone), not a SERT inhibitor or serotonin releaser. Keeping it in its own class preserves its FDA label MAOI contraindication and serotonergic/alcohol cautions without inheriting SSRI blunting copy or generic serotonergic MDMA/stimulant danger edges.",
       "names": [
         "buspirone"
       ]

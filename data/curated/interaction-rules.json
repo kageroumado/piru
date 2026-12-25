@@ -843,6 +843,76 @@
         "accessed": "2026-12-25",
         "via": "hand"
       }
+    },
+    {
+      "classA": "buspirone",
+      "classB": "maoi",
+      "severity": "dangerous",
+      "note": "Risk of serotonin syndrome and elevated blood pressure. The buspirone label contraindicates combining it with MAOIs (including linezolid and intravenous methylene blue) and requires a 14-day washout.",
+      "citation": "DailyMed: Buspirone Hydrochloride tablets label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02628a0c-bfdb-4a58-8e48-bcd8ca12d53b",
+      "citationEvidence": {
+        "quote": "The use of monoamine oxidase inhibitors (MAOIs) intended to treat depression with buspirone or within 14 days of stopping treatment with buspirone is contraindicated because of an increased risk of serotonin syndrome and/or elevated blood pressure. ... Starting buspirone in a patient who is being treated with reversible MAOIs such as linezolid or intravenous methylene blue is also contraindicated because of an increased risk of serotonin syndrome.",
+        "section": "CONTRAINDICATIONS; WARNINGS",
+        "identity": "active ingredient names 'Buspirone' as whole words",
+        "accessed": "2026-12-25",
+        "via": "hand"
+      }
+    },
+    {
+      "classA": "buspirone",
+      "classB": "serotonergic",
+      "severity": "caution",
+      "note": "Serotonin syndrome risk. Buspirone activates 5-HT1A receptors alongside a serotonin-raising drug, and the buspirone label advises monitoring for serotonin syndrome.",
+      "citation": "DailyMed: Buspirone Hydrochloride tablets label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02628a0c-bfdb-4a58-8e48-bcd8ca12d53b",
+      "citationEvidence": {
+        "quote": "The development of a potentially life-threatening serotonin syndrome has been reported with SNRIs SSRIs, and other serotonergic drugs, including buspirone, alone but particularly with concomitant use of other serotonergic drugs ... Patients should be monitored for emergence of serotonin syndrome.",
+        "section": "WARNINGS: Serotonin Syndrome",
+        "identity": "active ingredient names 'Buspirone' as whole words",
+        "accessed": "2026-12-25",
+        "via": "hand"
+      }
+    },
+    {
+      "classA": "buspirone",
+      "classB": "ssri",
+      "severity": "caution",
+      "note": "Added serotonergic activity. Buspirone is often prescribed with SSRIs, and the buspirone label advises monitoring for serotonin syndrome when combined with other serotonergic drugs.",
+      "citation": "DailyMed: Buspirone Hydrochloride tablets label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02628a0c-bfdb-4a58-8e48-bcd8ca12d53b",
+      "citationEvidence": {
+        "quote": "The development of a potentially life-threatening serotonin syndrome has been reported with SNRIs SSRIs, and other serotonergic drugs, including buspirone, alone but particularly with concomitant use of other serotonergic drugs ... Patients should be monitored for emergence of serotonin syndrome.",
+        "section": "WARNINGS: Serotonin Syndrome",
+        "identity": "active ingredient names 'Buspirone' as whole words",
+        "accessed": "2026-12-25",
+        "via": "hand"
+      }
+    },
+    {
+      "classA": "buspirone",
+      "classB": "snri",
+      "severity": "caution",
+      "note": "Added serotonergic activity. Buspirone is often prescribed with SNRIs, and the buspirone label advises monitoring for serotonin syndrome when combined with other serotonergic drugs.",
+      "citation": "DailyMed: Buspirone Hydrochloride tablets label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02628a0c-bfdb-4a58-8e48-bcd8ca12d53b",
+      "citationEvidence": {
+        "quote": "The development of a potentially life-threatening serotonin syndrome has been reported with SNRIs SSRIs, and other serotonergic drugs, including buspirone, alone but particularly with concomitant use of other serotonergic drugs ... Patients should be monitored for emergence of serotonin syndrome.",
+        "section": "WARNINGS: Serotonin Syndrome",
+        "identity": "active ingredient names 'Buspirone' as whole words",
+        "accessed": "2026-12-25",
+        "via": "hand"
+      }
+    },
+    {
+      "classA": "alcohol",
+      "classB": "buspirone",
+      "severity": "caution",
+      "note": "Trials found no added motor or cognitive impairment with alcohol. Individual CNS effects can vary, and the buspirone label still advises avoiding alcohol.",
+      "citation": "DailyMed: Buspirone Hydrochloride tablets label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02628a0c-bfdb-4a58-8e48-bcd8ca12d53b",
+      "citationEvidence": {
+        "quote": "While formal studies of the interaction of buspirone hydrochloride with alcohol indicate that buspirone does not increase alcohol-induced impairment in motor and mental performance, it is prudent to avoid concomitant use of alcohol and buspirone.",
+        "section": "PRECAUTIONS: Interference with Cognitive and Motor Performance",
+        "identity": "active ingredient names 'Buspirone' as whole words",
+        "accessed": "2026-12-25",
+        "via": "hand"
+      }
     }
   ]
 }
