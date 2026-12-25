@@ -33,18 +33,20 @@
           "max": 120
         },
         "peak": {
-          "min": 120,
-          "max": 360
+          "min": 240,
+          "max": 480
         },
         "offset": {
-          "min": 480,
-          "max": 840
+          "min": 720,
+          "max": 1080
         },
         "total": {
           "min": 1440,
           "max": 1440
         }
-      }
+      },
+      "durationReason": "Once-daily 24 h antihistamine activity (loratadine + desloratadine); peak and offset span the 24 h dosing interval.",
+      "durationSource": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2002/19657s070lbl.pdf"
     }
   ],
   "effects": [

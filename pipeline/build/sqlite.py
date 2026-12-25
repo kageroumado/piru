@@ -193,6 +193,22 @@ PRODUCT_CODE_SNAPSHOTS = (
     ("openfda-ndc", "US", REPO / "data/sources/product-codes-openfda.json"),
     ("bdpm", "FR", REPO / "data/sources/product-codes-bdpm.json"),
 )
+BDPM_META_PATH = REPO / "data/sources/product-codes-bdpm.meta.json"
+
+
+def _bdpm_extract_date() -> str:
+    """ISO date (YYYY-MM-DD) of the bundled ANSM BDPM snapshot metadata."""
+    if BDPM_META_PATH.exists():
+        try:
+            fetched_at = json.loads(BDPM_META_PATH.read_text()).get("fetched_at", "")
+            if isinstance(fetched_at, str) and len(fetched_at) >= 10:
+                return fetched_at[:10]
+        except (OSError, ValueError):
+            pass
+    return "2026-12-22"
+
+
+BDPM_EXTRACT_DATE = _bdpm_extract_date()
 DRUG_COMMUNITY = REPO / "data/sources/drug-community.json"
 # drug.community experiential companion datasets: the
 # intensity spectra + reported effects that power the "Effects & Intensity"
@@ -523,7 +539,7 @@ SOURCES = [
     (
         "ansm-bdpm",
         "ANSM BDPM",
-        "Base de Données Publique des Médicaments (ANSM, fetched 2026-12-22). Etalab Licence Ouverte v2.0.",
+        f"Base de Données Publique des Médicaments (ANSM, fetched {BDPM_EXTRACT_DATE}). Etalab Licence Ouverte v2.0.",
     ),
     (
         "health-canada-dpd",
@@ -9699,14 +9715,21 @@ class Build:
     def _dc_duration_profile(cls, curve: dict) -> dict:
         """Per-phase durations (minutes) from a substance.wiki legacy curve.
 
-        The source gives each phase as an ABSOLUTE [start, end] window counted
-        from the dose (onset/peak/offset/after_effects use start/end; only
-        total_duration uses min/max). Piru's DurationProfile stores per-phase
-        *lengths* and accumulates them by midpoint, so come-up, peak, offset and
-        afterglow are recovered by differencing consecutive ends. Onset is the
-        time-to-first-effects range and is kept verbatim as min/max; `total`
-        keeps its own min/max. Empty when the unit is unknown or no phase is
-        complete.
+        substance.wiki legacy curves mix two conventions under `{start, end}`:
+        1. Absolute clock windows counted from the dose (`peak` `[1, 3]`,
+           `offset` `[3, 6]`, `total` `[4, 8]`). Come-up, peak, offset and
+           afterglow are recovered by differencing consecutive boundaries;
+           come-up subtracts `onset`'s midpoint (not its upper bound) so
+           `DurationProfile.phaseBoundaries` lands on `peak.start` and
+           `offset.end`.
+        2. Per-phase length ranges stored in `{start, end}` (`peak` `[1.5, 3]`
+           and `offset` `[2, 3]` for `2-MAPB`, `total` `[5, 8]`). Detected when
+           `offset.end <= peak.end` or when `offset.end` falls well short of
+           `total` while the sum of phase midpoints matches `total` closer than
+           the absolute-timestamp interpretation; emitted directly as `[min, max]`
+           phase lengths without inventing a come-up.
+
+        Empty when the unit is unknown or no phase is complete.
         """
         unit = (curve.get("units") or "").lower()
         to_minutes = cls._DC_TIME_UNITS.get(unit)
@@ -9717,38 +9740,78 @@ class Build:
         offset_b = cls._dc_phase_bounds(curve.get("offset"))
         after_b = cls._dc_phase_bounds(curve.get("after_effects"))
 
+        td = curve.get("total_duration")
+        total_min = total_max = None
+        if isinstance(td, dict) and td.get("min") is not None and td.get("max") is not None:
+            try:
+                total_min = float(td["min"]) * to_minutes
+                total_max = float(td["max"]) * to_minutes
+            except (TypeError, ValueError):
+                total_min = total_max = None
+
+        is_length_encoded = False
+        if onset_b and peak_b and offset_b and total_min is not None and total_max is not None:
+            onset_mid = (onset_b[0] + onset_b[1]) / 2.0
+            abs_comeup = max(0.0, (peak_b[0] - onset_b[1]) * to_minutes)
+            abs_peak = max(0.0, (peak_b[1] - peak_b[0]) * to_minutes)
+            abs_offset = (offset_b[1] - peak_b[1]) * to_minutes
+            if abs_offset <= 0:
+                abs_offset = (offset_b[1] - offset_b[0]) * to_minutes
+            abs_end = onset_mid * to_minutes + abs_comeup + abs_peak + max(0.0, abs_offset)
+            len_end = (
+                onset_mid + (peak_b[0] + peak_b[1]) / 2.0 + (offset_b[0] + offset_b[1]) / 2.0
+            ) * to_minutes
+            total_mid = (total_min + total_max) / 2.0
+            if (
+                (
+                    offset_b[1] <= peak_b[1]
+                    or offset_b[1] * to_minutes < total_min
+                    or total_mid > 1.15 * abs_end
+                )
+                and abs(len_end - total_mid) < abs(abs_end - total_mid)
+                and offset_b[1] * to_minutes <= total_mid
+            ):
+                is_length_encoded = True
+
         profile: dict = {}
         if onset_b:
             profile["onset"] = {"min": onset_b[0] * to_minutes, "max": onset_b[1] * to_minutes}
-        if onset_b and peak_b:
-            comeup = max(0.0, (peak_b[0] - onset_b[1]) * to_minutes)
-            if comeup > 0:
-                profile["comeup"] = {"min": comeup, "max": comeup}
-        if peak_b:
-            peak_len = max(0.0, (peak_b[1] - peak_b[0]) * to_minutes)
-            profile["peak"] = {"min": peak_len, "max": peak_len}
-        if peak_b and offset_b:
-            # Offset normally runs from the peak's end to the offset's end. When
-            # the source gives offset the same or an earlier window as peak, the
-            # offset window's own length still draws a comedown.
-            offset_len = (offset_b[1] - peak_b[1]) * to_minutes
-            if offset_len <= 0:
-                offset_len = (offset_b[1] - offset_b[0]) * to_minutes
-            if offset_len > 0:
-                profile["offset"] = {"min": offset_len, "max": offset_len}
-        if offset_b and after_b:
-            afterglow = max(0.0, (after_b[1] - offset_b[1]) * to_minutes)
-            if afterglow > 0:
-                profile["afterglow"] = {"min": afterglow, "max": afterglow}
-        td = curve.get("total_duration")
-        if isinstance(td, dict) and td.get("min") is not None and td.get("max") is not None:
-            try:
-                profile["total"] = {
-                    "min": float(td["min"]) * to_minutes,
-                    "max": float(td["max"]) * to_minutes,
+        if is_length_encoded:
+            if peak_b:
+                profile["peak"] = {"min": peak_b[0] * to_minutes, "max": peak_b[1] * to_minutes}
+            if offset_b:
+                profile["offset"] = {
+                    "min": offset_b[0] * to_minutes,
+                    "max": offset_b[1] * to_minutes,
                 }
-            except (TypeError, ValueError):
-                pass
+            if after_b:
+                profile["afterglow"] = {
+                    "min": after_b[0] * to_minutes,
+                    "max": after_b[1] * to_minutes,
+                }
+        else:
+            if onset_b and peak_b:
+                comeup = max(0.0, (peak_b[0] - onset_b[1]) * to_minutes)
+                if comeup > 0:
+                    profile["comeup"] = {"min": comeup, "max": comeup}
+            if peak_b:
+                peak_len = max(0.0, (peak_b[1] - peak_b[0]) * to_minutes)
+                profile["peak"] = {"min": peak_len, "max": peak_len}
+            if peak_b and offset_b:
+                # Offset normally runs from the peak's end to the offset's end. When
+                # the source gives offset the same or an earlier window as peak, the
+                # offset window's own length still draws a comedown.
+                offset_len = (offset_b[1] - peak_b[1]) * to_minutes
+                if offset_len <= 0:
+                    offset_len = (offset_b[1] - offset_b[0]) * to_minutes
+                if offset_len > 0:
+                    profile["offset"] = {"min": offset_len, "max": offset_len}
+            if offset_b and after_b:
+                afterglow = max(0.0, (after_b[1] - offset_b[1]) * to_minutes)
+                if afterglow > 0:
+                    profile["afterglow"] = {"min": afterglow, "max": afterglow}
+        if total_min is not None and total_max is not None:
+            profile["total"] = {"min": total_min, "max": total_max}
         return profile
 
     @staticmethod
@@ -16295,6 +16358,7 @@ class Build:
             ("generated_at", datetime.now(UTC).isoformat()),
             ("generator_version", generator_version),
             ("substance_count", str(substance_count)),
+            ("bdpm_extract_date", BDPM_EXTRACT_DATE),
         ]:
             self.cur.execute("INSERT INTO manifest(key, value) VALUES (?, ?)", (k, v))
         self.cur.execute(

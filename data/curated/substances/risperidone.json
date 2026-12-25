@@ -8,6 +8,30 @@
   "defaultRoute": "oral",
   "routes": [
     {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 60
+        },
+        "peak": {
+          "min": 120,
+          "max": 480
+        },
+        "offset": {
+          "min": 480,
+          "max": 780
+        },
+        "total": {
+          "min": 720,
+          "max": 1440
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7e117c7e-02fc-4343-92a1-230061dfc5e0",
+      "durationReason": "Risperdal FDA label: oral Tmax ~1 h, active moiety t1/2 ~20 h, once- or twice-daily clinical coverage (12–24 h); fixes PsychonautWiki 2–4 h offset vs 12–20 h total."
+    },
+    {
       "route": "intramuscular",
       "unit": "mg",
       "durationOfAction": {

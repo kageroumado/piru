@@ -12,11 +12,27 @@
       "unit": "mg",
       "duration": {
         "offset": {
-          "min": 360,
+          "min": 480,
           "max": 720
+        },
+        "onset": {
+          "min": 15,
+          "max": 60
+        },
+        "comeup": {
+          "min": 30,
+          "max": 60
+        },
+        "peak": {
+          "min": 120,
+          "max": 240
+        },
+        "total": {
+          "min": 720,
+          "max": 1200
         }
       },
-      "durationReason": "The only source offset is substance.wiki's single 68 h point, which carries the curve past 24 h, where none is drawn."
+      "durationReason": "Pinned complete oral envelope (~12–20 h acute course, matching clinical sedation and avoiding 3-source splicing with substance.wiki's 68 h single-point offset and dose.wiki's single-point 18 h total)."
     }
   ],
   "effects": [

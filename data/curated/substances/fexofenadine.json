@@ -37,14 +37,16 @@
           "max": 240
         },
         "offset": {
-          "min": 480,
-          "max": 720
+          "min": 600,
+          "max": 960
         },
         "total": {
           "min": 720,
           "max": 1440
         }
-      }
+      },
+      "durationReason": "12–24 h clinical H1-antagonist coverage; offset aligned with the 12–24 h stated total.",
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=490b4c5f-448b-4563-928b-837117b59b9f"
     }
   ],
   "effects": [

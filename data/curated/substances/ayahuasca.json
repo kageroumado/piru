@@ -2,7 +2,36 @@
   "name": "Ayahuasca",
   "category": "Psychedelic",
   "defaultRoute": "oral",
-  "routes": [],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 20,
+          "max": 60
+        },
+        "comeup": {
+          "min": 30,
+          "max": 60
+        },
+        "peak": {
+          "min": 60,
+          "max": 120
+        },
+        "offset": {
+          "min": 90,
+          "max": 150
+        },
+        "total": {
+          "min": 240,
+          "max": 360
+        }
+      },
+      "durationSource": "pmid:12660312",
+      "durationReason": "Riba et al. 2003 (J Pharmacol Exp Ther, PMID 12660312): oral ayahuasca DMT Tmax 1.5 h, subjective peak 1.5–2 h, returning to baseline by 4–6 h; fixes PsychonautWiki 5–10 h total vs 3.7 h phase sum."
+    }
+  ],
   "effects": [],
   "sources": [
     "https://en.wikipedia.org/wiki/Ayahuasca"
