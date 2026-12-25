@@ -1,0 +1,74 @@
+{
+  "name": "Clotrimazole",
+  "aliases": [
+    "Canesten",
+    "Lotrimin",
+    "Lotrimin AF",
+    "Mycelex",
+    "Gyne-Lotrimin",
+    "Clotrimaderm"
+  ],
+  "category": "Antimicrobial",
+  "defaultRoute": "topical",
+  "routes": [
+    {
+      "route": "topical",
+      "unit": "g",
+      "protocolDosing": {
+        "frequency": "twice daily (morning and evening)",
+        "notes": "Apply a thin layer of 1% cream or solution to the affected and surrounding skin twice daily (or 2–3 times daily per NHS guidance): 2 weeks for jock itch (tinea cruris), 4 weeks for athlete's foot (tinea pedis) and ringworm (tinea corporis). Vaginal creams (1% for 7 days or 2% for 3 days at bedtime) are inserted with an applicator; external vulval or genital cream is applied twice daily for up to 7 days. Keep out of the eyes.",
+        "source": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0052992a-819c-4c55-bd88-201a09a3573a"
+      }
+    }
+  ],
+  "description": "Clotrimazole is a broad-spectrum imidazole antifungal applied topically to treat cutaneous dermatophyte infections — athlete's foot (tinea pedis), jock itch (tinea cruris), and ringworm (tinea corporis) — as well as cutaneous and vulvovaginal candidiasis and tinea versicolor. It is sold over the counter and by prescription as 1% topical creams and solutions, and as 1%, 2%, or 10% vaginal formulations.\n\nAbsorption through intact or inflamed skin is minimal: after occlusive application of 0.8 g of 1% cream or 0.5 mL of 1% solution, serum levels remain at or below 0.001 µg/mL over 48 hours and 0.5% or less of the dose is excreted in urine, so topical use produces local antifungal action without a systemic curve. Topical reactions are mainly local irritation, stinging, erythema, peeling, or burning. It is ineffective on scalp hair or nail infections and must stay out of the eyes.\n\nOil-based clotrimazole creams and vaginal preparations used on or around the genitals can weaken latex condoms and diaphragms, increasing the risk of barrier failure for pregnancy and STI prevention; labels advise avoiding vaginal intercourse during vaginal treatment, and NHS guidance recommends alternative contraception for at least 5 days after finishing treatment.",
+  "descriptionReferences": [
+    "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=02df90b9-4879-4e73-b03a-0e96f3d099ea",
+    "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0052992a-819c-4c55-bd88-201a09a3573a",
+    "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=325a40b0-3e17-47c6-8988-d5396ca5d53f",
+    "https://www.nhs.uk/medicines/clotrimazole/",
+    "https://medlineplus.gov/druginfo/meds/a618059.html",
+    "https://medlineplus.gov/druginfo/meds/a682753.html"
+  ],
+  "effects": [
+    "Topical broad-spectrum antifungal against dermatophytes (Trichophyton, Epidermophyton, Microsporum), Candida species, and Malassezia furfur",
+    "Relieves itching, burning, redness, scaling, and cracking from superficial fungal skin infections",
+    "Minimal systemic absorption through skin (≤0.5% excreted in urine); acts locally at the application site",
+    "Local adverse effects include erythema, stinging, burning, peeling, blistering, pruritus, or contact sensitization",
+    "Oil-based genital and vaginal clotrimazole creams weaken latex condoms and diaphragms; use alternative contraception during use and for at least 5 days afterward per NHS guidance",
+    "Ineffective on scalp or nail fungal infections; keep away from eyes"
+  ],
+  "mechanismOfAction": {
+    "summary": "Imidazole antifungal; inhibits fungal sterol 14α-demethylase (CYP51), blocking ergosterol synthesis",
+    "description": "Clotrimazole binds the heme iron of fungal cytochrome P450 sterol 14α-demethylase (CYP51 / Erg11p) with 1:1 stoichiometry, blocking the demethylation of lanosterol to ergosterol. Depleting ergosterol and accumulating methylated sterol intermediates disrupts fungal cell membrane integrity and permeability, causing leakage of intracellular phosphorus compounds and potassium efflux.",
+    "primaryTargets": [
+      "Fungal sterol 14α-demethylase (CYP51)"
+    ],
+    "references": [
+      "https://doi.org/10.1042/bj2660475",
+      "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=02df90b9-4879-4e73-b03a-0e96f3d099ea"
+    ]
+  },
+  "inchikey": "VNFPBHJOKIVQEB-UHFFFAOYSA-N",
+  "smiles": "C1=CC=C(C=C1)C(C2=CC=CC=C2)(C3=CC=CC=C3Cl)N4C=CN=C4",
+  "formula": "C22H17ClN2",
+  "pubchemCID": 2812,
+  "cas": "23593-75-1",
+  "sources": [
+    "Clotrimazole Topical Solution 1% US prescribing information, Novitium Pharma; https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=02df90b9-4879-4e73-b03a-0e96f3d099ea",
+    "Clotrimazole 1% Antifungal Cream OTC Drug Facts label; https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0052992a-819c-4c55-bd88-201a09a3573a",
+    "Clotrimazole Vaginal Cream OTC Drug Facts label; https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=325a40b0-3e17-47c6-8988-d5396ca5d53f",
+    "NHS Clotrimazole guide; https://www.nhs.uk/medicines/clotrimazole/",
+    "MedlinePlus Clotrimazole Topical; https://medlineplus.gov/druginfo/meds/a618059.html",
+    "MedlinePlus Clotrimazole Vaginal; https://medlineplus.gov/druginfo/meds/a682753.html",
+    "Hitchcock et al. 1990 (Biochem J, PMID 2180400); https://doi.org/10.1042/bj2660475",
+    "https://pubchem.ncbi.nlm.nih.gov/compound/2812"
+  ],
+  "tags": [
+    "antifungal",
+    "imidazole",
+    "topical",
+    "OTC-topical",
+    "dermatological"
+  ]
+}
