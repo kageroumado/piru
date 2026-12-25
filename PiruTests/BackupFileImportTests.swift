@@ -128,7 +128,7 @@ struct BackupFileImportTests {
 
         #expect(DataExportImport.customSubstances(in: crafted).isEmpty)
         let context = try makeContext()
-        #expect(Self.isEncrypted { try BackupFileImport.importJSON(crafted, context: context) })
+        #expect(Self.isEncrypted { _ = try BackupFileImport.importJSON(crafted, context: context) })
         #expect(try BackupCrypto.decrypt(crafted, passphrase: passphrase) == payload)
     }
 
