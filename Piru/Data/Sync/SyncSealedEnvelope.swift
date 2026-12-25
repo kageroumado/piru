@@ -1,8 +1,9 @@
 import CryptoKit
 import Foundation
 
-/// One payload sealed for a set of devices, as the relay carries it (relay protocol v1,
-/// `Specs/reference/sync-relay-protocol.md`, "Envelope"). The relay stores these bytes and never parses them.
+/// One payload sealed for a set of devices, as the relay carries it (relay protocol v1; part 1
+/// of `docs/protocol` in the piru-relay repository). The relay stores these bytes and never
+/// parses them.
 ///
 /// ```
 /// "PIRUSYNC" | version u8 = 1 | sender device id (16) | recipient count u8 |

@@ -602,8 +602,8 @@ nonisolated struct SyncMembershipAdversaryTests {
         }
     }
 
-    /// One history and its checks (the invariants in `Specs/reference/sync-relay-protocol.md`, "Out of a
-    /// journal" and the accepted limit):
+    /// One history and its checks (the removal rules and the accepted limits in part 2 of
+    /// `docs/protocol` in the piru-relay repository):
     /// 1. every honest removal of D stands;
     /// 2. D and every device or key it made end inactive, and D removes an honest device only
     ///    when an honest remover of it goes too (a ring, or a conflict through a support or key);

@@ -1,5 +1,5 @@
 {
-  "comment": "Join code, slot, commit, mailbox, holdings and check-word vectors over the canonical party and holdings bytes (Specs/reference/sync-relay-protocol.md, Joining), computed with hashlib independently of the Swift code.",
+  "comment": "Join code, slot, commit, mailbox, holdings and check-word vectors over the canonical party and holdings bytes (piru-relay docs/protocol, part 6), computed with hashlib independently of the Swift code.",
   "wordListSHA256": "2f5eed53a4727b4bf8880d8f3f199efc90e58503646d9ff8eff3a2ed3b24dbda",
   "codes": [
     {
