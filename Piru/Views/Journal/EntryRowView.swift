@@ -228,7 +228,7 @@ struct EntryRowView: View {
     private var tagRow: some View {
         HStack(spacing: Spacing.sm) {
             ForEach(display.core.tags, id: \.self) { tag in
-                Text(tag).capsuleOutlineChip()
+                Text(verbatim: TagExtractor.localizedDisplayName(for: tag)).capsuleOutlineChip()
             }
         }
         .accessibilityElement(children: .combine)

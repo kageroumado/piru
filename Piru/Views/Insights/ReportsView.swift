@@ -23,6 +23,7 @@ struct ReportsView: View {
         hasher.combine(model.selectedSessions)
         hasher.combine(model.customStart)
         hasher.combine(model.customEnd)
+        hasher.combine(sessions.count)
         hasher.combine(DoseLogService.shared.revision)
         return hasher.finalize()
     }
@@ -49,16 +50,13 @@ struct ReportsView: View {
         .sheet(isPresented: $showingSessionPicker) {
             SessionPickerSheet(model: model, sessions: model.sessionSummaries)
         }
-        .sheet(item: $model.shareRequest) { request in
-            ShareSheet(items: request.items)
-        }
     }
 
     // MARK: - Mode Picker
 
     private var modePicker: some View {
         Picker("Mode", selection: $model.mode) {
-            ForEach(ReportsModel.ExportMode.allCases, id: \.self) { mode in
+            ForEach(ReportsModel.ExportMode.allCases) { mode in
                 Text(mode.displayName).tag(mode)
             }
         }
@@ -101,6 +99,7 @@ struct ReportsView: View {
             }
             .font(.subheadline)
             .padding(Spacing.xxl)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Select sessions"))
@@ -132,43 +131,46 @@ struct ReportsView: View {
     // MARK: - Export Cards
 
     private var exportCards: some View {
-        VStack(spacing: 0) {
-            ExportCard(
-                icon: "doc.richtext",
-                tint: .red,
-                title: "Journal Summary",
-                description: "Your entries, your meds and dose trends, as one document",
-            ) {
-                #if canImport(UIKit)
+        let notesCount = model.sessionsWithNotes(in: sessions).count
+        return VStack(spacing: 0) {
+            #if canImport(UIKit)
+                ExportCard(
+                    icon: "doc.richtext",
+                    tint: .red,
+                    title: "Journal Summary",
+                    description: "Your entries, your meds and dose trends, as one document",
+                ) {
                     await exportJournalSummaryAction()
-                #endif
-            }
+                }
 
-            cardDivider
+                cardDivider
+            #endif
 
-            ExportCard(
-                icon: "photo.on.rectangle.angled",
-                tint: .blue,
-                title: "Session Images",
-                description: model.mode == .latest
-                    ? "\(model.selectedSessions.count) sessions as individual images"
-                    : "Sessions in this range as individual images",
-            ) {
-                await exportImages(stitched: false)
-            }
+            #if !os(Android)
+                ExportCard(
+                    icon: "photo.on.rectangle.angled",
+                    tint: .blue,
+                    title: "Session Images",
+                    description: model.mode == .latest
+                        ? "\(model.selectedSessions.count) sessions as individual images"
+                        : "Sessions in this range as individual images",
+                ) {
+                    await exportImages(stitched: false)
+                }
 
-            cardDivider
+                cardDivider
 
-            ExportCard(
-                icon: "rectangle.portrait.on.rectangle.portrait",
-                tint: .teal,
-                title: "Stitched Image",
-                description: "All selected sessions in one tall image",
-            ) {
-                await exportImages(stitched: true)
-            }
+                ExportCard(
+                    icon: "rectangle.portrait.on.rectangle.portrait",
+                    tint: .teal,
+                    title: "Stitched Image",
+                    description: "All selected sessions in one tall image",
+                ) {
+                    await exportImages(stitched: true)
+                }
 
-            cardDivider
+                cardDivider
+            #endif
 
             ExportCard(
                 icon: "doc.plaintext",
@@ -185,7 +187,8 @@ struct ReportsView: View {
                 icon: "quote.opening",
                 tint: .purple,
                 title: "Trip Report",
-                description: tripReportDescription,
+                description: tripReportDescription(notesCount: notesCount),
+                isDisabled: notesCount == 0,
             ) {
                 await exportTripReportsAction()
             }
@@ -193,10 +196,10 @@ struct ReportsView: View {
         .themeCard()
     }
 
-    /// Says up front how many of the selected sessions have notes, so a tap
+    /// Says up front how many of the scoped sessions have notes, so a tap
     /// with nothing to export is never a surprise.
-    private var tripReportDescription: LocalizedStringKey {
-        switch model.sessionsWithNotes(in: selectedSessionObjects).count {
+    private func tripReportDescription(notesCount: Int) -> LocalizedStringKey {
+        switch notesCount {
         case 0: "Notes at their T+ offsets, descriptors by domain. None of the selected sessions has notes yet"
         case 1: "Notes at their T+ offsets, descriptors by domain. 1 session with notes"
         case let count: "Notes at their T+ offsets, descriptors by domain. \(count) sessions with notes"
@@ -228,6 +231,7 @@ struct ReportsView: View {
                 }
                 .font(.subheadline)
                 .padding(Spacing.xxl)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityValue(model.substanceFilterExpanded ? Text("Expanded") : Text("Collapsed"))
@@ -266,6 +270,7 @@ struct ReportsView: View {
                         }
                         .padding(.horizontal, Spacing.xxl)
                         .padding(.vertical, Spacing.sm)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(model.isSubstanceIncluded(substance) ? .isSelected : [])
@@ -285,47 +290,51 @@ struct ReportsView: View {
             let url = await model.exportJournalSummary(
                 entries: allEntries, dailyItems: dailyItems, colors: substanceColors,
             )
-            model.shareRequest = .init(items: [url])
+            ShareSheetPresenter.present([url])
         }
     #endif
 
-    private func exportImages(stitched: Bool) async {
-        model.isExporting = true
-        defer { model.isExporting = false }
+    #if !os(Android)
+        private func exportImages(stitched: Bool) async {
+            model.isExporting = true
+            defer { model.isExporting = false }
 
-        let images = await model.exportSessionImages(
-            sessions: selectedSessionObjects,
-            colors: substanceColors,
-            scheme: colorScheme,
-        )
-        guard !images.isEmpty else { return }
+            let images = await model.exportSessionImages(
+                sessions: sessions,
+                colors: substanceColors,
+                scheme: colorScheme,
+            )
+            guard !images.isEmpty else { return }
 
-        if stitched, let composite = model.exportStitchedImage(images) {
-            model.shareRequest = .init(items: [composite])
-        } else {
-            model.shareRequest = .init(items: images)
+            if stitched, let composite = model.exportStitchedImage(images) {
+                ShareSheetPresenter.present([composite])
+            } else {
+                ShareSheetPresenter.present(images)
+            }
         }
-    }
+    #endif
 
     private func exportMarkdownAction() async {
         model.isExporting = true
         defer { model.isExporting = false }
 
-        let md = await model.exportMarkdown(sessions: selectedSessionObjects, colors: substanceColors)
+        let md = await model.exportMarkdown(sessions: sessions, colors: substanceColors)
         guard !md.isEmpty else { return }
-        model.shareRequest = .init(items: [md])
+        if let url = ReportsModel.writeMarkdownFile(md, stem: "piru-sessions") {
+            ShareSheetPresenter.present([url])
+        } else {
+            ShareSheetPresenter.present([md])
+        }
     }
 
     private func exportTripReportsAction() async {
-        let md = model.exportTripReports(sessions: selectedSessionObjects)
+        let md = model.exportTripReports(sessions: sessions)
         guard !md.isEmpty else { return }
-        model.shareRequest = .init(items: [md])
-    }
-
-    // MARK: - Helpers
-
-    private var selectedSessionObjects: [Session] {
-        sessions.filter { model.selectedSessions.contains($0.id) }
+        if let url = ReportsModel.writeMarkdownFile(md, stem: "piru-trip-reports") {
+            ShareSheetPresenter.present([url])
+        } else {
+            ShareSheetPresenter.present([md])
+        }
     }
 }
 
@@ -384,6 +393,7 @@ private struct SessionPickerSheet: View {
                                 .captionSecondary()
                                 .monospacedDigit()
                         }
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
@@ -414,7 +424,11 @@ private struct SessionPickerSheet: View {
                 }
             }
         }
+        #if os(Android)
+        .presentationDetents([.large])
+        #else
         .presentationDetents([.medium, .large])
+        #endif
         .presentationDragIndicator(.visible)
     }
 }
@@ -426,17 +440,18 @@ private struct ExportCard: View {
     let tint: Color
     let title: LocalizedStringKey
     let description: LocalizedStringKey
+    var isDisabled = false
     let action: () async -> Void
 
     @State private var isRunning = false
 
     var body: some View {
         Button {
-            guard !isRunning else { return }
+            guard !isRunning, !isDisabled else { return }
             isRunning = true
             Task {
+                defer { isRunning = false }
                 await action()
-                isRunning = false
             }
         } label: {
             HStack(spacing: 14) {
@@ -468,8 +483,11 @@ private struct ExportCard: View {
                 }
             }
             .padding(Spacing.xxl)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(isDisabled || isRunning)
+        .opacity(isDisabled ? 0.45 : 1)
         .accessibilityElement(children: .combine)
     }
 }

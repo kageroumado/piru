@@ -90,4 +90,14 @@ struct TagExtractorTests {
             #expect(tag == tag.lowercased())
         }
     }
+
+    @Test
+    func `Built-in suggestions resolve localized display labels and custom tags return verbatim`() {
+        for tag in TagExtractor.suggestions {
+            #expect(TagExtractor.localizedDisplayName(for: tag) == tag)
+            #expect(TagExtractor.localizedDisplayName(for: tag.uppercased()) == tag)
+        }
+        #expect(TagExtractor.localizedDisplayName(for: "concert") == "concert")
+        #expect(TagExtractor.localizedDisplayName(for: "MyTag") == "MyTag")
+    }
 }

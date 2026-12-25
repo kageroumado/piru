@@ -270,6 +270,9 @@ struct DoseEffectsCard: View {
         VStack(spacing: 3) {
             Text(range?.compactString ?? "—")
                 .font(.system(.headline, design: .rounded).weight(.heavy).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.72)
+                .padding(.horizontal, Spacing.xs)
             Text(name)
                 .scaledSystemFont(size: 9, weight: .bold, relativeTo: .caption2)
                 .textCase(.uppercase).tracking(0.5)

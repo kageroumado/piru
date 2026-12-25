@@ -22,7 +22,7 @@ struct EffectGlossaryView: View {
                             DescriptorHitLabel(hit: SubjectiveEffectHit(concept: concept, matchedAlias: nil))
                         }
                     } header: {
-                        Text(verbatim: rollup.name.capitalizedFirst)
+                        Text(verbatim: rollup.localizedName.capitalizedFirst)
                     }
                     .listRowBackground(CardBackground())
                 }

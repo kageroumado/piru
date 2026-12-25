@@ -2,7 +2,9 @@
 // out. At launch, at most once a day, the app asks GitHub for the repository's release list and
 // remembers the newest Android release. While it is newer than the installed app it raises one
 // launch sheet per version and a row at the top of Settings. With Check for Updates off in
-// Settings the app makes no request at all. Wired into upstream by
+// Settings the app makes no request at all. Google Play updates its own copies and its Device and
+// Network Abuse policy forbids any other way, so there the check never runs and Settings shows
+// neither the row nor the toggle. Wired into upstream by
 // patches/0024-app-update-check.patch; the views are in Android/Views/AppUpdate+Android.swift.
 
 import Foundation
@@ -16,6 +18,9 @@ import SkipFuse
 @MainActor
 final class AppUpdateCheck {
     static let shared = AppUpdateCheck()
+
+    /// False on Google Play's copy.
+    static let isOffered = !AndroidInstallSource.isGooglePlay
 
     /// The Settings toggle's key; absent reads as on.
     static let enabledKey = "appUpdate.checkEnabled"
@@ -47,7 +52,7 @@ final class AppUpdateCheck {
     }
 
     var isEnabled: Bool {
-        defaults.object(forKey: Self.enabledKey) as? Bool ?? true
+        Self.isOffered && defaults.object(forKey: Self.enabledKey) as? Bool ?? true
     }
 
     /// The release the launch sheet announces: the available one, once per version.

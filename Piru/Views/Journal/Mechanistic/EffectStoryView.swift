@@ -286,16 +286,29 @@ private struct EffectStoryStage: View {
     var body: some View {
         Group {
             if let drawingSince, let step {
-                TimelineView(.animation) { timeline in
-                    let elapsed = timeline.date.timeIntervalSince(drawingSince)
-                    EffectStoryCanvas(
-                        story: story,
-                        step: step,
-                        progress: elapsed / step.drawSeconds,
-                        focusBlend: elapsed / Metric.focusSeconds,
-                        previousFocus: previousFocus,
-                    )
-                }
+                #if os(Android)
+                    TimelineView(.animation(minimumInterval: 1.0 / 15.0)) { timeline in
+                        let elapsed = timeline.date.timeIntervalSince(drawingSince)
+                        EffectStoryCanvas(
+                            story: story,
+                            step: step,
+                            progress: elapsed / step.drawSeconds,
+                            focusBlend: elapsed / Metric.focusSeconds,
+                            previousFocus: previousFocus,
+                        )
+                    }
+                #else
+                    TimelineView(.animation) { timeline in
+                        let elapsed = timeline.date.timeIntervalSince(drawingSince)
+                        EffectStoryCanvas(
+                            story: story,
+                            step: step,
+                            progress: elapsed / step.drawSeconds,
+                            focusBlend: elapsed / Metric.focusSeconds,
+                            previousFocus: previousFocus,
+                        )
+                    }
+                #endif
             } else {
                 EffectStoryCanvas(story: story, step: step, progress: 1, focusBlend: 1, previousFocus: previousFocus)
             }

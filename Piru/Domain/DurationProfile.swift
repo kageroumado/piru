@@ -69,9 +69,16 @@ struct DurationRange: Codable, Hashable {
             guard usesHours else { return "\(Int(minutes.rounded()))" }
             return Self.fmtHours(Self.roundHours(minutes / 60))
         }
-        let unit = usesHours ? "h" : "m"
         let lo = part(min), hi = part(max)
-        return isPoint || lo == hi ? "≈\(hi)\(unit)" : "\(lo)–\(hi)\(unit)"
+        let isSingle = isPoint || lo == hi
+        if usesHours {
+            return isSingle
+                ? String(localized: "≈\(hi)h", comment: "Compact approximate duration in hours")
+                : String(localized: "\(lo)–\(hi)h", comment: "Compact duration range in hours")
+        }
+        return isSingle
+            ? String(localized: "≈\(hi)m", comment: "Compact approximate duration in minutes")
+            : String(localized: "\(lo)–\(hi)m", comment: "Compact duration range in minutes")
     }
 
     /// Rounds hours to the nearest 0.5

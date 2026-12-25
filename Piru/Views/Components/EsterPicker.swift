@@ -96,7 +96,35 @@ struct EsterPicker: View {
         .pickerStyle(.menu)
     }
 
-    // MARK: Revalidation
+    // MARK: Lookup & Revalidation
+
+    /// Routes on which hormone esters are offered: depot injections (IM/SC) plus
+    /// oral, sublingual, and buccal tablets (e.g. Progynova / estradiol valerate).
+    /// Non-ester routes such as transdermal patches return empty.
+    static let supportedRoutes: Set<RouteOfAdministration> = [
+        .oral,
+        .sublingual,
+        .buccal,
+        .intramuscular,
+        .subcutaneous,
+    ]
+
+    /// The ester labels offered for a substance on `route`, resolving the PSID
+    /// FAMILY from `uid` first and falling back to the catalog when the caller has
+    /// no pre-resolved `Substance` handle.
+    @MainActor
+    static func forms(
+        forSubstanceName substanceName: String,
+        uid: String?,
+        route: RouteOfAdministration,
+    ) -> [String] {
+        guard supportedRoutes.contains(route) else { return [] }
+        let resolvedUID = uid
+            ?? SubstanceLibrary.lookup(substanceName)?.substanceUID
+            ?? SubstanceLibrary.substanceUID(for: substanceName)
+        guard let resolvedUID else { return [] }
+        return SubstanceStore.shared.esters(forParentUID: resolvedUID).map(\.label)
+    }
 
     /// Keep the selection if the new route still offers it, else clear it. Unlike
     /// ``SaltPicker/revalidate(_:against:)`` this never falls to the first form —

@@ -17,9 +17,22 @@ import SwiftUI
 // Internal, not fileprivate: the call sites are in the upstream files this module
 // compiles, and the module is what makes them see each other.
 extension View where Self: Equatable {
-    /// `.equatable()` on Android: the content is kept while it compares equal.
+    /// `.equatable()` on Android for `TimelineDayContent`: the content is kept while it
+    /// and every environment value the slice reads compare equal.
     func androidEquatableGated() -> some View {
         AndroidEquatableGate(content: self)
+    }
+
+    /// `.equatable()` on Android for `TimelineGraphView`: skips re-recording the graph
+    /// canvas over JNI while the graph inputs, color scheme, and lane settings hold.
+    func androidEquatableTimelineGraphGated() -> some View {
+        AndroidTimelineGraphEquatableGate(content: self)
+    }
+
+    /// `.equatable()` on Android for cards that read only the color scheme from the
+    /// environment (e.g. `ProductCardView`).
+    func androidEquatableColorGated() -> some View {
+        AndroidColorEquatableGate(content: self)
     }
 }
 
@@ -56,4 +69,48 @@ private struct AndroidEquatableKey<Content: Equatable>: Equatable {
     let opensRecordsBesideList: Bool
     let colorScheme: ColorScheme
     let hourMarkFontSize: CGFloat
+}
+
+private struct AndroidTimelineGraphEquatableGate<Content: View & Equatable>: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @AppStorage(LaneModeDefaults.enabledKey) private var laneModeEnabled = LaneModeDefaults.enabledDefault
+    @AppStorage(LaneModeDefaults.thresholdKey) private var laneModeThreshold = LaneModeDefaults.thresholdDefault
+    let content: Content
+
+    var body: some View {
+        content.androidEquatable(
+            recomposeOverride: AndroidTimelineGraphEquatableKey(
+                content: content,
+                colorScheme: colorScheme,
+                laneModeEnabled: laneModeEnabled,
+                laneModeThreshold: laneModeThreshold,
+            ),
+        )
+    }
+}
+
+private struct AndroidTimelineGraphEquatableKey<Content: Equatable>: Equatable {
+    let content: Content
+    let colorScheme: ColorScheme
+    let laneModeEnabled: Bool
+    let laneModeThreshold: Int
+}
+
+private struct AndroidColorEquatableGate<Content: View & Equatable>: View {
+    @Environment(\.colorScheme) private var colorScheme
+    let content: Content
+
+    var body: some View {
+        content.androidEquatable(
+            recomposeOverride: AndroidColorEquatableKey(
+                content: content,
+                colorScheme: colorScheme,
+            ),
+        )
+    }
+}
+
+private struct AndroidColorEquatableKey<Content: Equatable>: Equatable {
+    let content: Content
+    let colorScheme: ColorScheme
 }

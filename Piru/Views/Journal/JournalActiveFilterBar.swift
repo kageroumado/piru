@@ -11,7 +11,7 @@ struct JournalActiveFilterBar: View {
         ScrollView(.horizontal) {
             HStack(spacing: Spacing.md) {
                 ForEach(filters.tags.sorted(), id: \.self) { tag in
-                    JournalFilterChip(title: Text(verbatim: "#\(tag)")) {
+                    JournalFilterChip(title: Text(verbatim: "#\(TagExtractor.localizedDisplayName(for: tag))")) {
                         filters.tags.remove(tag)
                     }
                 }

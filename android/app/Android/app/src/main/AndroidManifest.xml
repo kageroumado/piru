@@ -5,9 +5,9 @@
     <!-- <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/> -->
     <!-- <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/> -->
 
-    <!-- The one connection the app opens: the daily update check, a GET of GitHub's release list
-         (Android/Update/AppUpdateCheck+Android.swift), off in Settings. Libraries' other network
-         permissions go. -->
+    <!-- Two connections: sync and sharing through the relay, once the person sets one up, and the
+         daily update check, a GET of GitHub's release list (Android/Update/AppUpdateCheck+Android.swift),
+         off in Settings and absent from Google Play's copy. Libraries' other network permissions go. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <!-- sensoryFeedback (staging, logging): without it every haptic throws a SecurityException -->
@@ -105,6 +105,9 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- `play` in the bundle for Google Play, `direct` otherwise (build.gradle.kts), read by
+             AndroidPlatform.installedFromGooglePlay. -->
+        <meta-data android:name="glass.kagerou.piru.distribution" android:value="${distribution}" />
         <!-- Shares files as content:// URIs (Skip/AndroidDocuments.kt). -->
         <provider
             android:name="androidx.core.content.FileProvider"

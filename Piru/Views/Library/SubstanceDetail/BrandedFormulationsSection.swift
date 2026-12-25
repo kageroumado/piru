@@ -110,7 +110,7 @@ struct BrandedFormulationsSection: View {
             Text("Brand Release Timelines")
                 .sectionLabel()
             Spacer()
-            Text(verbatim: "0–\(Int(maxHours))h")
+            Text(verbatim: String(localized: "\("0")–\(String(Int(maxHours)))h", comment: "Compact duration range in hours"))
                 .font(.caption2.weight(.semibold).monospacedDigit())
                 .foregroundStyle(Theme.secondaryLabel)
         }
@@ -123,11 +123,11 @@ struct BrandedFormulationsSection: View {
                 .foregroundStyle(Theme.secondaryLabel)
                 .frame(width: 112, alignment: .leading)
             HStack {
-                Text(verbatim: "0h")
+                Text("\(0)h")
                 Spacer()
-                Text(verbatim: "\(Int(maxHours / 2))h")
+                Text("\(Int(maxHours / 2))h")
                 Spacer()
-                Text(verbatim: "\(Int(maxHours))h")
+                Text("\(Int(maxHours))h")
             }
             .scaledSystemFont(size: 10, weight: .semibold, relativeTo: .caption2)
             .monospacedDigit()
@@ -135,7 +135,9 @@ struct BrandedFormulationsSection: View {
             Text("Total")
                 .scaledSystemFont(size: 10, weight: .semibold, relativeTo: .caption2)
                 .foregroundStyle(Theme.secondaryLabel)
-                .frame(width: 44, alignment: .trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(width: 56, alignment: .trailing)
         }
         .accessibilityHidden(true)
     }
@@ -166,7 +168,9 @@ struct BrandedFormulationsSection: View {
                 Text(verbatim: form.durationHoursRangeText)
                     .font(.caption2.weight(.semibold).monospacedDigit())
                     .foregroundStyle(isSelected ? Theme.accent : Theme.secondaryLabel)
-                    .frame(width: 44, alignment: .trailing)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .frame(width: 56, alignment: .trailing)
             }
             .padding(.vertical, 4)
             .contentShape(Rectangle())
@@ -229,23 +233,52 @@ private struct GanttReleaseBar: View {
     let accent: Color
 
     var body: some View {
-        Canvas { ctx, size in
-            let width = size.width
-            let height = size.height
-            let bg = Path(roundedRect: CGRect(x: 0, y: 1, width: width, height: height - 2), cornerRadius: (height - 2) / 2)
-            ctx.fill(bg, with: .color(.primary.opacity(0.10)))
-
-            let x0 = CGFloat(startFrac) * width
-            let spanW = max(10, CGFloat(endFrac - startFrac) * width)
-            let irW = max(6, spanW * CGFloat(irSplit))
-            let irRect = CGRect(x: x0, y: 1, width: irW, height: height - 2)
-            ctx.fill(Path(roundedRect: irRect, cornerRadius: 3), with: .color(accent))
-
+        ZStack {
+            Capsule()
+                .fill(Color.primary.opacity(0.10))
+                .padding(.vertical, 1)
+            GanttSpanShape(startFrac: startFrac, endFrac: endFrac, irSplit: irSplit, segment: .initialKick)
+                .fill(accent)
             if irSplit < 0.95 {
-                let tailW = max(4, spanW - irW - 1.5)
-                let tailRect = CGRect(x: x0 + irW + 1.5, y: 2, width: tailW, height: height - 4)
-                ctx.fill(Path(roundedRect: tailRect, cornerRadius: 3), with: .color(accent.opacity(0.32)))
+                GanttSpanShape(startFrac: startFrac, endFrac: endFrac, irSplit: irSplit, segment: .extendedTail)
+                    .fill(accent.opacity(0.32))
             }
+        }
+    }
+}
+
+/// Pure `Shape` span bar so `BrandedFormulationsSection` draws without `Canvas` /
+/// `GeometryReader` inside a `List`, avoiding mid-scroll remeasurement catches on Android.
+private struct GanttSpanShape: Shape {
+    enum Segment {
+        case initialKick
+        case extendedTail
+    }
+
+    let startFrac: Double
+    let endFrac: Double
+    let irSplit: Double
+    let segment: Segment
+
+    func path(in rect: CGRect) -> Path {
+        let width = rect.width
+        let height = rect.height
+        guard width > 0, height > 2 else { return Path() }
+
+        let x0 = CGFloat(startFrac) * width
+        let spanW = max(10, CGFloat(endFrac - startFrac) * width)
+        let irW = max(6, spanW * CGFloat(irSplit))
+
+        switch segment {
+        case .initialKick:
+            let irRect = CGRect(x: x0, y: 1, width: min(irW, max(0, width - x0)), height: height - 2)
+            return Path(roundedRect: irRect, cornerRadius: 3)
+        case .extendedTail:
+            let tailX = x0 + irW + 1.5
+            let tailW = max(4, spanW - irW - 1.5)
+            guard tailX < width, height > 4 else { return Path() }
+            let tailRect = CGRect(x: tailX, y: 2, width: min(tailW, width - tailX), height: height - 4)
+            return Path(roundedRect: tailRect, cornerRadius: 3)
         }
     }
 }

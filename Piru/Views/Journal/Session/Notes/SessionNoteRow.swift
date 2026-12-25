@@ -33,7 +33,7 @@ struct SessionNoteDisplay: Equatable, Identifiable {
                 social: note.social,
                 worked: note.worked,
                 heartRate: note.heartRate.map(\.roundedForDisplay),
-                descriptors: note.descriptors.compactMap(ontology.name(for:)),
+                descriptors: note.descriptors.compactMap(ontology.localizedName(for:)),
             )
         }
     }

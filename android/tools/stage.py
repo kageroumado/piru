@@ -306,6 +306,7 @@ def stage_resources(tree: Path):
         catalog,
         REPO / "Piru/Data/MoleculeShapes.json",
         REPO / "Piru/Localizable.xcstrings",
+        REPO / "Piru/MechanismOfAction.xcstrings",
         *sorted((REPO / "Piru/Fonts").glob("*")),
     ]:
         shutil.copy2(source, resources / source.name)

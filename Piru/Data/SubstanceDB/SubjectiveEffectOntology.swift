@@ -12,6 +12,17 @@ nonisolated struct SubjectiveEffectConcept: Identifiable, Hashable, Sendable {
     let isRollup: Bool
     let parentID: String?
     let definition: String?
+
+    /// Localized display label for UI pickers, check-in chips, and note rows;
+    /// falls back to the English vocabulary name for specialist atomic terms.
+    var localizedName: String {
+        SubjectiveEffectOntology.localizedConceptName(slug: slug, fallback: name)
+    }
+
+    /// Localized domain label for rollup subtitles and search group headers.
+    var localizedDomain: String {
+        SubjectiveEffectOntology.localizedDomain(domain)
+    }
 }
 
 /// A search hit: the concept plus the alias label that matched, when the match
@@ -93,6 +104,122 @@ final class SubjectiveEffectOntology {
         concept(id: id)?.name
     }
 
+    /// Localized display name for a stored descriptor id, for UI display.
+    func localizedName(for id: String) -> String? {
+        concept(id: id)?.localizedName
+    }
+
+    /// Localized label for a SubFxOnEx domain slug (all 21 domains).
+    nonisolated static func localizedDomain(_ domain: String) -> String {
+        switch domain {
+        case "auditory": String(localized: "auditory", comment: "Subjective effect domain")
+        case "cognitive": String(localized: "cognitive", comment: "Subjective effect domain")
+        case "emotional": String(localized: "emotional", comment: "Subjective effect domain")
+        case "gastrointestinal": String(localized: "gastrointestinal", comment: "Subjective effect domain")
+        case "gustatory": String(localized: "gustatory", comment: "Subjective effect domain")
+        case "interoceptive": String(localized: "interoceptive", comment: "Subjective effect domain")
+        case "motor": String(localized: "motor", comment: "Subjective effect domain")
+        case "olfactory": String(localized: "olfactory", comment: "Subjective effect domain")
+        case "selfhood": String(localized: "selfhood", comment: "Subjective effect domain")
+        case "sexual": String(localized: "sexual", comment: "Subjective effect domain")
+        case "sleep": String(localized: "sleep", comment: "Subjective effect domain")
+        case "social": String(localized: "social", comment: "Subjective effect domain")
+        case "somatic": String(localized: "somatic", comment: "Subjective effect domain")
+        case "spatial": String(localized: "spatial", comment: "Subjective effect domain")
+        case "spiritual": String(localized: "spiritual", comment: "Subjective effect domain")
+        case "synesthetic": String(localized: "synesthetic", comment: "Subjective effect domain")
+        case "tactile": String(localized: "tactile", comment: "Subjective effect domain")
+        case "temporal": String(localized: "temporal", comment: "Subjective effect domain")
+        case "vestibular": String(localized: "vestibular", comment: "Subjective effect domain")
+        case "visual": String(localized: "visual", comment: "Subjective effect domain")
+        case "world-experience": String(localized: "world-experience", comment: "Subjective effect domain")
+        default: domain
+        }
+    }
+
+    /// Localized label for every SubFxOnEx rollup category (21) and every
+    /// curated check-in highlight and side-effect chip (49). Specialist atomic
+    /// descriptors not listed here fall back to their vocabulary name.
+    nonisolated static func localizedConceptName(slug: String, fallback: String) -> String {
+        switch slug {
+        // MARK: Rollup categories (21)
+
+        case "visual-distortions": String(localized: "visual distortions", comment: "Subjective effect category")
+        case "auditory-distortions": String(localized: "auditory distortions", comment: "Subjective effect category")
+        case "olfactory-change": String(localized: "olfactory change", comment: "Subjective effect category")
+        case "gustatory-change": String(localized: "gustatory change", comment: "Subjective effect category")
+        case "synesthetic-change": String(localized: "synesthetic change", comment: "Subjective effect category")
+        case "vestibular-change": String(localized: "vestibular change", comment: "Subjective effect category")
+        case "body-awareness-change": String(localized: "body awareness change", comment: "Subjective effect category")
+        case "body-load": String(localized: "body load", comment: "Subjective effect category")
+        case "motor-change": String(localized: "motor change", comment: "Subjective effect category")
+        case "gastrointestinal-effects": String(localized: "gastrointestinal effects", comment: "Subjective effect category")
+        case "emotional-change": String(localized: "emotional change", comment: "Subjective effect category")
+        case "cognitive-change": String(localized: "cognitive change", comment: "Subjective effect category")
+        case "time-distortion": String(localized: "time distortion", comment: "Subjective effect category")
+        case "spatial-change": String(localized: "spatial change", comment: "Subjective effect category")
+        case "world-experience-change": String(localized: "world-experience change", comment: "Subjective effect category")
+        case "selfhood-change": String(localized: "selfhood change", comment: "Subjective effect category")
+        case "spiritual-experience": String(localized: "spiritual experience", comment: "Subjective effect category")
+        case "social-change": String(localized: "social change", comment: "Subjective effect category")
+        case "tactile-change": String(localized: "tactile change", comment: "Subjective effect category")
+        case "sexual-change": String(localized: "sexual change", comment: "Subjective effect category")
+        case "sleep-disturbance": String(localized: "sleep disturbance", comment: "Subjective effect category")
+
+        // MARK: Check-in highlights & side effects (49)
+        case "amnesia": String(localized: "amnesia", comment: "Check-in effect descriptor")
+        case "anxiety": String(localized: "anxiety", comment: "Check-in effect descriptor")
+        case "anxiety-relief": String(localized: "anxiety relief", comment: "Check-in effect descriptor")
+        case "awe": String(localized: "awe", comment: "Check-in effect descriptor")
+        case "blurred-vision": String(localized: "blurred vision", comment: "Check-in effect descriptor")
+        case "bruxism": String(localized: "bruxism", comment: "Check-in effect descriptor")
+        case "calmness": String(localized: "calmness", comment: "Check-in effect descriptor")
+        case "complex-visual-hallucination": String(localized: "complex visual hallucination", comment: "Check-in effect descriptor")
+        case "confusion": String(localized: "confusion", comment: "Check-in effect descriptor")
+        case "constipation": String(localized: "constipation", comment: "Check-in effect descriptor")
+        case "derealization": String(localized: "derealization", comment: "Check-in effect descriptor")
+        case "difficulty-falling-asleep": String(localized: "difficulty falling asleep", comment: "Check-in effect descriptor")
+        case "dizziness": String(localized: "dizziness", comment: "Check-in effect descriptor")
+        case "drowsiness": String(localized: "drowsiness", comment: "Check-in effect descriptor")
+        case "dry-mouth": String(localized: "dry mouth", comment: "Check-in effect descriptor")
+        case "dysphoria": String(localized: "dysphoria", comment: "Check-in effect descriptor")
+        case "ego-dissolution": String(localized: "ego dissolution", comment: "Check-in effect descriptor")
+        case "emotional-warmth": String(localized: "emotional warmth", comment: "Check-in effect descriptor")
+        case "empathy-enhancement": String(localized: "empathy enhancement", comment: "Check-in effect descriptor")
+        case "euphoria": String(localized: "euphoria", comment: "Check-in effect descriptor")
+        case "geometric-imagery": String(localized: "geometric imagery", comment: "Check-in effect descriptor")
+        case "impaired-balance": String(localized: "impaired balance", comment: "Check-in effect descriptor")
+        case "incoordination": String(localized: "incoordination", comment: "Check-in effect descriptor")
+        case "increased-appetite": String(localized: "increased appetite", comment: "Check-in effect descriptor")
+        case "increased-focus": String(localized: "increased focus", comment: "Check-in effect descriptor")
+        case "irritability": String(localized: "irritability", comment: "Check-in effect descriptor")
+        case "itching": String(localized: "itching", comment: "Check-in effect descriptor")
+        case "jaw-tension": String(localized: "jaw tension", comment: "Check-in effect descriptor")
+        case "loss-of-appetite": String(localized: "loss of appetite", comment: "Check-in effect descriptor")
+        case "memory-impairment": String(localized: "memory impairment", comment: "Check-in effect descriptor")
+        case "motivation-enhancement": String(localized: "motivation enhancement", comment: "Check-in effect descriptor")
+        case "muscle-relaxation": String(localized: "muscle relaxation", comment: "Check-in effect descriptor")
+        case "muscle-tension": String(localized: "muscle tension", comment: "Check-in effect descriptor")
+        case "nausea": String(localized: "nausea", comment: "Check-in effect descriptor")
+        case "nystagmus": String(localized: "nystagmus", comment: "Check-in effect descriptor")
+        case "pain-relief": String(localized: "pain relief", comment: "Check-in effect descriptor")
+        case "palpitations": String(localized: "palpitations", comment: "Check-in effect descriptor")
+        case "paranoia": String(localized: "paranoia", comment: "Check-in effect descriptor")
+        case "physical-comfort": String(localized: "physical comfort", comment: "Check-in effect descriptor")
+        case "restlessness": String(localized: "restlessness", comment: "Check-in effect descriptor")
+        case "sedation": String(localized: "sedation", comment: "Check-in effect descriptor")
+        case "social-openness": String(localized: "social openness", comment: "Check-in effect descriptor")
+        case "talkativeness": String(localized: "talkativeness", comment: "Check-in effect descriptor")
+        case "temperature-fluctuation": String(localized: "temperature fluctuation", comment: "Check-in effect descriptor")
+        case "time-dilation": String(localized: "time dilation", comment: "Check-in effect descriptor")
+        case "tremor": String(localized: "tremor", comment: "Check-in effect descriptor")
+        case "urinary-retention": String(localized: "urinary retention", comment: "Check-in effect descriptor")
+        case "vomiting": String(localized: "vomiting", comment: "Check-in effect descriptor")
+        case "warmth": String(localized: "warmth", comment: "Check-in effect descriptor")
+        default: fallback
+        }
+    }
+
     /// Rank concepts for a chip-search query: exact name, name prefix, alias
     /// prefix, name contains, alias contains. Rollups are searchable too (they
     /// are legitimate descriptors — "body load" is a chip of its own).
@@ -106,13 +233,16 @@ final class SubjectiveEffectOntology {
             scored[id] = (score, alias)
         }
         for concept in byID.values {
-            let name = Self.normalize(concept.name)
-            if name == q {
-                consider(concept.id, score: 0, alias: nil)
-            } else if name.hasPrefix(q) {
-                consider(concept.id, score: 1, alias: nil)
-            } else if name.contains(q) {
-                consider(concept.id, score: 3, alias: nil)
+            let localized = Self.normalize(concept.localizedName)
+            let english = Self.normalize(concept.name)
+            for candidate in localized == english ? [english] : [localized, english] {
+                if candidate == q {
+                    consider(concept.id, score: 0, alias: nil)
+                } else if candidate.hasPrefix(q) {
+                    consider(concept.id, score: 1, alias: nil)
+                } else if candidate.contains(q) {
+                    consider(concept.id, score: 3, alias: nil)
+                }
             }
         }
         for alias in aliasIndex {
@@ -147,7 +277,8 @@ final class SubjectiveEffectOntology {
                 groups[index].hits.append(hit)
             } else {
                 indexByKey[key] = groups.count
-                groups.append(SubjectiveEffectHitGroup(id: key, title: parent?.name ?? hit.concept.domain, hits: [hit]))
+                let title = parent?.localizedName ?? Self.localizedDomain(hit.concept.domain)
+                groups.append(SubjectiveEffectHitGroup(id: key, title: title, hits: [hit]))
             }
         }
         return groups
