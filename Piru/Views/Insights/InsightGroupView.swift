@@ -18,6 +18,7 @@ extension Insight {
         switch self {
         case .adherence: "Adherence"
         case .usage: "Usage"
+        case .effectInsights: "7-Day Effects"
         case .tolerance: "Modeled Tolerance"
         case .inSystem: "Estimated Active"
         case .bodyLoad: "Modeled levels over time"
@@ -34,6 +35,7 @@ extension Insight {
         switch self {
         case .adherence: "calendar"
         case .usage: "chart.bar.fill"
+        case .effectInsights: "chart.line.uptrend.xyaxis"
         case .tolerance: "chart.line.downtrend.xyaxis"
         case .inSystem: "hourglass"
         case .bodyLoad: "waveform.path.ecg"
@@ -50,6 +52,7 @@ extension Insight {
         switch self {
         case .adherence: .orange
         case .usage: .blue
+        case .effectInsights: .orange
         case .tolerance: .purple
         case .inSystem: .teal
         case .bodyLoad: .indigo
@@ -67,6 +70,7 @@ extension Insight {
         switch self {
         case .adherence: "Which days you took your meds"
         case .usage: "When and how much you log"
+        case .effectInsights: "Rolling Mood, Focus, Body, and Sleep Horizon across the week"
         case .tolerance: "Estimated adaptation by receptor pathway"
         case .inSystem: "What the model estimates is still active"
         case .bodyLoad: "Estimated active levels in your body over time"

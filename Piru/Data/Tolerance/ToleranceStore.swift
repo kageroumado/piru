@@ -298,6 +298,9 @@ final class ToleranceStore {
     @ObservationIgnored private var container: ModelContainer?
     @ObservationIgnored private var context: ModelContext?
 
+    /// The `ModelContainer` configured at launch, for read-only historical queries.
+    var activeContainer: ModelContainer? { container }
+
     /// Long-lived task that keeps ``states`` warm in the background: debounced recomputes driven by
     /// ``DoseLogService`` change ticks. App-lifetime; canceled only if ``configure(container:)`` re-runs.
     @ObservationIgnored private var backgroundRefreshTask: Task<Void, Never>?

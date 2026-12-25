@@ -11,10 +11,12 @@ nonisolated struct EffectStory {
         var dopamine: [Double]
         /// Acute hedonic adaptation set-point `Cs` on the same scale.
         var adapted: [Double]
-        /// Feeling (signed hedonic reward minus opponent-process offset dip).
+        /// Mood (signed hedonic reward minus opponent-process offset dip).
         var feeling: [Double]
-        /// Energy / Focus (cortical activation; declines steadily without mid-peak rebound).
+        /// Focus (Arnsten prefrontal cortical activation; declines smoothly without mid-peak rebound).
         var energy: [Double]
+        /// Physical Body stimulation (0–100% blend of peripheral autonomic + central LC-NE wakefulness).
+        var body: [Double]
         /// Non-tolerizing autonomic wakefulness drive (0…1; powers Sleep Horizon).
         var wakefulness: [Double]
         /// Vesicular dopamine store remaining (1 = full).
@@ -35,6 +37,7 @@ nonisolated struct EffectStory {
                 adapted: mix(adapted, other.adapted),
                 feeling: mix(feeling, other.feeling),
                 energy: mix(energy, other.energy),
+                body: mix(body, other.body),
                 wakefulness: mix(wakefulness, other.wakefulness),
                 store: mix(store, other.store),
                 doseHours: doseHours,
@@ -141,6 +144,7 @@ nonisolated struct EffectStory {
                 adapted: sampled(fullTimeline.adaptedD, offset: 1),
                 feeling: sampled(fullTimeline.eu),
                 energy: sampled(fullTimeline.drive).map { max(0, $0) },
+                body: sampled(fullTimeline.body),
                 wakefulness: sampled(fullTimeline.autonomic),
                 store: sampled(fullTimeline.store),
                 doseHours: doseHours,

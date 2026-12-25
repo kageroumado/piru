@@ -49,6 +49,7 @@ extension PinnedScreen {
             switch insight {
             case .adherence: "Adherence"
             case .usage: "Usage"
+            case .effectInsights: "7-Day Effects"
             case .tolerance: "Modeled Tolerance"
             case .inSystem, .bodyLoad, .steadyStateProjection: "In Your Body"
             case .receptorLoad: "Receptor Load"

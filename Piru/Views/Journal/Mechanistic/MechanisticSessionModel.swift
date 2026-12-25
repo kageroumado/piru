@@ -1,32 +1,24 @@
 import Foundation
 import SwiftUI
 
-/// Bridges a logged session to the mechanistic ``EffectEngine``: resolves each
-/// dose's pharmacology and release schedule, runs one multi-substance banded
-/// simulation (10th / 50th / 90th percentiles) + Borbély ``SleepHorizon``, and
-/// packages fixed per-axis ranges for the charts. Pure/off-main compute.
+/// Bridges a logged session to the mechanistic ``EffectEngine`` v3.2: resolves each
+/// dose's pharmacology and release schedule, runs one multi-substance 3-axis banded
+/// simulation (Mood / Focus / Body 10th / 50th / 90th percentiles) + Borbély ``SleepHorizon``,
+/// and packages fixed per-axis ranges for the charts. Pure/off-main compute.
 nonisolated enum MechanisticSessionModel {
     /// One dose reduced to Sendable facts the engine needs. Carries no color so
     /// recoloring never invalidates the simulation cache.
     struct DoseInput: Hashable, Sendable {
         let name: String
-        /// The stereo code the dose was logged with (`"D"`), which selects the enantiomer's own
-        /// model row where the substance has one.
         let isomer: String?
         let dose: Measurement<UnitDoseMass>
         let route: RouteOfAdministration
-        /// Hours since the session start (`t = 0`).
+        /// Hours since the session start (`t = 0`). Negative for pre-session carryover doses.
         let hours: Double
-        /// Optional brand/product name (e.g. "Concerta", "Adderall XR", "Mydayis").
         let productName: String?
-        /// Optional mass-conserving formulation release inputs resolved from `product_release`.
         let releaseInputs: [EffectReleaseInput]?
-        /// The share of the logged dose the product delivers to plasma, relative to the plain
-        /// oral form (``ProductRelease/relativeBioavailability``).
         let relativeBioavailability: Double
-        /// Gastric-emptying meal delay in hours (0 fasted, 0.45 light, 0.9 full).
         let mealLagHours: Double
-        /// Flat-rate consumption duration in hours; `0` for a bolus dose.
         let consumptionDurationHours: Double
 
         init(
@@ -54,11 +46,40 @@ nonisolated enum MechanisticSessionModel {
         }
     }
 
+    /// One Sendable snapshot of a historical user check-in note for EB-MAP calibration.
+    struct CheckInSnapshot: Hashable, Sendable {
+        let sessionStartDate: Date
+        let timestamp: Date
+        /// Logged mood on Piru's `-3...+3` scale.
+        let moodRating: Int?
+        /// Logged energy/focus on Piru's `-3...+3` scale.
+        let energyRating: Int?
+        let heartRateBpm: Double?
+        let prompted: Bool
+
+        /// Map Piru's `-3...+3` mood rating onto signed v3.2 Mood model units (`-1.05...+1.05`).
+        var modelMood: Double? {
+            moodRating.map { Double(max(-3, min(3, $0))) * 0.35 }
+        }
+
+        /// Map Piru's `-3...+3` energy rating onto signed v3.2 Focus model units (`-2.10...+2.10`).
+        var modelFocus: Double? {
+            energyRating.map { Double(max(-3, min(3, $0))) * 0.70 }
+        }
+    }
+
+    /// One prior session packaged as Sendable inputs for Empirical Bayes MAP calibration.
+    struct CalibrationSessionInput: Hashable, Sendable {
+        let startDate: Date
+        let doses: [DoseInput]
+        let tolerance: EffectToleranceInput
+        let checkIns: [CheckInSnapshot]
+    }
+
     /// A dose event positioned on the chart's time axis.
     struct DoseMark: Hashable {
         let hours: Double
         let tint: P3Color
-        /// What a tap on the mark names: the substance and its amount.
         let title: String
     }
 
@@ -80,14 +101,16 @@ nonisolated enum MechanisticSessionModel {
         let ranges: [String: AxisRange]
         /// Last hour any mechanistic channel is still meaningfully active.
         let contentSpan: Double
-        /// The mechanistic lenses active for this session.
+        /// The mechanistic lenses active for this session (Mood, Focus, Body).
         let activeLenses: [EffectLens]
         /// What the dopamine and store charts frame, `nil` when the session moves dopamine too little to draw.
         let dopamine: DopamineExtent?
-        /// Borbély Sleep Horizon prediction with 80% interval, `nil` when no sleep profile was supplied or no stimulant/sedative acted.
+        /// Borbély Sleep Horizon prediction with 80% interval, `nil` when no sleep profile was supplied.
         let sleepHorizon: SleepHorizon.BandedEstimate?
         /// Tolerance multipliers applied during this simulation (for transparency badges).
         let tolerance: EffectToleranceInput
+        /// Fitted personal EB-MAP posterior when check-ins calibrated this simulation.
+        let personalization: PersonalPKUpdater.Posterior?
 
         /// The value of a lens's channel nearest a given hour.
         func value(of lens: EffectLens, atHour hour: Double) -> Double {
@@ -157,7 +180,7 @@ nonisolated enum MechanisticSessionModel {
 
     // MARK: - Tolerance handshake
 
-    /// Build a per-transporter tolerance shift from `ToleranceStore` snapshots, using ONLY
+    /// Build a per-receptor tolerance shift from `ToleranceStore` snapshots, using ONLY
     /// `sAdaptive + sDeep` (plus `sSynthesis` for SERT) — explicitly excluding `sAcute` so
     /// intra-session acute tolerance is owned solely by `EffectEngine` with zero double-counting.
     static func toleranceInput(
@@ -173,7 +196,96 @@ nonisolated enum MechanisticSessionModel {
         if let sert = states[.serotonergicReleaser] {
             input.sSERT = exp(max(0, sert.sAdaptive + sert.sDeep + sert.sSynthesis))
         }
+        if let opioid = states[.muOpioid] {
+            input.sOpioid = exp(max(0, opioid.sAdaptive + opioid.sDeep))
+        }
+        if let gaba = states[.gaba] {
+            input.sGaba = exp(max(0, gaba.sAdaptive + gaba.sDeep))
+        }
+        if let ht2a = states[.psychedelic5HT2A] {
+            input.s5HT2A = exp(max(0, ht2a.sAdaptive + ht2a.sDeep))
+        }
+        if let nmda = states[.nmdaAntagonist] {
+            input.sNMDA = exp(max(0, nmda.sAdaptive + nmda.sDeep))
+        }
         return input
+    }
+
+    // MARK: - Historical dose conversion & check-in MAP calibration
+
+    /// Convert resolved ``DoseInput``s into ``EffectToleranceEngine/HistoricalDose``s using
+    /// `SubstanceModelDatabase` (which overlays v3.2 catalog entries when SQLite lacks a row).
+    static func historicalDoses(
+        from doses: [DoseInput],
+        pharmacology: [String: PharmacologyParameters],
+    ) -> [EffectToleranceEngine.HistoricalDose] {
+        doses.compactMap { dose in
+            guard let params = modelParams(for: dose, in: pharmacology) else { return nil }
+            let route = EffectRouteProfile.from(dose.route)
+            let delivered = route.isOralFamily ? dose.relativeBioavailability : 1.0
+            let key = SubstanceModelDatabase.effectiveModelKey(
+                name: dose.name,
+                isomer: dose.isomer,
+                productName: dose.productName,
+            )
+            let ceiling = EffectSubstanceCatalog.therapeuticCeilingMg[key] ?? params.refDoseMg
+            return EffectToleranceEngine.HistoricalDose(
+                substance: key,
+                mg: dose.dose.value(in: .milligrams) * delivered,
+                hours: dose.hours,
+                route: route,
+                product: dose.productName,
+                isomer: dose.isomer,
+                releaseInputs: dose.releaseInputs,
+                mealLagHours: dose.mealLagHours,
+                durationHours: dose.consumptionDurationHours,
+                params: params,
+                ceilingMg: ceiling,
+            )
+        }
+    }
+
+    /// Fit personal EB-MAP random effects and baseline Mood/Focus offsets from prior sessions
+    /// carrying structured check-ins (`mood` / `energy` ratings). Returns `nil` when fewer than
+    /// 2 valid check-in observations exist or the optimizer fails to converge.
+    static func fitPersonalization(
+        sessions: [CalibrationSessionInput],
+        pharmacology: [String: PharmacologyParameters],
+        bodyWeightKg: Double? = nil,
+    ) -> PersonalPKUpdater.Posterior? {
+        var records: [PersonalPKUpdater.SessionRecord] = []
+        var totalObs = 0
+        for s in sessions {
+            let agents = effectAgents(doses: s.doses, pharmacology: pharmacology)
+            var checkIns: [PersonalPKUpdater.CheckInPoint] = []
+            for note in s.checkIns {
+                let m = note.modelMood
+                let f = note.modelFocus
+                guard m != nil || f != nil else { continue }
+                let h = note.timestamp.timeIntervalSince(s.startDate) / 3_600
+                guard h >= -0.25, h <= 36.0 else { continue }
+                checkIns.append(PersonalPKUpdater.CheckInPoint(
+                    hoursSinceStart: max(0, h),
+                    mood: m,
+                    focus: f,
+                    prompted: note.prompted,
+                ))
+                if m != nil { totalObs += 1 }
+                if f != nil { totalObs += 1 }
+            }
+            guard !checkIns.isEmpty else { continue }
+            records.append(PersonalPKUpdater.SessionRecord(
+                agents: agents,
+                tolerance: s.tolerance,
+                sleepProfile: SleepHorizon.Profile(sessionStart: s.startDate),
+                bodyWeightKg: bodyWeightKg,
+                checkIns: checkIns,
+            ))
+        }
+        guard totalObs >= 2, !records.isEmpty else { return nil }
+        let post = PersonalPKUpdater.fit(sessions: records, bodyWeightKg: bodyWeightKg)
+        guard post.converged, post.observationsUsed >= 2 else { return nil }
+        return post
     }
 
     // MARK: - Params resolution & gating
@@ -198,7 +310,7 @@ nonisolated enum MechanisticSessionModel {
 
     // MARK: - Compute (off-main)
 
-    /// Simulate the session with 80% uncertainty ribbons and Sleep Horizon.
+    /// Simulate the session with 80% uncertainty ribbons across Mood, Focus, and Body, plus Sleep Horizon.
     static func compute(
         doses: [DoseInput],
         pharmacology: [String: PharmacologyParameters],
@@ -207,6 +319,9 @@ nonisolated enum MechanisticSessionModel {
         sleepProfile: SleepHorizon.Profile? = nil,
         individual: EffectIndividualParams = .population,
         posteriorSD: EffectUncertaintySD? = nil,
+        bodyWeightKg: Double? = nil,
+        carryover: EffectCarryoverState? = nil,
+        personalization: PersonalPKUpdater.Posterior? = nil,
     ) -> Result? {
         let agents = effectAgents(doses: doses, pharmacology: pharmacology)
         guard !agents.isEmpty else { return nil }
@@ -215,20 +330,29 @@ nonisolated enum MechanisticSessionModel {
         let simMax = sleepProfile != nil ? max(tMax, 28.0) : tMax
         let options = EffectSimulationOptions(
             tMax: simMax,
+            dt: 1.0 / 60.0,
+            sampleStride: 1,
             tolerance: tolerance,
             individual: individual,
+            bodyWeightKg: bodyWeightKg,
+            carryover: carryover,
         )
         let banded = EffectEngine.simulateWithBands(EffectParams(), agents: agents, options: options, posteriorSD: posteriorSD)
         let timeline = banded.median
         let activeLenses = EffectLens.mechanisticBase
 
         let bands: [String: EffectBand] = [
-            EffectLens.feeling.rawValue: banded.feeling,
-            EffectLens.energy.rawValue: banded.energy,
+            EffectLens.mood.rawValue: banded.feeling,
+            EffectLens.focus.rawValue: banded.energy,
+            EffectLens.body.rawValue: banded.body,
         ]
 
         var ranges: [String: AxisRange] = [:]
         for lens in activeLenses {
+            if lens == .body {
+                ranges[lens.rawValue] = AxisRange(hi: 100.0, lo: 0.0)
+                continue
+            }
             guard let channel = lens.channel else { continue }
             let series = timeline[keyPath: channel]
             let band = bands[lens.rawValue]
@@ -245,9 +369,6 @@ nonisolated enum MechanisticSessionModel {
             if let p10 = band?.p10 {
                 for value in p10 where value < minVal { minVal = value }
             }
-            // Reserve negative headroom proportional to dip depth: zero when clean, a modest
-            // floor for subtle therapeutic dips (-0.005..-0.04) so nothing clips, and the full
-            // comedown anchor (-0.35 Feeling / -0.75 Energy) once dips pass -0.04.
             let lo: Double = if lens.isSigned, minVal < -0.04 {
                 min(anchor.lo, minVal) * 1.08
             } else if lens.isSigned, minVal < -0.005 {
@@ -258,13 +379,15 @@ nonisolated enum MechanisticSessionModel {
             ranges[lens.rawValue] = AxisRange(hi: hi * 1.06, lo: lo)
         }
 
-        var contentSpan = doses.map(\.hours).max() ?? 0
+        let inWindowDoses = doses.filter { $0.hours >= 0 }
+        var contentSpan = inWindowDoses.map(\.hours).max() ?? 0
         for lens in activeLenses {
             guard let channel = lens.channel else { continue }
             let series = timeline[keyPath: channel]
             guard series.count == timeline.t.count else { continue }
             let seriesPeak = series.reduce(0.0) { max($0, abs($1)) }
-            let threshold = max(seriesPeak * 0.05, 0.04)
+            let floor = lens == .body ? 6.0 : 0.04
+            let threshold = max(seriesPeak * 0.05, floor)
             for i in stride(from: series.count - 1, through: 0, by: -1) where abs(series[i]) > threshold {
                 contentSpan = max(contentSpan, timeline.t[i])
                 break
@@ -288,6 +411,7 @@ nonisolated enum MechanisticSessionModel {
             dopamine: dopamine,
             sleepHorizon: sleepHorizon,
             tolerance: tolerance,
+            personalization: personalization,
         )
     }
 
@@ -298,8 +422,6 @@ nonisolated enum MechanisticSessionModel {
     }
 
     /// Build the engine agent inputs from resolved doses, preserving formulation release profiles and meal lag.
-    /// Doses of one substance share an agent unless they are modeled on different enantiomer rows
-    /// (racemic methylphenidate beside dexmethylphenidate), which the engine sums at the transporter.
     static func effectAgents(doses: [DoseInput], pharmacology: [String: PharmacologyParameters]) -> [EffectAgent] {
         var groups: [AgentKey: [DoseInput]] = [:]
         var order: [AgentKey] = []
@@ -327,7 +449,6 @@ nonisolated enum MechanisticSessionModel {
             else { continue }
             let effectDoses = members.map { dose in
                 let route = EffectRouteProfile.from(dose.route)
-                // A product's bioavailability is a fact about swallowing it, like its release inputs.
                 let delivered = route.isOralFamily ? dose.relativeBioavailability : 1
                 return EffectDose(
                     t: dose.hours,
@@ -370,5 +491,10 @@ final class MechanisticModelCache {
             let evict = order.removeFirst()
             store[evict] = nil
         }
+    }
+
+    func clear() {
+        store.removeAll()
+        order.removeAll()
     }
 }

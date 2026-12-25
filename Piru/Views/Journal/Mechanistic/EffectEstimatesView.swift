@@ -51,13 +51,13 @@ struct ExperimentalTag: View {
     }
 }
 
-/// A tiny non-interactive preview of the session's "Feeling" curve — the live
+/// A tiny non-interactive preview of the session's "Mood" curve — the live
 /// glimpse on the entry card. Draws the shape only (no axes/labels); the real
 /// charts live on the pushed screen.
 struct EffectThumbnail: View {
     let result: MechanisticSessionModel.Result
 
-    private let lens: EffectLens = .feeling
+    private let lens: EffectLens = .mood
 
     var body: some View {
         Canvas { context, size in
@@ -175,7 +175,7 @@ struct EffectEstimatesView: View {
                     selectedDose: $selectedDose,
                 )
             }
-            if !ignored.isEmpty || isBusySession || hasToleranceShift {
+            if !ignored.isEmpty || isBusySession || hasToleranceShift || isPersonalized {
                 notes
             }
         }
@@ -207,7 +207,12 @@ struct EffectEstimatesView: View {
     }
 
     private var hasToleranceShift: Bool {
-        result.tolerance.sDAT > 1.05 || result.tolerance.sSERT > 1.05
+        result.tolerance.hasActiveShift
+    }
+
+    private var isPersonalized: Bool {
+        guard let post = result.personalization else { return false }
+        return post.converged && post.observationsUsed >= 2
     }
 
     private var notes: some View {
@@ -218,6 +223,14 @@ struct EffectEstimatesView: View {
                         Text("Tolerance applied")
                             .fontWeight(.semibold)
                         Text("Curves reflect your recent dose history.")
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if isPersonalized, let post = result.personalization {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                        Text("Calibrated")
+                            .fontWeight(.semibold)
+                        Text("Adjusted from \(post.observationsUsed) prior check-ins.")
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -317,17 +330,21 @@ struct EffectModelExplainerView: View {
 struct EffectModelAssumptionsView: View {
     var body: some View {
         List {
-            Section("Feeling") {
-                Text("Feeling tracks the gap between extracellular dopamine and a fast-adapting set-point, weighted by how quickly levels rise, plus releaser serotonin warmth and opioid liking.")
-                Text("As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Feeling below baseline before recovering overnight; deeper dips shift toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences.")
+            Section("Mood") {
+                Text("Mood tracks the gap between extracellular dopamine and a two-speed adapting set-point, weighted by how quickly levels rise, plus serotonin warmth, opioid liking, and 5-HT2A or NMDA mood lift.")
+                Text("As dopamine falls below the adapted set-point, acute adaptation and remaining wakefulness can pull Mood below baseline before recovering overnight; deeper dips shift toward red. Shaded bands show the typical 80% range across human clearance and sensitivity differences.")
             }
             .listRowBackground(CardBackground())
-            Section("Energy & Focus") {
-                Text("Energy follows cortical dopamine and norepinephrine with slower adaptation than Feeling, so therapeutic focus holds across extended-release schedules and declines steadily.")
+            Section("Focus & Fatigue") {
+                Text("Focus follows prefrontal dopamine and norepinephrine inside an inverted-U optimal window: therapeutic doses sustain Clear or Driven focus, while suprathreshold overstimulation scatters focus and sustained cognitive wear or comedown shifts it into Foggy or Exhausted.")
+            }
+            .listRowBackground(CardBackground())
+            Section("Body") {
+                Text("Body blends peripheral cardiovascular arousal with lower-threshold central wakefulness on a 0–100% scale (Calm, Active, Elevated, Strained), adjusted for chronic autonomic habituation.")
             }
             .listRowBackground(CardBackground())
             Section("Sleep Horizon") {
-                Text("Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and circadian rhythm) against autonomic wakefulness drive. Because wakefulness adapts far less than Feeling, sleep can stay pushed back hours after Feeling settles.")
+                Text("Sleep Horizon pairs the Borbély two-process sleep model (homeostatic sleep pressure and a circadian phase aligned to your habitual wake time) against combined autonomic and central wakefulness, adenosine A2A blockade, sedation, and wakefulness-attenuated melatonin.")
             }
             .listRowBackground(CardBackground())
             Section("Dopamine & Stores") {
@@ -339,12 +356,12 @@ struct EffectModelAssumptionsView: View {
                 Text("Single clinical doses leave vesicular stores mostly full; sustained multi-day heavy dosing draws down a slower synthesis reserve.")
             }
             .listRowBackground(CardBackground())
-            Section("Calibration & Formulations") {
-                Text("The model is calibrated on human clinical curves for amphetamine, lisdexamfetamine, methylphenidate, 3-MMC, 2-MMC, and mephedrone, and incorporates manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Mydayis) plus adaptive tolerance from your logged history.")
+            Section("Calibration & Personalization") {
+                Text("The model covers 63 CNS substances across stimulants, entactogens, opioids, benzodiazepines, gabapentinoids, GHB, dissociatives, psychedelics, SSRIs, and cardiovascular or sleep adjuncts, with manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8-channel causal tolerance replay, and optional on-device calibration from your prior check-ins.")
             }
             .listRowBackground(CardBackground())
             Section("Limitations") {
-                Text("These curves illustrate model estimates. They do not measure your feelings, focus, sleep, impairment, or physical safety. Individual metabolism and combinations vary substantially.")
+                Text("These curves illustrate model estimates. They do not measure your mood, focus, body load, sleep, impairment, or physical safety. Individual metabolism and combinations vary substantially.")
                 Text("Use your check-ins to record how you actually felt. Follow prescribed directions and consult a qualified healthcare professional before making medical decisions.")
             }
             .listRowBackground(CardBackground())

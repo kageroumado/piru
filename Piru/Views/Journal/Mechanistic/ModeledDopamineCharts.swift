@@ -7,7 +7,7 @@ import SwiftUI
 /// channels ``EffectEngine`` computes (``EffectTimeline/D``,
 /// ``EffectTimeline/adaptedD``, ``EffectTimeline/store``) and frame the
 /// session's hours on the lens charts' ``SessionHourAxis``, so a time lines
-/// up with the Feeling and Energy charts above them.
+/// up with the Mood, Focus, and Body charts above them.
 struct ModeledDopamineSections: View {
     let t: [Double]
     let dopamine: [Double]

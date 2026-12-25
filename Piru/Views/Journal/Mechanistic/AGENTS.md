@@ -30,12 +30,18 @@ or readout band** in `EffectEngine`, `SleepHorizon`, `SubstanceModelDatabase`, o
 
 ## Architectural Rules in This Folder
 
+- **3-Axis split (Mood / Focus / Body):** `EffectLens.mechanisticBase` is `[.mood, .focus, .body]`.
+  Body is unsigned `0–100%` with readouts `Calm` / `Active` / `Elevated` / `Strained` (never `"Wired"`).
 - **Progressive reddening below baseline:** `EffectLens.negativeStrokeStops()` /
-  `negativeFillStops()` / `color(for:)` keep mild dips (`0..-0.04` Feeling, `0..-0.10` Energy)
+  `negativeFillStops()` / `color(for:)` keep mild dips (`0..-0.04` Mood, `0..-0.10` Focus)
   in the lens's base color and warm smoothly toward `EffectLens.crash` (`#ff453a`) only as dips
-  deepen (`-0.32` Feeling, `-0.65` Energy). Never snap abruptly to red at `v < 0`.
+  deepen (`-0.32` Mood, `-0.65` Focus). Never snap abruptly to red at `v < 0`.
 - **No red crash shading on `D < adaptedD`:** `ModeledDopamineCharts.swift` shades only the
   positive reward gap (`level > adapted`). Normal return to baseline below `adapted` stays unshaded.
+- **Causal historical tolerance & carryover:** `SessionDetailModel.computeMechanistic` replays
+  8-channel causal tolerance (`EffectToleranceEngine.replayTolerance`) at `session.startDate`,
+  merges pre-session `[-24 h, 0)` doses, warms up `[-96 h, -24 h)` carryover, and fits personal
+  EB-MAP offsets from prior check-ins — never reading today's `ToleranceStore` for past sessions.
 - **No `sAcute` from `ToleranceStore`:** `MechanisticSessionModel.toleranceInput(from:)` reads
   only `sAdaptive + sDeep` (+ `sSynthesis` for SERT). Intra-session acute tolerance belongs solely
   to `EffectEngine` (`Cs` / `Ce`) to avoid double-counting.
@@ -44,11 +50,7 @@ or readout band** in `EffectEngine`, `SleepHorizon`, `SubstanceModelDatabase`, o
   `Focalin XR`, `Mydayis`, `Jornay PM`) enter `SessionResolveModel.computeMechanisticDoses` as
   `EffectReleaseInput` arrays; `Lisdexamfetamine` uses explicit enzymatic prodrug kinetics
   (`freebaseFraction = 0.296`, `isProdrug = true`).
-- **Baseline reads "Baseline":** `EffectLens.readout(0)` must return `"Baseline"`, never `"Mild"`
-  or `"Flat"`.
-- **No hardcoded pharma tables in Swift:** Per-substance PopPK-PD parameters (`active_mw`,
-  `freebase_fraction`, `fu`, `vdf_l`, `c50_da_nm`, coherent human assay weights, prodrug kinetics,
-  IIV SDs) live in `data/curated/model-overrides.json` and build into `model_overrides` via
-  `pipeline/build.sh fast`, read at launch by `SubstanceModelDatabase`.
+- **Baseline reads "Baseline":** `EffectLens.mood.readout(0)` and `EffectLens.focus.readout(0)` must
+  return `"Baseline"`, and `EffectLens.body.readout(0)` must return `"Calm"`.
 - **Censored Sleep Horizon tails:** `SleepHorizonCard.clockText` caps continuous hours `>= 30.0`
   (past 06:00 next morning) as `06:00+` so slow-metabolizer censored runs never display midday.

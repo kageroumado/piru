@@ -26,10 +26,23 @@ struct SleepHorizonCard: View {
 
                 if estimate.median.dissociationTailHours >= 2.0 {
                     let tail = DosePK.shortDuration(minutes: estimate.median.dissociationTailHours * 60)
-                    Text("Wakefulness stays active about \(tail) after Feeling settles.")
+                    Text("Wakefulness stays active about \(tail) after Mood settles.")
                         .font(.footnote)
                         .foregroundStyle(Theme.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if estimate.median.depressantSafetyFlag {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.cautionAccent)
+                            .accessibilityHidden(true)
+                        Text("Modeled respiratory load is elevated across overlapping sedatives or opioids.")
+                            .font(.footnote)
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, Spacing.xxs)
                 }
             }
             .padding(.vertical, Spacing.xs)
