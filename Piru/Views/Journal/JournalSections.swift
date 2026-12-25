@@ -191,12 +191,77 @@ private nonisolated struct JournalCategorySection: View {
     let model: JournalModel
 
     @MainActor var body: some View {
+        JournalCategorySectionContent(category: category, rows: rows, model: model)
+    }
+}
+
+private struct JournalCategorySectionContent: View {
+    let category: SubstanceCategory
+    let rows: [JournalEntryRow]
+    let model: JournalModel
+
+    @State private var expansion = CompoundExpansionState()
+
+    private enum CategoryItem: Identifiable {
+        case single(JournalEntryRow)
+        case compound(CompoundEntryGrouping.Compound, [JournalEntryRow])
+
+        var id: String {
+            switch self {
+            case let .single(row): "single-\(row.id.uuidString)"
+            case let .compound(group, _): "compound-\(group.id.uuidString)"
+            }
+        }
+    }
+
+    private var groupedItems: [CategoryItem] {
+        let candidates = rows.map { row in
+            CompoundEntryGrouping.Candidate(
+                id: row.id,
+                substance: row.substance,
+                combinationName: row.combinationName,
+                productName: row.productName,
+                timestamp: row.timestamp,
+                sessionID: nil,
+            )
+        }
+        return CompoundEntryGrouping.group(candidates).map { item in
+            switch item {
+            case let .single(index):
+                .single(rows[index])
+            case let .compound(group):
+                .compound(group, group.indices.map { rows[$0] })
+            }
+        }
+    }
+
+    var body: some View {
         let isCollapsed = model.collapsedCategories.contains(category)
         let colorMap = model.colorMap
         Section {
             if !isCollapsed {
-                ForEach(rows) { @Sendable row in
-                    JournalEntryRowView(row: row, colorMap: colorMap)
+                ForEach(groupedItems) { item in
+                    switch item {
+                    case let .single(row):
+                        JournalEntryButton(row: row, colorMap: colorMap)
+                    case let .compound(compound, members):
+                        let isExpanded = expansion.isExpanded(compound.id)
+                        JournalCompoundEntryCard(
+                            name: compound.name,
+                            timestamp: compound.timestamp,
+                            members: members,
+                            colorMap: colorMap,
+                            isExpanded: isExpanded,
+                        ) {
+                            withAnimation(.snappy) { expansion.toggle(compound.id) }
+                        }
+                        if isExpanded {
+                            ForEach(members) { member in
+                                JournalEntryButton(row: member, colorMap: colorMap)
+                                    .padding(.leading, Spacing.lg)
+                            }
+                        }
+                    }
                 }
             }
         } header: {
@@ -217,6 +282,69 @@ private nonisolated struct JournalCategorySection: View {
             }
             .accessibilityValue(isCollapsed ? Text("Collapsed") : Text("Expanded"))
         }
+    }
+}
+
+private struct JournalCompoundEntryCard: View {
+    let name: String
+    let timestamp: Date
+    let members: [JournalEntryRow]
+    let colorMap: [String: Color]
+    let isExpanded: Bool
+    let onToggle: () -> Void
+
+    private var dotColors: [Color] {
+        var colors: [Color] = []
+        for member in members {
+            let color = SubstancePalette.color(for: member.substance, colorMap: colorMap)
+            if !colors.contains(color) { colors.append(color) }
+            if colors.count == 3 { break }
+        }
+        return colors.isEmpty ? [Theme.accent] : colors
+    }
+
+    var body: some View {
+        Button(action: onToggle) {
+            HStack(spacing: Spacing.xl) {
+                HStack(spacing: -3) {
+                    ForEach(Array(dotColors.enumerated()), id: \.offset) { _, color in
+                        Circle()
+                            .fill(color)
+                            .frame(width: 9, height: 9)
+                            .overlay(Circle().strokeBorder(Theme.background, lineWidth: 1))
+                    }
+                }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(name)
+                        .sectionLabel()
+                    Text(CompoundEntryGrouping.ingredientCountLabel(members.count))
+                        .captionSecondary()
+                }
+                Spacer(minLength: Spacing.md)
+                VStack(alignment: .trailing, spacing: Spacing.xs) {
+                    Text(timestamp.formatted(.dateTime.month(.abbreviated).day()))
+                        .font(.caption)
+                    Text(timestamp.formatted(date: .omitted, time: .shortened))
+                        .font(.caption2)
+                }
+                .foregroundStyle(Theme.secondaryLabel)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.tertiaryLabel)
+                    .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                    .accessibilityHidden(true)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .themeCard()
+            .contentShape(Theme.cardShape)
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, 5)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(name), \(CompoundEntryGrouping.ingredientCountLabel(members.count))"))
+        .accessibilityValue(isExpanded ? Text("Expanded") : Text("Collapsed"))
+        .accessibilityHint(isExpanded ? Text("Collapses ingredients") : Text("Expands ingredients"))
     }
 }
 

@@ -344,6 +344,134 @@ private struct BubbleSurface: ViewModifier {
     }
 }
 
+/// One collapsed multi-ingredient compound on the timeline strip or list.
+/// Tapping toggles inline disclosure of its individual ingredient bubbles.
+struct TimelineCompoundBubble: View {
+    let item: TimelineDayLayout.CardItem
+    let style: TimelineBubbleStyle
+    let isExpanded: Bool
+    let onToggle: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.rendersTimelineFlat) private var rendersFlat
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var ingredientCount: Int {
+        item.compoundIngredients.count
+    }
+
+    private var dotColors: [Color] {
+        var colors: [Color] = []
+        for ingredient in item.compoundIngredients {
+            if !colors.contains(ingredient.color) {
+                colors.append(ingredient.color)
+            }
+            if colors.count == 3 { break }
+        }
+        return colors.isEmpty ? [item.color] : colors
+    }
+
+    /// Shared route across all ingredients, or `nil` when ingredients use different routes.
+    private var sharedRoute: RouteOfAdministration? {
+        guard let first = item.compoundIngredients.first?.route else { return nil }
+        return item.compoundIngredients.allSatisfy { $0.route == first } ? first : nil
+    }
+
+    var body: some View {
+        let label = compoundLabel
+        if rendersFlat {
+            label
+        } else {
+            Button(action: onToggle) {
+                label
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("\(item.displayName), \(CompoundEntryGrouping.ingredientCountLabel(ingredientCount))"))
+            .accessibilityValue(isExpanded ? Text("Expanded") : Text("Collapsed"))
+            .accessibilityHint(isExpanded ? Text("Collapses ingredients") : Text("Expands ingredients"))
+        }
+    }
+
+    private var compoundLabel: some View {
+        HStack(spacing: Spacing.md) {
+            switch style {
+            case .full:
+                fullContent
+            case .compact:
+                compactContent
+            }
+
+            Image(systemName: "chevron.right")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Theme.tertiaryLabel)
+                .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, Spacing.lg)
+        .frame(height: TimelineDoseBubble.height(for: style))
+        .contentShape(.rect)
+        .modifier(BubbleSurface(tint: item.color, flat: rendersFlat))
+        .overlay {
+            RoundedRectangle(cornerRadius: TimelineDoseBubble.cornerRadius, style: .continuous)
+                .strokeBorder(TimelineGlass.edgeHighlight(colorScheme: colorScheme), lineWidth: 0.5)
+        }
+        #if !os(Android)
+        .shadow(color: .black.opacity(TimelineGlass.shadowOpacity(colorScheme: colorScheme)), radius: 10, y: 4)
+        #endif
+    }
+
+    private var fullContent: some View {
+        HStack(spacing: Spacing.md) {
+            stackedDots
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    Text(item.displayName)
+                        .sectionLabel()
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if DoseElapsedLabel.applies(to: item.timestamp, now: DebugClock.now) {
+                        DoseElapsedLabel(timestamp: item.timestamp)
+                    }
+                }
+                HStack(spacing: Spacing.xs) {
+                    Text(CompoundEntryGrouping.ingredientCountLabel(ingredientCount))
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondaryLabel)
+                        .lineLimit(1)
+                    if !dynamicTypeSize.isAccessibilitySize, let route = sharedRoute {
+                        ROAPill(route: route, size: .compact)
+                    }
+                    Spacer(minLength: 4)
+                }
+            }
+        }
+    }
+
+    private var compactContent: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+            Text(item.displayName)
+                .sectionLabel()
+                .lineLimit(1)
+            Text(CompoundEntryGrouping.ingredientCountLabel(ingredientCount))
+                .font(.footnote)
+                .foregroundStyle(Theme.secondaryLabel)
+                .lineLimit(1)
+                .layoutPriority(1)
+            Spacer(minLength: 4)
+        }
+    }
+
+    private var stackedDots: some View {
+        HStack(spacing: -3) {
+            ForEach(Array(dotColors.enumerated()), id: \.offset) { _, color in
+                LegendDot(color: color, size: .compact)
+                    .overlay(Circle().strokeBorder(Theme.background, lineWidth: 1))
+            }
+        }
+    }
+}
+
 extension EnvironmentValues {
     /// Set by an offscreen render of the timeline. An `ImageRenderer` has no
     /// backdrop to sample, so it draws Liquid Glass as an opaque smear of

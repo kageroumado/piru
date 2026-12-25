@@ -4,7 +4,7 @@ import SwiftUI
 /// as across the whole strip — larger y = earlier. `mapHeight` is the slice's
 /// share of the global time map; `totalHeight` can exceed it when displaced
 /// cards spill past the mapped span.
-nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
+nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable {
     let date: Date
     let isToday: Bool
     let style: Style
@@ -123,7 +123,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
     /// One dose as the strip draws it — plain values, no `@Model` reference,
     /// so a whole layout can be encoded to the launch cache and decoded off
     /// the main actor.
-    struct CardItem: Identifiable, Equatable, Codable {
+    struct CardItem: Identifiable, Equatable, Codable, Sendable {
         /// ``DoseEntry/id`` — the row identity and what a tap pushes. Never
         /// a `PersistentIdentifier` (see ``CardGroup/id``).
         let id: UUID
@@ -153,6 +153,22 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
         /// at build time — the bubble's phase progress reads from it. `nil`
         /// for ended doses and doses without duration data.
         let state: ActiveSubstanceState?
+        /// Combination product name carried by the dose, if any.
+        let combinationName: String?
+        /// Brand/product name carried by the dose, if any.
+        let productName: String?
+        /// Individual ingredient bubbles folded inside this collapsed compound
+        /// row. Empty for standalone doses.
+        let compoundIngredients: [CardItem]
+
+        var isCompound: Bool {
+            !compoundIngredients.isEmpty
+        }
+
+        /// Number of underlying logged doses this bubble stands for.
+        var doseCount: Int {
+            isCompound ? compoundIngredients.count : 1
+        }
 
         init(entry: DoseEntry, displayName: String, color: Color, remainingFraction: Double?, state: ActiveSubstanceState?) {
             id = entry.id
@@ -170,6 +186,32 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             self.color = color
             self.remainingFraction = remainingFraction
             self.state = state
+            combinationName = entry.combinationName
+            productName = entry.productName
+            compoundIngredients = []
+        }
+
+        /// Builds a single collapsible compound bubble standing in for
+        /// `ingredients` logged together at `timestamp`.
+        init(compoundID: UUID, name: String, timestamp: Date, ingredients: [CardItem]) {
+            id = compoundID
+            self.timestamp = timestamp
+            endTime = nil
+            amount = 0
+            unit = ""
+            isUnknownDose = false
+            relativeAmount = nil
+            isApproximate = false
+            amountDeviation = nil
+            route = ingredients.first?.route ?? .oral
+            displayName = name
+            substance = name
+            color = ingredients.first?.color ?? .accentColor
+            remainingFraction = nil
+            state = nil
+            combinationName = name
+            productName = nil
+            compoundIngredients = ingredients
         }
 
         private enum CodingKeys: String, CodingKey {
@@ -188,6 +230,9 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             case color
             case remainingFraction
             case state
+            case combinationName
+            case productName
+            case compoundIngredients
         }
 
         init(from decoder: Decoder) throws {
@@ -207,6 +252,9 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             color = try c.decode(P3Color.self, forKey: .color).color
             remainingFraction = try c.decodeIfPresent(Double.self, forKey: .remainingFraction)
             state = try c.decodeIfPresent(ActiveSubstanceState.self, forKey: .state)
+            combinationName = try c.decodeIfPresent(String.self, forKey: .combinationName)
+            productName = try c.decodeIfPresent(String.self, forKey: .productName)
+            compoundIngredients = try c.decodeIfPresent([CardItem].self, forKey: .compoundIngredients) ?? []
         }
 
         func encode(to encoder: Encoder) throws {
@@ -226,6 +274,11 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
             try c.encode(color.cacheTint(), forKey: .color)
             try c.encodeIfPresent(remainingFraction, forKey: .remainingFraction)
             try c.encodeIfPresent(state, forKey: .state)
+            try c.encodeIfPresent(combinationName, forKey: .combinationName)
+            try c.encodeIfPresent(productName, forKey: .productName)
+            if !compoundIngredients.isEmpty {
+                try c.encode(compoundIngredients, forKey: .compoundIngredients)
+            }
         }
     }
 
@@ -443,6 +496,76 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable {
         /// with the day tag, a dose capsule, the "Now" tag, or a neighboring
         /// hour label.
         let label: String?
+    }
+
+    /// Vertical adjustments applied to a day slice when one or more collapsed
+    /// compound bubbles are expanded inline on the strip.
+    struct ExpansionLayout: Equatable {
+        struct Bounds: Equatable {
+            let yStart: CGFloat
+            let yEnd: CGFloat
+        }
+
+        let groupOffsets: [UUID: CGFloat]
+        let envelopeBounds: [UUID: Bounds]
+        let totalExtraHeight: CGFloat
+
+        static let none = ExpansionLayout(groupOffsets: [:], envelopeBounds: [:], totalExtraHeight: 0)
+    }
+
+    /// Computes vertical shifts for groups and session envelopes in `band`
+    /// when `expandedIDs` contains one or more compound bubbles, keeping every
+    /// expanded ingredient clear of neighboring bubbles and envelopes.
+    func expansionLayout(
+        expandedIDs: Set<UUID>,
+        childCardHeight: CGFloat,
+        inBand band: Range<CGFloat>? = nil,
+    ) -> ExpansionLayout {
+        guard !expandedIDs.isEmpty else { return .none }
+        let orderedGroups = cardGroups.sorted { $0.topY < $1.topY }
+        let inScope: [CardGroup] = if let band {
+            orderedGroups.filter { $0.bottomY >= band.lowerBound && $0.topY < band.upperBound }
+        } else {
+            orderedGroups
+        }
+        guard !inScope.isEmpty else { return .none }
+
+        var groupOffsets: [UUID: CGFloat] = [:]
+        var extraByGroup: [(group: CardGroup, extra: CGFloat)] = []
+        var cumulative: CGFloat = 0
+
+        for group in inScope {
+            groupOffsets[group.id] = cumulative
+            let extra = group.visibleItems.reduce(CGFloat(0)) { sum, item in
+                guard item.isCompound, expandedIDs.contains(item.id) else { return sum }
+                return sum + CGFloat(item.compoundIngredients.count) * (childCardHeight + Self.cardSpacing)
+            }
+            if extra > 0 {
+                extraByGroup.append((group, extra))
+                cumulative += extra
+            }
+        }
+        guard cumulative > 0 else { return .none }
+
+        var envelopeBounds: [UUID: ExpansionLayout.Bounds] = [:]
+        for envelope in envelopes {
+            let startShift = extraByGroup
+                .filter { $0.group.bottomY <= envelope.yStart + 1 }
+                .reduce(CGFloat(0)) { $0 + $1.extra }
+            let insideExtra = extraByGroup
+                .filter { $0.group.topY >= envelope.yStart - 1 && $0.group.bottomY <= envelope.yEnd + 1 }
+                .reduce(CGFloat(0)) { $0 + $1.extra }
+            envelopeBounds[envelope.id] = ExpansionLayout.Bounds(
+                yStart: envelope.yStart + startShift,
+                yEnd: envelope.yEnd + startShift + insideExtra,
+            )
+        }
+
+        return ExpansionLayout(
+            groupOffsets: groupOffsets,
+            envelopeBounds: envelopeBounds,
+            totalExtraHeight: cumulative,
+        )
     }
 }
 

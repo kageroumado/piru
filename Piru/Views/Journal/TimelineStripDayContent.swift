@@ -23,6 +23,8 @@ struct TimelineStripDayContent: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     /// The hour pills' text size, which the canvas cannot scale itself.
     @ScaledMetric(relativeTo: .footnote) private var hourMarkFontSize = TimelineGutterFont.primary.size
+    /// Which collapsed multi-ingredient compound bubbles are expanded inline.
+    @State private var expansion = CompoundExpansionState()
 
     /// Horizontal inset of every bubble within its column, so a session
     /// envelope's edge stays visible around the bubbles it wraps.
@@ -53,6 +55,12 @@ struct TimelineStripDayContent: View {
     var body: some View {
         let start = bandStart
         let end = bandEnd
+        let expandedChildHeight = TimelineDoseBubble.height(for: .compact)
+        let expansionLayout = day.expansionLayout(
+            expandedIDs: expansion.expandedIDs,
+            childCardHeight: expandedChildHeight,
+            inBand: start ..< end,
+        )
         GeometryReader { geo in
             let bubbleWidth = TimelineDoseBubble.width(for: day.style.bubbleStyle)
             let columnWidth = bubbleWidth + 2 * Self.bubbleInset
@@ -61,6 +69,15 @@ struct TimelineStripDayContent: View {
 
             ZStack(alignment: .topLeading) {
                 strip(bubbleLeft: bubbleLeft, columnX: columnX, bandStart: start, bandEnd: end)
+                if expansionLayout.totalExtraHeight > 0 {
+                    // Continue the time axis spine through the extra vertical height
+                    // opened by expanded compound rows so the strip never breaks.
+                    Rectangle()
+                        .fill(Color.primary.opacity(day.showsLiveEdge || day.isToday ? 0.22 : 0.12))
+                        .frame(width: day.showsLiveEdge || day.isToday ? 1 : 0.7, height: expansionLayout.totalExtraHeight)
+                        .offset(x: TimelineGutter.axisX - 0.5, y: bandHeight)
+                        .allowsHitTesting(false)
+                }
                 noteMarks(
                     bubbleLeft: bubbleLeft,
                     laneWidth: max(0, Self.maxAmplitudeFraction * (geo.size.width - TimelineGutter.axisX)),
@@ -76,14 +93,14 @@ struct TimelineStripDayContent: View {
                 )
                 gutterMarks(bandStart: start, bandEnd: end)
                 doseDots(bandStart: start, bandEnd: end)
-                bubbleColumn(width: columnWidth, bandStart: start, bandEnd: end)
+                bubbleColumn(width: columnWidth, bandStart: start, bandEnd: end, expansionLayout: expansionLayout)
                 #if os(Android)
                     .environment(\.timelineBubbleWidth, bubbleWidth)
                 #endif
                     .offset(x: columnX)
             }
         }
-        .frame(height: bandHeight)
+        .frame(height: bandHeight + expansionLayout.totalExtraHeight)
         .overlay(alignment: .topLeading) {
             if start == 0 {
                 TimelineDayHeader(date: day.date, isToday: day.isToday)
@@ -206,20 +223,28 @@ struct TimelineStripDayContent: View {
 
     // MARK: Bubble column
 
-    private func bubbleColumn(width: CGFloat, bandStart: CGFloat, bandEnd: CGFloat) -> some View {
+    private func bubbleColumn(
+        width: CGFloat,
+        bandStart: CGFloat,
+        bandEnd: CGFloat,
+        expansionLayout: TimelineDayLayout.ExpansionLayout,
+    ) -> some View {
         let minY = bandStart - Self.bandCullMargin
         let maxY = bandEnd + Self.bandCullMargin
         let visibleEnvelopes = day.envelopes.filter { $0.yEnd >= minY && $0.yStart <= maxY }
         let visibleGroups = day.cardGroups.filter { $0.bottomY >= minY && $0.topY <= maxY }
         return ZStack(alignment: .topLeading) {
             ForEach(visibleEnvelopes) { envelope in
+                let adjusted = expansionLayout.envelopeBounds[envelope.id]
+                let yStart = adjusted?.yStart ?? envelope.yStart
+                let yEnd = adjusted?.yEnd ?? envelope.yEnd
                 SessionEnvelopeButton(
                     sessionID: envelope.id,
                     hiddenDoseCount: envelope.hiddenDoseCount,
                     isSelected: selectedRecord == .session(id: envelope.id),
                 ) { onSessionTap(envelope.id) }
-                    .frame(width: width, height: envelope.yEnd - envelope.yStart)
-                    .offset(y: envelope.yStart - bandStart)
+                    .frame(width: width, height: yEnd - yStart)
+                    .offset(y: yStart - bandStart)
             }
 
             // Zero spacing: stacked bubbles sit 8 pt apart, and a partial glass
@@ -227,24 +252,49 @@ struct TimelineStripDayContent: View {
             GlassEffectContainer(spacing: 0) {
                 ZStack(alignment: .topLeading) {
                     ForEach(visibleGroups) { group in
+                        let groupShift = expansionLayout.groupOffsets[group.id] ?? 0
                         VStack(spacing: TimelineDayLayout.cardSpacing) {
                             ForEach(group.visibleItems) { item in
-                                TimelineDoseBubble(
-                                    item: item,
-                                    style: day.style.bubbleStyle,
-                                    pkMode: day.style.pkMode,
-                                    sharedSessionID: group.sessionOpenedByBubble,
-                                ) {
-                                    if let sessionID = group.sessionOpenedByBubble {
-                                        onSessionTap(sessionID)
-                                    } else {
-                                        onEntryTap(item)
+                                if item.isCompound {
+                                    let isExpanded = expansion.isExpanded(item.id)
+                                    TimelineCompoundBubble(
+                                        item: item,
+                                        style: day.style.bubbleStyle,
+                                        isExpanded: isExpanded,
+                                    ) {
+                                        withAnimation(.snappy) { expansion.toggle(item.id) }
+                                    }
+                                    if isExpanded {
+                                        ForEach(item.compoundIngredients) { ingredient in
+                                            TimelineDoseBubble(
+                                                item: ingredient,
+                                                style: .compact,
+                                                pkMode: day.style.pkMode,
+                                                sharedSessionID: nil,
+                                            ) {
+                                                onEntryTap(ingredient)
+                                            }
+                                            .padding(.leading, Spacing.md)
+                                        }
+                                    }
+                                } else {
+                                    TimelineDoseBubble(
+                                        item: item,
+                                        style: day.style.bubbleStyle,
+                                        pkMode: day.style.pkMode,
+                                        sharedSessionID: group.sessionOpenedByBubble,
+                                    ) {
+                                        if let sessionID = group.sessionOpenedByBubble {
+                                            onSessionTap(sessionID)
+                                        } else {
+                                            onEntryTap(item)
+                                        }
                                     }
                                 }
                             }
                         }
                         .padding(.horizontal, Self.bubbleInset)
-                        .offset(y: group.topY - bandStart)
+                        .offset(y: group.topY + groupShift - bandStart)
                     }
                 }
             }

@@ -326,6 +326,7 @@ final class JournalModel {
         hasher.combine(entry.displayNameSnapshot ?? "")
         hasher.combine(entry.mealRaw ?? "")
         hasher.combine(entry.productName ?? "")
+        hasher.combine(entry.combinationName ?? "")
         return hasher.finalize()
     }
 

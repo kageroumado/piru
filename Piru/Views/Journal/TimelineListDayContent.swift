@@ -13,6 +13,7 @@ struct TimelineListDayContent: View {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.selectedRecord) private var selectedRecord
     @Environment(\.profileDirectory) private var directory
+    @State private var expansion = CompoundExpansionState()
 
     /// Consecutive groups sharing an envelope, or one group standing alone.
     private struct Run: Identifiable {
@@ -86,16 +87,40 @@ struct TimelineListDayContent: View {
                     TimelineTimeCapsule(date: group.representativeTime, hasDotSlot: false)
                     VStack(spacing: TimelineDayLayout.cardSpacing) {
                         ForEach(group.items) { item in
-                            TimelineDoseBubble(
-                                item: item,
-                                style: day.style.bubbleStyle,
-                                pkMode: day.style.pkMode,
-                                sharedSessionID: group.sessionOpenedByBubble,
-                            ) {
-                                if let sessionID = group.sessionOpenedByBubble {
-                                    onSessionTap(sessionID)
-                                } else {
-                                    onEntryTap(item)
+                            if item.isCompound {
+                                let isExpanded = expansion.isExpanded(item.id)
+                                TimelineCompoundBubble(
+                                    item: item,
+                                    style: day.style.bubbleStyle,
+                                    isExpanded: isExpanded,
+                                ) {
+                                    withAnimation(.snappy) { expansion.toggle(item.id) }
+                                }
+                                if isExpanded {
+                                    ForEach(item.compoundIngredients) { ingredient in
+                                        TimelineDoseBubble(
+                                            item: ingredient,
+                                            style: .compact,
+                                            pkMode: day.style.pkMode,
+                                            sharedSessionID: nil,
+                                        ) {
+                                            onEntryTap(ingredient)
+                                        }
+                                        .padding(.leading, Spacing.md)
+                                    }
+                                }
+                            } else {
+                                TimelineDoseBubble(
+                                    item: item,
+                                    style: day.style.bubbleStyle,
+                                    pkMode: day.style.pkMode,
+                                    sharedSessionID: group.sessionOpenedByBubble,
+                                ) {
+                                    if let sessionID = group.sessionOpenedByBubble {
+                                        onSessionTap(sessionID)
+                                    } else {
+                                        onEntryTap(item)
+                                    }
                                 }
                             }
                         }

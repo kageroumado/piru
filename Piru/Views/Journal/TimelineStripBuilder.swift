@@ -571,7 +571,7 @@ struct TimelineStripBuilder {
             while j + 1 < groups.count, groups[j + 1].sessionID == sid {
                 j += 1
             }
-            let doseCount = groups[i ... j].reduce(0) { $0 + $1.items.count }
+            let doseCount = groups[i ... j].reduce(0) { $0 + $1.items.reduce(0) { $0 + $1.doseCount } }
             if doseCount >= 2 {
                 runs.append((sid, i ... j))
                 for k in i ... j {
@@ -1488,11 +1488,38 @@ struct TimelineStripBuilder {
     ) -> [TimelineDayLayout.CardGroup] {
         // A dose the resolver skipped was deleted while it ran: it has no card,
         // and its fields are never read again.
-        let dayItems = dayEntries.compactMap { entry -> (item: TimelineDayLayout.CardItem, sessionID: UUID?)? in
+        let rawDayItems = dayEntries.compactMap { entry -> (item: TimelineDayLayout.CardItem, sessionID: UUID?)? in
             let id = entry.persistentModelID
             return resolved.items[id].map { ($0, resolved.sessionIDs[id]) }
         }
         .sorted { $0.item.timestamp < $1.item.timestamp }
+
+        let candidates = rawDayItems.map { entry in
+            CompoundEntryGrouping.Candidate(
+                id: entry.item.id,
+                substance: entry.item.substance,
+                combinationName: entry.item.combinationName,
+                productName: entry.item.productName,
+                timestamp: entry.item.timestamp,
+                sessionID: entry.sessionID,
+            )
+        }
+        let dayItems: [(item: TimelineDayLayout.CardItem, sessionID: UUID?)] = CompoundEntryGrouping.group(candidates).map { row in
+            switch row {
+            case let .single(index):
+                return rawDayItems[index]
+            case let .compound(compound):
+                let ingredients = compound.indices.map { rawDayItems[$0].item }
+                let collapsed = TimelineDayLayout.CardItem(
+                    compoundID: compound.id,
+                    name: compound.name,
+                    timestamp: compound.timestamp,
+                    ingredients: ingredients,
+                )
+                return (collapsed, compound.sessionID)
+            }
+        }
+
         var groups: [TimelineDayLayout.CardGroup] = []
         var currentBatch: [(item: TimelineDayLayout.CardItem, sessionID: UUID?)] = []
         func flushBatch() {

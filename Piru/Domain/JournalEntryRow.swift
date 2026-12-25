@@ -13,6 +13,7 @@ nonisolated struct JournalEntryRow: Identifiable, Hashable, Sendable {
     /// The name the dose was logged under.
     let substance: String
     let productName: String?
+    let combinationName: String?
     let isomer: String?
     let releaseForm: String?
     let saltForm: String?
@@ -29,6 +30,7 @@ nonisolated struct JournalEntryRow: Identifiable, Hashable, Sendable {
         timestamp = entry.timestamp
         substance = entry.substance
         productName = entry.productName
+        combinationName = entry.combinationName
         isomer = entry.isomer
         releaseForm = entry.releaseForm
         saltForm = entry.saltForm
