@@ -445,7 +445,7 @@ struct CustomSubstanceFormView: View {
             Text(label)
             Spacer()
             TextField("amount", value: value, format: .number)
-                .decimalKeyboard().multilineTextAlignment(.trailing).frame(width: 56)
+                .decimalKeyboard().multilineTextAlignment(.trailing).frame(width: 72)
             Text(suffix).foregroundStyle(Theme.secondaryLabel)
         }
     }

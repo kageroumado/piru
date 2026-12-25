@@ -360,6 +360,7 @@ struct SessionDetailView: View {
                     if model.mechanisticResult != nil, ScreenshotTour.takeStagedOpenEffectEstimates() {
                         tourOpenEffectEstimates = true
                     }
+                    ScreenshotTour.signalMechanisticFinished()
                 #endif
             }
         #if DEBUG

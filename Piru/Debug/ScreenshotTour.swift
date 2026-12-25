@@ -116,7 +116,9 @@
             },
             Screen(name: "session") { stage in
                 guard let id = stage.sessionID(titled: "Lake evening") else { return }
+                Self.prepareMechanisticWait()
                 stage.push(.session(id: id), in: .journal)
+                await stage.waitForMechanistic()
             },
             Screen(name: "entry") { stage in
                 guard let entry = stage.newestEntry(of: "Methylphenidate")
@@ -275,7 +277,9 @@
                     ?? stage.newestEntry(of: "Lisdexamfetamine")
                     ?? stage.newestEntry(of: "Caffeine"))?.session?.id
                 else { return }
+                Self.prepareMechanisticWait()
                 stage.push(.session(id: id), in: .journal)
+                await stage.waitForMechanistic()
             },
             // Tools ▸ Identify a Box with the Concerta fixture resolved: the
             // store listing's box-scan image.
@@ -457,6 +461,7 @@
                 stage.present(.shareSession(sessionID: id))
             },
             Screen(name: "pairing") { stage in
+                stage.setOwnerName("Alex")
                 stage.tab(.journal)
                 stage.present(.pairing())
             },
@@ -742,8 +747,10 @@
                     ?? stage.sessionID(titled: "Lake evening")
                 else { return }
                 Self.stagedOpenEffectEstimates = true
+                Self.prepareMechanisticWait()
                 stage.push(.session(id: id), in: .journal)
-                await stage.waitWhileLoading()
+                await stage.waitForMechanistic()
+                try? await Task.sleep(for: .milliseconds(600))
             },
             // Travel Tool (Medication Abroad)
             Screen(name: "medication-abroad") { stage in
@@ -880,10 +887,19 @@
         }
 
         private static var stagedOpenEffectEstimates = false
+        private static var mechanisticGeneration = 0
 
         static func takeStagedOpenEffectEstimates() -> Bool {
             defer { stagedOpenEffectEstimates = false }
             return stagedOpenEffectEstimates
+        }
+
+        static func prepareMechanisticWait() {
+            mechanisticGeneration &+= 1
+        }
+
+        static func signalMechanisticFinished() {
+            mechanisticGeneration &+= 1
         }
 
         /// Chart control state with no route to carry it, each read once by the
@@ -1359,6 +1375,18 @@
             private static var touchedDefaults: [String: Any?] = [:]
             private static var originalDisclosure: UserProfile?
             private static var originalLibraryMode: LibraryMode?
+            private static var originalOwnerName: String?
+
+            func setOwnerName(_ name: String) {
+                var owner = ProfileDirectory.shared.owner
+                if Self.originalOwnerName == nil {
+                    Self.originalOwnerName = owner.name
+                }
+                if owner.name != name {
+                    owner.name = name
+                    try? ProfileDirectory.shared.update(owner)
+                }
+            }
 
             func setShared(_ key: String, _ value: Any) {
                 if Self.touchedDefaults.index(forKey: key) == nil {
@@ -1393,6 +1421,25 @@
                 if let mode = Self.originalLibraryMode {
                     UserProfileStore.shared.setLibraryMode(mode)
                     Self.originalLibraryMode = nil
+                }
+                if let name = Self.originalOwnerName {
+                    var owner = ProfileDirectory.shared.owner
+                    if owner.name != name {
+                        owner.name = name
+                        try? ProfileDirectory.shared.update(owner)
+                    }
+                    Self.originalOwnerName = nil
+                }
+            }
+
+            /// Waits up to 15 s for `SessionDetailView`'s off-main mechanistic
+            /// effect simulation to complete (Debug builds run unoptimized ODE
+            /// ensembles that can take 2–5 s).
+            func waitForMechanistic() async {
+                let before = ScreenshotTour.mechanisticGeneration
+                for _ in 0 ..< 150 {
+                    if ScreenshotTour.mechanisticGeneration != before { return }
+                    try? await Task.sleep(for: .milliseconds(100))
                 }
             }
 
