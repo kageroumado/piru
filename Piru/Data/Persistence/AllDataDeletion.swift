@@ -80,6 +80,7 @@ enum AllDataDeletion {
             do { try cleanup() } catch { cleanupErrors.append(error.localizedDescription) }
         }
         CheckInScheduler.cancelAll()
+        MorningCheckInReminder.reset()
         await removeNotifications(keeping: behindDecoy)
         await LiveActivityManager.shared.deleteJournalActivities()
         await BackupManager.shared.disableAndRemoveBackup()

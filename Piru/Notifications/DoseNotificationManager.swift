@@ -68,6 +68,7 @@ enum DoseNotificationManager {
             SessionNotificationScheduler.sleepCategoryID,
             SessionNotificationScheduler.cumulativeCategoryID,
             SessionNotificationScheduler.phaseCategoryID,
+            MorningCheckInReminder.categoryID,
         ] {
             categories.insert(UNNotificationCategory(
                 identifier: identifier, actions: [], intentIdentifiers: [], options: [],
