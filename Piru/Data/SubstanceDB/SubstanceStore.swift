@@ -1137,63 +1137,12 @@ final class SubstanceStore {
         }
 
         // Branded products (`aliases` kind='brand', plus marketed enantiomer brands
-        // stored as `distinct_substance` with `isomer IS NOT NULL` such as Dexedrine,
-        // Zenzedi, ProCentra, and Focalin) grouped by FAMILY uid for the QuickLog
-        // brand picker, tagged with their isomer and whether the build carries a
-        // curve or tablet strengths.
+        // stored as `distinct_substance` with `isomer IS NOT NULL`) grouped by FAMILY
+        // uid for the QuickLog brand picker, tagged with isomer, curve/strengths, and
+        // optional Schema v7 regulatory metadata.
         do {
-            let rows = try substancesDB.read { db in
-                try Row.fetchAll(db, sql: """
-                SELECT s.substance_uid AS uid, s.canonical_name AS canonical, a.alias, a.kind,
-                       a.isomer AS iso, a.release_form AS rel, a.brand_rank AS rank,
-                       (pd.product_normalized IS NOT NULL) AS has_curve,
-                       (ps.product_normalized IS NOT NULL) AS has_strengths
-                  FROM aliases a
-                  JOIN substances s ON s.id = a.substance_id
-                  LEFT JOIN product_durations pd ON pd.product_normalized = a.alias_normalized
-                  LEFT JOIN (SELECT DISTINCT product_normalized FROM product_strengths) ps
-                    ON ps.product_normalized = a.alias_normalized
-                 WHERE (a.kind = 'brand' OR (a.kind = 'distinct_substance' AND a.isomer IS NOT NULL))
-                   AND s.substance_uid IS NOT NULL
-                """)
-            }
             let formTitles = Set(formTitleIndex.values.map { $0.lowercased() })
-            var index: [String: [BrandProduct]] = [:]
-            var seen = Set<String>()
-            for row in rows {
-                let uid: String = row["uid"]
-                let canonical: String = row["canonical"]
-                let alias: String = row["alias"]
-                let kind: String = row["kind"] ?? ""
-                let isoRaw = row["iso"] as String?
-                let iso = isoRaw.flatMap { $0.isEmpty || $0 == PSID.unspecifiedFacet ? nil : $0 }
-                if kind == "distinct_substance",
-                   !Self.isEnantiomerBrandAlias(alias, canonicalName: canonical, formTitles: formTitles) {
-                    continue
-                }
-                let dedupeKey = "\(uid)|\(iso ?? "")|\(alias.lowercased())"
-                guard seen.insert(dedupeKey).inserted else { continue }
-                let rel = row["rel"] as String?
-                index[uid, default: []].append(BrandProduct(
-                    name: alias,
-                    isomer: iso,
-                    releaseForm: (rel?.isEmpty == true) ? nil : rel,
-                    brandRank: (row["rank"] as Int64?).map(Int.init),
-                    hasCurve: (row["has_curve"] as Int64? ?? 0) != 0,
-                    hasStrengths: (row["has_strengths"] as Int64? ?? 0) != 0,
-                ))
-            }
-            // Flagships (curve/strengths/curated) first, then niche; each group alphabetical —
-            // the order the picker menu renders top-to-bottom.
-            for uid in index.keys {
-                index[uid]?.sort { a, b in
-                    if a.isFlagship != b.isFlagship { return a.isFlagship }
-                    if a.hasCurve != b.hasCurve { return a.hasCurve }
-                    if (a.brandRank ?? .max) != (b.brandRank ?? .max) { return (a.brandRank ?? .max) < (b.brandRank ?? .max) }
-                    return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
-                }
-            }
-            self.brandProductsByUID = index
+            self.brandProductsByUID = try SubstanceReadModel.loadBrandProducts(db: substancesDB, formTitles: formTitles)
         } catch {
             Logger.substanceStore.warning("buildIndexes: brand aliases unavailable (\(error.localizedDescription, privacy: .public)) — brand pill disabled")
         }
@@ -1203,7 +1152,7 @@ final class SubstanceStore {
     /// `ProCentra`, `Focalin`, `Spravato`) from generic/chemical enantiomer names
     /// (`Dextroamphetamine`, `Dexamfetamine`, `S-(+)-amphetamine`, `Esketamine`)
     /// stored under `aliases.kind = 'distinct_substance'`.
-    private nonisolated static func isEnantiomerBrandAlias(
+    nonisolated static func isEnantiomerBrandAlias(
         _ alias: String,
         canonicalName: String,
         formTitles: Set<String>,

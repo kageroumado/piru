@@ -67,10 +67,13 @@ struct PsyLogImportSheet: View {
     }
 
     private func runImport() {
-        if let message = model.run(context: modelContext, directory: directory) {
+        switch model.run(context: modelContext, directory: directory) {
+        case let .imported(summary):
+            PsyLogImportRequest.finish(.imported(summary))
+        case let .failed(message):
             PsyLogImportRequest.finish(.failed(message))
-        } else {
-            PsyLogImportRequest.finish(.imported)
+        case .cancelled:
+            PsyLogImportRequest.finish(.cancelled)
         }
         navigator.dismiss()
     }
@@ -108,18 +111,17 @@ final class PsyLogImportModel {
     }
 
     /// Creates the new profiles asked for and imports into every chosen store.
-    /// Returns the failure to show, or `nil` on success.
-    func run(context: ModelContext, directory: ProfileDirectory) -> String? {
-        guard let pending, !isImporting else { return nil }
+    func run(context: ModelContext, directory: ProfileDirectory) -> PsyLogImportRequest.Outcome {
+        guard let pending, !isImporting else { return .cancelled }
         isImporting = true
         defer { isImporting = false }
         do {
             let routing = try PsyLogImportMapping.routing(for: choices, consumers: pending.consumers, directory: directory)
-            try DataExportImport.importJSON(data: pending.data, context: context, psyLogRouting: routing)
+            let summary = try DataExportImport.importJSON(data: pending.data, context: context, psyLogRouting: routing)
             DataExportImport.refreshLiveStores(container: context.container)
-            return nil
+            return .imported(summary)
         } catch {
-            return DataExportImport.importErrorMessage(for: error)
+            return .failed(DataExportImport.importErrorMessage(for: error))
         }
     }
 }

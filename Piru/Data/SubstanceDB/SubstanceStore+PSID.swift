@@ -124,14 +124,16 @@ extension SubstanceStore {
     /// "Ritalin LA", "Adderall XR", or an enantiomer-specific brand such as
     /// "Dexedrine", "Zenzedi", or "Focalin XR". Carries the isomer and release
     /// facets the brand names so the picker filters to brands matching the
-    /// active stereoisomer.
-    struct BrandProduct: Hashable {
+    /// active stereoisomer, plus optional Schema v7 country/regulatory metadata.
+    nonisolated struct BrandProduct: Hashable, Sendable {
         let name: String
         let isomer: String?
         let releaseForm: String?
         let brandRank: Int?
         let hasCurve: Bool
         let hasStrengths: Bool
+        let countryCodes: [String]
+        let rxOTCStatus: String?
 
         init(
             name: String,
@@ -140,6 +142,8 @@ extension SubstanceStore {
             brandRank: Int?,
             hasCurve: Bool,
             hasStrengths: Bool = false,
+            countryCodes: [String] = [],
+            rxOTCStatus: String? = nil,
         ) {
             self.name = name
             self.isomer = isomer
@@ -147,6 +151,8 @@ extension SubstanceStore {
             self.brandRank = brandRank
             self.hasCurve = hasCurve
             self.hasStrengths = hasStrengths
+            self.countryCodes = countryCodes
+            self.rxOTCStatus = rxOTCStatus
         }
 
         /// A brand leads the menu (rather than hiding under "More…") when it draws a
@@ -159,6 +165,22 @@ extension SubstanceStore {
         /// otherwise (the "Regular" path, which draws the base curve).
         var isExtendedRelease: Bool {
             releaseForm != nil && releaseForm != PSID.unspecifiedFacet
+        }
+
+        /// Concise country-aware legal badge (`Rx`, `OTC`, `POM`, `P`, `GSL`, schedule)
+        /// for this brand, preferring the brand's own `rx_otc_status` when applicable
+        /// to `countryCode` and falling back to the base substance's country record.
+        func legalBadge(
+            countryCode: String?,
+            fallbackRegulatory: SubstanceRegulatoryEntry?,
+        ) -> String? {
+            let code = countryCode?.uppercased()
+            let matchesRegion = countryCodes.isEmpty || (code.map(countryCodes.contains) ?? true)
+            if matchesRegion, let status = rxOTCStatus,
+               let badge = SubstanceRegulatoryStatusFormatter.shortBadge(status: status, countryCode: code) {
+                return badge
+            }
+            return fallbackRegulatory?.shortBadge
         }
     }
 

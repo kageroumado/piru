@@ -122,6 +122,7 @@ struct StagedDoseEditor: View {
                     productName: $item.productName,
                     releaseForm: $item.releaseForm,
                     isomer: $item.isomer,
+                    regulatoryEntry: regulatoryEntry,
                     style: .menuPill(namespace: namespace, id: "brand-\(item.id)", height: pillHeight),
                 )
                 if showsIsomerPill {
@@ -366,6 +367,10 @@ struct StagedDoseEditor: View {
         return SubstanceLibrary.brandProducts(forUID: uid, isomer: item.isomer)
     }
 
+    private var regulatoryEntry: SubstanceRegulatoryEntry? {
+        SubstanceStore.shared.regulatoryEntry(forSubstanceName: item.substanceName)
+    }
+
     /// The route's isomer options, for the isomer picker.
     private var isomerPickerOptions: [IsomerPicker.Option] {
         (item.librarySubstance?.isomerOptions(for: item.route) ?? []).map {
@@ -388,7 +393,7 @@ struct StagedDoseEditor: View {
     /// *different* canonical substance, so a plain-name log stays unadorned.
     private var recognitionSubtitle: String? {
         guard let product = item.productName, !product.isEmpty else { return nil }
-        let canonical = item.librarySubstance?.displayTitle ?? item.substanceName
+        let canonical = item.librarySubstance?.genericDisplayTitle ?? item.substanceName
         guard product.caseInsensitiveCompare(canonical) != .orderedSame else { return nil }
         if let phrase = releasePhrase(for: item.releaseForm) {
             return "\(canonical) · \(phrase)"

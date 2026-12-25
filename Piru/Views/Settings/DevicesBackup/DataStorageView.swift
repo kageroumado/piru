@@ -15,6 +15,7 @@ struct DataStorageView: View {
 
     var body: some View {
         List {
+            OtherPlatformsTipSection()
             SyncAccountOfferSection()
             WhereSection(storage: storage, offersSync: directory.showsSyncedOwnerJournal)
             JournalFilesSection(model: model)
@@ -30,6 +31,35 @@ struct DataStorageView: View {
             DeleteEverythingView(model: model)
         }
         .noticeAlert(model)
+    }
+}
+
+/// Contextual first-moment tip (discoverability.md #4): surfaces piruapp.com
+/// and Android/Mac downloads inside Devices & Backup before other devices sync.
+private struct OtherPlatformsTipSection: View {
+    @Environment(\.openURL) private var openURL
+    @State private var tips = ContextualTipStore.shared
+    @State private var devices = SyncDevicesModel.shared
+
+    var body: some View {
+        let hasOtherDevice = !devices.otherDevices.isEmpty || devices.accountDevices > 0
+        if tips.shouldShowOtherPlatformsLink(hasSyncedOtherDevice: hasOtherDevice) {
+            Section {
+                ContextualTipBanner(
+                    tip: .otherPlatformsLink,
+                    onAction: {
+                        tips.dismiss(.otherPlatformsLink)
+                        if let url = URL(string: "https://piruapp.com/") {
+                            openURL(url)
+                        }
+                    },
+                    onDismiss: {
+                        tips.dismiss(.otherPlatformsLink)
+                    },
+                )
+            }
+            .listRowBackground(CardBackground())
+        }
     }
 }
 

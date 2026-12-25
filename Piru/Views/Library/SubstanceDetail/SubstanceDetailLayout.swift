@@ -56,6 +56,7 @@ struct SubstanceDetailLayout: View {
         // Your history — the user's own data leads (only when entries exist).
         if !historyEntries.isEmpty {
             HistorySection(entries: historyEntries, model: model, defaultUnit: substance.defaultUnit)
+            ToleranceRecoveryTipSection(timestamps: historyEntries.map(\.timestamp))
             if let analyte = DepotLevels.analyte(forSubstanceUID: substance.substanceUID) {
                 DepotLevelsSection(analyte: analyte)
             }
@@ -214,6 +215,37 @@ struct SubstanceDetailLayout: View {
     }
 }
 
+/// Contextual first-moment tip (discoverability.md #3): surfaces Modeled Tolerance
+/// & recovery once this substance has been logged on at least 3 distinct days.
+private struct ToleranceRecoveryTipSection: View {
+    let timestamps: [Date]
+
+    @Environment(\.appNavigator) private var navigator
+    @State private var tips = ContextualTipStore.shared
+
+    private var showsTip: Bool {
+        let days = ContextualTipRules.distinctCalendarDays(of: timestamps)
+        return tips.shouldShowToleranceRecovery(distinctDaysLogged: days)
+    }
+
+    var body: some View {
+        if showsTip {
+            Section {
+                ContextualTipBanner(
+                    tip: .toleranceRecovery,
+                    onAction: {
+                        tips.markToleranceVisited()
+                        navigator.open(.insight(.tolerance), home: .insights)
+                    },
+                    onDismiss: {
+                        tips.dismiss(.toleranceRecovery)
+                    },
+                )
+            }
+        }
+    }
+}
+
 /// The detail header — identity above the fold as a background-less title block:
 /// display name, category chip, unified Rx/OTC/status badge, optional enzyme-perpetrator
 /// warning flag, and curated aliases with overflow count.
@@ -238,12 +270,19 @@ private struct SubstanceDetailHeader: View {
     }
 
     /// Popular aliases shown as text before the overflow count. When Medical mode
-    /// leads the hero title with a local brand, the generic name leads here.
+    /// leads the hero title with a local brand, the generic name leads here; in
+    /// Full mode, the user's regional flagship brand leads before generic aliases.
     private var shownAliases: [String] {
         var list: [String] = []
         let generic = substance.genericDisplayTitle
         if generic.caseInsensitiveCompare(substance.displayTitle) != .orderedSame {
             list.append(generic)
+        }
+        if substance.displayName == nil,
+           let localBrand = LocalBrandName.resolve(canonicalName: substance.name, active: true),
+           localBrand.caseInsensitiveCompare(substance.displayTitle) != .orderedSame,
+           !list.contains(where: { $0.caseInsensitiveCompare(localBrand) == .orderedSame }) {
+            list.append(localBrand)
         }
         for alias in substance.popularAliases where list.count < 4 {
             let duplicate = alias.caseInsensitiveCompare(substance.displayTitle) == .orderedSame

@@ -13,6 +13,10 @@ final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
         var mechanisticDDI: MechanisticDDITables?
         var commonMedicationsByCountry: [String: [CountryCommonMedication]]?
         var aliasMetadata: AliasSearchMetadata?
+        var regulatoryBySubstanceID: [Int64: [SubstanceRegulatoryEntry]] = [:]
+        var catalogDataDateLoaded = false
+        var catalogDataDate: String?
+        var travelCountries: [String]?
     }
 
     private let lock = OSAllocatedUnfairLock(initialState: State())
@@ -82,6 +86,35 @@ final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
         if let cached = lock.withLock({ $0.aliasMetadata }) { return cached }
         let loaded = loader()
         lock.withLock { $0.aliasMetadata = loaded }
+        return loaded
+    }
+
+    func regulatoryEntries(
+        substanceID: Int64,
+        loader: () -> [SubstanceRegulatoryEntry],
+    ) -> [SubstanceRegulatoryEntry] {
+        if let cached = lock.withLock({ $0.regulatoryBySubstanceID[substanceID] }) { return cached }
+        let loaded = loader()
+        lock.withLock { $0.regulatoryBySubstanceID[substanceID] = loaded }
+        return loaded
+    }
+
+    func catalogDataDate(loader: () -> String?) -> String? {
+        if let cached = lock.withLock({ $0.catalogDataDateLoaded ? ($0.catalogDataDate ?? "") : nil }) {
+            return cached.isEmpty ? nil : cached
+        }
+        let loaded = loader()
+        lock.withLock {
+            $0.catalogDataDate = loaded
+            $0.catalogDataDateLoaded = true
+        }
+        return loaded
+    }
+
+    func travelCountries(loader: () -> [String]) -> [String] {
+        if let cached = lock.withLock({ $0.travelCountries }) { return cached }
+        let loaded = loader()
+        lock.withLock { $0.travelCountries = loaded }
         return loaded
     }
 
@@ -227,12 +260,88 @@ extension SubstanceStore {
         }) ?? []
     }
 
-    /// Per-country regulatory / Rx / OTC statuses for a substance name or alias.
+    /// Per-country regulatory / Rx / OTC statuses for a substance name or alias, memoized.
     func regulatoryEntries(forSubstanceName name: String) -> [SubstanceRegulatoryEntry] {
         guard let sid = substanceID(forNameOrAlias: name) else { return [] }
-        return (try? substancesDB.read { db in
-            try SubstanceReadModel.regulatoryEntries(db: db, substanceID: sid)
-        }) ?? []
+        return v7Cache.regulatoryEntries(substanceID: sid) {
+            (try? substancesDB.read { db in
+                try SubstanceReadModel.regulatoryEntries(db: db, substanceID: sid)
+            }) ?? []
+        }
+    }
+
+    /// Country-specific regulatory / Rx / OTC status for `name` in `countryCode` (defaults to current region).
+    func regulatoryEntry(
+        forSubstanceName name: String,
+        countryCode: String? = Locale.current.region?.identifier,
+    ) -> SubstanceRegulatoryEntry? {
+        guard let code = countryCode?.uppercased(), !code.isEmpty else { return nil }
+        return regulatoryEntries(forSubstanceName: name).first { $0.countryCode == code }
+    }
+
+    /// ISO calendar date (`YYYY-MM-DD`) of the bundled database snapshot.
+    var catalogDataDate: String? {
+        v7Cache.catalogDataDate {
+            try? substancesDB.read { db in
+                SubstanceReadModel.catalogDataDate(db: db)
+            }
+        }
+    }
+
+    /// All two-letter ISO country codes represented in regional brands or regulatory data.
+    func availableTravelCountries() -> [String] {
+        v7Cache.travelCountries {
+            SubstanceReadModel.availableTravelCountries(db: substancesDB)
+        }
+    }
+
+    /// Look up one medication (by canonical name or brand/alias) across a home country
+    /// and a destination country, returning active-ingredient metadata, both regulatory
+    /// statuses, and the brands marketed in each country.
+    func travelLookup(
+        forSubstanceName nameOrAlias: String,
+        homeCountry: String,
+        destinationCountry: String,
+    ) -> TravelMedicationLookupResult? {
+        guard let sid = substanceID(forNameOrAlias: nameOrAlias) else { return nil }
+
+        let homeCode = homeCountry.uppercased()
+        let destCode = destinationCountry.uppercased()
+
+        let fetched: (canonical: String, home: [RegionalBrandListing], dest: [RegionalBrandListing])? = try? substancesDB.read { db in
+            guard let canonical = try String.fetchOne(
+                db,
+                sql: "SELECT canonical_name FROM substances WHERE id = ?",
+                arguments: [sid],
+            ) else { return nil }
+            let home = try SubstanceReadModel.regionalBrands(
+                db: db, substanceID: sid, canonicalName: canonical, countryCode: homeCode,
+            )
+            let dest = try SubstanceReadModel.regionalBrands(
+                db: db, substanceID: sid, canonicalName: canonical, countryCode: destCode,
+            )
+            return (canonical, home, dest)
+        }
+        guard let fetched else { return nil }
+
+        let canonical = fetched.canonical
+        let substance = SubstanceLibrary.lookup(canonical)
+        let regulatory = regulatoryEntries(forSubstanceName: canonical)
+        let homeReg = regulatory.first { $0.countryCode == homeCode }
+        let destReg = regulatory.first { $0.countryCode == destCode }
+
+        return TravelMedicationLookupResult(
+            substanceName: canonical,
+            genericTitle: substance?.genericDisplayTitle ?? canonical,
+            atcCode: substance?.atcPrimary ?? atcCodes(forSubstanceName: canonical).first?.code,
+            homeCountryCode: homeCode,
+            homeRegulatory: homeReg,
+            homeBrands: fetched.home,
+            destinationCountryCode: destCode,
+            destinationRegulatory: destReg,
+            destinationBrands: fetched.dest,
+            dataDate: catalogDataDate,
+        )
     }
 
     /// Approved medicines in the catalog (`substances.is_approved_medicine = 1`,

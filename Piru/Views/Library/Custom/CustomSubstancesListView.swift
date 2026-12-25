@@ -2,12 +2,22 @@ import SwiftUI
 
 struct CustomSubstancesListView: View {
     @State private var store = CustomSubstanceStore.shared
+    @State private var tips = ContextualTipStore.shared
 
     @State private var showingForm = false
     @State private var editingSubstance: CustomSubstanceEntry?
 
     var body: some View {
         List {
+            if !store.all.isEmpty, tips.shouldShowCustomSubstances(customCount: store.all.count) {
+                Section {
+                    ContextualTipBanner(
+                        tip: .customSubstances,
+                        onDismiss: { tips.dismiss(.customSubstances) },
+                    )
+                }
+                .listRowBackground(CardBackground())
+            }
             if store.all.isEmpty {
                 ContentUnavailableView(
                     "No Custom Substances",

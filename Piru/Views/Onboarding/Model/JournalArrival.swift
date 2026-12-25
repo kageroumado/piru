@@ -13,6 +13,7 @@ final class JournalArrival {
 
     private(set) var isWorking = false
     private(set) var arrivals = 0
+    private(set) var lastSummary: ImportSummary?
     private(set) var errorMessage: String?
     /// Whether the account's iCloud holds a Piru backup.
     private(set) var hasICloudBackup = false
@@ -47,7 +48,10 @@ final class JournalArrival {
     func sheetsClosed(in context: ModelContext) {
         guard let before = dosesBeforeSpreadsheet else { return }
         dosesBeforeSpreadsheet = nil
-        if Self.doseCount(in: context) > before { arrivals += 1 }
+        if Self.doseCount(in: context) > before {
+            lastSummary = nil
+            arrivals += 1
+        }
     }
 
     private static func doseCount(in context: ModelContext) -> Int {
@@ -60,7 +64,9 @@ final class JournalArrival {
 
     private func settle(_ outcome: BackupFileImport.Outcome, in context: ModelContext) async {
         switch outcome {
-        case .imported: arrivals += 1
+        case let .imported(summary):
+            lastSummary = summary
+            arrivals += 1
         case let .locked(backup): lockedBackup = backup
         case let .overridesLibrary(overrides): libraryOverrides = overrides
         // Merges: a new journal has nothing to replace.
@@ -68,7 +74,9 @@ final class JournalArrival {
         case let .needsPeople(pending):
             PsyLogImportRequest.present(pending, navigator: sheets) { outcome in
                 switch outcome {
-                case .imported: self.arrivals += 1
+                case let .imported(summary):
+                    self.lastSummary = summary
+                    self.arrivals += 1
                 case .cancelled: break
                 case let .failed(message): self.errorMessage = message
                 }
@@ -91,8 +99,11 @@ final class JournalArrival {
         await work {
             let manager = BackupManager.shared
             do {
-                guard try await manager.restoreFromICloud(passphrase: nil, strategy: .merge, context: context) else { return }
+                guard let summary = try await manager.restoreFromICloudWithSummary(
+                    passphrase: nil, strategy: .merge, context: context,
+                ) else { return }
                 DataExportImport.refreshLiveStores(container: context.container)
+                self.lastSummary = summary
                 self.arrivals += 1
             } catch let error as BackupCrypto.BackupError
                 where error == .deviceKeyUnavailable || error == .emptyPassphrase {
@@ -119,8 +130,11 @@ final class JournalArrival {
 
     private func merge(_ plaintext: Data, in context: ModelContext) async {
         do {
-            guard try await BackupManager.shared.restore(plaintext: plaintext, strategy: .merge, context: context) else { return }
+            guard let summary = try await BackupManager.shared.restoreWithSummary(
+                plaintext: plaintext, strategy: .merge, context: context,
+            ) else { return }
             DataExportImport.refreshLiveStores(container: context.container)
+            lastSummary = summary
             arrivals += 1
         } catch {
             errorMessage = DataExportImport.importErrorMessage(for: error)

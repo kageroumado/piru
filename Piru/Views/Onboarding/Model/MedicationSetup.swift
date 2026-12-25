@@ -119,6 +119,16 @@ final class MedicationSetup {
         amountText = ""
     }
 
+    /// Fill the strength (and unit when provided) from a scanned medication box.
+    func applyScanned(strength: Double?, unit scannedUnit: String? = nil) {
+        if let scannedUnit, !scannedUnit.isEmpty {
+            unit = scannedUnit
+        }
+        guard let strength, strength > 0 else { return }
+        amountText = DecimalInput.editingText(strength)
+        isTyping = !strengths.contains(strength)
+    }
+
     // MARK: Times
 
     /// The next time offered: twelve hours after the last, so the second of two

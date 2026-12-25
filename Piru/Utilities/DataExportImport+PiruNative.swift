@@ -548,10 +548,13 @@ extension DataExportImport {
     /// idempotent. A session that had no `.summary` note but carries a summary
     /// text gets one from ``SessionNoteService/ensureSummaryNote(for:)``.
     @MainActor
-    static func importNotes(_ notes: [PiruSessionNoteData], into session: Session, context: ModelContext) {
+    @discardableResult
+    static func importNotes(_ notes: [PiruSessionNoteData], into session: Session, context: ModelContext) -> Int {
         var existing = Set((session.notes ?? []).map(\.id))
+        var inserted = 0
         for data in notes where !existing.contains(data.id) {
             existing.insert(data.id)
+            inserted += 1
             context.insert(SessionNote(
                 id: data.id,
                 timestamp: Date(ms: data.timestamp),
@@ -564,10 +567,11 @@ extension DataExportImport {
             ))
         }
         SessionNoteService.ensureSummaryNote(for: session)
+        return inserted
     }
 
     /// Restores every store section of a Piru-native file and returns its
-    /// settings section for the caller to apply once the store work is done.
+    /// settings section plus structured import counts.
     /// Store rows always merge: a replace runs this against a store it has
     /// just emptied, so the merge restores exactly.
     @MainActor
@@ -575,9 +579,10 @@ extension DataExportImport {
         data: Data,
         context: ModelContext,
         customStore: CustomSubstanceStore,
-    ) throws -> PiruSettingsData? {
+    ) throws -> (settings: PiruSettingsData?, summary: ImportSummary) {
         let file = try JSONDecoder().decode(PiruFile.self, from: data)
-        importCustomSubstances(file.customSubstances, into: customStore)
+        var summary = ImportSummary()
+        summary.customSubstancesImported = importCustomSubstances(file.customSubstances, into: customStore)
 
         // Dedup doses by content against what's already stored and within the
         // file, so a re-import (or merge) stays idempotent.
@@ -596,7 +601,10 @@ extension DataExportImport {
             let key = doseDedupKey(
                 substance: d.substance, timestamp: timestamp, amount: d.isUnknownDose == true ? nil : d.amount, unit: d.unit, route: d.route,
             )
-            guard case .new = doseIndex.claim(key) else { return nil }
+            guard case .new = doseIndex.claim(key) else {
+                summary.duplicatesSkipped += 1
+                return nil
+            }
             let entry = DoseEntry(
                 substance: d.substance, amount: d.amount, unit: d.unit, route: d.route,
                 saltForm: d.saltForm,
@@ -621,6 +629,7 @@ extension DataExportImport {
                 seenIDs.insert(entry.id)
             }
             context.insert(entry)
+            summary.recordDose(substance: d.substance, timestamp: timestamp)
             return entry
         }
 
@@ -652,7 +661,7 @@ extension DataExportImport {
                 dose.session = session
             }
             session.refreshDoseBounds()
-            importNotes(sessionData.notes ?? [], into: session, context: context)
+            summary.notesImported += importNotes(sessionData.notes ?? [], into: session, context: context)
             if session.checkInIntervalMinutes == nil {
                 session.checkInIntervalMinutes = sessionData.checkInIntervalMinutes
                 session.checkInFollowsDoses = sessionData.checkInFollowsDoses ?? false
@@ -719,6 +728,7 @@ extension DataExportImport {
             )
             med.askAgainOverrideMinutes = item.askAgainOverrideMinutes.map(importedCadence)
             context.insert(med)
+            summary.dailyMedsImported += 1
         }
 
         // Inventory — merge by substance identity + salt + form (the same key
@@ -788,6 +798,6 @@ extension DataExportImport {
         InventoryService.recomputeAll(in: context, notify: false)
 
         try importNativeRecords(file, context: context)
-        return file.settings
+        return (file.settings, summary)
     }
 }

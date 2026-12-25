@@ -111,6 +111,41 @@ enum DoseTitle {
         return base
     }
 
+    /// The complementary brand or generic subtitle for a displayed title on
+    /// non-Medical surfaces (My Meds, Inventory, Quick Log). Never overrides a
+    /// user relabel: when the user relabeled the substance, returns `nil` so
+    /// their chosen title stands alone. When the title is generic/canonical,
+    /// returns the user's regional flagship brand ("Doliprane" in FR under
+    /// "Paracetamol"); when the title is a brand ("Concerta"), returns the
+    /// generic title ("Methylphenidate").
+    @MainActor
+    static func localBrandSubtitle(
+        forSubstance name: String,
+        displayedTitle: String,
+        region: String? = Locale.current.region?.identifier,
+        language: ContentLanguage = .current,
+    ) -> String? {
+        let substance = SubstanceLibrary.lookup(name)
+        let canonical = substance?.name ?? name
+        if CustomSubstanceStore.shared.relabel(forCanonicalName: canonical) != nil {
+            return nil
+        }
+        let displayedKey = Substance.aliasKey(displayedTitle)
+        if let generic = substance?.genericDisplayTitle,
+           Substance.aliasKey(generic) != displayedKey {
+            return generic
+        }
+        if let localBrand = LocalBrandName.resolve(
+            canonicalName: canonical,
+            region: region,
+            language: language,
+            active: true,
+        ), Substance.aliasKey(localBrand) != displayedKey {
+            return localBrand
+        }
+        return nil
+    }
+
     /// A dose titled by its product: the product's name, which says "crushed"
     /// when an extended-release product was taken as immediate release.
     @MainActor

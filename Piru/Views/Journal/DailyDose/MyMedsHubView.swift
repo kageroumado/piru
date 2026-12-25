@@ -184,6 +184,9 @@ struct MyMedsHubView: View {
 
     var body: some View {
         List {
+            CombinationProductTipSection(items: items) {
+                showingAddMed = true
+            }
             if items.isEmpty {
                 emptyState
             } else {
@@ -268,6 +271,45 @@ struct MyMedsHubView: View {
 
     private func belongs(_ item: DailyDoseItem, to group: MedTimeGroup) -> Bool {
         MedTimeGroup.belongs(item, to: group)
+    }
+}
+
+/// Contextual first-moment tip (discoverability.md #1): suggests creating a
+/// combination product once the user schedules multiple meds at the same time.
+private struct CombinationProductTipSection: View {
+    let items: [DailyDoseItem]
+    let onAddMed: () -> Void
+
+    @State private var tips = ContextualTipStore.shared
+    @State private var customStore = CustomSubstanceStore.shared
+
+    private var showsTip: Bool {
+        let hasCombination = customStore.all.contains(\.isCombination)
+        let maxSharedSlot = ContextualTipRules.maxSameSlotMedCount(
+            reminderSlotsPerMed: items.map(\.reminderTimesMinutes),
+        )
+        return tips.shouldShowCombinationProducts(
+            hasExistingCombination: hasCombination,
+            sameSlotMedCount: maxSharedSlot,
+        )
+    }
+
+    var body: some View {
+        if showsTip {
+            Section {
+                ContextualTipBanner(
+                    tip: .combinationProducts,
+                    onAction: {
+                        tips.dismiss(.combinationProducts)
+                        onAddMed()
+                    },
+                    onDismiss: {
+                        tips.dismiss(.combinationProducts)
+                    },
+                )
+            }
+            .listRowBackground(CardBackground())
+        }
     }
 }
 
@@ -367,12 +409,19 @@ private struct MedRow: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance))
+                    let rowTitle = item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
+                    Text(rowTitle)
                         .font(.body)
                         .foregroundStyle(.primary)
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.secondaryLabel)
+                    if let brandSubtitle = DoseTitle.localBrandSubtitle(forSubstance: item.substance, displayedTitle: rowTitle) {
+                        Text(verbatim: "\(brandSubtitle) · \(subtitle)")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    } else {
+                        Text(subtitle)
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
                 }
 
                 Spacer()

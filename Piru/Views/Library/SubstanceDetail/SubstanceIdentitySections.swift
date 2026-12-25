@@ -70,7 +70,10 @@ struct InfoDisclosureSection: View {
         var cells: [(LocalizedStringResource, String)] = []
         let regionCode = Locale.current.region?.identifier
         if let countryReg = substance.regulatoryEntry(forCountry: regionCode) {
-            cells.append(("Availability", Self.countryRegulatoryDisplay(countryReg)))
+            cells.append(("Availability", countryReg.countryReadout))
+            if let attribution = countryReg.attributionLine {
+                cells.append(("Regulatory source", attribution))
+            }
         } else if let reg = substance.regulatoryStatus {
             cells.append(("Availability", Self.regulatoryDisplay(reg)))
         }
@@ -137,26 +140,7 @@ struct InfoDisclosureSection: View {
 
     /// Human-readable availability label from the parsed regulatory_status.
     private static func regulatoryDisplay(_ raw: String) -> String {
-        switch raw {
-        case "otc": return String(localized: "Over-the-counter")
-        case "rx": return String(localized: "Prescription only")
-        case "rx_otc_dependent": return String(localized: "OTC / Prescription")
-        case "controlled": return String(localized: "Controlled")
-        case "restricted": return String(localized: "Restricted")
-        default:
-            if raw.hasPrefix("controlled_schedule_"), let n = raw.split(separator: "_").last {
-                return String(localized: "Schedule \(String(n)) (controlled)")
-            }
-            return raw
-        }
-    }
-
-    /// Country-scoped availability readout ("Prescription only (FR)", "Schedule II (US)").
-    private static func countryRegulatoryDisplay(_ entry: SubstanceRegulatoryEntry) -> String {
-        if let schedule = entry.schedule, !schedule.isEmpty {
-            return "\(schedule) (\(entry.countryCode))"
-        }
-        return "\(regulatoryDisplay(entry.status)) (\(entry.countryCode))"
+        SubstanceRegulatoryStatusFormatter.fullDescription(status: raw, countryCode: nil)
     }
 }
 

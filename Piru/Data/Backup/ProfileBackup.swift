@@ -114,6 +114,7 @@ extension BackupManager {
     /// `strategy`. Inventory shared between the backup's profiles is shared
     /// between the profiles they land in. The whole file is decoded before any
     /// store is touched.
+    @discardableResult
     func applyProfiles(
         _ section: PiruProfilesSection,
         plaintext: Data,
@@ -121,7 +122,7 @@ extension BackupManager {
         context: ModelContext,
         directory: ProfileDirectory,
         choices: [UUID: ProfileRestoreChoice] = [:],
-    ) throws {
+    ) throws -> ImportSummary {
         try DataExportImport.validate(plaintext)
         var top = try JSONDecoder().decode(PiruFile.self, from: plaintext)
         top.profiles = nil
@@ -146,17 +147,20 @@ extension BackupManager {
             file.settings = nil
             journals.append((target, file))
         }
+        var combined = ImportSummary()
         for (target, file) in journals {
             guard let profile = directory.profile(id: target) else { continue }
             let (journalContext, customs) = try DataExportImport.store(
                 for: profile, openContext: context, directory: directory, writable: true,
             )
             let data = try DataExportImport.encodeJSON(file.remappingProfiles(targets))
-            try ProfileScope.$pinned.withValue(profile.id) {
+            let partial = try ProfileScope.$pinned.withValue(profile.id) {
                 try apply(journal: data, strategy: strategy, context: journalContext, customStore: customs)
             }
+            combined.merge(partial)
         }
         Logger.backupManager.notice("Restored \(journals.count, privacy: .public) profiles' journals.")
+        return combined
     }
 }
 

@@ -64,7 +64,7 @@ nonisolated enum PinnedScreen: Hashable {
     /// insights are offered once, as their group — they share one screen.
     static let pickable: [PinnedScreen] = {
         let tools: [Tool] = [
-            .interactions, .inventory, .identify, .calculator, .steadyState, .injectionLevels,
+            .interactions, .inventory, .identify, .medicationAbroad, .calculator, .steadyState, .injectionLevels,
             .volumetric, .pharma, .receptorSearch, .benzoEquivalence, .opioidEquivalence, .ceiling,
             .toleranceInfo, .recovery, .drugClasses, .effects,
         ]

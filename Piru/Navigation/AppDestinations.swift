@@ -237,6 +237,7 @@ struct PushRouteView: View {
         case .drugClasses: DrugClassListView()
         case .effects: EffectGlossaryView()
         case .identify: IdentifyBoxView()
+        case .medicationAbroad: MedicationAbroadView()
         }
     }
 
