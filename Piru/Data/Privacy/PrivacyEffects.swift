@@ -98,6 +98,9 @@ enum PrivacyEffects {
     static func applyDetailsVisibility() {
         WidgetCenter.shared.reloadAllTimelines()
         LiveActivityManager.shared.resumeIfRunning()
+        if let container = DoseNotificationManager.modelContainer {
+            DoseNotificationManager.syncMedReminders(in: container.mainContext)
+        }
         reconcileNotifications(afterChange: true)
     }
 

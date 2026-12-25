@@ -20,6 +20,7 @@ nonisolated extension Logger {
         case healthKitVitals = "HealthKitVitals"
         case legacyHandoff = "LegacyHandoff"
         case liveActivity = "LiveActivity"
+        case medAlarms = "MedAlarms"
         case medsMigrator = "MedsMigrator"
         case notificationPrefs = "NotificationPrefs"
         case privacy = "Privacy"
@@ -56,6 +57,7 @@ nonisolated extension Logger {
     static let healthKitVitals = Logger(.healthKitVitals)
     static let legacyHandoff = Logger(.legacyHandoff)
     static let liveActivity = Logger(.liveActivity)
+    static let medAlarms = Logger(.medAlarms)
     static let medsMigrator = Logger(.medsMigrator)
     static let notificationPrefs = Logger(.notificationPrefs)
     static let privacy = Logger(.privacy)

@@ -294,6 +294,7 @@ nonisolated struct PiruDailyDoseData: Codable {
     var productName: String?
     var reminderTimesMinutes: [Int]?
     var remind: Bool?
+    var useAlarm: Bool?
     /// `nil` follows the global Ask Again default; `[]` opts out.
     var askAgainOverrideMinutes: [Int]?
     var isQuiet: Bool?
@@ -477,6 +478,7 @@ extension DataExportImport {
                 substanceUID: item.substanceUID, isomer: item.isomer, releaseForm: item.releaseForm,
                 saltForm: item.saltForm, productName: item.productName,
                 reminderTimesMinutes: item.reminderTimesMinutes, remind: item.remind,
+                useAlarm: item.useAlarm,
                 askAgainOverrideMinutes: item.askAgainOverrideMinutes,
                 isQuiet: item.isQuiet, isAsNeeded: item.isAsNeeded, maxPerDay: item.maxPerDay,
                 frequencyIntervalDays: item.frequencyIntervalDays,
@@ -724,6 +726,7 @@ extension DataExportImport {
                 substanceUID: item.substanceUID, isomer: item.isomer, releaseForm: item.releaseForm,
                 saltForm: item.saltForm, productName: item.productName,
                 reminderTimesMinutes: (item.reminderTimesMinutes ?? []).compactMap(importedSlot), remind: item.remind ?? true,
+                useAlarm: item.useAlarm ?? false,
                 isQuiet: item.isQuiet ?? item.isBackgroundMed, isAsNeeded: item.isAsNeeded ?? false, maxPerDay: item.maxPerDay,
             )
             med.askAgainOverrideMinutes = item.askAgainOverrideMinutes.map(importedCadence)

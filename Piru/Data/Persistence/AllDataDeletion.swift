@@ -82,6 +82,7 @@ enum AllDataDeletion {
         CheckInScheduler.cancelAll()
         MorningCheckInReminder.reset()
         await removeNotifications(keeping: behindDecoy)
+        await MedAlarmManager.cancelAll(keeping: behindDecoy)
         await LiveActivityManager.shared.deleteJournalActivities()
         await BackupManager.shared.disableAndRemoveBackup()
         let directory = ProfileDirectory.shared

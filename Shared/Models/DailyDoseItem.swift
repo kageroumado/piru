@@ -154,6 +154,9 @@ final class DailyDoseItem {
     /// Per-med reminder master (replaces the routine-level `remind` once the
     /// hub ships). Only meaningful when ``reminderTimesMinutes`` is non-empty.
     var remind: Bool = true
+    /// Opt-in AlarmKit alarm delivery on iOS for this med's scheduled reminders.
+    /// Defaults `false`; ignored on macOS, Android, quiet meds, and as-needed items.
+    var useAlarm: Bool = false
     /// JSON-encoded backing storage for ``askAgainOverrideMinutes``.
     var askAgainOverrideData: Data?
     /// Quiet tier: collapses into one "Supplements" row in checklists, shares
@@ -244,6 +247,7 @@ final class DailyDoseItem {
         productName: String? = nil,
         reminderTimesMinutes: [Int] = [],
         remind: Bool = true,
+        useAlarm: Bool = false,
         isQuiet: Bool = false,
         isAsNeeded: Bool = false,
         maxPerDay: Int? = nil,
@@ -266,6 +270,7 @@ final class DailyDoseItem {
         self.productName = productName
         self.reminderTimesMinutesData = (try? JSONEncoder().encode(reminderTimesMinutes)) ?? Data()
         self.remind = remind
+        self.useAlarm = useAlarm
         self.isQuiet = isQuiet
         self.isAsNeeded = isAsNeeded
         self.maxPerDay = maxPerDay

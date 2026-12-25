@@ -19,6 +19,7 @@ struct DailyDoseItemTests {
         let item = DailyDoseItem(substance: "Caffeine", amount: 200)
         #expect(item.reminderTimesMinutes.isEmpty)
         #expect(item.remind == true)
+        #expect(item.useAlarm == false)
         #expect(item.askAgainOverrideMinutes == nil)
         #expect(item.isQuiet == false)
         #expect(item.isAsNeeded == false)

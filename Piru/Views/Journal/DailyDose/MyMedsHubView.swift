@@ -424,10 +424,12 @@ private struct MedRow: View {
 
                 Spacer()
 
-                Image(systemName: item.remind && !item.reminderTimesMinutes.isEmpty ? "bell.fill" : "bell.slash")
+                let hasReminder = item.remind && !item.reminderTimesMinutes.isEmpty
+                let hasAlarm = hasReminder && item.useAlarm && !item.isQuiet && MedAlarmManager.isSupported
+                Image(systemName: hasAlarm ? "alarm.fill" : (hasReminder ? "bell.fill" : "bell.slash"))
                     .font(.caption)
-                    .foregroundStyle(item.remind && !item.reminderTimesMinutes.isEmpty ? Theme.accent : Theme.secondaryLabel)
-                    .accessibilityLabel(item.remind && !item.reminderTimesMinutes.isEmpty ? "Reminders on" : "Reminders off")
+                    .foregroundStyle(hasReminder ? Theme.accent : Theme.secondaryLabel)
+                    .accessibilityLabel(hasAlarm ? "Alarm on" : (hasReminder ? "Reminders on" : "Reminders off"))
                 Image(systemName: "chevron.right")
                     .font(.caption)
                     .foregroundStyle(Theme.tertiaryLabel)

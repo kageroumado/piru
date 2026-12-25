@@ -73,6 +73,7 @@ private enum Fields {
         field("productName", \.productName), field("isBackgroundMed", \.isBackgroundMed),
         field("reminderTimesMinutesData") { $0.reminderTimesMinutes == $1.reminderTimesMinutes },
         field("remind", \.remind),
+        field("useAlarm", \.useAlarm),
         field("askAgainOverrideData") { $0.askAgainOverrideMinutes == $1.askAgainOverrideMinutes },
         field("isQuiet", \.isQuiet), field("isAsNeeded", \.isAsNeeded), field("maxPerDay", \.maxPerDay),
         field("frequencyRaw", \.frequencyRaw),
@@ -339,6 +340,7 @@ private let excludedSettingKeys: [String: String] = [
     "watchSync.boundJournal": "which journal the watch logs into on this device",
     "watchSync.generationOwners": "which journal the watch logs into on this device",
     "watchSync.resetGenerations": "which journal the watch logs into on this device",
+    "medAlarmScheduledIDs": "device-local AlarmKit alarm IDs tracked for cancellation and resync",
     "medsRoutineFoldDone": "migration bookkeeping",
     "morningCheckInReminderHandled": "one-shot flag tracking whether the first-unscheduled-log morning check-in has been handled",
     "mutedInteractionPairs": "recurring My Meds interaction warning pairs silenced on this device",
@@ -576,7 +578,7 @@ struct ExportRoundTripTests {
             substance: "Sertraline", amount: 50, unit: "µg", route: .sublingual, sortOrder: 3, category: "Morning",
             frequency: .specificDays, frequencyDays: [2, 4], frequencyIntervalDays: 9, startDate: t0, isBackgroundMed: true,
             substanceUID: "uid-sertraline", isomer: "s", releaseForm: "ER", saltForm: "HCl", productName: "Zoloft",
-            reminderTimesMinutes: [480, 1200], remind: false, isQuiet: true, isAsNeeded: true, maxPerDay: 2,
+            reminderTimesMinutes: [480, 1200], remind: false, useAlarm: true, isQuiet: true, isAsNeeded: true, maxPerDay: 2,
         )
         med.askAgainOverrideMinutes = [5, 20]
         context.insert(med)
