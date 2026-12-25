@@ -1,5 +1,9 @@
 {
   "name": "Estazolam",
+  "description": "Estazolam is an intermediate-acting triazolobenzodiazepine hypnotic prescribed for short-term management of insomnia, supporting both sleep onset and sleep maintenance. Oral doses are absorbed linearly with peak plasma concentrations reached within about 2 hours (range 0.5 to 6 hours), and activity derives primarily from the unchanged parent drug rather than its minor hydroxylated metabolites. Elimination is hepatic with a mean half-life of 10 to 24 hours (longer in older adults and shorter in smokers), placing its accumulation profile between short-acting hypnotics such as triazolam and long-acting benzodiazepines such as diazepam.",
+  "descriptionReferences": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f349a44-6d04-01d1-c8b7-12254aead77d"
+  ],
   "halfLifeMinutes": 1020,
   "halfLifeSource": "FDA label for Estazolam (estazolam), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 10–24 h",
   "halfLifeNotes": "Range of mean estimates in adults, dose-independent; 18.4 h mean in subjects aged 59–68 and shortened in smokers."

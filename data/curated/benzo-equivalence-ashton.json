@@ -1,6 +1,6 @@
 {
-  "_comment": "Ashton Manual Table 1, 'Approximately Equivalent Oral dosages (mg)' — mg of each benzodiazepine approximately equivalent to 10 mg diazepam. Transcribed 2026-08-28 from benzo.org.uk/manual/bzcha01.htm, the canonical hosting of Ashton C.H., 'Benzodiazepines: How They Work and How to Withdraw' (2002). This file is a REFERENCE, not an input: it does not write equivalence values. The ingester compares the value benzos-cited ships against the range here and attaches the citation only where the two agree, so the citation is earned by agreement rather than asserted. A row whose upstream value drifts out of range silently loses its citation — and with it the tolerance engine's confidence upgrade, which is the point.",
-  "_whyThisMatters": "The tolerance engine multiplies a logged dose by this ratio to model a PK-less benzodiazepine AS diazepam, and promotes the result from `.unverified` to `.low` on the strength of it. Nothing else in the pipeline could say where any of these numbers came from: the upstream `diazvalue` field carries no per-value source, and only 1 of its 111 records mentions an equivalence reference anywhere (clobazam, citing a Royal Society of Medicine symposium at 2:1 — which agrees with the 20 mg here).",
+  "_comment": "Ashton Manual Table 1, 'Approximately Equivalent Oral dosages (mg)' — mg of each benzodiazepine approximately equivalent to 10 mg diazepam. Transcribed 2026-08-28 from benzo.org.uk/manual/bzcha01.htm, the canonical hosting of Ashton C.H., 'Benzodiazepines: How They Work and How to Withdraw' (2002). Together with `supplementalEquivalents` (cited primary literature for non-Ashton licensed agents and un-convertible designer benzodiazepines), this file is the sole source of `diazepam_equivalents`.",
+  "_whyThisMatters": "The tolerance engine multiplies a logged dose by this ratio to model a PK-less benzodiazepine AS diazepam, and promotes the result from `.unverified` to `.low` on the strength of it.",
   "_ashtonSaysItself": "Ashton prefaces the table: 'These differences in strength have not always been fully appreciated by doctors, and some would not agree with the equivalents given here.' The column is titled 'Approximately Equivalent'. Treat a match as provenance, never as precision.",
   "citation": "https://benzo.org.uk/manual/bzcha01.htm",
   "citationText": "Ashton CH. Benzodiazepines: How They Work and How to Withdraw (the Ashton Manual), 2002. Chapter I, Table 1 — Approximately Equivalent Oral dosages.",
@@ -29,5 +29,79 @@
     "Temazepam": [20, 20],
     "Triazolam": [0.5, 0.5]
   },
-  "_rangePicks": "Where Ashton gives a range, the shipped value takes the LOW-POTENCY end in six of seven cases (bromazepam 6 not 5, estazolam 2 not 1, flurazepam 30 not 15, ketazolam 30 not 15, loprazolam 2 not 1, lormetazepam 2 not 1; prazepam takes the midpoint 15 of 10-20). Six out of seven in one direction is not chance. The effect is to under-state the diazepam-equivalent load, so the modelled GABA tolerance for those six runs low — verified 2026-08-28, left as-is because the values are inside a cited range and moving them would substitute our arithmetic for Ashton's."
+  "_rangePicks": "Where Ashton gives a range, the shipped value takes the LOW-POTENCY end in six of seven cases (bromazepam 6 not 5, estazolam 2 not 1, flurazepam 30 not 15, ketazolam 30 not 15, loprazolam 2 not 1, lormetazepam 2 not 1; prazepam takes the midpoint 15 of 10-20). Six out of seven in one direction is not chance. The effect is to under-state the diazepam-equivalent load, so the modelled GABA tolerance for those six runs low — verified 2026-08-28, left as-is because the values are inside a cited range and moving them would substitute our arithmetic for Ashton's.",
+  "rangePicks": {
+    "Bromazepam": 6.0,
+    "Estazolam": 2.0,
+    "Flurazepam": 30.0,
+    "Ketazolam": 30.0,
+    "Loprazolam": 2.0,
+    "Lormetazepam": 2.0,
+    "Prazepam": 15.0
+  },
+  "supplementalEquivalents": [
+    {
+      "substance": "Brotizolam",
+      "doseMg": 0.5,
+      "equivalentDiazepamMg": 10.0,
+      "displayText": "0.5 mg ≈ 10 mg diazepam (Inada & Inagaki 2015: 0.25 mg ≈ 5 mg diazepam)",
+      "citation": "pmid:25601291"
+    },
+    {
+      "substance": "Etizolam",
+      "doseMg": 3.0,
+      "equivalentDiazepamMg": 10.0,
+      "displayText": "1.5 mg ≈ 5 mg diazepam (Inada & Inagaki 2015; endpoint-dependent across anxiolytic and hypnotic trials, with clinical estimates spanning ~1–1.5 mg per 5 mg diazepam)",
+      "citation": "pmid:25601291"
+    },
+    {
+      "substance": "Flutoprazepam",
+      "doseMg": 3.34,
+      "equivalentDiazepamMg": 10.0,
+      "displayText": "~3.3 mg ≈ 10 mg diazepam (Inada & Inagaki 2015: 1.67 mg ≈ 5 mg diazepam)",
+      "citation": "pmid:25601291"
+    },
+    {
+      "substance": "Midazolam",
+      "doseMg": 10.0,
+      "equivalentDiazepamMg": 10.0,
+      "displayText": "~10 mg oral ≈ 10 mg diazepam (variable due to extensive ~60% oral first-pass metabolism; parenteral midazolam is ~2× diazepam potency)",
+      "citation": "pmid:7457966"
+    },
+    {
+      "substance": "Phenazepam",
+      "doseMg": 1.0,
+      "equivalentDiazepamMg": 10.0,
+      "displayText": "~1 mg ≈ 10 mg diazepam (approximate upper-end potency estimate from clinical and forensic literature; absent from Ashton Table 1)",
+      "citation": "pmid:22390996"
+    },
+    {
+      "substance": "Diclazepam",
+      "doseMg": null,
+      "equivalentDiazepamMg": null,
+      "displayText": "No validated diazepam-equivalence. Designer benzodiazepine — absent from the Ashton Manual and clinical equivalence tables (WHO ECDD, ASAM); the multipliers circulating online are back-derived folklore. Dose by its own threshold, never by a diazepam conversion, and watch for very different half-lives within the class.",
+      "citation": "pmid:29582576"
+    },
+    {
+      "substance": "Flubromazepam",
+      "doseMg": null,
+      "equivalentDiazepamMg": null,
+      "displayText": "No validated diazepam-equivalence. Designer benzodiazepine — absent from the Ashton Manual and clinical equivalence tables (WHO ECDD, ASAM); the multipliers circulating online are back-derived folklore. Dose by its own threshold, never by a diazepam conversion, and watch for very different half-lives within the class.",
+      "citation": "pmid:29582576"
+    },
+    {
+      "substance": "Flubromazolam",
+      "doseMg": null,
+      "equivalentDiazepamMg": null,
+      "displayText": "No validated diazepam-equivalence. Designer benzodiazepine — absent from the Ashton Manual and clinical equivalence tables (WHO ECDD, ASAM); the multipliers circulating online are back-derived folklore. Dose by its own threshold, never by a diazepam conversion, and watch for very different half-lives within the class.",
+      "citation": "pmid:29582576"
+    },
+    {
+      "substance": "Pyrazolam",
+      "doseMg": null,
+      "equivalentDiazepamMg": null,
+      "displayText": "No validated diazepam-equivalence. Designer benzodiazepine — absent from the Ashton Manual and clinical equivalence tables (WHO ECDD, ASAM); the multipliers circulating online are back-derived folklore. Dose by its own threshold, never by a diazepam conversion, and watch for very different half-lives within the class.",
+      "citation": "pmid:29582576"
+    }
+  ]
 }

@@ -1,0 +1,8 @@
+{
+  "name": "Flurazepam",
+  "category": "Benzodiazepine",
+  "description": "Flurazepam is a 1,4-benzodiazepine hypnotic indicated for short-term management of insomnia characterized by difficulty falling asleep, frequent nocturnal awakenings, or early morning awakenings. Oral flurazepam is rapidly absorbed (peak at 30 to 60 minutes) and cleared with a parent half-life of about 2.3 hours, but converts extensively into active metabolites, primarily N1-desalkylflurazepam. Because N1-desalkylflurazepam has an elimination half-life of 47 to 100 hours (longer in older adults), nightly dosing produces substantial multi-day accumulation and carryover sedation.",
+  "descriptionReferences": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f476891-1346-4e8c-ac1b-f8cbdc64f5a1"
+  ]
+}

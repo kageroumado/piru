@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-25.5 → `Piru/Data/piru-substances.sqlite` (42,541,056 bytes, sha256 `f0adb4ae8a5b61652566a793a6e36fa7611bb913c53f74427cefd785d78a8f6c`)
+Built 2026-12-25.8 → `Piru/Data/piru-substances.sqlite` (42,553,344 bytes, sha256 `917dc677e21b46e06e901a5e18fa062c43b2b6833fc4c7db1c447779ca299366`)
 
 ## Row counts
 
@@ -8,9 +8,9 @@ Built 2026-12-25.5 → `Piru/Data/piru-substances.sqlite` (42,541,056 bytes, sha
 |---|---|
 | substances | 2,272 |
 | aliases | 21,765 |
-| sources | 32 |
+| sources | 31 |
 | source_field_priority | 3 |
-| citations | 3,218 |
+| citations | 3,233 |
 | categories | 2,421 |
 | tags | 7,164 |
 | dose_ranges | 2,691 |
@@ -20,7 +20,7 @@ Built 2026-12-25.5 → `Piru/Data/piru-substances.sqlite` (42,541,056 bytes, sha
 | nervewing_articles | 240 |
 | nervewing_substance_reports | 595 |
 | nervewing_substance_estimates | 221 |
-| half_lives | 717 |
+| half_lives | 718 |
 | mechanisms_summary | 1,254 |
 | effects | 2,952 |
 | subjective_effects | 24,216 |
@@ -34,7 +34,7 @@ Built 2026-12-25.5 → `Piru/Data/piru-substances.sqlite` (42,541,056 bytes, sha
 | receptor_oligomers | 8 |
 | downstream_signalling | 677 |
 | neuroimaging | 52 |
-| pk_routes | 436 |
+| pk_routes | 426 |
 | concentration_effects | 25 |
 | metabolism | 562 |
 | drug_interactions_pk | 205 |
@@ -168,12 +168,12 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 157 | 457 | 657 | 2,351 |
+| piru-curated | 157 | 457 | 664 | 2,351 |
 | peer-review-primary | 0 | 1,008 | 0 | 1,578 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 785 | 0 | 0 | 151 |
 | psychonautwiki | 376 | 0 | 63 | 316 |
-| tripsit | 573 | 0 | 409 | 1,267 |
+| tripsit | 573 | 0 | 402 | 1,267 |
 | dailymed | 0 | 0 | 0 | 0 |
 | erowid-pihkal | 93 | 0 | 165 | 430 |
 | erowid-tihkal | 37 | 0 | 47 | 119 |
@@ -183,7 +183,6 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | dea-orange-book | 0 | 0 | 0 | 0 |
 | pyrls | 0 | 0 | 106 | 612 |
 | medtap | 0 | 0 | 0 | 0 |
-| benzos-cited | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |
 | freeodwiki | 378 | 0 | 45 | 0 |
 | fda-gsrs | 0 | 0 | 568 | 0 |

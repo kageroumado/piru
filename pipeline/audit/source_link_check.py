@@ -329,7 +329,6 @@ NO_LINK_SOURCES = {
     "pubchem": "not in AppSources.slugToName — no deep link offered",
     "pdsp": "not in AppSources.slugToName — no deep link offered",
     "dea-orange-book": "not in AppSources.slugToName — no deep link offered",
-    "benzos-cited": "not in AppSources.slugToName — no deep link offered",
     "nps-datahub": "not in AppSources.slugToName — no deep link offered",
 }
 

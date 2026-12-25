@@ -75,7 +75,6 @@ from prose import (  # noqa: E402
     clean_label_prose,
     clean_wiki_prose,
     enforce_voice,
-    format_diazepam_display,
     normalize_class_quotes,
     strip_curator_notes,
 )
@@ -327,7 +326,6 @@ DOSE_CONTEXT_BY_SOURCE: dict[str, str] = {
     "erowid-pihkal": "recreational",
     "erowid-tihkal": "recreational",
     "nps-datahub": "recreational",
-    "benzos-cited": "recreational",
 }
 
 #: Prose that betrays a label/clinical regime regardless of which source carried
@@ -359,11 +357,10 @@ _THERAPEUTIC_NOTE_MARKERS = (
 EXTERNAL_DIR = Path(os.environ.get("PIRU_EXTERNAL_DIR", "/tmp/piru-extract"))
 PYRLS_EXT = EXTERNAL_DIR / "pyrls.substances.json"
 MEDTAP_EXT = EXTERNAL_DIR / "medtap.substances.json"
-BENZOS_EXT = EXTERNAL_DIR / "benzos_cited.substances.json"
 NPS_EXT = EXTERNAL_DIR / "nps_datahub.substances.json"
 
 # What each external extract contributes, for the missing-source preflight below.
-# Their ingesters (ingest_pyrls/medtap/benzos_cited/nps) skip a missing file
+# Their ingesters (ingest_pyrls/medtap/nps) skip a missing file
 # *silently*, so without a preflight a contributor lacking them would build a
 # quietly-partial DB and never know. These come from private datasources that are
 # intentionally not in this open-source repo (see extract.py).
@@ -374,11 +371,6 @@ EXTERNAL_SOURCES = [
         "Rx clinical reference: regulatory status, drug classes, tags",
     ),
     (MEDTAP_EXT, "medtap", "FDA structured product labels: regulatory status, MOA"),
-    (
-        BENZOS_EXT,
-        "benzos-cited",
-        "diazepam-equivalency + curated benzo prose (bioavailability, tolerance)",
-    ),
     (
         NPS_EXT,
         "nps-datahub",
@@ -477,8 +469,8 @@ SOURCES = [
     # Appended at lowest priority so they only FILL GAPS (existing recreational
     # sources win on conflict). pyrls/medtap supply regulatory status,
     # indications, contraindications, and per-compound mechanism for the
-    # medication side; benzos-cited supplies diazepam-equivalency; nps-datahub
-    # supplies chemical identifiers (identifier-only, never new substances).
+    # medication side; nps-datahub supplies chemical identifiers
+    # (identifier-only, never new substances).
     (
         "pyrls",
         "Pyrls clinical reference",
@@ -488,12 +480,6 @@ SOURCES = [
         "medtap",
         "MedTAP",
         "U.S. FDA structured product labels, as compiled by MedTAP.",
-    ),
-    (
-        "benzos-cited",
-        "Benzodiazepine equivalence table",
-        "A benzodiazepine table in TripSit's format. A diazepam equivalence is cited "
-        "only where it agrees with the Ashton Manual.",
     ),
     (
         "nps-datahub",
@@ -6091,26 +6077,6 @@ def normalise_locus_prefix(name: str | None) -> str | None:
 # strings ("Oral 85-90% | Insufflated 76-80%"). Pull (route, pct) per segment:
 # pct is the first %-value or a range midpoint; segments with no % (e.g. "Oral
 # [variable - first-pass]") yield no row. The raw segment is kept as the note.
-_BIOAVAIL_RE = re.compile(
-    r"^\s*([A-Za-z/ ]+?)\s*:?\s*\[?\s*(\d+(?:\.\d+)?)\s*(?:[-–]\s*(\d+(?:\.\d+)?))?\s*%"
-)
-
-
-def _parse_bioavailability(text: str | None) -> list[tuple[str, float, str]]:
-    if not text:
-        return []
-    out: list[tuple[str, float, str]] = []
-    for seg in text.split("|"):
-        seg = seg.strip()
-        m = _BIOAVAIL_RE.match(seg)
-        if not m:
-            continue
-        lo = float(m.group(2))
-        pct = round((lo + float(m.group(3))) / 2.0, 1) if m.group(3) else lo
-        out.append((m.group(1).strip(), pct, seg.rstrip(".")))
-    return out
-
-
 def split_compound_name(name: str) -> tuple[str, list[str]]:
     """drug.community formats names as 'Primary (alias1, alias2)' — split."""
     if not name:
@@ -10963,65 +10929,6 @@ class Build:
             for ind in self._as_text_list(rec.get("x_indications")):
                 self.add_indication(sid, slug, ind)
 
-    # "Alprazolam - 0.5mg ~=10mg Diazepam." → (0.5, 10.0)
-    _DIAZ_RE = re.compile(r"(\d+(?:\.\d+)?)\s*mg\b.*?(\d+(?:\.\d+)?)\s*mg", re.IGNORECASE)
-
-    # Designer/research-chemical benzos are ABSENT from the Ashton Manual AND from
-    # clinical equivalence tables (WHO ECDD, ASAM); every circulating diazepam-equivalence
-    # multiplier for them is back-derived folklore (a folklore potency × a clinical anchor
-    # → a grade-D product). Ship NONE — honest prose with NO parseable number, so the
-    # converter offers no false-precision conversion — rather than the TripSit point.
-    _BENZO_EQUIV_NONE = {
-        "flubromazolam",
-        "diclazepam",
-        "flubromazepam",
-        "pyrazolam",
-    }
-    _BENZO_EQUIV_NONE_TEXT = (
-        "No validated diazepam-equivalence. Designer benzodiazepine — absent from the Ashton "
-        "Manual and clinical equivalence tables (WHO ECDD, ASAM); the multipliers circulating "
-        "online are back-derived folklore. Dose by its own threshold, never by a diazepam "
-        "conversion, and watch for very different half-lives within the class."
-    )
-    # Etizolam is the one defensible member (licensed in JP/IT/IN, with controlled human PK),
-    # but even it is an anxiolytic BAND, not a fixed point.
-    _BENZO_EQUIV_BAND_TEXT = {
-        "etizolam": (
-            "Etizolam ~1 mg ≈ 5–10 mg diazepam (anxiolytic-equivalent; contested / "
-            "endpoint-dependent). The only designer benzo with a defensible band — licensed, "
-            "with controlled human PK (parent t½ 3.4 h + α-hydroxyetizolam ~8.2 h)."
-        ),
-    }
-
-    def _ashton_citation(
-        self, canonical: str, dose_mg: float | None, equivalent_mg: float | None
-    ) -> str | None:
-        """The Ashton Manual URL when this row's number matches its Table 1 entry, else None.
-
-        Equivalence is stated against 10 mg diazepam, so a row claiming a different
-        diazepam side is answering a different question and does not match. Ashton's
-        own ranges are honoured whole: any value inside one is that table's value."""
-        if dose_mg is None or equivalent_mg is None or abs(equivalent_mg - 10.0) > 1e-6:
-            return None
-        table = self._ashton_table()
-        bounds = table["equivalentToTenMgDiazepam"].get(canonical)
-        if bounds is None:
-            return None
-        low, high = bounds
-        return table["citation"] if low - 1e-9 <= dose_mg <= high + 1e-9 else None
-
-    def _ashton_table(self) -> dict:
-        if getattr(self, "_ashton_cache", None) is None:
-            path = CURATED_DIR.parent / "benzo-equivalence-ashton.json"
-            payload = json.loads(path.read_text()) if path.exists() else {"citation": None}
-            payload.setdefault("equivalentToTenMgDiazepam", {})
-            # Keyed by the same normalization the caller resolves with.
-            payload["equivalentToTenMgDiazepam"] = {
-                normalise(k): v for k, v in payload["equivalentToTenMgDiazepam"].items()
-            }
-            self._ashton_cache = payload
-        return self._ashton_cache
-
     def _alias_index(self) -> dict[str, int]:
         """name/alias → sid index over everything already in the DB. Canonical
         names win over aliases (seeded first, aliases folded in with setdefault).
@@ -11042,68 +10949,82 @@ class Build:
         candidates = [normalise(name or "")] + [normalise(a) for a in (aliases or [])]
         return next((index[c] for c in candidates if c and c in index), None)
 
-    def ingest_benzos_cited(self, path: Path) -> None:
-        """Enrichment-only (0 novel). Attaches cross-benzo diazepam-equivalency,
-        plus the curated prose fields (discontinuation warning, summary, oral
-        bioavailability, tolerance note), to existing benzodiazepine records —
-        data Piru has nowhere else."""
+    def ingest_benzo_equivalents(self) -> dict[str, int]:
+        """Fill `diazepam_equivalents` from the tracked Ashton Manual Table 1
+        and primary-literature supplemental entries (`benzo-equivalence-ashton.json`)."""
+        path = CURATED_DIR.parent / "benzo-equivalence-ashton.json"
+        stats = {"inserted": 0, "unmatched": 0}
         if not path.exists():
-            return
-        slug = "benzos-cited"
-        # name/alias → sid index. benzos-cited is 0-novel: every record already
-        # exists in Piru (often as an alias, not a canonical name), so we match
-        # against both and NEVER mint a new substance, which would add
-        # brand-named rows like "Ativan".
-        name_to_sid = self._alias_index()
-        for rec in json.loads(path.read_text()):
-            name = rec.get("name")
-            if not name:
-                continue
-            sid = self._resolve_by_name_alias(name, name_to_sid, rec.get("aliases"))
+            return stats
+        payload = json.loads(path.read_text())
+        index = self._alias_index()
+        slug = "peer-review-primary"
+        ashton_url = payload.get("citation")
+        range_picks = payload.get("rangePicks") or {}
+
+        def _fmt_mg(val: float) -> str:
+            return f"{int(val)}" if float(val).is_integer() else f"{val:g}"
+
+        for name, bounds in (payload.get("equivalentToTenMgDiazepam") or {}).items():
+            sid = index.get(normalise(name))
             if sid is None:
+                stats["unmatched"] += 1
                 continue
-            prose = rec.get("x_dose_to_diazepam")
-            if prose:
-                # Key the honesty filter on the RESOLVED substance, not the record:
-                # benzos-cited ships one record per trade name (Depas, F-lam, …), so a
-                # brand-named record would otherwise insert the folklore point first and
-                # the canonical-named record's NONE-row would collide on the PRIMARY KEY.
-                crow = self.cur.execute(
-                    "SELECT normalized_name FROM substances WHERE id=?", (sid,)
-                ).fetchone()
-                canon = crow[0] if crow and crow[0] else normalise(name)
-                dose_mg = equiv_mg = None
-                if canon in self._BENZO_EQUIV_NONE:
-                    # Folklore equivalence — ship NONE: honest prose, no parseable number.
-                    display = self._BENZO_EQUIV_NONE_TEXT
-                else:
-                    m = self._DIAZ_RE.search(prose)
-                    if m:
-                        dose_mg = float(m.group(1))
-                        equiv_mg = float(m.group(2))
-                    display = self._BENZO_EQUIV_BAND_TEXT.get(canon, format_diazepam_display(prose))
-                # The citation is EARNED, not asserted: attached only where the
-                # shipped number agrees with the Ashton range for that drug. An
-                # upstream value that drifts out of range loses its citation, and
-                # with it the tolerance engine's confidence upgrade.
-                self.add_diazepam_equivalent(
-                    sid,
-                    slug,
-                    dose_mg=dose_mg,
-                    equivalent_diazepam_mg=equiv_mg,
-                    display_text=display,
-                    citation=self._ashton_citation(canon, dose_mg, equiv_mg),
-                )
-            # x_summary → a plain description; x_tolerance → the tolerance
-            # note; x_bioavailability → pk_routes rows (one per route segment,
-            # with a numeric % where parseable).
-            self.add_description(sid, slug, rec.get("x_summary") or "")
-            if rec.get("x_tolerance"):
-                self.add_tolerance(sid, slug, {"notes": rec["x_tolerance"]})
-            for route, pct, note in _parse_bioavailability(rec.get("x_bioavailability")):
-                self.add_pk_route(
-                    sid, slug, {"route": route, "bioavailability_pct": pct, "notes": note}
-                )
+            low, high = float(bounds[0]), float(bounds[1])
+            dose_mg = float(range_picks.get(name, high))
+            if abs(low - high) < 1e-9:
+                display = f"{_fmt_mg(low)} mg ≈ 10 mg diazepam"
+            else:
+                display = f"{_fmt_mg(low)}–{_fmt_mg(high)} mg ≈ 10 mg diazepam"
+            self.add_diazepam_equivalent(
+                sid,
+                slug,
+                dose_mg=dose_mg,
+                equivalent_diazepam_mg=10.0,
+                display_text=display,
+                citation=ashton_url,
+            )
+            stats["inserted"] += 1
+
+        for entry in payload.get("supplementalEquivalents") or []:
+            name = entry.get("substance")
+            sid = index.get(normalise(name or ""))
+            if sid is None:
+                stats["unmatched"] += 1
+                continue
+            self.add_diazepam_equivalent(
+                sid,
+                slug,
+                dose_mg=to_float(entry.get("doseMg")),
+                equivalent_diazepam_mg=to_float(entry.get("equivalentDiazepamMg")),
+                display_text=entry.get("displayText"),
+                citation=entry.get("citation"),
+            )
+            stats["inserted"] += 1
+
+        return stats
+
+    def ingest_curated_pk_routes(self) -> dict[str, int]:
+        """Fill `pk_routes` from `data/curated/pk-routes.json` under
+        `peer-review-primary`, where every entry carries a primary-literature
+        PMID/DOI or FDA DailyMed SPL reference."""
+        path = CURATED_DIR.parent / "pk-routes.json"
+        stats = {"inserted": 0, "unmatched": 0, "rejected": 0}
+        if not path.exists():
+            return stats
+        payload = json.loads(path.read_text())
+        index = self._alias_index()
+        for entry in payload.get("entries") or []:
+            sid = index.get(normalise(entry.get("substance") or ""))
+            if sid is None:
+                stats["unmatched"] += 1
+                continue
+            if not entry.get("reference") or not entry.get("route"):
+                stats["rejected"] += 1
+                continue
+            self.add_pk_route(sid, "peer-review-primary", entry)
+            stats["inserted"] += 1
+        return stats
 
     def ingest_nps(self, path: Path) -> None:
         """IDENTIFIER + PHYSICOCHEMICAL backfill. Matches nps records to EXISTING
@@ -16436,11 +16357,6 @@ def main() -> int:
     print(f"After medtap: {build.stats}", file=sys.stderr)
     v7_cat = open_pharma_v7.ingest_catalog(build)
     print(f"After open-pharma v7 catalog: {v7_cat}", file=sys.stderr)
-    build.ingest_benzos_cited(BENZOS_EXT)
-    print(
-        f"After benzos-cited: diazepam_equivalents={build.stats.get('diazepam_equivalents', 0)}",
-        file=sys.stderr,
-    )
     build.ingest_nps(NPS_EXT)
     print(
         f"After nps (identifier backfill): {build.stats.get('nps_identifier_matches', 0)} matches",
@@ -17058,8 +16974,12 @@ def main() -> int:
 
     opioid_mme = build.ingest_opioid_mme()
     intrinsic_efficacy = build.ingest_intrinsic_efficacy()
+    benzo_equiv = build.ingest_benzo_equivalents()
+    curated_pk_routes = build.ingest_curated_pk_routes()
     print(f"Opioid MME: {opioid_mme}", file=sys.stderr)
     print(f"Intrinsic efficacy: {intrinsic_efficacy}", file=sys.stderr)
+    print(f"Benzo equivalents: {benzo_equiv}", file=sys.stderr)
+    print(f"Curated PK routes: {curated_pk_routes}", file=sys.stderr)
 
     curated_half_lives = build.ingest_curated_half_lives()
     print(f"Curated half-lives: {curated_half_lives}", file=sys.stderr)

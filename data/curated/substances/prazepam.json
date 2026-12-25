@@ -1,5 +1,9 @@
 {
   "name": "Prazepam",
+  "description": "Prazepam is a long-acting 1,4-benzodiazepine anxiolytic that functions almost entirely as a prodrug for desmethyldiazepam (nordiazepam). Compared with oral diazepam or clorazepate, desmethyldiazepam appears slowly in plasma after prazepam ingestion, reaching peak concentrations around 6 hours and producing a more gradual onset of subjective sedation. Its prolonged elimination reflects the long half-life of desmethyldiazepam (averaging roughly 70 hours), leading to steady accumulation during repeated daily dosing.",
+  "descriptionReferences": [
+    "pmid:6148339"
+  ],
   "halfLifeMinutes": 4200,
   "halfLifeSource": "pmid:6790396",
   "halfLifeNotes": "Prazepam is a prodrug converted almost entirely presystemically, so the value is the mean elimination half-life (70 h) of the active metabolite norprazepam (desmethyldiazepam), which represents 80–90% of circulating metabolites and carries the activity; the wide 36–200 h ranges in tertiary sources reflect this metabolite's interindividual variability. Paper status closed — value is stated in the abstract."

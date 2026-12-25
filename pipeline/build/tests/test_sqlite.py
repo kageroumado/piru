@@ -38,7 +38,6 @@ parse_formula = _mod.parse_formula
 is_clean_desalt = _mod.is_clean_desalt
 apply_pubchem_freebase = _mod.apply_pubchem_freebase
 apply_pubchem_computed = _mod.apply_pubchem_computed
-_parse_bioavailability = _mod._parse_bioavailability
 apply_identifier_corrections = _mod.apply_identifier_corrections
 apply_wikipedia_popularity = _mod.apply_wikipedia_popularity
 unit_to_mg_factor = _mod.unit_to_mg_factor
@@ -549,38 +548,6 @@ class TestNormalizeCategory(unittest.TestCase):
         self.assertEqual(normalize_category("foobar"), "Other")
         self.assertEqual(normalize_category(""), "Other")
         self.assertEqual(normalize_category(None), "Other")
-
-
-class TestParseBioavailability(unittest.TestCase):
-    """benzos-cited `x_bioavailability` strings → (route, pct, note) for pk_routes
-    (Stage 1). Pct is a single value or a range midpoint; pipe-joined multi-route
-    strings split; segments without a % yield no row (no fabricated number)."""
-
-    def test_single_value(self):
-        self.assertEqual(_parse_bioavailability("Oral: 84%."), [("Oral", 84.0, "Oral: 84%")])
-
-    def test_range_midpoint(self):
-        self.assertEqual(_parse_bioavailability("Oral 80-90%"), [("Oral", 85.0, "Oral 80-90%")])
-
-    def test_pipe_joined_multi_route(self):
-        out = _parse_bioavailability("Oral 85-90% | Insufflated 76-80%")
-        self.assertEqual(
-            out, [("Oral", 87.5, "Oral 85-90%"), ("Insufflated", 78.0, "Insufflated 76-80%")]
-        )
-
-    def test_segment_without_percent_skipped(self):
-        # "Oral [variable …]" carries no number — only the % segments produce rows.
-        out = _parse_bioavailability("Oral [variable - first-pass] | Intramuscular 90%")
-        self.assertEqual(out, [("Intramuscular", 90.0, "Intramuscular 90%")])
-
-    def test_first_value_when_plus_minus(self):
-        self.assertEqual(
-            _parse_bioavailability("Oral 70% +/- 24%."), [("Oral", 70.0, "Oral 70% +/- 24%")]
-        )
-
-    def test_empty(self):
-        self.assertEqual(_parse_bioavailability(None), [])
-        self.assertEqual(_parse_bioavailability(""), [])
 
 
 class TestApplyPubchemComputed(unittest.TestCase):
@@ -3737,12 +3704,6 @@ class TestSignatureGates(unittest.TestCase):
         self.assertTrue(kinds <= Builder.CONC_EFFECT_KINDS, f"unknown kinds stored: {kinds}")
 
     def test_no_uncited_numeric_values(self):
-        # `benzos-cited` is a source-level-attributed curated dataset: each record
-        # carries its own aggregate `sources` list, so provenance rides on the
-        # source_id rather than a per-fact citation_id. Its bioavailability figures
-        # can't be pinned to a single paper without misattributing (a record's
-        # sources mix PK papers with unrelated ones), so its pk_routes attribute at
-        # the dataset level and are exempt from the per-fact citation requirement.
         rows = self.db.execute(
             "SELECT s.canonical_name || '|bindings|' || b.target || '|' || b.action"
             "  FROM bindings b JOIN substances s ON s.id = b.substance_id"
@@ -3762,9 +3723,7 @@ class TestSignatureGates(unittest.TestCase):
             " UNION ALL "
             "SELECT s.canonical_name || '|pk_routes|' || p.route"
             "  FROM pk_routes p JOIN substances s ON s.id = p.substance_id"
-            "  JOIN sources so ON so.id = p.source_id"
             " WHERE p.citation_id IS NULL"
-            "   AND so.slug != 'benzos-cited'"
             "   AND COALESCE(p.bioavailability_pct, p.cmax_ng_per_ml, p.tmax_min,"
             "                p.half_life_min, p.vd_l_per_kg, p.clearance_ml_per_min_per_kg,"
             "                p.protein_binding_pct) IS NOT NULL"
@@ -4878,39 +4837,45 @@ class TestSignatureGates(unittest.TestCase):
     def test_diazepam_equivalents_are_cited_or_inert(self):
         """A cited row raises the tolerance engine's confidence floor from
         `.unverified` to `.low` — an upgrade only a validated clinical
-        equivalence earns. Nothing upstream can say where these numbers came
-        from (`diazvalue` carries no per-value source), so the citation is
-        attached by the ingester only where the shipped value agrees with the
-        Ashton range for that drug, and the reader refuses an uncited row.
-
-        This gates the agreement, not the citation's presence: a row citing
-        Ashton whose value is outside Ashton's range would be the exact failure
-        this whole mechanism exists to prevent."""
+        equivalence earns. Every numeric row must carry a citation, and every
+        Ashton-cited row must stay inside Ashton Table 1's bounds."""
         ashton = json.loads((_REPO / "data/curated/benzo-equivalence-ashton.json").read_text())
         table = {k.lower(): v for k, v in ashton["equivalentToTenMgDiazepam"].items()}
+        supplemental = {
+            e["substance"].lower(): e
+            for e in ashton.get("supplementalEquivalents", [])
+            if e.get("doseMg") is not None
+        }
         rows = self.db.execute(
-            "SELECT s.canonical_name, d.dose_mg, d.equivalent_diazepam_mg, d.citation_id"
-            "  FROM diazepam_equivalents d JOIN substances s ON s.id = d.substance_id"
+            "SELECT s.canonical_name, d.dose_mg, d.equivalent_diazepam_mg, d.citation_id, c.url"
+            "  FROM diazepam_equivalents d"
+            "  JOIN substances s ON s.id = d.substance_id"
+            "  LEFT JOIN citations c ON c.id = d.citation_id"
             " WHERE d.dose_mg > 0"
         ).fetchall()
         self.assertTrue(rows, "diazepam_equivalents has no numeric rows")
         cited = 0
-        for name, dose, equivalent, citation in rows:
+        for name, dose, equivalent, citation, url in rows:
             with self.subTest(name):
-                if citation is None:
-                    self.assertNotIn(
-                        name.lower(), table, f"{name} is in Ashton Table 1 but shipped uncited"
-                    )
-                    continue
+                self.assertIsNotNone(citation, f"{name} shipped uncited")
                 cited += 1
                 self.assertAlmostEqual(equivalent, 10.0, msg=f"{name} is not stated against 10 mg")
-                bounds = table.get(name.lower())
-                self.assertIsNotNone(bounds, f"{name} cites Ashton but is not in Table 1")
-                low, high = bounds
-                self.assertGreaterEqual(
-                    dose, low - 1e-9, f"{name} {dose} below Ashton {low}-{high}"
-                )
-                self.assertLessEqual(dose, high + 1e-9, f"{name} {dose} above Ashton {low}-{high}")
+                if url == ashton["citation"]:
+                    bounds = table.get(name.lower())
+                    self.assertIsNotNone(bounds, f"{name} cites Ashton but is not in Table 1")
+                    low, high = bounds
+                    self.assertGreaterEqual(
+                        dose, low - 1e-9, f"{name} {dose} below Ashton {low}-{high}"
+                    )
+                    self.assertLessEqual(
+                        dose, high + 1e-9, f"{name} {dose} above Ashton {low}-{high}"
+                    )
+                else:
+                    self.assertIn(
+                        name.lower(),
+                        supplemental,
+                        f"{name} has non-Ashton citation outside supplementalEquivalents",
+                    )
         self.assertGreater(cited, 20, "the Ashton citations stopped attaching")
 
     def test_benzodiazepine_ladder_rungs_ascend(self):

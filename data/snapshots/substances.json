@@ -29432,6 +29432,7 @@
     "mechanism_summary": "GABA-A Positive Allosteric Modulator (Benzodiazepine)",
     "effects": [],
     "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11b72861-64c9-4cdc-9289-c7fa9ea23bf6",
       "Clinical Pharmacokinetics of Diazepam"
     ],
     "data_gaps": []
@@ -40456,7 +40457,8 @@
     "mechanism_summary": "GABA-A Positive Allosteric Modulator (Benzodiazepine)",
     "effects": [],
     "references": [
-      "FDA label for Estazolam (estazolam), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 10–24 h"
+      "FDA label for Estazolam (estazolam), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 10–24 h",
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f349a44-6d04-01d1-c8b7-12254aead77d"
     ],
     "data_gaps": []
   },
@@ -44596,6 +44598,7 @@
     "mechanism_summary": "GABA-A Positive Allosteric Modulator (Benzodiazepine)",
     "effects": [],
     "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8f476891-1346-4e8c-ac1b-f8cbdc64f5a1",
       "https://www.drugs.com/monograph/flurazepam.html"
     ],
     "data_gaps": []
@@ -48308,11 +48311,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Clinical pharmacokinetics of the newer benzodiazepines."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -53476,11 +53480,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Anxiolytic efficacy and safety of ketazolam compared with diazepam and placebo."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -56596,11 +56601,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Effect of after-dinner administration on the pharmacokinetics of oral flunitrazepam and loprazolam."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -59500,7 +59506,8 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "Pharmacokinetics and pharmacodynamics of oral diazepam: effect of dose, plasma concentration, and time"
+      "Pharmacokinetics and pharmacodynamics of oral diazepam: effect of dose, plasma concentration, and time",
+      "A comparative study of the clinical effects of oral flunitrazepam, medazepam, and placebo."
     ],
     "data_gaps": [
       "mechanism_of_action"
@@ -68912,6 +68919,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "Desmethyldiazepam Pharmacokinetics: Studies Following Intravenous and Oral Desmethyldiazepam, Oral Clorazepate, and Intravenous Diazepam",
       "Clinical Pharmacokinetics of Diazepam"
     ],
     "data_gaps": [
@@ -76216,7 +76224,8 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "[Pharmacokinetics of oral prazepam]."
+      "[Pharmacokinetics of oral prazepam].",
+      "Plasma concentrations and clinical effects after single oral doses of prazepam, clorazepate, and diazepam."
     ],
     "data_gaps": [
       "mechanism_of_action"
@@ -78764,14 +78773,13 @@
     "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
-    "half_life_minutes": null,
+    "half_life_minutes": 2340.0,
     "mechanism_summary": "GABA-A Positive Allosteric Modulator (Benzodiazepine)",
     "effects": [],
-    "references": [],
-    "data_gaps": [
-      "half_life_minutes",
-      "references"
-    ]
+    "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7d63f3f-5303-48ab-bce2-35fd62c45799"
+    ],
+    "data_gaps": []
   },
   {
     "name": "Quercetin",

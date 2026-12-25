@@ -193,108 +193,6 @@ def write_out(name, records, meta):
     print(f"  {name}: {len(records)} records  (dose={with_dose}, mech={with_mech})  -> {path}")
 
 
-# ---------------------------------------------------------------------------
-# benzos-cited.json  — TripSit-shaped, full dose + duration
-# ---------------------------------------------------------------------------
-
-
-def extract_benzos():
-    data = json.loads((DS / "benzos-cited.json").read_text())
-    out = []
-    for e in data:
-        name = e.get("pretty_name") or e.get("name")
-        if not name:
-            continue
-        props = e.get("properties") or {}
-        aliases = sorted(set((e.get("aliases") or []) + (props.get("aliases") or [])))
-        categories = e.get("categories") or props.get("categories") or []
-        category = piru_category(categories)
-        if category == "Other":
-            category = "Benzodiazepine"  # source is benzo-only
-
-        # duration profile (global to the substance in this source)
-        onset = dur_range(_fmt_dur(e.get("formatted_onset")))
-        total = dur_range(_fmt_dur(e.get("formatted_duration")))
-        afterglow = dur_range(_fmt_dur(e.get("formatted_aftereffects")))
-        duration = {}
-        if onset:
-            duration["onset"] = onset
-        if total:
-            duration["total"] = total
-        if afterglow:
-            duration["afterglow"] = afterglow
-        duration = duration or None
-
-        routes = []
-        fd = e.get("formatted_dose") or {}
-        route_unit = "mg"
-        for raw_route, cells in fd.items():
-            route = piru_route(raw_route) or "oral"
-            t_lo, _, t_u = parse_dose_cell(cells.get("Threshold"))
-            l_lo, l_hi, l_u = parse_dose_cell(cells.get("Light"))
-            c_lo, c_hi, c_u = parse_dose_cell(cells.get("Common"))
-            s_lo, s_hi, s_u = parse_dose_cell(cells.get("Strong"))
-            h_lo, _, h_u = parse_dose_cell(cells.get("Heavy"))
-            unit = c_u or l_u or s_u or h_u or t_u or "mg"
-            route_unit = unit
-            doses = dose_range(
-                threshold=t_lo,
-                light=cr(l_lo, l_hi),
-                common=cr(c_lo, c_hi),
-                strong=cr(s_lo, s_hi),
-                heavy=h_lo,
-            )
-            routes.append(
-                {
-                    "route": route,
-                    "unit": unit,
-                    "doses": doses,
-                    **({"duration": duration} if duration else {}),
-                }
-            )
-        if not routes:
-            routes = [
-                {
-                    "route": "oral",
-                    "unit": route_unit,
-                    "doses": {},
-                    **({"duration": duration} if duration else {}),
-                }
-            ]
-
-        effects = e.get("formatted_effects") or []
-        if not effects and props.get("effects"):
-            effects = [x.strip() for x in props["effects"].rstrip(".").split(",") if x.strip()]
-
-        sources = (e.get("sources") or {}).get("_general") or []
-        tags = sorted({c.lower() for c in categories})
-
-        out.append(
-            substance(
-                name,
-                aliases=aliases,
-                category=category,
-                default_route=routes[0]["route"],
-                routes=routes,
-                effects=effects,
-                sources=sources,
-                tags=tags,
-                source="benzos-cited",
-                source_id=str((e.get("_id") or {}).get("$oid", "")),
-                diazepam_equivalent_value=e.get("diazvalue"),
-                dose_to_diazepam=props.get("dose_to_diazepam"),
-                bioavailability=props.get("bioavailability"),
-                summary=(props.get("summary") or "").strip(),
-                avoid=(props.get("avoid") or "").strip(),
-                tolerance=props.get("tolerance"),
-                after_effects=props.get("after-effects"),
-                dose_note=(e.get("dose_note") or "").strip(),
-                pw_effect_links=e.get("pweffects") or None,
-            )
-        )
-    return out
-
-
 def _fmt_dur(d):
     if not isinstance(d, dict):
         return ""
@@ -781,7 +679,6 @@ def extract_nps():
 def main():
     meta = {}
     print("Extracting -> /tmp/piru-extract/")
-    write_out("benzos_cited", extract_benzos(), meta)
     write_out("pyrls", extract_pyrls(), meta)
     write_out("medtap", extract_medtap(), meta)
     write_out("nps_datahub", extract_nps(), meta)

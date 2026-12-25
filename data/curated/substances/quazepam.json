@@ -1,0 +1,11 @@
+{
+  "name": "Quazepam",
+  "category": "Benzodiazepine",
+  "description": "Quazepam is a long-acting trifluoroethyl 1,4-benzodiazepine-2-thione hypnotic indicated for short-term management of insomnia, including sleep initiation and sleep maintenance. Oral quazepam is rapidly absorbed (peak at about 2 hours), over 95% bound to plasma proteins, and extensively metabolized to two active species: 2-oxoquazepam and N-desalkyl-2-oxoquazepam. Parent quazepam and 2-oxoquazepam share a mean elimination half-life near 39 hours, while N-desalkyl-2-oxoquazepam clears with a mean half-life of 73 hours (approximately doubled in older adults), contributing to carryover sedation and reduced rebound insomnia.",
+  "descriptionReferences": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7d63f3f-5303-48ab-bce2-35fd62c45799"
+  ],
+  "halfLifeMinutes": 2340,
+  "halfLifeSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7d63f3f-5303-48ab-bce2-35fd62c45799",
+  "halfLifeNotes": "Mean elimination half-life of parent quazepam and 2-oxoquazepam is 39 h (N-desalkyl-2-oxoquazepam is 73 h) per FDA DailyMed SPL."
+}

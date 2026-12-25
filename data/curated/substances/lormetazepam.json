@@ -1,5 +1,9 @@
 {
   "name": "Lormetazepam",
+  "description": "Lormetazepam is a short-to-intermediate-acting 3-hydroxy benzodiazepine hypnotic prescribed primarily in Europe for short-term management of insomnia. Oral doses are completely absorbed with roughly 20% first-pass metabolism and peak plasma levels around 2 hours. Clearance proceeds almost entirely by direct glucuronidation to an inactive conjugate excreted renally, with less than 6% N-demethylated to lorazepam and a terminal half-life near 10 hours in healthy young adults, resulting in minimal multi-night accumulation.",
+  "descriptionReferences": [
+    "pmid:6108174"
+  ],
   "halfLifeMinutes": 600,
   "halfLifeSource": "pmid:6108174",
   "halfLifeNotes": "Terminal-phase half-life in healthy young subjects (Hümpel 1980, radioimmunoassay after IV and oral dosing); trend toward slower terminal disposition in the elderly; value from the abstract (full text unavailable — papers get could not extract text)."

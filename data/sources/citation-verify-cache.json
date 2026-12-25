@@ -2241,6 +2241,13 @@
   "title": "Argyreia nervosa (Burm. f.): receptor profiling of lysergic acid amide and other potential psychedelic LSD-like compounds by computational and binding assay approaches",
   "year": "2013"
  },
+ "doi:10.1016/j.jflm.2011.12.014": {
+  "authors": "Maskell PD, De Paoli G, Nitin Seetohul L, Pounder DJ.",
+  "journal": "Journal of forensic and legal medicine",
+  "subjects": [],
+  "title": "Phenazepam: the drug that came in from the cold",
+  "year": "2012"
+ },
  "doi:10.1016/j.jpain.2009.12.002": {
   "journal": "The Journal of Pain",
   "subjects": [],
@@ -5800,6 +5807,13 @@
   "title": "The clinical pharmacology and potential therapeutic applications of 5\u2010methoxy\u2010N,N\u2010dimethyltryptamine (5\u2010MeO\u2010DMT)",
   "year": 2022
  },
+ "doi:10.1111/pcn.12275": {
+  "authors": "Inada T, Inagaki A.",
+  "journal": "Psychiatry and clinical neurosciences",
+  "subjects": [],
+  "title": "Psychotropic dose equivalence in Japan",
+  "year": "2015"
+ },
  "doi:10.1111/pcn.13888": {
   "journal": "Psychiatry and clinical neurosciences",
   "subjects": [],
@@ -9084,6 +9098,19 @@
   "journal": "Journal of clinical pharmacy and therapeutics",
   "subjects": [],
   "title": "Passionflower in the treatment of generalized anxiety: a pilot double-blind randomized controlled trial with oxazepam.",
+  "year": "2001"
+ },
+ "pmid:11697755": {
+  "authors": [
+   "Wermeling",
+   "Miller",
+   "Archer",
+   "Manaligod",
+   "Rudy"
+  ],
+  "journal": "Journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Bioavailability and pharmacokinetics of lorazepam after intranasal, intravenous, and intramuscular administration.",
   "year": "2001"
  },
  "pmid:11717363": {
@@ -14567,6 +14594,18 @@
   "title": "Contribution of CYP2C19 and CYP3A4 to the formation of the active nortilidine from the prodrug tilidine.",
   "year": "2012"
  },
+ "pmid:22390996": {
+  "authors": [
+   "Maskell",
+   "De Paoli",
+   "Nitin Seetohul",
+   "Pounder"
+  ],
+  "journal": "Journal of forensic and legal medicine",
+  "subjects": [],
+  "title": "Phenazepam: the drug that came in from the cold.",
+  "year": "2012"
+ },
  "pmid:22483621": {
   "authors": [
    "Kiekebusch",
@@ -16493,6 +16532,16 @@
   "journal": "Ophthalmology",
   "subjects": [],
   "title": "Detection of Mycobacterium tuberculosis genome in vitreous fluid of eyes with multifocal serpiginoid choroiditis.",
+  "year": "2015"
+ },
+ "pmid:25601291": {
+  "authors": [
+   "Inada",
+   "Inagaki"
+  ],
+  "journal": "Psychiatry and clinical neurosciences",
+  "subjects": [],
+  "title": "Psychotropic dose equivalence in Japan.",
   "year": "2015"
  },
  "pmid:25624004": {
@@ -19021,6 +19070,17 @@
   "title": "Oral vitamin B(12) versus intramuscular vitamin B(12) for vitamin B(12) deficiency.",
   "year": "2018"
  },
+ "pmid:29582576": {
+  "authors": [
+   "Manchester",
+   "Maskell",
+   "Waters"
+  ],
+  "journal": "Drug testing and analysis",
+  "subjects": [],
+  "title": "Experimental versus theoretical log D(7.4) , pK(a) and plasma protein binding values for benzodiazepines appearing as new psychoactive substances.",
+  "year": "2018"
+ },
  "pmid:29593537": {
   "authors": [
    "Papaseit",
@@ -21113,6 +21173,19 @@
   "subjects": [],
   "title": "Effects of Hydroxylated Mephedrone Metabolites on Monoamine Transporter Activity in vitro.",
   "year": "2021"
+ },
+ "pmid:3392235": {
+  "authors": [
+   "Bareggi",
+   "Pirola",
+   "Truci",
+   "Leva",
+   "Smirne"
+  ],
+  "journal": "Journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Effect of after-dinner administration on the pharmacokinetics of oral flunitrazepam and loprazolam.",
+  "year": "1988"
  },
  "pmid:33991326": {
   "authors": [
@@ -24171,6 +24244,18 @@
   "title": "Synthesis and pharmacological activity of befuraline (N-benzo[b]furan-2-ylcarbonyl-N'-benzylpiperazine), a new antidepressant compound.",
   "year": "1979"
  },
+ "pmid:6105920": {
+  "authors": [
+   "Kim",
+   "Sirman",
+   "Trainor",
+   "Lee"
+  ],
+  "journal": "Clinical therapeutics",
+  "subjects": [],
+  "title": "Anxiolytic efficacy and safety of ketazolam compared with diazepam and placebo.",
+  "year": "1980"
+ },
  "pmid:6108174": {
   "authors": [
    "H\u00fcmpel",
@@ -24235,6 +24320,17 @@
   "title": "Quinazolines and 1,4-benzodiazepines. 90. Structure-activity relationship between substituted 2-amino-N-(2-benzoyl-4-chlorophenyl)acetamides and 1,4-benzodiazepinones.",
   "year": "1982"
  },
+ "pmid:6128313": {
+  "authors": [
+   "Kanto",
+   "Kangas",
+   "Lepp\u00e4nen"
+  ],
+  "journal": "International journal of clinical pharmacology, therapy, and toxicology",
+  "subjects": [],
+  "title": "A comparative study of the clinical effects of oral flunitrazepam, medazepam, and placebo.",
+  "year": "1982"
+ },
  "pmid:6128948": {
   "authors": [
    "Bovill",
@@ -24258,6 +24354,19 @@
   "journal": "Drug metabolism and disposition: the biological fate of chemicals",
   "subjects": [],
   "title": "Disposition and metabolism of (+)-5-methyl-10,11-dihydro-5H-dibenzo[a,d] cyclohepten-5,10-imine in rats, dogs, and monkeys.",
+  "year": "1983"
+ },
+ "pmid:6133664": {
+  "authors": [
+   "Greenblatt",
+   "Divoll",
+   "Abernethy",
+   "Ochs",
+   "Shader"
+  ],
+  "journal": "Clinical pharmacokinetics",
+  "subjects": [],
+  "title": "Clinical pharmacokinetics of the newer benzodiazepines.",
   "year": "1983"
  },
  "pmid:6135228": {
@@ -24323,6 +24432,20 @@
   "journal": "Archives internationales de pharmacodynamie et de therapie",
   "subjects": [],
   "title": "In vitro and ex vivo inhibition by flutoprazepam of [3H]flunitrazepam binding to mouse brain receptors.",
+  "year": "1984"
+ },
+ "pmid:6148339": {
+  "authors": [
+   "Shader",
+   "Pary",
+   "Harmatz",
+   "Allison",
+   "Locniskar",
+   "Greenblatt"
+  ],
+  "journal": "The Journal of clinical psychiatry",
+  "subjects": [],
+  "title": "Plasma concentrations and clinical effects after single oral doses of prazepam, clorazepate, and diazepam.",
   "year": "1984"
  },
  "pmid:6148400": {
@@ -24685,6 +24808,18 @@
   "journal": "Clinical pharmacology and therapeutics",
   "subjects": [],
   "title": "Intravenous fentanyl kinetics.",
+  "year": "1980"
+ },
+ "pmid:7457966": {
+  "authors": [
+   "Forster",
+   "Gardaz",
+   "Suter",
+   "Gemperle"
+  ],
+  "journal": "Anesthesiology",
+  "subjects": [],
+  "title": "Respiratory depression by midazolam and diazepam.",
   "year": "1980"
  },
  "pmid:7491269": {

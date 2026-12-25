@@ -1,0 +1,78 @@
+{
+  "_comment": "Primary-literature and FDA DailyMed SPL pharmacokinetic route rows ingested under peer-review-primary. Every numeric value is verified directly against its cited abstract or DailyMed SPL.",
+  "entries": [
+    {
+      "substance": "Brotizolam",
+      "route": "oral",
+      "bioavailability_pct": 70.0,
+      "half_life_min": 306.0,
+      "vd_l_per_kg": 0.66,
+      "species": "human",
+      "notes": "Mean oral bioavailability 70 ± 24% (range 47–117%) vs IV; oral elimination half-life 5.1 ± 1.2 h; volume of distribution 0.66 ± 0.19 L/kg.",
+      "reference": "pmid:6661374"
+    },
+    {
+      "substance": "Chlordiazepoxide",
+      "route": "intramuscular",
+      "species": "human",
+      "notes": "Intramuscular injection is painful and produces slow, erratic absorption compared with rapid, complete oral absorption.",
+      "reference": "pmid:359214"
+    },
+    {
+      "substance": "Clorazepate",
+      "route": "oral",
+      "bioavailability_pct": 100.0,
+      "species": "human",
+      "notes": "Rapidly decarboxylated in gastric acid to desmethyldiazepam (nordiazepam); systemic availability of desmethyldiazepam from oral clorazepate dipotassium capsules was not significantly different from 100%.",
+      "reference": "pmid:2906643"
+    },
+    {
+      "substance": "Estazolam",
+      "route": "oral",
+      "tmax_min": 120.0,
+      "protein_binding_pct": 93.0,
+      "species": "human",
+      "notes": "Tablets are equivalent in absorption to oral solution; peak plasma concentrations occur within 2 h (range 0.5–6.0 h) with dose-proportional exposure; 93% bound to plasma proteins.",
+      "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f349a44-6d04-01d1-c8b7-12254aead77d"
+    },
+    {
+      "substance": "Lorazepam",
+      "route": "insufflation",
+      "bioavailability_pct": 77.7,
+      "species": "human",
+      "notes": "Mean intranasal bioavailability 77.7% (CV 11.1%) after a 2 mg dose in healthy volunteers, with faster absorption than intramuscular administration.",
+      "reference": "pmid:11697755"
+    },
+    {
+      "substance": "Lormetazepam",
+      "route": "oral",
+      "tmax_min": 120.0,
+      "half_life_min": 600.0,
+      "species": "human",
+      "notes": "Completely absorbed orally with ~20% first-pass metabolism (~80% oral bioavailability; 52–84% absolute bioavailability in healthy volunteers, PMID 1974495); peak plasma concentrations at ~2 h; terminal t½ ~10 h in young adults.",
+      "reference": "pmid:6108174"
+    },
+    {
+      "substance": "Midazolam",
+      "route": "insufflation",
+      "bioavailability_pct": 44.0,
+      "tmax_min": 17.3,
+      "cmax_ng_per_ml": 54.7,
+      "protein_binding_pct": 97.0,
+      "species": "human",
+      "notes": "Nasal spray (5 mg): mean absolute bioavailability ~44%, median Tmax 17.3 min (range 7.8–28.2 min), mean Cmax 54.7 ng/mL, plasma protein binding ~97%.",
+      "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b29422e-54d5-4a49-8522-e9cf752368c3"
+    },
+    {
+      "substance": "Quazepam",
+      "route": "oral",
+      "tmax_min": 120.0,
+      "cmax_ng_per_ml": 20.0,
+      "half_life_min": 2340.0,
+      "protein_binding_pct": 95.0,
+      "species": "human",
+      "notes": "Rapidly absorbed (absorption t½ ~30 min); Cmax ~20 ng/mL at ~2 h after a 15 mg dose; mean t½ 39 h for quazepam and 2-oxoquazepam and 73 h for N-desalkyl-2-oxoquazepam; protein binding >95%.",
+      "reference": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7d63f3f-5303-48ab-bce2-35fd62c45799"
+    }
+  ]
+}
