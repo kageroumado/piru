@@ -212,10 +212,19 @@ final class SteadyStateInputs {
     /// Adopt a substance picked from search, along with the unit and route it is
     /// normally taken by.
     func select(_ substance: Substance) {
-        selectedSubstance = substance
-        substanceName = substance.name
-        doseUnit = substance.defaultUnit
-        selectedRoute = substance.defaultRoute
+        let resolved = SubstanceLibrary.resolveFull(substance.name) ?? substance
+        selectedSubstance = resolved
+        substanceName = resolved.name
+        doseUnit = resolved.defaultUnit
+        selectedRoute = resolved.defaultRoute
+        let defaultRouteInfo = resolved.routes.first { $0.route == resolved.defaultRoute }
+        if let protocolDosing = defaultRouteInfo?.protocolDosing,
+           protocolDosing.frequency.lowercased().contains("weekly") {
+            intervalHours = 168
+            if let low = protocolDosing.lowAmount, low > 0 {
+                doseAmount = low
+            }
+        }
     }
 
     func refresh() {
@@ -226,9 +235,11 @@ final class SteadyStateInputs {
             refusal = nil
             return
         }
+        let tmax = selectedSubstance.flatMap { SubstanceLibrary.pkRouteTmaxMinutes(for: $0.name, route: selectedRoute) }
         let params = PKResolver.rateConstants(
             halfLifeMinutes: halfLife,
             duration: selectedSubstance?.resolveDuration(for: selectedRoute),
+            tmaxMinutes: tmax,
         )
         result = SteadyStateModel.compute(
             dose: dose, halfLifeMinutes: halfLife, intervalMinutes: hours * 60,

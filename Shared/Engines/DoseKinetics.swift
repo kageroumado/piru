@@ -321,15 +321,17 @@ nonisolated struct DoseKinetics: Hashable, Sendable {
     }
 
     /// Minutes after the dose at which the central amount has fallen to `fraction` of
-    /// its peak for good, searched past the last rising input up to `maxMinutes`.
-    func minutesUntilConcentration(_ fraction: Double, maxMinutes: Double = 50_000) -> Double {
-        if let ka = immediateKa { return PKModel.timeToFraction(fraction, ke: ke, ka: ka, maxMinutes: maxMinutes) }
+    /// its peak for good, searched past the last rising input up to `maxMinutes`
+    /// (defaulting to at least 8 half-lives so weekly-dosed drugs are never clipped).
+    func minutesUntilConcentration(_ fraction: Double, maxMinutes: Double? = nil) -> Double {
+        let upper = maxMinutes ?? max(50_000, tailMinutes(halfLives: 8))
+        if let ka = immediateKa { return PKModel.timeToFraction(fraction, ke: ke, ka: ka, maxMinutes: upper) }
         let peakTime = peakMinutes
         let peak = concentration(at: peakTime)
         guard peak > 0 else { return 0 }
         let target = peak * fraction
         var lo = max(peakTime, releaseEndMinutes)
-        var hi = max(lo, maxMinutes)
+        var hi = max(lo, upper)
         guard concentration(at: lo) > target else { return lo }
         for _ in 0 ..< 100 where hi - lo >= 0.1 {
             let mid = (lo + hi) / 2

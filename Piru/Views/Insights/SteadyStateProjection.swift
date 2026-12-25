@@ -143,6 +143,7 @@ struct SteadyStateProjectionCard: View {
         let hours = projection.intervalHours
         if abs(hours - 24) < 3 { return String(localized: "about daily") }
         if hours >= 44, hours <= 52 { return String(localized: "about every 2 days") }
+        if hours >= 156, hours <= 180 { return String(localized: "about weekly") }
         if hours < 36 { return String(localized: "every ~\(Int(hours.rounded())) h") }
         return String(localized: "every ~\((hours / 24).formatted(.number.precision(.fractionLength(0 ... 1)))) days")
     }
@@ -229,7 +230,9 @@ enum SteadyStateProjectionBuilder {
     private static let minimumDoses = 5
     private static let maximumIntervalCV = 0.8
     /// A cadence outside human dosing rhythm (hours) is noise, not a schedule.
-    private static let intervalBounds = 3.0 ... 96.0
+    /// Runs up to 16 days (384 h) to cover weekly (168 h) and biweekly (336 h)
+    /// GLP-1 and depot regimens with realistic day-of-week jitter.
+    private static let intervalBounds = 3.0 ... 384.0
     /// A schedule whose last dose is older than this many median intervals has stopped.
     private static let ongoingIntervals = 2.0
 

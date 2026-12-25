@@ -48,7 +48,7 @@ struct InventoryItemEditView: View {
     @State private var sharedWith: Set<UUID>
     @State private var stepperColumn = StepperColumn()
 
-    private static let unitOptions = ["µg", "mg", "g", "mL", "IU", "caps", "tabs", "drops", "pumps"]
+    private static let unitOptions = ["µg", "mg", "g", "mL", "IU", "caps", "tabs", "drops", "pumps", "pens"]
 
     /// Always include the substance's custom unit aliases and the item's
     /// current unit so a custom or peptide/IU unit never renders a blank picker.

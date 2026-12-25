@@ -76,6 +76,7 @@ final class StagedDoseEditorModel {
         case .inhalation: ["puffs", "hits"]
         case .buccal: ["pouches"]
         case .oral, .sublingual: ["tabs", "caps", "drops"]
+        case .subcutaneous: ["pens", "clicks"]
         case .topical: ["pumps", "drops"]
         default: []
         }

@@ -30,6 +30,36 @@ extension SubstanceStore {
         productStrengthIndex[name.lowercased().trimmingCharacters(in: .whitespaces)]
     }
 
+    /// Cited route-specific time-to-peak (`pk_routes.tmax_min`) in minutes,
+    /// preferring human study rows. `nil` when no positive Tmax exists for
+    /// that substance and route.
+    func pkRouteTmaxMinutes(forSubstanceName name: String, route: RouteOfAdministration) -> Double? {
+        guard !route.isLocalOnly, let sid = substanceID(forNameOrAlias: name) else { return nil }
+        return pkRouteTmaxIndex[PKRouteKey(substanceID: sid, route: route)]
+    }
+
+    /// Cited route-specific `tmax_min` index (`pk_routes`), preferring human
+    /// study rows, behind ``SubstanceStore/pkRouteTmaxIndex``.
+    nonisolated static func loadPKRouteTmax(_ db: Database) throws -> [PKRouteKey: Double] {
+        let rows = try Row.fetchAll(db, sql: """
+        SELECT substance_id, route, tmax_min
+          FROM pk_routes
+         WHERE tmax_min IS NOT NULL AND tmax_min > 0
+         ORDER BY CASE WHEN species IS NULL OR lower(species) = 'human' THEN 0 ELSE 1 END, id ASC
+        """)
+        var index: [PKRouteKey: Double] = [:]
+        for row in rows {
+            let sid: Int64 = row["substance_id"]
+            let route = RouteOfAdministration.from(string: row["route"] as String)
+            guard !route.isLocalOnly else { continue }
+            let key = PKRouteKey(substanceID: sid, route: route)
+            if index[key] == nil, let tmax = row["tmax_min"] as Double?, tmax > 0 {
+                index[key] = tmax
+            }
+        }
+        return index
+    }
+
     /// The duration-of-effect envelope for a named product ("Concerta" → ~12 h),
     /// or `nil` when the product isn't an authored extended-release formulation.
     /// Keyed by the plain lowercased product name (Concerta ≠ Ritalin LA ≠ Adderall

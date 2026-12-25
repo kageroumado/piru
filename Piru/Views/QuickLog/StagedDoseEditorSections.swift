@@ -572,7 +572,7 @@ struct StagedDosePillCountRow: View {
                 StagedDoseStepButton(systemImage: "minus") {
                     model.setPillCount(model.pillCount - 1, item: &item)
                 }
-                .accessibilityLabel("Fewer pills")
+                .accessibilityLabel(product.form == "pen" ? "Fewer pens" : "Fewer pills")
                 Text(quantityLabel)
                     .screenTitle()
                     .frame(minHeight: 42)
@@ -583,7 +583,7 @@ struct StagedDosePillCountRow: View {
                 StagedDoseStepButton(systemImage: "plus") {
                     model.setPillCount(model.pillCount + 1, item: &item)
                 }
-                .accessibilityLabel("More pills")
+                .accessibilityLabel(product.form == "pen" ? "More pens" : "More pills")
             }
             .phaseAnimator(reduceMotion ? [1.0] : [1.0, 1.03], trigger: model.stepTick) { content, scale in
                 content.scaleEffect(scale)
@@ -597,13 +597,15 @@ struct StagedDosePillCountRow: View {
         }
     }
 
-    /// Localized count noun for a form — "1 tablet" / "2 capsules". Kept simple
-    /// (English adds a trailing "s"; zh has no plural); the count shows numerically.
+    /// Localized count noun for a form — "1 tablet" / "2 capsules" / "1 pen".
+    /// Kept simple (English adds a trailing "s"; zh has no plural); the count shows numerically.
     private var quantityLabel: String {
         let n = "\(model.pillCount)"
         switch product.form {
         case "capsule":
             return model.pillCount == 1 ? String(localized: "\(n) capsule") : String(localized: "\(n) capsules")
+        case "pen":
+            return model.pillCount == 1 ? String(localized: "\(n) pen") : String(localized: "\(n) pens")
         default:
             return model.pillCount == 1 ? String(localized: "\(n) tablet") : String(localized: "\(n) tablets")
         }

@@ -41,6 +41,12 @@
     { "parent": "Modafinil", "product": "Nuvigil", "form": "tablet", "strengths_mg": [50, 150, 200, 250] },
     { "parent": "Bupropion", "product": "Wellbutrin", "form": "tablet", "strengths_mg": [75, 100] },
     { "parent": "Bupropion", "product": "Wellbutrin SR", "form": "tablet", "strengths_mg": [100, 150, 200] },
-    { "parent": "Bupropion", "product": "Wellbutrin XL", "form": "tablet", "strengths_mg": [150, 300] }
+    { "parent": "Bupropion", "product": "Wellbutrin XL", "form": "tablet", "strengths_mg": [150, 300] },
+
+    { "parent": "Semaglutide", "product": "Ozempic", "form": "pen", "strengths_mg": [0.25, 0.5, 1, 2] },
+    { "parent": "Semaglutide", "product": "Wegovy", "form": "pen", "strengths_mg": [0.25, 0.5, 1, 1.7, 2.4] },
+    { "parent": "Semaglutide", "product": "Rybelsus", "form": "tablet", "strengths_mg": [3, 7, 14] },
+    { "parent": "Tirzepatide", "product": "Mounjaro", "form": "pen", "strengths_mg": [2.5, 5, 7.5, 10, 12.5, 15] },
+    { "parent": "Tirzepatide", "product": "Zepbound", "form": "pen", "strengths_mg": [2.5, 5, 7.5, 10, 12.5, 15] }
   ]
 }

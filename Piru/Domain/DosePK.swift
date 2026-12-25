@@ -23,14 +23,8 @@ enum DosePK {
         guard ke > 0 else { return nil }
 
         let duration = substance?.resolveDuration(for: route)
-
-        let ka: Double
-        if let duration {
-            let ttp = (duration.onset?.midpoint ?? 0) + (duration.comeup?.midpoint ?? 0)
-            ka = ttp > 0 ? PKModel.estimateKa(timeToPeak: ttp, ke: ke) : PKModel.defaultKa(ke: ke)
-        } else {
-            ka = PKModel.defaultKa(ke: ke)
-        }
+        let tmax = SubstanceLibrary.pkRouteTmaxMinutes(for: substance?.name ?? substanceName, route: route)
+        let (_, ka) = PKResolver.rateConstants(halfLifeMinutes: halfLife, duration: duration, tmaxMinutes: tmax)
 
         let elapsed = Date.now.timeIntervalSince(lastDoseTimestamp) / 60
         guard elapsed >= 0 else { return nil }

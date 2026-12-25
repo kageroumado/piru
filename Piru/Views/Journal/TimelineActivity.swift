@@ -131,7 +131,8 @@ enum TimelineActivity {
         let isDepot = PKResolver.isDepot(entry: entry)
         if !isDepot, !entry.hasModeledRelease { return nil }
         if entry.productRelease != nil || entry.meal != nil || isDepot
-            || entry.saltForm != nil || entry.isomer != nil || entry.productName != nil {
+            || entry.saltForm != nil || entry.isomer != nil || entry.productName != nil
+            || (substance != nil && entry.route != substance?.defaultRoute) {
             let halfLife = PKResolver.halfLifeMinutes(for: entry, substance: substance) ?? baseConstants.halfLife
             return PKResolver.kinetics(
                 for: entry.releaseFields,
@@ -234,16 +235,20 @@ enum TimelineActivity {
         return intervals
     }
 
-    /// PK mode: a substance's rate constants; `nil` for substances that draw
-    /// no body-load curve (no half-life, or not ``Substance/modelsBodyLoad``).
+    /// PK mode: a substance's rate constants on its default route (honoring
+    /// acute durations and cited `pk_routes.tmax_min`); `nil` for substances
+    /// that draw no body-load curve (no half-life, or not ``Substance/modelsBodyLoad``).
     static func resolvePKConstants(key: String, name _: String) -> PKConstants? {
         guard let substance = SubstanceLibrary.lookup(key),
               substance.modelsBodyLoad,
+              !substance.defaultRoute.isLocalOnly,
               let halfLife = PKResolver.halfLifeMinutes(substance: substance),
               halfLife > 0 else { return nil }
+        let route = substance.defaultRoute
         let (ke, ka) = PKResolver.rateConstants(
             halfLifeMinutes: halfLife,
-            duration: substance.resolveDuration(for: .oral),
+            duration: substance.resolveDuration(for: route),
+            tmaxMinutes: SubstanceLibrary.pkRouteTmaxMinutes(for: substance.name, route: route),
         )
         guard PKModel.cmax(ke: ke, ka: ka) > 0 else { return nil }
         return (halfLife, ke, ka)

@@ -208,6 +208,12 @@ enum SubstanceLibrary {
         SubstanceStore.shared.productStrengths(forProduct: name)
     }
 
+    /// Cited route-specific time-to-peak (`pk_routes.tmax_min`) in minutes,
+    /// or `nil` when `pk_routes` carries none for that substance and route.
+    static func pkRouteTmaxMinutes(for nameOrAlias: String, route: RouteOfAdministration) -> Double? {
+        SubstanceStore.shared.pkRouteTmaxMinutes(forSubstanceName: nameOrAlias, route: route)
+    }
+
     /// The duration-of-effect envelope for a logged product name ("Concerta" →
     /// ~12 h), or `nil` for a name that isn't an authored extended-release
     /// formulation. Lets the timeline draw an ER brand's own curve rather than the

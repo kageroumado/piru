@@ -30,8 +30,9 @@ struct SubstanceEliminationCurve: View {
     /// the half-life, the projection or the wall-clock minute change.
     private var curve: CurveData {
         let projected = showsProjection ? projection : nil
-        let key = CurveKey(active: active, projection: projected, now: .now)
-        return memo.data(for: key) { CurveData(active: active, projection: projected) }
+        let now = DebugClock.now
+        let key = CurveKey(active: active, projection: projected, now: now)
+        return memo.data(for: key) { CurveData(active: active, projection: projected, now: now) }
     }
 
     var body: some View {
@@ -151,7 +152,7 @@ struct SubstanceEliminationCurve: View {
 
             // Time labels
             let endMinutes = data.totalEndMinutes
-            let interval: Double = if endMinutes <= 60 { 15 } else if endMinutes <= 180 { 30 } else if endMinutes <= 360 { 60 } else if endMinutes <= 720 { 120 } else if endMinutes <= 1_440 { 240 } else if endMinutes <= 2_880 { 480 } else if endMinutes <= 5_760 { 1_440 } else if endMinutes <= 11_520 { 2_880 } else if endMinutes <= 40_320 { 5_760 } else { 10_080 }
+            let interval: Double = if endMinutes <= 60 { 15 } else if endMinutes <= 180 { 30 } else if endMinutes <= 360 { 60 } else if endMinutes <= 720 { 120 } else if endMinutes <= 1_440 { 240 } else if endMinutes <= 2_880 { 480 } else if endMinutes <= 5_760 { 1_440 } else if endMinutes <= 11_520 { 2_880 } else if endMinutes <= 40_320 { 5_760 } else if endMinutes <= 80_640 { 10_080 } else { 20_160 }
 
             let labelY = inset + graphHeight + labelAreaHeight / 2 + 1
             var t = 0.0
@@ -216,6 +217,7 @@ struct SubstanceEliminationCurve: View {
     static func cadenceText(_ intervalHours: Double) -> String {
         if abs(intervalHours - 24) < 3 { return String(localized: "about daily") }
         if intervalHours >= 44, intervalHours <= 52 { return String(localized: "about every 2 days") }
+        if intervalHours >= 156, intervalHours <= 180 { return String(localized: "about weekly") }
         if intervalHours < 36 { return String(localized: "every ~\(Int(intervalHours.rounded())) h") }
         return String(localized: "every ~\((intervalHours / 24).formatted(.number.precision(.fractionLength(0 ... 1)))) days")
     }
@@ -292,11 +294,11 @@ private struct CurveData {
     let nowStep: Int?
     let hasProjection: Bool
 
-    init(active: ActiveSubstance, projection: SteadyStateProjection?) {
+    init(active: ActiveSubstance, projection: SteadyStateProjection?, now: Date = DebugClock.now) {
         let halfLife = active.halfLifeMinutes
 
         let sortedDoses = active.doses.sorted { $0.timestamp < $1.timestamp }
-        let earliest = sortedDoses.first?.timestamp ?? .now
+        let earliest = sortedDoses.first?.timestamp ?? now
         let latestOffset = (sortedDoses.last?.timestamp.timeIntervalSince(earliest) ?? 0) / 60
         // Each dose follows its own release (a Concerta beside a Ritalin), so the
         // tail is the longest of theirs, and a projected dose repeats the latest one.
@@ -311,7 +313,7 @@ private struct CurveData {
             ($0.amount, $0.timestamp.timeIntervalSince(earliest) / 60, $0.kinetics)
         }
 
-        let currentOff = Date.now.timeIntervalSince(earliest) / 60
+        let currentOff = now.timeIntervalSince(earliest) / 60
         currentOffset = currentOff
 
         // Build dose offsets including projected future doses

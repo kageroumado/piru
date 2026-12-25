@@ -48,9 +48,11 @@ enum HalfLifeCalculation {
         route: RouteOfAdministration,
     ) -> PKRateConstants? {
         guard let halfLife = halfLifeMinutes, halfLife > 0 else { return nil }
+        let tmax = substance.flatMap { SubstanceLibrary.pkRouteTmaxMinutes(for: $0.name, route: route) }
         let params = PKResolver.rateConstants(
             halfLifeMinutes: halfLife,
             duration: substance?.resolveDuration(for: route),
+            tmaxMinutes: tmax,
         )
         return PKRateConstants(ke: params.ke, ka: params.ka)
     }

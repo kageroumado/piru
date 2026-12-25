@@ -351,8 +351,17 @@ struct SubstanceReadModel {
         if let curated, let route = routes.first(where: { $0.route.rawValue == curated })?.route {
             return route
         }
-        return routes.first?.route
-            ?? RouteOfAdministration.from(string: tags.contains("inhalation") ? "inhalation" : "oral")
+        if let first = routes.first?.route {
+            return first
+        }
+        if let curated {
+            let trimmed = curated.trimmingCharacters(in: .whitespaces).lowercased()
+            let parsed = RouteOfAdministration.from(string: trimmed)
+            if parsed != .other || trimmed == "other" {
+                return parsed
+            }
+        }
+        return RouteOfAdministration.from(string: tags.contains("inhalation") ? "inhalation" : "oral")
     }
 
     /// Canonical key for collapsing near-synonymous binding targets in the

@@ -105,15 +105,26 @@ enum PKResolver {
         return defaultDepotHalfLifeDays * 24 * 60
     }
 
-    /// Derive `(ke, ka)` from a half-life and an optional acute duration profile.
-    /// `ka` is fitted to the profile's time-to-peak (onset + come-up midpoints)
-    /// when that is positive, otherwise it falls back to ``PKModel/defaultKa(ke:)``.
-    static func rateConstants(halfLifeMinutes: Double, duration: DurationProfile?) -> (ke: Double, ka: Double) {
+    /// Derive `(ke, ka)` from a half-life, an optional acute duration profile,
+    /// and an optional cited route Tmax (`pk_routes.tmax_min`). `ka` is fitted
+    /// to the duration profile's onset + come-up midpoint when positive, else
+    /// to `tmaxMinutes` when positive, else ``PKModel/defaultKa(ke:)``.
+    static func rateConstants(
+        halfLifeMinutes: Double,
+        duration: DurationProfile?,
+        tmaxMinutes: Double? = nil,
+    ) -> (ke: Double, ka: Double) {
         let ke = PKModel.ke(fromHalfLifeMinutes: halfLifeMinutes)
-        guard let duration else { return (ke, PKModel.defaultKa(ke: ke)) }
-        let timeToPeak = (duration.onset?.midpoint ?? 0) + (duration.comeup?.midpoint ?? 0)
-        let ka = timeToPeak > 0 ? PKModel.estimateKa(timeToPeak: timeToPeak, ke: ke) : PKModel.defaultKa(ke: ke)
-        return (ke, ka)
+        if let duration {
+            let timeToPeak = (duration.onset?.midpoint ?? 0) + (duration.comeup?.midpoint ?? 0)
+            if timeToPeak > 0 {
+                return (ke, PKModel.estimateKa(timeToPeak: timeToPeak, ke: ke))
+            }
+        }
+        if let tmaxMinutes, tmaxMinutes > 0 {
+            return (ke, PKModel.estimateKa(timeToPeak: tmaxMinutes, ke: ke))
+        }
+        return (ke, PKModel.defaultKa(ke: ke))
     }
 
     // MARK: - A logged dose's kinetics
@@ -139,6 +150,7 @@ enum PKResolver {
         release: ProductRelease?,
         baseDuration: DurationProfile?,
         duration: DurationProfile?,
+        tmaxMinutes: Double? = nil,
         mealDelayMinutes: Double = 0,
         consumptionDurationMinutes: Double = 0,
     ) -> DoseKinetics {
@@ -147,10 +159,10 @@ enum PKResolver {
             return .immediate(ke: ke, ka: ka, consumptionDurationMinutes: consumptionDurationMinutes)
         }
         guard let release, !release.inputs.isEmpty else {
-            let (ke, ka) = rateConstants(halfLifeMinutes: halfLifeMinutes, duration: duration)
+            let (ke, ka) = rateConstants(halfLifeMinutes: halfLifeMinutes, duration: duration, tmaxMinutes: tmaxMinutes)
             return .immediate(ke: ke, ka: ka, consumptionDurationMinutes: consumptionDurationMinutes)
         }
-        let (ke, immediateKa) = rateConstants(halfLifeMinutes: halfLifeMinutes, duration: baseDuration)
+        let (ke, immediateKa) = rateConstants(halfLifeMinutes: halfLifeMinutes, duration: baseDuration, tmaxMinutes: tmaxMinutes)
         let inputs = release.inputs.map { input -> DoseKinetics.Input in
             let kind: DoseKinetics.Input.Release = switch input.kind {
             case let .firstOrder(timeToPeak?) where timeToPeak > 0:
@@ -197,12 +209,14 @@ enum PKResolver {
         )
         let mealDelay = release == nil ? 0
             : form.meal?.onsetDelay(forSubstance: form.substance, product: form.productName, route: form.route)?.minutes ?? 0
+        let tmaxMinutes = SubstanceLibrary.pkRouteTmaxMinutes(for: substance?.name ?? form.substance, route: form.route)
         return kinetics(
             halfLifeMinutes: halfLifeMinutes,
             isDepot: isDepot,
             release: release,
             baseDuration: base,
             duration: shifted,
+            tmaxMinutes: tmaxMinutes,
             mealDelayMinutes: mealDelay,
             consumptionDurationMinutes: form.consumptionDurationMinutes,
         )
@@ -212,17 +226,18 @@ enum PKResolver {
     /// acute profile the caller already picks — a per-product envelope, a
     /// route/salt/isomer-specific profile, or `nil`. `nil` result when no
     /// half-life can be resolved.
-    static func params(substance: Substance?, duration: DurationProfile?) -> Params? {
+    static func params(substance: Substance?, duration: DurationProfile?, tmaxMinutes: Double? = nil) -> Params? {
         guard let halfLife = halfLifeMinutes(substance: substance) else { return nil }
-        let (ke, ka) = rateConstants(halfLifeMinutes: halfLife, duration: duration)
+        let (ke, ka) = rateConstants(halfLifeMinutes: halfLife, duration: duration, tmaxMinutes: tmaxMinutes)
         return Params(halfLifeMinutes: halfLife, ke: ke, ka: ka)
     }
 
-    /// Full resolution that also resolves the route's acute profile off the
-    /// substance model (no product envelope) — the convenience the single-dose
-    /// PK tools use.
+    /// Full resolution that also resolves the route's acute profile (or cited
+    /// `pk_routes.tmax_min` when no acute profile exists) off the substance
+    /// model — the convenience the single-dose and steady-state PK tools use.
     static func params(substance: Substance?, route: RouteOfAdministration) -> Params? {
         guard !route.isLocalOnly else { return nil }
-        return params(substance: substance, duration: substance?.resolveDuration(for: route))
+        let tmax = substance.flatMap { SubstanceLibrary.pkRouteTmaxMinutes(for: $0.name, route: route) }
+        return params(substance: substance, duration: substance?.resolveDuration(for: route), tmaxMinutes: tmax)
     }
 }

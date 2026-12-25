@@ -178,6 +178,8 @@ nonisolated enum DoseQuantity: Hashable, Sendable {
         "cap": "caps", "caps": "caps", "capsule": "caps", "capsules": "caps",
         "drop": "drops", "drops": "drops",
         "pump": "pumps", "pumps": "pumps",
+        "pen": "pens", "pens": "pens",
+        "click": "clicks", "clicks": "clicks",
         "puff": "puffs", "puffs": "puffs",
         "scoop": "scoops", "scoops": "scoops",
         "hit": "hits", "hits": "hits",

@@ -203,16 +203,24 @@ enum PKModel {
     }
 
     /// Time (in minutes) at which concentration drops to `fraction` of Cmax (on the descending side).
-    /// Useful for determining chart x-axis range.
-    nonisolated static func timeToFraction(_ fraction: Double, ke: Double, ka: Double, maxMinutes: Double = 50_000) -> Double {
+    /// Useful for determining chart x-axis range. When `maxMinutes` is `nil`, scales
+    /// with the elimination half-life (`max(50_000, peakTime + 8 * t½)`) so multi-day
+    /// half-life drugs (weekly GLP-1s, depot esters) are never clipped at 34.7 days.
+    nonisolated static func timeToFraction(
+        _ fraction: Double,
+        ke: Double,
+        ka: Double,
+        maxMinutes: Double? = nil,
+    ) -> Double {
         let peak = cmax(ke: ke, ka: ka)
         guard peak > 0 else { return 0 }
         let target = peak * fraction
         let peakTime = tmax(ke: ke, ka: ka)
+        let upper = maxMinutes ?? max(50_000, peakTime + (log(2) / ke) * 8)
 
         // Binary search on the descending portion
         var lo = peakTime
-        var hi = maxMinutes
+        var hi = max(lo, upper)
         for _ in 0 ..< 100 {
             let mid = (lo + hi) / 2
             if concentration(at: mid, ke: ke, ka: ka) > target {

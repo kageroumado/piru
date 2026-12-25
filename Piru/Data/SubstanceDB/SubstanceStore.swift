@@ -293,6 +293,16 @@ final class SubstanceStore {
     /// dose logged under the product. Built at load by a small separate read so its
     /// absence in an older bundled DB leaves every product on its duration envelope.
     private(set) var productEffectCourseIndex: [String: [EffectCourse.Point]] = [:]
+    /// Composite lookup key for per-route cited pharmacokinetic Tmax values (`pk_routes`).
+    nonisolated struct PKRouteKey: Hashable, Sendable {
+        let substanceID: Int64
+        let route: RouteOfAdministration
+    }
+
+    /// `(substance_id, route)` → cited time-to-peak in minutes from `pk_routes.tmax_min`,
+    /// preferring human study rows. Used by `PKResolver` when a substance has no acute
+    /// `DurationProfile` (weekly GLP-1 peptides, chronic medications).
+    private(set) var pkRouteTmaxIndex: [PKRouteKey: Double] = [:]
     /// `ester_id` → depot PK parameters for an injectable hormone ester
     /// (`ester_pk`). Feeds the Injection Levels tool's three-compartment serum-level
     /// curve. Built at load by a small separate read so its absence in an older
@@ -1134,6 +1144,14 @@ final class SubstanceStore {
             self.esterPKIndex = index
         } catch {
             Logger.substanceStore.warning("buildIndexes: ester_pk unavailable (\(error.localizedDescription, privacy: .public)) — Injection Levels tool has no ester data")
+        }
+
+        // Per-route cited Tmax values (`pk_routes.tmax_min`), read separately so an
+        // older bundled DB degrades to `PKModel.defaultKa` without failing load.
+        do {
+            self.pkRouteTmaxIndex = try substancesDB.read { db in try SubstanceStore.loadPKRouteTmax(db) }
+        } catch {
+            Logger.substanceStore.warning("buildIndexes: pk_routes tmax unavailable (\(error.localizedDescription, privacy: .public))")
         }
 
         // Branded products (`aliases` kind='brand', plus marketed enantiomer brands
