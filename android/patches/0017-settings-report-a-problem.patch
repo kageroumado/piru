@@ -4,13 +4,13 @@ diff --git a/Piru/Views/Settings/SettingsView.swift b/Piru/Views/Settings/Settin
 index 1dbd441b..fa0230c0 100644
 --- a/Piru/Views/Settings/SettingsView.swift
 +++ b/Piru/Views/Settings/SettingsView.swift
-@@ -12,6 +12,9 @@ struct SettingsView: View {
+@@ -21,6 +21,9 @@ struct SettingsView: View {
+                     }
+                     ScreensSection()
+                     CommunitySection()
++                    #if os(Android)
++                        ReportProblemSection()
++                    #endif
+                     AboutSection()
+                     AppVersionFooter()
                  }
-                 ScreensSection()
-                 CommunitySection()
-+                #if os(Android)
-+                    ReportProblemSection()
-+                #endif
-                 AboutSection()
-                 AppVersionFooter()
-             }

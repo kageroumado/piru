@@ -63,21 +63,20 @@ diff --git a/Piru/Views/Settings/SettingsView.swift b/Piru/Views/Settings/Settin
 index f2633214..7ecbb007 100644
 --- a/Piru/Views/Settings/SettingsView.swift
 +++ b/Piru/Views/Settings/SettingsView.swift
-@@ -6,6 +6,9 @@ struct SettingsView: View {
-     var body: some View {
-         List {
-             Group {
-+                #if os(Android)
-+                    AppUpdateSection()
-+                #endif
-                 LanguageSection()
-                 DetailLevelSection()
-                 if LocalizedSubstanceName.isAvailable {
-@@ -15,6 +18,7 @@ struct SettingsView: View {
-                 CommunitySection()
-                 #if os(Android)
-                     ReportProblemSection()
-+                    UpdateCheckSection()
-                 #endif
-                 AboutSection()
-                 AppVersionFooter()
+@@ -16,5 +16,8 @@ struct SettingsView: View {
+             } else {
+                 Group {
++                    #if os(Android)
++                        AppUpdateSection()
++                    #endif
+                     LanguageSection()
+                     DetailLevelSection()
+                     if LocalizedSubstanceName.isAvailable {
+@@ -24,6 +27,7 @@ struct SettingsView: View {
+                     CommunitySection()
+                     #if os(Android)
+                         ReportProblemSection()
++                        UpdateCheckSection()
+                     #endif
+                     AboutSection()
+                     AppVersionFooter()

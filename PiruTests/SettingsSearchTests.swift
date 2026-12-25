@@ -1,0 +1,72 @@
+import Foundation
+import Testing
+@testable import Piru
+
+@Suite("Settings search index")
+@MainActor
+struct SettingsSearchTests {
+    private let defaultEntries = SettingsSearchIndex.entries()
+
+    @Test
+    func `empty or whitespace query returns no matches`() {
+        #expect(SettingsSearchIndex.matches(query: "", in: defaultEntries).isEmpty)
+        #expect(SettingsSearchIndex.matches(query: "   \n ", in: defaultEntries).isEmpty)
+    }
+
+    @Test
+    func `common setting keywords resolve to the right destinations`() {
+        let expectations: [(query: String, target: SettingsSearchTarget)] = [
+            ("backup", .screen(.devicesBackup)),
+            ("sync", .screen(.devicesBackup)),
+            ("export", .screen(.devicesBackup)),
+            ("import", .screen(.devicesBackup)),
+            ("health", .screen(.yourBody)),
+            ("language", .language),
+            ("theme", .skins),
+            ("skin", .skins),
+            ("lock", .screen(.privacy)),
+            ("notifications", .screen(.notifications)),
+            ("muted", .screen(.mutedInteractions)),
+            ("units", .screen(.journal)),
+        ]
+
+        for (query, expected) in expectations {
+            let results = SettingsSearchIndex.matches(query: query, in: defaultEntries)
+            #expect(
+                results.contains { $0.target == expected },
+                "Query \"\(query)\" did not match expected target \(expected)",
+            )
+        }
+    }
+
+    @Test
+    func `multi-token and case-insensitive queries match across title and keywords`() {
+        let backup = SettingsSearchIndex.matches(query: "ICLOUD backup", in: defaultEntries)
+        #expect(backup.first?.target == .screen(.devicesBackup))
+
+        let quiet = SettingsSearchIndex.matches(query: "quiet hours", in: defaultEntries)
+        #expect(quiet.first?.target == .screen(.notifications))
+
+        let health = SettingsSearchIndex.matches(query: "apple health", in: defaultEntries)
+        #expect(health.first?.target == .screen(.yourBody))
+    }
+
+    @Test
+    func `visibility flags exclude unavailable settings`() {
+        let androidEntries = SettingsSearchIndex.entries(
+            showsLanguage: false,
+            showsEnglishSubstanceNames: false,
+            showsSkins: false,
+            usesSharingInsteadOfProfiles: true,
+            showsOwnRecords: false,
+        )
+
+        #expect(SettingsSearchIndex.matches(query: "language", in: androidEntries).isEmpty)
+        #expect(SettingsSearchIndex.matches(query: "skin", in: androidEntries).isEmpty)
+        #expect(SettingsSearchIndex.matches(query: "backup", in: androidEntries).isEmpty)
+        #expect(SettingsSearchIndex.matches(query: "muted", in: androidEntries).isEmpty)
+
+        let sharing = SettingsSearchIndex.matches(query: "sharing", in: androidEntries)
+        #expect(sharing.first?.target == .screen(.sharing))
+    }
+}

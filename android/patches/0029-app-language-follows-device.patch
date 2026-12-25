@@ -129,15 +129,15 @@ diff --git a/Piru/Views/Settings/SettingsView.swift b/Piru/Views/Settings/Settin
 index 7ecbb007..b59da3fa 100644
 --- a/Piru/Views/Settings/SettingsView.swift
 +++ b/Piru/Views/Settings/SettingsView.swift
-@@ -9,7 +9,11 @@ struct SettingsView: View {
-                 #if os(Android)
-                     AppUpdateSection()
-                 #endif
-+                #if os(Android)
-+                    // The app follows the device's languages; AppLanguageRuntime has no in-app switch there.
-+                #else
-                 LanguageSection()
-+                #endif
-                 DetailLevelSection()
-                 if LocalizedSubstanceName.isAvailable {
-                     SubstanceNamesSection()
+@@ -18,7 +18,11 @@ struct SettingsView: View {
+                     #if os(Android)
+                         AppUpdateSection()
+                     #endif
++                    #if os(Android)
++                        // The app follows the device's languages; AppLanguageRuntime has no in-app switch there.
++                    #else
+                     LanguageSection()
++                    #endif
+                     DetailLevelSection()
+                     if LocalizedSubstanceName.isAvailable {
+                         SubstanceNamesSection()

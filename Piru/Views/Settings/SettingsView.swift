@@ -2,23 +2,34 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.appNavigator) private var navigator
+    @State private var searchQuery = ""
+
+    private var trimmedSearchQuery: String {
+        searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     var body: some View {
         List {
-            Group {
-                LanguageSection()
-                DetailLevelSection()
-                if LocalizedSubstanceName.isAvailable {
-                    SubstanceNamesSection()
+            if !trimmedSearchQuery.isEmpty {
+                SettingsSearchResultsSection(query: trimmedSearchQuery)
+                    .listRowBackground(CardBackground())
+            } else {
+                Group {
+                    LanguageSection()
+                    DetailLevelSection()
+                    if LocalizedSubstanceName.isAvailable {
+                        SubstanceNamesSection()
+                    }
+                    ScreensSection()
+                    CommunitySection()
+                    AboutSection()
+                    AppVersionFooter()
                 }
-                ScreensSection()
-                CommunitySection()
-                AboutSection()
-                AppVersionFooter()
+                .listRowBackground(CardBackground())
             }
-            .listRowBackground(CardBackground())
         }
         .themedPage()
+        .searchable(text: $searchQuery, placement: .automatic, prompt: Text("Search Settings"))
         .navigationTitle("Settings")
         .navigationDestination(for: SettingsScreen.self) { screen in
             SettingsScreenView(screen: screen)
@@ -74,6 +85,13 @@ private struct LanguageSection: View {
 
 /// A title and a picker, with what it governs in the footer.
 private struct DetailLevelSection: View {
+    var body: some View {
+        DetailLevelPickerSection()
+        LibraryModePickerSection()
+    }
+}
+
+private struct DetailLevelPickerSection: View {
     @State private var profileStore = UserProfileStore.shared
 
     var body: some View {
@@ -88,7 +106,20 @@ private struct DetailLevelSection: View {
         } footer: {
             Text("How much pharmacology is shown by default on substance pages and in the Tolerance tool.")
         }
+    }
 
+    private var profileBinding: Binding<UserProfile> {
+        Binding(
+            get: { profileStore.disclosureTier },
+            set: { profileStore.setDisclosureTier($0) },
+        )
+    }
+}
+
+private struct LibraryModePickerSection: View {
+    @State private var profileStore = UserProfileStore.shared
+
+    var body: some View {
         Section {
             Picker(selection: libraryModeBinding) {
                 ForEach(LibraryMode.allCases) { mode in
@@ -100,13 +131,6 @@ private struct DetailLevelSection: View {
         } footer: {
             Text("Medical shows approved medicines and supplements with local brand names first, and hides recreational and research compounds from browsing and search.")
         }
-    }
-
-    private var profileBinding: Binding<UserProfile> {
-        Binding(
-            get: { profileStore.disclosureTier },
-            set: { profileStore.setDisclosureTier($0) },
-        )
     }
 
     private var libraryModeBinding: Binding<LibraryMode> {
@@ -179,7 +203,7 @@ private struct ScreensSection: View {
 
 /// A screen Settings pushes. A row carries the value alone, so the screen and the models it
 /// owns are made when it is pushed, and every row is one view type.
-private enum SettingsScreen: Hashable {
+nonisolated enum SettingsScreen: Hashable, Sendable {
     case sharing
     case profiles
     case notifications
@@ -288,5 +312,120 @@ private struct AppVersionFooter: View {
         let version = info?["CFBundleShortVersionString"] as? String ?? "—"
         let build = info?["CFBundleVersion"] as? String ?? "—"
         return "Piru \(version) (\(build))"
+    }
+}
+
+// MARK: - Search Results
+
+private struct SettingsSearchResultsSection: View {
+    let query: String
+
+    @Environment(\.profileDirectory) private var directory
+    @Environment(\.appNavigator) private var navigator
+
+    private var entries: [SettingsSearchEntry] {
+        #if os(Android)
+            let showsLanguage = false
+            let showsSkins = false
+            let usesSharing = true
+        #else
+            let showsLanguage = true
+            let showsSkins = true
+            let usesSharing = false
+        #endif
+        return SettingsSearchIndex.entries(
+            showsLanguage: showsLanguage,
+            showsEnglishSubstanceNames: LocalizedSubstanceName.isAvailable,
+            showsSkins: showsSkins,
+            usesSharingInsteadOfProfiles: usesSharing,
+            showsOwnRecords: !directory.showsLinkedProfile,
+        )
+    }
+
+    var body: some View {
+        let matches = SettingsSearchIndex.matches(query: query, in: entries)
+        if matches.isEmpty {
+            Section {
+                ContentUnavailableView.search(text: query)
+            }
+        } else {
+            let inlineTargets = matches.filter {
+                switch $0.target {
+                case .language, .detailLevel, .libraryMode, .englishSubstanceNames: true
+                default: false
+                }
+            }
+            let navigationTargets = matches.filter {
+                switch $0.target {
+                case .screen, .skins: true
+                default: false
+                }
+            }
+            let showsCommunity = matches.contains { $0.target == .community }
+
+            ForEach(inlineTargets) { entry in
+                switch entry.target {
+                case .language:
+                    #if !os(Android)
+                        LanguageSection()
+                    #endif
+                case .detailLevel:
+                    DetailLevelPickerSection()
+                case .libraryMode:
+                    LibraryModePickerSection()
+                case .englishSubstanceNames:
+                    SubstanceNamesSection()
+                default:
+                    EmptyView()
+                }
+            }
+
+            if !navigationTargets.isEmpty {
+                Section {
+                    ForEach(navigationTargets) { entry in
+                        switch entry.target {
+                        case let .screen(screen):
+                            NavigationLink(value: screen) {
+                                SettingsSearchResultLabel(entry: entry)
+                            }
+                        case .skins:
+                            #if !os(Android)
+                                Button {
+                                    navigator.present(.skins)
+                                } label: {
+                                    SettingsSearchResultLabel(entry: entry)
+                                }
+                                .buttonStyle(.plain)
+                            #endif
+                        default:
+                            EmptyView()
+                        }
+                    }
+                }
+            }
+
+            if showsCommunity {
+                CommunitySection()
+            }
+        }
+    }
+}
+
+private struct SettingsSearchResultLabel: View {
+    let entry: SettingsSearchEntry
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(entry.title)
+                    .foregroundStyle(Color.primary)
+                Text(entry.subtitle)
+                    .captionSecondary()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } icon: {
+            Image(systemName: entry.systemImage)
+        }
+        .padding(.vertical, Spacing.xxs)
     }
 }
