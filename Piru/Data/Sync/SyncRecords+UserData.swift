@@ -378,6 +378,7 @@ extension UserProfileRecord: SyncGenerational {
         .string("cyp2d6StatusRaw", \.cyp2d6StatusRaw),
         .string("cyp2c19StatusRaw", \.cyp2c19StatusRaw),
         .string("cyp2c9StatusRaw", \.cyp2c9StatusRaw),
+        .int("bedtimeMinutes", \.bedtimeMinutes, range: 0 ... 1439),
     ]
 
     nonisolated static let syncReferences: [SyncReference<UserProfileRecord>] = []

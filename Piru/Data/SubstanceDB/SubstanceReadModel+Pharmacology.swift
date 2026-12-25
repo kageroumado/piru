@@ -1163,12 +1163,19 @@ extension SubstanceReadModel {
             default:
                 continue
             }
+            var substancePresets = presets[sid] ?? []
+            if name.caseInsensitiveCompare("Caffeine") == .orderedSame {
+                let existingKinds = Set(substancePresets.map(\.kind))
+                for extra in DrinkPreset.supplementalCaffeinePresets where !existingKinds.contains(extra.kind) {
+                    substancePresets.append(extra)
+                }
+            }
             let capability = ByVolumeDosing(
                 concentration: concentration,
                 canonicalUnit: unit,
                 standardUnitMass: row["standard_unit_mass"] ?? 0,
                 standardUnitLabel: row["standard_unit_label"] ?? "",
-                drinkPresets: presets[sid] ?? [],
+                drinkPresets: substancePresets,
             )
             byID[sid] = capability
             out[name.lowercased()] = capability

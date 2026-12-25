@@ -221,6 +221,32 @@ struct UserProfileStoreTests {
         store.setALDH2Deficient(false)
         #expect(!store.aldh2Deficient)
     }
+
+    // MARK: - Bedtime
+
+    @Test
+    func `Bedtime defaults to 23:00, validates 0...1439 range, and persists across stores`() throws {
+        let container = try makeContainer()
+        let first = UserProfileStore()
+        first.configure(container: container, legacyPrefsDBURL: nil)
+        #expect(first.bedtimeMinutes == nil)
+        #expect(first.effectiveBedtimeMinutes == 23 * 60)
+
+        first.setBedtimeMinutes(-1)
+        first.setBedtimeMinutes(1_440)
+        #expect(first.bedtimeMinutes == nil)
+
+        first.setBedtimeMinutes(22 * 60 + 15)
+        #expect(first.effectiveBedtimeMinutes == 22 * 60 + 15)
+
+        let second = UserProfileStore()
+        second.configure(container: container, legacyPrefsDBURL: nil)
+        #expect(second.bedtimeMinutes == 22 * 60 + 15)
+
+        second.setBedtimeMinutes(nil)
+        #expect(second.bedtimeMinutes == nil)
+        #expect(second.effectiveBedtimeMinutes == 23 * 60)
+    }
 }
 
 @Suite("AcetaldehydeCard load")

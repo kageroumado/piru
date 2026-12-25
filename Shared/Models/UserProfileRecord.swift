@@ -47,6 +47,10 @@ final class UserProfileRecord {
     var cyp2c19StatusRaw: String? = nil
     var cyp2c9StatusRaw: String? = nil
 
+    /// Usual bedtime as minutes from midnight (`0...1439`), or `nil` for the
+    /// default (23:00 / 1380 min). Defaulted to `nil` for lightweight migration.
+    var bedtimeMinutes: Int? = nil
+
     /// Which life of this record's key it is, counted by sync: it rises when the record is made again
     /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).
     var syncGeneration: Int = 0
@@ -61,6 +65,7 @@ final class UserProfileRecord {
         cyp2d6StatusRaw: String? = nil,
         cyp2c19StatusRaw: String? = nil,
         cyp2c9StatusRaw: String? = nil,
+        bedtimeMinutes: Int? = nil,
     ) {
         self.disclosureTierRaw = disclosureTierRaw
         self.bodyWeightKg = bodyWeightKg
@@ -71,5 +76,6 @@ final class UserProfileRecord {
         self.cyp2d6StatusRaw = cyp2d6StatusRaw
         self.cyp2c19StatusRaw = cyp2c19StatusRaw
         self.cyp2c9StatusRaw = cyp2c9StatusRaw
+        self.bedtimeMinutes = bedtimeMinutes
     }
 }

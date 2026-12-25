@@ -26,6 +26,7 @@ struct YourBodyView: View {
     var body: some View {
         Form {
             weightSection
+            sleepSection
             metabolismSection
             if vitals.isAvailable {
                 if connectWouldPrompt == true { connectSection }
@@ -38,6 +39,52 @@ struct YourBodyView: View {
         .navigationTitle("Your Body")
         .inlineNavigationTitle()
         .task { connectWouldPrompt = await vitals.connectWouldPrompt() }
+    }
+
+    // MARK: - Sleep (usual bedtime)
+
+    private var bedtimeDateBinding: Binding<Date> {
+        Binding(
+            get: {
+                let calendar = Calendar.current
+                let start = calendar.startOfDay(for: Date.now)
+                let minutes = profile.effectiveBedtimeMinutes
+                return calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: start)
+                    ?? start.addingTimeInterval(Double(minutes) * 60)
+            },
+            set: { newDate in
+                let comps = Calendar.current.dateComponents([.hour, .minute], from: newDate)
+                let total = (comps.hour ?? 23) * 60 + (comps.minute ?? 0)
+                profile.setBedtimeMinutes(min(max(total, 0), 1_439))
+            },
+        )
+    }
+
+    private var sleepSection: some View {
+        Section {
+            DatePicker(
+                selection: bedtimeDateBinding,
+                displayedComponents: .hourAndMinute,
+            ) {
+                Label("Usual bedtime", systemImage: "moon.stars")
+            }
+            .tint(Theme.accent)
+
+            if profile.bedtimeMinutes != nil {
+                Button {
+                    profile.setBedtimeMinutes(nil)
+                } label: {
+                    let defaultTime = CaffeineBedtimeEstimate.formatClockMinutes(UserProfileStore.defaultBedtimeMinutes)
+                    Text("Use default (\(defaultTime))")
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
+            }
+        } header: {
+            Text("Sleep")
+        } footer: {
+            Text("Used to estimate caffeine remaining at bedtime.")
+        }
+        .listRowBackground(CardBackground())
     }
 
     // MARK: - Weight (one row: shows the value, edits it, no separate status/manual sections)

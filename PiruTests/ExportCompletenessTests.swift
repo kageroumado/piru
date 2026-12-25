@@ -113,7 +113,7 @@ private enum Fields {
         field("weightSourceRaw", \.weightSourceRaw), field("grapefruitLoggingEnabled", \.grapefruitLoggingEnabled),
         field("aldh2Deficient", \.aldh2Deficient), field("libraryModeRaw", \.libraryModeRaw),
         field("cyp2d6StatusRaw", \.cyp2d6StatusRaw), field("cyp2c19StatusRaw", \.cyp2c19StatusRaw),
-        field("cyp2c9StatusRaw", \.cyp2c9StatusRaw),
+        field("cyp2c9StatusRaw", \.cyp2c9StatusRaw), field("bedtimeMinutes", \.bedtimeMinutes),
         field("syncGeneration", \.syncGeneration),
     ]
 
@@ -615,6 +615,7 @@ struct ExportRoundTripTests {
             cyp2d6StatusRaw: MetabolizerStatus.poor.rawValue,
             cyp2c19StatusRaw: MetabolizerStatus.rapid.rawValue,
             cyp2c9StatusRaw: MetabolizerStatus.intermediate.rawValue,
+            bedtimeMinutes: 22 * 60 + 30,
         )
         profile.syncGeneration = 3
         context.insert(profile)

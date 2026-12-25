@@ -27,6 +27,7 @@ struct InYourBodyView: View {
     @State private var activeSubstances: [ActiveSubstance] = []
     /// Modeled blood alcohol per active alcohol row, keyed by ``ActiveSubstance/id``.
     @State private var bloodAlcohol: [String: BloodAlcoholEstimate] = [:]
+    @State private var caffeineBedtime: CaffeineBedtimeEstimate?
     @State private var projections: [SteadyStateProjection] = []
     @State private var expandedSubstance: String?
     @State private var substanceProjections: [String: SteadyStateProjection] = [:]
@@ -43,6 +44,7 @@ struct InYourBodyView: View {
         hasher.combine(ColorsFingerprint.make(substanceColors))
         hasher.combine(range)
         hasher.combine(UserProfileStore.shared.effectiveWeightKg)
+        hasher.combine(UserProfileStore.shared.effectiveBedtimeMinutes)
         return hasher.finalize()
     }
 
@@ -58,6 +60,12 @@ struct InYourBodyView: View {
                     HormoneLevelsInsightCard()
                 }
                 activeSection
+                if let caffeineBedtime {
+                    let caffeineColor = activeSubstances.first {
+                        $0.name.caseInsensitiveCompare("Caffeine") == .orderedSame
+                    }?.color ?? SubstancePalette.color(for: "Caffeine", colorMap: substanceColors.colorMap)
+                    CaffeineBedtimeLiveCard(estimate: caffeineBedtime, accent: caffeineColor)
+                }
                 steadyStateSection
                 relatedSection
             }
@@ -112,6 +120,11 @@ struct InYourBodyView: View {
         bloodAlcohol = activeSubstances.reduce(into: [:]) { result, active in
             result[active.id] = BloodAlcoholEstimate.make(for: active, at: now)
         }
+        caffeineBedtime = CaffeineBedtimeEstimate.from(
+            entries: allEntries,
+            bedtimeMinutes: UserProfileStore.shared.effectiveBedtimeMinutes,
+            now: now,
+        )
     }
 
     // MARK: - Toolbar

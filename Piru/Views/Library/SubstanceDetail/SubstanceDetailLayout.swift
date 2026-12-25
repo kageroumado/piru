@@ -56,6 +56,9 @@ struct SubstanceDetailLayout: View {
         // Your history — the user's own data leads (only when entries exist).
         if !historyEntries.isEmpty {
             HistorySection(entries: historyEntries, model: model, defaultUnit: substance.defaultUnit)
+            if substance.name.caseInsensitiveCompare("Caffeine") == .orderedSame {
+                CaffeineBedtimeDetailSection(historyEntries: historyEntries, accent: substance.category.color)
+            }
             ToleranceRecoveryTipSection(timestamps: historyEntries.map(\.timestamp))
             if let analyte = DepotLevels.analyte(forSubstanceUID: substance.substanceUID) {
                 DepotLevelsSection(analyte: analyte)
