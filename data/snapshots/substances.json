@@ -245,7 +245,7 @@
     "mechanism_summary": "基于其与 LSD 的结构相似性，1B-LSD 可能作为 5-HT 受体的部分激动剂。 迷幻效应被认为主要源于其对分布在整个大脑中的 5-HT 受体的效力。1B-LSD 还可能在广泛的单胺受体（如多巴胺和去甲肾上腺素受体）上表现出结合活性。然而，目前还没有数据支持这些说法。\n\n研究表明，1B-LSD（以及酰基同系物 1P-LSD 和 ALD-52）在体内通过 CYP1A2 和 CYP3A4 脱酰基，通过消除丁酸转化为 LSD，这在人类血清和大鼠的研究中都得到了证实哦。",
     "effects": [],
     "references": [
-      "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects."
+      "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects"
     ],
     "data_gaps": []
   },
@@ -392,7 +392,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects."
+      "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects"
     ],
     "data_gaps": []
   },
@@ -538,7 +538,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects.",
+      "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects",
       "Pharmacokinetics and subjective effects of 1P‐LSD in humans after oral and intravenous administration"
     ],
     "data_gaps": []
@@ -630,7 +630,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal053.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#53)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -667,7 +667,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal122.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#122)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -704,7 +704,7 @@
     "mechanism_summary": "目前没有 2,5-DMA 在人体中的试验记录，关于其药理特性、代谢和毒性的数据也非常有限呢。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal054.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#54)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -735,7 +735,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal07.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#7)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -809,7 +809,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal019.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#19)"
     ],
     "data_gaps": [
       "duration_by_route",
@@ -1266,7 +1266,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal33.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#33)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -1313,7 +1313,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal34.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#34)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -1771,7 +1771,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal152.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#152)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -1801,7 +1801,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal169.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#169)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -1835,7 +1835,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal171.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#171)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -2692,7 +2692,7 @@
     "references": [
       "Papaseit E, Farré M, Pérez-Mañá C, et al. Acute pharmacological effects of 2C-B in humans: an observational study. Front Pharmacol 2018;9:206",
       "https://en.wikipedia.org/wiki/2C-B",
-      "https://erowid.org/library/books_online/pihkal/pihkal020.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#20)"
     ],
     "data_gaps": []
   },
@@ -2844,7 +2844,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal022.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#22)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -2886,7 +2886,7 @@
     "mechanism_summary": "2C-D 的迷幻作用被认为来自于它作为部分激动剂在 5-HT2A 受体上的功效。然而，这些相互作用的作用以及它们如何导致迷幻体验仍然难以捉摸。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal023.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#23)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -2929,7 +2929,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal024.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#24)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -2992,7 +2992,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/2C-F",
-      "https://erowid.org/library/books_online/pihkal/pihkal026.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#26)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -3033,7 +3033,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal027.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#27)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3067,7 +3067,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal028.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#28)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3102,7 +3102,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal030.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#30)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3138,7 +3138,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal031.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#31)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3172,7 +3172,7 @@
     "mechanism_summary": "目前还没有 2C-H 在人类身上进行试验的记录，因为它在产生任何显著的精神活性效应之前，很可能就会被单胺氧化酶分解掉啦。关于 2C-H 的药理特性、代谢和毒性的数据非常少。不过，研究表明它对大鼠的 5-HT2C 和 5-HT2A 受体具有结合亲和力。在实验中，2C-H 已被证明能抑制超过 50% 的 MAO-B 活性呢。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal032.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#32)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -3219,7 +3219,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal033.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#33)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -3293,7 +3293,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal034.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#34)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3325,7 +3325,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal035.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#35)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -3368,7 +3368,7 @@
     "mechanism_summary": "2C-P 是 2C 家族中一种相对强效且长效的致幻苯乙胺，同时也具有兴奋剂类型的效果。它最早由亚历山大·舒尔金在他的书 PiHKAL 中描述。\n\n2C-P 已被证明能产生各种强烈的 致幻 效果，从意识和感知的剧烈变化，到睁眼和闭眼视觉效果。按同等剂量计算，2C-P 被认为是 2C-x 化合物中最强的一种，只有 2C-TFM 能与之匹敌呢。\n\n2C-P 的 致幻 效果被认为来自于它作为 部分激动剂 对 5-HT2A 受体 的功效。然而，这些相互作用的作用以及它们如何导致 致幻 体验仍然是个谜哦。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal036.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#36)"
     ],
     "data_gaps": []
   },
@@ -3444,7 +3444,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal038.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#38)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3485,7 +3485,7 @@
     "mechanism_summary": "延伸阅读：血清素能迷幻剂\n\n能够产生2C-T致幻与宗教致幻效应的作用机制，目前尚未在科学文献中得到明确建立；不过，它的主要迷幻效应很可能来自其在5-HT受体处作为部分激动剂的活性。许多其他迷幻性苯乙胺类物质和色胺类物质也共享这一作用机制。\n\n不过，这些相互作用究竟扮演什么角色、又是如何导向迷幻体验的，目前仍然没有完全弄明白呢。\n\n由于其结构与2C-T-2和2C-T-7相近，这种化合物可能具有一定的单胺氧化酶抑制剂特性。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal039.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#39)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -3518,7 +3518,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal046.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#46)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3550,7 +3550,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal047.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#47)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -3588,7 +3588,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal048.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#48)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3633,7 +3633,7 @@
     "mechanism_summary": "2C-T-2 产生致幻和神圣致幻效果的作用机制尚未在科学文献中确立；然而，它主要的迷幻效果很可能是作为5-HT2A受体的部分激动剂的结果。这个作用机制也是许多其他迷幻苯乙胺类物质和色胺类物质所共有的呢。\n\n虽然目前还没有确定的科学实验来证实 2C-T-2 的 MAO-A 抑制作用，但在 4 位被烷硫基取代的苯乙胺衍生物（如 4-MTA，以及 2C-T-7 的 2,5-去甲氧基衍生物）已知是选择性单胺氧化酶A抑制剂。 此外，许多 2C-T-x 的苯丙胺类似物已被发现具有高度选择性的 MAO-A 抑制作用。因此，这种物质可能同样具有 MAOI 效应哦。\n\n不过，这些相互作用的作用以及它们如何导致迷幻体验，目前还是个谜呢。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal040.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#40)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -3673,7 +3673,7 @@
     "mechanism_summary": "2C-T-21 的迷幻效应被认为源于它作为部分激动剂对 5-HT 受体的作用。然而，这些相互作用的具体角色以及它们如何导致迷幻体验，目前仍然难以捉摸呢。\n\n由于这种化合物在结构上与 2C-T-2 和 2C-T-7 相似，也被认为可能具有 MAOI 特性哦。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal049.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#49)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -3715,7 +3715,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal041.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#41)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3806,7 +3806,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal043.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#43)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -3873,7 +3873,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal044.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#44)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3907,7 +3907,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal045.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#45)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -3936,7 +3936,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal166.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#166)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -4110,7 +4110,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal055.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#55)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -4207,7 +4207,7 @@
       "Tenamfetamine",
       "methylendioxyamphetamine"
     ],
-    "category": "Empathogen",
+    "category": "Psychedelic",
     "display_class": "recreational",
     "tags": [
       "5-HT2A-agonist",
@@ -4238,7 +4238,7 @@
     "mechanism_summary": "Serotonin-Predominant Monoamine Releasing Agent",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal100.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#100)"
     ],
     "data_gaps": []
   },
@@ -5566,7 +5566,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal178.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#178)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -5602,7 +5602,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal146.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#146)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -5633,7 +5633,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal150.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#150)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -5660,7 +5660,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal153.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#153)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -5693,7 +5693,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal155.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#155)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -5724,7 +5724,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal163.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#163)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -5754,7 +5754,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal176.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#176)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -5788,7 +5788,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal021.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#21)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -5829,7 +5829,7 @@
     "mechanism_summary": "虽然它的名称看起来像是与 2C-x 家族有关，但其实并不是这样。3C-E 实际上是艾斯卡林的 3-碳类似物，因此才会有这个名字。\n\n它的药理作用可能会与 5-HT2A 受体产生较强相互作用，这在理论上或许有助于预防丛集性头痛，或赋予该化合物缓解终末期癌症相关心理痛苦的可能性。\n\n一般认为，3C-E 的迷幻剂效应来源于它在5-HT 受体上作为部分激动剂的活性。不过，这些相互作用具体扮演了什么角色，以及它们是如何最终产生迷幻体验的，目前仍然不清楚呢。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal025.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#25)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -6090,7 +6090,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal28.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#28)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -6442,7 +6442,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal018.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#18)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -6744,7 +6744,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal050.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#50)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -7264,7 +7264,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal15.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#15)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -7306,7 +7306,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal16.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#16)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -7344,7 +7344,7 @@
     "mechanism_summary": "与大多数致幻性色胺一样，4-HO-DiPT 被认为主要作为 5-HT 受体部分激动剂发挥作用。人们认为其致幻效果源于 4-HO-DiPT 对 5-HT 受体的结合效能。然而，这些相互作用的具体角色以及它们如何导致致幻体验的过程，目前在科学界仍然是一个谜呢。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal17.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#17)"
     ],
     "data_gaps": []
   },
@@ -7385,7 +7385,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal20.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#20)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -7497,7 +7497,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal21.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#21)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -7537,7 +7537,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal22.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#22)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -7606,7 +7606,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal23.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#23)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -7664,7 +7664,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal24.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#24)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -7811,7 +7811,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal39.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#39)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -8208,7 +8208,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal179.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#179)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -8244,7 +8244,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal147.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#147)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -8271,7 +8271,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal154.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#154)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -8304,7 +8304,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal164.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#164)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -8331,7 +8331,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal177.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#177)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -8744,7 +8744,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal167.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#167)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -8806,7 +8806,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal31.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#31)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -8835,7 +8835,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal32.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#32)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -8864,7 +8864,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal41.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#41)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -9558,7 +9558,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal36.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#36)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -9635,7 +9635,7 @@
     "mechanism_summary": "5-MeO-DiPT 产生的所谓致幻和致神效应的机制被认为主要源于 5-HT2A 受体激动作用，尽管其他作用机制如单胺氧化酶抑制 (MAOI) 也可能参与其中。 5-MeO-DiPT 最强的受体结合亲和力是在 5-HT1A 受体上。 然而，这些相互作用的作用以及它们如何导致迷幻体验仍然难以捉摸。\n\n5-MeO-DiPT 在大鼠中具有神经毒性。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal37.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#37)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -9700,7 +9700,7 @@
     "mechanism_summary": "Potent 5-HT1A and 5-HT2A Receptor Agonist",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal38.shtml",
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#38)",
       "A Phase 1, Dose-Ranging Study to Assess Safety and Psychoactive Effects of a Vaporized 5-Methoxy-N, N-Dimethyltryptamine Formulation (GH001) in Healthy Volunteers"
     ],
     "data_gaps": []
@@ -9875,7 +9875,7 @@
     "mechanism_summary": "5-MeO-MiPT 的迷幻效应被认为源于其作为部分激动剂在 5-HT2A 受体上的功效，也有推测认为它具有抑制MAO（即胃中的消化酶）等其他作用机制，但这尚未得到科学证实。虽然 5-MeO-MiPT 与 5-HT1A 受体的结合最强，但它可能作为一种中等效力的血清素-去甲肾上腺素再摄取抑制剂（SNRI），不过其他研究未发现其在单胺转运体上有显著作用。这些机制可能有助于解释为什么有许多轶事报告称该化合物在适度剂量下具有抗抑郁和抗焦虑作用。例如，SNRI 类药物如文拉法辛常用于治疗抑郁症，而 5-HT1A 激动剂丁螺环酮主要用于治疗焦虑症。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal40.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#40)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -9934,7 +9934,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal42.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#42)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -9974,7 +9974,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal43.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#43)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -10009,7 +10009,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal45.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#45)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -10042,7 +10042,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal46.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#46)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -10143,7 +10143,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal148.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#148)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -10170,7 +10170,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal165.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#165)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -10204,7 +10204,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal170.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#170)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -10236,7 +10236,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal172.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#172)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -10590,7 +10590,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal44.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#44)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -10748,7 +10748,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal55.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#55)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -10780,7 +10780,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal08.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#8)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -10811,7 +10811,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal05.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#5)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -10830,7 +10830,7 @@
       "α-ethyltryptamine",
       "αET"
     ],
-    "category": "Empathogen",
+    "category": "Psychedelic",
     "display_class": "recreational",
     "tags": [
       "TIHKAL",
@@ -10853,7 +10853,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal11.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#11)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -12462,7 +12462,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal001.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#1)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -12769,7 +12769,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal01.shtml",
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#1)",
       "Wikipedia: AL-LAD, §Pharmacodynamics (revision 1381825369)"
     ],
     "data_gaps": [
@@ -12913,7 +12913,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects."
+      "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects"
     ],
     "data_gaps": []
   },
@@ -13033,7 +13033,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal003.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#3)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -13071,7 +13071,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal004.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#4)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -13103,7 +13103,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal005.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#5)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -13135,7 +13135,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal006.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#6)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -13167,7 +13167,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal007.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#7)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -13418,7 +13418,7 @@
     "mechanism_summary": "更多信息请参阅：血清素类致幻剂\n\n烯丙艾斯卡林作为 血清素 受体部分激动剂发挥作用。人们认为其致幻效果源于它对血清素受体的效能喵。然而，这些相互作用的作用方式以及它们如何导致致幻体验的过程仍然难以捉摸哦。\n\n它是麦斯卡林的 4-O-烯丙基同系物，与血清素受体的结合方式类似。它在单位重量上的药效强度似乎显著增加，据报告人类的起效剂量为 20-40 mg（相比之下，麦斯卡林为 300-400 mg）呢。\n\n它相对罕见，人类使用的历史极短。关于烯丙艾斯卡林的药理特性、代谢和毒性的数据非常少。这种化合物的效果最初由亚历山大·舒尔金在他的著作《PiHKAL》中进行了描述嘛。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal002.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#2)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -15598,7 +15598,7 @@
     "mechanism_summary": "αMT 是一种相对平衡的再摄取抑制剂，也是三种主要单胺类神经递质（血清素、去甲肾上腺素和多巴胺）的释放剂，并且是非选择性的血清素受体激动剂。\n\n人们认为 αMT 的迷幻效果来自于它在 5-HT2A 受体上作为部分激动剂的功效。\n\nαMT 还作为血清素、去甲肾上腺素和多巴胺的释放剂起作用。它在体外和体内也表现出非常微弱的非选择性 可逆性MAOA抑制剂（RIMA）活性，但在常规剂量下，这一点似乎不太重要（甚至可能完全不重要）。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal48.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#48)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -16313,7 +16313,7 @@
       "Α-乙基-2C-D",
       "α-乙基-DOM"
     ],
-    "category": "Psychedelic",
+    "category": "Other",
     "display_class": "recreational",
     "tags": [
       "PIHKAL",
@@ -16334,7 +16334,7 @@
     "mechanism_summary": "The psychedelic effects of 4C-D are believed to arise from its activity as a partial agonist at 5-HT receptors. How they produce the psychedelic experience is not yet known.\n\nIn a forum discussion, users have proposed that 4C-D may function as a monoamine oxidase inhibitor (MAOI), based on its structural resemblance to 5-MeO-7-Me-AET or 7-Me-AET, the latter of which has been demonstrated to be a potent MAOI and serotonin releasing agent. No evidence supports this property for 4C-D.",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal008.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#8)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -16596,7 +16596,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal009.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#9)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -17820,7 +17820,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal010.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#10)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -18276,7 +18276,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal011.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#11)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -19199,7 +19199,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal051.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#51)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -19824,7 +19824,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal012.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#12)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -20331,7 +20331,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal013.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#13)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -20369,7 +20369,7 @@
     "mechanism_summary": "BOD most likely acts as a 5-HT2A receptor agonist.",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal014.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#14)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -20400,7 +20400,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal015.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#15)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -20428,7 +20428,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal016.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#16)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -20457,7 +20457,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal017.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#17)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -21798,7 +21798,7 @@
     "mechanism_summary": "在大鼠中，皮下注射给予蟾毒色胺（1–100 μg/kg）后，药物主要分布于肺、心脏和血液中，而在脑部（下丘脑、脑干、纹状体和大脑皮层）以及肝脏中的分布则少得多。其浓度在一小时达到峰值，并会在8小时内几乎被完全清除。在人体中，静脉注射蟾毒色胺后，注入药物中有70%以5-HIAA（血清素的一种内源性代谢产物）的形式排出，而大约4%会以未代谢形式经尿液排出。口服给予的蟾毒色胺会经由单胺氧化酶发生广泛的首过代谢。\n\n蟾毒色胺的迷幻剂效应，通常被认为主要来自它作为部分激动剂作用于5-HT受体的效能。更具体地说，这种分子对5-HT2A和5-HT1A亚型显示出较高的结合亲和力。不过，这些相互作用究竟如何导致迷幻体验，其具体机制仍然尚未完全明了。\n\n其他作用机制也被认为在一定程度上参与其中，例如对血清素、去甲肾上腺素和多巴胺等神经递质的再摄取抑制。这也意味着，当蟾毒色胺与单胺氧化酶抑制剂、可逆性MAOA抑制剂、SSRI、兴奋剂，或任何作为单胺类神经递质释放剂或再摄取抑制剂发挥作用的物质联用时，可能会产生危险毒性。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal19.shtml",
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#19)",
       "[Use of corticosteroid preparations in therapy of tuberculous meningitis]."
     ],
     "data_gaps": []
@@ -29636,7 +29636,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal037.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#37)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -30858,7 +30858,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal02.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#2)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -31936,7 +31936,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal052.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#52)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -32023,7 +32023,7 @@
     "mechanism_summary": "由于缺乏关于该物质的研究，关于其药理学的所有讨论都纯粹基于其结构以及与色胺致幻剂（如赛洛西宾和DMT）的主观效应相似性。考虑到这一点，DET 被认为起着 5-HT2A 部分激动剂的作用。与 DMT 不同，乙基增加了对单胺氧化酶系统的保护，使 DET 具有口服活性，而 DMT 则没有哦。\n\nDET 有时比 DMT 更受青睐，因为它可以口服，而 DMT 不能。这是因为单胺氧化酶在 DMT 被吸收之前就将其降解为无活性化合物了。为了克服这个问题，必须以不同的方式给药，即静脉注射、肌肉注射、吸入、鼻吸、直肠给药，或与单胺氧化酶抑制剂一起摄入。因为 DET 的氮原子上连接有乙基，单胺氧化酶无法降解它。对于许多其他具有较大氮取代基的色胺也是如此呢。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal03.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#3)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -33908,7 +33908,7 @@
     "mechanism_summary": "DiPT的致幻效应被认为主要来自其作为5-HT₂A受体的效能。DiPT还在多巴胺受体、肾上腺素受体以及血清素、多巴胺和去甲肾上腺素转运位点显示出显著结合亲和力。然而，这些相互作用的作用及其如何产生致幻体验仍需持续科学研究。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal04.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#4)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -34359,7 +34359,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal056.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#56)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -34390,7 +34390,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal057.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#57)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -34467,7 +34467,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal058.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#58)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -34500,7 +34500,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal059.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#59)"
     ],
     "data_gaps": [
       "duration_by_route",
@@ -34558,7 +34558,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal060.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#60)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -34620,7 +34620,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Agonist and Sigma-1 Receptor Agonist",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal06.shtml",
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#6)",
       "Clinical Pharmacokinetics of N,N-Dimethyltryptamine (DMT): A Systematic Review and Post-hoc Analysis",
       "Wikipedia: Dimethyltryptamine, §Pharmacodynamics (revision 1381894857)"
     ],
@@ -34688,7 +34688,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal061.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#61)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -34733,7 +34733,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal062.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#62)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -34765,7 +34765,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal063.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#63)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -34850,7 +34850,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal064.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#64)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -35044,7 +35044,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal065.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#65)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -35082,7 +35082,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal066.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#66)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -35150,7 +35150,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal067.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#67)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -35253,7 +35253,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal068.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#68)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -35324,7 +35324,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal070.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#70)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -35423,7 +35423,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal071.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#71)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -35923,7 +35923,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal09.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#9)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -36686,7 +36686,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal10.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#10)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -37039,7 +37039,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal076.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#76)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -38401,7 +38401,7 @@
     "mechanism_summary": "Escaline is known to possess agonist activity at the serotonin 5-HT2A receptor approximately 5–8 times more potent than that of mescaline. The effects of this compound are believed to derive from its activity as a partial agonist at 5-HT2 receptors. However, the precise mechanism by which these interactions produce the psychedelic experience remains poorly understood.",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal072.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#72)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -38795,7 +38795,7 @@
     "mechanism_summary": "Serotonin 5-HT2A Receptor Agonist (Classical Psychedelic)",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal12.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#12)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -39103,7 +39103,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal077.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#77)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -40072,7 +40072,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal079.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#79)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -40101,7 +40101,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal080.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#80)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -41209,7 +41209,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal081.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#81)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -44157,7 +44157,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal082.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#82)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -44189,7 +44189,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal084.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#84)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -44602,7 +44602,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal085.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#85)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -46531,7 +46531,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal13.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#13)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -46565,7 +46565,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal14.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#14)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -47273,7 +47273,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal089.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#89)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -47308,7 +47308,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal087.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#87)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -47344,7 +47344,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal088.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#88)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -48218,7 +48218,7 @@
     "mechanism_summary": "Multimodal Psychoactive Alkaloid",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal25.shtml",
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#25)",
       "Evaluating the toxicity and therapeutic potential of ibogaine in the treatment of chronic opioid abuse"
     ],
     "data_gaps": []
@@ -48560,7 +48560,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal090.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#90)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -48826,7 +48826,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal091.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#91)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -50007,7 +50007,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal093.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#93)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -50386,7 +50386,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal092.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#92)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -50931,7 +50931,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal094.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#94)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -54361,7 +54361,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal095.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#95)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -55104,8 +55104,8 @@
     "mechanism_summary": "5-HT2A Partial Agonist (Long Receptor Residence)",
     "effects": [],
     "references": [
-      "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects.",
-      "https://erowid.org/library/books_online/tihkal/tihkal26.shtml"
+      "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects",
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#26)"
     ],
     "data_gaps": []
   },
@@ -55473,7 +55473,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal098.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#98)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56001,7 +56001,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal128.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#128)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -56032,7 +56032,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal27.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#27)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -56214,7 +56214,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal101.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#101)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56243,7 +56243,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal102.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#102)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56272,7 +56272,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal103.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#103)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56301,7 +56301,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal104.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#104)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56330,7 +56330,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal105.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#105)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56374,7 +56374,7 @@
     "mechanism_summary": "MDEA 作为神经递质释放剂与神经递质再摄取抑制剂，作用于单胺类神经递质：血清素、多巴胺和去甲肾上腺素。这些神经递质负责调节专注、动机、愉悦与奖赏。\n\nMDEA 那种偏“昏沉压身”的效应，被认为源于它相较于 MDMA，对释放血清素的相对活性高于多巴胺呢。\n\nMDEA 还会刺激催产素和催乳素的释放。这两种激素目前正在被研究，因其可能参与调节信任感与爱的感受。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal106.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#106)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -56400,7 +56400,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal107.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#107)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56429,7 +56429,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal108.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#108)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56518,7 +56518,7 @@
     "mechanism_summary": "Serotonin-Predominant Monoamine Releasing Agent and Empathogen",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal109.shtml",
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#109)",
       "Impact of Cytochrome P450 2D6 Function on the Chiral Blood Plasma Pharmacokinetics of 3,4-Methylenedioxymethamphetamine (MDMA) and Its Phase I and II Metabolites in Humans"
     ],
     "data_gaps": []
@@ -56579,7 +56579,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal111.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#111)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56608,7 +56608,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal112.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#112)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56639,7 +56639,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal113.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#113)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56677,7 +56677,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal114.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#114)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -56769,7 +56769,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal115.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#115)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56802,7 +56802,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal116.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#116)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -56874,7 +56874,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal117.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#117)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -56938,7 +56938,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal118.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#118)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -57035,7 +57035,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal119.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#119)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -57255,7 +57255,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal120.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#120)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -57456,7 +57456,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal121.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#121)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -57711,7 +57711,7 @@
     "effects": [],
     "references": [
       "Melatonin Natural Health Products and Supplements: Presence of Serotonin and Significant Variability of Melatonin Content",
-      "https://erowid.org/library/books_online/tihkal/tihkal35.shtml",
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#35)",
       "The absolute bioavailability of oral melatonin"
     ],
     "data_gaps": []
@@ -57967,7 +57967,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal123.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#123)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -58435,7 +58435,7 @@
     "mechanism_summary": "Mescaline acts similarly to other psychedelics. It binds to and activates the serotonin 5-HT2A receptor with high affinity. How activation of the 5-HT2A receptor produces a psychedelic state is not fully understood, but it likely involves excitation of neurons in the prefrontal cortex. Mescaline is also known to bind to and activate the serotonin 5-HT2C receptor.",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal096.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#96)"
     ],
     "data_gaps": []
   },
@@ -58543,7 +58543,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal124.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#124)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -58570,7 +58570,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal125.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#125)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -58882,7 +58882,7 @@
     "mechanism_summary": "更多信息请见：血清素能迷幻剂\n\n甲基烯丙基艾斯卡林 可能作为 5-HT 受体部分激动剂发挥作用。人们认为其迷幻效果源于它对 5-HT2A 受体的效能。然而，这些相互作用的作用方式以及它们如何导致迷幻体验，目前仍然不太清楚呢。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal099.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#99)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -59820,7 +59820,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal126.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#126)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -59854,7 +59854,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal127.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#127)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -59887,7 +59887,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal129.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#129)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -59916,7 +59916,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal130.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#130)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -59948,7 +59948,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal131.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#131)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -61819,7 +61819,7 @@
     "mechanism_summary": "与大多数致幻色胺一样，MiPT 被认为主要起着 5-HT2A 部分激动剂的作用。致幻效果被认为来自 MiPT 在 5-HT2A 受体上的结合功效。\n\n然而，这些相互作用的作用以及它是如何导致致幻体验的，仍然难以捉摸呢。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal47.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#47)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -62295,7 +62295,7 @@
     "name": "MMDA",
     "display_name": "",
     "aliases": [],
-    "category": "Psychedelic",
+    "category": "Empathogen",
     "display_class": "recreational",
     "tags": [
       "5-HT2A-agonist",
@@ -62318,7 +62318,7 @@
     "mechanism_summary": "MMDA likely acts as a releasing agent and reuptake inhibitor of the key monoamine neurotransmitters serotonin, dopamine, and norepinephrine.\n\nIt has also been proposed to act as a 5-HT2A receptor agonist. However, the precise mechanism by which it produces its psychedelic and hallucinogenic effects is not yet fully understood.\n\nAlexander Shulgin noted that MMDA is responsible for some of the effects of myristicin.",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal132.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#132)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -62349,7 +62349,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal133.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#133)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -62381,7 +62381,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal134.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#134)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -62410,7 +62410,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal135.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#135)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -62441,7 +62441,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal136.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#136)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -63042,7 +63042,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal137.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#137)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -63071,7 +63071,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal138.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#138)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -66145,7 +66145,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal50.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#50)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -67849,7 +67849,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal139.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#139)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -68651,7 +68651,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal140.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#140)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -69175,18 +69175,19 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal097.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#97)"
     ],
     "data_gaps": [
-      "dose_ranges_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -69673,7 +69674,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal141.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#141)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -70985,7 +70986,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal142.shtml",
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#142)",
       "Trace amines: identification of a family of mammalian G protein-coupled receptors"
     ],
     "data_gaps": [
@@ -73956,7 +73957,7 @@
     "mechanism_summary": "更多信息请参阅：血清素能迷幻剂\n\nPRO-LAD 可能作为 5-HT 受体激动剂（部分激动剂）发挥作用。人们认为，迷幻效应源于 PRO-LAD 对 5-HT 受体的效能。然而，这些相互作用的作用以及它们如何导致迷幻体验，仍然是科学阐明研究的对象嘛。\n\n作为 LSD 的衍生物，PRO-LAD 的药效学和药动学特性与 LSD 相似。然而，它们并不完全相同。在 R6 甲基上增加两个碳形成的丙基链可能导致 PRO-LAD 的吸收速度较慢，从而导致不同的初始起效和峰值效应。这可能是其阈值和中等剂量较高的原因喵。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal51.shtml"
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#51)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -74685,7 +74686,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal143.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#143)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -74983,7 +74984,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal042.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#42)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -75021,7 +75022,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal069.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#69)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -75072,7 +75073,7 @@
     "effects": [],
     "references": [
       "https://en.wikipedia.org/wiki/Psilocin",
-      "https://erowid.org/library/books_online/tihkal/tihkal18.shtml",
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#18)",
       "Clinical Pharmacokinetics of Psilocin After Psilocybin Administration: A Systematic Review and Post-Hoc Analysis",
       "Wikipedia: Psilocin (revision 1379715414)"
     ],
@@ -79517,7 +79518,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal144.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#144)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -82435,7 +82436,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal145.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#145)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -82938,7 +82939,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal149.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#149)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -83005,7 +83006,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal151.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#151)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -84146,7 +84147,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/tihkal/tihkal54.shtml",
+      "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#54)",
       "Pharmacokinetics of Hoasca alkaloids in healthy humans"
     ],
     "data_gaps": [
@@ -85805,7 +85806,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal156.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#156)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -85845,7 +85846,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal157.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#157)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -85885,7 +85886,7 @@
     "mechanism_summary": "一般认为，TMA-2的迷幻剂效应来自它作为部分激动剂对5-HT受体的作用。然而，这些相互作用究竟扮演怎样的角色，以及它们是如何进一步形成迷幻剂体验的，目前仍然没有被完全阐明呢。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal158.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#158)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -85911,7 +85912,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal159.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#159)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -85942,7 +85943,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal160.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#160)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -85972,7 +85973,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal161.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#161)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -86012,7 +86013,7 @@
     "mechanism_summary": "TMA-6 的迷幻剂效应被认为来自它对5-HT 受体的作用，也就是作为一种部分激动剂发挥效力。不过，这些相互作用究竟扮演了怎样的角色，以及它们如何最终形成迷幻剂体验，目前仍然没有被完全弄清楚呢。",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal162.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#162)"
     ],
     "data_gaps": [
       "half_life_minutes"
@@ -86038,7 +86039,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal168.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#168)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -86462,7 +86463,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal173.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#173)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",
@@ -86678,7 +86679,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal174.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#174)"
     ],
     "data_gaps": [
       "half_life_minutes",
@@ -87804,7 +87805,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://erowid.org/library/books_online/pihkal/pihkal175.shtml"
+      "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#175)"
     ],
     "data_gaps": [
       "dose_ranges_by_route",

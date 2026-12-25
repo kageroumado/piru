@@ -315,8 +315,6 @@ SOURCES: dict[str, SourceSpec] = {
 #: deep-link, with the reason. Reported as NO_LINK so the tally accounts for
 #: every attribution row a user can see.
 NO_LINK_SOURCES = {
-    "erowid-pihkal": "BY DESIGN — book has no per-substance page; the citation carries the chapter",
-    "erowid-tihkal": "BY DESIGN — book has no per-substance page; the citation carries the chapter",
     "piru-curated": "BY DESIGN — hand-curated overlay; links to the curated reference instead",
     "wikidata": "LINKABLE, NOT LINKED — every item is a Q-page, but the QID is dropped at build "
     "(pipeline/build/sqlite.py:3673, wikidata.org is in _NON_LITERATURE_HOSTS). Needs a "

@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-25.10 → `Piru/Data/piru-substances.sqlite` (42,250,240 bytes, sha256 `c320afe6d780bee45f9557d109acb3cf583d9cba4633ee7641d0e4c95f22def3`)
+Built 2026-12-25.13 → `Piru/Data/piru-substances.sqlite` (42,266,624 bytes, sha256 `8e44728abb75398409548c343a36f5706d0871c0037a131e4fafe854499e871c`)
 
 ## Row counts
 
@@ -8,13 +8,13 @@ Built 2026-12-25.10 → `Piru/Data/piru-substances.sqlite` (42,250,240 bytes, sh
 |---|---|
 | substances | 2,272 |
 | aliases | 21,765 |
-| sources | 31 |
+| sources | 29 |
 | source_field_priority | 3 |
-| citations | 3,239 |
-| categories | 2,421 |
-| tags | 7,164 |
-| dose_ranges | 2,691 |
-| durations | 10,019 |
+| citations | 3,238 |
+| categories | 2,413 |
+| tags | 7,147 |
+| dose_ranges | 2,635 |
+| durations | 9,965 |
 | drug_community_timelines | 917 |
 | drug_community_dose_references | 465 |
 | nervewing_articles | 240 |
@@ -117,7 +117,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 ## Dose gates
 
-98 row(s) deleted by `pipeline/build/dose_gates.py`; the rows are in `data/snapshots/dose-gate-report.md`.
+97 row(s) deleted by `pipeline/build/dose_gates.py`; the rows are in `data/snapshots/dose-gate-report.md`.
 
 ## Row citations
 
@@ -169,22 +169,20 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
 | piru-curated | 157 | 457 | 665 | 2,351 |
-| peer-review-primary | 0 | 1,008 | 0 | 1,578 |
+| peer-review-primary | 74 | 1,008 | 136 | 2,110 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 785 | 0 | 0 | 151 |
-| psychonautwiki | 376 | 0 | 63 | 316 |
-| tripsit | 573 | 0 | 401 | 1,267 |
+| psychonautwiki | 376 | 0 | 66 | 316 |
+| tripsit | 573 | 0 | 453 | 1,267 |
 | dailymed | 0 | 0 | 0 | 0 |
-| erowid-pihkal | 93 | 0 | 165 | 430 |
-| erowid-tihkal | 37 | 0 | 47 | 119 |
 | pdsp | 0 | 0 | 0 | 0 |
 | pubchem | 0 | 0 | 0 | 0 |
-| wikidata | 0 | 0 | 95 | 340 |
+| wikidata | 0 | 0 | 107 | 340 |
 | dea-orange-book | 0 | 0 | 0 | 0 |
 | pyrls | 0 | 0 | 106 | 612 |
 | medtap | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |
-| freeodwiki | 378 | 0 | 45 | 0 |
+| freeodwiki | 378 | 0 | 46 | 0 |
 | fda-gsrs | 0 | 0 | 568 | 0 |
 | openfda-ndc | 0 | 0 | 261 | 0 |
 | openfda-moa | 0 | 0 | 0 | 0 |

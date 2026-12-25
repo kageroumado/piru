@@ -1,0 +1,7398 @@
+{
+  "_comment": "Published numeric dosage ranges, duration ranges, and chemical taxonomy from Alexander and Ann Shulgin's monographs PiHKAL: A Chemical Love Story (Transform Press, 1991, ISBN 0-9630096-0-5) and TiHKAL: The Continuation (Transform Press, 1997, ISBN 0-9630096-9-9). Contains factual bibliographic figures and hand-reviewed entry-to-substance identity mappings that prevent short-code collisions (M -> Mescaline, T -> Tryptamine, DESOXY -> DESOXY, MDPH -> MDPH).",
+  "entries": [
+    {
+      "chapter": "pihkal001",
+      "book": "pihkal",
+      "entry_number": 1,
+      "substance": "AEM",
+      "code": "AEM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 220 mg.",
+          "doses": {
+            "common": {
+              "lower": 220,
+              "upper": 220
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#1)",
+      "inchikey": "DCYONQVUAUEKAJ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal002",
+      "book": "pihkal",
+      "entry_number": 2,
+      "substance": "Allylescaline",
+      "code": "AL",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 35 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 35
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#2)",
+      "inchikey": "JNUAYHHGCXYBHX-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal003",
+      "book": "pihkal",
+      "entry_number": 3,
+      "substance": "ALEPH",
+      "code": "ALEPH",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "5 - 10 mg.",
+          "doses": {
+            "common": {
+              "lower": 5,
+              "upper": 10
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#3)",
+      "inchikey": "COBYBOVXXDQRAU-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal004",
+      "book": "pihkal",
+      "entry_number": 4,
+      "substance": "ALEPH-2",
+      "code": "ALEPH-2",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "4 - 8 mg",
+          "doses": {
+            "common": {
+              "lower": 4,
+              "upper": 8
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 960,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#4)",
+      "inchikey": "MCYCODJKXUJSAT-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal005",
+      "book": "pihkal",
+      "entry_number": 5,
+      "substance": "ALEPH-4",
+      "code": "ALEPH-4",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "7 - 12 mg.",
+          "doses": {
+            "common": {
+              "lower": 7,
+              "upper": 12
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1200,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#5)",
+      "inchikey": "BCWCXWKCQMBFBQ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal006",
+      "book": "pihkal",
+      "entry_number": 6,
+      "substance": "ALEPH-6",
+      "code": "ALEPH-6",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 40 mg.",
+          "doses": {
+            "common": {
+              "lower": 40,
+              "upper": 40
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#6)",
+      "inchikey": "CSOTVYXYZSJOFL-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal007",
+      "book": "pihkal",
+      "entry_number": 7,
+      "substance": "ALEPH-7",
+      "code": "ALEPH-7",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "4 - 7 mg.",
+          "doses": {
+            "common": {
+              "lower": 4,
+              "upper": 7
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1800,
+              "min": 900
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#7)",
+      "inchikey": "XHWDHFUBCVWXDZ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal008",
+      "book": "pihkal",
+      "entry_number": 8,
+      "substance": "Ariadne",
+      "code": "ARIADNE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#8)",
+      "inchikey": "MLYCFWZIAJAIGW-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal009",
+      "book": "pihkal",
+      "entry_number": 9,
+      "substance": "ASB",
+      "code": "ASB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "200 - 280 mg.",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 280
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 900,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#9)"
+    },
+    {
+      "chapter": "pihkal010",
+      "book": "pihkal",
+      "entry_number": 10,
+      "substance": "B",
+      "code": "B",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 150 mg.",
+          "doses": {
+            "common": {
+              "lower": 150,
+              "upper": 150
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#10)"
+    },
+    {
+      "chapter": "pihkal011",
+      "book": "pihkal",
+      "entry_number": 11,
+      "substance": "Beatrice",
+      "code": "BEATRICE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "above 30 mg.",
+          "doses": {
+            "common": {
+              "lower": 30,
+              "upper": 30
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 600,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#11)",
+      "inchikey": "IWYGVDBZCSCJGT-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal012",
+      "book": "pihkal",
+      "entry_number": 12,
+      "substance": "BIS-TOM",
+      "code": "BIS-TOM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 160 mg.",
+          "doses": {
+            "common": {
+              "lower": 160,
+              "upper": 160
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#12)",
+      "inchikey": "XFCQINWERPNOHI-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal013",
+      "book": "pihkal",
+      "entry_number": 13,
+      "substance": "BOB",
+      "code": "BOB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "10 - 20 mg.",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 20
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1200,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#13)",
+      "inchikey": "FYTLQNZPDWLGNU-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal014",
+      "book": "pihkal",
+      "entry_number": 14,
+      "substance": "BOD",
+      "code": "BOD",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "15 - 25 mg.",
+          "doses": {
+            "common": {
+              "lower": 15,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 960,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#14)",
+      "inchikey": "VTEIFHQUZWABDE-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal015",
+      "book": "pihkal",
+      "entry_number": 15,
+      "substance": "BOH",
+      "code": "BOH",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "80 - 120 mg.",
+          "doses": {
+            "common": {
+              "lower": 80,
+              "upper": 120
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#15)",
+      "inchikey": "KUTKTMOZFCYDLZ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal016",
+      "book": "pihkal",
+      "entry_number": 16,
+      "substance": "BOHD",
+      "code": "BOHD",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 50 mg.",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 50
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#16)",
+      "inchikey": "WCURBUJUIMRCCJ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal017",
+      "book": "pihkal",
+      "entry_number": 17,
+      "substance": "BOM",
+      "code": "BOM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 200 mg.",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 200
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#17)"
+    },
+    {
+      "chapter": "pihkal018",
+      "book": "pihkal",
+      "entry_number": 18,
+      "substance": "4-BR-3,5-DMA",
+      "code": "4-BR-3,5-DMA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "4 - 10 mg.",
+          "doses": {
+            "common": {
+              "lower": 4,
+              "upper": 10
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#18)",
+      "inchikey": "FAVLJTSHWBEOMA-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal019",
+      "book": "pihkal",
+      "entry_number": 19,
+      "substance": "2-BR-4,5-MDA",
+      "code": "2-BR-4,5-MDA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "350 mg.",
+          "doses": {
+            "common": {
+              "lower": 350,
+              "upper": 350
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#19)",
+      "inchikey": "PHCFFGXVMHXBGD-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal020",
+      "book": "pihkal",
+      "entry_number": 20,
+      "substance": "2C-B",
+      "code": "2C-B",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "12 - 24 mg.",
+          "doses": {
+            "common": {
+              "lower": 12,
+              "upper": 24
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#20)",
+      "inchikey": "YMHOBZXQZVXHBM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal021",
+      "book": "pihkal",
+      "entry_number": 21,
+      "substance": "3C-BZ",
+      "code": "3C-BZ",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "25 - 200 mg.",
+          "doses": {
+            "common": {
+              "lower": 25,
+              "upper": 200
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1440,
+              "min": 1080
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#21)",
+      "inchikey": "IQKPLBJGFPDASR-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal022",
+      "book": "pihkal",
+      "entry_number": 22,
+      "substance": "2C-C",
+      "code": "2C-C",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 40 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 40
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#22)",
+      "inchikey": "CGKQFIWIPSIVAS-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal023",
+      "book": "pihkal",
+      "entry_number": 23,
+      "substance": "2C-D",
+      "code": "2C-D",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 60 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 60
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#23)",
+      "inchikey": "UNQQFDCVEMVQHM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal024",
+      "book": "pihkal",
+      "entry_number": 24,
+      "substance": "2C-E",
+      "code": "2C-E",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "10 - 25 mg.",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#24)",
+      "inchikey": "VDRGNAMREYBIHA-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal025",
+      "book": "pihkal",
+      "entry_number": 25,
+      "substance": "3C-E",
+      "code": "3C-E",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "30 - 60 mg.",
+          "doses": {
+            "common": {
+              "lower": 30,
+              "upper": 60
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#25)",
+      "inchikey": "AHLXCGRWNKUNTQ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal026",
+      "book": "pihkal",
+      "entry_number": 26,
+      "substance": "2C-F",
+      "code": "2C-F",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 250 mg.",
+          "doses": {
+            "common": {
+              "lower": 250,
+              "upper": 250
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#26)",
+      "inchikey": "QAVFEDRVOUKIPM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal027",
+      "book": "pihkal",
+      "entry_number": 27,
+      "substance": "2C-G",
+      "code": "2C-G",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 35 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 35
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1800,
+              "min": 1080
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#27)",
+      "inchikey": "NFOHGLKGLZIHJQ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal028",
+      "book": "pihkal",
+      "entry_number": 28,
+      "substance": "2C-G-3",
+      "code": "2C-G-3",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "16 - 25 mg.",
+          "doses": {
+            "common": {
+              "lower": 16,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1440,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#28)",
+      "inchikey": "DUYSKWSFDDDWQI-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal029",
+      "book": "pihkal",
+      "entry_number": 29,
+      "substance": "2C-G-4",
+      "code": "2C-G-4",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#29)"
+    },
+    {
+      "chapter": "pihkal030",
+      "book": "pihkal",
+      "entry_number": 30,
+      "substance": "2C-G-5",
+      "code": "2C-G-5",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "10 - 16 mg.",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 16
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 2880,
+              "min": 1920
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#30)",
+      "inchikey": "ASPWVWSIJQTXDB-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal031",
+      "book": "pihkal",
+      "entry_number": 31,
+      "substance": "2C-G-N",
+      "code": "2C-G-N",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 40 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 40
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1800,
+              "min": 1200
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#31)",
+      "inchikey": "VKWQEEWEGKDTDE-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal032",
+      "book": "pihkal",
+      "entry_number": 32,
+      "substance": "2C-H",
+      "code": "2C-H",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#32)",
+      "inchikey": "WNCUVUUEJZEATP-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal033",
+      "book": "pihkal",
+      "entry_number": 33,
+      "substance": "2C-I",
+      "code": "2C-I",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "14 - 22 mg.",
+          "doses": {
+            "common": {
+              "lower": 14,
+              "upper": 22
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 600,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#33)",
+      "inchikey": "PQHQBRJAAZQXHL-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal034",
+      "book": "pihkal",
+      "entry_number": 34,
+      "substance": "2C-N",
+      "code": "2C-N",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "100 - 150 mg.",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 150
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#34)",
+      "inchikey": "ZMUSDZGRRJGRAO-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal035",
+      "book": "pihkal",
+      "entry_number": 35,
+      "substance": "2C-O-4",
+      "code": "2C-O-4",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 60 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 60
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#35)",
+      "inchikey": "KAKXJLWAEMHHTL-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal036",
+      "book": "pihkal",
+      "entry_number": 36,
+      "substance": "2C-P",
+      "code": "2C-P",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "6 - 10 mg.",
+          "doses": {
+            "common": {
+              "lower": 6,
+              "upper": 10
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 960,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#36)",
+      "inchikey": "PZJOKFZGPTVNBF-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal037",
+      "book": "pihkal",
+      "entry_number": 37,
+      "substance": "Cyclopropylmescaline",
+      "code": "CPM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "CPM"
+      ],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 80 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 80
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1080,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#37)",
+      "inchikey": "LNTBHKZMYJTHTH-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal038",
+      "book": "pihkal",
+      "entry_number": 38,
+      "substance": "2C-SE",
+      "code": "2C-SE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "perhaps 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#38)",
+      "inchikey": "CXQUHXATPUFGMC-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal039",
+      "book": "pihkal",
+      "entry_number": 39,
+      "substance": "2C-T",
+      "code": "2C-T",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 300,
+              "min": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#39)",
+      "inchikey": "UPZMYCMLLQTYEM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal040",
+      "book": "pihkal",
+      "entry_number": 40,
+      "substance": "2C-T-2",
+      "code": "2C-T-2",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "12 - 25 mg.",
+          "doses": {
+            "common": {
+              "lower": 12,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#40)",
+      "inchikey": "HCWQGDLBIKOJPM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal041",
+      "book": "pihkal",
+      "entry_number": 41,
+      "substance": "2C-T-4",
+      "code": "2C-T-4",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "8 - 20 mg.",
+          "doses": {
+            "common": {
+              "lower": 8,
+              "upper": 20
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1080,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#41)",
+      "inchikey": "HDYZSVKZKDPLDT-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal042",
+      "book": "pihkal",
+      "entry_number": 42,
+      "substance": "psi-2C-T-4",
+      "code": "psi-2C-T-4",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "above 12 mg.",
+          "doses": {
+            "common": {
+              "lower": 12,
+              "upper": 12
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#42)",
+      "inchikey": "UMQKLDOKCOSGCS-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal043",
+      "book": "pihkal",
+      "entry_number": 43,
+      "substance": "2C-T-7",
+      "code": "2C-T-7",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "10 - 30 mg.",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 30
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 900,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#43)",
+      "inchikey": "OLEVEPDJOFPJTF-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal044",
+      "book": "pihkal",
+      "entry_number": 44,
+      "substance": "2C-T-8",
+      "code": "2C-T-8",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "30 - 50 mg.",
+          "doses": {
+            "common": {
+              "lower": 30,
+              "upper": 50
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 900,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#44)",
+      "inchikey": "AHMSSHCYIDBVQB-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal045",
+      "book": "pihkal",
+      "entry_number": 45,
+      "substance": "2C-T-9",
+      "code": "2C-T-9",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1080,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#45)",
+      "inchikey": "PSVDMTZXLJTPNX-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal046",
+      "book": "pihkal",
+      "entry_number": 46,
+      "substance": "2C-T-13",
+      "code": "2C-T-13",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "25 - 40 mg.",
+          "doses": {
+            "common": {
+              "lower": 25,
+              "upper": 40
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#46)",
+      "inchikey": "PYJLRNOGMKMRTK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal047",
+      "book": "pihkal",
+      "entry_number": 47,
+      "substance": "2C-T-15",
+      "code": "2C-T-15",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 30 mg.",
+          "doses": {
+            "common": {
+              "lower": 30,
+              "upper": 30
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#47)",
+      "inchikey": "HHAPMOUVSYQKLK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal048",
+      "book": "pihkal",
+      "entry_number": 48,
+      "substance": "2C-T-17",
+      "code": "2C-T-17",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 900,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#48)",
+      "inchikey": "KSZHVRPGICAZOA-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal049",
+      "book": "pihkal",
+      "entry_number": 49,
+      "substance": "2C-T-21",
+      "code": "2C-T-21",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "8 - 12 mg.",
+          "doses": {
+            "common": {
+              "lower": 8,
+              "upper": 12
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 600,
+              "min": 420
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#49)",
+      "inchikey": "ZBUUUKBTOCTOPW-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal050",
+      "book": "pihkal",
+      "entry_number": 50,
+      "substance": "4-D",
+      "code": "4-D",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "200 - 400 mg (as the sulfate salt); 178 - 356 mg (as the hydrochloride salt).",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 400
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#50)",
+      "inchikey": "RHCSKNNOAZULRK-HPRDVNIFSA-N"
+    },
+    {
+      "chapter": "pihkal051",
+      "book": "pihkal",
+      "entry_number": 51,
+      "substance": "beta-D",
+      "code": "beta-D",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "200 - 400 mg (as the sulfate salt); 178 - 356 mg (as the hydrochloride salt).",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 400
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#51)",
+      "inchikey": "RHCSKNNOAZULRK-APZFVMQVSA-N"
+    },
+    {
+      "chapter": "pihkal052",
+      "book": "pihkal",
+      "entry_number": 52,
+      "substance": "DESOXY",
+      "code": "DESOXY",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "40 - 120 mg.",
+          "doses": {
+            "common": {
+              "lower": 40,
+              "upper": 120
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#52)",
+      "inchikey": "LLHRMWHYJGLIEV-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal053",
+      "book": "pihkal",
+      "entry_number": 53,
+      "substance": "2,4-DMA",
+      "code": "2,4-DMA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 60 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 60
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#53)",
+      "inchikey": "DQWOZMUBHQPFFF-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal054",
+      "book": "pihkal",
+      "entry_number": 54,
+      "substance": "2,5-DMA",
+      "code": "2,5-DMA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "80 - 160 mg.",
+          "doses": {
+            "common": {
+              "lower": 80,
+              "upper": 160
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#54)",
+      "inchikey": "LATVFYDIBMDBSY-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal055",
+      "book": "pihkal",
+      "entry_number": 55,
+      "substance": "3,4-DMA",
+      "code": "3,4-DMA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#55)",
+      "inchikey": "KAZPHAGSWZTKDW-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal056",
+      "book": "pihkal",
+      "entry_number": 56,
+      "substance": "DMCPA",
+      "code": "DMCPA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "15 - 20 mg.",
+          "doses": {
+            "common": {
+              "lower": 15,
+              "upper": 20
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#56)",
+      "inchikey": "HYVPPECPQRBJEQ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal057",
+      "book": "pihkal",
+      "entry_number": 57,
+      "substance": "DME",
+      "code": "DME",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 115 mg.",
+          "doses": {
+            "common": {
+              "lower": 115,
+              "upper": 115
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#57)",
+      "inchikey": "WIUFFBGZBFVVDL-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal058",
+      "book": "pihkal",
+      "entry_number": 58,
+      "substance": "DMMDA",
+      "code": "DMMDA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "30 - 75 mg.",
+          "doses": {
+            "common": {
+              "lower": 30,
+              "upper": 75
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#58)",
+      "inchikey": "GRGRGLVMGTVCNZ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal059",
+      "book": "pihkal",
+      "entry_number": 59,
+      "substance": "DMMDA-2",
+      "code": "DMMDA-2",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "about 50 mg.",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 50
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#59)",
+      "inchikey": "UQXNREZPUUGSKM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal060",
+      "book": "pihkal",
+      "entry_number": 60,
+      "substance": "DMPEA",
+      "code": "DMPEA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 1000 mg.",
+          "doses": {
+            "common": {
+              "lower": 1000,
+              "upper": 1000
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#60)"
+    },
+    {
+      "chapter": "pihkal061",
+      "book": "pihkal",
+      "entry_number": 61,
+      "substance": "DOAM",
+      "code": "DOAM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 10 mg.",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 10
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#61)",
+      "inchikey": "VLJORLCVOAUUKM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal062",
+      "book": "pihkal",
+      "entry_number": 62,
+      "substance": "DOB",
+      "code": "DOB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "DOx",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "1.0 - 3.0 mg.",
+          "doses": {
+            "common": {
+              "lower": 1,
+              "upper": 3
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1800,
+              "min": 1080
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#62)",
+      "inchikey": "FXMWUTGUCAKGQL-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal063",
+      "book": "pihkal",
+      "entry_number": 63,
+      "substance": "DOBU",
+      "code": "DOBU",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "DOx",
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#63)",
+      "inchikey": "NGVDYAULSQKEGW-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal064",
+      "book": "pihkal",
+      "entry_number": 64,
+      "substance": "DOC",
+      "code": "DOC",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "DOx",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "1.5 - 3.0 mg.",
+          "doses": {
+            "common": {
+              "lower": 1.5,
+              "upper": 3
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1440,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#64)",
+      "inchikey": "ACRITBNCBMTINK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal065",
+      "book": "pihkal",
+      "entry_number": 65,
+      "substance": "DOEF",
+      "code": "DOEF",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "2 - 3.5 mg.",
+          "doses": {
+            "common": {
+              "lower": 2,
+              "upper": 3.5
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 960,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#65)",
+      "inchikey": "QLENKWFQUHHBKZ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal066",
+      "book": "pihkal",
+      "entry_number": 66,
+      "substance": "DOET",
+      "code": "DOET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "2 - 6 mg.",
+          "doses": {
+            "common": {
+              "lower": 2,
+              "upper": 6
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1200,
+              "min": 840
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#66)",
+      "inchikey": "HXJKWPGVENNMCC-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal067",
+      "book": "pihkal",
+      "entry_number": 67,
+      "substance": "DOI",
+      "code": "DOI",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "DOx",
+        "PIHKAL",
+        "phenethylamine",
+        "radioligand-origin"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "1.5 - 3.0 mg.",
+          "doses": {
+            "common": {
+              "lower": 1.5,
+              "upper": 3
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1800,
+              "min": 960
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#67)",
+      "inchikey": "BGMZUEKZENQUJY-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal068",
+      "book": "pihkal",
+      "entry_number": 68,
+      "substance": "DOM",
+      "code": "DOM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "DOx",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "3 - 10 mg.",
+          "doses": {
+            "common": {
+              "lower": 3,
+              "upper": 10
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1200,
+              "min": 840
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#68)",
+      "inchikey": "NTJQREUGJKIARY-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal069",
+      "book": "pihkal",
+      "entry_number": 69,
+      "substance": "psi-DOM",
+      "code": "psi-DOM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "DOx",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "15 - 25 mg.",
+          "doses": {
+            "common": {
+              "lower": 15,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#69)",
+      "inchikey": "CFFJUEYUTHKVMQ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal070",
+      "book": "pihkal",
+      "entry_number": 70,
+      "substance": "DON",
+      "code": "DON",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "3.0 - 4.5 mg.",
+          "doses": {
+            "common": {
+              "lower": 3,
+              "upper": 4.5
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 900,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#70)"
+    },
+    {
+      "chapter": "pihkal071",
+      "book": "pihkal",
+      "entry_number": 71,
+      "substance": "DOPR",
+      "code": "DOPR",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "2.5 - 5.0 mg.",
+          "doses": {
+            "common": {
+              "lower": 2.5,
+              "upper": 5
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1800,
+              "min": 1200
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#71)",
+      "inchikey": "UEEAUFJYLUJWQJ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal072",
+      "book": "pihkal",
+      "entry_number": 72,
+      "substance": "Escaline",
+      "code": "E; ESCALINE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "E; ESCALINE"
+      ],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "40 - 60 mg.",
+          "doses": {
+            "common": {
+              "lower": 40,
+              "upper": 60
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#72)",
+      "inchikey": "RHOGRSKNWDNCDN-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal073",
+      "book": "pihkal",
+      "entry_number": 73,
+      "substance": "EEE",
+      "code": "EEE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#73)"
+    },
+    {
+      "chapter": "pihkal074",
+      "book": "pihkal",
+      "entry_number": 74,
+      "substance": "EEM",
+      "code": "EEM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#74)"
+    },
+    {
+      "chapter": "pihkal075",
+      "book": "pihkal",
+      "entry_number": 75,
+      "substance": "EME",
+      "code": "EME",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#75)"
+    },
+    {
+      "chapter": "pihkal076",
+      "book": "pihkal",
+      "entry_number": 76,
+      "substance": "EMM",
+      "code": "EMM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 50 mg.",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 50
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#76)",
+      "inchikey": "SKRNTJDDBVAEGB-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal077",
+      "book": "pihkal",
+      "entry_number": 77,
+      "substance": "ETHYL-J",
+      "code": "ETHYL-J",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 90 mg.",
+          "doses": {
+            "common": {
+              "lower": 90,
+              "upper": 90
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#77)"
+    },
+    {
+      "chapter": "pihkal078",
+      "book": "pihkal",
+      "entry_number": 78,
+      "substance": "ETHYL-K",
+      "code": "ETHYL-K",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#78)"
+    },
+    {
+      "chapter": "pihkal079",
+      "book": "pihkal",
+      "entry_number": 79,
+      "substance": "F-2",
+      "code": "F-2",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 15 mg.",
+          "doses": {
+            "common": {
+              "lower": 15,
+              "upper": 15
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#79)"
+    },
+    {
+      "chapter": "pihkal080",
+      "book": "pihkal",
+      "entry_number": 80,
+      "substance": "F-22",
+      "code": "F-22",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 15 mg.",
+          "doses": {
+            "common": {
+              "lower": 15,
+              "upper": 15
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#80)"
+    },
+    {
+      "chapter": "pihkal081",
+      "book": "pihkal",
+      "entry_number": 81,
+      "substance": "FLEA",
+      "code": "FLEA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "100 - 160 mg.",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 160
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#81)",
+      "inchikey": "ORADFQZOLNHWRQ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal082",
+      "book": "pihkal",
+      "entry_number": 82,
+      "substance": "G-3",
+      "code": "G-3",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "12 - 18 mg.",
+          "doses": {
+            "common": {
+              "lower": 12,
+              "upper": 18
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#82)",
+      "inchikey": "GLFZOKOHBIKEKN-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal083",
+      "book": "pihkal",
+      "entry_number": 83,
+      "substance": "G-4",
+      "code": "G-4",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#83)"
+    },
+    {
+      "chapter": "pihkal084",
+      "book": "pihkal",
+      "entry_number": 84,
+      "substance": "G-5",
+      "code": "G-5",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "14 - 20 mg.",
+          "doses": {
+            "common": {
+              "lower": 14,
+              "upper": 20
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1800,
+              "min": 960
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#84)",
+      "inchikey": "MZFVFTFFHRCTIO-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal085",
+      "book": "pihkal",
+      "entry_number": 85,
+      "substance": "Ganesha",
+      "code": "GANESHA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 32 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 32
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1440,
+              "min": 1080
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#85)"
+    },
+    {
+      "chapter": "pihkal086",
+      "book": "pihkal",
+      "entry_number": 86,
+      "substance": "G-N",
+      "code": "G-N",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "no-human-data",
+        "phenethylamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#86)"
+    },
+    {
+      "chapter": "pihkal087",
+      "book": "pihkal",
+      "entry_number": 87,
+      "substance": "HOT-2",
+      "code": "HOT-2",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "10 - 18 mg.",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 18
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 600,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#87)",
+      "inchikey": "XGFJCRNRWOXGQM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal088",
+      "book": "pihkal",
+      "entry_number": 88,
+      "substance": "HOT-7",
+      "code": "HOT-7",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "15 - 25 mg.",
+          "doses": {
+            "common": {
+              "lower": 15,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#88)",
+      "inchikey": "ASTNLROMDNGJLS-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal089",
+      "book": "pihkal",
+      "entry_number": 89,
+      "substance": "HOT-17",
+      "code": "HOT-17",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "70 - 120 mg.",
+          "doses": {
+            "common": {
+              "lower": 70,
+              "upper": 120
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1080,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#89)",
+      "inchikey": "BUKIXGXYEUJJHQ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal090",
+      "book": "pihkal",
+      "entry_number": 90,
+      "substance": "IDNNA",
+      "code": "IDNNA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 2.6 mg.",
+          "doses": {
+            "common": {
+              "lower": 2.6,
+              "upper": 2.6
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#90)",
+      "inchikey": "XBCUSBRGRALQID-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal091",
+      "book": "pihkal",
+      "entry_number": 91,
+      "substance": "IM",
+      "code": "IM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 400 mg.",
+          "doses": {
+            "common": {
+              "lower": 400,
+              "upper": 400
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#91)"
+    },
+    {
+      "chapter": "pihkal092",
+      "book": "pihkal",
+      "entry_number": 92,
+      "substance": "Isoproscaline",
+      "code": "IP",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "40 - 80 mg.",
+          "doses": {
+            "common": {
+              "lower": 40,
+              "upper": 80
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 960,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#92)",
+      "inchikey": "UBNHYNYMUORHAM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal093",
+      "book": "pihkal",
+      "entry_number": 93,
+      "substance": "IRIS",
+      "code": "IRIS",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 9 mg.",
+          "doses": {
+            "common": {
+              "lower": 9,
+              "upper": 9
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#93)"
+    },
+    {
+      "chapter": "pihkal094",
+      "book": "pihkal",
+      "entry_number": 94,
+      "substance": "J",
+      "code": "J",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "150 - 230 mg.",
+          "doses": {
+            "common": {
+              "lower": 150,
+              "upper": 230
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#94)"
+    },
+    {
+      "chapter": "pihkal095",
+      "book": "pihkal",
+      "entry_number": 95,
+      "substance": "Lophophine",
+      "code": "LOPHOPHINE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 200 mg.",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 200
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#95)",
+      "inchikey": "ORXQUAPZHKCCAX-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal096",
+      "book": "pihkal",
+      "entry_number": 96,
+      "substance": "Mescaline",
+      "code": "M",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "200-400 mg (as the sulfate salt), 178-356 mg (as the hydrochloride salt).",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 400
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#96)",
+      "inchikey": "RHCSKNNOAZULRK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal097",
+      "book": "pihkal",
+      "entry_number": 97,
+      "substance": "Para-Methoxyamphetamine",
+      "code": "4-MA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "4-MA"
+      ],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "50 - 80 mg.",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 80
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#97)",
+      "inchikey": "NEGYEDYHPHMHGK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal098",
+      "book": "pihkal",
+      "entry_number": 98,
+      "substance": "MADAM-6",
+      "code": "MADAM-6",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine",
+        "research-chemical",
+        "synthetic-cannabinoid"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 280 mg.",
+          "doses": {
+            "common": {
+              "lower": 280,
+              "upper": 280
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#98)",
+      "inchikey": "CRQPDNIUPWXPNK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal099",
+      "book": "pihkal",
+      "entry_number": 99,
+      "substance": "Methallylescaline",
+      "code": "MAL",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "MAL"
+      ],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "40 - 65 mg.",
+          "doses": {
+            "common": {
+              "lower": 40,
+              "upper": 65
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 960,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#99)",
+      "inchikey": "FOXJFBFFGULACD-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal100",
+      "book": "pihkal",
+      "entry_number": 100,
+      "substance": "3,4-Methylenedioxyamphetamine",
+      "code": "MDA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "MDA"
+      ],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "80 - 160 mg.",
+          "doses": {
+            "common": {
+              "lower": 80,
+              "upper": 160
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#100)",
+      "inchikey": "NGBBVGZWCFBOGO-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal101",
+      "book": "pihkal",
+      "entry_number": 101,
+      "substance": "MDAL",
+      "code": "MDAL",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 180 mg.",
+          "doses": {
+            "common": {
+              "lower": 180,
+              "upper": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#101)"
+    },
+    {
+      "chapter": "pihkal102",
+      "book": "pihkal",
+      "entry_number": 102,
+      "substance": "MDBU",
+      "code": "MDBU",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 40 mg.",
+          "doses": {
+            "common": {
+              "lower": 40,
+              "upper": 40
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#102)"
+    },
+    {
+      "chapter": "pihkal103",
+      "book": "pihkal",
+      "entry_number": 103,
+      "substance": "MDBZ",
+      "code": "MDBZ",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 150 mg.",
+          "doses": {
+            "common": {
+              "lower": 150,
+              "upper": 150
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#103)"
+    },
+    {
+      "chapter": "pihkal104",
+      "book": "pihkal",
+      "entry_number": 104,
+      "substance": "MDCPM",
+      "code": "MDCPM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 10 mg.",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 10
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#104)"
+    },
+    {
+      "chapter": "pihkal105",
+      "book": "pihkal",
+      "entry_number": 105,
+      "substance": "MDDM",
+      "code": "MDDM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 150 mg.",
+          "doses": {
+            "common": {
+              "lower": 150,
+              "upper": 150
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#105)"
+    },
+    {
+      "chapter": "pihkal106",
+      "book": "pihkal",
+      "entry_number": 106,
+      "substance": "Mdea",
+      "code": "MDE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "MDE"
+      ],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "100 - 200 mg.",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 200
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 300,
+              "min": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#106)",
+      "inchikey": "PVXVWWANJIWJOO-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal107",
+      "book": "pihkal",
+      "entry_number": 107,
+      "substance": "MDHOET",
+      "code": "MDHOET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 50 mg.",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 50
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#107)",
+      "inchikey": "SCUUYKMQDUDNBP-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal108",
+      "book": "pihkal",
+      "entry_number": 108,
+      "substance": "MDIP",
+      "code": "MDIP",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 250 mg.",
+          "doses": {
+            "common": {
+              "lower": 250,
+              "upper": 250
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#108)"
+    },
+    {
+      "chapter": "pihkal109",
+      "book": "pihkal",
+      "entry_number": 109,
+      "substance": "MDMA",
+      "code": "MDMA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "80 - 150 mg.",
+          "doses": {
+            "common": {
+              "lower": 80,
+              "upper": 150
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#109)",
+      "inchikey": "SHXWCVYOXRDMCX-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal110",
+      "book": "pihkal",
+      "entry_number": 110,
+      "substance": "MDMC / EDMA [Note: MDMC is a Shulgin pet name, see commentary below.]",
+      "code": "MDMC / EDMA [Note: MDMC is a Shulgin pet name, see commentary below.]",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "or",
+          "dosage_text": "200 or more mg.",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 200
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 300,
+              "min": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#110)"
+    },
+    {
+      "chapter": "pihkal111",
+      "book": "pihkal",
+      "entry_number": 111,
+      "substance": "MDMEO",
+      "code": "MDMEO",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mgs",
+          "dosage_text": "greater than 180 mgs.",
+          "doses": {
+            "common": {
+              "lower": 180,
+              "upper": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#111)"
+    },
+    {
+      "chapter": "pihkal112",
+      "book": "pihkal",
+      "entry_number": 112,
+      "substance": "Mdmeoet",
+      "code": "MDMEOET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 180 mg.",
+          "doses": {
+            "common": {
+              "lower": 180,
+              "upper": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#112)"
+    },
+    {
+      "chapter": "pihkal113",
+      "book": "pihkal",
+      "entry_number": 113,
+      "substance": "MDMP",
+      "code": "MDMP",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "above 110 mg.",
+          "doses": {
+            "common": {
+              "lower": 110,
+              "upper": 110
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#113)"
+    },
+    {
+      "chapter": "pihkal114",
+      "book": "pihkal",
+      "entry_number": 114,
+      "substance": "MDOH",
+      "code": "MDOH",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "100 - 160 mg.",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 160
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#114)",
+      "inchikey": "FNDCTJYFKOQGTL-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal115",
+      "book": "pihkal",
+      "entry_number": 115,
+      "substance": "MDPEA",
+      "code": "MDPEA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 300 mg.",
+          "doses": {
+            "common": {
+              "lower": 300,
+              "upper": 300
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#115)"
+    },
+    {
+      "chapter": "pihkal116",
+      "book": "pihkal",
+      "entry_number": 116,
+      "substance": "MDPH",
+      "code": "MDPH",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "160 - 240 mg.",
+          "doses": {
+            "common": {
+              "lower": 160,
+              "upper": 240
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 300,
+              "min": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#116)",
+      "inchikey": "OIZBHKBNZXRXSM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal117",
+      "book": "pihkal",
+      "entry_number": 117,
+      "substance": "MDPL",
+      "code": "MDPL",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 150 mg.",
+          "doses": {
+            "common": {
+              "lower": 150,
+              "upper": 150
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#117)"
+    },
+    {
+      "chapter": "pihkal118",
+      "book": "pihkal",
+      "entry_number": 118,
+      "substance": "MDPR",
+      "code": "MDPR",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 200 mg.",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 200
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#118)",
+      "inchikey": "LBXMQBTXOLBCCA-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal119",
+      "book": "pihkal",
+      "entry_number": 119,
+      "substance": "ME",
+      "code": "ME",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "200 - 350 mg.",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 350
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#119)"
+    },
+    {
+      "chapter": "pihkal120",
+      "book": "pihkal",
+      "entry_number": 120,
+      "substance": "MEDA",
+      "code": "MEDA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 200 mg.",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 200
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#120)",
+      "inchikey": "HEYPARQBPGSFKW-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal121",
+      "book": "pihkal",
+      "entry_number": 121,
+      "substance": "MEE",
+      "code": "MEE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 4.6 mg.",
+          "doses": {
+            "common": {
+              "lower": 4.6,
+              "upper": 4.6
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#121)"
+    },
+    {
+      "chapter": "pihkal122",
+      "book": "pihkal",
+      "entry_number": 122,
+      "substance": "2,5-Dimethoxy-4-ethoxyamphetamine",
+      "code": "MEM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "MEM"
+      ],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 50 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 50
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 840,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#122)",
+      "inchikey": "ITZLAXJQDMGDEO-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal123",
+      "book": "pihkal",
+      "entry_number": 123,
+      "substance": "MEPEA",
+      "code": "MEPEA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "300 mg or greater.",
+          "doses": {
+            "common": {
+              "lower": 300,
+              "upper": 300
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#123)"
+    },
+    {
+      "chapter": "pihkal124",
+      "book": "pihkal",
+      "entry_number": 124,
+      "substance": "META-DOB",
+      "code": "META-DOB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "DOx",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "50 - 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 300
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#124)",
+      "inchikey": "YFSLPSITQIUFQK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal125",
+      "book": "pihkal",
+      "entry_number": 125,
+      "substance": "META-DOT",
+      "code": "META-DOT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 35 mg.",
+          "doses": {
+            "common": {
+              "lower": 35,
+              "upper": 35
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#125)",
+      "inchikey": "BEMIKIUJWHLJTP-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal126",
+      "book": "pihkal",
+      "entry_number": 126,
+      "substance": "METHYL-DMA",
+      "code": "METHYL-DMA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "above 250 mg.",
+          "doses": {
+            "common": {
+              "lower": 250,
+              "upper": 250
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#126)"
+    },
+    {
+      "chapter": "pihkal127",
+      "book": "pihkal",
+      "entry_number": 127,
+      "substance": "METHYL-DOB",
+      "code": "METHYL-DOB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "DOx",
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 8 mg.",
+          "doses": {
+            "common": {
+              "lower": 8,
+              "upper": 8
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#127)"
+    },
+    {
+      "chapter": "pihkal128",
+      "book": "pihkal",
+      "entry_number": 128,
+      "substance": "MBDB",
+      "code": "METHYL-J",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "METHYL-J"
+      ],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "180 - 210 mg.",
+          "doses": {
+            "common": {
+              "lower": 180,
+              "upper": 210
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#128)",
+      "inchikey": "LFXXIXAVEJVYGY-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal129",
+      "book": "pihkal",
+      "entry_number": 129,
+      "substance": "METHYL-K",
+      "code": "METHYL-K",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 100
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#129)"
+    },
+    {
+      "chapter": "pihkal130",
+      "book": "pihkal",
+      "entry_number": 130,
+      "substance": "METHYL-MA",
+      "code": "METHYL-MA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 100
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#130)"
+    },
+    {
+      "chapter": "pihkal131",
+      "book": "pihkal",
+      "entry_number": 131,
+      "substance": "METHYL-MMDA-2",
+      "code": "METHYL-MMDA-2",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 70 mg.",
+          "doses": {
+            "common": {
+              "lower": 70,
+              "upper": 70
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#131)",
+      "inchikey": "GBUNHVOIGFKQDT-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal132",
+      "book": "pihkal",
+      "entry_number": 132,
+      "substance": "MMDA",
+      "code": "MMDA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "100 - 250 mg.",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 250
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#132)",
+      "inchikey": "YQYUWUKDEVZFDB-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal133",
+      "book": "pihkal",
+      "entry_number": 133,
+      "substance": "MMDA-2",
+      "code": "MMDA-2",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "25 - 50 mg.",
+          "doses": {
+            "common": {
+              "lower": 25,
+              "upper": 50
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#133)",
+      "inchikey": "GPVJAXJRAZVITB-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal134",
+      "book": "pihkal",
+      "entry_number": 134,
+      "substance": "MMDA-3a",
+      "code": "MMDA-3a",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 80 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 80
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 960,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#134)"
+    },
+    {
+      "chapter": "pihkal135",
+      "book": "pihkal",
+      "entry_number": 135,
+      "substance": "MMDA-3b",
+      "code": "MMDA-3b",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 80 mg.",
+          "doses": {
+            "common": {
+              "lower": 80,
+              "upper": 80
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#135)",
+      "inchikey": "CLRZDDLQTLKYFH-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal136",
+      "book": "pihkal",
+      "entry_number": 136,
+      "substance": "MME",
+      "code": "MME",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "40 mg and above.",
+          "doses": {
+            "common": {
+              "lower": 40,
+              "upper": 40
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 600,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#136)"
+    },
+    {
+      "chapter": "pihkal137",
+      "book": "pihkal",
+      "entry_number": 137,
+      "substance": "MP",
+      "code": "MP",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 240 mg.",
+          "doses": {
+            "common": {
+              "lower": 240,
+              "upper": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#137)"
+    },
+    {
+      "chapter": "pihkal138",
+      "book": "pihkal",
+      "entry_number": 138,
+      "substance": "MPM",
+      "code": "MPM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "30 mg or more.",
+          "doses": {
+            "common": {
+              "lower": 30,
+              "upper": 30
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#138)"
+    },
+    {
+      "chapter": "pihkal139",
+      "book": "pihkal",
+      "entry_number": 139,
+      "substance": "ORTHO-DOT",
+      "code": "ORTHO-DOT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 25 mg.",
+          "doses": {
+            "common": {
+              "lower": 25,
+              "upper": 25
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#139)",
+      "inchikey": "GQUWSNDODZTHKC-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal140",
+      "book": "pihkal",
+      "entry_number": 140,
+      "substance": "P",
+      "code": "P",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "30 - 60 mg.",
+          "doses": {
+            "common": {
+              "lower": 30,
+              "upper": 60
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#140)"
+    },
+    {
+      "chapter": "pihkal141",
+      "book": "pihkal",
+      "entry_number": 141,
+      "substance": "PE",
+      "code": "PE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 150 mg.",
+          "doses": {
+            "common": {
+              "lower": 150,
+              "upper": 150
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#141)"
+    },
+    {
+      "chapter": "pihkal142",
+      "book": "pihkal",
+      "entry_number": 142,
+      "substance": "Phenethylamine",
+      "code": "PEA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "PEA"
+      ],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 1600 mg.",
+          "doses": {
+            "common": {
+              "lower": 1600,
+              "upper": 1600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#142)",
+      "inchikey": "BHHGXPLMPWCGHP-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal143",
+      "book": "pihkal",
+      "entry_number": 143,
+      "substance": "Propynyl",
+      "code": "PROPYNYL",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "80 mg or more.",
+          "doses": {
+            "common": {
+              "lower": 80,
+              "upper": 80
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#143)"
+    },
+    {
+      "chapter": "pihkal144",
+      "book": "pihkal",
+      "entry_number": 144,
+      "substance": "SB",
+      "code": "SB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "above 240 mg.",
+          "doses": {
+            "common": {
+              "lower": 240,
+              "upper": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#144)"
+    },
+    {
+      "chapter": "pihkal145",
+      "book": "pihkal",
+      "entry_number": 145,
+      "substance": "TA",
+      "code": "TA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "probably above 50 mg.",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 50
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#145)"
+    },
+    {
+      "chapter": "pihkal146",
+      "book": "pihkal",
+      "entry_number": 146,
+      "substance": "3-TASB",
+      "code": "3-TASB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "about 160 mg.",
+          "doses": {
+            "common": {
+              "lower": 160,
+              "upper": 160
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1080,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#146)",
+      "inchikey": "LIOWJFZFWZIZBL-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal147",
+      "book": "pihkal",
+      "entry_number": 147,
+      "substance": "4-TASB",
+      "code": "4-TASB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 900,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#147)",
+      "inchikey": "IUZSEPUWBBUJME-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal148",
+      "book": "pihkal",
+      "entry_number": 148,
+      "substance": "5-TASB",
+      "code": "5-TASB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "about 160 mg.",
+          "doses": {
+            "common": {
+              "lower": 160,
+              "upper": 160
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#148)",
+      "inchikey": "WEGXTQPSIDDJRM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal149",
+      "book": "pihkal",
+      "entry_number": 149,
+      "substance": "TB",
+      "code": "TB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 120 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 120
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#149)"
+    },
+    {
+      "chapter": "pihkal150",
+      "book": "pihkal",
+      "entry_number": 150,
+      "substance": "3-TE",
+      "code": "3-TE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 80 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 80
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#150)"
+    },
+    {
+      "chapter": "pihkal151",
+      "book": "pihkal",
+      "entry_number": 151,
+      "substance": "TE",
+      "code": "TE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 30 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 30
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 540
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#151)"
+    },
+    {
+      "chapter": "pihkal152",
+      "book": "pihkal",
+      "entry_number": 152,
+      "substance": "2-TIM",
+      "code": "2-TIM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 240 mg.",
+          "doses": {
+            "common": {
+              "lower": 240,
+              "upper": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#152)"
+    },
+    {
+      "chapter": "pihkal153",
+      "book": "pihkal",
+      "entry_number": 153,
+      "substance": "3-TIM",
+      "code": "3-TIM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 240 mg.",
+          "doses": {
+            "common": {
+              "lower": 240,
+              "upper": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#153)"
+    },
+    {
+      "chapter": "pihkal154",
+      "book": "pihkal",
+      "entry_number": 154,
+      "substance": "4-TIM",
+      "code": "4-TIM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 160 mg.",
+          "doses": {
+            "common": {
+              "lower": 160,
+              "upper": 160
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#154)"
+    },
+    {
+      "chapter": "pihkal155",
+      "book": "pihkal",
+      "entry_number": 155,
+      "substance": "3-TM",
+      "code": "3-TM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#155)"
+    },
+    {
+      "chapter": "pihkal156",
+      "book": "pihkal",
+      "entry_number": 156,
+      "substance": "TM",
+      "code": "TM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 40 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 40
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 900,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#156)"
+    },
+    {
+      "chapter": "pihkal157",
+      "book": "pihkal",
+      "entry_number": 157,
+      "substance": "TMA",
+      "code": "TMA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "100 - 250 mg.",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 250
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#157)",
+      "inchikey": "WGTASENVNYJZBK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal158",
+      "book": "pihkal",
+      "entry_number": 158,
+      "substance": "TMA-2",
+      "code": "TMA-2",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 40 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 40
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#158)",
+      "inchikey": "TVSIMAWGATVNGK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal159",
+      "book": "pihkal",
+      "entry_number": 159,
+      "substance": "TMA-3",
+      "code": "TMA-3",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 100
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#159)"
+    },
+    {
+      "chapter": "pihkal160",
+      "book": "pihkal",
+      "entry_number": 160,
+      "substance": "TMA-4",
+      "code": "TMA-4",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 80 mg.",
+          "doses": {
+            "common": {
+              "lower": 80,
+              "upper": 80
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#160)"
+    },
+    {
+      "chapter": "pihkal161",
+      "book": "pihkal",
+      "entry_number": 161,
+      "substance": "TMA-5",
+      "code": "TMA-5",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "30 mg or more.",
+          "doses": {
+            "common": {
+              "lower": 30,
+              "upper": 30
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 600,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#161)"
+    },
+    {
+      "chapter": "pihkal162",
+      "book": "pihkal",
+      "entry_number": 162,
+      "substance": "TMA-6",
+      "code": "TMA-6",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "25 - 50 mg.",
+          "doses": {
+            "common": {
+              "lower": 25,
+              "upper": 50
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 960,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#162)",
+      "inchikey": "DDGNOUVDFKXADP-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal163",
+      "book": "pihkal",
+      "entry_number": 163,
+      "substance": "3-TME",
+      "code": "3-TME",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 900,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#163)"
+    },
+    {
+      "chapter": "pihkal164",
+      "book": "pihkal",
+      "entry_number": 164,
+      "substance": "4-TME",
+      "code": "4-TME",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 900,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#164)"
+    },
+    {
+      "chapter": "pihkal165",
+      "book": "pihkal",
+      "entry_number": 165,
+      "substance": "5-TME",
+      "code": "5-TME",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 200 mg.",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 200
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#165)"
+    },
+    {
+      "chapter": "pihkal166",
+      "book": "pihkal",
+      "entry_number": 166,
+      "substance": "2T-MMDA-3a",
+      "code": "2T-MMDA-3a",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 12 mg.",
+          "doses": {
+            "common": {
+              "lower": 12,
+              "upper": 12
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#166)",
+      "inchikey": "NMNCXGKWTVPITN-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal167",
+      "book": "pihkal",
+      "entry_number": 167,
+      "substance": "4T-MMDA-2",
+      "code": "4T-MMDA-2",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "SNDRI",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 25 mg.",
+          "doses": {
+            "common": {
+              "lower": 25,
+              "upper": 25
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#167)",
+      "inchikey": "NCUQXFZYILOELC-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal168",
+      "book": "pihkal",
+      "entry_number": 168,
+      "substance": "TMPEA",
+      "code": "TMPEA",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 300 mg.",
+          "doses": {
+            "common": {
+              "lower": 300,
+              "upper": 300
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#168)",
+      "inchikey": "GKATTZLSNLYADI-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal169",
+      "book": "pihkal",
+      "entry_number": 169,
+      "substance": "2-TOET",
+      "code": "2-TOET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 65 mg.",
+          "doses": {
+            "common": {
+              "lower": 65,
+              "upper": 65
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#169)",
+      "inchikey": "TZIBUOSWJBKVTA-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal170",
+      "book": "pihkal",
+      "entry_number": 170,
+      "substance": "5-TOET",
+      "code": "5-TOET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "12 - 25 mg.",
+          "doses": {
+            "common": {
+              "lower": 12,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1440,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#170)",
+      "inchikey": "CBSUPAQTEZIWSK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal171",
+      "book": "pihkal",
+      "entry_number": 171,
+      "substance": "2-TOM",
+      "code": "2-TOM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "60 - 100 mg.",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 600,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#171)",
+      "inchikey": "CROYZNIEESCKGY-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal172",
+      "book": "pihkal",
+      "entry_number": 172,
+      "substance": "5-TOM",
+      "code": "5-TOM",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "30 - 50 mg.",
+          "doses": {
+            "common": {
+              "lower": 30,
+              "upper": 50
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 600,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#172)",
+      "inchikey": "DPPFTYBYPWHNRM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal173",
+      "book": "pihkal",
+      "entry_number": 173,
+      "substance": "TOMSO",
+      "code": "TOMSO",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 150 mg (alone) or 100 - 150 mg (with alcohol).",
+          "doses": {
+            "common": {
+              "lower": 150,
+              "upper": 150
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 960,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#173)",
+      "inchikey": "LMQLBXOYCGXTOM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal174",
+      "book": "pihkal",
+      "entry_number": 174,
+      "substance": "TP",
+      "code": "TP",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 25 mg.",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 900,
+              "min": 600
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#174)"
+    },
+    {
+      "chapter": "pihkal175",
+      "book": "pihkal",
+      "entry_number": 175,
+      "substance": "TRIS",
+      "code": "TRIS",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 240 mg.",
+          "doses": {
+            "common": {
+              "lower": 240,
+              "upper": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#175)"
+    },
+    {
+      "chapter": "pihkal176",
+      "book": "pihkal",
+      "entry_number": 176,
+      "substance": "3-TSB",
+      "code": "3-TSB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 200 mg.",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 200
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#176)",
+      "inchikey": "BTJFGKUKBHSKHI-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal177",
+      "book": "pihkal",
+      "entry_number": 177,
+      "substance": "4-TSB",
+      "code": "4-TSB",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 240 mg.",
+          "doses": {
+            "common": {
+              "lower": 240,
+              "upper": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#177)"
+    },
+    {
+      "chapter": "pihkal178",
+      "book": "pihkal",
+      "entry_number": 178,
+      "substance": "3-T-TRIS",
+      "code": "3-T-TRIS",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 160 mg.",
+          "doses": {
+            "common": {
+              "lower": 160,
+              "upper": 160
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#178)",
+      "inchikey": "JSWFZFXPKROBKR-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "pihkal179",
+      "book": "pihkal",
+      "entry_number": 179,
+      "substance": "4-T-TRIS",
+      "code": "4-T-TRIS",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "PIHKAL",
+        "phenethylamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "greater than 200 mg.",
+          "doses": {
+            "common": {
+              "lower": 200,
+              "upper": 200
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. PiHKAL: A Chemical Love Story. Transform Press, 1991. ISBN 0-9630096-0-5 (#179)",
+      "inchikey": "VFCYKJRATPCSED-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal01",
+      "book": "tihkal",
+      "entry_number": 1,
+      "substance": "AL-LAD",
+      "code": "AL-LAD",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "micrograms",
+          "dosage_text": "80 - 160 micrograms",
+          "doses": {
+            "common": {
+              "lower": 80,
+              "upper": 160
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#1)",
+      "inchikey": "JCQLEPDZFXGHHQ-OXQOHEQNSA-N"
+    },
+    {
+      "chapter": "tihkal02",
+      "book": "tihkal",
+      "entry_number": 2,
+      "substance": "DBT",
+      "code": "DBT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#2)"
+    },
+    {
+      "chapter": "tihkal03",
+      "book": "tihkal",
+      "entry_number": 3,
+      "substance": "DET",
+      "code": "DET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "50-100 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 240,
+              "min": 120
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#3)",
+      "inchikey": "LSSUMOWDTKZHHT-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal04",
+      "book": "tihkal",
+      "entry_number": 4,
+      "substance": "DIPT",
+      "code": "DIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "25 - 100 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 25,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#4)",
+      "inchikey": "ZRVAAGAZUWXRIP-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal05",
+      "book": "tihkal",
+      "entry_number": 5,
+      "substance": "a,O-DMS",
+      "code": "a,O-DMS",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "2.5 - 4.5 mg",
+          "doses": {
+            "common": {
+              "lower": 2.5,
+              "upper": 4.5
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 1080,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#5)"
+    },
+    {
+      "chapter": "tihkal06",
+      "book": "tihkal",
+      "entry_number": 6,
+      "substance": "DMT",
+      "code": "DMT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": ">350 mg (orally)",
+          "doses": {
+            "common": {
+              "lower": 350,
+              "upper": 350
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 60,
+              "min": 60
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#6)",
+      "inchikey": "DMULVCHRPCFFGV-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal07",
+      "book": "tihkal",
+      "entry_number": 7,
+      "substance": "2,a-DMT",
+      "code": "2,a-DMT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mgs",
+          "dosage_text": "300 - 500 mgs",
+          "doses": {
+            "common": {
+              "lower": 300,
+              "upper": 500
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 600,
+              "min": 420
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#7)"
+    },
+    {
+      "chapter": "tihkal08",
+      "book": "tihkal",
+      "entry_number": 8,
+      "substance": "a,N-DMT",
+      "code": "a,N-DMT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "50 - 100 mg",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#8)"
+    },
+    {
+      "chapter": "tihkal09",
+      "book": "tihkal",
+      "entry_number": 9,
+      "substance": "DPT",
+      "code": "DPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "100 - 250 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 250
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 240,
+              "min": 120
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#9)",
+      "inchikey": "BOOQTIHIKDDPRW-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal10",
+      "book": "tihkal",
+      "entry_number": 10,
+      "substance": "EIPT",
+      "code": "EIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "24 - 40 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 24,
+              "upper": 40
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#10)"
+    },
+    {
+      "chapter": "tihkal11",
+      "book": "tihkal",
+      "entry_number": 11,
+      "substance": "a-ET",
+      "code": "a-ET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "100 - 150 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 150
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#11)"
+    },
+    {
+      "chapter": "tihkal12",
+      "book": "tihkal",
+      "entry_number": 12,
+      "substance": "ETH-LAD",
+      "code": "ETH-LAD",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "micrograms",
+          "dosage_text": "40 to 150 micrograms, orally",
+          "doses": {
+            "common": {
+              "lower": 40,
+              "upper": 150
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#12)",
+      "inchikey": "MYNOUXJLOHVSMQ-DNVCBOLYSA-N"
+    },
+    {
+      "chapter": "tihkal13",
+      "book": "tihkal",
+      "entry_number": 13,
+      "substance": "Harmaline",
+      "code": "HARMALINE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "150 - 300 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 150,
+              "upper": 300
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 300
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#13)",
+      "inchikey": "RERZNCLIYCABFS-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal14",
+      "book": "tihkal",
+      "entry_number": 14,
+      "substance": "Harmine",
+      "code": "HARMINE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "> 300 mg",
+          "doses": {
+            "common": {
+              "lower": 300,
+              "upper": 300
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#14)",
+      "inchikey": "BXNJHAXVSOCGBA-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal15",
+      "book": "tihkal",
+      "entry_number": 15,
+      "substance": "4-HO-DBT",
+      "code": "4-HO-DBT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": ">20 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 20
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#15)",
+      "inchikey": "BDOJPNJIBDXWQQ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal16",
+      "book": "tihkal",
+      "entry_number": 16,
+      "substance": "4-HO-DET",
+      "code": "4-HO-DET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "10 - 25 mg, orally (as the indolol, the acetate or the phosphate)",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#16)",
+      "inchikey": "OHHYMKDBKJPILO-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal17",
+      "book": "tihkal",
+      "entry_number": 17,
+      "substance": "4-HO-DiPT",
+      "code": "4-HO-DIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "15 - 20 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 15,
+              "upper": 20
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 180,
+              "min": 120
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#17)",
+      "inchikey": "KBRYKXCBGISXQV-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal18",
+      "book": "tihkal",
+      "entry_number": 18,
+      "substance": "Psilocin",
+      "code": "4-HO-DMT / 4-HO-DMT PHOSPHATE ESTER",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "4-HO-DMT / 4-HO-DMT PHOSPHATE ESTER"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "10 - 20 mg, orally (as the indolol, the acetate or the phosphate)",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 20
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#18)",
+      "inchikey": "SPCIYGNTAMCTRO-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal19",
+      "book": "tihkal",
+      "entry_number": 19,
+      "substance": "Bufotenin",
+      "code": "5-HO-DMT",
+      "category": "Psychedelic",
+      "default_route": "intravenous",
+      "aliases": [
+        "5-HO-DMT"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "intravenous",
+          "unit": "mg",
+          "dosage_text": "8 - 16 mg, intravenously",
+          "doses": {
+            "common": {
+              "lower": 8,
+              "upper": 16
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 120,
+              "min": 60
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#19)",
+      "inchikey": "VTTONGPRPXSUTJ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal20",
+      "book": "tihkal",
+      "entry_number": 20,
+      "substance": "4-HO-DPT",
+      "code": "4-HO-DPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#20)",
+      "inchikey": "MZLRMPTVOVJXLW-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal21",
+      "book": "tihkal",
+      "entry_number": 21,
+      "substance": "4-HO-MET",
+      "code": "4-HO-MET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "10 - 20 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 20
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#21)",
+      "inchikey": "ORWQBKPSGDRPPA-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal22",
+      "book": "tihkal",
+      "entry_number": 22,
+      "substance": "4-HO-MiPT",
+      "code": "4-HO-MIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "12 - 25 mg, orally (as the indolol or the acetate)",
+          "doses": {
+            "common": {
+              "lower": 12,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#22)",
+      "inchikey": "RXKGHZCQFXXWFQ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal23",
+      "book": "tihkal",
+      "entry_number": 23,
+      "substance": "4-HO-MPT",
+      "code": "4-HO-MPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#23)",
+      "inchikey": "XFQDDPQGBLSNCN-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal24",
+      "book": "tihkal",
+      "entry_number": 24,
+      "substance": "4-HO-PYR-T",
+      "code": "4-HO-PYR-T",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": ">20 mg",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 20
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#24)",
+      "inchikey": "XASLPZWIPBCAPF-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal25",
+      "book": "tihkal",
+      "entry_number": 25,
+      "substance": "Ibogaine",
+      "code": "IBOGAINE",
+      "category": "Dysdelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#25)",
+      "inchikey": "HSIBGVUMFOSJPD-CFDPKNGZSA-N"
+    },
+    {
+      "chapter": "tihkal26",
+      "book": "tihkal",
+      "entry_number": 26,
+      "substance": "LSD",
+      "code": "LSD-25",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "LSD-25"
+      ],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "micrograms",
+          "dosage_text": "60 to 200 micrograms, orally",
+          "doses": {
+            "common": {
+              "lower": 60,
+              "upper": 200
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 720,
+              "min": 480
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#26)",
+      "inchikey": "VAYOSLLFUXYJDT-RDTXWAMCSA-N"
+    },
+    {
+      "chapter": "tihkal27",
+      "book": "tihkal",
+      "entry_number": 27,
+      "substance": "MBT",
+      "code": "MBT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "250 - 400 mg",
+          "doses": {
+            "common": {
+              "lower": 250,
+              "upper": 400
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#27)"
+    },
+    {
+      "chapter": "tihkal28",
+      "book": "tihkal",
+      "entry_number": 28,
+      "substance": "4,5-MDO-DiPT",
+      "code": "4,5-MDO-DIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mgs",
+          "dosage_text": "> 25 mgs",
+          "doses": {
+            "common": {
+              "lower": 25,
+              "upper": 25
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#28)",
+      "inchikey": "PTYYWSKZYOSFEK-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal29",
+      "book": "tihkal",
+      "entry_number": 29,
+      "substance": "5,6-MDO-DIPT",
+      "code": "5,6-MDO-DIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#29)"
+    },
+    {
+      "chapter": "tihkal30",
+      "book": "tihkal",
+      "entry_number": 30,
+      "substance": "4,5-MDO-DMT",
+      "code": "4,5-MDO-DMT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#30)"
+    },
+    {
+      "chapter": "tihkal31",
+      "book": "tihkal",
+      "entry_number": 31,
+      "substance": "5,6-MDO-DMT",
+      "code": "5,6-MDO-DMT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "Greater than 5 mg",
+          "doses": {
+            "common": {
+              "lower": 5,
+              "upper": 5
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#31)",
+      "inchikey": "QHEIGHVZMWJQHB-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal32",
+      "book": "tihkal",
+      "entry_number": 32,
+      "substance": "5,6-MDO-MiPT",
+      "code": "5,6-MDO-MIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "> 50 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 50
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#32)",
+      "inchikey": "OZKGXOZBACDFIQ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal33",
+      "book": "tihkal",
+      "entry_number": 33,
+      "substance": "2-ME-DET",
+      "code": "2-ME-DET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "80 - 120 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 80,
+              "upper": 120
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#33)",
+      "inchikey": "VVUATPWGKMGHGM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal34",
+      "book": "tihkal",
+      "entry_number": 34,
+      "substance": "2-ME-DMT",
+      "code": "2-ME-DMT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "50 - 100 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 50,
+              "upper": 100
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#34)"
+    },
+    {
+      "chapter": "tihkal35",
+      "book": "tihkal",
+      "entry_number": 35,
+      "substance": "Melatonin",
+      "code": "MELATONIN",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "1 - 10 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 1,
+              "upper": 10
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#35)",
+      "inchikey": "DRLFMBDRBRZALE-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal36",
+      "book": "tihkal",
+      "entry_number": 36,
+      "substance": "5-MeO-DET",
+      "code": "5-MEO-DET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "1 - 3 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 1,
+              "upper": 3
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 240,
+              "min": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#36)",
+      "inchikey": "KGDVJQQWCDDEPP-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal37",
+      "book": "tihkal",
+      "entry_number": 37,
+      "substance": "5-MeO-DiPT",
+      "code": "5-MEO-DIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "6 - 12 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 6,
+              "upper": 12
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#37)",
+      "inchikey": "DNBPMBJFRRVTSJ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal38",
+      "book": "tihkal",
+      "entry_number": 38,
+      "substance": "5-MeO-DMT",
+      "code": "5-MEO-DMT",
+      "category": "Psychedelic",
+      "default_route": "inhalation",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "inhalation",
+          "unit": "mg",
+          "dosage_text": "6 - 20 mg, smoked",
+          "doses": {
+            "common": {
+              "lower": 6,
+              "upper": 20
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 120,
+              "min": 60
+            }
+          }
+        },
+        {
+          "route": "intravenous",
+          "unit": "mg",
+          "dosage_text": "2 - 3 mg, i.v.",
+          "doses": {
+            "common": {
+              "lower": 2,
+              "upper": 3
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#38)",
+      "inchikey": "ZSTKHSQDNIGFLM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal39",
+      "book": "tihkal",
+      "entry_number": 39,
+      "substance": "4-MeO-MiPT",
+      "code": "4-MEO-MIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "20 - 30 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 20,
+              "upper": 30
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#39)",
+      "inchikey": "BJIWLHLNPTWSGD-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal40",
+      "book": "tihkal",
+      "entry_number": 40,
+      "substance": "5-MeO-MiPT",
+      "code": "5-MEO-MIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "4 - 6 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 4,
+              "upper": 6
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 360,
+              "min": 240
+            }
+          }
+        },
+        {
+          "route": "inhalation",
+          "unit": "mg",
+          "dosage_text": "12 - 20 mg, smoked",
+          "doses": {
+            "common": {
+              "lower": 12,
+              "upper": 20
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#40)",
+      "inchikey": "HEDOODBJFVUQMS-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal41",
+      "book": "tihkal",
+      "entry_number": 41,
+      "substance": "5,6-MeO-MiPT",
+      "code": "5,6-MEO-MIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "> 75 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 75,
+              "upper": 75
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#41)",
+      "inchikey": "XXWWFLAMFUOAQG-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal42",
+      "book": "tihkal",
+      "entry_number": 42,
+      "substance": "5-MeO-NMT",
+      "code": "5-MEO-NMT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#42)",
+      "inchikey": "NFDDCRIHMZGWBP-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal43",
+      "book": "tihkal",
+      "entry_number": 43,
+      "substance": "5-MeO-PYR-T",
+      "code": "5-MEO-PYR-T",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "0.5 - 2 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 0.5,
+              "upper": 2
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#43)",
+      "inchikey": "KAASYKNZNPWPQG-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal44",
+      "book": "tihkal",
+      "entry_number": 44,
+      "substance": "6-MeO-THH",
+      "code": "6-MEO-THH",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#44)"
+    },
+    {
+      "chapter": "tihkal45",
+      "book": "tihkal",
+      "entry_number": 45,
+      "substance": "5-MeO-TMT",
+      "code": "5-MEO-TMT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "75 - 150 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 75,
+              "upper": 150
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 600,
+              "min": 300
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#45)"
+    },
+    {
+      "chapter": "tihkal46",
+      "book": "tihkal",
+      "entry_number": 46,
+      "substance": "5-MES-DMT",
+      "code": "5-MES-DMT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "5-HT2A-agonist",
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "15 - 30 mg",
+          "doses": {
+            "common": {
+              "lower": 15,
+              "upper": 30
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 60,
+              "min": 60
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#46)",
+      "inchikey": "YOGJZQGRTVMCPY-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal47",
+      "book": "tihkal",
+      "entry_number": 47,
+      "substance": "MIPT",
+      "code": "MIPT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "10 - 25 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 25
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 240,
+              "min": 180
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#47)",
+      "inchikey": "KTQJVAJLJZIKKD-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal48",
+      "book": "tihkal",
+      "entry_number": 48,
+      "substance": "AMT",
+      "code": "a-MT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [
+        "a-MT"
+      ],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "15 - 30 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 15,
+              "upper": 30
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 960,
+              "min": 720
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#48)",
+      "inchikey": "QSQQQURBVYWZKJ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal49",
+      "book": "tihkal",
+      "entry_number": 49,
+      "substance": "NET",
+      "code": "NET",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#49)"
+    },
+    {
+      "chapter": "tihkal50",
+      "book": "tihkal",
+      "entry_number": 50,
+      "substance": "NMT",
+      "code": "NMT",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#50)"
+    },
+    {
+      "chapter": "tihkal51",
+      "book": "tihkal",
+      "entry_number": 51,
+      "substance": "PRO-LAD",
+      "code": "PRO-LAD",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "micrograms",
+          "dosage_text": "100 - 200 micrograms, orally",
+          "doses": {
+            "common": {
+              "lower": 100,
+              "upper": 200
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#51)",
+      "inchikey": "HZKYLVLOBYNKKM-OXQOHEQNSA-N"
+    },
+    {
+      "chapter": "tihkal52",
+      "book": "tihkal",
+      "entry_number": 52,
+      "substance": "PYR-T",
+      "code": "PYR-T",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "no-human-data",
+        "tryptamine"
+      ],
+      "routes": [],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#52)"
+    },
+    {
+      "chapter": "tihkal53",
+      "book": "tihkal",
+      "entry_number": 53,
+      "substance": "Tryptamine",
+      "code": "T",
+      "category": "Psychedelic",
+      "default_route": "intravenous",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "intravenous",
+          "unit": "mg",
+          "dosage_text": "250 mg, intravenously",
+          "doses": {
+            "common": {
+              "lower": 250,
+              "upper": 250
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#53)",
+      "inchikey": "APJYDQYYACXCRM-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal54",
+      "book": "tihkal",
+      "entry_number": 54,
+      "substance": "Tetrahydroharmine",
+      "code": "TETRAHYDROHARMINE",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "300 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 300,
+              "upper": 300
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#54)",
+      "inchikey": "ZXLDQJLIBNPEFJ-UHFFFAOYSA-N"
+    },
+    {
+      "chapter": "tihkal55",
+      "book": "tihkal",
+      "entry_number": 55,
+      "substance": "a,N,O-TMS",
+      "code": "a,N,O-TMS",
+      "category": "Psychedelic",
+      "default_route": "oral",
+      "aliases": [],
+      "tags": [
+        "TIHKAL",
+        "tryptamine"
+      ],
+      "routes": [
+        {
+          "route": "oral",
+          "unit": "mg",
+          "dosage_text": "10 - 20 mg, orally",
+          "doses": {
+            "common": {
+              "lower": 10,
+              "upper": 20
+            }
+          },
+          "duration": {
+            "total": {
+              "max": 480,
+              "min": 360
+            }
+          }
+        }
+      ],
+      "citation": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#55)"
+    }
+  ]
+}

@@ -284,20 +284,19 @@ class ToxicFloorFile(unittest.TestCase):
 
 
 class ShulginRecords(unittest.TestCase):
-    """The PIHKAL/TIHKAL routes in the committed intermediate."""
+    """The PiHKAL/TiHKAL routes in data/curated/shulgin-monograph-data.json."""
 
     @classmethod
     def setUpClass(cls):
-        records = json.loads(SOURCED.read_text())
+        entries = build_module.load_shulgin_monographs()
         cls.routes = [
-            (r["provenance"], r["substance"]["name"], route)
-            for r in records
-            if r["provenance"] in build_module.SHULGIN_BOOK_SLUGS
-            for route in r["substance"].get("routes") or []
+            (f"shulgin-{e['book']}", e["substance"], route)
+            for e in entries
+            for route in e.get("routes") or []
         ]
 
     def test_every_dose_carries_the_text_it_came_from(self):
-        missing = [(s, n) for s, n, r in self.routes if r.get("doses") and not r.get("dosageText")]
+        missing = [(s, n) for s, n, r in self.routes if r.get("doses") and not r.get("dosage_text")]
         self.assertEqual(missing, [])
 
     def test_every_shipped_ladder_is_the_books_own_figures(self):
@@ -308,7 +307,7 @@ class ShulginRecords(unittest.TestCase):
             common = (r.get("doses") or {}).get("common")
             if not common:
                 continue
-            text = r["dosageText"]
+            text = r["dosage_text"]
             verdict = dose_gates.shulgin_dosage_verdict(text)
             numbers = [float(n) for n in re.findall(r"\d+(?:\.\d+)?", text.split("(")[0])]
             if verdict == "range":
@@ -324,23 +323,22 @@ class ShulginRecords(unittest.TestCase):
     @unittest.skipUnless(DB_PATH.exists(), "piru-substances.sqlite not built")
     def test_no_no_activity_bound_ships(self):
         bound = {
-            (slug, name.lower())
-            for slug, name, r in self.routes
-            if r.get("doses") and dose_gates.shulgin_dosage_verdict(r["dosageText"]) == "bound"
+            name.lower()
+            for _slug, name, r in self.routes
+            if r.get("doses") and dose_gates.shulgin_dosage_verdict(r["dosage_text"]) == "bound"
         }
         self.assertTrue(bound)
         con = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
         shipped = con.execute(
-            "SELECT DISTINCT src.slug, lower(s.canonical_name) FROM dose_ranges d"
+            "SELECT DISTINCT lower(s.canonical_name) FROM dose_ranges d"
             "  JOIN sources src ON src.id = d.source_id"
             "  JOIN substances s ON s.id = d.substance_id"
-            " WHERE src.slug IN ('erowid-pihkal', 'erowid-tihkal')"
+            "  LEFT JOIN citations c ON c.id = d.citation_id"
+            " WHERE src.slug = 'peer-review-primary'"
+            "   AND (c.url LIKE '%PiHKAL%' OR c.url LIKE '%TiHKAL%')"
         ).fetchall()
         con.close()
-        self.assertEqual(sorted(bound & set(shipped)), [])
-        # A bound record merged into another substance (PSI-2C-T-4 → 2C-T-4) has no
-        # row of its own to look for; the gate report is where its refusal shows,
-        # and it refuses nothing the book states as a dose.
+        self.assertEqual(sorted(bound & {r[0] for r in shipped}), [])
         report = json.loads(dose_gates.REPORT_PATH.with_suffix(".json").read_text())
         refused = [h for h in report if h["rule"].startswith("Shulgin no-activity bound")]
         self.assertTrue(refused)

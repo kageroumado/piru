@@ -35,7 +35,7 @@ _spec.loader.exec_module(_mod)
 
 _REPO = Path(__file__).resolve().parents[3]
 _DB = _REPO / "Piru/Data/piru-substances.sqlite"
-_EROWID_IDS = _REPO / "data/curated/erowid-ids.json"
+_SHULGIN_MONOGRAPHS = _REPO / "data/curated/shulgin-monograph-data.json"
 _MEDTAP_PK = _REPO / "data/sources/medtap-pk.json"
 
 
@@ -85,24 +85,20 @@ class TestShortCodes(unittest.TestCase):
         self.assertEqual(build.dedup_substances().get("groups", 0), 0)
 
 
-class TestErowidChapterMap(unittest.TestCase):
+class TestShulginMonographs(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.entries = _mod.load_erowid_ids()
+        cls.entries = {e["chapter"]: e for e in _mod.load_shulgin_monographs()}
 
-    def test_every_entry_names_a_substance(self) -> None:
+    def test_every_entry_names_a_substance_and_isbn_citation(self) -> None:
         bad = [k for k, e in self.entries.items() if not (e.get("substance") or "").strip()]
         self.assertEqual(bad, [])
-        for key in self.entries:
+        for key, entry in self.entries.items():
             self.assertRegex(key, r"^(pi|ti)hkal\d+$")
-
-    def test_chapter_key_reads_the_url(self) -> None:
-        url = "https://erowid.org/library/books_online/pihkal/pihkal096.shtml"
-        self.assertEqual(_mod.erowid_chapter_key(["PIHKAL text", url]), "pihkal096")
-        self.assertIsNone(_mod.erowid_chapter_key(["https://erowid.org/x.shtml"]))
+            self.assertRegex(entry.get("citation") or "", r"ISBN 0-9630096-[09]-[59]", key)
 
     def test_codes_are_never_the_wrong_drug(self) -> None:
-        """The four chapters that shipped on the wrong molecule."""
+        """The four monograph entries whose short codes collide with unrelated drugs."""
         want = {
             "pihkal096": "Mescaline",
             "tihkal53": "Tryptamine",
@@ -111,58 +107,21 @@ class TestErowidChapterMap(unittest.TestCase):
         }
         for key, substance in want.items():
             self.assertEqual(self.entries[key]["substance"], substance, key)
+        self.assertNotIn("M", self.entries["pihkal096"].get("aliases", []))
+        self.assertNotIn("T", self.entries["tihkal53"].get("aliases", []))
 
-    def test_unmapped_chapter_is_skipped_and_reported(self) -> None:
-        build = _fresh_build()
-        record = {
-            "name": "M",
-            "sources": ["https://erowid.org/library/books_online/pihkal/pihkal999.shtml"],
-        }
-        self.assertIsNone(build._resolve_erowid_chapter(record, "erowid-pihkal"))
-        self.assertEqual(build.erowid_unmapped, [("erowid-pihkal", "M", "pihkal999")])
-
-    def test_mapped_chapter_takes_the_map_name_and_never_a_short_alias(self) -> None:
-        build = _fresh_build()
-        url = "https://erowid.org/library/books_online/pihkal/pihkal096.shtml"
-        out = build._resolve_erowid_chapter({"name": "M", "sources": [url]}, "erowid-pihkal")
-        self.assertEqual(out["name"], "Mescaline")
-        self.assertNotIn("M", out["aliases"])
-        self.assertEqual(out["_record_name"], "M")
-
-    def test_every_erowid_dose_row_and_citation_sits_on_its_chapter(self) -> None:
+    def test_no_erowid_book_sources_or_urls_ship(self) -> None:
         db = _db()
-        by_url = {
-            f"/{key[:6]}/{key}.shtml": _mod.normalise(entry["substance"])
-            for key, entry in self.entries.items()
-        }
-        wrong = []
-        cited: dict[str, set[str]] = {}
-        for name, url in db.execute(
-            "SELECT s.canonical_name, c.url FROM substance_citations sc "
+        erowid_sources = db.execute(
+            "SELECT slug FROM sources WHERE slug LIKE 'erowid-%'"
+        ).fetchall()
+        self.assertEqual(erowid_sources, [])
+        erowid_urls = db.execute(
+            "SELECT c.url FROM substance_citations sc "
             "JOIN citations c ON c.id = sc.citation_id "
-            "JOIN substances s ON s.id = sc.substance_id "
-            "WHERE c.url LIKE '%erowid.org/library/books_online/%hkal/%hkal%.shtml'"
-        ):
-            m = re.search(r"/(pi|ti)hkal/((?:pi|ti)hkal\d+)\.shtml", url)
-            key = f"/{m.group(1)}hkal/{m.group(2)}.shtml"
-            want = by_url.get(key)
-            if want is None:
-                wrong.append(f"{name}: {url} is in no erowid-ids.json entry")
-            elif _mod.normalise(name) != want:
-                wrong.append(f"{name}: cites {url}, which erowid-ids.json files under {want}")
-            cited.setdefault(_mod.normalise(name), set()).add(m.group(1))
-        self.assertEqual(wrong, [], "chapter citations on the wrong substance")
-        mapped = {(key[:2], _mod.normalise(e["substance"])) for key, e in self.entries.items()}
-        strays = []
-        for name, slug, route in db.execute(
-            "SELECT s.canonical_name, so.slug, d.route FROM dose_ranges d "
-            "JOIN substances s ON s.id = d.substance_id "
-            "JOIN sources so ON so.id = d.source_id WHERE so.slug LIKE 'erowid-%'"
-        ):
-            book = "pi" if slug == "erowid-pihkal" else "ti"
-            if (book, _mod.normalise(name)) not in mapped:
-                strays.append(f"{name} {slug} {route}")
-        self.assertEqual(strays, [], "erowid dose rows on a substance no chapter names")
+            "WHERE c.url LIKE '%erowid.org/library/books_online/%'"
+        ).fetchall()
+        self.assertEqual(erowid_urls, [])
 
     def test_map_structures_agree_with_the_rows(self) -> None:
         """Where both the entry and its row carry a structure, they are one

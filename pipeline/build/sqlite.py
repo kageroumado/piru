@@ -218,8 +218,9 @@ DRUG_COMMUNITY_EFFECTS = REPO / "data/sources/drug-community-effects.json"
 # correction override that lets the next-priority source backfill, instead of
 # duplicating fixed dose data in the curated layer.
 DOSE_SOURCE_EXCEPTIONS = REPO / "data/curated/dose-source-exceptions.json"
-#: PIHKAL and TIHKAL, whose routes carry the book's DOSAGE clause as `dosageText`.
-SHULGIN_BOOK_SLUGS = frozenset({"erowid-pihkal", "erowid-tihkal"})
+#: Published numeric dosage/duration figures and verified identity mappings from
+#: Alexander & Ann Shulgin's monographs PiHKAL (1991) and TiHKAL (1997).
+SHULGIN_MONOGRAPHS = REPO / "data/curated/shulgin-monograph-data.json"
 
 
 class ExceptionMap(dict):
@@ -276,10 +277,6 @@ DOSEWIKI = REPO / "data/sources/dosewiki.json"
 NERVEWING = REPO / "data/sources/nervewing.json"
 DOSEWIKI_IDS = REPO / "data/curated/dosewiki-ids.json"
 DOSEWIKI_REFERENCE_CORRECTIONS = REPO / "data/curated/dosewiki-reference-corrections.json"
-# Erowid's PiHKAL/TiHKAL chapter -> the Piru substance it describes. Shulgin's
-# short codes (M, T, DESOXY) are street names of other drugs, so a chapter is
-# filed only through this hand-reviewed map, never by its name.
-EROWID_IDS = REPO / "data/curated/erowid-ids.json"
 TRIPSIT = REPO / "data/sources/tripsit.json"
 #: Sources whose page URL is built from their own name for a substance, and the
 #: `substances` column that keeps that name. TripSit keys are its names lowercased.
@@ -323,8 +320,6 @@ DOSE_CONTEXT_BY_SOURCE: dict[str, str] = {
     "freeodwiki": "recreational",
     "dosewiki": "recreational",
     "drug.community": "recreational",
-    "erowid-pihkal": "recreational",
-    "erowid-tihkal": "recreational",
     "nps-datahub": "recreational",
 }
 
@@ -440,18 +435,6 @@ SOURCES = [
         "dailymed",
         "DailyMed",
         "U.S. product labels from DailyMed, the National Library of Medicine's label database.",
-    ),
-    (
-        "erowid-pihkal",
-        "PiHKAL (Erowid)",
-        "Alexander and Ann Shulgin's PiHKAL (1991), Book II as published by Erowid. "
-        "Non-commercial reproduction.",
-    ),
-    (
-        "erowid-tihkal",
-        "TiHKAL (Erowid)",
-        "Alexander and Ann Shulgin's TiHKAL (1997), Book II as published by Erowid. "
-        "Non-commercial reproduction.",
     ),
     (
         "pdsp",
@@ -1234,28 +1217,12 @@ def load_dosewiki_reference_corrections(
     }
 
 
-def load_erowid_ids() -> dict[str, dict]:
-    """The hand-reviewed Erowid chapter -> Piru substance join, keyed by the
-    chapter page's file stem (``pihkal096``)."""
-    if not EROWID_IDS.exists():
-        return {}
-    return {
-        key: entry
-        for key, entry in json.loads(EROWID_IDS.read_text()).items()
-        if not key.startswith("_")
-    }
-
-
-_EROWID_CHAPTER_RE = re.compile(r"/((?:pi|ti)hkal\d+)\.shtml", re.I)
-
-
-def erowid_chapter_key(sources: list | None) -> str | None:
-    """The chapter key (``pihkal096``) of an Erowid record, read from its URL."""
-    for src in sources or []:
-        m = _EROWID_CHAPTER_RE.search(src if isinstance(src, str) else "")
-        if m:
-            return m.group(1).lower()
-    return None
+def load_shulgin_monographs(path: Path = SHULGIN_MONOGRAPHS) -> list[dict]:
+    """Published numeric dosage/duration figures and verified identity mappings
+    from Shulgin & Shulgin's PiHKAL (1991) and TiHKAL (1997)."""
+    if not path.exists():
+        return []
+    return list(json.loads(path.read_text()).get("entries", []))
 
 
 # ---------------------------------------------------------------------------
@@ -5131,7 +5098,7 @@ def is_chemistry_noise(name: str) -> bool:
 # dual_use (dose shown). drug.community is deliberately EXCLUDED — it is a
 # long-tail dataset that also carries CLINICAL doses for prescription meds, so
 # trusting it would promote SSRIs/MAOIs/antipsychotics to a recreational ladder.
-REC_SOURCE_SLUGS = {"psychonautwiki", "tripsit", "erowid-pihkal", "erowid-tihkal"}
+REC_SOURCE_SLUGS = {"psychonautwiki", "tripsit"}
 # WEAK recreational provenance: confers recreational status only to NON-medical
 # compounds (long-tail research chemicals), never promotes a medical drug.
 WEAK_REC_SOURCE_SLUGS = {"drug.community"}
@@ -6671,9 +6638,6 @@ class Build:
         #: write, for the build report — an overwrite that leaves no trace is
         #: indistinguishable from the corruption it replaced.
         self.corrections: list[dict] = []
-        #: Erowid records skipped because data/curated/erowid-ids.json names no
-        #: substance for their chapter: (source slug, record name, chapter key).
-        self.erowid_unmapped: list[tuple[str, str, str | None]] = []
         #: dose.wiki's chemistry per joined substance id, applied as corrections
         #: after the PubChem reconciliation passes.
         self.dosewiki_claims: dict[int, dict[str, str]] = {}
@@ -8684,8 +8648,6 @@ class Build:
             # A curated route may cite its ladder and its timeline separately.
             dose_ref = r.get("doseSource") or route_ref
             duration_ref = r.get("durationSource") or route_ref
-            if doses and slug in SHULGIN_BOOK_SLUGS:
-                doses = self._shulgin_dosage_gate(sid, slug, route_key, r, doses)
             if doses and skip_routes and skip_routes.covers(route_key):
                 self.stats["dose_skipped"] += 1
                 doses = {}  # drop the ladder, keep whatever duration rides with it
@@ -9157,7 +9119,7 @@ class Build:
                 continue
             # Curated data is ingested from CURATED_DIR, not here — ignore any
             # stale piru-curated rows a collector run may have left behind.
-            if slug == "piru-curated":
+            if slug in ("piru-curated", "erowid-pihkal", "erowid-tihkal"):
                 continue
             if slug == "wikidata":
                 name = (substance.get("name") or "").strip()
@@ -9165,10 +9127,6 @@ class Build:
                     continue
             if slug not in self.source_ids:
                 slug = "piru-curated"
-            if slug in ("erowid-pihkal", "erowid-tihkal"):
-                substance = self._resolve_erowid_chapter(substance, slug)
-                if substance is None:
-                    continue
             self._ingest_substance_record(
                 substance,
                 slug,
@@ -9177,41 +9135,109 @@ class Build:
                 cas=rec.get("cas"),
             )
 
-    @functools.cached_property
-    def _erowid_ids(self) -> dict[str, dict]:
-        return load_erowid_ids()
+    def ingest_shulgin_monographs_identity(self, path: Path = SHULGIN_MONOGRAPHS) -> set[str]:
+        """Seed verified Shulgin monograph compounds, taxonomy, and bibliographic
+        ISBN citations under `peer-review-primary` without minting InChIKeys at
+        ingest (preserving structural dedup behavior). Returns normalized names
+        so Wikidata enrichment and stub pruning preserve monograph compounds."""
+        names: set[str] = set()
+        for entry in load_shulgin_monographs(path):
+            target = (entry.get("substance") or "").strip()
+            if not target:
+                continue
+            names.add(normalise(target))
+            aliases = [a for a in (entry.get("aliases") or []) if isinstance(a, str) and a.strip()]
+            sid = self.upsert_substance(target, aliases=aliases, source_slug="peer-review-primary")
+            for tag in entry.get("tags") or []:
+                self.add_tag(sid, "peer-review-primary", tag)
+            if entry.get("citation"):
+                self.add_substance_citation(sid, entry["citation"])
+        return names
 
-    def _resolve_erowid_chapter(self, substance: dict, slug: str) -> dict | None:
-        """File an Erowid PiHKAL/TiHKAL record under the substance its chapter
-        describes, read from ``data/curated/erowid-ids.json``.
+    def ingest_shulgin_monographs_dosing(self, path: Path = SHULGIN_MONOGRAPHS) -> dict[str, int]:
+        """Ingest purely factual numeric dosage and duration figures from
+        Shulgin & Shulgin's published monographs under `peer-review-primary`
+        with bibliographic ISBN citations.
 
-        The record's own name is Shulgin's short code, and the codes are street
-        names of unrelated drugs: matched by name, mescaline's chapter (M) landed
-        on Morphine and tryptamine's (T) on Methamphetamine. A chapter the map
-        does not name is skipped and reported, never matched by name. The code
-        survives as an alias only when it is at least three characters, so ``M``
-        or ``IP`` never becomes a search name for the substance.
-
-        The entry's InChIKey checks the join (``test_erowid_chapters``) and is
-        not written to the row: the chapter's own record carries no structure,
-        and a key minted at ingest would change which rows structural dedup
-        folds together."""
-        key = erowid_chapter_key(substance.get("sources"))
-        entry = self._erowid_ids.get(key) if key else None
-        code = (substance.get("name") or "").strip()
-        if not entry or not entry.get("substance"):
-            self.erowid_unmapped.append((slug, code, key))
-            self.stats["erowid_unmapped"] = self.stats.get("erowid_unmapped", 0) + 1
-            return None
-        target = entry["substance"]
-        aliases = [a for a in substance.get("aliases") or [] if isinstance(a, str)]
-        if (
-            normalise(code) != normalise(target)
-            and len(re.sub(r"[^0-9a-z]", "", code.lower())) >= 3
-            and code not in aliases
-        ):
-            aliases.append(code)
-        return dict(substance, name=target, aliases=aliases, _record_name=code)
+        Runs after the open-wiki ingesters and fills routes that no open wiki
+        already covers, so higher-resolution 5-tier dose ladders and multi-phase
+        timelines on flagship compounds stay undisturbed while monograph-only
+        compounds and routes retain complete cited coverage."""
+        stats = {"doses": 0, "durations": 0, "doses_covered": 0, "durations_covered": 0}
+        index = self._alias_index()
+        tripsit_id = self.source_ids.get("tripsit", -1)
+        for entry in load_shulgin_monographs(path):
+            target = (entry.get("substance") or "").strip()
+            if not target:
+                continue
+            sid = self.substance_ids.get(normalise(target)) or index.get(normalise(target))
+            if sid is None:
+                continue
+            if entry.get("category"):
+                has_cat = self.cur.execute(
+                    "SELECT 1 FROM categories c JOIN sources so ON so.id = c.source_id "
+                    "WHERE c.substance_id = ? AND so.slug IN ("
+                    "'piru-curated', 'dosewiki', 'drug.community', 'psychonautwiki', "
+                    "'tripsit', 'dailymed', 'freeodwiki') LIMIT 1",
+                    (sid,),
+                ).fetchone()
+                if not has_cat:
+                    self.add_category(sid, "peer-review-primary", entry["category"])
+            citation = entry.get("citation")
+            book_label = f"shulgin-{entry.get('book', 'monograph')}"
+            for r in entry.get("routes") or []:
+                if not isinstance(r, dict):
+                    continue
+                route_key = normalise_route(r.get("route") or "oral")
+                doses = r.get("doses") or {}
+                if doses:
+                    doses = self._shulgin_dosage_gate(
+                        sid, book_label, route_key, {"dosageText": r.get("dosage_text")}, doses
+                    )
+                if doses:
+                    has_open_dose = self.cur.execute(
+                        "SELECT 1 FROM dose_ranges WHERE substance_id = ? AND route = ? "
+                        "AND source_id != ? LIMIT 1",
+                        (sid, route_key, tripsit_id),
+                    ).fetchone()
+                    if has_open_dose:
+                        stats["doses_covered"] += 1
+                    else:
+                        before = self.stats["dose_ranges"]
+                        self.add_dose(
+                            sid,
+                            "peer-review-primary",
+                            route_key,
+                            r.get("unit", "mg"),
+                            threshold=doses.get("threshold"),
+                            light=doses.get("light"),
+                            common=doses.get("common"),
+                            strong=doses.get("strong"),
+                            heavy=doses.get("heavy"),
+                            citation=citation,
+                        )
+                        if self.stats["dose_ranges"] > before:
+                            stats["doses"] += 1
+                if r.get("duration"):
+                    has_open_dur = self.cur.execute(
+                        "SELECT 1 FROM durations WHERE substance_id = ? AND route = ? "
+                        "AND source_id != ? LIMIT 1",
+                        (sid, route_key, tripsit_id),
+                    ).fetchone()
+                    if has_open_dur:
+                        stats["durations_covered"] += 1
+                    else:
+                        before = self.stats["durations"]
+                        self.add_duration_profile(
+                            sid,
+                            "peer-review-primary",
+                            route_key,
+                            r["duration"],
+                            citation=citation,
+                        )
+                        if self.stats["durations"] > before:
+                            stats["durations"] += 1
+        return stats
 
     def ingest_bundled_substances(self, path: Path) -> None:
         """Legacy ingester for the post-merge bundled JSON. Attributes
@@ -15426,9 +15452,7 @@ class Build:
         (so pyrls/medtap indications etc. count as content).
         """
         rec_ids = [
-            self.source_ids[s]
-            for s in ("psychonautwiki", "tripsit", "erowid-pihkal", "erowid-tihkal")
-            if s in self.source_ids
+            self.source_ids[s] for s in ("psychonautwiki", "tripsit") if s in self.source_ids
         ]
         rec_csv = ",".join(str(i) for i in rec_ids) or "-1"
         # "Content" = any substance-referencing table that isn't pure metadata.
@@ -15687,7 +15711,9 @@ class Build:
                                            OR EXISTS (SELECT 1 FROM indications i
                                                        WHERE i.substance_id = s.id)))
                       THEN 'therapeutic' ELSE 'recreational' END
-                WHERE source_id = (SELECT id FROM sources WHERE slug = 'piru-curated')"""
+                WHERE source_id IN (
+                    SELECT id FROM sources WHERE slug IN ('piru-curated', 'peer-review-primary')
+                )"""
         ).rowcount
         # Row prose overrides the source, in the one direction that is unsafe to
         # get wrong: a community row whose notes quote label dosing IS a clinical
@@ -16341,9 +16367,11 @@ def main() -> int:
         f"After curated ({build.stats.get('curated_files', 0)} files): {build.stats}",
         file=sys.stderr,
     )
+    shulgin_names = build.ingest_shulgin_monographs_identity(SHULGIN_MONOGRAPHS)
+    print(f"After Shulgin monograph identity: {len(shulgin_names)} compounds", file=sys.stderr)
 
     if SOURCED.exists():
-        build.ingest_sourced_substances(SOURCED, known_names=curated_names)
+        build.ingest_sourced_substances(SOURCED, known_names=curated_names | shulgin_names)
         print(f"After sourced (per-record attribution): {build.stats}", file=sys.stderr)
     else:
         print(
@@ -16399,6 +16427,8 @@ def main() -> int:
     # class-mechanism pass, whose "no measured row for this target" skip is what
     # keeps a class generalisation from sitting beside a measurement.
     build.ingest_dosewiki(DOSEWIKI)
+    shulgin_dosing = build.ingest_shulgin_monographs_dosing(SHULGIN_MONOGRAPHS)
+    print(f"Shulgin monograph dosing: {shulgin_dosing}", file=sys.stderr)
 
     # Every source that carries a dose or a timeline has spoken. The gates
     # judge each row on its own terms — a class ceiling, an absorption floor —
@@ -16541,7 +16571,9 @@ def main() -> int:
     # indication/binding/duration and no recreational provenance). Runs after
     # dedup so unmerged-duplicate stubs have already folded into their survivor,
     # and after external ingest so pyrls/medtap data counts as content.
-    dropped = build.drop_orphan_stubs(protect_norms={normalise(n) for n in curated_names})
+    dropped = build.drop_orphan_stubs(
+        protect_norms={normalise(n) for n in curated_names | shulgin_names}
+    )
     print(f"Orphan stub drop: {dropped}", file=sys.stderr)
 
     # Purge systematic/IUPAC/salt-form chemistry-noise aliases from the FINAL
@@ -17387,16 +17419,6 @@ def main() -> int:
         n = db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
         lines.append(f"| {t} | {n:,} |")
     lines.append("")
-    if build.erowid_unmapped:
-        lines.append("## Unmapped Erowid chapters")
-        lines.append("")
-        lines.append(
-            "Skipped: `data/curated/erowid-ids.json` names no substance for these chapters."
-        )
-        lines.append("")
-        for slug, code, key in build.erowid_unmapped:
-            lines.append(f"- {slug} `{key}` ({code})")
-        lines.append("")
     if build.corrections:
         lines.append("## Identifier corrections")
         lines.append("")
