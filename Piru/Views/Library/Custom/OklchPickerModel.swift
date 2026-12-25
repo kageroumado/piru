@@ -53,6 +53,28 @@ final class OklchPickerModel {
         color = defaultColor
         usesDefault = true
     }
+
+    /// Plain-language readout values matching the plane axes and VoiceOver sliders.
+    nonisolated static func readout(for color: Oklch) -> (lightnessPercent: Int, vividnessPercent: Int, hueDegrees: Int) {
+        let lightness = Int((min(max(color.l, 0), 1) * 100).rounded())
+        let maxChroma = Plane.chroma.upperBound
+        let vividness = maxChroma > 0 ? Int((min(max(color.c / maxChroma, 0), 1) * 100).rounded()) : 0
+        let normalizedHue = color.h.truncatingRemainder(dividingBy: 360)
+        let hue = Int((normalizedHue < 0 ? normalizedHue + 360 : normalizedHue).rounded()) % 360
+        return (lightness, vividness, hue)
+    }
+
+    var lightnessPercent: Int {
+        Self.readout(for: color).lightnessPercent
+    }
+
+    var vividnessPercent: Int {
+        Self.readout(for: color).vividnessPercent
+    }
+
+    var hueDegrees: Int {
+        Self.readout(for: color).hueDegrees
+    }
 }
 
 /// Bitmaps for the picker's two surfaces, drawn in Display P3 so a color past
