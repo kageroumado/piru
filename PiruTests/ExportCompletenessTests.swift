@@ -315,6 +315,7 @@ private let excludedSettingKeys: [String: String] = [
     "ester.identityBackfill.v1.snapshotTaken": "migration bookkeeping",
     "hasCompletedOnboarding": "onboarding flag",
     "install.firstBuild": "update-notice bookkeeping",
+    "interactionCheckerPinnedSubstances": "quick-access pinned substances in the interaction checker",
     "journalResetDate": "reset bookkeeping",
     "journalResetGeneration": "reset bookkeeping",
     "sync.enabled": "this device's sync switch",

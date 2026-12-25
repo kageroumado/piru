@@ -5,7 +5,7 @@ struct InteractionCheckerView: View {
     @Query(sort: \DoseEntry.timestamp, order: .reverse) private var allEntries: [DoseEntry]
     @Query private var substanceColors: [SubstanceColor]
 
-    @State private var selected: [Pick] = []
+    @State private var selected: [InteractionCheckerPick] = []
     @State private var results: [InteractionResult] = []
     @State private var combinationMetabolites: [CombinationMetabolite.Formation] = []
     @State private var searchText = ""
@@ -18,29 +18,18 @@ struct InteractionCheckerView: View {
         substanceColors.colorMap
     }
 
-    /// A substance in the picker: the name the checker matches on, and what the
-    /// user calls it (``Substance/displayTitle``) for the chip.
-    private struct Pick {
-        let name: String
-        let title: String
-
-        init(_ name: String) {
-            self.name = name
-            title = SubstanceLibrary.lookup(name)?.displayTitle ?? name
-        }
-    }
-
     private var selectedNames: [String] {
         selected.map(\.name)
     }
 
     /// Logged substances, most-used first — bucketed and titled once per
     /// dose-log revision in the `.task`, not per body pass.
-    @State private var usedCounts: [Pick] = []
+    @State private var usedCounts: [InteractionCheckerPick] = []
+    @State private var warmed = SubstanceStore.shared.isBatchCacheWarm
 
     /// Top 6 most-used substances, excluding already-selected ones — a cheap
     /// filter over the precomputed unique-substance counts.
-    private var mostUsed: [Pick] {
+    private var mostUsed: [InteractionCheckerPick] {
         let selectedLower = Set(selected.map { $0.name.lowercased() })
         return Array(
             usedCounts
@@ -62,7 +51,7 @@ struct InteractionCheckerView: View {
         }
         usedCounts = counts.values
             .sorted { $0.count > $1.count }
-            .map { Pick($0.displayName) }
+            .map { InteractionCheckerPick($0.displayName) }
     }
 
     private var hasExactMatch: Bool {
@@ -70,9 +59,19 @@ struct InteractionCheckerView: View {
         return searchResults.contains { $0.substance.name.lowercased() == q || $0.substance.aliases.contains { $0.lowercased() == q } }
     }
 
+    private var selectedLowerSet: Set<String> {
+        Set(selected.map { $0.name.lowercased() })
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xxl) {
+                PinnedSubstancesStrip(
+                    selectedNames: selectedLowerSet,
+                    colorMap: colorMap,
+                    warmed: warmed,
+                    onToggleSelection: toggleSubstance(_:),
+                )
                 searchSection
                 selectedSection
                 frequentlyUsedSection
@@ -87,6 +86,8 @@ struct InteractionCheckerView: View {
         .scrollDismissesKeyboard(.interactively)
         .skinBackdrop()
         .task(id: DoseLogService.shared.revision) {
+            await SubstanceStore.shared.ensureAllLoaded()
+            warmed = true
             rebuildUsedCounts()
         }
         #if DEBUG
@@ -154,10 +155,10 @@ struct InteractionCheckerView: View {
             FlowLayout(spacing: Spacing.md) {
                 ForEach(selected, id: \.name) { pick in
                     substanceCapsule(pick, removable: true) {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            selected.removeAll { $0.name == pick.name }
-                            recheckInteractions()
-                        }
+                        removeSubstance(pick.name)
+                    }
+                    .contextMenu {
+                        pinMenuButton(for: pick.name)
                     }
                 }
             }
@@ -295,6 +296,9 @@ struct InteractionCheckerView: View {
                         substanceCapsule(item, removable: false) {
                             addSubstance(item.name)
                         }
+                        .contextMenu {
+                            pinMenuButton(for: item.name)
+                        }
                     }
                 }
             }
@@ -313,33 +317,39 @@ struct InteractionCheckerView: View {
                 if index > 0 {
                     Divider().padding(.leading, Spacing.xxl)
                 }
-                Button {
-                    // The molecule is what interacts; the brand only titles the row.
-                    addSubstance(substance.name)
-                } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: Spacing.xxs) {
-                            Text(match.displayName)
-                                .font(.body)
-                                .foregroundStyle(.primary)
-                            if let secondary = match.secondaryLine() {
-                                Text(secondary)
-                                    .captionSecondary()
+                HStack(spacing: 0) {
+                    Button {
+                        // The molecule is what interacts; the brand only titles the row.
+                        addSubstance(substance.name)
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                                Text(match.displayName)
+                                    .font(.body)
+                                    .foregroundStyle(.primary)
+                                if let secondary = match.secondaryLine() {
+                                    Text(secondary)
+                                        .captionSecondary()
+                                }
                             }
+                            Spacer()
+                            Text(substance.category.displayName)
+                                .font(.caption2)
+                                .textCase(CapsuleChipSize.compact.wordCase)
+                                .padding(.horizontal, Spacing.sm)
+                                .padding(.vertical, Spacing.xxs)
+                                .background(.fill.secondary, in: skinChipShape())
                         }
-                        Spacer()
-                        Text(substance.category.displayName)
-                            .font(.caption2)
-                            .textCase(CapsuleChipSize.compact.wordCase)
-                            .padding(.horizontal, Spacing.sm)
-                            .padding(.vertical, Spacing.xxs)
-                            .background(.fill.secondary, in: skinChipShape())
+                        .padding(.leading, Spacing.xxl)
+                        .padding(.trailing, Spacing.md)
+                        .padding(.vertical, Spacing.lg)
+                        .contentShape(Rectangle())
                     }
-                    .padding(.horizontal, Spacing.xxl)
-                    .padding(.vertical, Spacing.lg)
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
+
+                    PinSubstanceButton(substanceName: substance.name, displayName: match.displayName)
+                        .padding(.trailing, Spacing.md)
                 }
-                .buttonStyle(.plain)
             }
 
             if showCustom {
@@ -377,7 +387,7 @@ struct InteractionCheckerView: View {
 
     // MARK: - Capsule View
 
-    private func substanceCapsule(_ pick: Pick, removable: Bool, action: @escaping () -> Void) -> some View {
+    private func substanceCapsule(_ pick: InteractionCheckerPick, removable: Bool, action: @escaping () -> Void) -> some View {
         let color = colorMap[pick.name.lowercased()] ?? Theme.accent
 
         return Button(action: action) {
@@ -403,7 +413,39 @@ struct InteractionCheckerView: View {
         .accessibilityLabel(removable ? Text("Remove \(pick.title)") : Text(pick.title))
     }
 
+    @ViewBuilder
+    private func pinMenuButton(for substanceName: String) -> some View {
+        let store = PinnedInteractionSubstancesStore.shared
+        let isPinned = store.isPinned(substanceName)
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                store.toggle(substanceName)
+            }
+        } label: {
+            Label(
+                isPinned ? "Unpin" : "Pin for Quick Access",
+                systemImage: isPinned ? "xmark" : "pin",
+            )
+        }
+    }
+
     // MARK: - Actions
+
+    private func toggleSubstance(_ name: String) {
+        if selectedLowerSet.contains(name.lowercased()) {
+            removeSubstance(name)
+        } else {
+            addSubstance(name)
+        }
+    }
+
+    private func removeSubstance(_ name: String) {
+        let target = name.lowercased()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            selected.removeAll { $0.name.lowercased() == target }
+            recheckInteractions()
+        }
+    }
 
     private func addSubstance(_ name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
@@ -412,7 +454,7 @@ struct InteractionCheckerView: View {
         guard selected.count < 8 else { return }
 
         withAnimation(.easeInOut(duration: 0.2)) {
-            selected.append(Pick(trimmed))
+            selected.append(InteractionCheckerPick(trimmed))
         }
         searchText = ""
         searchResults = []
@@ -461,5 +503,123 @@ struct InteractionCheckerView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .themeCard()
         }
+    }
+}
+
+// MARK: - Picker Item & Pinned Substances
+
+/// A substance in the picker: the name the checker matches on, and what the
+/// user calls it (``Substance/displayTitle``) for the chip.
+private struct InteractionCheckerPick {
+    let name: String
+    let title: String
+
+    init(_ name: String, warmed: Bool = SubstanceStore.shared.isBatchCacheWarm) {
+        self.name = name
+        title = warmed ? (SubstanceLibrary.lookup(name)?.displayTitle ?? name) : name
+    }
+}
+
+private struct PinSubstanceButton: View {
+    let substanceName: String
+    let displayName: String
+    @State private var pinnedStore = PinnedInteractionSubstancesStore.shared
+
+    var body: some View {
+        let isPinned = pinnedStore.isPinned(substanceName)
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                pinnedStore.toggle(substanceName)
+            }
+        } label: {
+            Image(systemName: "pin")
+                .font(.subheadline.weight(isPinned ? .semibold : .regular))
+                .foregroundStyle(isPinned ? Theme.accent : Color.platformTertiaryLabel)
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(
+            isPinned
+                ? Text("Unpin \(displayName)")
+                : Text("Pin \(displayName)"),
+        )
+    }
+}
+
+private struct PinnedSubstancesStrip: View {
+    let selectedNames: Set<String>
+    let colorMap: [String: Color]
+    let warmed: Bool
+    let onToggleSelection: (String) -> Void
+    @State private var pinnedStore = PinnedInteractionSubstancesStore.shared
+
+    var body: some View {
+        let picks = pinnedStore.substances.map { InteractionCheckerPick($0, warmed: warmed) }
+        if !picks.isEmpty {
+            ScrollView(.horizontal) {
+                HStack(spacing: Spacing.md) {
+                    ForEach(picks, id: \.name) { pick in
+                        PinnedSubstanceChip(
+                            title: pick.title,
+                            color: colorMap[pick.name.lowercased()] ?? Theme.accent,
+                            isSelected: selectedNames.contains(pick.name.lowercased()),
+                            onTap: { onToggleSelection(pick.name) },
+                            onUnpin: {
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    pinnedStore.unpin(pick.name)
+                                }
+                            },
+                        )
+                    }
+                }
+                .padding(.vertical, Spacing.xxs)
+            }
+            .scrollIndicators(.hidden)
+        }
+    }
+}
+
+private struct PinnedSubstanceChip: View {
+    let title: String
+    let color: Color
+    let isSelected: Bool
+    let onTap: () -> Void
+    let onUnpin: () -> Void
+
+    var body: some View {
+        let shape = skinChipShape()
+        Button(action: onTap) {
+            HStack(spacing: 5) {
+                Image(systemName: isSelected ? "checkmark" : "pin")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(color)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.subheadline.weight(.medium))
+            }
+            .padding(.horizontal, Spacing.xl)
+            .padding(.vertical, 7)
+            .background(color.opacity(isSelected ? Theme.Opacity.emphasis : Theme.Opacity.tint), in: shape)
+            .overlay {
+                if isSelected {
+                    shape.stroke(color.opacity(0.65), lineWidth: 1)
+                }
+            }
+            .foregroundStyle(Color.primary)
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button(action: onUnpin) {
+                Label("Unpin", systemImage: "xmark")
+            }
+        }
+        .accessibilityLabel(Text(title))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint(
+            isSelected
+                ? Text("Removes from interaction check")
+                : Text("Adds to interaction check"),
+        )
     }
 }
