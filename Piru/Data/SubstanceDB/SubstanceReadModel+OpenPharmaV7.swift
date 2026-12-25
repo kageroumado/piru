@@ -40,6 +40,10 @@ nonisolated enum CountryCommonMedicationsCatalog {
         store.withLock { $0 = map }
     }
 
+    static func snapshot() -> [String: [CountryCommonMedication]] {
+        store.withLock { $0 }
+    }
+
     static func medications(forCountry countryCode: String) -> [CountryCommonMedication] {
         store.withLock { $0[countryCode.uppercased()] ?? [] }
     }

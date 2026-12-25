@@ -27,14 +27,20 @@ private struct MedicationSetupForm: View {
     @Environment(OnboardingFlow.self) private var flow
     @Environment(\.modelContext) private var modelContext
     @Bindable var setup: MedicationSetup
+    @State private var scanning = false
+
+    private var canScanStrength: Bool {
+        LabelScannerSupport.isAvailable && setup.kind != .hormones && setup.choice.scannedAmount == nil
+    }
 
     var body: some View {
         OnboardingPage(Text(verbatim: setup.title), subtitle: setup.choice.detail(for: setup.kind).map { Text(verbatim: $0) }) {
-            SetupAmountCard(setup: setup)
+            SetupAmountCard(setup: setup, onScan: canScanStrength ? { scanning = true } : nil)
             SetupScheduleCard(setup: setup)
             if setup.rhythm != .asNeeded {
                 SetupReminderCard(setup: setup)
             }
+            SetupBodyOptionsCard(includesAlcohol: flow.selectedKinds.contains(.drinks))
         } footer: {
             if setup.rhythm == .asNeeded {
                 GlassPillButton(title: "Log") {
@@ -54,6 +60,16 @@ private struct MedicationSetupForm: View {
             }
         }
         .dismissesKeyboardOnTap()
+        #if os(iOS)
+        .fullScreenCover(isPresented: $scanning) {
+            LabelScannerView(
+                onResolved: { drug in
+                    setup.applyScanned(strength: drug.strength, unit: drug.unit)
+                },
+                onSearch: { _ in },
+            )
+        }
+        #endif
     }
 
     /// Asking the system for permission can take a while, so a second tap
@@ -90,6 +106,7 @@ private extension MedicationSetup {
 /// The strengths on the box as chips, and a field for any other amount.
 private struct SetupAmountCard: View {
     let setup: MedicationSetup
+    var onScan: (() -> Void)?
     @ScaledMetric(relativeTo: .subheadline) private var chipHeight: CGFloat = IconSize.touchTarget
 
     var body: some View {
@@ -114,6 +131,19 @@ private struct SetupAmountCard: View {
             }
             if setup.isTyping {
                 SetupAmountField(setup: setup, isFirst: setup.strengths.isEmpty)
+            }
+            if let onScan {
+                Button(action: onScan) {
+                    Label {
+                        Text("Scan Package for Strength")
+                    } icon: {
+                        Image(systemName: "barcode.viewfinder")
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.accent)
+                    .onboardingRow(isFirst: setup.strengths.isEmpty && !setup.isTyping)
+                }
+                .buttonStyle(PressableCardStyle(scale: 1))
             }
         }
         .sensoryFeedback(.selection, trigger: setup.amount)
@@ -248,5 +278,85 @@ private struct SetupReminderCard: View {
                 .foregroundStyle(Theme.secondaryLabel)
                 .padding(.horizontal, Spacing.xs)
         }
+    }
+}
+
+// MARK: - Optional Body & Health Hooks
+
+/// Optional Apple Health (HR/BP/weight) and ALDH2 alcohol-flush toggles, shown
+/// without turning setup into a separate questionnaire screen.
+private struct SetupBodyOptionsCard: View {
+    let includesAlcohol: Bool
+
+    @State private var profile = UserProfileStore.shared
+    @State private var vitals = HealthKitVitals.shared
+    @State private var isConnecting = false
+    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
+    private var showSessionVitals = false
+
+    private var hasRows: Bool {
+        vitals.isAvailable || includesAlcohol
+    }
+
+    var body: some View {
+        if hasRows {
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                Text("Optional")
+                    .sectionHeader()
+                    .padding(.horizontal, Spacing.xs)
+                OnboardingCard {
+                    if vitals.isAvailable {
+                        Toggle(isOn: healthBinding) {
+                            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                                Text("Show heart data on sessions")
+                                Text("Reads heart rate, blood pressure, and weight from Apple Health.")
+                                    .font(.footnote)
+                                    .foregroundStyle(Theme.secondaryLabel)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .tint(Theme.accent)
+                        .disabled(isConnecting)
+                        .onboardingRow(isFirst: true)
+                    }
+                    if includesAlcohol {
+                        Toggle(isOn: Binding(
+                            get: { profile.aldh2Deficient },
+                            set: { profile.setALDH2Deficient($0) },
+                        )) {
+                            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                                Text("I get the alcohol flush")
+                                Text("Shows acetaldehyde buildup on alcohol entries.")
+                                    .font(.footnote)
+                                    .foregroundStyle(Theme.secondaryLabel)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .tint(Theme.accent)
+                        .onboardingRow(isFirst: !vitals.isAvailable)
+                    }
+                }
+            }
+        }
+    }
+
+    private var healthBinding: Binding<Bool> {
+        Binding(
+            get: { showSessionVitals },
+            set: { enabled in
+                guard enabled else {
+                    showSessionVitals = false
+                    return
+                }
+                guard !isConnecting else { return }
+                isConnecting = true
+                Task(name: "Connect Apple Health from onboarding") {
+                    await vitals.requestFullAccess()
+                    _ = await HealthKitBodyMass.shared.syncLatest()
+                    showSessionVitals = true
+                    isConnecting = false
+                }
+            },
+        )
     }
 }

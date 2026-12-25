@@ -95,13 +95,24 @@ nonisolated enum StarterList {
     /// The heading over ``choices(for:region:)``, naming the country whose
     /// brands it lists.
     static func title(for kind: LogKind, region: String?) -> LocalizedStringResource {
-        switch (kind, region) {
-        case (.medication, "US"): "Common in the US"
-        case (.medication, "FR"): "Common in France"
-        case (.medication, "GB"): "Common in the UK"
-        default: LocalizedStringResource("library.common", defaultValue: "Common", comment: "Onboarding: common items section header")
+        guard kind == .medication, let code = region?.uppercased(), !code.isEmpty else {
+            return LocalizedStringResource("library.common", defaultValue: "Common", comment: "Onboarding: common items section header")
+        }
+        switch code {
+        case "US": return "Common in the US"
+        case "FR": return "Common in France"
+        case "GB": return "Common in the UK"
+        case "JP": return "Common in Japan"
+        default:
+            if !CountryCommonMedicationsCatalog.medications(forCountry: code).isEmpty,
+               let countryName = Locale.current.localizedString(forRegionCode: code) {
+                return "Common in \(countryName)"
+            }
+            return LocalizedStringResource("library.common", defaultValue: "Common", comment: "Onboarding: common items section header")
         }
     }
+
+    private static let asNeededStarters: Set<String> = ["Acetaminophen", "Ibuprofen", "Naproxen"]
 
     private static func medication(region: String?) -> [MedicationChoice] {
         func box(
@@ -110,38 +121,42 @@ nonisolated enum StarterList {
         ) -> MedicationChoice {
             MedicationChoice(substance: substance, productName: name, soldAs: soldAs, unit: unit, rhythm: rhythm)
         }
-        switch region {
-        case "US":
-            return [
-                box("Concerta", "Methylphenidate"), box("Zoloft", "Sertraline"), box("Lexapro", "Citalopram"),
-                box("Synthroid", "Levothyroxine", unit: "µg"), box("Tylenol", "Acetaminophen", .asNeeded),
-                box("Advil", "Ibuprofen", .asNeeded), box("Zyrtec", "Cetirizine"),
-            ]
-        case "FR":
+        let code = region?.uppercased()
+        if code == "FR" {
             return [
                 box("Concerta", "Methylphenidate"), box("Zoloft", "Sertraline"), box("Seroplex", "Citalopram", soldAs: "Escitalopram"),
                 box("Levothyrox", "Levothyroxine", unit: "µg"), box("Doliprane", "Acetaminophen", .asNeeded),
                 box("Nurofen", "Ibuprofen", .asNeeded), box("Zyrtec", "Cetirizine"),
             ]
-        default:
-            if let region, !region.isEmpty {
-                let ranked = CountryCommonMedicationsCatalog.medications(forCountry: region)
-                if !ranked.isEmpty {
-                    var picked: [MedicationChoice] = []
-                    var seenCategories: Set<SubstanceCategory> = []
-                    for med in ranked where seenCategories.insert(med.category).inserted {
-                        let unit = med.substanceName == "Levothyroxine" ? "µg" : nil
-                        picked.append(box(nil, med.substanceName, unit: unit))
-                        if picked.count >= 6 { break }
-                    }
-                    if !picked.isEmpty { return picked }
+        }
+        if let code, !code.isEmpty {
+            let ranked = CountryCommonMedicationsCatalog.medications(forCountry: code)
+            if !ranked.isEmpty {
+                var picked: [MedicationChoice] = []
+                var seenCategories: Set<SubstanceCategory> = []
+                for med in ranked where seenCategories.insert(med.category).inserted {
+                    let unit = med.substanceName == "Levothyroxine" ? "µg" : nil
+                    let brand = LocalBrandName.resolve(canonicalName: med.substanceName, region: code, active: true)
+                    let rhythm: MedicationChoice.Rhythm = asNeededStarters.contains(med.substanceName)
+                        ? .asNeeded
+                        : .daily(minutes: MedicationChoice.Rhythm.morning)
+                    picked.append(box(brand, med.substanceName, unit: unit, rhythm))
+                    if picked.count >= 6 { break }
                 }
+                if !picked.isEmpty { return picked }
             }
+        }
+        if code == "US" {
             return [
-                box(nil, "Methylphenidate"), box(nil, "Sertraline"), box(nil, "Levothyroxine", unit: "µg"),
-                box(nil, "Acetaminophen", .asNeeded), box(nil, "Ibuprofen", .asNeeded), box(nil, "Cetirizine"),
+                box("Concerta", "Methylphenidate"), box("Zoloft", "Sertraline"), box("Lexapro", "Citalopram"),
+                box("Synthroid", "Levothyroxine", unit: "µg"), box("Tylenol", "Acetaminophen", .asNeeded),
+                box("Advil", "Ibuprofen", .asNeeded), box("Zyrtec", "Cetirizine"),
             ]
         }
+        return [
+            box(nil, "Methylphenidate"), box(nil, "Sertraline"), box(nil, "Levothyroxine", unit: "µg"),
+            box(nil, "Acetaminophen", .asNeeded), box(nil, "Ibuprofen", .asNeeded), box(nil, "Cetirizine"),
+        ]
     }
 
     private static let supplements = [

@@ -22,6 +22,9 @@ struct OnboardingStartScreen: View {
                     }
                 }
             })
+            if flow.selectedKinds.contains(.drinks) {
+                StartAlcoholFlushCard()
+            }
             ICloudRestoreCard(arrival: flow.arrival)
         } footer: {
             if flow.selectedKinds.isEmpty {
@@ -125,6 +128,32 @@ struct OnboardingFormsScreen: View {
     var body: some View {
         OnboardingPage(Text("Any of these?")) {
             GlassTileGrid(tiles: tiles)
+        }
+    }
+}
+
+/// Lightweight ALDH2 alcohol-flush opt-in shown on the start screen only while
+/// Drinks is selected, so drinks-only users can enable acetaldehyde tracking
+/// before jumping straight into Quick Log.
+private struct StartAlcoholFlushCard: View {
+    @State private var profile = UserProfileStore.shared
+
+    var body: some View {
+        OnboardingCard {
+            Toggle(isOn: Binding(
+                get: { profile.aldh2Deficient },
+                set: { profile.setALDH2Deficient($0) },
+            )) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("I get the alcohol flush")
+                    Text("Shows acetaldehyde buildup on alcohol entries.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(Theme.accent)
+            .onboardingRow(isFirst: true)
         }
     }
 }
