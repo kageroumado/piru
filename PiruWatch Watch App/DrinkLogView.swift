@@ -3,7 +3,7 @@ import WatchKit
 
 /// The alcohol-by-drink flow — the originating "log a drink as you order it" use case. Pick a
 /// preset (Beer/Wine/Shot/Pint), then adjust its volume on the Crown and log. The watch shows a
-/// live grams/standard-drinks estimate; the phone recomputes the canonical stored grams.
+/// live estimate in grams and standard drinks (UK units in the UK); the phone recomputes the canonical stored grams.
 struct DrinkLogView: View {
     let item: QuickLogManifestItem
 
@@ -101,7 +101,7 @@ struct DrinkVolumeView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             } else {
-                Text("≈ \(WatchDoseFormat.amount(canonicalAmount)) g · ≈ \(WatchDoseFormat.amount(drinks)) drinks")
+                alcoholEstimate
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -198,8 +198,19 @@ struct DrinkVolumeView: View {
         return ByVolumeDosing.grams(volumeML: volumeML, abv: abv)
     }
 
-    private var drinks: Double {
-        ByVolumeDosing.standardDrinks(grams: canonicalAmount)
+    private var alcoholEstimate: Text {
+        let measure = AlcoholMeasure.current
+        let count = measure.count(ethanolGrams: canonicalAmount)
+        return switch measure {
+        case .usStandardDrink:
+            Text("≈ \(WatchDoseFormat.amount(canonicalAmount)) g · ≈ \(WatchDoseFormat.amount(count)) drinks")
+        case .ukUnit:
+            // Always one decimal: a 25 mL single at 40% is exactly one, and "1 units" misreads.
+            Text(
+                "≈ \(WatchDoseFormat.amount(canonicalAmount)) g · ≈ \(count, format: .number.precision(.fractionLength(1))) units",
+                comment: "Grams of ethanol, then UK units of alcohol, 10 mL of ethanol each",
+            )
+        }
     }
 
     /// Moves the volume one Crown step and the Crown with it, so a later turn

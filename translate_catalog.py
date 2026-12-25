@@ -2158,6 +2158,8 @@ T = {
     "Raise strength": ("提高浓度", "提高濃度"),
     "Lower volume": ("减少容量", "減少容量"),
     "Raise volume": ("增加容量", "增加容量"),
+    "· %@ std drinks": ("· %@ 标准杯", "· %@ 標準杯"),
+    "· %@ units": ("· %@ 酒精单位", "· %@ 酒精單位"),
     "Drink: %@": ("饮品：%@", "飲品：%@"),
     "Log %@, %@": ("记录 %@，%@", "記錄 %@，%@"),
     # Tolerance tool toolbar: Mail-style options menu and per-substance mode.
@@ -4493,6 +4495,7 @@ T = {
     "Shot": ("烈酒", "烈酒"),
     "Pint": ("品脱", "品脫"),
     "ethanol · ≈ %@ standard drinks": ("乙醇 · ≈ %@ 标准杯", "乙醇 · ≈ %@ 標準杯"),
+    "ethanol · ≈ %@ units": ("乙醇 · ≈ %@ 酒精单位", "乙醇 · ≈ %@ 酒精單位"),
     "%lld g": ("%lld g", "%lld g"),
     "Input": ("输入", "輸入"),
     "Volume unit": ("容量单位", "容量單位"),
@@ -6808,6 +6811,11 @@ T = {
         "剩餘 %1$@ %2$@，已消除 %3$lld%%",
     ),
     "One standard drink": ("按 1 标准杯计", "按 1 標準杯計"),
+    "≈ %@ units of alcohol": ("≈ %@ 酒精单位", "≈ %@ 酒精單位"),
+    "Minutes for each phase. Leave a phase blank to skip it; the timeline will interpolate from what you provide. A blank Total is the sum of the phases.": (
+        "每个阶段的分钟数。留空可跳过；时间轴会根据你提供的数据进行插值。总时长留空时为各阶段之和。",
+        "每個階段的分鐘數。留空可跳過；時間軸會根據你提供的資料進行插值。總時長留空時為各階段之和。",
+    ),
     "Crushed (taken as immediate release)": ("碾碎服用（按速释计）", "磨碎服用（按速釋計）"),
     "%@ · crushed": ("%@ · 碾碎", "%@ · 磨碎"),
     "Search scope": ("搜索范围", "搜尋範圍"),
@@ -11330,6 +11338,7 @@ WATCH_T = {
     "%@ %@/mL": ("%1$@ %2$@/mL", "%1$@ %2$@/mL"),
     "≈ %@ %@": ("≈ %1$@ %2$@", "≈ %1$@ %2$@"),
     "≈ %@ g · ≈ %@ drinks": ("≈ %1$@ g · ≈ %2$@ 标准杯", "≈ %1$@ g · ≈ %2$@ 標準杯"),
+    "≈ %@ g · ≈ %@ units": ("≈ %1$@ g · ≈ %2$@ 酒精单位", "≈ %1$@ g · ≈ %2$@ 酒精單位"),
     "%@ mL · %@%%": ("%1$@ 毫升 · %2$@%%", "%1$@ 毫升 · %2$@%%"),
 }
 
@@ -13128,6 +13137,9 @@ if __name__ == "__main__":
             "%lld more",
             "%@ %@ remaining, %lld%% eliminated",
             "One standard drink",
+            "ethanol · ≈ %@ units",
+            "· %@ units",
+            "≈ %@ units of alcohol",
         }
     )
     NEW_KEYS.update(

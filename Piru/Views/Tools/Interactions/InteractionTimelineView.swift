@@ -615,7 +615,7 @@ private struct TimelineDetailsCard: View {
                     }
                     Label("Peak \(formatDuration(params.timeToPeakMinutes))", systemImage: "arrow.up")
                     if params.isReferenceDose {
-                        Text("One standard drink")
+                        referenceDoseLabel
                     }
                 }
                 .captionSecondary()
@@ -624,6 +624,21 @@ private struct TimelineDetailsCard: View {
         }
         .padding(.horizontal, Spacing.xxl)
         .padding(.vertical, Spacing.md)
+    }
+
+    /// The dose an unlogged alcohol curve is drawn for.
+    private var referenceDoseLabel: Text {
+        let measure = AlcoholMeasure.current
+        let count = measure.count(ethanolGrams: ByVolumeDosing.usStandardDrinkGrams)
+        return switch measure {
+        case .usStandardDrink:
+            Text("One standard drink")
+        case .ukUnit:
+            Text(
+                "≈ \(count, format: .number.precision(.fractionLength(1))) units of alcohol",
+                comment: "UK units of alcohol",
+            )
+        }
     }
 }
 
