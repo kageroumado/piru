@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-24.7 → `Piru/Data/piru-substances.sqlite` (38,621,184 bytes, sha256 `5024d8712c38c900eed9f7cb88790d43d7e18208967e74c03e170611eb5b5f6a`)
+Built 2026-12-25.0 → `Piru/Data/piru-substances.sqlite` (43,106,304 bytes, sha256 `a9a04a75750e0e198f33e60f9945b679067dec7e21485f823abdc8c26e289a0b`)
 
 ## Row counts
 
@@ -8,15 +8,18 @@ Built 2026-12-24.7 → `Piru/Data/piru-substances.sqlite` (38,621,184 bytes, sha
 |---|---|
 | substances | 2,272 |
 | aliases | 21,765 |
-| sources | 31 |
-| source_field_priority | 2 |
-| citations | 3,158 |
+| sources | 32 |
+| source_field_priority | 3 |
+| citations | 3,210 |
 | categories | 2,421 |
 | tags | 7,164 |
 | dose_ranges | 2,690 |
 | durations | 10,096 |
 | drug_community_timelines | 917 |
 | drug_community_dose_references | 465 |
+| nervewing_articles | 240 |
+| nervewing_substance_reports | 595 |
+| nervewing_substance_estimates | 221 |
 | half_lives | 717 |
 | mechanisms_summary | 1,254 |
 | effects | 2,952 |
@@ -196,3 +199,4 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | tfda | 0 | 0 | 0 | 0 |
 | mhlw-nhi | 0 | 0 | 0 | 0 |
 | kiesel-2018 | 0 | 0 | 0 | 0 |
+| nervewing | 0 | 0 | 0 | 0 |

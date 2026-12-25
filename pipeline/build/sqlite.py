@@ -48,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # pipeline/ — sh
 
 import collision_registry  # noqa: E402
 import dose_gates  # noqa: E402
+import nervewing as nervewing_ingest  # noqa: E402
 import open_pharma_v7  # noqa: E402
 import product_codes as product_code_keys  # noqa: E402
 import psid  # noqa: E402
@@ -257,6 +258,7 @@ FREEODWIKI = REPO / "data/sources/freeodwiki.json"
 # beside it is hand-reviewed: dose.wiki slug -> the Piru substance the article
 # is about, or an explicit null.
 DOSEWIKI = REPO / "data/sources/dosewiki.json"
+NERVEWING = REPO / "data/sources/nervewing.json"
 DOSEWIKI_IDS = REPO / "data/curated/dosewiki-ids.json"
 DOSEWIKI_REFERENCE_CORRECTIONS = REPO / "data/curated/dosewiki-reference-corrections.json"
 # Erowid's PiHKAL/TiHKAL chapter -> the Piru substance it describes. Shulgin's
@@ -549,6 +551,11 @@ SOURCES = [
         "Kiesel et al. 2018",
         "German Anticholinergic Burden Score (BMC Geriatrics 2018;18:239). CC BY 4.0.",
     ),
+    (
+        "nervewing",
+        "Nervewing",
+        "First-hand psychoactive bioassays and summaries by Nervewing (nervewing.blogspot.com), bundled with author permission.",
+    ),
 ]
 
 #: A source whose material for ONE field is better than its overall rank says.
@@ -573,6 +580,14 @@ SOURCE_FIELD_PRIORITY: tuple[tuple[str, str, str, str], ...] = (
         "article. PsychonautWiki's is the lead paragraph of a wiki page copied "
         "whole, and FreeOD's English is machine-translated from Chinese — so for "
         "this one field dose.wiki outranks the published literature as well.",
+    ),
+    (
+        "descriptions",
+        "nervewing",
+        "tripsit",
+        "Nervewing's original English bioassay summaries fill missing overviews "
+        "for rare compounds and beat machine-translated FreeOD Wiki English, "
+        "while staying below curated Piru, dose.wiki, PsychonautWiki, and TripSit.",
     ),
     (
         "durations",
@@ -1825,6 +1840,51 @@ CREATE TABLE drug_community_dose_references (
     release_id      TEXT
 );
 CREATE INDEX idx_dc_dose_references_substance ON drug_community_dose_references(substance_id);
+
+-- Bundled Nervewing field reports (verbatim articles + per-substance summaries)
+-- and isolated n=1 anecdotal dose/duration fallbacks. Anecdotal estimates never
+-- enter `dose_ranges`, `durations`, or PK/calculator inputs.
+CREATE TABLE nervewing_articles (
+    id             INTEGER PRIMARY KEY,
+    source_id      INTEGER NOT NULL REFERENCES sources(id),
+    slug           TEXT NOT NULL UNIQUE,
+    url            TEXT NOT NULL UNIQUE,
+    title          TEXT NOT NULL,
+    published_date TEXT NOT NULL,
+    post_kind      TEXT NOT NULL,
+    word_count     INTEGER NOT NULL,
+    body_sha256    TEXT NOT NULL,
+    body_markdown  TEXT NOT NULL
+);
+
+CREATE TABLE nervewing_substance_reports (
+    id                        INTEGER PRIMARY KEY,
+    substance_id              INTEGER NOT NULL REFERENCES substances(id),
+    article_id                INTEGER NOT NULL REFERENCES nervewing_articles(id),
+    source_id                 INTEGER NOT NULL REFERENCES sources(id),
+    display_order             INTEGER NOT NULL,
+    report_index              INTEGER NOT NULL,
+    is_series_excerpt         INTEGER NOT NULL DEFAULT 0,
+    one_liner                 TEXT NOT NULL,
+    card_summary              TEXT NOT NULL,
+    dose_tags_json            TEXT NOT NULL,
+    has_high_tolerance        INTEGER NOT NULL DEFAULT 0,
+    is_combination_confounded INTEGER NOT NULL DEFAULT 0,
+    chemistry_notes           TEXT,
+    caveats_json              TEXT NOT NULL,
+    UNIQUE (substance_id, article_id)
+);
+CREATE INDEX idx_nervewing_reports_substance ON nervewing_substance_reports(substance_id, display_order);
+
+CREATE TABLE nervewing_substance_estimates (
+    substance_id           INTEGER PRIMARY KEY REFERENCES substances(id),
+    source_id              INTEGER NOT NULL REFERENCES sources(id),
+    overview_action        TEXT NOT NULL,
+    lead_article_id        INTEGER REFERENCES nervewing_articles(id),
+    rolled_up_one_liner    TEXT,
+    fallback_dose_json     TEXT,
+    fallback_duration_json TEXT
+);
 
 -- One row per form a source states. An expression index, because a UNIQUE
 -- constraint over the nullable salt_form/isomer treats every NULL as distinct and
@@ -4194,6 +4254,8 @@ def enforce_us_english(con) -> dict:
         # Hash-bound source quotations and field names must remain exact.
         "drug_community_timelines",
         "drug_community_dose_references",
+        # Third-party published blog articles bundled verbatim with permission.
+        "nervewing_articles",
     }
     rewritten = 0
     for table in tables:
@@ -4235,9 +4297,13 @@ def enforce_voice_rule(con) -> dict:
         for r in cur.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
         )
-        # Quoted evidence is not authored app prose. Rewriting this JSON
-        # changes its claims and breaks the snapshot binding.
-        if r[0] not in {"drug_community_timelines", "drug_community_dose_references"}
+        # Quoted evidence and verbatim third-party articles are not authored app prose.
+        if r[0]
+        not in {
+            "drug_community_timelines",
+            "drug_community_dose_references",
+            "nervewing_articles",
+        }
     ]
     rewritten = 0
     for table in tables:
@@ -17086,6 +17152,9 @@ def main() -> int:
     )
     print(f"Open-pharma v7 post-merge: {v7_post}", file=sys.stderr)
 
+    nw_stats = nervewing_ingest.ingest_nervewing(build, NERVEWING, normalise_fn=normalise)
+    print(f"Nervewing reports & estimates: {nw_stats}", file=sys.stderr)
+
     if REJECT_LOG_PATH and build.rejects:
         with open(REJECT_LOG_PATH, "w") as fh:
             for bucket, rows in sorted(build.rejects.items()):
@@ -17303,6 +17372,9 @@ def main() -> int:
         "durations",
         "drug_community_timelines",
         "drug_community_dose_references",
+        "nervewing_articles",
+        "nervewing_substance_reports",
+        "nervewing_substance_estimates",
         "half_lives",
         "mechanisms_summary",
         "effects",
