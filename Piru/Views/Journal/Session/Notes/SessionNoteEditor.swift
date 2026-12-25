@@ -428,7 +428,7 @@ private struct DescriptorToggleChips: View {
     private var ontology: SubjectiveEffectOntology { .shared }
 
     private var resolved: [(slug: String, name: String)] {
-        slugs.compactMap { slug in ontology.concept(slug: slug).map { (slug: slug, name: $0.name) } }
+        slugs.compactMap { slug in ontology.concept(slug: slug).map { (slug: slug, name: $0.localizedName) } }
     }
 
     var body: some View {
@@ -438,7 +438,7 @@ private struct DescriptorToggleChips: View {
                 Button {
                     draft.toggleDescriptor(slug: slug)
                 } label: {
-                    Text(name)
+                    Text(verbatim: name)
                         .font(.caption.weight(.medium))
                         .padding(.horizontal, Spacing.lg)
                         .padding(.vertical, Spacing.sm)
@@ -475,14 +475,14 @@ struct DescriptorChips: View {
     private var ontology: SubjectiveEffectOntology { .shared }
 
     private var resolved: [(id: String, name: String)] {
-        ids.compactMap { id in ontology.name(for: id).map { (id: id, name: $0) } }
+        ids.compactMap { id in ontology.localizedName(for: id).map { (id: id, name: $0) } }
     }
 
     var body: some View {
         FlowLayout(spacing: Spacing.sm) {
             ForEach(resolved, id: \.id) { id, name in
                 HStack(spacing: Spacing.xs) {
-                    Text(name)
+                    Text(verbatim: name)
                         .font(.caption.weight(.medium))
                     if onRemove != nil {
                         Image(systemName: "xmark")

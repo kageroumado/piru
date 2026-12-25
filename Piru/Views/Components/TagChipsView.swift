@@ -11,18 +11,19 @@ struct TagChipsView: View {
             // Quiet inline treatment: one tag glyph + the tags joined,
             // kept low-key since they're secondary information, not chips competing
             // with the dose.
+            let displayTags = tags.map(TagExtractor.localizedDisplayName(for:))
             HStack(spacing: Spacing.sm) {
                 Image(systemName: "tag")
                     .font(compact ? .caption2 : .caption)
                     .foregroundStyle(Theme.tertiaryLabel)
-                Text(tags.joined(separator: " · "))
+                Text(displayTags.joined(separator: " · "))
                     .font(compact ? .caption2 : .caption)
                     .foregroundStyle(Theme.secondaryLabel)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(Text("Tags: \(tags.joined(separator: ", "))"))
+            .accessibilityLabel(Text("Tags: \(displayTags.joined(separator: ", "))"))
         }
     }
 }
@@ -38,8 +39,9 @@ struct TagEditorView: View {
             if !tags.isEmpty {
                 FlowLayout(spacing: Spacing.sm) {
                     ForEach(tags, id: \.self) { tag in
+                        let display = TagExtractor.localizedDisplayName(for: tag)
                         HStack(spacing: 3) {
-                            Text("#\(tag)")
+                            Text(verbatim: "#\(display)")
                                 .font(.caption)
                             Button {
                                 withAnimation(.easeInOut(duration: 0.2)) {
@@ -50,7 +52,7 @@ struct TagEditorView: View {
                                     .font(.caption2)
                                     .minimumHitTarget()
                             }
-                            .accessibilityLabel(Text("Remove \(tag)"))
+                            .accessibilityLabel(Text("Remove \(display)"))
                         }
                         .padding(.horizontal, Spacing.md)
                         .padding(.vertical, Spacing.xs)
@@ -83,7 +85,7 @@ struct TagEditorView: View {
                                 tags.append(suggestion)
                             }
                         } label: {
-                            Text("#\(suggestion)")
+                            Text(verbatim: "#\(TagExtractor.localizedDisplayName(for: suggestion))")
                                 .font(.caption)
                                 .padding(.horizontal, Spacing.md)
                                 .padding(.vertical, Spacing.xs)

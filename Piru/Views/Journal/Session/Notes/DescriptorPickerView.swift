@@ -100,10 +100,10 @@ struct DescriptorPickerView: View {
             } label: {
                 HStack(spacing: Spacing.lg) {
                     VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(rollup.name.capitalizedFirst)
+                        Text(verbatim: rollup.localizedName.capitalizedFirst)
                             .font(.body.weight(.semibold))
                             .foregroundStyle(.primary)
-                        Text(verbatim: "\(rollup.domain) · \(atomics.count)")
+                        Text(verbatim: "\(rollup.localizedDomain) · \(atomics.count)")
                             .captionSecondary()
                     }
                     Spacer()
@@ -145,7 +145,7 @@ struct DescriptorPickerView: View {
                     Image(systemName: "square.grid.2x2")
                         .font(.system(size: 9, weight: .bold))
                 }
-                Text(concept.name)
+                Text(verbatim: concept.localizedName)
                     .font(.caption.weight(isOn ? .semibold : .regular))
                     .lineLimit(1)
             }
@@ -153,7 +153,7 @@ struct DescriptorPickerView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        .accessibilityLabel(Text(concept.name))
+        .accessibilityLabel(Text(verbatim: concept.localizedName))
         .accessibilityHint(concept.definition.map { Text(verbatim: $0) } ?? Text(""))
     }
 
@@ -198,7 +198,7 @@ struct DescriptorHitLabel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(verbatim: hit.concept.name)
+            Text(verbatim: hit.concept.localizedName)
                 .foregroundStyle(.primary)
             if let definition = hit.concept.definition, !definition.isEmpty {
                 Text(verbatim: definition)

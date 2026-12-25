@@ -343,7 +343,7 @@ struct TrayTagsPopover: View {
                         if on { model.tags.remove(tag) } else { model.tags.insert(tag) }
                     }
                 } label: {
-                    Text(verbatim: "#\(tag)")
+                    Text(verbatim: "#\(TagExtractor.localizedDisplayName(for: tag))")
                         .font(.footnote.weight(.medium))
                         .padding(.horizontal, 11)
                         .padding(.vertical, Spacing.sm)
