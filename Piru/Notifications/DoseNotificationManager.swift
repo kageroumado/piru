@@ -68,6 +68,7 @@ enum DoseNotificationManager {
             SessionNotificationScheduler.sleepCategoryID,
             SessionNotificationScheduler.cumulativeCategoryID,
             SessionNotificationScheduler.phaseCategoryID,
+            MorningCheckInReminder.categoryID,
         ] {
             categories.insert(UNNotificationCategory(
                 identifier: identifier, actions: [], intentIdentifiers: [], options: [],
@@ -340,15 +341,28 @@ enum DoseNotificationManager {
         // anything pending, schedule nothing. Per-med `remind` flags stay
         // untouched so re-enabling the type re-arms them.
         let remindersAllowed = NotificationPreferencesStore.allows(.routine)
+        let hidesNames = PrivacySettings.hidesReminderNames()
+        let hidesDetails = NotificationDisclosure.hidesNewContent()
+        let profile = ProfileScope.currentID
+        let alarmPlan = MedAlarmManager.planAlarms(
+            items: items,
+            satisfiedSlots: satisfiedSlots,
+            remindersAllowed: remindersAllowed,
+            hidesNames: hidesNames,
+            hidesDetails: hidesDetails,
+            profileID: profile,
+        )
         let plan = planMedRequests(
             items: items, satisfiedSlots: satisfiedSlots, askAgainDefault: askAgainDefault, nextSites: nextSites,
             remindersAllowed: remindersAllowed,
             followUpsAllowed: remindersAllowed && NotificationPreferencesStore.allows(.routineFollowUp),
-            hidesNames: PrivacySettings.hidesReminderNames(),
+            hidesNames: hidesNames,
+            alarmDeliveryActive: MedAlarmManager.canDeliverAlarms,
         )
         #if os(iOS)
-            if let resyncAfter = plan.resyncAfter {
-                requestReminderResync(after: resyncAfter)
+            let earliestResync = [plan.resyncAfter, alarmPlan.resyncAfter].compactMap(\.self).min()
+            if let earliestResync {
+                requestReminderResync(after: earliestResync)
             }
         #endif
 
@@ -359,7 +373,6 @@ enum DoseNotificationManager {
         // (routine-era requests fully self-migrate here on the first sync).
         // Read now, with the profile, so a switch before the task runs
         // cannot point the sweep at another profile's requests.
-        let profile = ProfileScope.currentID
         let sweepPrefixes = NotificationType.routine.identifierPrefixes
             + NotificationType.routineFollowUp.identifierPrefixes
             + (ProfileScope.isOwner ? ["dailyDoseReminder"] : [])
@@ -369,6 +382,7 @@ enum DoseNotificationManager {
                     primaries: primariesToAdd, followUps: followUpsToAdd,
                     sweepPrefixes: sweepPrefixes, generation: generation,
                 )
+                await MedAlarmManager.applyPlan(alarmPlan, profileID: profile, generation: generation)
             }
         }
     }
@@ -407,6 +421,7 @@ enum DoseNotificationManager {
         remindersAllowed: Bool = true,
         followUpsAllowed: Bool = true,
         hidesNames: Bool = false,
+        alarmDeliveryActive: Bool = MedAlarmManager.canDeliverAlarms,
         now: Date = .now,
     ) -> MedRequestPlan {
         var primaries: [PrimaryRequest] = []
@@ -421,31 +436,34 @@ enum DoseNotificationManager {
         func appendRequests(
             for notice: SlotNotice, timeMinutes: Int, cadence: [Int],
             everyDay: Bool, isDue: (Date) -> Bool, satisfied: Bool,
+            includePrimary: Bool = true,
         ) {
-            if let firings = primaryFirings(
-                timeMinutes: timeMinutes, everyDay: everyDay, isDue: isDue, satisfiedToday: satisfied, now: now,
-            ) {
-                // One-shots standing in for a daily slot's repeating trigger:
-                // the first sync after today's slot time (or after the first
-                // one-shot, for a med not started yet) puts the trigger back.
-                if everyDay {
-                    let todaysFiring = calendar.date(ofSlot: timeMinutes, inJournalDay: today)
-                    let restorable = satisfied && todaysFiring > now ? todaysFiring : firings.first?.fireDate
-                    if let restorable {
-                        resyncAfter = min(resyncAfter ?? restorable, restorable)
+            if includePrimary {
+                if let firings = primaryFirings(
+                    timeMinutes: timeMinutes, everyDay: everyDay, isDue: isDue, satisfiedToday: satisfied, now: now,
+                ) {
+                    // One-shots standing in for a daily slot's repeating trigger:
+                    // the first sync after today's slot time (or after the first
+                    // one-shot, for a med not started yet) puts the trigger back.
+                    if everyDay {
+                        let todaysFiring = calendar.date(ofSlot: timeMinutes, inJournalDay: today)
+                        let restorable = satisfied && todaysFiring > now ? todaysFiring : firings.first?.fireDate
+                        if let restorable {
+                            resyncAfter = min(resyncAfter ?? restorable, restorable)
+                        }
                     }
-                }
-                for firing in firings {
+                    for firing in firings {
+                        primaries.append(PrimaryRequest(
+                            identifier: NotificationType.routine.identifier(anchor: notice.anchor, ordinal: firing.dayKey),
+                            notice: notice, timeMinutes: timeMinutes, fireDate: firing.fireDate,
+                        ))
+                    }
+                } else {
                     primaries.append(PrimaryRequest(
-                        identifier: NotificationType.routine.identifier(anchor: notice.anchor, ordinal: firing.dayKey),
-                        notice: notice, timeMinutes: timeMinutes, fireDate: firing.fireDate,
+                        identifier: NotificationType.routine.identifier(anchor: notice.anchor),
+                        notice: notice, timeMinutes: timeMinutes, fireDate: nil,
                     ))
                 }
-            } else {
-                primaries.append(PrimaryRequest(
-                    identifier: NotificationType.routine.identifier(anchor: notice.anchor),
-                    notice: notice, timeMinutes: timeMinutes, fireDate: nil,
-                ))
             }
 
             guard followUpsAllowed, !cadence.isEmpty else { return }
@@ -530,10 +548,12 @@ enum DoseNotificationManager {
                         deepLink: groupDeepLink(slug: MedTimeGroup.group(forMinutes: time).slug)?.absoluteString,
                         quiet: item.isQuiet,
                     )
+                    let deliveredByAlarm = alarmDeliveryActive && item.useAlarm && !item.isQuiet
                     appendRequests(
                         for: notice, timeMinutes: time, cadence: cadence,
                         everyDay: item.frequency == .daily, isDue: isDue,
                         satisfied: satisfiedSlots.contains(slotKey),
+                        includePrimary: !deliveredByAlarm,
                     )
                 }
             }

@@ -15,6 +15,7 @@ private struct MedEditSnapshot {
     let maxPerDay: Int?
     let reminderTimesMinutes: [Int]
     let remind: Bool
+    let useAlarm: Bool
     let askAgainOverrideMinutes: [Int]?
     let isQuiet: Bool
     let isBackgroundMed: Bool
@@ -31,6 +32,7 @@ private struct MedEditSnapshot {
         maxPerDay = item.maxPerDay
         reminderTimesMinutes = item.reminderTimesMinutes
         remind = item.remind
+        useAlarm = item.useAlarm
         askAgainOverrideMinutes = item.askAgainOverrideMinutes
         isQuiet = item.isQuiet
         isBackgroundMed = item.isBackgroundMed
@@ -48,6 +50,7 @@ private struct MedEditSnapshot {
         item.maxPerDay = maxPerDay
         item.reminderTimesMinutes = reminderTimesMinutes
         item.remind = remind
+        item.useAlarm = useAlarm
         item.askAgainOverrideMinutes = askAgainOverrideMinutes
         item.isQuiet = isQuiet
         item.isBackgroundMed = isBackgroundMed
@@ -102,6 +105,7 @@ struct MedDetailView: View {
     @State private var snapshot: MedEditSnapshot?
     /// The ester chosen in this editor, written to the med on ✓.
     @State private var saltForm: String?
+    @State private var alarmAuthStatus: MedAlarmAuthorizationStatus = MedAlarmManager.authorizationStatus
 
     private let defaultUnits = ["mg", "g", "µg", "mL", "IU", "drops", "puffs"]
 
@@ -373,6 +377,13 @@ struct MedDetailView: View {
             }
 
             if item.remind, !item.reminderTimesMinutes.isEmpty {
+                #if os(iOS) && !SKIP
+                    if !item.isQuiet, MedAlarmManager.isSupported {
+                        Toggle(isOn: alarmBinding) {
+                            Label("Alarm", systemImage: "alarm")
+                        }
+                    }
+                #endif
                 Picker(selection: askAgainBinding) {
                     ForEach(AskAgainChoice.allCases) { choice in
                         Text(choice.label).tag(choice)
@@ -384,7 +395,7 @@ struct MedDetailView: View {
         } header: {
             Text("Reminders")
         } footer: {
-            Text("Sends a follow-up if no dose is logged. Default uses Notification Settings.")
+            remindersFooter
         }
         .listRowBackground(CardBackground())
     }
@@ -482,6 +493,53 @@ struct MedDetailView: View {
             set: { item.askAgainOverrideMinutes = $0.override },
         )
     }
+
+    @ViewBuilder
+    private var remindersFooter: some View {
+        #if os(iOS) && !SKIP
+            if item.remind, !item.reminderTimesMinutes.isEmpty, !item.isQuiet, item.useAlarm, MedAlarmManager.isSupported {
+                if alarmAuthStatus == .denied {
+                    Text("Alarms are turned off in Settings. Piru will send a regular notification instead.")
+                } else {
+                    Text("Rings an alarm at each time, even in Silent or Focus mode.")
+                }
+            } else {
+                Text("Sends a follow-up if no dose is logged. Default uses Notification Settings.")
+            }
+        #else
+            Text("Sends a follow-up if no dose is logged. Default uses Notification Settings.")
+        #endif
+    }
+
+    #if os(iOS) && !SKIP
+        private var alarmBinding: Binding<Bool> {
+            Binding(
+                get: { item.useAlarm },
+                set: { isOn in
+                    guard isOn else {
+                        item.useAlarm = false
+                        return
+                    }
+                    let status = MedAlarmManager.authorizationStatus
+                    alarmAuthStatus = status
+                    if status == .authorized {
+                        item.useAlarm = true
+                    } else if status == .notDetermined {
+                        item.useAlarm = true
+                        Task {
+                            let granted = await MedAlarmManager.requestAuthorization()
+                            alarmAuthStatus = granted
+                            if granted != .authorized {
+                                item.useAlarm = false
+                            }
+                        }
+                    } else {
+                        item.useAlarm = true
+                    }
+                },
+            )
+        }
+    #endif
 
     /// Stepper binding where 0 renders as "No daily limit entered" (`maxPerDay == nil`).
     private var dailyLimit: Binding<Int> {

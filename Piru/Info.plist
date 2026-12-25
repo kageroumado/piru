@@ -33,6 +33,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Piru uses alarms for medication reminders when you turn on Alarm delivery.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Piru uses Face ID to open the app while App Lock is on.</string>
 	<key>PiruAppGroup</key>

@@ -97,6 +97,7 @@ final class DoseLogService {
         }
         DoseNotificationManager.doseLogged(entry: entry, recentEntries: recentEntries)
         CheckInScheduler.dosesLogged(in: [entry.session].compactMap(\.self))
+        MorningCheckInReminder.scheduleIfFirstUnscheduledLog(entries: [entry], in: context)
         // A logged dose may satisfy a routine — reconcile so its remaining
         // follow-up re-asks for today are cancelled.
         DoseNotificationManager.syncMedReminders(in: context)
@@ -177,6 +178,9 @@ final class DoseLogService {
             return
         }
         CheckInScheduler.dosesLogged(in: doses.compactMap(\.entry.session))
+        if fromThisScreen {
+            MorningCheckInReminder.scheduleIfFirstUnscheduledLog(entries: doses.map(\.entry), in: context)
+        }
         changed()
         scheduleDeferredBookkeeping(
             forSubstances: Set(doses.map(\.entry.substance) + doses.compactMap(\.entry.combinationName)),

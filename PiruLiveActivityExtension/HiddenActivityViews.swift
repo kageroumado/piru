@@ -6,21 +6,28 @@ import WidgetKit
 // The curves, the rings and the phase names all say what kind of thing was
 // logged, so the hidden form draws none of them.
 
-/// The Lock Screen card.
+/// The Lock Screen and Apple Watch Smart Stack card.
 struct HiddenLockScreenView: View {
     let state: PiruActivityAttributes.ContentState
 
+    @Environment(\.activityFamily) private var activityFamily
+
+    private var isSmall: Bool {
+        activityFamily == .small
+    }
+
     var body: some View {
-        HStack {
+        HStack(spacing: isSmall ? 6 : 8) {
             HiddenActivityMark()
             Text(verbatim: "Piru")
-                .font(.headline)
+                .font(isSmall ? .subheadline.weight(.semibold) : .headline)
                 .foregroundStyle(.white)
-            Spacer(minLength: 12)
+                .lineLimit(1)
+            Spacer(minLength: isSmall ? 6 : 12)
             HiddenElapsedView(state: state)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, isSmall ? 10 : 16)
+        .padding(.vertical, isSmall ? 6 : 12)
         .activityBackgroundTint(.black)
         .activitySystemActionForegroundColor(.white)
         .environment(\.colorScheme, .dark)

@@ -35,6 +35,8 @@ private final class MedFormDraft {
     // Times & reminders
     var times: [MedReminderTime] = []
     var remind = true
+    var useAlarm = false
+    var alarmAuthStatus: MedAlarmAuthorizationStatus = MedAlarmManager.authorizationStatus
 
     // Quiet tier — `userTouchedQuiet` keeps the supplement smart-default from
     // overriding an explicit choice when the substance changes afterwards.
@@ -388,6 +390,13 @@ struct MedFormView: View {
                 Toggle(isOn: $draft.remind) {
                     Text("Remind Me")
                 }
+                #if os(iOS) && !SKIP
+                    if draft.remind, !draft.isQuiet, MedAlarmManager.isSupported {
+                        Toggle(isOn: alarmBinding) {
+                            Label("Alarm", systemImage: "alarm")
+                        }
+                    }
+                #endif
             }
         }
     }
@@ -422,7 +431,19 @@ struct MedFormView: View {
                 if draft.times.isEmpty {
                     Text("No set time. This med still counts toward adherence once per due day.")
                 } else if draft.remind {
-                    Text("A reminder at each time. If you don't log it, Piru asks again \(askAgainListText) later.")
+                    #if os(iOS) && !SKIP
+                        if draft.useAlarm, !draft.isQuiet, MedAlarmManager.isSupported {
+                            if draft.alarmAuthStatus == .denied {
+                                Text("Alarms are turned off in Settings. Piru will send a regular notification instead.")
+                            } else {
+                                Text("Rings an alarm at each time, even in Silent or Focus mode.")
+                            }
+                        } else {
+                            Text("A reminder at each time. If you don't log it, Piru asks again \(askAgainListText) later.")
+                        }
+                    #else
+                        Text("A reminder at each time. If you don't log it, Piru asks again \(askAgainListText) later.")
+                    #endif
                 }
                 if !draft.times.isEmpty, consequence != nil {
                     Text("Estimated onset and offset times come from this med's duration data, using the same model as the timeline.")
@@ -464,6 +485,36 @@ struct MedFormView: View {
             },
         )
     }
+
+    #if os(iOS) && !SKIP
+        private var alarmBinding: Binding<Bool> {
+            Binding(
+                get: { draft.useAlarm },
+                set: { isOn in
+                    guard isOn else {
+                        draft.useAlarm = false
+                        return
+                    }
+                    let status = MedAlarmManager.authorizationStatus
+                    draft.alarmAuthStatus = status
+                    if status == .authorized {
+                        draft.useAlarm = true
+                    } else if status == .notDetermined {
+                        draft.useAlarm = true
+                        Task {
+                            let granted = await MedAlarmManager.requestAuthorization()
+                            draft.alarmAuthStatus = granted
+                            if granted != .authorized {
+                                draft.useAlarm = false
+                            }
+                        }
+                    } else {
+                        draft.useAlarm = true
+                    }
+                },
+            )
+        }
+    #endif
 
     /// Stepper binding where 0 renders as "No daily limit entered" (`maxPerDay == nil`).
     private var dailyLimit: Binding<Int> {
@@ -552,6 +603,8 @@ struct MedFormView: View {
             draft.maxPerDay = item.maxPerDay
             draft.times = item.reminderTimesMinutes.map { MedReminderTime(minutes: $0) }
             draft.remind = item.remind
+            draft.useAlarm = item.useAlarm
+            draft.alarmAuthStatus = MedAlarmManager.authorizationStatus
             draft.isQuiet = item.isQuiet
             draft.userTouchedQuiet = true
             draft.scheduleTouched = true
@@ -632,6 +685,7 @@ struct MedFormView: View {
         )
         target.reminderTimesMinutes = draft.isAsNeeded ? [] : sortedTimes
         target.remind = draft.remind
+        target.useAlarm = draft.isAsNeeded ? false : draft.useAlarm
         target.isAsNeeded = draft.isAsNeeded
         target.maxPerDay = draft.isAsNeeded ? draft.maxPerDay : nil
         target.isQuiet = draft.isQuiet

@@ -80,7 +80,9 @@ enum AllDataDeletion {
             do { try cleanup() } catch { cleanupErrors.append(error.localizedDescription) }
         }
         CheckInScheduler.cancelAll()
+        MorningCheckInReminder.reset()
         await removeNotifications(keeping: behindDecoy)
+        await MedAlarmManager.cancelAll(keeping: behindDecoy)
         await LiveActivityManager.shared.deleteJournalActivities()
         await BackupManager.shared.disableAndRemoveBackup()
         let directory = ProfileDirectory.shared
