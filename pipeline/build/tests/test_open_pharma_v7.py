@@ -961,6 +961,31 @@ class TestMedicalFramingAndATCRanking(unittest.TestCase):
         ]
         self.assertEqual(bad, [], "approved medicines missing medical_category")
 
+    def test_common_medications_by_country_covers_fr_gb_us_jp(self) -> None:
+        db = _db()
+        for cc, expected_top in (
+            ("FR", "Acetaminophen"),
+            ("GB", "Atorvastatin"),
+            ("US", "Atorvastatin"),
+            ("JP", "Magnesium Oxide"),
+        ):
+            rows = db.execute(
+                """SELECT cm.rank, s.canonical_name, cm.volume
+                   FROM common_medications_by_country cm
+                   JOIN substances s ON s.id = cm.substance_id
+                   WHERE cm.country_code = ?
+                   ORDER BY cm.rank""",
+                (cc,),
+            ).fetchall()
+            self.assertGreaterEqual(
+                len(rows), 80, f"{cc}: too few common medications ({len(rows)})"
+            )
+            self.assertEqual(rows[0][0], 1, f"{cc}: rank 1 missing")
+            self.assertEqual(
+                rows[0][1], expected_top, f"{cc}: unexpected #1 medication {rows[0][1]!r}"
+            )
+            self.assertGreater(rows[0][2], 0, f"{cc}: rank 1 volume must be positive")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
