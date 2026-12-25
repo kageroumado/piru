@@ -1,4 +1,18 @@
 {
   "name": "Salvia",
-  "category": "Dysdelic"
+  "category": "Dysdelic",
+  "effectsSource": "pmid:21131142",
+  "effects": [
+    "Autonomous entities",
+    "Bodily pressures",
+    "Changes in felt bodily form",
+    "Changes in gravity",
+    "Depth perception distortions",
+    "Internal hallucinations",
+    "Memory replays",
+    "Perspective distortions",
+    "Spatial disorientation",
+    "Spontaneous tactile sensations",
+    "Unity and interconnectedness"
+  ]
 }

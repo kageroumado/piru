@@ -14,6 +14,8 @@
   "cas": "50-37-3",
   "inchikey": "VAYOSLLFUXYJDT-RDTXWAMCSA-N",
   "pubchemCID": 5761,
+  "halfLifeMinutes": 156.0,
+  "halfLifeSource": "pmid:28197931",
   "routes": [],
   "sources": [
     "https://psychonautwiki.org/wiki/LSD"

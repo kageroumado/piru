@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-25.8 → `Piru/Data/piru-substances.sqlite` (42,553,344 bytes, sha256 `917dc677e21b46e06e901a5e18fa062c43b2b6833fc4c7db1c447779ca299366`)
+Built 2026-12-25.10 → `Piru/Data/piru-substances.sqlite` (42,250,240 bytes, sha256 `c320afe6d780bee45f9557d109acb3cf583d9cba4633ee7641d0e4c95f22def3`)
 
 ## Row counts
 
@@ -10,7 +10,7 @@ Built 2026-12-25.8 → `Piru/Data/piru-substances.sqlite` (42,553,344 bytes, sha
 | aliases | 21,765 |
 | sources | 31 |
 | source_field_priority | 3 |
-| citations | 3,233 |
+| citations | 3,239 |
 | categories | 2,421 |
 | tags | 7,164 |
 | dose_ranges | 2,691 |
@@ -20,9 +20,9 @@ Built 2026-12-25.8 → `Piru/Data/piru-substances.sqlite` (42,553,344 bytes, sha
 | nervewing_articles | 240 |
 | nervewing_substance_reports | 595 |
 | nervewing_substance_estimates | 221 |
-| half_lives | 718 |
+| half_lives | 712 |
 | mechanisms_summary | 1,254 |
-| effects | 2,952 |
+| effects | 76 |
 | subjective_effects | 24,216 |
 | subjective_effect_concepts | 506 |
 | subjective_effect_concept_aliases | 1,178 |
@@ -125,7 +125,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 ## Upstream values the build could not read
 
-520 dose or duration value(s) refused, or read only in part; each is listed in `data/snapshots/unparsed-upstream.json` for reporting upstream (`pipeline/audit/upstream_report.py`).
+521 dose or duration value(s) refused, or read only in part; each is listed in `data/snapshots/unparsed-upstream.json` for reporting upstream (`pipeline/audit/upstream_report.py`).
 
 | source | reason | values |
 |---|---|---|
@@ -136,7 +136,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | dosewiki | duration_profile_contradictory | 2 |
 | dosewiki | stage_unit_unknown_or_half_open | 11 |
 | drug.community | degenerate_after_unreadable_tiers | 7 |
-| drug.community | dose_ranges_duplicate_dropped | 10 |
+| drug.community | dose_ranges_duplicate_dropped | 11 |
 | drug.community | dropped_ambiguous_unit | 3 |
 | drug.community | dropped_regressed_tiers | 4 |
 | drug.community | duration_afterglow_implausible | 3 |
@@ -168,12 +168,12 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 157 | 457 | 664 | 2,351 |
+| piru-curated | 157 | 457 | 665 | 2,351 |
 | peer-review-primary | 0 | 1,008 | 0 | 1,578 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 785 | 0 | 0 | 151 |
 | psychonautwiki | 376 | 0 | 63 | 316 |
-| tripsit | 573 | 0 | 402 | 1,267 |
+| tripsit | 573 | 0 | 401 | 1,267 |
 | dailymed | 0 | 0 | 0 | 0 |
 | erowid-pihkal | 93 | 0 | 165 | 430 |
 | erowid-tihkal | 37 | 0 | 47 | 119 |

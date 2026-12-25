@@ -93,6 +93,7 @@ _ORTHOGRAPHY_ALIASES: dict[str, str] = {
     "thought loop": "thought loops",
     "panic attack": "panic attacks",
     "emotional amplification": "emotion enhancement",
+    "cognitive amplification": "analysis enhancement",
 }
 
 

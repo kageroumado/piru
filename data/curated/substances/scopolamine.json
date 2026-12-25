@@ -1,4 +1,27 @@
 {
   "name": "Scopolamine",
-  "category": "Deliriant"
+  "category": "Deliriant",
+  "effectsSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b877a694-a1d0-4280-937a-a06820b12a88",
+  "effects": [
+    "Abnormal heartbeat",
+    "Acuity suppression",
+    "Amnesia",
+    "Confusion",
+    "Delusions",
+    "Difficulty urinating",
+    "Dizziness",
+    "Dry mouth",
+    "External hallucinations",
+    "Headaches",
+    "Increased bodily temperature",
+    "Increased heart rate",
+    "Internal hallucinations",
+    "Language suppression",
+    "Memory suppression",
+    "Paranoia",
+    "Psychosis",
+    "Pupil dilation",
+    "Sedation",
+    "Visual haze"
+  ]
 }

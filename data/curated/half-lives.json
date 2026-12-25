@@ -18,6 +18,18 @@
       "half_life_minutes": 104.0,
       "citation": "pmid:9024887",
       "quote": "Following i.v. administration pyrantel was quickly cleared from the bloodstream, exhibiting a terminal half-life of 1.75 ± 0.19 h and a residence time (MRT) of 2.54 ± 0.27 h."
+    },
+    {
+      "substance": "1,4-Butanediol",
+      "half_life_minutes": 39.3,
+      "citation": "pmid:17192771",
+      "quote": "BD was quickly absorbed and cleared, with time to maximal plasma concentration of 24+/-12 min, and elimination half-life (T(1/2)) of 39.3+/-11 min."
+    },
+    {
+      "substance": "Ketobemidone",
+      "half_life_minutes": 145.2,
+      "citation": "pmid:7215421",
+      "quote": "Following intravenous administration, the disposition of ketobemidone followed a biexponential pattern with a fast distribution phase and a slower elimination phase: the plasma half-life (t1/2) was 2.42 +/- 0.41 h (m +/- SD)."
     }
   ]
 }

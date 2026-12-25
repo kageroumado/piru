@@ -6133,6 +6133,7 @@ _NAME_REMAP: dict[str, str] = {
     # alias. Remap at ingest so the common name is the canonical and the systematic
     # name folds to an alias — nobody calls it "Lysergic Acid Diethylamide".
     "lysergic acid diethylamide": "LSD",
+    "crack": "Cocaine",
     "dimethyltryptamine": "DMT",  # DMT = N,N-dimethyltryptamine
     "dimethyltryptamine fumarate": "DMT",  # DMT fumarate salt
     "dimethyltryptamine hydrochloride": "DMT",  # DMT HCl salt
@@ -8044,6 +8045,7 @@ class Build:
         kind: str | None = None,
         language: str = "en",
         machine_translated: bool = False,
+        citation: str | None = None,
     ) -> None:
         if not text:
             return
@@ -8071,8 +8073,18 @@ class Build:
             self.effect_vocab_unmatched[text] += 1
         src = self.source_ids[source_slug]
         self.cur.execute(
-            "INSERT INTO effects(substance_id, source_id, text, kind, effect_category, language, machine_translated, vocab_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (sid, src, text, kind, category, language, 1 if machine_translated else 0, vocab_id),
+            "INSERT INTO effects(substance_id, source_id, text, kind, effect_category, language, machine_translated, vocab_id, citation_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                sid,
+                src,
+                text,
+                kind,
+                category,
+                language,
+                1 if machine_translated else 0,
+                vocab_id,
+                self.cite(citation),
+            ),
         )
         self.stats["effects"] += 1
 
@@ -8090,6 +8102,7 @@ class Build:
         description: str | None = None,
         language: str = "en",
         machine_translated: bool = False,
+        citation: str | None = None,
     ) -> None:
         if not name:
             return
@@ -8102,8 +8115,17 @@ class Build:
         vocab_id = zh_vocab_id_for(name) if language.startswith("zh") else vocab_id_for(name)
         src = self.source_ids[source_slug]
         self.cur.execute(
-            "INSERT INTO subjective_effects(substance_id, source_id, name, description, language, machine_translated, vocab_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (sid, src, name, description, language, 1 if machine_translated else 0, vocab_id),
+            "INSERT INTO subjective_effects(substance_id, source_id, name, description, language, machine_translated, vocab_id, citation_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                sid,
+                src,
+                name,
+                description,
+                language,
+                1 if machine_translated else 0,
+                vocab_id,
+                self.cite(citation),
+            ),
         )
         self.stats["subjective_effects"] += 1
 
@@ -8704,7 +8726,9 @@ class Build:
         # range carries the point value with it, as sqrt(min*max), so every reader of
         # `half_life_minutes` keeps working.
         lo, hi = s.get("halfLifeMinutesMin"), s.get("halfLifeMinutesMax")
-        if s.get("halfLifeMinutes") is not None or (lo is not None and hi is not None):
+        if slug != "tripsit" and (
+            s.get("halfLifeMinutes") is not None or (lo is not None and hi is not None)
+        ):
             point = s.get("halfLifeMinutes")
             self.add_half_life(
                 sid,
@@ -8748,13 +8772,18 @@ class Build:
                 s["description"],
                 citation=first_citable_reference(s.get("descriptionReferences")),
             )
-        for e in s.get("effects") or []:
-            self.add_effect(sid, slug, e)
-        for se in s.get("subjectiveEffects") or []:
-            if isinstance(se, dict):
-                self.add_subjective_effect(sid, slug, se.get("name"), se.get("description"))
-            elif isinstance(se, str):
-                self.add_subjective_effect(sid, slug, se)
+        if slug != "tripsit":
+            effects_ref = s.get("effectsSource")
+            for e in s.get("effects") or []:
+                self.add_effect(sid, slug, e, citation=effects_ref)
+            se_ref = s.get("subjectiveEffectsSource")
+            for se in s.get("subjectiveEffects") or []:
+                if isinstance(se, dict):
+                    self.add_subjective_effect(
+                        sid, slug, se.get("name"), se.get("description"), citation=se_ref
+                    )
+                elif isinstance(se, str):
+                    self.add_subjective_effect(sid, slug, se, citation=se_ref)
         if s.get("toleranceInfo"):
             self.add_tolerance(sid, slug, s["toleranceInfo"])
         return sid

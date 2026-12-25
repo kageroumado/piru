@@ -50,5 +50,9 @@
  "_full-text-only: Inada & Inagaki 2015 Table 6 (Psychiatry Clin Neurosci 69:440-447) lists diazepam-equivalent doses for brotizolam (0.25 mg = 5 mg), etizolam (1.5 mg = 5 mg), and flutoprazepam (1.67 mg = 5 mg); the abstract discusses the equivalence tables generically without naming individual compounds (verified from full text 2026-12-25)",
  "pmid:25601291|Brotizolam",
  "pmid:25601291|Etizolam",
- "pmid:25601291|Flutoprazepam"
+ "pmid:25601291|Flutoprazepam",
+ "_prodrug: 1Cp-LSD, 1B-LSD, and ALD-52 are LSD prodrugs whose felt-duration half-life is inherited from LSD (data/curated/prodrugs.json -> Dolder et al. 2017, pmid:28197931)",
+ "doi:10.1007/s40262-017-0513-9|1Cp-LSD",
+ "doi:10.1007/s40262-017-0513-9|1B-LSD",
+ "doi:10.1007/s40262-017-0513-9|ALD-52"
 ]

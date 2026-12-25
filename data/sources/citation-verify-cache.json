@@ -1380,6 +1380,13 @@
   "title": "Allometric Scaling of Clearance in Paediatric Patients: When Does the Magic of 0.75 Fade?",
   "year": 2016
  },
+ "doi:10.1007/s40262-017-0513-9": {
+  "authors": "Dolder PC, Schmid Y, Steuer AE, Kraemer T, Rentsch KM, Hammann F, Liechti ME.",
+  "journal": "Clinical pharmacokinetics",
+  "subjects": [],
+  "title": "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects",
+  "year": "2017"
+ },
  "doi:10.1007/s40262-024-01450-8": {
   "journal": "Clinical Pharmacokinetics",
   "subjects": [],
@@ -11961,6 +11968,18 @@
   "title": "Mechanism-based PK/PD modeling of the respiratory depressant effect of buprenorphine and fentanyl in healthy volunteers.",
   "year": "2007"
  },
+ "pmid:17192771": {
+  "authors": [
+   "Thai",
+   "Dyer",
+   "Jacob",
+   "Haller"
+  ],
+  "journal": "Clinical pharmacology and therapeutics",
+  "subjects": [],
+  "title": "Clinical pharmacology of 1,4-butanediol and gamma-hydroxybutyrate after oral 1,4-butanediol administration to healthy volunteers.",
+  "year": "2007"
+ },
  "pmid:17199025": {
   "authors": [
    "Bennett",
@@ -14066,6 +14085,19 @@
   "journal": "Phytotherapy research : PTR",
   "subjects": [],
   "title": "Modulation of the \u03b3-aminobutyric acid (GABA) system by Passiflora incarnata L.",
+  "year": "2011"
+ },
+ "pmid:21131142": {
+  "authors": [
+   "Johnson",
+   "MacLean",
+   "Reissig",
+   "Prisinzano",
+   "Griffiths"
+  ],
+  "journal": "Drug and alcohol dependence",
+  "subjects": [],
+  "title": "Human psychopharmacology and dose-effects of salvinorin A, a kappa opioid agonist hallucinogen present in the plant Salvia divinorum.",
   "year": "2011"
  },
  "pmid:21175579": {
@@ -18176,6 +18208,21 @@
   "journal": "Clinical pharmacology : advances and applications",
   "subjects": [],
   "title": "Effect of food on the pharmacokinetics of dronabinol oral solution versus dronabinol capsules in healthy volunteers.",
+  "year": "2017"
+ },
+ "pmid:28197931": {
+  "authors": [
+   "Dolder",
+   "Schmid",
+   "Steuer",
+   "Kraemer",
+   "Rentsch",
+   "Hammann",
+   "Liechti"
+  ],
+  "journal": "Clinical pharmacokinetics",
+  "subjects": [],
+  "title": "Pharmacokinetics and Pharmacodynamics of Lysergic Acid Diethylamide in Healthy Subjects.",
   "year": "2017"
  },
  "pmid:28215705": {
@@ -24774,6 +24821,19 @@
   "journal": "Journal of neurochemistry",
   "subjects": [],
   "title": "Noncompetitive amine uptake inhibition by the new antidepressant pridefine.",
+  "year": "1981"
+ },
+ "pmid:7215421": {
+  "authors": [
+   "Anderson",
+   "Arn\u00e9r",
+   "Bondesson",
+   "Bor\u00e9us",
+   "Hartvig"
+  ],
+  "journal": "European journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Clinical pharmacokinetics of ketobemidone. Its bioavailability after rectal administration.",
   "year": "1981"
  },
  "pmid:7297021": {

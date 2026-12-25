@@ -1397,7 +1397,7 @@ class TestBuiltDatabaseInvariants(unittest.TestCase):
         sources still resolves a zh-Hans label for each, via vocab_id — even
         though no zh effect row was ever ingested for it."""
         row = self.db.execute(
-            "select id from substances where canonical_name='Caffeine'"
+            "select id from substances where canonical_name='Scopolamine'"
         ).fetchone()
         self.assertIsNotNone(row)
         sid = row["id"]
@@ -1407,7 +1407,7 @@ class TestBuiltDatabaseInvariants(unittest.TestCase):
             "where e.substance_id=?",
             (sid,),
         ).fetchall()
-        self.assertGreater(len(effects), 0, "Caffeine has no vocab-linked effects")
+        self.assertGreater(len(effects), 0, "Scopolamine has no vocab-linked effects")
         for r in effects:
             self.assertTrue(r["zh"], f"no zh-Hans label for {r['text']!r}")
 

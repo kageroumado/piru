@@ -2392,6 +2392,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b877a694-a1d0-4280-937a-a06820b12a88": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b891bd9f-fdb8-4862-89c5-ecdd700398a3": {
     "checked": "2026-10-31",
     "status": 200,
@@ -13671,6 +13676,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://nervewing.blogspot.com/2020/02/4-aco-met-redux.html": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://nervewing.blogspot.com/2025/10/fxipr.html": {
     "checked": "2026-10-31",
     "status": 200,
@@ -15091,6 +15101,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/17192771/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/17199025/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -15724,6 +15739,11 @@
   "https://pubmed.ncbi.nlm.nih.gov/21089181/": {
     "checked": "2026-12-23",
     "status": 203,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/21131142/": {
+    "checked": "2026-12-25",
+    "status": 200,
     "verdict": "ok"
   },
   "https://pubmed.ncbi.nlm.nih.gov/21175579/": {
@@ -16843,6 +16863,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/28138268/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/28197931/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18678,6 +18703,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/7205281/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/7215421/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },

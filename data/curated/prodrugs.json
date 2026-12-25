@@ -6,6 +6,7 @@
     { "prodrug": "Serdexmethylphenidate", "active_metabolite": "dexmethylphenidate", "half_life_minutes": 702, "citation": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00b5e716-5564-4bbd-acaf-df2bc45a5663", "note": "Converted to d-MPH mainly in the lower GI tract; the intact prodrug's oral bioavailability is under 3%. The AZSTARYS label gives d-MPH t1/2 ~11.7 h (conversion-limited) against ~5.7 h for intact SDX. d-MPH is a stereoisomer facet of Methylphenidate, so the value is explicit." },
     { "prodrug": "Adrafinil", "active_metabolite": "modafinil", "via_substance": "Modafinil", "note": "Pure prodrug for modafinil; its own plasma half-life ~1 h, wakefulness lasts most of a day." },
     { "prodrug": "Psilocybin", "active_metabolite": "psilocin", "via_substance": "Psilocin", "note": "Dephosphorylated to psilocin, the active species." },
+    { "prodrug": "Psilocybin mushrooms", "active_metabolite": "psilocin", "via_substance": "Psilocin", "note": "Active psilocybin in Psilocybe mushrooms is dephosphorylated to psilocin, the active species." },
     { "prodrug": "Phendimetrazine", "active_metabolite": "phenmetrazine", "via_substance": "Phenmetrazine", "note": "Largely a prodrug for phenmetrazine." },
     { "prodrug": "1cP-LSD", "active_metabolite": "LSD", "via_substance": "LSD", "note": "Prodrug for LSD." },
     { "prodrug": "1P-LSD", "active_metabolite": "LSD", "via_substance": "LSD", "note": "Prodrug for LSD (was previously stored with LSD's value directly; now via the link)." },

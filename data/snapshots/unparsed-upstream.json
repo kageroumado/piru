@@ -2091,6 +2091,22 @@
   "source": "drug.community",
   "substance": "Cocaine",
   "route": "inhalation",
+  "field": "ladder",
+  "raw": "{\"unit\": \"mg (free‑base)\", \"threshold\": 10.0, \"light\": {\"lower\": 20.0, \"upper\": 40.0}, \"common\": {\"lower\": 40.0, \"upper\": 100.0}, \"strong\": {\"lower\": 100.0, \"upper\": 200.0}, \"heavy\": 200.0}",
+  "reason": "dose_ranges_duplicate_dropped"
+ },
+ {
+  "source": "drug.community",
+  "substance": "Cocaine",
+  "route": "inhalation",
+  "field": "threshold",
+  "raw": "10–20",
+  "reason": "range_in_single_value_tier"
+ },
+ {
+  "source": "drug.community",
+  "substance": "Cocaine",
+  "route": "inhalation",
   "field": "threshold",
   "raw": "5-10 mg",
   "reason": "range_in_single_value_tier"
@@ -2117,14 +2133,6 @@
   "route": "oral",
   "field": "threshold",
   "raw": "10-20 mg",
-  "reason": "range_in_single_value_tier"
- },
- {
-  "source": "drug.community",
-  "substance": "Crack",
-  "route": "inhalation",
-  "field": "threshold",
-  "raw": "10–20",
   "reason": "range_in_single_value_tier"
  },
  {
