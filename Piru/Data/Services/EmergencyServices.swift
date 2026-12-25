@@ -330,4 +330,173 @@ enum EmergencyServices {
             ]
         }
     }
+
+    // MARK: - Drug Checking Services
+
+    struct DrugCheckingService: Identifiable, Equatable {
+        /// Official proper name of the testing service.
+        let title: String
+        let detail: LocalizedStringResource
+        let url: String
+
+        var id: String {
+            url
+        }
+    }
+
+    /// Regions with at least one verified local drug-checking service listed below.
+    static let supportedDrugCheckingRegions: [String] = [
+        "GB", "US", "CA", "AU", "NZ", "ES", "AT", "CH", "NL", "FR", "DE", "BE", "PT",
+    ]
+
+    /// Whether ``drugCheckingServices(for:)`` returns region-specific services
+    /// rather than the international fallback directory.
+    static func hasRegionalDrugCheckingServices(for regionCode: String) -> Bool {
+        regionalDrugCheckingServices(for: regionCode) != nil
+    }
+
+    /// Region-aware lab and community substance-testing links. Returns verified
+    /// regional services when available, otherwise international directories.
+    static func drugCheckingServices(for regionCode: String) -> [DrugCheckingService] {
+        regionalDrugCheckingServices(for: regionCode) ?? internationalDrugCheckingFallback
+    }
+
+    private static let internationalDrugCheckingFallback: [DrugCheckingService] = [
+        .init(
+            title: "TEDI Network",
+            detail: "Directory of European drug-checking services and alerts",
+            url: "https://tedinetwork.org",
+        ),
+        .init(
+            title: "Energy Control International",
+            detail: "International mail-in lab sample analysis (paid service)",
+            url: "https://energycontrol-international.org/drug-testing-service/",
+        ),
+    ]
+
+    private static func regionalDrugCheckingServices(for regionCode: String) -> [DrugCheckingService]? {
+        switch regionCode {
+        case "GB":
+            [
+                .init(
+                    title: "WEDINOS",
+                    detail: "Free, anonymous postal sample testing across the UK (Public Health Wales)",
+                    url: "https://www.wedinos.org",
+                ),
+                .init(
+                    title: "The Loop",
+                    detail: "UK charity running event and city-center drug checking and alerts",
+                    url: "https://www.wearetheloop.org",
+                ),
+            ]
+        case "US":
+            [
+                .init(
+                    title: "UNC Street Drug Analysis Lab",
+                    detail: "Public-health lab analysis by mail via partner programs and public sample results",
+                    url: "https://www.streetsafe.supply",
+                ),
+                .init(
+                    title: "DanceSafe",
+                    detail: "Reagent test kits, fentanyl strips, and testing guides across the US",
+                    url: "https://dancesafe.org/drug-checking/",
+                ),
+            ]
+        case "CA":
+            [
+                .init(
+                    title: "Get Your Drugs Tested",
+                    detail: "Free community FTIR testing in Vancouver and by mail across Canada",
+                    url: "https://getyourdrugstested.com",
+                ),
+            ]
+        case "AU":
+            [
+                .init(
+                    title: "CanTEST",
+                    detail: "Free, confidential walk-in drug checking in Canberra (ACT)",
+                    url: "https://cantest.com.au",
+                ),
+                .init(
+                    title: "Victorian Pill Testing Service",
+                    detail: "Free, confidential fixed-site (Melbourne) and festival testing in Victoria",
+                    url: "https://www.vicpilltesting.org.au",
+                ),
+            ]
+        case "NZ":
+            [
+                .init(
+                    title: "KnowYourStuffNZ",
+                    detail: "Free, publicly funded clinics and event drug checking across New Zealand",
+                    url: "https://knowyourstuff.nz",
+                ),
+            ]
+        case "ES":
+            [
+                .init(
+                    title: "Energy Control",
+                    detail: "Confidential substance analysis service across Spain",
+                    url: "https://energycontrol.org/servicio-de-analisis/",
+                ),
+            ]
+        case "AT":
+            [
+                .init(
+                    title: "checkit!",
+                    detail: "Free, anonymous lab testing in Vienna (drop-off centers, pharmacies, and events)",
+                    url: "https://checkit.wien/drug-checking/",
+                ),
+            ]
+        case "CH":
+            [
+                .init(
+                    title: "Saferparty",
+                    detail: "Free, anonymous drug checking in Zurich and mobile services across Switzerland",
+                    url: "https://www.saferparty.ch/angebote/drug-checking",
+                ),
+            ]
+        case "NL":
+            [
+                .init(
+                    title: "DIMS (drugs-test.nl)",
+                    detail: "Anonymous national lab testing network across the Netherlands",
+                    url: "https://www.drugs-test.nl",
+                ),
+            ]
+        case "FR":
+            [
+                .init(
+                    title: "Analyse ton prod'",
+                    detail: "Free, anonymous national drug-checking network across France",
+                    url: "https://www.analysetonprod.fr",
+                ),
+            ]
+        case "DE":
+            [
+                .init(
+                    title: "drugchecking.berlin",
+                    detail: "Free, anonymous substance testing and counseling in Berlin",
+                    url: "https://drugchecking.berlin",
+                ),
+            ]
+        case "BE":
+            [
+                .init(
+                    title: "Modus Fiesta",
+                    detail: "Anonymous drug checking (TRIP) and drop-in support in Brussels",
+                    url: "https://modusvivendi-be.org/nos-actions/services-destines-aux-usagereres/modus-fiesta/",
+                ),
+            ]
+        case "PT":
+            [
+                .init(
+                    title: "Kosmicare",
+                    detail: "Drug checking and event support in Portugal",
+                    url: "https://kosmicare.org",
+                ),
+            ]
+        default:
+            nil
+        }
+    }
 }
