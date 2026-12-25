@@ -271,6 +271,7 @@ struct StagedDoseEditor: View {
                     capability: capability,
                     grams: customDrinkGrams,
                     level: item.doseLevel,
+                    clearanceBand: alcoholClearanceBand,
                     abvFocus: $abvFocused,
                     volumeFocus: $volumeFocused,
                     onMeasureByMass: { measure(byVolume: false) },
@@ -355,6 +356,21 @@ struct StagedDoseEditor: View {
 
     private var customDrinkGrams: Double? {
         model.customDrinkGrams(capability: byVolumeCapability)
+    }
+
+    private var alcoholClearanceBand: AlcoholClearanceBand? {
+        guard let capability = byVolumeCapability,
+              !capability.isMassPerVolume,
+              let grams = customDrinkGrams
+        else { return nil }
+        let span = trayTime.resolvedSpan()
+        return AlcoholClearanceBand.make(
+            substanceName: item.substanceName,
+            grams: grams,
+            start: span.start,
+            end: span.end,
+            weightKg: profileStore.effectiveWeightKg,
+        )
     }
 
     /// The branded product's tablet/capsule strengths, when this staged dose is a

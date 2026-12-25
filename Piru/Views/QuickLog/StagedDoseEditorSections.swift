@@ -323,6 +323,9 @@ struct StagedDoseByDrinkBlock: View {
     /// The converted canonical amount (grams of ethanol, or mg of ester).
     let grams: Double?
     let level: DoseLevel?
+    /// Modeled 80% clearance window for alcohol; `nil` for non-alcohol drinks,
+    /// solutions, or sub-threshold sips.
+    var clearanceBand: AlcoholClearanceBand?
     var abvFocus: FocusState<Bool>.Binding
     var volumeFocus: FocusState<Bool>.Binding
     /// Switches the dose to its weighed amount from inside the volume unit menu.
@@ -366,32 +369,46 @@ struct StagedDoseByDrinkBlock: View {
     @ViewBuilder
     private var readout: some View {
         if let grams {
-            HStack(spacing: Spacing.sm) {
-                if capability.isMassPerVolume {
-                    Text(verbatim: "\(grams.doseFormatted) \(capability.canonicalUnit)")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(level?.labelColor ?? .primary)
-                        .contentTransition(.numericText())
-                } else {
-                    Text("\(Int(grams.rounded())) \(capability.canonicalUnit)")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(level?.labelColor ?? .primary)
-                        .contentTransition(.numericText())
-                    // The standard-drink or UK-unit gloss is alcohol-only.
-                    alcoholGloss(grams: grams)
-                        .foregroundStyle(Theme.secondaryLabel)
+            VStack(spacing: Spacing.xs) {
+                HStack(spacing: Spacing.sm) {
+                    if capability.isMassPerVolume {
+                        Text(verbatim: "\(grams.doseFormatted) \(capability.canonicalUnit)")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(level?.labelColor ?? .primary)
+                            .contentTransition(.numericText())
+                    } else {
+                        Text("\(Int(grams.rounded())) \(capability.canonicalUnit)")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(level?.labelColor ?? .primary)
+                            .contentTransition(.numericText())
+                        // The standard-drink or UK-unit gloss is alcohol-only.
+                        alcoholGloss(grams: grams)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
+                    if let level {
+                        Middot().foregroundStyle(.tertiary)
+                        Text(level.displayName)
+                            .textCase(.lowercase)
+                            .foregroundStyle(level.labelColor)
+                    }
                 }
-                if let level {
-                    Middot().foregroundStyle(.tertiary)
-                    Text(level.displayName)
-                        .textCase(.lowercase)
-                        .foregroundStyle(level.labelColor)
+                .font(.subheadline.weight(.medium))
+                .frame(maxWidth: .infinity)
+                // One spoken element instead of a run broken by a lone "·" stop.
+                .accessibilityElement(children: .combine)
+
+                if let clearanceBand {
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "clock")
+                            .accessibilityHidden(true)
+                        Text("Modeled clearance ~\(clearanceBand.formattedRange())")
+                    }
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Theme.secondaryLabel)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .combine)
                 }
             }
-            .font(.subheadline.weight(.medium))
-            .frame(maxWidth: .infinity)
-            // One spoken element instead of a run broken by a lone "·" stop.
-            .accessibilityElement(children: .combine)
         } else if capability.isVialConcentration {
             // A volume with no concentration can't become a dose — the mg on the
             // syringe depend entirely on the vial's mg/mL. Say so where it's typed.

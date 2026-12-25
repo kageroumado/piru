@@ -29,13 +29,15 @@ struct EntryEditContent: View {
                 .disabled(draft.isUnknownDose)
             }
             if draft.byVolumeMode, let capability = byVolumeCapability {
+                let grams = draft.byVolumeGrams(capability: capability)
                 ByVolumeDoseInputView(
                     capability: capability,
                     volumeText: $draft.volumeText,
                     abvText: $draft.abvText,
                     volumeUnit: $draft.volumeUnit,
-                    grams: draft.byVolumeGrams(capability: capability),
+                    grams: grams,
                     readoutColor: draftDoseLevel?.swiftUIColor,
+                    clearanceBand: alcoholClearanceBand(grams: grams, capability: capability),
                     name: $draft.drinkName,
                     onSelectPreset: draft.applyDrinkPreset,
                 )
@@ -345,6 +347,17 @@ struct EntryEditContent: View {
     private var previewState: ActiveSubstanceState? {
         guard !draft.isUnknownDose else { return nil }
         return ActiveSubstanceState.from(entry: previewEntry ?? entry, tint: tint)
+    }
+
+    private func alcoholClearanceBand(grams: Double?, capability: ByVolumeDosing) -> AlcoholClearanceBand? {
+        guard !draft.isUnknownDose, !capability.isMassPerVolume, let grams else { return nil }
+        return AlcoholClearanceBand.make(
+            substanceName: entry.substance,
+            grams: grams,
+            start: draft.timestamp,
+            end: draft.resolvedEndTime,
+            weightKg: UserProfileStore.shared.effectiveWeightKg,
+        )
     }
 }
 

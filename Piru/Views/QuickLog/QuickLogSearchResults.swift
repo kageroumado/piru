@@ -128,7 +128,7 @@ struct QuickLogSearchResults: View {
                 name: card.title ?? customSubstanceStore.displayName(for: card.substanceName),
                 badge: medBadge(uid: card.substanceUID, name: card.substanceName),
                 tint: card.tint?.color ?? .gray,
-                detail: card.routes.first?.librarySubstance.flatMap { substanceDetail($0) }
+                detail: card.routes.first?.librarySubstance.flatMap { Self.substanceDetail($0) }
                     ?? card.routes.first.map { String(localized: $0.route.localizedName) },
             )
         case let .library(match):
@@ -137,7 +137,7 @@ struct QuickLogSearchResults: View {
                 name: match.displayName,
                 badge: medBadge(uid: match.substance.substanceUID, name: match.substance.name),
                 tint: match.substance.category.color,
-                detail: substanceDetail(match.substance, matchedAlias: match.matchedAlias),
+                detail: Self.substanceDetail(match.substance, matchedAlias: match.matchedAlias),
             )
         case let .custom(substance):
             resultRow(
@@ -145,7 +145,7 @@ struct QuickLogSearchResults: View {
                 name: substance.name,
                 badge: medBadge(uid: nil, name: substance.name) ?? String(localized: "Custom"),
                 tint: substance.category.color,
-                detail: substanceDetail(substance),
+                detail: Self.substanceDetail(substance),
             )
         case let .combination(entry):
             resultRow(
@@ -174,12 +174,12 @@ struct QuickLogSearchResults: View {
     }
 
     /// "Psychedelic · Common 75–150 µg" — class plus the default route's
-    /// common-dose band.
+    /// common-dose band, or "Depressant · By glass or g" for alcohol.
     ///
     /// When the query named an alias, the identity displaces the dose band: a row
     /// titled "Concerta" has to answer *what is that* before it answers *how much*,
     /// and a successful brand match currently looks identical to a failed one.
-    private func substanceDetail(_ substance: Substance, matchedAlias: String? = nil) -> String? {
+    static func substanceDetail(_ substance: Substance, matchedAlias: String? = nil) -> String? {
         if let matchedAlias { return resolvedIdentity(substance, matchedAlias: matchedAlias) }
         var parts: [String] = []
         if substance.displayName != nil,
@@ -192,8 +192,13 @@ struct QuickLogSearchResults: View {
             parts.append(brandOrGeneric)
         }
         parts.append(String(localized: substance.category.displayName))
-        if let routeInfo = substance.routes.first(where: { $0.route == substance.defaultRoute }),
-           let common = routeInfo.doses.common {
+        if let capability = substance.byVolumeDosing,
+           !capability.isMassPerVolume,
+           capability.hasDrinkPresets,
+           capability.offersVolumeInput(on: substance.defaultRoute) {
+            parts.append(String(localized: "By glass or g"))
+        } else if let routeInfo = substance.routes.first(where: { $0.route == substance.defaultRoute }),
+                  let common = routeInfo.doses.common {
             let low = common.lowerBound.doseFormatted
             let high = common.upperBound.doseFormatted
             parts.append(String(localized: "Common \(low)–\(high) \(routeInfo.unit)"))
@@ -208,7 +213,7 @@ struct QuickLogSearchResults: View {
     /// For a plain brand the catalog's own title is better: `displayTitle` is
     /// region-resolved, which `substance_forms` deliberately is not, so a UK user
     /// searching a paracetamol brand should not be told it is "Acetaminophen".
-    private func resolvedIdentity(_ substance: Substance, matchedAlias: String) -> String {
+    private static func resolvedIdentity(_ substance: Substance, matchedAlias: String) -> String {
         // An ester alias already titles the row "Estradiol Valerate" (matchedAlias);
         // the subtitle is the base molecule, so fall through to displayTitle for it.
         let namesAForm = SubstanceLibrary.releaseForm(for: matchedAlias) != nil

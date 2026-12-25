@@ -201,4 +201,78 @@ struct ByVolumeDosingTests {
         #expect(ByVolumeDosing.formatTrimmed(0.27) == "0.27")
         #expect(ByVolumeDosing.formatTrimmed(2.12) == "2.12")
     }
+
+    // MARK: - Alcohol clearance band & Quick Log search row copy
+
+    @Test
+    func `Alcohol clearance band spans an 80% inter-individual window around median clearance`() throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let kinetics = PKModel.ZeroOrderKinetics(bioavailability: 0.90, vmaxMgPerMin: 95, ka: 0.026)
+        let band = try #require(AlcoholClearanceBand.make(grams: 13, start: start, kinetics: kinetics))
+        let median = try #require(
+            PKModel.ZeroOrderCourse(doses: [.init(timestamp: start, amountMg: 13_000)], kinetics: kinetics).circulationEnd,
+        )
+        #expect(band.earliest > start)
+        #expect(band.earliest < median)
+        #expect(median < band.latest)
+        // Roughly 1.3–2.7 h at 60 kg for one 13 g beer.
+        #expect(band.earliest.timeIntervalSince(start) > 60 * 60)
+        #expect(band.latest.timeIntervalSince(start) < 4 * 3_600)
+    }
+
+    @Test
+    func `Over-time consumption stretch shifts the clearance band forward`() throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let kinetics = PKModel.ZeroOrderKinetics(bioavailability: 0.90, vmaxMgPerMin: 95, ka: 0.026)
+        let bolus = try #require(AlcoholClearanceBand.make(grams: 74, start: start, kinetics: kinetics))
+        let stretched = try #require(
+            AlcoholClearanceBand.make(grams: 74, start: start, end: start.addingTimeInterval(2 * 3_600), kinetics: kinetics),
+        )
+        #expect(stretched.earliest > bolus.earliest)
+        #expect(stretched.latest > bolus.latest)
+    }
+
+    @Test
+    func `Alcohol clearance band scales inversely with body weight and rejects invalid or sub-threshold inputs`() throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let light = PKModel.zeroOrderKinetics(vmaxMgPerMin: 95, referenceWeightKg: 60, kaPerMin: 0.026, bioavailability: 0.9, weightKg: 60)
+        let heavy = PKModel.zeroOrderKinetics(vmaxMgPerMin: 95, referenceWeightKg: 60, kaPerMin: 0.026, bioavailability: 0.9, weightKg: 100)
+        let bandLight = try #require(AlcoholClearanceBand.make(grams: 28, start: start, kinetics: light))
+        let bandHeavy = try #require(AlcoholClearanceBand.make(grams: 28, start: start, kinetics: heavy))
+        #expect(bandHeavy.latest < bandLight.latest)
+
+        #expect(AlcoholClearanceBand.make(grams: 0, start: start, kinetics: light) == nil)
+        #expect(AlcoholClearanceBand.make(grams: -10, start: start, kinetics: light) == nil)
+        #expect(AlcoholClearanceBand.make(grams: .nan, start: start, kinetics: light) == nil)
+        #expect(AlcoholClearanceBand.make(grams: 1, start: start, kinetics: light) == nil)
+    }
+
+    @Test
+    func `Alcohol clearance band formats compact local times with en-dash`() throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let kinetics = PKModel.ZeroOrderKinetics(bioavailability: 0.90, vmaxMgPerMin: 95, ka: 0.026)
+        let band = try #require(AlcoholClearanceBand.make(grams: 13, start: start, kinetics: kinetics))
+        let formatted = band.formattedRange(locale: Locale(identifier: "en_US"))
+        #expect(formatted.contains("–"))
+        #expect(formatted.split(separator: "–").count == 2)
+    }
+
+    @Test
+    @MainActor
+    func `Quick Log search row shows By glass or g for Alcohol and keeps common dose band for Caffeine`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let alcohol = try #require(SubstanceLibrary.lookup("Alcohol"))
+        let alcoholDetail = try #require(QuickLogSearchResults.substanceDetail(alcohol))
+        #expect(alcoholDetail.hasSuffix(" · By glass or g"))
+
+        // An alias match still identifies the canonical substance rather than the dose hint.
+        let aliasDetail = try #require(QuickLogSearchResults.substanceDetail(alcohol, matchedAlias: "Ethanol"))
+        #expect(aliasDetail == alcohol.displayTitle)
+
+        // Caffeine has coffee/tea presets (mass-per-volume) and keeps its common mg band.
+        let caffeine = try #require(SubstanceLibrary.lookup("Caffeine"))
+        let caffeineDetail = try #require(QuickLogSearchResults.substanceDetail(caffeine))
+        #expect(!caffeineDetail.contains("By glass or g"))
+        #expect(caffeineDetail.contains("mg"))
+    }
 }
