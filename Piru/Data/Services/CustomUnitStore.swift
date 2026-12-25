@@ -40,6 +40,13 @@ final class CustomUnitStore {
         reload()
     }
 
+    /// Re-reads presets from disk when this store is bound to `target`'s
+    /// container, leaving unrelated test containers untouched.
+    func reloadIfBound(to target: ModelContext) {
+        guard let heldContainer, heldContainer === target.container else { return }
+        reload()
+    }
+
     /// Test-only factory bound to an explicit (usually in-memory) context.
     static func forTesting(context: ModelContext) -> CustomUnitStore {
         let store = CustomUnitStore()

@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// The form's edit state: one draft object instead of two dozen `@State`
@@ -189,6 +190,7 @@ struct CustomSubstanceFormView: View {
     /// presentation actually owns it, where `navigator.dismiss()` would pop
     /// the navigator's top sheet out from under a local one.
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @State private var store = CustomSubstanceStore.shared
 
     var existing: CustomSubstanceEntry?
@@ -403,6 +405,17 @@ struct CustomSubstanceFormView: View {
             var updated = existing
             draft.apply(to: &updated)
             store.update(updated)
+            if existing.name != updated.name {
+                let outcome = CustomSubstanceRenameService.renameCustomSubstance(
+                    from: existing.name,
+                    to: updated.name,
+                    in: modelContext,
+                    customStore: store,
+                )
+                if outcome.dailyItemsRenamed > 0 {
+                    DoseNotificationManager.syncMedReminders(in: modelContext)
+                }
+            }
             saved = updated
         } else {
             if store.contains(name: draft.trimmedName) {

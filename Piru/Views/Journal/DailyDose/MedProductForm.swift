@@ -470,13 +470,9 @@ struct MedProductDetailSection: View {
 
 /// The med-side writes a product edit needs.
 enum MedProductStore {
-    /// Point every med that names `oldName` at `newName`, so a renamed product
-    /// keeps its meds.
+    /// Propagates a product rename across scheduled meds, past journal entries,
+    /// and related records while preserving logged doses' original strengths.
     static func rename(_ oldName: String, to newName: String, in context: ModelContext) {
-        let descriptor = FetchDescriptor<DailyDoseItem>(predicate: #Predicate { $0.substance == oldName })
-        for item in (try? context.fetch(descriptor)) ?? [] {
-            item.substance = newName
-        }
-        try? context.save()
+        CustomSubstanceRenameService.renameProduct(from: oldName, to: newName, in: context)
     }
 }

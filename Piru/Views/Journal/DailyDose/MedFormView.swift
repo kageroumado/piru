@@ -604,6 +604,11 @@ struct MedFormView: View {
             return
         }
 
+        let previousSubstance = item?.substance
+        let previousWasCustomMed = item.map {
+            !draft.isProduct && $0.substanceUID == nil && SubstanceStore.shared.timelineRow($0.substance) == nil
+        } ?? false
+
         let sortedTimes = Array(Set(draft.times.map(\.minutes))).sorted()
         let identity = saved.identity
         let target: DailyDoseItem
@@ -638,6 +643,26 @@ struct MedFormView: View {
         target.releaseForm = identity.release
         target.productName = identity.product
         target.saltForm = draft.isProduct ? nil : draft.saltForm
+
+        if previousWasCustomMed,
+           let oldName = previousSubstance,
+           identity.uid == nil,
+           SubstanceStore.shared.timelineRow(saved.substance) == nil,
+           oldName != saved.substance {
+            let customStore = CustomSubstanceStore.shared
+            if var existingCustom = customStore.first(whereName: oldName),
+               !existingCustom.isCombination,
+               (customStore.first(whereName: saved.substance)?.id ?? existingCustom.id) == existingCustom.id {
+                existingCustom.name = saved.substance
+                customStore.update(existingCustom)
+            }
+            CustomSubstanceRenameService.renameCustomSubstance(
+                from: oldName,
+                to: saved.substance,
+                in: modelContext,
+                customStore: customStore,
+            )
+        }
 
         // Reschedule from the saved state — times, remind, quiet grouping,
         // and Ask Again cadence all feed the pending-notification set.

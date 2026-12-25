@@ -351,6 +351,37 @@ final class ActiveSessionManager {
         }
     }
 
+    /// Update tracked live-session snapshots after a custom substance or med is
+    /// renamed, preserving every entry's dose, timing, and color.
+    func renameSubstance(from oldName: String, to newName: String, allColors: [SubstanceColor]) {
+        let colorMap = Self.buildColorMap(from: allColors)
+        cachedColorMap = colorMap
+        var changed = false
+        activeEntries = activeEntries.map { item in
+            guard item.snapshot.substance.caseInsensitiveCompare(oldName) == .orderedSame else { return item }
+            changed = true
+            let renamedTitle = item.snapshot.title.caseInsensitiveCompare(oldName) == .orderedSame
+                ? newName
+                : item.snapshot.title
+            let snapshot = DoseSnapshot(
+                id: item.snapshot.id,
+                substance: newName,
+                amount: item.snapshot.amount,
+                unit: item.snapshot.unit,
+                route: item.snapshot.route,
+                timestamp: item.snapshot.timestamp,
+                endTime: item.snapshot.endTime,
+                title: renamedTitle,
+                effectCourse: item.snapshot.effectCourse,
+            )
+            let newTint = colorMap[newName.lowercased()] ?? item.tint
+            return (snapshot: snapshot, duration: item.duration, tint: newTint)
+        }
+        if changed {
+            LiveActivityManager.shared.sessionDidChange()
+        }
+    }
+
     /// Clear all tracked entries (e.g. when user explicitly ends session).
     func clearSession() {
         activeEntries.removeAll()
