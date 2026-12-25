@@ -16,6 +16,22 @@ nonisolated enum RelativeAmount: Int, CaseIterable, Codable, Sendable, Identifia
         rawValue
     }
 
+    /// Center resting step on the five-step dial.
+    static let defaultStep: RelativeAmount = .usual
+
+    var isDefault: Bool {
+        self == Self.defaultStep
+    }
+
+    /// Maps a continuous slider reading to the nearest step, clamped to
+    /// `little...lot` and falling back to ``defaultStep`` for non-finite inputs.
+    static func clamped(_ value: Double) -> RelativeAmount {
+        guard value.isFinite else { return defaultStep }
+        let rounded = Int(value.rounded())
+        let clamped = min(max(rounded, little.rawValue), lot.rawValue)
+        return RelativeAmount(rawValue: clamped) ?? defaultStep
+    }
+
     var label: LocalizedStringResource {
         switch self {
         case .little: "A little"

@@ -262,6 +262,57 @@ struct EverydayFormTests {
         #expect(dose.amount == 0)
         #expect(dose.makeEntry(timestamp: .now, tags: [], meal: nil, location: nil).relativeAmount == nil)
     }
+
+    @Test
+    func `RelativeAmount has five ordered steps resting on Usual and clamps slider inputs`() {
+        #expect(RelativeAmount.allCases == [.little, .less, .usual, .more, .lot])
+        #expect(RelativeAmount.defaultStep == .usual)
+        #expect(RelativeAmount.usual.isDefault)
+        #expect(!RelativeAmount.little.isDefault)
+
+        #expect(RelativeAmount.clamped(1.0) == .little)
+        #expect(RelativeAmount.clamped(2.4) == .less)
+        #expect(RelativeAmount.clamped(2.6) == .usual)
+        #expect(RelativeAmount.clamped(4.0) == .more)
+        #expect(RelativeAmount.clamped(5.0) == .lot)
+        #expect(RelativeAmount.clamped(-3.0) == .little)
+        #expect(RelativeAmount.clamped(99.0) == .lot)
+        #expect(RelativeAmount.clamped(.nan) == .usual)
+        #expect(RelativeAmount.clamped(.infinity) == .usual)
+    }
+
+    @Test @MainActor
+    func `Level-based everyday dose commits with relativeAmount, round-trips in EntryDraft, and renders as a dotted shape-only curve`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let tray = DoseTrayModel()
+        tray.stageDraft(
+            substance: "Nicotine",
+            route: .inhalation,
+            unit: EverydayForm.vape.unit,
+            tint: nil,
+            librarySubstance: SubstanceLibrary.lookup("Nicotine"),
+        )
+        #expect(tray.staged.count == 1)
+        #expect(tray.staged[0].isUnknownAmount)
+        #expect(tray.staged[0].relativeAmount == .usual)
+        #expect(tray.isCommittable)
+
+        tray.staged[0].relativeAmount = .more
+        let entry = tray.staged[0].makeEntry(timestamp: .now)
+        #expect(entry.isUnknownDose)
+        #expect(entry.relativeAmount == .more)
+
+        let draft = EntryDraft()
+        draft.begin(from: entry, hasByVolumeCapability: false)
+        #expect(draft.isUnknownDose)
+        #expect(draft.relativeAmount == .more)
+        #expect(draft.canCommit)
+
+        let state = try #require(ActiveSubstanceState.from(entry: entry, tint: .neutral))
+        #expect(state.isShapeOnly)
+        #expect(state.doseIsUnscaled)
+        #expect(state.heavyThresholdMagnitude == nil)
+    }
 }
 
 @MainActor

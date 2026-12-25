@@ -28,7 +28,18 @@ struct EntryEditContent: View {
                 .labelsHidden()
                 .disabled(draft.isUnknownDose)
             }
-            if draft.byVolumeMode, let capability = byVolumeCapability {
+            if EverydayForm(unit: draft.unit)?.measure == .level || (draft.isUnknownDose && draft.relativeAmount != nil) {
+                RelativeAmountDial(
+                    amount: Binding(
+                        get: { draft.relativeAmount ?? .usual },
+                        set: {
+                            draft.isUnknownDose = true
+                            draft.relativeAmount = $0
+                        },
+                    ),
+                )
+                .padding(.vertical, Spacing.xs)
+            } else if draft.byVolumeMode, let capability = byVolumeCapability {
                 let grams = draft.byVolumeGrams(capability: capability)
                 ByVolumeDoseInputView(
                     capability: capability,
@@ -345,7 +356,7 @@ struct EntryEditContent: View {
                 endTime: draft.resolvedEndTime,
                 meal: draft.meal,
                 isUnknownDose: true,
-                relativeAmount: entry.relativeAmount,
+                relativeAmount: draft.relativeAmount,
             )
         }
         guard let amount = draft.parsedAmount else { return nil }

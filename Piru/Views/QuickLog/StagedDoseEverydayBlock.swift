@@ -54,19 +54,28 @@ struct StagedDoseLevelBlock: View {
     private var level: Binding<RelativeAmount> {
         Binding(
             get: { item.relativeAmount ?? .usual },
-            set: { item.relativeAmount = $0 },
+            set: {
+                item.isUnknownAmount = true
+                item.relativeAmount = $0
+            },
         )
     }
 
     var body: some View {
         VStack(spacing: Spacing.lg) {
             RelativeAmountDial(amount: level)
-            Text("Saved without a numeric dose. Excluded from level curves, totals, and tolerance.")
+            Text("Saved without a numeric dose. Draws a dotted timing curve; excluded from body load, totals, and tolerance.")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(Theme.secondaryLabel)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
+        .onAppear {
+            item.isUnknownAmount = true
+            if item.relativeAmount == nil {
+                item.relativeAmount = .usual
+            }
+        }
     }
 }
 

@@ -30,6 +30,8 @@ final class EntryDraft {
     /// The dose has no amount at all — committed as `amount = 0` with
     /// ``DoseEntry/isUnknownDose`` set, and the amount field is irrelevant.
     var isUnknownDose = false
+    /// Relative level for an unmeasured level-based dose (e.g. vape, hookah).
+    var relativeAmount: RelativeAmount?
     /// Keeps the entry out of tracked inventory (``DoseEntry/isExcludedFromInventory``).
     var isExcludedFromInventory = false
 
@@ -119,6 +121,7 @@ final class EntryDraft {
         isApproximate = entry.isApproximate
         deviation = entry.amountDeviation.map { DecimalInput.editingText($0) } ?? ""
         isUnknownDose = entry.isUnknownDose
+        relativeAmount = entry.relativeAmount
         isExcludedFromInventory = entry.isExcludedFromInventory
         if entry.isUnknownDose { amount = "" }
         meal = entry.meal
