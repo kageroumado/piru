@@ -307,9 +307,9 @@ struct TimelineGraphRenderer {
         let color: Color
         /// The clock time under the glyph, with its `~` prefix.
         let label: String
-        /// `false` where a note glyph sits over the time's place: the phase
-        /// glyph alone marks the moment there.
-        let showsLabel: Bool
+        /// `false` where a note glyph or another milestone holds the time's
+        /// place: the phase glyph alone marks the moment there.
+        var showsLabel: Bool
     }
 
     /// Font sizes and stack metrics shared by the view, which draws the
@@ -327,10 +327,20 @@ struct TimelineGraphRenderer {
         /// A label's width per character at ``labelSize``, for placement
         /// before anything is drawn ("~10:10 PM" measures 49 pt).
         static let labelAdvance: CGFloat = 5.4
+        /// The same for a Chinese, Japanese or Korean character ("下午", "오후"),
+        /// which fills the full em.
+        static let wideLabelAdvance: CGFloat = labelSize
         /// Clear space kept around a note glyph.
         static let noteClearance: CGFloat = 2
         /// Clear space kept between a milestone's time and its curve.
         static let labelClearance: CGFloat = 3
+        /// Clear space kept between two milestones' times.
+        static let timeGap: CGFloat = 3
+
+        /// A clock time's estimated width, before anything is drawn.
+        static func labelWidth(_ label: String) -> CGFloat {
+            label.unicodeScalars.reduce(0) { $0 + ($1.value >= 0x1100 && !$1.properties.isWhitespace ? wideLabelAdvance : labelAdvance) }
+        }
 
         static func labelFont() -> Font {
             .system(size: labelSize, weight: .medium, design: .rounded).monospacedDigit()
@@ -392,10 +402,54 @@ struct TimelineGraphRenderer {
         let half = MilestoneMetrics.stackHeight / 2
         let glyph = CGRect(x: x - MilestoneMetrics.glyphSize, y: top, width: MilestoneMetrics.glyphSize * 2, height: half)
         if taken.contains(where: { $0.intersects(glyph) }) { return .hidden }
-        let labelWidth = CGFloat(label.count) * MilestoneMetrics.labelAdvance
-        let labelCenter = milestoneLabelCenterX(x, labelWidth: labelWidth, geom: geom)
-        let labelFrame = CGRect(x: labelCenter - labelWidth / 2, y: top + half, width: labelWidth, height: half)
-        return taken.contains(where: { $0.intersects(labelFrame) }) ? .glyphOnly : .whole
+        let time = milestoneTimeFrame(x: x, y: y, label: label, geom: geom)
+        return taken.contains(where: { $0.intersects(time) }) ? .glyphOnly : .whole
+    }
+
+    /// Where a milestone's clock time prints, at its estimated width: the lower
+    /// half of the stack centered at `y`.
+    nonisolated static func milestoneTimeFrame(x: CGFloat, y: CGFloat, label: String, geom: GraphGeometry) -> CGRect {
+        let width = MilestoneMetrics.labelWidth(label)
+        let center = milestoneLabelCenterX(x, labelWidth: width, geom: geom)
+        return CGRect(x: center - width / 2, y: y, width: width, height: MilestoneMetrics.stackHeight / 2)
+    }
+
+    /// Which moments keep their clock time when two would print over each
+    /// other: the peak and the end answer the most, and the offset follows from
+    /// them.
+    private nonisolated static let timePriority = [
+        DosePhaseGlyph.peak, DosePhaseGlyph.ended, DosePhaseGlyph.comeup, DosePhaseGlyph.offset,
+    ]
+
+    /// Takes the time off every milestone whose time would print over that of a
+    /// more important one, or over another's glyph. Every glyph stays, and
+    /// zooming in brings the time back once there is room for it.
+    static func resolveTimeCollisions(_ placements: inout [MilestonePlacement], geom: GraphGeometry) {
+        let glyphSize = MilestoneMetrics.glyphSize
+        let glyphs = placements.map { placement in
+            CGRect(
+                x: placement.x - glyphSize / 2,
+                y: placement.y - (MilestoneMetrics.stackHeight / 2 + glyphSize) / 2,
+                width: glyphSize, height: glyphSize,
+            )
+        }
+        let byImportance = placements.indices.sorted { lhs, rhs in
+            let ranks = [lhs, rhs].map { timePriority.firstIndex(of: placements[$0].symbol) ?? timePriority.count }
+            return ranks[0] == ranks[1] ? lhs < rhs : ranks[0] < ranks[1]
+        }
+        var times: [CGRect] = []
+        for index in byImportance where placements[index].showsLabel {
+            let placement = placements[index]
+            let time = milestoneTimeFrame(x: placement.x, y: placement.y, label: placement.label, geom: geom)
+            let spaced = time.insetBy(dx: -MilestoneMetrics.timeGap, dy: 0)
+            let isBlocked = times.contains { $0.intersects(spaced) }
+                || glyphs.indices.contains { $0 != index && glyphs[$0].intersects(time) }
+            if isBlocked {
+                placements[index].showsLabel = false
+            } else {
+                times.append(time)
+            }
+        }
     }
 
     /// Every visible milestone, placed: the glyph at the height its own curve
@@ -414,7 +468,7 @@ struct TimelineGraphRenderer {
                 // two doses drawn, `scrubSamples` is sorted strongest-first and
                 // its head can easily belong to the other one.
                 let label = "~\(scrubClockTime(atMinute: global))"
-                let labelWidth = CGFloat(label.count) * MilestoneMetrics.labelAdvance
+                let labelWidth = MilestoneMetrics.labelWidth(label)
                 let curveValue: (CGFloat) -> Double? = { px in
                     let minute = visibleStart + Double((px - geom.inset) / geom.width) * visibleSpan
                     return scrubSamples(atMinute: minute).first(where: { $0.name == dose.substanceName })?.value
@@ -439,6 +493,7 @@ struct TimelineGraphRenderer {
                 ))
             }
         }
+        Self.resolveTimeCollisions(&placements, geom: geom)
         return placements
     }
 
