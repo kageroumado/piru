@@ -186,7 +186,12 @@ private struct FamilyGradientCardEdge: ViewModifier {
     func body(content: Content) -> some View {
         switch surface {
         case .glass:
-            content.shadow(color: color.opacity(0.3), radius: 10, x: 0, y: 5)
+            #if os(Android)
+                // Blurred drop shadows allocate an offscreen buffer per tile on Android.
+                content
+            #else
+                content.shadow(color: color.opacity(0.3), radius: 10, x: 0, y: 5)
+            #endif
         case let .soft(_, _, glowRadius):
             content.shadow(color: color.opacity(0.45), radius: glowRadius, x: 0, y: 5)
         case .frosted:

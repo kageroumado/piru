@@ -84,3 +84,19 @@ index 2411f5d1..73921c05 100644
                  #if !os(Android)
                      if !tabs.contains(.pinned(.diary)) {
                          DiaryToolCard()
+diff --git a/Piru/Theme.swift b/Piru/Theme.swift
+index 00000000..11111111 100644
+--- a/Piru/Theme.swift
++++ b/Piru/Theme.swift
+@@ -84,9 +84,11 @@ struct SkinnedRoot<Content: View>: View {
+             // title face from the appearance proxy. Keyed on `chosen`, not
+             // `current`: a try-on must not tear down the picker it happens in,
+             // nor the onboarding cover.
++            #if !os(Android)
+             .id(skins.chosen)
+             .tapTrail()
+             .arcadeCabinet()
++            #endif
+             .tint(Theme.accent)
+             .fontDesign(skins.current.fontDesign)
+             .preferredColorScheme(skins.colorScheme.colorScheme)
