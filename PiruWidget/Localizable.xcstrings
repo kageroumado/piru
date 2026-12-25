@@ -2777,6 +2777,12 @@
             "value" : "clic"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "clic"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2831,6 +2837,12 @@
       "comment" : "Count unit after a number: injection pen clicks",
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "clics"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "clics"
@@ -4165,6 +4177,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "空腹"
+          }
+        }
+      }
+    },
+    "End" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fim"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конец"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束"
           }
         }
       }
@@ -9246,6 +9316,12 @@
             "value" : "pluma"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pluma"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9300,6 +9376,12 @@
       "comment" : "Count unit after a number: injection pens",
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plumas"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "plumas"
@@ -9816,6 +9898,12 @@
             "value" : "pulsación"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pulsación"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9870,6 +9958,12 @@
       "comment" : "Count unit after a number: metered pumps",
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pulsaciones"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "pulsaciones"
@@ -10455,6 +10549,12 @@
             "value" : "cucharada"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cucharada"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10509,6 +10609,12 @@
       "comment" : "Count unit after a number: scoops",
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cucharadas"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "cucharadas"
@@ -12363,6 +12469,12 @@
     "Topical" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tópica"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tópica"

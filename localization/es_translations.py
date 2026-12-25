@@ -5473,6 +5473,31 @@ ES = {
     "Decrease concentration": "Reducir concentración",
     "Increase concentration": "Aumentar concentración",
     "≈ %@ %@": "≈ %1$@ %2$@",
+    "Modeled clearance ~%@": "Eliminación estimada ~%@",
+    "By glass or g": "Por copa o g",
+    "Hide From Timelines": "Ocultar de las líneas de tiempo",
+    "Keeps chosen substances off timeline curves while leaving their entries in the Journal.": "Quita las sustancias elegidas de las curvas de la línea de tiempo sin ocultar sus registros del diario.",
+    "In Your Journal": "En tu diario",
+    "No Logged Substances": "Sin sustancias registradas",
+    "Search above to choose substances to hide from timeline curves.": "Busca arriba para elegir qué sustancias ocultar de las curvas de la línea de tiempo.",
+    "Entries stay visible in your Journal, Search, and Insights. Only their timeline curves are hidden.": "Los registros siguen visibles en Diario, Búsqueda y Análisis. Solo se ocultan sus curvas en la línea de tiempo.",
+    "Morning check-in": "Registro matutino",
+    "How did yesterday go?": "¿Cómo te fue ayer?",
+    "Alarm": "Alarma",
+    "Alarm on": "Alarma activada",
+    "Rings an alarm at each time, even in Silent or Focus mode.": "Suena una alarma a cada hora programada, incluso en silencio o modo Concentración.",
+    "Alarms are turned off in Settings. Piru will send a regular notification instead.": "Las alarmas están desactivadas en Configuración. Piru enviará una notificación normal en su lugar.",
+    "Since a device left or was removed, devices on your Apple Account aren't added automatically. Turn this back on to let them join this journal again.": "Como un dispositivo salió o fue quitado, los dispositivos de tu cuenta de Apple ya no se agregan automáticamente. Vuelve a activarlo para permitir que se unan de nuevo a este diario.",
+    "Entries, medications, inventory, and shortcuts that are on both will appear twice. Each device keeps a copy from before in Saved Copies.": "Los registros, medicamentos, el inventario y los atajos que estén en ambos aparecerán dos veces. Cada dispositivo guarda una copia de antes en copias guardadas.",
+    "Log Medication": "Registrar medicamento",
+    "Logs the medication dose from an alarm.": "Registra la dosis del medicamento desde una alarma.",
+    "Alarm ID": "ID de alarma",
+    "Slot Minutes": "Minutos de franja",
+    "Profile ID": "ID de perfil",
+    "Marks today's medication reminder skipped.": "Marca el recordatorio de medicamento de hoy como omitido.",
+    "Skip Target": "Objetivo omitido",
+    "Stop Alarm": "Detener alarma",
+    "Stops the ringing medication alarm.": "Detiene la alarma de medicamento que está sonando.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
@@ -5547,4 +5572,6 @@ ES_ES = {
     # Batch 1A + Batch 3A/3B
     "Search Settings": "Buscar en Ajustes",
     "Muted pairs only hide My Meds warnings. You can still inspect them in Interactions or unmute them in Settings.": "Silenciar un par solo oculta los avisos de Mis medicamentos. Puedes seguir consultándolo en Interacciones o reactivarlo en Ajustes.",
+    "Alarms are turned off in Settings. Piru will send a regular notification instead.": "Las alarmas están desactivadas en Ajustes. Piru enviará una notificación normal en su lugar.",
+    "Since a device left or was removed, devices on your Apple Account aren't added automatically. Turn this back on to let them join this journal again.": "Como un dispositivo salió o fue eliminado, los dispositivos de tu cuenta de Apple ya no se añaden automáticamente. Vuelve a activarlo para permitir que se unan de nuevo a este diario.",
 }
