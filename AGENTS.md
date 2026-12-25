@@ -87,7 +87,7 @@ pipeline/screenshots.py --device "Piru Duo Screenshots" --device-type iPhone-Duo
 ```
 
 - **Output is `Store/shots/` (gitignored):** `en/01-journal.png` for the piru skin, `en/skins/tsuki/01-journal-tsuki.png` per skin, `zh-Hans/…`, `en-dark/…`, plus `index.json`. Numbers are fixed by the catalog, so a re-run of one screen overwrites the same file.
-- **The app does the walking.** `ScreenshotTour` (`Piru/Utilities/ScreenshotTour.swift`, DEBUG) is enabled by `-piruScreenshots <dir>`, seeds the `week` persona, lands on each screen through `AppNavigator`, and asks the host for a capture through `<dir>/.tour/request.json`; the script answers with `simctl io screenshot` so the 9:41 status bar and real pixels are in the picture. **Add a screen by adding a `Screen` to `catalog`**; a new skin is in the pass the moment it is in `Skin.available`. A screen that only one persona's seed fills names it (`Screen(name:persona:)`) and is left out of every other pass: the shared-session screens need `--persona sharedNight`.
+- **The app does the walking.** `ScreenshotTour` (`Piru/Debug/ScreenshotTour.swift`, DEBUG) is enabled by `-piruScreenshots <dir>`, seeds the `week` persona, lands on each screen through `AppNavigator`, and asks the host for a capture through `<dir>/.tour/request.json`; the script answers with `simctl io screenshot` so the 9:41 status bar and real pixels are in the picture. **Add a screen by adding a `Screen` to `catalog`**; a new skin is in the pass the moment it is in `Skin.available`. A screen that only one persona's seed fills names it (`Screen(name:persona:)`) and is left out of every other pass: the shared-session screens need `--persona sharedNight`.
 - **It runs on its own simulator, "Piru Screenshots"** (an iPhone 18 Pro Max created on first use), so the persona reseed never wipes the journal on the simulator you develop on. `--udid booted` uses that one anyway.
 - **`--device-type`, `--pose` and `--orientation` cover the iPhone Duo and iPad.** `--device-type` creates the pass's simulator from another type (`iPhone-Duo`, `iPad-Pro-13-inch-M5-12GB`); give it its own `--device` name so it never reuses the iPhone. `--pose closed|partially-open|open` folds a Duo and captures the display that pose lights; `--orientation portrait|landscape` turns the device for the pass and back after, checking each turn against a probe capture. Both press Device Hub's buttons through `rocuronium`, since simctl has no verb for either.
 - **`--platform macos` runs the same tour in the Mac app** and writes `Store/shots-macos/`. The sandboxed app can write nowhere the script can read, so the tour POSTs each request to a loopback server in the script (`-piruScreenshotHost`), and the window is captured at 1280×820 with `rocuronium screenshot --pid`.
@@ -166,8 +166,12 @@ Piru/
 │   ├── Backup/          # BackupManager, BackupCrypto (AES-256-GCM encrypted backups)
 │   ├── Pharmacology/    # the science: MechanismOfActionDatabase, receptor/metabolism/effect models
 │   ├── Tolerance/       # ToleranceStore, ToleranceModulation
-│   └── Services/        # Interactions, Benzo/OpioidEquivalence, InventoryService, UserProfile(+Store)
-├── Utilities/       # ActiveSubstanceCalculator, SessionNotificationScheduler, LiveActivityManager, etc.
+│   └── Services/        # Dose/session/usage services, Interactions, Benzo/OpioidEquivalence, InventoryService, UserProfile(+Store)
+├── Notifications/   # DoseNotificationManager, SessionNotificationScheduler, CheckInScheduler, FriendCheckInScheduler
+├── ImportExport/    # DataExportImport (+ SpreadsheetImport), SessionStateExport, TripReport, DoseWikiReportDraft
+├── Integrations/    # HealthKitVitals, HealthKitBodyMass, LiveActivityManager, WatchDoseReceiver, OnboardingTips
+├── Debug/           # DemoData, ScreenshotTour, RouteTour, ScanFixtures, DebugClock, Perf/
+├── Utilities/       # Generic helpers: PlatformCompat, DecimalInput, TagExtractor, StableHasher, InflectedString, etc.
 ├── Navigation/      # AppNavigator + route enums + deep link codec — single source of truth for tab/sheet/path state
 Shared/              # Code shared across all targets (widget + Live Activity):
 │   ├── Models/         # the 15 SwiftData @Model (DoseEntry, Session, DailyDoseItem, …)
@@ -197,12 +201,12 @@ pipeline/            # Python data pipeline that builds the bundled substance SQ
 | `Piru/Views/Journal/TimelineMilestone.swift` | Curve milestone marks on the vertical timeline (model, lane geometry, the two marks) + `CurveMilestonePolicy`, which decides whether the *horizontal* graph may annotate — it lives in the app, not `Shared/`, because that graph also compiles into the widget targets, which have no substance catalog and draw no milestones |
 | `Data/SubstanceDB/SubstanceStore.swift` | `@Observable @MainActor` singleton — identity (name/alias/uid indexes), caches, connection lifecycle, source-priority prefs. Delegates resolution to `SubstanceReadModel` via its `reader` property |
 | `Data/SubstanceDB/SubstanceReadModel.swift` | The source-priority resolution engine: per-substance record assembly, every per-field resolver, the batch loader, and the priority-SQL fragments. **New read paths go here** (or a `SubstanceReadModel+<Concern>` extension), not on `SubstanceStore` |
-| `Utilities/LocalizedSubstanceName.swift` | A substance's title in the app language (Ketamina, 氯胺酮, 愷他命) from `data/curated/localized-names.json` → `localized_names`; switched off by Settings → English Substance Names. Order in `Substance.displayTitle`: relabel/curated title, then language name, then regional spelling, then canonical |
+| `Data/Services/LocalizedSubstanceName.swift` | A substance's title in the app language (Ketamina, 氯胺酮, 愷他命) from `data/curated/localized-names.json` → `localized_names`; switched off by Settings → English Substance Names. Order in `Substance.displayTitle`: relabel/curated title, then language name, then regional spelling, then canonical |
 | `Data/SubstanceDB/SubstanceLibrary.swift` | The `SubstanceLibrary` static façade (overlay-aware lookups) — the only intended resolution path for app code |
 | `Data/Persistence/StoreRecovery.swift` | Never-delete SwiftData store recovery: versioned migration plan + data-aware fallback |
 | `Data/Services/Interactions.swift` | The interaction engine. Classes, rules and severities all resolve from the bundled DB (`interaction_rules`, `substance_interaction_classes`, `category_interaction_classes`); the localized sentence per class pair is `InteractionRuleCopy.swift` |
 | `Shared/Engines/PKModel.swift` | One-compartment oral PK model (concentration, Tmax, Cmax, ka estimation) |
-| `Utilities/SessionNotificationScheduler.swift` | Local session notifications with session-based grouping |
+| `Notifications/SessionNotificationScheduler.swift` | Local session notifications with session-based grouping |
 | `Views/InteractionTimelineView.swift` | PK curve overlay with interaction danger window visualization |
 | `Views/QuickLog/EntryLevelEstimateCard.swift` | Model estimate for the latest recorded entry shown during quick-log |
 | `Views/ContentView.swift` | Main TabView, built from the user's `TabLayoutStore` layout (default: Journal, Tools, Insights + Search) |

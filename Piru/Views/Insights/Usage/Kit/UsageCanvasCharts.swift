@@ -98,7 +98,7 @@ struct UsageHourGridChart: View {
                         context.fill(path, with: .color(Color.platformTertiarySystemFill))
                     }
                     if selection == UsageGridCell(row: row, hour: hour) {
-                        context.stroke(Path(roundedRect: rect.insetBy(dx: -1, dy: -1), cornerRadius: 3), with: .color(.primary), lineWidth: 1.5)
+                        context.stroke(Path(roundedRect: rect.insetBy(dx: -1, dy: -1), cornerRadius: Theme.CornerRadius.tiny), with: .color(.primary), lineWidth: 1.5)
                     }
                 }
             }

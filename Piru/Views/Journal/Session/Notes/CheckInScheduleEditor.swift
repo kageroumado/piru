@@ -74,7 +74,7 @@ struct CheckInScheduleEditor: View {
                 Button {
                     apply(suggested)
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
                         Label(
                             offsets.isEmpty ? "Use the suggested times" : "Reset to the suggested times",
                             systemImage: "wand.and.sparkles",

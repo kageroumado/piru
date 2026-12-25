@@ -154,7 +154,7 @@ private struct AdherencePickerHeader: View {
                 .buttonStyle(.plain)
             }
 
-            HStack(spacing: 2) {
+            HStack(spacing: Spacing.xxs) {
                 Button { onStepPeriod(-1) } label: {
                     Image(systemName: "chevron.left")
                         .font(.footnote.weight(.semibold))
@@ -377,7 +377,7 @@ struct AdherenceCalendarCell: View {
     }
 
     private var cellContent: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: Spacing.xs) {
             Text(verbatim: "\(day)")
                 .font(.piru(.subheadline, design: .rounded, weight: isSelected || isToday ? .bold : .semibold))
                 .monospacedDigit()
@@ -413,7 +413,7 @@ struct AdherenceCalendarCell: View {
             case .complete:
                 Circle()
                     .fill(isSelected ? selectedInk : Color.successAccent)
-                    .frame(width: 8, height: 8)
+                    .frame(width: IconSize.dot, height: IconSize.dot)
             case .partial:
                 Image(systemName: "circle.lefthalf.filled")
                     .font(.system(size: 9))
@@ -425,7 +425,7 @@ struct AdherenceCalendarCell: View {
                         isSelected ? selectedInk.opacity(0.85) : Theme.secondaryLabel.opacity(0.6),
                         lineWidth: 1.5,
                     )
-                    .frame(width: 8, height: 8)
+                    .frame(width: IconSize.dot, height: IconSize.dot)
             case .noData:
                 Color.clear
             }
@@ -495,7 +495,7 @@ private struct AdherenceCalendarLegend: View {
             legendItem(label: "All taken") {
                 Circle()
                     .fill(Color.successAccent)
-                    .frame(width: 8, height: 8)
+                    .frame(width: IconSize.dot, height: IconSize.dot)
             }
             legendItem(label: "Partial") {
                 if splitsDay {
@@ -513,7 +513,7 @@ private struct AdherenceCalendarLegend: View {
             legendItem(label: "Missed") {
                 Circle()
                     .stroke(Theme.secondaryLabel.opacity(0.6), lineWidth: 1.5)
-                    .frame(width: 8, height: 8)
+                    .frame(width: IconSize.dot, height: IconSize.dot)
             }
             legendItem(label: "Pre-start") {
                 Capsule()

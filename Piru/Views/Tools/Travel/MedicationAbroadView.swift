@@ -392,7 +392,7 @@ private struct TravelBrandRow: View {
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Theme.secondaryLabel)
                             .padding(.horizontal, Spacing.sm)
-                            .padding(.vertical, 2)
+                            .padding(.vertical, Spacing.xxs)
                             .background(Color.platformTertiarySystemFill, in: Capsule())
                     }
                 }
@@ -408,7 +408,7 @@ private struct TravelBrandRow: View {
                     .foregroundStyle(Theme.secondaryLabel)
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, Spacing.xxs)
         .accessibilityElement(children: .combine)
     }
 }

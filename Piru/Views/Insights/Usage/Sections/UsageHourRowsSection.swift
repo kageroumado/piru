@@ -18,7 +18,7 @@ struct UsageHourRowsSection: View {
         UsageCollapsibleCard(title: "Hours by substance", storageKey: "hourRows") {
             VStack(alignment: .leading, spacing: Spacing.lg) {
                 HStack(alignment: .top, spacing: Spacing.md) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
                         ForEach(rows) { row in
                             Text(style.name(row.substanceIndex))
                                 .font(.caption)

@@ -172,7 +172,7 @@ struct BrandedFormulationsSection: View {
                     .minimumScaleFactor(0.75)
                     .frame(width: 56, alignment: .trailing)
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, Spacing.xs)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -235,7 +235,7 @@ private struct GanttReleaseBar: View {
     var body: some View {
         ZStack {
             Capsule()
-                .fill(Color.primary.opacity(0.10))
+                .fill(Color.primary.opacity(Theme.Opacity.tint))
                 .padding(.vertical, 1)
             GanttSpanShape(startFrac: startFrac, endFrac: endFrac, irSplit: irSplit, segment: .initialKick)
                 .fill(accent)
@@ -343,7 +343,7 @@ struct FoodShiftInlineBadge: View {
                     .minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, Spacing.lg)
             .padding(.vertical, 7)
             .background(
                 Color.platformTertiarySystemFill.opacity(0.6),

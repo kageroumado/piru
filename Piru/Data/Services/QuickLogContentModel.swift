@@ -19,6 +19,10 @@ final class QuickLogContentModel {
     private(set) var cachedFavoriteSet: Set<String> = []
     private(set) var cachedFavoriteOrder: [String: Int] = [:]
     private(set) var cachedHistoryNames: Set<String> = []
+    /// Lowercased canonical names of plain (unfaceted) cards in ``cachedCards``,
+    /// so custom-substance entries (which carry no `substanceUID`) can check
+    /// history membership in O(1) without a library lookup during `body`.
+    private(set) var cachedPlainHistoryNames: Set<String> = []
     private(set) var cachedLibraryResults: [SubstanceMatch] = []
     private(set) var cachedColorLookup: [String: P3Color] = [:]
 
@@ -339,6 +343,11 @@ final class QuickLogContentModel {
 
         cachedCards = newCards
         cachedHistoryNames = Set(newCards.map(\.id))
+        cachedPlainHistoryNames = Set(
+            newCards
+                .filter { !$0.id.contains("#") }
+                .map { $0.substanceName.lowercased() },
+        )
         rebuildFavorites(favorites: favorites)
     }
 
@@ -462,6 +471,42 @@ final class QuickLogContentModel {
 
     func setLibraryResults(_ results: [SubstanceMatch]) {
         cachedLibraryResults = results
+    }
+
+    /// Filter library search matches against existing recents cards.
+    ///
+    /// Drops unfaceted canonical matches whose substance already has a plain
+    /// card in ``cachedHistoryNames`` (keyed by PSID uid when resolved, else
+    /// lowercased name). Alias matches (brands, street names, esters, personal
+    /// relabels) stay because the recents filter only scans card names/titles,
+    /// not catalog aliases; `QuickLogDockMiddleContent` still deduplicates
+    /// non-ester aliases against visible recent cards.
+    func filterLibraryMatches(_ matches: [SubstanceMatch]) -> [SubstanceMatch] {
+        matches.filter { match in
+            if match.matchedAlias != nil { return true }
+            return !hasPlainHistoryCard(
+                substanceUID: match.substance.substanceUID,
+                name: match.substance.name,
+            )
+        }
+    }
+
+    /// Whether a plain (unfaceted) card for this substance is in ``cachedCards``.
+    func hasPlainHistoryCard(substanceUID: String?, name: String) -> Bool {
+        let key = QuickLogDose.identityKey(
+            substanceUID: substanceUID,
+            substance: name,
+            isomer: nil,
+            releaseForm: nil,
+            saltForm: nil,
+        )
+        return cachedHistoryNames.contains(key) || cachedHistoryNames.contains(name.lowercased())
+    }
+
+    /// Whether a plain (unfaceted) card with canonical `name` is in ``cachedCards``.
+    func hasPlainHistoryCard(named name: String) -> Bool {
+        let lower = name.lowercased()
+        return cachedPlainHistoryNames.contains(lower) || cachedHistoryNames.contains(lower)
     }
 
     // MARK: Favorites

@@ -125,7 +125,7 @@ struct HowItWorksSection: View {
                 Button {
                     withAnimation(.snappy(duration: 0.2)) { showLabValues.toggle() }
                 } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Spacing.xs) {
                         Text(showLabValues ? "Hide lab values" : "Show lab binding values (nM · species)")
                             .font(.caption.weight(.semibold))
                         Image(systemName: showLabValues ? "chevron.up" : "chevron.down")
@@ -166,8 +166,8 @@ struct HowItWorksSection: View {
                             Text(verbatim: name)
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(Theme.secondaryLabel)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
+                                .padding(.horizontal, Spacing.md)
+                                .padding(.vertical, Spacing.xs)
                                 .background(Color.platformTertiarySystemFill, in: skinChipShape())
                         }
                     }
@@ -236,7 +236,7 @@ private struct CalibratedTargetRow: View {
                     .frame(width: 15)
                     .accessibilityHidden(true)
 
-                HStack(spacing: 4) {
+                HStack(spacing: Spacing.xs) {
                     Text(verbatim: target.name)
                         .font(.caption.weight(.bold))
                         .foregroundStyle(target.isNegligible ? Theme.secondaryLabel : Color.primary)
@@ -265,7 +265,7 @@ private struct CalibratedTargetRow: View {
             .accessibilityElement(children: .combine)
 
             if showLabValues, let affinity = target.formattedAffinity {
-                HStack(spacing: 6) {
+                HStack(spacing: Spacing.sm) {
                     Text(verbatim: "\(target.measureKind) \(affinity)")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(Theme.secondaryLabel)

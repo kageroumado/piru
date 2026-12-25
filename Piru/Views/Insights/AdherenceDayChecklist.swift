@@ -196,7 +196,7 @@ private struct AdherenceSupplementsRow: View {
                     Text("Take All")
                         .font(.piruLabel(.caption, weight: .semibold))
                         .padding(.horizontal, Spacing.lg)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, Spacing.sm)
                         .skinProminentFill(in: skinChipShape())
                         .minimumHitTarget()
                 }

@@ -142,6 +142,67 @@ struct QuickLogIdentityKeyTests {
         #expect(try content.cachedMostRecent[#require(cardID)] == nil)
     }
 
+    // MARK: Search history dedup
+
+    private func stubSubstance(_ name: String, uid: String?) -> Substance {
+        Substance(
+            name: name,
+            aliases: [],
+            category: .stimulant,
+            defaultRoute: .oral,
+            routes: [],
+            effects: [],
+            substanceUID: uid,
+        )
+    }
+
+    @Test
+    func `library search filters out catalog substances keyed by PSID uid in history`() {
+        let content = QuickLogContentModel()
+        let doses = [
+            resolvedDose("MDMA", uid: "MDMA_UID", release: nil, product: nil),
+            resolvedDose("Methylphenidate", uid: "MPH_UID", release: "XR", product: "Concerta"),
+        ]
+        content.rebuildColorLookup(substanceColors: [])
+        content.rebuildCards(quickLogDoses: doses, favorites: [])
+
+        let mdma = stubSubstance("MDMA", uid: "MDMA_UID")
+        let mph = stubSubstance("Methylphenidate", uid: "MPH_UID")
+        let caffeine = stubSubstance("Caffeine", uid: "CAF_UID")
+
+        let filtered = content.filterLibraryMatches([
+            SubstanceMatch(substance: mdma, matchedAlias: nil),
+            SubstanceMatch(substance: mdma, matchedAlias: "Molly"),
+            SubstanceMatch(substance: mph, matchedAlias: nil),
+            SubstanceMatch(substance: caffeine, matchedAlias: nil),
+        ])
+
+        // Plain MDMA is in history by PSID uid, so the canonical match drops.
+        #expect(!filtered.contains { $0.substance.name == "MDMA" && $0.matchedAlias == nil })
+        // Alias matches survive so searching "Molly" still finds MDMA when recentCards misses aliases.
+        #expect(filtered.contains { $0.substance.name == "MDMA" && $0.matchedAlias == "Molly" })
+        // Only Concerta (XR) is in history, so plain Methylphenidate stays searchable.
+        #expect(filtered.contains { $0.substance.name == "Methylphenidate" && $0.matchedAlias == nil })
+        #expect(filtered.contains { $0.substance.name == "Caffeine" })
+    }
+
+    @Test
+    func `custom-name history check matches plain PSID cards without suppressing faceted-only history`() {
+        let content = QuickLogContentModel()
+        let doses = [
+            resolvedDose("MDMA", uid: "MDMA_UID", release: nil, product: nil),
+            resolvedDose("Methylphenidate", uid: "MPH_UID", release: "XR", product: "Concerta"),
+            QuickLogDose(substance: "My Custom", route: .oral, amount: 10, unit: "mg", sortOrder: 0),
+        ]
+        content.rebuildColorLookup(substanceColors: [])
+        content.rebuildCards(quickLogDoses: doses, favorites: [])
+
+        #expect(content.hasPlainHistoryCard(named: "mdma"))
+        #expect(content.hasPlainHistoryCard(named: "My Custom"))
+        #expect(!content.hasPlainHistoryCard(named: "Methylphenidate"))
+        #expect(!content.hasPlainHistoryCard(named: "Caffeine"))
+    }
+
     // MARK: Backfill
 
     /// A fresh in-memory container on the current schema.

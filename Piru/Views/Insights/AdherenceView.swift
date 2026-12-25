@@ -61,7 +61,7 @@ struct AdherenceView: View {
 
     private var adherenceContent: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: Spacing.xxl) {
                 AdherenceDatePickerCard(model: model)
                 if let snapshot = model.selectedDaySnapshot {
                     AdherenceDayChecklistCard(
@@ -284,7 +284,7 @@ private struct AdherenceSplitToolbarButton: View {
                     .font(.footnote.weight(.semibold))
             }
             .padding(.horizontal, Spacing.md)
-            .padding(.vertical, 4)
+            .padding(.vertical, Spacing.xs)
             .background(
                 splitsDay ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.clear),
                 in: Capsule(),

@@ -59,7 +59,7 @@ struct CompactEffectsSection: View {
                         Text("At \(dose)", comment: "Common dose label on Reported Effects card")
                             .font(.caption2.weight(.semibold).monospacedDigit())
                             .foregroundStyle(Theme.secondaryLabel)
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, Spacing.md)
                             .padding(.vertical, 3)
                             .background(Color.platformTertiarySystemFill, in: skinChipShape())
                     }
@@ -128,7 +128,7 @@ struct CompactEffectsSection: View {
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.top, 2)
+                .padding(.top, Spacing.xxs)
             }
         }
     }
@@ -181,7 +181,7 @@ struct CompactEffectsSection: View {
                         }
                     } else {
                         let chips = !mainEffects.isEmpty ? mainEffects.map(\.name) : Array(substance.effects.prefix(8))
-                        FlowLayout(spacing: 6) {
+                        FlowLayout(spacing: Spacing.sm) {
                             ForEach(chips, id: \.self) { effect in
                                 Text(verbatim: effect)
                                     .font(.caption.weight(.medium))

@@ -55,7 +55,7 @@ private struct GlassTileButton: View {
             .overlay {
                 if tile.isSelected {
                     ZStack {
-                        tileShape.fill(Theme.accent.opacity(0.08))
+                        tileShape.fill(Theme.accent.opacity(Theme.Opacity.hairline))
                         tileShape.stroke(Theme.accent, lineWidth: 2)
                     }
                 }

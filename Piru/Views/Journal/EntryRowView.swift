@@ -151,9 +151,10 @@ struct DayEntryDisplay: Equatable {
     }
 }
 
-/// One dose row's content: color dot + name, the route · amount · level phrase,
-/// tags, and the clock/relative time. Renders purely from a `DayEntryDisplay` —
-/// it does **no** substance lookup of its own (that happens once, upstream).
+/// One dose row's content: color dot + name, the dose + route phrase, strength
+/// chip, tags, and the clock/relative time. Renders purely from a
+/// `DayEntryDisplay` — it does **no** substance lookup of its own (that happens
+/// once, upstream).
 struct EntryRowView: View {
     let display: DayEntryDisplay
     /// Whether to show the "13h ago" relative line under the clock time. Set by
@@ -190,9 +191,9 @@ struct EntryRowView: View {
                     }
                 }
             } else {
-                // Dot · name · ROA pill on the left; the dose — the hero, in the
+                // Dot · name on the left; the dose and route — the hero, in the
                 // same rounded face as the detail card — and the disclosure chevron
-                // on the right. Center-aligned so the name, pill, dose, and chevron
+                // on the right. Center-aligned so the name, dose, and chevron
                 // all sit on one line at the dose's height.
                 HStack(alignment: .center, spacing: Spacing.md) {
                     nameCluster(nameLineLimit: 1)
@@ -250,14 +251,39 @@ struct EntryRowView: View {
                         .lineLimit(1)
                 }
             }
-            roaPill
         }
     }
 
-    /// The primary label color (black in light, white in dark) — the dose is the
-    /// row's hero, and the strength tier is carried separately by the ``strengthChip``
-    /// below, so the dose itself needn't double as a tier color.
+    /// The dose figure and route ("2.5 g oral") in one baseline-aligned phrase:
+    /// primary rounded numeral, secondary unit, and plain secondary route text.
+    /// Strength stays in ``strengthChip`` below so only level and tags wear pills.
     private var doseText: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                ViewThatFits(in: .horizontal) {
+                    doseInline
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        doseMeasurement
+                        routeText
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            } else {
+                doseInline
+            }
+        }
+        .layoutPriority(1)
+    }
+
+    private var doseInline: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            doseMeasurement
+            routeText
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var doseMeasurement: some View {
         MeasurementLabel(
             amount: display.core.amount,
             unit: display.core.unit,
@@ -267,6 +293,14 @@ struct EntryRowView: View {
             relative: display.core.relativeAmount,
         )
         .accessibilityLabel(doseAccessibilityLabel)
+    }
+
+    private var routeText: some View {
+        Text(display.core.route.localizedName)
+            .font(.subheadline)
+            .foregroundStyle(Theme.secondaryLabel)
+            .textCase(.lowercase)
+            .lineLimit(1)
     }
 
     @ViewBuilder
@@ -279,15 +313,9 @@ struct EntryRowView: View {
         }
     }
 
-    /// The route badge — a tinted capsule in the route's *own* fixed color (every
-    /// "oral" pill matches), not the substance's color.
-    private var roaPill: some View {
-        ROAPill(route: display.core.route, size: .compact)
-    }
-
-    /// The strength badge ("light"/"common"/"heavy"…) — same capsule grammar as
-    /// the route pill, tinted by the level's color so the tier reads as color
-    /// *and* text at all times, the live countdown included.
+    /// The strength badge ("light"/"common"/"heavy"…), tinted by the level's
+    /// color so the tier reads as color *and* text at all times, the live
+    /// countdown included.
     @ViewBuilder
     private var strengthChip: some View {
         if let level = display.core.doseLevel {

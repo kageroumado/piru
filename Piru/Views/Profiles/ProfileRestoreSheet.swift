@@ -63,7 +63,7 @@ private struct ProfileRestoreConflictRow: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(spacing: Spacing.md) {
                 ProfileAvatarView(conflict.incoming, diameter: 30)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: conflict.incoming.name)
                     caption.captionSecondary()
                 }

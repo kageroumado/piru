@@ -65,7 +65,7 @@ struct KaleidoscopeColorRows: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.md)
             .background {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous)
                     .fill(selected ? Theme.accent : Theme.inputBackground)
             }
             .contentShape(Rectangle())
@@ -112,7 +112,7 @@ struct KaleidoscopeColorRows: View {
     }
 
     private var hexField: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: Spacing.xxs) {
             Text(verbatim: "#")
                 .foregroundStyle(Theme.secondaryLabel)
             TextField(text: $hex) { Text(verbatim: "B45CFF") }
@@ -224,7 +224,7 @@ private struct KaleidoscopeKnob: View {
     var body: some View {
         Circle()
             .fill(LinearGradient(colors: [.white, Color(white: 0.92)], startPoint: .top, endPoint: .bottom))
-            .overlay { Circle().strokeBorder(.black.opacity(0.08), lineWidth: 0.5) }
+            .overlay { Circle().strokeBorder(.black.opacity(Theme.Opacity.hairline), lineWidth: 0.5) }
             .overlay {
                 Circle()
                     .fill(color)
@@ -413,7 +413,7 @@ struct KaleidoscopePatternRows: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, Spacing.md)
                     .background {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous)
                             .fill(selected ? Theme.accent : Theme.inputBackground)
                     }
                     .contentShape(Rectangle())
@@ -460,7 +460,7 @@ struct KaleidoscopePatternRows: View {
                 .padding(.horizontal, Spacing.md)
                 .frame(height: Self.seedHeight)
                 .background {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.inputBackground)
+                    RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous).fill(Theme.inputBackground)
                 }
                 Button {
                     seed = Self.offered.filter { $0 != seed }.randomElement() ?? KaleidoscopePattern.defaultSeed
@@ -470,7 +470,7 @@ struct KaleidoscopePatternRows: View {
                         .foregroundStyle(Theme.accent)
                         .frame(width: Self.seedHeight, height: Self.seedHeight)
                         .background {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.inputBackground)
+                            RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous).fill(Theme.inputBackground)
                         }
                         .contentShape(Rectangle())
                 }
@@ -511,7 +511,7 @@ struct KaleidoscopePatternRows: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, Spacing.sm)
                         .background {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous)
                                 .fill(selected ? Theme.accent : Theme.inputBackground)
                         }
                         .contentShape(Rectangle())

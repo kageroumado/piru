@@ -68,7 +68,7 @@ private struct TabBarSection: View {
     var body: some View {
         Section {
             ForEach(store.layout.tabs) { tab in
-                HStack(spacing: 10) {
+                HStack(spacing: Spacing.lg) {
                     TabLabel(tab: tab)
                     RenameButton { onRename(tab) }
                     Spacer(minLength: 0)
@@ -112,7 +112,7 @@ private struct SearchTabSection: View {
                 get: { store.layout.showsSearch },
                 set: { store.setShowsSearch($0) },
             )) {
-                HStack(spacing: 10) {
+                HStack(spacing: Spacing.lg) {
                     TabLabel(tab: .search)
                     RenameButton { onRename(.search) }
                 }
@@ -225,7 +225,7 @@ private struct RenameButton: View {
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Theme.accent)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, Spacing.lg)
             .padding(.vertical, 5)
             .background(Theme.accent.opacity(0.15), in: Capsule())
         }

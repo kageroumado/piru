@@ -46,7 +46,7 @@ struct NervewingFallbackDoseSection: View {
                     Text("\(activeRouteLabel) · Reported route", comment: "Route badge on Nervewing anecdotal dose card")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.secondaryLabel)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, Spacing.lg)
                         .padding(.vertical, 5)
                         .background(Color.platformTertiarySystemFill, in: skinChipShape())
                     Spacer()
@@ -75,7 +75,7 @@ struct NervewingFallbackDoseSection: View {
                 }
 
                 RecordEntryButton(substanceName: substance.name)
-                    .padding(.top, 2)
+                    .padding(.top, Spacing.xxs)
             }
         }
     }
@@ -155,7 +155,7 @@ private struct NervewingDurationMetricsStrip: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.top, 2)
+        .padding(.top, Spacing.xxs)
     }
 
     private func localizedPhaseLabel(_ id: String, fallback: String) -> LocalizedStringKey {
@@ -214,7 +214,7 @@ struct NervewingReportsSection: View {
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(Theme.accent)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 2)
+                                .padding(.vertical, Spacing.xxs)
                         }
                         .buttonStyle(.plain)
                     }
@@ -250,7 +250,7 @@ private struct NervewingReportRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: Spacing.md) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     Text(verbatim: report.title)
                         .font(.subheadline.weight(.semibold))
@@ -285,7 +285,7 @@ private struct NervewingReportRow: View {
                 .foregroundStyle(Theme.accent)
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, Spacing.xxs)
         .contentShape(Rectangle())
     }
 }
@@ -334,7 +334,7 @@ private struct NervewingAttributionFooter: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.top, 6)
+        .padding(.top, Spacing.sm)
     }
 }
 
@@ -397,7 +397,7 @@ struct NervewingReportReaderView: View {
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Color.cautionText)
                             .padding(.horizontal, 9)
-                            .padding(.vertical, 4)
+                            .padding(.vertical, Spacing.xs)
                             .background(Color.cautionAccent.opacity(Theme.Opacity.tint), in: skinChipShape())
                     }
                     if report.isCombinationConfounded {
@@ -405,11 +405,11 @@ struct NervewingReportReaderView: View {
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Theme.secondaryLabel)
                             .padding(.horizontal, 9)
-                            .padding(.vertical, 4)
+                            .padding(.vertical, Spacing.xs)
                             .background(Theme.secondaryLabel.opacity(Theme.Opacity.tint), in: skinChipShape())
                     }
                 }
-                .padding(.top, 2)
+                .padding(.top, Spacing.xxs)
             }
         }
     }
@@ -424,7 +424,7 @@ struct NervewingReportReaderView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             if !report.doseTags.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("REPORTED IN POST")
                         .scaledSystemFont(size: 10, weight: .semibold, relativeTo: .caption2)
                         .foregroundStyle(Theme.secondaryLabel)
@@ -433,7 +433,7 @@ struct NervewingReportReaderView: View {
                         .foregroundStyle(Color.primary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, 2)
+                .padding(.top, Spacing.xxs)
             }
 
             if let chem = report.chemistryNotes, !chem.isEmpty {
@@ -456,7 +456,7 @@ struct NervewingReportReaderView: View {
                     Text(verbatim: block.text)
                         .font(.headline)
                         .foregroundStyle(Color.primary)
-                        .padding(.top, 6)
+                        .padding(.top, Spacing.sm)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(AttributedString(markdownOrPlain: block.text))
@@ -478,7 +478,7 @@ struct NervewingReportReaderView: View {
                 Image(systemName: "safari")
                     .foregroundStyle(Theme.accent)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("Read original on Nervewing")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.primary)

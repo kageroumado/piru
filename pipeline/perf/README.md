@@ -54,7 +54,7 @@ not finish.
 Every date in a fixture is relative to the pinned present (`--now`, default
 today 14:00), and both launches get the same `-piruNow`, so a run reproduces.
 
-## Fixtures (`Piru/Utilities/Perf/PerfFixtures*.swift`)
+## Fixtures (`Piru/Debug/Perf/PerfFixtures*.swift`)
 
 Selected by `-piruPerfFixture <name>`; seeded rows go in directly with their
 sessions assigned, so even 12,000 doses seed in seconds.
@@ -73,7 +73,7 @@ To add one: a case in `PerfFixtures.Fixture`, a branch in `seed(_:container:)`,
 and a generator next to the others. Keep it seeded (`PerfRNG`) and dated from
 `DebugClock.now`.
 
-## Flows (`Piru/Utilities/Perf/PerfTour+Flows.swift`)
+## Flows (`Piru/Debug/Perf/PerfTour+Flows.swift`)
 
 | Flow | Steps |
 |---|---|

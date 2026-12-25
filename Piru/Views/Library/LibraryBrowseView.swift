@@ -197,7 +197,7 @@ private struct FamilyGradientCardEdge: ViewModifier {
         case .frosted:
             content.shadow(color: color.opacity(0.35), radius: 10, x: 0, y: 5)
         case let .paper(stroke, _):
-            content.overlay(shape.stroke(stroke.opacity(0.25), lineWidth: 1))
+            content.overlay(shape.stroke(stroke.opacity(Theme.Opacity.emphasis), lineWidth: 1))
         case let .neon(stroke, glow):
             content
                 .overlay(shape.stroke(stroke, lineWidth: 1.5))
