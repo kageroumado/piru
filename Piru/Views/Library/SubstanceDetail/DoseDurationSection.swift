@@ -160,7 +160,8 @@ struct DoseDurationSection: View {
     }
 
     var body: some View {
-        if let route = routes.activeSubstanceRoute {
+        Group {
+            if let route = routes.activeSubstanceRoute {
             let salt = routes.activeDoseVariant
             let baseDuration = routes.durationVisible ? (salt?.duration ?? route.duration) : nil
             // A selected brand's envelope redraws the curve; the dose ladder below
@@ -242,14 +243,15 @@ struct DoseDurationSection: View {
                 .listRowSeparator(.hidden)
             }
 
-            if !options.isEmpty || !model.detailInsights.formulations.isEmpty {
-                BrandedFormulationsSection(
-                    options: options,
-                    selection: $selectedBrandProduct,
-                    accent: substance.category.color,
-                    profiles: model.detailInsights.formulations,
-                    foodEffects: model.detailInsights.foodEffects,
-                )
+                if !options.isEmpty || !model.detailInsights.formulations.isEmpty {
+                    BrandedFormulationsSection(
+                        options: options,
+                        selection: $selectedBrandProduct,
+                        accent: substance.category.color,
+                        profiles: model.detailInsights.formulations,
+                        foodEffects: model.detailInsights.foodEffects,
+                    )
+                }
             }
         }
         .onChange(of: isomerSelection) {

@@ -249,7 +249,7 @@ private struct GanttReleaseBar: View {
 
 /// Pure `Shape` span bar so `BrandedFormulationsSection` draws without `Canvas` /
 /// `GeometryReader` inside a `List`, avoiding mid-scroll remeasurement catches on Android.
-private struct GanttSpanShape: Shape {
+private nonisolated struct GanttSpanShape: Shape {
     enum Segment {
         case initialKick
         case extendedTail
