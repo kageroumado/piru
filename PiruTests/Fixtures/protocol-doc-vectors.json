@@ -1,0 +1,1038 @@
+{
+  "description": "Worked examples of the Piru sync and sharing protocol documents (parts 1 to 6), with their inputs and expected outputs, for a client to check its implementation against. Hex is lowercase; base64 is standard with padding unless a field says base64url; UUIDs are upper case; seeds and private keys are the 32 raw bytes. Each group's `note` says what it pins. Checked against the app by PiruTests/SyncProtocolDocVectorTests.swift.",
+  "deviceIds": {
+    "note": "A device id is the first 16 bytes of SHA-256(context + the device's Ed25519 public key), with the version nibble set to 4 and the variant bits to 10 (part 1). `sha256` is that hash. The first example is the one part 1 quotes.",
+    "context": "glass.kagerou.piru.sync.device.v1\n",
+    "examples": [
+      {
+        "name": "relay authentication vector key",
+        "signingPublicKey": "79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664",
+        "sha256": "574ab631a64948c96557eedd18659cdc8a6ae4700d084666fe694b3e5428bf90",
+        "deviceId": "574AB631-A649-48C9-A557-EEDD18659CDC"
+      },
+      {
+        "name": "membership vector, device 1",
+        "signingPublicKey": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "sha256": "9a14e977e0f84cee0ec9edf8a39d7560cee8012c41078eb42776f2268fd29413",
+        "deviceId": "9A14E977-E0F8-4CEE-8EC9-EDF8A39D7560"
+      },
+      {
+        "name": "membership vector, device 2",
+        "signingPublicKey": "c6822637c7d310ec57627be00ba259d253749f4aaf644470cffbe53a35f73242",
+        "sha256": "24ad06e9ad16867b807b944fa38940bb83441488d8a8819c182713743ca6f3cd",
+        "deviceId": "24AD06E9-AD16-467B-807B-944FA38940BB"
+      },
+      {
+        "name": "links statements, owner device",
+        "signingPublicKey": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+        "sha256": "101e958c556457905d4eff875216e5f6fb4ef1a0ac308430290111fac0e72609",
+        "deviceId": "101E958C-5564-4790-9D4E-FF875216E5F6"
+      },
+      {
+        "name": "links statements, reader device",
+        "signingPublicKey": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+        "sha256": "ad24f2aa969f9a4eed034fbc8d16da0edc8b0b461ced56bf2773a9621a6b2c8f",
+        "deviceId": "AD24F2AA-969F-4A4E-AD03-4FBC8D16DA0E"
+      }
+    ]
+  },
+  "mailboxIds": {
+    "note": "A device's mailbox id is base64url, unpadded, of SHA-256 over its Ed25519 public key (part 1). These are the two identities of sync-interop-vectors.json.",
+    "examples": [
+      {
+        "name": "apple",
+        "signingSeed": "1111111111111111111111111111111111111111111111111111111111111111",
+        "signingPublicKey": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+        "agreementSeed": "2222222222222222222222222222222222222222222222222222222222222222",
+        "agreementPublicKey": "0faa684ed28867b97f4a6a2dee5df8ce974e76b7018e3f22a1c4cf2678570f20",
+        "mailbox": "ELpoLIrRNROXHotWiBqri9cCu4B3luyoGTLHNalNbm0"
+      },
+      {
+        "name": "android",
+        "signingSeed": "3333333333333333333333333333333333333333333333333333333333333333",
+        "signingPublicKey": "17cb79fb2b4120f2b1ec65e4198d6e08b28e813feb01e4a400839b85e18080ce",
+        "agreementSeed": "4444444444444444444444444444444444444444444444444444444444444444",
+        "agreementPublicKey": "ff2ee45601ec1b67310c7790404585ae697331eee1c1f8cf2419731c1fff3e6b",
+        "mailbox": "bI-GB9vocHemKimQzgfZSq90nfdvh7mOt4am0Q8DB2U"
+      }
+    ]
+  },
+  "admissionKeyId": {
+    "note": "The id an admission key signs under: the first 16 bytes of SHA-256(\"glass.kagerou.piru.sync.admission.v1\\n\" + the key's Ed25519 public key), with the version nibble set to 8 and the variant bits to 10 (part 2).",
+    "context": "glass.kagerou.piru.sync.admission.v1\n",
+    "signingSeed": "3333333333333333333333333333333333333333333333333333333333333333",
+    "signingPublicKey": "17cb79fb2b4120f2b1ec65e4198d6e08b28e813feb01e4a400839b85e18080ce",
+    "agreementSeed": "4444444444444444444444444444444444444444444444444444444444444444",
+    "agreementPublicKey": "ff2ee45601ec1b67310c7790404585ae697331eee1c1f8cf2419731c1fff3e6b",
+    "id": "3B93BBB5-934E-87A6-8D88-E7C545752356"
+  },
+  "membership": {
+    "note": "The membership test vector of part 2: four statements that found a journal, admit a second device, show it present and remove it; what the record resolves to with each set of them; the record as it travels; and two more payloads for layout. Signatures are the deterministic RFC 8032 ones over context + payload; any valid signature is accepted. Statement ids are base64url, unpadded, of SHA-256 over the payload.",
+    "signatureContext": "glass.kagerou.piru.sync.membership.v1\n",
+    "journal": "1C0FFEE0-0000-4000-8000-0000000000AA",
+    "owner": "0B0E0000-0000-4000-8000-0000000000BB",
+    "device1": {
+      "signingSeed": "1111111111111111111111111111111111111111111111111111111111111111",
+      "signingPublicKey": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+      "agreementSeed": "2222222222222222222222222222222222222222222222222222222222222222",
+      "agreementPublicKey": "0faa684ed28867b97f4a6a2dee5df8ce974e76b7018e3f22a1c4cf2678570f20",
+      "deviceId": "9A14E977-E0F8-4CEE-8EC9-EDF8A39D7560",
+      "name": "Browser",
+      "platform": "Web"
+    },
+    "device2": {
+      "signingSeed": "5555555555555555555555555555555555555555555555555555555555555555",
+      "signingPublicKey": "c6822637c7d310ec57627be00ba259d253749f4aaf644470cffbe53a35f73242",
+      "agreementSeed": "6666666666666666666666666666666666666666666666666666666666666666",
+      "agreementPublicKey": "219e4d800da968d2a5fcb009c784f4746c7138edb9ee4844b739e830b05cf424",
+      "deviceId": "24AD06E9-AD16-467B-807B-944FA38940BB",
+      "name": "Pixel",
+      "platform": "Android"
+    },
+    "statements": [
+      {
+        "name": "found",
+        "kind": "found",
+        "signer": "device1",
+        "at": 1700000000000,
+        "bytes": 394,
+        "id": "8z2JLw13_altL4XoVzMhxo6z7zttXjNHWwNZZs3HzoI",
+        "payload": "{\"agreementKey\":\"D6poTtKIZ7l/Smot7l34zpdOdrcBjj8iocTPJnhXDyA=\",\"at\":1700000000000,\"device\":\"9A14E977-E0F8-4CEE-8EC9-EDF8A39D7560\",\"journal\":\"1C0FFEE0-0000-4000-8000-0000000000AA\",\"kind\":\"found\",\"name\":\"Browser\",\"person\":\"0B0E0000-0000-4000-8000-0000000000BB\",\"platform\":\"Web\",\"seen\":[],\"signer\":\"9A14E977-E0F8-4CEE-8EC9-EDF8A39D7560\",\"signingKey\":\"0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc=\"}",
+        "signature": "N6iBgtk/wYvEx9Vc2fo+58FntkeqMs5k58vmVwGHt9aXrMasxTG7yH4rdLq5zEd2n0XwBg1qojz76hmXkKC9DA=="
+      },
+      {
+        "name": "admit",
+        "kind": "admit",
+        "signer": "device1",
+        "at": 1700000001000,
+        "bytes": 441,
+        "id": "8Kqhug0C662RVlj73pbZVJMwG5Amjzxa3r1NCnofTJs",
+        "payload": "{\"agreementKey\":\"IZ5NgA2paNKl/LAJx4T0dGxxOO257khEtznoMLBc9CQ=\",\"at\":1700000001000,\"device\":\"24AD06E9-AD16-467B-807B-944FA38940BB\",\"journal\":\"1C0FFEE0-0000-4000-8000-0000000000AA\",\"kind\":\"admit\",\"name\":\"Pixel\",\"person\":\"0B0E0000-0000-4000-8000-0000000000BB\",\"platform\":\"Android\",\"seen\":[\"8z2JLw13_altL4XoVzMhxo6z7zttXjNHWwNZZs3HzoI\"],\"signer\":\"9A14E977-E0F8-4CEE-8EC9-EDF8A39D7560\",\"signingKey\":\"xoImN8fTEOxXYnvgC6JZ0lN0n0qvZERwz/vlOjX3MkI=\"}",
+        "signature": "G1GEzYo5KkVwrgHw/MKdkNkk5Dw/HSB85Uusyq3Kw1/Eyj8YbcYOuBl6f9V5dlW1sJyH8V+/vaqid90N9pv0DA=="
+      },
+      {
+        "name": "present",
+        "kind": "present",
+        "signer": "device2",
+        "at": 1700000002000,
+        "bytes": 237,
+        "id": "bKJv6ALqWUEy2KniOEkLxeT_c8GXUx_LzRnvAMGqo2A",
+        "payload": "{\"at\":1700000002000,\"device\":\"24AD06E9-AD16-467B-807B-944FA38940BB\",\"journal\":\"1C0FFEE0-0000-4000-8000-0000000000AA\",\"kind\":\"present\",\"seen\":[\"8Kqhug0C662RVlj73pbZVJMwG5Amjzxa3r1NCnofTJs\"],\"signer\":\"24AD06E9-AD16-467B-807B-944FA38940BB\"}",
+        "signature": "rCS20hb1zh530MZirFXvRTb0FqvEiFDwXUXnK76z/E2S2EEtH5QUB/N9v4S2n0ncmZMVX5caa7MJ/KiQ+RxADg=="
+      },
+      {
+        "name": "remove",
+        "kind": "remove",
+        "signer": "device1",
+        "at": 1700000003000,
+        "bytes": 236,
+        "id": "ROYsx-Rh0KOTt9_pp0djK45OPVFQxYHNmNKQGQ57YsI",
+        "payload": "{\"at\":1700000003000,\"device\":\"24AD06E9-AD16-467B-807B-944FA38940BB\",\"journal\":\"1C0FFEE0-0000-4000-8000-0000000000AA\",\"kind\":\"remove\",\"seen\":[\"bKJv6ALqWUEy2KniOEkLxeT_c8GXUx_LzRnvAMGqo2A\"],\"signer\":\"9A14E977-E0F8-4CEE-8EC9-EDF8A39D7560\"}",
+        "signature": "4sifOIJLQg8UFgpFsbCzqM9GcE6oT+GUp6Q7+4hdZkx/iawD7j/hXY3vmV0BIG/u9IP4IMEG/iX30ejbx4+9AQ=="
+      }
+    ],
+    "resolution": {
+      "note": "The record built from the offered statements with the found statement as anchor. Statements are named as in `statements`, devices as device1 and device2. In the last row the admit is missing: the present is not stored, since no stored statement names a key for device 2, and the remove is stored but not grounded.",
+      "anchor": "found",
+      "rows": [
+        {
+          "offered": [
+            "found"
+          ],
+          "stored": [
+            "found"
+          ],
+          "active": [
+            "device1"
+          ],
+          "removed": [],
+          "standing": [
+            "found"
+          ],
+          "provers": [
+            "device1"
+          ],
+          "heads": [
+            "found"
+          ]
+        },
+        {
+          "offered": [
+            "found",
+            "admit"
+          ],
+          "stored": [
+            "found",
+            "admit"
+          ],
+          "active": [
+            "device1",
+            "device2"
+          ],
+          "removed": [],
+          "standing": [
+            "found",
+            "admit"
+          ],
+          "provers": [
+            "device1"
+          ],
+          "heads": [
+            "admit"
+          ]
+        },
+        {
+          "offered": [
+            "found",
+            "admit",
+            "present"
+          ],
+          "stored": [
+            "found",
+            "admit",
+            "present"
+          ],
+          "active": [
+            "device1",
+            "device2"
+          ],
+          "removed": [],
+          "standing": [
+            "found",
+            "admit"
+          ],
+          "provers": [
+            "device1",
+            "device2"
+          ],
+          "heads": [
+            "present"
+          ]
+        },
+        {
+          "offered": [
+            "found",
+            "admit",
+            "present",
+            "remove"
+          ],
+          "stored": [
+            "found",
+            "admit",
+            "present",
+            "remove"
+          ],
+          "active": [
+            "device1"
+          ],
+          "removed": [
+            {
+              "device": "device2",
+              "removedBy": "device1"
+            }
+          ],
+          "standing": [
+            "found",
+            "admit",
+            "remove"
+          ],
+          "provers": [
+            "device1",
+            "device2"
+          ],
+          "heads": [
+            "remove"
+          ]
+        },
+        {
+          "offered": [
+            "found",
+            "present",
+            "remove"
+          ],
+          "stored": [
+            "found",
+            "remove"
+          ],
+          "active": [
+            "device1"
+          ],
+          "removed": [],
+          "standing": [
+            "found"
+          ],
+          "provers": [
+            "device1"
+          ],
+          "heads": [
+            "found"
+          ]
+        }
+      ]
+    },
+    "record": {
+      "note": "The four-statement record as it travels, statements ordered by id. Payloads and signatures are standard base64 with padding.",
+      "json": {
+        "journal": "1C0FFEE0-0000-4000-8000-0000000000AA",
+        "anchor": "8z2JLw13_altL4XoVzMhxo6z7zttXjNHWwNZZs3HzoI",
+        "statements": [
+          {
+            "payload": "eyJhZ3JlZW1lbnRLZXkiOiJJWjVOZ0EycGFOS2wvTEFKeDRUMGRHeHhPTzI1N2toRXR6bm9NTEJjOUNRPSIsImF0IjoxNzAwMDAwMDAxMDAwLCJkZXZpY2UiOiIyNEFEMDZFOS1BRDE2LTQ2N0ItODA3Qi05NDRGQTM4OTQwQkIiLCJqb3VybmFsIjoiMUMwRkZFRTAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMEFBIiwia2luZCI6ImFkbWl0IiwibmFtZSI6IlBpeGVsIiwicGVyc29uIjoiMEIwRTAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMEJCIiwicGxhdGZvcm0iOiJBbmRyb2lkIiwic2VlbiI6WyI4ejJKTHcxM19hbHRMNFhvVnpNaHhvNno3enR0WGpOSFd3TlpaczNIem9JIl0sInNpZ25lciI6IjlBMTRFOTc3LUUwRjgtNENFRS04RUM5LUVERjhBMzlENzU2MCIsInNpZ25pbmdLZXkiOiJ4b0ltTjhmVEVPeFhZbnZnQzZKWjBsTjBuMHF2WkVSd3ovdmxPalgzTWtJPSJ9",
+            "signature": "G1GEzYo5KkVwrgHw/MKdkNkk5Dw/HSB85Uusyq3Kw1/Eyj8YbcYOuBl6f9V5dlW1sJyH8V+/vaqid90N9pv0DA=="
+          },
+          {
+            "payload": "eyJhZ3JlZW1lbnRLZXkiOiJENnBvVHRLSVo3bC9TbW90N2wzNHpwZE9kcmNCamo4aW9jVFBKbmhYRHlBPSIsImF0IjoxNzAwMDAwMDAwMDAwLCJkZXZpY2UiOiI5QTE0RTk3Ny1FMEY4LTRDRUUtOEVDOS1FREY4QTM5RDc1NjAiLCJqb3VybmFsIjoiMUMwRkZFRTAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMEFBIiwia2luZCI6ImZvdW5kIiwibmFtZSI6IkJyb3dzZXIiLCJwZXJzb24iOiIwQjBFMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwQkIiLCJwbGF0Zm9ybSI6IldlYiIsInNlZW4iOltdLCJzaWduZXIiOiI5QTE0RTk3Ny1FMEY4LTRDRUUtOEVDOS1FREY4QTM5RDc1NjAiLCJzaWduaW5nS2V5IjoiMEVxeU1uUXJ0S3M2RTJpOVJoWGs1dEFpU3JjYUFXdXZoU0NqTXNsM2h6Yz0ifQ==",
+            "signature": "N6iBgtk/wYvEx9Vc2fo+58FntkeqMs5k58vmVwGHt9aXrMasxTG7yH4rdLq5zEd2n0XwBg1qojz76hmXkKC9DA=="
+          },
+          {
+            "payload": "eyJhdCI6MTcwMDAwMDAwMzAwMCwiZGV2aWNlIjoiMjRBRDA2RTktQUQxNi00NjdCLTgwN0ItOTQ0RkEzODk0MEJCIiwiam91cm5hbCI6IjFDMEZGRUUwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBBQSIsImtpbmQiOiJyZW1vdmUiLCJzZWVuIjpbImJLSnY2QUxxV1VFeTJLbmlPRWtMeGVUX2M4R1hVeF9MelJudkFNR3FvMkEiXSwic2lnbmVyIjoiOUExNEU5NzctRTBGOC00Q0VFLThFQzktRURGOEEzOUQ3NTYwIn0=",
+            "signature": "4sifOIJLQg8UFgpFsbCzqM9GcE6oT+GUp6Q7+4hdZkx/iawD7j/hXY3vmV0BIG/u9IP4IMEG/iX30ejbx4+9AQ=="
+          },
+          {
+            "payload": "eyJhdCI6MTcwMDAwMDAwMjAwMCwiZGV2aWNlIjoiMjRBRDA2RTktQUQxNi00NjdCLTgwN0ItOTQ0RkEzODk0MEJCIiwiam91cm5hbCI6IjFDMEZGRUUwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBBQSIsImtpbmQiOiJwcmVzZW50Iiwic2VlbiI6WyI4S3FodWcwQzY2MlJWbGo3M3BiWlZKTXdHNUFtanp4YTNyMU5Dbm9mVEpzIl0sInNpZ25lciI6IjI0QUQwNkU5LUFEMTYtNDY3Qi04MDdCLTk0NEZBMzg5NDBCQiJ9",
+            "signature": "rCS20hb1zh530MZirFXvRTb0FqvEiFDwXUXnK76z/E2S2EEtH5QUB/N9v4S2n0ncmZMVX5caa7MJ/KiQ+RxADg=="
+          }
+        ]
+      }
+    },
+    "foundWithAdmissionKey": {
+      "note": "A found statement by device 1, named Mac on macOS, that names the admission key of `admissionKeyId`.",
+      "deviceName": "Mac",
+      "platform": "macOS",
+      "kind": "found",
+      "signer": "device1",
+      "at": 1700000000000,
+      "bytes": 525,
+      "id": "W2pHIjmpBk6DsT70hbD2GgKg9TNRgWhUJPFVq3tke48",
+      "payload": "{\"admissionAgreementKey\":\"/y7kVgHsG2cxDHeQQEWFrmlzMe7hwfjPJBlzHB//Pms=\",\"admissionKey\":\"F8t5+ytBIPKx7GXkGY1uCLKOgT/rAeSkAIObheGAgM4=\",\"agreementKey\":\"D6poTtKIZ7l/Smot7l34zpdOdrcBjj8iocTPJnhXDyA=\",\"at\":1700000000000,\"device\":\"9A14E977-E0F8-4CEE-8EC9-EDF8A39D7560\",\"journal\":\"1C0FFEE0-0000-4000-8000-0000000000AA\",\"kind\":\"found\",\"name\":\"Mac\",\"person\":\"0B0E0000-0000-4000-8000-0000000000BB\",\"platform\":\"macOS\",\"seen\":[],\"signer\":\"9A14E977-E0F8-4CEE-8EC9-EDF8A39D7560\",\"signingKey\":\"0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc=\"}",
+      "signature": "EY8xXF6UbyPkwaK3G1n6RGbBFWppxSxuVRN79m4150q3ei99LZqZKCBjqKBwEiighgO+TYLlo0ugGPVIKH1xDg=="
+    },
+    "rekey": {
+      "note": "A rekey by device 1 on top of the found statement of `statements`, naming the same admission key.",
+      "kind": "rekey",
+      "signer": "device1",
+      "at": 1700000004000,
+      "bytes": 368,
+      "id": "Ijvl7FWw_0XccoUXbEMtfGKV8jspEbxxA5VHWpTEuok",
+      "payload": "{\"admissionAgreementKey\":\"/y7kVgHsG2cxDHeQQEWFrmlzMe7hwfjPJBlzHB//Pms=\",\"admissionKey\":\"F8t5+ytBIPKx7GXkGY1uCLKOgT/rAeSkAIObheGAgM4=\",\"at\":1700000004000,\"device\":\"9A14E977-E0F8-4CEE-8EC9-EDF8A39D7560\",\"journal\":\"1C0FFEE0-0000-4000-8000-0000000000AA\",\"kind\":\"rekey\",\"seen\":[\"8z2JLw13_altL4XoVzMhxo6z7zttXjNHWwNZZs3HzoI\"],\"signer\":\"9A14E977-E0F8-4CEE-8EC9-EDF8A39D7560\"}",
+      "signature": "Ja3Eoxv1sb1Ak0Abh6y1Gbj0iy9uFoNgp4mP8vtEorR/ZUfkV9GZqNMILuXItOwtRoKrAkbinv84c+saYIaVAw=="
+    }
+  },
+  "links": {
+    "note": "The links statement examples of part 5: one chain in which an owner device shares, shares again following the reader's own record, admits a reader device, removes it, and stops. The documents give no signatures for them: a links statement is signed like a membership statement, under `signatureContext`. `after` is what the links record resolves to for the person once the statement and those before it count: the scope (absent once sharing stopped), the epoch, the share in force by statement name, the anchor it follows, and the person's active devices.",
+    "signatureContext": "glass.kagerou.piru.sync.links.v1\n",
+    "journal": "11111111-2222-4333-8444-555555555555",
+    "person": "66666666-7777-4888-8999-AAAAAAAAAAAA",
+    "ownerDevice": {
+      "signingPublicKey": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "deviceId": "101E958C-5564-4790-9D4E-FF875216E5F6"
+    },
+    "readerDevice": {
+      "signingPublicKey": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "agreementPublicKey": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "deviceId": "AD24F2AA-969F-4A4E-AD03-4FBC8D16DA0E",
+      "name": "Browser",
+      "platform": "Web"
+    },
+    "follows": "U2DIdrXeQHRs2kuXZE9ZM-Ibx00iLDIHFxhe0PD8-9Q",
+    "statements": [
+      {
+        "name": "share",
+        "kind": "share",
+        "at": 1800000000000,
+        "id": "ge40yhK8CqB8JW8YvqAZ2jfHWXeCqQD7xZJXsQ5_ayM",
+        "payload": "{\"at\":1800000000000,\"device\":\"101E958C-5564-4790-9D4E-FF875216E5F6\",\"epoch\":1,\"journal\":\"11111111-2222-4333-8444-555555555555\",\"kind\":\"share\",\"person\":\"66666666-7777-4888-8999-AAAAAAAAAAAA\",\"scope\":\"everything\",\"seen\":[],\"signer\":\"101E958C-5564-4790-9D4E-FF875216E5F6\"}",
+        "after": {
+          "scope": "everything",
+          "epoch": 1,
+          "shareInForce": "share",
+          "activeDevices": []
+        }
+      },
+      {
+        "name": "shareAgain",
+        "kind": "share",
+        "at": 1800000060000,
+        "id": "Ev-MZu4st5aXDNkzrM7Qod2czKdwaUuX75rY2ZjqNKs",
+        "payload": "{\"at\":1800000060000,\"device\":\"101E958C-5564-4790-9D4E-FF875216E5F6\",\"epoch\":2,\"follows\":\"U2DIdrXeQHRs2kuXZE9ZM-Ibx00iLDIHFxhe0PD8-9Q\",\"journal\":\"11111111-2222-4333-8444-555555555555\",\"kind\":\"share\",\"person\":\"66666666-7777-4888-8999-AAAAAAAAAAAA\",\"prior\":\"ge40yhK8CqB8JW8YvqAZ2jfHWXeCqQD7xZJXsQ5_ayM\",\"scope\":\"everything\",\"seen\":[],\"signer\":\"101E958C-5564-4790-9D4E-FF875216E5F6\"}",
+        "after": {
+          "scope": "everything",
+          "epoch": 2,
+          "shareInForce": "shareAgain",
+          "follows": "U2DIdrXeQHRs2kuXZE9ZM-Ibx00iLDIHFxhe0PD8-9Q",
+          "activeDevices": []
+        }
+      },
+      {
+        "name": "admit",
+        "kind": "admit",
+        "at": 1800000060001,
+        "id": "GQne8JRoaGjpjMr3jxBLMvKylOg8rEsUZiLZgDm_9Xc",
+        "payload": "{\"agreementKey\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=\",\"at\":1800000060001,\"device\":\"AD24F2AA-969F-4A4E-AD03-4FBC8D16DA0E\",\"journal\":\"11111111-2222-4333-8444-555555555555\",\"kind\":\"admit\",\"name\":\"Browser\",\"person\":\"66666666-7777-4888-8999-AAAAAAAAAAAA\",\"platform\":\"Web\",\"prior\":\"Ev-MZu4st5aXDNkzrM7Qod2czKdwaUuX75rY2ZjqNKs\",\"seen\":[],\"signer\":\"101E958C-5564-4790-9D4E-FF875216E5F6\",\"signingKey\":\"ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=\",\"under\":\"Ev-MZu4st5aXDNkzrM7Qod2czKdwaUuX75rY2ZjqNKs\"}",
+        "after": {
+          "scope": "everything",
+          "epoch": 2,
+          "shareInForce": "shareAgain",
+          "follows": "U2DIdrXeQHRs2kuXZE9ZM-Ibx00iLDIHFxhe0PD8-9Q",
+          "activeDevices": [
+            "AD24F2AA-969F-4A4E-AD03-4FBC8D16DA0E"
+          ]
+        }
+      },
+      {
+        "name": "remove",
+        "kind": "remove",
+        "at": 1800000120000,
+        "id": "KWKfdN8yevEJo_D5roudwgnEBLPyMKzolDf3bXGgXr0",
+        "payload": "{\"at\":1800000120000,\"device\":\"AD24F2AA-969F-4A4E-AD03-4FBC8D16DA0E\",\"journal\":\"11111111-2222-4333-8444-555555555555\",\"kind\":\"remove\",\"person\":\"66666666-7777-4888-8999-AAAAAAAAAAAA\",\"prior\":\"GQne8JRoaGjpjMr3jxBLMvKylOg8rEsUZiLZgDm_9Xc\",\"seen\":[],\"signer\":\"101E958C-5564-4790-9D4E-FF875216E5F6\",\"under\":\"Ev-MZu4st5aXDNkzrM7Qod2czKdwaUuX75rY2ZjqNKs\"}",
+        "after": {
+          "scope": "everything",
+          "epoch": 2,
+          "shareInForce": "shareAgain",
+          "follows": "U2DIdrXeQHRs2kuXZE9ZM-Ibx00iLDIHFxhe0PD8-9Q",
+          "activeDevices": []
+        }
+      },
+      {
+        "name": "stop",
+        "kind": "stop",
+        "at": 1800000180000,
+        "id": "E8CVA3RQTYMYBQ3qg7yDjOg7MfAIcLPV-e_EnNz3dF8",
+        "payload": "{\"at\":1800000180000,\"device\":\"101E958C-5564-4790-9D4E-FF875216E5F6\",\"epoch\":3,\"journal\":\"11111111-2222-4333-8444-555555555555\",\"kind\":\"stop\",\"person\":\"66666666-7777-4888-8999-AAAAAAAAAAAA\",\"prior\":\"KWKfdN8yevEJo_D5roudwgnEBLPyMKzolDf3bXGgXr0\",\"seen\":[],\"signer\":\"101E958C-5564-4790-9D4E-FF875216E5F6\"}",
+        "after": {
+          "epoch": 3,
+          "activeDevices": []
+        }
+      }
+    ]
+  },
+  "values": {
+    "note": "One value of each kind as canonical JSON (part 3), the float bit patterns, and a reading. `value` is the plain value: a double as decimal text, a date as seconds since 2001-01-01T00:00:00Z in decimal text, bytes as hex.",
+    "examples": [
+      {
+        "kind": "null",
+        "json": "{\"n\":true}"
+      },
+      {
+        "kind": "bool",
+        "json": "{\"b\":false}",
+        "value": "false"
+      },
+      {
+        "kind": "int",
+        "json": "{\"i\":-42}",
+        "value": "-42"
+      },
+      {
+        "kind": "double",
+        "json": "{\"f\":\"4055e00000000000\"}",
+        "value": "87.5"
+      },
+      {
+        "kind": "string",
+        "json": "{\"s\":\"Caffeine\"}",
+        "value": "Caffeine"
+      },
+      {
+        "kind": "date",
+        "json": "{\"t\":\"41c7d78400200000\"}",
+        "value": "800000000.25"
+      },
+      {
+        "kind": "uuid",
+        "json": "{\"u\":\"11111111-2222-4333-8444-555555555555\"}",
+        "value": "11111111-2222-4333-8444-555555555555"
+      },
+      {
+        "kind": "data",
+        "json": "{\"d\":\"AAEC/v8=\"}",
+        "value": "000102feff"
+      },
+      {
+        "kind": "strings",
+        "json": "{\"a\":[\"a/b\",\"日本語\",\"\"]}",
+        "strings": [
+          "a/b",
+          "日本語",
+          ""
+        ]
+      }
+    ],
+    "floatPatterns": [
+      {
+        "value": "0.0",
+        "json": "{\"f\":\"0\"}"
+      },
+      {
+        "value": "1.0",
+        "json": "{\"f\":\"3ff0000000000000\"}"
+      },
+      {
+        "value": "-0.0",
+        "json": "{\"f\":\"8000000000000000\"}"
+      }
+    ],
+    "reading": {
+      "json": "{\"counter\":3,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000000}",
+      "counter": 3,
+      "device": "A99A0000-0000-4000-8000-00000000000A",
+      "millis": 1800000000000
+    }
+  },
+  "batch": {
+    "note": "The batch payload example of part 3: a creation with one field of every value kind and a deletion, as canonical JSON; its SHA-256; and the deterministic RFC 8032 signature of context + payload under the seed (any valid signature is accepted). The payload is `applePayload` of sync-interop-vectors.json. `sealed` is the signed form as it lies inside `appleEnvelope` of that file, with the signature Apple's CryptoKit made, which is not the deterministic one.",
+    "signatureContext": "glass.kagerou.piru.sync.batch.v1\n",
+    "device": "A99A0000-0000-4000-8000-00000000000A",
+    "journal": "6A0B1C2D-3E4F-4A5B-8C6D-7E8F9A0B1C2D",
+    "sequence": 7,
+    "changeCount": 2,
+    "signingSeed": "1111111111111111111111111111111111111111111111111111111111111111",
+    "signingPublicKey": "d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
+    "payload": "{\"changes\":[{\"created\":{\"counter\":3,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000000},\"fields\":{\"amount\":{\"stamp\":{\"counter\":3,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000000},\"value\":{\"f\":\"4055e00000000000\"}},\"blob\":{\"stamp\":{\"counter\":3,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000000},\"value\":{\"d\":\"AAEC/v8=\"}},\"count\":{\"stamp\":{\"counter\":3,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000000},\"value\":{\"i\":-42}},\"flag\":{\"stamp\":{\"counter\":3,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000000},\"value\":{\"b\":true}},\"gone\":{\"stamp\":{\"counter\":0,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000001},\"value\":{\"n\":true}},\"link\":{\"stamp\":{\"counter\":3,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000000},\"value\":{\"u\":\"11111111-2222-4333-8444-555555555555\"}},\"notes\":{\"stamp\":{\"counter\":3,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000000},\"value\":{\"s\":\"apple a/b\\n😀 é \\\"q\\\" \\\\ \\t \\u001f    🇫🇷\"}},\"tags\":{\"stamp\":{\"counter\":0,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000001},\"value\":{\"a\":[\"a/b\",\"日本語\",\"\"]}},\"when\":{\"stamp\":{\"counter\":3,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000000},\"value\":{\"t\":\"41c7d78400200000\"}}},\"record\":{\"id\":\"0D0E0F10-1112-4314-9516-171819202122\",\"type\":\"dose\"}},{\"deleted\":{\"counter\":0,\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"millis\":1800000000001},\"fields\":{},\"record\":{\"id\":\"2D2E2F30-3132-4334-9536-373839404142\",\"type\":\"session\"}}],\"device\":\"A99A0000-0000-4000-8000-00000000000A\",\"journal\":\"6A0B1C2D-3E4F-4A5B-8C6D-7E8F9A0B1C2D\",\"sequence\":7}",
+    "payloadBytes": 1709,
+    "payloadSHA256": "53a320751ec6ee9b148a9d69a0cb1592be19819c7d34acb835e6389d679df524",
+    "signature": "9N1AwieLo7OpFaHVuXNgeWVWsVNWcbx+PyL0EhWpwZpuvKTOsOwQJGvJqrHkdtnVKuYtfB4dcUvDY5hp9eP5Cw==",
+    "sealed": {
+      "json": "{\"batch\":{\"_0\":{\"payload\":\"eyJjaGFuZ2VzIjpbeyJjcmVhdGVkIjp7ImNvdW50ZXIiOjMsImRldmljZSI6IkE5OUEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwQSIsIm1pbGxpcyI6MTgwMDAwMDAwMDAwMH0sImZpZWxkcyI6eyJhbW91bnQiOnsic3RhbXAiOnsiY291bnRlciI6MywiZGV2aWNlIjoiQTk5QTAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDBBIiwibWlsbGlzIjoxODAwMDAwMDAwMDAwfSwidmFsdWUiOnsiZiI6IjQwNTVlMDAwMDAwMDAwMDAifX0sImJsb2IiOnsic3RhbXAiOnsiY291bnRlciI6MywiZGV2aWNlIjoiQTk5QTAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDBBIiwibWlsbGlzIjoxODAwMDAwMDAwMDAwfSwidmFsdWUiOnsiZCI6IkFBRUMvdjg9In19LCJjb3VudCI6eyJzdGFtcCI6eyJjb3VudGVyIjozLCJkZXZpY2UiOiJBOTlBMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMEEiLCJtaWxsaXMiOjE4MDAwMDAwMDAwMDB9LCJ2YWx1ZSI6eyJpIjotNDJ9fSwiZmxhZyI6eyJzdGFtcCI6eyJjb3VudGVyIjozLCJkZXZpY2UiOiJBOTlBMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMEEiLCJtaWxsaXMiOjE4MDAwMDAwMDAwMDB9LCJ2YWx1ZSI6eyJiIjp0cnVlfX0sImdvbmUiOnsic3RhbXAiOnsiY291bnRlciI6MCwiZGV2aWNlIjoiQTk5QTAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDBBIiwibWlsbGlzIjoxODAwMDAwMDAwMDAxfSwidmFsdWUiOnsibiI6dHJ1ZX19LCJsaW5rIjp7InN0YW1wIjp7ImNvdW50ZXIiOjMsImRldmljZSI6IkE5OUEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwQSIsIm1pbGxpcyI6MTgwMDAwMDAwMDAwMH0sInZhbHVlIjp7InUiOiIxMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTUifX0sIm5vdGVzIjp7InN0YW1wIjp7ImNvdW50ZXIiOjMsImRldmljZSI6IkE5OUEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwQSIsIm1pbGxpcyI6MTgwMDAwMDAwMDAwMH0sInZhbHVlIjp7InMiOiJhcHBsZSBhL2JcbvCfmIAgw6kgXCJxXCIgXFwgXHQgXHUwMDFmIH8g4oCoIPCfh6vwn4e3In19LCJ0YWdzIjp7InN0YW1wIjp7ImNvdW50ZXIiOjAsImRldmljZSI6IkE5OUEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwQSIsIm1pbGxpcyI6MTgwMDAwMDAwMDAwMX0sInZhbHVlIjp7ImEiOlsiYS9iIiwi5pel5pys6KqeIiwiIl19fSwid2hlbiI6eyJzdGFtcCI6eyJjb3VudGVyIjozLCJkZXZpY2UiOiJBOTlBMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMEEiLCJtaWxsaXMiOjE4MDAwMDAwMDAwMDB9LCJ2YWx1ZSI6eyJ0IjoiNDFjN2Q3ODQwMDIwMDAwMCJ9fX0sInJlY29yZCI6eyJpZCI6IjBEMEUwRjEwLTExMTItNDMxNC05NTE2LTE3MTgxOTIwMjEyMiIsInR5cGUiOiJkb3NlIn19LHsiZGVsZXRlZCI6eyJjb3VudGVyIjowLCJkZXZpY2UiOiJBOTlBMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMEEiLCJtaWxsaXMiOjE4MDAwMDAwMDAwMDF9LCJmaWVsZHMiOnt9LCJyZWNvcmQiOnsiaWQiOiIyRDJFMkYzMC0zMTMyLTQzMzQtOTUzNi0zNzM4Mzk0MDQxNDIiLCJ0eXBlIjoic2Vzc2lvbiJ9fV0sImRldmljZSI6IkE5OUEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwQSIsImpvdXJuYWwiOiI2QTBCMUMyRC0zRTRGLTRBNUItOEM2RC03RThGOUEwQjFDMkQiLCJzZXF1ZW5jZSI6N30=\",\"signature\":\"VvEfXYZdZkZhhchegbfzeRQTum8BeHZhvAUIu7H\\/9XBbzqnjQ5L7iO44o7Qh3tALm9HM8aaxfkRC11FzFDVnAg==\",\"device\":\"A99A0000-0000-4000-8000-00000000000A\"}}}",
+      "bytes": 2463
+    }
+  },
+  "boundRecordId": {
+    "note": "A record id bound to the person who created it (part 3): the first 8 bytes of SHA-256(context + the person id's 16 bytes) are the tag; the id is the tag with the high nibble of byte 6 set to 8, then the random bytes with the top two bits of byte 8 set to 10.",
+    "context": "glass.kagerou.piru.sync.author.v1\n",
+    "person": "22222222-2222-2222-2222-222222222222",
+    "tag": "1c5e892f0e46ec37",
+    "random": "00000000-0000-0000-0000-000000000001",
+    "id": "1C5E892F-0E46-8C37-8000-000000000001"
+  },
+  "catchUp": {
+    "note": "Catch-up test values (part 3): the digest of a value, a record key's bucket, and the record's fingerprint when deleted and when live with one field. Digests and fingerprints are 64-bit, as lowercase hex without leading zeros, which is also how a fingerprint travels.",
+    "valueDigest": {
+      "value": "5.0",
+      "json": "{\"f\":\"4014000000000000\"}",
+      "digest": "cdaef30c10712ef6"
+    },
+    "record": {
+      "type": "dose",
+      "id": "00000000-0000-0000-0000-000000000001"
+    },
+    "bucket": 16,
+    "deletedFingerprint": "41b0e4f74e92441e",
+    "live": {
+      "created": {
+        "millis": 1800000000000,
+        "counter": 0,
+        "device": "11111111-1111-1111-1111-111111111111"
+      },
+      "author": "22222222-2222-2222-2222-222222222222",
+      "field": "amount",
+      "value": "5.0",
+      "fingerprint": "71a1f0848d75b4c3"
+    }
+  },
+  "canonicalKeyOrder": {
+    "note": "Canonical JSON orders object members by key, ascending by UTF-8 bytes (part 1): an upper-case letter sorts before `_`, which sorts before every lower-case letter, and digits compare as bytes. A change whose fields carry these names writes them in this order.",
+    "fields": [
+      "Zone",
+      "_dose",
+      "a10",
+      "a2",
+      "amount",
+      "amountDeviation",
+      "timeZoneIdentifier",
+      "timestamp"
+    ]
+  },
+  "pairing": {
+    "note": "The pairing test vectors of part 4. Keys are X25519, raw; person ids are UUIDs.",
+    "nameCleaning": {
+      "note": "A name from another phone, before and after cleaning (part 1).",
+      "examples": [
+        {
+          "name": "A‮na​",
+          "cleaned": "Ana"
+        },
+        {
+          "name": "ㅤᅟﾠ⠀",
+          "cleaned": ""
+        },
+        {
+          "name": "Ana 🏳️‍🌈",
+          "cleaned": "Ana 🏳️‍🌈"
+        },
+        {
+          "name": "1️⃣ Bo",
+          "cleaned": "1️⃣ Bo"
+        },
+        {
+          "name": "می‌خواهم",
+          "cleaned": "می‌خواهم"
+        },
+        {
+          "name": "‍Ana‌",
+          "cleaned": "Ana"
+        }
+      ]
+    },
+    "personA": {
+      "id": "AAAAAAAA-0000-4000-8000-00000000000A",
+      "privateKey": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "publicKey": "79a631eede1bf9c98f12032cdeadd0e7a079398fc786b88cc846ec89af85a51a",
+      "publicKeyBase64URL": "eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo"
+    },
+    "personB": {
+      "id": "BBBBBBBB-0000-4000-8000-00000000000B",
+      "privateKey": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
+      "publicKey": "493e82fc74464a59268817623d2053c5eb8e2cc4a988b4fee179ec6b010d531d",
+      "publicKeyBase64URL": "ST6C_HRGSlkmiBdiPSBTxeuOLMSpiLT-4XnsawENUx0"
+    },
+    "sharedSecret": "dcd77236231add34de0561c47859a65d304f2a8550e8df98df053cf5dfabea0b",
+    "mailboxes": {
+      "note": "The Ed25519 keys whose mailboxes hold hellos to person A and link messages between A and B, per relay: the seed, the public key, and the mailbox id (base64url of SHA-256 over the public key). `server` is the relay's name, which the derivations take as the suffix \"\\n\" + name; it is absent for Piru's relay, whose derivations take no suffix.",
+      "hello": {
+        "context": "glass.kagerou.piru.sync.hello.mailbox.v1\n"
+      },
+      "link": {
+        "context": "glass.kagerou.piru.sync.link.mailbox.v1\n"
+      },
+      "relays": [
+        {
+          "name": "Piru's relay",
+          "helloToA": {
+            "seed": "fe42044c54f78cf5ef458a4827b8989ae65822d4dc82f9d528161df4d388c037",
+            "publicKey": "f0811e0eff25324fa421ffaaaa955ed298a548186b23cabd703ef90e0eb5967c",
+            "mailbox": "4rPYWWA04kW-H9riUiukH3QybKm37Fgr1fEmUkRdMnM"
+          },
+          "linkToB": {
+            "seed": "227299637abba3ccd0be94c4f22a88ab01d6dee85361d3df73326c8e4497b257",
+            "publicKey": "dbb7abd0c5a179a498dccee58e7406792f6e8a52f6c2c57b1c79fa7f6d98a681",
+            "mailbox": "MzsbWAIp-vPWurdykPd2eZ0HHtdG01qLtZr-YH704zY"
+          },
+          "linkToA": {
+            "seed": "f607d6fc727c8f0d69cf604118438f6a934b8f1ad50bd5602228d0afffe08378",
+            "publicKey": "c8119802347b52f1fb4b7392de7abe03605b23bb78c28567de5fd2de72eebfe1",
+            "mailbox": "7B4xcVnLZ3AZPsTqrlgZGcN4q1PgzSCqOBgbUrAOKys"
+          }
+        },
+        {
+          "name": "another relay",
+          "server": "relay.example.org",
+          "helloToA": {
+            "seed": "4a46ae90cf5c36f722fccee283816c0e9e7ae2f0070ff98e350f5854ec15f228",
+            "publicKey": "9fe56c4007bf710484325ed31aa9309bdcf8364bcdd962938ed100fbb024021b",
+            "mailbox": "wDzujSLXVu-gwZld8FbKqtc33sEmO8W3XvgzFLMXguQ"
+          },
+          "linkToB": {
+            "seed": "b54e3fecebfd1cfabbd397a5ba9d02d2190abf097de9e75afa6a371741da7524",
+            "publicKey": "b7aa1271a61cc2405591ea1ffb10ffdd6e3c16bd813714500dfca9eae3e4d1c6",
+            "mailbox": "zLQYmQpLvqQG21DAaLoLU7KPHcCVjjcsHkClv-ye3YY"
+          },
+          "linkToA": {
+            "seed": "a869aab624dd7bea6674c23184b1ba1cadfc6da4521aaa80c282b7d6d3878023",
+            "publicKey": "aedf0459585f8ffc0ad7ad0f0f8a3825ee3d5e6931d0634636a7f2f2a7b7b431",
+            "mailbox": "LYUtG9XOtalAPGbbmSkh_L8kZlGfeN34PCz8oplWDqY"
+          }
+        }
+      ]
+    },
+    "pinnedHelloMailbox": {
+      "note": "A hello mailbox on Piru's relay that every invite shared so far names for this key.",
+      "person": "11111111-2222-4333-8444-555555555555",
+      "privateKey": "0802030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f45",
+      "mailbox": "DSBtAtdJYWCe4qY2EsnDb3wV17fUrV9wAdouG8_-iPY"
+    },
+    "serverMarks": {
+      "note": "The `r` field of a pairing link: the first 8 bytes of SHA-256(\"glass.kagerou.piru.pair.server.v1\\n\" + the relay's name), as hex and as the base64url the link carries. A link for Piru's relay carries none.",
+      "context": "glass.kagerou.piru.pair.server.v1\n",
+      "examples": [
+        {
+          "server": "relay.example.org",
+          "mark": "c06583b66e7d471a",
+          "field": "wGWDtm59Rxo"
+        },
+        {
+          "server": "relay.example.org:8443",
+          "mark": "aee8d1da31efb851",
+          "field": "rujR2jHvuFE"
+        }
+      ]
+    },
+    "inviteLinks": {
+      "note": "Pairing links for person A and the fields each one carries. `shownTo`, `hello` and `server` are absent when the link has no `p`, `h` or `r`.",
+      "examples": [
+        {
+          "link": "https://kagerou.glass/piru/pair#v=1&id=aaaaaaaa-0000-4000-8000-00000000000a&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo&n=Sam&m=S&h=4rPYWWA04kW-H9riUiukH3QybKm37Fgr1fEmUkRdMnM",
+          "form": "web",
+          "person": "AAAAAAAA-0000-4000-8000-00000000000A",
+          "publicKey": "79a631eede1bf9c98f12032cdeadd0e7a079398fc786b88cc846ec89af85a51a",
+          "name": "Sam",
+          "avatarKind": "monogram",
+          "avatarText": "S",
+          "hello": "4rPYWWA04kW-H9riUiukH3QybKm37Fgr1fEmUkRdMnM"
+        },
+        {
+          "link": "piru://pair?v=1&id=aaaaaaaa-0000-4000-8000-00000000000a&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo&n=Sam&m=S&h=4rPYWWA04kW-H9riUiukH3QybKm37Fgr1fEmUkRdMnM",
+          "form": "app",
+          "person": "AAAAAAAA-0000-4000-8000-00000000000A",
+          "publicKey": "79a631eede1bf9c98f12032cdeadd0e7a079398fc786b88cc846ec89af85a51a",
+          "name": "Sam",
+          "avatarKind": "monogram",
+          "avatarText": "S",
+          "hello": "4rPYWWA04kW-H9riUiukH3QybKm37Fgr1fEmUkRdMnM"
+        },
+        {
+          "link": "https://kagerou.glass/piru/pair#v=1&id=aaaaaaaa-0000-4000-8000-00000000000a&k=eaYx7t4b-cmPEgMs3q3Q56B5OY_HhriMyEbsia-FpRo&n=Ma%C3%ADra%20%26%20%E7%A9%BA%3D1&e=%F0%9F%90%B1&p=bbbbbbbb-0000-4000-8000-00000000000b&h=wDzujSLXVu-gwZld8FbKqtc33sEmO8W3XvgzFLMXguQ&r=wGWDtm59Rxo",
+          "form": "web",
+          "person": "AAAAAAAA-0000-4000-8000-00000000000A",
+          "publicKey": "79a631eede1bf9c98f12032cdeadd0e7a079398fc786b88cc846ec89af85a51a",
+          "name": "Maíra & 空=1",
+          "avatarKind": "emoji",
+          "avatarText": "🐱",
+          "shownTo": "BBBBBBBB-0000-4000-8000-00000000000B",
+          "hello": "wDzujSLXVu-gwZld8FbKqtc33sEmO8W3XvgzFLMXguQ",
+          "server": "relay.example.org"
+        }
+      ]
+    },
+    "sealedHello": {
+      "note": "A hello from person B, named Bo with the emoji 🐱, to person A on Piru's relay: the blob as it is posted to `mailbox` (\"PIRULINK\", the envelope's length as 4 big-endian bytes, the share envelope's JSON, zero padding to 1,024 bytes), and what it opens to with A's private key: `plaintext` after inflating, from the sender the envelope names.",
+      "blob": "UElSVUxJTksAAAIbeyJib2R5IjoiUGRSWEtXRW12Y3J6TW1OaEtiRTNtSnJCUG54V3g5T3krcUF6aEhuM3Y5cTl6YXZVQUx2UkNGZXJ4c0RReUNGRG5lMEN2SUhHOWlHQWs4eWxaXC9LT0dSSlFNRXdpdEZlVVJFVURvSVVTTXRPNnFURUJsXC9VaEE2MUZRTDVjaDBoMFVVeFFaWGl3ajlwdzlhVjRoMUZ2akE5OVJjam9CVmM0OUUzdXhiaVJOYVVqZFFreUlNNG82OEFVN1RFPSIsImZvcm1hdCI6InBpcnUtc2hhcmUiLCJyZWNpcGllbnRzIjpbeyJlbmMiOiJubWdTTnRtWUt2WW45MXlnMDdIU0w4SktHYklVcmxPd1J5bnhraE1qcHc0PSIsImlkIjoiQUFBQUFBQUEtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDBBIiwic2VhbGVkS2V5IjoiQVNxTndoYUtVbmVEbGNpZmh3XC81SlJIZW9wVUlxRyt2ZkZcL1VhUzRPeDNpbWtCdWRvM01rMmNBbWtSbVZTNmhwIn1dLCJzZW5kZXIiOnsiaWQiOiJCQkJCQkJCQi0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMEIiLCJrZXkiOiJTVDZDXC9IUkdTbGttaUJkaVBTQlR4ZXVPTE1TcGlMVCs0WG5zYXdFTlV4MD0ifSwidmVyc2lvbiI6Mn0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "blobBytes": 1024,
+      "blobSHA256": "c794593891ae65110b1c0305fbd7b49f388ac63b5a87a826f392df34917391f8",
+      "envelopeBytes": 539,
+      "envelope": "{\"body\":\"PdRXKWEmvcrzMmNhKbE3mJrBPnxWx9Oy+qAzhHn3v9q9zavUALvRCFerxsDQyCFDne0CvIHG9iGAk8ylZ\\/KOGRJQMEwitFeUREUDoIUSMtO6qTEBl\\/UhA61FQL5ch0h0UUxQZXiwj9pw9aV4h1FvjA99RcjoBVc49E3uxbiRNaUjdQkyIM4o68AU7TE=\",\"format\":\"piru-share\",\"recipients\":[{\"enc\":\"nmgSNtmYKvYn91yg07HSL8JKGbIUrlOwRynxkhMjpw4=\",\"id\":\"AAAAAAAA-0000-4000-8000-00000000000A\",\"sealedKey\":\"ASqNwhaKUneDlcifhw\\/5JRHeopUIqG+vfF\\/UaS4Ox3imkBudo3Mk2cAmkRmVS6hp\"}],\"sender\":{\"id\":\"BBBBBBBB-0000-4000-8000-00000000000B\",\"key\":\"ST6C\\/HRGSlkmiBdiPSBTxeuOLMSpiLT+4XnsawENUx0=\"},\"version\":2}",
+      "mailbox": "4rPYWWA04kW-H9riUiukH3QybKm37Fgr1fEmUkRdMnM",
+      "plaintext": "{\"purpose\":\"glass.kagerou.piru.sync.link.v1\",\"message\":{\"hello\":{\"_0\":{\"avatarKind\":\"emoji\",\"name\":\"Bo\",\"avatarText\":\"🐱\"}}}}",
+      "sender": "BBBBBBBB-0000-4000-8000-00000000000B",
+      "senderKey": "493e82fc74464a59268817623d2053c5eb8e2cc4a988b4fee179ec6b010d531d",
+      "name": "Bo",
+      "avatarKind": "emoji",
+      "avatarText": "🐱"
+    },
+    "checkCodes": {
+      "note": "The check code: six groups of five digits per identity, from 5,200 rounds of SHA-512 over the key and person id; the pair's code is the six groups that sort first as one string, then the other six.",
+      "identities": [
+        {
+          "key": "0101010101010101010101010101010101010101010101010101010101010101",
+          "person": "00000000-0000-0000-0000-00000000000A",
+          "groups": [
+            "31610",
+            "38132",
+            "71187",
+            "71755",
+            "45765",
+            "18520"
+          ]
+        },
+        {
+          "key": "0202020202020202020202020202020202020202020202020202020202020202",
+          "person": "00000000-0000-0000-0000-00000000000B",
+          "groups": [
+            "23501",
+            "99856",
+            "20079",
+            "67607",
+            "22347",
+            "33779"
+          ]
+        }
+      ],
+      "pair": [
+        "23501",
+        "99856",
+        "20079",
+        "67607",
+        "22347",
+        "33779",
+        "31610",
+        "38132",
+        "71187",
+        "71755",
+        "45765",
+        "18520"
+      ]
+    }
+  },
+  "joining": {
+    "note": "The join links of part 6: the code, the 16-byte secret of the fragment (hex), and the relay the link names (absent for Piru's). A link whose code is form-encoded is no code.",
+    "links": [
+      {
+        "link": "piru://sync-join?code=4%20orange%20tiger%20lemon#k=AQgPFh0kKzI5QEdOVVxjag",
+        "code": "4 orange tiger lemon",
+        "secret": "01080f161d242b323940474e555c636a"
+      },
+      {
+        "link": "piru://sync-join?code=4%20orange%20tiger%20lemon&relay=relay.example.org:8443#k=AQgPFh0kKzI5QEdOVVxjag",
+        "code": "4 orange tiger lemon",
+        "secret": "01080f161d242b323940474e555c636a",
+        "relay": "relay.example.org:8443"
+      }
+    ],
+    "refused": [
+      "piru://sync-join?code=4+orange+tiger+lemon"
+    ]
+  },
+  "messages": {
+    "note": "Sample messages. Every message is one JSON object with one member naming its kind, whose value holds the content under `_0`. Byte strings are standard base64 with padding. `carried` says where a message travels: joinSlot (a join slot message, canonical JSON: sorted keys, no whitespace, `/` not escaped), joinHoldings (the plaintext sealed inside one), link (the `message` of a link mailbox plaintext), control (a control envelope's payload), engine (an engine envelope's payload). A sample marked canonical is byte-exact; any other is plain JSON, whose member order and escaping are free. The byte values in the samples are fillers of the right length unless a note says otherwise. `shapes` lists, for the messages that carry whole records, the first bytes and the members of `_0`.",
+    "samples": [
+      {
+        "name": "commit",
+        "carried": "joinSlot",
+        "canonical": true,
+        "json": "{\"commit\":{\"_0\":\"+/v7+/v7+/v7+/v7+/v7+/v7+/v7+/v7+/v7+/v7+/s=\"}}"
+      },
+      {
+        "name": "offer",
+        "carried": "joinSlot",
+        "canonical": true,
+        "json": "{\"offer\":{\"_0\":{\"agreementKey\":\"D6poTtKIZ7l/Smot7l34zpdOdrcBjj8iocTPJnhXDyA=\",\"device\":\"6F3A1C2E-0000-4000-8000-000000000001\",\"name\":\"Mac\",\"platform\":\"macOS\",\"signingKey\":\"0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc=\"},\"holdingsCommit\":\"wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t8=\",\"journal\":\"1C0FFEE0-0000-4000-8000-0000000000AA\",\"nonce\":\"oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8=\"}}"
+      },
+      {
+        "name": "reveal",
+        "carried": "joinSlot",
+        "canonical": true,
+        "json": "{\"reveal\":{\"_0\":{\"agreementKey\":\"IZ5NgA2paNKl/LAJx4T0dGxxOO257khEtznoMLBc9CQ=\",\"device\":\"8B1D7E44-0000-4000-8000-000000000002\",\"name\":\"Pixel\",\"platform\":\"Android\",\"signingKey\":\"xoImN8fTEOxXYnvgC6JZ0lN0n0qvZERwz/vlOjX3MkI=\"},\"holdings\":\"kJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5urs=\",\"nonce\":\"4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8=\",\"proof\":\"YGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn8=\"}}",
+        "note": "From a device that scanned the code."
+      },
+      {
+        "name": "reveal, typed code",
+        "carried": "joinSlot",
+        "canonical": true,
+        "json": "{\"reveal\":{\"_0\":{\"agreementKey\":\"IZ5NgA2paNKl/LAJx4T0dGxxOO257khEtznoMLBc9CQ=\",\"device\":\"8B1D7E44-0000-4000-8000-000000000002\",\"name\":\"Pixel\",\"platform\":\"Android\",\"signingKey\":\"xoImN8fTEOxXYnvgC6JZ0lN0n0qvZERwz/vlOjX3MkI=\"},\"holdings\":\"kJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5urs=\",\"nonce\":\"4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8=\"}}",
+        "note": "A typed code leaves `proof` out."
+      },
+      {
+        "name": "holdings",
+        "carried": "joinSlot",
+        "canonical": true,
+        "json": "{\"holdings\":{\"_0\":\"EBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdISUpL\",\"proof\":\"YGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn8=\"}}"
+      },
+      {
+        "name": "shareInstead",
+        "carried": "joinSlot",
+        "canonical": true,
+        "json": "{\"shareInstead\":{\"_0\":\"MDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWpr\"}}"
+      },
+      {
+        "name": "shareAnswer",
+        "carried": "joinSlot",
+        "canonical": true,
+        "json": "{\"shareAnswer\":{\"_0\":\"MDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbA==\"}}"
+      },
+      {
+        "name": "sealed holdings plaintext",
+        "carried": "joinHoldings",
+        "canonical": true,
+        "json": "{\"holdings\":{\"entries\":412,\"hasRecords\":true,\"medications\":4,\"owner\":\"Ada\",\"sessions\":38,\"sharing\":{\"avatar\":\"A\",\"emoji\":false,\"name\":\"Ada\",\"personID\":\"1C0FFEE0-0000-4000-8000-0000000000AA\",\"publicKey\":\"eaYx7t4b+cmPEgMs3q3Q56B5OY/HhriMyEbsia+FpRo=\"}},\"seed\":\"cHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo8=\"}",
+        "note": "What a side seals to the other inside `reveal` and `holdings`."
+      },
+      {
+        "name": "hello",
+        "carried": "link",
+        "canonical": false,
+        "json": "{\"hello\":{\"_0\":{\"avatarKind\":\"emoji\",\"name\":\"Bo\",\"avatarText\":\"🐱\"}}}"
+      },
+      {
+        "name": "card",
+        "carried": "link",
+        "canonical": false,
+        "json": "{\"card\":{\"_0\":{\"name\":\"Sam\",\"avatarKind\":\"monogram\",\"avatarText\":\"S\",\"photo\":\"/9j/4D8=\"}}}",
+        "note": "`photo` is the image file's bytes; these five stand in for one."
+      },
+      {
+        "name": "holds",
+        "carried": "link",
+        "canonical": false,
+        "json": "{\"holds\":{\"_0\":{\"key\":\"eaYx7t4b+cmPEgMs3q3Q56B5OY/HhriMyEbsia+FpRo=\"}}}"
+      },
+      {
+        "name": "membership",
+        "carried": "control",
+        "canonical": false,
+        "json": "{\"membership\":{\"_0\":{\"journal\":\"1C0FFEE0-0000-4000-8000-0000000000AA\",\"anchor\":\"8z2JLw13_altL4XoVzMhxo6z7zttXjNHWwNZZs3HzoI\",\"statements\":[{\"payload\":\"eyJhZ3JlZW1lbnRLZXkiOiJJWjVOZ0EycGFOS2wvTEFKeDRUMGRHeHhPTzI1N2toRXR6bm9NTEJjOUNRPSIsImF0IjoxNzAwMDAwMDAxMDAwLCJkZXZpY2UiOiIyNEFEMDZFOS1BRDE2LTQ2N0ItODA3Qi05NDRGQTM4OTQwQkIiLCJqb3VybmFsIjoiMUMwRkZFRTAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMEFBIiwia2luZCI6ImFkbWl0IiwibmFtZSI6IlBpeGVsIiwicGVyc29uIjoiMEIwRTAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMEJCIiwicGxhdGZvcm0iOiJBbmRyb2lkIiwic2VlbiI6WyI4ejJKTHcxM19hbHRMNFhvVnpNaHhvNno3enR0WGpOSFd3TlpaczNIem9JIl0sInNpZ25lciI6IjlBMTRFOTc3LUUwRjgtNENFRS04RUM5LUVERjhBMzlENzU2MCIsInNpZ25pbmdLZXkiOiJ4b0ltTjhmVEVPeFhZbnZnQzZKWjBsTjBuMHF2WkVSd3ovdmxPalgzTWtJPSJ9\",\"signature\":\"G1GEzYo5KkVwrgHw/MKdkNkk5Dw/HSB85Uusyq3Kw1/Eyj8YbcYOuBl6f9V5dlW1sJyH8V+/vaqid90N9pv0DA==\"},{\"payload\":\"eyJhZ3JlZW1lbnRLZXkiOiJENnBvVHRLSVo3bC9TbW90N2wzNHpwZE9kcmNCamo4aW9jVFBKbmhYRHlBPSIsImF0IjoxNzAwMDAwMDAwMDAwLCJkZXZpY2UiOiI5QTE0RTk3Ny1FMEY4LTRDRUUtOEVDOS1FREY4QTM5RDc1NjAiLCJqb3VybmFsIjoiMUMwRkZFRTAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMEFBIiwia2luZCI6ImZvdW5kIiwibmFtZSI6IkJyb3dzZXIiLCJwZXJzb24iOiIwQjBFMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwQkIiLCJwbGF0Zm9ybSI6IldlYiIsInNlZW4iOltdLCJzaWduZXIiOiI5QTE0RTk3Ny1FMEY4LTRDRUUtOEVDOS1FREY4QTM5RDc1NjAiLCJzaWduaW5nS2V5IjoiMEVxeU1uUXJ0S3M2RTJpOVJoWGs1dEFpU3JjYUFXdXZoU0NqTXNsM2h6Yz0ifQ==\",\"signature\":\"N6iBgtk/wYvEx9Vc2fo+58FntkeqMs5k58vmVwGHt9aXrMasxTG7yH4rdLq5zEd2n0XwBg1qojz76hmXkKC9DA==\"},{\"payload\":\"eyJhdCI6MTcwMDAwMDAwMzAwMCwiZGV2aWNlIjoiMjRBRDA2RTktQUQxNi00NjdCLTgwN0ItOTQ0RkEzODk0MEJCIiwiam91cm5hbCI6IjFDMEZGRUUwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBBQSIsImtpbmQiOiJyZW1vdmUiLCJzZWVuIjpbImJLSnY2QUxxV1VFeTJLbmlPRWtMeGVUX2M4R1hVeF9MelJudkFNR3FvMkEiXSwic2lnbmVyIjoiOUExNEU5NzctRTBGOC00Q0VFLThFQzktRURGOEEzOUQ3NTYwIn0=\",\"signature\":\"4sifOIJLQg8UFgpFsbCzqM9GcE6oT+GUp6Q7+4hdZkx/iawD7j/hXY3vmV0BIG/u9IP4IMEG/iX30ejbx4+9AQ==\"},{\"payload\":\"eyJhdCI6MTcwMDAwMDAwMjAwMCwiZGV2aWNlIjoiMjRBRDA2RTktQUQxNi00NjdCLTgwN0ItOTQ0RkEzODk0MEJCIiwiam91cm5hbCI6IjFDMEZGRUUwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDBBQSIsImtpbmQiOiJwcmVzZW50Iiwic2VlbiI6WyI4S3FodWcwQzY2MlJWbGo3M3BiWlZKTXdHNUFtanp4YTNyMU5Dbm9mVEpzIl0sInNpZ25lciI6IjI0QUQwNkU5LUFEMTYtNDY3Qi04MDdCLTk0NEZBMzg5NDBCQiJ9\",\"signature\":\"rCS20hb1zh530MZirFXvRTb0FqvEiFDwXUXnK76z/E2S2EEtH5QUB/N9v4S2n0ncmZMVX5caa7MJ/KiQ+RxADg==\"}]}}}",
+        "note": "The four-statement record of `membership`."
+      },
+      {
+        "name": "leave",
+        "carried": "control",
+        "canonical": false,
+        "json": "{\"leave\":{\"_0\":{\"journal\":\"11111111-2222-4333-8444-555555555555\",\"person\":\"66666666-7777-4888-8999-AAAAAAAAAAAA\"}}}"
+      },
+      {
+        "name": "depart",
+        "carried": "control",
+        "canonical": false,
+        "json": "{\"depart\":{\"_0\":{\"journal\":\"1C0FFEE0-0000-4000-8000-0000000000AA\"}}}"
+      },
+      {
+        "name": "depart, undoing a merge",
+        "carried": "control",
+        "canonical": false,
+        "json": "{\"depart\":{\"_0\":{\"journal\":\"1C0FFEE0-0000-4000-8000-0000000000AA\",\"undoesMerge\":true}}}"
+      },
+      {
+        "name": "acknowledged",
+        "carried": "control",
+        "canonical": false,
+        "json": "{\"acknowledged\":{\"_0\":[{\"person\":\"BBBBBBBB-0000-4000-8000-00000000000B\",\"key\":\"eaYx7t4b+cmPEgMs3q3Q56B5OY/HhriMyEbsia+FpRo=\"}]}}"
+      },
+      {
+        "name": "pairings",
+        "carried": "control",
+        "canonical": false,
+        "json": "{\"pairings\":{\"_0\":[{\"person\":\"BBBBBBBB-0000-4000-8000-00000000000B\",\"name\":\"Bo\",\"key\":\"ST6C/HRGSlkmiBdiPSBTxeuOLMSpiLT+4XnsawENUx0=\",\"identity\":\"AAAAAAAA-0000-4000-8000-00000000000A\",\"privateKey\":\"QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8=\"}]}}"
+      },
+      {
+        "name": "batch",
+        "carried": "engine",
+        "canonical": false,
+        "json": "{\"batch\":{\"_0\":{\"payload\":\"eyJjaGFuZ2VzIjpbeyJjcmVhdGVkIjp7ImNvdW50ZXIiOjMsImRldmljZSI6IkE5OUEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwQSIsIm1pbGxpcyI6MTgwMDAwMDAwMDAwMH0sImZpZWxkcyI6eyJhbW91bnQiOnsic3RhbXAiOnsiY291bnRlciI6MywiZGV2aWNlIjoiQTk5QTAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDBBIiwibWlsbGlzIjoxODAwMDAwMDAwMDAwfSwidmFsdWUiOnsiZiI6IjQwNTVlMDAwMDAwMDAwMDAifX0sImJsb2IiOnsic3RhbXAiOnsiY291bnRlciI6MywiZGV2aWNlIjoiQTk5QTAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDBBIiwibWlsbGlzIjoxODAwMDAwMDAwMDAwfSwidmFsdWUiOnsiZCI6IkFBRUMvdjg9In19LCJjb3VudCI6eyJzdGFtcCI6eyJjb3VudGVyIjozLCJkZXZpY2UiOiJBOTlBMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMEEiLCJtaWxsaXMiOjE4MDAwMDAwMDAwMDB9LCJ2YWx1ZSI6eyJpIjotNDJ9fSwiZmxhZyI6eyJzdGFtcCI6eyJjb3VudGVyIjozLCJkZXZpY2UiOiJBOTlBMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMEEiLCJtaWxsaXMiOjE4MDAwMDAwMDAwMDB9LCJ2YWx1ZSI6eyJiIjp0cnVlfX0sImdvbmUiOnsic3RhbXAiOnsiY291bnRlciI6MCwiZGV2aWNlIjoiQTk5QTAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDBBIiwibWlsbGlzIjoxODAwMDAwMDAwMDAxfSwidmFsdWUiOnsibiI6dHJ1ZX19LCJsaW5rIjp7InN0YW1wIjp7ImNvdW50ZXIiOjMsImRldmljZSI6IkE5OUEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwQSIsIm1pbGxpcyI6MTgwMDAwMDAwMDAwMH0sInZhbHVlIjp7InUiOiIxMTExMTExMS0yMjIyLTQzMzMtODQ0NC01NTU1NTU1NTU1NTUifX0sIm5vdGVzIjp7InN0YW1wIjp7ImNvdW50ZXIiOjMsImRldmljZSI6IkE5OUEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwQSIsIm1pbGxpcyI6MTgwMDAwMDAwMDAwMH0sInZhbHVlIjp7InMiOiJhcHBsZSBhL2JcbvCfmIAgw6kgXCJxXCIgXFwgXHQgXHUwMDFmIH8g4oCoIPCfh6vwn4e3In19LCJ0YWdzIjp7InN0YW1wIjp7ImNvdW50ZXIiOjAsImRldmljZSI6IkE5OUEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwQSIsIm1pbGxpcyI6MTgwMDAwMDAwMDAwMX0sInZhbHVlIjp7ImEiOlsiYS9iIiwi5pel5pys6KqeIiwiIl19fSwid2hlbiI6eyJzdGFtcCI6eyJjb3VudGVyIjozLCJkZXZpY2UiOiJBOTlBMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMEEiLCJtaWxsaXMiOjE4MDAwMDAwMDAwMDB9LCJ2YWx1ZSI6eyJ0IjoiNDFjN2Q3ODQwMDIwMDAwMCJ9fX0sInJlY29yZCI6eyJpZCI6IjBEMEUwRjEwLTExMTItNDMxNC05NTE2LTE3MTgxOTIwMjEyMiIsInR5cGUiOiJkb3NlIn19LHsiZGVsZXRlZCI6eyJjb3VudGVyIjowLCJkZXZpY2UiOiJBOTlBMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMEEiLCJtaWxsaXMiOjE4MDAwMDAwMDAwMDF9LCJmaWVsZHMiOnt9LCJyZWNvcmQiOnsiaWQiOiIyRDJFMkYzMC0zMTMyLTQzMzQtOTUzNi0zNzM4Mzk0MDQxNDIiLCJ0eXBlIjoic2Vzc2lvbiJ9fV0sImRldmljZSI6IkE5OUEwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwQSIsImpvdXJuYWwiOiI2QTBCMUMyRC0zRTRGLTRBNUItOEM2RC03RThGOUEwQjFDMkQiLCJzZXF1ZW5jZSI6N30=\",\"signature\":\"VvEfXYZdZkZhhchegbfzeRQTum8BeHZhvAUIu7H\\/9XBbzqnjQ5L7iO44o7Qh3tALm9HM8aaxfkRC11FzFDVnAg==\",\"device\":\"A99A0000-0000-4000-8000-00000000000A\"}}}",
+        "note": "`batch.sealed`: the signed form inside `appleEnvelope`."
+      }
+    ],
+    "shapes": [
+      {
+        "kind": "batch",
+        "carried": "engine",
+        "prefix": "{\"batch\":{\"_0\":",
+        "members": [
+          "device",
+          "payload",
+          "signature"
+        ],
+        "base64Members": [
+          "payload",
+          "signature"
+        ],
+        "note": "A signed batch; `payload` is the canonical JSON of the batch."
+      },
+      {
+        "kind": "reconcile",
+        "carried": "engine",
+        "prefix": "{\"reconcile\":{\"_0\":",
+        "members": [
+          "device",
+          "payload",
+          "signature"
+        ],
+        "base64Members": [
+          "payload",
+          "signature"
+        ],
+        "note": "A signed catch-up step. `payloadMembers` are those of a summary, under {\"summary\":{\"_0\":…}}.",
+        "payloadMembers": [
+          "buckets",
+          "device",
+          "journal",
+          "recipient",
+          "types"
+        ]
+      },
+      {
+        "kind": "links",
+        "carried": "control",
+        "prefix": "{\"links\":{\"_0\":",
+        "members": [
+          "journal",
+          "statements"
+        ],
+        "base64Members": [],
+        "note": "A links record: `statements` is an object keyed by statement id, each {payload, signature} in base64; `tombstones` is left out when empty."
+      },
+      {
+        "kind": "linked",
+        "carried": "control",
+        "prefix": "{\"linked\":{\"_0\":",
+        "members": [
+          "device",
+          "payload",
+          "signature"
+        ],
+        "base64Members": [
+          "payload",
+          "signature"
+        ],
+        "note": "A signed link notice. `payloadMembers` are those of the notice.",
+        "payloadMembers": [
+          "journal",
+          "link",
+          "links",
+          "record"
+        ]
+      },
+      {
+        "kind": "welcome",
+        "carried": "control",
+        "prefix": "{\"welcome\":{\"_0\":",
+        "members": [
+          "payload",
+          "signature"
+        ],
+        "base64Members": [
+          "payload",
+          "signature"
+        ],
+        "note": "A signed welcome. `payloadMembers` are those of the welcome, canonical JSON.",
+        "payloadMembers": [
+          "guest",
+          "host",
+          "journal",
+          "owner",
+          "record",
+          "transcript"
+        ]
+      },
+      {
+        "kind": "rotation",
+        "carried": "control",
+        "prefix": "{\"rotation\":{\"_0\":",
+        "members": [
+          "record",
+          "rotation"
+        ],
+        "base64Members": [],
+        "note": "A pairing key rotation with the owner's membership record. `payloadMembers` are those of `rotation`.",
+        "payloadMembers": [
+          "device",
+          "epoch",
+          "identity",
+          "journal",
+          "key",
+          "signature"
+        ]
+      },
+      {
+        "kind": "invite",
+        "carried": "link",
+        "prefix": "{\"invite\":{\"_0\":",
+        "members": [
+          "id",
+          "journal",
+          "links",
+          "record",
+          "scope",
+          "share"
+        ],
+        "base64Members": [],
+        "note": "An invite to a shared journal."
+      },
+      {
+        "kind": "accept",
+        "carried": "link",
+        "prefix": "{\"accept\":{\"_0\":",
+        "members": [
+          "device",
+          "invite",
+          "journal",
+          "record",
+          "share",
+          "signature"
+        ],
+        "base64Members": [
+          "signature"
+        ],
+        "note": "The answer to an invite."
+      }
+    ]
+  }
+}
