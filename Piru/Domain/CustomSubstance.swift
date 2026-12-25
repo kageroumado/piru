@@ -64,6 +64,9 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
     /// substance can override more than one route of administration without
     /// clobbering other routes. Decoders treat missing as `[:]`.
     var routeOverrides: [RouteOfAdministration: RouteOverride]
+    /// Explicit interaction classes that override the category fallback in
+    /// ``InteractionChecker/drugClasses(for:)``. Empty falls back to category.
+    var interactionClasses: [DrugClass]
     var createdAt: Date
 
     /// The longest half-life an entry may state, in minutes: a century, the
@@ -88,6 +91,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         halfLifeMinutes: Double? = nil,
         components: [CombinationComponent]? = nil,
         routeOverrides: [RouteOfAdministration: RouteOverride] = [:],
+        interactionClasses: [DrugClass] = [],
         createdAt: Date = .now,
     ) {
         self.id = id
@@ -102,6 +106,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         self.halfLifeMinutes = halfLifeMinutes.map { min($0, Self.maximumHalfLifeMinutes) }
         self.components = components
         self.routeOverrides = routeOverrides.filter(\.value.hasAnyValue)
+        self.interactionClasses = Self.normalizeInteractionClasses(interactionClasses)
         self.createdAt = createdAt
     }
 
@@ -118,6 +123,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         case halfLifeMinutes
         case components
         case routeOverrides
+        case interactionClasses
         case createdAt
     }
 
@@ -136,6 +142,8 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         components = try c.decodeIfPresent([CombinationComponent].self, forKey: .components)
         let rawOverrides = try c.decodeIfPresent([String: RouteOverride].self, forKey: .routeOverrides) ?? [:]
         routeOverrides = Self.decodeRouteOverrides(rawOverrides)
+        let rawClasses = try c.decodeIfPresent([String].self, forKey: .interactionClasses) ?? []
+        interactionClasses = Self.decodeInteractionClasses(rawClasses)
         createdAt = try c.decode(Date.self, forKey: .createdAt)
     }
 
@@ -156,7 +164,26 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         if !encodedOverrides.isEmpty {
             try c.encode(encodedOverrides, forKey: .routeOverrides)
         }
+        let encodedClasses = Self.encodeInteractionClasses(interactionClasses)
+        if !encodedClasses.isEmpty {
+            try c.encode(encodedClasses, forKey: .interactionClasses)
+        }
         try c.encode(createdAt, forKey: .createdAt)
+    }
+
+    /// Canonical, deduplicated order so JSON blobs match byte-for-byte across
+    /// synced devices and backups.
+    nonisolated static func normalizeInteractionClasses(_ classes: [DrugClass]) -> [DrugClass] {
+        let chosen = Set(classes)
+        return DrugClass.allCases.filter { chosen.contains($0) }
+    }
+
+    nonisolated static func encodeInteractionClasses(_ classes: [DrugClass]) -> [String] {
+        normalizeInteractionClasses(classes).map(\.rawValue)
+    }
+
+    nonisolated static func decodeInteractionClasses(_ raw: [String]) -> [DrugClass] {
+        normalizeInteractionClasses(raw.compactMap(DrugClass.init(rawValue:)))
     }
 
     /// Keyed by `RouteOfAdministration.rawValue` so JSON persists a readable object
@@ -876,6 +903,7 @@ extension CustomSubstanceRecord {
             halfLifeMinutes: entry.halfLifeMinutes,
             componentsData: Self.encodeComponents(entry.components),
             routeOverridesData: Self.encodeRouteOverrides(entry.routeOverrides),
+            interactionClassesData: Self.encodeInteractionClasses(entry.interactionClasses),
             createdAt: entry.createdAt,
         )
     }
@@ -894,6 +922,7 @@ extension CustomSubstanceRecord {
         halfLifeMinutes = entry.halfLifeMinutes
         componentsData = Self.encodeComponents(entry.components)
         routeOverridesData = Self.encodeRouteOverrides(entry.routeOverrides)
+        interactionClassesData = Self.encodeInteractionClasses(entry.interactionClasses)
     }
 
     /// An empty list encodes as `nil`: no components is a single compound, and
@@ -911,11 +940,20 @@ extension CustomSubstanceRecord {
         return try? encoder.encode(raw)
     }
 
+    private static func encodeInteractionClasses(_ classes: [DrugClass]) -> Data? {
+        let raw = CustomSubstanceEntry.encodeInteractionClasses(classes)
+        guard !raw.isEmpty else { return nil }
+        return try? JSONEncoder().encode(raw)
+    }
+
     /// The value-type projection consumed by the UI and the overlay engine.
     var asEntry: CustomSubstanceEntry {
         let decodedOverrides = routeOverridesData
             .flatMap { try? JSONDecoder().decode([String: RouteOverride].self, from: $0) }
             .map(CustomSubstanceEntry.decodeRouteOverrides) ?? [:]
+        let decodedClasses = interactionClassesData
+            .flatMap { try? JSONDecoder().decode([String].self, from: $0) }
+            .map(CustomSubstanceEntry.decodeInteractionClasses) ?? []
         return CustomSubstanceEntry(
             id: id,
             name: name,
@@ -929,6 +967,7 @@ extension CustomSubstanceRecord {
             halfLifeMinutes: halfLifeMinutes,
             components: componentsData.flatMap { try? JSONDecoder().decode([CombinationComponent].self, from: $0) },
             routeOverrides: decodedOverrides,
+            interactionClasses: decodedClasses,
             createdAt: createdAt,
         )
     }

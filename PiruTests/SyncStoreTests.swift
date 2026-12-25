@@ -110,6 +110,7 @@ struct SyncStoreTests {
             name: "Noopept", displayName: "Noopept", categoryRaw: "Nootropic", defaultRouteRaw: "sublingual",
             unit: "mg", notes: "test", halfLifeMinutes: 60,
             routeOverridesData: Data(#"{"oral":{"doses":{"heavy":30}}}"#.utf8),
+            interactionClassesData: Data(#"["maoi","stimulant"]"#.utf8),
             createdAt: day,
         )
         let lab = LabMeasurement(
@@ -160,6 +161,7 @@ struct SyncStoreTests {
         let syncedCustom = try CustomSubstanceRecord.fetchAllForSync(in: contextB).first
         #expect(syncedCustom?.name == "Noopept")
         #expect(syncedCustom?.routeOverridesData == Data(#"{"oral":{"doses":{"heavy":30}}}"#.utf8))
+        #expect(syncedCustom?.interactionClassesData == Data(#"["maoi","stimulant"]"#.utf8))
         #expect(try LabMeasurement.fetchAllForSync(in: contextB).first?.value == 180)
         #expect(try DiaryPage.fetchAllForSync(in: contextB).first?.focus == 4)
         #expect(try DiaryPage.fetchAllForSync(in: contextB).first?.dayKey == "2026-09-14")

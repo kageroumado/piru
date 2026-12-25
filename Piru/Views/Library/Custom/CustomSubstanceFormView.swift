@@ -57,6 +57,8 @@ final class CustomSubstanceDraft {
 
     var notes: String
     var halfLifeMinutes: Double?
+    /// Explicit interaction-class overrides; empty falls back to ``category``.
+    var interactionClasses: Set<DrugClass>
 
     /// The route whose dose tiers, unit, and duration are currently shown in
     /// the editor.
@@ -94,6 +96,7 @@ final class CustomSubstanceDraft {
 
         let halfLife = existing?.halfLifeMinutes ?? (existing == nil ? personalizing?.halfLifeMinutes : nil)
         halfLifeMinutes = Self.positive(halfLife)
+        interactionClasses = Set(existing?.interactionClasses ?? [])
 
         let existingOverrides = existing?.effectiveRouteOverrides ?? [:]
         existingDosesOverrideRoutes = Set(existingOverrides.compactMap { $0.value.doses != nil ? $0.key : nil })
@@ -268,6 +271,16 @@ final class CustomSubstanceDraft {
         !trimmedName.isEmpty
     }
 
+    var sortedInteractionClasses: [DrugClass] {
+        CustomSubstanceEntry.normalizeInteractionClasses(Array(interactionClasses))
+    }
+
+    var interactionClassesSummary: String {
+        let chosen = sortedInteractionClasses
+        guard !chosen.isEmpty else { return String(localized: "From Category") }
+        return chosen.map { String(localized: $0.displayName) }.joined(separator: ", ")
+    }
+
     // MARK: - Builders
 
     static func buildDoses(from doses: DoseTierFields) -> DoseRange? {
@@ -361,6 +374,7 @@ final class CustomSubstanceDraft {
         entry.doses = overrides[defaultRoute]?.doses
         entry.duration = overrides[defaultRoute]?.duration
         entry.halfLifeMinutes = buildHalfLife()
+        entry.interactionClasses = sortedInteractionClasses
     }
 }
 
@@ -462,6 +476,15 @@ struct CustomSubstanceFormView: View {
                     Picker("Category", selection: $draft.category) {
                         ForEach(SubstanceCategory.allCases) { cat in
                             Label(cat.displayName, systemImage: cat.icon).tag(cat)
+                        }
+                    }
+                    NavigationLink {
+                        InteractionClassPickerView(selected: $draft.interactionClasses)
+                    } label: {
+                        LabeledContent("Interaction Classes") {
+                            Text(draft.interactionClassesSummary)
+                                .foregroundStyle(Theme.secondaryLabel)
+                                .lineLimit(1)
                         }
                     }
                 }
@@ -683,5 +706,74 @@ struct CustomSubstanceFormView: View {
 
         onSaved?(saved)
         dismiss()
+    }
+}
+
+/// Multi-select picker for explicit ``DrugClass`` interaction overrides on a
+/// custom substance. Empty selection means "From Category".
+struct InteractionClassPickerView: View {
+    @Binding var selected: Set<DrugClass>
+
+    var body: some View {
+        List {
+            Section {
+                Button {
+                    selected.removeAll()
+                } label: {
+                    HStack {
+                        Text("From Category")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        if selected.isEmpty {
+                            Image(systemName: "checkmark")
+                                .fontWeight(.semibold)
+                                .foregroundStyle(Theme.accent)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected.isEmpty ? .isSelected : [])
+            } footer: {
+                Text("Uses the substance's category to check for drug interactions.")
+            }
+            .listRowBackground(CardBackground())
+
+            Section {
+                ForEach(DrugClass.selectableOverrides) { drugClass in
+                    let isSelected = selected.contains(drugClass)
+                    Button {
+                        if isSelected {
+                            selected.remove(drugClass)
+                        } else {
+                            selected.insert(drugClass)
+                        }
+                    } label: {
+                        HStack {
+                            Text(drugClass.displayName)
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            if isSelected {
+                                Image(systemName: "checkmark")
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(Theme.accent)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            } header: {
+                Text("Override Classes")
+            } footer: {
+                Text("Selected classes replace the category fallback when checking interactions.")
+            }
+            .listRowBackground(CardBackground())
+        }
+        .insetGroupedListStyle()
+        .themedPage()
+        .navigationTitle("Interaction Classes")
+        .inlineNavigationTitle()
     }
 }

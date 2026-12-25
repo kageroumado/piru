@@ -33,6 +33,9 @@ nonisolated struct PiruCustomSubstanceData: Codable {
     /// Per-route personal dose/duration overrides, keyed by
     /// `RouteOfAdministration.rawValue`. Optional on both sides for back-compat.
     var routeOverrides: [String: RouteOverride]?
+    /// Explicit `DrugClass.rawValue` overrides for interaction checking.
+    /// Optional on both sides for back-compat.
+    var interactionClasses: [String]?
 
     @MainActor
     init(_ entry: CustomSubstanceEntry) {
@@ -50,6 +53,8 @@ nonisolated struct PiruCustomSubstanceData: Codable {
         self.components = entry.components
         let encodedOverrides = CustomSubstanceEntry.encodeRouteOverrides(entry.routeOverrides)
         self.routeOverrides = encodedOverrides.isEmpty ? nil : encodedOverrides
+        let encodedClasses = CustomSubstanceEntry.encodeInteractionClasses(entry.interactionClasses)
+        self.interactionClasses = encodedClasses.isEmpty ? nil : encodedClasses
     }
 
     @MainActor
@@ -67,6 +72,7 @@ nonisolated struct PiruCustomSubstanceData: Codable {
             halfLifeMinutes: halfLifeMinutes,
             components: components,
             routeOverrides: routeOverrides.map(CustomSubstanceEntry.decodeRouteOverrides) ?? [:],
+            interactionClasses: interactionClasses.map(CustomSubstanceEntry.decodeInteractionClasses) ?? [],
             createdAt: Date(ms: createdAt),
         )
     }

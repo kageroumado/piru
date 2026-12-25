@@ -3,7 +3,7 @@ import SwiftData
 import Testing
 @testable import Piru
 
-@Suite("InteractionChecker")
+@Suite("InteractionChecker", .serialized)
 struct InteractionCheckerTests {
     init() async {
         await SubstanceStore.shared.ensureAllLoaded()
@@ -454,5 +454,104 @@ struct InteractionCheckerTests {
         let found = try #require(InteractionChecker.check("Alcohol", against: [dose], policy: .explore).first { $0.counterpart != nil })
         #expect(found.substanceB == "Pregabalin")
         #expect(found.titleB == "Lyrica")
+    }
+
+    // MARK: - Custom substance interaction-class overrides (F055)
+
+    @MainActor
+    private static func withTemporaryCustom(_ entry: CustomSubstanceEntry, perform body: () throws -> Void) throws {
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        let store = CustomSubstanceStore.shared
+        store.configure(container: container)
+        store.add(entry)
+        defer { store.delete(entry) }
+        try body()
+    }
+
+    @Test @MainActor
+    func `Custom substance with MAOI interaction override triggers dangerous warning against SSRI`() throws {
+        let customMAOI = CustomSubstanceEntry(
+            name: "ZZSyrianRueExtract",
+            category: .supplement,
+            interactionClasses: [.maoi],
+        )
+        try Self.withTemporaryCustom(customMAOI) {
+            #expect(InteractionChecker.drugClasses(for: customMAOI.name) == [.maoi])
+            let ssri = try Self.makeEntry(substance: "Sertraline")
+            let results = InteractionChecker.check(customMAOI.name, against: [ssri])
+            let finding = try #require(results.first)
+            #expect(finding.severity == .dangerous)
+        }
+    }
+
+    @Test @MainActor
+    func `Custom substance with Opioid interaction override triggers dangerous warning against Benzodiazepine`() throws {
+        let customOpioid = CustomSubstanceEntry(
+            name: "ZZNovelOpioid",
+            category: .other,
+            interactionClasses: [.opioid],
+        )
+        try Self.withTemporaryCustom(customOpioid) {
+            #expect(InteractionChecker.drugClasses(for: customOpioid.name) == [.opioid])
+            let benzo = try Self.makeEntry(substance: "Alprazolam")
+            let results = InteractionChecker.check(customOpioid.name, against: [benzo])
+            let finding = try #require(results.first)
+            #expect(finding.severity == .dangerous)
+        }
+    }
+
+    @Test @MainActor
+    func `Empty interaction override on custom substance falls back to category`() throws {
+        let customBenzo = CustomSubstanceEntry(
+            name: "ZZCustomBenzoFallback",
+            category: .benzodiazepine,
+            interactionClasses: [],
+        )
+        let customOther = CustomSubstanceEntry(
+            name: "ZZCustomOtherFallback",
+            category: .other,
+            interactionClasses: [],
+        )
+        try Self.withTemporaryCustom(customBenzo) {
+            #expect(InteractionChecker.drugClasses(for: customBenzo.name) == [.benzodiazepine])
+            let morphine = try Self.makeEntry(substance: "Morphine")
+            let results = InteractionChecker.check(customBenzo.name, against: [morphine])
+            #expect(results.first?.severity == .dangerous)
+        }
+        try Self.withTemporaryCustom(customOther) {
+            #expect(InteractionChecker.drugClasses(for: customOther.name) == [.other])
+            let ssri = try Self.makeEntry(substance: "Sertraline")
+            #expect(InteractionChecker.check(customOther.name, against: [ssri]).isEmpty)
+        }
+    }
+
+    @Test @MainActor
+    func `Custom interaction classes survive JSON and SwiftData record round-trips`() throws {
+        let entry = CustomSubstanceEntry(
+            name: "ZZMultiClassCustom",
+            category: .other,
+            interactionClasses: [.serotonergic, .opioid, .opioid],
+        )
+        #expect(entry.interactionClasses == [.opioid, .serotonergic])
+
+        let encoded = try JSONEncoder().encode(entry)
+        let decoded = try JSONDecoder().decode(CustomSubstanceEntry.self, from: encoded)
+        #expect(decoded.interactionClasses == [.opioid, .serotonergic])
+
+        let record = CustomSubstanceRecord(entry)
+        #expect(record.interactionClassesData != nil)
+        #expect(record.asEntry.interactionClasses == [.opioid, .serotonergic])
+
+        // Legacy JSON without interactionClasses decodes as empty.
+        var obj = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        obj.removeValue(forKey: "interactionClasses")
+        let legacyDecoded = try JSONDecoder().decode(
+            CustomSubstanceEntry.self,
+            from: JSONSerialization.data(withJSONObject: obj),
+        )
+        #expect(legacyDecoded.interactionClasses.isEmpty)
     }
 }

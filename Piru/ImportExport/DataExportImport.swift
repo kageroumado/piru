@@ -553,6 +553,7 @@ enum DataExportImport {
                     halfLifeMinutes: incoming.halfLifeMinutes,
                     components: incoming.components,
                     routeOverrides: incoming.routeOverrides,
+                    interactionClasses: incoming.interactionClasses,
                     createdAt: incoming.createdAt,
                 )
                 customStore.update(merged)

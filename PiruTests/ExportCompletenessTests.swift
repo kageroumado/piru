@@ -123,6 +123,7 @@ private enum Fields {
         field("halfLifeMinutes", \.halfLifeMinutes),
         field("componentsData") { $0.asEntry.components == $1.asEntry.components },
         field("routeOverridesData") { $0.asEntry.routeOverrides == $1.asEntry.routeOverrides },
+        field("interactionClassesData") { $0.asEntry.interactionClasses == $1.asEntry.interactionClasses },
         field("createdAt", \.createdAt),
     ]
 
@@ -640,6 +641,7 @@ struct ExportRoundTripTests {
                     ),
                 ),
             ],
+            interactionClasses: [.stimulant, .serotonergic],
             createdAt: t0,
         ))
         side.customs.add(CustomSubstanceEntry(
