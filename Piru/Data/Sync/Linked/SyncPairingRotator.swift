@@ -3,7 +3,7 @@ import Foundation
 import os
 
 /// Pairing key rotation (``SyncPairingRotation``), run by the coordinator's linking pass with the
-/// state it keeps; `Specs/sync-rework/pairing-rotation.md` has the design.
+/// state it keeps.
 ///
 /// On the owner's side, once a device that held this device's pairing key leaves the owner's
 /// journal, this device gives its pairing identity a new key, announces it to the people linked

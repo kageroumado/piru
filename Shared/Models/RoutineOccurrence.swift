@@ -25,7 +25,7 @@ final class RoutineOccurrence {
     /// The item's substance name at materialization time.
     var substance: String = ""
     /// The item's PSID identity, when resolved — the preferred join key, so a
-    /// relabeled dose still matches (spec §D).
+    /// relabeled dose still matches.
     var substanceUID: String?
     /// The item's route; a dose must match it to satisfy the occurrence.
     /// Literal defaults throughout — a `@Model` stored-property default that

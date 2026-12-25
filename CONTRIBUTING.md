@@ -118,7 +118,7 @@ PR, `swiftformat .` and `ruff format .` and confirm `swiftformat --lint .` print
 - `pipeline/` — the offline Python pipeline that builds the substance DB from `data/`.
 
 The safety-critical code — `Interactions`, `PKModel`, the effect engine, and the curated
-data layer — is the high-value, fragile part. Read the relevant `Specs/` doc before touching it.
+data layer — is the high-value, fragile part.
 
 ## Pull requests
 

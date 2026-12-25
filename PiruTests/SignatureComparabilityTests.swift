@@ -467,8 +467,7 @@ struct ClassSignatureTests {
     }
 }
 
-/// The gate against the *shipped* database — the numbers the renderings actually light up with.
-/// These are the coverage checks `substance-detail-data-issues.md` asks for: a signature that
+/// Coverage checks over the shipped database: a signature that
 /// quietly loses its data should fail here rather than render a blank card.
 @Suite("Class signatures over the bundled database")
 struct ClassSignatureDatabaseTests {

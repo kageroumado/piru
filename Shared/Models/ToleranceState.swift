@@ -60,7 +60,7 @@ final class ToleranceState {
     var chronicExposure: Double = 0
 
     /// When this snapshot was last recomputed (the replay's "now") — doubles as the **checkpoint
-    /// timestamp** for the slow-layer carry-forward (§1): the slow accumulators above are decayed forward
+    /// timestamp** for the slow-layer carry-forward: the slow accumulators above are decayed forward
     /// from here to the next replay's window start before seeding.
     var lastUpdated: Date = Date.distantPast
 

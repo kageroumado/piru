@@ -29,7 +29,6 @@ struct EfficacyAxisView: View {
             }
 
             if model.isStaticReadout {
-                // §C: a ladder with a single tier is not a ladder. Degrade to a readout.
                 EfficacyStaticReadout(model: model, accent: accent)
             } else if dynamicTypeSize.isAccessibilitySize {
                 // At AX sizes the tick labels cannot avoid the axis, so the axis becomes a list.
@@ -270,8 +269,7 @@ private struct EfficacyAxisTrack: View {
 
 // MARK: - Degraded forms
 
-/// §C: one mark is not a ladder. State the value and its class instead of drawing an axis with a
-/// single tick on it.
+/// Static readout when only one tier is present, instead of drawing a single-tick axis.
 private struct EfficacyStaticReadout: View {
     let model: EfficacyAxisModel
     let accent: Color

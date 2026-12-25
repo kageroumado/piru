@@ -127,7 +127,7 @@ final class HormoneLevelsModel: DepotCalibrating {
         }
 
         // Global amplitude + rate fit against the summed curve (labs can't resolve
-        // per-ester rates from a mixed log — §4 fits one scale, applied uniformly).
+        // per-ester rates from a mixed log, so one scale applies uniformly).
         let cal = autoCalibrateFromLabs
             ? DepotCalibration.calibrateSummed(contributions: populationContributions, measurements: measurements, fitRate: fitRates)
             : nil

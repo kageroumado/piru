@@ -1,8 +1,7 @@
 import Charts
 import SwiftUI
 
-/// §2 — "when do I tend to use?" A GitHub-style contribution grid (columns are
-/// weeks, rows are weekdays) over an hour-of-day histogram.
+/// Contribution grid (columns are weeks, rows are weekdays) over an hour-of-day histogram.
 ///
 /// The grid is a grid, not a chart, so it is drawn with rectangles rather than
 /// Swift Charts; the histogram underneath is a real chart with 24 bins.

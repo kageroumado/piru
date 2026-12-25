@@ -10,8 +10,8 @@ struct DopamineSerotoninLeanBar: View {
     let ratioText: String?
     /// When false, the word lean-label ("Serotonin-leaning…") is dropped from the
     /// visible layout and folded into the a11y value instead — the unified
-    /// Pharmacology card uses this because the bar plus the ratio line already
-    /// convey the lean, so the restated words are noise (design review §3.3).
+    /// Pharmacology card hides the label because the bar and ratio line already
+    /// convey the lean.
     var showsLeanLabel: Bool = true
     /// A ready-made ratio line ("SERT : DAT release ≈ 13 : 1") that replaces the
     /// raw "DAT:SERT <n>" caption when provided.

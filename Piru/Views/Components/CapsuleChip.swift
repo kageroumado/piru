@@ -16,7 +16,7 @@ import SwiftUI
 /// at a call site. `textCase` does nothing to Chinese.
 ///
 /// The HIG sets no case for badges or tags; its rule is to pick one
-/// capitalization per element type and apply it everywhere (`writing.md`). The
+/// capitalization per element type and apply it everywhere. The
 /// size split is the owner's call within that rule.
 enum ChipLabel {
     /// A word the app supplies; cased by the chip's size.

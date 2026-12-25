@@ -192,8 +192,7 @@ struct PharmacologyCard: View {
 
     private func spectrum(_ profile: MonoamineProfile) -> some View {
         // The bar already encodes the lean and the ratio line quantifies it, so the
-        // restated "Serotonin-leaning (entactogenic)" words are dropped to the a11y
-        // value (design review §3.3): show a clean "SERT : DAT release ≈ 13 : 1".
+        // Show a clean "SERT : DAT release ≈ 13 : 1" and leave the prose lean in a11y.
         DopamineSerotoninLeanBar(
             leanPosition: profile.leanPosition,
             leanLabel: profile.leanLabel,

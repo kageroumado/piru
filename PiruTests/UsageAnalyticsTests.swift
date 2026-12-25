@@ -72,7 +72,7 @@ struct UsageAnalyticsTests {
         #expect(!result.hasPreviousPeriod)
     }
 
-    // MARK: - Period over period (§1)
+    // MARK: - Period over period
 
     @Test
     func `Period-over-period delta compares the window to the one before it`() {
@@ -302,7 +302,7 @@ struct UsageAnalyticsTests {
         #expect(card.averagePerDay == screen.overview.averagePerDay)
     }
 
-    // MARK: - Bucketing (§3, §4)
+    // MARK: - Bucketing
 
     @Test
     func `Daily bucketing emits one bucket per day, inclusive of both ends`() {
@@ -339,7 +339,7 @@ struct UsageAnalyticsTests {
         #expect(UsageAnalytics.bucket(for: date(2_026, 6, 1), in: []) == nil)
     }
 
-    // MARK: - Rolling windows (§3)
+    // MARK: - Rolling windows
 
     @Test
     func `A daily trend point counts the trailing seven days, normalized per week`() {
@@ -558,7 +558,7 @@ struct UsageAnalyticsTests {
         #expect(series.first?.substanceIndex == 0)
     }
 
-    // MARK: - Dose-level resolution (§4)
+    // MARK: - Dose-level resolution
 
     @Test
     func `The dose-level index matches DoseLevel's declaration order`() {
@@ -685,7 +685,7 @@ struct UsageAnalyticsTests {
         #expect(breakdown.isLowCoverage)
     }
 
-    // MARK: - Co-occurrence (§6)
+    // MARK: - Co-occurrence
 
     @Test
     func `Co-use pairs count the days two substances share`() {
@@ -809,7 +809,7 @@ struct UsageAnalyticsTests {
         #expect(pairs[0].days == 2)
     }
 
-    // MARK: - Routes (§5)
+    // MARK: - Routes
 
     @Test
     func `One route is not a color breakdown`() {
@@ -892,7 +892,7 @@ struct UsageAnalyticsTests {
         #expect(breakdown.rankedRows(metric: .entries, limit: 10).first?.substanceIndex == 12)
     }
 
-    // MARK: - Heatmap (§2)
+    // MARK: - Heatmap
 
     @Test
     func `The heatmap lays out whole weeks and marks out-of-range padding`() {
@@ -1091,7 +1091,7 @@ struct UsageAnalyticsTests {
 }
 
 /// A dose of `amount` `unit` placed on `range` written in `ladderUnit`, as the
-/// §4 tier index.
+/// Dose-level tier index.
 private func levelIndex(_ range: DoseRange, _ ladderUnit: String, _ amount: Double, _ unit: String) -> Int? {
     DoseLadder(range: range, unit: ladderUnit).level(of: DoseQuantity(amount, unit: unit)).map(UsageAnalyticsModel.index(of:))
 }

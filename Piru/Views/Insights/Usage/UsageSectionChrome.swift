@@ -107,7 +107,7 @@ enum UsageAxes {
         }
     }
 
-    /// Dose levels lightest → heaviest, the stacking order §4 draws bottom-up.
+    /// Dose levels lightest → heaviest, drawn bottom-up.
     static let doseLevelOrder: [Int] = [0, 1, 2, 3, 4, 5]
 
     /// A dose level's color where the levels are bands or columns of one

@@ -497,7 +497,7 @@ struct ToleranceCalibrationTests {
         #expect(respiratoryDecayRatio < analgesicDecayRatio)
     }
 
-    // MARK: - 8. Stimulant CV = two mechanisms: chronic resting adapts, the acute pressor does not (§6)
+    // MARK: - 8. Stimulant CV = two mechanisms: chronic resting adapts, the acute pressor does not
 
     @Test
     func `Stimulant high tolerizes; the chronic cardiovascular endpoint adapts but the acute pressor does not`() throws {
@@ -515,7 +515,7 @@ struct ToleranceCalibrationTests {
         #expect(stim.responseFraction < 0.9) // the subjective high is meaningfully toleranced
         let safetyShiftFactor = try #require(stim.safetyShiftFactor)
         #expect(stim.safetyEndpointKind == .cardiovascular)
-        #expect(safetyShiftFactor > 1) // §6: the chronic resting response adapts over weeks
+        #expect(safetyShiftFactor > 1) // chronic resting response adapts over weeks
         #expect(stim.shiftFactor > safetyShiftFactor) // but the high pulls ahead — the redose-toxicity gap
         let safetyGap = try #require(stim.safetyGap)
         #expect(safetyGap > 1)
@@ -793,7 +793,7 @@ struct ToleranceCalibrationTests {
 
     @Test
     func `An α1-adrenergic target is not a tolerance class`() {
-        // α₁ is a different receptor than the α₂ autoreceptor — deliberately routes to unknown (§3.5).
+        // α₁ is a different receptor than the α₂ autoreceptor — routes to unknown.
         #expect(ReceptorClasses.classify(target: "α1 adrenergic", action: .antagonist) == .unknown)
         #expect(ReceptorClasses.classify(target: "α1A adrenergic (human)", action: .agonist) == .unknown)
     }
@@ -808,7 +808,7 @@ struct ToleranceCalibrationTests {
         #expect(ReceptorClasses.classify(target: "GABA-A α1β2γ2", action: .positiveAllostericModulator) == .gaba)
     }
 
-    // MARK: - 20b. A PK-less adrenergic is NOT surfaced as incomplete tolerance data (§3.5 intent)
+    // MARK: - 20b. A PK-less adrenergic is not surfaced as incomplete tolerance data
 
     @Test
     func `A PK-less adrenergic builds no card and is not listed as incomplete tolerance data`() {
@@ -884,7 +884,7 @@ struct ToleranceCalibrationTests {
         #expect(ToleranceStore.incompleteData(doses: doses, params: params, now: Self.now).contains("RC-CategoryCannabinoid"))
     }
 
-    // MARK: - 22. Chronicity gate (§2): heavy but sustained engages deep; a heavy one-off binge does not
+    // MARK: - 22. Chronicity gate: heavy and sustained engages deep; a one-off binge does not
 
     @Test
     func `A heavy one-off binge stays out of the deep layer while sustained heavy use engages it`() throws {
@@ -905,7 +905,7 @@ struct ToleranceCalibrationTests {
         #expect(sustainedDeep > bingeDeep * 100)
     }
 
-    // MARK: - 23. Intrinsic efficacy (§5c): a partial agonist entrenches less per unit occupancy
+    // MARK: - 23. Intrinsic efficacy: a partial agonist entrenches less per unit occupancy
 
     @Test
     func `A partial agonist builds a smaller adaptive shift than a full agonist at the same occupancy`() throws {
@@ -937,7 +937,7 @@ struct ToleranceCalibrationTests {
         #expect(partialAdaptive > 0) // but still builds some tolerance
     }
 
-    // MARK: - 24. Onset confidence (§3): a guessed Tmax badges the prediction down, an absent one doesn't
+    // MARK: - 24. Onset confidence: a guessed Tmax badges the prediction down, an absent one doesn't
 
     @Test
     func `A low-confidence onset caps the class confidence; an absent onset does not`() throws {
@@ -960,16 +960,12 @@ struct ToleranceCalibrationTests {
         #expect(try #require(absent[.psychedelic5HT2A]).confidence > .low)
     }
 
-    // MARK: - 25. Therapeutic alprazolam → gauge close to full (§H.1)
+    // MARK: - 25. Therapeutic alprazolam → gauge close to full
 
     @Test
     func `Therapeutic alprazolam builds substantial sedative GABA tolerance`() throws {
-        // 1 mg daily for 30 d against a 6 mg heavy ceiling → dose ratio 0.17, far below the deep gate.
-        // §B.cal: the primary gauge is the SEDATIVE endpoint alone (VINK12: sedation tolerizes
-        // near-complete), so even at a therapeutic anxiolytic dose the sedative response is roughly
-        // halved — the drowsiness fades while the anxiolytic effect (not gauged here) and the
-        // cognitive-impairment endpoint (shift ≡ 1) do not tolerize. Baseline ~0.48 response / ~3.9×
-        // shift at fu=1 (§A's occupancy correction will temper both).
+        // 1 mg daily for 30 d against a 6 mg heavy ceiling → dose ratio 0.17, below the deep gate.
+        // The primary gauge tracks the sedative endpoint alone (VINK12).
         let params = ["Alprazolam": Self.alprazolam(referenceDoseMg: 6)]
         let states = ToleranceStore.simulate(
             doses: Self.dailyDoses("Alprazolam", mg: 1, days: 30),
@@ -981,13 +977,11 @@ struct ToleranceCalibrationTests {
         #expect(gaba.sDeep == 0) // GABA deepShiftMax is 0
     }
 
-    // MARK: - 26. Diazepam 14-day course → measurable shift (§H.2 baseline)
+    // MARK: - 26. Diazepam 14-day course → measurable shift
 
     @Test
     func `Diazepam fourteen-day course produces measurable GABA tolerance`() throws {
-        // 10 mg daily for 14 d (1/3 of the heavy ceiling). The adaptive layer (τ 14 d) has had one
-        // full time-constant to build. §B will split the reading into near-complete sedative +
-        // preserved anxiolytic; until then the blended scalar is the golden baseline.
+        // 10 mg daily for 14 d (1/3 of the heavy ceiling; one adaptive time-constant τ = 14 d).
         let params = ["Diazepam": Self.diazepam(referenceDoseMg: 30)]
         let states = ToleranceStore.simulate(
             doses: Self.dailyDoses("Diazepam", mg: 10, days: 14),
@@ -998,7 +992,7 @@ struct ToleranceCalibrationTests {
         #expect(gaba.sAdaptive > 0) // the adaptive layer has accrued
         #expect(gaba.sDeep == 0) // GABA deepShiftMax is 0
         #expect(gaba.responseFraction < 1) // not fully naïve
-        // §B: the cognitive impairment endpoint does not tolerize (both shiftMax = 0) → its
+        // The cognitive impairment endpoint does not tolerize (both shiftMax = 0) → its
         // shift factor is always 1 and safetyGap equals the primary shiftFactor.
         #expect(gaba.safetyEndpointKind == .cognitiveImpairment)
         let safetyShift = try #require(gaba.safetyShiftFactor)
@@ -1007,13 +1001,11 @@ struct ToleranceCalibrationTests {
         #expect(abs(gap - gaba.shiftFactor) < 1e-6) // gap = primary / 1
     }
 
-    // MARK: - 27. Protein-binding 50× gap visible in occupancy (§H.3)
+    // MARK: - 27. Protein-binding 50× gap visible in occupancy
 
     @Test
     func `Protein binding produces a dramatic occupancy difference for diazepam`() throws {
-        // Diazepam: 98% protein-bound (fu = 0.02). peakPrimaryOccupancy already accepts
-        // unboundFraction (Stage 0; the stored field lands in §A). At fu=1 (current engine)
-        // occupancy is overestimated — this pins the expected magnitude of the correction.
+        // Diazepam is 98% protein-bound (fu = 0.02); verify peakPrimaryOccupancy reflects the gap.
         let params = Self.diazepam(referenceDoseMg: 30)
         let atFuOne = try #require(
             params.peakPrimaryOccupancy(doseMg: 10, weightKg: 70, unboundFraction: 1),
@@ -1029,7 +1021,7 @@ struct ToleranceCalibrationTests {
         #expect(atFuOne - atFuReal > 0.4)
     }
 
-    // MARK: - 28. Uncertainty bands scale with confidence (§E)
+    // MARK: - 28. Uncertainty bands scale with confidence
 
     @Test
     func `Uncertainty bands widen with lower confidence`() throws {
@@ -1048,7 +1040,7 @@ struct ToleranceCalibrationTests {
         #expect(stim.uncertaintyFraction == 0.40) // .low confidence class
     }
 
-    // MARK: - 29. Diazepam-equivalence path: a named benzo uses its validated ratio (§K.4)
+    // MARK: - 29. Diazepam-equivalence path: a named benzo uses its validated ratio
 
     @Test
     func `A named PK-less benzo uses its diazepam-equivalence at the low confidence floor`() throws {
@@ -1151,10 +1143,8 @@ struct ToleranceCalibrationTests {
     }
 
     /// A `scaled` metabolite folds regardless of its potency **basis** — the mechanism gate (`scaled`),
-    /// not the basis, decides folding; the basis only floors the folded contributor's confidence
-    /// (§K.5.1, unobservable at the GABA class level, which its own class parameter already grades
-    /// `.low`). So a `receptor_affinity`-basis nordazepam still extends the tail exactly like the
-    /// clinical one.
+    /// not the basis, decides folding; the basis only floors the folded contributor's confidence.
+    /// A `receptor_affinity`-basis nordazepam still extends the tail like the clinical one.
     @Test
     func `A scaled metabolite folds regardless of potency basis (K.5)`() throws {
         let doses = Self.dailyDoses("Diazepam", mg: 10, days: 14)

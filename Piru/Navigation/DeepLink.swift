@@ -249,7 +249,7 @@ nonisolated enum DeepLink {
             // Raw values are matched case-insensitively so hand-typed links
             // like `piru://tool/benzoequivalence` resolve the camelCase case.
             guard let toolRaw = pathSegments.first else { return nil }
-            // Back-compat alias (§7): Tolerance moved from Tools to Insights, so the old
+            // Keep legacy `tools/tolerance` links routing to Insights.
             // `piru://tool/tolerance` links (used for sim QA) still resolve — to the new insight route.
             if toolRaw.lowercased() == "tolerance" {
                 return DeepLinkOutcome(tab: overrideTab ?? .insights, path: [.insight(.tolerance)])

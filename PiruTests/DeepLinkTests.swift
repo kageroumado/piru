@@ -238,7 +238,7 @@ struct DeepLinkTests {
         #expect(outcome?.path == [.tool(.ceiling)])
     }
 
-    // MARK: - Insight push routes (Tolerance moved here from Tools, §7)
+    // MARK: - Insight push routes
 
     @Test
     func `piru://insight/tolerance pushes the tolerance insight on the Insights tab`() {

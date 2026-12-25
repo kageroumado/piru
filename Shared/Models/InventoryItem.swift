@@ -101,7 +101,7 @@ final class InventoryItem {
     /// above the threshold (e.g. on restock).
     var lowStockNotified: Bool = false
     /// Amount that reads as 100% for the supply bar, in ``unit``. `nil` or `0`
-    /// hides the bar (see the Baseline section of the spec).
+    /// hides the bar.
     var baselineQuantity: Double?
     /// "Single dose" in ``unit``, powering "~N doses left". Optional, **not**
     /// prefilled; `nil` or `0` hides the doses-left value.

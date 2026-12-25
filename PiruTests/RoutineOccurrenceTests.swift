@@ -112,7 +112,7 @@ struct RoutineOccurrenceTests {
         #expect(try occurrences(in: context).isEmpty)
     }
 
-    // MARK: - Matching (§D)
+    // MARK: - Matching
 
     @Test
     func `A logged dose satisfies its occurrence by name`() throws {
@@ -132,8 +132,7 @@ struct RoutineOccurrenceTests {
         let container = try makeContainer()
         let context = container.mainContext
         addItem("Concerta", uid: "psid:mph", in: context)
-        // Relabeled dose: different name, same identity (spec §D — a relabel
-        // doesn't break the match).
+        // Relabeled dose: different name, same identity.
         addEntry("Methylphenidate XR", uid: "psid:mph", in: context)
 
         RoutineOccurrenceService.reconcile(in: context, now: suiteNow)

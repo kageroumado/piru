@@ -243,9 +243,8 @@ enum SessionNotificationScheduler {
         let threadId = sessionIdentifier(for: doseTime)
         let tip = cumulativeTip(for: category)
 
-        // The one safety-net type: time-sensitive, deliberately, so it breaks
-        // through Focus where the OS allows it (spec §B — honest guarantee:
-        // marked time-sensitive, not guaranteed delivery).
+        // The one safety-net type: marked time-sensitive so it can break
+        // through Focus where the OS allows it.
         scheduleSimpleNotification(
             id: NotificationType.cumulative.identifier(anchor: entryID.uuidString),
             title: String(localized: "High total: \(totalAmount.doseFormatted)\(unit) \(displayName ?? substanceName) today"),
@@ -393,7 +392,7 @@ enum SessionNotificationScheduler {
         respectsQuietHours: Bool = true,
     ) {
         // Session nudges are silenced inside the user's quiet window; the
-        // cumulative safety warning opts out (spec §B — never silenced).
+        // cumulative safety warning opts out.
         if respectsQuietHours,
            NotificationPreferencesStore.isInQuietHours(Date.now.addingTimeInterval(timeInterval)) {
             Logger.sessionNotifications.debug("\(category) notification skipped — inside quiet hours")

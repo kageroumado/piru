@@ -136,8 +136,6 @@ struct ValvularAntitargetTests {
 
     @Test
     func `All 22 substances whose bindings engage 5-HT2B show the warning`() async {
-        // The audit's list (guards.md class 8): only five of these reached the
-        // flag while it lived on the monoamine card.
         await SubstanceStore.shared.ensureAllLoaded()
         let engaging = [
             "25B-NBOMe", "25C-NBOMe", "25D-NBOMe", "25E-NBOMe", "25H-NBOMe", "25I-NBOH", "25I-NBOMe",

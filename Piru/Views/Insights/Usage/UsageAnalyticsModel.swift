@@ -374,8 +374,7 @@ final class UsageAnalyticsModel {
 
     /// `DoseLevel` → its position in `DoseLevel.allCases`. Written out rather
     /// than derived from `allCases` so it is a compile-time total switch: a new
-    /// tier would break the build here instead of silently shifting every band
-    /// in §4.
+    /// tier would break the build here instead of silently shifting dose-level bands.
     static func index(of level: DoseLevel) -> Int {
         switch level {
         case .sub: 0

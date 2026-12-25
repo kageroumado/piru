@@ -38,8 +38,6 @@ struct DoseTitleTests {
 
     @Test
     func `A picked isomer titles from the composed form`() {
-        // Finding 2 of the spec: the user picks Esketamine on Ketamine, the string
-        // never says so, and Stage A then hid the form they explicitly chose.
         #expect(DoseTitle.resolve(for: entry("Ketamine", isomer: "S")) == "Esketamine")
         #expect(DoseTitle.resolve(for: entry("Methylphenidate", isomer: "D")) == "Dexmethylphenidate")
     }

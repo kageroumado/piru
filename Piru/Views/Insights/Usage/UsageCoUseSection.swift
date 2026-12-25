@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// §6 — which substances get logged on the same day.
+/// Which substances get logged on the same day.
 ///
 /// A ranked list, not a matrix: with a handful of substances a matrix is mostly
 /// empty cells, and the answer the user wants ("what goes with what, how often")

@@ -21,7 +21,7 @@ both hold:
      a target the paragraph itself names. The term must appear in the title or
      abstract, or in a full-text paragraph that also names the substance.
 
-Every row the uncited rows cover is qualitative (`uncited.md` §1a: the build
+Every row the uncited rows cover is qualitative (the build
 already nulls an enrichment number whose citation is missing), so there is no
 number to find in the paper; a numeric row would need `citation_sourcing.py`'s
 value check instead, and this pass skips it.

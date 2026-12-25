@@ -274,8 +274,6 @@ struct MyMedsHubView: View {
     }
 }
 
-/// Contextual first-moment tip (discoverability.md #1): suggests creating a
-/// combination product once the user schedules multiple meds at the same time.
 private struct CombinationProductTipSection: View {
     let items: [DailyDoseItem]
     let onAddMed: () -> Void

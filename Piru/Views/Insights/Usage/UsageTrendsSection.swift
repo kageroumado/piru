@@ -1,8 +1,7 @@
 import Charts
 import SwiftUI
 
-/// §3 — "how has my use of each substance changed?" One line per substance,
-/// showing rolling frequency in entries per week.
+/// Rolling frequency in entries per week, one line per substance.
 ///
 /// The rolling window is 7 days on 7D/30D and 4 weeks on the longer ranges, but
 /// the value is always normalized to *per week*, so the y-axis reads the same

@@ -69,7 +69,7 @@ enum DoseTitle {
         //    including regionalization. `displayTitle` resolves the regional
         //    variant ahead of the relabel the overlay injects into `displayName`,
         //    so the order is enforced here, for dose titles only; the library and
-        //    inventory keep `displayTitle`'s order (a known tension, spec §Non-goals).
+        //    inventory keep `displayTitle`'s order.
         if let relabel = CustomSubstanceStore.shared.relabel(forCanonicalName: canonical) {
             return relabel
         }

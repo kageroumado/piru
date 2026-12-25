@@ -41,7 +41,7 @@ struct Physicochemical: Codable, Hashable {
 /// How a compound is surfaced under the display policy. Baked at build time
 /// into `substances.display_class`. Gates dose/duration visibility and whether
 /// the compound appears in recreational category browsing. See
-/// `docs/` and `pipeline/build/sqlite.py:classify_compounds`.
+/// `pipeline/build/sqlite.py:classify_compounds`.
 enum CompoundDisplayClass: String, Codable {
     /// Recreational use is the primary frame — full dose ladder + duration.
     case recreational

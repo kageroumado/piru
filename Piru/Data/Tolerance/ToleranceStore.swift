@@ -17,10 +17,10 @@ nonisolated struct ClassTolerance: Hashable, Identifiable, Sendable {
     /// therapeutic users).
     let sDeep: Double
     /// Synthesis ln-shift `sSynthesis ≥ 0` — the slow serotonin-synthesis pool (τ ≈ weeks) that only
-    /// the synthesis-suppressing SERT releasers (MDMA-type entactogens) drive (§3.4). `0` for every
+    /// the synthesis-suppressing SERT releasers (MDMA-type entactogens) drive. `0` for every
     /// other class and for the cathinone releasers, which spare synthesis and reset on the fast pool.
     let sSynthesis: Double
-    /// Chronicity duty-cycle accumulator `∈ [0, 1]` (§2) — the leaky time-averaged occupancy (τ≈21 d)
+    /// Chronicity duty-cycle accumulator `∈ [0, 1]` — the leaky time-averaged occupancy (τ≈21 d)
     /// that, with the escalation magnitude, gates the deep layer. Integrated over the year-long replay
     /// window (see ``defaultLookbackDays``) so it reflects months of dosing pattern.
     let chronicExposure: Double
@@ -214,7 +214,7 @@ final class ToleranceStore {
     /// closed-form-skips idle gaps and fine-steps only inside each dose's active window, so extending the
     /// window to a year adds only the cost of the extra active windows (milliseconds, off-main) — far
     /// simpler than an incremental checkpoint whose deep drive couples nonlinearly through the chronicity
-    /// gate (§2) and is hard to make provably equal to a full replay. If profiling ever shows the yearly
+    /// gate and is hard to make provably equal to a full replay. If profiling ever shows the yearly
     /// replay matters, a suffix-resume checkpoint is the follow-up optimization.
     nonisolated static let defaultLookbackDays = 365.0
 
@@ -835,7 +835,7 @@ final class ToleranceStore {
             // A substance is tolerance-relevant when a named target classifies to a non-rebound
             // mechanism or its category alone implies one (a designer benzo with no binding rows), so a
             // vitamin with a stray binding row is never flagged. The rebound-hosting adrenergic classes
-            // (§3.5) are excluded: they barely tolerize and have no tolerance curve to predict, so a
+            // are excluded: they barely tolerize and have no tolerance curve to predict, so a
             // PK-less clonidine or propranolol produces no card rather than an "incomplete" one.
             let yardstick = mechanismYardstickNanomolar(p)
             let hasTargetMechanism = toleranceTargets(p).contains(where: {
@@ -1087,7 +1087,7 @@ final class ToleranceStore {
         /// Median single-dose peak occupancy across this class's contributors — the gauge's
         /// representative occupancy at the usual dose.
         let representativeOccupancy: Double
-        /// Schedule-regularity gain factor `∈ (0, 1]` (§2, experimental): `1` for a perfectly regular
+        /// Schedule-regularity gain factor `∈ (0, 1]` (experimental): `1` for a perfectly regular
         /// cadence (and for < 3 doses), lower for erratic dosing — multiplies the adaptive layer's gain.
         let regularityFactor: Double
     }
@@ -1250,7 +1250,7 @@ final class ToleranceStore {
             guard track != nil || (sourceParams.halfLifeMinutes ?? 0) > 0 else { return nil }
             let halfLife = sourceParams.halfLifeMinutes ?? 0
             let ke = track == nil ? PKModel.ke(fromHalfLifeMinutes: halfLife) : 0
-            // §3: a real absorption rate from onset/Tmax where the substance carries one, else the
+            // Real absorption rate from onset/Tmax where the substance carries one, else the
             // `4·ke` elimination-derived default. `peakOccupancy`, `decayWindowMinutes`, and the per-cell
             // integration all read this same `ka`, so timing/amplitude stay internally consistent.
             let ka = if let saturable = sourceParams.saturableElimination, track != nil {
@@ -1418,7 +1418,7 @@ final class ToleranceStore {
             )
             for metabolite in metabolites where metabolite.canFold {
                 let keMetabolite = PKModel.ke(fromHalfLifeMinutes: metabolite.halfLifeMinutes)
-                // Formation-rate-limited absorption (§K.5.3): the metabolite's input rate is the parent's
+                // Formation-rate-limited absorption: the metabolite's input rate is the parent's
                 // ke (it appears as the parent is eliminated). Skip the degenerate ka≈ke case the
                 // one-compartment `ka/(ka−ke)` shape can't represent.
                 let kaMetabolite = exposure.ke
@@ -1437,7 +1437,7 @@ final class ToleranceStore {
                         halfMaxNanomolar: best.halfMaxNanomolar,
                     )
                     // A non-clinical potency basis may be an affinity constant, not a clinical
-                    // equivalence, so floor the folded contributor to `.low` (§K.5.1).
+                    // equivalence, so floor the folded contributor to `.low`.
                     let confidence = metabolite.isClinicalBasis
                         ? Swift.min(baseConfidence, best.confidence)
                         : Swift.min(baseConfidence, best.confidence, .low)
@@ -1474,7 +1474,7 @@ final class ToleranceStore {
         }
     }
 
-    /// Schedule-regularity gain factor `∈ (0, 1]` for a class (§2, **experimental / low-confidence**):
+    /// Schedule-regularity gain factor `∈ (0, 1]` for a class (**experimental / low-confidence**):
     /// the same exposure on a *regular* cadence anticipates more than the same doses taken erratically,
     /// so the adaptive layer's gain is weighted by dosing predictability. Measured as the inverse
     /// coefficient of variation of inter-dose intervals: `regularity = 1/(1 + CV)`, mapped to
@@ -1847,11 +1847,11 @@ final class ToleranceStore {
         /// that spawned this contributor — the deep-layer gate's signal (`0` when the substance has
         /// no reference dose, which keeps the gate closed). Identical across all of a dose's targets.
         let escalation: Double
-        /// Whether the source substance suppresses serotonin synthesis (§3.4) — drives the SERT class's
+        /// Whether the source substance suppresses serotonin synthesis — drives the SERT class's
         /// slow synthesis pool. `true` only for the MDMA-type entactogens; the fallback surrogates
         /// follow their representative (MDMA ⇒ `true`). Identical across all of a dose's targets.
         let suppressesSynthesis: Bool
-        /// Source substance's **intrinsic efficacy** ∈ (0, 1] (§5c) — scales the adaptive/synthesis
+        /// Source substance's **intrinsic efficacy** ∈ (0, 1] — scales the adaptive/synthesis
         /// tolerance *drive* this contributor produces, so a partial agonist (mitragynine) entrenches
         /// less per unit occupancy. `1` for a full agonist / unknown. Identical across a dose's targets.
         let intrinsicEfficacy: Double
@@ -1960,7 +1960,7 @@ final class ToleranceStore {
         // contributor is a synthesis suppressor (MDMA-type), so the SERT class recovers over weeks for
         // entactogens but only days for the cathinones. `0` for every class with `synthesisShiftMax 0`.
         var sSynthesis = 0.0
-        // The chronicity duty-cycle accumulator (§2) — the leaky time-averaged occupancy that gates the
+        // The chronicity duty-cycle accumulator — the leaky time-averaged occupancy that gates the
         // deep layer. Reaches months of history via the 1-year replay window (see `defaultLookbackDays`).
         var chronicExposure = 0.0
         // The differential safety endpoint's two parallel ln-shift layers — acute + adaptive
@@ -1969,7 +1969,7 @@ final class ToleranceStore {
         var sAcuteSafety = 0.0
         var sAdaptiveSafety = 0.0
         let safetyEndpoint = params.safetyEndpoint
-        // The effect-ladder endpoints (§5): one adaptive-only ln-shift per effect, same occupancy, its
+        // The effect-ladder endpoints: one adaptive-only ln-shift per effect, same occupancy, its
         // own kinetics. Parallel to `sEffect` by index. Empty for non-ladder classes.
         let effectEndpoints = params.effectEndpoints
         var sEffect = [Double](repeating: 0, count: effectEndpoints.count)
@@ -2051,7 +2051,7 @@ final class ToleranceStore {
                     activeModulators.append(modulators[nextModulator]); nextModulator += 1
                 }
 
-                // Combined occupancy via **Gaddum competitive summation** (§4): `Σ(Cᵢ/Kᵢ)/(1 + Σ(Cᵢ/Kᵢ))`,
+                // Combined occupancy via **Gaddum competitive summation**: `Σ(Cᵢ/Kᵢ)/(1 + Σ(Cᵢ/Kᵢ))`,
                 // the correct form for several ligands competing at one shared target. It reduces exactly
                 // to `C/(C+K)` for a single ligand (so single-substance behavior is unchanged) but does
                 // not over-count co-occupancy the way the probabilistic union `1 − ∏(1 − Oᵢ)` did (two
@@ -2060,10 +2060,10 @@ final class ToleranceStore {
                 // peak escalation among the *currently-active* contributors drives the deep gate.
                 var sumRatio = 0.0
                 // Σ efficacyᵢ·(Cᵢ/Kᵢ) — the numerator of the occupancy-weighted intrinsic efficacy that
-                // scales the adaptive/synthesis drive (§5c).
+                // scales the adaptive/synthesis drive.
                 var sumEffRatio = 0.0
                 var maxEscalation = 0.0
-                // Whether any currently-active contributor suppresses serotonin synthesis (§3.4) —
+                // Whether any currently-active contributor suppresses serotonin synthesis —
                 // the slow synthesis pool's drive (OR over survivors).
                 var anySynthesisSuppressor = false
                 var writeIndex = 0
@@ -2085,7 +2085,7 @@ final class ToleranceStore {
                     activeContributors.removeLast(activeContributors.count - writeIndex)
                 }
                 let occupancy = sumRatio / (1 + sumRatio)
-                // Occupancy-weighted intrinsic efficacy of the currently-bound contributors (§5c): full
+                // Occupancy-weighted intrinsic efficacy of the currently-bound contributors: full
                 // agonists (efficacy 1) leave the drive unchanged and every single-full-agonist golden is
                 // untouched; a partial-agonist-dominated class (mitragynine at μ) entrenches less. `1`
                 // when nothing is bound this cell (no drive accrues then anyway).
@@ -2112,7 +2112,7 @@ final class ToleranceStore {
                     }
                 }
 
-                // Chronicity duty-cycle accumulator (§2): a leaky integrator toward the current occupancy
+                // Chronicity duty-cycle accumulator: a leaky integrator toward the current occupancy
                 // (shiftMax 1, drive 1, τ≈21 d) — it sits near the time-averaged occupancy, so many
                 // doses/day → high, once-daily therapeutic → ~0.1–0.2, occasional → ~0.
                 chronicExposure = PDModel.stepShift(
@@ -2121,7 +2121,7 @@ final class ToleranceStore {
                 )
 
                 // Advance the ln-shift layers. The **deep** layer's drive is the product of two
-                // smoothsteps (§2): how *heavy* dosing is (magnitude, on the dose-relative escalation) ×
+                // smoothsteps: how *heavy* dosing is (magnitude, on the dose-relative escalation) ×
                 // how *sustained* it is (chronicity, on `chronicExposure`). Neither alone suffices — a
                 // heavy one-off binge or a therapeutic daily dose both stay dark; deep entrenches only
                 // under sustained heavy use. Magnitude keys on escalation because saturating occupancy
@@ -2149,7 +2149,7 @@ final class ToleranceStore {
                     current: sDeep, shiftMax: params.deepShiftMax, occupancy: occupancy,
                     drive: gate, dtMinutes: cellLength, tauMinutes: params.tauDeepMinutes,
                 )
-                // The slow synthesis pool (§3.4): same occupancy, driven only while a
+                // The slow synthesis pool: same occupancy, driven only while a
                 // synthesis-suppressing contributor is active — so MDMA-type entactogens build this
                 // weeks-τ pool while the cathinone releasers (drive 0) never do. Inert for every class
                 // whose `synthesisShiftMax` is 0 (no shift accrues regardless of the drive).
@@ -2173,7 +2173,7 @@ final class ToleranceStore {
                     )
                 }
 
-                // The effect-ladder endpoints (§5) — adaptive-only, same occupancy and the primary's
+                // The effect-ladder endpoints — adaptive-only, same occupancy and the primary's
                 // tolerance-modulation μ, each on its own kinetics. A `shiftMax 0` endpoint (anxiolysis,
                 // memory, coordination) never accrues, so its shift stays exp(0) = 1: no tolerance.
                 for i in effectEndpoints.indices {

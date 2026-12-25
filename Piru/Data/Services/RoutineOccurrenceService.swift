@@ -242,7 +242,7 @@ enum RoutineOccurrenceService {
     }
 
     /// The pure reconcile: which occurrences to create, drop, expire, and
-    /// which match outcomes changed. The §D matching rules run as a batch
+    /// which match outcomes changed. Matching runs as a batch
     /// over today's entries: identity (uid-first, else name) + route, one
     /// claim per entry. A dose checked off for a slot
     /// (``DoseEntry/medSlotMinutes``) claims that slot first, so an 8:00 dose
@@ -448,7 +448,7 @@ enum RoutineOccurrenceService {
             )
     }
 
-    /// Entry ↔ occurrence match: identity and route (spec §D). Identity runs
+    /// Entry ↔ occurrence match: identity and route. Identity runs
     /// through ``MedSchedule/identityMatches(keyA:nameA:keyB:nameB:)``, the
     /// same join the quick-log chips and the adherence calendar use, so the
     /// checklist and the Log sheet agree on what has been taken today. An

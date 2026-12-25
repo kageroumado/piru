@@ -34,8 +34,6 @@ struct DataStorageView: View {
     }
 }
 
-/// Contextual first-moment tip (discoverability.md #4): surfaces piruapp.com
-/// and Android/Mac downloads inside Devices & Backup before other devices sync.
 private struct OtherPlatformsTipSection: View {
     @Environment(\.openURL) private var openURL
     @State private var tips = ContextualTipStore.shared

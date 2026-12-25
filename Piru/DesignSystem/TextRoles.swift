@@ -15,8 +15,7 @@ extension View {
     ///
     /// Case: iOS 26 applies no case transform to a section header, and neither
     /// does this role. The English string is written in title-style
-    /// capitalization, the HIG's style for headings (`writing.md`: one
-    /// capitalization per element type; `lists-and-tables.md`); the other
+    /// capitalization, the HIG's style for headings; the other
     /// languages keep their own convention (Spanish sentence case, Chinese has
     /// none), which no case modifier could produce. Never write a header in
     /// capitals, and never put `.textCase(.uppercase)` on one.

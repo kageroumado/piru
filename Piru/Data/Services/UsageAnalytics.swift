@@ -48,7 +48,7 @@ nonisolated enum UsageTimeRange: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Rolling window, in days, behind each trend point (§3). 7D shows raw daily
+    /// Rolling window, in days, behind each trend point. 7D shows raw daily
     /// buckets — a rolling week over a seven-day range is just the range, so its
     /// window is a single day; 30D smooths over a week; the longer ranges over
     /// four.
@@ -203,7 +203,7 @@ nonisolated struct UsageWindowCount: Sendable, Equatable {
     }
 }
 
-/// §1 — the overview figures.
+/// Overview figures.
 nonisolated struct UsageOverview: Sendable {
     let window: UsageWindowCount
     /// Entry count in the same-length window immediately before the selected
@@ -241,7 +241,7 @@ nonisolated struct UsageOverview: Sendable {
     }
 }
 
-/// One day cell in the §2 heatmap.
+/// One day cell in the heatmap.
 nonisolated struct UsageHeatmapCell: Sendable, Hashable, Identifiable {
     /// Session-day start (see `Calendar.sessionDayStart`).
     let date: Date
@@ -265,7 +265,7 @@ nonisolated struct UsageHeatmapCell: Sendable, Hashable, Identifiable {
     }
 }
 
-/// §2 — GitHub-style contribution grid: columns are weeks, rows are weekdays.
+/// Contribution grid: columns are weeks, rows are weekdays.
 nonisolated struct UsageHeatmap: Sendable {
     /// Week-start dates, oldest first — one per column.
     let weekStarts: [Date]
@@ -336,14 +336,14 @@ nonisolated struct UsageHourBins: Sendable {
     }
 }
 
-/// §2's lower half — the hour histogram, overall and per selected day.
+/// Hour-of-day histogram, overall and per selected day.
 nonisolated struct UsageHourProfile: Sendable {
     let all: UsageHourBins
     /// Session-day start → that day's bins, for the tap-a-cell drill-down.
     let byDay: [Date: UsageHourBins]
 }
 
-/// One point on a §3 rolling-frequency line.
+/// One point on a rolling-frequency line.
 nonisolated struct UsageTrendPoint: Sendable, Hashable, Identifiable {
     let date: Date
     /// Entries per week over the trailing rolling window.
@@ -358,7 +358,7 @@ nonisolated struct UsageTrendPoint: Sendable, Hashable, Identifiable {
     }
 }
 
-/// One substance's §3 line. Zero-filled across every bucket, so a dry spell
+/// One substance's trend line. Zero-filled across every bucket, so a dry spell
 /// draws the line at zero instead of breaking it.
 nonisolated struct UsageTrendSeries: Sendable, Identifiable {
     let substanceIndex: Int
@@ -385,7 +385,7 @@ nonisolated struct UsageTrendSeries: Sendable, Identifiable {
     }
 }
 
-/// One time bucket's §4 dose-level histogram.
+/// One time bucket's dose-level histogram.
 nonisolated struct UsageDoseLevelBucket: Sendable, Hashable, Identifiable {
     let date: Date
     /// `DoseLevel.allCases` index → count.
@@ -400,7 +400,7 @@ nonisolated struct UsageDoseLevelBucket: Sendable, Hashable, Identifiable {
     }
 }
 
-/// §4 — dose-level distribution over time, plus the coverage the section is
+/// Dose-level distribution over time, plus the coverage the section is
 /// gated on.
 nonisolated struct UsageDoseLevelBreakdown: Sendable {
     /// Buckets across every entry that resolved to a level.
@@ -420,7 +420,7 @@ nonisolated struct UsageDoseLevelBreakdown: Sendable {
         totalEntries > 0 ? Double(resolvedEntries) / Double(totalEntries) : 0
     }
 
-    /// §4's own rule: below 30% coverage the section demotes itself to a
+    /// Below 30% coverage the section demotes itself to a
     /// collapsed disclosure rather than presenting a chart built from a
     /// minority of the data.
     var isLowCoverage: Bool {
@@ -475,7 +475,7 @@ nonisolated struct UsageRouteBreakdown: Sendable {
     }
 }
 
-/// One §6 co-use pair.
+/// One co-use pair.
 nonisolated struct UsageCoUsePair: Sendable, Hashable, Identifiable {
     /// The first molecule's row: its most-logged one over the counted days.
     let firstIndex: Int
@@ -551,16 +551,16 @@ nonisolated enum UsageAnalytics {
     /// the two together.
     static let commonLevelIndex = 3
     static let heavyLevelIndex = 5
-    /// §6 — a pair must co-occur on at least this many days to be shown.
+    /// A pair must co-occur on at least this many days to be shown.
     static let minimumCoUseDays = 2
-    /// §6 — how many pairs to keep, even on "All".
+    /// Maximum co-use pairs kept, even on "All".
     static let maximumCoUsePairs = 15
-    /// §3 — lines drawn by default before "Show all".
+    /// Trend lines drawn by default before "Show all".
     static let defaultTrendSubstances = 5
-    /// §3 — hard cap on lines even with "Show all" on; more than this is an
+    /// Hard cap on trend lines even with "Show all" on; more than this is an
     /// unreadable tangle, not an insight.
     static let maximumTrendSubstances = 10
-    /// §5 — substances listed in the route breakdown.
+    /// Substances listed in the route breakdown.
     static let maximumRouteRows = 10
 
     // MARK: Entry point
@@ -715,7 +715,7 @@ nonisolated enum UsageAnalytics {
         return index
     }
 
-    // MARK: §1 Overview
+    // MARK: Overview
 
     static func overview(
         all: [UsageEntrySnapshot],
@@ -842,7 +842,7 @@ nonisolated enum UsageAnalytics {
         return rate.formatted(.number.precision(.fractionLength(0 ... 1)))
     }
 
-    // MARK: §2 Heatmap + hours
+    // MARK: Heatmap + hours
 
     /// The grid over `bounds` (the history), with each cell marked for whether
     /// it falls in `window`, the selected range (`bounds` itself when not given).
@@ -1042,7 +1042,7 @@ nonisolated enum UsageAnalytics {
             .map { (categoryIndex: $0.key, count: $0.value) }
     }
 
-    // MARK: §3 Trends
+    // MARK: Trends
 
     /// Rolling frequency (entries per week) per substance, sampled once per
     /// bucket.
@@ -1127,7 +1127,7 @@ nonisolated enum UsageAnalytics {
         }
     }
 
-    // MARK: §4 Dose levels
+    // MARK: Dose levels
 
     static func doseLevels(
         _ entries: [UsageEntrySnapshot],
@@ -1165,7 +1165,7 @@ nonisolated enum UsageAnalytics {
         )
     }
 
-    // MARK: §5 Routes
+    // MARK: Routes
 
     /// Every substance's row: entry total, common-dose total, and the per-route
     /// split of each. Emits **all** substances (not a top-N slice) so the view
@@ -1216,7 +1216,7 @@ nonisolated enum UsageAnalytics {
         return UsageRouteBreakdown(rows: rows, distinctRoutes: distinct)
     }
 
-    // MARK: §6 Co-use
+    // MARK: Co-use
 
     /// Molecule pairs logged on the same session day, ranked by how many days
     /// they co-occur. Below ``minimumCoUseDays`` a pair is a coincidence, not a

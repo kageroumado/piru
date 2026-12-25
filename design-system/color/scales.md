@@ -6,8 +6,7 @@ description: Every ordered/nominal color scale (L2) in Piru — complete ordered
 
 # Color scales (L2) — raw material
 
-Companion machine-readable file: `Specs/design-system/color-audit/scales.json` (12 scales, fully
-enumerated, no truncation). This file is the narrative walkthrough plus the three flag categories
+This file is the narrative walkthrough plus the three flag categories
 requested. **No Oklch or contrast math below** — every "flag" that depends on perceived lightness
 or contrast ratio is explicitly marked as an eyeballed candidate for you to verify, not a
 computed result.

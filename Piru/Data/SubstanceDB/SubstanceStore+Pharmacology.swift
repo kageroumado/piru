@@ -231,9 +231,8 @@ extension SubstanceStore {
             doseScale: routed.scale,
             doseScaleConfidence: routed.confidence,
             referenceDoseMg: referenceDoseMg,
-            // §5c: keyed on the active compound (Kratom→Mitragynine), defaulting to full-agonist 1.0
-            // for every substance with no row — which is nearly all of them, and means "no reason to
-            // model this as partial", not "unknown".
+            // Keyed on the active compound (Kratom→Mitragynine), defaulting to full-agonist 1.0
+            // when no row is present.
             intrinsicEfficacy: intrinsicEfficacy ?? 1,
             categoryClasses: categoryClasses,
             // Metabolites route through the **active compound** (Kratom→Mitragynine), like binding/PK.
@@ -515,7 +514,7 @@ extension SubstanceStore {
             : nil
         let halfLife = humanHalfLife ?? scaledPrimary?.halfLifeMin
 
-        // Time-to-peak for a real absorption rate (§3): a measured human Tmax wins over an animal one
+        // Time-to-peak for absorption rate: a measured human Tmax wins over an animal one
         // (same discipline as half-life); otherwise the coherent primary row's own Tmax, else the best-
         // graded PK row that carries one. Tmax is a rate descriptor independent of the F/Vd apparent-V/F
         // coupling, so borrowing it from another row (when the primary lacks one) is safe.

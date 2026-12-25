@@ -52,8 +52,8 @@ nonisolated enum NotificationType: String, CaseIterable, Identifiable {
 
     // MARK: Identifier grammar — `piru.notif.<type>.<anchor>[.<ordinal>]`
 
-    /// The one identifier grammar every scheduler builds requests with
-    /// (notifications spec §B). `<anchor>` is the *stable* anchor —
+    /// The one identifier grammar every scheduler builds requests with.
+    /// `<anchor>` is the *stable* anchor —
     /// `DoseEntry.id` for dose-anchored types, the routine name for routine
     /// types, `InventoryItem.id` for inventory — so a retime or delete
     /// cancels cleanly by the same key it scheduled under.
@@ -215,9 +215,9 @@ final class NotificationPreferencesStore {
 
     /// Whether a fire time falls inside the user's quiet window. Schedulers
     /// consult this for dose reminders and session nudges; cumulative safety
-    /// warnings and the user-timed routine primaries never do (spec §B —
-    /// a safety net is never silenced by accident, and an exact time the user
-    /// chose is honored as chosen).
+    /// warnings and the user-timed routine primaries never do (a safety net
+    /// is never silenced by accident, and an exact time the user chose is
+    /// honored as chosen).
     nonisolated static func isInQuietHours(
         _ date: Date,
         defaults: UserDefaults = .standard,

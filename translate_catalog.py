@@ -2146,7 +2146,7 @@ T = {
         "浏览每种物质的药代动力学",
         "瀏覽每種物質的藥物動力學",
     ),
-    # Tolerance: stimulant CV two-mechanism copy (§6) and the Insights card (§7).
+    # Tolerance: stimulant CV two-mechanism copy and Insights card.
     # Alcohol by-drink logging — preset list, steppers, a11y labels.
     "Drink": ("饮品", "飲品"),
     "Choose drink": ("选择饮品", "選擇飲品"),
@@ -4608,7 +4608,7 @@ T = {
     "All phases": ("全部阶段", "全部階段"),
     # PK card: how many distinct studies stand behind one route.
     "%lld studies": ("%lld 项研究", "%lld 項研究"),
-    # Intervention ledger — GABA discontinuation evidence (§J).
+    # Intervention ledger — GABA discontinuation evidence.
     "Imipramine": ("丙米嗪", "丙米嗪"),
     "%lld–%lld days": ("%lld–%lld 天", "%lld–%lld 天"),
     "%lld–%lld hours": ("%lld–%lld 小时", "%lld–%lld 小時"),
@@ -4624,7 +4624,7 @@ T = {
     "Ondansetron": ("昂丹司琼", "昂丹司瓊"),
     "Buspirone": ("丁螺环酮", "丁螺環酮"),
     "Propranolol": ("普萘洛尔", "普萘洛爾"),
-    # Gabapentinoid α2δ class (§K.6).
+    # Gabapentinoid α2δ class.
     "Gabapentinoids (α2δ)": (
         "加巴喷丁类（α2δ）",
         "加巴噴丁類（α2δ）",
@@ -4634,8 +4634,8 @@ T = {
         "镇静耐受性会逐渐建立；每日使用数周即可产生依赖。菲尼布特的戒断反应属于最严重的类型之一。",
         "鎮靜耐受性會逐漸建立；每日使用數週即可產生依賴。菲尼布特的戒斷反應屬於最嚴重的類型之一。",
     ),
-    # GABA cognitive impairment safety note (§B).
-    # Phenibut protracted-withdrawal warning (§L.2).
+    # GABA cognitive impairment safety note.
+    # Phenibut protracted-withdrawal warning.
     # Detail level (UserProfile).
     "Detail Level": (
         "详细程度",
@@ -6591,7 +6591,6 @@ T = {
         "一次購買，永久擁有。皮膚讓 Piru 保持獨立：沒有廣告，沒有訂閱，所有功能免費。",
     ),
     "Shows today's meds": ("显示今天的药物", "顯示今天的藥物"),
-    # UI review fixes, 2026-11-23 (Specs/archive/ui-review-2026-11-20).
     "Entries recorded per day": ("每天添加的记录", "每天新增的記錄"),
     "substances": ("物质", "物質"),
     "per day": ("每日", "每日"),

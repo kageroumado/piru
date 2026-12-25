@@ -740,8 +740,6 @@ enum JournalMenuAction {
     case help
 }
 
-/// Contextual first-moment tip (discoverability.md #5): surfaces the Timeline's
-/// body-load (PK) curves toggle once entries exist and curves are still off.
 private struct TimelineCurvesTipBanner: View {
     let hasEntries: Bool
     @Binding var pkCurves: Bool

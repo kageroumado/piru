@@ -1,9 +1,9 @@
 import Charts
 import SwiftUI
 
-/// §4 — where the period's doses sat on each substance's own ladder, over time.
+/// Where the period's doses sat on each substance's own ladder, over time.
 ///
-/// Two rules from the spec are load-bearing here:
+/// Key invariants:
 ///
 /// - Only entries that can be placed on a ladder are drawn. A dose logged in
 ///   mL against a ladder written in mg is not comparable, and neither is a

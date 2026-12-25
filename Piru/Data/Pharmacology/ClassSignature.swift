@@ -566,8 +566,8 @@ nonisolated struct EfficacyAxisModel: Sendable {
     /// across studies, and the caption has to say so.
     let isGated: Bool
 
-    /// A single mark is not a ladder — §C's rule: degrade to a static readout rather than draw an
-    /// axis with one tick on it.
+    /// Degrade to a static readout when only one tier is present rather than drawing a
+    /// single-tick axis.
     var isStaticReadout: Bool {
         marks.count < 2
     }

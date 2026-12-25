@@ -27,7 +27,7 @@ nonisolated enum ReceptorClasses {
         static let month = 30 * day
     }
 
-    // MARK: - Deep-layer chronicity gate (class-shared, §2)
+    // MARK: - Deep-layer chronicity gate (class-shared)
 
     /// The **deep** layer's drive is the product of two smoothsteps — how *heavy* dosing is
     /// (``deepMagnitudeThreshold``/``deepMagnitudeWidth`` on the escalation factor) × how *sustained* it
@@ -45,7 +45,7 @@ nonisolated enum ReceptorClasses {
     static let deepChronicityThreshold = 0.25
     static let deepChronicityWidth = 0.35
     /// Time-constant (minutes) of the ``chronicExposure`` leaky integrator — the duty-cycle proxy that
-    /// tracks the time-averaged occupancy over ~3 weeks (§2). Many doses/day → high; once-daily
+    /// tracks the time-averaged occupancy over ~3 weeks. Many doses/day → high; once-daily
     /// therapeutic → ~0.1–0.2; occasional → ~0.
     static let tauChronicExposureMinutes = 21 * T.day
 
@@ -76,7 +76,7 @@ nonisolated enum ReceptorClasses {
         /// that *hosts* the discontinuation **rebound** warning.
         case alpha2Agonist
         /// β-adrenergic antagonists (propranolol, metoprolol): little efficacy tolerance — a faint
-        /// reading that *hosts* the discontinuation **rebound** warning (§3.5).
+        /// reading that *hosts* the discontinuation **rebound** warning.
         case betaBlocker
         /// α2δ voltage-gated calcium channel modulators (gabapentin, pregabalin, phenibut): hypnotic
         /// tolerance develops; anxiolytic tolerance unclear; dependence can be severe (phenibut).
@@ -170,11 +170,11 @@ nonisolated enum ReceptorClasses {
         case cumulativeToxicity
         case hppd
         /// α₂-agonist discontinuation rebound — noradrenaline-surge rebound hypertension on abrupt or
-        /// too-rapid taper (clonidine/guanfacine; §3.5). The class shows little efficacy tolerance, so
+        /// too-rapid taper (clonidine/guanfacine). The class shows little efficacy tolerance, so
         /// this rebound axis — not a right-shift — is the reason it hosts a card.
         case alpha2Rebound
         /// β-blocker discontinuation rebound — receptor-upregulation rebound hypertension/tachycardia on
-        /// abrupt stop (propranolol/metoprolol; §3.5). Likewise a rebound axis, not a tolerance curve.
+        /// abrupt stop (propranolol/metoprolol). Likewise a rebound axis, not a tolerance curve.
         case betaRebound
     }
 
@@ -187,10 +187,10 @@ nonisolated enum ReceptorClasses {
     /// right-shift and this endpoint's is observable:
     /// - **Opioids:** analgesia/euphoria tolerize fast; **respiratory depression tolerizes shallower
     ///   and recovers faster** → after a break the breathing is unprotected while the user still
-    ///   expects their old dose (the reset-after-break overdose mechanism, §3.1).
+    ///   expects their old dose (the reset-after-break overdose mechanism).
     /// - **Stimulants:** the subjective high tolerizes; **cardiovascular/pressor effects do not**
     ///   (`adaptiveShiftMax == 0` ⇒ the endpoint shift stays ≡ 1) → a toleranced high pushes redoses
-    ///   onto an un-toleranced pressor (redose toxicity, §3.3).
+    ///   onto an un-toleranced pressor (redose toxicity).
     ///
     /// This produces the endpoint's shift factor only, so the gap is visible; it raises no warning.
     struct SafetyEndpoint {
@@ -236,7 +236,7 @@ nonisolated enum ReceptorClasses {
         case myorelaxation
         case memory
         case coordination
-        /// Gabapentinoid hypnotic/sleep effect — the well-attested α2δ tolerance endpoint (§8.6).
+        /// Gabapentinoid hypnotic/sleep effect — the well-attested α2δ tolerance endpoint.
         case hypnotic
 
         /// An effect you *notice* (felt) vs an *impairment* that does not announce itself. Drives the
@@ -352,7 +352,7 @@ nonisolated enum ReceptorClasses {
     static func parameters(for receptorClass: ReceptorClass) -> Parameters {
         switch receptorClass {
         case .psychedelic5HT2A:
-            // §3: 5-HT2A tolerance has two clocks. A **same-day tachyphylaxis** pool (fast 5-HT2A
+            // 5-HT2A tolerance has two clocks. A **same-day tachyphylaxis** pool (fast 5-HT2A
             // internalization and desensitization: a same-day LSD re-dose is markedly weaker, and the
             // effect is largely gone by the next morning), carried by the acute layer (τ ≈ 18 h). And
             // the **multi-day adaptive shift** that builds over consecutive days toward near-total
@@ -368,7 +368,7 @@ nonisolated enum ReceptorClasses {
                 safetyEndpoint: nil,
             )
         case .muOpioid:
-            // §3: a days-to-weeks adaptive shift (recovery t½ ~14 d → τ≈20 d, PMC1666403), a mild
+            // A days-to-weeks adaptive shift (recovery t½ ~14 d → τ≈20 d, PMC1666403), a mild
             // within-session acute pool, and an escalation-gated deep layer: dosing sustained above
             // the heavy ceiling entrenches over months. ED50 right-shift 3–30× (controlled; the
             // folkloric '100–300×' is palliative end-of-life dosing). Ceilings fit the controlled
@@ -381,7 +381,7 @@ nonisolated enum ReceptorClasses {
                 synthesisShiftMax: 0, tauSynthesisMinutes: 3 * T.month,
                 safetyAxis: .resetOverdose, confidence: .low,
                 classDefaultVdLPerKg: 3.5,
-                // §3.1: respiratory depression tolerizes shallower than analgesia (ceiling 1.0 vs the
+                // Respiratory depression tolerizes shallower than analgesia (ceiling 1.0 vs the
                 // analgesic 2.0) and recovers faster (τ 10 d vs 20 d) — so after a break the breathing
                 // is unprotected while the user still expects their old dose (the reset-OD mechanism).
                 safetyEndpoint: SafetyEndpoint(
@@ -391,13 +391,13 @@ nonisolated enum ReceptorClasses {
                 ),
             )
         case .catecholamineStimulant:
-            // §3: the full three-layer class. A strong acute layer (vesicular reserve-pool depletion,
+            // The full three-layer class. A strong acute layer (vesicular reserve-pool depletion,
             // the redose loop; subjective effect gone in 3–4 h, τ 6–12 h; de Wit 1996) that recovers
             // overnight. A modest adaptive baseline shift (ADHD response is stable for years,
             // ~2.7%/10 y). The deep layer stays off for therapeutic users: the escalation gate (dose ÷
             // heavy ceiling) opens only on heavy chronic escalation, then entrenches over ~9 months
             // and asymptotes at its ceiling (DAT recovers +20–26% over 12–17 mo; felt tolerance lags
-            // density). Cardiovascular has two mechanisms (§6): the acute within-session pressor does
+            // density). Cardiovascular has two mechanisms: the acute within-session pressor does
             // not tolerize (de Wit 1996), the chronic resting response adapts over weeks (PMC6121294).
             // Grade low.
             Parameters(
@@ -407,7 +407,7 @@ nonisolated enum ReceptorClasses {
                 synthesisShiftMax: 0, tauSynthesisMinutes: 3 * T.month,
                 safetyAxis: .stimulantLoad, confidence: .low,
                 classDefaultVdLPerKg: 4.0,
-                // §6: cardiovascular is two mechanisms on two timescales. The **acute** within-session
+                // Cardiovascular has two mechanisms on two timescales. The **acute** within-session
                 // pressor (NET-mediated HR/BP spike) does NOT tolerize (`acuteShiftMax 0`) — so a chronic
                 // user redosing in-session still lands on a fresh, un-toleranced spike (the redose-toxicity
                 // hazard). The **chronic resting** cardiovascular response DOES adapt over weeks
@@ -420,7 +420,7 @@ nonisolated enum ReceptorClasses {
                 ),
             )
         case .serotonergicReleaser:
-            // §3.4: SERT releasers, split per substance onto two recovery clocks. A within-session
+            // SERT releasers, split per substance onto two recovery clocks. A within-session
             // acute fade plus a *fast adaptive* pool (receptor/transporter resensitization, τ≈4 d),
             // which is the whole story for the cathinone releasers (4-MMC/mephedrone): they spare
             // synthesis and reset in 2–4 d. The slow **synthesis** pool (τ≈14 d, single-dose inferred,
@@ -437,7 +437,7 @@ nonisolated enum ReceptorClasses {
                 safetyEndpoint: nil,
             )
         case .gaba:
-            // §3/§B.cal: benzodiazepines and alcohol. Sedative tolerance is near-complete in ~2 weeks
+            // Benzodiazepines and alcohol. Sedative tolerance is near-complete in ~2 weeks
             // (VINK12: triazolam sleep parameters back to baseline at 2 wk; alprazolam sedation by day
             // 17), while anxiolytic, amnesic and psychomotor tolerance are absent or negligible. The
             // primary layer is the SEDATIVE endpoint alone; the safety endpoint (shift ≡ 1) carries the
@@ -490,7 +490,7 @@ nonisolated enum ReceptorClasses {
         case .nmdaAntagonist:
             // Ketamine / DXM / MXE: days-scale adaptive shift + a redose pool; cumulative toxicity.
             // Also a modulator of others' tolerance (ToleranceModulation).
-            // §3: days-scale adaptive shift; also a μ-opioid tolerance modulator (ToleranceModulation).
+            // Days-scale adaptive shift; also a μ-opioid tolerance modulator (ToleranceModulation).
             // Cumulative-toxicity axis (e.g. ketamine bladder). Grade low.
             Parameters(
                 acuteShiftMax: 0.4, tauAcuteMinutes: 4 * T.hour,
@@ -502,7 +502,7 @@ nonisolated enum ReceptorClasses {
                 safetyEndpoint: nil,
             )
         case .cannabinoidCB1:
-            // §3: fast, real, recoverable CB1 tolerance — a redose pool + a days-scale adaptive shift.
+            // Fast, real, recoverable CB1 tolerance — a redose pool + a days-scale adaptive shift.
             // Grade low.
             Parameters(
                 acuteShiftMax: 0.3, tauAcuteMinutes: 6 * T.hour,
@@ -525,7 +525,7 @@ nonisolated enum ReceptorClasses {
                 safetyEndpoint: nil,
             )
         case .adenosine:
-            // §3: clean adenosine-receptor up-regulation tolerance over days (caffeine); no
+            // Clean adenosine-receptor up-regulation tolerance over days (caffeine); no
             // within-session pool. Grade low.
             Parameters(
                 acuteShiftMax: 0, tauAcuteMinutes: 4 * T.hour,
@@ -537,7 +537,7 @@ nonisolated enum ReceptorClasses {
                 safetyEndpoint: nil,
             )
         case .nicotinic:
-            // §3: nAChR desensitization dominates — a fast, strong acute layer + a fast adaptive
+            // nAChR desensitization dominates — a fast, strong acute layer + a fast adaptive
             // shift. Grade low.
             Parameters(
                 acuteShiftMax: 0.8, tauAcuteMinutes: 2 * T.hour,
@@ -549,7 +549,7 @@ nonisolated enum ReceptorClasses {
                 safetyEndpoint: nil,
             )
         case .alpha2Agonist:
-            // §3.5: α₂-agonists develop little efficacy tolerance; the faint adaptive shift exists
+            // α₂-agonists develop little efficacy tolerance; the faint adaptive shift exists
             // only so a card appears to carry the rebound warning. The hazard is rebound hypertension
             // on abrupt or too-fast discontinuation (Geyskes 1979; taper, β-blocker first if
             // co-stopping).
@@ -563,12 +563,12 @@ nonisolated enum ReceptorClasses {
                 safetyEndpoint: nil,
             )
         case .betaBlocker:
-            // §3.5: β-blockers develop little efficacy tolerance — a faint adaptive shift only so a card
+            // β-blockers develop little efficacy tolerance — a faint adaptive shift only so a card
             // appears to carry the rebound warning. The 'unopposed-α' stimulant scare is debunked (no
             // severe interaction); the genuine hazard is rebound on abrupt stop, the safety axis below.
             /// β-blockers show little efficacy tolerance; rebound hypertension/tachycardia (receptor
             /// upregulation) on abrupt stop — taper. 'Unopposed-α' with cocaine/stimulant is debunked,
-            /// NOT a severe interaction (§3.5).
+            /// NOT a severe interaction.
             Parameters(
                 acuteShiftMax: 0, tauAcuteMinutes: 4 * T.hour,
                 adaptiveShiftMax: 0.15, tauAdaptiveMinutes: 7 * T.day,
@@ -668,7 +668,7 @@ nonisolated enum ReceptorClasses {
         if t.contains("gaba-a") || t.contains("gabaa") || t.contains("α4β3δ gaba") { return .gaba }
         // Adrenergic / adrenoceptor targets, keyed *after* gaba so GABA-A subunit strings (e.g.
         // "GABA-A α2β2γ2", which contain "α2") route to gaba first. α1 / unspecified adrenergic
-        // deliberately fall through to `.unknown` — a different receptor, out of scope (§3.5).
+        // deliberately fall through to `.unknown` — a different receptor, out of scope.
         if t.contains("adrenergic") || t.contains("adrenoceptor") {
             if t.contains("α2") || t.contains("alpha-2") || t.contains("alpha2") || t.contains("alpha 2") { return .alpha2Agonist }
             if t.contains("β") || t.contains("beta") { return .betaBlocker }

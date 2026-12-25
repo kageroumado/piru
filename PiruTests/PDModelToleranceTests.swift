@@ -102,12 +102,12 @@ struct PDModelToleranceTests {
 
     @Test
     func `Magnitude gate soft-on near the heavy ceiling, chronicity gate near the duty knee`() {
-        // §2 magnitude knobs: soft-on as escalation approaches 1, ~0 well below, full by ~1.5×.
+        // Magnitude knobs: soft-on as escalation approaches 1, ~0 well below, full by ~1.5×.
         #expect(PDModel.smoothstepGate(0, threshold: 0.5, width: 1.0) == 0) // no reference dose
         #expect(PDModel.smoothstepGate(0.3, threshold: 0.5, width: 1.0) == 0) // therapeutic ≪ heavy
         #expect(PDModel.smoothstepGate(1.0, threshold: 0.5, width: 1.0) > 0) // at the heavy ceiling → counts
         #expect(abs(PDModel.smoothstepGate(1.5, threshold: 0.5, width: 1.0) - 1) < 1e-9) // full by ~1.5×
-        // §2 chronicity knobs: a once-daily therapeutic duty (~0.15) sits below the knee.
+        // Chronicity knobs: a once-daily therapeutic duty (~0.15) sits below the knee.
         #expect(PDModel.smoothstepGate(0.15, threshold: 0.25, width: 0.35) == 0)
         #expect(abs(PDModel.smoothstepGate(0.6, threshold: 0.25, width: 0.35) - 1) < 1e-9) // full by ~0.6
     }
@@ -142,9 +142,8 @@ struct PDModelToleranceTests {
 
     @Test
     func `Mechanism-aware cap: an agonist shows residual response uncapped, a releaser shows real tolerance capped`() {
-        // §5 regression — the over-read the mechanism-aware cap fixes. A heavy AGONIST (opioid/GABA)
-        // user at an elevated usual dose (high occupancy) with a big shift still feels a *residual*
-        // ~half — uncapped, the physically exact usual-dose ratio.
+        // A heavy agonist (opioid/GABA) at an elevated usual dose with a big shift still feels a
+        // residual ~half — uncapped, the physically exact usual-dose ratio.
         let agonist = PDModel.responseFraction(shiftFactor: 10, representativeOccupancy: 0.9, occupancyCap: nil)
         #expect(agonist > 0.4 && agonist < 0.7) // "roughly half", not "barely anything"
 
@@ -194,7 +193,7 @@ struct PDModelToleranceTests {
         // Single ligand: reduces exactly to its own occupancy (single-substance behaviour unchanged).
         #expect(abs(PDModel.competitiveOccupancy([0.5]) - 0.5) < 1e-9)
         #expect(abs(PDModel.competitiveOccupancy([0.9]) - 0.9) < 1e-9)
-        // Two half-sat ligands competing at one site → 2/3, NOT the union's 0.75 (the §4 fix).
+        // Two half-sat ligands competing at one site → 2/3, not 0.75.
         #expect(abs(PDModel.competitiveOccupancy([0.5, 0.5]) - 2.0 / 3.0) < 1e-9)
         // A fully-saturating ligand pins the site at 1 regardless of the others (no divide-by-zero).
         #expect(PDModel.competitiveOccupancy([1.0, 0.5]) == 1.0)

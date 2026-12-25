@@ -215,8 +215,6 @@ struct SubstanceDetailLayout: View {
     }
 }
 
-/// Contextual first-moment tip (discoverability.md #3): surfaces Modeled Tolerance
-/// & recovery once this substance has been logged on at least 3 distinct days.
 private struct ToleranceRecoveryTipSection: View {
     let timestamps: [Date]
 

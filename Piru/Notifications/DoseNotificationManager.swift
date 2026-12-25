@@ -15,7 +15,7 @@ import UserNotifications
 enum DoseNotificationManager {
     // MARK: - Authorization + category registry
 
-    /// The single OS-permission entry point (spec §B): invoked from the
+    /// The single OS-permission entry point: invoked from the
     /// management screen's header and onboarding's reminders step — never
     /// lazily from a scheduling path.
     static func requestAuthorization() async -> Bool {
@@ -190,7 +190,7 @@ enum DoseNotificationManager {
     /// Reconcile the med reminders from the store. The one entry point every
     /// "something med-relevant changed" site calls — med edits, dose commits,
     /// app foreground. Runs the occurrence reconciler first, so follow-up
-    /// cancellation reads the durable record (spec §D), not a re-inference
+    /// cancellation reads the durable record rather than re-inferring
     /// over raw dose scans.
     static func syncMedReminders(in context: ModelContext) {
         guard !context.container.isLaunchFallback, remindsFromCurrentJournal else { return }
@@ -454,7 +454,7 @@ enum DoseNotificationManager {
                 skipToday: satisfied, isDue: isDue, now: now,
             )
             // Re-asks are silenced inside the quiet window (safety warnings
-            // and user-timed primaries are exempt; spec §B).
+            // and user-timed primaries are exempt).
             for slot in slots where !NotificationPreferencesStore.isInQuietHours(slot.fireDate) {
                 followUps.append(FollowUpRequest(
                     identifier: NotificationType.routineFollowUp.identifier(
@@ -615,10 +615,8 @@ enum DoseNotificationManager {
         }
         center.removePendingNotificationRequests(withIdentifiers: stale)
 
-        // No permission gate here (an ambient-request site the spec
-        // removes): requests added before the grant simply deliver once
-        // the user allows notifications — the management screen's header
-        // is the honest surface for that state.
+        // Requests added before permission is granted deliver once allowed;
+        // permission is requested only from the management screen's header.
         for primary in primariesToAdd {
             guard JournalResetGeneration.current() == generation else { return }
             let notice = primary.notice

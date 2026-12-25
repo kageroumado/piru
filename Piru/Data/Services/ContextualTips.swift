@@ -1,18 +1,12 @@
 import SwiftUI
 
-/// The top 5 discoverability tips ranked by real user asks in `discoverability.md`.
-/// Each tip triggers once, at the exact first moment the feature applies, and
-/// persists its dismissal in `UserDefaults` so it never nags.
+/// One-time contextual discoverability tips triggered the first time a feature
+/// applies; dismissals persist in `UserDefaults`.
 nonisolated enum ContextualTipKind: String, CaseIterable, Hashable, Identifiable, Sendable {
-    /// Row #1: Combination products (My Meds ▸ Add a med ▸ combination product).
     case combinationProducts
-    /// Row #2: Adding and deleting custom substances (Quick Log search / Library ▸ Custom Substances).
     case customSubstances
-    /// Row #3: Tolerance recovery chart (Insights ▸ Modeled Tolerance).
     case toleranceRecovery
-    /// Row #4: Official site and Android / Mac downloads (piruapp.com).
     case otherPlatformsLink
-    /// Row #5: Body load (PK) curves on the Journal timeline (View Options ▸ Curves).
     case timelineCurves
 
     var id: String {

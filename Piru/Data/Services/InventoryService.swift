@@ -347,8 +347,8 @@ enum InventoryMath {
     /// daily / semi-daily pattern (≥5 of the last 7 calendar days had a matching
     /// dose). Returns `nil` when the guard fails — never a fabricated estimate.
     ///
-    /// `daysLeft` is computed from the cached ``InventoryItem/currentQuantity``,
-    /// per the spec; callers refresh the cache (`recompute`) before display.
+    /// `daysLeft` is computed from the cached ``InventoryItem/currentQuantity``;
+    /// callers refresh the cache (`recompute`) before display.
     static func runOut(for item: InventoryItem, in ctx: ModelContext, now: Date = .now) -> RunOut? {
         let calendar = Calendar.current
         guard let weekAgo = calendar.date(byAdding: .day, value: -7, to: now) else { return nil }
@@ -755,13 +755,10 @@ enum InventoryService {
 
     /// Change the item's base unit, converting everything denominated in it.
     ///
-    /// The spec calls out converting `baselineQuantity`, `lowStockThreshold`, and
-    /// `doseSize` within the mass family (clearing them when the new unit isn't
-    /// convertible). The manual-event amounts are *also* stored in the item's
-    /// unit, so they must convert too — otherwise the replayed stock would silently
-    /// read old-unit numbers as new-unit ones. If the units aren't convertible we
-    /// leave the raw event amounts in place and clear the three derived fields,
-    /// matching the spec's "user re-sets on next edit" intent.
+    /// Converts `baselineQuantity`, `lowStockThreshold`, `doseSize`, and manual-event
+    /// amounts within the mass family so replayed stock matches the new unit. When the
+    /// units aren't convertible, raw event amounts stay in place and the three derived
+    /// fields clear so the user re-sets them on next edit.
     static func changeUnit(_ item: InventoryItem, to newUnit: String, in ctx: ModelContext) {
         let oldUnit = item.unit
         guard oldUnit != newUnit else { return }

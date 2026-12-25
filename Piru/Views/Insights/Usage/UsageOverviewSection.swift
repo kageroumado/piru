@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// §1 — "what does my usage look like in this window?": four figures in one
-/// card — how many entries, how many distinct substances, the daily average,
-/// and the share of placed doses at common or above. The figures spread across
-/// the card's width, each right-aligned so its number sits flush over its label.
+/// Four overview figures in one card — how many entries, how many distinct
+/// substances, the daily average, and the share of placed doses at common or above.
+/// The figures spread across the card's width, each right-aligned so its number sits
+/// flush over its label.
 /// The window is named once above the card, since the range itself lives in the
 /// toolbar menu.
 struct UsageOverviewSection: View {
