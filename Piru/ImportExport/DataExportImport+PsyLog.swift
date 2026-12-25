@@ -262,6 +262,76 @@ nonisolated struct PsyLogTimedNote: Codable {
     }
 }
 
+/// PsychonautWiki's Shulgin rating (`RatingCodable`): an intensity rating
+/// pinned to a moment in the experience (`time` set) or recorded as the
+/// experience's overall rating (`time == nil`).
+nonisolated struct PsyLogRating: Codable, Equatable {
+    var creationDate: Int64
+    /// Moment in the experience (epoch milliseconds), or `nil` for an overall
+    /// experience rating.
+    var time: Int64?
+    /// PsychonautWiki's `ShulginRatingOption` raw value (`PLUS_MINUS`, `PLUS`,
+    /// `TWO_PLUS`, `THREE_PLUS`, `FOUR_PLUS`, `MINUS`).
+    var option: String
+
+    init(time: Int64?, option: String, creationDate: Int64? = nil) {
+        self.time = time
+        self.option = option
+        self.creationDate = creationDate ?? time ?? 0
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case creationDate
+        case time
+        case option
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        option = try c.decode(String.self, forKey: .option)
+        time = (try? c.decodeIfPresent(Int64.self, forKey: .time)) ?? nil
+        creationDate = (try? c.decodeIfPresent(Int64.self, forKey: .creationDate)) ?? time ?? 0
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(creationDate, forKey: .creationDate)
+        if let time {
+            try c.encode(time, forKey: .time)
+        } else {
+            try c.encodeNil(forKey: .time)
+        }
+        try c.encode(option, forKey: .option)
+    }
+
+    /// Maps PsychonautWiki's `ShulginRatingOption` (or Shulgin glyph) onto
+    /// Piru's `SessionNote.shulgin` scale (`0...4` for `±`...`++++`). Returns
+    /// `nil` for `MINUS` or unrecognized values.
+    var shulginLevel: Int? {
+        switch option.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() {
+        case "PLUS_MINUS", "±": 0
+        case "PLUS", "+": 1
+        case "TWO_PLUS", "++": 2
+        case "THREE_PLUS", "+++": 3
+        case "FOUR_PLUS", "++++": 4
+        default: nil
+        }
+    }
+
+    /// PsychonautWiki's `ShulginRatingOption` raw value for a Piru Shulgin
+    /// rating (`0...4`).
+    static func option(forShulgin level: Int) -> String? {
+        switch level {
+        case 0: "PLUS_MINUS"
+        case 1: "PLUS"
+        case 2: "TWO_PLUS"
+        case 3: "THREE_PLUS"
+        case 4: "FOUR_PLUS"
+        default: nil
+        }
+    }
+}
+
 nonisolated struct PsyLogExperience: Codable {
     var title: String
     var isFavorite: Bool
@@ -270,6 +340,7 @@ nonisolated struct PsyLogExperience: Codable {
     var text: String
     var location: PsyLogLocation?
     var ingestions: [PsyLogIngestion]
+    var ratings: [PsyLogRating]
     var timedNotes: [PsyLogTimedNote]
 
     private enum CodingKeys: String, CodingKey {
@@ -284,7 +355,16 @@ nonisolated struct PsyLogExperience: Codable {
         case timedNotes
     }
 
-    init(title: String, text: String = "", creationDate: Int64, sortDate: Int64, location: PsyLogLocation? = nil, ingestions: [PsyLogIngestion], timedNotes: [PsyLogTimedNote] = []) {
+    init(
+        title: String,
+        text: String = "",
+        creationDate: Int64,
+        sortDate: Int64,
+        location: PsyLogLocation? = nil,
+        ingestions: [PsyLogIngestion],
+        ratings: [PsyLogRating] = [],
+        timedNotes: [PsyLogTimedNote] = [],
+    ) {
         self.title = title
         self.isFavorite = false
         self.creationDate = creationDate
@@ -292,6 +372,7 @@ nonisolated struct PsyLogExperience: Codable {
         self.text = text
         self.location = location
         self.ingestions = ingestions
+        self.ratings = ratings
         self.timedNotes = timedNotes
     }
 
@@ -302,6 +383,9 @@ nonisolated struct PsyLogExperience: Codable {
         text = try c.decodeIfPresent(String.self, forKey: .text) ?? ""
         location = try c.decodeIfPresent(PsyLogLocation.self, forKey: .location)
         ingestions = try c.decodeIfPresent([PsyLogIngestion].self, forKey: .ingestions) ?? []
+        // Older Piru exports wrote `ratings: []` as a string-array placeholder;
+        // anything that isn't PW's rating-object shape reads as no ratings.
+        ratings = (try? c.decodeIfPresent([PsyLogRating].self, forKey: .ratings)) ?? []
         // Older Piru exports wrote `timedNotes: []` as a string-array placeholder;
         // anything that isn't PW's object shape reads as no notes.
         timedNotes = (try? c.decodeIfPresent([PsyLogTimedNote].self, forKey: .timedNotes)) ?? []
@@ -318,7 +402,7 @@ nonisolated struct PsyLogExperience: Codable {
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode([String](), forKey: .ratings)
+        try c.encode(ratings, forKey: .ratings)
         try c.encode(title, forKey: .title)
         try c.encode(isFavorite, forKey: .isFavorite)
         try c.encode(creationDate, forKey: .creationDate)
@@ -687,6 +771,8 @@ private struct PsyLogExportGroup {
     /// The first participating session's title; `nil` titles it by its date.
     var title: String?
     var note: String
+    /// Overall Shulgin rating attached to the session's summary note, if any.
+    var summaryShulgin: (level: Int, timestamp: Date)?
     var start: Date
     var doses: [(entry: DoseEntry, consumer: String?)]
     var notes: [SessionNote]
@@ -694,6 +780,7 @@ private struct PsyLogExportGroup {
     mutating func merge(_ other: PsyLogExportGroup) {
         title = title ?? other.title
         if note.isEmpty { note = other.note }
+        summaryShulgin = summaryShulgin ?? other.summaryShulgin
         start = min(start, other.start)
         doses += other.doses
         notes += other.notes
@@ -798,9 +885,13 @@ extension DataExportImport {
         for (session, doses) in Dictionary(grouping: entries, by: { $0.session }) {
             let sorted = doses.sorted { $0.timestamp < $1.timestamp }
             if let session {
+                let summaryShulgin = SessionNoteService.summaryNote(of: session).flatMap { summary in
+                    summary.shulgin.map { ($0, summary.timestamp) }
+                }
                 groups.append((PsyLogExportGroup(
                     title: session.title,
                     note: session.note ?? "",
+                    summaryShulgin: summaryShulgin,
                     start: session.startDate,
                     doses: sorted.map { ($0, person.name) },
                     // The summary already rides in `text`; PW's timed notes carry the
@@ -810,7 +901,10 @@ extension DataExportImport {
             } else {
                 for (day, dayDoses) in Dictionary(grouping: sorted, by: { calendar.sessionDayStart(for: $0.timestamp) }) {
                     groups.append((
-                        PsyLogExportGroup(title: nil, note: "", start: day, doses: dayDoses.map { ($0, person.name) }, notes: []),
+                        PsyLogExportGroup(
+                            title: nil, note: "", summaryShulgin: nil, start: day,
+                            doses: dayDoses.map { ($0, person.name) }, notes: [],
+                        ),
                         nil,
                     ))
                 }
@@ -850,6 +944,27 @@ extension DataExportImport {
             )
         }
         let startMs = (doses.first?.entry.timestamp ?? group.start).msSince1970
+        let sortedNotes = group.notes.sorted { $0.timestamp < $1.timestamp }
+        var ratings: [PsyLogRating] = []
+        if let summary = group.summaryShulgin,
+           let option = PsyLogRating.option(forShulgin: summary.level) {
+            ratings.append(PsyLogRating(time: nil, option: option, creationDate: summary.timestamp.msSince1970))
+        }
+        var timedNotes: [PsyLogTimedNote] = []
+        for note in sortedNotes {
+            let ms = note.timestamp.msSince1970
+            if let shulgin = note.shulgin, let option = PsyLogRating.option(forShulgin: shulgin) {
+                ratings.append(PsyLogRating(time: ms, option: option, creationDate: ms))
+            }
+            let hasOtherContent = !note.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                || note.mood != nil || note.energy != nil || note.social != nil
+                || note.worked != nil || !note.descriptors.isEmpty || note.heartRate != nil
+            guard hasOtherContent else { continue }
+            // PW has one text field per note, so the structure (rating, mood,
+            // energy, descriptors) is flattened into the line — the native
+            // format keeps the fields.
+            timedNotes.append(PsyLogTimedNote(time: ms, note: TripReport.flattenedLine(for: note)))
+        }
         return PsyLogExperience(
             title: title,
             text: group.note,
@@ -857,12 +972,8 @@ extension DataExportImport {
             sortDate: startMs,
             location: doses.lazy.compactMap { psyLogLocation(for: $0.entry) }.first,
             ingestions: ingestions,
-            // PW has one text field per note, so the structure (rating, mood,
-            // energy, descriptors) is flattened into the line — the native
-            // format keeps the fields.
-            timedNotes: group.notes.sorted { $0.timestamp < $1.timestamp }.map { note in
-                PsyLogTimedNote(time: note.timestamp.msSince1970, note: TripReport.flattenedLine(for: note))
-            },
+            ratings: ratings,
+            timedNotes: timedNotes,
         )
     }
 
@@ -935,8 +1046,69 @@ extension DataExportImport {
             // adds nothing.
             let time = Date(ms: timed.time)
             guard !text.isEmpty, held.insert("\(time.msSince1970)|\(text)").inserted else { continue }
-            context.insert(SessionNote(timestamp: time, text: text, session: session))
+            let note = SessionNote(timestamp: time, text: text)
+            context.insert(note)
+            note.session = session
             inserted += 1
+        }
+        return inserted
+    }
+
+    /// Adds the experience's PsychonautWiki Shulgin ratings to `session`.
+    /// Timed ratings attach to an unrated note at the same timestamp or create
+    /// their own observation note; overall ratings (`time == nil`) attach to
+    /// the session's summary note when one exists, else create an observation
+    /// note at the rating's creation date (or session start). Idempotent on
+    /// re-import.
+    @MainActor
+    @discardableResult
+    static func importRatings(_ ratings: [PsyLogRating], into session: Session, context: ModelContext) -> Int {
+        guard !ratings.isEmpty else { return 0 }
+        var notes = session.notes ?? []
+        var inserted = 0
+        for rating in ratings {
+            guard let level = rating.shulginLevel else { continue }
+            if let timeMs = rating.time {
+                let time = Date(ms: timeMs)
+                let storedMs = time.msSince1970
+                if notes.contains(where: { $0.timestamp.msSince1970 == storedMs && $0.shulgin == level }) {
+                    continue
+                }
+                if let existing = notes.first(where: {
+                    $0.kind != .summary && $0.timestamp.msSince1970 == storedMs && $0.shulgin == nil
+                }) {
+                    existing.shulgin = level
+                    continue
+                }
+                let note = SessionNote(timestamp: time, text: "", shulgin: level)
+                context.insert(note)
+                note.session = session
+                notes.append(note)
+                inserted += 1
+            } else {
+                if let summary = notes.first(where: { $0.kind == .summary }) {
+                    if summary.shulgin == nil {
+                        summary.shulgin = level
+                        inserted += 1
+                    }
+                    continue
+                }
+                let fallbackMs = rating.creationDate != 0 ? rating.creationDate : session.startDate.msSince1970
+                let time = Date(ms: fallbackMs)
+                let storedMs = time.msSince1970
+                if notes.contains(where: { $0.timestamp.msSince1970 == storedMs && $0.shulgin == level }) {
+                    continue
+                }
+                if let existing = notes.first(where: { $0.timestamp.msSince1970 == storedMs && $0.shulgin == nil }) {
+                    existing.shulgin = level
+                    continue
+                }
+                let note = SessionNote(timestamp: time, text: "", shulgin: level)
+                context.insert(note)
+                note.session = session
+                notes.append(note)
+                inserted += 1
+            }
         }
         return inserted
     }
@@ -1320,7 +1492,8 @@ extension DataExportImport {
         var notesInserted = 0
         if let holder = sessions.first(where: { $0.profile == owner }) ?? sessions.first,
            let store = stores[holder.profile] {
-            notesInserted = importTimedNotes(experience.timedNotes, into: holder.session, context: store.context)
+            notesInserted += importTimedNotes(experience.timedNotes, into: holder.session, context: store.context)
+            notesInserted += importRatings(experience.ratings, into: holder.session, context: store.context)
         }
         guard sessions.count > 1 else { return notesInserted }
         let shared = sessions.lazy.compactMap(\.session.sharedExperienceID).first ?? UUID()
