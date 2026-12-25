@@ -110,7 +110,7 @@ struct BrandedFormulationsSection: View {
             Text("Brand Release Timelines")
                 .sectionLabel()
             Spacer()
-            Text(verbatim: "0–\(Int(maxHours))h")
+            Text(verbatim: String(localized: "\("0")–\(String(Int(maxHours)))h", comment: "Compact duration range in hours"))
                 .font(.caption2.weight(.semibold).monospacedDigit())
                 .foregroundStyle(Theme.secondaryLabel)
         }
@@ -123,11 +123,11 @@ struct BrandedFormulationsSection: View {
                 .foregroundStyle(Theme.secondaryLabel)
                 .frame(width: 112, alignment: .leading)
             HStack {
-                Text(verbatim: "0h")
+                Text("\(0)h")
                 Spacer()
-                Text(verbatim: "\(Int(maxHours / 2))h")
+                Text("\(Int(maxHours / 2))h")
                 Spacer()
-                Text(verbatim: "\(Int(maxHours))h")
+                Text("\(Int(maxHours))h")
             }
             .scaledSystemFont(size: 10, weight: .semibold, relativeTo: .caption2)
             .monospacedDigit()
@@ -135,7 +135,9 @@ struct BrandedFormulationsSection: View {
             Text("Total")
                 .scaledSystemFont(size: 10, weight: .semibold, relativeTo: .caption2)
                 .foregroundStyle(Theme.secondaryLabel)
-                .frame(width: 44, alignment: .trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(width: 56, alignment: .trailing)
         }
         .accessibilityHidden(true)
     }
@@ -166,7 +168,9 @@ struct BrandedFormulationsSection: View {
                 Text(verbatim: form.durationHoursRangeText)
                     .font(.caption2.weight(.semibold).monospacedDigit())
                     .foregroundStyle(isSelected ? Theme.accent : Theme.secondaryLabel)
-                    .frame(width: 44, alignment: .trailing)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .frame(width: 56, alignment: .trailing)
             }
             .padding(.vertical, 4)
             .contentShape(Rectangle())

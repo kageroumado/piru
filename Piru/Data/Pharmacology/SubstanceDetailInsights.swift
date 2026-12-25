@@ -64,21 +64,35 @@ nonisolated struct SubstanceDetailInsights: Hashable, Sendable {
     static func formatDurationMinutes(_ minutes: Double) -> String {
         if minutes >= 10_080 {
             let weeks = minutes / 10_080.0
-            return weeks >= 2 ? "\(Int(weeks.rounded())) wk" : String(format: "%.1f wk", weeks)
+            if weeks >= 2 {
+                return String(localized: "\(Int(weeks.rounded())) wk")
+            }
+            let text = String(format: "%.1f", weeks)
+            return String(localized: "\(text) wk", comment: "Compact duration in fractional weeks")
         }
         if minutes >= 2880 {
             let days = minutes / 1440.0
-            return days >= 10
-                ? "\(Int(days.rounded()))d"
-                : String(format: "%.1fd", days).replacingOccurrences(of: ".0d", with: "d")
+            if days >= 10 {
+                return String(localized: "\(Int(days.rounded()))d")
+            }
+            let rounded = String(format: "%.1f", days)
+            if rounded.hasSuffix(".0") {
+                return String(localized: "\(Int(days.rounded()))d")
+            }
+            return String(localized: "\(rounded)d", comment: "Compact duration in fractional days")
         }
         if minutes >= 90 {
             let hours = minutes / 60.0
-            return hours >= 10
-                ? "\(Int(hours.rounded()))h"
-                : String(format: "%.1fh", hours).replacingOccurrences(of: ".0h", with: "h")
+            if hours >= 10 {
+                return String(localized: "\(Int(hours.rounded()))h")
+            }
+            let rounded = String(format: "%.1f", hours)
+            if rounded.hasSuffix(".0") {
+                return String(localized: "\(Int(hours.rounded()))h")
+            }
+            return String(localized: "\(rounded)h")
         }
-        return "\(Int(minutes.rounded()))m"
+        return String(localized: "\(Int(minutes.rounded()))m")
     }
 }
 
@@ -99,7 +113,9 @@ nonisolated struct FormulationTimelineProfile: Identifiable, Hashable, Sendable 
     var durationHoursRangeText: String {
         let lo = Int((totalMin / 60.0).rounded())
         let hi = Int((totalMax / 60.0).rounded())
-        return lo == hi ? "\(hi)h" : "\(lo)–\(hi)h"
+        return lo == hi
+            ? String(localized: "\(hi)h")
+            : String(localized: "\(String(lo))–\(String(hi))h", comment: "Compact duration range in hours")
     }
 }
 
