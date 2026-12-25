@@ -1,7 +1,7 @@
 {
   "_meta": {
     "what": "The class-pair interaction rules Piru asserts: which two DrugClass values interact, and how badly.",
-    "why": "The pair set and the severity are pharmacological judgments — data. They live here so a rebuild can change them without an app release, and so the citation/provenance machinery can see them. TripSit's community matrix is ingested into the same table from data/sources/tripsit.json; a pair curated here WINS, because these carry adjudications that deliberately contradict folk ordering (MDMA + SSRI is blockade, not danger; the real serotonergic danger is MAOI).",
+    "why": "The pair set and the severity are pharmacological judgments — data. They live here so a rebuild can change them without an app release, and so the citation/provenance machinery can see them. This file is the sole source of `interaction_rules`; every rule carries an evidence-adjudicated verdict (e.g. MDMA + SSRI is blockade, not danger; the real serotonergic danger is MAOI).",
     "note": "`note` is the English sentence for readers of the database and for any pair with no Swift copy. The app renders the LOCALIZED sentence from `InteractionRuleCopy`, keyed by the same sorted class pair, and falls back to this text when it has none. `InteractionRuleCopyTests` pins the English of every curated pair against this field, so the two cannot drift.",
     "shape": "Every note is written the same way: the effect, an em dash, then the elaboration. Compact surfaces show the first half (`InteractionResult.leadClause`), so the part before the dash has to stand alone.",
     "severity": "One of caution / unsafe / dangerous. Ordered — the checker keeps the worst rule across every class-pair combination of two substances."
@@ -829,6 +829,20 @@
         "via": "hand"
       },
       "why": "Contraindicated on every PDE5 inhibitor label: CIALIS §4.1 'any form of organic nitrate' (setid bcd8f8ab-81a2-4891-83db-24a0b0e25895), vardenafil §4.1 'nitrates ... and nitric oxide donors' (setid 083a3282-254f-4042-b0eb-70f76a279f10), avanafil §4.1 'any form of organic nitrates' (setid 1d04e17d-7399-430a-a8bb-fa1912b155e9). The consequence in the note is the isosorbide mononitrate label's: 'Concomitant use can cause severe hypotension, syncope, or myocardial ischemia' (setid 06839534-85b8-42aa-b0e3-079ed236be44, Contraindications). Both classes resolved to `other` before, so the pair returned nothing."
+    },
+    {
+      "classA": "dissociative",
+      "classB": "gabapentinoid",
+      "severity": "caution",
+      "note": "Additive sedation, dizziness, and slowed breathing. Gabapentinoids warn of serious respiratory depression when combined with other CNS depressants.",
+      "citation": "DailyMed: LYRICA (pregabalin) label; https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60185c88-ecfd-46f9-adb9-b97c6b00a553",
+      "citationEvidence": {
+        "quote": "There is evidence from case reports, human studies, and animal studies associating LYRICA with serious, life-threatening, or fatal respiratory depression when co-administered with central nervous system (CNS) depressants",
+        "section": "5.4 Respiratory Depression; 5.5 Dizziness and Somnolence",
+        "identity": "active ingredient names 'Pregabalin' as whole words",
+        "accessed": "2026-12-25",
+        "via": "hand"
+      }
     }
   ]
 }

@@ -914,7 +914,7 @@ ES = {
     "Commonly reported with this class. A severe tremor, or one that comes with confusion or a high temperature, is a reason to get help now.": "Se describe con frecuencia con esta clase. Un temblor intenso, o uno acompañado de confusión o fiebre alta, es motivo para buscar ayuda ahora.",
     "Commonly reported with this class. The timeline can't say how long yours will last. Company and a quieter room are worth having.": "Se describe con frecuencia con esta clase. La línea de tiempo no puede decir cuánto durará el tuyo. Vale la pena tener compañía y una habitación más tranquila.",
     "Community database.": "Base de datos comunitaria.",
-    "Community database. TripSit's combination data is a quick overview; research each combination further.": "Base de datos comunitaria. Los datos de combinaciones de TripSit son un resumen rápido; investiga cada combinación más a fondo.",
+    "Additive sedation, dizziness, and slowed breathing. Gabapentinoids warn of serious respiratory depression when combined with other CNS depressants.": "Sedación, mareo y respiración más lenta aditivos. Los gabapentinoides advierten de depresión respiratoria grave al combinarse con otros depresores del SNC.",
     "Community encyclopedia.": "Enciclopedia comunitaria.",
     "Compact Entries": "Registros compactos",
     "Compare your dose ratings": "Compara tus respuestas sobre la dosis",

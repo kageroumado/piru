@@ -3928,40 +3928,55 @@ class TestSignatureGates(unittest.TestCase):
             seen.add(key)
         self.assertEqual([], duplicates, f"class pairs declared twice: {duplicates}")
 
-    def test_curated_rules_outrank_tripsit_on_every_shared_pair(self):
-        """Where the two layers name the same pair, the curated verdict is the one
-        that shipped — TripSit is community consensus and these are adjudications
-        that deliberately contradict folk ordering."""
+    def test_interaction_rules_contain_zero_tripsit_rows(self):
+        """Every row in interaction_rules comes exclusively from piru-curated;
+        TripSit's non-commercial combination matrix must never be ingested."""
         curated = {
             tuple(sorted((r["classA"], r["classB"]))): r["severity"]
             for r in _load_curated("interaction-rules")["rules"]
         }
+        self.assertFalse(
+            (_REPO / "data/curated/tripsit-combo-classes.json").exists(),
+            "retired tripsit-combo-classes.json must stay deleted",
+        )
+        non_curated = []
         wrong = []
         for class_a, class_b, severity, slug in self.db.execute(
             "SELECT r.class_a, r.class_b, r.severity, s.slug FROM interaction_rules r"
             "  JOIN sources s ON s.id = r.source_id"
         ):
             key = tuple(sorted((class_a, class_b)))
-            if key not in curated:
+            if slug != "piru-curated":
+                non_curated.append(f"{'|'.join(key)} from {slug}")
                 continue
-            if slug != "piru-curated" or severity != curated[key]:
-                wrong.append(f"{'|'.join(key)} is {severity} from {slug}")
-        self.assertEqual([], wrong, f"curated rules did not win: {wrong}")
+            if key not in curated or severity != curated[key]:
+                wrong.append(f"{'|'.join(key)} is {severity} (expected {curated.get(key)})")
+        self.assertEqual([], non_curated, f"non-curated interaction_rules rows: {non_curated}")
+        self.assertEqual([], wrong, f"curated rules mismatch: {wrong}")
 
-    def test_no_tripsit_term_is_read_as_the_serotonergic_class(self):
-        """`serotonergic` holds tramadol, meperidine, DXM, 4-MA and naphyrone. The
-        only TripSit term ever mapped onto it was 'tramadol', whose column is about
-        tramadol's seizure threshold and opioid half — it put 'Tramadol and
-        stimulants both increase the risk of seizures' on DXM + amphetamine."""
-        classes = _load_curated("tripsit-combo-classes")["classes"]
-        self.assertNotIn("serotonergic", classes.values())
-        leaked = self.db.execute(
-            "SELECT r.class_a, r.class_b FROM interaction_rules r"
-            "  JOIN sources s ON s.id = r.source_id"
-            " WHERE s.slug = 'tripsit'"
-            "   AND (r.class_a = 'serotonergic' OR r.class_b = 'serotonergic')"
-        ).fetchall()
-        self.assertEqual([], leaked, f"TripSit rows on the serotonergic class: {leaked}")
+    def test_serotonergic_and_maoi_class_coverage(self):
+        """High-risk MAOIs (linezolid, rasagiline, harmala alkaloids) and
+        serotonergic MAO-A inhibiting releasers (AMT, PMMA, 4-MTA, 5-IT) must
+        carry explicit interaction classes, and dissociative + gabapentinoid
+        must carry a curated rule."""
+        by_name: dict[str, set[str]] = {}
+        for name, drug_class in self.db.execute(
+            "SELECT lower(name), drug_class FROM substance_interaction_classes"
+        ):
+            by_name.setdefault(name, set()).add(drug_class)
+        for maoi_name in ("linezolid", "rasagiline", "harmine", "harmaline", "ayahuasca"):
+            self.assertIn("maoi", by_name.get(maoi_name, set()), f"{maoi_name} missing maoi class")
+        for ser_name in ("amt", "5-meo-amt", "pmma", "4-mta", "5-it"):
+            self.assertIn(
+                "serotonergic",
+                by_name.get(ser_name, set()),
+                f"{ser_name} missing serotonergic class",
+            )
+        dg = self.db.execute(
+            "SELECT severity FROM interaction_rules"
+            " WHERE class_a = 'dissociative' AND class_b = 'gabapentinoid'"
+        ).fetchone()
+        self.assertEqual(("caution",), dg)
 
     def test_the_serotonergic_ordering_is_by_evidence_not_reputation(self):
         """MDMA + an antidepressant SERT blocker is *blockade*, not danger: the

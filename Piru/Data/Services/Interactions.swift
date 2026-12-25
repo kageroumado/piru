@@ -490,11 +490,11 @@ private struct InteractionRule {
 ///
 /// ## Source layers
 ///
-/// Every rule comes from the bundled database's `interaction_rules`: Piru's own
-/// adjudicated verdicts, and TripSit's combination matrix for the pairs those do
-/// not cover. Which pair interacts and how badly is data; the *sentence* shown
-/// for a pair Piru has adjudicated is localized copy and lives in
-/// ``InteractionRuleCopy``, keyed by the same class pair.
+/// Every rule comes from the bundled database's `interaction_rules`, populated
+/// exclusively from Piru's curated, evidence-adjudicated rules. Which pair
+/// interacts and how badly is data; the *sentence* shown for each pair is
+/// localized copy and lives in ``InteractionRuleCopy``, keyed by the same class
+/// pair.
 ///
 /// ## Severity ordering
 ///
@@ -1210,8 +1210,8 @@ enum InteractionChecker {
     }
 
     /// Every `interaction_rules` row, keyed by its sorted class pair for O(1)
-    /// lookup. A pair Piru has adjudicated shows its localized sentence; the rest
-    /// show the row's own note, which is TripSit's prose in English.
+    /// lookup. Renders the localized sentence from ``InteractionRuleCopy``,
+    /// falling back to the database row's English note if a rule lacks copy.
     ///
     /// Never memoize an empty result. Every rule the app has comes from one
     /// read, so caching a failed one would leave the process with no

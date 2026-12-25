@@ -5607,9 +5607,9 @@ T = {
         "該類藥物常有這種回報。嚴重的顫抖，或伴隨意識混亂、高燒的顫抖，應當立刻求助。",
     ),
     "Community database.": ("社区数据库。", "社群資料庫。"),
-    "Community database. TripSit's combination data is a quick overview; research each combination further.": (
-        "社区数据库。TripSit 的组合数据只是快速概览；请对每一种组合再作查证。",
-        "社群資料庫。TripSit 的組合資料只是快速概覽；請對每一種組合再作查證。",
+    "Additive sedation, dizziness, and slowed breathing. Gabapentinoids warn of serious respiratory depression when combined with other CNS depressants.": (
+        "镇静、头晕和呼吸减慢叠加。加巴喷丁类药物说明书警示与其他中枢神经抑制剂合用可引发严重呼吸抑制。",
+        "鎮靜、頭暈與呼吸減慢疊加。加巴噴丁類藥物仿單警示與其他中樞神經抑制劑併用可能導致嚴重呼吸抑制。",
     ),
     "Community encyclopedia.": ("社区百科。", "社群百科。"),
     "Content outside those licenses (quotations from published books, manufacturers' label text, and figures from reference tables) belongs to its owners, and is shown for reference under their terms. Piru makes no claim to the correctness of any source.": (

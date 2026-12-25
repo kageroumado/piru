@@ -2612,7 +2612,7 @@ RU = {
     "Chinese-language community wiki.": "Китаеязычная общественная вики.",
     "Commonly reported with this class. A severe tremor, or one that comes with confusion or a high temperature, is a reason to get help now.": "Часто отмечается с этим классом. Сильный тремор или тремор со спутанностью или высокой температурой — повод сейчас обратиться за помощью.",
     "Community database.": "Общественная база данных.",
-    "Community database. TripSit's combination data is a quick overview; research each combination further.": "Общественная база данных. Данные о сочетаниях TripSit — это краткий обзор; изучай каждое сочетание дальше.",
+    "Additive sedation, dizziness, and slowed breathing. Gabapentinoids warn of serious respiratory depression when combined with other CNS depressants.": "Усиление седации, головокружения и угнетения дыхания. Инструкции к габапентиноидам предупреждают о риске тяжёлого угнетения дыхания в сочетании с другими депрессантами ЦНС.",
     "Community encyclopedia.": "Общественная энциклопедия.",
     "Content outside those licenses (quotations from published books, manufacturers' label text, and figures from reference tables) belongs to its owners, and is shown for reference under their terms. Piru makes no claim to the correctness of any source.": "Контент вне этих лицензий (цитаты из опубликованных книг, текст инструкций производителей и цифры из справочных таблиц) принадлежит его владельцам и показан для справки на их условиях. Piru не заявляет о корректности какого-либо источника.",
     "Data from dose.wiki, Wikidata and openFDA.": "Данные из dose.wiki, Wikidata и openFDA.",

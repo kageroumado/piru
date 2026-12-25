@@ -9,11 +9,8 @@ import Foundation
 /// in, which a database row cannot be. Keeping it here is what stops a data
 /// rebuild from putting an untranslated sentence in front of a reader.
 ///
-/// A pair with no entry renders the row's own English note instead, which is
-/// how an unadjudicated TripSit row would reach the reader. Every row in the
-/// bundled database has an entry, and `InteractionCheckerTests` fails on one
-/// that does not: a new TripSit pair needs a verdict and a sentence written for
-/// it, never its note copied in.
+/// Every row in the bundled database has an entry here, and
+/// `InteractionCheckerTests` fails on any rule without localized copy.
 ///
 /// Every sentence is written the same way: the effect, an em dash, then the
 /// elaboration. Compact surfaces show only the part before the dash
@@ -139,5 +136,6 @@ enum InteractionRuleCopy {
         (.serotonergic, .stimulant, "Serotonin syndrome risk. A serotonin-raising drug stacked with a stimulant; the amphetamine label warns about this pairing."),
         (.dissociative, .ghb, "Sudden unconsciousness and slowed breathing. The sodium oxybate (GHB) label warns that general anesthetics and other depressants raise its risk of respiratory depression and death."),
         (.pde5Inhibitor, .nitricOxideDonor, "Severe drop in blood pressure. Both dilate blood vessels through the nitric oxide pathway, which can cause fainting or reduce oxygen supply to the heart. The sildenafil label contraindicates nitrates and nitrites, including poppers, in any form."),
+        (.dissociative, .gabapentinoid, "Additive sedation, dizziness, and slowed breathing. Gabapentinoids warn of serious respiratory depression when combined with other CNS depressants."),
     ]
 }

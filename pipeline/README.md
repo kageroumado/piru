@@ -65,7 +65,7 @@ fix, not noise to tolerate.
 | `regional-names.json` | `regional_names` | which spelling of a name to display in which regions |
 | `localized-names.json` | `localized_names` | the title a substance takes in each app language (es, zh-Hans, zh-Hant); the app also searches by it |
 | `opioid-mme.json` | `opioid_mme` | oral morphine-milligram-equivalent factors, and which opioids must never be converted |
-| `interaction-rules.json` | `interaction_rules` | which class pairs interact and how badly; ingested ahead of TripSit's matrix so a curated verdict wins the pair |
+| `interaction-rules.json` | `interaction_rules` | evidence-adjudicated class-pair interaction rules; sole source of `interaction_rules` |
 | `substance-interaction-classes.json` | `substance_interaction_classes` | the interaction class a name carries, overriding its category |
 | `category-interaction-classes.json` | `category_interaction_classes` | the interaction class each category falls back to |
 | `tolerance-modulation.json` | `tolerance_modulation` | which receptor class, while onboard, slows another's tolerance development |

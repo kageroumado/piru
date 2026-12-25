@@ -41287,6 +41287,70 @@
         }
       }
     },
+    "Additive sedation, dizziness, and slowed breathing. Gabapentinoids warn of serious respiratory depression when combined with other CNS depressants." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedación, mareo y respiración más lenta aditivos. Los gabapentinoides advierten de depresión respiratoria grave al combinarse con otros depresores del SNC."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedación, mareo y respiración más lenta aditivos. Los gabapentinoides advierten de depresión respiratoria grave al combinarse con otros depresores del SNC."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sédation, vertiges et ralentissement respiratoire cumulés. Les gabapentinoïdes avertissent d’un risque de dépression respiratoire grave en association avec d’autres dépresseurs du SNC."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎮静・めまい・呼吸抑制が相加的に強まります。ガバペンチノイドの添付文書では、他の中枢神経抑制薬との併用による重篤な呼吸抑制が警告されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진정, 어지럼증 및 호흡 저하가 가중됩니다. 가바펜티노이드 허가사항에는 다른 중추신경 억제제와 병용 시 심각한 호흡 억제 위험이 경고되어 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedação, tontura e desaceleração respiratória aditivas. Os gabapentinoides alertam para depressão respiratória grave quando combinados com outros depressores do SNC."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усиление седации, головокружения и угнетения дыхания. Инструкции к габапентиноидам предупреждают о риске тяжёлого угнетения дыхания в сочетании с другими депрессантами ЦНС."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedasyon, baş dönmesi ve solunum yavaşlaması birikir. Gabapentinoid prospektüsleri diğer MSS depresanlarıyla birlikte kullanımda ciddi solunum depresyonu uyarısı içerir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "镇静、头晕和呼吸减慢叠加。加巴喷丁类药物说明书警示与其他中枢神经抑制剂合用可引发严重呼吸抑制。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎮靜、頭暈與呼吸減慢疊加。加巴噴丁類藥物仿單警示與其他中樞神經抑制劑併用可能導致嚴重呼吸抑制。"
+          }
+        }
+      }
+    },
     "Additive sedation, dizziness, and slowed reaction time." : {
       "localizations" : {
         "es" : {
@@ -78922,70 +78986,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "社群資料庫。"
-          }
-        }
-      }
-    },
-    "Community database. TripSit's combination data is a quick overview; research each combination further." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base de datos comunitaria. Los datos de combinaciones de TripSit son un resumen rápido; investiga cada combinación más a fondo."
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base de datos comunitaria. Los datos de combinaciones de TripSit son un resumen rápido; investiga cada combinación más a fondo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base de données communautaire. Les données d’associations de TripSit donnent un aperçu rapide ; renseigne-toi davantage sur chaque association."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コミュニティデータベース。TripSitの組み合わせデータは概要ですので、各組み合わせについてさらに詳しく調べてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "커뮤니티 데이터베이스입니다. TripSit의 조합 데이터는 빠른 개요이며, 각 조합은 더 찾아보세요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Banco de dados comunitário. Os dados de combinações do TripSit são um panorama rápido; pesquise cada combinação mais a fundo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Общественная база данных. Данные о сочетаниях TripSit — это краткий обзор; изучай каждое сочетание дальше."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Topluluk veritabanı. TripSit’in kombinasyon verisi hızlı bir genel bakıştır; her kombinasyonu daha ayrıntılı araştır."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "社区数据库。TripSit 的组合数据只是快速概览；请对每一种组合再作查证。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "社群資料庫。TripSit 的組合資料只是快速概覽；請對每一種組合再作查證。"
           }
         }
       }

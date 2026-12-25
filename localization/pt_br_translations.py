@@ -788,7 +788,7 @@ PT_BR: dict[str, str] = {
     "Commonly reported with this class. A severe tremor, or one that comes with confusion or a high temperature, is a reason to get help now.": "Relatado com frequência com esta classe. Um tremor forte, ou acompanhado de confusão ou temperatura alta, é motivo para buscar ajuda agora.",
     "Commonly reported with this class. The timeline can't say how long yours will last. Company and a quieter room are worth having.": "Relatado com frequência com esta classe. A linha do tempo não tem como dizer quanto tempo vai durar no seu caso. Vale ter companhia e um ambiente mais tranquilo.",
     "Community database.": "Banco de dados comunitário.",
-    "Community database. TripSit's combination data is a quick overview; research each combination further.": "Banco de dados comunitário. Os dados de combinações do TripSit são um panorama rápido; pesquise cada combinação mais a fundo.",
+    "Additive sedation, dizziness, and slowed breathing. Gabapentinoids warn of serious respiratory depression when combined with other CNS depressants.": "Sedação, tontura e desaceleração respiratória aditivas. Os gabapentinoides alertam para depressão respiratória grave quando combinados com outros depressores do SNC.",
     "Community encyclopedia.": "Enciclopédia comunitária.",
     "Compact Entries": "Registros compactos",
     "Compare your dose ratings": "Compare suas avaliações de dose",

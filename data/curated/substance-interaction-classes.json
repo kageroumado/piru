@@ -11,14 +11,29 @@
       "classes": [
         "maoi"
       ],
-      "why": "MAOIs",
+      "why": "MAOIs, including clinical non-psychotropic MAO inhibitors (linezolid, rasagiline) and beta-carboline RIMAs (harmine, harmaline, Banisteriopsis caapi) already flagged in pd_risk_profiles / MAO-A binding tables.",
       "names": [
         "Phenelzine",
         "Tranylcypromine",
         "Isocarboxazid",
         "Selegiline",
         "Moclobemide",
-        "Syrian Rue"
+        "Syrian Rue",
+        "Linezolid",
+        "Rasagiline",
+        "Harmine",
+        "Harmaline",
+        "Banisteriopsis Caapi"
+      ]
+    },
+    {
+      "classes": [
+        "maoi",
+        "psychedelic"
+      ],
+      "why": "Ayahuasca combines DMT with harmala beta-carboline MAO-A inhibitors (harmine, harmaline), so it carries both MAOI and psychedelic interaction risks.",
+      "names": [
+        "Ayahuasca"
       ]
     },
     {
@@ -444,11 +459,32 @@
         "stimulant",
         "serotonergic"
       ],
-      "why": "4-MA: balanced serotonin releaser + MAO-A inhibitor (PMA-class) — serotonin-toxicity / hyperthermia danger. RING-POSITION-SPECIFIC: do NOT propagate to the fluoro isomers.",
+      "why": "4-MA, PMMA, 4-MTA, and 5-IT: potent serotonin releasers with MAO-A inhibition (Matsumoto et al. 2014 doi:10.1016/j.euroneuro.2014.04.009; Herraiz & Brandt 2014 doi:10.1002/dta.1530; Marusich et al. 2016 doi:10.1016/j.neuropharm.2015.09.004) — serotonin-toxicity / hyperthermia danger. Ring-position-specific: do NOT propagate to the fluoro isomers.",
       "names": [
         "4-MA",
         "4-methylamphetamine",
-        "PAL-313"
+        "PAL-313",
+        "PMMA",
+        "para-methoxymethamphetamine",
+        "4-MTA",
+        "4-Methylthioamphetamine",
+        "5-IT",
+        "5-(2-aminopropyl)indole"
+      ]
+    },
+    {
+      "classes": [
+        "empathogen",
+        "serotonergic"
+      ],
+      "why": "Alpha-methylated tryptamines (AMT, 5-MeO-AMT): monoamine releasers with MAO-A inhibition (AMT MAO-A IC50 380 nM; 5-MeO-AMT SERT release EC50 460 nM) — serotonin-toxicity risk with MAOIs, SRIs, stimulants, and other serotonergics.",
+      "names": [
+        "AMT",
+        "αMT",
+        "aMT",
+        "alpha-methyltryptamine",
+        "5-MeO-AMT",
+        "5-MeO-αMT"
       ]
     },
     {

@@ -32,7 +32,7 @@ enum AppSources {
             name: "TripSit",
             url: "https://tripsit.me",
             detail: "tripsit.me",
-            description: "Community database. TripSit's combination data is a quick overview; research each combination further.",
+            description: "Community database.",
             license: "Free for non-commercial use",
         ),
         SourceInfo(

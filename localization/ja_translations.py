@@ -846,7 +846,7 @@ JA: dict[str, str] = {
     "Commonly reported with this class. The timeline can't say how long yours will last. Company and a quieter room are worth having.": "このクラスでよく報告されます。どのくらい続くかはタイムラインでは分かりません。誰かがそばにいることと、静かな部屋が助けになります。",
     "commonmark-java. Copyright © Robin Stocker.": "commonmark-java. Copyright © Robin Stocker.",
     "Community database.": "コミュニティデータベース。",
-    "Community database. TripSit's combination data is a quick overview; research each combination further.": "コミュニティデータベース。TripSitの組み合わせデータは概要ですので、各組み合わせについてさらに詳しく調べてください。",
+    "Additive sedation, dizziness, and slowed breathing. Gabapentinoids warn of serious respiratory depression when combined with other CNS depressants.": "鎮静・めまい・呼吸抑制が相加的に強まります。ガバペンチノイドの添付文書では、他の中枢神経抑制薬との併用による重篤な呼吸抑制が警告されています。",
     "Community encyclopedia.": "コミュニティ百科事典。",
     "Compact Entries": "コンパクト表示",
     "Compare this with the code on %@'s phone, in person or on a call. If they match, nobody swapped your invites on the way.": "直接会うか通話で、%@のスマートフォンに表示されたコードと照らし合わせてください。一致していれば、途中で招待がすり替えられていないことになります。",

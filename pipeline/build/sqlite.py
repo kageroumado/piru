@@ -2472,24 +2472,17 @@ CREATE TABLE class_warning_exclusions (
 );
 
 -- Class-pair interaction rules: which two DrugClass values interact and how
--- badly. Two layers land here, curated FIRST so it wins the UNIQUE pair —
--- data/curated/interaction-rules.json carries adjudications that deliberately
--- contradict folk ordering (MDMA + SSRI is blockade, not danger), and TripSit's
--- combination matrix fills the pairs curation does not cover.
+-- badly. Populated exclusively from data/curated/interaction-rules.json, which
+-- carries evidence-adjudicated verdicts (e.g. MDMA + SSRI is blockade, not danger).
 CREATE TABLE interaction_rules (
     id           INTEGER PRIMARY KEY,
     class_a      TEXT NOT NULL,
     class_b      TEXT NOT NULL,
     severity     TEXT NOT NULL,
     -- English. The app renders a LOCALIZED sentence keyed by the same class pair
-    -- and falls back to this when it has none, so a curated pair's note is
-    -- pinned against the Swift copy by InteractionRuleCopyTests.
+    -- and falls back to this when it has none, so every pair's note is
+    -- pinned against the Swift copy by InteractionDataGatingTests.
     note         TEXT NOT NULL,
-    -- TripSit's own six-level status, verbatim. Piru has three severities, so
-    -- "Low Risk & Synergy" and "Low Risk & Decrease" both land on `caution` —
-    -- and they are opposite advice (one means less is needed, the other that
-    -- people redose into trouble). Keeping the label means the distinction is
-    -- recoverable without re-deriving it.
     status       TEXT,
     source_id    INTEGER REFERENCES sources(id),
     citation_id  INTEGER REFERENCES citations(id),
@@ -4564,69 +4557,6 @@ def ingest_medtap_pk(build, path: Path) -> dict:
         )
         written["pk_routes"] += 1
     return written
-
-
-def ingest_tripsit_combos(build, path: Path) -> dict:
-    """TripSit's combination matrix into `interaction_rules`, class pairs only.
-
-    The matrix's axis mixes classes with substances. Only a term that IS the
-    class it maps to, or is TripSit's own class term, is read — the map lives in
-    data/curated/tripsit-combo-classes.json with the reasoning. Reading a
-    ketamine-specific note as a claim about every dissociative would invent one,
-    and TripSit's own lithium warning names MXE, its pregabalin seizure warning
-    names NBOMe, and its MAOI warning names αMT.
-
-    A pair claimed at several severities (three stimulant rows all map to
-    `stimulant`) keeps the worst. A pair with no note is skipped: a severity
-    word with no explanation is the thing the glance card was fixed to stop
-    showing.
-    """
-    policy = json.loads((REPO / "data/curated/tripsit-combo-classes.json").read_text())
-    classes, severities = policy["classes"], policy["severity"]
-    rank = {"caution": 0, "unsafe": 1, "dangerous": 2}
-
-    records = json.loads(path.read_text())
-    records = records if isinstance(records, list) else list(records.values())
-    best: dict[tuple[str, str], tuple[str, str, str, dict | None]] = {}
-    for record in records:
-        if not isinstance(record, dict):
-            continue
-        left = classes.get((record.get("name") or "").lower())
-        if not left or not record.get("combos"):
-            continue
-        for other, combo in record["combos"].items():
-            right = classes.get(other.lower())
-            severity = severities.get(combo.get("status"))
-            note = (combo.get("note") or "").strip()
-            if not right or right == left or not severity or not note:
-                continue
-            key = tuple(sorted((left, right)))
-            existing = best.get(key)
-            if existing is None or rank[severity] > rank[existing[0]]:
-                best[key] = (
-                    severity,
-                    combo.get("status"),
-                    note,
-                    (combo.get("sources") or [None])[0],
-                )
-
-    src = build.source_ids.get("tripsit")
-    written = 0
-    for (class_a, class_b), (severity, status, note, reference) in sorted(best.items()):
-        citation_id = None
-        if isinstance(reference, dict):
-            citation_id = build.cite(reference.get("url") or reference.get("title"))
-        try:
-            build.cur.execute(
-                "INSERT INTO interaction_rules(class_a, class_b, severity, note, status, "
-                "source_id, citation_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (class_a, class_b, severity, note, status, src, citation_id),
-            )
-            written += 1
-        except sqlite3.IntegrityError:
-            pass
-    build.stats["interaction_rules"] = written
-    return {"written": written, "pairs": len(best)}
 
 
 #: `BindingAction` in Piru/Domain/Substance.swift. A value outside this set is
@@ -12995,11 +12925,10 @@ class Build:
         return stats
 
     def ingest_interaction_rules(self) -> dict[str, int]:
-        """Fill `interaction_rules` from curated JSON.
+        """Fill `interaction_rules` exclusively from curated JSON.
 
-        Runs BEFORE the TripSit matrix so the UNIQUE class pair makes curation
-        win: TripSit is community consensus, and these rules carry adjudications
-        checked against the evidence that deliberately contradict folk ordering.
+        Every class-pair rule carries an evidence-adjudicated verdict authored
+        in `data/curated/interaction-rules.json`.
 
         A rule whose two classes are the same pair written twice is refused
         rather than silently overwriting — the read side is a dict keyed on the
@@ -13030,9 +12959,8 @@ class Build:
                 stats["rejected"] += 1
                 continue
             seen.add(key)
-            # Written in sorted order: UNIQUE(class_a, class_b) is on the ordered
-            # tuple, so writing the pair as authored would let TripSit insert the
-            # same pair back-to-front and both rows would resolve.
+            # Written in sorted order so UNIQUE(class_a, class_b) rejects any
+            # reversed duplicate pair.
             self.cur.execute(
                 "INSERT INTO interaction_rules"
                 "(class_a, class_b, severity, note, status, source_id, citation_id)"
@@ -16878,10 +16806,10 @@ def main() -> int:
     for line in medtap_pk["isomer_labels"]:
         print(f"  isomer label, not the racemate: {line}", file=sys.stderr)
 
-    # Curated first: the UNIQUE class pair is what makes it win over TripSit.
+    # Curated class-pair rules are the sole source of interaction_rules.
+    # Never ingest TripSit's non-commercial combination matrix here.
     curated_rules = build.ingest_interaction_rules()
     print(f"Curated class-pair rules: {curated_rules}", file=sys.stderr)
-    # TripSit combo matrix retired (0 surviving rows; closes F248 NC interaction exposure).
 
     assert_binding_actions_are_decodable(build.cur.connection)
 

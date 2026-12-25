@@ -813,7 +813,7 @@ TR: dict[str, str] = {
     "Commonly reported with this class. The timeline can't say how long yours will last. Company and a quieter room are worth having.": "Bu sınıfta sıkça bildirilir. Zaman çizelgesi seninkinin ne kadar süreceğini söyleyemez. Yanında birinin olması ve daha sessiz bir oda iyi gelir.",
     "commonmark-java. Copyright © Robin Stocker.": "commonmark-java. Copyright © Robin Stocker.",
     "Community database.": "Topluluk veritabanı.",
-    "Community database. TripSit's combination data is a quick overview; research each combination further.": "Topluluk veritabanı. TripSit’in kombinasyon verisi hızlı bir genel bakıştır; her kombinasyonu daha ayrıntılı araştır.",
+    "Additive sedation, dizziness, and slowed breathing. Gabapentinoids warn of serious respiratory depression when combined with other CNS depressants.": "Sedasyon, baş dönmesi ve solunum yavaşlaması birikir. Gabapentinoid prospektüsleri diğer MSS depresanlarıyla birlikte kullanımda ciddi solunum depresyonu uyarısı içerir.",
     "Community encyclopedia.": "Topluluk ansiklopedisi.",
     "Compact Entries": "Sıkışık kayıtlar",
     "Compare your dose ratings": "Doz puanlarını karşılaştır",
