@@ -1,18 +1,18 @@
 # Piru SQLite build report
 
-Built 2026-12-25.17 → `Piru/Data/piru-substances.sqlite` (42,135,552 bytes, sha256 `fd894652a4147cc1545fa7ee18077c170dbcd0a417e3353fd68f8c3552f288ad`)
+Built 2026-12-25.18 → `Piru/Data/piru-substances.sqlite` (42,143,744 bytes, sha256 `9e0e9fdfc0cfb19723b19b517625ae48fbd5b063ddc9c5191b4631054f4a0f38`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
 | substances | 2,271 |
-| aliases | 21,723 |
+| aliases | 21,728 |
 | sources | 28 |
 | source_field_priority | 3 |
-| citations | 3,321 |
+| citations | 3,329 |
 | categories | 2,342 |
-| tags | 6,937 |
+| tags | 6,941 |
 | dose_ranges | 2,127 |
 | durations | 8,880 |
 | drug_community_timelines | 917 |
@@ -21,7 +21,7 @@ Built 2026-12-25.17 → `Piru/Data/piru-substances.sqlite` (42,135,552 bytes, sh
 | nervewing_substance_reports | 595 |
 | nervewing_substance_estimates | 221 |
 | half_lives | 712 |
-| mechanisms_summary | 1,248 |
+| mechanisms_summary | 1,249 |
 | effects | 76 |
 | subjective_effects | 24,216 |
 | subjective_effect_concepts | 506 |
@@ -161,7 +161,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 228 | 457 | 856 | 3,408 |
+| piru-curated | 228 | 457 | 857 | 3,412 |
 | peer-review-primary | 73 | 1,008 | 136 | 2,110 |
 | dosewiki | 291 | 12 | 0 | 0 |
 | drug.community | 784 | 0 | 0 | 151 |
@@ -175,7 +175,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | medtap | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |
 | freeodwiki | 374 | 0 | 56 | 0 |
-| fda-gsrs | 0 | 0 | 568 | 0 |
+| fda-gsrs | 0 | 0 | 567 | 0 |
 | openfda-ndc | 0 | 0 | 280 | 0 |
 | openfda-moa | 0 | 0 | 0 | 0 |
 | fda-ddi-table | 0 | 0 | 0 | 0 |

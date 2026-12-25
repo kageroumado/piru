@@ -4126,6 +4126,19 @@
   "title": "Kinetic, thermodynamic and X-ray structural insights into the interaction of melatonin and analogues with quinone reductase 2",
   "year": "2008"
  },
+ "doi:10.1042/bj2660475": {
+  "authors": [
+   "Hitchcock",
+   "Dickinson",
+   "Brown",
+   "Evans",
+   "Adams"
+  ],
+  "journal": "Biochemical Journal",
+  "subjects": [],
+  "title": "Interaction of azole antifungal antibiotics with cytochrome\n                    <i>P</i>\n                    -450-dependent 14\u03b1-sterol demethylase purified from\n                    <i>Candida albicans</i>",
+  "year": 1990
+ },
  "doi:10.1042/bj2660697": {
   "journal": "Biochemical Journal",
   "subjects": [],
@@ -14508,6 +14521,19 @@
   "subjects": [],
   "title": "Pharmacological actions of the South African medicinal and functional food plant Sceletium tortuosum and its principal alkaloids.",
   "year": "2011"
+ },
+ "pmid:2180400": {
+  "authors": [
+   "Hitchcock",
+   "Dickinson",
+   "Brown",
+   "Evans",
+   "Adams"
+  ],
+  "journal": "The Biochemical journal",
+  "subjects": [],
+  "title": "Interaction of azole antifungal antibiotics with cytochrome P-450-dependent 14 alpha-sterol demethylase purified from Candida albicans.",
+  "year": "1990"
  },
  "pmid:21856770": {
   "authors": [

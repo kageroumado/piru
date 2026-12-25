@@ -1,6 +1,6 @@
 {
-  "content_version": "2026-12-25.17",
-  "generated_at": "2026-12-25T16:49:22.642404+00:00",
+  "content_version": "2026-12-25.18",
+  "generated_at": "2026-12-25T17:01:53.878560+00:00",
   "generator_version": "pipeline/build/sqlite.py",
   "schema_version": 7,
   "sources": {
@@ -51,7 +51,7 @@
     },
     "fda-gsrs": {
       "bindings": 0,
-      "categories": 568,
+      "categories": 567,
       "dose_ranges": 0
     },
     "freeodwiki": {
@@ -116,7 +116,7 @@
     },
     "piru-curated": {
       "bindings": 469,
-      "categories": 856,
+      "categories": 857,
       "dose_ranges": 228
     },
     "psychonautwiki": {
@@ -146,7 +146,7 @@
     }
   },
   "sqlite_path": "piru-substances.sqlite",
-  "sqlite_sha256": "fd894652a4147cc1545fa7ee18077c170dbcd0a417e3353fd68f8c3552f288ad",
-  "sqlite_size_bytes": 42135552,
+  "sqlite_sha256": "9e0e9fdfc0cfb19723b19b517625ae48fbd5b063ddc9c5191b4631054f4a0f38",
+  "sqlite_size_bytes": 42143744,
   "substance_count": 2271
 }

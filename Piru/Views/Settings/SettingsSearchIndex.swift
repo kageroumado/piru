@@ -204,7 +204,7 @@ nonisolated enum SettingsSearchIndex {
                 title: "Source Priority",
                 subtitle: "Rank substance data sources and browse the bundled database",
                 systemImage: "list.number",
-                keywords: ["source", "priority", "sources", "database", "sqlite", "tripsit", "psychonautwiki", "dailymed", "dose.wiki", "rank"],
+                keywords: ["source", "priority", "sources", "database", "sqlite", "substance.wiki", "psychonautwiki", "dailymed", "dose.wiki", "rank"],
                 ownRecordsOnly: false,
             ),
             .init(

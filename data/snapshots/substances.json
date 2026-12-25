@@ -28042,14 +28042,19 @@
       "Canestene Intim",
       "Canifug",
       "Canifug Cremolum",
+      "Clotrimaderm",
       "Dermotrizol",
       "Fungizid",
       "GINE-CANESTEN",
       "Gino-Canesten",
+      "Gyne-Lotrimin",
       "Imazol",
       "LOTRISONE COMPONENT CLOTRIMAZOLE",
+      "Lotrimin",
+      "Lotrimin AF",
       "MYCOHYDRALIN",
       "Miclodin",
+      "Mycelex",
       "Mycoril",
       "Vagisan Myko Kombi",
       "克催瑪汝",
@@ -28057,7 +28062,12 @@
     ],
     "category": "Antimicrobial",
     "display_class": "non_recreational",
-    "tags": [],
+    "tags": [
+      "OTC-topical",
+      "antifungal",
+      "dermatological",
+      "imidazole"
+    ],
     "default_route": "",
     "all_routes": [],
     "routes_with_dose": [],
@@ -28065,15 +28075,22 @@
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
-    "mechanism_summary": "",
+    "mechanism_summary": "Imidazole antifungal; inhibits fungal sterol 14α-demethylase (CYP51), blocking ergosterol synthesis",
     "effects": [],
-    "references": [],
+    "references": [
+      "Clotrimazole 1% Antifungal Cream OTC Drug Facts label",
+      "https://doi.org/10.1042/bj2660475",
+      "Clotrimazole Topical Solution 1% US prescribing information, Novitium Pharma",
+      "Clotrimazole Vaginal Cream OTC Drug Facts label",
+      "NHS Clotrimazole guide",
+      "MedlinePlus Clotrimazole Topical",
+      "MedlinePlus Clotrimazole Vaginal",
+      "Hitchcock et al. 1990 (Biochem J"
+    ],
     "data_gaps": [
       "dose_ranges_by_route",
       "duration_by_route",
-      "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "half_life_minutes"
     ]
   },
   {
