@@ -64,7 +64,7 @@ struct DemoDataWeekTests {
         // The Concerta box is named by its product, the way the med and its
         // doses are, and counts those doses down to 21 tablets.
         let concerta = try #require(stock.first { $0.substance == "Methylphenidate" })
-        #expect(concerta.displayTitle == "Concerta")
+        #expect(concerta.displayTitle == "Concerta · 36 mg")
         #expect(InventoryMath.quantity(for: concerta, in: context) == 21)
         #expect(try context.fetchCount(FetchDescriptor<FavoriteSubstance>()) == 4)
         #expect(try context.fetchCount(FetchDescriptor<SubstanceColor>()) == 8)

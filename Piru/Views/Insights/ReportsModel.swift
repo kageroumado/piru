@@ -20,7 +20,7 @@ final class ReportsModel {
 
     // MARK: - Mode
 
-    var mode: ExportMode = .latest
+    var mode: ExportMode = .byDate
 
     // MARK: - Latest mode
 
@@ -28,8 +28,8 @@ final class ReportsModel {
 
     // MARK: - By Date mode
 
-    var customStart: Date = Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
-    var customEnd: Date = .now
+    var customStart: Date = Calendar.current.date(byAdding: .day, value: -30, to: DebugClock.now) ?? DebugClock.now
+    var customEnd: Date = DebugClock.now
 
     // MARK: - Substance filter
 

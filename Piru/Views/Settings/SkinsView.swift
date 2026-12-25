@@ -115,7 +115,12 @@ struct SkinsView: View {
 
     @State private var skins = SkinStore.shared
     @State private var shop = SkinShop.shared
-    @State private var focused: Skin = SkinStore.shared.current
+    @State private var focused: Skin = {
+        #if DEBUG
+            if SkinsStudioShot.wanted { return .kaleidoscope }
+        #endif
+        return SkinStore.shared.current
+    }()
     /// Whether the carousel and its button are on screen. Once they scroll
     /// away, the bar at the foot of the sheet stands in for them.
     @State private var wardrobeVisible = true
@@ -267,7 +272,8 @@ struct SkinsView: View {
             .task {
                 guard SkinsStudioShot.wanted else { return }
                 SkinsStudioShot.wanted = false
-                guard focused == .kaleidoscope else { return }
+                focused = .kaleidoscope
+                skins.tryOn(.kaleidoscope)
                 try? await Task.sleep(for: .milliseconds(700))
                 proxy.scrollTo(Anchor.studio, anchor: .top)
                 // As after a person's own scroll: see `opensGrid` below.

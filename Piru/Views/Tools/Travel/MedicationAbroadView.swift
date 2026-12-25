@@ -177,7 +177,14 @@ struct MedicationAbroadView: View {
         .themedPage()
         .navigationTitle("Medication Abroad")
         .inlineNavigationTitle()
-        .task { await model.prepare() }
+        .task {
+            await model.prepare()
+            #if DEBUG
+                if let substance = ScreenshotTour.takeStagedTravelSubstance() {
+                    model.select(substanceName: substance)
+                }
+            #endif
+        }
     }
 }
 

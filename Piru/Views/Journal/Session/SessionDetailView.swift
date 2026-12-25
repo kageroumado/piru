@@ -51,6 +51,9 @@ struct SessionDetailView: View {
     @State private var showShareSession = false
     /// The share sheet's Share With was tapped: the people picker opens once that sheet is gone.
     @State private var sendsToPeopleAfterShare = false
+    #if DEBUG
+        @State private var tourOpenEffectEstimates = false
+    #endif
 
     /// Opt-in: overlay Apple Health heart rate / blood pressure on the session.
     /// Stored in the app-group suite so it's consistent app-wide. Drives the vitals
@@ -353,7 +356,26 @@ struct SessionDetailView: View {
                     startDate: session.startDate,
                     signature: mechanisticSignature,
                 )
+                #if DEBUG
+                    if model.mechanisticResult != nil, ScreenshotTour.takeStagedOpenEffectEstimates() {
+                        tourOpenEffectEstimates = true
+                    }
+                #endif
             }
+        #if DEBUG
+            .navigationDestination(isPresented: $tourOpenEffectEstimates) {
+                if let mechanisticResult = model.mechanisticResult {
+                    let resolved = resolvedDay
+                    EffectEstimatesView(
+                        result: mechanisticResult,
+                        startDate: session.startDate,
+                        nowHours: nowHours,
+                        doseMarks: mechanisticDoseMarks(resolved),
+                        ignored: resolved.mechanisticIgnored,
+                    )
+                }
+            }
+        #endif
             .navigationTitle(session.title ?? SessionDateTitle.full(date))
             .inlineNavigationTitle()
             .toolbar {

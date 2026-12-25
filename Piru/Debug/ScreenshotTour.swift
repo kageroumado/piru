@@ -99,7 +99,7 @@
         }
 
         /// Every screen, in capture order. Names are the file names.
-        static let catalog: [Screen] = screens + diaryScreens + moreScreens + onboardingScreens + chartScreens + storeScreens
+        static let catalog: [Screen] = screens + diaryScreens + moreScreens + onboardingScreens + chartScreens + storeScreens + recentScreens
 
         private static let screens: [Screen] = [
             Screen(name: "journal") { stage in
@@ -176,6 +176,7 @@
                 stage.push(.tool(.interactions), in: .tools)
             },
             Screen(name: "half-life") { stage in
+                stage.calculator("Caffeine")
                 stage.push(.tool(.calculator), in: .tools)
             },
             Screen(name: "insights") { stage in
@@ -364,6 +365,7 @@
                 stage.push(.tool(.pharma), in: .tools)
             },
             Screen(name: "receptor-search") { stage in
+                Self.stagedReceptorTarget = "5-HT2A"
                 stage.push(.tool(.receptorSearch), in: .tools)
             },
             Screen(name: "ceiling-effect") { stage in
@@ -441,6 +443,7 @@
             },
             Screen(name: "personalize-substance") { stage in
                 stage.push(.substance(name: "Methylphenidate"), in: .tools)
+                await stage.settleSheet()
                 stage.present(.personalizeSubstance(name: "Methylphenidate"))
             },
             Screen(name: "session-note-editor") { stage in
@@ -724,6 +727,99 @@
             },
         ]
 
+        /// Current and recently added screens appended after ``storeScreens`` so
+        /// earlier file numbers (including `store-*` shots) never shift.
+        private static let recentScreens: [Screen] = [
+            // Effect Engine v3.2 (7-Day Effects insight + per-session Effect Estimates & Sleep Horizon)
+            Screen(name: "effect-insights") { stage in
+                stage.push(.insight(.effectInsights), in: .insights)
+                await stage.waitWhileLoading()
+            },
+            Screen(name: "effect-estimates") { stage in
+                guard let id = (stage.newestEntry(of: "Methylphenidate")
+                    ?? stage.newestEntry(of: "Lisdexamfetamine")
+                    ?? stage.newestEntry(of: "Caffeine"))?.session?.id
+                    ?? stage.sessionID(titled: "Lake evening")
+                else { return }
+                Self.stagedOpenEffectEstimates = true
+                stage.push(.session(id: id), in: .journal)
+                await stage.waitWhileLoading()
+            },
+            // Travel Tool (Medication Abroad)
+            Screen(name: "medication-abroad") { stage in
+                Self.stagedTravelSubstance = "Methylphenidate"
+                stage.push(.tool(.medicationAbroad), in: .tools)
+            },
+            // Substance pages showcasing Caffeine Bedtime, GLP-1/Peptide, Prodrug Conversion, Nervewing
+            Screen(name: "substance-caffeine") { stage in
+                stage.push(.substance(name: "Caffeine"), in: .tools)
+            },
+            Screen(name: "substance-semaglutide") { stage in
+                stage.push(.substance(name: "Semaglutide"), in: .tools)
+            },
+            Screen(name: "substance-codeine-prodrug") { stage in
+                stage.push(.substance(name: "Codeine"), in: .tools)
+                await stage.waitWhileLoading()
+                await stage.scroll(pages: 1)
+            },
+            Screen(name: "substance-nervewing") { stage in
+                stage.push(.substance(name: "1cP-LSD"), in: .tools)
+            },
+            // Reconstitution calculator, Custom Substance form (multi-route + interaction classes),
+            // Med form (daily windows + shifting intervals + topical), and multi-strength Inventory add
+            Screen(name: "reconstitution-calculator") { stage in
+                stage.settingsScreen(.reconstitutionBPC157)
+            },
+            Screen(name: "custom-substance-form") { stage in
+                stage.settingsScreen(.customSubstanceNew)
+            },
+            Screen(name: "med-form") { stage in
+                stage.settingsScreen(.medFormNew)
+            },
+            Screen(name: "inventory-add") { stage in
+                stage.tab(.tools)
+                stage.present(.inventoryItemForm(id: nil, prefillSubstance: "Methylphenidate"))
+            },
+            // Library & Session coverage
+            Screen(name: "library-medical-category") { stage in
+                stage.libraryMode(.medical)
+                stage.push(.libraryMedicalCategory("ADHD & CNS Stimulant"), in: .tools)
+            },
+            Screen(name: "library-favorites") { stage in
+                stage.push(.libraryFavorites, in: .tools)
+            },
+            Screen(name: "checkin-schedule") { stage in
+                guard let id = stage.sessionID(titled: "Lake evening")
+                    ?? stage.busiestSession()?.id
+                else { return }
+                stage.push(.session(id: id), in: .journal)
+                await stage.settleSheet()
+                stage.present(.checkInSchedule(sessionID: id))
+            },
+            // Deep Settings sub-screens
+            Screen(name: "settings-muted-interactions") { stage in
+                stage.settingsScreen(.mutedInteractions)
+            },
+            Screen(name: "settings-entry-times") { stage in
+                stage.settingsScreen(.entryTimes)
+            },
+            Screen(name: "settings-hidden-timeline") { stage in
+                stage.settingsScreen(.hiddenTimeline)
+            },
+            Screen(name: "settings-decoy") { stage in
+                stage.settingsScreen(.decoyJournal)
+            },
+            Screen(name: "settings-sync-server") { stage in
+                stage.settingsScreen(.syncServer)
+            },
+            Screen(name: "settings-your-devices") { stage in
+                stage.settingsScreen(.yourDevices)
+            },
+            Screen(name: "settings-substance-db") { stage in
+                stage.settingsScreen(.substanceDatabase)
+            },
+        ]
+
         /// One chart screen, plus a screen per page below the fold.
         private static func chart(
             _ name: String, _ set: ScreenSet = .charts, persona: String? = nil, pages: Int = 1, state: String,
@@ -767,6 +863,27 @@
         static func takeStagedDockSearch() -> String? {
             defer { stagedDockSearch = nil }
             return stagedDockSearch
+        }
+
+        private static var stagedReceptorTarget: String?
+
+        static func takeStagedReceptorTarget() -> String? {
+            defer { stagedReceptorTarget = nil }
+            return stagedReceptorTarget
+        }
+
+        private static var stagedTravelSubstance: String?
+
+        static func takeStagedTravelSubstance() -> String? {
+            defer { stagedTravelSubstance = nil }
+            return stagedTravelSubstance
+        }
+
+        private static var stagedOpenEffectEstimates = false
+
+        static func takeStagedOpenEffectEstimates() -> Bool {
+            defer { stagedOpenEffectEstimates = false }
+            return stagedOpenEffectEstimates
         }
 
         /// Chart control state with no route to carry it, each read once by the
@@ -852,6 +969,16 @@
 
             // The stock bar in every capture, whatever this device's own layout.
             TabLayoutStore.shared.setEphemeral(.default)
+            // Keep the owner profile's name in the running locale ("Me", not a
+            // stale name persisted from an earlier locale's screenshot pass).
+            if argument(after: "-piruPersona") != "sharedNight" {
+                let localizedMe = String(localized: "Me")
+                var owner = ProfileDirectory.shared.owner
+                if owner.name != localizedMe {
+                    owner.name = localizedMe
+                    try? ProfileDirectory.shared.update(owner)
+                }
+            }
             #if os(macOS)
                 sizeWindow()
             #endif
@@ -1002,6 +1129,16 @@
                 case tabs
                 case yourBody
                 case about
+                case mutedInteractions
+                case entryTimes
+                case hiddenTimeline
+                case decoyJournal
+                case syncServer
+                case yourDevices
+                case substanceDatabase
+                case customSubstanceNew
+                case medFormNew
+                case reconstitutionBPC157
             }
 
             struct SettingsPresentation: Identifiable {
@@ -1038,15 +1175,37 @@
                 #endif
             }
 
+            @ViewBuilder
             private func settingsSheet(_ screen: HostState.SettingsDetail) -> some View {
-                NavigationStack {
-                    switch screen {
-                    case .notifications: NotificationSettingsView()
-                    case .journal: JournalSettingsView()
-                    case .privacy: PrivacySettingsView()
-                    case .tabs: TabsSettingsView()
-                    case .yourBody: YourBodyView()
-                    case .about: AboutView()
+                switch screen {
+                case .customSubstanceNew:
+                    CustomSubstanceFormView()
+                case .medFormNew:
+                    MedFormView()
+                case .reconstitutionBPC157:
+                    ReconstitutionCalculatorSheet(
+                        defaults: SubstanceLibrary.lookup("BPC-157").map {
+                            ReconstitutionDefaults.forSubstance($0)
+                        } ?? .standard,
+                    )
+                default:
+                    NavigationStack {
+                        switch screen {
+                        case .notifications: NotificationSettingsView()
+                        case .journal: JournalSettingsView()
+                        case .privacy: PrivacySettingsView()
+                        case .tabs: TabsSettingsView()
+                        case .yourBody: YourBodyView()
+                        case .about: AboutView()
+                        case .mutedInteractions: MutedInteractionsSettingsView()
+                        case .entryTimes: EntryTimesSettingsView()
+                        case .hiddenTimeline: HiddenTimelineSubstancesView()
+                        case .decoyJournal: DecoyJournalView()
+                        case .syncServer: SyncServerView()
+                        case .yourDevices: YourDevicesView()
+                        case .substanceDatabase: SubstanceDatabaseView()
+                        case .customSubstanceNew, .medFormNew, .reconstitutionBPC157: EmptyView()
+                        }
                     }
                 }
             }
@@ -1171,6 +1330,9 @@
                 navigator.resetAllPaths()
                 ScreenshotTour.stagedChart = ChartStage()
                 ScreenshotTour.stagedSelections = [:]
+                ScreenshotTour.stagedReceptorTarget = nil
+                ScreenshotTour.stagedTravelSubstance = nil
+                ScreenshotTour.stagedOpenEffectEstimates = false
                 restoreTouchedState()
                 #if canImport(UIKit)
                     if hadSheet {

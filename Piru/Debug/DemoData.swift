@@ -241,9 +241,9 @@ import SwiftData
                 context.insert(page)
             }
             let calendar = Calendar.current
-            context.insert(Appointment(date: calendar.date(byAdding: .day, value: -14, to: .now) ?? .now, who: "Dr. Example"))
+            context.insert(Appointment(date: calendar.date(byAdding: .day, value: -14, to: .now) ?? .now, who: "Dr. Lin"))
             context.insert(Appointment(
-                date: calendar.date(byAdding: .day, value: 9, to: .now) ?? .now, who: "Dr. Example",
+                date: calendar.date(byAdding: .day, value: 9, to: .now) ?? .now, who: "Dr. Lin",
                 questions: ["Afternoons are still harder. What else should we track?", "Can the renewal be sent to the pharmacy?"],
             ))
         }
@@ -852,12 +852,12 @@ import SwiftData
             }
             func note(
                 _ session: Session, plus minutes: Double, _ text: String,
-                shulgin: Int? = nil, mood: Int? = nil, energy: Int? = nil,
+                shulgin: Int? = nil, mood: Int? = nil, energy: Int? = nil, worked: Int? = nil,
                 _ descriptors: [String] = [], heartRate: Double? = nil, kind: SessionNote.Kind = .observation,
             ) {
                 SessionNoteService.add(
                     to: session, timestamp: session.startDate.addingTimeInterval(minutes * 60), text: text,
-                    shulgin: shulgin, mood: mood, energy: energy,
+                    shulgin: shulgin, mood: mood, energy: energy, worked: worked,
                     descriptors: descriptors.compactMap(descriptor), heartRate: heartRate, kind: kind,
                 )
             }
@@ -944,6 +944,7 @@ import SwiftData
                 shulgin: 2,
                 mood: 2,
                 energy: 0,
+                worked: 1,
                 ["geometric imagery", "euphoria"],
                 heartRate: 82,
                 kind: .checkIn,
@@ -1012,6 +1013,7 @@ import SwiftData
                 shulgin: 1,
                 mood: 1,
                 energy: 1,
+                worked: 0,
                 ["color saturation enhancement", "restlessness"],
             )
             note(

@@ -26,7 +26,15 @@ struct ReceptorSearchView: View {
             }
         }
         .navigationTitle(Text(Tool.receptorSearch.name))
-        .task { reloadTargets() }
+        .task {
+            reloadTargets()
+            #if DEBUG
+                if let target = ScreenshotTour.takeStagedReceptorTarget() {
+                    selectedTarget = target
+                    runQuery()
+                }
+            #endif
+        }
         // Debounce every filter change through one task so dragging the Ki
         // slider (10 nM steps → up to ~1000 events) doesn't fire a SQLite scan
         // per step. Skips the scan entirely when no filter is active, so an
