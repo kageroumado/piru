@@ -36,11 +36,12 @@ struct NotificationPreferencesStoreTests {
         // The types that fired with no switch default on.
         #expect(store.isTypeEnabled(.routine))
         #expect(store.isTypeEnabled(.inventory))
-        // The flag-gated session types default off (flags defaulted false).
+        // The flag-gated session types and check-in prompts default off on new installs.
         #expect(!store.isTypeEnabled(.hydration))
         #expect(!store.isTypeEnabled(.sleep))
         #expect(!store.isTypeEnabled(.phase))
         #expect(!store.isTypeEnabled(.cumulative))
+        #expect(!store.isTypeEnabled(.checkIn))
         #expect(store.masterEnabled)
     }
 
@@ -161,6 +162,7 @@ struct NotificationPreferencesStoreTests {
         #expect(NotificationPreferencesStore.allows(.inventory, defaults: defaults))
         #expect(!NotificationPreferencesStore.allows(.hydration, defaults: defaults))
         #expect(!NotificationPreferencesStore.allows(.cumulative, defaults: defaults))
+        #expect(!NotificationPreferencesStore.allows(.checkIn, defaults: defaults))
     }
 
     // MARK: - Type catalog

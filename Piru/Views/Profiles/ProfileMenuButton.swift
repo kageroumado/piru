@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The active profile's avatar at the leading edge of every tab root once a
+/// The active profile's avatar in the trailing toolbar of every tab root once a
 /// second profile exists or someone shares their journal with the owner. Its
 /// menu lists the profiles, the active one checked, the people whose journals
 /// are shared with the owner among them; then Manage Profiles. On Android, which
@@ -80,45 +80,87 @@ struct ProfileMenuButton: View {
     }
 }
 
-/// ``ProfileMenuButton`` as a toolbar item of its own at the leading edge,
-/// apart from the screen's trailing controls.
+/// ``ProfileMenuButton`` as a standalone circular toolbar control on the
+/// trailing side of every tab root, separated from neighboring items so it
+/// never shares a capsule with them, never competes with `.inlineLarge` titles
+/// on the leading edge, and never folds into a system overflow menu.
 struct ProfileToolbarItem: ToolbarContent {
+    /// Adds a fixed spacer before the avatar when other trailing items precede it.
+    var leadingGap = false
+
     var body: some ToolbarContent {
         let directory = ProfileDirectory.shared
         if directory.hasMultipleProfiles || !directory.switchableLinkedProfiles.isEmpty {
-            #if os(macOS)
-                // The avatar draws its own glass (``ProfileGlassAvatar``), so the
-                // toolbar's shared capsule stays off.
-                ToolbarItem(placement: .platformTopBarLeading) {
+            #if os(Android)
+                ToolbarItem(placement: .platformTopBarTrailing) {
                     ProfileMenuButton()
                 }
-                .sharedBackgroundVisibility(.hidden)
             #else
-                ToolbarItem(placement: .platformTopBarLeading) {
-                    ProfileMenuButton()
+                if leadingGap {
+                    ToolbarSpacer(.fixed, placement: .platformTopBarTrailing)
                 }
+                avatarItem
+                ToolbarSpacer(.fixed, placement: .platformTopBarTrailing)
             #endif
         }
     }
+
+    #if !os(Android)
+        @ToolbarContentBuilder
+        private var avatarItem: some ToolbarContent {
+            #if os(iOS)
+                #if compiler(>=6.4)
+                    if #available(iOS 27, *) {
+                        ToolbarItem(placement: .platformTopBarTrailing) {
+                            ProfileMenuButton()
+                        }
+                        .sharedBackgroundVisibility(.hidden)
+                        .fitsVerticalBar()
+                        .visibilityPriority(.high)
+                    } else {
+                        ToolbarItem(placement: .platformTopBarTrailing) {
+                            ProfileMenuButton()
+                        }
+                        .sharedBackgroundVisibility(.hidden)
+                        .fitsVerticalBar()
+                    }
+                #else
+                    ToolbarItem(placement: .platformTopBarTrailing) {
+                        ProfileMenuButton()
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                    .fitsVerticalBar()
+                #endif
+            #else
+                ToolbarItem(placement: .platformTopBarTrailing) {
+                    ProfileMenuButton()
+                }
+                .sharedBackgroundVisibility(.hidden)
+            #endif
+        }
+    #endif
 }
 
-/// The avatar as a toolbar control: the photo, or the monogram or emoji on a
-/// circle in the profile's color.
+/// The avatar as a circular toolbar control: the photo, or the monogram or
+/// emoji on a circle tinted in the profile's color.
 ///
-/// On a phone it fills the toolbar's own glass circle. The bar lays the label
-/// out at its 36-point content height, so the avatar is drawn at the circle's
-/// full 44 points and hangs over that slot by 4 points a side. Keep it inside
-/// the bar's glass: given its own glass or a 44-point frame, the menu's close
-/// animation clips it to 36 points and cuts off its top and bottom.
+/// Sized to the toolbar's own content height (36 pt on iOS, 28 pt on macOS)
+/// with an explicit square frame, `.clipShape(.circle)`, and `.fixedSize()` so
+/// Liquid Glass toolbar layout never squishes it horizontally or clips it
+/// during menu transitions.
 struct ProfileGlassAvatar: View {
     let profile: PiruProfile
 
     var body: some View {
-        #if os(macOS)
+        #if os(Android)
+            letters
+                .background(profile.color.p3.color, in: Circle())
+                .clipShape(.circle)
+                .fixedSize()
+                .accessibilityHidden(true)
+        #else
             Group {
                 if let image = profile.avatar.photo.flatMap(ProfilePhotoCache.image(named:)) {
-                    // The photo is the glass's content and covers it; the
-                    // glass still gives the press response and the rim.
                     ProfilePhotoCircle(image: image, color: profile.color, diameter: Self.diameter)
                         .glassEffect(.regular.interactive(), in: .circle)
                 } else {
@@ -126,51 +168,28 @@ struct ProfileGlassAvatar: View {
                         .glassEffect(.regular.tint(profile.color.p3.color).interactive(), in: .circle)
                 }
             }
-            .contentShape(.circle)
-            .accessibilityHidden(true)
-        #elseif os(Android)
-            letters
-                .background(profile.color.p3.color, in: Circle())
-                .accessibilityHidden(true)
-        #else
-            Group {
-                if let image = profile.avatar.photo.flatMap(ProfilePhotoCache.image(named:)) {
-                    Image(platformImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: Self.diameter, height: Self.diameter)
-                } else {
-                    // An image, which the bar sizes as an icon; any other view
-                    // it pads into a wider capsule.
-                    ProfileAvatarImage.image(for: profile, diameter: Self.diameter)
-                }
-            }
+            .frame(width: Self.diameter, height: Self.diameter)
             .clipShape(.circle)
-            .padding(-Layout.overhang)
+            .contentShape(.circle)
+            .fixedSize()
             .accessibilityHidden(true)
         #endif
     }
 
-    private enum Layout {
-        /// How far the avatar reaches past the bar's 36-point content slot to
-        /// fill its 44-point glass circle.
-        static let overhang: CGFloat = 4
-    }
-
-    private static var diameter: CGFloat {
+    static var diameter: CGFloat {
         #if os(macOS)
             28
         #elseif os(Android)
             34
         #else
-            44
+            36
         #endif
     }
 
     private var letters: some View {
         Text(verbatim: profile.avatar.text)
             .font(.system(
-                size: Self.diameter * (profile.avatar.kind == .emoji ? 0.5 : 0.4),
+                size: Self.diameter * (profile.avatar.kind == .emoji ? 0.5 : 0.42),
                 weight: .semibold,
                 design: .rounded,
             ))

@@ -643,7 +643,7 @@ struct ExportRoundTripTests {
         prefs.routineEnabled = false
         prefs.routineFollowUpEnabled = false
         prefs.inventoryEnabled = false
-        prefs.checkInEnabled = false
+        prefs.checkInEnabled = true
         prefs.quietHoursEnabled = true
         prefs.quietHoursStartMinutes = 22 * 60
         prefs.quietHoursEndMinutes = 6 * 60

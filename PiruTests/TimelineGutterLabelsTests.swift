@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import SwiftData
 import Testing
 @testable import Piru
 
@@ -135,5 +136,110 @@ struct TimelineDayHeaderTests {
         #expect(ahead.contains("2028"))
         let behind = TimelineDayHeader.dateText(date(2025, 12, 31), now: now, calendar: calendar, locale: english)
         #expect(behind.contains("2025"))
+    }
+}
+
+@Suite("TimelineStripDayContent tiling and backdated repro", .serialized)
+@MainActor
+struct TimelineStripTilingRegressionTests {
+    @Test
+    func `Tile bands partition full and split slices contiguously without overlap`() {
+        let total: CGFloat = 2_450
+        let full = TimelineStripDayContent.tileBands(totalHeight: total)
+        #expect(full.count == 3)
+        #expect(full.first?.sliceY == 0)
+        #expect(full.allSatisfy { $0.height > 0 && $0.height <= TimelineStripDayContent.tileHeight })
+        var cursor: CGFloat = 0
+        for band in full {
+            #expect(band.sliceY == cursor)
+            cursor += band.height
+        }
+        #expect(cursor == total)
+
+        let splitY: CGFloat = 520
+        let upper = TimelineStripDayContent.tileBands(totalHeight: total, yRange: 0 ..< splitY)
+        let lower = TimelineStripDayContent.tileBands(totalHeight: total, yRange: splitY ..< total)
+        #expect(upper.first?.sliceY == 0)
+        #expect(upper.reduce(0) { $0 + $1.height } == splitY)
+        #expect(lower.first?.sliceY == splitY)
+        #expect(lower.reduce(0) { $0 + $1.height } == total - splitY)
+        // Upper and lower split bands are strictly disjoint.
+        for a in upper {
+            for b in lower {
+                #expect(a.sliceY + a.height <= b.sliceY)
+            }
+        }
+    }
+
+    @Test
+    func `Yesterday 23:00 plus two doses at 14:00 logged at 16:00 yields strictly monotonic non-overlapping hour labels`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        let context = ModelContext(container)
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_800_000_000))
+        let yesterday23 = try #require(calendar.date(byAdding: .hour, value: -1, to: todayStart))
+        let today14 = try #require(calendar.date(byAdding: .hour, value: 14, to: todayStart))
+        let today16 = try #require(calendar.date(byAdding: .hour, value: 16, to: todayStart))
+
+        DebugClock.override = today16
+        defer { DebugClock.override = nil }
+
+        let entries = [
+            DoseEntry(substance: "Amphetamine", amount: 15, unit: "mg", route: .oral, timestamp: yesterday23),
+            DoseEntry(substance: "Amphetamine", amount: 15, unit: "mg", route: .oral, timestamp: today14),
+            DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral, timestamp: today14),
+        ]
+        for entry in entries {
+            context.insert(entry)
+        }
+        try context.save()
+
+        var builder = try #require(TimelineStripBuilder(
+            entries: entries,
+            colors: [],
+            colorMap: [:],
+            zoom: 1.0,
+            compressGaps: true,
+            style: .init(showsAxis: true, bubbleStyle: .full, pkMode: false),
+        ))
+        let days = (0 ..< builder.sliceCount).map { builder.layout(sliceAt: $0) }
+        #expect(days.count >= 2)
+
+        // Day headers are strictly descending and unique.
+        for (newer, older) in zip(days, days.dropFirst()) {
+            #expect(newer.date > older.date)
+        }
+
+        // Within every slice, hour ticks are strictly monotonic in time and y,
+        // and labeled hours never overlap or interleave.
+        let minLabelSpacing = TimelineGutterLabels.hourLabelHeight + TimelineGutterLabels.gap
+        for day in days {
+            var seenHours: Set<Date> = []
+            for (olderTick, newerTick) in zip(day.hourTicks, day.hourTicks.dropFirst()) {
+                #expect(newerTick.id > olderTick.id)
+                #expect(newerTick.y < olderTick.y)
+            }
+            let labeled = day.hourTicks.filter { $0.label != nil }
+            for tick in labeled {
+                #expect(seenHours.insert(tick.id).inserted)
+            }
+            for (olderLabel, newerLabel) in zip(labeled, labeled.dropFirst()) {
+                #expect(olderLabel.y - newerLabel.y >= minLabelSpacing - 0.01)
+            }
+        }
+
+        // If the Now slice splits for a phone viewport, its upper and lower tile
+        // bands remain strictly disjoint and cover the slice seamlessly.
+        if let split = TimelineOpeningTarget.split(days, viewportHeight: 500),
+           let nowDay = days.first(where: { $0.id == split.id }) {
+            let upper = TimelineStripDayContent.tileBands(totalHeight: nowDay.totalHeight, yRange: 0 ..< split.y)
+            let lower = TimelineStripDayContent.tileBands(totalHeight: nowDay.totalHeight, yRange: split.y ..< nowDay.totalHeight)
+            #expect(upper.reduce(0) { $0 + $1.height } + lower.reduce(0) { $0 + $1.height } == nowDay.totalHeight)
+            #expect((upper.last.map { $0.sliceY + $0.height } ?? 0) == lower.first?.sliceY)
+        }
     }
 }

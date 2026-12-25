@@ -30,7 +30,7 @@ final class NotificationPreferences {
     var routineEnabled: Bool = true
     var routineFollowUpEnabled: Bool = true
     var inventoryEnabled: Bool = true
-    var checkInEnabled: Bool = true
+    var checkInEnabled: Bool = false
 
     /// Quiet hours: dose reminders and session nudges whose fire time falls
     /// inside the window are silenced. Safety warnings (cumulative dose) and

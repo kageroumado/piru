@@ -29,8 +29,12 @@ struct FriendCheckInTests {
         )
     }
 
-    private func scratchDefaults() -> UserDefaults {
-        UserDefaults(suiteName: "FriendCheckInTests.\(UUID().uuidString)")!
+    private func scratchDefaults(checkInsEnabled: Bool = false) -> UserDefaults {
+        let defaults = UserDefaults(suiteName: "FriendCheckInTests.\(UUID().uuidString)")!
+        if checkInsEnabled {
+            defaults.set(true, forKey: "notificationTypeEnabled_\(NotificationType.checkIn.rawValue)")
+        }
+        return defaults
     }
 
     // MARK: - Times
@@ -87,7 +91,7 @@ struct FriendCheckInTests {
         let prompts = FriendCheckInScheduler.prompts(
             sessionID: session, startDate: start,
             friends: [.init(name: "Alice", states: [state(at: start)])],
-            now: start, defaults: scratchDefaults(),
+            now: start, defaults: scratchDefaults(checkInsEnabled: true),
         )
         #expect(prompts.count == 2)
         let first = try #require(prompts.first)
@@ -100,6 +104,15 @@ struct FriendCheckInTests {
     @Test
     func `Check-ins switched off app-wide schedule nothing`() async {
         await SubstanceStore.shared.ensureAllLoaded()
+        // Fresh installs default check-in prompts off, and explicit false stays off.
+        let fresh = scratchDefaults()
+        #expect(!NotificationPreferencesStore.allows(.checkIn, defaults: fresh))
+        #expect(FriendCheckInScheduler.prompts(
+            sessionID: UUID(), startDate: start,
+            friends: [.init(name: "Alice", states: [state(at: start)])],
+            now: start, defaults: fresh,
+        ).isEmpty)
+
         let defaults = scratchDefaults()
         defaults.set(false, forKey: "notificationTypeEnabled_\(NotificationType.checkIn.rawValue)")
         #expect(!NotificationPreferencesStore.allows(.checkIn, defaults: defaults))
@@ -151,7 +164,7 @@ struct FriendCheckInTests {
     func `Turning it on schedules a shared session's reminders, and off clears them`() async throws {
         let night = try sharedNight()
         let center = CheckInReplacementTests.RecordingCenter()
-        let defaults = scratchDefaults()
+        let defaults = scratchDefaults(checkInsEnabled: true)
 
         await FriendCheckInScheduler.sync(
             center: center, store: night.store, directory: night.directory, defaults: defaults, isEnabled: true,
@@ -171,7 +184,7 @@ struct FriendCheckInTests {
     func `A session that stops being shared loses its reminders`() async throws {
         let night = try sharedNight()
         let center = CheckInReplacementTests.RecordingCenter()
-        let defaults = scratchDefaults()
+        let defaults = scratchDefaults(checkInsEnabled: true)
         await FriendCheckInScheduler.sync(
             center: center, store: night.store, directory: night.directory, defaults: defaults, isEnabled: true,
         )

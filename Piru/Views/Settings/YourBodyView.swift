@@ -170,14 +170,17 @@ struct YourBodyView: View {
 
 private struct GrapefruitRow: View {
     @Binding var isOn: Bool
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
 
     var body: some View {
         Toggle(isOn: $isOn) {
             CaptionedRowLabel(
                 title: "Grapefruit dose logging",
-                systemImage: "carrot",
                 caption: Text("Adds a per-dose grapefruit toggle for substances metabolized via CYP3A4, whose breakdown grapefruit slows."),
-            )
+            ) {
+                GrapefruitIcon()
+                    .frame(width: iconSize, height: iconSize)
+            }
         }
         .tint(Theme.accent)
     }

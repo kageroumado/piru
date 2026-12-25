@@ -45,8 +45,8 @@ nonisolated enum NotificationType: String, CaseIterable, Identifiable {
         switch self {
         // Follow-ups also default on: they fire only where the user explicitly
         // configured them (a routine's cadence), so the toggle is a kill switch.
-        case .routine, .routineFollowUp, .inventory, .checkIn: true
-        case .hydration, .sleep, .phase, .cumulative: false
+        case .routine, .routineFollowUp, .inventory: true
+        case .hydration, .sleep, .phase, .cumulative, .checkIn: false
         }
     }
 

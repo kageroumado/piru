@@ -226,10 +226,17 @@ struct EntryListView: View {
         .journalProfileSubtitle(enabled: !isSearchSurface)
         .toolbar {
             // One glass group: the funnel menu shapes what the list shows (the
-            // Timeline's display options, then the filters), and the ellipsis
+            // Timeline's display options, then the filters), the profile avatar
+            // sits as its own circular trailing control, and the ellipsis
             // holds everything else (grouping thumbnails, Jump to Date,
-            // Settings, Help). The profile avatar sits apart at the leading edge.
+            // Settings, Help).
             if !isSearchSurface {
+                #if !os(Android)
+                    DiaryToolbarItem()
+                    #if os(iOS)
+                        .staysBesideTitle()
+                    #endif
+                #endif
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalFilterMenu(model: model, filters: model.filters) {
                         if grouping == .timeline {
@@ -249,13 +256,7 @@ struct EntryListView: View {
                 #if os(iOS)
                 .fitsVerticalBar()
                 #endif
-                ProfileToolbarItem()
-                #if !os(Android)
-                    DiaryToolbarItem()
-                    #if os(iOS)
-                        .staysBesideTitle()
-                    #endif
-                #endif
+                ProfileToolbarItem(leadingGap: true)
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalOptionsButton(grouping: $chosenGrouping, groupKey: $groupKey) { showingCalendar = true }
                 }
@@ -564,19 +565,15 @@ struct EntryListView: View {
     /// slice), under the pinned meds card; the strip's display options live
     /// in the toolbar's ``JournalFilterMenu``. The slice holding Now is drawn
     /// as two rows cut above Now, so the list can open at Now
-    /// (``TimelineOpeningTarget/split(_:viewportHeight:)``); each row draws
-    /// the whole slice and shows its own part.
+    /// (``TimelineOpeningTarget/split(_:viewportHeight:)``); each row renders
+    /// only its own vertical band (`yRange`), sized to that exact band.
     private var timelineContent: some View {
         let split = isSearchSurface ? nil : TimelineOpeningTarget.split(timelineModel.days, viewportHeight: viewportHeight.value)
         return ForEach(timelineModel.days) { day in
-            if let split, split.id == day.id {
-                timelineRow(day)
-                    .frame(height: split.y, alignment: .top)
-                    .clipped()
+            if let split, split.id == day.id, split.y > 0, split.y < day.totalHeight {
+                timelineRow(day, yRange: 0 ..< split.y)
                     .id(day.date)
-                timelineRow(day)
-                    .frame(height: day.totalHeight - split.y, alignment: .bottom)
-                    .clipped()
+                timelineRow(day, yRange: split.y ..< day.totalHeight)
                     .id(TimelineOpeningTarget.nowRowID)
             } else {
                 timelineRow(day)
@@ -585,8 +582,8 @@ struct EntryListView: View {
         }
     }
 
-    private func timelineRow(_ day: TimelineDayLayout) -> some View {
-        TimelineDayContent(day: day)
+    private func timelineRow(_ day: TimelineDayLayout, yRange: Range<CGFloat>? = nil) -> some View {
+        TimelineDayContent(day: day, yRange: yRange)
             .equatable()
             .listRowInsets(.rowFlush)
             .listRowSeparator(.hidden)

@@ -302,11 +302,12 @@ struct UnifiedTimelineView: View {
 /// only input is the value the day was laid out from.
 struct TimelineDayContent: View, Equatable {
     let day: TimelineDayLayout
+    var yRange: Range<CGFloat>?
     @Environment(\.appNavigator) private var navigator
     @Environment(\.opensRecordsBesideList) private var opensRecordsBesideList
 
     static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.day == rhs.day
+        lhs.day == rhs.day && lhs.yRange == rhs.yRange
     }
 
     var body: some View {
@@ -317,7 +318,7 @@ struct TimelineDayContent: View, Equatable {
             navigator.openRecord(.session(id: sessionID), besideList: opensRecordsBesideList)
         }
         if day.style.showsAxis {
-            TimelineStripDayContent(day: day, onEntryTap: onEntryTap, onSessionTap: onSessionTap)
+            TimelineStripDayContent(day: day, yRange: yRange, onEntryTap: onEntryTap, onSessionTap: onSessionTap)
         } else {
             TimelineListDayContent(day: day, onEntryTap: onEntryTap, onSessionTap: onSessionTap)
         }

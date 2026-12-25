@@ -56,7 +56,7 @@ struct FeltPatternsView: View {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("Compare your rated days")
                         .sectionLabel()
-                    Text("Each comparison groups your rated days by one factor at a time and counts how often you rated the dose \"about right\" or more. These describe your entries; they don't show that a substance, dose, or timing caused a difference.")
+                    Text("Each comparison runs per substance over distinct rated days, grouping by one factor at a time and counting how often you rated the dose \"about right\" or more. These describe your entries; they don't show that a substance, dose, or timing caused a difference.")
                         .captionSecondary()
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -82,7 +82,7 @@ struct FeltPatternsView: View {
 
     private var countSection: some View {
         Section {
-            LabeledContent("Days rated") {
+            LabeledContent("Distinct rated days") {
                 Text("\(model.ratedDayCount)")
                     .monospacedDigit()
             }
@@ -90,12 +90,28 @@ struct FeltPatternsView: View {
                 Text("\(model.substanceCount)")
                     .monospacedDigit()
             }
+            if let top = model.topSubstanceProgress {
+                LabeledContent("Most rated") {
+                    if model.notable.isEmpty, model.flat.isEmpty,
+                       top.ratedDays < FeltPatternsModel.minimumDaysPerSubstance {
+                        Text("\(top.ratedDays) / \(FeltPatternsModel.minimumDaysPerSubstance) rated days for \(top.substance)")
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .multilineTextAlignment(.trailing)
+                    } else {
+                        Text("\(top.ratedDays) rated days for \(top.substance)")
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .multilineTextAlignment(.trailing)
+                    }
+                }
+            }
         }
     }
 
     private var notEnoughSection: some View {
         Section {
-            Text("Not enough rated days yet. A comparison needs at least \(FeltPatternsModel.minimumPerSide) rated days in each group. With fewer days, one bad week can skew the results.")
+            Text("Not enough distinct rated days for one substance yet. Comparisons run per substance and need at least \(FeltPatternsModel.minimumPerSide) distinct rated days in each group (\(FeltPatternsModel.minimumDaysPerSubstance) total for the same substance). With fewer days, one bad week can skew the results.")
                 .captionSecondary()
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, Spacing.xs)
