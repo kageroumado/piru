@@ -27,7 +27,7 @@ struct UsageWeekClockSection: View {
                 UsageCategoryFilterBar(categories: categories, selection: $categoryFilter)
             }
             HStack(alignment: .top, spacing: Spacing.md) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     ForEach(clock.rowWeekdays, id: \.self) { weekday in
                         Text(UsageFormat.weekday(weekday))
                             .font(.caption2)
@@ -41,7 +41,7 @@ struct UsageWeekClockSection: View {
                     rows: 7, firstHour: clock.firstHour, rowHeight: Self.rowHeight,
                     color: { _ in tint }, selection: $selection,
                 )
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: .trailing, spacing: Spacing.xxs) {
                     ForEach(0 ..< 7, id: \.self) { row in
                         Text(average(grid, row: row).formatted(.number.precision(.fractionLength(0 ... 1))))
                             .font(.caption2.weight(.medium))
@@ -52,7 +52,7 @@ struct UsageWeekClockSection: View {
                     Text("Avg.")
                         .font(.caption2)
                         .foregroundStyle(Theme.secondaryLabel)
-                        .padding(.top, 2)
+                        .padding(.top, Spacing.xxs)
                 }
                 .fixedSize()
             }

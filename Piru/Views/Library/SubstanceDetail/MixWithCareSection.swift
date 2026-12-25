@@ -209,7 +209,7 @@ private struct SafetyOutcomeBand<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(spacing: 6) {
+            HStack(spacing: Spacing.sm) {
                 Image(systemName: symbol)
                     .font(.caption.weight(.bold))
                     .accessibilityHidden(true)
@@ -218,13 +218,13 @@ private struct SafetyOutcomeBand<Content: View>: View {
             }
             .foregroundStyle(tint)
             .padding(.horizontal, 9)
-            .padding(.vertical, 4)
+            .padding(.vertical, Spacing.xs)
             .background(fill.opacity(Theme.Opacity.tint), in: skinChipShape())
 
             VStack(alignment: .leading, spacing: Spacing.md) {
                 content()
             }
-            .padding(.leading, 2)
+            .padding(.leading, Spacing.xxs)
         }
     }
 }
@@ -293,7 +293,7 @@ private struct CollisionDrugPill: View {
     }
 
     private var pillContent: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Spacing.xs) {
             if isAvoid {
                 Image(systemName: "xmark")
                     .font(.system(size: 8, weight: .bold))

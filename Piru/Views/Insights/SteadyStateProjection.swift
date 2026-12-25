@@ -69,7 +69,7 @@ struct SteadyStateProjectionCard: View {
                 RuleMark(y: .value("Now", projection.currentAmount))
                     .foregroundStyle(Theme.accent)
                     .lineStyle(StrokeStyle(lineWidth: 1.5))
-                    .annotation(position: .top, alignment: .leading, spacing: 2) {
+                    .annotation(position: .top, alignment: .leading, spacing: Spacing.xxs) {
                         Text("Now \(projection.currentAmount.doseFormatted) \(projection.unit.unitDisplay(for: projection.currentAmount))")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Theme.accent)
@@ -78,7 +78,7 @@ struct SteadyStateProjectionCard: View {
                 RuleMark(x: .value("Now", projection.elapsedMinutes / 1_440))
                     .foregroundStyle(Theme.accent)
                     .lineStyle(StrokeStyle(lineWidth: 1.5))
-                    .annotation(position: .top, alignment: .center, spacing: 2) {
+                    .annotation(position: .top, alignment: .center, spacing: Spacing.xxs) {
                         Text("Now")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Theme.accent)

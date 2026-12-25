@@ -380,7 +380,7 @@ private struct OklchReadout: View {
     }
 
     private func metric(_ label: LocalizedStringKey, _ value: String) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: Spacing.xxs) {
             Text(label)
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)

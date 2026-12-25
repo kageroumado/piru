@@ -99,11 +99,11 @@ private struct TrayTogetherChip: View {
     var body: some View {
         let shown = people.filter { selection.contains($0.id) || inSession.contains($0.id) }.map(\.profile)
         let adds = !selection.subtracting(inSession).isEmpty
-        HStack(spacing: 6) {
+        HStack(spacing: Spacing.sm) {
             if shown.isEmpty {
                 Image(systemName: "person.badge.plus")
                     .font(.footnote.weight(.semibold))
-                    .frame(width: 22, height: 22)
+                    .frame(width: IconSize.iconMini, height: IconSize.iconMini)
                 Text("Add")
             } else {
                 ProfileAvatarStack(profiles: shown, diameter: 22)
@@ -117,9 +117,9 @@ private struct TrayTogetherChip: View {
         }
         .sectionLabel()
         .fixedSize()
-        .padding(.leading, 4)
-        .padding(.trailing, 12)
-        .padding(.vertical, 4)
+        .padding(.leading, Spacing.xs)
+        .padding(.trailing, Spacing.xl)
+        .padding(.vertical, Spacing.xs)
         .background(
             adds ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
             in: Capsule(),
@@ -198,7 +198,7 @@ private struct TrayRecipientChip: View {
     }
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Spacing.sm) {
             ProfileAvatarView(recipient, diameter: 22)
             Text(label)
                 .lineLimit(1)
@@ -207,9 +207,9 @@ private struct TrayRecipientChip: View {
         }
         .sectionLabel()
         .fixedSize()
-        .padding(.leading, 4)
-        .padding(.trailing, 12)
-        .padding(.vertical, 4)
+        .padding(.leading, Spacing.xs)
+        .padding(.trailing, Spacing.xl)
+        .padding(.vertical, Spacing.xs)
         .background(
             isOther ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
             in: Capsule(),

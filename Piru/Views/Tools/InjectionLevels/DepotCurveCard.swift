@@ -50,7 +50,7 @@ struct DepotCurveChart: View {
                         yStart: .value("Reference low", referenceBand.lowerBound),
                         yEnd: .value("Reference high", referenceBand.upperBound),
                     )
-                    .foregroundStyle(Theme.secondaryLabel.opacity(0.08))
+                    .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.hairline))
                 }
                 ForEach(Array(result.points.enumerated()), id: \.offset) { _, point in
                     AreaMark(
@@ -113,7 +113,7 @@ struct DepotCurveChart: View {
                 }
             }
         } label: {
-            HStack(spacing: 2) {
+            HStack(spacing: Spacing.xxs) {
                 Text(chartRange.label)
                 Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
                     .accessibilityHidden(true)
@@ -159,7 +159,7 @@ struct DepotCurveMiniChart: View {
                     yStart: .value("Reference low", referenceBand.lowerBound),
                     yEnd: .value("Reference high", referenceBand.upperBound),
                 )
-                .foregroundStyle(Theme.secondaryLabel.opacity(0.08))
+                .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.hairline))
             }
             ForEach(Array(result.points.enumerated()), id: \.offset) { _, point in
                 AreaMark(

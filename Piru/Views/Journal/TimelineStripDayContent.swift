@@ -818,7 +818,7 @@ struct SessionEnvelopeButton: View {
                             .foregroundStyle(Theme.tertiaryLabel)
                             .accessibilityHidden(true)
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Spacing.xxl)
                     .padding(.vertical, Spacing.sm)
                 }
                 .contentShape(.rect)

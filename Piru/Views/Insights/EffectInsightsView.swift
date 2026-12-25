@@ -132,7 +132,7 @@ private struct EffectInsightsAxisChart: View {
         Chart {
             if lens.isSigned {
                 RuleMark(y: .value("Baseline", 0))
-                    .foregroundStyle(Theme.secondaryLabel.opacity(0.4))
+                    .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.muted))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             }
             ForEach(points) { pt in
@@ -252,7 +252,7 @@ private struct EffectInsightsDayRowView: View {
     var body: some View {
         let s = row.summary
         HStack(alignment: .center, spacing: Spacing.md) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(row.date, format: .dateTime.weekday(.abbreviated).day())
                     .font(.subheadline.weight(.semibold))
                 if s.sDAT > 1.05 {
@@ -263,7 +263,7 @@ private struct EffectInsightsDayRowView: View {
             }
             .frame(width: 82, alignment: .leading)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 HStack(spacing: Spacing.sm) {
                     Text(EffectLens.mood.readout(s.moodMax))
                         .foregroundStyle(EffectLens.mood.color(for: s.moodMax))
@@ -281,7 +281,7 @@ private struct EffectInsightsDayRowView: View {
 
             Spacer(minLength: Spacing.sm)
 
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: Spacing.xxs) {
                 sleepBadge(delay: s.sleepDelayHours, censored: s.sleepCensored)
                 if s.depressantSafetyFlag {
                     Label("Respiratory", systemImage: "exclamationmark.triangle.fill")

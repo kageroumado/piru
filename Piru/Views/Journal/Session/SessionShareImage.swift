@@ -95,7 +95,7 @@ struct SessionShareCard: View {
             Text(subtitle)
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
-            RoundedRectangle(cornerRadius: 1.5).fill(Theme.accent).frame(width: 40, height: 3).padding(.top, 2)
+            RoundedRectangle(cornerRadius: 1.5).fill(Theme.accent).frame(width: 40, height: 3).padding(.top, Spacing.xxs)
         }
     }
 
@@ -145,7 +145,7 @@ struct SessionShareCard: View {
             let rows = bodyLoadRows(model)
             if twoColumn {
                 let mid = (rows.count + 1) / 2
-                HStack(alignment: .top, spacing: 16) {
+                HStack(alignment: .top, spacing: Spacing.xxl) {
                     bodyLoadCard(Array(rows[..<mid]))
                     bodyLoadCard(Array(rows[mid...]))
                 }
@@ -184,13 +184,13 @@ struct SessionShareCard: View {
         let indexed = items.enumerated().map { IndexedRow(index: $0.offset, id: $0.element[keyPath: id], item: $0.element) }
         return VStack(spacing: 0) {
             ForEach(indexed) { entry in
-                if entry.index > 0 { Divider().padding(.leading, 16) }
+                if entry.index > 0 { Divider().padding(.leading, Spacing.xxl) }
                 row(entry.item)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Spacing.xxl)
                     .padding(.vertical, 11)
             }
         }
-        .background { CardBackground().clipShape(RoundedRectangle(cornerRadius: 12)) }
+        .background { CardBackground().clipShape(RoundedRectangle(cornerRadius: Theme.CornerRadius.medium)) }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -231,13 +231,13 @@ struct SessionShareCard: View {
     }
 
     private var entriesSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Spacing.md) {
             Text("^[\(displays.count) entry](inflect: true)")
                 .font(.piru(.headline))
                 .foregroundStyle(.primary)
             if twoColumn {
                 let mid = (displays.count + 1) / 2
-                HStack(alignment: .top, spacing: 16) {
+                HStack(alignment: .top, spacing: Spacing.xxl) {
                     groupedCard(Array(displays[..<mid]))
                     groupedCard(Array(displays[mid...]))
                 }
@@ -258,6 +258,6 @@ struct SessionShareCard: View {
             .font(.caption2)
             .foregroundStyle(Theme.secondaryLabel)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.top, 4)
+            .padding(.top, Spacing.xs)
     }
 }

@@ -305,7 +305,7 @@ private struct SubstanceDetailHeader: View {
         Section {
             EmptyView()
         } header: {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
                 Text(substance.displayTitle)
                     .font(.piru(size: 40, weight: .heavy, design: .rounded, relativeTo: .largeTitle, maximumSize: 64))
                     .skinHeroTitle()
@@ -329,8 +329,8 @@ private struct SubstanceDetailHeader: View {
                         Text(verbatim: badge)
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(Theme.secondaryLabel)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
+                            .padding(.horizontal, Spacing.md)
+                            .padding(.vertical, Spacing.xs)
                             .background(Color.platformTertiarySystemFill, in: skinChipShape())
                             .accessibilityLabel(statusMarkerKind.map { Text($0.detail) } ?? Text(verbatim: badge))
                     } else if let kind = statusMarkerKind {
@@ -383,8 +383,8 @@ private struct SubstanceDetailHeader: View {
         }
         .font(.caption2.weight(.semibold))
         .foregroundStyle(tint)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.xs)
         .background(fill.opacity(Theme.Opacity.tint), in: skinChipShape())
         .lineLimit(1)
     }

@@ -98,7 +98,7 @@ private struct OutgoingEnzymeCard: View {
         let fill: Color = isBlocking ? .cautionAccent : .infoAccent
 
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(spacing: 6) {
+            HStack(spacing: Spacing.sm) {
                 if isBlocking {
                     Text("\(subjectName) slows", comment: "Enzyme inhibitor lead-in before enzyme badge")
                         .font(.caption2.weight(.semibold))
@@ -189,8 +189,8 @@ private struct IncomingEnzymeCard: View {
 
     private var slowingGroup: some View {
         let raisesLevels = !hub.isProdrugActivation
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(spacing: Spacing.sm) {
                 Label {
                     if raisesLevels {
                         Text("Raises \(subjectName) levels", comment: "Incoming enzyme inhibitor effect")
@@ -208,8 +208,8 @@ private struct IncomingEnzymeCard: View {
                     .scaledSystemFont(size: 10, weight: .bold, relativeTo: .caption2)
                     .monospaced()
                     .foregroundStyle(raisesLevels ? Color.cautionText : Color.infoText)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
+                    .padding(.horizontal, Spacing.sm)
+                    .padding(.vertical, Spacing.xxs)
                     .background(
                         (raisesLevels ? Color.cautionAccent : Color.infoAccent).opacity(Theme.Opacity.tint),
                         in: skinChipShape(),
@@ -235,8 +235,8 @@ private struct IncomingEnzymeCard: View {
     }
 
     private var speedingGroup: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            HStack(spacing: Spacing.sm) {
                 Label {
                     Text("Lowers \(subjectName) levels", comment: "Incoming enzyme inducer effect")
                 } icon: {
@@ -250,8 +250,8 @@ private struct IncomingEnzymeCard: View {
                     .scaledSystemFont(size: 10, weight: .bold, relativeTo: .caption2)
                     .monospaced()
                     .foregroundStyle(Color.infoText)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
+                    .padding(.horizontal, Spacing.sm)
+                    .padding(.vertical, Spacing.xxs)
                     .background(Color.infoAccent.opacity(Theme.Opacity.tint), in: skinChipShape())
                     .fixedSize(horizontal: true, vertical: false)
             }
@@ -290,7 +290,7 @@ private struct CausePartnerPill: View {
     }
 
     private var pillLabel: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Spacing.xs) {
             if peer.isLifestyle {
                 Image(systemName: "leaf.fill")
                     .font(.system(size: 9, weight: .semibold))
@@ -340,7 +340,7 @@ private struct AffectedPartnerPill: View {
     }
 
     private var pillLabel: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Spacing.xs) {
             Text(verbatim: peer.name)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(Color.primary)

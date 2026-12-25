@@ -305,7 +305,7 @@ private struct WikiTimingWindowRow: View {
                let maximum, maximum > 0 {
                 GeometryReader { geometry in
                     Capsule()
-                        .fill(Theme.accent.opacity(0.5))
+                        .fill(Theme.accent.opacity(Theme.Opacity.dimmed))
                         .frame(width: max(CGFloat((end - start) / maximum) * geometry.size.width, 2), height: 4)
                         .offset(x: CGFloat(start / maximum) * geometry.size.width)
                 }

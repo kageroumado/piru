@@ -65,7 +65,7 @@ struct OverviewSection: View {
                             NervewingReportReaderView(substance: substance, report: report)
                         } label: {
                             HStack(spacing: Spacing.md) {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Spacing.xxs) {
                                     Text("Read full report")
                                         .font(.subheadline.weight(.medium))
                                         .foregroundStyle(Color.primary)

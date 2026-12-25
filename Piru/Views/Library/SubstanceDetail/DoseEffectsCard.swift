@@ -91,7 +91,7 @@ struct DoseEffectsCard: View {
         return VStack(alignment: .leading, spacing: 14) {
             if populatedCount <= 2, let tiers, let only = tiers.tiers.first(where: { $0.fullValue != nil }), let fullValue = only.fullValue {
                 HStack(spacing: Spacing.md) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
                         if let routeLabel {
                             Text("\(routeLabel) · Typical dose", comment: "Compact single-tier dose header")
                                 .font(.caption.weight(.semibold))

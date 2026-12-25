@@ -164,7 +164,7 @@ private struct SharedTimelineChip: View {
                 if let swatch {
                     Circle()
                         .fill(swatch)
-                        .frame(width: 8, height: 8)
+                        .frame(width: IconSize.dot, height: IconSize.dot)
                         .accessibilityHidden(true)
                 }
             }

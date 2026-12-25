@@ -42,7 +42,7 @@ private struct JournalOwnerLabel: View {
         HStack(spacing: Spacing.sm) {
             Circle()
                 .fill(profile.color.p3.color)
-                .frame(width: 8, height: 8)
+                .frame(width: IconSize.dot, height: IconSize.dot)
             Text("\(profile.name)'s journal")
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)

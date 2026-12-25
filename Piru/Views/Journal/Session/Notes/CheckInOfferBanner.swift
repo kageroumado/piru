@@ -44,7 +44,7 @@ struct CheckInOfferBanner: View {
                     Button {
                         useSuggested()
                     } label: {
-                        VStack(spacing: 2) {
+                        VStack(spacing: Spacing.xxs) {
                             Text(suggested.isEmpty ? "Every hour" : "Use these times")
                             if !suggested.isEmpty {
                                 Text(verbatim: CheckInLadder.summary(suggested))

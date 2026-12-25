@@ -156,7 +156,7 @@ private struct PsyLogConsumerRow: View {
 
     var body: some View {
         HStack(spacing: Spacing.md) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 if let name = consumer.name {
                     Text(verbatim: name)
                 } else {

@@ -146,7 +146,7 @@ private struct CropCanvas: View {
                 .fill(.black.opacity(0.6), style: FillStyle(eoFill: true))
                 .allowsHitTesting(false)
             Circle()
-                .strokeBorder(.white.opacity(0.8), lineWidth: 1)
+                .strokeBorder(.white.opacity(Theme.Opacity.strong), lineWidth: 1)
                 .frame(width: layout.diameter, height: layout.diameter)
                 .allowsHitTesting(false)
         }

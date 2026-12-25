@@ -98,7 +98,7 @@ struct LabResultRow<Accessory: View>: View {
 
     var body: some View {
         HStack {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(date, format: .dateTime.year().month(.abbreviated).day())
                     .font(.subheadline)
                 Text("\(value.formatted(.number.precision(.fractionLength(1)))) \(unit)")
@@ -273,7 +273,7 @@ struct DepotProvenanceCard: View {
                 }
             case .perEster:
                 ForEach(esters) { ester in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
                         Text(ester.label)
                             .font(.caption.weight(.semibold))
                         Text(ester.provenance)

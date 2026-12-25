@@ -190,7 +190,7 @@ struct InYourBodyDetailSection: View {
             Button {
                 withAnimation(.snappy(duration: 0.2)) { showStudyDetails.toggle() }
             } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: Spacing.xs) {
                     Text(showStudyDetails ? "Hide study details" : "Show PK study details")
                         .font(.caption.weight(.semibold))
                     Image(systemName: showStudyDetails ? "chevron.up" : "chevron.down")
@@ -228,7 +228,7 @@ struct BioPercentBar: View {
     var body: some View {
         Canvas { ctx, size in
             let bg = Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: size.height / 2)
-            ctx.fill(bg, with: .color(.primary.opacity(0.10)))
+            ctx.fill(bg, with: .color(.primary.opacity(Theme.Opacity.tint)))
             let width = max(6, size.width * CGFloat(min(100, max(0, percent)) / 100.0))
             let fg = Path(roundedRect: CGRect(x: 0, y: 0, width: width, height: size.height), cornerRadius: size.height / 2)
             ctx.fill(fg, with: .color(accent.opacity(percent >= 50 ? 0.92 : 0.58)))
@@ -292,11 +292,11 @@ private struct DualDecayChart: View {
             }
 
             if let met = longestMetabolite, let metHL = met.halfLifeMinutes {
-                HStack(alignment: .top, spacing: 6) {
+                HStack(alignment: .top, spacing: Spacing.sm) {
                     RoundedRectangle(cornerRadius: 1)
                         .fill(Color.cautionAccent)
                         .frame(width: 12, height: 2)
-                        .padding(.top, 6)
+                        .padding(.top, Spacing.sm)
                         .accessibilityHidden(true)
                     if isFluoxetine {
                         Text("Norfluoxetine (8.6d half-life) keeps working ~5–6 wk — which is why MAOIs require a 5-week wait after stopping.")
@@ -429,8 +429,8 @@ private struct MetaboliteFlowStrip: View {
                     Text("Inactive")
                         .scaledSystemFont(size: 10, weight: .medium, relativeTo: .caption2)
                         .foregroundStyle(Theme.secondaryLabel)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
+                        .padding(.horizontal, Spacing.sm)
+                        .padding(.vertical, Spacing.xxs)
                         .background(Color.platformTertiarySystemFill, in: skinChipShape())
                     Image(systemName: "arrow.right")
                         .font(.system(size: 10))
@@ -460,8 +460,8 @@ private struct MetaboliteFlowStrip: View {
                 Text("Active")
                     .scaledSystemFont(size: 10, weight: .semibold, relativeTo: .caption2)
                     .foregroundStyle(labelColor)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
+                    .padding(.horizontal, Spacing.sm)
+                    .padding(.vertical, Spacing.xxs)
                     .background(accent.opacity(Theme.Opacity.tint), in: skinChipShape())
             }
             Image(systemName: "arrow.right")

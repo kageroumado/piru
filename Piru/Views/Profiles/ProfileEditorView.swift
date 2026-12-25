@@ -231,7 +231,7 @@ private struct ColorSection: View {
                     } label: {
                         Circle()
                             .fill(color.p3.color)
-                            .frame(width: 28, height: 28)
+                            .frame(width: IconSize.iconSmall, height: IconSize.iconSmall)
                             .padding(Spacing.xs)
                             .overlay {
                                 if color == selection {

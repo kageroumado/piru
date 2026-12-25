@@ -170,9 +170,9 @@ struct UsageSplitBar: View {
         let total = max(parts.reduce(0) { $0 + $1.count }, 1)
         VStack(alignment: .leading, spacing: Spacing.md) {
             GeometryReader { geometry in
-                HStack(spacing: 2) {
+                HStack(spacing: Spacing.xxs) {
                     ForEach(parts.filter { $0.count > 0 }) { part in
-                        RoundedRectangle(cornerRadius: 3)
+                        RoundedRectangle(cornerRadius: Theme.CornerRadius.tiny)
                             .fill(part.color)
                             .frame(width: max(3, (geometry.size.width - 2 * CGFloat(parts.count - 1)) * CGFloat(part.count) / CGFloat(total)))
                     }

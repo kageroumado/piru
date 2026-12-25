@@ -205,7 +205,7 @@ struct TimelineDoseBubble: View {
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let durationSpan {
-                        HStack(spacing: 2) {
+                        HStack(spacing: Spacing.xxs) {
                             Image(systemName: "timer")
                                 .font(.caption2)
                                 .accessibilityHidden(true)

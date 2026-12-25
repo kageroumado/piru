@@ -230,7 +230,7 @@ struct TimelineMilestoneMark: View {
     }
 
     private func capsule(showsWord: Bool) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Spacing.xs) {
             Image(systemName: milestone.symbolName)
                 .scaledSystemFont(size: 10, weight: .semibold, relativeTo: .caption2, maximumSize: 13)
                 .foregroundStyle(color)
@@ -245,7 +245,7 @@ struct TimelineMilestoneMark: View {
                 .foregroundStyle(Theme.secondaryLabel)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, Spacing.sm)
         .frame(minHeight: TimelineMilestoneLane.markHeight)
         .background {
             Capsule(style: .continuous)

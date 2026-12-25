@@ -363,6 +363,6 @@ struct ModeledLevelChart: View {
         var now = Path()
         now.move(to: CGPoint(x: x, y: frame.rect.minY - 2))
         now.addLine(to: CGPoint(x: x, y: frame.rect.maxY))
-        context.stroke(now, with: .color(.primary.opacity(0.5)), lineWidth: 1.5)
+        context.stroke(now, with: .color(.primary.opacity(Theme.Opacity.dimmed)), lineWidth: 1.5)
     }
 }
