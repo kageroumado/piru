@@ -488,4 +488,37 @@ struct InventoryListModelTests {
         #expect(second.sort == .supply)
         #expect(!second.isGrouped)
     }
+
+    // MARK: Multiple strengths
+
+    @Test
+    func `Multiple strengths of the same substance display distinct titles and filter by strength`() throws {
+        let ctx = try makeContext()
+        let low = InventoryItem(
+            substance: "Amphetamine", productName: "Adderall", unit: "tabs",
+            trackingStart: now, unitStrengthMG: 10, createdAt: now,
+        )
+        low.currentQuantity = 30
+        let high = InventoryItem(
+            substance: "Amphetamine", productName: "Adderall", unit: "tabs",
+            trackingStart: now, unitStrengthMG: 20, createdAt: now,
+        )
+        high.currentQuantity = 15
+        ctx.insert(low)
+        ctx.insert(high)
+        let items = try ctx.fetch(FetchDescriptor<InventoryItem>())
+
+        #expect(low.displayTitle == "Adderall · 10 mg")
+        #expect(high.displayTitle == "Adderall · 20 mg")
+
+        let model = try makeModel()
+        model.isGrouped = false
+        model.sort = .name
+        let allRows = model.sections(for: items).flatMap(\.items)
+        #expect(allRows.map(\.displayTitle) == ["Adderall · 10 mg", "Adderall · 20 mg"])
+
+        model.searchText = "20 mg"
+        let filtered = model.sections(for: items).flatMap(\.items)
+        #expect(filtered.map(\.id) == [high.id])
+    }
 }

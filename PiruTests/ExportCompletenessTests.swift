@@ -102,7 +102,7 @@ private enum Fields {
         field("isomer", \.isomer), field("productName", \.productName), field("displayNameSnapshot", \.displayNameSnapshot),
         field("trackingStart", \.trackingStart), field("lowStockThreshold", \.lowStockThreshold),
         field("baselineQuantity", \.baselineQuantity), field("doseSize", \.doseSize),
-        field("unitStrengthMG", \.unitStrengthMG),
+        field("unitStrengthMG", \.unitStrengthMG), field("packSize", \.packSize),
         field("restocksData") { $0.manualEvents == $1.manualEvents },
         field("createdAt", \.createdAt), field("sortOrder", \.sortOrder),
         field("sharedWithData") { $0.sharedWith == $1.sharedWith },
@@ -602,7 +602,7 @@ struct ExportRoundTripTests {
         let stock = InventoryItem(
             id: UUID(), substance: "Caffeine", saltForm: "citrate", isomer: "D", productName: "Brand",
             displayNameSnapshot: "Dexcaffeine", unit: "tabs", trackingStart: t0,
-            lowStockThreshold: 5, baselineQuantity: 30, doseSize: 2, unitStrengthMG: 10,
+            lowStockThreshold: 5, baselineQuantity: 30, doseSize: 2, unitStrengthMG: 10, packSize: 30,
             manualEvents: [ManualEvent(kind: .restock, amount: 12, date: t1, note: "bought", setsBaseline: true)],
             createdAt: t0, sortOrder: 2,
         )

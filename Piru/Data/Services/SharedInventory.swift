@@ -341,6 +341,8 @@ extension SharedInventory {
         let saltForm: String?
         let isomer: String?
         let productName: String?
+        let unit: String
+        let unitStrengthMG: Double?
         let trackingStart: Date
         let createdAt: Date
         let sharedWith: [UUID]
@@ -381,7 +383,8 @@ extension SharedInventory {
             for item in (try? context.fetch(FetchDescriptor<InventoryItem>())) ?? [] {
                 items.append(ItemRecord(
                     profileID: store.profileID, id: item.id, substance: item.substance, saltForm: item.saltForm,
-                    isomer: item.isomer, productName: item.productName, trackingStart: item.trackingStart,
+                    isomer: item.isomer, productName: item.productName, unit: item.unit,
+                    unitStrengthMG: item.unitStrengthMG, trackingStart: item.trackingStart,
                     createdAt: item.createdAt,
                     sharedWith: (try? JSONDecoder().decode([UUID].self, from: item.sharedWithData)) ?? [],
                 ))
@@ -436,12 +439,19 @@ extension SharedInventory {
             for dose in doses {
                 let key = InventoryMath.SaltedKey(key: dose.substanceUID ?? matchKey(dose.substance), saltForm: dose.saltForm)
                 guard let candidates = inbound[key] else { continue }
+                let aliases = InventoryMath.unitAliases(for: dose.substance)
                 if let mine = own[key],
-                   InventoryMath.owner(isomer: dose.isomer, productName: dose.productName, at: dose.timestamp, among: mine) != nil {
+                   InventoryMath.owner(
+                       isomer: dose.isomer, productName: dose.productName,
+                       amount: dose.amount, unit: dose.unit, volumeML: dose.volumeML,
+                       aliases: aliases, at: dose.timestamp, among: mine,
+                   ) != nil {
                     continue
                 }
                 guard let target = InventoryMath.owner(
-                    isomer: dose.isomer, productName: dose.productName, at: dose.timestamp, among: candidates,
+                    isomer: dose.isomer, productName: dose.productName,
+                    amount: dose.amount, unit: dose.unit, volumeML: dose.volumeML,
+                    aliases: aliases, at: dose.timestamp, among: candidates,
                 ) else { continue }
                 routed[target.key, default: []].append(ForeignDose(
                     profileID: profile, entryID: dose.id, amount: dose.amount, unit: dose.unit, timestamp: dose.timestamp,

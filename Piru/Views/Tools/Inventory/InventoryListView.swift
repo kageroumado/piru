@@ -409,7 +409,7 @@ private struct InventoryRow: View {
     private var subtitle: String? {
         let brandOrGeneric = DoseTitle.localBrandSubtitle(
             forSubstance: item.substance,
-            displayedTitle: item.displayTitle,
+            displayedTitle: item.baseDisplayTitle,
         )
         let stockLine: String?
         if item.stockStatus == .out {

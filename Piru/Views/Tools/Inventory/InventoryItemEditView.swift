@@ -43,6 +43,8 @@ struct InventoryItemEditView: View {
     @State private var baseline: Double
     @State private var doseSize: Double
     @State private var threshold: Double
+    @State private var packSize: Double
+    @State private var unitStrengthMG: Double
     /// Why On hand was corrected, kept with the correction in the item's history.
     @State private var correctionNote = ""
     @State private var sharedWith: Set<UUID>
@@ -77,7 +79,13 @@ struct InventoryItemEditView: View {
         _baseline = State(initialValue: item.baselineQuantity ?? 0)
         _doseSize = State(initialValue: item.doseSize ?? 0)
         _threshold = State(initialValue: item.lowStockThreshold ?? 0)
+        _packSize = State(initialValue: item.packSize ?? 0)
+        _unitStrengthMG = State(initialValue: item.unitStrengthMG ?? 0)
         _sharedWith = State(initialValue: Set(item.sharedWith))
+    }
+
+    private var strengthUnitLabel: String {
+        DoseQuantity.volumeUnit(unit) != nil ? "mg/mL" : "mg"
     }
 
     /// Whether saving logs a correction: On hand was moved.
@@ -119,8 +127,22 @@ struct InventoryItemEditView: View {
                         value: $threshold, unit: unit, label: "Alert below", stepBasis: stepBasis, showsLabel: true,
                         column: stepperColumn,
                     )
+                    InventoryStepperRow(
+                        value: $packSize, unit: unit, label: "Pack size", stepBasis: stepBasis, showsLabel: true,
+                        column: stepperColumn,
+                    )
+                    if InventoryMath.supportsStrength(unit) {
+                        InventoryStepperRow(
+                            value: $unitStrengthMG,
+                            unit: strengthUnitLabel,
+                            label: "Strength",
+                            stepBasis: InventoryMath.referenceDose(substance: item.substance, saltForm: item.saltForm, unit: "mg"),
+                            showsLabel: true,
+                            column: stepperColumn,
+                        )
+                    }
                 } footer: {
-                    Text("Changing On hand logs a correction. Setting Full supply, Single dose, or Alert below to 0 disables it.")
+                    Text("Changing On hand logs a correction. Setting Full supply, Single dose, Alert below, Pack size, or Strength to 0 disables it.")
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .listRowBackground(CardBackground())
@@ -180,6 +202,8 @@ struct InventoryItemEditView: View {
 
             InventoryService.setBaseline(item, value: baseline, in: modelContext)
             InventoryService.setDoseSize(item, value: doseSize)
+            InventoryService.setPackSize(item, value: packSize)
+            InventoryService.setUnitStrengthMG(item, value: unitStrengthMG)
             item.lowStockThreshold = threshold > 0 ? threshold : nil
 
             InventoryService.recompute(item, in: modelContext)

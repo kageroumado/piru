@@ -1,18 +1,45 @@
-The amount stepper's field on Android: Compose's text field fills its row and draws an outline, so the unit stacked over the number and the outline ran under the minus button; the number and unit split the row and the field is plain, as on iOS
+The amount stepper's field on Android: Compose's text field fills its row and draws an outline, ViewThatFits double-composes both @FocusState copies, and a parent tap gesture intercepts taps on the field and unit menu; Android renders one single layout, splits the number and unit across the row with plain style, and lets the field and menu handle taps directly
 
 diff --git a/Piru/Views/Tools/Inventory/InventorySupport.swift b/Piru/Views/Tools/Inventory/InventorySupport.swift
 --- a/Piru/Views/Tools/Inventory/InventorySupport.swift
 +++ b/Piru/Views/Tools/Inventory/InventorySupport.swift
-@@ -357,5 +357,29 @@ struct InventoryStepperRow: View {
+@@ -332,6 +332,16 @@
+ 
+     @ViewBuilder
+     private var content: some View {
++        #if os(Android)
++            if showsLabel {
++                VStack(alignment: .leading, spacing: Spacing.xs) {
++                    labelText
++                    stepper(amountFills: true)
++                }
++            } else {
++                stepper(amountFills: true)
++            }
++        #else
+         if showsLabel {
+             ViewThatFits(in: .horizontal) {
+                 HStack(spacing: Spacing.md) {
+@@ -347,6 +357,7 @@
+         } else {
+             stepper(amountFills: true)
+         }
++        #endif
+     }
+ 
+     private var labelText: some View {
+@@ -396,6 +407,28 @@
+     /// Fredoka) or drops the custom font when unfocused. While focused, the
      /// overlaid `TextField` takes over inside a box sized to whichever of the
      /// skin face and system monospaced digits is wider, with one digit of slack.
 +    #if os(Android)
 +        private func amountField(fills _: Bool) -> some View {
 +            // Compose's text field fills its row and has no intrinsic width to fix, so the number
 +            // takes the left half, right-aligned, and the unit the right half: the pair meets in
-+            // the middle as it does on iOS. The plain style drops Material's outline.
++            // the middle as it does on iOS. The plain style drops Material's outline, and leaving
++            // tap handling on the TextField and unit Menu avoids intercepting taps in Compose.
 +            HStack(spacing: 5) {
-+                TextField("0", value: $value, format: .number)
++                TextField("0", text: $editText)
 +                    .textFieldStyle(.plain)
 +                    .decimalKeyboard()
 +                    .multilineTextAlignment(.trailing)
@@ -25,15 +52,12 @@ diff --git a/Piru/Views/Tools/Inventory/InventorySupport.swift b/Piru/Views/Tool
 +            }
 +            .frame(maxWidth: .infinity)
 +            .frame(minHeight: 38)
-+            .contentShape(Rectangle())
-+            .accessibilityAddTraits(.isButton)
-+            .onTapGesture { focused = true }
 +        }
 +    #else
      private func amountField(fills: Bool) -> some View {
          HStack(alignment: .firstTextBaseline, spacing: 5) {
              ZStack(alignment: .trailing) {
-@@ -401,6 +425,7 @@ struct InventoryStepperRow: View {
+@@ -438,6 +471,7 @@
          .accessibilityAddTraits(.isButton)
          .onTapGesture { focused = true }
      }

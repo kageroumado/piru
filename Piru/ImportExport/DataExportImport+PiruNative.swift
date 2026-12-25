@@ -369,6 +369,7 @@ nonisolated struct PiruInventoryData: Codable {
     var baselineQuantity: Double?
     var doseSize: Double?
     var unitStrengthMG: Double?
+    var packSize: Double?
     var createdAt: Int64
     var manualEvents: [PiruManualEventData]
     /// The other profiles that draw from this item; absent when it is shared
@@ -531,6 +532,7 @@ extension DataExportImport {
                     baselineQuantity: item.baselineQuantity,
                     doseSize: item.doseSize,
                     unitStrengthMG: item.unitStrengthMG,
+                    packSize: item.packSize,
                     createdAt: item.createdAt.msSince1970,
                     manualEvents: item.manualEvents.map { event in
                         PiruManualEventData(
@@ -770,7 +772,9 @@ extension DataExportImport {
                 }
                 if let item = InventoryService.find(
                     substance: inv.substance, saltForm: inv.saltForm,
-                    isomer: inv.isomer, productName: inv.productName, among: existingItems,
+                    isomer: inv.isomer, productName: inv.productName,
+                    unit: inv.unit, unitStrengthMG: inv.unitStrengthMG,
+                    among: existingItems,
                 ) {
                     var byID = Dictionary(item.manualEvents.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
                     for event in importedEvents where byID[event.id] == nil {
@@ -783,6 +787,7 @@ extension DataExportImport {
                     if item.baselineQuantity == nil { item.baselineQuantity = inv.baselineQuantity }
                     if item.doseSize == nil { item.doseSize = inv.doseSize }
                     if item.unitStrengthMG == nil, item.unit == inv.unit { item.unitStrengthMG = inv.unitStrengthMG }
+                    if item.packSize == nil, item.unit == inv.unit { item.packSize = inv.packSize }
                     if let sharedWith = inv.sharedWith { item.sharedWith += sharedWith }
                 } else {
                     let id = inv.id.flatMap { takenIDs.contains($0) ? nil : $0 } ?? UUID()
@@ -800,6 +805,7 @@ extension DataExportImport {
                         baselineQuantity: inv.baselineQuantity,
                         doseSize: inv.doseSize,
                         unitStrengthMG: inv.unitStrengthMG,
+                        packSize: inv.packSize,
                         manualEvents: importedEvents,
                         createdAt: Date(ms: inv.createdAt),
                         sortOrder: importedPosition(inv.sortOrder),

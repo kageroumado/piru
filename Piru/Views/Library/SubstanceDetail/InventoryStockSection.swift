@@ -168,6 +168,7 @@ struct InventoryStockSection: View {
         }
         var parts: [String] = []
         if let salt = item.saltForm, !salt.isEmpty { parts.append(salt) }
+        if let strength = item.strengthLabel { parts.append(strength) }
         let runOut = InventoryMath.runOut(for: item, in: modelContext)
         if let supply = inventorySupplyLine(for: item, runOut: runOut) {
             parts.append(supply)

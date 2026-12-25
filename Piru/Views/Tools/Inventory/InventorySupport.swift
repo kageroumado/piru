@@ -89,32 +89,50 @@ extension InventoryItem {
         return min(1, max(0, currentQuantity / baseline))
     }
 
-    /// Substance with its salt inline, so variants don't read as duplicates.
-    ///
-    /// The stored ``substance`` is the canonical name (so doses match); for
-    /// display we resolve it to the library's presentation name — the same one
-    /// the journal and quick-log show (e.g. canonical "Bromoketamine" →
-    /// "2-Br-DCK") — falling back to the stored name for custom substances.
-    ///
-    /// An isomer or product item is titled the way a logged dose of that form
-    /// is (``DoseTitle``): "Dextroamphetamine", "Adderall".
+    /// Human-readable per-unit strength or solution concentration
+    /// (`"10 mg"` for pills, `"40 mg/mL"` for solutions, `"2 mg/pump"` for pumps),
+    /// or `nil` when unset.
+    var strengthLabel: String? {
+        guard let strength = unitStrengthMG, strength > 0 else { return nil }
+        if DoseQuantity.volumeUnit(unit) != nil {
+            return "\(strength.doseFormatted) mg/mL"
+        }
+        if InventoryMath.isCountUnit(unit) {
+            return "\(strength.doseFormatted) mg"
+        }
+        return "\(strength.doseFormatted) mg/\(unit.unitDisplay(for: 1))"
+    }
+
+    /// The substance or form title without salt or strength suffixes — used for
+    /// brand/generic subtitle matching (`DoseTitle.localBrandSubtitle`).
     @MainActor
-    var displayTitle: String {
-        // Batch projection — this property is hit per row in body, per keystroke
-        // in the inventory search filter, and inside sort comparators; the heavy
-        // per-substance resolve here cost ~21 SQL per uncached name.
-        let resolved = isPlain
+    var baseDisplayTitle: String {
+        isPlain
             ? SubstanceLibrary.lookup(substance)?.displayTitle ?? substance
             : DoseTitle.resolve(
                 substance: substance, productName: InventoryItem.facet(productName),
                 namesForm: InventoryItem.facet(isomer) != nil, isomer: InventoryItem.facet(isomer),
                 releaseForm: nil, saltForm: saltForm, snapshot: displayNameSnapshot,
             )
+    }
+
+    /// Substance with its salt and strength inline, so variants and distinct
+    /// strengths (e.g. `"Adderall · 10 mg"` vs `"Adderall · 20 mg"`, or
+    /// `"Estradiol Valerate · 40 mg/mL"`) are immediately distinguishable.
+    @MainActor
+    var displayTitle: String {
+        // Batch projection — this property is hit per row in body, per keystroke
+        // in the inventory search filter, and inside sort comparators; the heavy
+        // per-substance resolve here cost ~21 SQL per uncached name.
+        var title = baseDisplayTitle
         // DoseTitle folds an injectable ester into the name already.
-        if let salt = saltForm, !salt.isEmpty, isPlain || !resolved.localizedCaseInsensitiveContains(salt) {
-            return "\(resolved) · \(salt)"
+        if let salt = saltForm, !salt.isEmpty, isPlain || !title.localizedCaseInsensitiveContains(salt) {
+            title = "\(title) · \(salt)"
         }
-        return resolved
+        if let strength = strengthLabel {
+            title = "\(title) · \(strength)"
+        }
+        return title
     }
 }
 
@@ -242,6 +260,9 @@ struct InventoryStepperRow: View {
     /// caffeine nudges in ~5 mg regardless of the current value; falls back to a
     /// value-relative step for off-library substances or a still-empty field.
     var stepBasis: Double?
+    /// An exact step size overriding ``stepBasis`` and relative snapping (e.g.
+    /// `1` when stepping pack counts).
+    var fixedStep: Double?
     var unitChoices: [String]?
     var onUnitChange: ((String) -> Void)?
     /// Open with the keyboard up on the amount — for a form that arrived with
@@ -257,9 +278,11 @@ struct InventoryStepperRow: View {
 
     @Environment(\.locale) private var locale
     @State private var stepTick = 0
+    @State private var editText = ""
     @FocusState private var focused: Bool
 
     private var step: Double {
+        if let fixedStep, fixedStep > 0 { return fixedStep }
         if let stepBasis, stepBasis > 0 { return InventoryStep.nice(for: stepBasis) }
         return InventoryStep.nice(for: value)
     }
@@ -273,7 +296,24 @@ struct InventoryStepperRow: View {
             }
             .sensoryFeedback(.increase, trigger: stepTick)
             .padding(.vertical, Spacing.xs)
-            .onAppear { if focusOnAppear { focused = true } }
+            .onAppear {
+                editText = Self.editString(for: value, locale: locale)
+                if focusOnAppear { focused = true }
+            }
+            .onChange(of: editText) { _, newText in
+                if let parsed = Self.parseAmount(newText, locale: locale), abs(parsed - value) > 1e-12 {
+                    value = parsed
+                }
+            }
+            .onChange(of: value) { _, newValue in
+                let parsed = Self.parseAmount(editText, locale: locale)
+                if !focused || parsed == nil || abs((parsed ?? -1) - newValue) > 1e-9 {
+                    editText = Self.editString(for: newValue, locale: locale)
+                }
+            }
+            .onChange(of: focused) { _, _ in
+                editText = Self.editString(for: value, locale: locale)
+            }
             // One slider for the whole row: swipes step by `accessibleStep`, the
             // spoken value is the amount with its unit, and assistive tech gets a
             // numeric position. The range grows with the value, so it never caps
@@ -382,7 +422,7 @@ struct InventoryStepperRow: View {
                 }
             }
             .overlay(alignment: .trailing) {
-                TextField("0", value: $value, format: .number)
+                TextField("0", text: $editText)
                     .decimalKeyboard()
                     .multilineTextAlignment(.trailing)
                     .font(.piru(.title2, weight: .semibold))
@@ -403,12 +443,71 @@ struct InventoryStepperRow: View {
         value.formatted(.number.locale(locale))
     }
 
+    /// Format `value` as an ungrouped editing string (`0` → `""` so typing
+    /// replaces the `"0"` placeholder instead of prefixing a zero).
+    static func editString(for value: Double, locale: Locale = .current) -> String {
+        guard value.isFinite, value > 0 else { return "" }
+        return value.formatted(
+            .number
+                .locale(locale)
+                .grouping(.never)
+                .precision(.fractionLength(0 ... 6)),
+        )
+    }
+
+    /// Parse live numeric text while typing, accepting locale decimal/grouping
+    /// separators and in-progress trailing decimal points (e.g. `"2."` → `2`)
+    /// so `$value` updates immediately on every keystroke across iOS, macOS,
+    /// and Android.
+    static func parseAmount(_ raw: String, locale: Locale = .current) -> Double? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty { return 0 }
+        var cleaned = trimmed.filter { !$0.isWhitespace && $0 != "\u{00A0}" && $0 != "\u{202F}" && $0 != "_" }
+        if cleaned == "." || cleaned == "," { return 0 }
+        if cleaned.hasSuffix(".") || cleaned.hasSuffix(",") {
+            cleaned.removeLast()
+            if cleaned.isEmpty { return 0 }
+        }
+        let decimalSep = locale.decimalSeparator ?? "."
+        let hasDot = cleaned.contains(".")
+        let hasComma = cleaned.contains(",")
+        let normalized: String
+        if hasDot, hasComma {
+            let lastDot = cleaned.lastIndex(of: ".")!
+            let lastComma = cleaned.lastIndex(of: ",")!
+            if lastComma > lastDot {
+                normalized = cleaned.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
+            } else {
+                normalized = cleaned.replacingOccurrences(of: ",", with: "")
+            }
+        } else if hasComma {
+            let parts = cleaned.split(separator: ",", omittingEmptySubsequences: false)
+            if parts.count == 2, decimalSep == "," || parts[1].count != 3 {
+                normalized = cleaned.replacingOccurrences(of: ",", with: ".")
+            } else {
+                normalized = cleaned.replacingOccurrences(of: ",", with: "")
+            }
+        } else if hasDot {
+            let parts = cleaned.split(separator: ".", omittingEmptySubsequences: false)
+            if parts.count == 2, decimalSep == "." || parts[1].count != 3 {
+                normalized = cleaned
+            } else {
+                normalized = cleaned.replacingOccurrences(of: ".", with: "")
+            }
+        } else {
+            normalized = cleaned
+        }
+        guard let parsed = Double(normalized), parsed.isFinite, parsed >= 0 else { return nil }
+        return parsed
+    }
+
     /// The widest string the amount field must hold while typing: the formatted
     /// amount plus one digit of slack before the binding updates (and at least
     /// four digits when the field spans a full row, so typing into an empty
     /// weight field never clips before commit).
     private func amountSizingText(fills: Bool) -> String {
-        let base = amountDisplayText + "0"
+        let longer = editText.count > amountDisplayText.count ? editText : amountDisplayText
+        let base = longer + "0"
         if fills, base.count < 4 { return "0000" }
         return base
     }

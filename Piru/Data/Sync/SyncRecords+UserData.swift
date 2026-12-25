@@ -190,6 +190,7 @@ extension InventoryItem: SyncRecord {
         .double("baselineQuantity", \.baselineQuantity, min: 0),
         .double("doseSize", \.doseSize, min: 0),
         .double("unitStrengthMG", \.unitStrengthMG, min: 0),
+        .double("packSize", \.packSize, min: 0),
         .data("restocksData", \.restocksData),
         .date("createdAt", \.createdAt),
         .int("sortOrder", \.sortOrder),

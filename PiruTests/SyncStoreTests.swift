@@ -103,6 +103,7 @@ struct SyncStoreTests {
         let inventory = InventoryItem(
             substance: "Caffeine", saltForm: nil, isomer: nil, productName: nil, displayNameSnapshot: nil, unit: "mg",
             trackingStart: day, lowStockThreshold: 500, baselineQuantity: 5000, doseSize: 100, unitStrengthMG: 100,
+            packSize: 30,
             manualEvents: [ManualEvent(kind: .initial, amount: 5000, date: day, note: "Bottle", setsBaseline: true)],
             createdAt: day, sortOrder: 2,
         )
@@ -157,7 +158,9 @@ struct SyncStoreTests {
         #expect(try DailyDoseItem.fetchAllForSync(in: contextB).first?.productName == "Concerta")
         #expect(try DoseRoutine.fetchAllForSync(in: contextB).first?.followUpMinutes == [15, 30])
         #expect(try RoutineOccurrence.fetchAllForSync(in: contextB).first?.state == .skipped)
-        #expect(try InventoryItem.fetchAllForSync(in: contextB).first?.baselineQuantity == 5000)
+        let syncedInventory = try InventoryItem.fetchAllForSync(in: contextB).first
+        #expect(syncedInventory?.baselineQuantity == 5000)
+        #expect(syncedInventory?.packSize == 30)
         let syncedCustom = try CustomSubstanceRecord.fetchAllForSync(in: contextB).first
         #expect(syncedCustom?.name == "Noopept")
         #expect(syncedCustom?.routeOverridesData == Data(#"{"oral":{"doses":{"heavy":30}}}"#.utf8))
