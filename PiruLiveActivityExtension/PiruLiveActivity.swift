@@ -62,6 +62,7 @@ struct PiruLiveActivity: Widget {
                 }
             }
         }
+        .supplementalActivityFamilies([.small])
     }
 
     /// Build a deep link URL based on the active substances.

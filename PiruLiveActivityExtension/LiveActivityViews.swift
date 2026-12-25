@@ -9,12 +9,12 @@ import WidgetKit
 enum SessionTiming {
     /// Earliest dose timestamp across all active substances (session start).
     static func earliestDose(_ state: PiruActivityAttributes.ContentState) -> Date {
-        state.activeSubstances.map(\.doseTimestamp).min() ?? state.lastUpdated
+        LiveActivitySummary.earliestDose(in: state.activeSubstances, fallback: state.lastUpdated)
     }
 
     /// Latest projected session end: `max(doseTimestamp + totalMinutes)`.
     static func latestEnd(_ state: PiruActivityAttributes.ContentState) -> Date {
-        state.endDate ?? state.lastUpdated.addingTimeInterval(3_600)
+        LiveActivitySummary.latestEnd(in: state.activeSubstances, fallback: state.lastUpdated)
     }
 
     /// The whole session, earliest dose to latest end, for a session that has
@@ -44,29 +44,15 @@ enum SessionTiming {
     static func nextTransition(
         _ state: PiruActivityAttributes.ContentState, asOf now: Date = .now,
     ) -> PhaseTransition? {
-        var next: PhaseTransition?
-        for sub in state.activeSubstances {
-            var boundaries: [(SessionPhase, Double)] = [
-                (.comeup, sub.onsetEndMinutes),
-                (.peak, sub.comeupEndMinutes),
-                (.offset, sub.peakEndMinutes),
-            ]
-            if sub.afterglowEndMinutes != nil {
-                boundaries.append((.afterglow, sub.offsetEndMinutes))
-            }
-            boundaries.append((.ended, sub.totalMinutes))
-
-            var previous = sub.doseTimestamp
-            for (phase, minutes) in boundaries {
-                let date = sub.doseTimestamp.addingTimeInterval(minutes * 60)
-                defer { previous = date }
-                guard date > now else { continue }
-                if next == nil || date < next!.date {
-                    next = PhaseTransition(phase: phase, start: previous, date: date, color: sub.tint.color)
-                }
-            }
+        guard let transition = LiveActivitySummary.nextTransition(in: state.activeSubstances, asOf: now) else {
+            return nil
         }
-        return next
+        return PhaseTransition(
+            phase: SessionPhase(transition.phase),
+            start: transition.start,
+            date: transition.date,
+            color: transition.tint.color,
+        )
     }
 }
 
@@ -93,6 +79,16 @@ enum SessionPhase {
     case offset
     case afterglow
     case ended
+
+    init(_ phase: LiveActivitySummary.Phase) {
+        switch phase {
+        case .comeup: self = .comeup
+        case .peak: self = .peak
+        case .offset: self = .offset
+        case .afterglow: self = .afterglow
+        case .ended: self = .ended
+        }
+    }
 
     var symbolName: String {
         switch self {
@@ -352,6 +348,8 @@ struct NextPhaseView: View {
 struct LockScreenView: View {
     let context: ActivityViewContext<PiruActivityAttributes>
 
+    @Environment(\.activityFamily) private var activityFamily
+
     /// Default must match the app (true). The Live Activity and the in-app graph
     /// share this key/store; a divergent default made the LA draw an un-stacked
     /// curve (single bell) while the app showed the stacked redose curve.
@@ -372,14 +370,22 @@ struct LockScreenView: View {
     /// under a clock that keeps counting.
     var body: some View {
         Group {
-            if state.hasRunOut() {
-                CompletedSessionView(state: state)
+            if activityFamily == .small {
+                WatchSmartStackView(state: state, stackRedoses: stackRedoses)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
             } else {
-                liveCard
+                Group {
+                    if state.hasRunOut() {
+                        CompletedSessionView(state: state)
+                    } else {
+                        liveCard
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
         // Opaque black, not a translucent wash. A half-black tint lets the
         // wallpaper through, so the card's actual lightness is whatever the user
         // happens to have behind it — and this content is authored for a dark
@@ -431,6 +437,107 @@ struct LockScreenView: View {
                 }
             }
         }
+    }
+}
+
+/// The Apple Watch Smart Stack (`.small`) Live Activity card: a compact
+/// pharmacokinetic curve over one high-contrast row showing the current phase
+/// and the next phase transition's clock time.
+///
+/// Sized for the narrowest Watch Smart Stack card (~146 pt inner width, ~76 pt
+/// height): curve 36 + spacing 4 + row ~18 + vertical padding 12 ≈ 70 pt.
+struct WatchSmartStackView: View {
+    let state: PiruActivityAttributes.ContentState
+    let stackRedoses: Bool
+
+    var body: some View {
+        let snapshot = LiveActivitySummary.WatchStackSnapshot.make(
+            substances: state.activeSubstances,
+            lastUpdated: state.lastUpdated,
+        )
+        if snapshot.isCompleted {
+            completedRow(span: snapshot.sessionSpan)
+        } else {
+            activeStack(snapshot: snapshot)
+        }
+    }
+
+    private func activeStack(snapshot: LiveActivitySummary.WatchStackSnapshot) -> some View {
+        VStack(spacing: 4) {
+            TimelineGraphView(
+                substances: state.activeSubstances,
+                currentTime: .now,
+                compact: true,
+                stackRedoses: stackRedoses,
+                timeDrivenNow: true,
+                synchronous: true,
+            )
+            .frame(height: 36)
+
+            HStack(spacing: 4) {
+                HStack(spacing: 4) {
+                    SessionRingsView(state: state, ringSpacing: 2.5)
+                        .frame(width: 15, height: 15)
+                    if let current = snapshot.currentPhase {
+                        Text(current.phase.name)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    } else {
+                        Text(.dateRange(startingAt: snapshot.sessionSpan.lowerBound), format: .hoursMinutes)
+                            .font(.caption2.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                }
+                Spacer(minLength: 4)
+                if let transition = snapshot.nextTransition {
+                    HStack(spacing: 3) {
+                        Image(systemName: transition.phase.symbolName)
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(transition.tint.color)
+                            .accessibilityHidden(true)
+                        Text(transition.date, style: .time)
+                            .font(.caption2.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
+                    .layoutPriority(1)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(Text(transition.phase.title))
+                    .accessibilityValue(Text(transition.date, style: .time))
+                }
+            }
+        }
+    }
+
+    private func completedRow(span: Range<Date>) -> some View {
+        HStack(spacing: 6) {
+            SessionRingsView(state: state, ringSpacing: 3)
+                .frame(width: 20, height: 20)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Session complete")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(span, format: .hoursMinutes)
+                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            Image(systemName: DosePhaseGlyph.ended)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(SessionTiming.colors(state).first ?? .white)
+                .frame(width: 20, height: 20)
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
