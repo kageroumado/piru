@@ -180,18 +180,15 @@ struct TimelineStripTilingRegressionTests {
         )
         let context = ModelContext(container)
         let calendar = Calendar.current
-        let todayStart = calendar.startOfDay(for: Date(timeIntervalSince1970: 1_800_000_000))
-        let yesterday23 = try #require(calendar.date(byAdding: .hour, value: -1, to: todayStart))
-        let today14 = try #require(calendar.date(byAdding: .hour, value: 14, to: todayStart))
-        let today16 = try #require(calendar.date(byAdding: .hour, value: 16, to: todayStart))
-
-        DebugClock.override = today16
-        defer { DebugClock.override = nil }
+        let now = DebugClock.now
+        let twoHoursAgo = try #require(calendar.date(byAdding: .hour, value: -2, to: now))
+        let doseDayStart = calendar.startOfDay(for: twoHoursAgo)
+        let yesterday23 = try #require(calendar.date(byAdding: .hour, value: -1, to: doseDayStart))
 
         let entries = [
             DoseEntry(substance: "Amphetamine", amount: 15, unit: "mg", route: .oral, timestamp: yesterday23),
-            DoseEntry(substance: "Amphetamine", amount: 15, unit: "mg", route: .oral, timestamp: today14),
-            DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral, timestamp: today14),
+            DoseEntry(substance: "Amphetamine", amount: 15, unit: "mg", route: .oral, timestamp: twoHoursAgo),
+            DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral, timestamp: twoHoursAgo),
         ]
         for entry in entries {
             context.insert(entry)

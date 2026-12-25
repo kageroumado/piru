@@ -143,13 +143,13 @@ struct TimeRangeTests {
         )
         #expect(pointProfile.durationHoursRangeText == "12h")
 
-        #expect(DetailPKInsight.formatDurationMinutes(45) == "45m")
-        #expect(DetailPKInsight.formatDurationMinutes(120) == "2h")
-        #expect(DetailPKInsight.formatDurationMinutes(150) == "2.5h")
-        #expect(DetailPKInsight.formatDurationMinutes(600) == "10h")
-        #expect(DetailPKInsight.formatDurationMinutes(2880) == "2d")
-        #expect(DetailPKInsight.formatDurationMinutes(3600) == "2.5d")
-        #expect(DetailPKInsight.formatDurationMinutes(15_120) == "1.5 wk")
-        #expect(DetailPKInsight.formatDurationMinutes(20_160) == "2 wk")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(45) == "45m")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(120) == "2h")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(150) == "2.5h")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(600) == "10h")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(2880) == "2d")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(3600) == "2.5d")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(15_120) == "1.5 wk")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(20_160) == "2 wk")
     }
 }

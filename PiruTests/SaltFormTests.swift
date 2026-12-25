@@ -176,7 +176,7 @@ struct SaltFormTests {
             let resolution = RouteResolution(
                 substance: twoCB,
                 selectedRoute: route,
-                selectedSalt: "Hydrobromide",
+                selectedSaltForm: "Hydrobromide",
                 selectedIsomer: nil,
             )
             #expect(resolution.activeSaltLabels == ["Hydrochloride", "Hydrobromide"])
@@ -209,7 +209,7 @@ struct SaltFormTests {
         let resolution = RouteResolution(
             substance: dxm,
             selectedRoute: .oral,
-            selectedSalt: "Freebase",
+            selectedSaltForm: "Freebase",
             selectedIsomer: nil,
         )
         #expect(resolution.activeSaltLabels == ["Hydrobromide", "Freebase"])
