@@ -43,13 +43,13 @@ final class UserProfileRecord {
     /// `"intermediate"`, `"normal"`, `"rapid"`, `"ultrarapid"`, or `nil` when
     /// unset). Reference-only highlights on substance Genetics sections; never
     /// alters modeled PK/PD curves. Defaulted to `nil` for lightweight migration.
-    var cyp2d6StatusRaw: String? = nil
-    var cyp2c19StatusRaw: String? = nil
-    var cyp2c9StatusRaw: String? = nil
+    var cyp2d6StatusRaw: String?
+    var cyp2c19StatusRaw: String?
+    var cyp2c9StatusRaw: String?
 
     /// Usual bedtime as minutes from midnight (`0...1439`), or `nil` for the
     /// default (23:00 / 1380 min). Defaulted to `nil` for lightweight migration.
-    var bedtimeMinutes: Int? = nil
+    var bedtimeMinutes: Int?
 
     /// Which life of this record's key it is, counted by sync: it rises when the record is made again
     /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).

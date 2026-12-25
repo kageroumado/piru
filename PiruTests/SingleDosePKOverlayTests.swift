@@ -66,7 +66,7 @@ struct SingleDosePKOverlayTests {
     }
 
     @Test
-    func `SessionBodyLoadModel populates singleDoseEffectState only for single-dose rows`() async throws {
+    func `SessionBodyLoadModel populates singleDoseEffectState only for single-dose rows`() async {
         await SubstanceStore.shared.ensureAllLoaded()
         let now = baseTime.addingTimeInterval(60 * 60)
         let single = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", route: .oral, timestamp: baseTime)

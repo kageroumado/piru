@@ -364,26 +364,25 @@ enum AdherenceCalculator {
             // A daily-window med expects one dose on the day; an hourly med
             // expects its sub-day cadence; a multi-time med expects one slot per
             // reminder time.
-            let itemExpected: Int
-            if let hours = item.intervalHours, hours > 0 {
+            let itemExpected: Int = if let hours = item.intervalHours, hours > 0 {
                 if hours < 24 {
                     if !item.shiftsFromLastDose, let anchor = item.reminderTimesMinutes.min(by: {
                         Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
                             < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
                     }) {
-                        itemExpected = max(1, MedSchedule.hourlySlotMinutes(
+                        max(1, MedSchedule.hourlySlotMinutes(
                             intervalHours: hours, anchorMinutes: anchor, boundaryHour: boundaryHour,
                         ).count)
                     } else {
-                        itemExpected = max(1, 24 / hours)
+                        max(1, 24 / hours)
                     }
                 } else {
-                    itemExpected = 1
+                    1
                 }
             } else if item.hasDailyWindow {
-                itemExpected = 1
+                1
             } else {
-                itemExpected = max(1, item.reminderTimesMinutes.count)
+                max(1, item.reminderTimesMinutes.count)
             }
             let hits = itemDoses.count
             let itemTaken = min(hits, itemExpected)

@@ -33,7 +33,7 @@ struct CompoundEntryGroupingTests {
     // MARK: - Grouping rules
 
     @Test
-    func `Entries sharing a combinationName within 60 seconds collapse into one compound row`() throws {
+    func `Entries sharing a combinationName within 60 seconds collapse into one compound row`() {
         let sessionID = UUID()
         let inputs = [
             candidate(substance: "Paracetamol", combinationName: "Co-codamol", offsetSeconds: 0, sessionID: sessionID),

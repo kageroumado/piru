@@ -370,7 +370,7 @@ struct RoutineOccurrenceTests {
         // Calling skipToday directly without a prior reconcile materializes and skips.
         let slotKey = key(item, slot: 9 * 60)
         RoutineOccurrenceService.skipToday(slotKeys: [slotKey], in: context, now: suiteNow)
-        let skippedSlots = MyMedsModel.slots(items: [item], occurrences: try occurrences(in: context), now: suiteNow)
+        let skippedSlots = try MyMedsModel.slots(items: [item], occurrences: occurrences(in: context), now: suiteNow)
         #expect(skippedSlots.count == 1)
         #expect(skippedSlots.first?.state == .skipped)
         #expect(skippedSlots.first?.slotKey == slotKey)
@@ -378,7 +378,7 @@ struct RoutineOccurrenceTests {
         // Undo Skip returns the occurrence to pending.
         RoutineOccurrenceService.undoSkip(slotKeys: [slotKey], in: context, now: suiteNow)
         RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
-        let restoredSlots = MyMedsModel.slots(items: [item], occurrences: try occurrences(in: context), now: suiteNow)
+        let restoredSlots = try MyMedsModel.slots(items: [item], occurrences: occurrences(in: context), now: suiteNow)
         #expect(restoredSlots.first?.state == .pending)
     }
 
@@ -396,14 +396,14 @@ struct RoutineOccurrenceTests {
 
         // Skip only the morning slot of the multi-slot med and the anytime med.
         RoutineOccurrenceService.skipToday(slotKeys: [morningKey, anytimeKey], in: context, now: suiteNow)
-        var slots = MyMedsModel.slots(items: [multi, anytime], occurrences: try occurrences(in: context), now: suiteNow)
+        var slots = try MyMedsModel.slots(items: [multi, anytime], occurrences: occurrences(in: context), now: suiteNow)
         #expect(slots.first { $0.slotKey == morningKey }?.state == .skipped)
         #expect(slots.first { $0.slotKey == afternoonKey }?.state == .pending)
         #expect(slots.first { $0.slotKey == anytimeKey }?.state == .skipped)
 
         // Undo Skip on morning leaves anytime skipped and afternoon pending.
         RoutineOccurrenceService.undoSkip(slotKeys: [morningKey], in: context, now: suiteNow)
-        slots = MyMedsModel.slots(items: [multi, anytime], occurrences: try occurrences(in: context), now: suiteNow)
+        slots = try MyMedsModel.slots(items: [multi, anytime], occurrences: occurrences(in: context), now: suiteNow)
         #expect(slots.first { $0.slotKey == morningKey }?.state == .pending)
         #expect(slots.first { $0.slotKey == afternoonKey }?.state == .pending)
         #expect(slots.first { $0.slotKey == anytimeKey }?.state == .skipped)

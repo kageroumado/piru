@@ -972,7 +972,7 @@ nonisolated enum TimelineCurveModel {
         var order: [String] = []
         var buckets: [String: [ActiveSubstanceState]] = [:]
         for s in substances {
-            let key: String = if zeroOrderKinetics(for: s) != nil {
+            let key = if zeroOrderKinetics(for: s) != nil {
                 "\(s.canonicalName.lowercased())|zero-order"
             } else if s.isShapeOnly {
                 "\(s.substanceName.lowercased())|\(s.route.lowercased())|shape-only"

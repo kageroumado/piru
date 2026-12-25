@@ -169,7 +169,7 @@ struct DailyWindowScheduleTests {
 
         // Skip Today / Undo Skip work on the window slot.
         RoutineOccurrenceService.skipToday(slotKeys: [slot.slotKey], in: context, now: now)
-        let skipped = try #require(MyMedsModel.slots(items: [med], occurrences: try context.fetch(FetchDescriptor()), boundaryHour: 4, now: now).first)
+        let skipped = try #require(try MyMedsModel.slots(items: [med], occurrences: context.fetch(FetchDescriptor()), boundaryHour: 4, now: now).first)
         #expect(skipped.state == .skipped)
         #expect(!skipped.isWindowMissed(at: 11 * 60 + 30, boundaryHour: 4))
 
@@ -179,7 +179,7 @@ struct DailyWindowScheduleTests {
         context.insert(lateDose)
         try context.save()
         RoutineOccurrenceService.reconcile(in: context, now: now)
-        let taken = try #require(MyMedsModel.slots(items: [med], occurrences: try context.fetch(FetchDescriptor()), boundaryHour: 4, now: now).first)
+        let taken = try #require(try MyMedsModel.slots(items: [med], occurrences: context.fetch(FetchDescriptor()), boundaryHour: 4, now: now).first)
         #expect(taken.state == .taken)
         #expect(!taken.isWindowMissed(at: 13 * 60 + 5, boundaryHour: 4))
     }
@@ -212,7 +212,7 @@ struct DailyWindowScheduleTests {
     // MARK: - Conditional pre-cutoff notifications & alarms
 
     @Test
-    func `Pre-cutoff reminder fires at cutoff minus lead only when unlogged and cancels on log or skip`() throws {
+    func `Pre-cutoff reminder fires at cutoff minus lead only when unlogged and cancels on log or skip`() {
         let med = windowMed(start: 7 * 60, cutoff: 11 * 60, lead: 30, remind: true)
         let now = Self.at(12, 3, 8, 0, calendar: .current)
         let todayPreCutoff = Self.at(12, 3, 10, 30, calendar: .current)

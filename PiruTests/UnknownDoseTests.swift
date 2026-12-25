@@ -114,7 +114,7 @@ struct UnknownDoseTests {
 
             let nicotineSeries = series.filter { $0.label.localizedCaseInsensitiveContains("Nicotine") }
             #expect(!nicotineSeries.isEmpty, "Level-based vape must draw a timeline curve under \(scale)")
-            #expect(nicotineSeries.allSatisfy { $0.isUnscaled }, "Level-based vape must stay dotted under \(scale)")
+            #expect(nicotineSeries.allSatisfy(\.isUnscaled), "Level-based vape must stay dotted under \(scale)")
         }
     }
 

@@ -611,7 +611,7 @@ enum DoseNotificationManager {
                         calendar: calendar,
                     )
                     let deliveredByAlarm = alarmDeliveryActive && item.useAlarm && !item.isQuiet
-                    let intervalBody: String = if let cutoff = windowCutoff {
+                    let intervalBody = if let cutoff = windowCutoff {
                         if let site = nextSites[item.substance] {
                             String(localized: "Take \(name): \(doseText) by \(ClockTime.text(cutoff)). Next: \(site.inlineLabel).")
                         } else {
