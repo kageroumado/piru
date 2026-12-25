@@ -51,6 +51,11 @@ VENDORED = {
     "GRDB.swift": ("https://github.com/groue/GRDB.swift.git", "v7.11.1", "7.11.1"),
     "skip-fuse-ui": ("https://github.com/skiptools/skip-fuse-ui.git", "1.21.1", "1.21.1"),
     "skip-ui": ("https://github.com/skiptools/skip-ui.git", "1.69.5", "1.69.5"),
+    "skip-foundation": (
+        "https://github.com/skiptools/skip-foundation.git",
+        "1.4.9",
+        "1.4.9",
+    ),
 }
 
 
@@ -715,7 +720,10 @@ def stage_vendored(tree: Path):
                 "GIT_COMMITTER_DATE": "2000-01-01T00:00:00Z",
             },
         )
-        run("git", "tag", "--force", version, cwd=clone)
+        # Only the patched version stays tagged: a package other manifests ask for by range would
+        # otherwise resolve to a newer release in the clone, without its patches.
+        run("git", "tag", "--delete", *run("git", "tag", cwd=clone).stdout.split(), cwd=clone)
+        run("git", "tag", version, cwd=clone)
         mirrors.append({"original": url, "mirror": (STAGE / "Vendor" / name).as_uri()})
     forget_moved_vendors(tree)
     config = tree / ".swiftpm/configuration"

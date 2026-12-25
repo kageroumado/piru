@@ -42,7 +42,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skiptools/skip-foundation.git",
       "state" : {
-        "revision" : "ba10460923b9e495bbd54ad494b8b0cb3dd7ba26",
+        "revision" : "860f1b0f974b54d4da14cee7ebd67a93ca41fa6c",
         "version" : "1.4.9"
       }
     },

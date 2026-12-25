@@ -44,8 +44,14 @@
   changed. A pin still naming the upstream release resolves through the mirror to that
   revision, which the vendored clone also holds, so the next build checks out the release
   without its patches. Check `.build/checkouts/<package>` for the patch after the build, and
-  commit the stage's `Package.resolved` in the same change that adds the package to
-  `VENDORED`.
+  commit the package's new revision in `Package.resolved` in the same change that adds it to
+  `VENDORED` (`git rev-parse HEAD` in `$PIRU_ANDROID_STAGE/Vendor/<package>` names it once
+  `stage.py` has run).
+- **Every catalog string finds its language in one place**: `Locale.localeSearchTags` in
+  skip-foundation, through `Bundle.localizedBundle`. SwiftUI `Text`, `String(localized:)`,
+  `NSLocalizedString`, plurals and notification text all pass through it (vendor patch
+  skip-foundation 0001). Dates, substance names and Android's own `strings.xml` do not, so
+  those reading right says nothing about the catalog.
 - **The lock holds only at the path it was made in.** `Package.resolved`'s `originHash` covers
   the staged manifest, which names `android/Compat` by absolute path; from another checkout
   path SwiftPM treats the file as stale, re-resolves, and moves unvendored packages
