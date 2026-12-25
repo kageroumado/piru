@@ -3170,7 +3170,6 @@
     "aliases": [
       "2,5-DM-4-I-PEA",
       "2,5-二甲氧基-4-碘苯乙胺",
-      "25I",
       "2C I",
       "2CI",
       "Cimbi-88",
@@ -3362,7 +3361,6 @@
     "aliases": [
       "25P",
       "25P-NBOMe",
-      "NBOMe",
       "NBOMe-2C-P",
       "P-NBOMe"
     ],
@@ -28079,7 +28077,7 @@
     "effects": [],
     "references": [
       "Clotrimazole 1% Antifungal Cream OTC Drug Facts label",
-      "https://doi.org/10.1042/bj2660475",
+      "Interaction of azole antifungal antibiotics with cytochrome\n                    <i>P</i>\n                    -450-dependent 14α-sterol demethylase purified from\n                    <i>Candida albicans</i>",
       "Clotrimazole Topical Solution 1% US prescribing information, Novitium Pharma",
       "Clotrimazole Vaginal Cream OTC Drug Facts label",
       "NHS Clotrimazole guide",
@@ -63396,8 +63394,7 @@
       "Desethyl-protonitazene",
       "N-desethyl protonitazene",
       "N-desethyl-protonitazene",
-      "NDP",
-      "Nitazene"
+      "NDP"
     ],
     "category": "Opioid",
     "display_class": "recreational",

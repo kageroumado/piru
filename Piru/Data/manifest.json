@@ -1,6 +1,6 @@
 {
-  "content_version": "2026-12-25.18",
-  "generated_at": "2026-12-25T17:01:53.878560+00:00",
+  "content_version": "2026-12-25.19",
+  "generated_at": "2026-12-25T19:34:12.876187+00:00",
   "generator_version": "pipeline/build/sqlite.py",
   "schema_version": 7,
   "sources": {
@@ -35,7 +35,7 @@
       "dose_ranges": 0
     },
     "dosewiki": {
-      "bindings": 12,
+      "bindings": 5,
       "categories": 0,
       "dose_ranges": 291
     },
@@ -146,7 +146,7 @@
     }
   },
   "sqlite_path": "piru-substances.sqlite",
-  "sqlite_sha256": "9e0e9fdfc0cfb19723b19b517625ae48fbd5b063ddc9c5191b4631054f4a0f38",
+  "sqlite_sha256": "5e50f790faa72c983b6ada871654c0fc5ed6f9adf24c4799d3a1a61680135605",
   "sqlite_size_bytes": 42143744,
   "substance_count": 2271
 }
