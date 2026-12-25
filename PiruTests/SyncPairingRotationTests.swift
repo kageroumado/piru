@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import SwiftData
 import Synchronization
 import Testing
 @testable import Piru
@@ -33,7 +34,7 @@ private func scratchMembers() throws -> SyncMembershipStore {
 }
 
 /// A clock the tests move, in milliseconds.
-private final class TestClock: Sendable {
+private final nonisolated class TestClock: Sendable {
     private let millis = Mutex<Int64>(1_800_000_000_000)
 
     var now: Int64 {
@@ -48,7 +49,7 @@ private final class TestClock: Sendable {
 private let day: Int64 = 24
 
 /// A Keychain item whose reads fail while it keeps taking writes, as a locked device's would not.
-private final class UnreadableSecretStorage: SecretStorage {
+private final nonisolated class UnreadableSecretStorage: SecretStorage {
     private let writes = Mutex(0)
 
     var writeCount: Int {
@@ -678,7 +679,7 @@ struct SyncPairingRotationTests {
         _ = try await world.rotateMac()
         let relay = transport(world.mac, relay: world.relay)
         let waiting = try world.bobAsPeer()
-        let oldInbox = try #require(SyncPairingRotator.inbox(waiting.through(world.old), relay: relay))
+        let oldInbox = try #require(try SyncPairingRotator.inbox(waiting.through(world.old), relay: relay))
         world.relay.deliver(Data(repeating: 1, count: 64), to: oldInbox.mailbox, from: "bob")
 
         world.clock.advance(hours: 31 * day)
@@ -737,7 +738,7 @@ struct SyncPairingRotationTests {
 
         // Something waits in the old mailbox when Bob's answer arrives.
         let relay = transport(world.mac, relay: world.relay)
-        let oldInbox = try #require(SyncPairingRotator.inbox(waiting.through(world.old), relay: relay))
+        let oldInbox = try #require(try SyncPairingRotator.inbox(waiting.through(world.old), relay: relay))
         world.relay.deliver(Data(repeating: 1, count: 64), to: oldInbox.mailbox, from: "bob")
         #expect(world.relay.items(in: oldInbox.mailbox).count == 1)
 
@@ -791,6 +792,76 @@ struct SyncPairingRotationTests {
 
         let holds = SyncPersonLink.Message.holds(.init(key: Data(count: 32)))
         #expect(!holds.isTakenOnRetiredKey(from: world.bob.personID, linked: linked, follows: nil, followed: nil))
+
+        let card = SyncPersonCard(name: "Bob", avatarKind: .monogram, avatarText: "B", photo: nil)
+        #expect(!SyncPersonLink.Message.card(card).isTakenOnRetiredKey(from: world.bob.personID, linked: linked, follows: nil, followed: nil))
+        #expect(!SyncPersonLink.Message.hello(card).isTakenOnRetiredKey(from: world.bob.personID, linked: linked, follows: nil, followed: nil))
+    }
+
+    @Test
+    func `A hello from a paired person to the rotated hello mailbox proves they hold the new key`() async throws {
+        let world = try World()
+        let rotated = try await world.rotateMac()
+        let store = SyncHelloStore(directory: FileManager.default.temporaryDirectory.appending(path: "rotation-hello-\(UUID().uuidString)"))
+        let card = SyncPersonCard(name: "Bob", avatarKind: .monogram, avatarText: "B", photo: nil)
+
+        // A hello under the retired key records no acknowledgment of it.
+        let oldBlob = try SyncPersonLink.seal(.hello(card), from: world.bob, to: world.old.personID, key: world.old.publicKey)
+        let oldHello = try SyncPersonLink.openHello(oldBlob, with: world.old)
+        #expect(SyncHelloIntake.take(
+            oldHello, openedWith: world.old, directory: world.macProfiles, identities: world.macIdentities, store: store,
+            acknowledgments: world.macAcknowledgments,
+        ) == .known)
+        #expect(try world.macAcknowledgments.proved().isEmpty)
+
+        // A hello under another key claiming Bob's id is dropped and records nothing.
+        let impostor = ShareIdentity(personID: world.bob.personID, privateKey: Curve25519.KeyAgreement.PrivateKey())
+        let fakeBlob = try SyncPersonLink.seal(.hello(card), from: impostor, to: rotated.personID, key: rotated.publicKey)
+        let fakeHello = try SyncPersonLink.openHello(fakeBlob, with: rotated)
+        #expect(SyncHelloIntake.take(
+            fakeHello, openedWith: rotated, directory: world.macProfiles, identities: world.macIdentities, store: store,
+            acknowledgments: world.macAcknowledgments,
+        ) == .dropped)
+        #expect(try world.macAcknowledgments.proved().isEmpty)
+
+        // Bob's real hello to the rotated key proves he holds it.
+        let blob = try SyncPersonLink.seal(.hello(card), from: world.bob, to: rotated.personID, key: rotated.publicKey)
+        let opened = try SyncPersonLink.openHello(blob, with: rotated)
+        #expect(SyncHelloIntake.take(
+            opened, openedWith: rotated, directory: world.macProfiles, identities: world.macIdentities, store: store,
+            acknowledgments: world.macAcknowledgments,
+        ) == .known)
+        #expect(try world.macAcknowledgments.proved() == [.init(person: world.bob.personID, key: rotated.publicKey.rawRepresentation)])
+        #expect(try world.bobAsPeer().earlier.isEmpty)
+
+        // Someone newly paired after rotation is kept as holding the current key, unproved.
+        let carol = ShareIdentity.make()
+        let code = PairingCode(
+            personID: carol.personID, publicKey: carol.publicKey.rawRepresentation, name: "Carol", avatar: .monogram(for: "Carol"),
+        )
+        _ = try ShareReceiver.pair(
+            with: code, directory: world.macProfiles, identities: world.macIdentities, acknowledgments: world.macAcknowledgments,
+        )
+        let current = rotated.publicKey.rawRepresentation
+        #expect(try world.macAcknowledgments.held().contains(.init(person: carol.personID, key: current)))
+        #expect(try !world.macAcknowledgments.proved().contains(.init(person: carol.personID, key: current)))
+    }
+
+    @Test
+    func `A card sealed to the current key opens and acknowledges it, while a retired-key card is refused`() async throws {
+        let world = try World()
+        let rotated = try await world.rotateMac()
+        let card = SyncPersonCard(name: "Bob", avatarKind: .emoji, avatarText: "🦊", photo: nil)
+        let blob = try SyncPersonLink.seal(.card(card), from: world.bob, to: rotated.personID, key: rotated.publicKey)
+        let opened = try SyncPersonLink.open(blob, with: rotated, from: world.bob.personID, key: world.bob.publicKey.rawRepresentation)
+        #expect(opened == .card(card))
+        #expect(throws: (any Error).self) {
+            try SyncPersonLink.open(blob, with: world.old, from: world.bob.personID, key: world.bob.publicKey.rawRepresentation)
+        }
+        let peer = try world.bobAsPeer()
+        #expect(try world.macRotator.owingAcknowledgment([peer]) == [world.bob.personID])
+        #expect(try await world.macRotator.recordAcknowledgment(of: peer, relay: transport(world.mac, relay: world.relay)))
+        #expect(try world.macAcknowledgments.proved() == [.init(person: world.bob.personID, key: rotated.publicKey.rawRepresentation)])
     }
 
     @Test
@@ -866,7 +937,7 @@ struct SyncPairingRotationTests {
         try SyncLinkedMirror.rekey(
             world.old.personID, to: current, directory: world.bobProfiles, adopted: SyncAdoptedPairings(storage: InMemorySecretStorage()),
         )
-        let fromBob = try open(shareToKiri(from: world.bobProfiles, identities: world.bobIdentities, kiri: world.old.personID))
+        let fromBob = try await open(shareToKiri(from: world.bobProfiles, identities: world.bobIdentities, kiri: world.old.personID))
         #expect(fromBob.acknowledgedKey == current)
         #expect(fromBob.acknowledgmentProved)
 
@@ -876,7 +947,7 @@ struct SyncPairingRotationTests {
         try danProfiles.savePerson(
             personID: world.old.personID, name: "Kiri", avatar: .monogram(for: "Kiri"), publicKey: current, pairedAs: danProfiles.owner.id,
         )
-        let fromDan = try open(shareToKiri(from: danProfiles, identities: danIdentities, kiri: world.old.personID))
+        let fromDan = try await open(shareToKiri(from: danProfiles, identities: danIdentities, kiri: world.old.personID))
         #expect(fromDan.sender == .new)
         #expect(fromDan.acknowledgedKey == current)
         #expect(!fromDan.acknowledgmentProved)

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import SwiftData
 import UniformTypeIdentifiers
@@ -236,7 +237,7 @@ enum ShareReceiver {
             pairedAs: opened.recipientProfileID,
         )
         if let key = opened.acknowledgedKey {
-            try? acknowledgments.record(person.id, key: key, proved: opened.acknowledgmentProved)
+            _ = try? acknowledgments.record(person.id, key: key, proved: opened.acknowledgmentProved)
         }
         guard let container = directory.container(for: person.id, writable: true) else {
             throw SessionSharingError.damaged
@@ -421,7 +422,8 @@ enum ShareReceiver {
         acknowledgments: SyncPairingAcknowledgments = .shared,
     ) throws -> PiruPerson {
         let person = try file(
-            code, replacingKey: replacingKey, scanned: scanned, localName: localName, directory: directory, identities: identities,
+            code, replacingKey: replacingKey, scanned: scanned, localName: localName, directory: directory,
+            identities: identities, acknowledgments: acknowledgments,
         )
         // The mailboxes shared with them are derived from the identity of the profile paired as,
         // which someone who opened an invite link has not made an invite from yet.
@@ -434,7 +436,7 @@ enum ShareReceiver {
     /// Files the person `code` names, or the one already filed for it.
     private static func file(
         _ code: PairingCode, replacingKey: Bool, scanned: Bool, localName: String?,
-        directory: ProfileDirectory, identities: ShareIdentityStore,
+        directory: ProfileDirectory, identities: ShareIdentityStore, acknowledgments: SyncPairingAcknowledgments,
     ) throws -> PiruPerson {
         let own = directory.profiles.contains { identities.existingIdentity(for: $0.id)?.personID == code.personID }
         guard !own else { throw SessionSharingError.ownCode }
@@ -457,7 +459,7 @@ enum ShareReceiver {
         // the key they hold, kept unproved, so it never reaches the owner's other devices.
         if known == nil, let profile = person.pairedAs, identities.epoch(for: profile) > 0,
            let current = identities.existingIdentity(for: profile) {
-            try? acknowledgments.record(person.id, key: current.publicKey.rawRepresentation, proved: false)
+            _ = try? acknowledgments.record(person.id, key: current.publicKey.rawRepresentation, proved: false)
         }
         return person
     }

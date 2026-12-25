@@ -100,12 +100,12 @@ nonisolated extension SyncPersonLink.Message {
     /// already stands is: an invite for a journal `person` already shares with the owner (`linked`,
     /// this device's link for the invite's journal), and an accept whose record is the one the
     /// owner's share with them already follows (`follows`), from a device active in it
-    /// (`followed`). A build that knows no rotation sends nothing else there.
+    /// (`followed`). A `holds`, `card` or `hello` is refused there.
     func isTakenOnRetiredKey(
         from person: UUID, linked: SyncLinkedJournal?, follows: String?, followed: SyncMembershipRecord.Resolved?,
     ) -> Bool {
         switch self {
-        case .holds:
+        case .holds, .card, .hello:
             false
         case .invite:
             linked?.sharer == person

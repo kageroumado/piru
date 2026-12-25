@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import os
 import SwiftData
@@ -207,7 +208,14 @@ extension SyncCoordinator {
                       let own = try running.members.record(for: journal)?.resolve(),
                       own.members[sender]?.person == own.owner, own.isActive(sender)
                 else { return false }
-                return try SyncPairingAcknowledgments.shared.take(acknowledgments)
+                let before = try Set(SyncPairingAcknowledgments.shared.proved())
+                guard try SyncPairingAcknowledgments.shared.take(acknowledgments) else { return false }
+                let rotated = await MainActor.run { ShareIdentityStore.shared.epoch(for: ProfileDirectory.shared.owner.id) > 0 }
+                if rotated {
+                    let newlyProved = Set(try SyncPairingAcknowledgments.shared.proved().filter { !before.contains($0) }.map(\.person))
+                    try? running.members.forgetCardsSent(to: newlyProved)
+                }
+                return true
             case let .leave(leave) where leave.journal == journal:
                 guard let sender, running.transport is SyncRelayTransport,
                       let own = try running.members.record(for: journal)?.resolve()
@@ -562,12 +570,12 @@ extension SyncCoordinator {
                             done.append(item.id)
                             continue
                         }
-                        heard = true
                         acknowledged = acknowledged || (current && owed)
                         guard current || takesOnRetiredKey(message, from: peer.person, running: running, own: own) else {
                             done.append(item.id)
                             continue
                         }
+                        heard = true
                         if await take(message, from: channel, running: running, relay: relay, own: own) {
                             done.append(item.id)
                         }
@@ -580,7 +588,17 @@ extension SyncCoordinator {
                     try running.members.restartRotation(for: peer.person, now: Self.now)
                 }
                 if acknowledged {
-                    try await rotator.recordAcknowledgment(of: peer, relay: relay)
+                    if try await rotator.recordAcknowledgment(of: peer, relay: relay) {
+                        var rotated = !peer.earlier.isEmpty
+                        if !rotated {
+                            rotated = await MainActor.run {
+                                ShareIdentityStore.shared.epoch(for: ProfileDirectory.shared.owner.id) > 0
+                            }
+                        }
+                        if rotated {
+                            sendCardsAgain(to: [peer.person], members: running.members)
+                        }
+                    }
                     passAgain = true
                 }
                 try await inviteIfOwed(peer, running: running, relay: relay)

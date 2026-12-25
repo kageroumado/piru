@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import os
 
@@ -194,7 +195,8 @@ nonisolated struct SyncPairingRotator: Sendable {
     /// Nothing is deleted while the acknowledgments cannot be read.
     func tidyRetiredKeys(relay: SyncRelayTransport) async throws {
         let wall = now()
-        let now = min(wall, wall + relay.clockOffset.seconds * 1000)
+        let offset = relay.clockOffset ?? RelayHost(base: relay.base).map(SyncRelayClockOffset.kept(for:))
+        let now = min(wall, wall + (offset?.seconds ?? 0) * 1000)
         guard let state = try await MainActor.run(body: {
             try SyncLinkedMirror.retiredKeys(directory: profiles, identities: identities, acknowledgments: acknowledgments, now: now)
         }) else { return }
