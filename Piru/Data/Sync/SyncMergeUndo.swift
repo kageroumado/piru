@@ -52,7 +52,9 @@ nonisolated struct SyncMergeUndo: Codable, Hashable, Sendable {
     ) -> Blocked? {
         let others = active.filter { $0.device != thisDevice && !own.contains($0.device) }
         let extra = partners.count == 1 ? others.filter { $0.device != partners[0] } : others
-        return extra.isEmpty ? nil : .otherDevices(extra.map(\.name))
+        guard !extra.isEmpty else { return nil }
+        let names = SyncMembershipRecord.Member.disambiguatedNames(in: active)
+        return .otherDevices(extra.map { names[$0.device] ?? $0.displayName })
     }
 }
 

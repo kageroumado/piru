@@ -129,4 +129,25 @@ struct SyncMergeUndoTests {
         SyncMergeUndoStore.clear(defaults: defaults)
         #expect(current() == nil)
     }
+
+    @Test
+    func `Blocking devices with identical names are disambiguated in deterministic order`() {
+        let first = SyncMembershipRecord.Member(
+            device: SyncDeviceID(), person: UUID(), signingKey: Data(), agreementKey: Data(),
+            name: "iPhone", platform: "iOS", addedBy: SyncDeviceID(), addedAt: 100, removed: false,
+        )
+        let second = SyncMembershipRecord.Member(
+            device: SyncDeviceID(), person: UUID(), signingKey: Data(), agreementKey: Data(),
+            name: "iPhone", platform: "iOS", addedBy: SyncDeviceID(), addedAt: 200, removed: false,
+        )
+        let mine = SyncMembershipRecord.Member(
+            device: SyncDeviceID(), person: UUID(), signingKey: Data(), agreementKey: Data(),
+            name: "Mac Studio", platform: "macOS", addedBy: SyncDeviceID(), addedAt: 300, removed: false,
+        )
+        let undo = SyncMergeUndo(
+            journal: journal, mergedAt: merged, copy: "copy", devices: ["iPhone (1)", "iPhone (2)"],
+            partners: [first.device, second.device],
+        )
+        #expect(undo.blocked(among: [first, second, mine], thisDevice: mine.device) == .otherDevices(["iPhone (1)", "iPhone (2)"]))
+    }
 }

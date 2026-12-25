@@ -42,6 +42,16 @@ final class SyncDevicesModel {
     private(set) var thisDevice: SyncDeviceID?
     /// ``devices`` without this one: who turning the switch off stops exchanging with.
     private(set) var otherDevices: [SyncMembershipRecord.Member] = []
+    /// Display names for ``devices``, disambiguating identical device names as `"<name> (1)"`,
+    /// `"<name> (2)"` in deterministic admission order.
+    private(set) var deviceNames: [SyncDeviceID: String] = [:]
+    /// Devices in ``devices`` whose display name collides with another device in the journal.
+    private(set) var sharedDeviceNames: Set<SyncDeviceID> = []
+
+    /// The label shown for `member` across Your Devices and its detail screen.
+    func displayName(for member: SyncMembershipRecord.Member) -> String {
+        deviceNames[member.device] ?? member.displayName
+    }
     /// When each other device was last heard from (``SyncActivity``), as of the last ``load()``.
     private(set) var lastHeard: [SyncDeviceID: Date] = [:]
     /// When this device last finished a pass, as of the last ``load()``.
@@ -252,6 +262,8 @@ final class SyncDevicesModel {
         update(\.devices, to: devices)
         update(\.thisDevice, to: thisDevice)
         update(\.otherDevices, to: devices.filter { $0.device != thisDevice })
+        update(\.deviceNames, to: SyncMembershipRecord.Member.disambiguatedNames(in: devices))
+        update(\.sharedDeviceNames, to: SyncMembershipRecord.Member.sharedNameDeviceIDs(in: devices))
         update(\.joiningPaused, to: joiningPaused)
         update(\.lastHeard, to: SyncActivity.heard)
         update(\.lastPass, to: SyncActivity.lastPass)
@@ -311,6 +323,7 @@ final class SyncDevicesModel {
         do {
             try SyncSameAccount.resumeJoining(
                 journal: context.journal, in: context.members, by: context.identity, now: HybridClock.millis(Date()),
+                replacingOtherJournal: true,
             )
         } catch {
             actionFailed = true

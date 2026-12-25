@@ -37,7 +37,10 @@ struct LinkedJournalView: View {
                 LinkedJournalTitle(profile: person.profile)
             }
         }
-        .task(id: DoseLogService.shared.revision) { model.load(person.id) }
+        .task(id: DoseLogService.shared.revision) {
+            await SubstanceStore.shared.ensureAllLoaded()
+            model.load(person.id)
+        }
     }
 }
 
@@ -112,10 +115,19 @@ final class LinkedJournalModel {
         var newest = FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)])
         newest.fetchLimit = Self.limit
         let entries = (try? container.mainContext.fetch(newest)) ?? []
-        rows = entries.map { entry in
+        rows = Self.makeRows(from: entries, authoredBy: me)
+    }
+
+    /// Formats mirrored journal entries for display using ``DoseTitle/resolve(for:)`` so a
+    /// reader sees the sharer's product name ("Concerta") rather than the canonical snapshot
+    /// ("Methylphenidate XR").
+    static func makeRows(from entries: [DoseEntry], authoredBy me: UUID) -> [Row] {
+        entries.map { entry in
             Row(
-                id: entry.id, substance: entry.displayNameSnapshot ?? entry.substance,
-                amount: "\(entry.amount.doseFormatted) \(entry.unit)", date: entry.timestamp,
+                id: entry.id,
+                substance: DoseTitle.resolve(for: entry),
+                amount: entry.isUnknownDose ? entry.amountDisplay : "\(entry.amount.doseFormatted) \(entry.unit)",
+                date: entry.timestamp,
                 isMine: SyncAuthorship.isBound(entry.id, to: me),
             )
         }

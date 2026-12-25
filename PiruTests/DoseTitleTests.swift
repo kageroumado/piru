@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 @testable import Piru
 
@@ -194,5 +195,68 @@ struct DoseTitleTests {
     func `A modeled dose keeps its rail`() {
         let cores = DayEntryCore.make(from: [entry("Methylphenidate")])
         #expect((cores.first?.totalMinutes ?? 0) > 0)
+    }
+
+    // MARK: - Mirrored linked journal rows (F256)
+
+    @Test
+    func `Reader's mirrored journal displays product names instead of canonical snapshots`() {
+        let me = UUID()
+        let concerta = entry(
+            "Methylphenidate", releaseForm: "XR", productName: "Concerta",
+            snapshot: "Methylphenidate XR", amount: 36,
+        )
+        let crushed = entry(
+            "Methylphenidate", releaseForm: "IR", productName: "Concerta",
+            snapshot: "Methylphenidate", amount: 18,
+        )
+        let generic = entry(
+            "Methylphenidate", releaseForm: "XR", productName: nil,
+            snapshot: "Methylphenidate XR", amount: 20,
+        )
+        let unknown = DoseEntry(
+            substance: "Lisdexamfetamine", amount: 0, unit: "mg",
+            productName: "Vyvanse", displayNameSnapshot: "Lisdexamfetamine",
+            timestamp: .now, isUnknownDose: true,
+        )
+
+        let rows = LinkedJournalModel.makeRows(from: [concerta, crushed, generic, unknown], authoredBy: me)
+        #expect(rows.map(\.substance) == ["Concerta", "Concerta · crushed", "Methylphenidate XR", "Vyvanse"])
+        #expect(rows[0].amount == "36 mg")
+        #expect(rows[3].amount == "?")
+    }
+
+    @Test
+    func `Syncing a DoseEntry to a reader's mirror preserves productName end to end`() throws {
+        let schema = Schema(PiruSchema.models)
+        let sourceContainer = try ModelContainer(
+            for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        let mirrorContainer = try ModelContainer(
+            for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        let sourceContext = ModelContext(sourceContainer)
+        let mirrorContext = ModelContext(mirrorContainer)
+
+        let dose = DoseEntry(
+            substance: "Methylphenidate", amount: 36, unit: "mg", route: .oral,
+            releaseForm: "XR", productName: "Concerta",
+            displayNameSnapshot: "Methylphenidate XR", timestamp: Date(timeIntervalSince1970: 1_800_000_000),
+        )
+        sourceContext.insert(dose)
+        try sourceContext.save()
+
+        let observed = try SyncStore(context: sourceContext).observe([dose.syncKey])
+        let values = try #require(observed[dose.syncKey] ?? nil)
+        var replica = SyncReplica(journal: UUID(), device: SyncDeviceID(UUID()))
+        _ = try SyncStore(context: mirrorContext).applyWithoutSaving([.create(dose.syncKey, values)], to: &replica)
+        try mirrorContext.save()
+
+        let mirrored = try mirrorContext.fetch(FetchDescriptor<DoseEntry>())
+        let mirroredDose = try #require(mirrored.first)
+        #expect(mirroredDose.productName == "Concerta")
+        #expect(mirroredDose.displayNameSnapshot == "Methylphenidate XR")
+        let rows = LinkedJournalModel.makeRows(from: mirrored, authoredBy: UUID())
+        #expect(rows.first?.substance == "Concerta")
     }
 }

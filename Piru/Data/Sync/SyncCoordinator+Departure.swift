@@ -12,10 +12,11 @@ extension SyncCoordinator {
     /// `undoingMerge` marks it as the undo of a merge, which the other devices show. With sync
     /// off it goes out from what this device saved under `stateDirectory`, over a transport
     /// made for it.
-    func announceDeparture(undoingMerge: Bool = false, stateDirectory: URL) async {
+    @discardableResult
+    func announceDeparture(undoingMerge: Bool = false, stateDirectory: URL) async -> Bool {
         let journal: UUID, members: SyncMembershipStore, identity: SyncIdentity, transport: any SyncTransport
         if let running {
-            guard running.transport is SyncRelayTransport else { return }
+            guard running.transport is SyncRelayTransport else { return false }
             journal = running.engine.replica.journal
             members = running.members
             identity = running.identity
@@ -24,7 +25,7 @@ extension SyncCoordinator {
             let saved = SyncMembershipStore(stateDirectory: stateDirectory)
             guard let named = Self.namedJournal(in: saved), let relay = Self.idleRelay(),
                   let mine = try? SyncIdentity.saved()
-            else { return }
+            else { return false }
             journal = named
             members = saved
             identity = mine
@@ -34,7 +35,7 @@ extension SyncCoordinator {
             group.addTask {
                 await (try? SyncMembershipGossip.announceDeparture(
                     journal: journal, members: members, identity: identity, transport: transport, undoingMerge: undoingMerge,
-                )) != nil
+                )) ?? false
             }
             group.addTask {
                 try? await Task.sleep(for: Self.departureWait)
@@ -47,6 +48,7 @@ extension SyncCoordinator {
         if !sent {
             log.error("Departure not sent before the reset")
         }
+        return sent
     }
 
     /// Takes another device's departure over the relay, from the sender it authenticated: signs
@@ -56,13 +58,16 @@ extension SyncCoordinator {
     /// whether the membership changed.
     func takeDeparture(_ departure: SyncDeviceDeparture, from sender: SyncDeviceID, running: Running) -> Bool {
         guard running.transport is SyncRelayTransport else { return false }
+        let names = (try? running.members.record(for: running.engine.replica.journal)?.resolve())
+            .map { SyncMembershipRecord.Member.disambiguatedNames(in: $0.active) } ?? [:]
         do {
             return try SyncMembershipGossip.takeDeparture(
                 departure, from: sender, journal: running.engine.replica.journal, members: running.members,
                 identity: running.identity, now: Self.now,
             ) { member in
+                let label = names[member.device] ?? member.displayName
                 guard departure.undoesMerge == true,
-                      SyncMergeUndoStore.noteUndone(by: member.name, journal: departure.journal)
+                      SyncMergeUndoStore.noteUndone(by: label, journal: departure.journal)
                 else { return }
                 Task(name: "Show a merge undone elsewhere") { @MainActor in await SyncDevicesModel.shared.load() }
             }

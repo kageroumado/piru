@@ -37,20 +37,21 @@ final class ShareInbox {
     /// way back.
     func handle(
         _ url: URL, scanned: Bool = false, directory: ProfileDirectory = .shared,
+        identities: ShareIdentityStore = .shared,
         heldFolder: URL = ShareInbox.heldFolderURL,
     ) -> Bool {
         if let code = PairingCode(url: url) {
             show(.pairing(code, scanned: scanned))
             return true
         }
-        guard url.isFileURL, url.pathExtension.lowercased() == UTType.piruShare.preferredFilenameExtension else {
+        guard Self.isShareFile(url) else {
             return false
         }
         let data = Self.read(url)
         do {
             let opened: ShareReceiver.Opened
             do {
-                opened = try ShareReceiver.open(data ?? Data(), directory: directory)
+                opened = try ShareReceiver.open(data ?? Data(), directory: directory, identities: identities)
             } catch where directory.lens == .decoy {
                 if let data { Self.hold(data, in: heldFolder) }
                 return true
@@ -93,7 +94,12 @@ final class ShareInbox {
 
     private func show(_ item: Item) {
         self.item = item
-        AppNavigator.shared.present(.shareInbox)
+        let navigator = AppNavigator.shared
+        // If the inbox sheet is already on top, it observes `item` directly; avoid stacking a
+        // duplicate sheet. If the modal stack is full, replace the top sheet so an incoming
+        // share opened from Messages or Files is never silently dropped.
+        if navigator.sheetStack.last == .shareInbox { return }
+        navigator.present(.shareInbox, replacingTop: navigator.sheetStack.count >= AppNavigator.maxSheetDepth)
     }
 
     // MARK: - Held while the decoy shows
@@ -139,15 +145,55 @@ final class ShareInbox {
         _ = handle(next, directory: directory, heldFolder: heldFolder)
     }
 
-    /// The file's bytes, then the file itself removed: a copy the system put
-    /// in the app's Inbox would otherwise show in Files.
-    private static func read(_ url: URL) -> Data? {
+    /// Whether `url` is a `.pirushare` file, matched by extension (with a fallback when the
+    /// exported UTType has not yet resolved) or by its Uniform Type Identifier on Apple platforms.
+    static func isShareFile(_ url: URL) -> Bool {
+        guard url.isFileURL else { return false }
+        let expectedExtension = (UTType.piruShare.preferredFilenameExtension ?? ShareSender.fileExtension).lowercased()
+        if url.pathExtension.lowercased() == expectedExtension {
+            return true
+        }
+        #if !os(Android)
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            if let type = (try? url.resourceValues(forKeys: [.contentTypeKey]))?.contentType,
+               type.conforms(to: .piruShare) {
+                return true
+            }
+        #endif
+        return false
+    }
+
+    /// The file's bytes, read with security-scoped access and file coordination (for Files,
+    /// iCloud Drive, Messages, and Mail in-place URLs), then deleted if it was a copy the system
+    /// placed in the app's Inbox so it does not linger in Files.
+    static func read(_ url: URL) -> Data? {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-        let data = size <= ShareEnvelope.maxFileBytes ? try? Data(contentsOf: url) : nil
+        let data: Data?
+        #if !os(Android)
+            var coordinated: Data?
+            var coordinatorError: NSError?
+            NSFileCoordinator().coordinate(readingItemAt: url, options: .withoutChanges, error: &coordinatorError) { fileURL in
+                coordinated = readBounded(fileURL)
+            }
+            data = coordinated ?? (coordinatorError != nil ? readBounded(url) : nil)
+        #else
+            data = readBounded(url)
+        #endif
         if isInboxCopy(url) {
             try? FileManager.default.removeItem(at: url)
+        }
+        return data
+    }
+
+    private static func readBounded(_ url: URL) -> Data? {
+        if let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
+           size > ShareEnvelope.maxFileBytes {
+            return nil
+        }
+        guard let data = try? Data(contentsOf: url), data.count <= ShareEnvelope.maxFileBytes else {
+            return nil
         }
         return data
     }

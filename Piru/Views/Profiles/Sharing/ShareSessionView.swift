@@ -17,6 +17,7 @@ struct ShareSessionView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var chosen: Set<UUID> = []
     @State private var file: URL?
+    @State private var sessionTitle = ""
     @State private var error: String?
 
     var body: some View {
@@ -70,9 +71,19 @@ struct ShareSessionView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 if let file, !ShareNameSection.isNeeded(directory.activeProfile) {
-                    ShareLink(item: file, preview: SharePreview(Text("Piru Session"))) {
-                        Text("Send")
-                    }
+                    #if os(Android)
+                        ShareLink(item: file, preview: SharePreview(Text("Piru Session"))) {
+                            Text("Send")
+                        }
+                    #else
+                        let shareFile = ShareSessionFile(url: file, title: sessionTitle)
+                        ShareLink(
+                            item: shareFile,
+                            preview: SharePreview(shareFile.previewTitle, icon: Image(systemName: "person.2.fill")),
+                        ) {
+                            Text("Send")
+                        }
+                    #endif
                 } else {
                     Button("Send") {}
                         .disabled(true)
@@ -87,6 +98,7 @@ struct ShareSessionView: View {
         error = nil
         let people = directory.people.filter { chosen.contains($0.id) }
         guard !people.isEmpty, let session = session() else { return }
+        sessionTitle = session.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         do {
             file = try await ShareSender.prepare(session: session, to: people)
         } catch {

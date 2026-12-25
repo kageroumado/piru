@@ -220,7 +220,7 @@ struct SyncShareQuestionSection: View {
 /// The one line under a merge question.
 enum SyncMergeNote {
     static let text: LocalizedStringKey =
-        "Medications, inventory, and shortcuts that are on both will appear twice. Each device keeps a copy from before in Saved Copies."
+        "Entries, medications, inventory, and shortcuts that are on both will appear twice. Each device keeps a copy from before in Saved Copies."
 }
 
 /// The join ended with the other owner added as a person: what happened, and the way to what

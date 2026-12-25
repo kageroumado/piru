@@ -58,7 +58,7 @@ struct YourDevicesView: View {
                 Task(name: "Turn off sending and receiving") { await model.turnOff() }
             }
         } message: {
-            let names = model.otherDevices.map(\.displayName) + people.wirePeople.map(\.profile.name)
+            let names = model.otherDevices.map { model.displayName(for: $0) } + people.wirePeople.map(\.profile.name)
             Text("This device stops syncing with \(names.formatted(.list(type: .and))). Nothing is deleted. Turn it back on anytime to sync again.")
         }
         // Loaded on arrival and whenever the switch moves. The flows behind Connect with a Code
@@ -125,11 +125,16 @@ private struct SyncDevicesSection: View {
         Section {
             ForEach(model.devices, id: \.device) { member in
                 let isThisDevice = member.device == model.thisDevice
+                let displayName = model.displayName(for: member)
+                let sharesName = model.sharedDeviceNames.contains(member.device)
                 NavigationLink {
-                    SyncDeviceDetailView(member: member, isThisDevice: isThisDevice)
+                    SyncDeviceDetailView(
+                        member: member, isThisDevice: isThisDevice, displayName: displayName, sharesName: sharesName,
+                    )
                 } label: {
                     SyncDeviceRow(
                         member: member, isThisDevice: isThisDevice, lastHeard: model.lastHeard[member.device],
+                        displayName: displayName, sharesName: sharesName,
                     )
                 }
             }
@@ -144,11 +149,15 @@ struct SyncDeviceRow: View {
     let isThisDevice: Bool
     /// When the device was last heard from.
     let lastHeard: Date?
+    /// The disambiguated name to show for this device.
+    var displayName: String?
+    /// Another device in the journal shares this device's name, so the row also shows when it was added.
+    var sharesName = false
 
     var body: some View {
         Label {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(verbatim: member.displayName)
+                Text(verbatim: displayName ?? member.displayName)
                 Group {
                     if isThisDevice {
                         Text(ThisDevice.title)
@@ -156,6 +165,9 @@ struct SyncDeviceRow: View {
                         Text("Updated \(heard, format: .relative(presentation: .named))")
                     } else {
                         Text("Added \(member.addedDate, format: .dateTime.day().month().year())")
+                    }
+                    if sharesName, isThisDevice || lastHeard != nil {
+                        Text("Added \(member.addedDate.formatted(date: .abbreviated, time: .shortened))")
                     }
                 }
                 .captionSecondary()
@@ -197,8 +209,8 @@ private struct SyncUnreadableSection: View {
     }
 }
 
-/// A removal stopped the account's devices from being added by themselves: why, and the button
-/// that lets them again.
+/// A departure or removal stopped the account's devices from being added automatically: why, and
+/// the button that lets them join this journal automatically again.
 private struct SyncJoiningPausedSection: View {
     let model: SyncDevicesModel
 
@@ -206,7 +218,7 @@ private struct SyncJoiningPausedSection: View {
         Section {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("New devices need a code for now")
-                Text("Since a device was removed, devices on your Apple Account are no longer added automatically.")
+                Text("Since a device left or was removed, devices on your Apple Account aren't added automatically. Turn this back on to let them join this journal again.")
                     .captionSecondary()
             }
             Button {
@@ -267,10 +279,6 @@ private struct SyncConnectSection: View {
 }
 
 extension SyncMembershipRecord.Member {
-    var displayName: String {
-        name.isEmpty ? platform : name
-    }
-
     var addedDate: Date {
         Date(timeIntervalSince1970: TimeInterval(addedAt) / 1000)
     }
