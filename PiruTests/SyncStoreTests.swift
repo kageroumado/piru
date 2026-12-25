@@ -108,7 +108,9 @@ struct SyncStoreTests {
         )
         let custom = CustomSubstanceRecord(
             name: "Noopept", displayName: "Noopept", categoryRaw: "Nootropic", defaultRouteRaw: "sublingual",
-            unit: "mg", notes: "test", halfLifeMinutes: 60, createdAt: day,
+            unit: "mg", notes: "test", halfLifeMinutes: 60,
+            routeOverridesData: Data(#"{"oral":{"doses":{"heavy":30}}}"#.utf8),
+            createdAt: day,
         )
         let lab = LabMeasurement(
             date: day, analyteKey: "estradiol", value: 180, inputUnit: "pg/mL", esterID: "ev",
@@ -155,7 +157,9 @@ struct SyncStoreTests {
         #expect(try DoseRoutine.fetchAllForSync(in: contextB).first?.followUpMinutes == [15, 30])
         #expect(try RoutineOccurrence.fetchAllForSync(in: contextB).first?.state == .skipped)
         #expect(try InventoryItem.fetchAllForSync(in: contextB).first?.baselineQuantity == 5000)
-        #expect(try CustomSubstanceRecord.fetchAllForSync(in: contextB).first?.name == "Noopept")
+        let syncedCustom = try CustomSubstanceRecord.fetchAllForSync(in: contextB).first
+        #expect(syncedCustom?.name == "Noopept")
+        #expect(syncedCustom?.routeOverridesData == Data(#"{"oral":{"doses":{"heavy":30}}}"#.utf8))
         #expect(try LabMeasurement.fetchAllForSync(in: contextB).first?.value == 180)
         #expect(try DiaryPage.fetchAllForSync(in: contextB).first?.focus == 4)
         #expect(try DiaryPage.fetchAllForSync(in: contextB).first?.dayKey == "2026-09-14")

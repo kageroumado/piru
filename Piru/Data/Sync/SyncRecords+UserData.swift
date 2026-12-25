@@ -234,6 +234,7 @@ extension CustomSubstanceRecord: SyncRecord {
         .data("durationData", \.durationData),
         .double("halfLifeMinutes", \.halfLifeMinutes, min: 0),
         .data("componentsData", \.componentsData),
+        .data("routeOverridesData", \.routeOverridesData),
         .date("createdAt", \.createdAt),
     ]
 

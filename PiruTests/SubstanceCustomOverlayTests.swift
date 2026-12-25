@@ -220,4 +220,147 @@ struct SubstanceCustomOverlayTests {
         #expect(state != nil, "Overlaid duration should produce a renderable curve state")
         #expect(state?.totalMinutes ?? 0 > 0)
     }
+
+    // MARK: - Multi-route overrides (F020)
+
+    @Test
+    func `Multiple routes can be overlaid simultaneously without clobbering untouched routes`() {
+        let library = Self.libraryStub()
+        let insuffDuration = DurationProfile(
+            onset: DurationRange(min: 2, max: 5),
+            comeup: DurationRange(min: 5, max: 10),
+            peak: DurationRange(min: 30, max: 60),
+            offset: DurationRange(min: 30, max: 45),
+            afterglow: nil,
+            total: DurationRange(min: 90, max: 120),
+        )
+        let sublingualDoses = DoseRange(light: 10 ... 20, common: 20 ... 40, strong: 40 ... 70)
+        let custom = CustomSubstanceEntry(
+            name: "2-MMC",
+            defaultRoute: .oral,
+            unit: "mg",
+            routeOverrides: [
+                .oral: RouteOverride(duration: Self.customDuration()),
+                .insufflation: RouteOverride(
+                    doses: DoseRange(common: 20 ... 40, heavy: 90),
+                    duration: insuffDuration,
+                ),
+                .sublingual: RouteOverride(doses: sublingualDoses),
+            ],
+        )
+
+        let result = library.applyingOverride(from: custom)
+        #expect(result.routes.count == 3)
+        #expect(result.sources.contains(CustomSubstanceEntry.userDefinedSource))
+
+        let oral = result.routes.first { $0.route == .oral }
+        #expect(oral?.duration?.peak?.midpoint == 75)
+        #expect(oral?.doses.common == 50 ... 100, "Oral library doses preserved when only duration is overridden")
+
+        let insufflation = result.routes.first { $0.route == .insufflation }
+        #expect(insufflation?.doses.common == 20 ... 40)
+        #expect(insufflation?.doses.heavy == 90)
+        #expect(insufflation?.duration?.peak?.midpoint == 45)
+
+        let sublingual = result.routes.first { $0.route == .sublingual }
+        #expect(sublingual?.doses.common == 20 ... 40)
+        #expect(sublingual?.duration == nil)
+    }
+
+    @Test
+    func `Net-new custom substance asSubstance exposes all routes in routeOverrides`() {
+        let custom = CustomSubstanceEntry(
+            name: "ZZMultiRoute",
+            category: .stimulant,
+            defaultRoute: .oral,
+            unit: "mg",
+            doses: DoseRange(common: 20 ... 40),
+            routeOverrides: [
+                .oral: RouteOverride(doses: DoseRange(common: 20 ... 40)),
+                .sublingual: RouteOverride(unit: "mg", doses: DoseRange(common: 10 ... 20), duration: Self.customDuration()),
+            ],
+        )
+
+        let substance = custom.asSubstance
+        #expect(substance.routes.map(\.route) == [.oral, .sublingual])
+        #expect(substance.doseRange(for: .oral)?.common == 20 ... 40)
+        #expect(substance.doseRange(for: .sublingual)?.common == 10 ... 20)
+        #expect(substance.duration(for: .sublingual)?.peak?.midpoint == 75)
+    }
+
+    @Test
+    func `Multi-route overrides round-trip through Codable JSON and CustomSubstanceRecord`() throws {
+        let original = CustomSubstanceEntry(
+            name: "2-MMC",
+            defaultRoute: .oral,
+            unit: "mg",
+            doses: DoseRange(common: 60 ... 100),
+            routeOverrides: [
+                .oral: RouteOverride(doses: DoseRange(common: 60 ... 100), duration: Self.customDuration()),
+                .insufflation: RouteOverride(doses: DoseRange(common: 20 ... 40)),
+            ],
+        )
+
+        let encoded = try JSONEncoder().encode(original)
+        let json = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        let rawMap = try #require(json["routeOverrides"] as? [String: Any])
+        #expect(Set(rawMap.keys) == ["oral", "insufflation"])
+
+        let decoded = try JSONDecoder().decode(CustomSubstanceEntry.self, from: encoded)
+        #expect(decoded.routeOverrides == original.routeOverrides)
+
+        let record = CustomSubstanceRecord(original)
+        #expect(record.routeOverridesData != nil)
+        #expect(record.asEntry.routeOverrides == original.routeOverrides)
+    }
+
+    @Test
+    func `CustomSubstanceDraft edits multiple routes and clears one route without losing others`() {
+        let library = Self.libraryStub()
+        let draft = CustomSubstanceDraft(existing: nil, initialName: nil, personalizing: library)
+        #expect(draft.visibleRoutes == [.oral, .insufflation])
+        #expect(!draft.isRouteCustomized(.oral))
+        #expect(!draft.isRouteCustomized(.insufflation))
+
+        // Edit oral duration without touching shipped oral doses.
+        draft.selectedRoute = .oral
+        draft.activeRoute.duration.hasDuration = true
+        draft.activeRoute.duration.peakMin = 60
+        draft.activeRoute.duration.peakMax = 90
+        #expect(draft.isRouteCustomized(.oral))
+        #expect(!draft.isRouteCustomized(.insufflation))
+
+        // Switch to insufflation and edit common range.
+        draft.selectedRoute = .insufflation
+        draft.activeRoute.doses.commonMin = 20
+        draft.activeRoute.doses.commonMax = 45
+        #expect(draft.isRouteCustomized(.insufflation))
+
+        // Add a brand-new sublingual route.
+        draft.addAndSelectRoute(.sublingual)
+        draft.activeRoute.doses.commonMin = 10
+        draft.activeRoute.doses.commonMax = 25
+        #expect(draft.isRouteCustomized(.sublingual))
+
+        var saved = CustomSubstanceEntry(name: library.name)
+        draft.apply(to: &saved)
+        #expect(Set(saved.routeOverrides.keys) == [.oral, .insufflation, .sublingual])
+        #expect(saved.routeOverrides[.oral]?.doses == nil, "Untouched shipped oral doses stay nil")
+        #expect(saved.routeOverrides[.oral]?.duration?.peak?.midpoint == 75)
+        #expect(saved.routeOverrides[.insufflation]?.doses?.common == 20 ... 45)
+        #expect(saved.routeOverrides[.sublingual]?.doses?.common == 10 ... 25)
+        #expect(saved.duration?.peak?.midpoint == 75, "Legacy defaultRoute duration stays synced")
+
+        // Re-open with saved overrides and clear insufflation only.
+        let editDraft = CustomSubstanceDraft(existing: saved, initialName: nil, personalizing: library)
+        #expect(editDraft.isRouteCustomized(.oral))
+        #expect(editDraft.isRouteCustomized(.insufflation))
+        #expect(editDraft.isRouteCustomized(.sublingual))
+        editDraft.clearOverride(for: .insufflation)
+        #expect(!editDraft.isRouteCustomized(.insufflation))
+
+        var resaved = saved
+        editDraft.apply(to: &resaved)
+        #expect(Set(resaved.routeOverrides.keys) == [.oral, .sublingual])
+    }
 }

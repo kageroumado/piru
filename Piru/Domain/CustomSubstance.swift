@@ -3,6 +3,29 @@ import Observation
 import OSLog
 import SwiftData
 
+/// Personal dose ladder, duration profile, and optional unit override for one
+/// route of administration on a ``CustomSubstanceEntry``.
+struct RouteOverride: Codable, Hashable {
+    var unit: String?
+    var doses: DoseRange?
+    var duration: DurationProfile?
+
+    init(
+        unit: String? = nil,
+        doses: DoseRange? = nil,
+        duration: DurationProfile? = nil,
+    ) {
+        let trimmedUnit = unit?.trimmingCharacters(in: .whitespaces)
+        self.unit = (trimmedUnit?.isEmpty == false) ? trimmedUnit : nil
+        self.doses = (doses?.hasAnyValue == true) ? doses : nil
+        self.duration = duration
+    }
+
+    var hasAnyValue: Bool {
+        (doses?.hasAnyValue ?? false) || duration != nil
+    }
+}
+
 /// A user-defined substance — a net-new compound, a personal override of a
 /// library substance, or a combination product — as the value type every read
 /// site and the overlay engine work with. Persisted as a ``CustomSubstanceRecord``
@@ -37,6 +60,10 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
     /// unit word ("tablet"), and picking it in the quick log stages one dose per
     /// component. `nil` for a single compound; decoders treat missing as `nil`.
     var components: [CombinationComponent]?
+    /// Per-route dose/duration overrides so a single custom or personalized
+    /// substance can override more than one route of administration without
+    /// clobbering other routes. Decoders treat missing as `[:]`.
+    var routeOverrides: [RouteOfAdministration: RouteOverride]
     var createdAt: Date
 
     /// The longest half-life an entry may state, in minutes: a century, the
@@ -60,6 +87,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         duration: DurationProfile? = nil,
         halfLifeMinutes: Double? = nil,
         components: [CombinationComponent]? = nil,
+        routeOverrides: [RouteOfAdministration: RouteOverride] = [:],
         createdAt: Date = .now,
     ) {
         self.id = id
@@ -73,6 +101,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         self.duration = duration
         self.halfLifeMinutes = halfLifeMinutes.map { min($0, Self.maximumHalfLifeMinutes) }
         self.components = components
+        self.routeOverrides = routeOverrides.filter(\.value.hasAnyValue)
         self.createdAt = createdAt
     }
 
@@ -88,6 +117,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         case duration
         case halfLifeMinutes
         case components
+        case routeOverrides
         case createdAt
     }
 
@@ -104,7 +134,71 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
         duration = try c.decodeIfPresent(DurationProfile.self, forKey: .duration)
         halfLifeMinutes = try c.decodeIfPresent(Double.self, forKey: .halfLifeMinutes)
         components = try c.decodeIfPresent([CombinationComponent].self, forKey: .components)
+        let rawOverrides = try c.decodeIfPresent([String: RouteOverride].self, forKey: .routeOverrides) ?? [:]
+        routeOverrides = Self.decodeRouteOverrides(rawOverrides)
         createdAt = try c.decode(Date.self, forKey: .createdAt)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encodeIfPresent(displayName, forKey: .displayName)
+        try c.encode(category, forKey: .category)
+        try c.encode(defaultRoute, forKey: .defaultRoute)
+        try c.encode(unit, forKey: .unit)
+        try c.encode(notes, forKey: .notes)
+        try c.encodeIfPresent(doses, forKey: .doses)
+        try c.encodeIfPresent(duration, forKey: .duration)
+        try c.encodeIfPresent(halfLifeMinutes, forKey: .halfLifeMinutes)
+        try c.encodeIfPresent(components, forKey: .components)
+        let encodedOverrides = Self.encodeRouteOverrides(routeOverrides)
+        if !encodedOverrides.isEmpty {
+            try c.encode(encodedOverrides, forKey: .routeOverrides)
+        }
+        try c.encode(createdAt, forKey: .createdAt)
+    }
+
+    /// Keyed by `RouteOfAdministration.rawValue` so JSON persists a readable object
+    /// map rather than Swift's array-of-pairs encoding for enum dictionary keys.
+    static func encodeRouteOverrides(_ overrides: [RouteOfAdministration: RouteOverride]) -> [String: RouteOverride] {
+        var out: [String: RouteOverride] = [:]
+        for (route, override) in overrides where override.hasAnyValue {
+            out[route.rawValue] = override
+        }
+        return out
+    }
+
+    static func decodeRouteOverrides(_ raw: [String: RouteOverride]) -> [RouteOfAdministration: RouteOverride] {
+        var out: [RouteOfAdministration: RouteOverride] = [:]
+        for (key, override) in raw where override.hasAnyValue {
+            guard let route = RouteOfAdministration(rawValue: key) else { continue }
+            out[route] = override
+        }
+        return out
+    }
+
+    /// Unified per-route overrides combining ``routeOverrides`` with the legacy
+    /// single-route ``doses`` / ``duration`` on ``defaultRoute``.
+    var effectiveRouteOverrides: [RouteOfAdministration: RouteOverride] {
+        var merged = routeOverrides.filter(\.value.hasAnyValue)
+        let legacyDoses = (doses?.hasAnyValue == true) ? doses : nil
+        if legacyDoses != nil || duration != nil {
+            if let existing = merged[defaultRoute] {
+                merged[defaultRoute] = RouteOverride(
+                    unit: existing.unit,
+                    doses: existing.doses ?? legacyDoses,
+                    duration: existing.duration ?? duration,
+                )
+            } else {
+                merged[defaultRoute] = RouteOverride(
+                    unit: nil,
+                    doses: legacyDoses,
+                    duration: duration,
+                )
+            }
+        }
+        return merged
     }
 
     /// Whether this entry is a combination product — it has components, so it
@@ -163,13 +257,32 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
 
     @MainActor var asSubstance: Substance {
         let trimmedDisplay = displayName?.trimmingCharacters(in: .whitespaces)
+        let overrides = effectiveRouteOverrides
+        let defaultOverride = overrides[defaultRoute]
+        var builtRoutes: [SubstanceRoute] = [
+            SubstanceRoute(
+                route: defaultRoute,
+                unit: defaultOverride?.unit ?? unit,
+                doses: defaultOverride?.doses ?? doses ?? DoseRange(),
+                duration: defaultOverride?.duration ?? duration,
+            ),
+        ]
+        for route in RouteOfAdministration.allCases where route != defaultRoute {
+            guard let override = overrides[route] else { continue }
+            builtRoutes.append(SubstanceRoute(
+                route: route,
+                unit: override.unit ?? unit,
+                doses: override.doses ?? DoseRange(),
+                duration: override.duration,
+            ))
+        }
         return Substance(
             name: name,
             displayName: (trimmedDisplay?.isEmpty == false) ? trimmedDisplay : nil,
             aliases: [],
             category: category,
             defaultRoute: defaultRoute,
-            routes: [SubstanceRoute(route: defaultRoute, unit: unit, doses: doses ?? DoseRange(), duration: duration)],
+            routes: builtRoutes,
             effects: [],
             halfLifeMinutes: halfLifeMinutes,
             sources: [Self.userDefinedSource],
@@ -196,29 +309,36 @@ extension Substance {
     func applyingOverride(from custom: CustomSubstanceEntry) -> Substance {
         let trimmedDisplay = custom.displayName?.trimmingCharacters(in: .whitespaces)
         let hasDisplay = (trimmedDisplay?.isEmpty == false)
+        let overrides = custom.effectiveRouteOverrides
         // Nothing to contribute → return unchanged so an empty entry doesn't
         // falsely mark the substance as personalized (user-defined source).
-        guard hasDisplay || custom.doses != nil || custom.duration != nil || custom.halfLifeMinutes != nil else {
+        guard hasDisplay || !overrides.isEmpty || custom.halfLifeMinutes != nil else {
             return self
         }
         let overriddenDisplayName = hasDisplay ? trimmedDisplay : displayName
 
         var updatedRoutes = routes
-        if let idx = updatedRoutes.firstIndex(where: { $0.route == custom.defaultRoute }) {
-            let existing = updatedRoutes[idx]
-            updatedRoutes[idx] = SubstanceRoute(
-                route: existing.route,
-                unit: existing.unit,
-                doses: custom.doses ?? existing.doses,
-                duration: custom.duration ?? existing.duration,
-            )
-        } else if custom.doses != nil || custom.duration != nil {
-            updatedRoutes.append(SubstanceRoute(
-                route: custom.defaultRoute,
-                unit: custom.unit,
-                doses: custom.doses ?? DoseRange(),
-                duration: custom.duration,
-            ))
+        for route in RouteOfAdministration.allCases {
+            guard let override = overrides[route] else { continue }
+            if let idx = updatedRoutes.firstIndex(where: { $0.route == route }) {
+                let existing = updatedRoutes[idx]
+                updatedRoutes[idx] = SubstanceRoute(
+                    route: existing.route,
+                    unit: override.unit ?? existing.unit,
+                    doses: override.doses ?? existing.doses,
+                    doseContext: existing.doseContext,
+                    duration: override.duration ?? existing.duration,
+                    protocolDosing: existing.protocolDosing,
+                    durationOfAction: existing.durationOfAction,
+                )
+            } else {
+                updatedRoutes.append(SubstanceRoute(
+                    route: route,
+                    unit: override.unit ?? custom.unit,
+                    doses: override.doses ?? DoseRange(),
+                    duration: override.duration,
+                ))
+            }
         }
 
         let mergedSources = sources.contains(CustomSubstanceEntry.userDefinedSource)
@@ -755,6 +875,7 @@ extension CustomSubstanceRecord {
             durationData: entry.duration.flatMap { try? JSONEncoder().encode($0) },
             halfLifeMinutes: entry.halfLifeMinutes,
             componentsData: Self.encodeComponents(entry.components),
+            routeOverridesData: Self.encodeRouteOverrides(entry.routeOverrides),
             createdAt: entry.createdAt,
         )
     }
@@ -772,6 +893,7 @@ extension CustomSubstanceRecord {
         durationData = entry.duration.flatMap { try? JSONEncoder().encode($0) }
         halfLifeMinutes = entry.halfLifeMinutes
         componentsData = Self.encodeComponents(entry.components)
+        routeOverridesData = Self.encodeRouteOverrides(entry.routeOverrides)
     }
 
     /// An empty list encodes as `nil`: no components is a single compound, and
@@ -781,9 +903,20 @@ extension CustomSubstanceRecord {
         return try? JSONEncoder().encode(components)
     }
 
+    private static func encodeRouteOverrides(_ overrides: [RouteOfAdministration: RouteOverride]) -> Data? {
+        let raw = CustomSubstanceEntry.encodeRouteOverrides(overrides)
+        guard !raw.isEmpty else { return nil }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return try? encoder.encode(raw)
+    }
+
     /// The value-type projection consumed by the UI and the overlay engine.
     var asEntry: CustomSubstanceEntry {
-        CustomSubstanceEntry(
+        let decodedOverrides = routeOverridesData
+            .flatMap { try? JSONDecoder().decode([String: RouteOverride].self, from: $0) }
+            .map(CustomSubstanceEntry.decodeRouteOverrides) ?? [:]
+        return CustomSubstanceEntry(
             id: id,
             name: name,
             displayName: displayName,
@@ -795,6 +928,7 @@ extension CustomSubstanceRecord {
             duration: durationData.flatMap { try? JSONDecoder().decode(DurationProfile.self, from: $0) },
             halfLifeMinutes: halfLifeMinutes,
             components: componentsData.flatMap { try? JSONDecoder().decode([CombinationComponent].self, from: $0) },
+            routeOverrides: decodedOverrides,
             createdAt: createdAt,
         )
     }

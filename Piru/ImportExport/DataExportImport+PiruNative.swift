@@ -30,6 +30,9 @@ nonisolated struct PiruCustomSubstanceData: Codable {
     /// A combination product's components. Optional on both sides: omitted for
     /// a single compound, absent from files written before combinations.
     var components: [CombinationComponent]?
+    /// Per-route personal dose/duration overrides, keyed by
+    /// `RouteOfAdministration.rawValue`. Optional on both sides for back-compat.
+    var routeOverrides: [String: RouteOverride]?
 
     @MainActor
     init(_ entry: CustomSubstanceEntry) {
@@ -45,6 +48,8 @@ nonisolated struct PiruCustomSubstanceData: Codable {
         self.doses = entry.doses
         self.halfLifeMinutes = entry.halfLifeMinutes
         self.components = entry.components
+        let encodedOverrides = CustomSubstanceEntry.encodeRouteOverrides(entry.routeOverrides)
+        self.routeOverrides = encodedOverrides.isEmpty ? nil : encodedOverrides
     }
 
     @MainActor
@@ -61,6 +66,7 @@ nonisolated struct PiruCustomSubstanceData: Codable {
             duration: duration,
             halfLifeMinutes: halfLifeMinutes,
             components: components,
+            routeOverrides: routeOverrides.map(CustomSubstanceEntry.decodeRouteOverrides) ?? [:],
             createdAt: Date(ms: createdAt),
         )
     }

@@ -122,6 +122,7 @@ private enum Fields {
         field("durationData") { $0.asEntry.duration == $1.asEntry.duration },
         field("halfLifeMinutes", \.halfLifeMinutes),
         field("componentsData") { $0.asEntry.components == $1.asEntry.components },
+        field("routeOverridesData") { $0.asEntry.routeOverrides == $1.asEntry.routeOverrides },
         field("createdAt", \.createdAt),
     ]
 
@@ -621,7 +622,25 @@ struct ExportRoundTripTests {
                 onset: DurationRange(min: 5, max: 15), comeup: nil, peak: DurationRange(min: 30, max: 90),
                 offset: nil, afterglow: nil, total: DurationRange(min: 120, max: 240),
             ),
-            halfLifeMinutes: 180, createdAt: t0,
+            halfLifeMinutes: 180,
+            routeOverrides: [
+                .insufflation: RouteOverride(
+                    doses: DoseRange(common: 5 ... 10, heavy: 30),
+                    duration: DurationProfile(
+                        onset: DurationRange(min: 5, max: 15), comeup: nil, peak: DurationRange(min: 30, max: 90),
+                        offset: nil, afterglow: nil, total: DurationRange(min: 120, max: 240),
+                    ),
+                ),
+                .oral: RouteOverride(
+                    unit: "mg",
+                    doses: DoseRange(common: 60 ... 100, heavy: 200),
+                    duration: DurationProfile(
+                        onset: DurationRange(min: 20, max: 40), comeup: nil, peak: DurationRange(min: 60, max: 120),
+                        offset: nil, afterglow: nil, total: DurationRange(min: 240, max: 360),
+                    ),
+                ),
+            ],
+            createdAt: t0,
         ))
         side.customs.add(CustomSubstanceEntry(
             name: "Co-codamol", category: .opioid, defaultRoute: .oral, unit: "tablet",
