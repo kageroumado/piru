@@ -225,8 +225,15 @@ final class ReportsModel {
             }
 
             let entrySnapshots = filteredEntries.map { entry in
-                PDFReportGenerator.EntrySnapshot(
+                let resolvedSubstance = SubstanceLibrary.lookup(entry.substance)
+                let modeled = entry.modeledKinetics(substance: resolvedSubstance)
+                return PDFReportGenerator.EntrySnapshot(
                     substance: entry.substance,
+                    displayName: DoseTitle.resolve(for: entry),
+                    substanceDisplayName: CustomSubstanceStore.shared.displayName(
+                        for: entry.substance,
+                        fallback: resolvedSubstance?.displayTitle,
+                    ),
                     amount: entry.amount,
                     unit: entry.unit,
                     route: entry.route.displayName,
@@ -236,7 +243,8 @@ final class ReportsModel {
                     identityKey: entry.identityKey,
                     routeRaw: entry.route.rawValue,
                     substanceID: SubstanceStore.shared.substanceID(forNameOrAlias: entry.substance),
-                    halfLifeMinutes: SubstanceLibrary.lookup(entry.substance)?.halfLifeMinutes,
+                    halfLifeMinutes: modeled?.halfLifeMinutes ?? resolvedSubstance?.halfLifeMinutes,
+                    kinetics: modeled?.kinetics,
                     combinationName: entry.combinationName,
                 )
             }
@@ -245,6 +253,7 @@ final class ReportsModel {
             let doseSnapshots = dailyItems.map { item in
                 PDFReportGenerator.DailyDoseSnapshot(
                     substance: item.substance,
+                    displayName: item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance),
                     amount: item.amount,
                     unit: item.unit,
                     route: item.route.displayName,
@@ -260,8 +269,8 @@ final class ReportsModel {
             let interactionSnapshots = interactions.map { i in
                 PDFReportGenerator.InteractionSnapshot(
                     severity: i.severity,
-                    substanceA: i.substanceA,
-                    substanceB: i.substanceB,
+                    substanceA: i.titleA,
+                    substanceB: i.titleB,
                     description: i.description,
                     drugClassesA: InteractionChecker.drugClasses(for: i.substanceA),
                     drugClassesB: InteractionChecker.drugClasses(for: i.substanceB),

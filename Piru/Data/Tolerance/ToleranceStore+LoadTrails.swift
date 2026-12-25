@@ -16,7 +16,7 @@ extension ToleranceStore {
         step: TimeInterval = 3 * 3_600,
     ) async -> [(date: Date, load: Double)] {
         let weightKg = UserProfileStore.shared.effectiveWeightKg
-        let doses = Self.snapshots(of: entries).map(\.replayDose)
+        let doses = Self.replayDoses(from: Self.snapshots(of: entries))
         let params = await parameters(for: doses)
         return Self.loadTrail(
             doses: doses, params: params, now: now, weightKg: weightKg,
@@ -38,7 +38,7 @@ extension ToleranceStore {
         step: TimeInterval,
     ) async -> [ReceptorClasses.ReceptorClass: [(date: Date, load: Double)]] {
         let weightKg = UserProfileStore.shared.effectiveWeightKg
-        let doses = Self.snapshots(of: entries).map(\.replayDose)
+        let doses = Self.replayDoses(from: Self.snapshots(of: entries))
         let params = await parameters(for: doses)
         return await Task.detached(priority: .userInitiated) {
             Self.loadTrails(

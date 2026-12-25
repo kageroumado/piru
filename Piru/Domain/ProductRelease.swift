@@ -11,9 +11,9 @@ import Foundation
 /// is the separate ``DoseEntry/productDuration``. ``PKResolver`` turns a release into
 /// ``DoseKinetics`` once the dose's half-life and its parent's immediate-release
 /// absorption are known.
-struct ProductRelease: Hashable {
-    struct Input: Hashable {
-        enum Kind: Hashable {
+nonisolated struct ProductRelease: Hashable, Sendable {
+    nonisolated struct Input: Hashable, Sendable {
+        nonisolated enum Kind: Hashable, Sendable {
             /// Absorbed like an immediate-release tablet. `timeToPeakMinutes` is the
             /// plasma Tmax this input reaches on its own; `nil` means the parent's own
             /// immediate-release absorption.

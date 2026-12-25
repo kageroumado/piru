@@ -32,10 +32,11 @@ struct AppOverflowMenu<Extras: View>: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis")
+            // A titled symbol label, so a vertical bar (iPhone Duo) keeps it
+            // as a bar item of its own rather than hosting a bare image view.
+            Label("More", systemImage: "ellipsis")
                 .font(.sectionTitle)
         }
-        .accessibilityLabel(Text("More"))
     }
 
     private func present(_ route: SheetRoute) {

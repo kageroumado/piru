@@ -757,7 +757,7 @@ private struct TimelineAnalysisCard: View {
     }
 
     private func attenuationSection(_ a: EffectAttenuationResult) -> some View {
-        let blockerPhrase = ListFormatter.localizedString(byJoining: a.blockers)
+        let blockerPhrase = ListFormatter.localizedString(byJoining: a.displayBlockers)
         return VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.md) {
                 Image(systemName: "arrow.down.right.circle")
@@ -767,7 +767,7 @@ private struct TimelineAnalysisCard: View {
                 Text("Reduced effect (~\(a.reductionRangeText))")
                     .font(.subheadline.weight(.medium))
             }
-            Text("\(blockerPhrase) blocks the \(String(localized: a.transporter.displayName)) that \(a.attenuated) needs to work.")
+            Text("\(blockerPhrase) blocks the \(String(localized: a.transporter.displayName)) that \(a.displayAttenuated) needs to work.")
                 .captionSecondary()
         }
     }
