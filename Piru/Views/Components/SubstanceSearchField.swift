@@ -33,9 +33,17 @@ struct SubstanceSearchField: View {
     }
 
     private var hasExactMatch: Bool {
-        let q = text.lowercased()
-        return results.contains {
-            $0.substance.name.lowercased() == q || $0.substance.aliases.contains { $0.lowercased() == q }
+        let q = SubstanceStore.searchKey(text)
+        let compactQ = SubstanceStore.compactSearchKey(text)
+        return results.contains { match in
+            let name = SubstanceStore.searchKey(match.substance.name)
+            if name == q || (!compactQ.isEmpty && SubstanceStore.compactSearchKey(name) == compactQ) {
+                return true
+            }
+            return match.substance.aliases.contains { alias in
+                let key = SubstanceStore.searchKey(alias)
+                return key == q || (!compactQ.isEmpty && SubstanceStore.compactSearchKey(key) == compactQ)
+            }
         }
     }
 

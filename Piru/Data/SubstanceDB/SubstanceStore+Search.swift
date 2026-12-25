@@ -70,6 +70,47 @@ extension SubstanceStore {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Punctuation- and whitespace-stripped search key so hyphenless chemical
+    /// queries ("2cg5", "5mapb", "4acodmt", "2cb") match hyphenated catalog
+    /// names ("2C-G-5", "5-MAPB", "4-AcO-DMT", "2C-B").
+    nonisolated static func compactSearchKey(_ text: String) -> String {
+        compactNormalized(searchKey(text))
+    }
+
+    /// Strips punctuation and whitespace from an already-normalized key without
+    /// allocating when every character is already alphanumeric.
+    private nonisolated static func compactNormalized(_ key: String) -> String {
+        guard key.contains(where: { !$0.isLetter && !$0.isNumber }) else { return key }
+        return String(key.filter { $0.isLetter || $0.isNumber })
+    }
+
+    /// ASCII digits in order, so fuzzy matching never substitutes one numbered
+    /// isomer or position for another (`2C-G-5` vs `2C-G-3`).
+    private nonisolated static func digitSequence(_ text: String) -> String {
+        String(text.unicodeScalars.filter { $0.value >= 0x30 && $0.value <= 0x39 })
+    }
+
+    /// Short alphanumeric chemical designators (`2c-g-5`, `2cg5`, `2c-b`,
+    /// `5-apb`, `4-ho-met`, `25i-nbome`, `jwh-018`) where a single-character
+    /// edit names a different molecule. Longer spelled-out names with a locant
+    /// (`5-hydroxytriptophan`) carry a 6+ letter word and keep typo tolerance.
+    nonisolated static func isChemicalCodeQuery(_ query: String) -> Bool {
+        guard query.unicodeScalars.contains(where: { $0.value >= 0x30 && $0.value <= 0x39 }) else {
+            return false
+        }
+        var longestLetters = 0
+        var current = 0
+        for ch in query {
+            if ch.isLetter {
+                current += 1
+                if current > longestLetters { longestLetters = current }
+            } else {
+                current = 0
+            }
+        }
+        return longestLetters < 6
+    }
+
     /// Ranked search: exact name → alias → prefix → contains → fuzzy, keeping
     /// the matched alias on each hit.
     ///
@@ -140,6 +181,7 @@ extension SubstanceStore {
     ) -> [SubstanceMatch] {
         let q = searchKey(query)
         guard !q.isEmpty else { return [] }
+        let compactQ = compactNormalized(q)
         let kanaAlternatives = KanaQuery.alternatives(for: q)
         let nameIndex = personal.names.isEmpty
             ? catalogNames
@@ -156,12 +198,14 @@ extension SubstanceStore {
         let hangulStem = HangulQuery.stem(of: q)
         func startsWithQuery(_ key: String) -> Bool {
             if key.hasPrefix(q) || kanaAlternatives.contains(where: key.hasPrefix) { return true }
+            if compactQ.count >= 2, compactNormalized(key).hasPrefix(compactQ) { return true }
             guard let hangulStem else { return false }
             return HangulQuery.jamo(of: key)?.starts(with: hangulStem) ?? false
         }
 
         func containsQuery(_ key: String) -> Bool {
-            key.contains(q) || kanaAlternatives.contains(where: { key.contains($0) })
+            if key.contains(q) || kanaAlternatives.contains(where: { key.contains($0) }) { return true }
+            return compactQ.count >= 3 && compactNormalized(key).contains(compactQ)
         }
 
         var exactIDs: [Int64] = []
@@ -184,18 +228,42 @@ extension SubstanceStore {
             if (key.count, key) < (existing.count, existing) { aliasHits[id] = key }
         }
 
+        func byKey(_ lhs: (key: String, id: Int64), _ rhs: (key: String, id: Int64)) -> Bool {
+            (lhs.key.count, lhs.key) < (rhs.key.count, rhs.key)
+        }
+
         for key in [q] + kanaAlternatives {
             if let id = nameIndex[key], isAllowed(id) {
                 exactIDs.append(id); seen.insert(id)
                 break
             }
-            if let id = aliasIndex[key], isAllowed(id) {
-                exactIDs.append(id); seen.insert(id); noteAlias(key, id)
-                break
+        }
+        if !compactQ.isEmpty {
+            let compactNameExact = nameIndex
+                .filter { !seen.contains($0.value) && isAllowed($0.value) && compactNormalized($0.key) == compactQ }
+                .map { (key: $0.key, id: $0.value) }
+                .sorted(by: byKey)
+            for hit in compactNameExact where seen.insert(hit.id).inserted {
+                exactIDs.append(hit.id)
             }
         }
-        func byKey(_ lhs: (key: String, id: Int64), _ rhs: (key: String, id: Int64)) -> Bool {
-            (lhs.key.count, lhs.key) < (rhs.key.count, rhs.key)
+        if exactIDs.isEmpty {
+            for key in [q] + kanaAlternatives {
+                if let id = aliasIndex[key], isAllowed(id) {
+                    exactIDs.append(id); seen.insert(id); noteAlias(key, id)
+                    break
+                }
+            }
+        }
+        if exactIDs.isEmpty, !compactQ.isEmpty {
+            let compactAliasExact = aliasIndex
+                .filter { !seen.contains($0.value) && isAllowed($0.value) && compactNormalized($0.key) == compactQ }
+                .map { (key: $0.key, id: $0.value) }
+                .sorted(by: byKey)
+            for hit in compactAliasExact where seen.insert(hit.id).inserted {
+                exactIDs.append(hit.id)
+                noteAlias(hit.key, hit.id)
+            }
         }
         var namePrefix: [(key: String, id: Int64)] = []
         var nameContains: [(key: String, id: Int64)] = []
@@ -229,7 +297,7 @@ extension SubstanceStore {
         if ranked.count > limit {
             ranked = Array(ranked.prefix(limit))
         }
-        if ranked.count < limit, q.count >= 4 {
+        if ranked.count < limit, q.count >= 4, !isChemicalCodeQuery(q) {
             let needed = limit - ranked.count
             ranked.append(contentsOf: fuzzyMatch(q, nameIndex: nameIndex, excluding: seen, isAllowed: isAllowed, limit: needed))
         }
@@ -253,8 +321,10 @@ extension SubstanceStore {
     ) -> [Int64] {
         let maxDist = max(1, Int(Double(query.count) * 0.3))
         let queryChars = Array(query)
+        let queryDigits = digitSequence(query)
         var matches: [(id: Int64, distance: Int, key: String)] = []
         for (key, id) in nameIndex where !seen.contains(id) && isAllowed(id) {
+            guard !isChemicalCodeQuery(key), digitSequence(key) == queryDigits else { continue }
             // Distance is at least the length difference — skip most of the
             // catalog without touching the DP table (or allocating for it).
             guard abs(key.count - queryChars.count) <= maxDist else { continue }

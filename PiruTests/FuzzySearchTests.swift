@@ -104,4 +104,51 @@ struct FuzzySearchTests {
             "trimethoprim", "dimethyltryptamine",
         ])
     }
+
+    // MARK: - Hyphen-insensitive matching & chemical-code fuzzy guard
+
+    @Test(arguments: [
+        ("2cg5", "2C-G-5"),
+        ("2c g 5", "2C-G-5"),
+        ("2ct7", "2C-T-7"),
+        ("2cb", "2C-B"),
+        ("5mapb", "5-MAPB"),
+        ("4acodmt", "4-AcO-DMT"),
+    ])
+    @MainActor
+    func `Hyphenless chemical queries match canonical substances and keep canonical display names`(
+        query: String,
+        expected: String,
+    ) async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let hits = SubstanceLibrary.searchMatches(query, limit: 10)
+        let first = try #require(hits.first, "Expected a hit for '\(query)'")
+        #expect(first.substance.name == expected)
+        #expect(first.displayName == expected)
+        #expect(first.matchedAlias == nil)
+    }
+
+    @Test
+    @MainActor
+    func `Chemical codes do not fuzzy-match distinct neighboring molecules`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+
+        let twoCG5 = SubstanceLibrary.searchMatches("2c-g-5", limit: 20).map(\.substance.name)
+        #expect(twoCG5 == ["2C-G-5"])
+
+        let twoCG5Compact = SubstanceLibrary.searchMatches("2cg5", limit: 20).map(\.substance.name)
+        #expect(twoCG5Compact == ["2C-G-5"])
+
+        // An unknown chemical code must stay empty instead of suggesting another molecule.
+        #expect(SubstanceLibrary.searchMatches("2c-g-9", limit: 10).isEmpty)
+
+        let twoCB = SubstanceLibrary.searchMatches("2c-b", limit: 20).map(\.substance.name)
+        #expect(twoCB.first == "2C-B")
+        #expect(!twoCB.contains("2C-I"))
+        #expect(!twoCB.contains("2C-E"))
+
+        let fiveAPB = SubstanceLibrary.searchMatches("5-apb", limit: 20).map(\.substance.name)
+        #expect(fiveAPB.first == "5-APB")
+        #expect(!fiveAPB.contains("6-APB"))
+    }
 }
