@@ -13,7 +13,7 @@
 			<key>CFBundleTypeName</key>
 			<string>Piru Share</string>
 			<key>CFBundleTypeRole</key>
-			<string>Viewer</string>
+			<string>Editor</string>
 			<key>LSHandlerRank</key>
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
@@ -70,6 +70,7 @@
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
+				<string>public.content</string>
 			</array>
 			<key>UTTypeDescription</key>
 			<string>Piru Share</string>
@@ -80,6 +81,10 @@
 				<key>public.filename-extension</key>
 				<array>
 					<string>pirushare</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/vnd.kagerou.piru-share</string>
 				</array>
 			</dict>
 		</dict>

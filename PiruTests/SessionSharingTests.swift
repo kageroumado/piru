@@ -1,7 +1,9 @@
+import CoreTransferable
 import CryptoKit
 import Foundation
 import SwiftData
 import Testing
+import UniformTypeIdentifiers
 @testable import Piru
 
 /// One phone: its profiles and stores, and its own Keychain.
@@ -357,5 +359,143 @@ struct SessionSharingTests {
         let mine = try kiri.session(at: night, doses: [("Caffeine", 100, 0)])
         let data = try await kiri.send(mine, to: kiri.directory.people)
         #expect(throws: SessionSharingError.notForThisDevice) { try carol.open(data) }
+    }
+
+    // MARK: - UTType, Transferable & ShareInbox (F189)
+
+    @Test
+    func `Piru Share UTType and document registration claim ownership as openable content`() throws {
+        let type = UTType.piruShare
+        #expect(type.identifier == "glass.kagerou.piru.share")
+        #expect(type.preferredFilenameExtension == "pirushare")
+        #expect(type.conforms(to: .data))
+        // `public.content` is asserted on the bundle's Info.plist below because LaunchServices on
+        // a developer Mac may cache an older Piru.app registration for `glass.kagerou.piru.share`.
+        #expect(!type.conforms(to: .json))
+        #expect(!type.conforms(to: .plainText))
+
+        let info = try #require(Bundle.main.infoDictionary)
+        #expect(info["LSSupportsOpeningDocumentsInPlace"] as? Bool == true)
+
+        let docTypes = try #require(info["CFBundleDocumentTypes"] as? [[String: Any]])
+        let piruDoc = try #require(docTypes.first {
+            ($0["LSItemContentTypes"] as? [String])?.contains("glass.kagerou.piru.share") == true
+        })
+        #expect(piruDoc["LSHandlerRank"] as? String == "Owner")
+        #expect(piruDoc["CFBundleTypeRole"] as? String == "Editor")
+
+        let exported = try #require(info["UTExportedTypeDeclarations"] as? [[String: Any]])
+        let piruExport = try #require(exported.first {
+            $0["UTTypeIdentifier"] as? String == "glass.kagerou.piru.share"
+        })
+        let conforms = try #require(piruExport["UTTypeConformsTo"] as? [String])
+        #expect(conforms.contains("public.data"))
+        #expect(conforms.contains("public.content"))
+        let tags = try #require(piruExport["UTTypeTagSpecification"] as? [String: Any])
+        #expect((tags["public.filename-extension"] as? [String])?.contains("pirushare") == true)
+        #expect((tags["public.mime-type"] as? [String])?.contains("application/vnd.kagerou.piru-share") == true)
+    }
+
+    @Test
+    func `ShareSessionFile sanitizes filenames and exports as glass.kagerou.piru.share`() async throws {
+        #expect(ShareSender.fileName(for: nil) == "Piru Session.pirushare")
+        #expect(ShareSender.fileName(for: "   ") == "Piru Session.pirushare")
+        #expect(ShareSender.fileName(for: "Friday / Night: 2C-B") == "Friday - Night- 2C-B.pirushare")
+
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("share-file-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+
+        let payload = Data("{\"format\":\"piru-share\"}".utf8)
+        let url = folder.appendingPathComponent("Friday.pirushare")
+        try payload.write(to: url)
+
+        let item = ShareSessionFile(url: url, title: "Friday")
+        #expect(item.suggestedFileName == "Friday.pirushare")
+        #expect(item.previewTitle == "Friday")
+        #expect(ShareSessionFile(url: url, title: " ").previewTitle == String(localized: "Piru Session"))
+        let exported = try await item.exported(as: .piruShare)
+        #expect(exported == payload)
+    }
+
+    @Test
+    func `ShareInbox opens a .pirushare file directly, avoids duplicate sheets, and replaces at max depth`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let kiri = try Phone(ownerName: "Kiri")
+        let bob = try Phone(ownerName: "Bob")
+        try kiri.pair(with: bob)
+        try bob.pair(with: kiri)
+        let bobOnKiri = try #require(kiri.directory.people.first)
+
+        let session = try kiri.session(at: night, doses: [("2C-B", 15, 0)])
+        session.title = "Roof night"
+        try kiri.context.save()
+        let preparedURL = try await ShareSender.prepare(
+            session: session, to: [bobOnKiri], directory: kiri.directory, identities: kiri.identities,
+        )
+        #expect(preparedURL.lastPathComponent == "Roof night.pirushare")
+
+        let inbox = ShareInbox.shared
+        let navigator = AppNavigator.shared
+        inbox.item = nil
+        navigator.dismissAll()
+        defer {
+            inbox.item = nil
+            navigator.dismissAll()
+        }
+
+        // Open directly from a non-inbox location (e.g. Files/iCloud Drive in place): file stays intact.
+        #expect(inbox.handle(preparedURL, directory: bob.directory, identities: bob.identities))
+        #expect(FileManager.default.fileExists(atPath: preparedURL.path))
+        guard case let .share(opened) = inbox.item else {
+            Issue.record("Expected opened share in inbox, got \(String(describing: inbox.item))")
+            return
+        }
+        #expect(opened.share.side.title == "Roof night")
+        #expect(navigator.sheetStack == [.shareInbox])
+
+        // Opening another .pirushare (uppercase extension) while .shareInbox is already presented
+        // updates the sheet in place instead of stacking a duplicate .shareInbox.
+        let upperURL = preparedURL.deletingLastPathComponent().appendingPathComponent("SECOND.PIRUSHARE")
+        try Data(contentsOf: preparedURL).write(to: upperURL)
+        #expect(inbox.handle(upperURL, directory: bob.directory, identities: bob.identities))
+        #expect(navigator.sheetStack == [.shareInbox])
+
+        // Opening a share when the modal stack is full replaces the top sheet rather than dropping it.
+        navigator.dismissAll()
+        navigator.present(.settings)
+        navigator.present(.help)
+        navigator.present(.profiles)
+        #expect(navigator.sheetStack.count == AppNavigator.maxSheetDepth)
+        #expect(inbox.handle(preparedURL, directory: bob.directory, identities: bob.identities))
+        #expect(navigator.sheetStack.count == AppNavigator.maxSheetDepth)
+        #expect(navigator.sheetStack.last == .shareInbox)
+    }
+
+    @Test
+    func `ShareInbox rejects non-share URLs, caps file size, and deletes only Inbox copies`() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("share-inbox-\(UUID().uuidString)", isDirectory: true)
+        let inboxDir = root.appendingPathComponent("Inbox", isDirectory: true)
+        try FileManager.default.createDirectory(at: inboxDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let txt = root.appendingPathComponent("notes.txt")
+        try Data("hello".utf8).write(to: txt)
+        #expect(!ShareInbox.isShareFile(txt))
+        #expect(try !ShareInbox.isShareFile(#require(URL(string: "https://example.com/test.pirushare"))))
+
+        let inboxFile = inboxDir.appendingPathComponent("incoming.pirushare")
+        try Data("payload".utf8).write(to: inboxFile)
+        #expect(ShareInbox.read(inboxFile) == Data("payload".utf8))
+        #expect(!FileManager.default.fileExists(atPath: inboxFile.path))
+
+        let inPlaceFile = root.appendingPathComponent("in-place.pirushare")
+        try Data("payload".utf8).write(to: inPlaceFile)
+        #expect(ShareInbox.read(inPlaceFile) == Data("payload".utf8))
+        #expect(FileManager.default.fileExists(atPath: inPlaceFile.path))
+
+        let oversized = root.appendingPathComponent("too-big.pirushare")
+        try Data(count: ShareEnvelope.maxFileBytes + 1).write(to: oversized)
+        #expect(ShareInbox.read(oversized) == nil)
     }
 }

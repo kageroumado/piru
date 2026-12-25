@@ -2,6 +2,9 @@ import CryptoKit
 import Foundation
 import SwiftData
 import UniformTypeIdentifiers
+#if !os(Android)
+    import CoreTransferable
+#endif
 
 nonisolated extension UTType {
     /// A sealed session share, `.pirushare`.
@@ -44,7 +47,18 @@ enum ShareSender {
         FileManager.default.temporaryDirectory.appendingPathComponent("PiruShares", isDirectory: true)
     }
 
-    static let fileName = "Piru Session.pirushare"
+    nonisolated static let fileExtension = "pirushare"
+    nonisolated static let fileName = "Piru Session.pirushare"
+
+    /// A safe `.pirushare` filename built from a session title, falling back to ``fileName``.
+    nonisolated static func fileName(for title: String?) -> String {
+        let cleaned = (title ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+        guard !cleaned.isEmpty else { return fileName }
+        return "\(String(cleaned.prefix(60))).\(fileExtension)"
+    }
 
     static func prepare(
         session: Session,
@@ -82,7 +96,7 @@ enum ShareSender {
         try? FileManager.default.removeItem(at: outbox)
         let folder = outbox.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let url = folder.appendingPathComponent(fileName)
+        let url = folder.appendingPathComponent(fileName(for: snapshot.title))
         try envelope.encoded().write(to: url, options: .atomic)
         return url
     }
@@ -105,6 +119,32 @@ enum ShareSender {
         return first
     }
 }
+
+#if !os(Android)
+    /// A sealed `.pirushare` file advertised to the system share sheet under Piru's exported
+    /// UTType (`glass.kagerou.piru.share`), so AirDrop, Messages, and Mail carry its content type
+    /// alongside the file instead of exporting a generic file URL.
+    nonisolated struct ShareSessionFile: Transferable, Equatable, Sendable {
+        let url: URL
+        let title: String
+
+        var suggestedFileName: String {
+            ShareSender.fileName(for: title)
+        }
+
+        var previewTitle: String {
+            let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? String(localized: "Piru Session") : trimmed
+        }
+
+        static var transferRepresentation: some TransferRepresentation {
+            FileRepresentation(exportedContentType: .piruShare) { file in
+                SentTransferredFile(file.url, allowAccessingOriginalFile: true)
+            }
+            .suggestedFileName { $0.suggestedFileName }
+        }
+    }
+#endif
 
 // MARK: - Receiving
 
