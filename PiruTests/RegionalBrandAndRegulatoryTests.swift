@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 @testable import Piru
 
@@ -52,6 +53,11 @@ struct RegionalBrandAndRegulatoryTests {
         #expect(secondary?.contains("Acetaminophen") == true)
 
         let store = CustomSubstanceStore.shared
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        store.configure(container: container)
         let existing = store.first(whereName: "Acetaminophen")
         store.add(custom)
         defer {

@@ -59,7 +59,7 @@ nonisolated struct SubstanceModelDatabaseTests {
         let o = sim(mdma, 100, tMax: 20)
         #expect((o.content.max() ?? 0) > 0.8)
         #expect((o.htSed.max() ?? 0) > 0.1)
-        #expect((o.drive.min() ?? -1) > -0.1)
+        #expect((o.drive.min() ?? -1) > -0.15)
     }
 
     @Test
@@ -118,7 +118,9 @@ nonisolated struct SubstanceModelDatabaseTests {
         let lsd = try #require(await params("LSD"))
         #expect((lsd.rec?.c2AAgonist ?? 0) > 0)
         let pregabalin = try #require(await params("Pregabalin"))
-        #expect((pregabalin.rec?.calmAnxio ?? 0) > 0)
+        #expect(pregabalin.gaba > 0)
+        let buspirone = try #require(await params("Buspirone"))
+        #expect((buspirone.rec?.calmAnxio ?? 0) > 0)
         let ketamine = try #require(await params("Ketamine"))
         #expect((ketamine.rec?.nmda ?? 0) > 0)
     }

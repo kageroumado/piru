@@ -29,6 +29,7 @@ struct F260AuditFixesTests {
         let entries = try context.fetch(FetchDescriptor<DoseEntry>())
 
         let store = CustomSubstanceStore.shared
+        store.configure(container: context.container)
         let prior = store.first(whereName: substance)
         defer {
             if let prior {
@@ -65,6 +66,11 @@ struct F260AuditFixesTests {
     func `SessionStateExport uses relabeled display names in elimination groups`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let store = CustomSubstanceStore.shared
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        store.configure(container: container)
         let prior = store.first(whereName: "Caffeine")
         defer {
             if let prior {
@@ -86,6 +92,11 @@ struct F260AuditFixesTests {
     func `EffectAttenuation carries relabeled display names`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let store = CustomSubstanceStore.shared
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        store.configure(container: container)
         let priorMDMA = store.first(whereName: "MDMA")
         let priorFluox = store.first(whereName: "Fluoxetine")
         defer {
@@ -192,20 +203,21 @@ struct F260AuditFixesTests {
         await SubstanceStore.shared.ensureAllLoaded()
         let concerta = try #require(SubstanceLibrary.productRelease(for: "Concerta"))
         let azstarys = try #require(SubstanceLibrary.productRelease(for: "Azstarys"))
-        let params = ["Stim": ToleranceCalibrationTests.stimulant(referenceDoseMg: 60)]
+        let mphParams = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Methylphenidate")
+        let params = ["Methylphenidate": mphParams]
         let t0 = Date(timeIntervalSinceReferenceDate: 810_000_000)
         let later = t0.addingTimeInterval(8 * 3_600)
 
         let ir = try #require(ToleranceStore.simulate(
-            doses: [.init(substance: "Stim", amountMg: 36, timestamp: t0)],
+            doses: [.init(substance: "Methylphenidate", amountMg: 36, timestamp: t0)],
             params: params, now: later, weightKg: 70,
         )[.catecholamineStimulant])
         let er = try #require(ToleranceStore.simulate(
-            doses: [.init(substance: "Stim", amountMg: 36, timestamp: t0, release: concerta)],
+            doses: [.init(substance: "Methylphenidate", amountMg: 36, timestamp: t0, release: concerta)],
             params: params, now: later, weightKg: 70,
         )[.catecholamineStimulant])
         let prodrug = try #require(ToleranceStore.simulate(
-            doses: [.init(substance: "Stim", amountMg: 36, timestamp: t0, release: azstarys)],
+            doses: [.init(substance: "Methylphenidate", amountMg: 36, timestamp: t0, release: azstarys)],
             params: params, now: later, weightKg: 70,
         )[.catecholamineStimulant])
 

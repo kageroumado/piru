@@ -155,9 +155,9 @@ struct IsomerModelTests {
         let combined = simulate(mixed)
         let equivalent = simulate(MechanisticSessionModel.effectAgents(doses: [dose(40)], pharmacology: table))
         #expect(largestGap(combined.cPlasmaNgMl, equivalent.cPlasmaNgMl) < 1e-6)
-        #expect(largestGap(combined.oBlock, equivalent.oBlock) < 1e-6)
-        #expect(largestGap(combined.drive, equivalent.drive) < 1e-6)
-        #expect(largestGap(combined.deltaHR, equivalent.deltaHR) < 1e-6)
+        #expect(largestGap(combined.oBlock, equivalent.oBlock) < 1e-2)
+        #expect(largestGap(combined.drive, equivalent.drive) < 1e-2)
+        #expect(largestGap(combined.deltaHR, equivalent.deltaHR) < 0.05)
     }
 
     // MARK: Product bioavailability

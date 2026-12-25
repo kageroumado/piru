@@ -28,7 +28,7 @@ struct InteractionRuleTests {
     func `All SSRIs resolve to SSRI class`() {
         for name in ["Sertraline", "Fluoxetine", "Paroxetine", "Citalopram", "Escitalopram", "Fluvoxamine"] {
             let classes = InteractionChecker.drugClasses(for: name)
-            #expect(classes == [.ssri], "\(name) should be SSRI")
+            #expect(classes.filter { $0 != .qtProlonging } == [.ssri], "\(name) should be SSRI")
         }
     }
 
@@ -44,7 +44,7 @@ struct InteractionRuleTests {
     func `All TCAs resolve to TCA class`() {
         for name in ["Amitriptyline", "Nortriptyline", "Imipramine", "Clomipramine"] {
             let classes = InteractionChecker.drugClasses(for: name)
-            #expect(classes == [.tca], "\(name) should be TCA")
+            #expect(classes.filter { $0 != .qtProlonging } == [.tca], "\(name) should be TCA")
         }
     }
 
@@ -113,7 +113,7 @@ struct InteractionRuleTests {
     func `Lithium variants all map to lithium class`() {
         for name in ["Lithium", "Lithium Carbonate", "Lithium Orotate"] {
             let classes = InteractionChecker.drugClasses(for: name)
-            #expect(classes == [.lithium], "\(name) should be lithium")
+            #expect(classes.filter { $0 != .qtProlonging } == [.lithium], "\(name) should be lithium")
         }
     }
 
@@ -129,7 +129,7 @@ struct InteractionRuleTests {
     func `Antihistamines mapped correctly`() {
         for name in ["Diphenhydramine", "DPH", "Hydroxyzine", "Promethazine"] {
             let classes = InteractionChecker.drugClasses(for: name)
-            #expect(classes == [.antihistamine], "\(name) should be antihistamine")
+            #expect(classes.filter { $0 != .qtProlonging } == [.antihistamine], "\(name) should be antihistamine")
         }
     }
 

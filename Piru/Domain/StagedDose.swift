@@ -248,12 +248,10 @@ struct StagedDose: Identifiable, Equatable {
 
     /// The PSID FAMILY for the staged substance, snapshotted onto the committed
     /// dose so it carries a stable identity from log time (not only via backfill).
-    /// Falls back to the catalog when a staged row was constructed without a
-    /// pre-resolved `librarySubstance`.
+    /// Stays `nil` when `librarySubstance` is `nil` so ``identityKey`` matches
+    /// ``DoseTrayModel/stagedIdentity(substance:productName:librarySubstance:route:)``.
     var substanceUID: String? {
         librarySubstance?.substanceUID
-            ?? SubstanceLibrary.lookup(substanceName)?.substanceUID
-            ?? SubstanceLibrary.substanceUID(for: substanceName)
     }
 
     /// Hormone esters offered for `route` (Estradiol → Cypionate / Valerate /
