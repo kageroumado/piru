@@ -178,6 +178,9 @@ struct SessionBodyLoadSection: View {
     /// circulating — a fully cleared dose shows nothing at all rather than a
     /// "cleared" placeholder row (the dose detail's behavior).
     var activeOnly = false
+    /// Optional pre-resolved effect state for a single logged dose so the PK
+    /// curve can overlay felt effect without re-resolving the entry.
+    var effectState: ActiveSubstanceState?
 
     /// The minute the model is computed for, advanced by the section header's
     /// task: a `TimelineView` here would wrap the `Section`, and a `List` then
@@ -185,7 +188,12 @@ struct SessionBodyLoadSection: View {
     @State private var now = DebugClock.now
 
     var body: some View {
-        let model = SessionBodyLoadModel.make(entries: entries, colorMap: colorMap, now: now)
+        let model = SessionBodyLoadModel.make(
+            entries: entries,
+            colorMap: colorMap,
+            now: now,
+            singleDoseEffectState: effectState,
+        )
         SessionBodyLoadRows(
             model: model,
             header: header,
@@ -299,8 +307,12 @@ private struct SessionBodyLoadRows: View {
         .accessibilityValue(isOpen ? Text("Expanded") : Text("Collapsed"))
         .accessibilityHint(isOpen ? Text("Hides the elimination curve") : Text("Shows the elimination curve"))
         if isOpen {
-            SubstanceEliminationCurve(active: row.active, displayName: row.displayName)
-                .padding(.top, Spacing.xs)
+            SubstanceEliminationCurve(
+                active: row.active,
+                displayName: row.displayName,
+                effectState: row.singleDoseEffectState,
+            )
+            .padding(.top, Spacing.xs)
         }
     }
 }

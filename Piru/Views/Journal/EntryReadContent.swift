@@ -80,6 +80,7 @@ struct EntryReadContent: View {
             colorMap: colorMap,
             header: "In Your Body",
             activeOnly: true,
+            effectState: state,
         )
 
         // A depot ester's serum curve — the Injection Levels tool's chart, drawn

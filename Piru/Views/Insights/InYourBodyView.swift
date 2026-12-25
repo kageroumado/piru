@@ -284,6 +284,7 @@ struct InYourBodyView: View {
                 SubstanceEliminationCurve(
                     active: active,
                     projection: substanceProjections[active.name.lowercased()],
+                    effectState: singleDoseEffectState(for: active),
                 )
                 .padding(.top, 14)
             }
@@ -368,6 +369,18 @@ struct InYourBodyView: View {
     /// The share still in the body, as the label prints it and the bar fills.
     private func remainingPercent(_ active: ActiveSubstance) -> Int {
         Int(((1 - active.eliminatedFraction) * 100).rounded())
+    }
+
+    /// Resolve a felt-effect overlay for an active substance backed by a single logged dose.
+    private func singleDoseEffectState(for active: ActiveSubstance) -> ActiveSubstanceState? {
+        guard active.doses.count == 1, let only = active.doses.first else { return nil }
+        guard let entry = allEntries.first(where: { entry in
+            abs(entry.timestamp.timeIntervalSince(only.timestamp)) < 1
+                && (SubstanceLibrary.lookup(entry.substance)?.name ?? entry.substance)
+                .caseInsensitiveCompare(active.name) == .orderedSame
+        }) else { return nil }
+        let tint = SubstancePalette.tint(for: entry.substance, tintMap: substanceColors.tintMap)
+        return ActiveSubstanceState.from(entry: entry, tint: tint)
     }
 
     /// How long ago the newest dose was, and until when the model keeps the
