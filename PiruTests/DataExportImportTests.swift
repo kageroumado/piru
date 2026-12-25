@@ -1884,6 +1884,11 @@ struct DataExportImportDrugsProTests {
 
     // MARK: - PsychonautWiki custom-unit ingestion calculations (F261)
 
+    private func makeIsolatedCustomStore() throws -> CustomSubstanceStore {
+        let container = try makeTestContainer()
+        return CustomSubstanceStore.forTesting(context: container.mainContext)
+    }
+
     @Test
     func `A PsychonautWiki 17 quantified custom-unit ingestion multiplies count by dose per unit`() throws {
         let context = try ModelContext(makeTestContainer())
