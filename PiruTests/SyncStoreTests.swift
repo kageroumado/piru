@@ -104,12 +104,16 @@ struct SyncStoreTests {
         let inventory = InventoryItem(
             substance: "Caffeine", saltForm: nil, isomer: nil, productName: nil, displayNameSnapshot: nil, unit: "mg",
             trackingStart: day, lowStockThreshold: 500, baselineQuantity: 5000, doseSize: 100, unitStrengthMG: 100,
+            packSize: 30,
             manualEvents: [ManualEvent(kind: .initial, amount: 5000, date: day, note: "Bottle", setsBaseline: true)],
             createdAt: day, sortOrder: 2,
         )
         let custom = CustomSubstanceRecord(
             name: "Noopept", displayName: "Noopept", categoryRaw: "Nootropic", defaultRouteRaw: "sublingual",
-            unit: "mg", notes: "test", halfLifeMinutes: 60, createdAt: day,
+            unit: "mg", notes: "test", halfLifeMinutes: 60,
+            routeOverridesData: Data(#"{"oral":{"doses":{"heavy":30}}}"#.utf8),
+            interactionClassesData: Data(#"["maoi","stimulant"]"#.utf8),
+            createdAt: day,
         )
         let lab = LabMeasurement(
             date: day, analyteKey: "estradiol", value: 180, inputUnit: "pg/mL", esterID: "ev",
@@ -165,8 +169,13 @@ struct SyncStoreTests {
         #expect(syncedMed?.shiftsFromLastDose == true)
         #expect(try DoseRoutine.fetchAllForSync(in: contextB).first?.followUpMinutes == [15, 30])
         #expect(try RoutineOccurrence.fetchAllForSync(in: contextB).first?.state == .skipped)
-        #expect(try InventoryItem.fetchAllForSync(in: contextB).first?.baselineQuantity == 5000)
-        #expect(try CustomSubstanceRecord.fetchAllForSync(in: contextB).first?.name == "Noopept")
+        let syncedInventory = try InventoryItem.fetchAllForSync(in: contextB).first
+        #expect(syncedInventory?.baselineQuantity == 5000)
+        #expect(syncedInventory?.packSize == 30)
+        let syncedCustom = try CustomSubstanceRecord.fetchAllForSync(in: contextB).first
+        #expect(syncedCustom?.name == "Noopept")
+        #expect(syncedCustom?.routeOverridesData == Data(#"{"oral":{"doses":{"heavy":30}}}"#.utf8))
+        #expect(syncedCustom?.interactionClassesData == Data(#"["maoi","stimulant"]"#.utf8))
         #expect(try LabMeasurement.fetchAllForSync(in: contextB).first?.value == 180)
         #expect(try DiaryPage.fetchAllForSync(in: contextB).first?.focus == 4)
         #expect(try DiaryPage.fetchAllForSync(in: contextB).first?.dayKey == "2026-09-14")

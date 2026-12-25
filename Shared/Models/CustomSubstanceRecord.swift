@@ -52,6 +52,16 @@ final class CustomSubstanceRecord {
     /// and decoded in the Piru target, opaque here.
     var componentsData: Data?
 
+    /// JSON-encoded `[String: RouteOverride]` keyed by `RouteOfAdministration.rawValue`
+    /// for multi-route personal dose/duration overrides; `nil` when unused. Encoded
+    /// and decoded in the Piru target, opaque here.
+    var routeOverridesData: Data?
+
+    /// JSON-encoded `[String]` of `DrugClass.rawValue` values overriding the
+    /// interaction checker's category fallback; `nil` when unset. Encoded and
+    /// decoded in the Piru target, opaque here.
+    var interactionClassesData: Data?
+
     var createdAt: Date = Date.distantPast
 
     init(
@@ -66,6 +76,8 @@ final class CustomSubstanceRecord {
         durationData: Data? = nil,
         halfLifeMinutes: Double? = nil,
         componentsData: Data? = nil,
+        routeOverridesData: Data? = nil,
+        interactionClassesData: Data? = nil,
         createdAt: Date = .now,
     ) {
         self.id = id
@@ -79,6 +91,8 @@ final class CustomSubstanceRecord {
         self.durationData = durationData
         self.halfLifeMinutes = halfLifeMinutes
         self.componentsData = componentsData
+        self.routeOverridesData = routeOverridesData
+        self.interactionClassesData = interactionClassesData
         self.createdAt = createdAt
     }
 }

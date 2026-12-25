@@ -38,15 +38,17 @@ struct InventoryItemFormHost: View {
 final class InventoryAmountDraft {
     enum Mode: Hashable {
         case amount
+        case packs
         case pieces
     }
 
     /// What the form commits: the stock in the unit it was stated in, with the
-    /// per-piece strength when it was counted.
+    /// per-piece/concentration strength and pack size when provided.
     struct Stated {
         let amount: Double
         let unit: String
         let unitStrengthMG: Double?
+        let packSize: Double?
     }
 
     static let unitOptions = ["µg", "mg", "g", "mL", "IU", "caps", "tabs", "drops", "pumps", "pens"]
@@ -55,23 +57,48 @@ final class InventoryAmountDraft {
     var mode: Mode = .amount
     var amount: Double = 0
     var unit = "mg"
+    var packCount: Double = 1
+    var packSize: Double = 0
     var count: Double = 0
     var countUnit = "tabs"
     var strengthMG: Double = 0
 
+    /// Total units added when restocking or creating by packs (`packCount × packSize`).
+    var packTotal: Double {
+        max(0, packCount) * max(0, packSize)
+    }
+
     /// A restock opens pre-filled with what you last bought (the most recent
-    /// restock / initial amount), falling back to ~10 strong doses; a fresh add
-    /// starts at 0 until a substance is picked (`seed(from:)` then fills it).
-    /// From the box scanner, a pack count opens the pieces shape with the
-    /// count and any printed strength in place; a liquid ("30 mL") is a plain
-    /// amount.
+    /// restock / initial amount), falling back to ~10 strong doses; when the
+    /// item carries a saved ``InventoryItem/packSize``, opens in ``Mode/packs``
+    /// ready to pick a pack count. A fresh add starts at 0 until a substance is
+    /// picked (`seed(from:)` then fills it). From the box scanner, a pack count
+    /// opens the pieces shape with the count and any printed strength in place;
+    /// a liquid ("30 mL") is a plain amount.
     init(prefill: InventoryPrefill?, existingItem: InventoryItem?) {
         if let existingItem {
             unit = existingItem.unit
-            amount = Self.lastBuy(of: existingItem)
+            let lastBuy = Self.lastBuy(of: existingItem)
+            amount = lastBuy
+            strengthMG = existingItem.unitStrengthMG ?? 0
+            if let savedPack = existingItem.packSize, savedPack > 0 {
+                packSize = savedPack
+                if prefill == nil {
+                    mode = .packs
+                    let ratio = lastBuy / savedPack
+                    if lastBuy > 0, ratio >= 1, abs(ratio - ratio.rounded()) < 0.001 {
+                        packCount = ratio.rounded()
+                    } else {
+                        packCount = 1
+                    }
+                }
+            } else if lastBuy > 0 {
+                packSize = lastBuy
+            }
         }
         guard let prefill, let packCount = prefill.count, packCount > 0 else { return }
         if let packUnit = prefill.unit, !InventoryMath.isCountUnit(packUnit) {
+            mode = .amount
             amount = packCount
             unit = packUnit
         } else {
@@ -89,21 +116,39 @@ final class InventoryAmountDraft {
     }
 
     var stated: Stated {
-        switch mode {
-        case .amount: Stated(amount: amount, unit: unit, unitStrengthMG: nil)
-        case .pieces: Stated(amount: count, unit: countUnit, unitStrengthMG: strengthMG > 0 ? strengthMG : nil)
+        let optionalStrength = InventoryMath.supportsStrength(unit) && strengthMG > 0 ? strengthMG : nil
+        return switch mode {
+        case .amount:
+            Stated(amount: amount, unit: unit, unitStrengthMG: optionalStrength, packSize: nil)
+        case .packs:
+            Stated(
+                amount: packTotal,
+                unit: unit,
+                unitStrengthMG: optionalStrength,
+                packSize: packSize > 0 ? packSize : nil,
+            )
+        case .pieces:
+            Stated(amount: count, unit: countUnit, unitStrengthMG: strengthMG > 0 ? strengthMG : nil, packSize: nil)
         }
     }
 
-    /// The stated stock reconciled into `item`'s unit for a restock — a count
-    /// meets a milligram item through its strength, and a substance's custom
-    /// unit aliases reconcile through their mass definition; `nil` when the two
-    /// cannot be reconciled.
+    /// The stated stock reconciled into `item`'s unit for a restock — packs
+    /// directly multiply into `item.unit`, a count meets a milligram item
+    /// through its strength, and a substance's custom unit aliases reconcile
+    /// through their mass definition; `nil` when the two cannot be reconciled.
     func restockAmount(for item: InventoryItem) -> Double? {
+        if mode == .packs {
+            return packTotal > 0 ? packTotal : nil
+        }
         let stated = stated
+        let strength = item.unitStrengthMG ?? stated.unitStrengthMG
+        let strengthUnit = item.unitStrengthMG != nil ? item.unit : stated.unit
         return InventoryMath.convert(
-            stated.amount, from: stated.unit, to: item.unit,
-            unitStrengthMG: item.unitStrengthMG ?? stated.unitStrengthMG,
+            stated.amount,
+            from: stated.unit,
+            to: item.unit,
+            unitStrengthMG: strength,
+            strengthUnit: strength != nil ? strengthUnit : nil,
             aliases: InventoryMath.unitAliases(for: item.substance),
         )
     }
@@ -205,9 +250,9 @@ struct InventoryItemForm: View {
         return prefillSubstance.flatMap { SubstanceLibrary.lookup($0) }
     }
 
-    /// "Restock · Caffeine" / "Track · Caffeine" / "Track Substance".
+    /// "Restock · Adderall · 20 mg" / "Track · Caffeine" / "Track Substance".
     private var navTitle: String {
-        if isRestock { return String(localized: "Restock · \(titleName)") }
+        if let existingItem { return String(localized: "Restock · \(existingItem.displayTitle)") }
         if substanceFixed { return String(localized: "Track · \(titleName)") }
         return String(localized: "Track Substance")
     }
@@ -342,6 +387,7 @@ struct InventoryItemForm: View {
                     note: note,
                     setBaseline: useBaseline,
                     unitStrengthMG: draft.stated.unitStrengthMG,
+                    packSize: draft.stated.packSize,
                     in: modelContext,
                 )
             }
@@ -360,6 +406,7 @@ struct InventoryItemForm: View {
                 setBaseline: useBaseline,
                 note: note,
                 unitStrengthMG: stated.unitStrengthMG,
+                packSize: stated.packSize,
                 in: modelContext,
             )
         }
@@ -408,56 +455,138 @@ private struct InventoryAmountSection: View {
         return options
     }
 
+    private var strengthUnitLabel: String {
+        DoseQuantity.volumeUnit(draft.unit) != nil ? "mg/mL" : "mg"
+    }
+
     var body: some View {
         Section {
-            if allowsPieces {
-                Picker("Entry", selection: $draft.mode) {
-                    Text("Amount").tag(InventoryAmountDraft.Mode.amount)
+            Picker("Entry", selection: $draft.mode) {
+                Text("Amount").tag(InventoryAmountDraft.Mode.amount)
+                Text("Packs").tag(InventoryAmountDraft.Mode.packs)
+                if allowsPieces {
                     Text("Count × strength").tag(InventoryAmountDraft.Mode.pieces)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
             }
-            switch draft.mode {
-            case .amount:
-                InventoryStepperRow(
-                    value: $draft.amount,
-                    unit: draft.unit,
-                    label: header,
-                    stepBasis: stepBasis(in: draft.unit),
-                    unitChoices: isRestock ? nil : unitChoices,
-                    onUnitChange: isRestock ? nil : { draft.unit = $0 },
-                    focusOnAppear: focusesOnOpen && draft.amount == 0,
-                )
-            case .pieces:
-                InventoryStepperRow(
-                    value: $draft.count,
-                    unit: draft.countUnit,
-                    label: "Count",
-                    unitChoices: InventoryAmountDraft.countUnitOptions,
-                    onUnitChange: { draft.countUnit = $0 },
-                    focusOnAppear: focusesOnOpen && draft.count == 0,
-                )
-                InventoryStepperRow(
-                    value: $draft.strengthMG,
-                    unit: "mg",
-                    label: "Strength",
-                    stepBasis: stepBasis(in: "mg"),
-                    focusOnAppear: focusesOnOpen && draft.count > 0 && draft.strengthMG == 0,
-                )
-            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            modeRows
         } header: {
             Text(header)
         } footer: {
-            if draft.mode == .pieces, isRestock {
-                Text("Added at this strength, in the item's unit.")
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if draft.mode == .pieces {
-                Text("Counted in \(draft.countUnit). Doses logged in mg are deducted using this strength.")
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            footerText
         }
         .listRowBackground(CardBackground())
+    }
+
+    @ViewBuilder
+    private var modeRows: some View {
+        switch draft.mode {
+        case .amount:
+            amountRows
+        case .packs:
+            packsRows
+        case .pieces:
+            piecesRows
+        }
+    }
+
+    @ViewBuilder
+    private var amountRows: some View {
+        InventoryStepperRow(
+            value: $draft.amount,
+            unit: draft.unit,
+            label: header,
+            stepBasis: stepBasis(in: draft.unit),
+            unitChoices: isRestock ? nil : unitChoices,
+            onUnitChange: isRestock ? nil : { draft.unit = $0 },
+            focusOnAppear: focusesOnOpen && draft.amount == 0,
+        )
+        if !isRestock, InventoryMath.supportsStrength(draft.unit) {
+            InventoryStepperRow(
+                value: $draft.strengthMG,
+                unit: strengthUnitLabel,
+                label: "Strength",
+                stepBasis: stepBasis(in: "mg"),
+                showsLabel: true,
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var packsRows: some View {
+        InventoryStepperRow(
+            value: $draft.packCount,
+            unit: "packs",
+            label: "Packs",
+            fixedStep: 1,
+            showsLabel: true,
+        )
+        InventoryStepperRow(
+            value: $draft.packSize,
+            unit: draft.unit,
+            label: "Per pack",
+            stepBasis: stepBasis(in: draft.unit),
+            unitChoices: isRestock ? nil : unitChoices,
+            onUnitChange: isRestock ? nil : { draft.unit = $0 },
+            showsLabel: true,
+        )
+        if !isRestock, InventoryMath.supportsStrength(draft.unit) {
+            InventoryStepperRow(
+                value: $draft.strengthMG,
+                unit: strengthUnitLabel,
+                label: "Strength",
+                stepBasis: stepBasis(in: "mg"),
+                showsLabel: true,
+            )
+        }
+        HStack {
+            Text("Total")
+                .foregroundStyle(Theme.secondaryLabel)
+            Spacer()
+            let total = draft.packTotal
+            let unitText = draft.unit.unitDisplay(for: total)
+            Text(verbatim: "\(draft.packCount.inventoryFormatted) × \(draft.packSize.inventoryFormatted) = +\(total.inventoryFormatted) \(unitText)")
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(total > 0 ? Color.successText : Theme.secondaryLabel)
+        }
+    }
+
+    @ViewBuilder
+    private var piecesRows: some View {
+        InventoryStepperRow(
+            value: $draft.count,
+            unit: draft.countUnit,
+            label: "Count",
+            unitChoices: InventoryAmountDraft.countUnitOptions,
+            onUnitChange: { draft.countUnit = $0 },
+            focusOnAppear: focusesOnOpen && draft.count == 0,
+        )
+        InventoryStepperRow(
+            value: $draft.strengthMG,
+            unit: "mg",
+            label: "Strength",
+            stepBasis: stepBasis(in: "mg"),
+            focusOnAppear: focusesOnOpen && draft.count > 0 && draft.strengthMG == 0,
+        )
+    }
+
+    @ViewBuilder
+    private var footerText: some View {
+        if draft.mode == .packs {
+            Text("Saves this pack size on the item for future restocks.")
+                .fixedSize(horizontal: false, vertical: true)
+        } else if draft.mode == .pieces, isRestock {
+            Text("Added at this strength, in the item's unit.")
+                .fixedSize(horizontal: false, vertical: true)
+        } else if draft.mode == .pieces {
+            Text("Counted in \(draft.countUnit). Doses logged in mg are deducted using this strength.")
+                .fixedSize(horizontal: false, vertical: true)
+        } else if !isRestock, InventoryMath.supportsStrength(draft.unit) {
+            Text("Optional strength distinguishes multiple strengths of the same substance and converts mg doses.")
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 

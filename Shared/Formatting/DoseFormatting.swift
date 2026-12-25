@@ -91,7 +91,7 @@ nonisolated extension String {
     /// (legacy/imported alcohol doses), counted pieces, and inhaled/buccal counts.
     static let singularizableCountUnits: Set<String> = [
         "units", "tabs", "caps", "drops", "pumps", "scoops", "pens", "clicks",
-        "puffs", "hits", "cigarettes", "pouches", "joints", "bowls",
+        "puffs", "hits", "cigarettes", "pouches", "joints", "bowls", "packs",
     ]
 
     /// Units that name what was used and are never counted: they stand beside
@@ -162,6 +162,8 @@ nonisolated extension String {
         case "hookah": String(localized: "hookah", comment: "After a level, as in 'A little hookah': a water-pipe session")
         case "pouch": String(localized: "pouch", comment: "Count unit after a number: one pouch")
         case "pouches": String(localized: "pouches", comment: "Count unit after a number: pouches")
+        case "pack": String(localized: "pack", comment: "Count unit after a number: one pack or container")
+        case "packs": String(localized: "packs", comment: "Count unit after a number: packs or containers")
         default: nil
         }
     }

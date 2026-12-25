@@ -10,6 +10,8 @@ protocol InventoryRoutable {
     var id: UUID { get }
     var isomer: String? { get }
     var productName: String? { get }
+    var unit: String { get }
+    var unitStrengthMG: Double? { get }
     var trackingStart: Date { get }
     var createdAt: Date { get }
 }
@@ -99,27 +101,120 @@ enum InventoryMath {
 
     /// The one item among `siblings` — items sharing the dose's substance and
     /// salt — that `dose` deducts from: of those tracking at the dose's time
-    /// whose facets admit it, the most specific (``specificity(of:)``), then the
+    /// whose facets admit it, the most specific (``specificity(of:)``), then
+    /// the best strength/unit match when multiple strengths exist, then the
     /// oldest. So a Dexedrine dose goes to a Dextroamphetamine item when one
-    /// exists, else to the plain Amphetamine item, and never to both; a dose
-    /// older than the narrower item's `trackingStart` stays with the plain one.
+    /// exists, else to the plain Amphetamine item, and never to both; a 20 mg
+    /// dose goes to 20 mg tablets over 10 mg tablets; a dose older than the
+    /// narrower item's `trackingStart` stays with the plain one.
     static func owner(of dose: DoseEntry, among siblings: [InventoryItem]) -> InventoryItem? {
-        owner(isomer: dose.isomer, productName: dose.productName, at: dose.timestamp, among: siblings)
+        owner(
+            isomer: dose.isomer,
+            productName: dose.productName,
+            amount: dose.amount,
+            unit: dose.unit,
+            volumeML: dose.volumeML,
+            aliases: unitAliases(for: dose.substance),
+            at: dose.timestamp,
+            among: siblings,
+        )
     }
 
     /// ``owner(of:among:)`` for a dose described by its facets — the item a
-    /// dose of this form taken at `date` would deduct from.
+    /// dose of this form taken at `date` would deduct from. When `amount` and
+    /// `unit` are given, multiple items of the same form at different strengths
+    /// disambiguate by convertibility, exact solution concentration, exact
+    /// per-unit strength, exact integer multiple (preferring fewer units),
+    /// exact half-unit multiple, then exact unit match.
     static func owner<Item: InventoryRoutable>(
-        isomer: String?, productName: String?, at date: Date, among siblings: [Item],
+        isomer: String?,
+        productName: String?,
+        amount: Double? = nil,
+        unit: String? = nil,
+        volumeML: Double? = nil,
+        aliases: [UnitAlias] = [],
+        at date: Date,
+        among siblings: [Item],
     ) -> Item? {
-        siblings
-            .filter { date >= $0.trackingStart && admits($0, isomer: isomer, productName: productName) }
-            .max { lhs, rhs in
-                let left = specificity(of: lhs), right = specificity(of: rhs)
-                if left != right { return left < right }
-                if lhs.createdAt != rhs.createdAt { return lhs.createdAt > rhs.createdAt }
-                return lhs.id.uuidString > rhs.id.uuidString
+        let candidates = siblings.filter {
+            date >= $0.trackingStart && admits($0, isomer: isomer, productName: productName)
+        }
+        guard candidates.count > 1 else { return candidates.first }
+
+        let doseSnap: DoseSnapshot? = if let amount, let unit, amount > 0 {
+            DoseSnapshot(amount: amount, unit: unit, timestamp: date, volumeML: volumeML)
+        } else {
+            nil
+        }
+        let doseMG: Double? = doseSnap.flatMap { DoseQuantity($0.amount, unit: $0.unit, aliases: aliases).milligrams }
+        let singleUnitAliasMG: Double? = if let unit, DoseQuantity.massUnit(unit) == nil, DoseQuantity.volumeUnit(unit) == nil {
+            DoseQuantity(1, unit: unit, aliases: aliases).milligrams
+        } else {
+            nil
+        }
+
+        func strengthRank(for item: Item) -> (convertible: Int, tier: Int, secondary: Double) {
+            guard let snap = doseSnap else { return (0, 0, 0) }
+            let canDeduct = deduction(
+                for: snap, unit: item.unit, unitStrengthMG: item.unitStrengthMG, aliases: aliases,
+            ) != nil
+            guard canDeduct else { return (0, 0, 0) }
+
+            let itemUnitKey = DoseQuantity.unitKey(item.unit)
+            let doseUnitKey = DoseQuantity.unitKey(snap.unit)
+
+            if let s = item.unitStrengthMG, s > 0 {
+                // Tier 5: exact concentration match for liquid solutions (e.g. 40 mg in 1 mL → 40 mg/mL).
+                if DoseQuantity.volumeUnit(item.unit) != nil,
+                   let vol = snap.volumeML, vol > 0,
+                   let mg = doseMG, mg > 0 {
+                    let conc = mg / vol
+                    if abs(conc - s) / s < 0.02 {
+                        return (1, 5, -abs(conc - s))
+                    }
+                }
+
+                // Tier 4: exact single-unit strength match (e.g. 20 mg → 20 mg tabs, or custom pill alias).
+                if let unitMG = singleUnitAliasMG, abs(unitMG - s) / s < 0.001 {
+                    return (1, 4, 0)
+                }
+                if snap.volumeML == nil, let mg = doseMG, mg > 0, abs(mg - s) / s < 0.001 {
+                    return (1, 4, 0)
+                }
+
+                // Tier 3: exact integer multiple of strength (e.g. 40 mg → 2 × 20 mg over 4 × 10 mg;
+                // 30 mg → 3 × 10 mg over 1.5 × 20 mg). Higher strength (fewer pieces) breaks ties.
+                if let mg = doseMG, mg > 0 {
+                    let count = mg / s
+                    if count >= 1, abs(count - count.rounded()) < 0.001 {
+                        return (1, 3, s)
+                    }
+                    // Tier 2: exact half-unit multiple (e.g. 5 mg → 0.5 × 10 mg over 0.25 × 20 mg).
+                    let halves = count * 2
+                    if halves >= 1, abs(halves - halves.rounded()) < 0.001 {
+                        return (1, 2, s)
+                    }
+                }
             }
+
+            // Tier 1: exact unit match (e.g. 13.5 mg powder → mg stock over 10 mg tabs,
+            // 5 mL → mL stock, 2 caps → caps stock).
+            if doseUnitKey == itemUnitKey {
+                return (1, 1, 0)
+            }
+            return (1, 0, 0)
+        }
+
+        return candidates.max { lhs, rhs in
+            let leftSpec = specificity(of: lhs), rightSpec = specificity(of: rhs)
+            if leftSpec != rightSpec { return leftSpec < rightSpec }
+            let leftRank = strengthRank(for: lhs), rightRank = strengthRank(for: rhs)
+            if leftRank.convertible != rightRank.convertible { return leftRank.convertible < rightRank.convertible }
+            if leftRank.tier != rightRank.tier { return leftRank.tier < rightRank.tier }
+            if leftRank.secondary != rightRank.secondary { return leftRank.secondary < rightRank.secondary }
+            if lhs.createdAt != rhs.createdAt { return lhs.createdAt > rhs.createdAt }
+            return lhs.id.uuidString > rhs.id.uuidString
+        }
     }
 
     /// The combination product `item` tracks when the user tracks stock under
@@ -235,8 +330,27 @@ enum InventoryMath {
     /// ``InventoryItem/unitStrengthMG`` to meet a dose logged in milligrams.
     nonisolated static let countUnits: Set<String> = ["tabs", "caps"]
 
+    /// Every unit that can carry a per-unit strength or concentration in mg
+    /// (pieces in mg/unit, or liquid solutions in mg/mL).
+    nonisolated static let strengthUnits: Set<String> = ["tabs", "caps", "ml", "drops", "pumps", "pens"]
+
     nonisolated static func isCountUnit(_ unit: String) -> Bool {
         countUnits.contains(DoseQuantity.unitKey(unit))
+    }
+
+    nonisolated static func supportsStrength(_ unit: String) -> Bool {
+        strengthUnits.contains(DoseQuantity.unitKey(unit))
+    }
+
+    /// Quantized strength bucket (0.0001 mg resolution) so float noise never
+    /// splits equal strengths while distinct strengths stay separate.
+    nonisolated static func strengthBucket(_ strengthMG: Double?) -> Int? {
+        guard let strengthMG, strengthMG.isFinite, strengthMG > 0 else { return nil }
+        return Int((strengthMG * 10_000).rounded())
+    }
+
+    nonisolated static func strengthsMatch(_ lhs: Double?, _ rhs: Double?) -> Bool {
+        strengthBucket(lhs) == strengthBucket(rhs)
     }
 
     /// Curated and user-defined unit aliases for `substance`, used when
@@ -250,15 +364,16 @@ enum InventoryMath {
     /// Convert an amount into the item's unit. The mass family (µg ↔ mg ↔ g),
     /// substance unit aliases ("scoop" = 200 mg), and an exact-unit match
     /// (mL→mL, caps→caps, pump→pumps) convert directly; a mass meets a count
-    /// unit through `unitStrengthMG` (36 mg against 36 mg tabs is one tab; 2
-    /// tabs against a milligram stock is 72 mg). Anything else (mg vs mL, IU,
-    /// drops, a count with no strength) returns `nil` → that dose is skipped,
-    /// never blocked.
+    /// unit or concentration-tagged solution through `unitStrengthMG` (36 mg
+    /// against 36 mg tabs is one tab; 2 tabs against a milligram stock is
+    /// 72 mg; 40 mg against a 20 mg/mL solution is 2 mL). Anything else
+    /// returns `nil` → that dose is skipped, never blocked.
     nonisolated static func convert(
         _ amount: Double,
         from: String,
         to: String,
         unitStrengthMG: Double? = nil,
+        strengthUnit: String? = nil,
         aliases: [UnitAlias] = [],
     ) -> Double? {
         let fromKey = DoseQuantity.unitKey(from)
@@ -270,30 +385,70 @@ enum InventoryMath {
         if !fromIsAlias, !toIsAlias, isCountUnit(from), isCountUnit(to), fromKey != toKey {
             return nil
         }
-        // With a strength, a tab or cap is a mass unit of its own (one 36 mg tab).
-        let pieces = unitStrengthMG.map { strength in
-            countUnits.map { UnitAlias(label: $0, amountPerUnit: strength, unit: "mg") }
-        } ?? []
+
+        // Concentration conversion (mg/mL): `DoseQuantity` parses mL as volume
+        // before aliases, so mass ↔ volume via mg/mL runs explicitly here only
+        // when `strengthUnit` confirms the strength belongs to a volume unit.
+        if let strength = unitStrengthMG, strength > 0,
+           let strengthUnit, DoseQuantity.volumeUnit(strengthUnit) != nil {
+            if DoseQuantity.volumeUnit(to) != nil,
+               let mg = DoseQuantity(amount, unit: from, aliases: aliases).milligrams {
+                return mg / strength
+            }
+            if DoseQuantity.volumeUnit(from) != nil,
+               let ml = DoseQuantity(amount, unit: from).value(in: "mL"),
+               let toMG = DoseQuantity(1, unit: to, aliases: aliases).milligrams, toMG > 0 {
+                return (ml * strength) / toMG
+            }
+        }
+
+        // With a strength, a piece unit (tab, cap, drop, pump, pen) is a mass unit of its own.
+        let pieces: [UnitAlias]
+        if let strength = unitStrengthMG, strength > 0 {
+            if let strengthUnit {
+                let sKey = DoseQuantity.unitKey(strengthUnit)
+                if isCountUnit(strengthUnit) {
+                    pieces = countUnits.map { UnitAlias(label: $0, amountPerUnit: strength, unit: "mg") }
+                } else if DoseQuantity.volumeUnit(strengthUnit) == nil {
+                    pieces = [UnitAlias(label: sKey, amountPerUnit: strength, unit: "mg")]
+                } else {
+                    pieces = []
+                }
+            } else {
+                pieces = countUnits.map { UnitAlias(label: $0, amountPerUnit: strength, unit: "mg") }
+            }
+        } else {
+            pieces = []
+        }
         let allAliases = aliases + pieces
         return DoseQuantity(amount, unit: from, aliases: allAliases)
             .value(inUnitOf: DoseQuantity(1, unit: to, aliases: allAliases))
     }
 
-    /// Amount to deduct from a stock denominated in `unit` for `dose`. Tries
-    /// direct unit conversion first, then falls back to `dose.volumeML` (`mL`)
-    /// when a liquid dose logged as active mass (`mg`/`g`) draws from a bottle
-    /// or vial tracked in `mL`.
+    /// Amount to deduct from a stock denominated in `unit` for `dose`. Prefers
+    /// explicit `dose.volumeML` when drawing from a volume bottle (`mL`), else
+    /// tries direct unit/strength conversion, then falls back to `dose.volumeML`.
     nonisolated static func deduction(
         for dose: DoseSnapshot,
         unit: String,
         unitStrengthMG: Double? = nil,
         aliases: [UnitAlias] = [],
     ) -> Double? {
-        if let converted = convert(dose.amount, from: dose.unit, to: unit, unitStrengthMG: unitStrengthMG, aliases: aliases) {
+        if DoseQuantity.volumeUnit(unit) != nil, let volumeML = dose.volumeML, volumeML > 0 {
+            return convert(volumeML, from: CombinationComponent.volumeUnitWord, to: unit, aliases: aliases)
+        }
+        if let converted = convert(
+            dose.amount,
+            from: dose.unit,
+            to: unit,
+            unitStrengthMG: unitStrengthMG,
+            strengthUnit: unitStrengthMG != nil ? unit : nil,
+            aliases: aliases,
+        ) {
             return converted
         }
         if let volumeML = dose.volumeML, volumeML > 0 {
-            return convert(volumeML, from: CombinationComponent.volumeUnitWord, to: unit, unitStrengthMG: unitStrengthMG, aliases: aliases)
+            return convert(volumeML, from: CombinationComponent.volumeUnitWord, to: unit, aliases: aliases)
         }
         return nil
     }
@@ -467,31 +622,106 @@ enum InventoryMath {
 /// honest so a future dip re-fires.
 @MainActor
 enum InventoryService {
-    /// Existing tracked item with exactly this identity, if any. Substance
-    /// identity is ``InventoryMath/matchKey(for:)``, so "IC-26" and
-    /// "Methiodone" are one item; salt is strict (`nil == nil`); isomer and
-    /// product must match too, so with both `nil` this finds the plain item only.
+    /// Existing tracked item with this identity, if any. Substance identity is
+    /// ``InventoryMath/matchKey(for:)``, so "IC-26" and "Methiodone" are one
+    /// item; salt is strict (`nil == nil`); isomer and product must match too.
+    /// When `unit` or `unitStrengthMG` is provided, distinct strengths (e.g.
+    /// 10 mg vs 20 mg tabs, or 20 mg/mL vs 40 mg/mL solutions) and
+    /// unreconcilable units (e.g. `mg` powder vs `mL` solution, or `tabs` vs
+    /// `caps`) stay separate items.
     static func find(
-        substance: String, saltForm: String?, isomer: String? = nil, productName: String? = nil,
+        substance: String,
+        saltForm: String?,
+        isomer: String? = nil,
+        productName: String? = nil,
+        unit: String? = nil,
+        unitStrengthMG: Double? = nil,
         in ctx: ModelContext,
     ) -> InventoryItem? {
         find(
-            substance: substance, saltForm: saltForm, isomer: isomer, productName: productName,
+            substance: substance,
+            saltForm: saltForm,
+            isomer: isomer,
+            productName: productName,
+            unit: unit,
+            unitStrengthMG: unitStrengthMG,
             among: (try? ctx.fetch(FetchDescriptor<InventoryItem>())) ?? [],
         )
     }
 
-    /// ``find(substance:saltForm:isomer:productName:in:)`` over an already-fetched list.
+    /// ``find(substance:saltForm:isomer:productName:unit:unitStrengthMG:in:)`` over an already-fetched list.
     static func find(
-        substance: String, saltForm: String?, isomer: String? = nil, productName: String? = nil,
+        substance: String,
+        saltForm: String?,
+        isomer: String? = nil,
+        productName: String? = nil,
+        unit: String? = nil,
+        unitStrengthMG: Double? = nil,
         among items: [InventoryItem],
     ) -> InventoryItem? {
         let key = InventoryMath.matchKey(for: substance)
         let identity = FormIdentity(isomer: isomer, productName: productName)
-        return items.first {
+        let sameForm = items.filter {
             InventoryMath.matchKey(for: $0.substance) == key && $0.saltForm == saltForm
                 && FormIdentity(isomer: $0.isomer, productName: $0.productName) == identity
         }
+        guard !sameForm.isEmpty else { return nil }
+        guard unit != nil || unitStrengthMG != nil else { return sameForm.first }
+
+        let incomingStrength = unit.map { InventoryMath.supportsStrength($0) ? normalizedPositive(unitStrengthMG) : nil }
+            ?? normalizedPositive(unitStrengthMG)
+        let aliases = InventoryMath.unitAliases(for: substance)
+
+        // 1. Exact strength match with compatible unit (e.g. restocking 10 mg tabs into 10 mg tabs,
+        //    or 20 mg/mL into 20 mg/mL — never folding caps into tabs or mL into tabs).
+        if let incomingStrength {
+            if let exact = sameForm.first(where: { existing in
+                guard InventoryMath.strengthsMatch(existing.unitStrengthMG, incomingStrength) else { return false }
+                guard let unit else { return true }
+                return InventoryMath.convert(
+                    1, from: unit, to: existing.unit,
+                    unitStrengthMG: existing.unitStrengthMG,
+                    strengthUnit: existing.unit,
+                    aliases: aliases,
+                ) != nil
+            }) {
+                return exact
+            }
+            // Fold a counted box into a plain mass item (mg/g) when the user tracks
+            // in mass only; never merge into a different strength or volume item.
+            if let unit, InventoryMath.isCountUnit(unit),
+               let massItem = sameForm.first(where: {
+                   $0.unitStrengthMG == nil && DoseQuantity.massUnit($0.unit) != nil
+               }) {
+                return massItem
+            }
+            return nil
+        }
+
+        // 2. No incoming strength: match a strengthless item whose unit reconciles
+        //    (mg ↔ g, mL ↔ mL, caps ↔ caps — keeping mg separate from mL).
+        if let unit {
+            if let exact = sameForm.first(where: { existing in
+                existing.unitStrengthMG == nil && InventoryMath.convert(
+                    1, from: unit, to: existing.unit, aliases: aliases,
+                ) != nil
+            }) {
+                return exact
+            }
+            // Fold a mass restock into a counted item ONLY when there is a single
+            // unambiguous strength-bearing counted item for this substance + form.
+            if DoseQuantity.massUnit(unit) != nil {
+                let counted = sameForm.filter {
+                    $0.unitStrengthMG != nil && InventoryMath.isCountUnit($0.unit)
+                }
+                if counted.count == 1 {
+                    return counted[0]
+                }
+            }
+            return nil
+        }
+
+        return sameForm.first { $0.unitStrengthMG == nil }
     }
 
     /// The item a dose of this identity logged now would deduct from — the
@@ -499,14 +729,28 @@ enum InventoryService {
     /// falls back to the salt-less items, as a med scheduled with a salt still
     /// draws on the salt-less supply.
     static func stock(
-        substance: String, saltForm: String?, isomer: String?, productName: String?,
-        among items: [InventoryItem], at date: Date = .now,
+        substance: String,
+        saltForm: String?,
+        isomer: String?,
+        productName: String?,
+        amount: Double? = nil,
+        unit: String? = nil,
+        volumeML: Double? = nil,
+        among items: [InventoryItem],
+        at date: Date = .now,
     ) -> InventoryItem? {
         let key = InventoryMath.matchKey(for: substance)
         let sameSubstance = items.filter { InventoryMath.matchKey(for: $0.substance) == key }
+        let aliases = InventoryMath.unitAliases(for: substance)
         func owner(salt: String?) -> InventoryItem? {
             InventoryMath.owner(
-                isomer: isomer, productName: productName, at: date,
+                isomer: isomer,
+                productName: productName,
+                amount: amount,
+                unit: unit,
+                volumeML: volumeML,
+                aliases: aliases,
+                at: date,
                 among: sameSubstance.filter { $0.saltForm == salt },
             )
         }
@@ -514,31 +758,44 @@ enum InventoryService {
     }
 
     /// The tracked item — own first, else shared-in — that a dose with these
-    /// facets taken at `date` would deduct from. Uses the exact salt + form
-    /// routing and `trackingStart` rules of ``InventoryMath/assignedDoses(for:in:)``
-    /// and ``SharedInventory/route(_:known:)``, so UI opt-out controls appear
-    /// only when the dose would actually draw down stock.
+    /// facets taken at `date` would deduct from. Uses the exact salt + form +
+    /// strength routing and `trackingStart` rules of
+    /// ``InventoryMath/assignedDoses(for:in:)`` and ``SharedInventory/route(_:known:)``,
+    /// so UI opt-out controls appear only when the dose would actually draw down stock.
     static func matchingTrackedItem(
         substance: String,
         substanceUID: String? = nil,
         saltForm: String?,
         isomer: String?,
         productName: String?,
+        amount: Double? = nil,
+        unit: String? = nil,
+        volumeML: Double? = nil,
         at date: Date,
         own: [InventoryItem],
         shared: [InventoryItem] = SharedInventory.shared.sharedIn.map(\.item),
     ) -> InventoryItem? {
         let key = substanceUID ?? InventoryMath.matchKey(for: substance)
+        let aliases = InventoryMath.unitAliases(for: substance)
         func routed(among items: [InventoryItem]) -> InventoryItem? {
             let siblings = items.filter {
                 $0.saltForm == saltForm && InventoryMath.matchKey(for: $0.substance) == key
             }
-            return InventoryMath.owner(isomer: isomer, productName: productName, at: date, among: siblings)
+            return InventoryMath.owner(
+                isomer: isomer,
+                productName: productName,
+                amount: amount,
+                unit: unit,
+                volumeML: volumeML,
+                aliases: aliases,
+                at: date,
+                among: siblings,
+            )
         }
         return routed(among: own) ?? routed(among: shared)
     }
 
-    /// Context-backed overload of ``matchingTrackedItem(substance:substanceUID:saltForm:isomer:productName:at:own:shared:)``
+    /// Context-backed overload of ``matchingTrackedItem(substance:substanceUID:saltForm:isomer:productName:amount:unit:volumeML:at:own:shared:)``
     /// that resolves the target profile's own and shared-in items, honoring the
     /// quick-log `For` recipient and skipping linked mirrors.
     static func matchingTrackedItem(
@@ -547,6 +804,9 @@ enum InventoryService {
         saltForm: String?,
         isomer: String?,
         productName: String?,
+        amount: Double? = nil,
+        unit: String? = nil,
+        volumeML: Double? = nil,
         at date: Date,
         in context: ModelContext,
         recipientID: UUID? = nil,
@@ -565,6 +825,9 @@ enum InventoryService {
             saltForm: saltForm,
             isomer: isomer,
             productName: productName,
+            amount: amount,
+            unit: unit,
+            volumeML: volumeML,
             at: date,
             own: items.own,
             shared: items.shared,
@@ -596,6 +859,9 @@ enum InventoryService {
                 saltForm: row.saltForm,
                 isomer: row.isomer,
                 productName: row.productName,
+                amount: row.totalAmount,
+                unit: row.unit,
+                volumeML: row.volumeML,
                 at: date,
                 own: items.own,
                 shared: items.shared,
@@ -688,31 +954,50 @@ enum InventoryService {
         setBaseline: Bool,
         note: String? = nil,
         unitStrengthMG: Double? = nil,
+        packSize: Double? = nil,
         in ctx: ModelContext,
     ) -> InventoryItem {
-        let strength = InventoryMath.isCountUnit(unit) ? normalizedPositive(unitStrengthMG) : nil
+        let strength = InventoryMath.supportsStrength(unit) ? normalizedPositive(unitStrengthMG) : nil
+        let normalizedPack = normalizedPositive(packSize)
         // One facet per item: a brand never names an enantiomer here, matching
         // the quick log's brand picker, which clears the isomer.
         let productName = InventoryItem.facet(productName)
         let isomer = productName == nil ? InventoryItem.facet(isomer) : nil
-        if let existing = find(substance: substance, saltForm: saltForm, isomer: isomer, productName: productName, in: ctx) {
+        if let existing = find(
+            substance: substance,
+            saltForm: saltForm,
+            isomer: isomer,
+            productName: productName,
+            unit: unit,
+            unitStrengthMG: strength,
+            in: ctx,
+        ) {
             if existing.lowStockThreshold == nil { existing.lowStockThreshold = normalizedPositive(threshold) }
             if existing.unitStrengthMG == nil, existing.unit == unit { existing.unitStrengthMG = strength }
-            guard let reconciled = InventoryMath.convert(
-                initial, from: unit, to: existing.unit,
-                unitStrengthMG: existing.unitStrengthMG ?? normalizedPositive(unitStrengthMG),
+            if existing.packSize == nil, existing.unit == unit { existing.packSize = normalizedPack }
+            let reconciliationStrength = existing.unitStrengthMG ?? normalizedPositive(unitStrengthMG)
+            let strengthUnit = existing.unitStrengthMG != nil ? existing.unit : unit
+            if let reconciled = InventoryMath.convert(
+                initial,
+                from: unit,
+                to: existing.unit,
+                unitStrengthMG: reconciliationStrength,
+                strengthUnit: reconciliationStrength != nil ? strengthUnit : nil,
                 aliases: InventoryMath.unitAliases(for: existing.substance),
-            ) else {
-                changeUnit(existing, to: unit, in: ctx)
-                existing.unitStrengthMG = strength
-                correctTo(existing, exact: initial, note: note, in: ctx)
-                if setBaseline { existing.baselineQuantity = normalizedPositive(initial) }
+            ) {
+                if reconciled != 0 || setBaseline {
+                    restock(
+                        existing,
+                        amount: reconciled,
+                        note: note,
+                        setBaseline: setBaseline,
+                        unitStrengthMG: strength,
+                        packSize: existing.unit == unit ? normalizedPack : nil,
+                        in: ctx,
+                    )
+                }
                 return existing
             }
-            if reconciled != 0 || setBaseline {
-                restock(existing, amount: reconciled, note: note, setBaseline: setBaseline, in: ctx)
-            }
-            return existing
         }
 
         var events: [ManualEvent] = []
@@ -729,6 +1014,7 @@ enum InventoryService {
             trackingStart: .now,
             lowStockThreshold: normalizedPositive(threshold),
             unitStrengthMG: strength,
+            packSize: normalizedPack,
             manualEvents: events,
             sortOrder: nextSortOrder(in: ctx),
         )
@@ -739,28 +1025,22 @@ enum InventoryService {
         return item
     }
 
-    /// Fold every item that shares another's identity into the oldest of its
-    /// group: events concatenated (converted into the keeper's unit), tracking
-    /// from the earliest start, the keeper's settings kept and its gaps filled
-    /// from the others, the keeper's `id` — so a sheet route or a deep link to
-    /// it stays valid. Quantities are replayed afterwards, so each dose counts
-    /// once instead of once per duplicate. A duplicate whose unit cannot be
-    /// reconciled with the keeper's is left alone. Idempotent: a store with one
-    /// item per identity changes nothing. Runs at launch behind
-    /// `LaunchPassGate` for stores written before `create` enforced identity.
-    ///
-    /// Returns the ids of the items merged away. They are removed from the
-    /// context directly, never through ``delete(_:in:)``: that clears the
-    /// item's low-stock banner over a synchronous round-trip to the
-    /// notification service, which does not belong inside a store pass — the
-    /// caller clears the banners for the returned ids afterwards.
+    /// Fold every item that shares another's identity (substance, salt, form,
+    /// and strength bucket) into the oldest of its group: events concatenated
+    /// (converted into the keeper's unit), tracking from the earliest start,
+    /// the keeper's settings kept and its gaps filled from the others, the
+    /// keeper's `id` — so a sheet route or a deep link to it stays valid.
+    /// Items with distinct strengths (e.g. 10 mg vs 20 mg tabs) or
+    /// unreconcilable units are left alone. Idempotent.
     @discardableResult
     static func mergeDuplicateItems(in ctx: ModelContext) -> [UUID] {
         let all = (try? ctx.fetch(FetchDescriptor<InventoryItem>())) ?? []
         let groups = Dictionary(grouping: all) {
             IdentityKey(
-                key: InventoryMath.matchKey(for: $0.substance), saltForm: $0.saltForm,
+                key: InventoryMath.matchKey(for: $0.substance),
+                saltForm: $0.saltForm,
                 form: FormIdentity(isomer: $0.isomer, productName: $0.productName),
+                strengthBucket: InventoryMath.strengthBucket($0.unitStrengthMG),
             )
         }
         var merged: [UUID] = []
@@ -770,7 +1050,14 @@ enum InventoryService {
             let aliases = InventoryMath.unitAliases(for: keeper.substance)
             for other in ordered.dropFirst() {
                 let strength = keeper.unitStrengthMG ?? other.unitStrengthMG
-                guard let factor = InventoryMath.convert(1, from: other.unit, to: keeper.unit, unitStrengthMG: strength, aliases: aliases) else { continue }
+                guard let factor = InventoryMath.convert(
+                    1,
+                    from: other.unit,
+                    to: keeper.unit,
+                    unitStrengthMG: strength,
+                    strengthUnit: strength != nil ? keeper.unit : nil,
+                    aliases: aliases,
+                ) else { continue }
                 var events = keeper.manualEvents
                 events.append(contentsOf: other.manualEvents.map { event in
                     var converted = event
@@ -783,6 +1070,7 @@ enum InventoryService {
                 if keeper.lowStockThreshold == nil { keeper.lowStockThreshold = other.lowStockThreshold.map { $0 * factor } }
                 if keeper.baselineQuantity == nil { keeper.baselineQuantity = other.baselineQuantity.map { $0 * factor } }
                 if keeper.doseSize == nil { keeper.doseSize = other.doseSize.map { $0 * factor } }
+                if keeper.packSize == nil { keeper.packSize = other.packSize.map { $0 * factor } }
                 ctx.delete(other)
                 merged.append(other.id)
             }
@@ -795,21 +1083,27 @@ enum InventoryService {
         let key: String
         let saltForm: String?
         let form: FormIdentity
+        let strengthBucket: Int?
     }
 
     /// Add stock. With `setBaseline: true`, captures the post-restock total as the
-    /// new baseline and tags the event's provenance. A counted item that has no
-    /// strength yet takes `unitStrengthMG` from the box being added.
+    /// new baseline and tags the event's provenance. A counted or solution item
+    /// that has no strength yet takes `unitStrengthMG` from the box being added;
+    /// when `packSize` is supplied (> 0), remembers it for future pack restocks.
     static func restock(
         _ item: InventoryItem,
         amount: Double,
         note: String?,
         setBaseline: Bool,
         unitStrengthMG: Double? = nil,
+        packSize: Double? = nil,
         in ctx: ModelContext,
     ) {
-        if item.unitStrengthMG == nil, InventoryMath.isCountUnit(item.unit) {
+        if item.unitStrengthMG == nil, InventoryMath.supportsStrength(item.unit) {
             item.unitStrengthMG = normalizedPositive(unitStrengthMG)
+        }
+        if let normalizedPack = normalizedPositive(packSize) {
+            item.packSize = normalizedPack
         }
         var events = item.manualEvents
         events.append(ManualEvent(
@@ -860,12 +1154,24 @@ enum InventoryService {
         item.doseSize = normalizedPositive(value)
     }
 
+    /// Set the optional container/pack size in `item.unit` for pack-based
+    /// restocking. `nil`, `0`, or negative disables it.
+    static func setPackSize(_ item: InventoryItem, value: Double?) {
+        item.packSize = normalizedPositive(value)
+    }
+
+    /// Set the optional per-unit strength or solution concentration (mg per
+    /// piece or mg/mL). Cleared when the item's unit does not carry a strength.
+    static func setUnitStrengthMG(_ item: InventoryItem, value: Double?) {
+        item.unitStrengthMG = InventoryMath.supportsStrength(item.unit) ? normalizedPositive(value) : nil
+    }
+
     /// Change the item's base unit, converting everything denominated in it.
     ///
-    /// Converts `baselineQuantity`, `lowStockThreshold`, `doseSize`, and manual-event
-    /// amounts within the mass family so replayed stock matches the new unit. When the
-    /// units aren't convertible, raw event amounts stay in place and the three derived
-    /// fields clear so the user re-sets them on next edit.
+    /// Converts `baselineQuantity`, `lowStockThreshold`, `doseSize`, `packSize`,
+    /// and manual-event amounts within the mass family so replayed stock matches
+    /// the new unit. When the units aren't convertible, raw event amounts stay
+    /// in place and the derived fields clear so the user re-sets them on next edit.
     static func changeUnit(_ item: InventoryItem, to newUnit: String, in ctx: ModelContext) {
         let oldUnit = item.unit
         guard oldUnit != newUnit else { return }
@@ -873,6 +1179,7 @@ enum InventoryService {
         let factor = InventoryMath.convert(
             1, from: oldUnit, to: newUnit,
             unitStrengthMG: item.unitStrengthMG,
+            strengthUnit: item.unitStrengthMG != nil ? oldUnit : nil,
             aliases: InventoryMath.unitAliases(for: item.substance),
         )
         if let factor {
@@ -884,13 +1191,15 @@ enum InventoryService {
             item.baselineQuantity = item.baselineQuantity.map { $0 * factor }
             item.lowStockThreshold = item.lowStockThreshold.map { $0 * factor }
             item.doseSize = item.doseSize.map { $0 * factor }
+            item.packSize = item.packSize.map { $0 * factor }
         } else {
             // Not convertible: keep raw event amounts, clear the derived fields.
             item.baselineQuantity = nil
             item.lowStockThreshold = nil
             item.doseSize = nil
+            item.packSize = nil
         }
-        if !InventoryMath.isCountUnit(newUnit) { item.unitStrengthMG = nil }
+        if !InventoryMath.supportsStrength(newUnit) { item.unitStrengthMG = nil }
         item.unit = newUnit
         recompute(item, in: ctx)
     }

@@ -107,11 +107,15 @@ final class InventoryItem {
     /// prefilled; `nil` or `0` hides the doses-left value.
     var doseSize: Double?
     /// Milligrams of substance in one ``unit`` when the stock is counted in
-    /// pieces (`"tabs"`, `"caps"`) — the strength printed on the box. It is the
-    /// bridge that lets a dose logged in milligrams draw down a count, and a
-    /// count merge into a mass-denominated item. `nil` for a mass or volume
-    /// unit, or when the strength is unknown.
+    /// pieces (`"tabs"`, `"caps"`, `"drops"`, `"pumps"`, `"pens"`) or measured
+    /// as a concentration (`"mL"`, mg/mL) — the strength printed on the box or
+    /// vial. Bridges mass doses and piece/solution stock, and distinguishes
+    /// multiple strengths of the same substance. `nil` for plain mass stock or
+    /// when the strength is unknown.
     var unitStrengthMG: Double?
+    /// Standard container or pack size in ``unit`` (e.g. `30` tablets per
+    /// bottle or `10` mL per vial) for pack-based restocking. `nil` or `0` = unset.
+    var packSize: Double?
     /// Cache of ``InventoryMath/quantity(for:in:)`` for cheap badge/widget reads.
     /// Pure-derived, so a stale value self-heals on the next recompute.
     var currentQuantity: Double = 0
@@ -159,6 +163,7 @@ final class InventoryItem {
         baselineQuantity: Double? = nil,
         doseSize: Double? = nil,
         unitStrengthMG: Double? = nil,
+        packSize: Double? = nil,
         manualEvents: [ManualEvent] = [],
         createdAt: Date = .now,
         sortOrder: Int = 0,
@@ -176,6 +181,7 @@ final class InventoryItem {
         self.baselineQuantity = baselineQuantity
         self.doseSize = doseSize
         self.unitStrengthMG = unitStrengthMG
+        self.packSize = packSize
         self.currentQuantity = 0
         self.restocksData = (try? JSONEncoder().encode(manualEvents)) ?? Data()
         self.createdAt = createdAt

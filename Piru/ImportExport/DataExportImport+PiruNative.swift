@@ -30,6 +30,12 @@ nonisolated struct PiruCustomSubstanceData: Codable {
     /// A combination product's components. Optional on both sides: omitted for
     /// a single compound, absent from files written before combinations.
     var components: [CombinationComponent]?
+    /// Per-route personal dose/duration overrides, keyed by
+    /// `RouteOfAdministration.rawValue`. Optional on both sides for back-compat.
+    var routeOverrides: [String: RouteOverride]?
+    /// Explicit `DrugClass.rawValue` overrides for interaction checking.
+    /// Optional on both sides for back-compat.
+    var interactionClasses: [String]?
 
     @MainActor
     init(_ entry: CustomSubstanceEntry) {
@@ -45,6 +51,10 @@ nonisolated struct PiruCustomSubstanceData: Codable {
         self.doses = entry.doses
         self.halfLifeMinutes = entry.halfLifeMinutes
         self.components = entry.components
+        let encodedOverrides = CustomSubstanceEntry.encodeRouteOverrides(entry.routeOverrides)
+        self.routeOverrides = encodedOverrides.isEmpty ? nil : encodedOverrides
+        let encodedClasses = CustomSubstanceEntry.encodeInteractionClasses(entry.interactionClasses)
+        self.interactionClasses = encodedClasses.isEmpty ? nil : encodedClasses
     }
 
     @MainActor
@@ -61,6 +71,8 @@ nonisolated struct PiruCustomSubstanceData: Codable {
             duration: duration,
             halfLifeMinutes: halfLifeMinutes,
             components: components,
+            routeOverrides: routeOverrides.map(CustomSubstanceEntry.decodeRouteOverrides) ?? [:],
+            interactionClasses: interactionClasses.map(CustomSubstanceEntry.decodeInteractionClasses) ?? [],
             createdAt: Date(ms: createdAt),
         )
     }
@@ -366,6 +378,7 @@ nonisolated struct PiruInventoryData: Codable {
     var baselineQuantity: Double?
     var doseSize: Double?
     var unitStrengthMG: Double?
+    var packSize: Double?
     var createdAt: Int64
     var manualEvents: [PiruManualEventData]
     /// The other profiles that draw from this item; absent when it is shared
@@ -533,6 +546,7 @@ extension DataExportImport {
                     baselineQuantity: item.baselineQuantity,
                     doseSize: item.doseSize,
                     unitStrengthMG: item.unitStrengthMG,
+                    packSize: item.packSize,
                     createdAt: item.createdAt.msSince1970,
                     manualEvents: item.manualEvents.map { event in
                         PiruManualEventData(
@@ -777,7 +791,9 @@ extension DataExportImport {
                 }
                 if let item = InventoryService.find(
                     substance: inv.substance, saltForm: inv.saltForm,
-                    isomer: inv.isomer, productName: inv.productName, among: existingItems,
+                    isomer: inv.isomer, productName: inv.productName,
+                    unit: inv.unit, unitStrengthMG: inv.unitStrengthMG,
+                    among: existingItems,
                 ) {
                     var byID = Dictionary(item.manualEvents.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
                     for event in importedEvents where byID[event.id] == nil {
@@ -790,6 +806,7 @@ extension DataExportImport {
                     if item.baselineQuantity == nil { item.baselineQuantity = inv.baselineQuantity }
                     if item.doseSize == nil { item.doseSize = inv.doseSize }
                     if item.unitStrengthMG == nil, item.unit == inv.unit { item.unitStrengthMG = inv.unitStrengthMG }
+                    if item.packSize == nil, item.unit == inv.unit { item.packSize = inv.packSize }
                     if let sharedWith = inv.sharedWith { item.sharedWith += sharedWith }
                 } else {
                     let id = inv.id.flatMap { takenIDs.contains($0) ? nil : $0 } ?? UUID()
@@ -807,6 +824,7 @@ extension DataExportImport {
                         baselineQuantity: inv.baselineQuantity,
                         doseSize: inv.doseSize,
                         unitStrengthMG: inv.unitStrengthMG,
+                        packSize: inv.packSize,
                         manualEvents: importedEvents,
                         createdAt: Date(ms: inv.createdAt),
                         sortOrder: importedPosition(inv.sortOrder),

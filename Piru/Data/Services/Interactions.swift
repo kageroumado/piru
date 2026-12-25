@@ -77,7 +77,7 @@ struct PKInteractionFinding: Identifiable, Hashable {
 /// `CaseIterable` so the coverage gates enumerate the classes themselves — a new
 /// case joins the unruled set, or gets a representative substance, by failing a
 /// test rather than by being missed off a hand-written list.
-nonisolated enum DrugClass: String, Codable, CaseIterable {
+nonisolated enum DrugClass: String, Codable, CaseIterable, Identifiable {
     case opioid
     case benzodiazepine
     /// Barbiturates (phenobarbital, pentobarbital, secobarbital, thiopental, …) and
@@ -156,6 +156,49 @@ nonisolated enum DrugClass: String, Codable, CaseIterable {
     /// nothing for every pairing; `InteractionRuleTests` pins the set so a new
     /// class cannot join it unnoticed.
     static let unruled: Set<DrugClass> = [.other, .supplement]
+
+    var id: String {
+        rawValue
+    }
+
+    /// Classes backed by `interaction_rules` that a user can pick as explicit
+    /// interaction-class overrides on a custom substance.
+    static var selectableOverrides: [DrugClass] {
+        allCases.filter { !unruled.contains($0) && $0 != .qtProlonging }
+    }
+
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .opioid: "Opioid"
+        case .benzodiazepine: "Benzodiazepine"
+        case .barbiturate: "Barbiturate"
+        case .stimulant: "Stimulant"
+        case .psychedelic: "Psychedelic"
+        case .dissociative: "Dissociative"
+        case .empathogen: "Empathogen"
+        case .cannabinoid: "Cannabinoid"
+        case .gabapentinoid: "Gabapentinoid"
+        case .alcohol: "Alcohol"
+        case .ghb: "GHB / GBL"
+        case .orexinAntagonist: "Orexin Antagonist"
+        case .antihistamine: "Antihistamine"
+        case .maoi: "MAOI"
+        case .ssri: "SSRI"
+        case .snri: "SNRI"
+        case .tca: "TCA"
+        case .serotonergic: "Serotonergic"
+        case .buspirone: "Buspirone"
+        case .lithium: "Lithium"
+        case .antipsychotic: "Antipsychotic"
+        case .alpha2Agonist: "Alpha-2 Agonist"
+        case .betaBlocker: "Beta-Blocker"
+        case .pde5Inhibitor: "PDE5 Inhibitor"
+        case .nitricOxideDonor: "Nitrate / Nitrite"
+        case .qtProlonging: "QT-Prolonging"
+        case .supplement: "Supplement"
+        case .other: "Other"
+        }
+    }
 }
 
 // MARK: - Interaction Result
@@ -1163,6 +1206,18 @@ enum InteractionChecker {
         }
 
         let store = SubstanceStore.shared
+        // User-authored interaction-class overrides take precedence over both
+        // catalog overrides and the category fallback, so a custom compound
+        // filed under Other or Supplement can still fire real class rules.
+        let customStore = CustomSubstanceStore.shared
+        if let custom = customStore.first(whereName: substanceName)
+            ?? customStore.first(whereDisplayName: substanceName),
+            !custom.interactionClasses.isEmpty {
+            let resolved = appendingQTProlonging(to: custom.interactionClasses, substanceName: custom.name, store: store)
+            drugClassCache.withLock { $0[lower] = resolved }
+            return resolved
+        }
+
         let overrides = store.interactionClasses()
         let base: [DrugClass]
         let canonical: String

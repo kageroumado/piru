@@ -218,4 +218,31 @@ struct RestockInventoryIntentTests {
         #expect(InventoryMath.lastRefill(of: item) == 90)
         #expect(InventoryMath.lastRefill(of: InventoryItem(substance: first)) == nil)
     }
+
+    @Test
+    func `Multiple strengths of the same substance carry distinct titles and restock independently`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let context = container.mainContext
+        let start = Date.now.addingTimeInterval(-86_400)
+        let tenMG = InventoryItem(
+            substance: first, unit: "tabs", trackingStart: start, unitStrengthMG: 10, packSize: 30,
+            manualEvents: [ManualEvent(kind: .initial, amount: 30, date: start)],
+        )
+        let twentyMG = InventoryItem(
+            substance: first, unit: "tabs", trackingStart: start, unitStrengthMG: 20, packSize: 60,
+            manualEvents: [ManualEvent(kind: .initial, amount: 60, date: start)],
+        )
+        context.insert(tenMG)
+        context.insert(twentyMG)
+        InventoryService.recomputeAll(in: context, notify: false)
+
+        let tracked = InventoryRestocker.trackedItems(in: context)
+        #expect(tracked.map(\.displayTitle) == ["\(first) · 10 mg", "\(first) · 20 mg"])
+
+        let report = try InventoryRestocker.restock(ids: [twentyMG.id], amount: 60, marksFull: false, in: context)
+        #expect(report.restocked.map(\.id) == [twentyMG.id])
+        #expect(tenMG.currentQuantity == 30)
+        #expect(twentyMG.currentQuantity == 120)
+        #expect(report.dialog == "\(first) · 20 mg: 120 tabs on hand")
+    }
 }
