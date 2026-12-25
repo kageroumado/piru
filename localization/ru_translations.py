@@ -5535,6 +5535,17 @@ RU = {
     "Changing On hand logs a correction. Setting Full supply, Single dose, Alert below, Pack size, or Strength to 0 disables it.": "Изменение остатка записывает корректировку. Значение 0 для Полного запаса, Разовой дозы, Порога напоминания, Размера упаковки или Дозировки отключает параметр.",
     "Take %@: %@ by %@.": "Принять %1$@: %2$@ до %3$@.",
     "Take %@: %@ by %@. Next: %@.": "Принять %1$@: %2$@ до %3$@. Следующий: %4$@.",
+    "Show more": "Показать больше",
+    "Piru, PsychonautWiki Journal, CSV, or encrypted backup": "Piru, PsychonautWiki Journal, CSV или зашифрованная копия",
+    "For importing into PsychonautWiki Journal": "Для импорта в PsychonautWiki Journal",
+    "Piru, PsychonautWiki Journal, PsyLog, CSV, or encrypted backup": "Piru, PsychonautWiki Journal, PsyLog, CSV или зашифрованная копия",
+    "Anticholinergic: diphenhydramine, datura, scopolamine.": "Антихолинергические: дифенгидрамин, дурман, скополамин.",
+    "Bind the α2δ subunit of voltage-gated calcium channels, reducing excitatory transmitter release. Gabapentin and pregabalin do not bind GABA receptors despite their names; phenibut also activates GABA-B.": "Связываются с α2δ-субъединицей потенциал-зависимых кальциевых каналов, снижая выброс возбуждающих медиаторов. Габапентин и прегабалин не связываются с GABA-рецепторами, несмотря на название; фенибут также активирует GABA-B.",
+    "Show English substance names in lists and titles. Search finds both.": "Показывать английские названия веществ в списках и заголовках. Поиск находит оба варианта.",
+    "Hidden entries stay in Search, exports, and Insights. Usage excludes supplements, Quiet Med doses, and classes hidden here.": "Скрытые записи остаются в Поиске, экспорте и Аналитике. Раздел «Использование» не учитывает добавки, дозы тихих препаратов и скрытые здесь классы.",
+    "Piru on Discord": "Piru в Discord",
+    "Report bugs, suggest features, or compare notes with other users.": "Сообщай об ошибках, предлагай идеи или общайся с другими пользователями.",
+    "Overlays heart rate and blood pressure on session timelines. If blood pressure is missing, enable it in **Settings ▸ Health ▸ Piru**.": "Накладывает пульс и давление на ленту сессий. Если давления нет, включи доступ в **Настройки ▸ Здоровье ▸ Piru**.",
 }
 
 

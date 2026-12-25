@@ -133,7 +133,7 @@ final class DataStorageModel {
         switch outcome {
         case let .imported(summary):
             notice = Notice(
-                title: String(localized: "Import Complete"),
+                title: String(localized: "Imported"),
                 message: summary.formattedMessage(),
             )
         case let .locked(backup):
@@ -163,7 +163,7 @@ final class DataStorageModel {
         switch outcome {
         case let .imported(summary):
             notice = Notice(
-                title: String(localized: "Import Complete"),
+                title: String(localized: "Imported"),
                 message: summary.formattedMessage(),
             )
         case .cancelled:
@@ -246,7 +246,7 @@ final class DataStorageModel {
             }
             DataExportImport.refreshLiveStores(container: context.container)
             notice = Notice(
-                title: String(localized: "Restore Complete"),
+                title: String(localized: "Restored"),
                 message: summary.formattedMessage(),
             )
         } catch {

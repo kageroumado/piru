@@ -32951,6 +32951,7 @@
       }
     },
     "A Piru file, PsychonautWiki, Bearable CSV, or encrypted backup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -53381,7 +53382,72 @@
         }
       }
     },
+    "Anticholinergic: diphenhydramine, datura, scopolamine." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anticolinérgico: difenhidramina, datura, escopolamina."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anticolinérgico: difenhidramina, datura, escopolamina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anticholinergique : diphénhydramine, datura, scopolamine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗コリン薬：ジフェンヒドラミン、ダチュラ、スコポラミン。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항콜린성: 디펜히드라민, 다투라, 스코폴라민."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anticolinérgico: difenidramina, datura, escopolamina."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Антихолинергические: дифенгидрамин, дурман, скополамин."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antikolinerjik: difenhidramin, datura, skopolamin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗胆碱能：苯海拉明、曼陀罗、东莨菪碱。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抗膽鹼能：苯海拉明、曼陀羅、東莨菪鹼。"
+          }
+        }
+      }
+    },
     "Anticholinergic: DPH, datura, Benadryl." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -64342,7 +64408,72 @@
         }
       }
     },
+    "Bind the α2δ subunit of voltage-gated calcium channels, reducing excitatory transmitter release. Gabapentin and pregabalin do not bind GABA receptors despite their names; phenibut also activates GABA-B." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se unen a la subunidad α2δ de los canales de calcio dependientes de voltaje, reduciendo la liberación de transmisores excitatorios. La gabapentina y la pregabalina no se unen a los receptores GABA a pesar de su nombre; el fenibut también activa GABA-B."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se unen a la subunidad α2δ de los canales de calcio dependientes de voltaje, reduciendo la liberación de transmisores excitatorios. La gabapentina y la pregabalina no se unen a los receptores GABA a pesar de su nombre; el fenibut también activa GABA-B."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se lient à la sous-unité α2δ des canaux calciques voltage-dépendants, ce qui réduit la libération de neurotransmetteurs excitateurs. La gabapentine et la prégabaline ne se lient pas aux récepteurs GABA malgré leur nom ; le phénibut active aussi GABA-B."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電位依存性カルシウムチャネルのα2δサブユニットに結合し、興奮性伝達物質の放出を抑えます。ガバペンチンとプレガバリンは名前に反してGABA受容体には結合せず、フェニバットはGABA-Bも活性化します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전압 의존성 칼슘 통로의 α2δ 소단위에 결합해 흥분성 신경전달물질 방출을 줄입니다. 가바펜틴과 프레가발린은 이름과 달리 GABA 수용체에 결합하지 않으며, 페니부트는 GABA-B도 활성화합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligam-se à subunidade α2δ dos canais de cálcio dependentes de voltagem e reduzem a liberação de neurotransmissores excitatórios. Gabapentina e pregabalina não se ligam a receptores GABA apesar do nome; o fenibute também ativa GABA-B."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связываются с α2δ-субъединицей потенциал-зависимых кальциевых каналов, снижая выброс возбуждающих медиаторов. Габапентин и прегабалин не связываются с GABA-рецепторами, несмотря на название; фенибут также активирует GABA-B."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltaj kapılı kalsiyum kanallarının α2δ alt birimine bağlanır ve uyarıcı nörotransmitter salınımını azaltır. Gabapentin ve pregabalin adlarına rağmen GABA reseptörlerine bağlanmaz; fenibut ayrıca GABA-B’yi de etkinleştirir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结合电压门控钙通道的 α2δ 亚基，减少兴奋性递质释放。加巴喷丁和普瑞巴林尽管名称如此，但并不结合 GABA 受体；菲尼布特还会激活 GABA-B。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結合電壓閘控鈣通道的 α2δ 次單元，減少興奮性遞質釋放。加巴噴丁和普瑞巴林儘管名稱如此，但並不結合 GABA 受體；菲尼布特還會活化 GABA-B。"
+          }
+        }
+      }
+    },
     "Bind the α2δ subunit of voltage-gated calcium channels, reducing excitatory transmitter release. Not GABAergic despite the name." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -136503,7 +136634,72 @@
         }
       }
     },
+    "For importing into PsychonautWiki Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para importar en PsychonautWiki Journal"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para importar en PsychonautWiki Journal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour importer dans PsychonautWiki Journal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PsychonautWiki Journal への読み込み用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PsychonautWiki Journal로 가져오기용"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para importar no PsychonautWiki Journal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для импорта в PsychonautWiki Journal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PsychonautWiki Journal uygulamasına aktarmak için"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于导入 PsychonautWiki Journal"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於匯入 PsychonautWiki Journal"
+          }
+        }
+      }
+    },
     "For importing into the PsychonautWiki app" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -146062,6 +146258,7 @@
       }
     },
     "Have feedback, questions, or want to discuss the app? Join our Discord." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -148565,7 +148762,72 @@
         }
       }
     },
+    "Hidden entries stay in Search, exports, and Insights. Usage excludes supplements, Quiet Med doses, and classes hidden here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los registros ocultos siguen en Búsqueda, exportaciones e Insights. Uso excluye suplementos, dosis de medicación discreta y clases ocultas aquí."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los registros ocultos siguen en Búsqueda, exportaciones e Insights. Uso excluye suplementos, dosis de medicación discreta y clases ocultas aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les entrées masquées restent dans Recherche, les exports et Statistiques. Utilisation exclut les compléments, les doses de médicaments discrets et les classes masquées ici."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示の記録も検索、書き出し、インサイトには残ります。「使用状況」にはサプリメント、通知音なしの薬、ここで非表示にした分類は含まれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨긴 기록은 검색, 내보내기, 인사이트에 그대로 남습니다. 사용 통계에서는 보충제, 조용한 약 복용량, 여기서 숨긴 계열을 제외합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os registros ocultos continuam em Buscar, nas exportações e em Análises. Uso exclui suplementos, doses de medicamentos silenciosos e classes ocultas aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрытые записи остаются в Поиске, экспорте и Аналитике. Раздел «Использование» не учитывает добавки, дозы тихих препаратов и скрытые здесь классы."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizlenen kayıtlar Ara, dışa aktarımlar ve Analizler bölümlerinde kalır. Kullanım bölümü takviyeleri, Sessiz ilaç dozlarını ve burada gizlenen sınıfları dışarıda bırakır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏的记录仍会保留在搜索、导出和洞察中。“使用情况”不统计补剂、静默药物剂量以及此处隐藏的类别。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏的紀錄仍會保留在搜尋、匯出和洞察中。「使用情況」不統計保健品、靜默藥物劑量以及此處隱藏的類別。"
+          }
+        }
+      }
+    },
     "Hidden entries stay recorded and still appear in Search, exports, and other Insights. Insights ▸ Usage never counts supplements, Quiet Med doses, or meds hidden here. Activity still charts them under their own class, and Quiet Med doses under Supplement." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -157607,6 +157869,7 @@
       }
     },
     "Import Complete" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -164813,6 +165076,7 @@
       }
     },
     "Join the community" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -194712,6 +194976,7 @@
       }
     },
     "Move this entry to a separate session." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -225433,6 +225698,70 @@
         }
       }
     },
+    "Overlays heart rate and blood pressure on session timelines. If blood pressure is missing, enable it in **Settings ▸ Health ▸ Piru**." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra la frecuencia cardíaca y la presión arterial sobre la línea de tiempo de cada sesión. Si falta la presión arterial, actívala en **Configuración ▸ Salud ▸ Piru**."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra la frecuencia cardíaca y la presión arterial sobre la línea de tiempo de cada sesión. Si falta la presión arterial, actívala en **Ajustes ▸ Salud ▸ Piru**."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superpose ta fréquence cardiaque et ta tension artérielle sur les chronologies de session. Si la tension manque, active-la dans **Réglages ▸ Santé ▸ Piru**."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションのタイムラインに心拍数と血圧を重ねて表示します。血圧が表示されない場合は、**設定 ▸ ヘルスケア ▸ Piru** でオンにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션 타임라인에 심박수와 혈압을 함께 표시합니다. 혈압이 보이지 않으면 **설정 ▸ 건강 ▸ Piru**에서 켜세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobrepõe frequência cardíaca e pressão arterial na linha do tempo das sessões. Se a pressão faltar, ative em **Ajustes ▸ Saúde ▸ Piru**."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Накладывает пульс и давление на ленту сессий. Если давления нет, включи доступ в **Настройки ▸ Здоровье ▸ Piru**."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seans zaman çizelgelerinde nabız ve tansiyonu birlikte gösterir. Tansiyon görünmüyorsa **Ayarlar ▸ Sağlık ▸ Piru** bölümünden etkinleştir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在场次时间线上叠加显示心率和血压。如果缺少血压数据，请在 **设置 ▸ 健康 ▸ Piru** 中开启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在場次時間軸上疊加顯示心率和血壓。如果缺少血壓資料，請在 **設定 ▸ 健康 ▸ Piru** 中開啟。"
+          }
+        }
+      }
+    },
     "Override Classes" : {
       "localizations" : {
         "es" : {
@@ -233265,6 +233594,7 @@
       }
     },
     "Pick an entry to move to another session." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -236475,6 +236805,70 @@
         }
       }
     },
+    "Piru on Discord" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru en Discord"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru en Discord"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru sur Discord"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PiruのDiscord"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Discord"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no Discord"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru в Discord"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord’da Piru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Discord 社区"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru Discord 社群"
+          }
+        }
+      }
+    },
     "Piru only sends reminders you set." : {
       "localizations" : {
         "es" : {
@@ -236667,7 +237061,136 @@
         }
       }
     },
+    "Piru, PsychonautWiki Journal, CSV, or encrypted backup" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, CSV o copia cifrada"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, CSV o copia cifrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, CSV ou sauvegarde chiffrée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru、PsychonautWiki Journal、CSV、または暗号化バックアップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, CSV 또는 암호화된 백업"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, CSV ou backup criptografado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, CSV или зашифрованная копия"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, CSV veya şifreli yedek"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru、PsychonautWiki Journal、CSV 或加密备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru、PsychonautWiki Journal、CSV 或加密備份"
+          }
+        }
+      }
+    },
+    "Piru, PsychonautWiki Journal, PsyLog, CSV, or encrypted backup" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, PsyLog, CSV o copia cifrada"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, PsyLog, CSV o copia cifrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, PsyLog, CSV ou sauvegarde chiffrée"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru、PsychonautWiki Journal、PsyLog、CSV、または暗号化バックアップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, PsyLog, CSV 또는 암호화된 백업"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, PsyLog, CSV ou backup criptografado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, PsyLog, CSV или зашифрованная копия"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru, PsychonautWiki Journal, PsyLog, CSV veya şifreli yedek"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru、PsychonautWiki Journal、PsyLog、CSV 或加密备份"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru、PsychonautWiki Journal、PsyLog、CSV 或加密備份"
+          }
+        }
+      }
+    },
     "Piru, PsychonautWiki, spreadsheet, or encrypted backup" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -243150,6 +243673,7 @@
       }
     },
     "PsychonautWiki Format" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -247965,6 +248489,7 @@
       }
     },
     "Read less" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -248029,6 +248554,7 @@
       }
     },
     "Read more" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -257462,6 +257988,70 @@
         }
       }
     },
+    "Report bugs, suggest features, or compare notes with other users." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reporta errores, sugiere funciones o comparte notas con otros usuarios."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reporta errores, sugiere funciones o comparte notas con otros usuarios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signale des bugs, propose des idées ou échange avec d’autres utilisateurs."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不具合の報告や機能の提案、他のユーザーとの情報交換ができます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버그를 제보하고 기능을 제안하거나 다른 사용자들과 의견을 나눌 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relate bugs, sugira recursos ou troque experiências com outros usuários."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщай об ошибках, предлагай идеи или общайся с другими пользователями."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hata bildir, özellik öner veya diğer kullanıcılarla notlarını paylaş."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反馈问题、提出建议，或与其他用户交流使用体验。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回報問題、提出建議，或與其他使用者交流使用體驗。"
+          }
+        }
+      }
+    },
     "Report Summary" : {
       "localizations" : {
         "es" : {
@@ -260089,6 +260679,7 @@
       }
     },
     "Restore Complete" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -280994,6 +281585,70 @@
         }
       }
     },
+    "Show English substance names in lists and titles. Search finds both." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra los nombres de las sustancias en inglés en listas y títulos. La búsqueda encuentra ambos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra los nombres de las sustancias en inglés en listas y títulos. La búsqueda encuentra ambos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche les noms anglais des substances dans les listes et les titres. La recherche trouve les deux."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧とタイトルで英語の物質名を表示します。検索では両方見つかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록과 제목에 물질의 영어 이름을 표시합니다. 검색에서는 둘 다 찾을 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra os nomes das substâncias em inglês em listas e títulos. A busca encontra ambos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать английские названия веществ в списках и заголовках. Поиск находит оба варианта."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listelerde ve başlıklarda maddelerin İngilizce adlarını gösterir. Arama her ikisini de bulur."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在列表和标题中显示物质的英文名称。两种名称都能搜索到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在列表和標題中顯示物質的英文名稱。兩種名稱都能搜尋到。"
+          }
+        }
+      }
+    },
     "Show Everyone on Graph" : {
       "localizations" : {
         "es" : {
@@ -281378,6 +282033,70 @@
         }
       }
     },
+    "Show more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar más"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher plus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もっと見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar mais"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать больше"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla göster"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開"
+          }
+        }
+      }
+    },
     "Show Piru in the Journal" : {
       "localizations" : {
         "es" : {
@@ -281635,6 +282354,7 @@
       }
     },
     "Show substances by their English names instead of the names used in your language. Search finds both." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -283113,6 +283833,7 @@
       }
     },
     "Shows your heart rate and blood pressure on each session's timeline. If something didn't connect (blood pressure especially, which iOS doesn't always prompt for), open **Settings ▸ Privacy & Security ▸ Health ▸ Piru** and turn it on there." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -303601,6 +304322,12 @@
             "value" : "Toma %1$@: %2$@ antes de las %3$@."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toma %1$@: %2$@ antes de las %3$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303660,6 +304387,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toma %1$@: %2$@ antes de las %3$@. Siguiente: %4$@."
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toma %1$@: %2$@ antes de las %3$@. Siguiente: %4$@."

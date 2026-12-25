@@ -152,7 +152,7 @@ private enum ExportScopeChoice {
     var title: LocalizedStringKey {
         switch self {
         case .piru: "Piru Backup"
-        case .psyLog: "PsychonautWiki Format"
+        case .psyLog: "PsychonautWiki Journal"
         }
     }
 
@@ -189,7 +189,7 @@ private struct ExportRow: View {
     var body: some View {
         DataActionRow(
             title: "Export…",
-            subtitle: "Piru, PsychonautWiki, spreadsheet, or encrypted backup",
+            subtitle: "Piru, PsychonautWiki Journal, CSV, or encrypted backup",
             systemImage: "square.and.arrow.up",
             showSpinner: isGenerating,
         ) {
@@ -206,8 +206,8 @@ private struct ExportRow: View {
                 systemImage: "arrow.up.doc",
             ) { afterPopoverDismiss { onExportPlain(.piru) } }
             OptionRow(
-                title: "PsychonautWiki Format",
-                subtitle: "For importing into the PsychonautWiki app",
+                title: "PsychonautWiki Journal",
+                subtitle: "For importing into PsychonautWiki Journal",
                 systemImage: "arrow.up.doc",
             ) { afterPopoverDismiss { onExportPlain(.psyLog) } }
             OptionRow(
@@ -287,7 +287,7 @@ private struct ImportRow: View {
     var body: some View {
         DataActionRow(
             title: "Import…",
-            subtitle: "A Piru file, PsychonautWiki, Bearable CSV, or encrypted backup",
+            subtitle: "Piru, PsychonautWiki Journal, PsyLog, CSV, or encrypted backup",
             systemImage: "square.and.arrow.down",
             action: { showingGuide = true },
         )

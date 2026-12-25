@@ -181,8 +181,6 @@ private struct MoveDosesSheet: View {
                         .buttonStyle(.plain)
                         .listRowBackground(CardBackground())
                     }
-                } footer: {
-                    Text("Pick an entry to move to another session.")
                 }
             }
             .themedPage()

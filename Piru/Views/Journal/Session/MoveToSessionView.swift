@@ -99,8 +99,6 @@ struct MoveToSessionView: View {
                                     }
                                 }
                                 .listRowBackground(CardBackground())
-                            } footer: {
-                                Text("Move this entry to a separate session.")
                             }
                         }
 

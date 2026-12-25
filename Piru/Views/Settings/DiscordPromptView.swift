@@ -26,11 +26,11 @@ struct DiscordPromptView: View {
                 .padding(.top, Spacing.xs)
                 .accessibilityHidden(true)
 
-            Text("Join the community")
+            Text("Piru on Discord")
                 .font(.piru(.title2, weight: .bold))
                 .accessibilityAddTraits(.isHeader)
 
-            Text("Have feedback, questions, or want to discuss the app? Join our Discord.")
+            Text("Report bugs, suggest features, or compare notes with other users.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
                 .multilineTextAlignment(.center)

@@ -843,7 +843,8 @@ final class SubstanceStore {
                 return rows.map { row in
                     let slug: String = row["slug"]
                     let (priority, enabled) = prefBySlug[slug] ?? (Int.max, true)
-                    return SourceState(slug: slug, displayName: row["display_name"], description: row["description"], priority: priority, enabled: enabled)
+                    let name = AppSources.slugToName[slug] ?? (row["display_name"] as String)
+                    return SourceState(slug: slug, displayName: name, description: row["description"], priority: priority, enabled: enabled)
                 }.sorted { $0.priority < $1.priority }
             }
         } catch {
@@ -1193,11 +1194,11 @@ final class SubstanceStore {
         return true
     }
 
-    /// Human-readable name for a source slug. Returns the slug itself as a
-    /// safe fallback if the source is unknown (e.g. an applied DB has a slug
-    /// our bundled `sources` table doesn't recognize).
+    /// Human-readable name for a source slug, preferring the short names in
+    /// ``AppSources/slugToName`` ("peer-review-primary" → "PubMed") over the
+    /// bundled `sources` table, and falling back to the slug itself if unknown.
     func sourceDisplayName(forSlug slug: String) -> String {
-        sourceDisplayNames[slug] ?? slug
+        AppSources.slugToName[slug] ?? sourceDisplayNames[slug] ?? slug
     }
 
     // MARK: - Public lookup API

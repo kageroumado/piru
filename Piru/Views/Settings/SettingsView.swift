@@ -153,7 +153,7 @@ private struct SubstanceNamesSection: View {
                 Label("English Substance Names", systemImage: "character.book.closed")
             }
         } footer: {
-            Text("Show substances by their English names instead of the names used in your language. Search finds both.")
+            Text("Show English substance names in lists and titles. Search finds both.")
         }
     }
 }

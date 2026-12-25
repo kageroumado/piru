@@ -240,7 +240,7 @@ struct ExpandableNoteText: View {
                 Button {
                     withAnimation(.snappy(duration: 0.25)) { isExpanded.toggle() }
                 } label: {
-                    Text(isExpanded ? "Show less" : "Read more")
+                    Text(isExpanded ? "Show less" : "Show more")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(Theme.accent)
                         .padding(.vertical, Spacing.xxs)

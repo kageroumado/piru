@@ -28,7 +28,7 @@ extension SubstanceCategory {
         case .benzodiazepine:
             "Positive allosteric modulators at GABA-A. They amplify the brain's own inhibitory signal rather than acting on their own. That ceiling is why they are relatively safe alone and dangerous with anything else that sedates."
         case .gabapentinoid:
-            "Bind the α2δ subunit of voltage-gated calcium channels, reducing excitatory transmitter release. Not GABAergic despite the name."
+            "Bind the α2δ subunit of voltage-gated calcium channels, reducing excitatory transmitter release. Gabapentin and pregabalin do not bind GABA receptors despite their names; phenibut also activates GABA-B."
         case .empathogen:
             "Release serotonin, along with dopamine and noradrenaline: warmth, closeness and emotional openness rather than the perceptual change of a psychedelic. Most are amphetamines with a methylenedioxy ring."
         case .cannabinoid:

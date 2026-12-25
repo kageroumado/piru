@@ -40,7 +40,7 @@ struct OverviewSection: View {
                         Button {
                             withAnimation(.easeInOut(duration: 0.2)) { overviewExpanded.toggle() }
                         } label: {
-                            Text(overviewExpanded ? "Read less" : "Read more")
+                            Text(overviewExpanded ? "Show less" : "Show more")
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(Theme.accent)
                         }

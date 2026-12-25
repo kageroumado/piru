@@ -5602,6 +5602,17 @@ ES = {
     "Changing On hand logs a correction. Setting Full supply, Single dose, Alert below, Pack size, or Strength to 0 disables it.": "Cambiar las existencias registra un ajuste. Poner en 0 Existencias completas, Dosis única, Avisar por debajo de, Tamaño de envase o Concentración lo desactiva.",
     "Take %@: %@ by %@.": "Toma %1$@: %2$@ antes de las %3$@.",
     "Take %@: %@ by %@. Next: %@.": "Toma %1$@: %2$@ antes de las %3$@. Siguiente: %4$@.",
+    "Show more": "Mostrar más",
+    "Piru, PsychonautWiki Journal, CSV, or encrypted backup": "Piru, PsychonautWiki Journal, CSV o copia cifrada",
+    "For importing into PsychonautWiki Journal": "Para importar en PsychonautWiki Journal",
+    "Piru, PsychonautWiki Journal, PsyLog, CSV, or encrypted backup": "Piru, PsychonautWiki Journal, PsyLog, CSV o copia cifrada",
+    "Anticholinergic: diphenhydramine, datura, scopolamine.": "Anticolinérgico: difenhidramina, datura, escopolamina.",
+    "Bind the α2δ subunit of voltage-gated calcium channels, reducing excitatory transmitter release. Gabapentin and pregabalin do not bind GABA receptors despite their names; phenibut also activates GABA-B.": "Se unen a la subunidad α2δ de los canales de calcio dependientes de voltaje, reduciendo la liberación de transmisores excitatorios. La gabapentina y la pregabalina no se unen a los receptores GABA a pesar de su nombre; el fenibut también activa GABA-B.",
+    "Show English substance names in lists and titles. Search finds both.": "Muestra los nombres de las sustancias en inglés en listas y títulos. La búsqueda encuentra ambos.",
+    "Hidden entries stay in Search, exports, and Insights. Usage excludes supplements, Quiet Med doses, and classes hidden here.": "Los registros ocultos siguen en Búsqueda, exportaciones e Insights. Uso excluye suplementos, dosis de medicación discreta y clases ocultas aquí.",
+    "Piru on Discord": "Piru en Discord",
+    "Report bugs, suggest features, or compare notes with other users.": "Reporta errores, sugiere funciones o comparte notas con otros usuarios.",
+    "Overlays heart rate and blood pressure on session timelines. If blood pressure is missing, enable it in **Settings ▸ Health ▸ Piru**.": "Muestra la frecuencia cardíaca y la presión arterial sobre la línea de tiempo de cada sesión. Si falta la presión arterial, actívala en **Configuración ▸ Salud ▸ Piru**.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
@@ -5681,4 +5692,5 @@ ES_ES = {
     "Alarms are turned off in Settings. Piru will send a regular notification at %@ if not yet logged.": "Las alarmas están desactivadas en Ajustes. Piru enviará una notificación normal a las %@ si aún no se ha registrado.",
     "Add Route": "Añadir vía",
     "Not set": "Sin ajustar",
+    "Overlays heart rate and blood pressure on session timelines. If blood pressure is missing, enable it in **Settings ▸ Health ▸ Piru**.": "Muestra la frecuencia cardíaca y la presión arterial sobre la línea de tiempo de cada sesión. Si falta la presión arterial, actívala en **Ajustes ▸ Salud ▸ Piru**.",
 }

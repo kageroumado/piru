@@ -2223,6 +2223,12 @@
             "value" : "Refresco de cola"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresco de cola"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3372,6 +3378,12 @@
             "value" : "Bebida energética"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bebida energética"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3618,6 +3630,12 @@
     "Every %lld hours" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada %lld horas"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cada %lld horas"
@@ -5606,6 +5624,12 @@
             "value" : "Bebida energética grande"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bebida energética grande"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7265,6 +7289,12 @@
             "value" : "envase"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "envase"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7319,6 +7349,12 @@
       "comment" : "Count unit after a number: packs or containers",
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "envases"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "envases"

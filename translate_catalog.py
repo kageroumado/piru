@@ -11670,6 +11670,44 @@ T = {
         "服用 %1$@：%2$@，最晚 %3$@。下次：%4$@。",
         "服用 %1$@：%2$@，最晚 %3$@。下次：%4$@。",
     ),
+    "Show more": ("展开", "展開"),
+    "Piru, PsychonautWiki Journal, CSV, or encrypted backup": (
+        "Piru、PsychonautWiki Journal、CSV 或加密备份",
+        "Piru、PsychonautWiki Journal、CSV 或加密備份",
+    ),
+    "For importing into PsychonautWiki Journal": (
+        "用于导入 PsychonautWiki Journal",
+        "用於匯入 PsychonautWiki Journal",
+    ),
+    "Piru, PsychonautWiki Journal, PsyLog, CSV, or encrypted backup": (
+        "Piru、PsychonautWiki Journal、PsyLog、CSV 或加密备份",
+        "Piru、PsychonautWiki Journal、PsyLog、CSV 或加密備份",
+    ),
+    "Anticholinergic: diphenhydramine, datura, scopolamine.": (
+        "抗胆碱能：苯海拉明、曼陀罗、东莨菪碱。",
+        "抗膽鹼能：苯海拉明、曼陀羅、東莨菪鹼。",
+    ),
+    "Bind the α2δ subunit of voltage-gated calcium channels, reducing excitatory transmitter release. Gabapentin and pregabalin do not bind GABA receptors despite their names; phenibut also activates GABA-B.": (
+        "结合电压门控钙通道的 α2δ 亚基，减少兴奋性递质释放。加巴喷丁和普瑞巴林尽管名称如此，但并不结合 GABA 受体；菲尼布特还会激活 GABA-B。",
+        "結合電壓閘控鈣通道的 α2δ 次單元，減少興奮性遞質釋放。加巴噴丁和普瑞巴林儘管名稱如此，但並不結合 GABA 受體；菲尼布特還會活化 GABA-B。",
+    ),
+    "Show English substance names in lists and titles. Search finds both.": (
+        "在列表和标题中显示物质的英文名称。两种名称都能搜索到。",
+        "在列表和標題中顯示物質的英文名稱。兩種名稱都能搜尋到。",
+    ),
+    "Hidden entries stay in Search, exports, and Insights. Usage excludes supplements, Quiet Med doses, and classes hidden here.": (
+        "隐藏的记录仍会保留在搜索、导出和洞察中。“使用情况”不统计补剂、静默药物剂量以及此处隐藏的类别。",
+        "隱藏的紀錄仍會保留在搜尋、匯出和洞察中。「使用情況」不統計保健品、靜默藥物劑量以及此處隱藏的類別。",
+    ),
+    "Piru on Discord": ("Piru Discord 社区", "Piru Discord 社群"),
+    "Report bugs, suggest features, or compare notes with other users.": (
+        "反馈问题、提出建议，或与其他用户交流使用体验。",
+        "回報問題、提出建議，或與其他使用者交流使用體驗。",
+    ),
+    "Overlays heart rate and blood pressure on session timelines. If blood pressure is missing, enable it in **Settings ▸ Health ▸ Piru**.": (
+        "在场次时间线上叠加显示心率和血压。如果缺少血压数据，请在 **设置 ▸ 健康 ▸ Piru** 中开启。",
+        "在場次時間軸上疊加顯示心率和血壓。如果缺少血壓資料，請在 **設定 ▸ 健康 ▸ Piru** 中開啟。",
+    ),
 }
 
 # Widget translations
@@ -13572,6 +13610,17 @@ if __name__ == "__main__":
         "Fewer pens",
         "More pens",
         "about weekly",
+        "Show more",
+        "Bind the α2δ subunit of voltage-gated calcium channels, reducing excitatory transmitter release. Gabapentin and pregabalin do not bind GABA receptors despite their names; phenibut also activates GABA-B.",
+        "Piru, PsychonautWiki Journal, PsyLog, CSV, or encrypted backup",
+        "Overlays heart rate and blood pressure on session timelines. If blood pressure is missing, enable it in **Settings ▸ Health ▸ Piru**.",
+        "For importing into PsychonautWiki Journal",
+        "Piru, PsychonautWiki Journal, CSV, or encrypted backup",
+        "Anticholinergic: diphenhydramine, datura, scopolamine.",
+        "Report bugs, suggest features, or compare notes with other users.",
+        "Show English substance names in lists and titles. Search finds both.",
+        "Piru on Discord",
+        "Hidden entries stay in Search, exports, and Insights. Usage excludes supplements, Quiet Med doses, and classes hidden here.",
     }
 
     NEW_KEYS.update(

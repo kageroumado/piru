@@ -125,7 +125,7 @@ struct JournalSettingsView: View {
                 } header: {
                     Text("Hidden Classes")
                 } footer: {
-                    Text("Hidden entries stay recorded and still appear in Search, exports, and other Insights. Insights ▸ Usage never counts supplements, Quiet Med doses, or meds hidden here. Activity still charts them under their own class, and Quiet Med doses under Supplement.")
+                    Text("Hidden entries stay in Search, exports, and Insights. Usage excludes supplements, Quiet Med doses, and classes hidden here.")
                 }
 
                 Section {

@@ -580,7 +580,7 @@ extension LibraryFamily {
             subclasses: [
                 .init(category: .psychedelic, blurb: "Serotonergic: LSD, psilocybin, mescaline."),
                 .init(category: .dissociative, blurb: "NMDA antagonists: ketamine, DXM, PCP."),
-                .init(category: .deliriant, blurb: "Anticholinergic: DPH, datura, Benadryl."),
+                .init(category: .deliriant, blurb: "Anticholinergic: diphenhydramine, datura, scopolamine."),
                 .init(category: .dysdelic, blurb: "κ-opioid agonists: salvia, salvinorin A."),
             ],
         ),

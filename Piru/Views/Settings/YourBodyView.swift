@@ -179,7 +179,7 @@ struct YourBodyView: View {
         } header: {
             Text("Heart Data")
         } footer: {
-            Text("Shows your heart rate and blood pressure on each session's timeline. If something didn't connect (blood pressure especially, which iOS doesn't always prompt for), open **Settings ▸ Privacy & Security ▸ Health ▸ Piru** and turn it on there.")
+            Text("Overlays heart rate and blood pressure on session timelines. If blood pressure is missing, enable it in **Settings ▸ Health ▸ Piru**.")
         }
         .listRowBackground(CardBackground())
     }
