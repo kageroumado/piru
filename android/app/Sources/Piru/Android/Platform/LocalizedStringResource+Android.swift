@@ -7,7 +7,7 @@
     import SkipAndroidBridge
 
     extension AndroidLocalizedStringResource {
-        init(_ key: StaticString, defaultValue: String, comment: StaticString? = nil) {
+        nonisolated init(_ key: StaticString, defaultValue: String, comment: StaticString? = nil) {
             var value = AndroidStringInterpolation(literalCapacity: defaultValue.count, interpolationCount: 0)
             value.appendLiteral(defaultValue)
             self.init(key, defaultValue: value, comment: comment)

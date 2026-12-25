@@ -110,6 +110,11 @@ extension View {
         self
     }
 
+    /// Android manages window background through the Activity theme rather than a UIWindow root view.
+    func syncRootWindowBackground(_: Color, scheme _: ColorScheme?) -> some View {
+        self
+    }
+
     func compactListSectionSpacing() -> some View {
         self
     }

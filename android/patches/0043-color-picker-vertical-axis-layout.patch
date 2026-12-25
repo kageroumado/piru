@@ -1,0 +1,32 @@
+Color picker vertical axis: SkipFuseUI has no Layout protocol, so wrap the rotated axis label in a fixed-size View on Android.
+
+diff --git a/Piru/Views/Library/Custom/SubstanceColorPickerView.swift b/Piru/Views/Library/Custom/SubstanceColorPickerView.swift
+index afb74b65..01f8cb97 100644
+--- a/Piru/Views/Library/Custom/SubstanceColorPickerView.swift
++++ b/Piru/Views/Library/Custom/SubstanceColorPickerView.swift
+@@ -335,6 +335,17 @@ private struct VerticalAxisLabels: View {
+     }
+ }
+ 
++#if os(Android)
++    struct RotatedVerticalLayout<Content: View>: View {
++        @ViewBuilder let content: () -> Content
++
++        var body: some View {
++            content()
++                .fixedSize()
++                .frame(width: VerticalAxisLabels.gutterWidth, height: 64)
++        }
++    }
++#else
+ private struct RotatedVerticalLayout: Layout {
+     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+         guard let subview = subviews.first else { return .zero }
+@@ -349,6 +360,7 @@ private struct RotatedVerticalLayout: Layout {
+         subview.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: transposed)
+     }
+ }
++#endif
+ 
+ // MARK: - Pieces
+ 
