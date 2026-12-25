@@ -495,7 +495,15 @@ struct Substance: Identifiable {
     var defaultUnit: String {
         routes.first { $0.route == defaultRoute }?.unit
             ?? routes.first?.unit
-            ?? "mg"
+            ?? (usesInternationalUnitsByDefault ? "IU" : "mg")
+    }
+
+    /// Insulins (WHO ATC `A10A`, or names beginning with `"Insulin"`) are dosed
+    /// in International Units (`IU`) rather than milligrams even when no numeric
+    /// dose ladder is authored in the catalog.
+    private var usesInternationalUnitsByDefault: Bool {
+        atcPrimary?.hasPrefix("A10A") == true
+            || name.lowercased().hasPrefix("insulin")
     }
 
     func doseRange(for route: RouteOfAdministration) -> DoseRange? {

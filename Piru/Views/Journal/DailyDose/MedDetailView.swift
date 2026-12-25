@@ -506,11 +506,25 @@ struct MedDetailView: View {
     }
 
     private var unitOptions: [String] {
-        guard let sub = resolvedSubstance else { return defaultUnits }
-        let routeUnits = sub.routes.map(\.unit)
-        let unique = Array(Set(routeUnits + defaultUnits))
-        let preferred = sub.unit(for: item.route)
-        return [preferred] + unique.filter { $0 != preferred }
+        let aliases = CustomUnitStore.shared
+            .mergedAliases(for: resolvedSubstance, named: item.substance)
+            .map(\.label)
+        var ordered: [String] = []
+        if let sub = resolvedSubstance {
+            ordered.append(sub.unit(for: item.route))
+        }
+        let current = item.unit.trimmingCharacters(in: .whitespaces)
+        if !current.isEmpty, !ordered.contains(current) {
+            ordered.append(current)
+        }
+        for label in aliases where !ordered.contains(label) {
+            ordered.append(label)
+        }
+        let routeUnits = resolvedSubstance?.routes.map(\.unit) ?? []
+        for unit in routeUnits + defaultUnits where !ordered.contains(unit) {
+            ordered.append(unit)
+        }
+        return ordered
     }
 
     /// The next time to append: 9:00 for the first, then 6 hours after the

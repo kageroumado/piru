@@ -561,7 +561,10 @@ final class ToleranceStore {
     static func scheduledMed(
         from item: DailyDoseItem, startDate: Date? = nil, takenTodaySlots: Set<Int> = [],
     ) -> ScheduledMedSnapshot? {
-        guard !item.isAsNeeded, let milligrams = replayMilligrams(DoseQuantity(item.amount, unit: item.unit), for: item.substance) else { return nil }
+        let aliases = CustomUnitStore.shared.mergedAliases(for: SubstanceLibrary.lookup(item.substance), named: item.substance)
+        guard !item.isAsNeeded,
+              let milligrams = replayMilligrams(DoseQuantity(item.amount, unit: item.unit, aliases: aliases), for: item.substance)
+        else { return nil }
         let equivalent = SubstanceModelDatabase.defaultFormEquivalent(name: item.substance, isomer: item.isomer)
         return ScheduledMedSnapshot(
             substance: item.substance, doseMg: milligrams * equivalent, startDate: startDate ?? item.startDate,
@@ -576,49 +579,40 @@ final class ToleranceStore {
     /// dose logged today already satisfies is not dosed again.
     static func scheduledMeds(
         from items: [DailyDoseItem], entries: [DoseEntry], now: Date = .now, calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> [ScheduledMedSnapshot] {
         let scheduled = items.filter { !$0.isAsNeeded }
         guard !scheduled.isEmpty else { return [] }
         let opens = AdherenceCalculator.scheduleOpens(for: scheduled, entries: entries, now: now, calendar: calendar)
         let products = CustomSubstanceStore.shared.productMeds
-        let todayStart = calendar.journalDayStart(of: calendar.journalDay(for: now))
-        let todayEntries = entries.filter { $0.timestamp >= todayStart && $0.timestamp <= now }
+        let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
+        let todayEntries = entries.filter {
+            $0.timestamp <= now && $0.journalDay(in: calendar, boundaryHour: boundaryHour) == today
+        }
         return scheduled.compactMap { item in
             let matcher = AdherenceCalculator.MedMatcher(item, products: products)
             let doses = todayEntries
                 .filter { matcher.matches($0) }
                 .map { entry in
-                    let parts = calendar.dateComponents([.hour, .minute], from: entry.timestamp)
-                    return (minutes: (parts.hour ?? 0) * 60 + (parts.minute ?? 0), slot: entry.medSlotMinutes)
+                    (minutes: entry.journalMinutes(in: calendar, boundaryHour: boundaryHour), slot: entry.medSlotMinutes)
                 }
             let slots = item.reminderTimesMinutes.isEmpty ? [defaultProjectionSlotMinutes] : item.reminderTimesMinutes
             return scheduledMed(
                 from: item, startDate: opens[ObjectIdentifier(item)],
-                takenTodaySlots: takenSlots(slots, doses: doses),
+                takenTodaySlots: takenSlots(slots, doses: doses, boundaryHour: boundaryHour),
             )
         }
     }
 
     /// Which of a day's `slots` the logged `doses` satisfy, by the rule My Meds ticks them off with: a
     /// dose checked off for a slot claims that slot, and every other dose claims the nearest open slot,
-    /// in time order. `minutes` and `slots` are minutes from midnight.
-    nonisolated static func takenSlots(_ slots: [Int], doses: [(minutes: Int, slot: Int?)]) -> Set<Int> {
-        var open = Set(slots)
-        var taken: Set<Int> = []
-        var unplaced: [Int] = []
-        for dose in doses.sorted(by: { $0.minutes < $1.minutes }) {
-            if let slot = dose.slot, open.remove(slot) != nil {
-                taken.insert(slot)
-            } else {
-                unplaced.append(dose.minutes)
-            }
-        }
-        for minutes in unplaced {
-            guard let nearest = open.sorted().min(by: { abs($0 - minutes) < abs($1 - minutes) }) else { break }
-            open.remove(nearest)
-            taken.insert(nearest)
-        }
-        return taken
+    /// in time order on the journal-day clock.
+    nonisolated static func takenSlots(
+        _ slots: [Int],
+        doses: [(minutes: Int, slot: Int?)],
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> Set<Int> {
+        MedSchedule.takenSlots(slots, doses: doses, boundaryHour: boundaryHour)
     }
 
     /// One sampled point of a projected curve: minutes from `now`, and the modeled level (percent,
@@ -1131,14 +1125,23 @@ final class ToleranceStore {
         }
         var classes: Set<ReceptorClasses.ReceptorClass> = []
         let yardstick = mechanismYardstickNanomolar(substanceParams)
+        let netYardstick = netReuptakeYardstickNanomolar(substanceParams)
+        var hasDirectStimulantTarget = false
         for engagement in toleranceTargets(substanceParams) {
             let cls = ReceptorClasses.classify(target: engagement.target, action: engagement.action)
-            guard cls != .unknown, withinSelectivityWindow(engagement, yardstick: yardstick),
-                  hasRepresentative(cls) else { continue }
+            guard cls != .unknown, withinSelectivityWindow(engagement, yardstick: yardstick) else { continue }
+            if cls == .catecholamineStimulant,
+               !withinSelectivityWindow(engagement, yardstick: netYardstick) { continue }
+            if cls == .catecholamineStimulant { hasDirectStimulantTarget = true }
+            guard hasRepresentative(cls) else { continue }
             classes.insert(cls)
         }
         // Category-inferred classes (independent of binding data) — the RC-tail rescue.
+        // Skip the stimulant category fallback for selective NRIs (viloxazine, atomoxetine) whose
+        // measured targets are pure NET reuptake inhibition with no dopaminergic stimulant target.
+        let isSelectiveNRI = netYardstick != nil && !hasDirectStimulantTarget
         for cls in substanceParams.categoryClasses where hasRepresentative(cls) {
+            if cls == .catecholamineStimulant, isSelectiveNRI { continue }
             classes.insert(cls)
         }
         return classes
@@ -1524,6 +1527,7 @@ final class ToleranceStore {
             // engagement per base the one to keep.
             var seenReceptors = Set<String>()
             let yardstick = ToleranceStore.mechanismYardstickNanomolar(sourceParams)
+            let netYardstick = ToleranceStore.netReuptakeYardstickNanomolar(sourceParams)
             for engagement in ToleranceStore.toleranceTargets(sourceParams) {
                 // Mechanism-direction gate: off-mechanism engagements (a 5-HT2A antagonist, an α7
                 // antagonist) classify to `.unknown` and are skipped — no card.
@@ -1531,8 +1535,11 @@ final class ToleranceStore {
                 guard cls != .unknown else { continue }
                 // Selectivity gate: a target two orders of magnitude weaker than this substance's own
                 // primary mechanism is not one of its mechanisms (ketamine's 42 µM μ-opioid against its
-                // 300 nM NMDA), whatever the dose makes of it.
+                // 300 nM NMDA), whatever the dose makes of it. Selective NRIs (atomoxetine: 5 nM NET vs
+                // 1,451 nM DAT) apply the same ratio against their NET potency for stimulant DAT rows.
                 guard ToleranceStore.withinSelectivityWindow(engagement, yardstick: yardstick) else { continue }
+                if cls == .catecholamineStimulant,
+                   !ToleranceStore.withinSelectivityWindow(engagement, yardstick: netYardstick) { continue }
                 // Fallback path: only build the representative's targets that fall in the one class
                 // being surrogate-modeled.
                 if let restrictToClass, cls != restrictToClass { continue }
@@ -2008,6 +2015,15 @@ final class ToleranceStore {
         toleranceTargets(p).first {
             let cls = ReceptorClasses.classify(target: $0.target, action: $0.action)
             return cls != .unknown && !cls.hostsReboundWarningOnly && $0.halfMaxNanomolar > 0
+        }?.halfMaxNanomolar
+    }
+
+    /// Tightest pure-NET reuptake-inhibitor constant on `p`, used alongside the class yardstick so a
+    /// selective NRI's weak DAT off-target (atomoxetine: 5 nM NET vs 1,451 nM DAT) cannot pass as a
+    /// primary psychostimulant mechanism.
+    private nonisolated static func netReuptakeYardstickNanomolar(_ p: PharmacologyParameters) -> Double? {
+        toleranceTargets(p).first {
+            ReceptorClasses.isNETReuptakeInhibitor(target: $0.target, action: $0.action) && $0.halfMaxNanomolar > 0
         }?.halfMaxNanomolar
     }
 

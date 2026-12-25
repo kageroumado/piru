@@ -20,6 +20,20 @@ final class FeltPatternsModel {
     /// the headline. Stated in the screen's own copy as well as here.
     nonisolated static let minimumPerSide = 5
 
+    /// Minimum distinct rated days a single substance needs before any
+    /// two-sided comparison can form (`minimumPerSide` on each side).
+    nonisolated static let minimumDaysPerSubstance = minimumPerSide * 2
+
+    /// Distinct rated days accumulated for one substance, used to show
+    /// per-substance progress toward the first comparison.
+    nonisolated struct SubstanceProgress: Identifiable, Equatable {
+        let substance: String
+        let ratedDays: Int
+
+        var id: String {
+            substance
+        }
+    }
     /// What a split is cut on. One variable at a time — a pattern built from
     /// two at once is a pattern found by looking, not by the log.
     nonisolated enum Variable: String, CaseIterable {
@@ -71,9 +85,17 @@ final class FeltPatternsModel {
     }
 
     private(set) var splits: [Split] = []
+    /// Distinct calendar days with at least one "did it work?" rating across the log.
     private(set) var ratedDayCount = 0
     private(set) var substanceCount = 0
+    /// Per-substance distinct rated-day counts, most-rated substance first.
+    private(set) var substanceProgress: [SubstanceProgress] = []
     private(set) var isLoaded = false
+
+    /// The substance closest to having enough distinct rated days for a comparison.
+    var topSubstanceProgress: SubstanceProgress? {
+        substanceProgress.first
+    }
 
     /// A gap smaller than this is two sides reading the same; it is listed as
     /// no difference rather than dressed up as one.
@@ -89,10 +111,24 @@ final class FeltPatternsModel {
 
     func recompute(sessions: [Session], entries: [DoseEntry], calendar: Calendar = .current) {
         let days = Self.ratedDays(sessions: sessions, entries: entries, calendar: calendar)
-        ratedDayCount = days.count
-        substanceCount = Set(days.map(\.substance)).count
+        ratedDayCount = Set(days.map(\.day)).count
+        substanceProgress = Self.substanceProgress(from: days)
+        substanceCount = substanceProgress.count
         splits = Self.splits(from: days, calendar: calendar).sorted { $0.gap > $1.gap }
         isLoaded = true
+    }
+
+    /// Distinct rated-day count per substance, ordered highest count first
+    /// (ties broken alphabetically).
+    nonisolated static func substanceProgress(from days: [RatedDay]) -> [SubstanceProgress] {
+        Dictionary(grouping: days, by: \.substance)
+            .map { substance, rows in
+                SubstanceProgress(substance: substance, ratedDays: Set(rows.map(\.day)).count)
+            }
+            .sorted { lhs, rhs in
+                if lhs.ratedDays != rhs.ratedDays { return lhs.ratedDays > rhs.ratedDays }
+                return lhs.substance.localizedCaseInsensitiveCompare(rhs.substance) == .orderedAscending
+            }
     }
 
     // MARK: - Joining notes to the dose that anchored them

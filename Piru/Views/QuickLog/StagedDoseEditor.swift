@@ -172,6 +172,16 @@ struct StagedDoseEditor: View {
         .sensoryFeedback(.increase, trigger: model.stepTick)
         .onAppear(perform: seedOnAppear)
         .onChange(of: item.route) { seedInjectionSite() }
+        .onChange(of: item.isomer) {
+            // Switching isomer (e.g. Amphetamine ↔ Dextroamphetamine) clears any
+            // brand that belongs to the previous stereoisomer.
+            guard let product = item.productName else { return }
+            let matches = brandProducts.contains { $0.name.caseInsensitiveCompare(product) == .orderedSame }
+            if !matches {
+                item.productName = nil
+                item.releaseForm = nil
+            }
+        }
         .onChange(of: inventoryMatchKey) { refreshMatchingInventory() }
         .onChange(of: noteFocused) {
             // Fold an untouched note row back into the pill.
@@ -349,11 +359,11 @@ struct StagedDoseEditor: View {
         return SubstanceLibrary.productStrengths(for: product)
     }
 
-    /// The substance's branded products, for the brand picker. Empty (pill hidden)
-    /// for substances with no brands.
+    /// The substance's branded products matching the active isomer, for the brand
+    /// picker. Empty (pill hidden) for substances/isomers with no brands.
     private var brandProducts: [SubstanceStore.BrandProduct] {
         guard let uid = item.librarySubstance?.substanceUID else { return [] }
-        return SubstanceLibrary.brandProducts(forUID: uid)
+        return SubstanceLibrary.brandProducts(forUID: uid, isomer: item.isomer)
     }
 
     /// The route's isomer options, for the isomer picker.

@@ -137,4 +137,42 @@ struct ClinicalDDIv7Tests {
         #expect(results.first?.severity == .dangerous)
         #expect(results.first?.mechanism == .bleeding)
     }
+
+    @Test
+    func `QT-prolonging DrugClass is wired and stacking QT drugs surfaces warnings even beside class rules`() {
+        #expect(InteractionChecker.drugClasses(for: "Amiodarone") == [.qtProlonging])
+        #expect(InteractionChecker.drugClasses(for: "Methadone").contains(.opioid))
+        #expect(InteractionChecker.drugClasses(for: "Methadone").contains(.qtProlonging))
+        #expect(InteractionChecker.drugClasses(for: "Haloperidol").contains(.antipsychotic))
+        #expect(InteractionChecker.drugClasses(for: "Haloperidol").contains(.qtProlonging))
+        #expect(!InteractionChecker.drugClasses(for: "Caffeine").contains(.qtProlonging))
+        #expect(InteractionChecker.hasAnyRule(.qtProlonging))
+
+        // Methadone (opioid + QT grade 3) + Haloperidol (antipsychotic + QT grade 3) previously
+        // stopped at the .caution class rule; the QT PD rule must elevate it to .dangerous.
+        let haloperidol = DoseEntry(substance: "Haloperidol", amount: 5, route: .oral, timestamp: .now)
+        let methadoneHalo = InteractionChecker.check("Methadone", against: [haloperidol], policy: .explore)
+            .filter { !$0.ruleKey.hasPrefix("pk:") && !$0.ruleKey.hasPrefix("enzyme:") }
+        #expect(methadoneHalo.first?.severity == .dangerous)
+        #expect(methadoneHalo.first?.mechanism == .cardiovascular)
+
+        // Two grade-3 antipsychotics (Haloperidol + Chlorpromazine) also escalate to .dangerous QT.
+        let batchHigh = InteractionChecker.checkBatch(["Haloperidol", "Chlorpromazine"], against: [], policy: .explore)
+        #expect(batchHigh.first?.severity == .dangerous)
+        #expect(batchHigh.first?.mechanism == .cardiovascular)
+
+        // Two grade-2 drugs with an existing .caution class rule (Citalopram + Lithium) escalate to .unsafe.
+        let batchModerate = InteractionChecker.checkBatch(["Citalopram", "Lithium"], against: [], policy: .explore)
+        #expect(batchModerate.first?.severity == .unsafe)
+        #expect(batchModerate.first?.mechanism == .cardiovascular)
+
+        // Pure medical QT pairs with no class rules fire cleanly.
+        let pureQT = InteractionChecker.checkBatch(["Amiodarone", "Sotalol"], against: [], policy: .warn)
+        #expect(pureQT.first?.severity == .dangerous)
+        #expect(pureQT.first?.mechanism == .cardiovascular)
+
+        let moderatePureQT = InteractionChecker.checkBatch(["Ondansetron", "Azithromycin"], against: [], policy: .warn)
+        #expect(moderatePureQT.first?.severity == .unsafe)
+        #expect(moderatePureQT.first?.mechanism == .cardiovascular)
+    }
 }

@@ -1136,33 +1136,54 @@ final class SubstanceStore {
             Logger.substanceStore.warning("buildIndexes: ester_pk unavailable (\(error.localizedDescription, privacy: .public)) — Injection Levels tool has no ester data")
         }
 
-        // Branded products (`aliases` kind='brand') grouped by FAMILY uid for the
-        // QuickLog brand picker, tagged with whether the build carries a curve /
-        // tablet strengths so the menu can lead with the ones that draw a real
-        // curve. Read separately for the same degrade-gracefully reason: a failure
-        // drops to "no brand pill" rather than failing the whole index build.
+        // Branded products (`aliases` kind='brand', plus marketed enantiomer brands
+        // stored as `distinct_substance` with `isomer IS NOT NULL` such as Dexedrine,
+        // Zenzedi, ProCentra, and Focalin) grouped by FAMILY uid for the QuickLog
+        // brand picker, tagged with their isomer and whether the build carries a
+        // curve or tablet strengths.
         do {
             let rows = try substancesDB.read { db in
                 try Row.fetchAll(db, sql: """
-                SELECT s.substance_uid AS uid, a.alias, a.release_form AS rel, a.brand_rank AS rank,
-                       (pd.product_normalized IS NOT NULL) AS has_curve
+                SELECT s.substance_uid AS uid, s.canonical_name AS canonical, a.alias, a.kind,
+                       a.isomer AS iso, a.release_form AS rel, a.brand_rank AS rank,
+                       (pd.product_normalized IS NOT NULL) AS has_curve,
+                       (ps.product_normalized IS NOT NULL) AS has_strengths
                   FROM aliases a
                   JOIN substances s ON s.id = a.substance_id
                   LEFT JOIN product_durations pd ON pd.product_normalized = a.alias_normalized
-                 WHERE a.kind = 'brand' AND s.substance_uid IS NOT NULL
+                  LEFT JOIN (SELECT DISTINCT product_normalized FROM product_strengths) ps
+                    ON ps.product_normalized = a.alias_normalized
+                 WHERE (a.kind = 'brand' OR (a.kind = 'distinct_substance' AND a.isomer IS NOT NULL))
+                   AND s.substance_uid IS NOT NULL
                 """)
             }
+            let formTitles = Set(formTitleIndex.values.map { $0.lowercased() })
             var index: [String: [BrandProduct]] = [:]
+            var seen = Set<String>()
             for row in rows {
+                let uid: String = row["uid"]
+                let canonical: String = row["canonical"]
+                let alias: String = row["alias"]
+                let kind: String = row["kind"] ?? ""
+                let isoRaw = row["iso"] as String?
+                let iso = isoRaw.flatMap { $0.isEmpty || $0 == PSID.unspecifiedFacet ? nil : $0 }
+                if kind == "distinct_substance",
+                   !Self.isEnantiomerBrandAlias(alias, canonicalName: canonical, formTitles: formTitles) {
+                    continue
+                }
+                let dedupeKey = "\(uid)|\(iso ?? "")|\(alias.lowercased())"
+                guard seen.insert(dedupeKey).inserted else { continue }
                 let rel = row["rel"] as String?
-                index[row["uid"] as String, default: []].append(BrandProduct(
-                    name: row["alias"] as String,
+                index[uid, default: []].append(BrandProduct(
+                    name: alias,
+                    isomer: iso,
                     releaseForm: (rel?.isEmpty == true) ? nil : rel,
                     brandRank: (row["rank"] as Int64?).map(Int.init),
                     hasCurve: (row["has_curve"] as Int64? ?? 0) != 0,
+                    hasStrengths: (row["has_strengths"] as Int64? ?? 0) != 0,
                 ))
             }
-            // Flagships (curve/curated) first, then niche; each group alphabetical —
+            // Flagships (curve/strengths/curated) first, then niche; each group alphabetical —
             // the order the picker menu renders top-to-bottom.
             for uid in index.keys {
                 index[uid]?.sort { a, b in
@@ -1176,6 +1197,26 @@ final class SubstanceStore {
         } catch {
             Logger.substanceStore.warning("buildIndexes: brand aliases unavailable (\(error.localizedDescription, privacy: .public)) — brand pill disabled")
         }
+    }
+
+    /// Distinguishes marketed enantiomer product names (`Dexedrine`, `Zenzedi`,
+    /// `ProCentra`, `Focalin`, `Spravato`) from generic/chemical enantiomer names
+    /// (`Dextroamphetamine`, `Dexamfetamine`, `S-(+)-amphetamine`, `Esketamine`)
+    /// stored under `aliases.kind = 'distinct_substance'`.
+    private nonisolated static func isEnantiomerBrandAlias(
+        _ alias: String,
+        canonicalName: String,
+        formTitles: Set<String>,
+    ) -> Bool {
+        let lower = alias.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !lower.isEmpty else { return false }
+        if formTitles.contains(lower) { return false }
+        if lower.contains("(") || lower.contains("-") || lower.contains("hydrochloride") { return false }
+        let canonicalLower = canonicalName.lowercased()
+        if lower.hasSuffix(canonicalLower) || lower.hasSuffix("amfetamine") || lower.hasSuffix("metamfetamine") {
+            return false
+        }
+        return true
     }
 
     /// Human-readable name for a source slug. Returns the slug itself as a

@@ -248,4 +248,61 @@ struct DoseQuantityTests {
         #expect(DoseQuantity.reference(among: doses)?.unitSymbol == "mg")
         #expect(DoseQuantity.reference(among: []) == nil)
     }
+
+    // MARK: - International Units (IU) for insulin
+
+    @Test
+    func `IU is a first-class non-solution dose unit`() {
+        #expect(DoseQuantity.isInternationalUnit("IU"))
+        #expect(DoseQuantity.isInternationalUnit("iu"))
+        #expect(DoseQuantity.isInternationalUnit("international units"))
+        #expect(!DoseQuantity.isInternationalUnit("mg"))
+
+        #expect(convert(10, from: "IU", to: "IU") == 10)
+        #expect(convert(10, from: "IU", to: "iu") == 10)
+        #expect(convert(10, from: "international units", to: "IU") == 10)
+        #expect(convert(10, from: "mg", to: "IU") == nil)
+        #expect(convert(10, from: "mL", to: "IU") == nil)
+        #expect(DoseQuantity(10, unit: "IU").unitSymbol == "IU")
+    }
+
+    @Test
+    @MainActor
+    func `Insulins default to IU and stage/log 10 IU without requiring solution concentration`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let insulins = [
+            "Insulin aspart",
+            "Insulin lispro",
+            "Insulin glargine",
+            "Insulin degludec",
+            "Insulin Human",
+        ]
+        for name in insulins {
+            let substance = try #require(SubstanceLibrary.lookup(name), "\(name) should exist in catalog")
+            #expect(substance.defaultUnit == "IU", "\(name) should default to IU")
+            #expect(substance.unit(for: .subcutaneous) == "IU")
+        }
+
+        // Quick Log standard choices include IU and step by whole units.
+        let model = StagedDoseEditorModel()
+        #expect(StagedDoseEditorModel.unitChoices.contains("IU"))
+        #expect(model.standardUnitChoices(current: "IU", route: .subcutaneous, aliases: []).contains("IU"))
+        #expect(StagedDoseEditorModel.isCountUnit("IU"))
+
+        // End-to-end staging & entry creation for 10 IU insulin requires no volumeML or concentration.
+        let aspart = try #require(SubstanceLibrary.lookup("Insulin aspart"))
+        let staged = StagedDose(
+            substanceName: aspart.name,
+            amount: 10,
+            unit: aspart.unit(for: .subcutaneous),
+            route: .subcutaneous,
+            librarySubstance: aspart,
+        )
+        let entry = staged.makeEntry(timestamp: Date(timeIntervalSince1970: 1_700_000_000))
+        #expect(entry.amount == 10)
+        #expect(entry.unit == "IU")
+        #expect(entry.volumeML == nil)
+        #expect(entry.abv == nil)
+        #expect(entry.quantity?.value(in: "IU") == 10)
+    }
 }

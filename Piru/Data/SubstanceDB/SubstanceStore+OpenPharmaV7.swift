@@ -195,6 +195,13 @@ extension SubstanceStore {
         }
     }
 
+    /// QTc-prolongation risk grade (`pd_risk_profiles.trait = 'qt_prolonging'`),
+    /// `0` when absent (2 = possible/moderate, 3 = known/high risk).
+    func qtProlongingGrade(forNameOrAlias nameOrAlias: String) -> Int {
+        guard let sid = substanceID(forNameOrAlias: nameOrAlias) else { return 0 }
+        return mechanisticDDITables().pdProfilesBySubstanceID[sid]?["qt_prolonging"] ?? 0
+    }
+
     /// Top common medications for an ISO-3166 alpha-2 country code (`FR`, `GB`, …)
     /// from `common_medications_by_country`, ordered by `rank` ascending.
     func commonMedications(forCountry countryCode: String) -> [CountryCommonMedication] {

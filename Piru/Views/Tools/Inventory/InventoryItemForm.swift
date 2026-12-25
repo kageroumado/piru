@@ -49,7 +49,7 @@ final class InventoryAmountDraft {
         let unitStrengthMG: Double?
     }
 
-    static let unitOptions = ["µg", "mg", "g", "mL", "caps", "tabs", "drops"]
+    static let unitOptions = ["µg", "mg", "g", "mL", "IU", "caps", "tabs", "drops"]
     static let countUnitOptions = ["tabs", "caps"]
 
     var mode: Mode = .amount
@@ -96,13 +96,15 @@ final class InventoryAmountDraft {
     }
 
     /// The stated stock reconciled into `item`'s unit for a restock — a count
-    /// meets a milligram item through its strength; `nil` when the two cannot
-    /// be reconciled.
+    /// meets a milligram item through its strength, and a substance's custom
+    /// unit aliases reconcile through their mass definition; `nil` when the two
+    /// cannot be reconciled.
     func restockAmount(for item: InventoryItem) -> Double? {
         let stated = stated
         return InventoryMath.convert(
             stated.amount, from: stated.unit, to: item.unit,
             unitStrengthMG: item.unitStrengthMG ?? stated.unitStrengthMG,
+            aliases: InventoryMath.unitAliases(for: item.substance),
         )
     }
 
@@ -386,11 +388,15 @@ private struct InventoryAmountSection: View {
         InventoryMath.referenceDose(substance: substanceName, saltForm: saltForm, unit: unit)
     }
 
-    /// The picker's choices, always including the currently-selected unit so a
-    /// substance whose unit isn't in the common list (peptides dosed in `IU`,
-    /// `mcg`, etc.) never renders a blank picker.
+    /// The picker's choices, always including the substance's unit aliases and
+    /// the currently-selected unit so a custom unit or peptide/IU unit never
+    /// renders a blank picker.
     private var unitChoices: [String] {
         var options = InventoryAmountDraft.unitOptions
+        let aliases = InventoryMath.unitAliases(for: substanceName).map(\.label)
+        for label in aliases.reversed() where !options.contains(label) {
+            options.insert(label, at: 0)
+        }
         let current = draft.unit.trimmingCharacters(in: .whitespaces)
         if !current.isEmpty, !options.contains(current) {
             options.insert(current, at: 0)
@@ -481,7 +487,7 @@ struct InventoryFormChoice: Hashable {
     }
 
     /// The substance's named isomers and its branded products (flagships first,
-    /// the order ``SubstanceLibrary/brandProducts(forUID:)`` gives). Empty for
+    /// the order ``SubstanceLibrary/allBrandProducts(forUID:)`` gives). Empty for
     /// the many substances with neither, which then show no picker.
     @MainActor
     static func options(for substance: Substance) -> Options {
@@ -489,7 +495,7 @@ struct InventoryFormChoice: Hashable {
             Option(choice: InventoryFormChoice(isomer: code), title: substance.isomerDisplayName(for: code) ?? "\(substance.name) (\(code))")
         }
         var seen = Set<String>()
-        let brands = substance.substanceUID.map(SubstanceLibrary.brandProducts(forUID:)) ?? []
+        let brands = substance.substanceUID.map(SubstanceLibrary.allBrandProducts(forUID:)) ?? []
         let products = brands.compactMap { brand -> Option? in
             guard seen.insert(brand.name.lowercased()).inserted else { return nil }
             return Option(choice: InventoryFormChoice(productName: brand.name), title: brand.name)

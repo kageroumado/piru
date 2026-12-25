@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 import Testing
 @testable import Piru
 
@@ -87,5 +88,84 @@ struct FeltPatternsTests {
         let caffeine = try #require(splits.first { $0.variable == .caffeine })
         #expect(caffeine.high.days == 6)
         #expect(caffeine.low.asExpected == 6)
+    }
+
+    @Test
+    func `Substance progress counts distinct rated days per substance, most rated first`() {
+        let rows: [FeltPatternsModel.RatedDay] = [
+            // Two rows on day 0 for Methylphenidate (should deduplicate to 1 distinct day)
+            day(0, hour: 8, asExpected: true),
+            day(0, hour: 12, asExpected: true),
+            day(1, hour: 8, asExpected: true),
+            day(2, hour: 8, asExpected: false),
+            FeltPatternsModel.RatedDay(
+                day: Date(timeIntervalSince1970: 0), substance: "Caffeine",
+                doseHour: 9, amount: 100, unit: "mg", isWeekend: false,
+                hadCaffeineBefore: false, wasAsExpected: true,
+            ),
+            FeltPatternsModel.RatedDay(
+                day: Date(timeIntervalSince1970: 86_400), substance: "Caffeine",
+                doseHour: 9, amount: 100, unit: "mg", isWeekend: false,
+                hadCaffeineBefore: false, wasAsExpected: true,
+            ),
+            FeltPatternsModel.RatedDay(
+                day: Date(timeIntervalSince1970: 86_400), substance: "Amphetamine",
+                doseHour: 9, amount: 10, unit: "mg", isWeekend: false,
+                hadCaffeineBefore: false, wasAsExpected: true,
+            ),
+            FeltPatternsModel.RatedDay(
+                day: Date(timeIntervalSince1970: 2 * 86_400), substance: "Amphetamine",
+                doseHour: 9, amount: 10, unit: "mg", isWeekend: false,
+                hadCaffeineBefore: false, wasAsExpected: true,
+            ),
+        ]
+
+        let progress = FeltPatternsModel.substanceProgress(from: rows)
+        #expect(progress == [
+            FeltPatternsModel.SubstanceProgress(substance: "Methylphenidate", ratedDays: 3),
+            FeltPatternsModel.SubstanceProgress(substance: "Amphetamine", ratedDays: 2),
+            FeltPatternsModel.SubstanceProgress(substance: "Caffeine", ratedDays: 2),
+        ])
+        #expect(FeltPatternsModel.minimumDaysPerSubstance == FeltPatternsModel.minimumPerSide * 2)
+    }
+
+    @Test
+    func `Recompute counts distinct calendar days across substances and reports top substance progress`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        let context = ModelContext(container)
+        let base = Date(timeIntervalSince1970: 1_800_000_000)
+        // Day 0 has two substances rated; Day 1 has only Methylphenidate.
+        let day0DoseA = DoseEntry(substance: "Methylphenidate", amount: 10, unit: "mg", timestamp: base)
+        let day0DoseB = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", timestamp: base.addingTimeInterval(3_600))
+        let day1Dose = DoseEntry(substance: "Methylphenidate", amount: 10, unit: "mg", timestamp: base.addingTimeInterval(86_400))
+        let session0 = Session(startDate: base)
+        let session1 = Session(startDate: day1Dose.timestamp)
+        let note0A = SessionNote(timestamp: base.addingTimeInterval(600), worked: 0, session: session0)
+        let note0B = SessionNote(timestamp: base.addingTimeInterval(4_200), worked: 1, session: session0)
+        let note1 = SessionNote(timestamp: day1Dose.timestamp.addingTimeInterval(600), worked: 0, session: session1)
+        context.insert(session0)
+        context.insert(session1)
+        context.insert(day0DoseA)
+        context.insert(day0DoseB)
+        context.insert(day1Dose)
+        context.insert(note0A)
+        context.insert(note0B)
+        context.insert(note1)
+        day0DoseA.session = session0
+        day0DoseB.session = session0
+        day1Dose.session = session1
+        try context.save()
+
+        let model = FeltPatternsModel()
+        model.recompute(sessions: [session0, session1], entries: [day0DoseA, day0DoseB, day1Dose], calendar: calendar)
+        #expect(model.isLoaded)
+        #expect(model.ratedDayCount == 2)
+        #expect(model.substanceCount == 2)
+        #expect(model.topSubstanceProgress == FeltPatternsModel.SubstanceProgress(substance: "Methylphenidate", ratedDays: 2))
+        #expect(model.splits.isEmpty)
     }
 }

@@ -122,7 +122,7 @@ struct StagedDoseStepperBlock: View {
     @Environment(\.colorSchemeContrast) private var contrast
 
     private var unitAliases: [UnitAlias] {
-        item.librarySubstance?.unitAliases ?? []
+        CustomUnitStore.shared.mergedAliases(for: item.librarySubstance, named: item.substanceName)
     }
 
     /// Stepper increment: whole count (1) for count units and colloquial aliases,
@@ -720,20 +720,28 @@ struct StagedDoseGrapefruitPill: View {
     @Binding var isOn: Bool
     let pillHeight: CGFloat
 
+    @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 13
+
     var body: some View {
         Button {
             withAnimation(.snappy) { isOn.toggle() }
         } label: {
-            Image(systemName: "carrot")
-                .imageScale(.small)
-                .font(.footnote.weight(.semibold))
-                .padding(.horizontal, 11)
-                .frame(height: pillHeight)
-                .background(
-                    isOn ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
-                    in: Capsule(),
-                )
-                .foregroundStyle(isOn ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
+            HStack(spacing: 5) {
+                GrapefruitIcon()
+                    .frame(width: iconSize, height: iconSize)
+                    .accessibilityHidden(true)
+                Text("Grapefruit")
+                    .lineLimit(1)
+            }
+            .font(.footnote.weight(.semibold))
+            .fixedSize(horizontal: true, vertical: false)
+            .padding(.horizontal, 11)
+            .frame(height: pillHeight)
+            .background(
+                isOn ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
+                in: Capsule(),
+            )
+            .foregroundStyle(isOn ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Had grapefruit with this dose"))

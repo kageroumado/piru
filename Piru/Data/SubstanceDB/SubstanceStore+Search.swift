@@ -37,7 +37,7 @@ struct SubstanceMatch: Identifiable {
     /// page preselects. `nil` for any other alias (a synonym, a language name).
     var matchedBrand: String? {
         guard let matchedAlias, let uid = substance.substanceUID else { return nil }
-        return SubstanceLibrary.brandProducts(forUID: uid)
+        return SubstanceLibrary.allBrandProducts(forUID: uid)
             .first { $0.name.caseInsensitiveCompare(matchedAlias) == .orderedSame }?.name
     }
 }

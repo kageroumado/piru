@@ -35,11 +35,23 @@ enum SubstanceLibrary {
     /// Free when the user has no customs, which is the overwhelming case: the
     /// early return skips the whole map rather than doing 1,736 dictionary hits
     /// to change nothing.
+    /// Attach any user-defined unit aliases to `substance`, without copying
+    /// when the user has none for it.
+    private static func attachingCustomUnits(to substance: Substance, from units: CustomUnitStore) -> Substance {
+        let aliases = units.aliases(forSubstanceNamed: substance.name)
+        guard !aliases.isEmpty else { return substance }
+        var copy = substance
+        copy.customUnitAliases = aliases
+        return copy
+    }
+
     static func overlayAll(_ substances: [Substance]) -> [Substance] {
         let customs = CustomSubstanceStore.shared
-        guard !customs.all.isEmpty else { return substances }
+        let units = CustomUnitStore.shared
+        guard !customs.all.isEmpty || !units.all.isEmpty else { return substances }
         return substances.map { substance in
-            customs.first(whereName: substance.name).map { substance.applyingOverride(from: $0) } ?? substance
+            let overridden = customs.first(whereName: substance.name).map { substance.applyingOverride(from: $0) } ?? substance
+            return attachingCustomUnits(to: overridden, from: units)
         }
     }
     static var count: Int {
@@ -228,11 +240,18 @@ enum SubstanceLibrary {
         SubstanceStore.shared.formTitle(forNameOrAlias: nameOrAlias, isomer: isomer, release: release)
     }
 
-    /// The branded products a substance ships under ("Concerta", "Ritalin LA"),
-    /// keyed by PSID FAMILY `uid`, for the QuickLog brand picker. Raw library value.
-    /// See ``SubstanceStore/brandProducts(forUID:)``.
-    static func brandProducts(forUID uid: String) -> [SubstanceStore.BrandProduct] {
-        SubstanceStore.shared.brandProducts(forUID: uid)
+    /// The branded products a substance ships under ("Concerta", "Ritalin LA",
+    /// or enantiomer-scoped "Dexedrine", "Zenzedi"), keyed by PSID FAMILY `uid`
+    /// and filtered by `isomer`, for the QuickLog brand picker. Raw library value.
+    /// See ``SubstanceStore/brandProducts(forUID:isomer:)``.
+    static func brandProducts(forUID uid: String, isomer: String? = nil) -> [SubstanceStore.BrandProduct] {
+        SubstanceStore.shared.brandProducts(forUID: uid, isomer: isomer)
+    }
+
+    /// Every branded product across all isomers of a PSID FAMILY `uid`.
+    /// See ``SubstanceStore/allBrandProducts(forUID:)``.
+    static func allBrandProducts(forUID uid: String) -> [SubstanceStore.BrandProduct] {
+        SubstanceStore.shared.allBrandProducts(forUID: uid)
     }
 
     /// The substances sharing a PSID FAMILY `uid` (a fold family — a racemate and
@@ -309,10 +328,13 @@ enum SubstanceLibrary {
     /// and "tinct" finds a custom tincture.
     static func overlaySearch(_ matches: [SubstanceMatch], query: String, medicalOnly: Bool = false) -> [SubstanceMatch] {
         let customs = CustomSubstanceStore.shared
+        let units = CustomUnitStore.shared
         var out = matches.map { match in
-            guard let custom = customs.first(whereName: match.substance.name) else { return match }
+            let overridden = customs.first(whereName: match.substance.name)
+                .map { match.substance.applyingOverride(from: $0) } ?? match.substance
+            let withUnits = attachingCustomUnits(to: overridden, from: units)
             return SubstanceMatch(
-                substance: match.substance.applyingOverride(from: custom),
+                substance: withUnits,
                 matchedAlias: match.matchedAlias,
             )
         }

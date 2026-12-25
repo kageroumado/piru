@@ -147,4 +147,64 @@ nonisolated enum MedSchedule {
         if let keyA, let keyB, !keyA.isEmpty, !keyB.isEmpty, keyA == keyB { return true }
         return nameA.lowercased() == nameB.lowercased()
     }
+
+    /// Which of a day's scheduled `slots` (minutes from midnight) `doses`
+    /// satisfy, on the journal-day clock (`boundaryHour`):
+    ///
+    /// 1. A dose stamped with ``DoseEntry/medSlotMinutes`` claims that exact
+    ///    slot while it is open — so ticking an 8:00 slot at 15:00 fills 8:00,
+    ///    never the nearer 20:00.
+    /// 2. Remaining doses claim the nearest open slot on the journal-day clock
+    ///    (wrapping hours before `boundaryHour` past 1440), in time order.
+    static func takenSlots(
+        _ slots: [Int],
+        doses: [(minutes: Int, slot: Int?)],
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> Set<Int> {
+        var open = Set(slots)
+        var taken: Set<Int> = []
+        var unplaced: [Int] = []
+        let boundaryMinutes = boundaryHour * 60
+        func journal(_ minutes: Int) -> Int {
+            minutes < boundaryMinutes ? minutes + 1_440 : minutes
+        }
+        for dose in doses.sorted(by: { journal($0.minutes) < journal($1.minutes) }) {
+            if let slot = dose.slot, open.remove(slot) != nil {
+                taken.insert(slot)
+            } else {
+                unplaced.append(journal(dose.minutes))
+            }
+        }
+        for minutes in unplaced {
+            guard let nearest = open
+                .sorted(by: {
+                    Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
+                        < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
+                })
+                .min(by: { a, b in
+                    abs(Calendar.journalMinutes(ofSlot: a, boundaryHour: boundaryHour) - minutes)
+                        < abs(Calendar.journalMinutes(ofSlot: b, boundaryHour: boundaryHour) - minutes)
+                })
+            else { break }
+            open.remove(nearest)
+            taken.insert(nearest)
+        }
+        return taken
+    }
+
+    /// The subset of `times` still open after `doses` claim their slots,
+    /// ordered along the journal day (`boundaryHour`).
+    static func openSlots(
+        times: [Int],
+        doses: [(minutes: Int, slot: Int?)],
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> [Int] {
+        let taken = takenSlots(times, doses: doses, boundaryHour: boundaryHour)
+        return times
+            .filter { !taken.contains($0) }
+            .sorted {
+                Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
+                    < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
+            }
+    }
 }

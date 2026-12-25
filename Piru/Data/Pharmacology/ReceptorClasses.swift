@@ -623,6 +623,33 @@ nonisolated enum ReceptorClasses {
         }
     }
 
+    /// True when the lowercased target string names the norepinephrine transporter (NET) rather than
+    /// DAT. Used to keep catecholamine *releasers* (amphetamine, methamphetamine, MDMA) on NET while
+    /// excluding pure NET reuptake inhibitors (DXM, SSRIs, viloxazine, tapentadol, TCAs) from
+    /// psychostimulant cross-tolerance.
+    private static func isNETTarget(_ lowercased: String) -> Bool {
+        lowercased == "net"
+            || lowercased.hasPrefix("net ")
+            || lowercased.hasPrefix("net/")
+            || lowercased.contains("/net")
+            || lowercased.contains(" net")
+            || lowercased.contains("norepinephrine transporter")
+            || lowercased.contains("noradrenaline transporter")
+    }
+
+    private static func isDATTarget(_ lowercased: String) -> Bool {
+        lowercased.contains("dat") || lowercased.contains("dopamine transporter")
+    }
+
+    /// True when an engagement is pure NET reuptake inhibition (no DAT component) — the primary
+    /// mechanism of selective NRIs (atomoxetine, viloxazine) and a common off-target on non-stimulant
+    /// drugs (DXM, fluoxetine, paroxetine, tapentadol, tramadol, TCAs).
+    static func isNETReuptakeInhibitor(target: String, action: BindingAction?) -> Bool {
+        guard action == .reuptakeInhibitor else { return false }
+        let t = target.lowercased()
+        return isNETTarget(t) && !isDATTarget(t)
+    }
+
     /// Classify a target string into a tolerance class by name only — case-insensitive prefix/substring
     /// matching to absorb the DB's qualifying suffixes (`"GABA-A α1β2γ2"`, `"nAChR α4β2"`,
     /// `"Adenosine A2A"`). Falls back to ``ReceptorClass/unknown``.
@@ -637,8 +664,7 @@ nonisolated enum ReceptorClasses {
         if t.contains("5-ht2a") || t.contains("5ht2a") { return .psychedelic5HT2A }
         if t.contains("mor") || t.contains("μ-opioid") || t.contains("mu-opioid") || t.contains("μ opioid") { return .muOpioid }
         if t.contains("sert") || t.contains("serotonin transporter") { return .serotonergicReleaser }
-        if t.contains("dat") || t.contains("net") || t.contains("dopamine transporter")
-            || t.contains("norepinephrine transporter") || t.contains("noradrenaline transporter") { return .catecholamineStimulant }
+        if isDATTarget(t) { return .catecholamineStimulant }
         if t.contains("gaba-a") || t.contains("gabaa") || t.contains("α4β3δ gaba") { return .gaba }
         // Adrenergic / adrenoceptor targets, keyed *after* gaba so GABA-A subunit strings (e.g.
         // "GABA-A α2β2γ2", which contain "α2") route to gaba first. α1 / unspecified adrenergic
@@ -656,11 +682,18 @@ nonisolated enum ReceptorClasses {
         return .unknown
     }
 
-    /// Classify a target into its tolerance class. With no `action`, this is name-only (legacy — used
-    /// for the Vd fallback and cache reload). With an `action`, the **mechanism-direction gate**
-    /// applies: a target whose action isn't in ``mechanismActions(for:)`` is off-mechanism and returns
+    /// Classify a target into its tolerance class. With no `action`, this is name-only (used for the
+    /// Vd fallback and cache reload). With an `action`, the **mechanism-direction gate** applies: a
+    /// target whose action isn't in ``mechanismActions(for:)`` is off-mechanism and returns
     /// ``ReceptorClass/unknown`` (so it drives no tolerance card).
+    ///
+    /// Catecholamine stimulant cross-tolerance requires dopaminergic transporter activity (`DAT`) or
+    /// catecholamine releasing-agent action (`NET` + `.releasingAgent`). Pure `NET` reuptake
+    /// inhibition (DXM, SSRIs, viloxazine, tapentadol, TCAs) returns `.unknown`.
     static func classify(target: String, action: BindingAction? = nil) -> ReceptorClass {
+        if action == .releasingAgent, isNETTarget(target.lowercased()) {
+            return .catecholamineStimulant
+        }
         let cls = matchTarget(target)
         guard cls != .unknown, let action else { return cls }
         return mechanismActions(for: cls).contains(action) ? cls : .unknown

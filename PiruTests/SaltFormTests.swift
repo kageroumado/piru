@@ -149,4 +149,72 @@ struct SaltFormTests {
         let plain = DoseEntry(substance: "Caffeine", amount: 80, unit: "mg", route: .oral)
         #expect(plain.saltForm == nil)
     }
+
+    // MARK: - 2C-B and DXM salt/freebase dosing & duration preservation (F014)
+
+    @Test
+    @MainActor
+    func `2C-B exposes Hydrochloride and Hydrobromide ladders and preserves route durations`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let twoCB = try #require(SubstanceStore.shared.lookup("2C-B"))
+
+        for route in [RouteOfAdministration.oral, .insufflation] {
+            let forms = twoCB.saltForms(for: route)
+            #expect(forms == ["Hydrochloride", "Hydrobromide"], "2C-B \(route.rawValue) salt forms")
+
+            let hcl = twoCB.doseRange(for: route, saltForm: "Hydrochloride")
+            let hbr = twoCB.doseRange(for: route, saltForm: "Hydrobromide")
+            #expect(hcl?.hasAnyValue == true)
+            #expect(hbr?.hasAnyValue == true)
+            #expect(hcl != hbr, "2C-B HCl and HBr ladders must differ by salt molecular weight")
+
+            // Both salt variants must retain the route's duration profile.
+            #expect(twoCB.duration(for: route) != nil)
+            #expect(twoCB.duration(for: route, saltForm: "Hydrochloride") != nil)
+            #expect(twoCB.duration(for: route, saltForm: "Hydrobromide") != nil)
+
+            let resolution = RouteResolution(
+                substance: twoCB,
+                selectedRoute: route,
+                selectedSalt: "Hydrobromide",
+                selectedIsomer: nil,
+            )
+            #expect(resolution.activeSaltLabels == ["Hydrochloride", "Hydrobromide"])
+            #expect(resolution.activeDoseVariant?.saltForm == "Hydrobromide")
+            #expect(resolution.activeDoseVariant?.duration != nil)
+            #expect(resolution.durationVisible)
+        }
+    }
+
+    @Test
+    @MainActor
+    func `Dextromethorphan exposes Hydrobromide and Freebase ladders and preserves route duration`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let dxm = try #require(SubstanceStore.shared.lookup("Dextromethorphan"))
+
+        let forms = dxm.saltForms(for: .oral)
+        #expect(forms == ["Hydrobromide", "Freebase"])
+
+        let hbr = dxm.doseRange(for: .oral, saltForm: "Hydrobromide")
+        let freebase = dxm.doseRange(for: .oral, saltForm: "Freebase")
+        #expect(hbr?.hasAnyValue == true)
+        #expect(freebase?.hasAnyValue == true)
+        #expect(hbr != freebase, "DXM HBr and Freebase ladders must differ")
+
+        // Both HBr and Freebase variants inherit DXM's oral duration profile.
+        #expect(dxm.duration(for: .oral) != nil)
+        #expect(dxm.duration(for: .oral, saltForm: "Hydrobromide") != nil)
+        #expect(dxm.duration(for: .oral, saltForm: "Freebase") != nil)
+
+        let resolution = RouteResolution(
+            substance: dxm,
+            selectedRoute: .oral,
+            selectedSalt: "Freebase",
+            selectedIsomer: nil,
+        )
+        #expect(resolution.activeSaltLabels == ["Hydrobromide", "Freebase"])
+        #expect(resolution.activeDoseVariant?.saltForm == "Freebase")
+        #expect(resolution.activeDoseVariant?.duration != nil)
+        #expect(resolution.durationVisible)
+    }
 }

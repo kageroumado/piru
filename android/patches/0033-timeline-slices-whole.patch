@@ -4,9 +4,9 @@ diff --git a/Piru/Views/Journal/EntryListView.swift b/Piru/Views/Journal/EntryLi
 index 1f98f57e..984ec468 100644
 --- a/Piru/Views/Journal/EntryListView.swift
 +++ b/Piru/Views/Journal/EntryListView.swift
-@@ -534,7 +534,13 @@ struct EntryListView: View {
-     /// (``TimelineOpeningTarget/split(_:viewportHeight:)``); each row draws
-     /// the whole slice and shows its own part.
+@@ -571,7 +571,13 @@ struct EntryListView: View {
+     /// (``TimelineOpeningTarget/split(_:viewportHeight:)``); each row renders
+     /// only its own vertical band (`yRange`), sized to that exact band.
      private var timelineContent: some View {
 +        #if os(Android)
 +            // SkipUI's frame clamps a taller row from its top, so a slice cut in two would show
@@ -16,5 +16,5 @@ index 1f98f57e..984ec468 100644
          let split = isSearchSurface ? nil : TimelineOpeningTarget.split(timelineModel.days, viewportHeight: viewportHeight.value)
 +        #endif
          return ForEach(timelineModel.days) { day in
-             if let split, split.id == day.id {
-                 timelineRow(day)
+             if let split, split.id == day.id, split.y > 0, split.y < day.totalHeight {
+                 timelineRow(day, yRange: 0 ..< split.y)

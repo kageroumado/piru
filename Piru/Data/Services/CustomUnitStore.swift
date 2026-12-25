@@ -58,6 +58,28 @@ final class CustomUnitStore {
         aliasCache[name.lowercased()] ?? []
     }
 
+    /// All unit aliases for `substance` (or a substance named `name`): live
+    /// user presets first, then any custom aliases attached to `substance`,
+    /// then its curated conventions, deduplicated case-insensitively so user
+    /// definitions always lead curated ones.
+    func mergedAliases(for substance: Substance?, named name: String) -> [UnitAlias] {
+        let canonical = substance?.name ?? name
+        var live = aliases(forSubstanceNamed: canonical)
+        if canonical.caseInsensitiveCompare(name) != .orderedSame {
+            live += aliases(forSubstanceNamed: name)
+        }
+        let attached = substance?.unitAliases ?? []
+        var seen = Set<String>()
+        var merged: [UnitAlias] = []
+        for alias in live + attached {
+            let key = alias.label.trimmingCharacters(in: .whitespaces).lowercased()
+            if !key.isEmpty, seen.insert(key).inserted {
+                merged.append(alias)
+            }
+        }
+        return merged
+    }
+
     /// The presets for one substance, in display order — for the per-substance
     /// editor.
     func presets(forSubstanceNamed name: String) -> [CustomUnitPreset] {

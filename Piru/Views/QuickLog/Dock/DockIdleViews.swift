@@ -245,10 +245,9 @@ extension DockLabelContext {
             Calendar.journalMinutes(ofSlot: minutes, boundaryHour: boundaryHour)
         }
         var today: [(item: DailyDoseItem, minutes: Int)] = []
-        for item in items where AdherenceCalculator.isDue(item, on: todayKey) {
-            let (taken, times) = DueNowSlot.coverage(of: item, todayEntries: todayEntries, boundaryHour: boundaryHour)
-            guard taken < times.count else { continue }
-            if let slot = times[taken...].first(where: { journal($0) > nowMinutes }) {
+        for item in items where AdherenceCalculator.isDue(item, on: todayKey, calendar: calendar) {
+            let status = DueNowSlot.openSlots(of: item, todayEntries: todayEntries, calendar: calendar, boundaryHour: boundaryHour)
+            if let slot = status.open.first(where: { journal($0) > nowMinutes }) {
                 today.append((item, slot))
             }
         }

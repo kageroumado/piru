@@ -68,8 +68,10 @@ struct CheckInReplacementTests {
 
     init() {
         // Quiet hours and the app-wide switch are read from here, never from
-        // the standard defaults another test may be changing.
+        // the standard defaults another test may be changing. Check-ins default
+        // off on fresh installs, so opt them in for replacement-schedule tests.
         defaults = UserDefaults(suiteName: "CheckInReplacementTests.\(UUID().uuidString)")!
+        defaults.set(true, forKey: "notificationTypeEnabled_\(NotificationType.checkIn.rawValue)")
         container = try! ModelContainer(
             for: Schema(PiruSchema.models),
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
