@@ -29,6 +29,9 @@ final class DoseLogEntries {
     private var entries: [DoseEntry] = []
     private var byID: [PersistentIdentifier: DoseEntry] = [:]
 
+    /// The `ModelContext` most recently queried through `entries(in:)`, if still alive.
+    var activeContext: ModelContext? { context }
+
     /// More new or moved rows than this are read in one fetch instead of one
     /// by one: a first read, an import, a restore.
     private static let incrementalLimit = 32

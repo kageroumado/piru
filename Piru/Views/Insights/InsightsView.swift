@@ -182,6 +182,11 @@ struct InsightsView: View {
                     HormoneLevelsInsightCard()
                 }
                 inYourBodyCard
+                largeCard(icon: "chart.line.uptrend.xyaxis", tint: .orange, title: "7-Day Effects", route: .insight(.effectInsights)) {
+                    Text("Rolling Mood, Focus, Body, and Sleep Horizon across the week")
+                        .captionSecondary()
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 InsightsToleranceCard()
                 largeCard(icon: "chart.xyaxis.line", tint: .pink, title: "Receptor Load", route: .insight(.receptorLoad)) {
                     Text("Modeled load on each receptor mechanism over time")

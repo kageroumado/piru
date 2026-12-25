@@ -197,6 +197,7 @@ struct PushRouteView: View {
         switch insight {
         case .adherence: AdherenceView().navigationTitle("Adherence")
         case .usage: UsageStatsView().navigationTitle("Usage")
+        case .effectInsights: EffectInsightsView().navigationTitle("7-Day Effects")
         case .tolerance: ToleranceToolView().navigationTitle("Modeled Tolerance")
         case .inSystem: InYourBodyView().navigationTitle("In Your Body")
         case .bodyLoad: InYourBodyView().navigationTitle("In Your Body")

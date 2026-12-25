@@ -69,7 +69,7 @@ nonisolated enum PinnedScreen: Hashable {
             .toleranceInfo, .recovery, .drugClasses, .effects,
         ]
         let insights: [Insight] = [
-            .adherence, .usage, .tolerance, .receptorLoad, .hormoneLevels, .patterns, .feltPatterns, .reports,
+            .adherence, .usage, .effectInsights, .tolerance, .receptorLoad, .hormoneLevels, .patterns, .feltPatterns, .reports,
         ]
         // Android draws none of Piru's own screens.
         #if os(Android)
@@ -350,6 +350,9 @@ nonisolated enum DataSection: String, Hashable, Codable, CaseIterable {
 nonisolated enum Insight: String, Hashable, Codable, CaseIterable, Identifiable {
     case adherence
     case usage
+    /// Rolling 7-day 3-axis Mood, Focus, Body, and nightly Sleep Horizon projection
+    /// powered by Effect Engine v3.2 with causal 3-hour rolling tolerance knots.
+    case effectInsights
     /// Predicted per-mechanism tolerance and recovery — usage statistics derived from the user's own
     /// logged history (like Adherence and Usage), so it lives in Insights, not Tools.
     case tolerance
