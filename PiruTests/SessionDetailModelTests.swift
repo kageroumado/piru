@@ -179,7 +179,7 @@ struct SessionDetailModelTests {
         let priorInputs = SessionResolveModel.computeMechanisticDoses(priorHeavy, startDate: start)
         let priorHist = MechanisticSessionModel.historicalDoses(from: priorInputs, pharmacology: pharma)
         let carryover = EffectToleranceEngine.reconstructPriorCarryover(history: priorHist, bodyWeightKg: 70)
-        #expect(carryover.store < 0.99 || carryover.depSlow > 0.001 || carryover.cogWear > 0.001)
+        #expect(carryover.depFast > 0.001 || carryover.depSlow > 0.001 || carryover.cogWear > 0.001)
 
         let model = SessionDetailModel()
         await model.computeMechanistic(
