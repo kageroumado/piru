@@ -76,8 +76,19 @@ struct YourBodyView: View {
                 get: { profile.aldh2Deficient },
                 set: { profile.setALDH2Deficient($0) },
             ))
+            ForEach(PharmacogeneticEnzyme.allCases) { enzyme in
+                MetabolizerStatusRow(
+                    enzyme: enzyme,
+                    selection: Binding(
+                        get: { profile.metabolizerStatus(for: enzyme) },
+                        set: { profile.setMetabolizerStatus($0, for: enzyme) },
+                    ),
+                )
+            }
         } header: {
             Text("Metabolism")
+        } footer: {
+            Text("Metabolizer status highlights matching pharmacogenetic notes on substance pages. Modeled curves remain unchanged.")
         }
         .listRowBackground(CardBackground())
     }
@@ -198,6 +209,28 @@ private struct AlcoholFlushRow: View {
             )
         }
         .tint(Theme.accent)
+    }
+}
+
+private struct MetabolizerStatusRow: View {
+    let enzyme: PharmacogeneticEnzyme
+    @Binding var selection: MetabolizerStatus?
+
+    var body: some View {
+        Picker(selection: $selection) {
+            Text("Not set").tag(MetabolizerStatus?.none)
+            ForEach(MetabolizerStatus.allCases) { status in
+                Text(status.displayName).tag(MetabolizerStatus?.some(status))
+            }
+        } label: {
+            Label {
+                Text(verbatim: enzyme.rawValue)
+                    .font(.body.monospaced())
+            } icon: {
+                Image(systemName: "atom")
+                    .foregroundStyle(Theme.accent)
+            }
+        }
     }
 }
 

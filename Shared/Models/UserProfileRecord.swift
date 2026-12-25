@@ -39,6 +39,14 @@ final class UserProfileRecord {
     /// Library browse mode wire value (`"standard"` or `"medical"`). Defaulted for lightweight migration.
     var libraryModeRaw: String = "standard"
 
+    /// Self-reported pharmacogenetic metabolizer status wire values (`"poor"`,
+    /// `"intermediate"`, `"normal"`, `"rapid"`, `"ultrarapid"`, or `nil` when
+    /// unset). Reference-only highlights on substance Genetics sections; never
+    /// alters modeled PK/PD curves. Defaulted to `nil` for lightweight migration.
+    var cyp2d6StatusRaw: String? = nil
+    var cyp2c19StatusRaw: String? = nil
+    var cyp2c9StatusRaw: String? = nil
+
     /// Which life of this record's key it is, counted by sync: it rises when the record is made again
     /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).
     var syncGeneration: Int = 0
@@ -50,6 +58,9 @@ final class UserProfileRecord {
         grapefruitLoggingEnabled: Bool = false,
         aldh2Deficient: Bool = false,
         libraryModeRaw: String = "standard",
+        cyp2d6StatusRaw: String? = nil,
+        cyp2c19StatusRaw: String? = nil,
+        cyp2c9StatusRaw: String? = nil,
     ) {
         self.disclosureTierRaw = disclosureTierRaw
         self.bodyWeightKg = bodyWeightKg
@@ -57,5 +68,8 @@ final class UserProfileRecord {
         self.grapefruitLoggingEnabled = grapefruitLoggingEnabled
         self.aldh2Deficient = aldh2Deficient
         self.libraryModeRaw = libraryModeRaw
+        self.cyp2d6StatusRaw = cyp2d6StatusRaw
+        self.cyp2c19StatusRaw = cyp2c19StatusRaw
+        self.cyp2c9StatusRaw = cyp2c9StatusRaw
     }
 }

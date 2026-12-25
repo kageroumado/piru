@@ -90,6 +90,94 @@ nonisolated enum LibraryMode: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+// MARK: - Pharmacogenetic metabolizer status
+
+/// Clinical CPIC-style metabolizer phenotype for a polymorphic CYP enzyme.
+/// Stored optionally (`nil` = Not set) on ``UserProfileRecord`` and used only
+/// to highlight matching pharmacogenetic notes on substance detail pages.
+nonisolated enum MetabolizerStatus: String, CaseIterable, Codable, Identifiable, Sendable {
+    case poor
+    case intermediate
+    case normal
+    case rapid
+    case ultrarapid
+
+    var id: String {
+        rawValue
+    }
+
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .poor: "Poor"
+        case .intermediate: "Intermediate"
+        case .normal: "Normal"
+        case .rapid: "Rapid"
+        case .ultrarapid: "Ultrarapid"
+        }
+    }
+
+    /// True when the phenotype departs from typical activity and warrants
+    /// caution-tinted highlighting on matching rows.
+    var isNonStandard: Bool {
+        self != .normal
+    }
+}
+
+/// Polymorphic CYP enzymes tracked in `Your Body ▸ Metabolism`.
+nonisolated enum PharmacogeneticEnzyme: String, CaseIterable, Codable, Identifiable, Sendable {
+    case cyp2d6 = "CYP2D6"
+    case cyp2c19 = "CYP2C19"
+    case cyp2c9 = "CYP2C9"
+
+    var id: String {
+        rawValue
+    }
+}
+
+/// Pure snapshot of the user's configured metabolizer statuses.
+nonisolated struct PharmacogeneticProfile: Equatable, Sendable {
+    var cyp2d6: MetabolizerStatus?
+    var cyp2c19: MetabolizerStatus?
+    var cyp2c9: MetabolizerStatus?
+
+    func status(for enzyme: PharmacogeneticEnzyme) -> MetabolizerStatus? {
+        switch enzyme {
+        case .cyp2d6: cyp2d6
+        case .cyp2c19: cyp2c19
+        case .cyp2c9: cyp2c9
+        }
+    }
+}
+
+/// A match between a substance's `pharmacogenetics` row gene string and a
+/// non-nil metabolizer status configured on the user's profile.
+nonisolated struct PharmacogeneticMatch: Equatable, Hashable, Identifiable, Sendable {
+    let enzyme: PharmacogeneticEnzyme
+    let status: MetabolizerStatus
+
+    var id: String {
+        enzyme.rawValue
+    }
+
+    /// Detects every enzyme in `profile` with a non-nil status whose symbol
+    /// appears as a distinct gene token in `gene` (e.g. `"CYP2D6"`,
+    /// `"CYP2D6 (codeine→morphine)"`, `"CYP2C9*3/*3"`, or `"CYP2C19 · CYP2D6"`).
+    /// Tokenization prevents substring collisions such as `"CYP2C19"` matching `"CYP2C9"`.
+    static func matches(gene: String, profile: PharmacogeneticProfile) -> [PharmacogeneticMatch] {
+        let tokens = Set(
+            gene.uppercased()
+                .split { !($0.isASCII && ($0.isLetter || $0.isNumber)) }
+                .map(String.init),
+        )
+        return PharmacogeneticEnzyme.allCases.compactMap { enzyme in
+            guard tokens.contains(enzyme.rawValue),
+                  let status = profile.status(for: enzyme)
+            else { return nil }
+            return PharmacogeneticMatch(enzyme: enzyme, status: status)
+        }
+    }
+}
+
 /// Pure policy describing which detail-view sections are visible and which
 /// are expanded by default for a given profile tier. Extracted from
 /// ``SubstanceDetailView`` so the tier matrix is independently testable —

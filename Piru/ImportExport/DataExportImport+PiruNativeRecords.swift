@@ -109,6 +109,10 @@ nonisolated struct PiruProfileData: Codable, Equatable {
     var aldh2Deficient: Bool
     /// Optional on decode, so backups created before Medical Library mode import as `"standard"`.
     var libraryMode: String?
+    /// Optional pharmacogenetic metabolizer statuses; absent in older backups.
+    var cyp2d6Status: String?
+    var cyp2c19Status: String?
+    var cyp2c9Status: String?
     /// Which life of this record's key it is, so a restore keeps the sync id
     /// derived from it. Optional on decode, so an older file imports at 0.
     var syncGeneration: Int?
@@ -149,6 +153,9 @@ extension PiruProfileData {
         grapefruitLoggingEnabled = record.grapefruitLoggingEnabled
         aldh2Deficient = record.aldh2Deficient
         libraryMode = record.libraryModeRaw
+        cyp2d6Status = record.cyp2d6StatusRaw
+        cyp2c19Status = record.cyp2c19StatusRaw
+        cyp2c9Status = record.cyp2c9StatusRaw
         syncGeneration = record.syncGeneration
     }
 
@@ -159,6 +166,9 @@ extension PiruProfileData {
         record.grapefruitLoggingEnabled = grapefruitLoggingEnabled
         record.aldh2Deficient = aldh2Deficient
         if let libraryMode { record.libraryModeRaw = libraryMode }
+        record.cyp2d6StatusRaw = cyp2d6Status
+        record.cyp2c19StatusRaw = cyp2c19Status
+        record.cyp2c9StatusRaw = cyp2c9Status
         if let syncGeneration { record.syncGeneration = syncGeneration }
     }
 }
