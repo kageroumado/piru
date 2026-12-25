@@ -159,7 +159,8 @@ struct PSIDResolutionTests {
         #expect(!dextroAmp.contains("Dexamfetamine"))
         #expect(!dextroAmp.contains("S-(+)-amphetamine"))
         // At least one dextroamphetamine brand is extended-release so BrandPicker shows on Dextroamphetamine.
-        #expect(store.brandProducts(forUID: ampUID, isomer: "D").contains { $0.isExtendedRelease })
+        let hasExtendedReleaseDextro = store.brandProducts(forUID: ampUID, isomer: "D").contains(where: \.isExtendedRelease)
+        #expect(hasExtendedReleaseDextro)
 
         // Methylphenidate vs Dexmethylphenidate filters cleanly too.
         let mphUID = try #require(store.substanceUID(forNameOrAlias: "Methylphenidate"))

@@ -165,7 +165,7 @@ nonisolated enum PersonalPKUpdater {
             let ind = EffectIndividualParams(etaCL: curEta.0, etaLag: curEta.1, etaEC50: curEta.2)
 
             for s in ctx.sessions {
-                let ciPts = s.checkIns.filter { $0.hoursSinceStart.isFinite }
+                let ciPts = s.checkIns.filter(\.hoursSinceStart.isFinite)
                 guard !ciPts.isEmpty else { continue }
                 let maxCI = ciPts.map { $0.hoursSinceStart + 1.0 }.max() ?? 0
                 let tMax = max(16.0, maxCI)
@@ -370,7 +370,7 @@ nonisolated enum PersonalPKUpdater {
 
         for s in ctx.sessions {
             let hrPts = s.deltaHR.filter { $0.hoursSinceStart.isFinite && $0.deltaBpm.isFinite }
-            let ciPts = s.checkIns.filter { $0.hoursSinceStart.isFinite }
+            let ciPts = s.checkIns.filter(\.hoursSinceStart.isFinite)
             let obsSleep = s.sleepOnsetClockContinuousHour.flatMap { $0.isFinite ? $0 : nil }
             let hasSleep = obsSleep != nil
             guard !hrPts.isEmpty || !ciPts.isEmpty || hasSleep else { continue }

@@ -61,14 +61,14 @@ private struct MedicationSetupForm: View {
         }
         .dismissesKeyboardOnTap()
         #if os(iOS)
-        .fullScreenCover(isPresented: $scanning) {
-            LabelScannerView(
-                onResolved: { drug in
-                    setup.applyScanned(strength: drug.strength, unit: drug.unit)
-                },
-                onSearch: { _ in },
-            )
-        }
+            .fullScreenCover(isPresented: $scanning) {
+                LabelScannerView(
+                    onResolved: { drug in
+                        setup.applyScanned(strength: drug.strength, unit: drug.unit)
+                    },
+                    onSearch: { _ in },
+                )
+            }
         #endif
     }
 

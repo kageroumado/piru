@@ -368,8 +368,8 @@ final class ToleranceStore {
         /// (``SubstanceModelDatabase/defaultFormEquivalent(name:isomer:)``).
         let dose: DoseQuantity
         let timestamp: Date
-        var productName: String? = nil
-        var releaseForm: String? = nil
+        var productName: String?
+        var releaseForm: String?
 
         var replayDose: SimDose {
             SimDose(substance: substance, amountMg: ToleranceStore.replayMilligrams(dose, for: substance), timestamp: timestamp)
@@ -961,7 +961,7 @@ final class ToleranceStore {
         let substance: String
         let amountMg: Double?
         let timestamp: Date
-        var release: ProductRelease? = nil
+        var release: ProductRelease?
     }
 
     /// Replay a SwiftData dose log into per-target tolerance state. Thin `@MainActor` adapter over the

@@ -21,7 +21,7 @@ extension ToleranceStore {
         /// Today's slots that a dose logged today already satisfies; the projection doses them no more.
         var takenTodaySlots: Set<Int> = []
         /// Extended-release profile when this med names an authored ER product.
-        var release: ProductRelease? = nil
+        var release: ProductRelease?
 
         /// The minutes-from-midnight a due day is dosed at.
         var slots: [Int] {

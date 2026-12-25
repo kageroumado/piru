@@ -398,7 +398,7 @@ struct ColorContrastTests {
     /// blended hour across the 24-hour clock must clear WCAG AA against every
     /// Kumo light text token.
     @Test
-    func `Kumo light sky clears the text gate at every hour`() throws {
+    func `Kumo light sky clears the text gate at every hour`() {
         guard case let .sky(sky) = Skin.kumo.decorations?.scene else {
             Issue.record("Kumo scene is no longer .sky")
             return
@@ -432,7 +432,7 @@ struct ColorContrastTests {
             let dawn = max(0, min(1, (hour - 5) / 2))
             let dusk = max(0, min(1, (hour - 17) / 3))
             let dayness: Double = if hour < 5 { 0 } else if hour < 7 { dawn } else if hour < 17 { 1 } else if hour < 20 { 1 - dusk } else { 0 }
-            let sunset: Double = if hour >= 5 && hour < 7 { sin(dawn * .pi) } else if hour >= 17 && hour < 20 { sin(dusk * .pi) } else { 0 }
+            let sunset: Double = if hour >= 5, hour < 7 { sin(dawn * .pi) } else if hour >= 17, hour < 20 { sin(dusk * .pi) } else { 0 }
             let top = RGB(sky.night.0.mix(with: sky.day.0, by: dayness).mix(with: sky.sunset.0, by: sunset * 0.7), style: .light)
             let bottom = RGB(sky.night.1.mix(with: sky.day.1, by: dayness).mix(with: sky.sunset.1, by: sunset * 0.7), style: .light)
             for (edge, bg) in [("top", top), ("bottom", bottom)] {

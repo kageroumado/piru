@@ -162,86 +162,86 @@ struct DoseDurationSection: View {
     var body: some View {
         Group {
             if let route = routes.activeSubstanceRoute {
-            let salt = routes.activeDoseVariant
-            let baseDuration = routes.durationVisible ? (salt?.duration ?? route.duration) : nil
-            // A selected brand's envelope redraws the curve; the dose ladder below
-            // is untouched — doses are the substance's own, never branded here.
-            let options = brandedDurations
-            let effectiveDuration = selectedBrandProduct
-                .flatMap { name in options.first { $0.name == name }?.duration } ?? baseDuration
-            Section {
-                if routes.presentableRoutes.count > 1 {
-                    RouteChips(
-                        routes: routes.presentableRoutes,
-                        activeRoute: route.route,
-                        onSelect: { routeSelection = $0 },
-                    )
-                    // Edge to edge: the chips are a scrolling rail, and inset
-                    // from the card's margins they read as a row that has
-                    // stopped short rather than one that continues off-screen.
-                    // The lead-in padding lives inside the scroll content, so
-                    // the first chip still lines up with the card's text.
-                    .listRowInsets(EdgeInsets(top: 20, leading: 0, bottom: 8, trailing: 0))
-                    .listRowSeparator(.hidden)
-                }
-                if routes.activeSaltLabels.count > 1 {
-                    SaltPicker(
-                        forms: routes.activeSaltLabels,
-                        selection: $saltSelection,
-                        style: .formRow,
-                    )
-                    .listRowSeparator(.hidden)
-                }
-                if routes.activeIsomerOptions.count > 1 {
-                    IsomerPicker(
-                        options: routes.activeIsomerOptions,
-                        selection: $isomerSelection,
-                        style: .formRow,
-                    )
-                    .listRowSeparator(.hidden)
-                }
+                let salt = routes.activeDoseVariant
+                let baseDuration = routes.durationVisible ? (salt?.duration ?? route.duration) : nil
+                // A selected brand's envelope redraws the curve; the dose ladder below
+                // is untouched — doses are the substance's own, never branded here.
+                let options = brandedDurations
+                let effectiveDuration = selectedBrandProduct
+                    .flatMap { name in options.first { $0.name == name }?.duration } ?? baseDuration
+                Section {
+                    if routes.presentableRoutes.count > 1 {
+                        RouteChips(
+                            routes: routes.presentableRoutes,
+                            activeRoute: route.route,
+                            onSelect: { routeSelection = $0 },
+                        )
+                        // Edge to edge: the chips are a scrolling rail, and inset
+                        // from the card's margins they read as a row that has
+                        // stopped short rather than one that continues off-screen.
+                        // The lead-in padding lives inside the scroll content, so
+                        // the first chip still lines up with the card's text.
+                        .listRowInsets(EdgeInsets(top: 20, leading: 0, bottom: 8, trailing: 0))
+                        .listRowSeparator(.hidden)
+                    }
+                    if routes.activeSaltLabels.count > 1 {
+                        SaltPicker(
+                            forms: routes.activeSaltLabels,
+                            selection: $saltSelection,
+                            style: .formRow,
+                        )
+                        .listRowSeparator(.hidden)
+                    }
+                    if routes.activeIsomerOptions.count > 1 {
+                        IsomerPicker(
+                            options: routes.activeIsomerOptions,
+                            selection: $isomerSelection,
+                            style: .formRow,
+                        )
+                        .listRowSeparator(.hidden)
+                    }
 
-                // One row per card+footer — see the layout rationale on
-                // `SourceAttributionRow` in SubstanceDetailSupport.swift.
-                VStack(alignment: .leading, spacing: 0) {
-                    DoseEffectsCard(
-                        unit: salt?.unit ?? route.unit,
-                        doses: salt?.doses ?? route.doses,
-                        duration: effectiveDuration,
-                        releaseWindow: route.durationOfAction?.formattedWindow,
-                        elementalFraction: salt?.elementalFraction,
-                        showsDoseLadder: routes.showsDoseLadder,
-                        showsDuration: routes.durationVisible,
-                        // Only worth saying on a compound that ALSO has a clinical
-                        // dose — for a purely recreational substance every ladder is
-                        // recreational and the label is noise. Here it stops a
-                        // quetiapine or mirtazapine figure being read as the dose
-                        // someone was prescribed.
-                        regimeLabel: substance.displayClass == .dualUse || substance.displayClass == .medicalRx
-                            ? route.doseContext : .unknown,
-                        accent: substance.category.color,
-                        // Lets the card shape its curve the same way the journal does.
-                        // Without it the two disagreed for ~a third of the library.
-                        curveCategory: substance.category,
-                        routeLabel: String(localized: route.route.localizedName),
-                        selectedBrandName: selectedBrandProduct,
-                        measuredCourse: selectedFormulationProfile?.measuredCourse ?? [],
-                        foodShift: scopedFoodShift,
-                    )
-                    sourceRows(for: route)
+                    // One row per card+footer — see the layout rationale on
+                    // `SourceAttributionRow` in SubstanceDetailSupport.swift.
+                    VStack(alignment: .leading, spacing: 0) {
+                        DoseEffectsCard(
+                            unit: salt?.unit ?? route.unit,
+                            doses: salt?.doses ?? route.doses,
+                            duration: effectiveDuration,
+                            releaseWindow: route.durationOfAction?.formattedWindow,
+                            elementalFraction: salt?.elementalFraction,
+                            showsDoseLadder: routes.showsDoseLadder,
+                            showsDuration: routes.durationVisible,
+                            // Only worth saying on a compound that ALSO has a clinical
+                            // dose — for a purely recreational substance every ladder is
+                            // recreational and the label is noise. Here it stops a
+                            // quetiapine or mirtazapine figure being read as the dose
+                            // someone was prescribed.
+                            regimeLabel: substance.displayClass == .dualUse || substance.displayClass == .medicalRx
+                                ? route.doseContext : .unknown,
+                            accent: substance.category.color,
+                            // Lets the card shape its curve the same way the journal does.
+                            // Without it the two disagreed for ~a third of the library.
+                            curveCategory: substance.category,
+                            routeLabel: String(localized: route.route.localizedName),
+                            selectedBrandName: selectedBrandProduct,
+                            measuredCourse: selectedFormulationProfile?.measuredCourse ?? [],
+                            foodShift: scopedFoodShift,
+                        )
+                        sourceRows(for: route)
 
-                    // The action belongs to this card. Floating below it as its own
-                    // full-width slab, it broke the card rhythm — every other thing
-                    // on the screen is a card, and this was a pink bar sitting on
-                    // the page between two of them. Inside, under the sources, it
-                    // reads as "…and here is what you do with this".
-                    // A full section gap above it: the action is set apart from
-                    // the reference lines it follows, not stacked onto them.
-                    RecordEntryButton(substanceName: substance.name)
-                        .padding(.top, Spacing.xxxl)
+                        // The action belongs to this card. Floating below it as its own
+                        // full-width slab, it broke the card rhythm — every other thing
+                        // on the screen is a card, and this was a pink bar sitting on
+                        // the page between two of them. Inside, under the sources, it
+                        // reads as "…and here is what you do with this".
+                        // A full section gap above it: the action is set apart from
+                        // the reference lines it follows, not stacked onto them.
+                        RecordEntryButton(substanceName: substance.name)
+                            .padding(.top, Spacing.xxxl)
+                    }
+                    .listRowSeparator(.hidden)
                 }
-                .listRowSeparator(.hidden)
-            }
 
                 if !options.isEmpty || !model.detailInsights.formulations.isEmpty {
                     BrandedFormulationsSection(

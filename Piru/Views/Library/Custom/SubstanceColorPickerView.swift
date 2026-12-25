@@ -343,7 +343,7 @@ private struct RotatedVerticalLayout: Layout {
         return CGSize(width: natural.height, height: natural.width)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
         guard let subview = subviews.first else { return }
         let transposed = ProposedViewSize(width: bounds.height, height: bounds.width)
         subview.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: transposed)

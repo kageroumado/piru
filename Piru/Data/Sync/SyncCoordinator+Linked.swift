@@ -212,7 +212,7 @@ extension SyncCoordinator {
                 guard try SyncPairingAcknowledgments.shared.take(acknowledgments) else { return false }
                 let rotated = await MainActor.run { ShareIdentityStore.shared.epoch(for: ProfileDirectory.shared.owner.id) > 0 }
                 if rotated {
-                    let newlyProved = Set(try SyncPairingAcknowledgments.shared.proved().filter { !before.contains($0) }.map(\.person))
+                    let newlyProved = try Set(SyncPairingAcknowledgments.shared.proved().filter { !before.contains($0) }.map(\.person))
                     try? running.members.forgetCardsSent(to: newlyProved)
                 }
                 return true

@@ -1340,13 +1340,12 @@ final class BackupManager {
         directory: ProfileDirectory = .shared,
         choices: [UUID: ProfileRestoreChoice] = [:],
     ) throws -> ImportSummary {
-        let summary: ImportSummary
-        if let section = DataExportImport.profilesSection(in: plaintext) {
-            summary = try applyProfiles(
+        let summary: ImportSummary = if let section = DataExportImport.profilesSection(in: plaintext) {
+            try applyProfiles(
                 section, plaintext: plaintext, strategy: strategy, context: context, directory: directory, choices: choices,
             )
         } else {
-            summary = try apply(journal: plaintext, strategy: strategy, context: context, customStore: .shared)
+            try apply(journal: plaintext, strategy: strategy, context: context, customStore: .shared)
         }
         Logger.backupManager.notice("Restore (\(String(describing: strategy), privacy: .public)) completed.")
         return summary

@@ -38,8 +38,8 @@ struct SkinParticleLayoutTests {
 
     @Test
     func `Night-sky stars stay deterministic in normalized coordinates regardless of canvas size`() {
-        let a = SceneRenderer.starPlacements(seed: 0x750C_1, density: 1.0)
-        let b = SceneRenderer.starPlacements(seed: 0x750C_1, density: 1.0)
+        let a = SceneRenderer.starPlacements(seed: 0x750C1, density: 1.0)
+        let b = SceneRenderer.starPlacements(seed: 0x750C1, density: 1.0)
         #expect(a == b)
         #expect(a.count == 170)
         for star in a {

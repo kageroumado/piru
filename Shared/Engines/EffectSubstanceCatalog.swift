@@ -749,15 +749,14 @@ nonisolated enum EffectSubstanceCatalog {
         let expKey = explicitProduct?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let expProduct = expKey.flatMap { productReleases[$0] }
 
-        var canonical: String
-        if let mapped = aliases[key] {
-            canonical = mapped
+        var canonical: String = if let mapped = aliases[key] {
+            mapped
         } else if directSpecs[key] != nil || prodrugSpecs[key] != nil {
-            canonical = key
+            key
         } else if let keyProduct {
-            canonical = keyProduct.parent
+            keyProduct.parent
         } else {
-            canonical = key
+            key
         }
 
         if canonical == "amphetamine", let iso = isomer?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() {
