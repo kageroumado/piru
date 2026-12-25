@@ -4,9 +4,11 @@ import SwiftUI
 @Observable
 @MainActor
 final class ReportsModel {
-    enum ExportMode: String, CaseIterable {
+    enum ExportMode: String, CaseIterable, Identifiable {
         case latest
         case byDate
+
+        var id: Self { self }
 
         var displayName: LocalizedStringResource {
             switch self {
@@ -38,14 +40,6 @@ final class ReportsModel {
     // MARK: - Export state
 
     var isExporting = false
-    var shareRequest: ShareRequest?
-
-    /// What the share sheet presents. Each export makes a new request, so the
-    /// sheet's identity holds for as long as that request is shown.
-    struct ShareRequest: Identifiable {
-        let id = UUID()
-        let items: [Any]
-    }
 
     // MARK: - Derived state
 
@@ -118,7 +112,8 @@ final class ReportsModel {
                     .flatMap { $0.doses ?? [] }
             }
         case .byDate:
-            entries.filter { $0.timestamp >= customStart && $0.timestamp <= customEnd }
+            let bounds = byDateBounds
+            entries.filter { $0.timestamp >= bounds.start && $0.timestamp <= bounds.end }
         }
 
         var seen = Set<String>()
@@ -196,6 +191,32 @@ final class ReportsModel {
 
     // MARK: - Date range for clinical report
 
+    /// Inclusive date bounds for `.byDate` mode: start of the earlier chosen day
+    /// through the end of the later chosen day, so a date-only picker includes
+    /// entries logged at any time on the end date.
+    var byDateBounds: (start: Date, end: Date) {
+        let cal = Calendar.current
+        let lower = min(customStart, customEnd)
+        let upper = max(customStart, customEnd)
+        let start = cal.startOfDay(for: lower)
+        let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: upper))?.addingTimeInterval(-0.001) ?? upper
+        return (start, end)
+    }
+
+    /// The sessions belonging to the active scope (`.latest` selection or
+    /// `.byDate` range).
+    func scopedSessions(from sessions: [Session]) -> [Session] {
+        switch mode {
+        case .latest:
+            sessions.filter { selectedSessions.contains($0.id) }
+        case .byDate:
+            let bounds = byDateBounds
+            return sessions.filter { session in
+                session.orderedDoses.contains { $0.timestamp >= bounds.start && $0.timestamp <= bounds.end }
+            }
+        }
+    }
+
     var reportDateRange: (start: Date, end: Date) {
         switch mode {
         case .latest:
@@ -205,7 +226,7 @@ final class ReportsModel {
             let end = Date.now
             return (start, end)
         case .byDate:
-            return (customStart, customEnd)
+            return byDateBounds
         }
     }
 
@@ -319,9 +340,8 @@ final class ReportsModel {
     ) async -> [PlatformImage] {
         var images: [PlatformImage] = []
         let stackRedoses = UserDefaults(suiteName: AppIdentity.appGroup)?.bool(forKey: "stackRedoses") ?? true
-        for session in sessions {
-            guard selectedSessions.contains(session.id) else { continue }
-            let entries = session.orderedDoses
+        for session in scopedSessions(from: sessions) {
+            let entries = session.orderedDoses.filter { isSubstanceIncluded($0.substance) }
             guard !entries.isEmpty else { continue }
             let dateText = session.startDate.formatted(date: .abbreviated, time: .omitted)
             if let image = SessionShareImage.render(
@@ -361,9 +381,8 @@ final class ReportsModel {
 
     func exportMarkdown(sessions: [Session], colors: [SubstanceColor]) async -> String {
         var parts: [String] = []
-        for session in sessions {
-            guard selectedSessions.contains(session.id) else { continue }
-            let entries = session.orderedDoses
+        for session in scopedSessions(from: sessions) {
+            let entries = session.orderedDoses.filter { isSubstanceIncluded($0.substance) }
             guard !entries.isEmpty else { continue }
             if let export = SessionStateExport.build(from: entries, colors: colors, notes: session.orderedNotes) {
                 parts.append(export.markdown())
@@ -372,18 +391,33 @@ final class ReportsModel {
         return parts.joined(separator: "\n\n---\n\n")
     }
 
-    /// The selected sessions that have at least one timeline note — the ones
+    /// The sessions in scope that have at least one timeline note — the ones
     /// a trip report exists for.
     func sessionsWithNotes(in sessions: [Session]) -> [Session] {
-        sessions.filter { selectedSessions.contains($0.id) && TripReport.hasNotes($0) }
+        scopedSessions(from: sessions).filter { TripReport.hasNotes($0) }
     }
 
-    /// One trip report per selected session with notes, oldest first, joined
-    /// as a single Markdown document. Empty when no selected session has notes.
+    /// One trip report per scoped session with notes, oldest first, joined
+    /// as a single Markdown document. Empty when no scoped session has notes.
     func exportTripReports(sessions: [Session]) -> String {
         sessionsWithNotes(in: sessions)
             .sorted { $0.startDate < $1.startDate }
             .map { TripReport.build(session: $0).markdown() }
             .joined(separator: "\n\n---\n\n")
+    }
+
+    /// Writes a Markdown export into the temporary directory so both Apple
+    /// share sheets and Android's FileProvider share it as a `.md` file.
+    static func writeMarkdownFile(_ markdown: String, stem: String) -> URL? {
+        let stamp = DateFormatter()
+        stamp.dateFormat = "yyyy-MM-dd-HHmm"
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("\(stem)-\(stamp.string(from: .now)).md")
+        do {
+            try Data(markdown.utf8).write(to: url)
+            return url
+        } catch {
+            return nil
+        }
     }
 }
