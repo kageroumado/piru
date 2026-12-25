@@ -284,7 +284,7 @@ private struct CombinationProductTipSection: View {
     @State private var customStore = CustomSubstanceStore.shared
 
     private var showsTip: Bool {
-        let hasCombination = customStore.all.contains(\.isCombination)
+        let hasCombination = customStore.all.contains(where: \.isCombination)
         let maxSharedSlot = ContextualTipRules.maxSameSlotMedCount(
             reminderSlotsPerMed: items.map(\.reminderTimesMinutes),
         )
