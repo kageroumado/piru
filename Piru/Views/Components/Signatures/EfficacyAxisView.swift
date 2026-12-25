@@ -281,7 +281,7 @@ private struct EfficacyStaticReadout: View {
             Text(model.focus.valueText)
                 .font(.piru(.title3, weight: .bold).monospacedDigit())
                 .foregroundStyle(accent)
-            Text("nothing comparable to rank it against", comment: "Efficacy axis degraded to a single readout")
+            Text("no comparable compounds", comment: "Efficacy axis degraded to a single readout")
                 .captionSecondary()
                 .fixedSize(horizontal: false, vertical: true)
         }

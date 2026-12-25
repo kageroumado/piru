@@ -46,13 +46,13 @@ enum CompanionMeasurement: String, Identifiable, CaseIterable {
     var framing: LocalizedStringResource {
         switch self {
         case .testosterone:
-            "Your measured testosterone. On estradiol, T usually falls; Piru plots your points rather than modeling suppression."
+            "Your measured testosterone. Testosterone usually falls on estradiol; Piru plots your measured values rather than modeling suppression."
         case .estradiol:
-            "Testosterone aromatizes to estradiol, so E2 often rises on T. The conversion is person-specific, so Piru plots your measured points rather than modeling it."
+            "Testosterone aromatizes to estradiol, so estradiol often rises with testosterone. Because conversion varies by person, Piru plots your measured values rather than modeling it."
         case .hematocrit:
-            "Testosterone raises red-cell production, so hematocrit is monitored on T (largest rise in the first year). These are your measured points, plotted, not a prediction."
+            "Testosterone increases red-cell production, so hematocrit is monitored with testosterone (largest rise in the first year). This chart plots your measured values, not a prediction."
         case .hemoglobin:
-            "Monitored alongside hematocrit on T. Your measured points, plotted."
+            "Monitored alongside hematocrit with testosterone. Plots your measured values only."
         }
     }
 

@@ -412,11 +412,11 @@ private struct HormoneLabGuidance: View {
 
         switch analyte {
         case .testosterone:
-            Text("A level only means something with its draw time: for cypionate and enanthate, measure midway between injections; for undecanoate, measure at trough, just before the next dose.")
+            Text("A lab level can only be interpreted with its draw time: for cypionate and enanthate, measure midway between injections; for undecanoate, measure at trough, just before the next dose.")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
         case .estradiol:
-            Text("Note the time since your last injection when you draw. A peak and a trough tell different stories, and the curve reads both against your dose times.")
+            Text("Record the time since your last injection when your blood is drawn. Peak and trough levels differ substantially, and the model compares each result against your logged dose times.")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
         }
@@ -430,9 +430,9 @@ private struct HormoneLevelsExplanationCard: View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             Text("An injected ester releases slowly from the oil depot, splits into the free hormone, and clears. This curve sums your logged esters into an illustrative serum estimate, not a lab result.")
                 .captionSecondary()
-            Text("It estimates a level. It never suggests a dose or a target. Your lab results fit the model to your measurements, which doesn't establish accuracy between them. The reference lines are your own.")
+            Text("This model estimates hormone levels and never suggests a dose or target. Your lab results fit the model to your measurements, which does not establish accuracy between blood draws. The reference lines are set by you.")
                 .captionSecondary()
-            Text("Levels vary a lot between people, so an uncalibrated curve is a starting point, not a reading. Retest after any change in dose, ester, interval, or site.")
+            Text("Levels vary widely between people, so an uncalibrated curve is a rough estimate, not a lab measurement. Retest after any change in dose, ester, interval, or site.")
                 .captionSecondary()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

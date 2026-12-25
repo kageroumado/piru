@@ -298,6 +298,9 @@ final class ToleranceStore {
     @ObservationIgnored private var container: ModelContainer?
     @ObservationIgnored private var context: ModelContext?
 
+    /// The `ModelContainer` configured at launch, for read-only historical queries.
+    var activeContainer: ModelContainer? { container }
+
     /// Long-lived task that keeps ``states`` warm in the background: debounced recomputes driven by
     /// ``DoseLogService`` change ticks. App-lifetime; canceled only if ``configure(container:)`` re-runs.
     @ObservationIgnored private var backgroundRefreshTask: Task<Void, Never>?
@@ -365,16 +368,32 @@ final class ToleranceStore {
         /// (``SubstanceModelDatabase/defaultFormEquivalent(name:isomer:)``).
         let dose: DoseQuantity
         let timestamp: Date
+        var productName: String?
+        var releaseForm: String?
 
         var replayDose: SimDose {
             SimDose(substance: substance, amountMg: ToleranceStore.replayMilligrams(dose, for: substance), timestamp: timestamp)
         }
     }
 
+    /// Map snapshots into `SimDose` values on the main actor, attaching any
+    /// authored ``ProductRelease`` (Concerta, Ritalin LA, Azstarys, …) from
+    /// ``SubstanceStore``.
+    static func replayDoses(from snapshots: [DoseSnapshot]) -> [SimDose] {
+        snapshots.map { snapshot in
+            SimDose(
+                substance: snapshot.substance,
+                amountMg: replayMilligrams(snapshot.dose, for: snapshot.substance),
+                timestamp: snapshot.timestamp,
+                release: DoseEntry.productRelease(named: snapshot.productName, releaseForm: snapshot.releaseForm),
+            )
+        }
+    }
+
     /// Piru's curated Cannabis ladder records active THC mass as "mg THC".
     /// Accept that basis only when the modeled compound is THC; other qualified
     /// units (and counts such as puffs) still have no implicit mass conversion.
-    private nonisolated static func replayMilligrams(_ dose: DoseQuantity, for substance: String) -> Double? {
+    nonisolated static func replayMilligrams(_ dose: DoseQuantity, for substance: String) -> Double? {
         if let milligrams = dose.milligrams { return milligrams }
         guard SubstanceStore.routePreparation(substance).name.caseInsensitiveCompare("THC") == .orderedSame else { return nil }
         return dose.value(in: "mg THC")
@@ -389,7 +408,13 @@ final class ToleranceStore {
         entries.compactMap { entry in
             entry.quantity.map { quantity in
                 let equivalent = SubstanceModelDatabase.defaultFormEquivalent(name: entry.substance, isomer: entry.isomer)
-                return DoseSnapshot(substance: entry.substance, dose: quantity.scaled(by: equivalent), timestamp: entry.timestamp)
+                return DoseSnapshot(
+                    substance: entry.substance,
+                    dose: quantity.scaled(by: equivalent),
+                    timestamp: entry.timestamp,
+                    productName: entry.productName,
+                    releaseForm: entry.releaseForm,
+                )
             }
         }
     }
@@ -421,7 +446,7 @@ final class ToleranceStore {
         if signature == lastSignature { return }
 
         // Sendable replay values + resolve each unique substance once (kills the per-dose N+1).
-        let doses = entries.map(\.replayDose)
+        let doses = Self.replayDoses(from: entries)
         let params = await parameters(for: doses)
 
         let computed = await Self.computeOffMain(doses: doses, params: params, now: now, weightKg: weightKg)
@@ -466,7 +491,7 @@ final class ToleranceStore {
         let signature = Self.signature(entries: snapshots, weightKg: weightKg, now: now)
         if signature == perSubstanceSignature { return }
 
-        let doses = snapshots.map(\.replayDose)
+        let doses = Self.replayDoses(from: snapshots)
         // One pharmacology read shared across the per-substance replays, as the joint recompute does.
         let params = await parameters(for: doses)
 
@@ -517,168 +542,9 @@ final class ToleranceStore {
 
     // MARK: - Scheduled-med projection
 
-    /// A My Meds item reduced to what the projection reads — a `Sendable` snapshot so the forward
-    /// replay runs off the main actor. `doseMg` is the item's amount already converted to milligrams
-    /// (the view skips an item whose unit does not convert). As-needed items are never snapshotted:
-    /// they carry no schedule to project.
-    nonisolated struct ScheduledMedSnapshot: Sendable, Hashable {
-        let substance: String
-        let doseMg: Double
-        /// The day the schedule counts from: the item's start date, or, for an item saved without one,
-        /// the day its schedule opens (``AdherenceCalculator/scheduleOpens(for:entries:now:calendar:boundaryHour:)``).
-        let startDate: Date
-        let frequency: DoseFrequency
-        let frequencyDays: [Int]
-        let intervalDays: Int
-        /// Minutes-from-midnight of each scheduled dose; empty means one morning dose a day.
-        let reminderTimesMinutes: [Int]
-        /// Today's slots that a dose logged today already satisfies; the projection doses them no more.
-        var takenTodaySlots: Set<Int> = []
-
-        /// The minutes-from-midnight a due day is dosed at.
-        var slots: [Int] {
-            reminderTimesMinutes.isEmpty ? [ToleranceStore.defaultProjectionSlotMinutes] : reminderTimesMinutes.sorted()
-        }
-
-        /// Days after which the schedule repeats itself.
-        var cycleDays: Int {
-            switch frequency {
-            case .daily: 1
-            case .specificDays: 7
-            case .monthly: 31
-            case .everyOtherDay, .weekly, .biweekly, .everyNDays: frequency.intervalDays(custom: intervalDays) ?? 1
-            }
-        }
-    }
-
-    /// The projection snapshot for a My Meds item, or `nil` when it must not be projected: an as-needed
-    /// item carries no schedule, and an amount whose unit does not convert to milligrams (IU, drops)
-    /// cannot drive an occupancy curve. There is no archived flag — a removed item is deleted — so an
-    /// item that still exists is active. `startDate` replaces the item's own when given.
-    static func scheduledMed(
-        from item: DailyDoseItem, startDate: Date? = nil, takenTodaySlots: Set<Int> = [],
-    ) -> ScheduledMedSnapshot? {
-        guard !item.isAsNeeded, let milligrams = replayMilligrams(DoseQuantity(item.amount, unit: item.unit), for: item.substance) else { return nil }
-        let equivalent = SubstanceModelDatabase.defaultFormEquivalent(name: item.substance, isomer: item.isomer)
-        return ScheduledMedSnapshot(
-            substance: item.substance, doseMg: milligrams * equivalent, startDate: startDate ?? item.startDate,
-            frequency: item.frequency, frequencyDays: item.frequencyDays,
-            intervalDays: item.frequencyIntervalDays, reminderTimesMinutes: item.reminderTimesMinutes,
-            takenTodaySlots: takenTodaySlots,
-        )
-    }
-
-    /// The projection snapshots for the My Meds list, read against the journal the way adherence reads
-    /// it: an item saved without a start date counts its schedule from the day it opens, and a slot a
-    /// dose logged today already satisfies is not dosed again.
-    static func scheduledMeds(
-        from items: [DailyDoseItem], entries: [DoseEntry], now: Date = .now, calendar: Calendar = .current,
-    ) -> [ScheduledMedSnapshot] {
-        let scheduled = items.filter { !$0.isAsNeeded }
-        guard !scheduled.isEmpty else { return [] }
-        let opens = AdherenceCalculator.scheduleOpens(for: scheduled, entries: entries, now: now, calendar: calendar)
-        let products = CustomSubstanceStore.shared.productMeds
-        let todayStart = calendar.journalDayStart(of: calendar.journalDay(for: now))
-        let todayEntries = entries.filter { $0.timestamp >= todayStart && $0.timestamp <= now }
-        return scheduled.compactMap { item in
-            let matcher = AdherenceCalculator.MedMatcher(item, products: products)
-            let doses = todayEntries
-                .filter { matcher.matches($0) }
-                .map { entry in
-                    let parts = calendar.dateComponents([.hour, .minute], from: entry.timestamp)
-                    return (minutes: (parts.hour ?? 0) * 60 + (parts.minute ?? 0), slot: entry.medSlotMinutes)
-                }
-            let slots = item.reminderTimesMinutes.isEmpty ? [defaultProjectionSlotMinutes] : item.reminderTimesMinutes
-            return scheduledMed(
-                from: item, startDate: opens[ObjectIdentifier(item)],
-                takenTodaySlots: takenSlots(slots, doses: doses),
-            )
-        }
-    }
-
-    /// Which of a day's `slots` the logged `doses` satisfy, by the rule My Meds ticks them off with: a
-    /// dose checked off for a slot claims that slot, and every other dose claims the nearest open slot,
-    /// in time order. `minutes` and `slots` are minutes from midnight.
-    nonisolated static func takenSlots(_ slots: [Int], doses: [(minutes: Int, slot: Int?)]) -> Set<Int> {
-        var open = Set(slots)
-        var taken: Set<Int> = []
-        var unplaced: [Int] = []
-        for dose in doses.sorted(by: { $0.minutes < $1.minutes }) {
-            if let slot = dose.slot, open.remove(slot) != nil {
-                taken.insert(slot)
-            } else {
-                unplaced.append(dose.minutes)
-            }
-        }
-        for minutes in unplaced {
-            guard let nearest = open.sorted().min(by: { abs($0 - minutes) < abs($1 - minutes) }) else { break }
-            open.remove(nearest)
-            taken.insert(nearest)
-        }
-        return taken
-    }
-
-    /// One sampled point of a projected curve: minutes from `now`, and the modeled level (percent,
-    /// 0–100) at that point with the schedule's future doses included.
-    nonisolated struct ProjectionPoint: Sendable, Hashable {
-        let minutesFromNow: Double
-        let percent: Double
-    }
-
-    /// A class's forward projection under its My Meds schedule.
-    nonisolated struct ToleranceProjection: Sendable {
-        /// What the projected curve does by the end of the window.
-        enum Outcome: Sendable, Equatable {
-            /// It holds steady near `percent` from `atMinutes` on, over several schedule cycles.
-            case settles(percent: Double, atMinutes: Double)
-            /// It has not settled, and climbs at the end of the window.
-            case rising
-            /// It has not settled, and comes down at the end of the window.
-            case falling
-        }
-
-        /// The projected curve from `now` across ``projectionHorizonMinutes``, with the scheduled doses
-        /// kept coming. The chart clips it to its own window.
-        let points: [ProjectionPoint]
-        let outcome: Outcome
-
-        /// The level the curve settles near (percent), when it settles inside the window.
-        var settlesPercent: Double? {
-            if case let .settles(percent, _) = outcome { percent } else { nil }
-        }
-
-        /// Minutes from `now` by which the curve has settled, when it does — the chart span reaches this
-        /// so the settling is on screen.
-        var settleMinutes: Double? {
-            if case let .settles(_, minutes) = outcome { minutes } else { nil }
-        }
-    }
-
-    /// The horizon the projection is computed over (8 weeks) — the longest span a chart frame takes, so
-    /// a frame always has points to draw after clipping to its own, shorter window.
-    nonisolated static let projectionHorizonMinutes = 56.0 * 1_440
-
     /// Integration steps between drawn projection points: two hours, so a dose's daily ripple is drawn
     /// whole at any hour the tool is opened.
     private nonisolated static let projectionPointStride = 4
-
-    /// Minute-of-day a scheduled med with no reminder time is projected at (a morning dose) — the
-    /// time-of-day barely moves a days-scale tolerance curve, so one stable slot suffices.
-    nonisolated static let defaultProjectionSlotMinutes = 9 * 60
-
-    /// When a projected curve counts as settled (``projectionOutcome(levels:stepMinutes:cycleMinutes:)``).
-    private nonisolated enum SettleRule {
-        /// The steady stretch at the end of the window spans at least this many schedule cycles…
-        static let minimumCycles = 3
-        /// …and at least this many days.
-        static let minimumDays = 7.0
-        /// Over it, every cycle's mean level stays within this share of the settled level, or within
-        /// `minimumBand` percentage points when that is wider…
-        static let relativeBand = 0.05
-        static let minimumBand = 1.0
-        /// …and the cycle means' trend would move the level by less than that band over this many days.
-        static let driftDays = 28.0
-    }
 
     /// Replay each class's tolerance forward with its scheduled My Meds doses kept coming, so a daily
     /// medication's curve settles instead of decaying to baseline. Signature-gated on the dose log,
@@ -702,7 +568,7 @@ final class ToleranceStore {
         let future = Self.futureDoses(scheduledMeds, from: now, horizonMinutes: Self.projectionHorizonMinutes)
         var computed: Projections = ([:], [:])
         if !future.isEmpty {
-            let doses = snapshots.map(\.replayDose)
+            let doses = Self.replayDoses(from: snapshots)
             let params = await parameters(for: doses, alsoResolving: future.map(\.substance))
             computed = await Self.computeProjectionsOffMain(
                 doses: doses, future: future, cycleDays: Self.cycleDays(of: scheduledMeds), params: params,
@@ -718,64 +584,6 @@ final class ToleranceStore {
             perSubstanceProjections = computed.perSubstance
             perSubstanceProjectionSignature = signature
         }
-    }
-
-    /// Order-independent fingerprint of the scheduled-med set, so a My Meds edit changes the projection
-    /// signature and nothing else does. Repeated items count once each.
-    nonisolated static func scheduleSignature(_ meds: [ScheduledMedSnapshot]) -> String {
-        var hasher = Hasher()
-        for value in meds.map(\.hashValue).sorted() {
-            hasher.combine(value)
-        }
-        return "\(meds.count)|\(hasher.finalize())"
-    }
-
-    /// Each scheduled substance's cycle in days; two items of one substance repeat together on the least
-    /// common multiple of theirs.
-    private nonisolated static func cycleDays(of meds: [ScheduledMedSnapshot]) -> [String: Int] {
-        meds.reduce(into: [:]) { cycles, med in
-            cycles[med.substance] = cycles[med.substance].map { leastCommonCycle($0, med.cycleDays) } ?? med.cycleDays
-        }
-    }
-
-    /// The least common multiple of two cycles, capped at a year so mismatched intervals stay finite.
-    private nonisolated static func leastCommonCycle(_ a: Int, _ b: Int) -> Int {
-        var x = a
-        var y = b
-        while y != 0 {
-            (x, y) = (y, x % y)
-        }
-        return Swift.min(a / Swift.max(1, x) * b, 366)
-    }
-
-    /// Expand scheduled meds into their future dose events across `[now, now + horizon]` — a forward
-    /// day scan gated by ``MedSchedule/isDue(startDate:frequency:frequencyDays:intervalDays:on:)``, one
-    /// ``SimDose`` per due day × scheduled time (or one morning dose where no time is set). Today's
-    /// slots a logged dose already satisfies are left out.
-    nonisolated static func futureDoses(
-        _ meds: [ScheduledMedSnapshot], from now: Date, horizonMinutes: Double,
-    ) -> [SimDose] {
-        guard !meds.isEmpty, horizonMinutes > 0 else { return [] }
-        let calendar = Calendar.current
-        let end = now.addingTimeInterval(horizonMinutes * 60)
-        let today = calendar.journalDay(for: now)
-        var out: [SimDose] = []
-        var day = today
-        while calendar.journalDayStart(of: day) <= end {
-            for med in meds where MedSchedule.isDue(
-                startDate: med.startDate, frequency: med.frequency,
-                frequencyDays: med.frequencyDays, intervalDays: med.intervalDays, on: day,
-            ) {
-                for minutes in med.slots where day != today || !med.takenTodaySlots.contains(minutes) {
-                    let timestamp = calendar.date(ofSlot: minutes, inJournalDay: day)
-                    if timestamp > now, timestamp <= end {
-                        out.append(SimDose(substance: med.substance, amountMg: med.doseMg, timestamp: timestamp))
-                    }
-                }
-            }
-            day = calendar.journalDay(after: day)
-        }
-        return out
     }
 
     /// The joint projections by class, and the By-substance ones by substance and class.
@@ -1003,68 +811,6 @@ final class ToleranceStore {
         return levels
     }
 
-    /// What a projected curve does by the end of the window, read from whole schedule cycles counted back
-    /// from its end, so the daily (or weekly) ripple averages out at whatever hour the projection starts.
-    ///
-    /// It settles when the last stretch of at least ``SettleRule`` `minimumCycles` cycles and
-    /// `minimumDays` days holds steady: every cycle's mean within the band of the stretch's level, and
-    /// the cycle means' trend too flat to leave the band within `driftDays`. It settles at the start of
-    /// the earliest cycle from which every later cycle mean stays inside the band. A curve that does not
-    /// settle is rising or falling by the trend of its last cycles, or, with under two cycles in the
-    /// window, by where it ends against where it starts.
-    ///
-    /// `levels` are percentages sampled every `stepMinutes`, index 0 at `now`.
-    nonisolated static func projectionOutcome(
-        levels: [Double], stepMinutes: Double, cycleMinutes: Double,
-    ) -> ToleranceProjection.Outcome {
-        guard let start = levels.first, let end = levels.last else { return .rising }
-        let steps = levels.count - 1
-        let cycleSteps = Swift.max(1, Int((cycleMinutes / stepMinutes).rounded()))
-        let cycleCount = steps / cycleSteps
-        // Level index i is the end of step i; cycle k (oldest first) holds steps firstStep + k·cycleSteps ….
-        let firstStep = steps - cycleCount * cycleSteps + 1
-        let means = (0 ..< cycleCount).map { cycle in
-            let lower = firstStep + cycle * cycleSteps
-            return levels[lower ..< lower + cycleSteps].reduce(0, +) / Double(cycleSteps)
-        }
-        let cycleDays = Double(cycleSteps) * stepMinutes / 1_440
-        let holdCycles = Swift.max(SettleRule.minimumCycles, Int((SettleRule.minimumDays / cycleDays).rounded(.up)))
-        let tail = Array(means.suffix(holdCycles))
-        let trendPerCycle = slope(tail)
-
-        if means.count >= holdCycles {
-            let level = tail.reduce(0, +) / Double(tail.count)
-            let band = Swift.max(SettleRule.minimumBand, SettleRule.relativeBand * level)
-            let drift = abs(trendPerCycle / cycleDays) * SettleRule.driftDays
-            if drift <= band, tail.allSatisfy({ abs($0 - level) <= band }) {
-                var first = means.count - 1
-                while first > 0, abs(means[first - 1] - level) <= band {
-                    first -= 1
-                }
-                let settleMinutes = Double(firstStep - 1 + first * cycleSteps) * stepMinutes
-                return .settles(percent: level.rounded(), atMinutes: settleMinutes)
-            }
-        }
-        if tail.count >= 2, trendPerCycle != 0 { return trendPerCycle > 0 ? .rising : .falling }
-        return end < start ? .falling : .rising
-    }
-
-    /// The least-squares slope of `values` against their index; `0` for fewer than two values.
-    private nonisolated static func slope(_ values: [Double]) -> Double {
-        guard values.count >= 2 else { return 0 }
-        let n = Double(values.count)
-        let meanX = (n - 1) / 2
-        let meanY = values.reduce(0, +) / n
-        var covariance = 0.0
-        var variance = 0.0
-        for (index, value) in values.enumerated() {
-            let dx = Double(index) - meanX
-            covariance += dx * (value - meanY)
-            variance += dx * dx
-        }
-        return covariance / variance
-    }
-
     /// Logged substances inside the window that *would* drive a tolerance class but can't be modeled
     /// because their occupancy inputs are incomplete (no Vd / F / half-life / molar mass / graded
     /// target). These are surfaced as "can't predict yet" rather than silently contributing nothing —
@@ -1128,14 +874,23 @@ final class ToleranceStore {
         }
         var classes: Set<ReceptorClasses.ReceptorClass> = []
         let yardstick = mechanismYardstickNanomolar(substanceParams)
+        let netYardstick = netReuptakeYardstickNanomolar(substanceParams)
+        var hasDirectStimulantTarget = false
         for engagement in toleranceTargets(substanceParams) {
             let cls = ReceptorClasses.classify(target: engagement.target, action: engagement.action)
-            guard cls != .unknown, withinSelectivityWindow(engagement, yardstick: yardstick),
-                  hasRepresentative(cls) else { continue }
+            guard cls != .unknown, withinSelectivityWindow(engagement, yardstick: yardstick) else { continue }
+            if cls == .catecholamineStimulant,
+               !withinSelectivityWindow(engagement, yardstick: netYardstick) { continue }
+            if cls == .catecholamineStimulant { hasDirectStimulantTarget = true }
+            guard hasRepresentative(cls) else { continue }
             classes.insert(cls)
         }
         // Category-inferred classes (independent of binding data) — the RC-tail rescue.
+        // Skip the stimulant category fallback for selective NRIs (viloxazine, atomoxetine) whose
+        // measured targets are pure NET reuptake inhibition with no dopaminergic stimulant target.
+        let isSelectiveNRI = netYardstick != nil && !hasDirectStimulantTarget
         for cls in substanceParams.categoryClasses where hasRepresentative(cls) {
+            if cls == .catecholamineStimulant, isSelectiveNRI { continue }
             classes.insert(cls)
         }
         return classes
@@ -1183,6 +938,8 @@ final class ToleranceStore {
             hasher.combine(entry.substance)
             hasher.combine(entry.dose)
             hasher.combine(entry.timestamp)
+            hasher.combine(entry.productName)
+            hasher.combine(entry.releaseForm)
             combined &+= UInt64(bitPattern: Int64(hasher.finalize()))
         }
         return "\(count)|\(combined)|\(weightKg)"
@@ -1204,6 +961,7 @@ final class ToleranceStore {
         let substance: String
         let amountMg: Double?
         let timestamp: Date
+        var release: ProductRelease?
     }
 
     /// Replay a SwiftData dose log into per-target tolerance state. Thin `@MainActor` adapter over the
@@ -1220,7 +978,7 @@ final class ToleranceStore {
         representativeNames: [String] = [],
         resolve: (String) -> PharmacologyParameters?,
     ) -> [ReceptorClasses.ReceptorClass: ClassTolerance] {
-        let doses = snapshots(of: entries).map(\.replayDose)
+        let doses = replayDoses(from: snapshots(of: entries))
         var params: [String: PharmacologyParameters] = [:]
         var resolved = Set<String>()
         for dose in doses where resolved.insert(dose.substance).inserted {
@@ -1365,13 +1123,16 @@ final class ToleranceStore {
             let onset = dose.timestamp.timeIntervalSince(start) / 60
 
             if p.canComputeOccupancy {
-                // Direct path — model the substance on its own pharmacology (unchanged behavior).
-                // Dose-relative escalation = logged mg ÷ the substance's heavy ceiling (both in
-                // preparation mg, so no doseScale). 0 when no reference dose ⇒ the deep gate stays closed.
-                let escalation = (p.referenceDoseMg ?? 0) > 0 ? doseMg / p.referenceDoseMg! : 0
+                // Direct path — model the substance on its own pharmacology.
+                // Scale by the product's relative bioavailability when authored
+                // (e.g., Azstarys 0.75) so escalation and exposure match the
+                // parent's plain oral form.
+                let deliveredMg = doseMg * (dose.release?.relativeBioavailability ?? 1)
+                let escalation = (p.referenceDoseMg ?? 0) > 0 ? deliveredMg / p.referenceDoseMg! : 0
                 guard let exposure = builder.appendContributors(
-                    sourceParams: p, doseMg: doseMg, escalation: escalation, onset: onset,
+                    sourceParams: p, doseMg: deliveredMg, escalation: escalation, onset: onset,
                     loggedName: dose.substance, restrictToClass: nil, confidenceFloor: .high,
+                    release: dose.release,
                 ) else { continue }
                 builder.appendModulators(exposure: exposure, onset: onset)
                 // Extend this dose's occupancy tail with its foldable active metabolites
@@ -1406,6 +1167,7 @@ final class ToleranceStore {
                     _ = builder.appendContributors(
                         sourceParams: rep, doseMg: equivalentDoseMg, escalation: escalation, onset: onset,
                         loggedName: dose.substance, restrictToClass: cls, confidenceFloor: confidenceFloor,
+                        release: dose.release,
                     )
                 }
             }
@@ -1446,6 +1208,8 @@ final class ToleranceStore {
             let prefactorNanomolar: Double
             /// Set for a capacity-limited dose (ethanol) — see ``Contributor/track``.
             let track: PKModel.ConcentrationTrack?
+            /// Set for a dose naming an authored ``ProductRelease`` (Concerta, Ritalin LA, …).
+            let kinetics: DoseKinetics?
             let bestTargetByClass: [ReceptorClasses.ReceptorClass: PharmacologyParameters.TargetEngagement]
         }
 
@@ -1470,6 +1234,7 @@ final class ToleranceStore {
             sourceParams: PharmacologyParameters, doseMg: Double, escalation: Double, onset: Double,
             loggedName: String, restrictToClass: ReceptorClasses.ReceptorClass?,
             confidenceFloor: ConfidenceTier,
+            release: ProductRelease? = nil,
         ) -> DoseExposure? {
             guard sourceParams.canComputeOccupancy,
                   let vdPerKg = sourceParams.vdLPerKg, let mw = sourceParams.molarMassGramsPerMole,
@@ -1509,6 +1274,28 @@ final class ToleranceStore {
             // A saturable dose carries its concentrations on the track instead, already in nM.
             let fu = sourceParams.fractionUnbound
             let prefactorNanomolar = fu * (f * doseMg * sourceParams.doseScale / vd) / 1_000 / mw * 1e9
+            let kinetics: DoseKinetics? = if track == nil, let release, !release.inputs.isEmpty {
+                DoseKinetics(
+                    ke: ke,
+                    inputs: release.inputs.map { input in
+                        let kind: DoseKinetics.Input.Release = switch input.kind {
+                        case let .firstOrder(timeToPeak?) where timeToPeak > 0:
+                            .firstOrder(ka: PKModel.estimateKa(timeToPeak: timeToPeak, ke: ke))
+                        case .firstOrder:
+                            .firstOrder(ka: ka)
+                        case let .firstOrderHalfLife(minutes):
+                            .firstOrder(ka: PKModel.ke(fromHalfLifeMinutes: minutes))
+                        case let .zeroOrder(minutes):
+                            .zeroOrder(minutes: minutes)
+                        }
+                        return DoseKinetics.Input(
+                            fraction: input.fraction, lagMinutes: input.lagMinutes, release: kind,
+                        )
+                    },
+                )
+            } else {
+                nil
+            }
 
             // Most-potent *surviving* target per class (targets are tightest-first, so the first per
             // class wins) — drives any modulation edge's presence curve.
@@ -1521,6 +1308,7 @@ final class ToleranceStore {
             // engagement per base the one to keep.
             var seenReceptors = Set<String>()
             let yardstick = ToleranceStore.mechanismYardstickNanomolar(sourceParams)
+            let netYardstick = ToleranceStore.netReuptakeYardstickNanomolar(sourceParams)
             for engagement in ToleranceStore.toleranceTargets(sourceParams) {
                 // Mechanism-direction gate: off-mechanism engagements (a 5-HT2A antagonist, an α7
                 // antagonist) classify to `.unknown` and are skipped — no card.
@@ -1528,8 +1316,11 @@ final class ToleranceStore {
                 guard cls != .unknown else { continue }
                 // Selectivity gate: a target two orders of magnitude weaker than this substance's own
                 // primary mechanism is not one of its mechanisms (ketamine's 42 µM μ-opioid against its
-                // 300 nM NMDA), whatever the dose makes of it.
+                // 300 nM NMDA), whatever the dose makes of it. Selective NRIs (atomoxetine: 5 nM NET vs
+                // 1,451 nM DAT) apply the same ratio against their NET potency for stimulant DAT rows.
                 guard ToleranceStore.withinSelectivityWindow(engagement, yardstick: yardstick) else { continue }
+                if cls == .catecholamineStimulant,
+                   !ToleranceStore.withinSelectivityWindow(engagement, yardstick: netYardstick) { continue }
                 // Fallback path: only build the representative's targets that fall in the one class
                 // being surrogate-modeled.
                 if let restrictToClass, cls != restrictToClass { continue }
@@ -1537,6 +1328,11 @@ final class ToleranceStore {
                 // Meaningfulness gate: skip engagements barely occupied at this dose (weak off-targets).
                 let peak = if let track {
                     PKModel.occupancy(concentration: track.peakValue, halfMax: engagement.halfMaxNanomolar)
+                } else if let kinetics {
+                    PKModel.occupancy(
+                        concentration: prefactorNanomolar * kinetics.peakConcentration,
+                        halfMax: engagement.halfMaxNanomolar,
+                    )
                 } else {
                     ToleranceStore.peakOccupancy(
                         prefactorNanomolar: prefactorNanomolar, ke: ke, ka: ka,
@@ -1549,13 +1345,14 @@ final class ToleranceStore {
                 if bestTargetByClass[cls] == nil { bestTargetByClass[cls] = engagement }
                 let expiry = onset + ToleranceStore.decayWindowMinutes(
                     ke: ke, ka: ka, prefactorNanomolar: prefactorNanomolar,
-                    halfMaxNanomolar: engagement.halfMaxNanomolar, track: track,
+                    halfMaxNanomolar: engagement.halfMaxNanomolar, track: track, kinetics: kinetics,
                 )
                 contributorsByClass[cls, default: []].append(
                     Contributor(
                         onset: onset, expiry: expiry, ke: ke, ka: ka,
                         prefactorNanomolar: prefactorNanomolar,
                         track: track,
+                        kinetics: kinetics,
                         halfMaxNanomolar: engagement.halfMaxNanomolar,
                         confidence: Swift.min(sourceParams.vdConfidence, sourceParams.bioavailabilityConfidence, sourceParams.doseScaleConfidence, onsetConfidence, engagement.confidence, confidenceFloor),
                         escalation: escalation,
@@ -1570,7 +1367,7 @@ final class ToleranceStore {
                 substanceRecency[cls, default: [:]][loggedName] = onset
             }
             return DoseExposure(
-                ke: ke, ka: ka, prefactorNanomolar: prefactorNanomolar, track: track,
+                ke: ke, ka: ka, prefactorNanomolar: prefactorNanomolar, track: track, kinetics: kinetics,
                 bestTargetByClass: bestTargetByClass,
             )
         }
@@ -1584,13 +1381,14 @@ final class ToleranceStore {
                 for edge in ToleranceModulation.edges(forModulatorClass: modClass) {
                     let expiry = onset + ToleranceStore.decayWindowMinutes(
                         ke: exposure.ke, ka: exposure.ka, prefactorNanomolar: exposure.prefactorNanomolar,
-                        halfMaxNanomolar: best.halfMaxNanomolar, track: exposure.track,
+                        halfMaxNanomolar: best.halfMaxNanomolar, track: exposure.track, kinetics: exposure.kinetics,
                     )
                     modulatorsByClass[edge.affectedClass, default: []].append(
                         ModulatorContributor(
                             onset: onset, expiry: expiry, ke: exposure.ke, ka: exposure.ka,
                             prefactorNanomolar: exposure.prefactorNanomolar,
                             track: exposure.track,
+                            kinetics: exposure.kinetics,
                             halfMaxNanomolar: best.halfMaxNanomolar,
                             muFactor: edge.muFactor,
                         ),
@@ -1614,7 +1412,7 @@ final class ToleranceStore {
             guard !exposure.bestTargetByClass.isEmpty else { return }
             // The metabolite doesn't appear until the parent is absorbed and metabolized, so its onset
             // is delayed by the parent's Tmax.
-            let parentTmax = PKModel.tmax(ke: exposure.ke, ka: exposure.ka)
+            let parentTmax = exposure.kinetics?.peakMinutes ?? PKModel.tmax(ke: exposure.ke, ka: exposure.ka)
             let baseConfidence = Swift.min(
                 sourceParams.vdConfidence, sourceParams.bioavailabilityConfidence, sourceParams.doseScaleConfidence,
             )
@@ -1646,7 +1444,7 @@ final class ToleranceStore {
                     contributorsByClass[cls, default: []].append(
                         Contributor(
                             onset: onset, expiry: expiry, ke: keMetabolite, ka: kaMetabolite,
-                            prefactorNanomolar: prefactor, track: nil,
+                            prefactorNanomolar: prefactor, track: nil, kinetics: nil,
                             halfMaxNanomolar: best.halfMaxNanomolar,
                             confidence: confidence, escalation: escalation,
                             suppressesSynthesis: sourceParams.suppressesSerotoninSynthesis,
@@ -2008,6 +1806,15 @@ final class ToleranceStore {
         }?.halfMaxNanomolar
     }
 
+    /// Tightest pure-NET reuptake-inhibitor constant on `p`, used alongside the class yardstick so a
+    /// selective NRI's weak DAT off-target (atomoxetine: 5 nM NET vs 1,451 nM DAT) cannot pass as a
+    /// primary psychostimulant mechanism.
+    private nonisolated static func netReuptakeYardstickNanomolar(_ p: PharmacologyParameters) -> Double? {
+        toleranceTargets(p).first {
+            ReceptorClasses.isNETReuptakeInhibitor(target: $0.target, action: $0.action) && $0.halfMaxNanomolar > 0
+        }?.halfMaxNanomolar
+    }
+
     /// Whether `engagement` is close enough to the substance's own primary mechanism to be one of its
     /// tolerance mechanisms — the selectivity gate (``mechanismSelectivityWindow``). Applied wherever a
     /// target is turned into class membership, so the contributor path, the missing-PK fallback and the
@@ -2032,6 +1839,8 @@ final class ToleranceStore {
         /// the shape is sampled once per dose and read back by interpolation. `nil` for the
         /// first-order contributors, which multiply ``prefactorNanomolar`` by the Bateman shape.
         let track: PKModel.ConcentrationTrack?
+        /// Multi-input release kinetics for an extended-release product (Concerta, Ritalin LA, …).
+        let kinetics: DoseKinetics?
         let halfMaxNanomolar: Double
         let confidence: ConfidenceTier
         /// Dose-relative **escalation** factor `dose ÷ the substance's heavy ceiling` for the dose
@@ -2058,12 +1867,13 @@ final class ToleranceStore {
         func concentrationNanomolar(afterMinutes dt: Double) -> Double {
             guard dt >= 0 else { return 0 }
             if let track { return track.value(atMinutes: dt) }
+            if let kinetics { return prefactorNanomolar * kinetics.concentration(at: dt) }
             return prefactorNanomolar * PKModel.concentration(at: dt, ke: ke, ka: ka)
         }
 
         /// Minutes from onset to this contributor's peak concentration.
         var peakOffsetMinutes: Double {
-            track?.peakMinutes ?? PKModel.tmax(ke: ke, ka: ka)
+            track?.peakMinutes ?? kinetics?.peakMinutes ?? PKModel.tmax(ke: ke, ka: ka)
         }
     }
 
@@ -2076,6 +1886,8 @@ final class ToleranceStore {
         let prefactorNanomolar: Double
         /// The integrated curve for a capacity-limited modulator — see ``Contributor/track``.
         let track: PKModel.ConcentrationTrack?
+        /// Multi-input release kinetics for an extended-release modulator.
+        let kinetics: DoseKinetics?
         let halfMaxNanomolar: Double
         let muFactor: Double
 
@@ -2083,6 +1895,7 @@ final class ToleranceStore {
         func concentrationNanomolar(afterMinutes dt: Double) -> Double {
             guard dt >= 0 else { return 0 }
             if let track { return track.value(atMinutes: dt) }
+            if let kinetics { return prefactorNanomolar * kinetics.concentration(at: dt) }
             return prefactorNanomolar * PKModel.concentration(at: dt, ke: ke, ka: ka)
         }
     }
@@ -2096,6 +1909,7 @@ final class ToleranceStore {
     private nonisolated static func decayWindowMinutes(
         ke: Double, ka: Double, prefactorNanomolar: Double, halfMaxNanomolar: Double,
         epsOcc: Double = occupancyPruneEpsilon, track: PKModel.ConcentrationTrack? = nil,
+        kinetics: DoseKinetics? = nil,
     ) -> Double {
         guard halfMaxNanomolar > 0 else { return 0 }
         // A capacity-limited dose states its own window: the concentration reaches zero rather than
@@ -2105,6 +1919,17 @@ final class ToleranceStore {
                 track.peakMinutes * 1.5,
                 track.endMinutes(atOrBelow: (epsOcc / (1 - epsOcc)) * halfMaxNanomolar),
             )
+        }
+        if let kinetics {
+            guard prefactorNanomolar > 0 else { return 0 }
+            let cThreshold = (epsOcc / (1 - epsOcc)) * halfMaxNanomolar
+            let peakConc = prefactorNanomolar * kinetics.peakConcentration
+            guard peakConc > 0 else { return 0 }
+            let terminalRate = Swift.max(kinetics.terminalRate, 1e-12)
+            let endConc = Swift.max(prefactorNanomolar * kinetics.concentration(at: kinetics.releaseEndMinutes), peakConc)
+            let ratio = endConc / cThreshold
+            let dtTail = ratio > 1 ? log(ratio) / terminalRate : 0
+            return Swift.max(kinetics.peakMinutes * 1.5, kinetics.releaseEndMinutes + dtTail)
         }
         guard ke > 0, ka > 0, prefactorNanomolar > 0 else { return 0 }
         let tmax = PKModel.tmax(ke: ke, ka: ka)

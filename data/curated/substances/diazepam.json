@@ -27,6 +27,10 @@
         "offset": {
           "min": 480,
           "max": 540
+        },
+        "total": {
+          "min": 480,
+          "max": 720
         }
       },
       "durationSource": "pmid:1505149",

@@ -63,7 +63,7 @@ struct AppMovedView: View {
         if successorHasImported {
             Text("The new Piru app already has your journal. Open it there to keep logging.")
         } else {
-            Text("Piru now lives in a new app. Install it on this device and the first time you open it, your journal, meds and settings come across on their own. Nothing here is deleted.")
+            Text("Piru has moved to a new app. Install it on this device, and your journal, medications, and settings transfer automatically the first time you open it. Nothing here is deleted.")
         }
     }
 

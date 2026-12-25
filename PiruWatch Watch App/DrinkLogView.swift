@@ -19,7 +19,7 @@ struct DrinkLogView: View {
                         Text(preset.emoji)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(preset.name).font(.headline)
-                            Text("\(WatchDoseFormat.amount(preset.volumeML)) mL · \(WatchDoseFormat.amount(preset.defaultABV))%")
+                            Text(presetDetail(preset))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -37,7 +37,16 @@ struct DrinkLogView: View {
     }
 
     private var presets: [ManifestDrinkPreset] {
-        sync.manifest?.drinkPresets ?? []
+        sync.manifest?.presets(forSubstance: item.substance) ?? []
+    }
+
+    private func presetDetail(_ preset: ManifestDrinkPreset) -> String {
+        let vol = "\(WatchDoseFormat.amount(preset.volumeML)) mL"
+        if preset.isMassPerVolume == true {
+            let unit = preset.canonicalUnit ?? item.unit
+            return "\(vol) · \(ByVolumeDosing.formatTrimmed(preset.defaultABV)) \(unit)/mL"
+        }
+        return "\(vol) · \(WatchDoseFormat.amount(preset.defaultABV))%"
     }
 }
 
@@ -87,9 +96,15 @@ struct DrinkVolumeView: View {
 
             abvStepper
 
-            Text("≈ \(WatchDoseFormat.amount(grams)) g · ≈ \(WatchDoseFormat.amount(drinks)) drinks")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+            if isMassPerVolume {
+                Text("≈ \(WatchDoseFormat.amount(canonicalAmount)) \(canonicalUnit)")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("≈ \(WatchDoseFormat.amount(canonicalAmount)) g · ≈ \(WatchDoseFormat.amount(drinks)) drinks")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
 
             Button(action: log) {
                 Label("Log", systemImage: "checkmark")
@@ -137,27 +152,54 @@ struct DrinkVolumeView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    private var isMassPerVolume: Bool {
+        preset.isMassPerVolume == true
+    }
+
+    private var canonicalUnit: String {
+        preset.canonicalUnit ?? item.unit
+    }
+
     private var abvStepper: some View {
-        HStack(spacing: 8) {
+        let step = isMassPerVolume ? 0.1 : 0.5
+        let minValue = isMassPerVolume ? 0.05 : 0.5
+        let maxValue = isMassPerVolume ? 10.0 : 80.0
+        return HStack(spacing: 8) {
             // Tapping a stepper moves focus to it; hand focus back so the Crown keeps
             // driving the volume.
-            Button { abv = max(0.5, abv - 0.5); volumeFocused = true } label: { Image(systemName: "minus") }
-                .accessibilityLabel("Decrease ABV")
-            Text("\(WatchDoseFormat.amount(abv))% ABV")
-                .font(.caption)
-                .monospacedDigit()
-            Button { abv = min(80, abv + 0.5); volumeFocused = true } label: { Image(systemName: "plus") }
-                .accessibilityLabel("Increase ABV")
+            Button {
+                abv = max(minValue, ((abv - step) * 100).rounded() / 100)
+                volumeFocused = true
+            } label: { Image(systemName: "minus") }
+                .accessibilityLabel(isMassPerVolume ? "Decrease concentration" : "Decrease ABV")
+            if isMassPerVolume {
+                Text("\(ByVolumeDosing.formatTrimmed(abv)) \(canonicalUnit)/mL")
+                    .font(.caption)
+                    .monospacedDigit()
+            } else {
+                Text("\(WatchDoseFormat.amount(abv))% ABV")
+                    .font(.caption)
+                    .monospacedDigit()
+            }
+            Button {
+                abv = min(maxValue, ((abv + step) * 100).rounded() / 100)
+                volumeFocused = true
+            } label: { Image(systemName: "plus") }
+                .accessibilityLabel(isMassPerVolume ? "Increase concentration" : "Increase ABV")
         }
         .buttonStyle(.bordered)
         .controlSize(.mini)
     }
 
-    private var grams: Double {
-        ByVolumeDosing.grams(volumeML: volumeML, abv: abv)
+    private var canonicalAmount: Double {
+        if isMassPerVolume {
+            return ByVolumeDosing.mass(volumeML: volumeML, concentrationPerML: abv)
+        }
+        return ByVolumeDosing.grams(volumeML: volumeML, abv: abv)
     }
+
     private var drinks: Double {
-        ByVolumeDosing.standardDrinks(grams: grams)
+        ByVolumeDosing.standardDrinks(grams: canonicalAmount)
     }
 
     /// Moves the volume one Crown step and the Crown with it, so a later turn
@@ -170,7 +212,7 @@ struct DrinkVolumeView: View {
     private func log() {
         let payload = item.makePayload(
             id: UUID(),
-            amount: grams,
+            amount: canonicalAmount,
             timestamp: Date(),
             volumeML: volumeML,
             abv: abv,

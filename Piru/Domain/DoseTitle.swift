@@ -111,6 +111,49 @@ enum DoseTitle {
         return base
     }
 
+    /// The complementary brand or generic subtitle for a displayed title on
+    /// non-Medical surfaces (My Meds, Inventory, Quick Log). Never overrides a
+    /// user relabel: when the user relabeled the substance, returns `nil` so
+    /// their chosen title stands alone. When the title is generic/canonical,
+    /// returns the user's regional flagship brand ("Doliprane" in FR under
+    /// "Paracetamol"); when the title is a brand ("Concerta"), returns the
+    /// generic title ("Methylphenidate").
+    @MainActor
+    static func localBrandSubtitle(
+        forSubstance name: String,
+        displayedTitle: String,
+        region: String? = Locale.current.region?.identifier,
+        language: ContentLanguage = .current,
+    ) -> String? {
+        let substance = SubstanceLibrary.lookup(name)
+        let canonical = substance?.name ?? name
+        if CustomSubstanceStore.shared.relabel(forCanonicalName: canonical) != nil {
+            return nil
+        }
+        let displayedKey = Substance.aliasKey(displayedTitle)
+        let regionalGeneric = RegionalSubstanceName.resolve(canonicalName: canonical, region: region) ?? canonical
+        let localizedGeneric = LocalizedSubstanceName.resolve(
+            canonicalName: canonical,
+            language: LocalizedSubstanceName.language(for: language),
+        )
+        let genericKeys: Set<String> = Set(
+            [canonical, regionalGeneric, localizedGeneric, substance?.genericDisplayTitle]
+                .compactMap { $0.map(Substance.aliasKey) },
+        )
+        if !genericKeys.contains(displayedKey) {
+            return regionalGeneric
+        }
+        if let localBrand = LocalBrandName.resolve(
+            canonicalName: canonical,
+            region: region,
+            language: language,
+            active: true,
+        ), Substance.aliasKey(localBrand) != displayedKey {
+            return localBrand
+        }
+        return nil
+    }
+
     /// A dose titled by its product: the product's name, which says "crushed"
     /// when an extended-release product was taken as immediate release.
     @MainActor
@@ -146,12 +189,24 @@ extension DoseEntry {
     /// A dose of the med `item`, logged in the app: its full identity plus the
     /// ``DoseTitle/snapshot(canonicalName:isomer:releaseForm:)`` every write site
     /// records. `slotMinutes` is the reminder slot it was checked off for.
+    /// Converts a med saved in a colloquial or user-defined alias unit (e.g.
+    /// `"capsule"` = 30 mg) into its canonical mass unit so curves, totals,
+    /// tolerance, and inventory read the real amount.
     @MainActor
     static func medication(_ item: DailyDoseItem, at timestamp: Date, slotMinutes: Int? = nil) -> DoseEntry {
-        DoseEntry(
+        let substance = SubstanceLibrary.lookup(item.substance)
+        let alias = CustomUnitStore.shared
+            .mergedAliases(for: substance, named: item.substance)
+            .first { $0.label.caseInsensitiveCompare(item.unit) == .orderedSame }
+        let entry = DoseEntry(
             medication: item, timestamp: timestamp, slotMinutes: slotMinutes,
             displayNameSnapshot: DoseTitle.snapshot(canonicalName: item.substance, isomer: item.isomer, releaseForm: item.releaseForm),
         )
+        if let alias {
+            entry.amount = item.amount * alias.amountPerUnit
+            entry.unit = alias.unit
+        }
+        return entry
     }
 
     /// Whether this dose records a form distinct from the substance's default —

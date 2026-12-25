@@ -193,7 +193,7 @@ final class HormoneLevelsModel: DepotCalibrating {
     /// past the last injection (or now), zoomed to the visible window. Earlier
     /// injections still contribute off-screen — the superposition sums all prior doses.
     private func window(dates: [Date]) -> (Date, Date, Double) {
-        let now = Date.now
+        let now = DebugClock.now
         let sorted = dates.sorted()
         let first = sorted.first ?? now
         let last = sorted.last ?? now

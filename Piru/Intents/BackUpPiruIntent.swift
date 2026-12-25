@@ -13,7 +13,7 @@ import UniformTypeIdentifiers
 struct BackUpPiruIntent: AppIntent {
     static let title: LocalizedStringResource = "Back Up Piru"
     static let description = IntentDescription(
-        "Makes an encrypted backup of your journal, encrypted with the same key as your iCloud backup, for the shortcut to save wherever you choose.",
+        "Creates a backup of your journal encrypted with the same key as your iCloud backup, for a shortcut to save anywhere.",
         categoryName: "Journal",
     )
     static let openAppWhenRun = false

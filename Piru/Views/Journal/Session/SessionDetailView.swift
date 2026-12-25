@@ -86,7 +86,7 @@ struct SessionDetailView: View {
 
     /// Hours from session start to now, for the "now" indicator.
     private var nowHours: Double {
-        max(0, Date.now.timeIntervalSince(session.startDate) / 3_600)
+        max(0, DebugClock.now.timeIntervalSince(session.startDate) / 3_600)
     }
 
     /// Dose ticks for the mechanistic charts: every logged dose — the curve-backed
@@ -115,7 +115,7 @@ struct SessionDetailView: View {
     }
 
     private var isToday: Bool {
-        Calendar.current.isDateInToday(date)
+        Calendar.current.isDate(date, inSameDayAs: DebugClock.now)
     }
 
     // MARK: - Apple Health vitals
@@ -139,7 +139,7 @@ struct SessionDetailView: View {
         let effectEnd = states
             .map { $0.doseTimestamp.addingTimeInterval($0.totalMinutes * 60) }
             .max() ?? session.startDate.addingTimeInterval(6 * 3_600)
-        return isToday ? max(effectEnd, .now) : effectEnd
+        return isToday ? max(effectEnd, DebugClock.now) : effectEnd
     }
 
     /// Show the one-time Apple Health offer only when it can pay off: the device has
@@ -157,14 +157,18 @@ struct SessionDetailView: View {
     /// "1d ago") is meaningful on every row. Older days show clock time alone so
     /// the column stays symmetric.
     private var isRecentDay: Bool {
-        Calendar.current.isDateInToday(date) || Calendar.current.isDateInYesterday(date)
+        let now = DebugClock.now
+        let calendar = Calendar.current
+        if calendar.isDate(date, inSameDayAs: now) { return true }
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: now) else { return false }
+        return calendar.isDate(date, inSameDayAs: yesterday)
     }
 
     /// Any dose on this day whose effect window still includes now. Gates the
     /// "Live Activity" action so it only appears while a session is actually
     /// live, not once every dose has fully worn off.
     private func hasOngoingDose(_ states: [ActiveSubstanceState]) -> Bool {
-        let now = Date.now
+        let now = DebugClock.now
         return states.contains { now < $0.doseTimestamp.addingTimeInterval($0.totalMinutes * 60) }
     }
 

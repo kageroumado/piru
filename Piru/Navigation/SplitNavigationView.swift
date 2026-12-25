@@ -237,7 +237,7 @@ nonisolated struct SplitPaneGeometry: Equatable {
                         navigator.resolvePendingRecordChange(discard: false)
                     }
                 } message: {
-                    Text("The entry you are editing has changes that are not saved.")
+                    Text("This entry has unsaved changes.")
                 }
                 .onChange(of: split) { old, new in
                     if new.record == nil {

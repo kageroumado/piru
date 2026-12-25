@@ -57,12 +57,12 @@ index b21c946..1cb7170 100644
 +                // Android has no widgets or Live Activity of Piru's; before Android 13,
 +                // leaving the card blank costs screenshots, and only with Lock Piru on.
 +                if AndroidPrivacy.hidingRecentsBlocksScreenshots {
-+                    Text("Notifications show the time, never what or how much. On this version of Android, hiding Piru in recent apps also blocks screenshots while Lock Piru is on.")
++                    Text("Hide Details shows only times in notifications, omitting substance names and doses. On this version of Android, hiding Piru in recent apps also blocks screenshots while Lock Piru is on.")
 +                } else {
-+                    Text("Notifications show the time, never what or how much.")
++                    Text("Hide Details shows only times in notifications, omitting substance names and doses.")
 +                }
 +            #else
-             Text("Notifications, widgets and the Live Activity show the time, never what or how much.")
+             Text("Hide Details shows only times in notifications, widgets, and Live Activities, omitting substance names and doses.")
 +            #endif
          }
      }

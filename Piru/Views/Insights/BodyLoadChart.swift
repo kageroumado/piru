@@ -63,7 +63,7 @@ struct BodyLoadChart: View {
 
     /// The sampled span, which the axis draws edge to edge.
     private var domain: ClosedRange<Date> {
-        guard let first = dates.first, let last = dates.last, last > first else { return Date.now ... Date.now }
+        guard let first = dates.first, let last = dates.last, last > first else { return DebugClock.now ... DebugClock.now }
         return first ... last
     }
 
@@ -105,7 +105,7 @@ struct BodyLoadChart: View {
                     .symbolSize(40)
                 }
             }
-            RuleMark(x: .value("Now", Date.now))
+            RuleMark(x: .value("Now", DebugClock.now))
                 .foregroundStyle(Theme.accent.opacity(0.35))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             if let selectedDate {

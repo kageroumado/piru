@@ -1,0 +1,16 @@
+{
+  "article_count": 240,
+  "bytes": 4870366,
+  "dose_fallbacks": 10,
+  "duration_fallbacks": 18,
+  "fetched_at": "2026-12-24",
+  "overview_fill_missing": 72,
+  "overview_fills": 78,
+  "overview_replace_mt": 6,
+  "permission": "@nervewing on X (2026-12-24)",
+  "report_links": 595,
+  "sha256": "21239e4a9d0c03cea91dd22c398aa6755bffd3e9b9ff324d819db178897fe7e3",
+  "source": "nervewing",
+  "source_url": "https://nervewing.blogspot.com/",
+  "substance_count": 221
+}

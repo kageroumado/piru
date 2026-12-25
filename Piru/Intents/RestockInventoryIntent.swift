@@ -23,7 +23,7 @@ struct RestockInventoryIntent: AppIntent {
     @Parameter(title: "Amount", description: "Added to each item, in the item's own unit. Leave empty to repeat each item's last refill.")
     var amount: Double?
 
-    @Parameter(title: "Mark as Full Supply", description: "The new total reads as a full supply on the supply bar.", default: false)
+    @Parameter(title: "Mark as Full Supply", description: "Sets the new total as a full supply on the supply bar.", default: false)
     var marksFull: Bool
 
     static var parameterSummary: some ParameterSummary {
@@ -61,7 +61,7 @@ struct RestockAllInventoryIntent: AppIntent {
     // this must not run from Siri on a locked phone.
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
-    @Parameter(title: "Mark as Full Supply", description: "The new totals read as a full supply on the supply bar.", default: false)
+    @Parameter(title: "Mark as Full Supply", description: "Sets the new totals as a full supply on the supply bar.", default: false)
     var marksFull: Bool
 
     static var parameterSummary: some ParameterSummary {

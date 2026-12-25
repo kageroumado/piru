@@ -70,6 +70,22 @@ struct FuzzySearchTests {
     }
 
     @Test
+    func `KanaQuery folds hiragana, katakana, halfwidth, and NFD combining marks via pure scalar math`() {
+        #expect(KanaQuery.alternatives(for: "じあぜ") == ["ジアゼ"])
+        #expect(KanaQuery.alternatives(for: "ジアゼ") == ["じあぜ"])
+        #expect(KanaQuery.alternatives(for: "ｼﾞｱｾﾞﾊﾟﾑ") == ["ジアゼパム", "じあぜぱむ"])
+        #expect(KanaQuery.alternatives(for: "こーひー") == ["コーヒー"])
+        // NFD decomposed じ (し + U+3099) folds into precomposed katakana; Swift
+        // String canonical equivalence already treats NFD and NFC hiragana as equal.
+        #expect(KanaQuery.alternatives(for: "し\u{3099}あせ\u{3099}") == ["ジアゼ"])
+        // Voicing stays distinct: タ never folds into ダ/だ.
+        #expect(KanaQuery.alternatives(for: "タ") == ["た"])
+        #expect(KanaQuery.alternatives(for: "ダ") == ["だ"])
+        // Non-kana text produces no alternatives.
+        #expect(KanaQuery.alternatives(for: "diazepam").isEmpty)
+    }
+
+    @Test
     func `Ranked search orders each tier by length then name`() {
         let names = ["methylphenidate", "methadone", "meth", "methamphetamine", "dimethyltryptamine", "trimethoprim", "methylone"]
         var nameIndex: [String: Int64] = [:]

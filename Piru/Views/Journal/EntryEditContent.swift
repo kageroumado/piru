@@ -62,7 +62,7 @@ struct EntryEditContent: View {
             Toggle(isOn: $draft.isApproximate) {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text("Approximate amount")
-                    Text("Shows the dose with a ~; the estimate still drives the curves.")
+                    Text("Marks the dose with ~; the estimated amount is still used for curves.")
                         .captionSecondary()
                 }
             }
@@ -294,13 +294,14 @@ struct EntryEditContent: View {
         substance?.saltForms(for: draft.route) ?? []
     }
 
-    /// Injectable-ester labels for the draft route — drives the edit-mode ester
-    /// picker (Estradiol → Cypionate / Valerate / Enanthate). Empty unless the
-    /// route is IM/SC and the substance has `ester_pk` data.
+    /// Hormone-ester labels for the draft route — drives the edit-mode ester
+    /// picker (Estradiol → Cypionate / Valerate / Enanthate).
     private var draftEsterForms: [String] {
-        guard draft.route == .oral || draft.route == .intramuscular || draft.route == .subcutaneous,
-              let uid = substance?.substanceUID else { return [] }
-        return SubstanceStore.shared.esters(forParentUID: uid).map(\.label)
+        EsterPicker.forms(
+            forSubstanceName: entry.substance,
+            uid: substance?.substanceUID,
+            route: draft.route,
+        )
     }
 
     /// Named isomer options for the draft route — drives the edit-mode isomer picker.

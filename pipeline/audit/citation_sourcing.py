@@ -370,8 +370,17 @@ _CELL_PKI_PAREN_RE = re.compile(
 )
 _CELL_NUM_RE = re.compile(
     r"^\s*[<>≤≥≈~]?\s*(?P<value>\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+\.\d+|\d+)"
-    r"(?:\s*(?:±|\+/-|\+-)\s*[\d.,]+)?"
-    r"(?:\s*\([^)]*\))?[*†‡a-zA-Z]?\s*$"
+    r"(?:\s*(?:±|\+/-|\+-|\+)\s*[\d.,]+)?"
+    r"(?:\s*\([^)]*\)?)?[*†‡a-zA-Z]?\s*$"
+)
+_CELL_MEAS_RE = re.compile(
+    r"[<>≤≥≈~]?\s*(?P<value>\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+\.\d+|\d+)"
+    r"\s*(?:±|\+/-|\+-|\+)\s*[\d.,]+(?:\s*(?P<pct>%))?(?:\s*\(\d+\))?"
+)
+_FLAT_TABLE_HEADER_RE = re.compile(r"\btable\s+\d+\b", re.I)
+_FLAT_PAIR_RE = re.compile(
+    r"(?P<value>\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+\.\d+|\d+)"
+    r"(?:\s*(?:±|\+/-|\+-)\s*[\d.,]+(?:\s*(?P<pct>%))?(?:\s*\(\d+\))?|\s*\(\s*(?P<pki>\d+\.\d+)\s+[\d.]+\s*\))"
 )
 
 
@@ -389,11 +398,18 @@ def _header_unit_spec(header_text: str) -> list[tuple[str, float | str]]:
 
 
 def _name_in_line(line_low: str, names: set[str]) -> bool:
+    line_compact = line_low.replace("-", "")
     for name in names:
         if not name:
             continue
         if re.search(rf"(?<![a-z0-9]){re.escape(name)}(?![a-z0-9])", line_low):
             return True
+        compact = name.replace("-", "")
+        if len(compact) >= 4 and compact != name or "-" in line_low:
+            if len(compact) >= 4 and re.search(
+                rf"(?<![a-z0-9]){re.escape(compact)}(?![a-z0-9])", line_compact
+            ):
+                return True
     return False
 
 
@@ -429,22 +445,50 @@ def _parse_cell_with_spec(
     chosen = specs[0]
     uclass, factor = chosen
     m = _CELL_NUM_RE.search(cleaned)
-    if not m:
+    if m:
+        try:
+            raw_val = float(m.group("value").replace(",", ""))
+        except ValueError:
+            return out
+        if raw_val <= 0:
+            return out
+        if factor == "log":
+            if 0 < raw_val < 16:
+                out.append(
+                    Quantity(
+                        10 ** (9 - raw_val), "concentration", f"table({header_label}):{cleaned}"
+                    )
+                )
+        else:
+            assert isinstance(factor, float)
+            out.append(Quantity(raw_val * factor, uclass, f"table({header_label}):{cleaned}"))
         return out
-    try:
-        raw_val = float(m.group("value").replace(",", ""))
-    except ValueError:
-        return out
-    if raw_val <= 0:
-        return out
-    if factor == "log":
-        if 0 < raw_val < 16:
-            out.append(
-                Quantity(10 ** (9 - raw_val), "concentration", f"table({header_label}):{cleaned}")
-            )
-    else:
-        assert isinstance(factor, float)
-        out.append(Quantity(raw_val * factor, uclass, f"table({header_label}):{cleaned}"))
+
+    # Multi-measurement cell (e.g. "64 ± 27 43 ± 14" in a combined Kact / Vmax column):
+    # extract each explicit mean ± error pair using the column's declared unit(s).
+    for idx_m, mm in enumerate(_CELL_MEAS_RE.finditer(cleaned)):
+        try:
+            raw_val = float(mm.group("value").replace(",", ""))
+        except ValueError:
+            continue
+        if raw_val <= 0:
+            continue
+        if mm.group("pct"):
+            out.append(Quantity(raw_val, "percent", f"table({header_label}):{cleaned}"))
+        else:
+            spec_u, spec_f = specs[idx_m] if idx_m < len(specs) else chosen
+            if spec_f == "log":
+                if 0 < raw_val < 16:
+                    out.append(
+                        Quantity(
+                            10 ** (9 - raw_val),
+                            "concentration",
+                            f"table({header_label}):{cleaned}",
+                        )
+                    )
+            else:
+                assert isinstance(spec_f, float)
+                out.append(Quantity(raw_val * spec_f, spec_u, f"table({header_label}):{cleaned}"))
     return out
 
 
@@ -462,8 +506,9 @@ def extract_table_quantities(
          OR the table header/caption names the citing substance and the row
          names the citing target/subject (receptor-per-row tables).
     """
-    if not text or "|" not in text or not substance_names:
+    if not text or not substance_names:
         return []
+    text = text.translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789"))
     names = {
         n.strip().lower()
         for n in substance_names
@@ -491,9 +536,15 @@ def extract_table_quantities(
         # Context: up to 4 non-empty lines before the table (caption) and 2 after (footnote).
         caption_lines = [ln for ln in lines[max(0, start - 5) : start] if ln.strip()][-4:]
         footnote_lines = [ln for ln in lines[end : min(n, end + 3)] if ln.strip()][:2]
-        header_rows = block[: min(3, len(block))]
-        context_text = " ".join(caption_lines + header_rows + footnote_lines)
+        header_rows = block[: min(4, len(block))]
+        context_text = " ".join(caption_lines + header_rows + footnote_lines).replace("|", " ")
         table_specs = _header_unit_spec(context_text)
+        if not table_specs and re.search(r"\bk\s*i\b|\*k\*i", context_text, re.I):
+            extended_foot = [ln for ln in lines[end : min(n, end + 15)] if ln.strip()][:6]
+            ext_specs = _header_unit_spec(" ".join(extended_foot))
+            conc_specs = [s for s in ext_specs if s[0] == "concentration"]
+            if conc_specs:
+                table_specs = conc_specs
         if not table_specs:
             continue
 
@@ -539,13 +590,86 @@ def extract_table_quantities(
                 if not row_names_sub and sub_col_indices and idx not in sub_col_indices:
                     continue
                 if has_explicit_col_units:
-                    specs = col_specs[idx] if idx < len(col_specs) else []
+                    specs = col_specs[idx] if idx < len(col_specs) and col_specs[idx] else []
+                    # pdf2md occasionally shifts column pipes relative to multi-row headers;
+                    # when the table declares a single concentration unit, allow that fallback
+                    # for unlabelled columns or percent-labelled columns holding a non-% ± value.
+                    if not specs or (
+                        all(s[0] == "percent" for s in specs)
+                        and "%" not in cell
+                        and ("±" in cell or "+/-" in cell)
+                    ):
+                        conc_only = [s for s in table_specs if s[0] == "concentration"]
+                        if len(conc_only) == 1:
+                            specs = conc_only
                 else:
                     specs = table_specs
                 if not specs:
                     continue
                 label = col_headers[idx] if idx < len(col_headers) and col_headers[idx] else "table"
                 found.extend(_parse_cell_with_spec(cell, specs, label))
+
+    # Prose-flattened PDF tables (where pdf2md dropped column pipes): when a
+    # "Table N" header declares an explicit concentration unit (nM/uM/pKi) and
+    # a non-pipe line inside the next 45 lines names the citing substance, read
+    # explicit `mean ± sem` / `val (pKi sem)` pairs immediately after the name.
+    active_specs: list[tuple[str, float | str]] = []
+    ttl = 0
+    for idx_ln, ln in enumerate(lines):
+        if _FLAT_TABLE_HEADER_RE.search(ln):
+            window = " ".join(lines[idx_ln : min(n, idx_ln + 6)])
+            specs = _header_unit_spec(window)
+            if specs:
+                active_specs = specs
+                ttl = 50
+        if ttl <= 0:
+            continue
+        ttl -= 1
+        if "|" in ln or not ln.strip():
+            continue
+        ln_low = ln.lower()
+        if not _name_in_line(ln_low, names):
+            continue
+        # Only inspect the slice starting at the substance name (up to 160 chars)
+        # so multi-drug flattened lines don't cross-pollinate adjacent drugs.
+        pos = -1
+        for nm in names:
+            m_nm = re.search(rf"(?<![a-z0-9]){re.escape(nm)}(?![a-z0-9])", ln_low)
+            if m_nm:
+                pos = m_nm.end()
+                break
+        if pos < 0:
+            continue
+        seg = ln[pos : pos + 160]
+        conc_spec = next(((u, f) for u, f in active_specs if u == "concentration"), active_specs[0])
+        for fm in _FLAT_PAIR_RE.finditer(seg):
+            try:
+                val = float(fm.group("value").replace(",", ""))
+            except ValueError:
+                continue
+            if val <= 0:
+                continue
+            if fm.group("pct"):
+                found.append(Quantity(val, "percent", f"flat_table:{fm.group(0)}"))
+            elif conc_spec[1] == "log":
+                if 0 < val < 16:
+                    found.append(
+                        Quantity(10 ** (9 - val), "concentration", f"flat_table:{fm.group(0)}")
+                    )
+            else:
+                assert isinstance(conc_spec[1], float)
+                found.append(
+                    Quantity(val * conc_spec[1], conc_spec[0], f"flat_table:{fm.group(0)}")
+                )
+            if fm.group("pki"):
+                try:
+                    pki_v = float(fm.group("pki"))
+                except ValueError:
+                    pki_v = 0.0
+                if 0 < pki_v < 16:
+                    found.append(
+                        Quantity(10 ** (9 - pki_v), "concentration", f"flat_table:{fm.group(0)}")
+                    )
     return found
 
 

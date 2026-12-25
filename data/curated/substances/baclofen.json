@@ -1,0 +1,33 @@
+{
+  "name": "Baclofen",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 15,
+          "max": 60
+        },
+        "comeup": {
+          "min": 60,
+          "max": 90
+        },
+        "peak": {
+          "min": 60,
+          "max": 120
+        },
+        "offset": {
+          "min": 90,
+          "max": 180
+        },
+        "total": {
+          "min": 240,
+          "max": 480
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00c6c924-ddfd-4a75-afd7-f6561ff9abbc",
+      "durationReason": "Oral baclofen FDA label: Tmax ~2 h, t1/2 2.5–4 h (dosed 3x daily); clinical duration ~4–8 h matches dose.wiki's 5.5 h phase sum and TripSit's 3–6 h total, replacing dose.wiki's 8–14 h total."
+    }
+  ]
+}

@@ -41,12 +41,14 @@ struct InteractionDataGatingTests {
         .snri: "Venlafaxine",
         .tca: "Amitriptyline",
         .serotonergic: "Tramadol",
+        .buspirone: "Buspirone",
         .lithium: "Lithium",
         .antipsychotic: "Risperidone",
         .alpha2Agonist: "Clonidine",
         .betaBlocker: "Propranolol",
         .pde5Inhibitor: "Sildenafil",
         .nitricOxideDonor: "Nitroglycerin",
+        .qtProlonging: "Amiodarone",
         .supplement: "Vitamin C",
         .other: "Agomelatine",
     ]
@@ -65,6 +67,7 @@ struct InteractionDataGatingTests {
         .ssri: "Fluoxetine",
         .serotonergic: "Meperidine",
         .antipsychotic: "Olanzapine",
+        .qtProlonging: "Sotalol",
     ]
 
     /// The pair of names used to exercise a rule: two different substances when

@@ -40,7 +40,7 @@ struct MetabolicModulationBanner: View {
     /// period — these read as labels, not sentences.
     private var headline: String {
         if effect.origin == .selfEdge {
-            return String(localized: "Repeated doses build up faster than the dose suggests")
+            return String(localized: "Repeated doses accumulate faster than expected")
         }
         // A drug takes its catalog title (酒精, Paracetamol); a profile flag
         // ("Smoking", "Grapefruit") is a catalog key.

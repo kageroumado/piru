@@ -89,10 +89,10 @@ struct LogDoseTip: Tip {
 /// deliberately doesn't cover.
 struct SettingsDataTip: Tip {
     var title: Text {
-        Text("Your data lives here")
+        Text("Backups and settings")
     }
     var message: Text? {
-        Text("Backups, export & import are under Tools › Devices & Backup; preferences are under Settings.")
+        Text("Backups, export, and import are under Tools ▸ Devices & Backup; preferences are under Settings.")
     }
     var image: Image? {
         Image(systemName: "gearshape")
@@ -115,10 +115,10 @@ struct SettingsDataTip: Tip {
 /// "where your data lives" tip retires (``OnboardingTips/retireDataTipAfterSessionMenuTip()``).
 struct SessionMenuTip: Tip {
     var title: Text {
-        Text("Notes live here")
+        Text("Notes and check-ins")
     }
     var message: Text? {
-        Text("Notes, check-ins and splitting live under this menu.")
+        Text("Find notes, check-ins, and session splitting in this menu.")
     }
     var image: Image? {
         Image(systemName: "ellipsis.circle")
@@ -140,10 +140,10 @@ struct SessionMenuTip: Tip {
 /// on screen, then retires itself once dismissed.
 struct GraphGestureTip: Tip {
     var title: Text {
-        Text("Explore the timeline")
+        Text("Navigate the timeline")
     }
     var message: Text? {
-        Text("Slide to move, pinch to zoom, and hold to inspect a moment.")
+        Text("Drag to pan, pinch to zoom, and press and hold to inspect a point.")
     }
     var image: Image? {
         Image(systemName: "hand.draw")

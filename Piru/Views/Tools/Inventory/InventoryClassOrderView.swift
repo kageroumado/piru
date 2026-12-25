@@ -34,7 +34,7 @@ struct InventoryClassOrderView: View {
                     }
                     .onMove(perform: move)
                 } footer: {
-                    Text("Drag to set the order class sections appear in. Reset to let the current sort decide.")
+                    Text("Drag to set the order of class sections. Use Reset to restore the current sort order.")
                 }
             }
             .insetGroupedListStyle()

@@ -1207,16 +1207,25 @@ final class BackupManager {
         )
     }
 
+    /// Restore from the latest automatic iCloud backup, returning structured counts
+    /// or `nil` when cancelled at profile conflict selection.
+    func restoreFromICloudWithSummary(
+        passphrase: String?, strategy: RestoreStrategy, context: ModelContext, turningSyncOff: Bool = false,
+    ) async throws -> ImportSummary? {
+        let data = try await iCloudBackupEnvelope()
+        let plaintext = try await Task.detached { try BackupCrypto.decrypt(data, passphrase: passphrase) }.value
+        return try await restoreWithSummary(plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff)
+    }
+
     /// Restore from the latest automatic iCloud backup, downloading it first if
     /// it's not yet local.
     @discardableResult
     func restoreFromICloud(
         passphrase: String?, strategy: RestoreStrategy, context: ModelContext, turningSyncOff: Bool = false,
     ) async throws -> Bool {
-        let data = try await iCloudBackupEnvelope()
-        return try await applyRestore(
-            envelope: data, passphrase: passphrase, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
-        )
+        try await restoreFromICloudWithSummary(
+            passphrase: passphrase, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+        ) != nil
     }
 
     /// The latest automatic iCloud backup as it is sealed, downloaded first if
@@ -1276,10 +1285,21 @@ final class BackupManager {
         plaintext: Data, strategy: RestoreStrategy, context: ModelContext, directory: ProfileDirectory = .shared,
         turningSyncOff: Bool = false,
     ) async throws -> Bool {
+        try await restoreWithSummary(
+            plaintext: plaintext, strategy: strategy, context: context, directory: directory, turningSyncOff: turningSyncOff,
+        ) != nil
+    }
+
+    /// Restores a decrypted backup payload by `strategy` and returns structured
+    /// import counts, or `nil` when cancelled at profile-conflict selection.
+    func restoreWithSummary(
+        plaintext: Data, strategy: RestoreStrategy, context: ModelContext, directory: ProfileDirectory = .shared,
+        turningSyncOff: Bool = false,
+    ) async throws -> ImportSummary? {
         let conflicts = profileConflicts(in: plaintext, directory: directory)
         var choices: [UUID: ProfileRestoreChoice] = [:]
         if !conflicts.isEmpty {
-            guard let chosen = await ProfileRestoreRequest.shared.ask(conflicts) else { return false }
+            guard let chosen = await ProfileRestoreRequest.shared.ask(conflicts) else { return nil }
             choices = chosen
         }
         let replacingOwnerReal = Self.replacesOwnerJournal(plaintext, strategy: strategy, directory: directory)
@@ -1293,8 +1313,9 @@ final class BackupManager {
         if replacingOwnerReal {
             await SyncCoordinator.shared.prepareForReplacement(.replace)
         }
+        let summary: ImportSummary
         do {
-            try apply(plaintext: plaintext, strategy: strategy, context: context, directory: directory, choices: choices)
+            summary = try apply(plaintext: plaintext, strategy: strategy, context: context, directory: directory, choices: choices)
         } catch {
             if replacingOwnerReal {
                 await SyncCoordinator.shared.resume()
@@ -1304,21 +1325,22 @@ final class BackupManager {
         if replacingOwnerReal {
             await SyncCoordinator.shared.resume()
         }
-        return true
+        return summary
     }
 
     /// Imports a decrypted backup payload by `strategy`. A backup made with one
     /// profile restores into the open journal (`context`); one made with
     /// several brings every profile back, settled by `choices`
     /// (``applyProfiles(_:plaintext:strategy:context:directory:choices:)``).
+    @discardableResult
     func apply(
         plaintext: Data,
         strategy: RestoreStrategy,
         context: ModelContext,
         directory: ProfileDirectory = .shared,
         choices: [UUID: ProfileRestoreChoice] = [:],
-    ) throws {
-        if let section = DataExportImport.profilesSection(in: plaintext) {
+    ) throws -> ImportSummary {
+        let summary: ImportSummary = if let section = DataExportImport.profilesSection(in: plaintext) {
             try applyProfiles(
                 section, plaintext: plaintext, strategy: strategy, context: context, directory: directory, choices: choices,
             )
@@ -1326,16 +1348,18 @@ final class BackupManager {
             try apply(journal: plaintext, strategy: strategy, context: context, customStore: .shared)
         }
         Logger.backupManager.notice("Restore (\(String(describing: strategy), privacy: .public)) completed.")
+        return summary
     }
 
     /// One journal's restore into `context`, whose store is the scoped
     /// profile's (``ProfileScope``).
+    @discardableResult
     func apply(
         journal plaintext: Data, strategy: RestoreStrategy, context: ModelContext, customStore: CustomSubstanceStore,
-    ) throws {
+    ) throws -> ImportSummary {
         switch strategy {
         case .merge:
-            try DataExportImport.importJSON(data: plaintext, context: context, customStore: customStore)
+            return try DataExportImport.importJSON(data: plaintext, context: context, customStore: customStore)
         case .replace:
             // Decode the whole payload before the wipe: a file that cannot
             // import must leave the journal as it was.
@@ -1352,7 +1376,7 @@ final class BackupManager {
             // The custom-substance cache still lists the deleted rows until it
             // reloads, and the importer skips any custom it already lists.
             customStore.resetAfterDeletion()
-            try DataExportImport.importJSON(data: plaintext, context: context, customStore: customStore, mode: .replace)
+            return try DataExportImport.importJSON(data: plaintext, context: context, customStore: customStore, mode: .replace)
         }
     }
 

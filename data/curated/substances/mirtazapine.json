@@ -6,7 +6,36 @@
   ],
   "category": "Antidepressant",
   "defaultRoute": "oral",
-  "routes": [],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 60
+        },
+        "comeup": {
+          "min": 60,
+          "max": 90
+        },
+        "peak": {
+          "min": 120,
+          "max": 240
+        },
+        "offset": {
+          "min": 600,
+          "max": 960
+        },
+        "total": {
+          "min": 720,
+          "max": 1440
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=98ad1917-a094-44f5-a28f-a64a8cfcd887",
+      "durationReason": "Remeron FDA label: Tmax ~2 h, t1/2 20–40 h, H1 sedation persists 12–24 h; fixes PsychonautWiki's 2–6 h offset vs 14–24 h total."
+    }
+  ],
   "effects": [
     "Reduces depressive and anxious symptoms via alpha-2 antagonism and 5-HT2A/5-HT3 blockade",
     "Paradox: MORE sedating at lower doses (15 mg) due to dominant H1 antihistamine effect; higher doses (30–45 mg) are activating due to noradrenergic increase",

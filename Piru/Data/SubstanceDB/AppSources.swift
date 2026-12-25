@@ -24,12 +24,19 @@ enum AppSources {
     /// and ``substanceURL(for:substance:)``.
     private static let euda = "EUDA (formerly EMCDDA)"
 
+    /// Database source slug for Nervewing's field reports and overviews.
+    static let nervewingSlug = "nervewing"
+
+    /// Extract date of the bundled ANSM BDPM snapshot (`data/sources/product-codes-bdpm.meta.json`),
+    /// required alongside producer attribution under Etalab Licence Ouverte v2.0.
+    static let bdpmExtractDate = "2026-12-22"
+
     static let all: [SourceInfo] = [
         SourceInfo(
             name: "TripSit",
             url: "https://tripsit.me",
             detail: "tripsit.me",
-            description: "Community database. TripSit's combination data is a quick overview; research each combination further.",
+            description: "Community database.",
             license: "Free for non-commercial use",
         ),
         SourceInfo(
@@ -38,6 +45,13 @@ enum AppSources {
             detail: "open.fda.gov · National Drug Code directory",
             description: "U.S. government open data.",
             license: "CC0 1.0",
+        ),
+        SourceInfo(
+            name: "ANSM BDPM",
+            url: "https://base-donnees-publique.medicaments.gouv.fr",
+            detail: "base-donnees-publique.medicaments.gouv.fr · Extract \(bdpmExtractDate)",
+            description: "French national public medicines database.",
+            license: "Etalab Licence Ouverte v2.0",
         ),
         SourceInfo(
             name: "PsychonautWiki",
@@ -124,6 +138,13 @@ enum AppSources {
             detail: "WHO Expert Committee on Drug Dependence",
             description: "Expert committee reviews.",
         ),
+        SourceInfo(
+            name: "Nervewing",
+            url: "https://nervewing.blogspot.com",
+            detail: "nervewing.blogspot.com",
+            description: "First-hand psychoactive bioassays and summaries.",
+            license: "Author permission",
+        ),
     ]
 
     static func info(for name: String) -> SourceInfo? {
@@ -150,6 +171,8 @@ enum AppSources {
         "freeodwiki": "FreeOD Wiki",
         "dosewiki": "dose.wiki",
         "drug.community": "substance.wiki",
+        "nervewing": "Nervewing",
+        "ansm-bdpm": "ANSM BDPM",
     ]
 
     /// Deep link to a FreeOD Wiki substance page. The pages are titled in

@@ -36,13 +36,13 @@ struct DrugClassSection: View {
                     DrugClassRow(drugClass: ownClass, isThisDrug: true, accent: substance.category.color)
                     if curated.isContested {
                         Text(
-                            "Which class this belongs in is argued over; the label is the conventional one.",
+                            "Classification for this substance is debated; the conventional label is shown.",
                             comment: "Shown under a drug's own class when the classification is contested",
                         )
                         .captionSecondary()
                     }
                     Divider()
-                    Text("The rest of the family", comment: "Header above the sibling drug classes")
+                    Text("Other antidepressant classes", comment: "Header above the sibling drug classes")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.secondaryLabel)
                     ForEach(AntidepressantClass.allCases.filter { !own.contains($0) }, id: \.self) { drugClass in

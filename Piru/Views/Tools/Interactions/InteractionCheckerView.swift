@@ -77,6 +77,7 @@ struct InteractionCheckerView: View {
                 selectedSection
                 frequentlyUsedSection
                 emptyStatePrompt
+                singleDrugEnzymeSection
                 resultsSection
                 combinationSection
             }
@@ -106,7 +107,7 @@ struct InteractionCheckerView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(Theme.secondaryLabel)
                     .accessibilityHidden(true)
-                TextField("Search substances...", text: $searchText)
+                TextField("Search substances", text: $searchText)
                     .accessibilityLabel(Text("Search substances"))
                     .autocorrectionDisabled()
                     .focused($isSearchFocused)
@@ -177,6 +178,31 @@ struct InteractionCheckerView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 20)
+        }
+    }
+
+    // MARK: - Single-drug enzyme bridge preview
+
+    @ViewBuilder
+    private var singleDrugEnzymeSection: some View {
+        if selected.count == 1, let pick = selected.first, let substance = SubstanceLibrary.lookup(pick.name) {
+            let hubs = SubstanceStore.shared.detailInsights(for: substance).enzymeHubs
+            let outgoing = hubs.filter { $0.direction == .blocksOthers || $0.direction == .speedsOthers }
+            let incoming = hubs.filter { $0.direction == .clearedBy }
+            if !outgoing.isEmpty || !incoming.isEmpty {
+                DirectionalEnzymeBridgeView(
+                    substanceName: pick.title,
+                    outgoingHubs: outgoing,
+                    incomingHubs: incoming,
+                    isInteractive: { _ in true },
+                    onSelectDrug: { partner in
+                        addSubstance(partner)
+                    },
+                )
+                .padding(Spacing.xxl)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .themeCard()
+            }
         }
     }
 

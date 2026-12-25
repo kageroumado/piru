@@ -260,10 +260,14 @@ enum SyncHelloIntake {
 
     /// Takes `hello`. A person added here is replaced only by an invite the owner takes in hand
     /// (``InviteIntake``), which says the key changed: a hello under their id with another key
-    /// could be anyone who holds the owner's invite and knows that id, and is dropped.
+    /// could be anyone who holds the owner's invite and knows that id, and is dropped. When
+    /// `openedWith` is the owner's rotated current identity and the sender is already filed under
+    /// that key, the hello proves they hold the current key (``SyncPairingAcknowledgments``).
     static func take(
-        _ hello: SyncPersonLink.Hello, directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared,
-        store: SyncHelloStore = .shared, now: Date = .now,
+        _ hello: SyncPersonLink.Hello, openedWith identity: ShareIdentity? = nil,
+        directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared,
+        store: SyncHelloStore = .shared, acknowledgments: SyncPairingAcknowledgments = .shared,
+        now: Date = .now,
     ) -> Outcome {
         let name = PairingCode.cleanName(hello.card.name)
         let isOwn = directory.profiles.contains { identities.existingIdentity(for: $0.id)?.personID == hello.person }
@@ -271,6 +275,10 @@ enum SyncHelloIntake {
         if let filed = directory.person(id: hello.person) {
             guard filed.publicKey == hello.key else { return .dropped }
             store.removeIntroduction(hello.person)
+            if let identity, identities.epoch(for: directory.owner.id) > 0,
+               identities.existingIdentity(for: directory.owner.id)?.publicKey.rawRepresentation == identity.publicKey.rawRepresentation {
+                _ = try? acknowledgments.record(hello.person, key: identity.publicKey.rawRepresentation)
+            }
             return .known
         }
         let introduction = SyncIntroduction(
@@ -400,7 +408,7 @@ extension SyncCoordinator {
             for item in items {
                 guard let blob = Data(base64URLEncoded: item.blob), let hello = try? SyncPersonLink.openHello(blob, with: identity)
                 else { continue }
-                switch await MainActor.run(body: { SyncHelloIntake.take(hello) }) {
+                switch await MainActor.run(body: { SyncHelloIntake.take(hello, openedWith: identity) }) {
                 case .known: read.known.insert(hello.person)
                 case let .introduced(isNew):
                     read.introduced = true

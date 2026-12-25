@@ -19,7 +19,7 @@ final class MedicationSetup {
             switch self {
             case .daily: "Every day"
             case .everyDays: "Every few days"
-            case .asNeeded: "When needed"
+            case .asNeeded: "As needed"
             }
         }
     }
@@ -119,6 +119,16 @@ final class MedicationSetup {
         amountText = ""
     }
 
+    /// Fill the strength (and unit when provided) from a scanned medication box.
+    func applyScanned(strength: Double?, unit scannedUnit: String? = nil) {
+        if let scannedUnit, !scannedUnit.isEmpty {
+            unit = scannedUnit
+        }
+        guard let strength, strength > 0 else { return }
+        amountText = DecimalInput.editingText(strength)
+        isTyping = !strengths.contains(strength)
+    }
+
     // MARK: Times
 
     /// The next time offered: twelve hours after the last, so the second of two
@@ -168,7 +178,7 @@ final class MedicationSetup {
         )
         guard let notice = plan.primaries.first?.notice else { return (title, nil) }
         if amount == nil, !hidingName, !item.isQuiet {
-            return (notice.title, String(localized: "Time to log \(title)."))
+            return (notice.title, String(localized: "Time to log your dose."))
         }
         return (notice.title, notice.body)
     }

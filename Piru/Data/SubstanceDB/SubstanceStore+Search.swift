@@ -37,7 +37,7 @@ struct SubstanceMatch: Identifiable {
     /// page preselects. `nil` for any other alias (a synonym, a language name).
     var matchedBrand: String? {
         guard let matchedAlias, let uid = substance.substanceUID else { return nil }
-        return SubstanceLibrary.brandProducts(forUID: uid)
+        return SubstanceLibrary.allBrandProducts(forUID: uid)
             .first { $0.name.caseInsensitiveCompare(matchedAlias) == .orderedSame }?.name
     }
 }
@@ -292,15 +292,17 @@ extension SubstanceStore {
 }
 
 /// Search the text as typed first, then try its full-width hiragana and
-/// katakana equivalents. Keep voicing marks, so タ and ダ stay distinct.
+/// katakana equivalents. Uses pure Unicode scalar math so hiragana↔katakana
+/// and halfwidth↔fullwidth folding match identically on Apple platforms and
+/// Android ICU. Keeps voicing marks, so タ and ダ stay distinct.
 nonisolated enum KanaQuery {
     static func alternatives(for query: String) -> [String] {
         guard query.unicodeScalars.contains(where: isKana) else { return [] }
-        let fullWidth = query.precomposedStringWithCompatibilityMapping
-        let hiragana = fullWidth.applyingTransform(.hiraganaToKatakana, reverse: true)
-        let katakana = fullWidth.applyingTransform(.hiraganaToKatakana, reverse: false)
+        let fullWidth = normalizeFullWidth(query)
+        let hiragana = convert(fullWidth, toKatakana: false)
+        let katakana = convert(fullWidth, toKatakana: true)
         var seen: Set = [query]
-        return [fullWidth, hiragana, katakana].compactMap(\.self).filter { seen.insert($0).inserted }
+        return [fullWidth, hiragana, katakana].filter { seen.insert($0).inserted }
     }
 
     static func isKana(_ scalar: Unicode.Scalar) -> Bool {
@@ -312,6 +314,117 @@ nonisolated enum KanaQuery {
         default:
             false
         }
+    }
+
+    /// Halfwidth katakana (`U+FF66...U+FF9D`) mapped to fullwidth katakana.
+    private static let halfwidthTable: [UInt32] = [
+        0x30F2, // ｦ -> ヲ
+        0x30A1, 0x30A3, 0x30A5, 0x30A7, 0x30A9, // ｧｨｩｪｫ -> ァィゥェォ
+        0x30E3, 0x30E5, 0x30E7, // ｬｭｮ -> ャュョ
+        0x30C3, // ｯ -> ッ
+        0x30FC, // ｰ -> ー
+        0x30A2, 0x30A4, 0x30A6, 0x30A8, 0x30AA, // ｱｲｳｴｵ -> アイウエオ
+        0x30AB, 0x30AD, 0x30AF, 0x30B1, 0x30B3, // ｶｷｸｹｺ -> カキクケコ
+        0x30B5, 0x30B7, 0x30B9, 0x30BB, 0x30BD, // ｻｼｽｾｿ -> サシスセソ
+        0x30BF, 0x30C1, 0x30C4, 0x30C6, 0x30C8, // ﾀﾁﾂﾃﾄ -> タチツテト
+        0x30CA, 0x30CB, 0x30CC, 0x30CD, 0x30CE, // ﾅﾆﾇﾈﾉ -> ナニヌネノ
+        0x30CF, 0x30D2, 0x30D5, 0x30D8, 0x30DB, // ﾊﾋﾌﾍﾎ -> ハヒフヘホ
+        0x30DE, 0x30DF, 0x30E0, 0x30E1, 0x30E2, // ﾏﾐﾑﾒﾓ -> マミムメモ
+        0x30E4, 0x30E6, 0x30E8, // ﾔﾕﾖ -> ヤユヨ
+        0x30E9, 0x30EA, 0x30EB, 0x30EC, 0x30ED, // ﾗﾘﾙﾚﾛ -> ラリルレロ
+        0x30EF, // ﾜ -> ワ
+        0x30F3, // ﾝ -> ン
+    ]
+
+    /// Expands halfwidth katakana to fullwidth and folds combining dakuten /
+    /// handakuten (`U+FF9E`, `U+FF9F`, `U+3099`, `U+309A`) into precomposed kana.
+    private static func normalizeFullWidth(_ text: String) -> String {
+        var scalars: [Unicode.Scalar] = []
+        scalars.reserveCapacity(text.unicodeScalars.count)
+
+        for scalar in text.unicodeScalars {
+            let value = scalar.value
+            if value >= 0xFF66, value <= 0xFF9D {
+                if let full = Unicode.Scalar(halfwidthTable[Int(value - 0xFF66)]) {
+                    scalars.append(full)
+                }
+            } else if value == 0xFF9E || value == 0x3099 {
+                if let prev = scalars.last, let voiced = applyDakuten(prev) {
+                    scalars[scalars.count - 1] = voiced
+                } else {
+                    scalars.append(value == 0xFF9E ? Unicode.Scalar(0x309B)! : scalar)
+                }
+            } else if value == 0xFF9F || value == 0x309A {
+                if let prev = scalars.last, let semiVoiced = applyHandakuten(prev) {
+                    scalars[scalars.count - 1] = semiVoiced
+                } else {
+                    scalars.append(value == 0xFF9F ? Unicode.Scalar(0x309C)! : scalar)
+                }
+            } else {
+                scalars.append(scalar)
+            }
+        }
+        return String(String.UnicodeScalarView(scalars))
+    }
+
+    private static func applyDakuten(_ scalar: Unicode.Scalar) -> Unicode.Scalar? {
+        switch scalar.value {
+        // Hiragana か–こ, さ–そ, た–と, は–ほ (base unvoiced -> +1)
+        case 0x304B, 0x304D, 0x304F, 0x3051, 0x3053,
+             0x3055, 0x3057, 0x3059, 0x305B, 0x305D,
+             0x305F, 0x3061, 0x3064, 0x3066, 0x3068,
+             0x306F, 0x3072, 0x3075, 0x3078, 0x307B,
+             0x309D:
+            Unicode.Scalar(scalar.value + 1)
+        case 0x3046: // う -> ゔ
+            Unicode.Scalar(0x3094)
+        // Katakana カ–コ, サ–ソ, タ–ト, ハ–ホ (base unvoiced -> +1)
+        case 0x30AB, 0x30AD, 0x30AF, 0x30B1, 0x30B3,
+             0x30B5, 0x30B7, 0x30B9, 0x30BB, 0x30BD,
+             0x30BF, 0x30C1, 0x30C4, 0x30C6, 0x30C8,
+             0x30CF, 0x30D2, 0x30D5, 0x30D8, 0x30DB,
+             0x30FD:
+            Unicode.Scalar(scalar.value + 1)
+        case 0x30A6: Unicode.Scalar(0x30F4) // ウ -> ヴ
+        case 0x30EF: Unicode.Scalar(0x30F7) // ワ -> ヷ
+        case 0x30F0: Unicode.Scalar(0x30F8) // ヰ -> ヸ
+        case 0x30F1: Unicode.Scalar(0x30F9) // ヱ -> ヹ
+        case 0x30F2: Unicode.Scalar(0x30FA) // ヲ -> ヺ
+        default: nil
+        }
+    }
+
+    private static func applyHandakuten(_ scalar: Unicode.Scalar) -> Unicode.Scalar? {
+        switch scalar.value {
+        // Hiragana は–ほ, Katakana ハ–ホ -> +2 (ぱ–ぽ, パ–ポ)
+        case 0x306F, 0x3072, 0x3075, 0x3078, 0x307B,
+             0x30CF, 0x30D2, 0x30D5, 0x30D8, 0x30DB:
+            Unicode.Scalar(scalar.value + 2)
+        default: nil
+        }
+    }
+
+    private static func convert(_ text: String, toKatakana: Bool) -> String {
+        var view = String.UnicodeScalarView()
+        view.reserveCapacity(text.unicodeScalars.count)
+        for scalar in text.unicodeScalars {
+            let value = scalar.value
+            if toKatakana {
+                if (value >= 0x3041 && value <= 0x3096) || (value >= 0x309D && value <= 0x309E),
+                   let mapped = Unicode.Scalar(value + 0x60) {
+                    view.append(mapped)
+                    continue
+                }
+            } else {
+                if (value >= 0x30A1 && value <= 0x30F6) || (value >= 0x30FD && value <= 0x30FE),
+                   let mapped = Unicode.Scalar(value - 0x60) {
+                    view.append(mapped)
+                    continue
+                }
+            }
+            view.append(scalar)
+        }
+        return String(view)
     }
 }
 

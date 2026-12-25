@@ -87,10 +87,6 @@ final class SubstanceDetailModel {
     /// rifampicin…) — it can lower hormonal-contraception levels.
     var contraceptionCaution: MetabolicModulation.Modulator?
 
-    /// CYP2D6 metabolism classification, derived from ``metabolismRows``. Non-nil when the
-    /// substance has at least one metabolism row where CYP2D6 is a primary pathway.
-    var cyp2d6Info: CYP2D6Info?
-
     /// DA↔5-HT character / releaser-blocker card, derived from the bindings.
     var monoamineProfile: MonoamineProfile?
 
@@ -106,6 +102,14 @@ final class SubstanceDetailModel {
 
     /// The substance's 2D skeleton, drawn faint behind the whole screen.
     var moleculeStructure: MoleculeStructure?
+
+    /// Aggregated visual insights powering the redesigned substance detail cards
+    /// (brand Gantt timelines, food shifts, directional enzyme bridges, safety collisions,
+    /// cross-route bioavailability, active-metabolite decay, and calibrated receptor bars).
+    var detailInsights: SubstanceDetailInsights = .empty
+
+    /// Bundled Nervewing field reports and optional isolated n=1 dose/duration estimates.
+    var nervewingData: NervewingSubstanceData?
 
     /// O(n) dose-history aggregates for the history card.
     var historyStats = HistoryStats()
@@ -132,7 +136,12 @@ final class SubstanceDetailModel {
     /// Resolve every store-backed field for the substance at the current
     /// disclosure tier. Each query is skipped for tiers that don't show its
     /// surface.
-    func load(substanceName: String, category: SubstanceCategory, policy: DisclosurePolicy) {
+    func load(
+        substanceName: String,
+        category: SubstanceCategory,
+        policy: DisclosurePolicy,
+        substance: Substance? = nil,
+    ) {
         // Always fetch provenance — per-field source attribution is shown to
         // every tier so users can see where each fact came from.
         provenance = store.provenance(forSubstanceName: substanceName)
@@ -140,6 +149,12 @@ final class SubstanceDetailModel {
         wikiDoseReferences = store.wikiDoseReferences(forSubstanceName: substanceName)
 
         moleculeStructure = store.moleculeStructure(forSubstanceName: substanceName)
+        nervewingData = store.nervewingData(forSubstanceName: substanceName)
+        if let resolved = substance ?? SubstanceLibrary.resolveFull(substanceName) ?? SubstanceLibrary.lookup(substanceName) {
+            detailInsights = store.detailInsights(for: resolved)
+        } else {
+            detailInsights = .empty
+        }
 
         // Ungated by tier. A row here is a consequence ("ulcerative cystitis in
         // chronic high-dose users"), not an affinity table, and tiering in this
@@ -210,11 +225,10 @@ final class SubstanceDetailModel {
             pkInteractionTitles = [:]
         }
 
-        // One metabolism fetch feeds "Also Active", the CYP2D6 note and the
+        // One metabolism fetch feeds "Also Active" and the
         // grapefruit/smoking education.
         let rows = policy.showsPharmacokinetics ? metabolismRows : store.metabolism(forSubstanceName: substanceName)
         activeMetabolites = Self.foldActiveMetabolites(from: rows)
-        cyp2d6Info = CYP2D6Info.from(metabolismRows: rows)
         metabolicEducation = policy.showsMechanism
             ? MetabolicModulation.educationalEffects(
                 forSubstance: substanceName,

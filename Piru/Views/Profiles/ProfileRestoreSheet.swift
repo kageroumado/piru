@@ -16,7 +16,7 @@ struct ProfileRestoreSheet: View {
                         ProfileRestoreConflictRow(conflict: conflict, choice: binding(for: conflict))
                     }
                 } footer: {
-                    Text("Profiles match by ID, so a renamed profile is still the same person. Pick how each one comes back.")
+                    Text("Profiles match by ID, so renaming a profile keeps its identity. Choose how to restore each one.")
                 }
             }
             .themedPage()

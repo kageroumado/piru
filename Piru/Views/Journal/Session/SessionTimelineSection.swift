@@ -47,7 +47,7 @@ struct SessionTimelineSection: View {
             AnimatableHeight(height: height + bandExtra) {
                 TimelineGraphView(
                     substances: states,
-                    currentTime: .now,
+                    currentTime: DebugClock.now,
                     compact: false,
                     markers: markers,
                     noteMarkers: noteMarkers,

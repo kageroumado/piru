@@ -39,18 +39,6 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
         }
     }
 
-    /// The clock range a time-of-day group covers, in the device's clock
-    /// format; `nil` for the groups without one, whose name already says it.
-    var rangeLabel: String? {
-        switch self {
-        case .morning: String(localized: "before \(ClockTime.text(720))")
-        case .afternoon: "\(ClockTime.text(720)) – \(ClockTime.text(1_020))"
-        case .evening: "\(ClockTime.text(1_020)) – \(ClockTime.text(1_260))"
-        case .night: String(localized: "after \(ClockTime.text(1_260))")
-        case .anytime, .asNeeded: nil
-        }
-    }
-
     var symbol: String {
         switch self {
         case .morning: "sunrise"
@@ -98,30 +86,38 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
     /// The members of `group` a reminder stages in quick log: every member due
     /// today except a scheduled med whose slots in this group today's doses
     /// already satisfy, by the rule My Meds ticks slots off with
-    /// (``ToleranceStore/takenSlots(_:doses:)``). An as-needed med always
-    /// stays. `todayEntries` are the doses of today's journal day.
+    /// (``MedSchedule/takenSlots(_:doses:boundaryHour:)``). An as-needed med
+    /// always stays. `todayEntries` are the doses of today's journal day.
     static func membersToStage(
         of group: MedTimeGroup, items: [DailyDoseItem], todayEntries: [DoseEntry],
         calendar: Calendar = .current, now: Date = .now,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> [DailyDoseItem] {
-        openMembers(of: group, items: items, todayEntries: todayEntries, calendar: calendar, now: now).map(\.item)
+        openMembers(
+            of: group, items: items, todayEntries: todayEntries,
+            calendar: calendar, now: now, boundaryHour: boundaryHour,
+        ).map(\.item)
     }
 
     /// What one tap on `group`'s quick-log pill stages: the open members
-    /// (``membersToStage(of:items:todayEntries:calendar:now:)``) whose slot in
-    /// the group is due within ``DueNowSlot/dueSoonLeadMinutes``, so a 7:00 tap
-    /// on Morning leaves an 11:00 med to its own time. A group with nothing
-    /// due that soon stages every open member (evening meds taken early), and a
-    /// group with none open stages every member due today, as a re-log.
+    /// (``membersToStage(of:items:todayEntries:calendar:now:boundaryHour:)``)
+    /// whose slot in the group is due within ``DueNowSlot/dueSoonLeadMinutes``,
+    /// so a 7:00 tap on Morning leaves an 11:00 med to its own time. A group
+    /// with nothing due that soon stages every open member (evening meds taken
+    /// early), and a group with none open stages every member due today, as a
+    /// re-log.
     static func pillMembers(
         of group: MedTimeGroup, items: [DailyDoseItem], todayEntries: [DoseEntry],
         calendar: Calendar = .current, now: Date = .now,
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> [DailyDoseItem] {
-        let open = openMembers(of: group, items: items, todayEntries: todayEntries, calendar: calendar, now: now)
+        let open = openMembers(
+            of: group, items: items, todayEntries: todayEntries,
+            calendar: calendar, now: now, boundaryHour: boundaryHour,
+        )
         guard !open.isEmpty else {
             let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
-            return items.filter { belongs($0, to: group) && ($0.isAsNeeded || AdherenceCalculator.isDue($0, on: today)) }
+            return items.filter { belongs($0, to: group) && ($0.isAsNeeded || AdherenceCalculator.isDue($0, on: today, calendar: calendar)) }
         }
         let nowMinutes = calendar.journalMinutes(for: now, loggedIn: nil, boundaryHour: boundaryHour)
         let dueSoon = open.filter { member in
@@ -139,23 +135,23 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
     private static func openMembers(
         of group: MedTimeGroup, items: [DailyDoseItem], todayEntries: [DoseEntry],
         calendar: Calendar, now: Date,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> [(item: DailyDoseItem, openSlots: [Int])] {
         let products = CustomSubstanceStore.shared.productMeds
-        let today = calendar.journalDay(for: now, boundaryHour: Calendar.sessionDayBoundaryHour)
+        let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
         return items.compactMap { item -> (item: DailyDoseItem, openSlots: [Int])? in
             guard belongs(item, to: group) else { return nil }
             guard !item.isAsNeeded else { return (item, []) }
-            guard AdherenceCalculator.isDue(item, on: today) else { return nil }
+            guard AdherenceCalculator.isDue(item, on: today, calendar: calendar) else { return nil }
             let doses = todayEntries
                 .filter { AdherenceCalculator.entryMatches(entry: $0, item: item, products: products) }
                 .map { entry in
-                    let parts = calendar.dateComponents([.hour, .minute], from: entry.timestamp)
-                    return (minutes: (parts.hour ?? 0) * 60 + (parts.minute ?? 0), slot: entry.medSlotMinutes)
+                    (minutes: entry.journalMinutes(in: calendar, boundaryHour: boundaryHour), slot: entry.medSlotMinutes)
                 }
             let times = item.reminderTimesMinutes
             let slots = times.isEmpty ? [anytimeSlotMinutes] : times
             let slotsInGroup = times.isEmpty ? slots : times.filter { Self.group(forMinutes: $0) == group }
-            let taken = ToleranceStore.takenSlots(slots, doses: doses)
+            let taken = MedSchedule.takenSlots(slots, doses: doses, boundaryHour: boundaryHour)
             let open = slotsInGroup.filter { !taken.contains($0) }
             return open.isEmpty ? nil : (item, open)
         }
@@ -188,6 +184,9 @@ struct MyMedsHubView: View {
 
     var body: some View {
         List {
+            CombinationProductTipSection(items: items) {
+                showingAddMed = true
+            }
             if items.isEmpty {
                 emptyState
             } else {
@@ -207,15 +206,7 @@ struct MyMedsHubView: View {
                             }
                         }
                     } header: {
-                        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                            Text(group.label)
-                            if let range = group.rangeLabel {
-                                Text(range)
-                                    .font(.caption2.monospacedDigit())
-                                    .textCase(nil)
-                                    .foregroundStyle(Theme.secondaryLabel)
-                            }
-                        }
+                        Text(group.label)
                     }
                     .listRowBackground(CardBackground())
                 }
@@ -264,7 +255,7 @@ struct MyMedsHubView: View {
                 ContentUnavailableView(
                     "No Meds Yet",
                     systemImage: "pills",
-                    description: Text("Keep track of what you take and when, with gentle reminders set up in one tap. Prescriptions, supplements, vitamins: anything on a schedule."),
+                    description: Text("Track prescriptions, supplements, and vitamins on a schedule with optional reminders."),
                 )
                 addMedButton
             }
@@ -280,6 +271,45 @@ struct MyMedsHubView: View {
 
     private func belongs(_ item: DailyDoseItem, to group: MedTimeGroup) -> Bool {
         MedTimeGroup.belongs(item, to: group)
+    }
+}
+
+/// Contextual first-moment tip (discoverability.md #1): suggests creating a
+/// combination product once the user schedules multiple meds at the same time.
+private struct CombinationProductTipSection: View {
+    let items: [DailyDoseItem]
+    let onAddMed: () -> Void
+
+    @State private var tips = ContextualTipStore.shared
+    @State private var customStore = CustomSubstanceStore.shared
+
+    private var showsTip: Bool {
+        let hasCombination = customStore.all.contains(where: \.isCombination)
+        let maxSharedSlot = ContextualTipRules.maxSameSlotMedCount(
+            reminderSlotsPerMed: items.map(\.reminderTimesMinutes),
+        )
+        return tips.shouldShowCombinationProducts(
+            hasExistingCombination: hasCombination,
+            sameSlotMedCount: maxSharedSlot,
+        )
+    }
+
+    var body: some View {
+        if showsTip {
+            Section {
+                ContextualTipBanner(
+                    tip: .combinationProducts,
+                    onAction: {
+                        tips.dismiss(.combinationProducts)
+                        onAddMed()
+                    },
+                    onDismiss: {
+                        tips.dismiss(.combinationProducts)
+                    },
+                )
+            }
+            .listRowBackground(CardBackground())
+        }
     }
 }
 
@@ -342,7 +372,7 @@ private struct UnlistedProductsSection: View {
             } header: {
                 Text("Your Products")
             } footer: {
-                Text("Products you made, ready to add as a med.")
+                Text("Custom products you created, ready to add to My Meds.")
             }
             .listRowBackground(CardBackground())
             .confirmationDialog(
@@ -379,12 +409,19 @@ private struct MedRow: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance))
+                    let rowTitle = item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
+                    Text(rowTitle)
                         .font(.body)
                         .foregroundStyle(.primary)
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.secondaryLabel)
+                    if let brandSubtitle = DoseTitle.localBrandSubtitle(forSubstance: item.substance, displayedTitle: rowTitle) {
+                        Text(verbatim: "\(brandSubtitle) · \(subtitle)")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    } else {
+                        Text(subtitle)
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
                 }
 
                 Spacer()

@@ -85,9 +85,9 @@ struct SyncDeviceDetailView: View {
             }
         } message: {
             if isThisDevice {
-                Text("Nothing is deleted. This device keeps its journal and stops exchanging it with your other devices. To use it with them again, add it back.")
+                Text("Nothing is deleted. This device keeps its journal and stops syncing with your other devices. To sync with them again, add it back.")
             } else {
-                Text("It stops getting changes to your journal. Entries already on it stay there.")
+                Text("It stops receiving journal updates. Entries already on it stay there.")
             }
         }
     }

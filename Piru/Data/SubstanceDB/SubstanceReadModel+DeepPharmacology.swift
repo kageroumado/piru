@@ -387,8 +387,7 @@ extension SubstanceReadModel {
 
     // MARK: - Class-pair interaction rules
 
-    /// Every class-pair rule in the bundled database — the curated verdicts and,
-    /// for the pairs curation does not reach, TripSit's matrix.
+    /// Every curated class-pair rule in the bundled database.
     func classInteractionRules() -> [ClassInteractionRule] {
         do {
             return try db.read { db in

@@ -102,6 +102,10 @@ struct TimelineStripBuilder {
     private var peakCache: [String: Double] = [:]
     /// PK mode: per-substance resolved rate constants, cached across slices.
     private var pkConstantsCache: [String: TimelineActivity.PKConstants?] = [:]
+    /// PK mode: per-substance resolved library row, cached across slices.
+    private var pkSubstanceCache: [String: Substance?] = [:]
+    /// PK mode: per-entry resolved kinetics (product release, depot, meal, duration), cached across slices.
+    private var pkKineticsCache: [PersistentIdentifier: DoseKinetics?] = [:]
 
     var sliceCount: Int {
         slices.count
@@ -1120,9 +1124,12 @@ struct TimelineStripBuilder {
             guard let name = substanceEntries.first?.substance,
                   let pk = cachedPKConstants(key: key, name: name) else { continue }
 
-            let lookback = slice.bottomTime.addingTimeInterval(-pk.halfLife * 60 * 6)
-            let relevant = substanceEntries.filter {
-                $0.timestamp >= lookback && $0.timestamp <= slice.topTime
+            let relevant: [(entry: DoseEntry, kinetics: DoseKinetics)] = substanceEntries.compactMap { entry in
+                guard entry.timestamp <= slice.topTime,
+                      let kinetics = cachedKinetics(for: entry, key: key, name: name, pk: pk) else { return nil }
+                let tailMinutes = kinetics.tailMinutes(halfLives: 6)
+                guard entry.timestamp >= slice.bottomTime.addingTimeInterval(-tailMinutes * 60) else { return nil }
+                return (entry, kinetics)
             }
             guard !relevant.isEmpty else { continue }
 
@@ -1131,22 +1138,17 @@ struct TimelineStripBuilder {
             var sliceMax = 0.0
             for sample in grid {
                 var conc = 0.0
-                for entry in relevant {
-                    let elapsed = sample.t.timeIntervalSince(entry.timestamp) / 60
+                for item in relevant {
+                    let elapsed = sample.t.timeIntervalSince(item.entry.timestamp) / 60
                     if elapsed >= 0 {
-                        let c: Double = if let duration = entry.consumptionDurationMinutes {
-                            DoseKinetics.immediate(ke: pk.ke, ka: pk.ka, consumptionDurationMinutes: duration).concentration(at: elapsed)
-                        } else {
-                            PKModel.concentration(at: elapsed, ke: pk.ke, ka: pk.ka)
-                        }
-                        conc += doseWeight(entry) * c
+                        conc += doseWeight(item.entry) * item.kinetics.concentration(at: elapsed)
                     }
                 }
                 values.append(conc)
                 sliceMax = max(sliceMax, conc)
             }
 
-            let scale = globalPKPeak(key: key, pk: pk)
+            let scale = globalPKPeak(key: key, name: name, pk: pk)
             guard scale > 0, sliceMax > scale * 0.03 else { continue }
 
             let color = SubstancePalette.color(for: name, colorMap: colorMap)
@@ -1154,15 +1156,10 @@ struct TimelineStripBuilder {
                 TimelineDayLayout.CurvePoint(y: $0.y, v: min($1 / scale, 1))
             })
             let belowTime = slice.bottomTime.addingTimeInterval(-60)
-            let below = relevant.reduce(0.0) { conc, entry in
-                let elapsed = belowTime.timeIntervalSince(entry.timestamp) / 60
+            let below = relevant.reduce(0.0) { conc, item in
+                let elapsed = belowTime.timeIntervalSince(item.entry.timestamp) / 60
                 guard elapsed >= 0 else { return conc }
-                let c: Double = if let duration = entry.consumptionDurationMinutes {
-                    DoseKinetics.immediate(ke: pk.ke, ka: pk.ka, consumptionDurationMinutes: duration).concentration(at: elapsed)
-                } else {
-                    PKModel.concentration(at: elapsed, ke: pk.ke, ka: pk.ka)
-                }
-                return conc + doseWeight(entry) * c
+                return conc + doseWeight(item.entry) * item.kinetics.concentration(at: elapsed)
             }
             result.append(TimelineDayLayout.CurveSeries(
                 color: color, points: points,
@@ -1191,21 +1188,45 @@ struct TimelineStripBuilder {
         return resolved
     }
 
+    /// Per-entry ``DoseKinetics`` memoized across slices.
+    private mutating func cachedKinetics(
+        for entry: DoseEntry,
+        key: String,
+        name: String,
+        pk: TimelineActivity.PKConstants,
+    ) -> DoseKinetics? {
+        let id = entry.persistentModelID
+        if let cached = pkKineticsCache[id] { return cached }
+        let substance: Substance?
+        if let cached = pkSubstanceCache[key] {
+            substance = cached
+        } else {
+            substance = SubstanceLibrary.lookup(name)
+            pkSubstanceCache[key] = substance
+        }
+        let resolved = TimelineActivity.resolveKinetics(for: entry, substance: substance, baseConstants: pk)
+        pkKineticsCache[id] = resolved
+        return resolved
+    }
+
     /// PK mode: the substance's all-time stacked peak concentration,
     /// evaluated at each dose's own peak moment. Cached — the normalization
     /// scale for every slice.
-    private mutating func globalPKPeak(key: String, pk: TimelineActivity.PKConstants) -> Double {
+    private mutating func globalPKPeak(key: String, name: String, pk: TimelineActivity.PKConstants) -> Double {
         if let cached = peakCache["pk|\(key)"] { return cached }
         let substanceEntries = entriesBySubstance[key] ?? []
-        let tmax = pk.ka > pk.ke ? log(pk.ka / pk.ke) / (pk.ka - pk.ke) : pk.halfLife
+        let modeled: [(entry: DoseEntry, kinetics: DoseKinetics)] = substanceEntries.compactMap { entry in
+            guard let kinetics = cachedKinetics(for: entry, key: key, name: name, pk: pk) else { return nil }
+            return (entry, kinetics)
+        }
         var peak = 0.0
-        for anchor in substanceEntries {
-            let t = anchor.timestamp.addingTimeInterval(tmax * 60)
+        for anchor in modeled {
+            let t = anchor.entry.timestamp.addingTimeInterval(anchor.kinetics.peakMinutes * 60)
             var conc = 0.0
-            for entry in substanceEntries {
-                let elapsed = t.timeIntervalSince(entry.timestamp) / 60
+            for item in modeled {
+                let elapsed = t.timeIntervalSince(item.entry.timestamp) / 60
                 if elapsed >= 0 {
-                    conc += doseWeight(entry) * PKModel.concentration(at: elapsed, ke: pk.ke, ka: pk.ka)
+                    conc += doseWeight(item.entry) * item.kinetics.concentration(at: elapsed)
                 }
             }
             peak = max(peak, conc)

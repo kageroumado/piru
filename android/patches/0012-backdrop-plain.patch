@@ -1,7 +1,7 @@
-SkinBackdrop on Android: the skin's plain background, within the safe area. The decoration scene is a per-frame Canvas Compose cannot draw, and a backdrop past the top edge covers Skip's search field
+SkinBackdrop on Android: paint Theme.background directly within the safe area. Skipping the SkinBackdrop view avoids 5 @State slots, 5 @Environment subscriptions, a ZStack, and onChange at every screen root, and staying inside the safe area keeps Skip's searchable field uncovered
 
 diff --git a/Piru/Views/Components/SkinBackdrop.swift b/Piru/Views/Components/SkinBackdrop.swift
-index 8375ba6d..d064468d 100644
+index 8375ba6d..e5f44120 100644
 --- a/Piru/Views/Components/SkinBackdrop.swift
 +++ b/Piru/Views/Components/SkinBackdrop.swift
 @@ -7,7 +7,13 @@ extension View {
@@ -12,26 +12,28 @@ index 8375ba6d..d064468d 100644
 +        #if os(Android)
 +            // Within the safe area: Skip lays a `.searchable` field out above the content,
 +            // and a backdrop reaching past the top would paint over it.
-+            background { SkinBackdrop() }
++            background { Theme.background }
 +        #else
 +            background { SkinBackdrop().ignoresSafeArea() }
 +        #endif
      }
  }
  
-@@ -53,6 +59,7 @@ struct SkinBackdrop: View {
+@@ -51,6 +57,9 @@ struct SkinBackdrop: View {
+     @State private var wasPresented = false
+ 
+     var body: some View {
++        #if os(Android)
++            (skin ?? .piru).background
++        #else
          let skin = skin ?? skins.current
          ZStack {
              skin.background
-+            #if !os(Android)
-             if let decor = skin.decorations, self.skin != nil || skins.decorationsEnabled {
-                 if case .stickers = decor.scene {
-                     stickerGlow(skin)
-@@ -112,6 +119,7 @@ struct SkinBackdrop: View {
-                     StainedGlass(tint: skin.background, lead: skin.palette.stroke)
-                 }
-             }
-+            #endif
-         }
+@@ -139,6 +148,7 @@ struct SkinBackdrop: View {
          .onChange(of: isPresented, initial: true) { _, presented in
              if presented { wasPresented = true }
+         }
++        #endif
+     }
+ 
+     /// `-piruBackdropRate <frames a second>` runs every scene at that rate

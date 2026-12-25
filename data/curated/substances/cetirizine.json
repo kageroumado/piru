@@ -34,18 +34,20 @@
           "max": 60
         },
         "peak": {
-          "min": 60,
-          "max": 180
+          "min": 240,
+          "max": 480
         },
         "offset": {
-          "min": 360,
-          "max": 720
+          "min": 720,
+          "max": 1080
         },
         "total": {
           "min": 1440,
           "max": 1440
         }
-      }
+      },
+      "durationSource": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2002/20784slr013_zyrtec_lbl.pdf",
+      "durationReason": "Once-daily 24 h antihistamine activity per FDA label; peak and offset span the full 24 h course."
     }
   ],
   "effects": [

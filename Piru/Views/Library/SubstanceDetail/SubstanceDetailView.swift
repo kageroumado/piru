@@ -265,8 +265,17 @@ struct SubstanceDetailView: View {
             SubstanceShareSheet(substance: substance, route: routes.activeSubstanceRoute)
         }
         .toolbar { toolbarContent }
-        .task(id: TaskKey(substanceName: substance.name, profile: profile)) {
-            model.load(substanceName: substance.name, category: substance.category, policy: policy)
+        .task(id: TaskKey(
+            substanceName: substance.name,
+            profile: profile,
+            hasMechanism: substance.mechanismOfAction != nil,
+        )) {
+            model.load(
+                substanceName: substance.name,
+                category: substance.category,
+                policy: policy,
+                substance: substance,
+            )
         }
         .task(id: baseSubstance.name) {
             // Upgrade the pushed shell to the full resolved record off the push.
@@ -367,5 +376,6 @@ struct SubstanceDetailView: View {
     private struct TaskKey: Hashable {
         let substanceName: String
         let profile: UserProfile
+        let hasMechanism: Bool
     }
 }

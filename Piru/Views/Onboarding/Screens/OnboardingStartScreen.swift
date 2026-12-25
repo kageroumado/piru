@@ -7,8 +7,8 @@ struct OnboardingStartScreen: View {
 
     var body: some View {
         OnboardingPage(
-            Text("What do you usually log?"),
-            subtitle: Text("Pick all that apply. Stays on this device, with no account."),
+            Text("What do you want to log?"),
+            subtitle: Text("Select one or more. Your journal stays on this device with no account."),
         ) {
             GlassTileGrid(tiles: LogKind.allCases.map { kind in
                 GlassTile(
@@ -22,10 +22,13 @@ struct OnboardingStartScreen: View {
                     }
                 }
             })
+            if flow.selectedKinds.contains(.drinks) {
+                StartAlcoholFlushCard()
+            }
             ICloudRestoreCard(arrival: flow.arrival)
         } footer: {
             if flow.selectedKinds.isEmpty {
-                GlassPillButton(title: "Import Existing Journal") { flow.path.append(.sources) }
+                GlassPillButton(title: "Import Journal") { flow.path.append(.sources) }
             } else {
                 GlassPillButton(title: "Continue") { flow.continueFromStart() }
             }
@@ -45,20 +48,20 @@ struct OnboardingLibraryModeScreen: View {
 
     var body: some View {
         OnboardingPage(
-            Text("Which catalog fits best?"),
+            Text("Choose a library"),
             subtitle: Text("Switch anytime in Library or Settings."),
         ) {
             VStack(spacing: Spacing.xl) {
                 CatalogModeCard(
                     title: "Medical",
-                    detail: "Approved medicines and supplements, local brand names first. Hides recreational and research compounds from browse and search.",
+                    detail: "Approved medicines and supplements, local brand names first. Hides recreational and research compounds from browsing and search.",
                     icon: "cross.case.fill",
                 ) {
                     flow.chooseLibraryMode(.medical, for: selectedKinds)
                 }
                 CatalogModeCard(
                     title: "Full",
-                    detail: "Every substance by effect family, using generic names. Includes medicines, supplements, and everything else.",
+                    detail: "Every substance grouped by class, using generic names. Includes medicines, supplements, and all other substances.",
                     icon: "books.vertical.fill",
                 ) {
                     flow.chooseLibraryMode(.full, for: selectedKinds)
@@ -114,7 +117,7 @@ struct OnboardingFormsScreen: View {
 
     private var tiles: [GlassTile] {
         EverydayForm.allCases.map { form in
-            GlassTile(id: form.id, title: form.pluralTitle, artwork: form.artwork) { flow.choose(form) }
+            GlassTile(id: form.id, title: form.title, artwork: form.artwork) { flow.choose(form) }
         } + [
             GlassTile(id: "other", title: "Something Else", artwork: .somethingElse) {
                 flow.path.append(.pick(.everythingElse))
@@ -123,8 +126,34 @@ struct OnboardingFormsScreen: View {
     }
 
     var body: some View {
-        OnboardingPage(Text("Which of these?")) {
+        OnboardingPage(Text("Any of these?")) {
             GlassTileGrid(tiles: tiles)
+        }
+    }
+}
+
+/// Lightweight ALDH2 alcohol-flush opt-in shown on the start screen only while
+/// Drinks is selected, so drinks-only users can enable acetaldehyde tracking
+/// before jumping straight into Quick Log.
+private struct StartAlcoholFlushCard: View {
+    @State private var profile = UserProfileStore.shared
+
+    var body: some View {
+        OnboardingCard {
+            Toggle(isOn: Binding(
+                get: { profile.aldh2Deficient },
+                set: { profile.setALDH2Deficient($0) },
+            )) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("I get the alcohol flush")
+                    Text("Shows acetaldehyde buildup on alcohol entries.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(Theme.accent)
+            .onboardingRow(isFirst: true)
         }
     }
 }

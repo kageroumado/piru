@@ -660,6 +660,7 @@ final class CustomSubstanceStore {
         canonicalIndex = nil
         lowercasedNameIndex = nil
         revision &+= 1
+        DayResolveCache.shared.clear()
         InteractionChecker.invalidateClassCache()
         writeMirror()
     }

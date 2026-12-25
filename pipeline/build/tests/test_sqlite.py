@@ -3665,8 +3665,8 @@ class TestSignatureGates(unittest.TestCase):
                         continue
                     # Scoped by the ingester's marker: a per-substance curated row from
                     # mechanisms.json may legitimately sit beside a measurement (a curator graded
-                    # that target on purpose); a class generalisation may not.
-                    if tier is not None and (notes or "").startswith("class-level generalisation"):
+                    # that target on purpose); a class generalization may not.
+                    if tier is not None and (notes or "").startswith("class-level generalization"):
                         class_level.add(key)
                         if cid is not None:
                             cited_class.add(key)
@@ -3928,40 +3928,55 @@ class TestSignatureGates(unittest.TestCase):
             seen.add(key)
         self.assertEqual([], duplicates, f"class pairs declared twice: {duplicates}")
 
-    def test_curated_rules_outrank_tripsit_on_every_shared_pair(self):
-        """Where the two layers name the same pair, the curated verdict is the one
-        that shipped — TripSit is community consensus and these are adjudications
-        that deliberately contradict folk ordering."""
+    def test_interaction_rules_contain_zero_tripsit_rows(self):
+        """Every row in interaction_rules comes exclusively from piru-curated;
+        TripSit's non-commercial combination matrix must never be ingested."""
         curated = {
             tuple(sorted((r["classA"], r["classB"]))): r["severity"]
             for r in _load_curated("interaction-rules")["rules"]
         }
+        self.assertFalse(
+            (_REPO / "data/curated/tripsit-combo-classes.json").exists(),
+            "retired tripsit-combo-classes.json must stay deleted",
+        )
+        non_curated = []
         wrong = []
         for class_a, class_b, severity, slug in self.db.execute(
             "SELECT r.class_a, r.class_b, r.severity, s.slug FROM interaction_rules r"
             "  JOIN sources s ON s.id = r.source_id"
         ):
             key = tuple(sorted((class_a, class_b)))
-            if key not in curated:
+            if slug != "piru-curated":
+                non_curated.append(f"{'|'.join(key)} from {slug}")
                 continue
-            if slug != "piru-curated" or severity != curated[key]:
-                wrong.append(f"{'|'.join(key)} is {severity} from {slug}")
-        self.assertEqual([], wrong, f"curated rules did not win: {wrong}")
+            if key not in curated or severity != curated[key]:
+                wrong.append(f"{'|'.join(key)} is {severity} (expected {curated.get(key)})")
+        self.assertEqual([], non_curated, f"non-curated interaction_rules rows: {non_curated}")
+        self.assertEqual([], wrong, f"curated rules mismatch: {wrong}")
 
-    def test_no_tripsit_term_is_read_as_the_serotonergic_class(self):
-        """`serotonergic` holds tramadol, meperidine, DXM, 4-MA and naphyrone. The
-        only TripSit term ever mapped onto it was 'tramadol', whose column is about
-        tramadol's seizure threshold and opioid half — it put 'Tramadol and
-        stimulants both increase the risk of seizures' on DXM + amphetamine."""
-        classes = _load_curated("tripsit-combo-classes")["classes"]
-        self.assertNotIn("serotonergic", classes.values())
-        leaked = self.db.execute(
-            "SELECT r.class_a, r.class_b FROM interaction_rules r"
-            "  JOIN sources s ON s.id = r.source_id"
-            " WHERE s.slug = 'tripsit'"
-            "   AND (r.class_a = 'serotonergic' OR r.class_b = 'serotonergic')"
-        ).fetchall()
-        self.assertEqual([], leaked, f"TripSit rows on the serotonergic class: {leaked}")
+    def test_serotonergic_and_maoi_class_coverage(self):
+        """High-risk MAOIs (linezolid, rasagiline, harmala alkaloids) and
+        serotonergic MAO-A inhibiting releasers (AMT, PMMA, 4-MTA, 5-IT) must
+        carry explicit interaction classes, and dissociative + gabapentinoid
+        must carry a curated rule."""
+        by_name: dict[str, set[str]] = {}
+        for name, drug_class in self.db.execute(
+            "SELECT lower(name), drug_class FROM substance_interaction_classes"
+        ):
+            by_name.setdefault(name, set()).add(drug_class)
+        for maoi_name in ("linezolid", "rasagiline", "harmine", "harmaline", "ayahuasca"):
+            self.assertIn("maoi", by_name.get(maoi_name, set()), f"{maoi_name} missing maoi class")
+        for ser_name in ("amt", "5-meo-amt", "pmma", "4-mta", "5-it"):
+            self.assertIn(
+                "serotonergic",
+                by_name.get(ser_name, set()),
+                f"{ser_name} missing serotonergic class",
+            )
+        dg = self.db.execute(
+            "SELECT severity FROM interaction_rules"
+            " WHERE class_a = 'dissociative' AND class_b = 'gabapentinoid'"
+        ).fetchone()
+        self.assertEqual(("caution",), dg)
 
     def test_the_serotonergic_ordering_is_by_evidence_not_reputation(self):
         """MDMA + an antidepressant SERT blocker is *blockade*, not danger: the
@@ -4093,8 +4108,50 @@ class TestSignatureGates(unittest.TestCase):
             ("tadalafil", "pde5Inhibitor"),
             ("nitroglycerin", "nitricOxideDonor"),
             ("poppers", "nitricOxideDonor"),
+            ("buspirone", "buspirone"),
         ):
             self.assertIn((name, drug_class), rows, f"{name} is not classed {drug_class}")
+
+    def test_buspirone_has_its_own_5ht1a_class_and_rules(self):
+        """Buspirone is a 5-HT1A partial agonist, not an SSRI and not a generic
+        serotonin adder (F224): it carries the FDA DailyMed MAOI contraindication
+        and serotonergic/alcohol cautions without MDMA-dangerous or SSRI copy."""
+        classes = [
+            r[0]
+            for r in self.db.execute(
+                "SELECT drug_class FROM substance_interaction_classes WHERE name = 'buspirone'"
+            ).fetchall()
+        ]
+        self.assertEqual(["buspirone"], classes)
+        rules = {
+            tuple(sorted((a, b))): sev
+            for a, b, sev in self.db.execute(
+                "SELECT class_a, class_b, severity FROM interaction_rules"
+                " WHERE class_a = 'buspirone' OR class_b = 'buspirone'"
+            ).fetchall()
+        }
+        self.assertEqual("dangerous", rules.get(("buspirone", "maoi")))
+        self.assertEqual("caution", rules.get(("buspirone", "serotonergic")))
+        self.assertEqual("caution", rules.get(("buspirone", "ssri")))
+        self.assertEqual("caution", rules.get(("buspirone", "snri")))
+        self.assertEqual("caution", rules.get(("alcohol", "buspirone")))
+        self.assertNotIn(("buspirone", "empathogen"), rules)
+        self.assertNotIn(("buspirone", "stimulant"), rules)
+
+    def test_bdpm_extract_date_matches_snapshot_metadata(self):
+        """Etalab Licence Ouverte v2.0 requires crediting the ANSM BDPM extract
+        date; manifest and sources must match the committed snapshot metadata."""
+        meta = json.loads((_REPO / "data/sources/product-codes-bdpm.meta.json").read_text())
+        expected = meta["fetched_at"][:10]
+        manifest_date = self.db.execute(
+            "SELECT value FROM manifest WHERE key = 'bdpm_extract_date'"
+        ).fetchone()
+        self.assertEqual((expected,), manifest_date)
+        source_desc = self.db.execute(
+            "SELECT description FROM sources WHERE slug = 'ansm-bdpm'"
+        ).fetchone()
+        self.assertIsNotNone(source_desc)
+        self.assertIn(expected, source_desc[0])
 
     def test_pde5_inhibitors_with_nitrates_are_dangerous(self):
         """Contraindicated on every PDE5 inhibitor label (sildenafil, tadalafil,
@@ -5468,6 +5525,144 @@ class TestModelOverridesAndFloor(unittest.TestCase):
         self.assertGreater(
             n_codes, 40000, f"expected >40k product codes after refresh, got {n_codes}"
         )
+
+    def test_f253_ht2b_valvular_agonists_and_antagonists(self):
+        """F253: classic 5-HT2B agonists carry primary-cited binding rows, while
+        Trazodone carries its 5-HT2B antagonist row (blocking mCPP inheritance)."""
+        expected = {
+            "Cabergoline": ("agonist", "10.1124/mol.109.058057"),
+            "Ergotamine": ("partialAgonist", "10.1161/01.cir.102.23.2836"),
+            "Dihydroergotamine": ("partialAgonist", "10.1124/mol.63.6.1223"),
+            "3,4-Methylenedioxyamphetamine": ("agonist", "10.1124/mol.63.6.1223"),
+            "mCPP": ("partialAgonist", "10.1517/14740330902931524"),
+            "Trazodone": ("antagonist", "10.1517/14740330902931524"),
+        }
+        for name, (want_action, want_doi) in expected.items():
+            row = self.db.execute(
+                """SELECT b.action, c.doi
+                   FROM bindings b
+                   JOIN substances s ON s.id = b.substance_id
+                   LEFT JOIN citations c ON c.id = b.citation_id
+                   WHERE s.canonical_name = ? AND b.target = '5-HT2B'""",
+                (name,),
+            ).fetchone()
+            self.assertIsNotNone(row, f"{name}: missing 5-HT2B binding row")
+            self.assertEqual(row["action"], want_action, f"{name}: wrong 5-HT2B action")
+            self.assertEqual(row["doi"], want_doi, f"{name}: wrong 5-HT2B citation DOI")
+
+    def test_f312_nicotine_transdermal_patch_zero_order_release(self):
+        """F312: 24h (NiQuitin Clear, Nicoderm CQ) and 16h (Nicorette Invisipatch)
+        nicotine patches ship zero-order continuous release profiles and durations."""
+        for prod, want_dur in (
+            ("niquitin clear", 1440.0),
+            ("nicoderm cq", 1440.0),
+            ("nicorette invisipatch", 960.0),
+            ("nicorette invisi", 960.0),
+        ):
+            rel = self.db.execute(
+                "SELECT kind, duration_min FROM product_release WHERE product_normalized = ?",
+                (prod,),
+            ).fetchone()
+            self.assertIsNotNone(rel, f"{prod}: missing product_release row")
+            self.assertEqual(rel["kind"], "zero_order", prod)
+            self.assertAlmostEqual(rel["duration_min"], want_dur, places=1)
+            dur = self.db.execute(
+                "SELECT total_min, total_max FROM product_durations WHERE product_normalized = ?",
+                (prod,),
+            ).fetchone()
+            self.assertIsNotNone(dur, f"{prod}: missing product_durations row")
+            self.assertGreaterEqual(dur["total_max"], want_dur)
+
+    def test_f297_caffeine_by_volume_and_drink_presets(self):
+        """F297: Caffeine ships mass_per_volume by-volume dosing and 7 coffee/tea presets."""
+        bvd = self.db.execute(
+            """SELECT b.concentration_kind, b.canonical_unit
+               FROM by_volume_dosing b
+               JOIN substances s ON s.id = b.substance_id
+               WHERE s.canonical_name = 'Caffeine'"""
+        ).fetchone()
+        self.assertIsNotNone(bvd, "Caffeine missing from by_volume_dosing")
+        self.assertEqual(bvd["concentration_kind"], "mass_per_volume")
+        self.assertEqual(bvd["canonical_unit"], "mg")
+
+        presets = {
+            r["kind"]: (r["volume_ml"], r["default_strength"])
+            for r in self.db.execute(
+                """SELECT p.kind, p.volume_ml, p.default_strength
+                   FROM drink_presets p
+                   JOIN substances s ON s.id = p.substance_id
+                   WHERE s.canonical_name = 'Caffeine'"""
+            )
+        }
+        self.assertEqual(
+            set(presets.keys()),
+            {
+                "espresso",
+                "filter_coffee",
+                "latte",
+                "cold_brew",
+                "black_tea",
+                "green_tea",
+                "matcha",
+            },
+        )
+        self.assertAlmostEqual(presets["espresso"][0], 30.0, places=1)
+        self.assertAlmostEqual(presets["espresso"][1], 2.12, places=2)
+        self.assertAlmostEqual(presets["cold_brew"][1], 1.0, places=2)
+
+    def test_f255_oral_duration_profile_coherence(self):
+        """F255: phase-length drug.community profiles and curated oral durations stay
+        coherent with their stated total (no fabricated comeup or orphan peak)."""
+        # Unit check on _dc_duration_profile for phase-length encoding (2-MAPB shape).
+        prof = Builder._dc_duration_profile(
+            {
+                "units": "hours",
+                "onset": {"start": 0.5, "end": 1.0},
+                "peak": {"start": 1.5, "end": 3.0},
+                "offset": {"start": 2.0, "end": 3.0},
+                "total_duration": {"min": 5.0, "max": 8.0},
+            }
+        )
+        self.assertNotIn("comeup", prof)
+        self.assertEqual(prof["peak"], {"min": 90.0, "max": 180.0})
+        self.assertEqual(prof["offset"], {"min": 120.0, "max": 180.0})
+
+        # Check key remediated oral substances have total_mid within 15% of phase-sum mid.
+        for name in (
+            "Diazepam",
+            "Alprazolam",
+            "Zolpidem",
+            "Cetirizine",
+            "Zaleplon",
+            "Ayahuasca",
+            "Baclofen",
+            "DOET",
+        ):
+            rows = {
+                r["phase"]: (r["min_minutes"], r["max_minutes"])
+                for r in self.db.execute(
+                    """SELECT d.phase, d.min_minutes, d.max_minutes
+                       FROM durations d
+                       JOIN substances s ON s.id = d.substance_id
+                       JOIN sources src ON src.id = d.source_id
+                       WHERE s.canonical_name = ? AND d.route = 'oral'
+                         AND d.salt_form IS NULL AND d.isomer IS NULL
+                       ORDER BY src.default_priority DESC""",
+                    (name,),
+                )
+            }
+            self.assertIn("total", rows, f"{name}: missing oral total")
+            total_mid = sum(rows["total"]) / 2.0
+            curve_mid = sum(
+                sum(rows[p]) / 2.0 for p in ("onset", "comeup", "peak", "offset") if p in rows
+            )
+            self.assertGreater(curve_mid, 0, f"{name}: missing curve phases")
+            ratio = (total_mid - curve_mid) / curve_mid
+            self.assertLessEqual(
+                ratio,
+                0.15,
+                f"{name}: stated oral total ({total_mid:.1f}m) exceeds curve ({curve_mid:.1f}m) by {ratio:.1%}",
+            )
 
 
 if __name__ == "__main__":

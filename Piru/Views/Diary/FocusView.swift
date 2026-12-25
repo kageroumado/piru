@@ -58,7 +58,7 @@ final class FocusTimer {
 
     private func schedule(at end: Date) {
         let content = UNMutableNotificationContent(
-            title: String(localized: "Time’s up"), body: String(localized: "Piru closed the book. Stretch a little."), category: "focus",
+            title: String(localized: "Time’s up"), body: String(localized: "Your focus session has ended."), category: "focus",
         )
         let minutes = minutes
         Task(name: "Schedule focus end") {
@@ -127,7 +127,7 @@ private struct FocusSetup: View {
 
     var body: some View {
         VStack(spacing: Spacing.xl) {
-            Text(isDone ? "That was good company." : "What are you working on? I’ll read.")
+            Text(isDone ? "Focus session complete." : "Choose a focus duration.")
                 .font(.headline)
                 .multilineTextAlignment(.center)
             Picker("Minutes", selection: Binding(get: { timer.minutes }, set: timer.choose)) {

@@ -85,10 +85,10 @@ struct AcetaldehydeCard: View {
                         }
                     }
 
-                    Text("Your ALDH2 variant clears acetaldehyde (the first, toxic by-product of alcohol) slowly, so it builds up and lingers. That build-up *is* the flush, racing heart, and nausea, and it's a Group 1 carcinogen (IARC): for flush-reactive drinkers each drink carries more long-term throat and esophageal cancer risk. Less alcohol means less acetaldehyde. There's no amount that clears as cleanly as it does for others.")
+                    Text("Your ALDH2 variant clears acetaldehyde (the first toxic byproduct of alcohol) slowly, so it accumulates. This buildup causes flushing, a racing heart, and nausea. Acetaldehyde is an IARC Group 1 carcinogen, so each drink carries higher long-term throat and esophageal cancer risk for people with alcohol flush. Less alcohol produces less acetaldehyde, and even small amounts clear more slowly than usual.")
                         .captionSecondary()
 
-                    Text("Avoid mixing alcohol with metronidazole or certain other antibiotics. They block this same step and can make even a small drink severe.")
+                    Text("Avoid mixing alcohol with metronidazole or certain other antibiotics. They block this same step and can cause a severe reaction even after a small drink.")
                         .captionSecondary()
                 }
                 .accessibilityElement(children: .combine)
@@ -97,7 +97,7 @@ struct AcetaldehydeCard: View {
         } header: {
             Text("Acetaldehyde (ALDH2)")
         } footer: {
-            Text("Based on your self-reported alcohol flush · educational.")
+            Text("Educational reference based on your self-reported alcohol flush.")
         }
     }
 }

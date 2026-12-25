@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
@@ -159,11 +160,18 @@ class AndroidPlatform {
             return if (!named.isNullOrBlank()) named else Build.MODEL
         }
 
-        /// Whether the Play Store installed this copy. A failed lookup answers yes, the answer
-        /// that hides donation links.
+        /// Whether this copy is Google Play's: built into the bundle Play distributes
+        /// (package-bundle.sh), or installed by the Play Store. The build's own mark covers
+        /// Google's review devices, which can install the bundle by another route. A failed
+        /// lookup answers yes, the answer that hides donation links and the update check.
         @JvmStatic
         fun installedFromGooglePlay(): Boolean {
             val context = ProcessInfo.processInfo.androidContext
+            val distribution = runCatching {
+                context.packageManager.getApplicationInfo(context.packageName, PackageManager.GET_META_DATA)
+                    .metaData?.getString("glass.kagerou.piru.distribution")
+            }.getOrElse { return true }
+            if (distribution == "play") return true
             val installer = runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName

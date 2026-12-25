@@ -151,6 +151,8 @@
 # the evaluated content while the value it compares holds, and the record open beside
 # the list is part of that value, so a slice still marks the record that is open.
 TimelineDayContent\(day: day\)(\n[ \t]*)\.equatable\(\)	TimelineDayContent(day: day)\1.androidEquatableGated()
+(TimelineGraphView\([^)]*\)\n[ \t]*)\.equatable\(\)	\1.androidEquatableTimelineGraphGated()
+(ProductCardView\([\s\S]*?colorLookup: content\.cachedColorLookup,\n[ \t]*\)\n[ \t]*)\.equatable\(\)	\1.androidEquatableColorGated()
 
 # Styles SkipFuseUI lacks, mapped to the nearest Material one.
 \.datePickerStyle\(\.graphical\)	.datePickerStyle(.compact)
@@ -166,6 +168,7 @@ TimelineDayContent\(day: day\)(\n[ \t]*)\.equatable\(\)	TimelineDayContent(day: 
 Bundle\.main\.object\(forInfoDictionaryKey:	AndroidInfoPlist.object(forInfoDictionaryKey:
 Bundle\.main\.infoDictionary	AndroidInfoPlist.infoDictionary
 Bundle\.main\.url\(forResource:	AndroidResources.url(forResource:
+Bundle\.main\.localizedString\(forKey:	AndroidResources.localizedString(forKey:
 
 # semantic: which launch arguments a debug build sees. An intent carries no command line, so the
 # debug twin adds the ones in the app's launch-arguments file (`droid args`), which is how a

@@ -23,7 +23,7 @@ struct ToleranceExplainerView: View {
         }
         .insetGroupedListStyle()
         .themedPage()
-        .appNavigationBar("How tolerance works")
+        .appNavigationBar("How Tolerance Works")
     }
 
     // MARK: - The idea
@@ -33,17 +33,17 @@ struct ToleranceExplainerView: View {
             concept(
                 icon: "brain.head.profile",
                 tint: .accentColor,
-                title: "Your brain adapts to what you keep giving it",
-                body: "Use a drug repeatedly and your brain learns to expect it, then pushes back to cancel the effect, so the same dose does less. That push-back is tolerance. Stop, and it relaxes back. It's not the drug \u{201C}running out\u{201D}; it's your system re-balancing around it.",
+                title: "The brain adapts to repeated doses",
+                body: "With repeated use, your brain anticipates the drug and counters its effect, so the same dose does less. That counter-response is tolerance, and it gradually reverses after you stop.",
             )
             concept(
                 icon: "arrow.uturn.backward",
                 tint: .teal,
                 title: "Why stopping can feel like the opposite",
-                body: "When you stop, that push-back is briefly left unopposed, which is why withdrawal or a comedown often feels like the mirror of the drug's effects (a stimulant's flatness, an opioid's aches).",
+                body: "When you stop, that compensatory response continues briefly without the drug to balance it, which is why withdrawal or a comedown often feels like the opposite of the drug's effects (flatness after a stimulant, aches after an opioid).",
             )
         } header: {
-            Text("The Idea")
+            Text("Overview")
         }
     }
 
@@ -55,19 +55,19 @@ struct ToleranceExplainerView: View {
                 icon: "clock.arrow.circlepath",
                 tint: .teal,
                 title: "Within a session",
-                body: "A second dose soon after the first has a weaker effect because the fast-releasing pool has been reduced (tachyphylaxis). It refills overnight, so this differs from the slower tolerance below.",
+                body: "A second dose soon after the first has a weaker effect because readily releasable neurotransmitter stores are depleted (tachyphylaxis). Those stores replenish within a day.",
             )
             concept(
                 icon: "chart.line.downtrend.xyaxis",
                 tint: .accentColor,
                 title: "Over days to weeks",
-                body: "Receptors and enzymes adjust, and your baseline shifts down. This is the tolerance most people mean, and what the bar on each card shows. It returns once you stop, at a pace set by the receptor.",
+                body: "Receptors and enzymes adapt, reducing sensitivity to the drug. This is the tolerance most people mean, and what the bar on each card shows. Sensitivity returns after stopping at a rate that depends on the receptor system.",
             )
             concept(
                 icon: "gauge.with.dots.needle.33percent",
                 tint: .orange,
                 title: "With heavy, prolonged use",
-                body: "This can entrench a deeper change that takes months to relax. It shows up only well past everyday or therapeutic doses.",
+                body: "This can cause longer-lasting adaptation that takes months to reverse. It occurs only well above everyday or therapeutic doses.",
             )
         } header: {
             Text("Three Timescales")
@@ -81,8 +81,8 @@ struct ToleranceExplainerView: View {
             concept(
                 icon: "arrow.triangle.branch",
                 tint: .purple,
-                title: "Tolerance is shared by receptor, not by name",
-                body: "Two different drugs that hit the same receptor share tolerance. Recent LSD blunts a mushroom trip because both work at 5-HT2A; one benzodiazepine carries to another; one opioid to the next. That's why tolerance is tracked per receptor here, and why a \u{201C}new\u{201D} drug in the same family can still feel weak.",
+                title: "Cross-tolerance follows shared receptors",
+                body: "Two drugs that act on the same receptor share tolerance. Recent LSD blunts the effects of psilocybin mushrooms because both act at 5-HT2A; tolerance also transfers between benzodiazepines and between opioids. That's why tolerance is tracked per receptor here, and why a different drug in the same class can still feel weak.",
             )
         } header: {
             Text("Cross-Tolerance")
@@ -97,13 +97,13 @@ struct ToleranceExplainerView: View {
                 icon: "slider.horizontal.below.square.filled.and.square",
                 tint: .blue,
                 title: "Some effects fade, others don't",
-                body: "For most drugs every effect tolerizes together. Benzodiazepines are the exception: sedation fades almost completely in about two weeks, while the anxiety relief, memory impairment and loss of coordination barely change. That's why the benzodiazepine card shows an effect ladder instead of one bar.",
+                body: "For most drugs, effects develop tolerance together. Benzodiazepines are the exception: sedation fades almost completely in about two weeks, while anxiety relief, memory impairment, and loss of coordination barely change. That's why the benzodiazepine card shows an effect ladder instead of one bar.",
             )
             concept(
                 icon: "circle.hexagongrid",
                 tint: .purple,
-                title: "Why: the receptor comes in subtypes",
-                body: "GABA-A is built from several \u{03B1}-subtypes that adapt at different rates. \u{03B1}1 carries sedation and desensitizes (it uncouples, then the receptors are pulled from the synapse); \u{03B1}5 is required for that sedative tolerance to develop at all; \u{03B1}2 and \u{03B1}3, which carry the anxiety relief, don't adapt. So the dose that no longer makes you sleepy impairs your memory and coordination exactly as much as it did on day one, which is how tolerance quietly drives the dose up.",
+                title: "Receptor subtypes adapt at different rates",
+                body: "GABA-A receptors are built from several \u{03B1}-subtypes that adapt at different rates. \u{03B1}1 mediates sedation and desensitizes (it uncouples, then the receptors are removed from the synapse); \u{03B1}5 is required for sedative tolerance to develop; \u{03B1}2 and \u{03B1}3, which mediate anxiety relief, do not adapt. A dose that no longer makes you sleepy still impairs your memory and coordination as much as it did initially, which is why doses tend to increase.",
             )
         } header: {
             Text("Effect-Selective Tolerance")
@@ -117,26 +117,26 @@ struct ToleranceExplainerView: View {
             concept(
                 icon: "mappin.and.ellipse",
                 tint: .orange,
-                title: "Your body learns when to brace",
-                body: "When a drug is taken repeatedly in the same place, with the same ritual, the body learns to pre-compensate. It starts pushing back before the dose even arrives. That conditioned response is a real part of tolerance: you feel less, partly because your system saw the cues and braced for it.",
+                title: "The body learns to anticipate a dose",
+                body: "When a drug is taken repeatedly in the same setting and routine, the body learns to trigger compensatory responses before the dose takes effect. This conditioned response contributes to tolerance: the same dose feels weaker partly because the body responds to those cues in advance.",
             )
             concept(
                 icon: "location.slash",
                 tint: .red,
-                title: "Change the setting, lose the bracing",
-                body: "In a new place, the conditioned push-back doesn't fire, and the same dose hits as if tolerance were lower. Heroin-tolerant rats given a familiar dose in a novel environment died at markedly higher rates than ones dosed in their usual cage. The pharmacology was the same, the conditioning was not (Siegel et al., Science 1982).",
+                title: "A new setting removes conditioned tolerance",
+                body: "In an unfamiliar setting, the conditioned compensatory response does not trigger, so the same dose acts as if tolerance were lower. Heroin-tolerant rats given a familiar dose in a novel environment died at markedly higher rates than those dosed in their usual cage; the drug pharmacology was unchanged, but the conditioned cues were absent (Siegel et al., Science 1982).",
             )
             concept(
                 icon: "arrow.uturn.backward",
                 tint: .teal,
                 title: "The cues alone can produce the opposite",
-                body: "Once the compensatory response is conditioned, presenting the cues without the drug leaves the push-back running unopposed. The result feels like the drug's mirror: a stimulant's familiar setting without the stimulant can produce fatigue, an opioid's without the opioid can produce aches. This is one route into situational withdrawal.",
+                body: "Once a compensatory response is conditioned, encountering those cues without the drug triggers the response unopposed. The result feels like the opposite of the drug's effects: a stimulant's familiar setting without the stimulant can produce fatigue, and an opioid's without the opioid can produce aches. This is one mechanism behind situational withdrawal.",
             )
             concept(
                 icon: "fork.knife",
                 tint: .purple,
                 title: "Some tolerance only develops if you experience the effect",
-                body: "Tolerance to amphetamine's appetite suppression does not build at all unless food is available while intoxicated. The tolerance is an instrumental response, not a receptor count (Carlton & Wolgin 1971). This means tolerance to one effect of a drug can exist while tolerance to another has never started.",
+                body: "Tolerance to amphetamine's appetite suppression does not develop unless food is available while the drug is active. This tolerance is an instrumental learned response rather than a change in receptor number (Carlton & Wolgin 1971), so tolerance to one effect can exist while tolerance to another has not started.",
             )
         } header: {
             Text("The Learned Part of Tolerance")
@@ -151,7 +151,7 @@ struct ToleranceExplainerView: View {
                 icon: "ruler",
                 tint: Theme.secondaryLabel,
                 title: "What this number does not include",
-                body: "Every layer above is computed from your dose log and the clock. Much of real tolerance is associative: it attaches to the setting, the ritual and the cues around a dose. That is why tolerance in a familiar context can be much higher than in an unfamiliar one, and why the cues without the dose can produce the opposite of the drug's effect. Piru does not record where you were or what you were doing, so treat the shift as a pharmacological estimate, not a total.",
+                body: "Every layer above is calculated from your dose log and elapsed time. Much of actual tolerance is associative: it attaches to the setting, routines, and cues around a dose. That is why tolerance in a familiar context can be much higher than in an unfamiliar one, and why those cues without the dose can produce the opposite of the drug's effect. Piru does not record where you were or what you were doing, so treat this estimate as pharmacological only, not total tolerance.",
             )
         } header: {
             Text("Model Boundary")
@@ -215,9 +215,9 @@ struct ToleranceExplainerView: View {
         let tauDays = parameters.tauAdaptiveMinutes / (60 * 24)
         switch tauDays {
         case ..<2: return "Recovers in days"
-        case ..<8: return "Recovers over ~a week"
+        case ..<8: return "Recovers in about a week"
         case ..<20: return "Recovers over weeks"
-        case ..<70: return "Recovers over a month+"
+        case ..<70: return "Recovers over a month or more"
         default: return "Recovers over months"
         }
     }
@@ -227,25 +227,25 @@ struct ToleranceExplainerView: View {
         case .psychedelic5HT2A:
             "Strong and fast: a repeat exposure soon after has much less effect. Resets within a few days."
         case .muOpioid:
-            "Real tolerance that drops after a break or a change of setting, which is exactly what makes returning to an old dose dangerous."
+            "Strong tolerance that drops after a break or a change of setting, making a return to a previous dose dangerous."
         case .gaba:
             "Tolerance plus physical dependence; stopping abruptly after heavy regular use can be dangerous."
         case .nmdaAntagonist:
             "Builds its own tolerance, and can also slow opioid tolerance when taken together."
         case .cannabinoidCB1:
-            "Fast and real, but recovers fairly quickly once you stop."
+            "Builds quickly and recovers fairly quickly once you stop."
         case .adenosine:
-            "Clean, predictable tolerance: the caffeine case."
+            "Predictable tolerance that builds steadily with regular use."
         case .catecholamineStimulant:
             "A fast within-session fade, plus a modest, slower shift with heavy use. The effect on the heart fades far less than the felt effect."
         case .serotonergicReleaser:
-            "Runs down with use and returns over weeks. MDMA-type use is slower because it dents serotonin supply as well as the receptors."
+            "Tolerance builds with use and recovers over weeks. Recovery after MDMA-type use is slower because it depletes serotonin stores in addition to affecting the receptors."
         case .nicotinic:
             "Mostly fast receptor desensitization that recovers between uses rather than a lasting change."
         case .alpha2Delta:
             "Sedative tolerance builds; dependence can develop within weeks of daily use. Phenibut withdrawal is among the most severe."
         case .alpha2Agonist:
-            "Barely builds tolerance; stopping suddenly can make blood pressure rebound hard."
+            "Barely builds tolerance; stopping suddenly can cause a sharp blood pressure rebound."
         case .betaBlocker:
             "Barely builds tolerance; stopping suddenly can make heart rate and blood pressure rebound."
         case .unknown:

@@ -64,7 +64,7 @@ struct MoveToSessionView: View {
             Group {
                 if !canMakeNewSession, targets.isEmpty {
                     ContentUnavailableView(
-                        "Nowhere to Move",
+                        "No Other Sessions",
                         systemImage: "arrow.right.arrow.left",
                         description: Text("This is the only session."),
                     )
@@ -319,7 +319,7 @@ private struct RetimeMoveView: View {
             } header: {
                 Text("New Time on \(dayLabel)")
             } footer: {
-                Text("\(doseName) is logged on a different day. Pick a time within this session's day so the session stays a single day.")
+                Text("\(doseName) is on another day. Pick a time on this session's date to keep it within one day.")
             }
         }
         .navigationTitle("Set Time")

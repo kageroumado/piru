@@ -1135,6 +1135,100 @@
     ]
   },
   {
+    "name": "Cabergoline",
+    "bindings": [
+      {
+        "target": "5-HT2B",
+        "action": "agonist",
+        "ec50_nm": 6.6,
+        "species": "human",
+        "tissue_or_cell": "recombinant human 5-HT2B (HEK293 InsP accumulation)",
+        "confidence": "HIGH",
+        "reference": "10.1124/mol.109.058057",
+        "notes": "Huang 2009 Table 1: human 5-HT2B InsP accumulation pEC50 8.18 ± 0.07 (EC50 6.6 nM, Emax 77%), NFAT-bla pEC50 9.1 (0.8 nM, Emax 108%), ERK2 pEC50 8.44 (3.6 nM, Emax 60.1%). Established human valvulopathogen (Schade 2007)."
+      }
+    ]
+  },
+  {
+    "name": "Ergotamine",
+    "bindings": [
+      {
+        "target": "5-HT2B",
+        "action": "partialAgonist",
+        "ki_nm": 3.0,
+        "ec50_nm": 9.8,
+        "species": "human",
+        "tissue_or_cell": "cloned human 5-HT2B receptor",
+        "confidence": "HIGH",
+        "reference": "10.1161/01.cir.102.23.2836",
+        "notes": "Rothman 2000 Tables 1–2: cloned human 5-HT2B Ki 3.0 ± 0.2 nM, functional IP accumulation Kact 9.8 ± 1.8 nM, Vmax 56 ± 1.8% of 5-HT."
+      }
+    ]
+  },
+  {
+    "name": "Dihydroergotamine",
+    "bindings": [
+      {
+        "target": "5-HT2B",
+        "action": "partialAgonist",
+        "ki_nm": 15.2,
+        "ec50_nm": 30.0,
+        "species": "human",
+        "tissue_or_cell": "cloned human 5-HT2B receptor",
+        "confidence": "HIGH",
+        "reference": "10.1124/mol.63.6.1223",
+        "notes": "Setola 2003 Tables 1–2: human recombinant 5-HT2B Ki 15.2 nM, PI hydrolysis EC50 30 nM (pEC50 7.52 ± 0.09), Emax 73% of 5-HT."
+      }
+    ]
+  },
+  {
+    "name": "3,4-Methylenedioxyamphetamine",
+    "bindings": [
+      {
+        "target": "5-HT2B",
+        "action": "agonist",
+        "ki_nm": 100.0,
+        "ec50_nm": 190.0,
+        "species": "human",
+        "tissue_or_cell": "cloned human 5-HT2B receptor",
+        "confidence": "HIGH",
+        "reference": "10.1124/mol.63.6.1223",
+        "notes": "Setola 2003 Tables 1–2: (±)-MDA human recombinant 5-HT2B Ki 100 nM, PI hydrolysis EC50 190 nM (pEC50 6.73 ± 0.05), Emax 80% of 5-HT; stimulates human valvular interstitial cell mitogenesis."
+      }
+    ]
+  },
+  {
+    "name": "mCPP",
+    "bindings": [
+      {
+        "target": "5-HT2B",
+        "action": "partialAgonist",
+        "ki_nm": 3.2,
+        "ec50_nm": 64.0,
+        "species": "human",
+        "tissue_or_cell": "cloned human 5-HT2B receptor",
+        "confidence": "HIGH",
+        "reference": "10.1517/14740330902931524",
+        "notes": "Rothman & Baumann 2009 Tables 2–3 (reproducing Rothman 2000): cloned human 5-HT2B Ki 3.2 ± 1.0 nM, functional IP accumulation Kact 64 ± 27 nM, Vmax 43 ± 14% of 5-HT."
+      }
+    ]
+  },
+  {
+    "name": "Trazodone",
+    "bindings": [
+      {
+        "target": "5-HT2B",
+        "action": "antagonist",
+        "ki_nm": 73.6,
+        "species": "human",
+        "tissue_or_cell": "cloned human 5-HT2B receptor",
+        "confidence": "HIGH",
+        "reference": "10.1517/14740330902931524",
+        "notes": "Rothman & Baumann 2009 Tables 2–3 (reproducing Rothman 2000): potent human 5-HT2B antagonist (Ki 73.6 ± 36 nM, no agonist activity). Therapeutic plasma concentrations (~5× mCPP) block 5-HT2B activation by its metabolite mCPP."
+      }
+    ]
+  },
+  {
     "name": "Temazepam",
     "bindings": [
       {

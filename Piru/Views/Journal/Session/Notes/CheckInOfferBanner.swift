@@ -24,9 +24,9 @@ struct CheckInOfferBanner: View {
                         .foregroundStyle(Theme.accent)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("Check in as it unfolds?")
+                        Text("Check in during this session?")
                             .sectionLabel()
-                        Text("A quiet prompt at a few points in the session, each opening a timestamped note. Off unless you turn it on, and you pick the times.")
+                        Text("Timed prompts during the session, each opening a timestamped note. Off by default; you choose the times.")
                             .captionSecondary()
                             .fixedSize(horizontal: false, vertical: true)
                     }

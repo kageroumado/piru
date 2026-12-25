@@ -70,6 +70,9 @@
     { "parent": "Carisoprodol", "brand": "Soma" },
     { "parent": "Emtricitabine-Tenofovir Disoproxil", "brand": "Truvada" },
     { "parent": "Emtricitabine-Tenofovir Alafenamide", "brand": "Descovy" },
-    { "parent": "Tofisopam", "brand": "Grandaxin" }
+    { "parent": "Tofisopam", "brand": "Grandaxin" },
+    { "parent": "Nicotine", "brand": "NiQuitin Clear", "rank": 1 },
+    { "parent": "Nicotine", "brand": "Nicoderm CQ", "rank": 1 },
+    { "parent": "Nicotine", "brand": "Nicorette Invisipatch", "rank": 1 }
   ]
 }

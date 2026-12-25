@@ -26,7 +26,7 @@ struct ShareSessionView: View {
             }
             if directory.people.isEmpty {
                 Section {
-                    Text("Add someone first: you each scan the other's invite, once.")
+                    Text("No contacts yet. Pair with someone to share this session.")
                         .foregroundStyle(Theme.secondaryLabel)
                 }
                 .listRowBackground(CardBackground())

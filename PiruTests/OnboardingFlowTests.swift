@@ -243,7 +243,7 @@ struct OnboardingMedicationTests {
     @Test
     func `The previewed reminder hides the name and the dose when asked`() {
         let setup = setup(MedicationChoice(substance: "Methylphenidate", productName: "Concerta"))
-        #expect(setup.reminder(hidingName: false).message == "Time to log Concerta.")
+        #expect(setup.reminder(hidingName: false).message == "Time to log your dose.")
 
         setup.pick(36)
         #expect(setup.reminder(hidingName: false).title == "Concerta")
@@ -252,6 +252,49 @@ struct OnboardingMedicationTests {
         let hidden = setup.reminder(hidingName: true)
         #expect(hidden.title == DoseNotificationManager.unnamedTitle)
         #expect(hidden.message?.contains("36") != true)
+    }
+
+    @Test
+    func `Scanning a box strength on setup selects a matching chip or switches to typing`() {
+        let setup = setup(MedicationChoice(substance: "Methylphenidate", productName: "Concerta"))
+        #expect(setup.amount == nil)
+        setup.applyScanned(strength: 36, unit: "mg")
+        #expect(setup.amount == 36)
+        #expect(!setup.isTyping)
+
+        setup.applyScanned(strength: 45, unit: "mg")
+        #expect(setup.amount == 45)
+        #expect(setup.isTyping)
+    }
+
+    @Test
+    func `StarterList reads common_medications_by_country dynamically for US and JP`() {
+        let previous = CountryCommonMedicationsCatalog.snapshot()
+        defer { CountryCommonMedicationsCatalog.load(previous) }
+
+        var testMap = previous
+        testMap["JP"] = [
+            CountryCommonMedication(countryCode: "JP", rank: 1, substanceID: 1, substanceName: "Acetaminophen", category: .analgesic, metricSource: "ndb", volume: 1_000),
+            CountryCommonMedication(countryCode: "JP", rank: 2, substanceID: 2, substanceName: "Sertraline", category: .antidepressant, metricSource: "ndb", volume: 900),
+            CountryCommonMedication(countryCode: "JP", rank: 3, substanceID: 3, substanceName: "Levothyroxine", category: .other, metricSource: "ndb", volume: 800),
+        ]
+        testMap["US"] = [
+            CountryCommonMedication(countryCode: "US", rank: 1, substanceID: 1, substanceName: "Acetaminophen", category: .analgesic, metricSource: "meps", volume: 2_000),
+            CountryCommonMedication(countryCode: "US", rank: 2, substanceID: 2, substanceName: "Methylphenidate", category: .stimulant, metricSource: "meps", volume: 1_800),
+        ]
+        CountryCommonMedicationsCatalog.load(testMap)
+
+        let jpChoices = StarterList.choices(for: .medication, region: "JP")
+        #expect(StarterList.title(for: .medication, region: "JP") == "Common in Japan")
+        #expect(jpChoices.map(\.substance) == ["Acetaminophen", "Sertraline", "Levothyroxine"])
+        #expect(jpChoices.first?.rhythm == .asNeeded)
+        #expect(jpChoices.last?.unit == "µg")
+
+        let usChoices = StarterList.choices(for: .medication, region: "US")
+        #expect(StarterList.title(for: .medication, region: "US") == "Common in the US")
+        #expect(usChoices.map(\.substance) == ["Acetaminophen", "Methylphenidate"])
+        #expect(usChoices.first?.productName == "Tylenol")
+        #expect(usChoices.first?.rhythm == .asNeeded)
     }
 }
 

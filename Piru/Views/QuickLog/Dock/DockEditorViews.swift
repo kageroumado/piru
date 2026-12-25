@@ -91,7 +91,7 @@ struct DockLabelsSection: View {
             Text("Dock Label")
                 .textCase(nil)
         } footer: {
-            Text("The first label that applies is shown. When none does, the dock shows “—”.")
+            Text("The first matching label is shown. Otherwise, the dock shows “—”.")
         }
     }
 }
@@ -169,7 +169,7 @@ struct DockShortcutPicker: View {
                         .foregroundStyle(.primary)
                     }
                 } header: {
-                    Text("Stage a Substance")
+                    Text("Pre-fill a Substance")
                         .textCase(nil)
                 } footer: {
                     Text("Opens Log with that substance and its usual dose filled in. Tap Log to record it.")

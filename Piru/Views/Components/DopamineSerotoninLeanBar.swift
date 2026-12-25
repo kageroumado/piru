@@ -111,7 +111,7 @@ struct DopamineSerotoninLeanBar: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Dopamine–serotonin lean"))
+        .accessibilityLabel(Text("Dopamine–serotonin balance"))
         .accessibilityValue(Text(leanLabel))
     }
 }

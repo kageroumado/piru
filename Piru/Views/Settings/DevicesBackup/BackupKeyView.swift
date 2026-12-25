@@ -194,7 +194,7 @@ private struct BackupKeySection: View {
         } footer: {
             switch key {
             case .deviceKey:
-                Text("The key opens Piru's encrypted backups. It travels in iCloud Keychain, and a copy of your own opens them where iCloud Keychain doesn't reach.")
+                Text("This key opens Piru's encrypted backups. It syncs through iCloud Keychain; keeping your own copy lets you open backups on devices without iCloud Keychain.")
             case .passphrase:
                 Text("Your passphrase opens Piru's encrypted backups. Without it, they can't be opened.")
             }
@@ -231,11 +231,11 @@ struct PendingRestoreSection: View {
         } footer: {
             switch pending {
             case .waitingForKey:
-                Text("Your journal is in Piru's encrypted backup on this device. It opens as soon as iCloud Keychain brings the key, or when you enter the key yourself.")
+                Text("Your journal is in Piru's encrypted backup on this device. It opens once iCloud Keychain syncs the key, or when you enter the key manually.")
             case .needsPassphrase:
                 Text("Your journal is in Piru's encrypted backup on this device. Your passphrase opens it.")
             case .importFailed:
-                Text("Piru couldn't read the backup on this device. It stays as it is, and no new backup replaces it until it opens.")
+                Text("Piru couldn't read the backup on this device. It remains unchanged, and no new backup will replace it until it can be opened.")
             }
         }
         .listRowBackground(CardBackground())

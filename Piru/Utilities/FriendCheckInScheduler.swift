@@ -129,7 +129,7 @@ enum FriendCheckInScheduler {
             if NotificationPreferencesStore.isInQuietHours(moment.date, defaults: defaults) { return nil }
             let content = UNMutableNotificationContent(
                 title: title(names: moment.names),
-                body: String(localized: "You are in a session together. A moment to see how they are doing."),
+                body: String(localized: "You are in a session together. Take a moment to check how they are doing."),
                 category: categoryID,
                 threadIdentifier: thread,
             )

@@ -79,37 +79,37 @@ enum TrayTime: Equatable {
         }
     }
 
-    /// "Next 30 min", "Next 1h", "Next 1h 30m", "Next 1 day" — explicit forward
+    /// "Next 30 min", "Next 1h", "Next 1h 30m", "Next 24h" — explicit forward
     /// direction for duration shortcuts starting now.
     static func nextLabel(minutes: Int) -> String {
         let hours = minutes / 60
         let rest = minutes % 60
         return switch (hours, rest) {
-        case (24, 0): String(localized: "Next 1 day")
+        case (24, 0): String(localized: "Next 24h")
         case (0, _): String(localized: "Next \(minutes) min")
         case (_, 0): String(localized: "Next \(hours)h")
         default: String(localized: "Next \(hours)h \(rest)m")
         }
     }
 
-    /// "Over 30 min", "Over 1h", "Over 1h 30m", "Over 1 day".
+    /// "Over 30 min", "Over 1h", "Over 1h 30m", "Over 24h".
     static func overLabel(minutes: Int) -> String {
         let hours = minutes / 60
         let rest = minutes % 60
         return switch (hours, rest) {
-        case (24, 0): String(localized: "Over 1 day")
+        case (24, 0): String(localized: "Over 24h")
         case (0, _): String(localized: "Over \(minutes) min")
         case (_, 0): String(localized: "Over \(hours)h")
         default: String(localized: "Over \(hours)h \(rest)m")
         }
     }
 
-    /// "Last 30 min", "Last 1h", "Last 1h 30m", "Last 1 day".
+    /// "Last 30 min", "Last 1h", "Last 1h 30m", "Last 24h".
     static func overLastLabel(minutes: Int) -> String {
         let hours = minutes / 60
         let rest = minutes % 60
         return switch (hours, rest) {
-        case (24, 0): String(localized: "Last 1 day")
+        case (24, 0): String(localized: "Last 24h")
         case (0, _): String(localized: "Last \(minutes) min")
         case (_, 0): String(localized: "Last \(hours)h")
         default: String(localized: "Last \(hours)h \(rest)m")

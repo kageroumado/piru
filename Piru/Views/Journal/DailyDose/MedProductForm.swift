@@ -153,7 +153,7 @@ struct MedProductNameSection: View {
 
     var body: some View {
         Section("Product") {
-            TextField("Product name (e.g. Co-codamol)", text: $draft.name)
+            TextField("Product name (e.g. Ibuprofen + Caffeine)", text: $draft.name)
                 .autocorrectionDisabled()
         }
     }
@@ -397,7 +397,7 @@ struct MedProductEditSheet: View {
             .alert("Name Taken", isPresented: $showsNameTaken) {
                 Button("OK") {}
             } message: {
-                Text("\"\(draft.trimmedName)\" already names a substance. Choose another name for this product.")
+                Text("\"\(draft.trimmedName)\" is already used for a substance. Choose another name for this product.")
             }
         }
     }

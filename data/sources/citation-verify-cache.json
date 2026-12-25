@@ -1724,6 +1724,13 @@
   "title": "Differential thermodynamic driving force of first- and second-generation antihistamines to determine their binding affinity for human H1 receptors",
   "year": "2014"
  },
+ "doi:10.1016/j.bcp.2018.09.024": {
+  "authors": "Eshleman AJ, Wolfrum KM, Reed JF, Kim SO, Johnson RA, Janowsky A.",
+  "journal": "Biochemical pharmacology",
+  "subjects": [],
+  "title": "Neurochemical pharmacology of psychoactive substituted N-benzylphenethylamines: High potency agonists at 5-HT<sub>2A</sub> receptors",
+  "year": "2018"
+ },
  "doi:10.1016/j.bcp.2018.10.025": {
   "journal": "Biochemical Pharmacology",
   "subjects": [],
@@ -2834,6 +2841,13 @@
   "subjects": [],
   "title": "Pharmacokinetics of oral methamphetamine and effects of repeated daily dosing in humans",
   "year": "1992"
+ },
+ "doi:10.1016/s0091-3057(00)00399-3": {
+  "authors": "Fant RV, Henningfield JE, Shiffman S, Strahs KR, Reitberg DP.",
+  "journal": "Pharmacology, biochemistry, and behavior",
+  "subjects": [],
+  "title": "A pharmacokinetic crossover study to compare the absorption characteristics of three transdermal nicotine patches",
+  "year": "2000"
  },
  "doi:10.1016/s0091-3057(96)00565-5": {
   "journal": "Pharmacology, biochemistry, and behavior",
@@ -6211,12 +6225,26 @@
   "title": "An opioid agonist that does not induce mu-opioid receptor--arrestin interactions or receptor internalization",
   "year": "2007"
  },
+ "doi:10.1124/mol.106.028720": {
+  "authors": "Braden MR, Parrish JC, Naylor JC, Nichols DE.",
+  "journal": "Molecular pharmacology",
+  "subjects": [],
+  "title": "Molecular interaction of serotonin 5-HT2A receptor residues Phe339(6.51) and Phe340(6.52) with superpotent N-benzyl phenethylamine agonists",
+  "year": "2006"
+ },
  "doi:10.1124/mol.106.030502": null,
  "doi:10.1124/mol.108.046847": {
   "journal": "Molecular Pharmacology",
   "subjects": [],
   "title": "Protection against Hydrogen Peroxide-Mediated Cytotoxicity in Friedreich\u2019s Ataxia Fibroblasts Using Novel Iron Chelators of the 2-Pyridylcarboxaldehyde Isonicotinoyl Hydrazone Class",
   "year": 2008
+ },
+ "doi:10.1124/mol.109.058057": {
+  "authors": "Huang XP, Setola V, Yadav PN, Allen JA, Rogan SC, Hanson BJ, Revankar C, Robers M, Doucette C, Roth BL.",
+  "journal": "Molecular pharmacology",
+  "subjects": [],
+  "title": "Parallel functional activity profiling reveals valvulopathogens are potent 5-hydroxytryptamine(2B) receptor agonists: implications for drug safety assessment",
+  "year": "2009"
  },
  "doi:10.1124/mol.110.066613": {
   "journal": "Molecular pharmacology",
@@ -6562,6 +6590,18 @@
   "title": "Clinical pharmacokinetics of chlorpheniramine",
   "year": "1984"
  },
+ "doi:10.1177/108705710000500410": {
+  "authors": [
+   "Harms",
+   "G\u00fcndisch",
+   "M\u00fcller",
+   "Kovar"
+  ],
+  "journal": "SLAS Discovery",
+  "subjects": [],
+  "title": "Development Assay for of a 5-Hydroxytryptamine2A Receptor Binding High Throughput Screening Using 96-Well Microfilter Plates",
+  "year": 2000
+ },
  "doi:10.1177/1090820x13511970": {
   "journal": "Aesthetic surgery journal",
   "subjects": [],
@@ -6891,6 +6931,13 @@
  "doi:10.1517/00377722-204-09-006": null,
  "doi:10.1517/14656560903413575": null,
  "doi:10.1517/14656566.2014.951330": null,
+ "doi:10.1517/14740330902931524": {
+  "authors": "Rothman RB, Baumann MH.",
+  "journal": "Expert opinion on drug safety",
+  "subjects": [],
+  "title": "Serotonergic drugs and valvular heart disease",
+  "year": "2009"
+ },
  "doi:10.1517/14740338.2.2.111": null,
  "doi:10.1517/14740338.2013.793669": {
   "journal": "Expert Opinion on Drug Safety",
@@ -8609,6 +8656,19 @@
   "title": "Structure-activity relationships for inhibition of farnesyl diphosphate synthase in vitro and inhibition of bone resorption in vivo by nitrogen-containing bisphosphonates.",
   "year": "2001"
  },
+ "pmid:11164075": {
+  "authors": [
+   "Fant",
+   "Henningfield",
+   "Shiffman",
+   "Strahs",
+   "Reitberg"
+  ],
+  "journal": "Pharmacology, biochemistry, and behavior",
+  "subjects": [],
+  "title": "A pharmacokinetic crossover study to compare the absorption characteristics of three transdermal nicotine patches.",
+  "year": "2000"
+ },
  "pmid:11174231": {
   "authors": [
    "Dyer",
@@ -9751,6 +9811,20 @@
   "journal": "Anesthesiology",
   "subjects": [],
   "title": "Lack of lung tissue and systemic accumulation after consecutive daily aerosols of amikacin in ventilated piglets with healthy lungs.",
+  "year": "2003"
+ },
+ "pmid:12660312": {
+  "authors": [
+   "Riba",
+   "Valle",
+   "Urbano",
+   "Yritia",
+   "Morte",
+   "Barbanoj"
+  ],
+  "journal": "The Journal of pharmacology and experimental therapeutics",
+  "subjects": [],
+  "title": "Human pharmacology of ayahuasca: subjective and cardiovascular effects, monoamine metabolite excretion, and pharmacokinetics.",
   "year": "2003"
  },
  "pmid:12751272": {
@@ -11694,6 +11768,18 @@
   "year": "2006"
  },
  "pmid:16968519": null,
+ "pmid:17000863": {
+  "authors": [
+   "Braden",
+   "Parrish",
+   "Naylor",
+   "Nichols"
+  ],
+  "journal": "Molecular pharmacology",
+  "subjects": [],
+  "title": "Molecular interaction of serotonin 5-HT2A receptor residues Phe339(6.51) and Phe340(6.52) with superpotent N-benzyl phenethylamine agonists.",
+  "year": "2006"
+ },
  "pmid:17017961": {
   "authors": [
    "Rothman",
@@ -13141,6 +13227,16 @@
   "title": "H(1) antihistamine drug promethazine directly blocks hERG K(+) channel.",
   "year": "2009"
  },
+ "pmid:19505264": {
+  "authors": [
+   "Rothman",
+   "Baumann"
+  ],
+  "journal": "Expert opinion on drug safety",
+  "subjects": [],
+  "title": "Serotonergic drugs and valvular heart disease.",
+  "year": "2009"
+ },
  "pmid:19555087": {
   "authors": [
    "Yan",
@@ -13158,6 +13254,24 @@
   "journal": "Biochemistry",
   "subjects": [],
   "title": "Structure-based design, synthesis, and biochemical and pharmacological characterization of novel salvinorin A analogues as active state probes of the kappa-opioid receptor.",
+  "year": "2009"
+ },
+ "pmid:19570945": {
+  "authors": [
+   "Huang",
+   "Setola",
+   "Yadav",
+   "Allen",
+   "Rogan",
+   "Hanson",
+   "Revankar",
+   "Robers",
+   "Doucette",
+   "Roth"
+  ],
+  "journal": "Molecular pharmacology",
+  "subjects": [],
+  "title": "Parallel functional activity profiling reveals valvulopathogens are potent 5-hydroxytryptamine(2B) receptor agonists: implications for drug safety assessment.",
   "year": "2009"
  },
  "pmid:19593179": {
@@ -19133,6 +19247,20 @@
   "subjects": [],
   "title": "Comparison of typical and atypical benzodiazepines on the central and peripheral benzodiazepine receptors.",
   "year": "1986"
+ },
+ "pmid:30261175": {
+  "authors": [
+   "Eshleman",
+   "Wolfrum",
+   "Reed",
+   "Kim",
+   "Johnson",
+   "Janowsky"
+  ],
+  "journal": "Biochemical pharmacology",
+  "subjects": [],
+  "title": "Neurochemical pharmacology of psychoactive substituted N-benzylphenethylamines: High potency agonists at 5-HT(2A) receptors.",
+  "year": "2018"
  },
  "pmid:30269490": {
   "authors": [

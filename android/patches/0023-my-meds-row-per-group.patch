@@ -27,14 +27,14 @@ index eaea496d..7b2cca61 100644
                          ForEach(members) { item in
                              MedRow(
                                  item: item,
-@@ -145,6 +161,7 @@ struct MyMedsHubView: View {
+@@ -198,6 +214,7 @@ struct MyMedsHubView: View {
                                  )
                              }
                          }
 +                        #endif
                      } header: {
-                         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                             Text(group.label)
+                         Text(group.label)
+                     }
 @@ -345,3 +362,13 @@ private struct MedRow: View {
          return text
      }

@@ -83,6 +83,7 @@ struct QuickLogSearchResults: View {
     var onAddCombination: ((CustomSubstanceEntry) -> Void)?
 
     @State private var customSubstanceStore = CustomSubstanceStore.shared
+    @State private var tips = ContextualTipStore.shared
 
     /// One fixed height for every result row — content varies (a substance may
     /// lack a dose band), the rhythm must not. Scaled so two lines still fit
@@ -99,7 +100,15 @@ struct QuickLogSearchResults: View {
                 row(result)
             }
             if let onCreateCustom {
-                if !results.isEmpty {
+                if results.isEmpty, tips.shouldShowCustomSubstances(customCount: 0, emptySearchQueryLength: 2) {
+                    ContextualTipBanner(
+                        tip: .customSubstances,
+                        onDismiss: { tips.dismiss(.customSubstances) },
+                    )
+                    .padding(.horizontal, Spacing.xxl)
+                    .padding(.vertical, Spacing.sm)
+                    Divider().padding(.leading, Spacing.xxl)
+                } else if !results.isEmpty {
                     Divider().padding(.leading, Spacing.xxl)
                 }
                 createCustomRow(onCreateCustom)
@@ -172,7 +181,17 @@ struct QuickLogSearchResults: View {
     /// and a successful brand match currently looks identical to a failed one.
     private func substanceDetail(_ substance: Substance, matchedAlias: String? = nil) -> String? {
         if let matchedAlias { return resolvedIdentity(substance, matchedAlias: matchedAlias) }
-        var parts = [String(localized: substance.category.displayName)]
+        var parts: [String] = []
+        if substance.displayName != nil,
+           Substance.aliasKey(substance.displayTitle) != Substance.aliasKey(substance.name) {
+            parts.append(substance.name)
+        } else if let brandOrGeneric = DoseTitle.localBrandSubtitle(
+            forSubstance: substance.name,
+            displayedTitle: substance.displayTitle,
+        ) {
+            parts.append(brandOrGeneric)
+        }
+        parts.append(String(localized: substance.category.displayName))
         if let routeInfo = substance.routes.first(where: { $0.route == substance.defaultRoute }),
            let common = routeInfo.doses.common {
             let low = common.lowerBound.doseFormatted
@@ -196,6 +215,9 @@ struct QuickLogSearchResults: View {
             || SubstanceLibrary.isomer(for: matchedAlias) != nil
         if namesAForm, let composed = SubstanceLibrary.formTitle(for: matchedAlias) {
             return composed
+        }
+        if substance.displayTitle.caseInsensitiveCompare(matchedAlias) == .orderedSame {
+            return substance.genericDisplayTitle
         }
         return substance.displayTitle
     }

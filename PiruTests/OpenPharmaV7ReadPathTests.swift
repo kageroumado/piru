@@ -131,21 +131,27 @@ struct OpenPharmaV7ReadPathTests {
     // MARK: - F294 Common Medications by Country
 
     @Test
-    func `Common medications by country load for FR and GB and power UK StarterList`() {
-        let fr = SubstanceStore.shared.commonMedications(forCountry: "FR")
-        let gb = SubstanceStore.shared.commonMedications(forCountry: "GB")
-        #expect(fr.count >= 50)
-        #expect(gb.count >= 50)
-        #expect(gb.first?.rank == 1)
+    func `Common medications by country load for FR, GB, US, and JP and power StarterList`() {
+        for cc in ["FR", "GB", "US", "JP"] {
+            let meds = SubstanceStore.shared.commonMedications(forCountry: cc)
+            #expect(meds.count >= 50, "Expected >=50 common medications for \(cc), got \(meds.count)")
+            #expect(meds.first?.rank == 1, "Expected rank 1 entry for \(cc)")
+        }
 
         let ukChoices = StarterList.choices(for: .medication, region: "GB")
         #expect(ukChoices.count == 6)
         #expect(StarterList.title(for: .medication, region: "GB") == "Common in the UK")
 
+        let jpChoices = StarterList.choices(for: .medication, region: "JP")
+        #expect(jpChoices.count == 6)
+        #expect(StarterList.title(for: .medication, region: "JP") == "Common in Japan")
+
         // Every choice resolves in the catalog and belongs to a distinct category.
-        let categories = ukChoices.compactMap { SubstanceLibrary.lookup($0.substance)?.category }
-        #expect(categories.count == ukChoices.count)
-        #expect(Set(categories).count == categories.count)
+        for choices in [ukChoices, jpChoices] {
+            let categories = choices.compactMap { SubstanceLibrary.lookup($0.substance)?.category }
+            #expect(categories.count == choices.count)
+            #expect(Set(categories).count == categories.count)
+        }
     }
 
     // MARK: - Legacy Schema v6 Degradation

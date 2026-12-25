@@ -10,42 +10,62 @@ nonisolated struct SyncPairing: Codable, Hashable, Sendable {
     let person: UUID
     var name: String
     /// Their X25519 pairing key, raw.
-    let key: Data
+    var key: Data
     /// The person id the pairing named the owner by: the identity's (``ShareIdentity/personID``).
     let identity: UUID
-    /// The identity's X25519 private key, raw.
+    /// The identity's X25519 private key that they hold, raw: what a build that reads no ``keys``
+    /// pairs under.
     let privateKey: Data
+    /// The key they hold, then the identity's current key, while they hold an earlier one within
+    /// ``SyncPairingKeyring/retiredUseMillis`` of its rotation; `nil` while one key is all the
+    /// owner's devices use with them.
+    var keys: [Data]?
 
     /// The most pairings one device sends or keeps from one other device.
     static let maxCount = 256
 
-    init(person: UUID, name: String, key: Data, identity: ShareIdentity) {
+    /// The pairing under `identity`, the current key. With `held`, an earlier key of the identity
+    /// they hold, the pairing names that one too, and `privateKey` is it.
+    init(person: UUID, name: String, key: Data, identity: ShareIdentity, held: ShareIdentity? = nil) {
         self.person = person
         self.name = name
         self.key = key
         self.identity = identity.personID
-        privateKey = identity.privateKey.rawRepresentation
+        let earlier = held.flatMap {
+            $0.personID == identity.personID && $0.publicKey.rawRepresentation != identity.publicKey.rawRepresentation ? $0 : nil
+        }
+        privateKey = (earlier ?? identity).privateKey.rawRepresentation
+        keys = earlier.map { [$0.privateKey.rawRepresentation, identity.privateKey.rawRepresentation] }
     }
 
-    /// The identity the owner paired as, when the private key reads.
+    /// The identity the owner is paired as now, when the private key reads.
     var shareIdentity: ShareIdentity? {
-        (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: privateKey)).map {
-            ShareIdentity(personID: identity, privateKey: $0)
-        }
+        Self.identity(identity, keys?.last ?? privateKey)
+    }
+
+    /// The identity's earlier key the owner's devices still use with them, when there is one.
+    var earlierIdentities: [ShareIdentity] {
+        (keys ?? []).dropLast().compactMap { Self.identity(identity, $0) }
+    }
+
+    private static func identity(_ person: UUID, _ raw: Data) -> ShareIdentity? {
+        (try? Curve25519.KeyAgreement.PrivateKey(rawRepresentation: raw)).map { ShareIdentity(personID: person, privateKey: $0) }
     }
 
     /// The paired person as linking reaches them through this pairing.
     var peer: SyncPairedPeer? {
-        shareIdentity.map { SyncPairedPeer(person: person, key: key, name: name, identity: $0) }
+        shareIdentity.map { SyncPairedPeer(person: person, key: key, name: name, identity: $0, earlier: earlierIdentities) }
     }
 
     /// The pairing as this device keeps it from another: its name cleaned as pairing cleans one
-    /// (``PairingCode/cleanName(_:)``), or `nil` when a key does not read, the name is empty, or it
-    /// pairs the owner with themselves.
+    /// (``PairingCode/cleanName(_:)``), or `nil` when a key does not read, it names more than one
+    /// earlier key, the name is empty, or it pairs the owner with themselves.
     var cleaned: Self? {
         var copy = self
         copy.name = PairingCode.cleanName(name)
-        guard person != identity, shareIdentity != nil, !copy.name.isEmpty,
+        guard person != identity, Self.identity(identity, privateKey) != nil, !copy.name.isEmpty,
+              (keys ?? []).count <= 2,
+              (keys ?? []).allSatisfy({ Self.identity(identity, $0) != nil }),
               (try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)) != nil
         else { return nil }
         return copy
@@ -124,6 +144,22 @@ nonisolated struct SyncAdoptedPairings: Sendable {
         try save(next)
     }
 
+    /// Gives every pairing kept for `person` whose key is one of `replaced` the key `key`: the
+    /// person's owner rotated it (``SyncPairingRotation``). Answers whether what is kept changed.
+    @discardableResult
+    func rekey(_ person: UUID, from replaced: Set<Data>, to key: Data) throws -> Bool {
+        let kept = all
+        let next = kept.map { adopted in
+            guard adopted.pairing.person == person, replaced.contains(adopted.pairing.key) else { return adopted }
+            var pairing = adopted.pairing
+            pairing.key = key
+            return Adopted(source: adopted.source, pairing: pairing)
+        }
+        guard next != kept else { return false }
+        try save(next)
+        return true
+    }
+
     /// Forgets every pairing kept: sync starts over on this device.
     func forgetAll() {
         try? storage.delete()
@@ -161,6 +197,26 @@ nonisolated extension SyncMembershipStore {
     func pairingsOwed(_ digest: Data, to devices: [SyncDeviceID]) -> [SyncDeviceID] {
         let sent = (try? Data(contentsOf: pairingsSentFile)).flatMap { try? JSONDecoder().decode([SyncDeviceID: Data].self, from: $0) } ?? [:]
         return devices.filter { sent[$0] != digest }
+    }
+
+    private var pairingsReceiversFile: URL {
+        directory.appending(path: "pairings.receivers")
+    }
+
+    /// Every device this one sent its pairings to, or set out to, and so its pairing key: a device
+    /// the journal removes from among them is answered by a rotation (``rotatedFor``). A send that
+    /// failed counts, since part of it may have arrived; it costs one rotation more at most.
+    var pairingsReceivers: Set<SyncDeviceID> {
+        let sent = (try? Data(contentsOf: pairingsSentFile)).flatMap { try? JSONDecoder().decode([SyncDeviceID: Data].self, from: $0) }
+        let intended = (try? Data(contentsOf: pairingsReceiversFile)).flatMap { try? JSONDecoder().decode(Set<SyncDeviceID>.self, from: $0) }
+        return Set((sent ?? [:]).keys).union(intended ?? [])
+    }
+
+    /// Keeps that this device is about to send its pairings to `devices`.
+    func pairingsSending(to devices: [SyncDeviceID]) throws {
+        let next = pairingsReceivers.union(devices)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try JSONEncoder().encode(next).write(to: pairingsReceiversFile, options: .atomic)
     }
 
     func pairingsSent(_ digest: Data, to devices: [SyncDeviceID]) throws {

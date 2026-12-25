@@ -176,16 +176,32 @@ enum InventoryMath {
         countUnits.contains(unit.trimmingCharacters(in: .whitespaces).lowercased())
     }
 
-    /// Convert an amount into the item's unit. The mass family (µg ↔ mg ↔ g)
-    /// and an exact-unit match (mL→mL, caps→caps) convert directly; a mass
-    /// meets a count unit through `unitStrengthMG` (36 mg against 36 mg tabs
-    /// is one tab; 2 tabs against a milligram stock is 72 mg). Anything else
-    /// (mg vs mL, IU, drops, a count with no strength) returns `nil` → that
-    /// dose is skipped, never blocked.
-    nonisolated static func convert(_ amount: Double, from: String, to: String, unitStrengthMG: Double? = nil) -> Double? {
+    /// Curated and user-defined unit aliases for `substance`, used when
+    /// offering inventory unit choices and reconciling stock across units.
+    static func unitAliases(for substance: String) -> [UnitAlias] {
+        let trimmed = substance.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return [] }
+        return CustomUnitStore.shared.mergedAliases(for: SubstanceLibrary.lookup(trimmed), named: trimmed)
+    }
+
+    /// Convert an amount into the item's unit. The mass family (µg ↔ mg ↔ g),
+    /// substance unit aliases ("scoop" = 200 mg), and an exact-unit match
+    /// (mL→mL, caps→caps) convert directly; a mass meets a count unit through
+    /// `unitStrengthMG` (36 mg against 36 mg tabs is one tab; 2 tabs against a
+    /// milligram stock is 72 mg). Anything else (mg vs mL, IU, drops, a count
+    /// with no strength) returns `nil` → that dose is skipped, never blocked.
+    nonisolated static func convert(
+        _ amount: Double,
+        from: String,
+        to: String,
+        unitStrengthMG: Double? = nil,
+        aliases: [UnitAlias] = [],
+    ) -> Double? {
+        let fromIsAlias = aliases.contains { $0.label.caseInsensitiveCompare(from) == .orderedSame }
+        let toIsAlias = aliases.contains { $0.label.caseInsensitiveCompare(to) == .orderedSame }
         // The strength is the stock's, and says nothing of a different piece: a
-        // tab is never deducted as a cap.
-        if isCountUnit(from), isCountUnit(to),
+        // tab is never deducted as a cap unless a substance alias defines it.
+        if !fromIsAlias, !toIsAlias, isCountUnit(from), isCountUnit(to),
            from.trimmingCharacters(in: .whitespaces).lowercased() != to.trimmingCharacters(in: .whitespaces).lowercased() {
             return nil
         }
@@ -193,8 +209,9 @@ enum InventoryMath {
         let pieces = unitStrengthMG.map { strength in
             countUnits.map { UnitAlias(label: $0, amountPerUnit: strength, unit: "mg") }
         } ?? []
-        return DoseQuantity(amount, unit: from, aliases: pieces)
-            .value(inUnitOf: DoseQuantity(1, unit: to, aliases: pieces))
+        let allAliases = aliases + pieces
+        return DoseQuantity(amount, unit: from, aliases: allAliases)
+            .value(inUnitOf: DoseQuantity(1, unit: to, aliases: allAliases))
     }
 
     /// A `Sendable` snapshot of one consumption dose, so the stock replay can run
@@ -226,6 +243,7 @@ enum InventoryMath {
         replayQuantity(
             unit: item.unit,
             unitStrengthMG: item.unitStrengthMG,
+            aliases: unitAliases(for: item.substance),
             events: item.manualEvents,
             doses: consumption(for: item, in: ctx),
         )
@@ -239,6 +257,7 @@ enum InventoryMath {
     nonisolated static func replayQuantity(
         unit: String,
         unitStrengthMG: Double? = nil,
+        aliases: [UnitAlias] = [],
         events: [ManualEvent],
         doses: [DoseSnapshot],
     ) -> Double {
@@ -247,7 +266,7 @@ enum InventoryMath {
             Tick(date: $0.date, delta: $0.amount, floors: $0.kind == .adjustment)
         }
         for dose in doses {
-            guard let converted = convert(dose.amount, from: dose.unit, to: unit, unitStrengthMG: unitStrengthMG) else { continue }
+            guard let converted = convert(dose.amount, from: dose.unit, to: unit, unitStrengthMG: unitStrengthMG, aliases: aliases) else { continue }
             ticks.append(Tick(date: dose.timestamp, delta: -converted, floors: true))
         }
         var balance = 0.0
@@ -337,8 +356,9 @@ enum InventoryMath {
         let boundaryHour = Calendar.sessionDayBoundaryHour
         let daysWithADose = Set(recent.map { calendar.journalDay(for: $0.timestamp, boundaryHour: boundaryHour) }).count
         guard daysWithADose >= 5 else { return nil }
+        let aliases = unitAliases(for: item.substance)
         let consumed = recent.reduce(0.0) { sum, dose in
-            sum + (convert(dose.amount, from: dose.unit, to: item.unit, unitStrengthMG: item.unitStrengthMG) ?? 0)
+            sum + (convert(dose.amount, from: dose.unit, to: item.unit, unitStrengthMG: item.unitStrengthMG, aliases: aliases) ?? 0)
         }
         let dailyAvg = consumed / 7
         guard dailyAvg > 0 else { return nil }
@@ -574,6 +594,7 @@ enum InventoryService {
             guard let reconciled = InventoryMath.convert(
                 initial, from: unit, to: existing.unit,
                 unitStrengthMG: existing.unitStrengthMG ?? normalizedPositive(unitStrengthMG),
+                aliases: InventoryMath.unitAliases(for: existing.substance),
             ) else {
                 changeUnit(existing, to: unit, in: ctx)
                 existing.unitStrengthMG = strength
@@ -639,9 +660,10 @@ enum InventoryService {
         for group in groups.values where group.count > 1 {
             let ordered = group.sorted { $0.createdAt < $1.createdAt }
             let keeper = ordered[0]
+            let aliases = InventoryMath.unitAliases(for: keeper.substance)
             for other in ordered.dropFirst() {
                 let strength = keeper.unitStrengthMG ?? other.unitStrengthMG
-                guard let factor = InventoryMath.convert(1, from: other.unit, to: keeper.unit, unitStrengthMG: strength) else { continue }
+                guard let factor = InventoryMath.convert(1, from: other.unit, to: keeper.unit, unitStrengthMG: strength, aliases: aliases) else { continue }
                 var events = keeper.manualEvents
                 events.append(contentsOf: other.manualEvents.map { event in
                     var converted = event
@@ -744,7 +766,11 @@ enum InventoryService {
         let oldUnit = item.unit
         guard oldUnit != newUnit else { return }
 
-        let factor = InventoryMath.convert(1, from: oldUnit, to: newUnit, unitStrengthMG: item.unitStrengthMG)
+        let factor = InventoryMath.convert(
+            1, from: oldUnit, to: newUnit,
+            unitStrengthMG: item.unitStrengthMG,
+            aliases: InventoryMath.unitAliases(for: item.substance),
+        )
         if let factor {
             item.manualEvents = item.manualEvents.map { event in
                 var converted = event
@@ -816,6 +842,7 @@ enum InventoryService {
             item.currentQuantity = InventoryMath.replayQuantity(
                 unit: item.unit,
                 unitStrengthMG: item.unitStrengthMG,
+                aliases: InventoryMath.unitAliases(for: item.substance),
                 events: item.manualEvents,
                 doses: (assigned[ObjectIdentifier(item)] ?? []).map {
                     InventoryMath.DoseSnapshot(amount: $0.amount, unit: $0.unit, timestamp: $0.timestamp)
@@ -844,18 +871,20 @@ enum InventoryService {
         // actor — one shared bucketed fetch, same as the synchronous batch core.
         guard let earliest = affected.map(\.trackingStart).min() else { return }
         let assigned = InventoryMath.assignedDoses(for: affected, in: InventoryMath.dosesByMatchKey(since: earliest, in: ctx))
-        let snapshots: [(unit: String, strength: Double?, events: [ManualEvent], doses: [InventoryMath.DoseSnapshot])] = affected.map { item in
+        let snapshots: [(unit: String, strength: Double?, aliases: [UnitAlias], events: [ManualEvent], doses: [InventoryMath.DoseSnapshot])] = affected.map { item in
             let doses = (assigned[ObjectIdentifier(item)] ?? []).map {
                 InventoryMath.DoseSnapshot(amount: $0.amount, unit: $0.unit, timestamp: $0.timestamp)
             } + SharedInventory.foreignDoses(for: item).map(\.snapshot)
-            return (item.unit, item.unitStrengthMG, item.manualEvents, doses)
+            return (item.unit, item.unitStrengthMG, InventoryMath.unitAliases(for: item.substance), item.manualEvents, doses)
         }
 
         // Pure stock replay off the main actor.
         let generation = JournalResetGeneration.current()
         let quantities = await Task.detached(priority: .utility) {
             snapshots.map {
-                InventoryMath.replayQuantity(unit: $0.unit, unitStrengthMG: $0.strength, events: $0.events, doses: $0.doses)
+                InventoryMath.replayQuantity(
+                    unit: $0.unit, unitStrengthMG: $0.strength, aliases: $0.aliases, events: $0.events, doses: $0.doses,
+                )
             }
         }.value
 

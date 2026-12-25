@@ -396,7 +396,7 @@ final class InjectionLevelsModel: DepotCalibrating {
     /// invented.
     private func synthesizedSchedule(population: PKModel.DepotParameters) -> [(date: Date, doseMg: Double)] {
         guard let dose = doseMg, dose > 0, let interval = intervalDays, interval > 0 else { return [] }
-        let now = Date.now
+        let now = DebugClock.now
         let step = interval * PKModel.secondsPerDay
         let horizon = now.addingTimeInterval(projectionDays(population: population, interval: interval) * PKModel.secondsPerDay)
         let history = continuesFromLog ? loggedInjections : []
@@ -420,7 +420,7 @@ final class InjectionLevelsModel: DepotCalibrating {
     /// Projecting a schedule: the span runs from today to the end of the projection,
     /// so the chart opens on the level the schedule starts from.
     private func window(injections: [(date: Date, doseMg: Double)]) -> (Date, Date, Double) {
-        let now = Date.now
+        let now = DebugClock.now
         if !drawsLogOnly, let interval = intervalDays, interval > 0 {
             let last = injections.map(\.date).max() ?? now
             return (now, max(last, now), interval)

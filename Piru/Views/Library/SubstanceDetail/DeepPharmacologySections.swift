@@ -1,11 +1,7 @@
 import SwiftUI
 
 /// **Genetics** — the genes whose variants change what this substance does, and
-/// what carrying one means.
-///
-/// Sits beside ``CYP2D6NoteSection`` and does not repeat it: that note names the
-/// enzyme and what it does to the drug, while these rows name the gene variants
-/// and carry the study behind each one.
+/// what carrying one means, each row carrying the study behind it.
 struct PharmacogeneticsSection: View {
     let substance: Substance
     let model: SubstanceDetailModel

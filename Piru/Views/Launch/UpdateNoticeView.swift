@@ -33,7 +33,7 @@ private struct JournalArrivedNoticeView: View {
 
     var body: some View {
         NoticePage(systemImage: "checkmark.circle.fill") {
-            Text("Your journal came with you")
+            Text("Your journal transferred")
         } message: {
             Text("Everything from the old Piru app is here: your journal, meds and settings. Once you've looked it over, you can delete the old app.")
         } actions: {
@@ -154,7 +154,7 @@ private struct ClassColorsNoticeView: View {
                 ClassColorsSampleCard(samples: samples)
             }
 
-            Text("You have \(legacyCount) substances with colors from before. Move them to class colors, or keep them exactly as they are.")
+            Text("You have \(legacyCount) substances with previous colors. Switch them to class colors, or keep them as they are.")
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryLabel)
                 .multilineTextAlignment(.center)
@@ -242,7 +242,7 @@ private struct AppStoreReleaseNoticeView: View {
             VStack(spacing: Spacing.md) {
                 Text("It's the same app with the same journal. Install it from the App Store and it replaces this one, keeping everything you've logged.")
                 if lostSkins {
-                    Text("Paid skins are only in the App Store version now. Skins you buy or redeem there are yours for good.")
+                    Text("Paid skins are only in the App Store version now. Skins you buy or redeem there are yours to keep.")
                 }
                 Text("From now on, updates come mainly through the App Store.")
             }
@@ -271,9 +271,9 @@ private struct SkinsLeftTestFlightNoticeView: View {
             Text("Skins are on the App Store now")
         } message: {
             if wasWearing {
-                Text("TestFlight builds don't have paid skins anymore, so Piru is back to its own look here. The App Store version has every skin, and your journal comes with you when you switch.")
+                Text("TestFlight builds no longer include paid skins, so Piru is using the default appearance here. The App Store version includes every skin, and your journal transfers when you switch.")
             } else {
-                Text("TestFlight builds don't have paid skins anymore. The App Store version has every skin, and your journal comes with you when you switch.")
+                Text("TestFlight builds no longer include paid skins. The App Store version includes every skin, and your journal transfers when you switch.")
             }
         } actions: {
             GlassPillButton(title: "Open App Store") {
@@ -297,7 +297,7 @@ private struct TestFlightSkinsNoticeView: View {
 
     var body: some View {
         NoticePage(systemImage: "paintbrush.fill", estimatedHeight: 520) {
-            Text("Your TestFlight skins stayed behind")
+            Text("TestFlight skins didn't transfer")
         } message: {
             message
         } actions: {
@@ -315,11 +315,11 @@ private struct TestFlightSkinsNoticeView: View {
     private var message: some View {
         let handover = shop.handover
         if let worn = handover.strandedWorn {
-            Text("Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store, so Piru is back to its own look for now. Get \(String(localized: worn.displayName)) here and it comes back on its own.")
+            Text("Your journal transferred. TestFlight skins were free test copies, and Apple doesn't transfer them to the App Store, so Piru is using the default appearance for now. Get \(String(localized: worn.displayName)) here and it applies automatically.")
         } else if handover.stranded.count == 1, let skin = handover.stranded.first {
-            Text("Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get \(String(localized: skin.displayName)) here and it's yours for good.")
+            Text("Your journal transferred. TestFlight skins were free test copies, and Apple doesn't transfer them to the App Store. Get \(String(localized: skin.displayName)) here to keep it permanently.")
         } else {
-            Text("Your journal came with you. Skins from TestFlight were free test copies, and Apple doesn't carry those over to the App Store. Get them here and they're yours for good.")
+            Text("Your journal transferred. TestFlight skins were free test copies, and Apple doesn't transfer them to the App Store. Get them here to keep them permanently.")
         }
     }
 }

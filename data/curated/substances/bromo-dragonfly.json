@@ -1,0 +1,32 @@
+{
+  "name": "Bromo-dragonfly",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "µg",
+      "duration": {
+        "onset": {
+          "min": 120,
+          "max": 420
+        },
+        "comeup": {
+          "min": 180,
+          "max": 360
+        },
+        "peak": {
+          "min": 360,
+          "max": 720
+        },
+        "offset": {
+          "min": 180,
+          "max": 480
+        },
+        "total": {
+          "min": 1080,
+          "max": 2160
+        }
+      },
+      "durationReason": "Aligns stated total (18–36 h, between TripSit's 16–30 h and dose.wiki's 14–33 h phase sum) with the phase curve; dose.wiki's 24–96 h upper bound reflects multi-day overdose cases."
+    }
+  ]
+}

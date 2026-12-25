@@ -30,10 +30,10 @@ struct DueNowSlotTests {
     /// A logged dose that satisfies `item` — same substance name + route, as a
     /// tap in MyMedsCard produces. `substanceUID` lets a test give the dose a
     /// resolved identity the schedule item lacks (the desync repro below).
-    private func dose(for item: DailyDoseItem, substanceUID: String? = nil) -> DoseEntry {
+    private func dose(for item: DailyDoseItem, substanceUID: String? = nil, slotMinutes: Int? = nil) -> DoseEntry {
         DoseEntry(
             substance: item.substance, amount: item.amount, unit: item.unit, route: item.route,
-            substanceUID: substanceUID, timestamp: noon,
+            substanceUID: substanceUID, timestamp: noon, medSlotMinutes: slotMinutes,
         )
     }
 
@@ -53,11 +53,14 @@ struct DueNowSlotTests {
     }
 
     @Test
-    func `Covered slots are skipped — earliest-first assignment`() {
+    func `Covered slots are skipped — explicit slot first, then nearest slot`() {
         let twice = med("Methylphenidate", times: [480, 11 * 60])
-        // One dose today covers the 8:00 slot; the 11:00 slot is uncovered and past.
-        let one = DueNowSlot.derive(items: [twice], todayEntries: [dose(for: twice)], now: noon)
-        #expect(one.map(\.slotMinutes) == [11 * 60])
+        // A dose checked off for the 8:00 slot covers 8:00, leaving 11:00 uncovered and past.
+        let tagged = DueNowSlot.derive(items: [twice], todayEntries: [dose(for: twice, slotMinutes: 480)], now: noon)
+        #expect(tagged.map(\.slotMinutes) == [11 * 60])
+        // An untagged dose at noon covers the nearest slot (11:00), leaving 8:00 open.
+        let untagged = DueNowSlot.derive(items: [twice], todayEntries: [dose(for: twice)], now: noon)
+        #expect(untagged.map(\.slotMinutes) == [480])
         // Two doses cover both.
         let none = DueNowSlot.derive(items: [twice], todayEntries: [dose(for: twice), dose(for: twice)], now: noon)
         #expect(none.isEmpty)

@@ -248,22 +248,18 @@ struct StagedDose: Identifiable, Equatable {
 
     /// The PSID FAMILY for the staged substance, snapshotted onto the committed
     /// dose so it carries a stable identity from log time (not only via backfill).
+    /// Stays `nil` when `librarySubstance` is `nil` so ``identityKey`` matches
+    /// ``DoseTrayModel/stagedIdentity(substance:productName:librarySubstance:route:)``.
     var substanceUID: String? {
         librarySubstance?.substanceUID
     }
 
     /// Hormone esters offered for `route` (Estradiol → Cypionate / Valerate /
-    /// Enanthate), from the `ester_pk` table. Offered on oral as well as the two
-    /// injection routes — estradiol valerate is also an oral tablet (Progynova), and
-    /// the ester is meaningful on either. Empty on other routes (patches are plain
-    /// estradiol) and for substances with no ester data. The depot curve still only
-    /// consumes IM/SC doses; a route/parameter mismatch is the tool's note to make,
-    /// not a reason to hide the ester the person actually took.
+    /// Enanthate), from the `ester_pk` table. Offered on oral, sublingual, buccal,
+    /// and injection routes; empty on transdermal and other non-ester routes.
     @MainActor
     func esterForms(for route: RouteOfAdministration) -> [String] {
-        guard route == .oral || route == .intramuscular || route == .subcutaneous,
-              let uid = substanceUID else { return [] }
-        return SubstanceStore.shared.esters(forParentUID: uid).map(\.label)
+        EsterPicker.forms(forSubstanceName: substanceName, uid: substanceUID, route: route)
     }
 
     /// The locale-stable identity anchor to snapshot onto the committed dose —

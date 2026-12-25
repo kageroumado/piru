@@ -73,17 +73,17 @@ struct DoseTimePresetsTests {
         #expect(TrayTime.nextLabel(minutes: 30) == "Next 30 min")
         #expect(TrayTime.nextLabel(minutes: 60) == "Next 1h")
         #expect(TrayTime.nextLabel(minutes: 90) == "Next 1h 30m")
-        #expect(TrayTime.nextLabel(minutes: 1_440) == "Next 1 day")
+        #expect(TrayTime.nextLabel(minutes: 1_440) == "Next 24h")
 
         #expect(TrayTime.overLabel(minutes: 30) == "Over 30 min")
         #expect(TrayTime.overLabel(minutes: 60) == "Over 1h")
         #expect(TrayTime.overLabel(minutes: 90) == "Over 1h 30m")
-        #expect(TrayTime.overLabel(minutes: 1_440) == "Over 1 day")
+        #expect(TrayTime.overLabel(minutes: 1_440) == "Over 24h")
 
         #expect(TrayTime.overLastLabel(minutes: 30) == "Last 30 min")
         #expect(TrayTime.overLastLabel(minutes: 60) == "Last 1h")
         #expect(TrayTime.overLastLabel(minutes: 90) == "Last 1h 30m")
-        #expect(TrayTime.overLastLabel(minutes: 1_440) == "Last 1 day")
+        #expect(TrayTime.overLastLabel(minutes: 1_440) == "Last 24h")
     }
 
     @Test

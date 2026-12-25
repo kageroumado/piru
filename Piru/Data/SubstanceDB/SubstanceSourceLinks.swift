@@ -34,6 +34,9 @@ enum SubstanceSourceLinks {
         if slug == "tripsit" {
             return AppSources.tripsitURL(slug: substance.tripsitSlug)
         }
+        if slug == "nervewing" {
+            return SubstanceStore.shared.nervewingData(forSubstanceName: substance.name)?.leadArticleURL
+        }
         // The Shulgin books (PiHKAL/TiHKAL) only have a book homepage, not a
         // per-substance page. The citation carries the real chapter link, so
         // don't offer the misleading homepage — `mergedLinks` upgrades the

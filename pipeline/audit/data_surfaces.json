@@ -17,6 +17,9 @@
 
     "dose_ranges":               {"surface": "doseDuration"},
     "drug_community_dose_references": {"surface": "doseDuration", "note": "Published substance.wiki dose bands, context and evidence, independent of numeric dose ladders and calculators"},
+    "nervewing_articles":        {"surface": "overview",             "note": "Verbatim Nervewing blog articles pushed from Field Reports"},
+    "nervewing_substance_reports": {"surface": "overview",           "note": "Per-substance Nervewing report summaries linking to nervewing_articles"},
+    "nervewing_substance_estimates": {"surface": "doseDuration",     "note": "Isolated n=1 anecdotal dose and duration fallbacks for rare substances lacking standard ranges"},
     "durations":                 {"surface": "doseDuration"},
     "durations_of_action":       {"surface": "doseDuration"},
     "protocol_dosing":           {"surface": "doseDuration"},

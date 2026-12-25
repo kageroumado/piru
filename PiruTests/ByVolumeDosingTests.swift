@@ -154,4 +154,14 @@ struct ByVolumeDosingTests {
     func `strip yields empty when the breadcrumb is the only content`() {
         #expect(ByVolumeBreadcrumb.strip(from: "330 mL · 5% ABV") == "")
     }
+
+    @Test
+    func `formatTrimmed keeps two decimals for caffeine concentrations without altering whole or tenth values`() {
+        #expect(ByVolumeDosing.formatTrimmed(5) == "5")
+        #expect(ByVolumeDosing.formatTrimmed(5.2) == "5.2")
+        #expect(ByVolumeDosing.formatTrimmed(0.4) == "0.4")
+        #expect(ByVolumeDosing.formatTrimmed(0.12) == "0.12")
+        #expect(ByVolumeDosing.formatTrimmed(0.27) == "0.27")
+        #expect(ByVolumeDosing.formatTrimmed(2.12) == "2.12")
+    }
 }

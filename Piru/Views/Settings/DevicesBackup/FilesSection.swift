@@ -80,12 +80,7 @@ struct JournalFilesSection: View {
                 Text(choice.message)
             }
             .restoreStrategyDialog(isPresented: $showingStrategyDialog, model: model)
-            DataActionRow(
-                title: "Import…",
-                subtitle: "A Piru file, spreadsheet, or encrypted backup",
-                systemImage: "square.and.arrow.down",
-                action: { showingImporter = true },
-            )
+            ImportRow { showingImporter = true }
         } header: {
             Text("Files")
         }
@@ -163,8 +158,8 @@ private enum ExportScopeChoice {
 
     var message: LocalizedStringKey {
         switch self {
-        case .piru: "Everyone puts every profile's journal in one file. Importing it brings each one back as its own profile."
-        case .psyLog: "Everyone puts every profile's doses in one file, each under its person's name."
+        case .piru: "Everyone puts all profiles' journals in one file. Importing it restores each as its own profile."
+        case .psyLog: "Everyone puts all profiles' doses in one file, labeled by each profile's name."
         }
     }
 
@@ -280,6 +275,106 @@ private struct OptionRow: View {
             .padding(.horizontal, Spacing.xxl).padding(.vertical, Spacing.lg)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Import… row owning its pre-import export-guide sheet so `JournalFilesSection`
+/// stays focused on file routing rather than presentation toggles.
+private struct ImportRow: View {
+    let onChooseFile: () -> Void
+    @State private var showingGuide = false
+
+    var body: some View {
+        DataActionRow(
+            title: "Import…",
+            subtitle: "A Piru file, PsychonautWiki, Bearable CSV, or encrypted backup",
+            systemImage: "square.and.arrow.down",
+            action: { showingGuide = true },
+        )
+        .sheet(isPresented: $showingGuide) {
+            ImportGuideSheet {
+                showingGuide = false
+                Task { @MainActor in
+                    try? await Task.sleep(for: UITiming.presentationTeardown)
+                    onChooseFile()
+                }
+            }
+        }
+    }
+}
+
+/// Pre-import sheet showing per-app export steps before opening the system file picker,
+/// with a direct "Choose File" button at the top for users who already have their export ready.
+private struct ImportGuideSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let onChooseFile: () -> Void
+
+    @State private var selectedSource: ImportSource?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Button(action: onChooseFile) {
+                        Label("Choose File…", systemImage: "folder")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                    }
+                } footer: {
+                    Text("Supports Piru JSON, encrypted .piruenc backups, PsychonautWiki Journal, PsyLog, DrugsPRO, and CSV/TSV spreadsheets.")
+                }
+                .listRowBackground(CardBackground())
+
+                Section("How to Export From Another App") {
+                    ForEach(ImportSource.fileGuideSources) { source in
+                        DisclosureGroup(
+                            isExpanded: Binding(
+                                get: { selectedSource == source },
+                                set: { expanded in selectedSource = expanded ? source : nil },
+                            ),
+                        ) {
+                            VStack(alignment: .leading, spacing: Spacing.md) {
+                                ForEach(Array(source.steps.enumerated()), id: \.offset) { index, step in
+                                    HStack(alignment: .top, spacing: Spacing.md) {
+                                        if source.isStepByStep {
+                                            Text(verbatim: "\(index + 1).")
+                                                .font(.footnote.weight(.semibold))
+                                                .monospacedDigit()
+                                                .foregroundStyle(Theme.secondaryLabel)
+                                        }
+                                        Text(step)
+                                            .font(.subheadline)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                                if let hint = source.expectedFilenameHint {
+                                    Text("Example filename: \(hint)")
+                                        .captionSecondary()
+                                }
+                                Button("Choose File…", action: onChooseFile)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Theme.accent)
+                                    .padding(.top, Spacing.xs)
+                            }
+                            .padding(.vertical, Spacing.xs)
+                        } label: {
+                            Text(source.title)
+                                .foregroundStyle(.primary)
+                        }
+                    }
+                }
+                .listRowBackground(CardBackground())
+            }
+            .insetGroupedListStyle()
+            .themedPage()
+            .navigationTitle("Import Journal")
+            .inlineNavigationTitle()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
     }
 }
 

@@ -25,7 +25,7 @@ struct LabCalibrationCard<Controls: View>: View {
             }
 
             if labs.isEmpty {
-                Text("Add a blood test to fit the curve to you. The band narrows.")
+                Text("Add a blood test to calibrate the curve to your results and narrow the estimate range.")
                     .captionSecondary()
             } else {
                 ForEach(labs) { lab in
@@ -180,7 +180,7 @@ struct CalibrationControl<Model: DepotCalibrating>: View {
                     .tint(Theme.accent)
                     .accessibilityLabel(Text("Personal calibration"))
                     .accessibilityValue(Text(verbatim: multiplierText))
-                Text("Adjust if you run higher or lower than average. A blood test replaces this with a fit.")
+                Text("Adjust if your levels tend to be higher or lower than average. Adding a blood test replaces this manual adjustment.")
                     .font(.caption2)
                     .foregroundStyle(Theme.secondaryLabel)
             }

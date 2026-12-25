@@ -166,6 +166,8 @@ nonisolated struct BindingHit: Identifiable, Hashable {
     /// concentration through ``ReceptorStrength/tier(kiNm:ec50Nm:ic50Nm:)``.
     /// Read it only as a fallback for that call, never instead of it.
     var affinityTier: Int?
+    /// The paper title from `citations.title`, when the row's citation carries one.
+    var citationTitle: String?
 }
 
 /// The pharmacology / pharmacokinetics query layer: the per-substance binding,
@@ -184,7 +186,7 @@ extension SubstanceReadModel {
                            b.affinity_tier,
                            s.canonical_name AS substance_name,
                            src.slug AS source_slug,
-                           c.doi, c.pmid, c.url
+                           c.doi, c.pmid, c.url, c.title AS citation_title
                       FROM bindings b
                       JOIN substances s ON s.id = b.substance_id
                       JOIN sources    src ON src.id = b.source_id
@@ -209,6 +211,7 @@ extension SubstanceReadModel {
                         url: row["url"],
                         confidence: ConfidenceTier(grade: row["confidence"]),
                         affinityTier: row["affinity_tier"],
+                        citationTitle: row["citation_title"],
                     )
                 }
             }
@@ -266,7 +269,7 @@ extension SubstanceReadModel {
                            b.affinity_tier,
                            s.canonical_name AS substance_name,
                            src.slug AS source_slug,
-                           c.doi, c.pmid, c.url
+                           c.doi, c.pmid, c.url, c.title AS citation_title
                       FROM bindings b
                       JOIN substances s ON s.id = b.substance_id
                       JOIN sources    src ON src.id = b.source_id
@@ -307,6 +310,7 @@ extension SubstanceReadModel {
                         url: row["url"],
                         confidence: ConfidenceTier(grade: row["confidence"]),
                         affinityTier: row["affinity_tier"],
+                        citationTitle: row["citation_title"],
                     )
                 }
             }

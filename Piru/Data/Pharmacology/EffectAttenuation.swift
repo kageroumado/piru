@@ -79,6 +79,27 @@ nonisolated struct EffectAttenuationResult: Identifiable {
         let hi = Int((reductionHigh * 100).rounded())
         return "\(lo)\u{2013}\(hi)%"
     }
+
+    /// The attenuated substance's user-facing title (relabel, localized title,
+    /// or canonical name).
+    @MainActor
+    var displayAttenuated: String {
+        Self.displayTitle(for: attenuated)
+    }
+
+    /// Each co-present blocker's user-facing title, in `blockers` order.
+    @MainActor
+    var displayBlockers: [String] {
+        blockers.map(Self.displayTitle(for:))
+    }
+
+    @MainActor
+    private static func displayTitle(for name: String) -> String {
+        CustomSubstanceStore.shared.displayName(
+            for: name,
+            fallback: SubstanceLibrary.lookup(name)?.displayTitle ?? name,
+        )
+    }
 }
 
 /// Computes predicted **effect attenuation** — the sign-flipped interaction readout.

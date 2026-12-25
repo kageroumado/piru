@@ -31,7 +31,7 @@ struct CustomUnitsView: View {
                         ContentUnavailableView {
                             Label("No Custom Units", systemImage: "ruler")
                         } description: {
-                            Text("Define a unit like \"1 capsule = 30 mg\" and it appears in the dose picker for that substance. Log half a capsule, get 15 mg.")
+                            Text("Define conversions like 1 capsule = 30 mg for a substance's dose picker (0.5 capsule logs as 15 mg).")
                         }
                     }
                 } else {
@@ -53,7 +53,7 @@ struct CustomUnitsView: View {
                     NavigationLink {
                         CustomUnitEditorView()
                     } label: {
-                        Label("Add Custom Unit", systemImage: "plus")
+                        Label("Add Unit", systemImage: "plus")
                     }
                 }
             }

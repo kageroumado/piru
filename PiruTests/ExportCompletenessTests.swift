@@ -372,6 +372,7 @@ private let excludedSettingKeys: [String: String] = [
     "alwaysTogether": "who this device keeps in the owner's sessions and the marks it made; a restore elsewhere has no such pairings",
     "skinOwnedProducts": "StoreKit re-establishes ownership on the new install",
     "skinsPickerSeen": "prompt flag",
+    "contextualTip.visitedTolerance": "first-moment UI tip flag; local to this install",
 ]
 
 // MARK: - Coverage tests
@@ -643,7 +644,7 @@ struct ExportRoundTripTests {
         prefs.routineEnabled = false
         prefs.routineFollowUpEnabled = false
         prefs.inventoryEnabled = false
-        prefs.checkInEnabled = false
+        prefs.checkInEnabled = true
         prefs.quietHoursEnabled = true
         prefs.quietHoursStartMinutes = 22 * 60
         prefs.quietHoursEndMinutes = 6 * 60

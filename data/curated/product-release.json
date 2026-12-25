@@ -206,6 +206,54 @@
         "duration_min": "SPL 0862f02a-72a8-41cc-8845-57cf4974bb6f (2.1 & 12.3): labeled 9-hour wear time (540 min) with ~90% of nominal dose delivered over 9 h; median Tmax 9 h after single application and 6 h at steady state"
       },
       "check": "SPL 0862f02a: 9 h continuous transdermal delivery; median Tmax 6-9 h"
+    },
+    {
+      "parent": "Nicotine",
+      "product": "NiQuitin Clear",
+      "inputs": [
+        { "fraction": 1.0, "kind": "zero_order", "lag_min": 0, "duration_min": 1440 }
+      ],
+      "sources": {
+        "lag_min": "doi:10.1016/s0091-3057(00)00399-3 (Fant 2000, Pharmacol Biochem Behav): Alza 21 mg/24 h rate-controlling membrane system (marketed as NiQuitin Clear in EU/UK and NicoDerm CQ in the US) begins transdermal release upon application from its nicotine-loaded adhesive layer, reaching day-1 Tmax at 3.8 ± 2.7 h and steady-state Tmax at 2.8 ± 2.2 h",
+        "duration_min": "SPL 93b2d1b9-83c1-40b5-b6af-90c38c8d6cef (NDA020165, identical Alza 24 h system) & UK EMC SmPC (NiQuitin Clear 21 mg/14 mg/7 mg per 24 h; Step 1 holds 114 mg total reservoir to deliver 21 mg over 24 h = 1440 min)"
+      },
+      "check": "doi:10.1016/s0091-3057(00)00399-3 Table 1: Alza 21 mg/24 h patch sustains plasma nicotine across 24 h wear (Cmax 21.9 ng/mL, Cmin 11.8 ng/mL, AUC0-24 328 ng·h/mL); catalog half-life 120 min"
+    },
+    {
+      "parent": "Nicotine",
+      "product": "Nicoderm CQ",
+      "inputs": [
+        { "fraction": 1.0, "kind": "zero_order", "lag_min": 0, "duration_min": 1440 }
+      ],
+      "sources": {
+        "lag_min": "doi:10.1016/s0091-3057(00)00399-3 (Fant 2000, Pharmacol Biochem Behav): Alza 21 mg/24 h patch releases nicotine from application without a multi-hour lag, reaching day-1 Tmax at 3.8 ± 2.7 h",
+        "duration_min": "SPL 93b2d1b9-83c1-40b5-b6af-90c38c8d6cef (NDA020165, NicoDerm CQ): transdermal system delivering 21 mg, 14 mg, or 7 mg nicotine continuously over 24 hours (1440 min)"
+      },
+      "check": "doi:10.1016/s0091-3057(00)00399-3 Tables 1–2: 24 h continuous delivery (Cmax 21.9 ng/mL acute, 27.8 ng/mL steady state; Cmin 11.8 ng/mL); catalog half-life 120 min"
+    },
+    {
+      "parent": "Nicotine",
+      "product": "Nicorette Invisipatch",
+      "inputs": [
+        { "fraction": 1.0, "kind": "zero_order", "lag_min": 0, "duration_min": 960 }
+      ],
+      "sources": {
+        "lag_min": "doi:10.1016/s0091-3057(00)00399-3 (Fant 2000, Pharmacol Biochem Behav): Pharmacia-Upjohn/McNeil 16 h matrix patch begins releasing upon application with day-1 Tmax at 6.5 ± 2.7 h (steady-state Tmax 6.0 ± 2.8 h)",
+        "duration_min": "doi:10.1016/s0091-3057(00)00399-3 & UK EMC SmPC (Nicorette Invisipatch 25 mg/15 mg/10 mg per 16 h): continuous waking-hours delivery across 16 hours (960 min), removed at bedtime"
+      },
+      "check": "doi:10.1016/s0091-3057(00)00399-3 Table 1: 16 h wear delivers sustained plasma nicotine through the day (Cmax 11.9 ng/mL, AUC0-24 165 ng·h/mL) before falling overnight after removal (Cmin 1.52 ng/mL)"
+    },
+    {
+      "parent": "Nicotine",
+      "product": "Nicorette Invisi",
+      "inputs": [
+        { "fraction": 1.0, "kind": "zero_order", "lag_min": 0, "duration_min": 960 }
+      ],
+      "sources": {
+        "lag_min": "doi:10.1016/s0091-3057(00)00399-3 (Fant 2000, Pharmacol Biochem Behav): Pharmacia-Upjohn/McNeil 16 h patch (same product as Nicorette Invisipatch) begins releasing on application with day-1 Tmax at 6.5 ± 2.7 h",
+        "duration_min": "doi:10.1016/s0091-3057(00)00399-3 & UK EMC SmPC: 16-hour continuous transdermal wear (960 min)"
+      },
+      "check": "Matches Nicorette Invisipatch (16 h continuous zero-order release)"
     }
   ]
 }

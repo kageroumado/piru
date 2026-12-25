@@ -8,6 +8,13 @@ import SwiftUI
 /// eye reconstructs the covered part.
 struct TimelineStripDayContent: View {
     let day: TimelineDayLayout
+    /// Vertical band of the slice to render, in slice-local coordinates. `nil`
+    /// renders the entire slice (`0 ..< day.totalHeight`). Splitting a tall Now
+    /// slice into two list rows passes disjoint bands (`0 ..< split.y` and
+    /// `split.y ..< day.totalHeight`) so each row sizes strictly to its own
+    /// height and draws only its own tiles, preventing overflowing tiles or
+    /// duplicated hour rulers across the split.
+    var yRange: Range<CGFloat>?
     let onEntryTap: (TimelineDayLayout.CardItem) -> Void
     let onSessionTap: (UUID) -> Void
     @Environment(\.appNavigator) private var navigator
@@ -31,7 +38,21 @@ struct TimelineStripDayContent: View {
         breakAbove > 0 ? breakAbove : dayTagTop
     }
 
+    private var bandStart: CGFloat {
+        max(0, yRange?.lowerBound ?? 0)
+    }
+
+    private var bandEnd: CGFloat {
+        min(day.totalHeight, yRange?.upperBound ?? day.totalHeight)
+    }
+
+    private var bandHeight: CGFloat {
+        max(0, bandEnd - bandStart)
+    }
+
     var body: some View {
+        let start = bandStart
+        let end = bandEnd
         GeometryReader { geo in
             let bubbleWidth = TimelineDoseBubble.width(for: day.style.bubbleStyle)
             let columnWidth = bubbleWidth + 2 * Self.bubbleInset
@@ -39,33 +60,43 @@ struct TimelineStripDayContent: View {
             let bubbleLeft = columnX + Self.bubbleInset
 
             ZStack(alignment: .topLeading) {
-                strip(bubbleLeft: bubbleLeft, columnX: columnX)
-                noteMarks(bubbleLeft: bubbleLeft, laneWidth: max(0, Self.maxAmplitudeFraction * (geo.size.width - TimelineGutter.axisX)))
+                strip(bubbleLeft: bubbleLeft, columnX: columnX, bandStart: start, bandEnd: end)
+                noteMarks(
+                    bubbleLeft: bubbleLeft,
+                    laneWidth: max(0, Self.maxAmplitudeFraction * (geo.size.width - TimelineGutter.axisX)),
+                    bandStart: start,
+                    bandEnd: end,
+                )
                 milestoneMarks(
                     bubbleLeft: bubbleLeft,
                     laneWidth: max(0, Self.maxAmplitudeFraction * (geo.size.width - TimelineGutter.axisX)),
                     trailingEdge: geo.size.width - TimelineGutter.edgeInset,
+                    bandStart: start,
+                    bandEnd: end,
                 )
-                gutterMarks
-                doseDots
-                bubbleColumn(width: columnWidth)
+                gutterMarks(bandStart: start, bandEnd: end)
+                doseDots(bandStart: start, bandEnd: end)
+                bubbleColumn(width: columnWidth, bandStart: start, bandEnd: end)
                 #if os(Android)
                     .environment(\.timelineBubbleWidth, bubbleWidth)
                 #endif
                     .offset(x: columnX)
             }
         }
-        .frame(height: day.totalHeight)
+        .frame(height: bandHeight)
         .overlay(alignment: .topLeading) {
-            TimelineDayHeader(date: day.date, isToday: day.isToday)
-                .padding(.leading, TimelineGutter.edgeInset)
-                .padding(.top, Self.dayTagTop(breakAbove: day.breakAbove))
+            if start == 0 {
+                TimelineDayHeader(date: day.date, isToday: day.isToday)
+                    .padding(.leading, TimelineGutter.edgeInset)
+                    .padding(.top, Self.dayTagTop(breakAbove: day.breakAbove))
+            }
         }
+        .clipped()
         #if os(Android)
-        // The strip is a chart: time runs down one axis at its left edge, in every language.
-        // Android mirrors a layout by the system language even where the app has no strings
-        // for it, which put the bubbles over the curve.
-        .environment(\.layoutDirection, .leftToRight)
+            // The strip is a chart: time runs down one axis at its left edge, in every language.
+            // Android mirrors a layout by the system language even where the app has no strings
+            // for it, which put the bubbles over the curve.
+            .environment(\.layoutDirection, .leftToRight)
         #endif
     }
 
@@ -77,23 +108,26 @@ struct TimelineStripDayContent: View {
 
     // MARK: Gutter marks
 
+    private static let bandCullMargin: CGFloat = 64
+
     /// Dose capsules and the Now tag, each hanging from the strip's leading
     /// edge across the axis. Drawn under the dose dots, so a capsule is pinned
     /// by the dot in its slot. The hour pills are on the canvas
     /// (``drawHourMarks(in:visibleY:)``).
-    private var gutterMarks: some View {
-        ZStack(alignment: .topLeading) {
-            ForEach(day.cardGroups.filter(\.showsTimeLabel)) { group in
+    private func gutterMarks(bandStart: CGFloat, bandEnd: CGFloat) -> some View {
+        let visible = (bandStart - Self.bandCullMargin) ... (bandEnd + Self.bandCullMargin)
+        return ZStack(alignment: .topLeading) {
+            ForEach(day.cardGroups.filter { $0.showsTimeLabel && visible.contains($0.labelY) }) { group in
                 TimelineTimeCapsule(date: group.representativeTime)
-                    .offset(x: TimelineGutter.edgeInset, y: group.labelY - TimelineGutterMarkMetrics.singleLineHeight / 2)
+                    .offset(x: TimelineGutter.edgeInset, y: group.labelY - bandStart - TimelineGutterMarkMetrics.singleLineHeight / 2)
             }
-            if let y = day.nowY {
+            if let y = day.nowY, visible.contains(y) {
                 TimelineNowMark()
-                    .offset(x: TimelineGutter.edgeInset, y: y - TimelineGutterMarkMetrics.singleLineHeight / 2)
+                    .offset(x: TimelineGutter.edgeInset, y: y - bandStart - TimelineGutterMarkMetrics.singleLineHeight / 2)
             }
-            if let wordState = day.wordState {
+            if let wordState = day.wordState, visible.contains(wordState.y) {
                 TimelineWordStateMark(state: wordState)
-                    .offset(x: TimelineGutter.edgeInset, y: wordState.y - TimelineGutterMarkMetrics.singleLineHeight / 2)
+                    .offset(x: TimelineGutter.edgeInset, y: wordState.y - bandStart - TimelineGutterMarkMetrics.singleLineHeight / 2)
             }
         }
     }
@@ -102,16 +136,23 @@ struct TimelineStripDayContent: View {
     /// edge of the curves. The dot on the curve and the connector to the mark
     /// are drawn on the canvas; only the marks are views, so each is one label
     /// the reader can actually read at any text size.
-    private func milestoneMarks(bubbleLeft: CGFloat, laneWidth: CGFloat, trailingEdge: CGFloat) -> some View {
+    private func milestoneMarks(
+        bubbleLeft: CGFloat,
+        laneWidth: CGFloat,
+        trailingEdge: CGFloat,
+        bandStart: CGFloat,
+        bandEnd: CGFloat,
+    ) -> some View {
         let x = TimelineMilestoneLane.markX(axisX: TimelineGutter.axisX, curveWidth: laneWidth)
-        return ForEach(day.milestones) { milestone in
+        let visible = (bandStart - Self.bandCullMargin) ... (bandEnd + Self.bandCullMargin)
+        return ForEach(day.milestones.filter { visible.contains($0.y) }) { milestone in
             let width = TimelineMilestoneLane.markWidth(
                 markX: x, bubbleLeft: bubbleLeft,
                 trailingEdge: trailingEdge, clearOfCards: milestone.clearOfCards,
             )
             if width >= TimelineMilestoneLane.minimumMarkWidth {
                 TimelineMilestoneMark(milestone: milestone, color: milestoneColor, width: width)
-                    .offset(x: x, y: milestone.y - TimelineMilestoneLane.markHeight / 2)
+                    .offset(x: x, y: milestone.y - bandStart - TimelineMilestoneLane.markHeight / 2)
             }
         }
     }
@@ -124,8 +165,14 @@ struct TimelineStripDayContent: View {
 
     /// Session notes in the lane, each at its own moment and pushed clear of
     /// whatever curve runs past it.
-    private func noteMarks(bubbleLeft: CGFloat, laneWidth: CGFloat) -> some View {
-        ForEach(day.noteMarks) { mark in
+    private func noteMarks(
+        bubbleLeft: CGFloat,
+        laneWidth: CGFloat,
+        bandStart: CGFloat,
+        bandEnd: CGFloat,
+    ) -> some View {
+        let visible = (bandStart - Self.bandCullMargin) ... (bandEnd + Self.bandCullMargin)
+        return ForEach(day.noteMarks.filter { visible.contains($0.y) }) { mark in
             let x = TimelineNoteLane.glyphX(
                 axisX: TimelineGutter.axisX,
                 curveWidth: laneWidth,
@@ -139,42 +186,47 @@ struct TimelineStripDayContent: View {
                 guard directory.canEditShown(mark.id) else { return }
                 navigator.present(.sessionNoteEditor(sessionID: mark.sessionID, noteID: mark.id))
             }
-            .offset(x: x, y: mark.y - TimelineNoteLane.glyphSize / 2)
+            .offset(x: x, y: mark.y - bandStart - TimelineNoteLane.glyphSize / 2)
         }
     }
 
     /// Dose dots on the axis — the primary "something was taken here" mark,
     /// drawn above the capsules so a capsule hanging across the axis is
     /// pinned by its dot.
-    private var doseDots: some View {
-        ForEach(day.doseDots) { dot in
+    private func doseDots(bandStart: CGFloat, bandEnd: CGFloat) -> some View {
+        let visible = (bandStart - Self.bandCullMargin) ... (bandEnd + Self.bandCullMargin)
+        return ForEach(day.doseDots.filter { visible.contains($0.y) }) { dot in
             LegendDot(color: dot.color)
                 .padding(1.5)
                 .background(Theme.background, in: Circle())
-                .position(x: TimelineGutter.axisX, y: dot.y)
+                .position(x: TimelineGutter.axisX, y: dot.y - bandStart)
                 .accessibilityHidden(true)
         }
     }
 
     // MARK: Bubble column
 
-    private func bubbleColumn(width: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
-            ForEach(day.envelopes) { envelope in
+    private func bubbleColumn(width: CGFloat, bandStart: CGFloat, bandEnd: CGFloat) -> some View {
+        let minY = bandStart - Self.bandCullMargin
+        let maxY = bandEnd + Self.bandCullMargin
+        let visibleEnvelopes = day.envelopes.filter { $0.yEnd >= minY && $0.yStart <= maxY }
+        let visibleGroups = day.cardGroups.filter { $0.bottomY >= minY && $0.topY <= maxY }
+        return ZStack(alignment: .topLeading) {
+            ForEach(visibleEnvelopes) { envelope in
                 SessionEnvelopeButton(
                     sessionID: envelope.id,
                     hiddenDoseCount: envelope.hiddenDoseCount,
                     isSelected: selectedRecord == .session(id: envelope.id),
                 ) { onSessionTap(envelope.id) }
                     .frame(width: width, height: envelope.yEnd - envelope.yStart)
-                    .offset(y: envelope.yStart)
+                    .offset(y: envelope.yStart - bandStart)
             }
 
             // Zero spacing: stacked bubbles sit 8 pt apart, and a partial glass
             // merge between neighbors reads as a smear, so they never blend.
             GlassEffectContainer(spacing: 0) {
                 ZStack(alignment: .topLeading) {
-                    ForEach(day.cardGroups) { group in
+                    ForEach(visibleGroups) { group in
                         VStack(spacing: TimelineDayLayout.cardSpacing) {
                             ForEach(group.visibleItems) { item in
                                 TimelineDoseBubble(
@@ -192,7 +244,7 @@ struct TimelineStripDayContent: View {
                             }
                         }
                         .padding(.horizontal, Self.bubbleInset)
-                        .offset(y: group.topY)
+                        .offset(y: group.topY - bandStart)
                     }
                 }
             }
@@ -205,28 +257,56 @@ struct TimelineStripDayContent: View {
     /// Height of one canvas tile. A slice at high zoom with compression off
     /// runs many thousands of points tall, and one full-width canvas that
     /// tall exceeds what Core Animation rasterizes — it silently draws
-    /// nothing. Each tile draws the whole slice translated to its origin, so
-    /// the tiles join seamlessly.
-    private static let tileHeight: CGFloat = 1_024
+    /// nothing. Tiles stack in a `VStack(spacing: 0)` and clip strictly to
+    /// their own band so two tiles can never overlap or interleave hour marks.
+    nonisolated static let tileHeight: CGFloat = 1_024
     /// How far past its own edges a tile draws the repeated marks (gridlines,
     /// chevrons), so a mark straddling two tiles is drawn by both.
     private static let tileOverdraw: CGFloat = 16
 
-    private func strip(bubbleLeft: CGFloat, columnX: CGFloat) -> some View {
-        let tileYs = Array(stride(from: CGFloat(0), to: max(day.totalHeight, 1), by: Self.tileHeight))
-        return ForEach(tileYs, id: \.self) { tileY in
-            Canvas { context, size in
-                context.translateBy(x: 0, y: -tileY)
-                drawStrip(
-                    in: &context,
-                    size: CGSize(width: size.width, height: day.totalHeight),
-                    visibleY: (tileY - Self.tileOverdraw) ... (tileY + Self.tileHeight + Self.tileOverdraw),
-                    bubbleLeft: bubbleLeft,
-                    columnX: columnX,
-                )
+    /// One contiguous vertical canvas tile within a slice or split band.
+    nonisolated struct TileBand: Equatable, Hashable {
+        let sliceY: CGFloat
+        let height: CGFloat
+    }
+
+    /// Partitions `[yRange.lowerBound, yRange.upperBound)` (or `0 ..< totalHeight`)
+    /// into contiguous, non-overlapping tiles of height at most `tileHeight`.
+    nonisolated static func tileBands(
+        totalHeight: CGFloat,
+        yRange: Range<CGFloat>? = nil,
+        tileHeight: CGFloat = Self.tileHeight,
+    ) -> [TileBand] {
+        let start = max(0, yRange?.lowerBound ?? 0)
+        let end = min(totalHeight, yRange?.upperBound ?? totalHeight)
+        guard end > start, tileHeight > 0 else { return [] }
+        var bands: [TileBand] = []
+        var y = start
+        while y < end {
+            let h = min(tileHeight, end - y)
+            bands.append(TileBand(sliceY: y, height: h))
+            y += h
+        }
+        return bands
+    }
+
+    private func strip(bubbleLeft: CGFloat, columnX: CGFloat, bandStart: CGFloat, bandEnd: CGFloat) -> some View {
+        let bands = Self.tileBands(totalHeight: day.totalHeight, yRange: bandStart ..< bandEnd)
+        return VStack(spacing: 0) {
+            ForEach(bands, id: \.sliceY) { band in
+                Canvas { context, size in
+                    context.clip(to: Path(CGRect(origin: .zero, size: size)))
+                    context.translateBy(x: 0, y: -band.sliceY)
+                    drawStrip(
+                        in: &context,
+                        size: CGSize(width: size.width, height: day.totalHeight),
+                        visibleY: (band.sliceY - Self.tileOverdraw) ... (band.sliceY + band.height + Self.tileOverdraw),
+                        bubbleLeft: bubbleLeft,
+                        columnX: columnX,
+                    )
+                }
+                .frame(height: band.height)
             }
-            .frame(height: min(Self.tileHeight, day.totalHeight - tileY))
-            .offset(y: tileY)
         }
     }
 
@@ -692,7 +772,9 @@ struct SessionEnvelopeButton: View {
                             }
                     #endif
                 }
+            #if !os(Android)
                 .shadow(color: .black.opacity(colorScheme == .dark ? 0.2 : 0.04), radius: 12, y: 4)
+            #endif
         case .edged, .soft, .paper, .neon, .frosted:
             // An explicit shape, not the concentric card: concentric takes
             // the radius as a minimum and inherits the screen's corner here,

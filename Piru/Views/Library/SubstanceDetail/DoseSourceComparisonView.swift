@@ -377,7 +377,7 @@ private struct LadderRow: View {
     }
 }
 
-/// A source's name, with the "In use" badge on the one the card shows.
+/// A source's name, with the "Active" badge on the one the card shows.
 private struct SourceNameLine: View {
     let name: String
     let isActive: Bool
@@ -394,7 +394,7 @@ private struct SourceNameLine: View {
             Text(name)
                 .sectionLabel()
             if isActive {
-                Text("In use", comment: "Badge on the source currently supplying the dose ladder")
+                Text("Active", comment: "Badge on the source currently supplying the dose ladder")
                     .font(.caption2.weight(.bold))
                     .textCase(CapsuleChipSize.compact.wordCase)
                     .foregroundStyle(accent)

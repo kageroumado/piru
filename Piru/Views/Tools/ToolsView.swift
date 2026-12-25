@@ -25,6 +25,9 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
     /// The box scanner as a reference: point the camera at any medication box
     /// and open what the library knows about what is inside.
     case identify
+    /// Look up local brand names and dispensing status (Rx/OTC/POM/P/GSL) for
+    /// a medication in another country.
+    case medicationAbroad
 
     var id: String {
         rawValue
@@ -35,20 +38,21 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
         switch self {
         case .interactions: "Interactions"
         case .calculator: "Half-Life Calculator"
-        case .volumetric: "Solution Math"
+        case .volumetric: "Solution Calculator"
         case .recovery: "Recovery Guide"
-        case .pharma: "Pharma Search"
+        case .pharma: "Pharmacology Table"
         case .receptorSearch: "Receptor Search"
         case .ceiling: "Ceiling Effect"
         case .benzoEquivalence: "Diazepam Equivalence"
-        case .opioidEquivalence: "Opioid MME"
+        case .opioidEquivalence: "Opioid Equivalence"
         case .toleranceInfo: "How Modeled Tolerance Works"
         case .inventory: "Inventory"
         case .steadyState: "Steady State"
         case .injectionLevels: "Injection Levels"
         case .drugClasses: "Drug Classes"
         case .effects: "Effect Glossary"
-        case .identify: "Identify a Box"
+        case .identify: "Scan Package"
+        case .medicationAbroad: "Medication Abroad"
         }
     }
 
@@ -68,9 +72,10 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
         case .inventory: "Track how much you have on hand"
         case .steadyState: "Where a repeated dose settles, and when"
         case .injectionLevels: "Project hormone levels from injectable esters"
-        case .drugClasses: "What the members of a family share"
+        case .drugClasses: "What substances in each class share"
         case .effects: "What each effect means, grouped by kind"
-        case .identify: "Point at any medication box to see what's inside it"
+        case .identify: "Scan a medication label to look up the substance"
+        case .medicationAbroad: "Find local brand names and Rx/OTC status abroad"
         }
     }
 
@@ -92,6 +97,7 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
         case .drugClasses: "square.stack.3d.up"
         case .effects: "text.book.closed"
         case .identify: "barcode.viewfinder"
+        case .medicationAbroad: "globe"
         }
     }
 }
@@ -106,11 +112,11 @@ struct ToolsView: View {
     /// top-to-bottom). Education sub-tools, Inventory, My Meds, Interactions,
     /// and Devices & Backup have their own full-width cards above the grid.
     private let compactTools: [Tool] = [
-        .identify, .calculator,
-        .steadyState, .injectionLevels,
-        .pharma, .receptorSearch,
-        .benzoEquivalence, .opioidEquivalence,
-        .volumetric,
+        .identify, .medicationAbroad,
+        .calculator, .steadyState,
+        .injectionLevels, .pharma,
+        .receptorSearch, .benzoEquivalence,
+        .opioidEquivalence, .volumetric,
     ]
 
     private let gridColumns = [

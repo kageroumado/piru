@@ -851,7 +851,7 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
     cm_n = 0
     if COMMON_MEDICATIONS.exists():
         cm_data = json.loads(COMMON_MEDICATIONS.read_text())
-        for cc in ("FR", "GB"):
+        for cc in ("FR", "GB", "US", "JP"):
             block = cm_data.get(cc) or {}
             src_label = block.get("source") or cc
             rank = 0
@@ -862,7 +862,12 @@ def ingest_post_merge(build, *, normalise_fn=None, is_chemnoise_fn=None) -> dict
                     continue
                 seen_sids.add(sid)
                 rank += 1
-                vol = item.get("boxes_2025") or item.get("items_2025_2026")
+                vol = (
+                    item.get("boxes_2025")
+                    or item.get("items_2025_2026")
+                    or item.get("weighted_fills_2023")
+                    or item.get("units_fy2023")
+                )
                 build.cur.execute(
                     """INSERT OR REPLACE INTO common_medications_by_country
                        (country_code, rank, substance_id, metric_source, volume)

@@ -226,7 +226,7 @@ struct MyMedsCard: View {
                 .presentationDetents([.medium, .large])
             }
             .confirmationDialog(
-                "Are you sure you want to remove this entry?",
+                "Remove this entry?",
                 isPresented: $showingRemovalConfirmation,
                 titleVisibility: .visible,
             ) {

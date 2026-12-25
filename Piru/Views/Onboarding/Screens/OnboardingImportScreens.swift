@@ -26,6 +26,13 @@ struct OnboardingStepsScreen: View {
     @Environment(\.modelContext) private var modelContext
     let source: ImportSource
     @State private var picking = false
+    @State private var connectingHealth = false
+    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
+    private var showSessionVitals = false
+
+    private var offersDirectHealthConnect: Bool {
+        source == .appleHealth && HealthKitVitals.shared.isAvailable
+    }
 
     var body: some View {
         let arrival = flow.arrival
@@ -47,6 +54,12 @@ struct OnboardingStepsScreen: View {
                     .onboardingRow(isFirst: index == 0)
                 }
             }
+            if let hint = source.expectedFilenameHint {
+                Text("Look for a file like “\(hint)” in Recents.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.secondaryLabel)
+                    .padding(.horizontal, Spacing.xs)
+            }
             if let message = arrival.errorMessage {
                 Label { Text(verbatim: message) } icon: { Image(systemName: "exclamationmark.circle") }
                     .font(.subheadline)
@@ -54,26 +67,57 @@ struct OnboardingStepsScreen: View {
                     .padding(.horizontal, Spacing.xs)
             }
         } footer: {
-            GlassPillButton(title: arrival.isWorking ? "Importing…" : "Choose File") { picking = true }
-                .disabled(arrival.isWorking)
+            if offersDirectHealthConnect {
+                GlassPillButton(title: connectingHealth ? "Connecting…" : "Connect Apple Health") {
+                    connectAppleHealth()
+                }
+                .disabled(connectingHealth)
+                OnboardingLinkButton(title: "Choose CSV File Instead") { picking = true }
+                    .disabled(arrival.isWorking || connectingHealth)
+            } else {
+                GlassPillButton(title: arrival.isWorking ? "Importing…" : "Choose File") { picking = true }
+                    .disabled(arrival.isWorking)
+            }
         }
         .fileImporter(isPresented: $picking, allowedContentTypes: JournalArrival.fileTypes) { result in
             Task(name: "Import a picked journal") { await arrival.open(result, in: modelContext) }
         }
     }
+
+    private func connectAppleHealth() {
+        guard !connectingHealth else { return }
+        connectingHealth = true
+        Task(name: "Connect Apple Health from import guide") {
+            await HealthKitVitals.shared.requestFullAccess()
+            _ = await HealthKitBodyMass.shared.syncLatest()
+            showSessionVitals = true
+            connectingHealth = false
+            flow.finish()
+        }
+    }
 }
 
-/// What came in, counted from the journal itself.
+/// What came in, counted from the importer's structured summary (with a live
+/// census fallback for spreadsheet imports).
 struct OnboardingArrivedScreen: View {
     @Environment(OnboardingFlow.self) private var flow
     @Environment(\.modelContext) private var modelContext
     @State private var census: JournalCensus?
 
     var body: some View {
-        let isEmpty = census?.isEmpty == true
+        let summary = flow.arrival.lastSummary
+        let isEmpty = summary.map(\.isEmpty) ?? (census?.isEmpty == true)
+        let unknownNames = summary?.unrecognizedSubstances ?? census?.unknownNames ?? []
         OnboardingPage(Text(isEmpty ? "No Entries Found" : "Journal Imported"), artwork: .journal) {
-            if let census {
-                if !isEmpty {
+            if let summary {
+                if !summary.isEmpty || summary.totalSkipped > 0 {
+                    ImportSummaryCard(summary: summary)
+                }
+                if !unknownNames.isEmpty {
+                    UnknownNamesCard(names: unknownNames)
+                }
+            } else if let census {
+                if !census.isEmpty {
                     JournalCensusCard(census: census)
                     if !census.unknownNames.isEmpty {
                         UnknownNamesCard(names: census.unknownNames)
@@ -87,10 +131,79 @@ struct OnboardingArrivedScreen: View {
             if isEmpty {
                 GlassPillButton(title: "Choose Another File") { flow.path.removeLast() }
             }
-            GlassPillButton(title: "Open My Journal", prominence: isEmpty ? .neutral : .prominent) { flow.finish() }
+            GlassPillButton(title: "Open Journal", prominence: isEmpty ? .neutral : .prominent) { flow.finish() }
         }
         .navigationBarBackButtonHidden()
-        .task { census = await JournalCensus.take(container: modelContext.container) }
+        .task {
+            if flow.arrival.lastSummary == nil {
+                census = await JournalCensus.take(container: modelContext.container)
+            }
+        }
+    }
+}
+
+private struct ImportSummaryCard: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let summary: ImportSummary
+
+    var body: some View {
+        OnboardingCard {
+            row(title: "Doses Imported", value: summary.dosesImported.formatted(), isFirst: true)
+            if summary.notesImported > 0 {
+                row(title: "Notes", value: summary.notesImported.formatted())
+            }
+            if summary.distinctSubstances > 0 {
+                row(title: "Substances", value: summary.distinctSubstances.formatted())
+            }
+            if summary.dailyMedsImported > 0 {
+                row(title: "Scheduled Meds", value: summary.dailyMedsImported.formatted())
+            }
+            if let span = summary.dateRangeText {
+                row(title: "Date Range", value: span)
+            }
+            if summary.totalSkipped > 0 {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    HStack {
+                        Text("Skipped")
+                        Spacer(minLength: Spacing.md)
+                        Text(verbatim: summary.totalSkipped.formatted())
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
+                    if !summary.skippedReasons.isEmpty {
+                        Text(verbatim: summary.skippedReasons.joined(separator: " · "))
+                            .font(.footnote)
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .onboardingRow()
+            }
+        }
+    }
+
+    private func row(title: LocalizedStringKey, value: String, isFirst: Bool = false) -> some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(title)
+                    Text(verbatim: value)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
+            } else {
+                HStack {
+                    Text(title)
+                    Spacer(minLength: Spacing.md)
+                    Text(verbatim: value)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .onboardingRow(isFirst: isFirst)
     }
 }
 

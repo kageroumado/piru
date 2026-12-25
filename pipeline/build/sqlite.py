@@ -48,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # pipeline/ — sh
 
 import collision_registry  # noqa: E402
 import dose_gates  # noqa: E402
+import nervewing as nervewing_ingest  # noqa: E402
 import open_pharma_v7  # noqa: E402
 import product_codes as product_code_keys  # noqa: E402
 import psid  # noqa: E402
@@ -74,6 +75,8 @@ from prose import (  # noqa: E402
     clean_label_prose,
     clean_wiki_prose,
     enforce_voice,
+    format_diazepam_display,
+    normalize_class_quotes,
     strip_curator_notes,
 )
 from pw_effect_categories import PW_EFFECT_CATEGORY, normalize_effect  # noqa: E402
@@ -190,6 +193,22 @@ PRODUCT_CODE_SNAPSHOTS = (
     ("openfda-ndc", "US", REPO / "data/sources/product-codes-openfda.json"),
     ("bdpm", "FR", REPO / "data/sources/product-codes-bdpm.json"),
 )
+BDPM_META_PATH = REPO / "data/sources/product-codes-bdpm.meta.json"
+
+
+def _bdpm_extract_date() -> str:
+    """ISO date (YYYY-MM-DD) of the bundled ANSM BDPM snapshot metadata."""
+    if BDPM_META_PATH.exists():
+        try:
+            fetched_at = json.loads(BDPM_META_PATH.read_text()).get("fetched_at", "")
+            if isinstance(fetched_at, str) and len(fetched_at) >= 10:
+                return fetched_at[:10]
+        except (OSError, ValueError):
+            pass
+    return "2026-12-22"
+
+
+BDPM_EXTRACT_DATE = _bdpm_extract_date()
 DRUG_COMMUNITY = REPO / "data/sources/drug-community.json"
 # drug.community experiential companion datasets: the
 # intensity spectra + reported effects that power the "Effects & Intensity"
@@ -255,6 +274,7 @@ FREEODWIKI = REPO / "data/sources/freeodwiki.json"
 # beside it is hand-reviewed: dose.wiki slug -> the Piru substance the article
 # is about, or an explicit null.
 DOSEWIKI = REPO / "data/sources/dosewiki.json"
+NERVEWING = REPO / "data/sources/nervewing.json"
 DOSEWIKI_IDS = REPO / "data/curated/dosewiki-ids.json"
 DOSEWIKI_REFERENCE_CORRECTIONS = REPO / "data/curated/dosewiki-reference-corrections.json"
 # Erowid's PiHKAL/TiHKAL chapter -> the Piru substance it describes. Shulgin's
@@ -276,6 +296,7 @@ LINK_CACHE = REPO / "data/sources/link-cache.json"
 PSYCHONAUTWIKI = REPO / "data/sources/psychonautwiki.json"
 # SubFxOnEx ontology release, verbatim — see pipeline/fetch/subfxonex.py.
 SUBFXONEX = REPO / "data/sources/subfxonex.json"
+EFFECT_GLOSSARY_OVERRIDES = REPO / "data/curated/effect-glossary-overrides.json"
 PUBMED_PUBTYPES = REPO / "data/sources/pubmed-pubtypes.json"
 ENRICHMENT_DIR = REPO / "data/enrichment/raw"
 
@@ -518,7 +539,7 @@ SOURCES = [
     (
         "ansm-bdpm",
         "ANSM BDPM",
-        "Base de Données Publique des Médicaments (ANSM, fetched 2026-12-22). Etalab Licence Ouverte v2.0.",
+        f"Base de Données Publique des Médicaments (ANSM, fetched {BDPM_EXTRACT_DATE}). Etalab Licence Ouverte v2.0.",
     ),
     (
         "health-canada-dpd",
@@ -546,6 +567,11 @@ SOURCES = [
         "Kiesel et al. 2018",
         "German Anticholinergic Burden Score (BMC Geriatrics 2018;18:239). CC BY 4.0.",
     ),
+    (
+        "nervewing",
+        "Nervewing",
+        "First-hand psychoactive bioassays and summaries by Nervewing (nervewing.blogspot.com), bundled with author permission.",
+    ),
 ]
 
 #: A source whose material for ONE field is better than its overall rank says.
@@ -570,6 +596,14 @@ SOURCE_FIELD_PRIORITY: tuple[tuple[str, str, str, str], ...] = (
         "article. PsychonautWiki's is the lead paragraph of a wiki page copied "
         "whole, and FreeOD's English is machine-translated from Chinese — so for "
         "this one field dose.wiki outranks the published literature as well.",
+    ),
+    (
+        "descriptions",
+        "nervewing",
+        "tripsit",
+        "Nervewing's original English bioassay summaries fill missing overviews "
+        "for rare compounds and beat machine-translated FreeOD Wiki English, "
+        "while staying below curated Piru, dose.wiki, PsychonautWiki, and TripSit.",
     ),
     (
         "durations",
@@ -1823,6 +1857,51 @@ CREATE TABLE drug_community_dose_references (
 );
 CREATE INDEX idx_dc_dose_references_substance ON drug_community_dose_references(substance_id);
 
+-- Bundled Nervewing field reports (verbatim articles + per-substance summaries)
+-- and isolated n=1 anecdotal dose/duration fallbacks. Anecdotal estimates never
+-- enter `dose_ranges`, `durations`, or PK/calculator inputs.
+CREATE TABLE nervewing_articles (
+    id             INTEGER PRIMARY KEY,
+    source_id      INTEGER NOT NULL REFERENCES sources(id),
+    slug           TEXT NOT NULL UNIQUE,
+    url            TEXT NOT NULL UNIQUE,
+    title          TEXT NOT NULL,
+    published_date TEXT NOT NULL,
+    post_kind      TEXT NOT NULL,
+    word_count     INTEGER NOT NULL,
+    body_sha256    TEXT NOT NULL,
+    body_markdown  TEXT NOT NULL
+);
+
+CREATE TABLE nervewing_substance_reports (
+    id                        INTEGER PRIMARY KEY,
+    substance_id              INTEGER NOT NULL REFERENCES substances(id),
+    article_id                INTEGER NOT NULL REFERENCES nervewing_articles(id),
+    source_id                 INTEGER NOT NULL REFERENCES sources(id),
+    display_order             INTEGER NOT NULL,
+    report_index              INTEGER NOT NULL,
+    is_series_excerpt         INTEGER NOT NULL DEFAULT 0,
+    one_liner                 TEXT NOT NULL,
+    card_summary              TEXT NOT NULL,
+    dose_tags_json            TEXT NOT NULL,
+    has_high_tolerance        INTEGER NOT NULL DEFAULT 0,
+    is_combination_confounded INTEGER NOT NULL DEFAULT 0,
+    chemistry_notes           TEXT,
+    caveats_json              TEXT NOT NULL,
+    UNIQUE (substance_id, article_id)
+);
+CREATE INDEX idx_nervewing_reports_substance ON nervewing_substance_reports(substance_id, display_order);
+
+CREATE TABLE nervewing_substance_estimates (
+    substance_id           INTEGER PRIMARY KEY REFERENCES substances(id),
+    source_id              INTEGER NOT NULL REFERENCES sources(id),
+    overview_action        TEXT NOT NULL,
+    lead_article_id        INTEGER REFERENCES nervewing_articles(id),
+    rolled_up_one_liner    TEXT,
+    fallback_dose_json     TEXT,
+    fallback_duration_json TEXT
+);
+
 -- One row per form a source states. An expression index, because a UNIQUE
 -- constraint over the nullable salt_form/isomer treats every NULL as distinct and
 -- so admits any number of rows for the base form.
@@ -2409,24 +2488,17 @@ CREATE TABLE class_warning_exclusions (
 );
 
 -- Class-pair interaction rules: which two DrugClass values interact and how
--- badly. Two layers land here, curated FIRST so it wins the UNIQUE pair —
--- data/curated/interaction-rules.json carries adjudications that deliberately
--- contradict folk ordering (MDMA + SSRI is blockade, not danger), and TripSit's
--- combination matrix fills the pairs curation does not cover.
+-- badly. Populated exclusively from data/curated/interaction-rules.json, which
+-- carries evidence-adjudicated verdicts (e.g. MDMA + SSRI is blockade, not danger).
 CREATE TABLE interaction_rules (
     id           INTEGER PRIMARY KEY,
     class_a      TEXT NOT NULL,
     class_b      TEXT NOT NULL,
     severity     TEXT NOT NULL,
     -- English. The app renders a LOCALIZED sentence keyed by the same class pair
-    -- and falls back to this when it has none, so a curated pair's note is
-    -- pinned against the Swift copy by InteractionRuleCopyTests.
+    -- and falls back to this when it has none, so every pair's note is
+    -- pinned against the Swift copy by InteractionDataGatingTests.
     note         TEXT NOT NULL,
-    -- TripSit's own six-level status, verbatim. Piru has three severities, so
-    -- "Low Risk & Synergy" and "Low Risk & Decrease" both land on `caution` —
-    -- and they are opposite advice (one means less is needed, the other that
-    -- people redose into trouble). Keeping the label means the distinction is
-    -- recoverable without re-deriving it.
     status       TEXT,
     source_id    INTEGER REFERENCES sources(id),
     citation_id  INTEGER REFERENCES citations(id),
@@ -4191,6 +4263,8 @@ def enforce_us_english(con) -> dict:
         # Hash-bound source quotations and field names must remain exact.
         "drug_community_timelines",
         "drug_community_dose_references",
+        # Third-party published blog articles bundled verbatim with permission.
+        "nervewing_articles",
     }
     rewritten = 0
     for table in tables:
@@ -4232,9 +4306,13 @@ def enforce_voice_rule(con) -> dict:
         for r in cur.execute(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
         )
-        # Quoted evidence is not authored app prose. Rewriting this JSON
-        # changes its claims and breaks the snapshot binding.
-        if r[0] not in {"drug_community_timelines", "drug_community_dose_references"}
+        # Quoted evidence and verbatim third-party articles are not authored app prose.
+        if r[0]
+        not in {
+            "drug_community_timelines",
+            "drug_community_dose_references",
+            "nervewing_articles",
+        }
     ]
     rewritten = 0
     for table in tables:
@@ -4495,69 +4573,6 @@ def ingest_medtap_pk(build, path: Path) -> dict:
         )
         written["pk_routes"] += 1
     return written
-
-
-def ingest_tripsit_combos(build, path: Path) -> dict:
-    """TripSit's combination matrix into `interaction_rules`, class pairs only.
-
-    The matrix's axis mixes classes with substances. Only a term that IS the
-    class it maps to, or is TripSit's own class term, is read — the map lives in
-    data/curated/tripsit-combo-classes.json with the reasoning. Reading a
-    ketamine-specific note as a claim about every dissociative would invent one,
-    and TripSit's own lithium warning names MXE, its pregabalin seizure warning
-    names NBOMe, and its MAOI warning names αMT.
-
-    A pair claimed at several severities (three stimulant rows all map to
-    `stimulant`) keeps the worst. A pair with no note is skipped: a severity
-    word with no explanation is the thing the glance card was fixed to stop
-    showing.
-    """
-    policy = json.loads((REPO / "data/curated/tripsit-combo-classes.json").read_text())
-    classes, severities = policy["classes"], policy["severity"]
-    rank = {"caution": 0, "unsafe": 1, "dangerous": 2}
-
-    records = json.loads(path.read_text())
-    records = records if isinstance(records, list) else list(records.values())
-    best: dict[tuple[str, str], tuple[str, str, str, dict | None]] = {}
-    for record in records:
-        if not isinstance(record, dict):
-            continue
-        left = classes.get((record.get("name") or "").lower())
-        if not left or not record.get("combos"):
-            continue
-        for other, combo in record["combos"].items():
-            right = classes.get(other.lower())
-            severity = severities.get(combo.get("status"))
-            note = (combo.get("note") or "").strip()
-            if not right or right == left or not severity or not note:
-                continue
-            key = tuple(sorted((left, right)))
-            existing = best.get(key)
-            if existing is None or rank[severity] > rank[existing[0]]:
-                best[key] = (
-                    severity,
-                    combo.get("status"),
-                    note,
-                    (combo.get("sources") or [None])[0],
-                )
-
-    src = build.source_ids.get("tripsit")
-    written = 0
-    for (class_a, class_b), (severity, status, note, reference) in sorted(best.items()):
-        citation_id = None
-        if isinstance(reference, dict):
-            citation_id = build.cite(reference.get("url") or reference.get("title"))
-        try:
-            build.cur.execute(
-                "INSERT INTO interaction_rules(class_a, class_b, severity, note, status, "
-                "source_id, citation_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (class_a, class_b, severity, note, status, src, citation_id),
-            )
-            written += 1
-        except sqlite3.IntegrityError:
-            pass
-    build.stats["interaction_rules"] = written
-    return {"written": written, "pairs": len(best)}
 
 
 #: `BindingAction` in Piru/Domain/Substance.swift. A value outside this set is
@@ -8504,10 +8519,10 @@ class Build:
                     slug,
                     name,
                     subtitle,
-                    ctx.get("shared_mechanism"),
-                    ctx.get("shared_pk_summary") or ctx.get("shared_pk"),
-                    ctx.get("shared_safety"),
-                    ctx.get("sar_summary"),
+                    normalize_class_quotes(ctx.get("shared_mechanism")),
+                    normalize_class_quotes(ctx.get("shared_pk_summary") or ctx.get("shared_pk")),
+                    normalize_class_quotes(ctx.get("shared_safety")),
+                    normalize_class_quotes(ctx.get("sar_summary")),
                     src,
                 ),
             )
@@ -9079,7 +9094,7 @@ class Build:
                         {
                             **b,
                             "reference": None,
-                            "notes": f"class-level generalisation ({rec.get('class')})",
+                            "notes": f"class-level generalization ({rec.get('class')})",
                         },
                     )
                     have.add(fold(b["target"]))
@@ -9232,32 +9247,45 @@ class Build:
         data = json.loads(path.read_text())
         concepts = data.get("concepts") or []
         aliases = data.get("aliases") or []
+        overrides: dict[str, str] = {}
+        if EFFECT_GLOSSARY_OVERRIDES.exists():
+            overrides = json.loads(EFFECT_GLOSSARY_OVERRIDES.read_text()).get("overrides") or {}
         by_kind = {"rollup": 0, "atomic": 1}
         ordered = sorted(
             concepts, key=lambda c: (by_kind.get(c.get("kind"), 2), c.get("position", 0), c["id"])
         )
         known: set[str] = set()
+        used_overrides: set[str] = set()
         for c in ordered:
             parent = c.get("parent_id")
             if parent is not None and parent not in known:
                 raise ValueError(
                     f"SubFxOnEx concept {c['id']} ({c.get('name')}) names unknown parent {parent}"
                 )
+            slug = c["slug"]
+            definition = overrides.get(slug, c.get("definition"))
+            if slug in overrides:
+                used_overrides.add(slug)
             self.cur.execute(
                 "INSERT INTO subjective_effect_concepts(id, name, slug, domain, kind, parent_id, position, definition)"
                 " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     c["id"],
                     c["name"],
-                    c["slug"],
+                    slug,
                     c["domain"],
                     c["kind"],
                     parent,
                     int(c.get("position", 0)),
-                    c.get("definition"),
+                    definition,
                 ),
             )
             known.add(c["id"])
+        unused_overrides = sorted(set(overrides) - used_overrides)
+        if unused_overrides:
+            raise ValueError(
+                f"effect-glossary-overrides.json names unknown SubFxOnEx slugs: {unused_overrides}"
+            )
         alias_rows = 0
         for a in aliases:
             if a.get("effect_id") not in known:
@@ -9687,14 +9715,21 @@ class Build:
     def _dc_duration_profile(cls, curve: dict) -> dict:
         """Per-phase durations (minutes) from a substance.wiki legacy curve.
 
-        The source gives each phase as an ABSOLUTE [start, end] window counted
-        from the dose (onset/peak/offset/after_effects use start/end; only
-        total_duration uses min/max). Piru's DurationProfile stores per-phase
-        *lengths* and accumulates them by midpoint, so come-up, peak, offset and
-        afterglow are recovered by differencing consecutive ends. Onset is the
-        time-to-first-effects range and is kept verbatim as min/max; `total`
-        keeps its own min/max. Empty when the unit is unknown or no phase is
-        complete.
+        substance.wiki legacy curves mix two conventions under `{start, end}`:
+        1. Absolute clock windows counted from the dose (`peak` `[1, 3]`,
+           `offset` `[3, 6]`, `total` `[4, 8]`). Come-up, peak, offset and
+           afterglow are recovered by differencing consecutive boundaries;
+           come-up subtracts `onset`'s midpoint (not its upper bound) so
+           `DurationProfile.phaseBoundaries` lands on `peak.start` and
+           `offset.end`.
+        2. Per-phase length ranges stored in `{start, end}` (`peak` `[1.5, 3]`
+           and `offset` `[2, 3]` for `2-MAPB`, `total` `[5, 8]`). Detected when
+           `offset.end <= peak.end` or when `offset.end` falls well short of
+           `total` while the sum of phase midpoints matches `total` closer than
+           the absolute-timestamp interpretation; emitted directly as `[min, max]`
+           phase lengths without inventing a come-up.
+
+        Empty when the unit is unknown or no phase is complete.
         """
         unit = (curve.get("units") or "").lower()
         to_minutes = cls._DC_TIME_UNITS.get(unit)
@@ -9705,38 +9740,78 @@ class Build:
         offset_b = cls._dc_phase_bounds(curve.get("offset"))
         after_b = cls._dc_phase_bounds(curve.get("after_effects"))
 
+        td = curve.get("total_duration")
+        total_min = total_max = None
+        if isinstance(td, dict) and td.get("min") is not None and td.get("max") is not None:
+            try:
+                total_min = float(td["min"]) * to_minutes
+                total_max = float(td["max"]) * to_minutes
+            except (TypeError, ValueError):
+                total_min = total_max = None
+
+        is_length_encoded = False
+        if onset_b and peak_b and offset_b and total_min is not None and total_max is not None:
+            onset_mid = (onset_b[0] + onset_b[1]) / 2.0
+            abs_comeup = max(0.0, (peak_b[0] - onset_b[1]) * to_minutes)
+            abs_peak = max(0.0, (peak_b[1] - peak_b[0]) * to_minutes)
+            abs_offset = (offset_b[1] - peak_b[1]) * to_minutes
+            if abs_offset <= 0:
+                abs_offset = (offset_b[1] - offset_b[0]) * to_minutes
+            abs_end = onset_mid * to_minutes + abs_comeup + abs_peak + max(0.0, abs_offset)
+            len_end = (
+                onset_mid + (peak_b[0] + peak_b[1]) / 2.0 + (offset_b[0] + offset_b[1]) / 2.0
+            ) * to_minutes
+            total_mid = (total_min + total_max) / 2.0
+            if (
+                (
+                    offset_b[1] <= peak_b[1]
+                    or offset_b[1] * to_minutes < total_min
+                    or total_mid > 1.15 * abs_end
+                )
+                and abs(len_end - total_mid) < abs(abs_end - total_mid)
+                and offset_b[1] * to_minutes <= total_mid
+            ):
+                is_length_encoded = True
+
         profile: dict = {}
         if onset_b:
             profile["onset"] = {"min": onset_b[0] * to_minutes, "max": onset_b[1] * to_minutes}
-        if onset_b and peak_b:
-            comeup = max(0.0, (peak_b[0] - onset_b[1]) * to_minutes)
-            if comeup > 0:
-                profile["comeup"] = {"min": comeup, "max": comeup}
-        if peak_b:
-            peak_len = max(0.0, (peak_b[1] - peak_b[0]) * to_minutes)
-            profile["peak"] = {"min": peak_len, "max": peak_len}
-        if peak_b and offset_b:
-            # Offset normally runs from the peak's end to the offset's end. When
-            # the source gives offset the same or an earlier window as peak, the
-            # offset window's own length still draws a comedown.
-            offset_len = (offset_b[1] - peak_b[1]) * to_minutes
-            if offset_len <= 0:
-                offset_len = (offset_b[1] - offset_b[0]) * to_minutes
-            if offset_len > 0:
-                profile["offset"] = {"min": offset_len, "max": offset_len}
-        if offset_b and after_b:
-            afterglow = max(0.0, (after_b[1] - offset_b[1]) * to_minutes)
-            if afterglow > 0:
-                profile["afterglow"] = {"min": afterglow, "max": afterglow}
-        td = curve.get("total_duration")
-        if isinstance(td, dict) and td.get("min") is not None and td.get("max") is not None:
-            try:
-                profile["total"] = {
-                    "min": float(td["min"]) * to_minutes,
-                    "max": float(td["max"]) * to_minutes,
+        if is_length_encoded:
+            if peak_b:
+                profile["peak"] = {"min": peak_b[0] * to_minutes, "max": peak_b[1] * to_minutes}
+            if offset_b:
+                profile["offset"] = {
+                    "min": offset_b[0] * to_minutes,
+                    "max": offset_b[1] * to_minutes,
                 }
-            except (TypeError, ValueError):
-                pass
+            if after_b:
+                profile["afterglow"] = {
+                    "min": after_b[0] * to_minutes,
+                    "max": after_b[1] * to_minutes,
+                }
+        else:
+            if onset_b and peak_b:
+                comeup = max(0.0, (peak_b[0] - onset_b[1]) * to_minutes)
+                if comeup > 0:
+                    profile["comeup"] = {"min": comeup, "max": comeup}
+            if peak_b:
+                peak_len = max(0.0, (peak_b[1] - peak_b[0]) * to_minutes)
+                profile["peak"] = {"min": peak_len, "max": peak_len}
+            if peak_b and offset_b:
+                # Offset normally runs from the peak's end to the offset's end. When
+                # the source gives offset the same or an earlier window as peak, the
+                # offset window's own length still draws a comedown.
+                offset_len = (offset_b[1] - peak_b[1]) * to_minutes
+                if offset_len <= 0:
+                    offset_len = (offset_b[1] - offset_b[0]) * to_minutes
+                if offset_len > 0:
+                    profile["offset"] = {"min": offset_len, "max": offset_len}
+            if offset_b and after_b:
+                afterglow = max(0.0, (after_b[1] - offset_b[1]) * to_minutes)
+                if afterglow > 0:
+                    profile["afterglow"] = {"min": afterglow, "max": afterglow}
+        if total_min is not None and total_max is not None:
+            profile["total"] = {"min": total_min, "max": total_max}
         return profile
 
     @staticmethod
@@ -11006,7 +11081,7 @@ class Build:
                     if m:
                         dose_mg = float(m.group(1))
                         equiv_mg = float(m.group(2))
-                    display = self._BENZO_EQUIV_BAND_TEXT.get(canon, prose.strip())
+                    display = self._BENZO_EQUIV_BAND_TEXT.get(canon, format_diazepam_display(prose))
                 # The citation is EARNED, not asserted: attached only where the
                 # shipped number agrees with the Ashton range for that drug. An
                 # upstream value that drifts out of range loses its citation, and
@@ -12913,11 +12988,10 @@ class Build:
         return stats
 
     def ingest_interaction_rules(self) -> dict[str, int]:
-        """Fill `interaction_rules` from curated JSON.
+        """Fill `interaction_rules` exclusively from curated JSON.
 
-        Runs BEFORE the TripSit matrix so the UNIQUE class pair makes curation
-        win: TripSit is community consensus, and these rules carry adjudications
-        checked against the evidence that deliberately contradict folk ordering.
+        Every class-pair rule carries an evidence-adjudicated verdict authored
+        in `data/curated/interaction-rules.json`.
 
         A rule whose two classes are the same pair written twice is refused
         rather than silently overwriting — the read side is a dict keyed on the
@@ -12948,9 +13022,8 @@ class Build:
                 stats["rejected"] += 1
                 continue
             seen.add(key)
-            # Written in sorted order: UNIQUE(class_a, class_b) is on the ordered
-            # tuple, so writing the pair as authored would let TripSit insert the
-            # same pair back-to-front and both rows would resolve.
+            # Written in sorted order so UNIQUE(class_a, class_b) rejects any
+            # reversed duplicate pair.
             self.cur.execute(
                 "INSERT INTO interaction_rules"
                 "(class_a, class_b, severity, note, status, source_id, citation_id)"
@@ -16285,6 +16358,7 @@ class Build:
             ("generated_at", datetime.now(UTC).isoformat()),
             ("generator_version", generator_version),
             ("substance_count", str(substance_count)),
+            ("bdpm_extract_date", BDPM_EXTRACT_DATE),
         ]:
             self.cur.execute("INSERT INTO manifest(key, value) VALUES (?, ?)", (k, v))
         self.cur.execute(
@@ -16796,10 +16870,10 @@ def main() -> int:
     for line in medtap_pk["isomer_labels"]:
         print(f"  isomer label, not the racemate: {line}", file=sys.stderr)
 
-    # Curated first: the UNIQUE class pair is what makes it win over TripSit.
+    # Curated class-pair rules are the sole source of interaction_rules.
+    # Never ingest TripSit's non-commercial combination matrix here.
     curated_rules = build.ingest_interaction_rules()
     print(f"Curated class-pair rules: {curated_rules}", file=sys.stderr)
-    # TripSit combo matrix retired (0 surviving rows; closes F248 NC interaction exposure).
 
     assert_binding_actions_are_decodable(build.cur.connection)
 
@@ -17070,6 +17144,9 @@ def main() -> int:
     )
     print(f"Open-pharma v7 post-merge: {v7_post}", file=sys.stderr)
 
+    nw_stats = nervewing_ingest.ingest_nervewing(build, NERVEWING, normalise_fn=normalise)
+    print(f"Nervewing reports & estimates: {nw_stats}", file=sys.stderr)
+
     if REJECT_LOG_PATH and build.rejects:
         with open(REJECT_LOG_PATH, "w") as fh:
             for bucket, rows in sorted(build.rejects.items()):
@@ -17287,6 +17364,9 @@ def main() -> int:
         "durations",
         "drug_community_timelines",
         "drug_community_dose_references",
+        "nervewing_articles",
+        "nervewing_substance_reports",
+        "nervewing_substance_estimates",
         "half_lives",
         "mechanisms_summary",
         "effects",

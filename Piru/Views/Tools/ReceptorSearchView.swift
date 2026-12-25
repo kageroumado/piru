@@ -64,7 +64,7 @@ struct ReceptorSearchView: View {
 
     private var filterSection: some View {
         Section {
-            TextField("Substance contains…", text: $substanceQuery)
+            TextField("Search substances", text: $substanceQuery)
                 .neverAutocapitalize()
                 .autocorrectionDisabled()
 
@@ -79,13 +79,13 @@ struct ReceptorSearchView: View {
             Toggle("Ki ≤ \(Int(kiCeilingNm)) nM", isOn: $kiCeilingEnabled)
             if kiCeilingEnabled {
                 Slider(value: $kiCeilingNm, in: kiSliderRange, step: 10)
-                    .accessibilityLabel(Text("Ki ceiling"))
+                    .accessibilityLabel(Text("Maximum Ki"))
                     .accessibilityValue(Text("\(Int(kiCeilingNm)) nM"))
             }
         } header: {
             Text("Filters")
         } footer: {
-            Text("Lower Ki means tighter binding. Affinity below ~100 nM is usually considered high.")
+            Text("Lower Ki means tighter binding; Ki below 100 nM indicates high affinity.")
         }
     }
 

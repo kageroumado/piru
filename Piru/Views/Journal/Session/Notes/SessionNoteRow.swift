@@ -33,7 +33,7 @@ struct SessionNoteDisplay: Equatable, Identifiable {
                 social: note.social,
                 worked: note.worked,
                 heartRate: note.heartRate.map(\.roundedForDisplay),
-                descriptors: note.descriptors.compactMap(ontology.name(for:)),
+                descriptors: note.descriptors.compactMap(ontology.localizedName(for:)),
             )
         }
     }
@@ -131,7 +131,7 @@ struct SessionNoteRow: View, Equatable {
             .contentShape(.rect)
         }
         .buttonStyle(.borderless)
-        .accessibilityHint(Text("Opens how this compares with your other days"))
+        .accessibilityHint(Text("Opens a comparison with your other days"))
     }
 
     private var noteContent: some View {
@@ -140,7 +140,7 @@ struct SessionNoteRow: View, Equatable {
             // above the graph, so a marker reads as this row.
             Image(systemName: glyph)
                 .font(.caption2.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.onAccent)
                 .frame(width: IconSize.iconMini, height: IconSize.iconMini)
                 .background(Theme.accent, in: Circle())
                 .accessibilityHidden(true)
@@ -175,9 +175,15 @@ struct SessionNoteRow: View, Equatable {
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.secondaryLabel)
                 if showRelativeTime {
-                    Text(display.timestamp, format: .relative(presentation: .numeric, unitsStyle: .abbreviated))
-                        .font(.caption2)
-                        .foregroundStyle(Theme.tertiaryLabel)
+                    Group {
+                        if let pinned = DebugClock.override {
+                            Text(EntryDoseFormat.relativeText(from: display.timestamp, now: pinned))
+                        } else {
+                            Text(display.timestamp, format: .relative(presentation: .numeric, unitsStyle: .abbreviated))
+                        }
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(Theme.tertiaryLabel)
                 }
             }
             .lineLimit(1)

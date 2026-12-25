@@ -17,7 +17,7 @@ struct EntrySessionSection: View {
         if let session = entry.session {
             let siblings = session.orderedDoses.filter { $0.id != entry.id }
             let sessionActive = Self.isActive(session)
-            Section("Part of Session") {
+            Section("Session") {
                 sessionRow(session)
                 ForEach(Array(siblings.prefix(Self.maxSiblingRows)), id: \.id) { sibling in
                     EntrySiblingRow(dose: sibling, sessionActive: sessionActive, colorMap: colorMap)
@@ -64,7 +64,7 @@ struct EntrySessionSection: View {
             ? String(localized: "1 entry")
             : String(localized: "\(doses.count) entries")
         if isActive(session) {
-            return "\(countText) · \(EntryDoseFormat.relativeText(from: session.startDate, now: .now))"
+            return "\(countText) · \(EntryDoseFormat.relativeText(from: session.startDate, now: DebugClock.now))"
         }
         guard let first = doses.first?.timestamp, let last = doses.last?.timestamp,
               last > first else { return countText }
@@ -73,10 +73,11 @@ struct EntrySessionSection: View {
 
     /// Whether any dose in the session is still inside its modeled effect window.
     static func isActive(_ session: Session) -> Bool {
-        session.orderedDoses.contains { dose in
+        let now = DebugClock.now
+        return session.orderedDoses.contains { dose in
             guard let state = ActiveSubstanceState.from(entry: dose, tint: .neutral) else { return false }
             let end = state.doseTimestamp.addingTimeInterval(state.totalMinutes * 60)
-            return Date.now >= state.doseTimestamp && Date.now < end
+            return now >= state.doseTimestamp && now < end
         }
     }
 }
@@ -100,7 +101,7 @@ struct EntrySessionRowLabel: View {
     }
 }
 
-/// One "with <name> <amount> · <time>" sibling dose taken alongside this one.
+/// One "<name> <amount> · <time>" sibling dose taken alongside this one.
 struct EntrySiblingRow: View {
     let dose: DoseEntry
     let sessionActive: Bool
@@ -109,7 +110,7 @@ struct EntrySiblingRow: View {
     var body: some View {
         let name = DoseTitle.resolve(for: dose)
         let time = sessionActive
-            ? EntryDoseFormat.relativeText(from: dose.timestamp, now: .now)
+            ? EntryDoseFormat.relativeText(from: dose.timestamp, now: DebugClock.now)
             : dose.timestamp.formatted(date: .omitted, time: .shortened)
         let detail = "\(name) \(dose.amountDisplay) \(dose.unit.unitDisplay(for: dose.amount)) · \(time)"
         return HStack(spacing: Spacing.md) {
@@ -117,7 +118,7 @@ struct EntrySiblingRow: View {
                 .font(.chartAnnotation)
                 .foregroundStyle(SubstancePalette.color(for: dose.substance, colorMap: colorMap))
                 .accessibilityHidden(true)
-            Text("with \(detail)")
+            Text(verbatim: detail)
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
                 .lineLimit(1)

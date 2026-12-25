@@ -331,10 +331,22 @@ def describe_key(key: str) -> str:
     return key.replace("|", " · ")
 
 
-def adjudicated_rows(cells: list[dict], sources: tuple[str, ...]) -> tuple[list[str], list[str]]:
-    """(probable errors, unclear) as table rows for one source."""
+def adjudicated_rows(
+    cells: list[dict], sources: tuple[str, ...]
+) -> tuple[list[str], list[str], list[str]]:
+    """(probable errors, unclear, unsettled disputes) as table rows.
+
+    A cell flagged `unresolved_disagreement` is a standoff the data cannot
+    settle — two claims, nothing corroborating either, no tiebreaker. The
+    adjudicator equalizes only the source-level features across it, so one side
+    can still edge the other out by a hundredth of a point of class_z or a point
+    estimate. Reporting that edge as a probable error tells a maintainer their
+    value is wrong when nothing says it is, so these go in their own table with
+    both values shown and neither called the error.
+    """
     errors: list[tuple[float, str]] = []
     unclear: list[tuple[float, str]] = []
+    unsettled: list[tuple[float, str]] = []
     for cell in cells:
         mine = [v for v in cell["values"] if v["source"] in sources]
         others = [v for v in cell["values"] if v["source"] not in sources]
@@ -350,7 +362,8 @@ def adjudicated_rows(cells: list[dict], sources: tuple[str, ...]) -> tuple[list[
         # otherwise be reported to both maintainers as theirs).
         if cell.get("independent_clusters", 0) < 2:
             continue
-        if any(other["probability"] >= p for other in others):
+        unresolved = "unresolved_disagreement" in cell.get("flags", [])
+        if not unresolved and any(other["probability"] >= p for other in others):
             continue
         unit = cell.get("unit") or ""
         competing = "; ".join(
@@ -365,10 +378,16 @@ def adjudicated_rows(cells: list[dict], sources: tuple[str, ...]) -> tuple[list[
             f"| {p:.2f} | {cell['substance']} | {describe_key(cell['key'])} | **{mine_text} {unit}** "
             f"| {competing} | {why} |"
         )
-        (errors if p >= 0.5 else unclear).append((p, row))
-    errors.sort(key=lambda t: -t[0])
-    unclear.sort(key=lambda t: -t[0])
-    return [r for _, r in errors], [r for _, r in unclear]
+        if unresolved:
+            unsettled.append((p, row))
+        elif p >= 0.5:
+            errors.append((p, row))
+        else:
+            unclear.append((p, row))
+    errors.sort(key=lambda t: (-t[0], t[1]))
+    unclear.sort(key=lambda t: (-t[0], t[1]))
+    unsettled.sort(key=lambda t: (-t[0], t[1]))
+    return [r for _, r in errors], [r for _, r in unclear], [r for _, r in unsettled]
 
 
 # ----------------------------------------------------------------- Piru blocks
@@ -447,8 +466,9 @@ def main(argv: list[str] | None = None) -> int:
         "Sections A and C are facts about single rows; section B compares each value against every "
         "other source Piru carries (PsychonautWiki, TripSit, FreeOD Wiki, Erowid, dose.wiki, "
         "drug.community, Piru's curated layer and cited primary literature), with copies of one "
-        "upstream counted as one vote. P is the adjudicator's probability that the value is the "
-        "wrong one; it is a ranking, not a verdict.*",
+        "upstream counted as one vote. P is a ranking score in (0, 1) from a logistic over "
+        "hand-set weights in `adjudicator_weights.json`: it orders values by how suspect the "
+        "evidence makes them, and is not a calibrated probability or a verdict.*",
     )
     lines.append("")
     if args.preamble:
@@ -571,11 +591,11 @@ def main(argv: list[str] | None = None) -> int:
             "Routes with an empty ladder", "", "| substance | route |", f["empty_ladder"]
         )
 
-    errors, unclear = adjudicated_rows(cells, spec["cell_sources"])
+    errors, unclear, unsettled = adjudicated_rows(cells, spec["cell_sources"])
     lines += ["## B. Values the other sources contradict", ""]
     lines += section(
         "Probable errors (P ≥ 0.5)",
-        "Your value against everything else Piru holds for the same quantity. `slip_10x` means the ratio to the consensus is almost exactly 10 (a decimal or unit slip); `sole_dissenter` means every independent source agrees against this value; `route_order_violation` means the ladder needs more drug by a more direct route.",
+        "Your value against everything else Piru holds for the same quantity, where the other sources settle on a different value or your row carries a defect of its own. `slip_10x` means the ratio to the consensus is almost exactly 10 (a decimal or unit slip); `sole_dissenter` means every independent source agrees against this value; `route_order_violation` means the ladder needs more drug by a more direct route.",
         "| P | substance | quantity | this source | others | why |",
         errors,
         args.limit,
@@ -585,6 +605,13 @@ def main(argv: list[str] | None = None) -> int:
         "Disagreements the data cannot settle — often a different basis (salt vs freebase, plant material vs alkaloid, opioid-naive vs tolerant) that neither side states.",
         "| P | substance | quantity | this source | others | why |",
         unclear,
+        args.limit,
+    )
+    lines += section(
+        "Unsettled: no source settles it",
+        "Independent sources disagree and nothing breaks the tie: no corroborated majority, no internal defect on either side. The row is listed for every source in the dispute, with all values shown and none marked wrong; P only ranks how far apart they are, and which is right needs a source only you can check.",
+        "| P | substance | quantity | this source | others | why |",
+        unsettled,
         args.limit,
     )
 
@@ -621,7 +648,10 @@ def main(argv: list[str] | None = None) -> int:
     OUT = args.out or (OUT_DIR / f"{args.source}-{today}.md")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines))
-    print(f"{OUT}  ({len(errors)} probable errors, {len(unclear)} unclear, {len(blocked)} blocked)")
+    print(
+        f"{OUT}  ({len(errors)} probable errors, {len(unsettled)} unsettled, "
+        f"{len(unclear)} unclear, {len(blocked)} blocked)"
+    )
     return 0
 
 

@@ -386,6 +386,19 @@ nonisolated enum SubstanceModelDatabase {
         pharmacology: PharmacologyParameters?,
     ) -> SubstanceModelParams? {
         let resolved = resolution(for: name, isomer: isomer, productName: productName)
+        let catalog = EffectSubstanceCatalog.resolve(name: name, product: productName, isomer: isomer)
+
+        // When the bundled SQLite `model_overrides` has no curated row yet (the 17 CNS substances
+        // added in v3.2: gabapentinoids, GHB, L-theanine, buspirone, aripiprazole, dissociatives,
+        // 5-HT2A psychedelics, oxazepam, kanna), resolve directly from the v3.2 catalog and merge
+        // any CYP roles present in the bundled DB.
+        if resolved == nil, let catalog {
+            var p = catalog.params
+            let keys = [catalog.id, PharmacologyNameKey.fold(name)]
+            p.cypRoles = mergedCYPRoles(for: keys, overrideRoles: p.cypRoles)
+            return p
+        }
+
         let ov = resolved?.overrides
         let sat = pharmacology?.saturableElimination
 
@@ -435,9 +448,21 @@ nonisolated enum SubstanceModelDatabase {
         let mu = ov?.mu ?? derivedMu
         let muEff = ov?.muEff ?? (derivedMu > 0 ? 0.92 : 1.0)
         let resp = ov?.resp ?? (derivedMu > 0 ? 0.90 : (derivedGaba > 0 ? 0.25 : 0.0))
-        let wakeDrive = ov?.wakeDrive ?? 0.0
+        let isKratom = resolved?.key == "kratom"
+        let wakeDrive = ov?.wakeDrive ?? (isKratom ? 0.24 : 0.0)
         let alcoholDA = ov?.alcoholDA ?? 0.0
-        let rec = ov?.rec
+        var rec = ov?.rec
+        if let catRec = catalog?.params.rec {
+            if var mergedRec = rec {
+                mergedRec.d2Partial = mergedRec.d2Partial ?? catRec.d2Partial
+                mergedRec.calmAnxio = mergedRec.calmAnxio ?? catRec.calmAnxio
+                mergedRec.c2AAgonist = mergedRec.c2AAgonist ?? catRec.c2AAgonist
+                mergedRec.nmda = mergedRec.nmda ?? catRec.nmda
+                rec = mergedRec
+            } else {
+                rec = catRec
+            }
+        }
 
         let derivedRefDose: Double? = if let dz = pharmacology?.diazepamPerMg, dz > 0, ov?.refDose == nil {
             10.0 / dz
@@ -494,6 +519,18 @@ nonisolated enum SubstanceModelDatabase {
             omegaEC50: ov?.omegaEC50 ?? 0.28,
         )
 
+        let respiratoryClass: EffectRespiratoryClass = if resolved?.key == "alcohol" || resolved?.key == "ghb" {
+            .alcoholOrGabab
+        } else {
+            catalog?.params.respiratoryClass ?? .standard
+        }
+        let resolvedC50Mu: Double = if isKratom, ov?.c50MuNm == 6.0 {
+            9.5
+        } else {
+            ov?.c50MuNm ?? baseUnboundAtRef
+        }
+        let resolvedC50Wake: Double = ov?.c50WakeNm ?? (isKratom ? 3.5 : baseUnboundAtRef)
+
         return SubstanceModelParams(
             ke: ke,
             ka: ka,
@@ -519,15 +556,17 @@ nonisolated enum SubstanceModelDatabase {
             releaser: releaser,
             koff: ov?.koff,
             wakeDrive: wakeDrive,
-            c50WakeNm: ov?.c50WakeNm ?? baseUnboundAtRef,
+            c50WakeNm: resolvedC50Wake,
             mu: mu,
             muEff: muEff,
-            c50MuNm: ov?.c50MuNm ?? baseUnboundAtRef,
+            c50MuNm: resolvedC50Mu,
             gaba: gaba,
             c50GabaNm: ov?.c50GabaNm ?? baseUnboundAtRef,
             alcoholDA: alcoholDA,
             cae: ov?.cae ?? 0,
             resp: resp,
+            respiratoryClass: respiratoryClass,
+            nmdaDissoc: catalog?.params.nmdaDissoc ?? 1.0,
             rec: rec,
             cypRoles: cypRoles,
             c50CypNm: ov?.c50CypNm,

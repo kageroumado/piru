@@ -171,8 +171,8 @@ struct EntryRowView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Time since the dose, or until it when it is logged for later: "13h 25m ago", "in 3h 30m".
-    private var relativeTime: String {
-        EntryDoseFormat.relativeText(from: display.core.timestamp, now: .now)
+    private func relativeTime(at now: Date) -> String {
+        EntryDoseFormat.relativeText(from: display.core.timestamp, now: now)
     }
 
     var body: some View {
@@ -228,7 +228,7 @@ struct EntryRowView: View {
     private var tagRow: some View {
         HStack(spacing: Spacing.sm) {
             ForEach(display.core.tags, id: \.self) { tag in
-                Text(tag).capsuleOutlineChip()
+                Text(verbatim: TagExtractor.localizedDisplayName(for: tag)).capsuleOutlineChip()
             }
         }
         .accessibilityElement(children: .combine)
@@ -305,7 +305,7 @@ struct EntryRowView: View {
     /// shows no rail.
     private var eliminationFooter: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
-            let now = context.date
+            let now = DebugClock.override ?? context.date
             let elapsed = now.timeIntervalSince(display.core.timestamp) / 60
             let total = display.core.totalMinutes
             // A dose logged for later has nothing left to run down yet.
@@ -317,12 +317,12 @@ struct EntryRowView: View {
                     // until the clock time wraps mid-token ("3:33 A / M") —
                     // stack them instead, each line free to use the full width.
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        metaTextLine
+                        metaTextLine(now: now)
                         strengthChip
                     }
                 } else {
                     HStack(spacing: Spacing.md) {
-                        metaTextLine
+                        metaTextLine(now: now)
                         Spacer(minLength: 8)
                         strengthChip
                     }
@@ -341,8 +341,8 @@ struct EntryRowView: View {
 
     /// Clock time and the relative "ago" — one gray line. Tags moved to their own
     /// ``tagRow`` so they can't crowd the clock time.
-    private var metaTextLine: some View {
-        timeLine
+    private func metaTextLine(now: Date) -> some View {
+        timeLine(now: now)
             .font(.subheadline)
             .foregroundStyle(Theme.secondaryLabel)
             .monospacedDigit()
@@ -372,7 +372,7 @@ struct EntryRowView: View {
     }
 
     /// Clock time plus optional consumption duration and relative "ago" phrase.
-    private var timeLine: some View {
+    private func timeLine(now: Date) -> some View {
         HStack(spacing: 0) {
             Text(display.core.timestamp.formatted(date: .omitted, time: .shortened))
             if let endTime = display.core.endTime, endTime > display.core.timestamp {
@@ -381,7 +381,7 @@ struct EntryRowView: View {
             }
             if showRelativeTime {
                 Text(verbatim: "  ·  ").foregroundStyle(.tertiary)
-                Text(relativeTime)
+                Text(relativeTime(at: now))
             }
         }
     }

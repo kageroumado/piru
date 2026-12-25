@@ -57,7 +57,7 @@ struct NotificationSettingsView: View {
                 CaptionedRowLabel(
                     title: "Pause All Notifications",
                     systemImage: "bell.slash",
-                    caption: Text("Silences everything without losing your choices below."),
+                    caption: Text("Mutes all notifications without changing your settings."),
                 )
             }
             .tint(Theme.accent)
@@ -67,7 +67,7 @@ struct NotificationSettingsView: View {
                 CaptionedRowLabel(
                     title: "Automatic Live Activity",
                     systemImage: "bolt.heart",
-                    caption: Text("Show a Live Activity on your Lock Screen when tracking starts. You can also start one from any session."),
+                    caption: Text("Starts a Lock Screen Live Activity when a session begins. You can also start one from any session."),
                 )
             }
             .tint(Theme.accent)
@@ -84,7 +84,7 @@ struct NotificationSettingsView: View {
                 if isOn { Task { await requestPermission() } }
             }
         } footer: {
-            Text("A session starts its check-ins as soon as you log a dose with a course to report on. The times follow what you took and move when you take more. Change or stop them from the session's menu.")
+            Text("Check-ins start when you log a dose with duration data, and shift if you log another dose. Edit or stop them from the session menu.")
         }
     }
 
@@ -101,7 +101,7 @@ struct NotificationSettingsView: View {
                 }
             }
         } footer: {
-            Text("In a shared session, a reminder to see how each person is doing, at the turning points of what they logged. Check-ins and quiet hours apply.")
+            Text("In a shared session, reminds you to check on each participant at key phases of their timeline. Check-ins and quiet hours apply.")
         }
     }
 
@@ -149,7 +149,7 @@ struct NotificationSettingsView: View {
                 CaptionedRowLabel(
                     title: "Quiet Hours",
                     systemImage: "moon",
-                    caption: Text("Nudges and re-asks stay silent during quiet hours. Scheduled reminders and safety warnings still come through."),
+                    caption: Text("Check-ins, session alerts, and follow-ups stay silent during quiet hours. Scheduled reminders and safety warnings still come through."),
                 )
             }
             .tint(Theme.accent)
@@ -313,7 +313,7 @@ struct NotificationTypeDetailSheet: View {
             let cadence = notificationPreferences.first?.askAgainDefaultMinutes ?? [10]
             ForEach(Array(cadence.enumerated()), id: \.offset) { index, _ in
                 HStack {
-                    Text("Re-ask \(index + 1)")
+                    Text("Follow-up \(index + 1)")
                     Spacer()
                     Picker("", selection: askAgainMinutesBinding(index: index)) {
                         Text("5 min").tag(5)
@@ -330,7 +330,7 @@ struct NotificationTypeDetailSheet: View {
             Button {
                 addReask()
             } label: {
-                Label("Add Re-ask", systemImage: "plus.circle")
+                Label("Add Follow-Up", systemImage: "plus.circle")
             }
             .disabled(cadence.count >= 4)
             if cadence.count > 1 {
@@ -341,9 +341,9 @@ struct NotificationTypeDetailSheet: View {
                 }
             }
         } header: {
-            Text("Ask Again")
+            Text("Follow-Up")
         } footer: {
-            Text("If a dose isn't logged, ask again after these intervals. Applies to every med. A med can override or opt out in its own settings.")
+            Text("If a dose isn't logged, send follow-up reminders after these intervals. Applies to all meds unless overridden in a med's settings.")
         }
     }
 
@@ -396,7 +396,7 @@ extension NotificationCategory {
     var rowCaption: LocalizedStringKey {
         switch self {
         case .reminders:
-            "Reminders fire at each med's times. Quiet meds share one reminder per time of day. Logging a dose clears its follow-ups."
+            "Reminders arrive at each scheduled time. Quiet Meds share one reminder per time of day; logging a dose clears its follow-ups."
         case .session:
             "Timed from the typical onset and duration of each dose you log, for its substance and route. These are estimates from published data. Piru doesn't sense anything."
         case .safety:
@@ -407,11 +407,11 @@ extension NotificationCategory {
     var sectionFooter: LocalizedStringKey {
         switch self {
         case .reminders:
-            "Quiet meds' reminders arrive silently: no buzz, no lock-screen wake. If you use iOS Scheduled Summary, they batch there."
+            "Quiet Med reminders arrive silently with no vibration and without waking the Lock Screen. If Scheduled Summary is enabled, they are grouped there."
         case .session:
             "Session notifications use estimated timing from your entries."
         case .safety:
-            "Cumulative amount warnings use your logged entries and reference ranges. Coverage is incomplete."
+            "Cumulative dose warnings use your logged entries and reference ranges. Coverage is incomplete."
         }
     }
 }
@@ -457,7 +457,7 @@ private struct NotificationPermissionSection: View {
                         requesting = false
                     }
                 } label: {
-                    Label(requesting ? "Asking…" : "Allow Notifications", systemImage: "bell.badge")
+                    Label(requesting ? "Requesting…" : "Allow Notifications", systemImage: "bell.badge")
                 }
             default:
                 Label {
@@ -471,7 +471,7 @@ private struct NotificationPermissionSection: View {
             case .denied:
                 Text("Notifications are turned off in Settings. Alerts below can't be delivered until they're allowed again.")
             case .notDetermined:
-                Text("Piru asks the system once. You choose exactly what it sends below.")
+                Text("Required before Piru can send reminders or alerts.")
             default:
                 EmptyView()
             }
@@ -526,7 +526,7 @@ extension NotificationType {
         case .phase: "Phase Alerts"
         case .cumulative: "Cumulative Dose Warnings"
         case .routine: "Med Reminders"
-        case .routineFollowUp: "Ask Again"
+        case .routineFollowUp: "Follow-Up"
         case .inventory: "Low Stock Alerts"
         case .checkIn: "Check-ins"
         }
@@ -539,7 +539,7 @@ extension NotificationType {
         case .phase: "Phase"
         case .cumulative: "Cumulative"
         case .routine: "Reminders"
-        case .routineFollowUp: "Ask Again"
+        case .routineFollowUp: "Follow-Up"
         case .inventory: "Low Stock"
         case .checkIn: "Check-ins"
         }
@@ -563,19 +563,19 @@ extension NotificationType {
         case .hydration:
             "Water reminders timed from your entry."
         case .sleep:
-            "A wind-down reminder late into long stimulant sessions."
+            "A reminder to rest late in long stimulant sessions."
         case .phase:
-            "Timing cues at onset, come-up, and peak so you can anchor what you feel to the timeline."
+            "Notifications at estimated onset, come-up, and peak for your logged doses."
         case .cumulative:
-            "A heads-up when your 12-hour total of one substance reaches the heavy range listed in its sources."
+            "Alerts you when your 12-hour total for a substance reaches the heavy range listed in its sources."
         case .routine:
-            "A reminder at each time you set for a med. Tapping it opens Quick Log with that time's meds staged."
+            "A reminder at each scheduled time. Tapping it opens Quick Log with those meds ready to log."
         case .routineFollowUp:
-            "Asks again a little later if a med still isn't logged, like snooze for an alarm. Adjustable per med."
+            "Sends a follow-up reminder if a med isn't logged yet. Adjustable per med."
         case .inventory:
-            "A heads-up when something you track runs low or out, before the empty bottle surprises you."
+            "Alerts you when a tracked item runs low or runs out."
         case .checkIn:
-            "\"How is it going?\" at set points in a session, each opening a timestamped note. Off unless you turn it on, for one session or for every session."
+            "\"How is it going?\" prompts at set points in a session, each opening a timestamped note. Off by default; turn on per session or for all sessions."
         }
     }
 }

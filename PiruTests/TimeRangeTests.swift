@@ -112,4 +112,44 @@ struct TimeRangeTests {
         #expect(DurationRange(min: 60, max: 240).compactString == "1–4h")
         #expect(DurationRange(min: 90, max: 150).compactString == "1.5–2.5h")
     }
+
+    @Test
+    func `Formulation timeline and PK duration formatting preserve compact English output`() {
+        let rangeProfile = FormulationTimelineProfile(
+            name: "Adderall XR",
+            normalizedName: "adderall xr",
+            isExtendedRelease: true,
+            onsetMin: 30,
+            onsetMax: 60,
+            totalMin: 600,
+            totalMax: 720,
+            irFraction: 0.5,
+            strengthsMg: nil,
+            measuredCourse: [],
+        )
+        #expect(rangeProfile.durationHoursRangeText == "10–12h")
+
+        let pointProfile = FormulationTimelineProfile(
+            name: "Concerta",
+            normalizedName: "concerta",
+            isExtendedRelease: true,
+            onsetMin: 30,
+            onsetMax: 60,
+            totalMin: 720,
+            totalMax: 720,
+            irFraction: 0.22,
+            strengthsMg: nil,
+            measuredCourse: [],
+        )
+        #expect(pointProfile.durationHoursRangeText == "12h")
+
+        #expect(SubstanceDetailInsights.formatDurationMinutes(45) == "45m")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(120) == "2h")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(150) == "2.5h")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(600) == "10h")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(2880) == "2d")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(3600) == "2.5d")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(15_120) == "1.5 wk")
+        #expect(SubstanceDetailInsights.formatDurationMinutes(20_160) == "2 wk")
+    }
 }

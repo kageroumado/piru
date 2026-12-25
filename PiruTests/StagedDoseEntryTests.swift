@@ -263,3 +263,61 @@ struct EverydayFormTests {
         #expect(dose.makeEntry(timestamp: .now, tags: [], meal: nil, location: nil).relativeAmount == nil)
     }
 }
+
+@MainActor
+@Suite("Estradiol ester picker")
+struct EsterPickerTests {
+    @Test
+    func `Estradiol offers its catalog esters on injection and tablet routes even without a pre-resolved library handle`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+
+        let bareDose = StagedDose(substanceName: "Estradiol", amount: 4, unit: "mg", route: .intramuscular)
+        #expect(bareDose.librarySubstance == nil)
+        #expect(bareDose.substanceUID != nil)
+
+        for route in [RouteOfAdministration.intramuscular, .subcutaneous, .oral, .sublingual, .buccal] {
+            let forms = bareDose.esterForms(for: route)
+            #expect(forms.contains("Valerate"), "Expected Valerate on \(route)")
+            #expect(forms.contains("Cypionate"), "Expected Cypionate on \(route)")
+            #expect(forms.contains("Enanthate"), "Expected Enanthate on \(route)")
+            #expect(forms.contains("Undecylate"), "Expected Undecylate on \(route)")
+        }
+
+        #expect(bareDose.esterForms(for: .transdermal).isEmpty)
+        #expect(bareDose.esterForms(for: .inhalation).isEmpty)
+    }
+
+    @Test
+    func `Revalidation keeps a valid ester, clears on transdermal, and never auto-picks`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+
+        let imForms = EsterPicker.forms(forSubstanceName: "Estradiol", uid: nil, route: .intramuscular)
+        let scForms = EsterPicker.forms(forSubstanceName: "Estradiol", uid: nil, route: .subcutaneous)
+        let patchForms = EsterPicker.forms(forSubstanceName: "Estradiol", uid: nil, route: .transdermal)
+
+        var unstated: String?
+        EsterPicker.revalidate(&unstated, against: imForms)
+        #expect(unstated == nil)
+
+        var chosen: String? = "Valerate"
+        EsterPicker.revalidate(&chosen, against: scForms)
+        #expect(chosen == "Valerate")
+
+        EsterPicker.revalidate(&chosen, against: patchForms)
+        #expect(chosen == nil)
+    }
+
+    @Test
+    func `StagedDose displayTitle folds chosen estradiol ester even without librarySubstance`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+
+        let dose = StagedDose(
+            substanceName: "Estradiol",
+            amount: 4,
+            unit: "mg",
+            route: .intramuscular,
+            saltForm: "Valerate",
+        )
+        #expect(dose.displayTitle == "Estradiol Valerate")
+    }
+}

@@ -8,15 +8,15 @@ import SwiftUI
 ///
 /// Unlike salt, the options are **named** — each resolved enantiomer carries a
 /// recognized display name, because an enantiomer is often its own INN-named drug
-/// with distinct kinetics. The standard/unspecified parent (`code == nil`) renders
-/// as a generic "Regular" rather than repeating the substance's own name, which is
+/// with distinct kinetics. The racemic parent (`code == nil`) renders as
+/// "Racemic" rather than repeating the substance's own name, which is
 /// already on screen. Selecting one swaps the visible dose ladder. Same two shared
 /// rules as the salt picker: render nothing unless the route offers more than one
 /// option (see ``body``), and reconcile the selection on a route change (see
 /// ``revalidate(_:against:)``).
 ///
 /// Enantiomer names are chemical proper nouns and are **not** localized; the
-/// "Isomer" title and the "Regular" parent label are.
+/// "Isomer" title and the "Racemic" parent label are.
 struct IsomerPicker: View {
     /// A selectable form on the isomer axis. `code == nil` is the racemic /
     /// unspecified parent — the picker renders a generic label for it, not
@@ -49,11 +49,10 @@ struct IsomerPicker: View {
 
     /// What to render for an option. The parent form's `displayName` is the
     /// substance's own name; showing it would repeat a name already on screen, so
-    /// it renders a generic "Regular" instead. Every other option keeps its
-    /// enantiomer name.
+    /// it renders "Racemic" instead. Every other option keeps its enantiomer name.
     private func label(for option: Option) -> String {
         guard option.code == nil else { return option.displayName }
-        return String(localized: "Regular", comment: "Isomer picker: the standard/unspecified parent form")
+        return String(localized: "Racemic", comment: "Isomer picker: the racemic parent form")
     }
 
     var body: some View {

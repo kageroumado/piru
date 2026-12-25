@@ -60,11 +60,11 @@ struct SwitchOffCard: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                Text("Send & Receive Journal is off, so what \(name) shares can't arrive.")
+                Text("Journal Sync is off, so you can't receive what \(name) shares.")
                 Button {
-                    Task(name: "Turn on Send & Receive Journal") { await devices.turnOn() }
+                    Task(name: "Turn on Journal Sync") { await devices.turnOn() }
                 } label: {
-                    SyncActionLabel(title: "Turn On Send & Receive Journal", isWorking: devices.isBusy)
+                    SyncActionLabel(title: "Turn On Journal Sync", isWorking: devices.isBusy)
                 }
                 .disabled(devices.isBusy)
             }

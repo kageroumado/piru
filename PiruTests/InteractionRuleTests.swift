@@ -28,7 +28,7 @@ struct InteractionRuleTests {
     func `All SSRIs resolve to SSRI class`() {
         for name in ["Sertraline", "Fluoxetine", "Paroxetine", "Citalopram", "Escitalopram", "Fluvoxamine"] {
             let classes = InteractionChecker.drugClasses(for: name)
-            #expect(classes == [.ssri], "\(name) should be SSRI")
+            #expect(classes.filter { $0 != .qtProlonging } == [.ssri], "\(name) should be SSRI")
         }
     }
 
@@ -44,7 +44,7 @@ struct InteractionRuleTests {
     func `All TCAs resolve to TCA class`() {
         for name in ["Amitriptyline", "Nortriptyline", "Imipramine", "Clomipramine"] {
             let classes = InteractionChecker.drugClasses(for: name)
-            #expect(classes == [.tca], "\(name) should be TCA")
+            #expect(classes.filter { $0 != .qtProlonging } == [.tca], "\(name) should be TCA")
         }
     }
 
@@ -59,6 +59,51 @@ struct InteractionRuleTests {
     }
 
     @Test
+    func `Buspirone resolves to its own 5-HT1A class, not SSRI or generic serotonergic`() {
+        for name in ["Buspirone", "BuSpar"] {
+            let classes = InteractionChecker.drugClasses(for: name)
+            #expect(classes == [.buspirone], "\(name) should resolve to .buspirone")
+            #expect(!classes.contains(.ssri))
+            #expect(!classes.contains(.serotonergic))
+        }
+    }
+
+    @Test
+    func `Buspirone + MAOI is dangerous and Buspirone + DXM uses 5-HT1A copy`() throws {
+        let maoiPair = InteractionChecker.check("Buspirone", against: [makeEntry(substance: "Phenelzine")])
+            .first { $0.substanceB.lowercased() == "phenelzine" }
+        #expect(maoiPair?.severity == .dangerous)
+        #expect(maoiPair?.ruleKey == InteractionRuleCopy.key(.buspirone, .maoi))
+
+        let dxmPair = try #require(
+            InteractionChecker.check("Buspirone", against: [makeEntry(substance: "DXM", amount: 200)], policy: .explore)
+                .first { $0.substanceB.lowercased() == "dxm" },
+        )
+        #expect(dxmPair.severity == .caution)
+        #expect(dxmPair.ruleKey == InteractionRuleCopy.key(.buspirone, .serotonergic))
+        #expect(dxmPair.description.contains("5-HT1A"))
+        #expect(!dxmPair.description.contains("SSRI"))
+    }
+
+    @Test
+    func `Buspirone + MDMA is not falsely flagged dangerous and Buspirone + Amphetamine is not unsafe`() {
+        let mdma = InteractionChecker.check("Buspirone", against: [makeEntry(substance: "MDMA", amount: 100)], policy: .explore)
+        #expect(!mdma.contains { $0.severity >= .unsafe }, "Buspirone + MDMA must not fire dangerous/unsafe")
+        #expect(!mdma.contains { $0.description.contains("SSRI") }, "Buspirone + MDMA must not show SSRI copy")
+
+        let amph = InteractionChecker.check("Buspirone", against: [makeEntry(substance: "Amphetamine", amount: 20)], policy: .explore)
+        #expect(!amph.contains { $0.severity >= .unsafe }, "Buspirone + Amphetamine must not fire unsafe")
+    }
+
+    @Test
+    func `Buspirone retains CYP3A4 inhibitor and grapefruit metabolic warnings`() {
+        let keto = InteractionChecker.check("Buspirone", against: [makeEntry(substance: "Ketoconazole", amount: 200)], policy: .explore)
+        #expect(!keto.isEmpty, "Buspirone + strong CYP3A4 inhibitor should still surface a PK interaction")
+        let enzymes = SubstanceStore.shared.metabolism(forSubstanceName: "Buspirone").map(\.enzyme)
+        #expect(enzymes.contains("CYP3A4"))
+    }
+
+    @Test
     func `Alcohol maps to alcohol class`() {
         let classes = InteractionChecker.drugClasses(for: "Alcohol")
         #expect(classes == [.alcohol])
@@ -68,7 +113,7 @@ struct InteractionRuleTests {
     func `Lithium variants all map to lithium class`() {
         for name in ["Lithium", "Lithium Carbonate", "Lithium Orotate"] {
             let classes = InteractionChecker.drugClasses(for: name)
-            #expect(classes == [.lithium], "\(name) should be lithium")
+            #expect(classes.filter { $0 != .qtProlonging } == [.lithium], "\(name) should be lithium")
         }
     }
 
@@ -84,7 +129,7 @@ struct InteractionRuleTests {
     func `Antihistamines mapped correctly`() {
         for name in ["Diphenhydramine", "DPH", "Hydroxyzine", "Promethazine"] {
             let classes = InteractionChecker.drugClasses(for: name)
-            #expect(classes == [.antihistamine], "\(name) should be antihistamine")
+            #expect(classes.filter { $0 != .qtProlonging } == [.antihistamine], "\(name) should be antihistamine")
         }
     }
 

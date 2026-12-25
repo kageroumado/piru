@@ -60,15 +60,15 @@ nonisolated enum BackupServerError: Error, LocalizedError, Equatable {
         case .badAddress:
             String(localized: "Enter the server's address, like backup.example.org.")
         case .notHTTPS:
-            String(localized: "Piru connects to a backup server over https only.")
+            String(localized: "Piru connects to backup servers over HTTPS only.")
         case let .noAnswer(host):
-            String(localized: "Nothing answered at \(host). Check the address and that the server is running.")
+            String(localized: "No response from \(host). Check the address and verify the server is running.")
         case let .certificate(host):
             String(localized: "\(host) has a certificate this device doesn't trust.")
         case .wrongPassword:
-            String(localized: "The server didn't accept the user name or password.")
+            String(localized: "The server didn't accept the username or password.")
         case let .notWebDAV(host):
-            String(localized: "\(host) answered, but keeps no files over WebDAV at this address.")
+            String(localized: "\(host) responded, but does not support WebDAV file storage at this address.")
         case .full:
             String(localized: "The server has no room for the backup.")
         case let .refused(status):

@@ -196,7 +196,7 @@ final class BodyLevelsManager {
     /// View-driven compute. Returns the cached trail when the `(range, log
     /// identity)` key is unchanged; otherwise resolves on the main actor,
     /// replays off-main, caches, and publishes to ``trail``.
-    func refresh(entries: [DoseEntry], colors: [SubstanceColor], range: UsageTimeRange, now: Date = .now) async {
+    func refresh(entries: [DoseEntry], colors: [SubstanceColor], range: UsageTimeRange, now: Date = DebugClock.now) async {
         let key = Self.key(
             range: range,
             entryCount: entries.count,
@@ -236,7 +236,7 @@ final class BodyLevelsManager {
     /// here. The colors are the ones the key was built from.
     private func warm() async {
         guard let container else { return }
-        let now = Date.now
+        let now = DebugClock.now
         let identity = await DoseLogIdentity.fetch(container: container)
         let key = Self.key(
             range: Self.warmRange,

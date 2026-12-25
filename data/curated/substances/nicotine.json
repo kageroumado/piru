@@ -96,6 +96,57 @@
       },
       "doseReason": "Swallowed-pouch ladder, set above the buccal one because first-pass metabolism removes most of a swallowed dose.",
       "durationReason": "Upstream oral profiles run 5–7 h, far past nicotine's ~2.5 h elimination half-life; this is the swallowed-pouch curve."
+    },
+    {
+      "route": "transdermal",
+      "unit": "mg",
+      "_comment": "Transdermal nicotine patches (16 h and 24 h wear; Fant 2000, doi:10.1016/s0091-3057(00)00399-3; NicoDerm CQ SPL 93b2d1b9-83c1-40b5-b6af-90c38c8d6cef). Dose ladder is the labeled delivered dose per wear period (7/14/21 mg over 24 h or 10/15/25 mg over 16 h), not total patch reservoir mass.",
+      "doses": {
+        "threshold": 7,
+        "light": {
+          "lower": 7,
+          "upper": 14
+        },
+        "common": {
+          "lower": 14,
+          "upper": 21
+        },
+        "strong": {
+          "lower": 21,
+          "upper": 25
+        },
+        "heavy": 25
+      },
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 60
+        },
+        "comeup": {
+          "min": 120,
+          "max": 240
+        },
+        "peak": {
+          "min": 720,
+          "max": 1080
+        },
+        "offset": {
+          "min": 120,
+          "max": 180
+        },
+        "total": {
+          "min": 960,
+          "max": 1440
+        }
+      },
+      "doseSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=93b2d1b9-83c1-40b5-b6af-90c38c8d6cef",
+      "doseReason": "Standard marketed transdermal nicotine patch delivered strengths (7–25 mg per wear period), excluding excess reservoir content.",
+      "durationSource": "doi:10.1016/s0091-3057(00)00399-3",
+      "durationReason": "Spans approved 16-hour (Nicorette Invisipatch) and 24-hour (NiQuitin Clear, NicoDerm CQ) continuous transdermal wear."
     }
+  ],
+  "sources": [
+    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=93b2d1b9-83c1-40b5-b6af-90c38c8d6cef",
+    "doi:10.1016/s0091-3057(00)00399-3"
   ]
 }

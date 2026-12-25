@@ -127,6 +127,55 @@ struct PSIDResolutionTests {
     }
 
     @Test
+    func `Brand picker filters Amphetamine and Methylphenidate brands by isomer`() throws {
+        let (store, tempDir) = try makeIsolatedSubstanceStore()
+        defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
+
+        let ampUID = try #require(store.substanceUID(forNameOrAlias: "Amphetamine"))
+        let racemicAmp = Set(store.brandProducts(forUID: ampUID, isomer: nil).map(\.name))
+        let dextroAmp = Set(store.brandProducts(forUID: ampUID, isomer: "D").map(\.name))
+
+        // Racemic / mixed amphetamine keeps Adderall / Adderall XR / Mydayis and excludes pure D-isomer brands.
+        #expect(racemicAmp.contains("Adderall"))
+        #expect(racemicAmp.contains("Adderall XR"))
+        #expect(racemicAmp.contains("Mydayis"))
+        #expect(!racemicAmp.contains("Dexedrine"))
+        #expect(!racemicAmp.contains("Zenzedi"))
+        #expect(!racemicAmp.contains("Amfexa"))
+        #expect(!racemicAmp.contains("Attentin"))
+
+        // Pure Dextroamphetamine offers dextroamphetamine brands only — never mixed-salt Adderall / Mydayis,
+        // and never generic/chemical isomer names.
+        #expect(dextroAmp.contains("Dexedrine"))
+        #expect(dextroAmp.contains("Dexedrine Spansule"))
+        #expect(dextroAmp.contains("Zenzedi"))
+        #expect(dextroAmp.contains("ProCentra"))
+        #expect(dextroAmp.contains("Attentin"))
+        #expect(dextroAmp.contains("Amfexa"))
+        #expect(!dextroAmp.contains("Adderall"))
+        #expect(!dextroAmp.contains("Adderall XR"))
+        #expect(!dextroAmp.contains("Mydayis"))
+        #expect(!dextroAmp.contains("Dextroamphetamine"))
+        #expect(!dextroAmp.contains("Dexamfetamine"))
+        #expect(!dextroAmp.contains("S-(+)-amphetamine"))
+        // At least one dextroamphetamine brand is extended-release so BrandPicker shows on Dextroamphetamine.
+        let hasExtendedReleaseDextro = store.brandProducts(forUID: ampUID, isomer: "D").contains(where: \.isExtendedRelease)
+        #expect(hasExtendedReleaseDextro)
+
+        // Methylphenidate vs Dexmethylphenidate filters cleanly too.
+        let mphUID = try #require(store.substanceUID(forNameOrAlias: "Methylphenidate"))
+        let racemicMph = Set(store.brandProducts(forUID: mphUID, isomer: nil).map(\.name))
+        let dextroMph = Set(store.brandProducts(forUID: mphUID, isomer: "D").map(\.name))
+        #expect(racemicMph.contains("Concerta"))
+        #expect(!racemicMph.contains("Focalin"))
+        #expect(!racemicMph.contains("Focalin XR"))
+        #expect(dextroMph.contains("Focalin"))
+        #expect(dextroMph.contains("Focalin XR"))
+        #expect(!dextroMph.contains("Concerta"))
+        #expect(!dextroMph.contains("Ritalin"))
+    }
+
+    @Test
     func `A brandless substance offers no brand pill`() throws {
         let (store, tempDir) = try makeIsolatedSubstanceStore()
         defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }

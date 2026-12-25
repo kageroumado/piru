@@ -76,7 +76,7 @@ struct GABALoadingCard: View {
 
     private var caption: LocalizedStringResource {
         includesAlcohol
-            ? "Modeled combined load across your logged GABAergics, relative to your recent peak. Alcohol is included; it loads the receptor at a different site."
+            ? "Modeled combined load across your logged GABAergics, relative to your recent peak. Alcohol is included; it acts on the receptor at a different site."
             : "Modeled combined load across your logged GABAergics, relative to your recent peak."
     }
 

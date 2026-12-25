@@ -122,7 +122,7 @@ struct StagedDoseStepperBlock: View {
     @Environment(\.colorSchemeContrast) private var contrast
 
     private var unitAliases: [UnitAlias] {
-        item.librarySubstance?.unitAliases ?? []
+        CustomUnitStore.shared.mergedAliases(for: item.librarySubstance, named: item.substanceName)
     }
 
     /// Stepper increment: whole count (1) for count units and colloquial aliases,
@@ -165,13 +165,13 @@ struct StagedDoseStepperBlock: View {
                 .snappy(duration: 0.15)
             }
             if item.isUnknownAmount {
-                Text("Logged with no number, so it stays out of curves, totals, and tolerance.")
+                Text("Saved without a numeric dose. Excluded from level curves, totals, and tolerance.")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(Theme.secondaryLabel)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
             } else if model.amountTextIsUnreadable {
-                Text("Can't tell if this separator marks decimals or thousands. Please retype the amount.")
+                Text("Can't tell if this separator marks decimals or thousands. Retype the amount.")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(Color.Semantic.Caution.text)
                     .multilineTextAlignment(.center)
@@ -329,7 +329,8 @@ struct StagedDoseByDrinkBlock: View {
     let onMeasureByMass: () -> Void
 
     private var strengthStep: Double {
-        capability.isMassPerVolume ? 5 : 0.5
+        if capability.isVialConcentration { return 5 }
+        return capability.isMassPerVolume ? 0.1 : 0.5
     }
 
     var body: some View {
@@ -366,14 +367,19 @@ struct StagedDoseByDrinkBlock: View {
     private var readout: some View {
         if let grams {
             HStack(spacing: Spacing.sm) {
-                Text("\(Int(grams.rounded())) \(capability.canonicalUnit)")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(level?.labelColor ?? .primary)
-                    .contentTransition(.numericText())
-                if !capability.isMassPerVolume {
+                if capability.isMassPerVolume {
+                    Text(verbatim: "\(grams.doseFormatted) \(capability.canonicalUnit)")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(level?.labelColor ?? .primary)
+                        .contentTransition(.numericText())
+                } else {
+                    Text("\(Int(grams.rounded())) \(capability.canonicalUnit)")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(level?.labelColor ?? .primary)
+                        .contentTransition(.numericText())
                     // The US-standard-drink gloss is alcohol-only.
                     let drinks = ByVolumeDosing.standardDrinks(grams: grams)
-                    Text("· \(drinks, format: .number.precision(.fractionLength(1))) std drinks")
+                    Text("· \(drinks, format: .number.precision(.fractionLength(1))) standard drinks")
                         .foregroundStyle(Theme.secondaryLabel)
                 }
                 if let level {
@@ -387,7 +393,7 @@ struct StagedDoseByDrinkBlock: View {
             .frame(maxWidth: .infinity)
             // One spoken element instead of a run broken by a lone "·" stop.
             .accessibilityElement(children: .combine)
-        } else if capability.isMassPerVolume {
+        } else if capability.isVialConcentration {
             // A volume with no concentration can't become a dose — the mg on the
             // syringe depend entirely on the vial's mg/mL. Say so where it's typed.
             Text("Enter the vial's concentration. A volume alone isn't a dose.")
@@ -658,7 +664,7 @@ struct StagedDoseApproximatePill: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Approximate amount"))
-        .accessibilityValue(shownDeviation.map { Text("give or take \($0.doseFormatted) \(unit)") } ?? Text(verbatim: ""))
+        .accessibilityValue(shownDeviation.map { Text("plus or minus \($0.doseFormatted) \(unit)") } ?? Text(verbatim: ""))
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 
@@ -714,20 +720,28 @@ struct StagedDoseGrapefruitPill: View {
     @Binding var isOn: Bool
     let pillHeight: CGFloat
 
+    @ScaledMetric(relativeTo: .footnote) private var iconSize: CGFloat = 13
+
     var body: some View {
         Button {
             withAnimation(.snappy) { isOn.toggle() }
         } label: {
-            Image(systemName: "carrot")
-                .imageScale(.small)
-                .font(.footnote.weight(.semibold))
-                .padding(.horizontal, 11)
-                .frame(height: pillHeight)
-                .background(
-                    isOn ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
-                    in: Capsule(),
-                )
-                .foregroundStyle(isOn ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
+            HStack(spacing: 5) {
+                GrapefruitIcon()
+                    .frame(width: iconSize, height: iconSize)
+                    .accessibilityHidden(true)
+                Text("Grapefruit")
+                    .lineLimit(1)
+            }
+            .font(.footnote.weight(.semibold))
+            .fixedSize(horizontal: true, vertical: false)
+            .padding(.horizontal, 11)
+            .frame(height: pillHeight)
+            .background(
+                isOn ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
+                in: Capsule(),
+            )
+            .foregroundStyle(isOn ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Had grapefruit with this dose"))

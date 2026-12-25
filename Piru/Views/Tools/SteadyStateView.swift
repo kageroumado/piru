@@ -80,7 +80,7 @@ private struct SteadyStateInputSection: View {
 
             HStack(spacing: Spacing.xl) {
                 VStack(alignment: .leading) {
-                    Text("Dose each time")
+                    Text("Dose")
                         .captionSecondary()
                     HStack(spacing: 0) {
                         TextField("Amount", value: $inputs.doseAmount, format: .number)
@@ -102,11 +102,11 @@ private struct SteadyStateInputSection: View {
                 }
 
                 VStack(alignment: .leading) {
-                    Text("Taken every")
+                    Text("Every")
                         .captionSecondary()
                     HStack(spacing: 0) {
                         TextField("Hours", value: $inputs.intervalHours, format: .number)
-                            .accessibilityLabel(Text("Taken every"))
+                            .accessibilityLabel(Text("Every"))
                             .decimalKeyboard()
                             .padding(Spacing.md)
                         Divider().frame(height: 20)
@@ -126,11 +126,11 @@ private struct SteadyStateInputSection: View {
                 }
             }
 
-            Toggle("Custom half-life", isOn: $inputs.useCustomHalfLife)
+            Toggle("Custom Half-Life", isOn: $inputs.useCustomHalfLife)
             if inputs.useCustomHalfLife {
                 HStack {
                     TextField("Hours", value: $inputs.customHalfLifeHours, format: .number)
-                        .accessibilityLabel(Text("Custom half-life"))
+                        .accessibilityLabel(Text("Custom Half-Life"))
                         .decimalKeyboard()
                         .textFieldStyle(.roundedBorder)
                     Text("hours")
@@ -184,12 +184,12 @@ private struct SteadyStateMetricsCard: View {
             SteadyStateMetricTile(
                 key: String(localized: "Steady state by"),
                 value: formatDays(result.time95 / 1_440),
-                sub: String(localized: "fully settled in \(formatDays(result.time97 / 1_440))"),
+                sub: String(localized: "~5 half-lives"),
             )
             SteadyStateMetricTile(
                 key: String(localized: "Accumulation"),
                 value: formatMultiple(peakMultiple),
-                sub: String(localized: "at the peak, vs. one dose"),
+                sub: String(localized: "peak vs. single dose"),
             )
             SteadyStateMetricTile(
                 key: String(localized: "Plateau range"),
@@ -222,8 +222,8 @@ private struct SteadyStateMetricsCard: View {
 
     private func fluctuationLabel(_ pct: Double) -> String {
         if pct < 40 { return String(localized: "smooth") }
-        if pct < 120 { return String(localized: "moderate swing") }
-        return String(localized: "spiky")
+        if pct < 120 { return String(localized: "moderate variation") }
+        return String(localized: "wide variation")
     }
 }
 
@@ -302,9 +302,9 @@ private struct SteadyStateRefusalCard: View {
     private var message: Text {
         switch refusal {
         case .halfLifeOutOfRange:
-            Text("This half-life is out of range: projections take 1 minute to 10 years.")
+            Text("This half-life is out of range. Projections support half-lives from 1 minute to 10 years.")
         case .intervalOutOfRange:
-            Text("This interval is out of range: projections take 1 minute to 1 year.")
+            Text("This interval is out of range. Projections support intervals from 1 minute to 1 year.")
         case .tooManyDoses:
             Text("This schedule takes more than \(Int(SteadyStateModel.maximumDoses).formatted()) doses to settle, so it can't be projected.")
         }

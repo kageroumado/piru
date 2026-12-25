@@ -1,0 +1,32 @@
+{
+  "name": "DOET",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 60,
+          "max": 180
+        },
+        "comeup": {
+          "min": 60,
+          "max": 120
+        },
+        "peak": {
+          "min": 180,
+          "max": 360
+        },
+        "offset": {
+          "min": 360,
+          "max": 540
+        },
+        "total": {
+          "min": 840,
+          "max": 1200
+        }
+      },
+      "durationReason": "Shulgin PIHKAL #66 (already in erowid-pihkal) reports 14–20 h (840–1200 min) total duration; fixes dose.wiki's 12–30 h total against a 1–2 h peak and 9 h phase sum."
+    }
+  ]
+}

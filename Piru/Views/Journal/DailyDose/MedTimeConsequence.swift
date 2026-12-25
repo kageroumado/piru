@@ -185,7 +185,7 @@ struct MedTimeConsequenceLine: View {
     private var effectText: some View {
         let moments = times
         if consequence.statesWearOff {
-            Text("Estimated onset ~\(Self.clock(moments.onset)) · easing off ~\(Self.clock(moments.wearOff))")
+            Text("Estimated onset ~\(Self.clock(moments.onset)) · offset ~\(Self.clock(moments.wearOff))")
         } else {
             Text("Estimated onset ~\(Self.clock(moments.onset))")
         }

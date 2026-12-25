@@ -20,7 +20,7 @@ struct InventoryWidget: Widget {
             }
         }
         .configurationDisplayName("Inventory")
-        .description("See how much you have left of what you track.")
+        .description("See your remaining stock for tracked items.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

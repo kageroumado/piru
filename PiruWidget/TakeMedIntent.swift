@@ -35,7 +35,7 @@ struct TakeMedIntent: AppIntent {
     static let isDiscoverable = false
 
     /// The target med's substance-identity key (``DailyDoseItem/identityKey``).
-    @Parameter(title: "Med identity")
+    @Parameter(title: "Medication ID")
     var identityKey: String
 
     init() {}
@@ -102,19 +102,25 @@ enum MedIntentLogger {
             let times = item.reminderTimesMinutes.sorted {
                 Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
             }
-            let expected = max(1, times.count)
-            let matched = todayEntries.count { entry in
-                MedSchedule.matches(
-                    entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
-                    entryRoute: entry.route,
-                    itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
-                )
-            }
-            guard matched < expected else { continue }
+            let matchedDoses = todayEntries
+                .filter { entry in
+                    MedSchedule.matches(
+                        entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
+                        entryRoute: entry.route,
+                        itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
+                    )
+                }
+                .map { (minutes: $0.journalMinutes(in: calendar, boundaryHour: boundaryHour), slot: $0.medSlotMinutes) }
 
-            // The dose ticks the earliest open slot, the one the widget shows
-            // it ticking, rather than whichever slot is nearest now.
-            let slot = times.indices.contains(matched) ? times[matched] : nil
+            let slot: Int?
+            if times.isEmpty {
+                guard matchedDoses.isEmpty else { continue }
+                slot = nil
+            } else {
+                let open = MedSchedule.openSlots(times: times, doses: matchedDoses, boundaryHour: boundaryHour)
+                guard let earliest = open.first else { continue }
+                slot = earliest
+            }
             let entry = DoseEntry(medication: item, timestamp: now, slotMinutes: slot)
             context.insert(entry)
             loggedAny = true

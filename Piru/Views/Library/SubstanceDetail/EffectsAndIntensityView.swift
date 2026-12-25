@@ -18,6 +18,18 @@ struct EffectsAndIntensityView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
+                if !model.spectrumBands.isEmpty {
+                    DoseIntensityCard(
+                        bands: model.spectrumBands,
+                        bandDoseText: model.bandDoseText,
+                        citationSlug: "drug.community",
+                        citationDeepLink: model.drugCommunityDeepLink,
+                        routeName: model.doseRouteName,
+                    )
+                    .padding(Spacing.xxl)
+                    .themeCard()
+                }
+
                 if !model.reported.isEmpty {
                     reportedEffects
                 } else if !model.fallbackGroups.isEmpty {
@@ -130,7 +142,7 @@ struct EffectsAndIntensityView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     if link.chinese {
-                        Text("Read experience reports on FreeODWiki", comment: "Reports link, Chinese source")
+                        Text("Read experience reports on FreeOD Wiki", comment: "Reports link, Chinese source")
                             .sectionLabel()
                     } else {
                         Text("Search experiences on Erowid", comment: "Reports link, Erowid")
@@ -188,6 +200,9 @@ private struct EffectRow: View {
 @MainActor
 @Observable
 final class EffectsIntensityModel {
+    var spectrumBands: [SpectrumBand] = []
+    var bandDoseText: [Int: String] = [:]
+    var doseRouteName: String?
     var reported: [ReportedEffect] = []
     var fallbackGroups: [EffectGroup] = []
     var freeodwikiSlug: String?
@@ -206,6 +221,7 @@ final class EffectsIntensityModel {
 
     func load(substanceName: String) {
         let store = SubstanceStore.shared
+        spectrumBands = store.spectrumBands(forSubstanceName: substanceName)
         reported = store.reportedEffects(forSubstanceName: substanceName)
         if reported.isEmpty {
             fallbackGroups = store.effectsByCategory(forSubstanceName: substanceName)
@@ -213,6 +229,11 @@ final class EffectsIntensityModel {
         let substance = SubstanceLibrary.resolveFull(substanceName)
         freeodwikiSlug = substance?.freeodwikiSlug
         if let substance {
+            if let route = substance.routes.first(where: { $0.route == substance.defaultRoute })
+                ?? substance.routes.first {
+                bandDoseText = route.doses.bandDoseText(unit: route.unit)
+                doseRouteName = route.route.displayName
+            }
             drugCommunityDeepLink = SubstanceSourceLinks.deepLink("drug.community", substance: substance)
         }
     }

@@ -101,7 +101,7 @@ struct ToleranceCombinedRecoverySection: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: Spacing.xl) {
-                Text("Less effect from a usual dose")
+                Text("Modeled effect reduction")
                     .captionSecondary()
                 ToleranceCurvesChart(series: series, frame: frame, selectedDay: selectedDay)
                     .chartXSelection(value: $selectedDay)
@@ -134,9 +134,9 @@ struct ToleranceCombinedRecoverySection: View {
     private var scaleFootnote: String {
         let baseline = tolerancePercentText(ToleranceRow.nearBaselineSeverity * 100)
         if series.contains(where: \.isProjected) {
-            return String(localized: "Compared with no tolerance, in the model. The solid line projects your scheduled My Meds doses; the dashed line is the model with no further doses. Under \(baseline) counts as near baseline.")
+            return String(localized: "Modeled effect reduction vs. no tolerance. Solid line: scheduled My Meds doses; dashed line: no further doses. Under \(baseline) counts as near baseline.")
         }
-        return String(localized: "Compared with no tolerance, in the model. The curves assume nothing more is logged. Under \(baseline) counts as near baseline.")
+        return String(localized: "Modeled effect reduction vs. no tolerance. Curves assume no further doses are logged. Under \(baseline) counts as near baseline.")
     }
 }
 
@@ -169,7 +169,7 @@ struct ToleranceRecoveryLegend: View {
     private var title: String {
         guard let selectedDay, selectedDay > 0 else { return String(localized: "Now") }
         return ToleranceBaselineDate.text(
-            for: Date.now.addingTimeInterval(selectedDay * 86_400),
+            for: DebugClock.now.addingTimeInterval(selectedDay * 86_400),
             precision: timeUnit == .hours ? .minute : .day,
         )
     }

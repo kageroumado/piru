@@ -63,7 +63,7 @@ struct PairingCheckSection: View {
             check = .awaitingShare
             return
         }
-        guard let own = ShareIdentityStore.shared.existingIdentity(for: profileID) else {
+        guard let own = ShareIdentityStore.shared.identity(heldBy: person.id, profileID: profileID) else {
             check = .none
             return
         }

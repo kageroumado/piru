@@ -134,42 +134,57 @@ private struct OklchPlaneView: View {
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            let size = proxy.size
-            ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: Theme.CornerRadius.medium)
-                    .fill(.quaternary)
-                if let image {
-                    Image(decorative: image, scale: 1)
-                        .resizable()
-                        .interpolation(.high)
-                        .clipShape(GamutShape(ceilings: ceilings))
-                        .clipShape(RoundedRectangle(cornerRadius: Theme.CornerRadius.medium))
+        VStack(spacing: Spacing.xs) {
+            GeometryReader { proxy in
+                let size = proxy.size
+                ZStack(alignment: .topLeading) {
+                    RoundedRectangle(cornerRadius: Theme.CornerRadius.medium)
+                        .fill(.quaternary)
+                    if let image {
+                        Image(decorative: image, scale: 1)
+                            .resizable()
+                            .interpolation(.high)
+                            .clipShape(GamutShape(ceilings: ceilings))
+                            .clipShape(RoundedRectangle(cornerRadius: Theme.CornerRadius.medium))
+                    }
+                    ForEach(Array(visibleSiblings.enumerated()), id: \.offset) { _, sibling in
+                        Circle()
+                            .strokeBorder(.white, lineWidth: 1.5)
+                            .shadow(radius: 1)
+                            .frame(width: Metrics.siblingDot, height: Metrics.siblingDot)
+                            .position(point(for: sibling, in: size))
+                    }
+                    PickerThumb(color: model.tint.color, diameter: Metrics.thumb)
+                        .position(point(for: model.color, in: size))
                 }
-                ForEach(Array(visibleSiblings.enumerated()), id: \.offset) { _, sibling in
-                    Circle()
-                        .strokeBorder(.white, lineWidth: 1.5)
-                        .shadow(radius: 1)
-                        .frame(width: Metrics.siblingDot, height: Metrics.siblingDot)
-                        .position(point(for: sibling, in: size))
-                }
-                PickerThumb(color: model.tint.color, diameter: Metrics.thumb)
-                    .position(point(for: model.color, in: size))
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0).onChanged { value in
+                        let plane = OklchPickerModel.Plane.self
+                        let x = min(max(value.location.x / size.width, 0), 1)
+                        let y = min(max(value.location.y / size.height, 0), 1)
+                        model.setPlane(
+                            lightness: plane.lightness.lowerBound + (plane.lightness.upperBound - plane.lightness.lowerBound) * x,
+                            chroma: plane.chroma.upperBound * (1 - y),
+                        )
+                    },
+                )
             }
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0).onChanged { value in
-                    let plane = OklchPickerModel.Plane.self
-                    let x = min(max(value.location.x / size.width, 0), 1)
-                    let y = min(max(value.location.y / size.height, 0), 1)
-                    model.setPlane(
-                        lightness: plane.lightness.lowerBound + (plane.lightness.upperBound - plane.lightness.lowerBound) * x,
-                        chroma: plane.chroma.upperBound * (1 - y),
-                    )
-                },
-            )
+            .aspectRatio(Metrics.aspectRatio, contentMode: .fit)
+            .padding(.leading, VerticalAxisLabels.gutterWidth + Spacing.xs)
+            .overlay(alignment: .leading) {
+                VerticalAxisLabels()
+            }
+            HStack {
+                Text("Darker")
+                Spacer()
+                Text("Lighter")
+            }
+            .font(.caption2)
+            .foregroundStyle(Theme.secondaryLabel)
+            .padding(.leading, VerticalAxisLabels.gutterWidth + Spacing.xs)
+            .accessibilityHidden(true)
         }
-        .aspectRatio(Metrics.aspectRatio, contentMode: .fit)
         .onChange(of: model.color.h, initial: true) {
             image = OklchPickerRenderer.plane(hue: model.color.h)
             ceilings = OklchPickerRenderer.gamutCeilings(hue: model.color.h, columns: Metrics.outlineColumns)
@@ -179,11 +194,20 @@ private struct OklchPlaneView: View {
                 Slider(
                     value: Binding(get: { model.color.l }, set: { model.setPlane(lightness: $0, chroma: model.color.c) }),
                     in: OklchPickerModel.Plane.lightness,
-                ) { Text("Lightness") }
+                ) {
+                    Text("Lightness")
+                }
+                .accessibilityValue("\(model.lightnessPercent)%")
+                .accessibilityHint(Text("Darker to lighter"))
+
                 Slider(
                     value: Binding(get: { model.color.c }, set: { model.setPlane(lightness: model.color.l, chroma: $0) }),
                     in: OklchPickerModel.Plane.chroma,
-                ) { Text("Chroma") }
+                ) {
+                    Text("Vividness")
+                }
+                .accessibilityValue("\(model.vividnessPercent)%")
+                .accessibilityHint(Text("Softer to more vivid"))
             }
         }
     }
@@ -266,13 +290,63 @@ private struct OklchHueRail: View {
             image = OklchPickerRenderer.hueRail(lightness: model.color.l, chroma: model.color.c)
         }
         .accessibilityRepresentation {
-            Slider(value: Binding(get: { model.color.h }, set: { model.setHue($0) }), in: 0 ... 359) { Text("Hue") }
+            Slider(value: Binding(get: { model.color.h }, set: { model.setHue($0) }), in: 0 ... 359) {
+                Text("Hue")
+            }
+            .accessibilityValue("\(model.hueDegrees)°")
         }
     }
 
     private struct RailInputs: Equatable {
         let l: Double
         let c: Double
+    }
+}
+
+// MARK: - Plane axis labels
+
+/// Vertical chroma axis labels running along the plane's leading edge
+/// ("Softer" at the bottom, "More vivid" at the top). Swaps layout axes via
+/// ``RotatedVerticalLayout`` so rotated captions never clip across translations
+/// or Dynamic Type sizes.
+private struct VerticalAxisLabels: View {
+    static let gutterWidth: CGFloat = 16
+
+    var body: some View {
+        VStack(spacing: Spacing.sm) {
+            RotatedVerticalLayout {
+                Text("More vivid")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .rotationEffect(.degrees(-90))
+            }
+            Spacer(minLength: 0)
+            RotatedVerticalLayout {
+                Text("Softer")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .rotationEffect(.degrees(-90))
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(Theme.secondaryLabel)
+        .frame(width: Self.gutterWidth)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct RotatedVerticalLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+        guard let subview = subviews.first else { return .zero }
+        let transposed = ProposedViewSize(width: proposal.height, height: proposal.width)
+        let natural = subview.sizeThatFits(transposed)
+        return CGSize(width: natural.height, height: natural.width)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        guard let subview = subviews.first else { return }
+        let transposed = ProposedViewSize(width: bounds.height, height: bounds.width)
+        subview.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: transposed)
     }
 }
 
@@ -296,18 +370,25 @@ private struct OklchReadout: View {
     let color: Oklch
 
     var body: some View {
-        HStack(spacing: Spacing.xxl) {
-            value("L", color.l.formatted(.number.precision(.fractionLength(2))))
-            value("C", color.c.formatted(.number.precision(.fractionLength(3))))
-            value("H", "\(color.h.formatted(.number.precision(.fractionLength(0))))°")
+        let reading = OklchPickerModel.readout(for: color)
+        HStack(spacing: Spacing.xl) {
+            metric("Lightness", "\(reading.lightnessPercent)%")
+            metric("Vividness", "\(reading.vividnessPercent)%")
+            metric("Hue", "\(reading.hueDegrees)°")
         }
-        .font(.system(.footnote, design: .monospaced))
-        .foregroundStyle(Theme.secondaryLabel)
         .accessibilityHidden(true)
     }
 
-    private func value(_ label: String, _ number: String) -> some View {
-        Text(verbatim: "\(label) \(number)")
+    private func metric(_ label: LocalizedStringKey, _ value: String) -> some View {
+        VStack(spacing: 2) {
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(Theme.secondaryLabel)
+            Text(verbatim: value)
+                .font(.footnote.monospacedDigit())
+                .foregroundStyle(.primary)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 

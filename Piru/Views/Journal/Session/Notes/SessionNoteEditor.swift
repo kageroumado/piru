@@ -275,8 +275,6 @@ struct SessionNoteEditor: View {
                 if form.showsSocial {
                     SevenStepRow(title: "Sociability", low: "Alone", high: "Social", value: $draft.social)
                 }
-            } footer: {
-                Text("Optional. Leave them where they are to record nothing.")
             }
         }
     }
@@ -308,7 +306,7 @@ struct SessionNoteEditor: View {
                 }
             }
         } footer: {
-            Text("Use shared effect descriptors to record what you noticed and find it later.")
+            Text("Use standard effect descriptors to tag what you noticed and search for it later.")
         }
     }
 
@@ -394,8 +392,8 @@ private struct ShulginInfoView: View {
             Group {
                 row("±", "Threshold: a real effect, its nature not yet clear.")
                 row("+", "Definite, but the nature or duration not yet clear; ordinary activity possible.")
-                row("++", "Unmistakable effect and duration; ordinary activity possible but disinclined.")
-                row("+++", "Full effect; the experience is the thing, ordinary activity set aside.")
+                row("++", "Unmistakable effect and duration; ordinary activity is possible, though you may prefer not to.")
+                row("+++", "Full effect; the experience takes full focus and ordinary activity is set aside.")
                 row("++++", "A rare, transcendental peak state: serene, all-encompassing, and outside the ordinary scale.")
             }
             Text("Shulgin & Shulgin, PiHKAL: A Chemical Love Story (1991), \"The Shulgin Rating Scale\".")
@@ -430,7 +428,7 @@ private struct DescriptorToggleChips: View {
     private var ontology: SubjectiveEffectOntology { .shared }
 
     private var resolved: [(slug: String, name: String)] {
-        slugs.compactMap { slug in ontology.concept(slug: slug).map { (slug: slug, name: $0.name) } }
+        slugs.compactMap { slug in ontology.concept(slug: slug).map { (slug: slug, name: $0.localizedName) } }
     }
 
     var body: some View {
@@ -440,7 +438,7 @@ private struct DescriptorToggleChips: View {
                 Button {
                     draft.toggleDescriptor(slug: slug)
                 } label: {
-                    Text(name)
+                    Text(verbatim: name)
                         .font(.caption.weight(.medium))
                         .padding(.horizontal, Spacing.lg)
                         .padding(.vertical, Spacing.sm)
@@ -477,14 +475,14 @@ struct DescriptorChips: View {
     private var ontology: SubjectiveEffectOntology { .shared }
 
     private var resolved: [(id: String, name: String)] {
-        ids.compactMap { id in ontology.name(for: id).map { (id: id, name: $0) } }
+        ids.compactMap { id in ontology.localizedName(for: id).map { (id: id, name: $0) } }
     }
 
     var body: some View {
         FlowLayout(spacing: Spacing.sm) {
             ForEach(resolved, id: \.id) { id, name in
                 HStack(spacing: Spacing.xs) {
-                    Text(name)
+                    Text(verbatim: name)
                         .font(.caption.weight(.medium))
                     if onRemove != nil {
                         Image(systemName: "xmark")

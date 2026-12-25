@@ -190,9 +190,11 @@ extension DataExportImport {
     /// note is dropped for having no dose near it. Onset, peak and offset times
     /// are left behind: a dose here has no field for them.
     @MainActor
-    static func importPsylogsWeb(data: Data, context: ModelContext) throws {
+    @discardableResult
+    static func importPsylogsWeb(data: Data, context: ModelContext) throws -> ImportSummary {
         let file = try JSONDecoder().decode(PsylogsWebFile.self, from: data)
-        let doses = importPsylogsWebDoses(file.doses, context: context)
+        var summary = ImportSummary()
+        let doses = importPsylogsWebDoses(file.doses, context: context, summary: &summary)
 
         var looseNotes: [PsyLogTimedNote] = []
         var plainNotes: [PsylogsWebNote] = []
@@ -210,12 +212,13 @@ extension DataExportImport {
             // A session has one summary, so a second experience about the same
             // doses is a note on it.
             let isFirst = matched.map { !described.contains($0.id) } ?? true
-            let summary = note.body(besideTitle: note.title)
+            let account = note.body(besideTitle: note.title)
+            let hadNote = matched?.note != nil
             guard let session = importedSession(
                 doses: members.filter { $0.session == nil },
                 matched: matched,
                 title: isFirst && !note.title.isEmpty ? note.title : nil,
-                note: isFirst && !summary.isEmpty ? summary : nil,
+                note: isFirst && !account.isEmpty ? account : nil,
                 context: context,
             ) else {
                 plainNotes.append(note)
@@ -223,7 +226,8 @@ extension DataExportImport {
                 continue
             }
             described.insert(session.id)
-            importTimedNotes(
+            if isFirst, !hadNote, session.note != nil { summary.notesImported += 1 }
+            summary.notesImported += importTimedNotes(
                 isFirst ? observations : [PsyLogTimedNote(time: note.timestamp.msSince1970, note: note.body())] + observations,
                 into: session, context: context,
             )
@@ -235,42 +239,48 @@ extension DataExportImport {
         var timeline = PsylogsWebTimeline(doses.entries.compactMap(\.session))
         for note in plainNotes {
             guard let session = timeline.session(at: note.timestamp) else {
-                try addToDiary(note.body(), at: note.timestamp, context: context)
+                summary.notesImported += addToDiary(note.body(), at: note.timestamp, context: context)
                 continue
             }
             if note.isFromJournalFile, session.title == nil, !note.title.isEmpty { session.title = note.title }
-            importTimedNotes(
+            summary.notesImported += importTimedNotes(
                 [PsyLogTimedNote(time: note.timestamp.msSince1970, note: note.body(besideTitle: session.title))],
                 into: session, context: context,
             )
         }
         for note in looseNotes {
             if let session = timeline.session(at: Date(ms: note.time)) {
-                importTimedNotes([note], into: session, context: context)
+                summary.notesImported += importTimedNotes([note], into: session, context: context)
             } else {
-                try addToDiary(note.note, at: Date(ms: note.time), context: context)
+                summary.notesImported += addToDiary(note.note, at: Date(ms: note.time), context: context)
             }
         }
+        return summary
     }
 
     /// Adds the doses the journal does not hold yet. Returns every dose of the
     /// file as the journal has it, the ones it already held included.
     @MainActor
     private static func importPsylogsWebDoses(
-        _ doses: [PsylogsWebDose], context: ModelContext,
+        _ doses: [PsylogsWebDose], context: ModelContext, summary: inout ImportSummary,
     ) -> (entries: [DoseEntry], byEventID: [String: DoseEntry]) {
         var index = ImportedDoseIndex((try? context.fetch(FetchDescriptor<DoseEntry>())) ?? [])
         var added: [String: DoseEntry] = [:]
         var entries: [DoseEntry] = []
         var byEventID: [String: DoseEntry] = [:]
         // A missing amount is an unknown dose; a zero is no dose at all.
-        for dose in doses where !dose.substance.isEmpty && (dose.amount ?? 1) > 0 {
+        for dose in doses {
+            guard !dose.substance.isEmpty, (dose.amount ?? 1) > 0 else {
+                summary.invalidSkipped += 1
+                continue
+            }
             let route = psylogsWebRoute(dose.route)
             let unit = ["ug", "mcg"].contains(dose.unit.lowercased()) ? "µg" : dose.unit
             let key = doseDedupKey(substance: dose.substance, timestamp: dose.timestamp, amount: dose.amount, unit: unit, route: route)
             let entry: DoseEntry
             switch index.claim(key) {
             case let .duplicate(stored):
+                summary.duplicatesSkipped += 1
                 guard let held = stored ?? added[key] else { continue }
                 entry = held
             case .new:
@@ -288,6 +298,7 @@ extension DataExportImport {
                 )
                 context.insert(entry)
                 added[key] = entry
+                summary.recordDose(substance: entry.substance, timestamp: entry.timestamp)
             }
             entries.append(entry)
             if let eventID = dose.eventID { byEventID[eventID] = entry }
@@ -334,20 +345,22 @@ extension DataExportImport {
     }
 
     /// Adds `text` to the Diary page of the day `time` falls in, below what the
-    /// page says already, unless it is there from an earlier import.
+    /// page says already, unless it is there from an earlier import. Returns
+    /// the number of notes added.
     @MainActor
-    private static func addToDiary(_ text: String, at time: Date, context: ModelContext) throws {
+    private static func addToDiary(_ text: String, at time: Date, context: ModelContext) -> Int {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty else { return 0 }
         let key = Diary.dayKey(for: time)
         guard let page = DiaryPages.page(for: key, in: context) else {
             let page = DiaryPage(dayKey: key, writtenAt: time)
             page.note = text
             context.insert(page)
-            return
+            return 1
         }
-        guard !"\n\n\(page.note)\n\n".contains("\n\n\(text)\n\n") else { return }
+        guard !"\n\n\(page.note)\n\n".contains("\n\n\(text)\n\n") else { return 0 }
         page.note = page.note.isEmpty ? text : "\(page.note)\n\n\(text)"
+        return 1
     }
 }
 

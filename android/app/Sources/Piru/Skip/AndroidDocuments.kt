@@ -108,9 +108,14 @@ class AndroidDocuments {
         @JvmStatic
         fun shareText(text: String): Boolean {
             val activity = activity?.get() ?: return false
-            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-            activity.startActivity(Intent.createChooser(send, null))
-            return true
+            return try {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                activity.startActivity(Intent.createChooser(send, null))
+                true
+            } catch (error: Exception) {
+                android.util.Log.e("Piru", "share text failed", error)
+                false
+            }
         }
 
         /// Shared copies older than a day have long been read.

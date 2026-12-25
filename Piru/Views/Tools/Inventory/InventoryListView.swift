@@ -404,19 +404,28 @@ private struct InventoryRow: View {
     }
 
     /// "~N doses left" when a dose size is tracked; for an Out item the last-dose
-    /// date instead (so we don't repeat "Out"); otherwise nothing.
+    /// date instead (so we don't repeat "Out"); prefixed with the complementary
+    /// local brand or generic name when distinct from `item.displayTitle`.
     private var subtitle: String? {
+        let brandOrGeneric = DoseTitle.localBrandSubtitle(
+            forSubstance: item.substance,
+            displayedTitle: item.displayTitle,
+        )
+        let stockLine: String?
         if item.stockStatus == .out {
-            guard let last = InventoryMath.consumption(for: item, in: modelContext).map(\.timestamp).max() else {
-                return nil
+            if let last = InventoryMath.consumption(for: item, in: modelContext).map(\.timestamp).max() {
+                let formatted = last.formatted(.dateTime.month().day())
+                stockLine = String(localized: "last dose \(formatted)")
+            } else {
+                stockLine = nil
             }
-            let formatted = last.formatted(.dateTime.month().day())
-            return String(localized: "last dose \(formatted)")
+        } else if let doses = InventoryMath.dosesLeft(for: item) {
+            stockLine = String(localized: "~\(doses) doses left")
+        } else {
+            stockLine = nil
         }
-        if let doses = InventoryMath.dosesLeft(for: item) {
-            return String(localized: "~\(doses) doses left")
-        }
-        return nil
+        let parts = [brandOrGeneric, stockLine].compactMap(\.self)
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
 

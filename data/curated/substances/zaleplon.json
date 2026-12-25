@@ -5,7 +5,36 @@
   ],
   "category": "Depressant",
   "defaultRoute": "oral",
-  "routes": [],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 10,
+          "max": 20
+        },
+        "comeup": {
+          "min": 15,
+          "max": 30
+        },
+        "peak": {
+          "min": 30,
+          "max": 60
+        },
+        "offset": {
+          "min": 60,
+          "max": 120
+        },
+        "total": {
+          "min": 120,
+          "max": 240
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43ac81cb-1e3f-4d44-86bd-13db2721d060",
+      "durationReason": "Sonata FDA label: Tmax ~1 h, terminal t1/2 ~1 h, residual sedation clears within 4 h; fixes TripSit/FreeODWiki 3.38x splice."
+    }
+  ],
   "effects": [
     "GABA-A positive allosteric modulator (Z-drug) — shortest duration of all Z-drugs",
     "Rapid onset sleep induction — can be taken after waking if 4+ hours remain",

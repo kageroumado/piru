@@ -172,11 +172,18 @@ extension SubstanceReadModel {
         result.reserveCapacity(substanceIDs.count)
         var variantsByID: [Int64: [String: [RouteVariant]]] = [:]
         for (key, value) in dosesByKey {
+            // Salt-tagged dose ladders (2C-B HCl/HBr, DXM HBr/Freebase) share
+            // the route's base (NULL-salt) duration when no salt-specific
+            // duration row is authored.
+            let duration = durationByKey[key]
+                ?? (key.salt != nil
+                    ? durationByKey[RouteSaltKey(sid: key.sid, route: key.route, salt: nil, isomer: key.isomer)]
+                    : nil)
             variantsByID[key.sid, default: [:]][key.route, default: []].append(
                 RouteVariant(
                     salt: key.salt, isomer: key.isomer, isomerDisplayName: value.isomerDisplay,
                     unit: value.unit, doses: value.doses,
-                    duration: durationByKey[key],
+                    duration: duration,
                     doseContext: value.context,
                     rank: value.rank, elementalFraction: value.elemental,
                 ),

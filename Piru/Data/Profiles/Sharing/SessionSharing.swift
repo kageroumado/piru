@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import SwiftData
 import UniformTypeIdentifiers
@@ -23,7 +24,7 @@ enum SessionSharingError: Error, LocalizedError, Equatable {
         case .noRecipients: String(localized: "Choose someone to share with.")
         case .notForThisDevice: String(localized: "This share was sent to someone else.")
         case .damaged: String(localized: "This share is damaged or was changed after it was sent.")
-        case .newerVersion: String(localized: "This share was made by a newer Piru. Update to open it.")
+        case .newerVersion: String(localized: "This share was created by a newer version of Piru. Update Piru to open it.")
         case .fromYourself: String(localized: "This share came from one of your own journals.")
         case let .keyChanged(name):
             String(localized: "\(name)'s invite has changed since you added them. Scan their invite again to keep sharing.")
@@ -56,7 +57,7 @@ enum ShareSender {
         guard !(session.doses ?? []).isEmpty else { throw SessionSharingError.nothingToSend }
 
         let profile = directory.activeProfile
-        let identity = try identities.identity(for: profile.id)
+        let identity = try sealingIdentity(profileID: profile.id, to: people, identities: identities)
         let experience: UUID
         if let existing = session.sharedExperienceID {
             experience = existing
@@ -85,6 +86,24 @@ enum ShareSender {
         try envelope.encoded().write(to: url, options: .atomic)
         return url
     }
+
+    /// The identity a share to `people` is sealed from: the key they all hold
+    /// (``SyncPairingKeyring/key(heldBy:)``), or the profile's current key when they hold different
+    /// ones or the acknowledgments cannot be read, so everyone who holds the current key opens it,
+    /// and the others are asked to scan the invite again, as for any changed key.
+    static func sealingIdentity(
+        profileID: UUID, to people: [PiruPerson], identities: ShareIdentityStore = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared, now: Int64 = HybridClock.millis(Date()),
+    ) throws -> ShareIdentity {
+        let current = try identities.identity(for: profileID)
+        guard let keyring = try? SyncPairingKeyring(
+            profileID: profileID, identities: identities, acknowledgments: acknowledgments, now: now,
+        ) else { return current }
+        let held = people.map { keyring.key(heldBy: $0.id) }
+        guard let first = held.first, held.allSatisfy({ $0.publicKey.rawRepresentation == first.publicKey.rawRepresentation })
+        else { return current }
+        return first
+    }
 }
 
 // MARK: - Receiving
@@ -110,14 +129,27 @@ enum ShareReceiver {
         /// The local profile it was sealed to.
         let recipientProfileID: UUID
         let sender: Sender
+        /// The profile's current key, when it was sealed to it and the profile's key was rotated:
+        /// accepting it records that the sender holds the new key (``SyncPairingAcknowledgments``).
+        var acknowledgedKey: Data?
+        /// Whether the sender showed it: they are paired here under the key that sealed the share.
+        /// A sender paired by accepting it is handed the current key, which is kept unproved.
+        var acknowledgmentProved = false
     }
 
     /// Open `data` with the identity of whichever local profile it names,
-    /// preferring the active one.
+    /// preferring the active one: its current key, or for a paired sender the
+    /// rotated-out key they hold (``SyncPairingKeyring/key(heldBy:)``), within
+    /// ``SyncPairingKeyring/retiredUseMillis`` of its rotation. A share sealed to
+    /// any other rotated-out key is refused as damaged, a new sender's included:
+    /// anyone who kept that private key can seal one in any sender's name, and
+    /// someone who scanned the invite after the rotation holds the current key.
     static func open(
         _ data: Data,
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared,
+        now: Int64 = HybridClock.millis(Date()),
     ) throws -> Opened {
         let envelope: ShareEnvelope
         do {
@@ -144,10 +176,30 @@ enum ShareReceiver {
             sender = .new
         }
 
+        let retired: [ShareIdentity] = if case .paired = sender,
+                                          let keyring = try? SyncPairingKeyring(
+                                              profileID: recipient.0, identities: identities, acknowledgments: acknowledgments, now: now,
+                                          ) {
+            [keyring.key(heldBy: envelope.sender.id)].filter {
+                $0.publicKey.rawRepresentation != recipient.1.publicKey.rawRepresentation
+            }
+        } else {
+            []
+        }
         let plaintext: Data
         let share: SessionShare
+        var acknowledgedKey: Data?
         do {
-            plaintext = try envelope.open(with: recipient.1)
+            if let opened = try? envelope.open(with: recipient.1) {
+                plaintext = opened
+                if identities.epoch(for: recipient.0) > 0 {
+                    acknowledgedKey = recipient.1.publicKey.rawRepresentation
+                }
+            } else if let opened = retired.lazy.compactMap({ try? envelope.open(with: $0) }).first {
+                plaintext = opened
+            } else {
+                throw SessionSharingError.damaged
+            }
             share = try SessionShare.decode(plaintext)
         } catch {
             throw SessionSharingError.damaged
@@ -156,7 +208,8 @@ enum ShareReceiver {
 
         return Opened(
             share: share, senderID: envelope.sender.id, senderKey: envelope.sender.key,
-            recipientProfileID: recipient.0, sender: sender,
+            recipientProfileID: recipient.0, sender: sender, acknowledgedKey: acknowledgedKey,
+            acknowledgmentProved: sender != .new,
         )
     }
 
@@ -172,7 +225,9 @@ enum ShareReceiver {
     /// replace their side of the experience, and link the active profile's
     /// session from the same time. The recipient profile must be active.
     @discardableResult
-    static func accept(_ opened: Opened, directory: ProfileDirectory = .shared) throws -> Outcome {
+    static func accept(
+        _ opened: Opened, directory: ProfileDirectory = .shared, acknowledgments: SyncPairingAcknowledgments = .shared,
+    ) throws -> Outcome {
         precondition(opened.recipientProfileID == directory.activeProfileID, "Switch to the recipient before accepting")
         let person = try directory.savePerson(
             personID: opened.senderID,
@@ -181,6 +236,9 @@ enum ShareReceiver {
             publicKey: opened.senderKey,
             pairedAs: opened.recipientProfileID,
         )
+        if let key = opened.acknowledgedKey {
+            _ = try? acknowledgments.record(person.id, key: key, proved: opened.acknowledgmentProved)
+        }
         guard let container = directory.container(for: person.id, writable: true) else {
             throw SessionSharingError.damaged
         }
@@ -361,9 +419,11 @@ enum ShareReceiver {
         localName: String? = nil,
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared,
     ) throws -> PiruPerson {
         let person = try file(
-            code, replacingKey: replacingKey, scanned: scanned, localName: localName, directory: directory, identities: identities,
+            code, replacingKey: replacingKey, scanned: scanned, localName: localName, directory: directory,
+            identities: identities, acknowledgments: acknowledgments,
         )
         // The mailboxes shared with them are derived from the identity of the profile paired as,
         // which someone who opened an invite link has not made an invite from yet.
@@ -376,7 +436,7 @@ enum ShareReceiver {
     /// Files the person `code` names, or the one already filed for it.
     private static func file(
         _ code: PairingCode, replacingKey: Bool, scanned: Bool, localName: String?,
-        directory: ProfileDirectory, identities: ShareIdentityStore,
+        directory: ProfileDirectory, identities: ShareIdentityStore, acknowledgments: SyncPairingAcknowledgments,
     ) throws -> PiruPerson {
         let own = directory.profiles.contains { identities.existingIdentity(for: $0.id)?.personID == code.personID }
         guard !own else { throw SessionSharingError.ownCode }
@@ -391,9 +451,16 @@ enum ShareReceiver {
             )
         }
         let known = directory.person(id: code.personID)
-        return try directory.savePerson(
+        let person = try directory.savePerson(
             personID: code.personID, name: known?.theirName ?? code.name, avatar: known?.profile.avatar ?? code.avatar,
             publicKey: code.publicKey, pairedAs: shownTo, replacingKey: replacingKey, localName: localName,
         )
+        // Someone added after the profile's key was rotated was shown its current invite: that is
+        // the key they hold, kept unproved, so it never reaches the owner's other devices.
+        if known == nil, let profile = person.pairedAs, identities.epoch(for: profile) > 0,
+           let current = identities.existingIdentity(for: profile) {
+            _ = try? acknowledgments.record(person.id, key: current.publicKey.rawRepresentation, proved: false)
+        }
+        return person
     }
 }

@@ -23,7 +23,7 @@ struct DeleteEverythingView: View {
                 Section {
                     DeleteScopeRow(
                         title: "Your journal, profiles, medications, inventory, and quick-log shortcuts",
-                        detail: "Also Saved Copies and the encrypted backup in iCloud Drive. Encrypted in a Folder turns off, and its last file stays in the folder. Your Watch clears its copy when it reconnects.",
+                        detail: "Includes Saved Copies and your encrypted iCloud Drive backup. Folder Backup turns off, leaving its last file in the folder. Your Apple Watch clears its copy when it reconnects.",
                     )
                 } header: {
                     Text("Deleted on This Device")

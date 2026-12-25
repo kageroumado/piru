@@ -153,7 +153,7 @@ struct SkinsView: View {
                             .listRowInsets(EdgeInsets())
                             .listRowBackground(Color.clear)
                     } footer: {
-                        Text("Substance colors, the timeline and charts stay the same.")
+                        Text("Substance colors, timeline, and charts stay the same.")
                     }
 
                     // Under the carousel and its button, so a change shows in
@@ -184,7 +184,7 @@ struct SkinsView: View {
                         .tint(Theme.accent)
                         .disabled(skins.current.decorations == nil)
                     } footer: {
-                        Text("Stars, hearts, and stickers behind everything. Off automatically with Reduce Motion.")
+                        Text("Background stars, hearts, and stickers. Off automatically with Reduce Motion.")
                     }
 
                     Section {
@@ -193,11 +193,11 @@ struct SkinsView: View {
                                 Text(scheme.displayName).tag(scheme)
                             }
                         } label: {
-                            Label("Mode", systemImage: "circle.lefthalf.filled")
+                            Label("Appearance", systemImage: "circle.lefthalf.filled")
                         }
                         .pickerStyle(.menu)
                     } footer: {
-                        Text("Every skin has a light and a dark side. Follow System switches with iOS.")
+                        Text("Every skin supports light and dark modes. Follow System matches your device setting.")
                     }
 
                     if showsOffer {
@@ -267,6 +267,7 @@ struct SkinsView: View {
             .task {
                 guard SkinsStudioShot.wanted else { return }
                 SkinsStudioShot.wanted = false
+                guard focused == .kaleidoscope else { return }
                 try? await Task.sleep(for: .milliseconds(700))
                 proxy.scrollTo(Anchor.studio, anchor: .top)
                 // As after a person's own scroll: see `opensGrid` below.
@@ -487,7 +488,7 @@ private struct SkinListRow: View {
                     Image(systemName: "checkmark")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.secondaryLabel)
-                        .accessibilityLabel(Text("Current skin"))
+                        .accessibilityLabel(Text("Current Skin"))
                 }
                 SkinStatus(skin: skin)
             }

@@ -118,12 +118,20 @@ struct MechanisticChartView: View {
             .accessibilityValue(accessibilitySummary)
     }
 
-    /// "Now Good; peaked Euphoric 45 min after the first dose" — the whole
+    /// "Now Good; peaked Euphoric 45 min after the first dose" (or percentage for Body) — the whole
     /// curve's shape in one sentence, since VoiceOver can't scrub the Canvas.
     private var accessibilitySummary: Text {
         let now = Text(lens.readout(nowValue))
         guard let peak = peakPoint else { return now }
         let offset = DosePK.shortDuration(minutes: max(0, peak.hour - contentStart) * 60)
+        if lens == .body {
+            let nowPct = Int(nowValue.rounded())
+            let peakPct = Int(peak.value.rounded())
+            if peak.hour > min(nowHours, span) + 0.05 {
+                return Text("Now \(now) (\(nowPct)%); expected to peak \(Text(lens.readout(peak.value))) (\(peakPct)%) about \(offset) after the first dose")
+            }
+            return Text("Now \(now) (\(nowPct)%); peaked \(Text(lens.readout(peak.value))) (\(peakPct)%) about \(offset) after the first dose")
+        }
         if peak.hour > min(nowHours, span) + 0.05 {
             return Text("Now \(now); expected to peak \(Text(lens.readout(peak.value))) about \(offset) after the first dose")
         }
@@ -394,7 +402,7 @@ struct MechanisticChartView: View {
         drawNowReadout(&context, geo, at: CGPoint(x: x, y: y), color: color)
     }
 
-    /// The current-state word ("Good", "Wired", "Low", …) pinned to the now-dot —
+    /// The current-state word ("Good", "Clear", "Elevated", …) pinned to the now-dot —
     /// the glanceable readout, tied to the exact height it describes rather than
     /// floating in the section header. Only for a still-unfolding session, where
     /// "now" is meaningful (a finished session reads its whole shape instead).

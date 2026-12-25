@@ -352,7 +352,7 @@ enum SaturablePharmacology {
         var detail: LocalizedStringResource {
             switch self {
             case .alcohol:
-                "Alcohol dehydrogenase saturates at about one drink, so clearance runs at a fixed rate and each extra drink stacks on the last. Chronic heavy drinking speeds clearance somewhat (CYP2E1 induction); the ALDH2 \u{201C}flush\u{201D} variant slows acetaldehyde clearance."
+                "Alcohol dehydrogenase saturates at about 1 drink, so clearance runs at a fixed rate and each extra drink stacks on the last. Chronic heavy drinking modestly increases clearance (CYP2E1 induction); the ALDH2 \u{201C}flush\u{201D} variant slows acetaldehyde clearance."
             case .gabapentin:
                 "The intestinal carrier (system-L / LAT1) saturates, so the fraction absorbed falls from ~60% at 900 mg/day to ~27% at 4800 mg/day."
             case .codeine:

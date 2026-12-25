@@ -142,6 +142,11 @@ PortableData must preserve these SwiftData behaviors. Tests use Piru's real `@Mo
 ## Distribution, signing and data
 
 - **Distribution.** GitHub releases carry APKs for direct installation or Obtainium, with the corresponding source branch published. About includes the Android dependency notices: the Skip modules under their own licenses (SkipUI and SkipFuseUI Apache-2.0 with Runtime Library Exception, the others MPL-2.0) and where their modified source is, Apache NOTICE files, Unicode/ICU, curl/OpenSSL, BSD-2, and Material Symbols.
+- **Google Play.** Play takes an app bundle, not the APK (its APK limit is 100 MB). The bundle is
+  marked `play` in its manifest (`PIRU_DISTRIBUTION`), which hides the GitHub update check and the
+  donation links; both are also hidden when the Play Store installed the copy. It is signed with the
+  release key as the upload key, and Play App Signing must hold that same key: with one Google
+  generates, Play and GitHub installs could not update each other.
 - **Signing.** The release key follows Android's current guidance (RSA 4096, a validity far
   past 25 years, APK Signature Scheme v2+v3 so it can rotate) and lives in the macOS keychain.
   The build reads it at signing time, and a release build fails without it. Losing it strands
@@ -150,8 +155,9 @@ PortableData must preserve these SwiftData behaviors. Tests use Piru's real `@Mo
   leaves the device. Automatic backup, iOS's iCloud backup on Android, writes a
   passphrase-sealed `.piruenc` into a folder the user picks through the Storage Access
   Framework (`app/Sources/Piru/Android/Backup/`). A cloud folder is uploaded by its
-  provider's app. The one connection Piru opens is the daily update check, which asks GitHub
-  for the newest release, sends nothing about the user, and turns off in Settings.
+  provider's app. Besides sync and sharing, which the user sets up, the one connection Piru
+  opens is the daily update check, which asks GitHub for the newest release, sends nothing
+  about the user, and turns off in Settings. Google Play's copy never makes it.
   Keychain items (the share identities' private keys) are files sealed under an Android
   Keystore key (`app/Sources/Piru/Skip/AndroidKeystore.kt`).
 - **Sharing between phones.** A session share is the same `.pirushare` file as on iOS, read
@@ -183,6 +189,7 @@ android/tools/setup.sh         # once: toolchain, Android SDK/NDK, emulator (~6 
 pipeline/fetch-db.sh           # the catalog, as for any checkout
 android/tools/build-app.sh     # stage + both Skip phases
 android/tools/package-apk.sh   # Gradle → APK, installs on a running emulator
+android/tools/package-bundle.sh   # after a release build-app.sh: the signed .aab for Google Play
 ```
 
 `PIRU_CONFIG=release` on both scripts builds the optimized APK. `build-app.sh` writes every

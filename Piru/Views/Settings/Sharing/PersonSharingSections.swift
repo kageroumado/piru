@@ -103,7 +103,7 @@ struct PersonSeesSection: View {
         } footer: {
             if sees != nil, let end = limits.journalEnd(for: person.id) {
                 Text(
-                    "Sharing with \(name) ends by itself on \(end.formatted(date: .abbreviated, time: .shortened)). This device ends it, the next time Piru is open after that.",
+                    "Sharing with \(name) ends automatically on \(end.formatted(date: .abbreviated, time: .shortened)), the next time Piru opens on this device after that date.",
                 )
             }
         }

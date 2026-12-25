@@ -93,11 +93,15 @@ enum WatchDoseReceiver {
         return entry
     }
 
-    /// The canonical stored amount for a payload. A by-volume drink (volume + ABV present)
-    /// is converted to grams with the real `ByVolumeDosing` conversion here, so the logged
-    /// value never depends on the watch's display-only estimate; a mass dose is verbatim.
+    /// The canonical stored amount for a payload. A by-volume drink (volume + strength
+    /// present) is converted with the substance's `ByVolumeDosing` capability here so
+    /// mass-per-volume drinks (coffee/tea mg) never apply alcohol's ethanol density,
+    /// and alcohol never depends on the watch's display-only estimate.
     private static func canonicalAmount(for payload: WatchDosePayload) -> Double {
         if let volumeML = payload.volumeML, let abv = payload.abv, volumeML > 0, abv > 0 {
+            if let capability = ByVolumeCatalog.capability(forAnyOf: [payload.substance]) {
+                return capability.canonicalAmount(volumeML: volumeML, strength: abv)
+            }
             return ByVolumeDosing.grams(volumeML: volumeML, abv: abv)
         }
         return payload.amount

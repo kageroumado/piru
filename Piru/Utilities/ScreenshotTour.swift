@@ -99,7 +99,7 @@
         }
 
         /// Every screen, in capture order. Names are the file names.
-        static let catalog: [Screen] = screens + diaryScreens + moreScreens + onboardingScreens + chartScreens
+        static let catalog: [Screen] = screens + diaryScreens + moreScreens + onboardingScreens + chartScreens + storeScreens
 
         private static let screens: [Screen] = [
             Screen(name: "journal") { stage in
@@ -119,7 +119,10 @@
                 stage.push(.session(id: id), in: .journal)
             },
             Screen(name: "entry") { stage in
-                guard let entry = stage.newestEntry(of: "Methylphenidate") else { return }
+                guard let entry = stage.newestEntry(of: "Methylphenidate")
+                    ?? stage.newestEntry(of: "Lisdexamfetamine")
+                    ?? stage.newestEntry(of: "Estradiol")
+                else { return }
                 stage.tab(.journal)
                 stage.present(.entryDetail(timestamp: entry.timestamp, id: entry.id))
             },
@@ -267,7 +270,10 @@
             // The session the newest stimulant dose belongs to: a morning of meds,
             // coffee and a supplement, the store listing's session view.
             Screen(name: "session-morning") { stage in
-                guard let id = stage.newestEntry(of: "Methylphenidate")?.session?.id else { return }
+                guard let id = (stage.newestEntry(of: "Methylphenidate")
+                    ?? stage.newestEntry(of: "Lisdexamfetamine")
+                    ?? stage.newestEntry(of: "Caffeine"))?.session?.id
+                else { return }
                 stage.push(.session(id: id), in: .journal)
             },
             // Tools ▸ Identify a Box with the Concerta fixture resolved: the
@@ -419,7 +425,10 @@
             },
             // Inventory, session & utility sheets
             Screen(name: "inventory-detail") { stage in
-                guard let item = stage.inventoryItem(of: "Methylphenidate") else { return }
+                guard let item = stage.inventoryItem(of: "Methylphenidate")
+                    ?? stage.inventoryItem(of: "Lisdexamfetamine")
+                    ?? stage.inventoryItem(of: "Estradiol")
+                else { return }
                 stage.push(.inventoryItem(id: item.id), in: .tools)
             },
             Screen(name: "help") { stage in
@@ -699,6 +708,21 @@
                 stage.push(.timeline, in: .journal)
             },
         ].flatMap(\.self)
+
+        /// Store-listing screens appended last so existing catalog indices stay
+        /// stable across runs.
+        private static let storeScreens: [Screen] = [
+            Screen(name: "store-peptide-bpc157") { stage in
+                stage.push(.substance(name: "BPC-157"), in: .tools)
+            },
+            Screen(name: "store-substance-vyvanse") { stage in
+                stage.push(.substance(name: "Lisdexamfetamine"), in: .tools)
+            },
+            Screen(name: "store-interactions-rx") { stage in
+                Self.stagedInteraction = ["Sertraline", "Tramadol"]
+                stage.push(.tool(.interactions), in: .tools)
+            },
+        ]
 
         /// One chart screen, plus a screen per page below the fold.
         private static func chart(

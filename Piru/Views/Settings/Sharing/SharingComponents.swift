@@ -165,10 +165,10 @@ extension SyncPeopleModel.Failure {
     /// Why a share, a stop or a leave did not happen, in a line.
     var message: LocalizedStringKey {
         switch self {
-        case .syncOff: "Send & Receive Journal is off or couldn't start on this device."
+        case .syncOff: "Journal Sync is off or couldn't start on this device."
         case .awaitsMerge: "Waiting for your answer about the journal on your Apple Account."
-        case .notAMember: "This device is no longer one of your devices. Connect it again in Your Devices."
-        case .full: "Your journal is shared with as many people as it can be."
+        case .notAMember: "This device was removed from Your Devices. Connect it again in Your Devices."
+        case .full: "Your journal has reached the sharing limit."
         case .transport: "That didn't work. Check your connection and try again."
         case .notPaired, .local: "That didn't work. Try again."
         }

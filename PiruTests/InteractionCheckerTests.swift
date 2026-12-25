@@ -294,10 +294,8 @@ struct InteractionCheckerTests {
 
     @Test
     func `Every rule a reader can reach has Piru's own sentence`() {
-        // A row with no copy shows its English note to every reader, in every
-        // language. TripSit's matrix is the source of such rows, and every pair it
-        // names is adjudicated, so a row arriving without copy is a new TripSit
-        // pair that needs a sentence and a translation.
+        // Every class-pair rule in the bundled database must carry localized copy
+        // in InteractionRuleCopy rather than falling back to untranslated English.
         let uncovered = SubstanceStore.shared.classInteractionRules().compactMap { rule -> String? in
             guard let a = DrugClass(rawValue: rule.classA),
                   let b = DrugClass(rawValue: rule.classB) else { return nil }
@@ -307,15 +305,32 @@ struct InteractionCheckerTests {
     }
 
     @Test
-    func `A curated rule wins over the bundled one`() throws {
-        // TripSit and curation both name alcohol + stimulant. The curated verdict
-        // is the one that has been checked, and its sentence is the one shown —
-        // which is the observable difference, since a TripSit row would arrive as
-        // that source's own prose.
+    func `Curated alcohol and stimulant rule renders its localized copy`() throws {
         let curated = try #require(InteractionRuleCopy.note(.alcohol, .stimulant))
         let results = InteractionChecker.checkBatch(["Alcohol", "Amphetamine"], against: [])
         let finding = try #require(results.first)
         #expect(finding.description == String(localized: curated))
+    }
+
+    @Test
+    func `Dissociative and gabapentinoid warn of additive sedation and respiratory depression`() throws {
+        let expected = try #require(InteractionRuleCopy.note(.dissociative, .gabapentinoid))
+        let results = InteractionChecker.checkBatch(["Ketamine", "Pregabalin"], against: [])
+        let finding = try #require(results.first)
+        #expect(finding.severity == .caution)
+        #expect(finding.description == String(localized: expected))
+    }
+
+    @Test
+    func `Clinical and botanical MAOIs and serotonergic releasers trigger class warnings`() throws {
+        let linezolidMDMA = try #require(InteractionChecker.checkBatch(["Linezolid", "MDMA"], against: []).first)
+        #expect(linezolidMDMA.severity == .dangerous)
+        let harmineMDMA = try #require(InteractionChecker.checkBatch(["Harmine", "MDMA"], against: []).first)
+        #expect(harmineMDMA.severity == .dangerous)
+        let amtTramadol = try #require(InteractionChecker.checkBatch(["AMT", "Tramadol"], against: []).first)
+        #expect(amtTramadol.severity == .unsafe || amtTramadol.severity == .dangerous)
+        let pmmaSSRI = try #require(InteractionChecker.checkBatch(["PMMA", "Fluoxetine"], against: []).first)
+        #expect(pmmaSSRI.severity == .unsafe || pmmaSSRI.severity == .dangerous)
     }
 
     @Test

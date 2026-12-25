@@ -20,3 +20,4 @@
 | `tfda` | Taiwan FDA Open Data (`InfoId=37`) | Taiwan Open Government Data License v1.0 (OGDL-1.0 / CC BY 4.0 compatible) | Attribution to TFDA required. |
 | `mhlw-nhi` | Japan MHLW NHI Drug Price Standard (`薬価基準収載品目リスト`) | Japan Public Data License 1.0 (PDL 1.0 / CC BY 4.0 compatible) | Attribution to MHLW + processing note required. |
 | `kiesel-2018` | Kiesel et al. 2018 German Anticholinergic Burden Score (*BMC Geriatrics* 18:239, PMC6180424) | CC BY 4.0 | Attribution to Kiesel et al. (doi:10.1186/s12877-018-0929-6). |
+| `nervewing` | Nervewing (`nervewing.blogspot.com`, 240 posts scraped `2026-12-24`) | Author permission | Explicit written permission granted by `@nervewing` on X (`2026-12-24`) to scrape, summarize, and bundle reports with source links. |

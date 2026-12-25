@@ -26,7 +26,7 @@ nonisolated struct PsyLogPendingImport: Identifiable, Sendable {
 @MainActor
 enum PsyLogImportRequest {
     enum Outcome {
-        case imported
+        case imported(ImportSummary)
         case cancelled
         case failed(String)
     }

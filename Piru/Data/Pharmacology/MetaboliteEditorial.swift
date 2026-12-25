@@ -61,19 +61,19 @@ nonisolated enum MetaboliteEditorial {
         .init(
             parent: "Tramadol",
             metabolite: "O-desmethyltramadol",
-            note: "Tramadol is itself a weak opioid that also raises serotonin and noradrenaline. Most of the opioid effect people feel comes from this metabolite, and how much you make of it depends on a CYP2D6 gene, so the same dose can be a real opioid for one person and almost none for another.",
+            note: "Tramadol itself is a weak opioid that also raises serotonin and noradrenaline. Most of the opioid effect comes from this metabolite, and how much your body forms depends on the CYP2D6 gene, so the same dose can produce a strong opioid effect in one person and almost none in another.",
         ),
         // mCPP is anxiogenic/dysphoric — the opposite of "trazodone, continued".
         .init(
             parent: "Trazodone",
             metabolite: "meta-chlorophenylpiperazine",
-            note: "mCPP acts on serotonin in a different way than trazodone. It tends to feel activating or anxious rather than sedating, which is part of why trazodone's later hours can feel unlike its calm onset.",
+            note: "mCPP acts differently on serotonin receptors than trazodone. It tends to cause activation or anxiety rather than sedation, which helps explain why trazodone's later effects can differ from its initial sedating onset.",
         ),
         // Noribogaine carries the long tail on a different mechanism.
         .init(
             parent: "Ibogaine",
             metabolite: "noribogaine",
-            note: "Noribogaine is long-lived and acts differently from ibogaine. It leans more on serotonin reuptake and κ-opioid signaling, and it is a large part of the extended after-effect rather than a continuation of the peak.",
+            note: "Noribogaine is long-acting and has a different profile from ibogaine, with stronger serotonin reuptake inhibition and κ-opioid activity. It accounts for much of the prolonged after-effects.",
         ),
         // Normeperidine is a convulsant, not a painkiller — the reason meperidine
         // is not used for ongoing pain.
@@ -86,19 +86,19 @@ nonisolated enum MetaboliteEditorial {
         .init(
             parent: "Dextromethorphan",
             metabolite: "dextrorphan",
-            note: "Dextrorphan blocks NMDA receptors more strongly than DXM itself does. It's the more dissociative species, and the main reason the character shifts at higher doses rather than simply lasting longer.",
+            note: "Dextrorphan blocks NMDA receptors more strongly than DXM itself. As the more dissociative compound, it is the main reason effects change in quality at higher doses beyond lasting longer.",
         ),
         // Meprobamate is a barbiturate-like downer in its own right.
         .init(
             parent: "Carisoprodol",
             metabolite: "meprobamate",
-            note: "Meprobamate is a long-lived, barbiturate-like sedative in its own right. It acts more like a classic downer than carisoprodol, and much of the sedation and the dependence potential come from it rather than the parent.",
+            note: "Meprobamate is a long-acting, barbiturate-like sedative in its own right. It acts more like a classic CNS depressant than carisoprodol, and accounts for much of the sedation and dependence potential.",
         ),
         // Nortriptyline is a marketed drug; noradrenergic shift.
         .init(
             parent: "Amitriptyline",
             metabolite: "nortriptyline",
-            note: "Nortriptyline is a marketed antidepressant in its own right and leans more on noradrenaline than amitriptyline, so it feels more activating than the parent.",
+            note: "Nortriptyline is a marketed antidepressant in its own right and is more noradrenergic than amitriptyline, so it tends to be more activating than the parent drug.",
         ),
         // Desipramine, same shape.
         .init(
@@ -115,13 +115,13 @@ nonisolated enum MetaboliteEditorial {
         .init(
             parent: "Quetiapine",
             metabolite: "norquetiapine",
-            note: "Norquetiapine adds noradrenaline reuptake inhibition and antidepressant-like activity, which quetiapine largely lacks, so it brings a different character than the parent's sedation.",
+            note: "Norquetiapine adds noradrenaline reuptake inhibition and antidepressant-like activity, which quetiapine largely lacks, producing effects distinct from quetiapine's primarily sedating profile.",
         ),
         // HNK barely touches NMDA; separate, non-dissociative axis.
         .init(
             parent: "Ketamine",
             metabolite: "hydroxynorketamine",
-            note: "This metabolite (HNK) barely touches the NMDA receptor ketamine acts on. It's studied for a separate, non-dissociative antidepressant effect, so it isn't simply ketamine continuing.",
+            note: "This metabolite (HNK) has minimal activity at the NMDA receptor that ketamine blocks. It is studied for a separate, non-dissociative antidepressant effect.",
         ),
         // MDA — more psychedelic, longer-lived. Descriptive, no encouragement.
         .init(
@@ -139,7 +139,7 @@ nonisolated enum MetaboliteEditorial {
         .init(
             parent: "Hydroxyzine",
             metabolite: "cetirizine",
-            note: "Cetirizine, a common non-drowsy antihistamine, is hydroxyzine's main metabolite. It's far less sedating, so hydroxyzine's calming effect gives way to a plainer antihistamine as it converts.",
+            note: "Cetirizine, a common non-drowsy antihistamine, is hydroxyzine's main metabolite. Because it is far less sedating, hydroxyzine's calming effect fades into standard antihistamine activity as it converts.",
         ),
         // Norephedrine adds sympathomimetic tone (vasoconstriction, BP rise)
         // that amphetamine's central action doesn't predict.

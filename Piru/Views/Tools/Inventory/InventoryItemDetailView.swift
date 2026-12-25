@@ -82,7 +82,7 @@ struct InventoryItemDetailView: View {
         .alert("Run-out estimate", isPresented: $showBasisInfo) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Estimated from your average daily use over the last 7 days. Shown only when you've dosed on most days, so a one-off doesn't skew it.")
+            Text("Estimated from your average daily use over the last 7 days. Shown only when you have logged doses on most days, so a single entry does not skew the estimate.")
         }
     }
 
@@ -314,7 +314,7 @@ struct InventoryItemDetailView: View {
 
     private func title(for kind: ManualEvent.Kind) -> String {
         switch kind {
-        case .initial: String(localized: "Initial")
+        case .initial: String(localized: "Initial stock")
         case .restock: String(localized: "Restock")
         case .adjustment: String(localized: "Adjustment")
         }

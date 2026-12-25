@@ -106,7 +106,7 @@ struct PasscodeSetupView: View {
             dismiss()
             return true
         } catch PasscodeVault.VaultError.codeInUse {
-            message = Text("That passcode is taken. Pick another.")
+            message = Text("That passcode is already in use. Choose another.")
         } catch {
             message = Text("Couldn't save the passcode. Try again.")
         }

@@ -35,8 +35,8 @@ private struct ConfirmAddView: View {
                 avatar: code.avatar, color: directory.color(forNewPerson: code.personID),
                 title: Text("Add \(code.name)?"),
                 detail: intake.introduced
-                    ? Text("\(code.name) opened your invite. Nothing is shared until you choose what.")
-                    : Text("Nothing is shared until you choose what."),
+                    ? Text("\(code.name) opened your invite. Nothing is shared until you choose what to share.")
+                    : Text("Nothing is shared until you choose what to share."),
             )
             Section {
                 VStack(spacing: Spacing.md) {
@@ -74,13 +74,13 @@ private struct SameNameView: View {
                 detail: Text("This invite comes from a different phone. Add it only if this \(code.name) gave it to you."),
             )
             Section {
-                TextField("Name", text: $name, prompt: Text("Name for the new one"))
+                TextField("Name", text: $name, prompt: Text("Name for this person"))
                     .wordsAutocapitalize()
             } header: {
                 Text(NameOnThisDevice.header)
             } footer: {
                 if isTaken {
-                    Text("Someone here already shows under that name.")
+                    Text("Someone already uses that name.")
                 } else {
                     Text("Only you see it. It stays even if \(code.name) changes their own name.")
                 }
@@ -98,7 +98,7 @@ private struct SameNameView: View {
                 }
                 .accessibilityElement(children: .combine)
             } header: {
-                Text("Added Already")
+                Text("Already Added")
             }
             .listRowBackground(CardBackground())
             Section {
@@ -191,7 +191,7 @@ extension InviteIntake.Notice {
     var title: Text {
         switch self {
         case .notFound: Text("No Invite Found")
-        case .alreadyAdded: Text("Added Already")
+        case .alreadyAdded: Text("Already Added")
         case .otherServer: Text("Another Server")
         case .failed: Text("Couldn't Add")
         }
@@ -202,9 +202,9 @@ extension InviteIntake.Notice {
         case let .notFound(miss): Text(miss.message)
         case let .alreadyAdded(name):
             #if os(Android)
-                Text("\(name) is in Sharing already.")
+                Text("\(name) is already in Sharing.")
             #else
-                Text("\(name) is in Profiles already.")
+                Text("\(name) is already in Profiles.")
             #endif
         case .otherServer:
             Text("This invite is from someone who uses another server. Sharing works between people on the same server.")

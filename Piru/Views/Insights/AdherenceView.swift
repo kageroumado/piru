@@ -307,7 +307,7 @@ private struct AdherenceEmptyState: View {
             ContentUnavailableView(
                 "No Meds Yet",
                 systemImage: "pills",
-                description: Text("Adherence tracks how consistently you take your scheduled meds. Add one and this screen starts working."),
+                description: Text("Adherence tracks how consistently you take your scheduled meds. Add a med to start tracking."),
             )
             if showsAddButton {
                 Button(action: onAddMeds) {

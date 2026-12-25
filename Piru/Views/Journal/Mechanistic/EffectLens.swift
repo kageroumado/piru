@@ -1,14 +1,19 @@
 import SwiftUI
 
-/// A timeline or one of the two session effect estimates.
+/// A timeline or one of the three v3.2 mechanistic effect axes: **Mood**, **Focus**, and **Body**.
 nonisolated enum EffectLens: String, CaseIterable, Identifiable {
     /// Classic per-substance duration bells — the universal default, works for
     /// anything logged (rendered by the existing `TimelineGraphView`).
     case timeline
-    /// Dopamine reward + serotonin warmth + opioid liking, minus opponent-process comedown.
-    case feeling
-    /// Focused, activated energy (NE + cortical DA). Dips into rebound fatigue or sedation.
-    case energy
+    /// Axis 1 — Dopamine reward + serotonin warmth + opioid liking + 5-HT2A/NMDA mood,
+    /// minus opponent-process comedown.
+    case mood
+    /// Axis 2 — Cortical executive focus (Arnsten inverted-U window). Dips into scatter,
+    /// cognitive wear, fatigue, or sedation.
+    case focus
+    /// Axis 3 — Physical / sympathetic stimulation (unsigned 0–100%: Calm / Active / Elevated / Strained).
+    case body
+
     var id: String {
         rawValue
     }
@@ -21,32 +26,36 @@ nonisolated enum EffectLens: String, CaseIterable, Identifiable {
     private var baseRGB: (r: Double, g: Double, b: Double) {
         switch self {
         case .timeline: (142.0 / 255.0, 142.0 / 255.0, 147.0 / 255.0)
-        case .feeling: (1.0, 159.0 / 255.0, 10.0 / 255.0)
-        case .energy: (1.0, 107.0 / 255.0, 53.0 / 255.0)
+        case .mood: (1.0, 159.0 / 255.0, 10.0 / 255.0)
+        case .focus: (0.24, 0.52, 0.96)
+        case .body: (1.0, 107.0 / 255.0, 53.0 / 255.0)
         }
     }
 
     var label: LocalizedStringKey {
         switch self {
         case .timeline: "Timeline"
-        case .feeling: "Feeling"
-        case .energy: "Energy"
+        case .mood: "Mood"
+        case .focus: "Focus"
+        case .body: "Body"
         }
     }
 
     var symbol: String {
         switch self {
         case .timeline: "chart.xyaxis.line"
-        case .feeling: "face.smiling"
-        case .energy: "bolt.fill"
+        case .mood: "face.smiling"
+        case .focus: "bolt.fill"
+        case .body: "waveform.path.ecg"
         }
     }
 
     var color: Color {
         switch self {
         case .timeline: Color(hex: "8e8e93")
-        case .feeling: Color(hex: "ff9f0a")
-        case .energy: Color(hex: "ff6b35")
+        case .mood: Oklch(l: 0.76, c: 0.16, h: 72).displayP3.color
+        case .focus: Oklch(l: 0.62, c: 0.16, h: 252).displayP3.color
+        case .body: Oklch(l: 0.68, c: 0.17, h: 36).displayP3.color
         }
     }
 
@@ -55,28 +64,29 @@ nonisolated enum EffectLens: String, CaseIterable, Identifiable {
     var channel: KeyPath<EffectTimeline, [Double]>? {
         switch self {
         case .timeline: nil
-        case .feeling: \.eu
-        case .energy: \.drive
+        case .mood: \.eu
+        case .focus: \.drive
+        case .body: \.body
         }
     }
 
     /// Whether the modeled value can fall below zero.
     var isSigned: Bool {
         switch self {
-        case .feeling, .energy: true
-        case .timeline: false
+        case .mood, .focus: true
+        case .timeline, .body: false
         }
     }
 
     /// Progressive reddening thresholds below zero (in raw engine units):
     /// - `grace`: mild dips in `[-grace, 0]` stay pure lens color so therapeutic tapers remain calm.
     /// - `mid`: moderate dips warm halfway (`55%`) toward coral-red.
-    /// - `full`: deep comedowns or heavy sedation saturate to ``crash``.
+    /// - `full`: deep comedowns or heavy exhaustion/sedation saturate to ``crash``.
     var negativeColorThresholds: (grace: Double, mid: Double, full: Double) {
         switch self {
-        case .feeling: (0.04, 0.15, 0.32)
-        case .energy: (0.10, 0.35, 0.65)
-        case .timeline: (0, 0, 0)
+        case .mood: (0.04, 0.15, 0.32)
+        case .focus: (0.10, 0.35, 0.65)
+        case .timeline, .body: (0, 0, 0)
         }
     }
 
@@ -138,25 +148,23 @@ nonisolated enum EffectLens: String, CaseIterable, Identifiable {
         ]
     }
 
-    /// A fixed, **semi-absolute** axis anchor per lens (in raw engine-output
-    /// units), so heights mean the same thing across sessions and lenses instead
-    /// of every card rescaling to its own peak.
+    /// Fixed semi-absolute axis anchor per lens (in raw engine-output units), so heights mean
+    /// the same thing across sessions instead of rescaling to each session's own peak.
     var referenceScale: (hi: Double, lo: Double) {
         switch self {
         case .timeline: (1, 0)
-        case .feeling: (1.3, -0.35)
-        case .energy: (2.6, -0.75)
+        case .mood: (1.3, -0.35)
+        case .focus: (2.6, -0.75)
+        case .body: (100, 0)
         }
     }
 
-    /// Qualitative label for a sampled v3 model value. Anchored so exact 0 reads "Baseline",
-    /// therapeutic oral MPH reads Baseline/Mild Feeling and Driven Energy, 40 mg d-amphetamine
-    /// reads Good Feeling and Driven Energy, and high-dose cathinones or MDMA reach Euphoric.
+    /// Qualitative label for a sampled v3.2 model value, matching `v3/engine.js` word bands 1:1.
     func readout(_ value: Double) -> LocalizedStringKey {
         switch self {
         case .timeline:
             ""
-        case .feeling:
+        case .mood:
             switch value {
             case ...(-0.15): "Comedown"
             case ..<0.06: "Baseline"
@@ -164,16 +172,24 @@ nonisolated enum EffectLens: String, CaseIterable, Identifiable {
             case ..<0.85: "Good"
             default: "Euphoric"
             }
-        case .energy:
+        case .focus:
             switch value {
-            case ...(-0.35): "Sedated"
+            case ...(-0.45): "Exhausted"
+            case ...(-0.15): "Foggy"
             case ..<0.15: "Baseline"
             case ..<0.65: "Light"
-            case ..<2.4: "Driven"
-            default: "Wired"
+            case ..<1.80: "Clear"
+            default: "Driven"
+            }
+        case .body:
+            switch value {
+            case ..<15: "Calm"
+            case ..<35: "Active"
+            case ..<65: "Elevated"
+            default: "Strained"
             }
         }
     }
 
-    static let mechanisticBase: [EffectLens] = [.feeling, .energy]
+    static let mechanisticBase: [EffectLens] = [.mood, .focus, .body]
 }

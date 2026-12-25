@@ -34,9 +34,9 @@ private struct RestoreStrategyDialog: ViewModifier {
                 Button("Cancel", role: .cancel) { model.clearPending() }
             } message: {
                 if model.replaceTurnsSyncOff {
-                    Text("Turns Send & Receive Journal off. This device keeps only the file's entries, and your current journal goes to Saved Copies first. Your other devices keep theirs, and turning it back on brings their entries back.")
+                    Text("Turns off Journal Sync. This device keeps only the file's entries, and your current journal is saved to Saved Copies first. Your other devices keep theirs, and turning Journal Sync back on syncs their entries back.")
                 } else {
-                    Text("Merge keeps your current entries and adds the backup's. Replace puts your current journal in Saved Copies, then restores only the backup.")
+                    Text("Merge keeps your current entries and adds entries from the backup. Replace moves your current journal to Saved Copies, then restores only the backup.")
                 }
             }
     }

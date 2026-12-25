@@ -498,7 +498,10 @@ nonisolated struct TimelineOpeningTarget: Equatable {
         let ideal = (nowY - screenFraction * viewportHeight).rounded()
         guard ideal > 0 else { return nil }
         let clear = clearOfBubbles(ideal, in: days[index])
-        let y = clear > 0 && nowY - clear <= furthestCut * viewportHeight ? clear : ideal
+        if clear <= 0 {
+            return nowY <= furthestCut * viewportHeight ? nil : (days[index].id, ideal)
+        }
+        let y = nowY - clear <= furthestCut * viewportHeight ? clear : ideal
         guard y > 0 else { return nil }
         return (days[index].id, y)
     }

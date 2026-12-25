@@ -31,6 +31,7 @@ struct StagedDoseEditor: View {
     /// to By Mass (concentration is user-entered, so typing mg is the
     /// low-friction path).
     @AppStorage("alcoholEditorByDrink") private var alcoholByVolume = true
+    @AppStorage("caffeineEditorByVolume") private var caffeineByVolume = true
     @AppStorage("esterEditorByVolume") private var esterByVolume = false
     /// Any other substance taken as a solution: per dose, By Mass unless the
     /// row was staged by volume (seeded on appear), since most doses of most
@@ -41,7 +42,9 @@ struct StagedDoseEditor: View {
     /// preference that matches this substance's concentration kind.
     private var byDrinkPreferred: Bool {
         if isSolution { return solutionByVolume }
-        return byVolumeCapability?.isMassPerVolume == true ? esterByVolume : alcoholByVolume
+        guard let capability = byVolumeCapability else { return false }
+        if capability.isVialConcentration { return esterByVolume }
+        return capability.isMassPerVolume ? caffeineByVolume : alcoholByVolume
     }
 
     /// Switches this dose between volume and mass. The unit menus offer it, so
@@ -50,8 +53,10 @@ struct StagedDoseEditor: View {
         withAnimation(.snappy) {
             if isSolution {
                 solutionByVolume = byVolume
-            } else if byVolumeCapability?.isMassPerVolume == true {
+            } else if byVolumeCapability?.isVialConcentration == true {
                 esterByVolume = byVolume
+            } else if byVolumeCapability?.isMassPerVolume == true {
+                caffeineByVolume = byVolume
             } else {
                 alcoholByVolume = byVolume
             }
@@ -88,6 +93,8 @@ struct StagedDoseEditor: View {
             // them can be live at once (drink, route, salt, ester, brand,
             // isomer, approximate, note, not from stock, grapefruit), and at
             // accessibility sizes even two won't share a row without truncating each other.
+            let saltForms = item.librarySubstance?.saltForms(for: item.route) ?? []
+            let esterForms = item.esterForms(for: item.route)
             FlowLayout(spacing: Spacing.md) {
                 if byVolumeCapability != nil, byDrinkPreferred, !isSolution {
                     drinkTypeChip
@@ -102,23 +109,30 @@ struct StagedDoseEditor: View {
                         pillHeight: pillHeight,
                     )
                 }
-                SaltPicker(
-                    forms: item.librarySubstance?.saltForms(for: item.route) ?? [],
-                    selection: $item.saltForm,
-                    style: .menuPill(namespace: namespace, id: "salt-\(item.id)", height: pillHeight),
-                )
-                EsterPicker(
-                    forms: item.esterForms(for: item.route),
-                    selection: $item.saltForm,
-                    style: .menuPill(namespace: namespace, id: "ester-\(item.id)", height: pillHeight),
-                )
-                BrandPicker(
-                    brands: brandProducts,
-                    productName: $item.productName,
-                    releaseForm: $item.releaseForm,
-                    isomer: $item.isomer,
-                    style: .menuPill(namespace: namespace, id: "brand-\(item.id)", height: pillHeight),
-                )
+                if saltForms.count > 1 {
+                    SaltPicker(
+                        forms: saltForms,
+                        selection: $item.saltForm,
+                        style: .menuPill(namespace: namespace, id: "salt-\(item.id)", height: pillHeight),
+                    )
+                }
+                if !esterForms.isEmpty {
+                    EsterPicker(
+                        forms: esterForms,
+                        selection: $item.saltForm,
+                        style: .menuPill(namespace: namespace, id: "ester-\(item.id)", height: pillHeight),
+                    )
+                }
+                if brandProducts.contains(where: \.isExtendedRelease) {
+                    BrandPicker(
+                        brands: brandProducts,
+                        productName: $item.productName,
+                        releaseForm: $item.releaseForm,
+                        isomer: $item.isomer,
+                        regulatoryEntry: regulatoryEntry,
+                        style: .menuPill(namespace: namespace, id: "brand-\(item.id)", height: pillHeight),
+                    )
+                }
                 if showsIsomerPill {
                     IsomerPicker(
                         options: isomerPickerOptions,
@@ -167,6 +181,16 @@ struct StagedDoseEditor: View {
         .sensoryFeedback(.increase, trigger: model.stepTick)
         .onAppear(perform: seedOnAppear)
         .onChange(of: item.route) { seedInjectionSite() }
+        .onChange(of: item.isomer) {
+            // Switching isomer (e.g. Amphetamine ↔ Dextroamphetamine) clears any
+            // brand that belongs to the previous stereoisomer.
+            guard let product = item.productName else { return }
+            let matches = brandProducts.contains { $0.name.caseInsensitiveCompare(product) == .orderedSame }
+            if !matches {
+                item.productName = nil
+                item.releaseForm = nil
+            }
+        }
         .onChange(of: inventoryMatchKey) { refreshMatchingInventory() }
         .onChange(of: noteFocused) {
             // Fold an untouched note row back into the pill.
@@ -234,7 +258,7 @@ struct StagedDoseEditor: View {
             StagedDoseLevelBlock(item: $item)
         } else if let capability = byVolumeCapability {
             if byDrinkPreferred {
-                if !capability.isMassPerVolume {
+                if capability.hasDrinkPresets {
                     DrinkPresetChips(
                         substanceName: item.substanceName,
                         selectedName: item.drinkName,
@@ -293,7 +317,7 @@ struct StagedDoseEditor: View {
             selectedName: item.drinkName,
             currentName: model.drinkName,
             currentEmoji: model.drinkEmoji,
-            isMassPerVolume: byVolumeCapability?.isMassPerVolume ?? false,
+            isMassPerVolume: byVolumeCapability?.isVialConcentration ?? false,
             pillHeight: pillHeight,
             onSelect: { apply(preset: $0) },
             onManage: { showDrinkManager = true },
@@ -344,11 +368,15 @@ struct StagedDoseEditor: View {
         return SubstanceLibrary.productStrengths(for: product)
     }
 
-    /// The substance's branded products, for the brand picker. Empty (pill hidden)
-    /// for substances with no brands.
+    /// The substance's branded products matching the active isomer, for the brand
+    /// picker. Empty (pill hidden) for substances/isomers with no brands.
     private var brandProducts: [SubstanceStore.BrandProduct] {
         guard let uid = item.librarySubstance?.substanceUID else { return [] }
-        return SubstanceLibrary.brandProducts(forUID: uid)
+        return SubstanceLibrary.brandProducts(forUID: uid, isomer: item.isomer)
+    }
+
+    private var regulatoryEntry: SubstanceRegulatoryEntry? {
+        SubstanceStore.shared.regulatoryEntry(forSubstanceName: item.substanceName)
     }
 
     /// The route's isomer options, for the isomer picker.
@@ -373,7 +401,7 @@ struct StagedDoseEditor: View {
     /// *different* canonical substance, so a plain-name log stays unadorned.
     private var recognitionSubtitle: String? {
         guard let product = item.productName, !product.isEmpty else { return nil }
-        let canonical = item.librarySubstance?.displayTitle ?? item.substanceName
+        let canonical = item.librarySubstance?.genericDisplayTitle ?? item.substanceName
         guard product.caseInsensitiveCompare(canonical) != .orderedSame else { return nil }
         if let phrase = releasePhrase(for: item.releaseForm) {
             return "\(canonical) · \(phrase)"
@@ -580,11 +608,12 @@ private struct DrinkPresetMenu: View {
                 )
             }
         } label: {
+            let showsSelection = isMassPerVolume && !currentName.isEmpty
             HStack(spacing: 5) {
-                if !currentEmoji.isEmpty { Text(currentEmoji) }
-                Text(currentName.isEmpty
-                    ? (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Drink"))
-                    : currentName)
+                if showsSelection, !currentEmoji.isEmpty { Text(currentEmoji) }
+                Text(showsSelection
+                    ? currentName
+                    : (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Drinks")))
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.caption2.weight(.semibold))
@@ -593,13 +622,13 @@ private struct DrinkPresetMenu: View {
             .font(.footnote.weight(.semibold))
             .padding(.horizontal, 11)
             .frame(height: pillHeight)
-            // Neutral until a preset is chosen, like the note pill: an accent
-            // fill on the placeholder read as a selection that had not happened.
+            // Neutral until a preset is chosen (and neutral for drinks, whose
+            // top chip row already highlights the selected preset).
             .background(
-                currentName.isEmpty ? AnyShapeStyle(Color.platformSecondarySystemFill) : AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)),
+                showsSelection ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
                 in: skinChipShape(),
             )
-            .foregroundStyle(currentName.isEmpty ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.accent))
+            .foregroundStyle(showsSelection ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(currentName.isEmpty ? Text("Choose drink") : Text("Drink: \(currentName)"))

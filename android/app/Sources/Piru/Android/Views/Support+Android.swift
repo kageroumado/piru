@@ -18,7 +18,7 @@ enum SupportPiru {
     /// Well after the Discord invite (launch 6), so the two never come close together.
     private static let inviteLaunches = 15
 
-    /// False on a copy Google Play installed.
+    /// False on Google Play's copy.
     static let isOffered = !AndroidInstallSource.isGooglePlay
 
     static func inviteIsDue(launchCount: Int) -> Bool {
@@ -118,8 +118,8 @@ struct SupportPromptView: View {
 
 /// Calls into Skip/AndroidPlatform.kt.
 nonisolated enum AndroidInstallSource {
-    /// Whether the Play Store installed this copy. A failed check answers yes, so a Play copy
-    /// never shows a donation link because the lookup went wrong.
+    /// Whether this copy is Google Play's. A failed check answers yes, so a Play copy never
+    /// shows a donation link or a GitHub update because the lookup went wrong.
     static var isGooglePlay: Bool {
         let kotlin = try? AnyDynamicObject(forStaticsOfClassName: "piru.module.AndroidPlatform")
         return (try? kotlin?.installedFromGooglePlay() as Bool?) ?? true

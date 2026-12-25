@@ -246,7 +246,7 @@ struct CeilingEffectToolView: View {
         let levelTicks = CeilingChartScale.wholeMultiples(from: 1, through: peak.rounded(.down))
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             if let reference = curves.first {
-                Text("Blood level, in multiples of the peak after \(String(localized: reference.label))")
+                Text("Blood level (multiples of peak after \(String(localized: reference.label)))")
                     .captionSecondary()
             }
             Chart {
@@ -343,7 +343,7 @@ struct CeilingEffectToolView: View {
         switch mechanism {
         case .elimination: "Saturable elimination: exposure climbs faster than dose"
         case .activation: "Saturable activation: effect hits a ceiling"
-        case .absorption: "Saturable absorption: exposure climbs slower than dose"
+        case .absorption: "Saturable absorption: exposure climbs more slowly than dose"
         }
     }
 

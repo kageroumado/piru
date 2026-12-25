@@ -110,13 +110,13 @@ struct ReceptorLoadView: View {
 
     private var chartCard: some View {
         // The title names the span, the one thing the toolbar menu changes.
-        UsageSectionCard(title: Text(range.windowName), subtitle: "Relative to your recent baseline") {
+        UsageSectionCard(title: Text(range.windowName), subtitle: "Modeled load relative to your recent peak") {
             if series.isEmpty {
                 // The card keeps its range title, so the reader sees which span was searched.
                 ContentUnavailableView(
                     "Nothing to Model",
                     systemImage: "chart.xyaxis.line",
-                    description: Text("None of your logged substances in this range drive a modeled mechanism."),
+                    description: Text("None of your logged substances in this range act on a modeled mechanism."),
                 )
             } else {
                 let visible = series.filter { !hidden.contains($0.id) }
@@ -289,7 +289,7 @@ private struct ReceptorLoadReadout: View {
         ChartScrubReadout(
             title: date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour()),
             items: rows, id: \.series.id,
-            emptyText: Text("Nothing driven at this time"),
+            emptyText: Text("No modeled receptor load at this time"),
             name: { $0.series.name },
             value: { Text($0.load.formatted(.percent.precision(.fractionLength(0)))) },
         ) { row in

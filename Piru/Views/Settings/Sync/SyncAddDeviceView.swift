@@ -22,7 +22,7 @@ struct SyncAddDeviceView: View {
                 if let switchFace {
                     Section {
                         Button(action: switchFace) {
-                            Label("Scan or Type a Code Instead", systemImage: "qrcode.viewfinder")
+                            Label("Scan or Enter a Code", systemImage: "qrcode.viewfinder")
                         }
                     }
                     .listRowBackground(CardBackground())
@@ -52,7 +52,7 @@ struct SyncAddDeviceView: View {
                 } else {
                     SyncJoinOutcomeSection(
                         symbol: "checkmark.circle", title: "Device Added",
-                        detail: "\(name) is getting your journal now.",
+                        detail: "\(name) is syncing your journal now.",
                     )
                 }
             case let .asksToShare(name):
@@ -110,7 +110,7 @@ private struct SyncJoinCodeSection: View {
     var body: some View {
         Section {
             VStack(spacing: Spacing.xxl) {
-                Text("Only for your own devices. The device gets your whole journal and can change it.")
+                Text("Only for your own devices. The device receives your full journal and can edit it.")
                     .font(.callout)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -135,7 +135,7 @@ private struct SyncJoinCodeSection: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, Spacing.lg)
         } footer: {
-            Text("On your other device, open Settings ▸ Devices & Backup ▸ Your Devices in Piru and choose Connect with a Code.")
+            Text("On your other device, open Piru and go to Settings ▸ Devices & Backup ▸ Your Devices ▸ Connect with a Code.")
         }
         .listRowBackground(CardBackground())
     }
@@ -151,7 +151,7 @@ private struct SyncHostConfirmSection: View {
         if confirmation.scanned {
             SyncConfirmSection(
                 title: "Add \(confirmation.guest.name) to your devices?", words: nil,
-                instruction: "It gets your journal and can change it.",
+                instruction: "It receives your journal and can edit it.",
                 confirmTitle: "Add \(confirmation.guest.name)", declineTitle: nil,
                 confirm: { Task(name: "Add the device") { await model.match() } },
                 decline: { Task(name: "Decline the device") { await model.decline() } },
@@ -159,7 +159,7 @@ private struct SyncHostConfirmSection: View {
         } else {
             SyncConfirmSection(
                 title: "Add \(confirmation.guest.name) to your devices?", words: confirmation.words,
-                instruction: "Check that \(confirmation.guest.name) shows these three words. It gets your journal and can change it.",
+                instruction: "Check that \(confirmation.guest.name) shows these three words. It receives your journal and can edit it.",
                 confirmTitle: "Add \(confirmation.guest.name)", declineTitle: "The Words Don't Match",
                 confirm: { Task(name: "Add the device") { await model.match() } },
                 decline: { Task(name: "Decline the device") { await model.decline() } },
@@ -277,20 +277,20 @@ struct SyncJoinShareAskedSection: View {
 extension SyncJoinProblem {
     var message: LocalizedStringKey {
         switch self {
-        case .unavailable: "Piru couldn't start sending and receiving on this device. Unlock it and try again."
+        case .unavailable: "Piru couldn't start syncing on this device. Unlock it and try again."
         case .invalidCode: "A code is a number and three words, like 4 orange tiger lemon."
         case .expired: "The code expired. Start again with a new code."
         case .failed: "The code didn't work. Start again with a new code."
-        case .notAdmitted: "The other device's answer didn't check out. Start again with a new code."
+        case .notAdmitted: "The other device's response couldn't be verified. Start again with a new code."
         case .noCopy: "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again."
-        case .accountQuestion: "Choose first whether this device's journal merges with the one on your Apple Account."
+        case .accountQuestion: "First choose whether to merge this device's journal with the one on your Apple Account."
         case .otherServer(.piru):
             "This code is from a device that uses Piru's server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server."
         // The address a link names is never shown: the person reads it on their other device.
         case .otherServer(.own):
             "This code is from a device that uses its own server. To connect the two, choose the same server on both in Settings ▸ Devices & Backup ▸ Server. The other device shows its server under the code."
         case let .removedBefore(name):
-            "\(name) was removed from your devices earlier. On \(name), open Settings ▸ Devices & Backup ▸ Your Devices in Piru, open its own page and choose Remove This Device. Then connect it again with a new code."
+            "\(name) was previously removed from your devices. On \(name), open Settings ▸ Devices & Backup ▸ Your Devices in Piru, tap that device, and choose Remove This Device. Then connect it again with a new code."
         }
     }
 }

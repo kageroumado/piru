@@ -257,7 +257,7 @@ extension LibraryFamily {
         case "Antipsychotic": "Antipsychotics"
         case "ADHD & CNS Stimulant": "ADHD & Wakefulness"
         case "Cardiovascular": "Cardiovascular"
-        case "Anticoagulant & Hematologic": "Blood Thinners"
+        case "Anticoagulant & Hematologic": "Anticoagulants"
         case "Antimicrobial": "Antibiotics & Antivirals"
         case "Endocrine": "Metabolism & Hormones"
         case "Gastrointestinal": "Stomach & Digestion"
@@ -369,7 +369,7 @@ extension LibraryFamily {
     static func medicalCategoryChipLabel(_ raw: String) -> (text: String, preservesCase: Bool) {
         switch raw {
         case "ADHD & CNS Stimulant": ("ADHD & CNS", true)
-        case "Anticoagulant & Hematologic": ("Blood thinner", false)
+        case "Anticoagulant & Hematologic": ("Anticoagulant", false)
         case "Anxiolytic & Sedative": ("Anxiety & sleep", false)
         case "Opioid Analgesic": ("Opioid", false)
         case "Addiction Medicine": ("Addiction med", false)
@@ -645,12 +645,12 @@ extension LibraryFamily {
             molecule: "aspirin",
             source: nil,
             subclasses: [
-                .init(category: .analgesic, blurb: "Non-opioid pain relief: NSAIDs, paracetamol."),
+                .init(category: .analgesic, blurb: "Non-opioid pain relief: NSAIDs, acetaminophen."),
                 .init(category: .antihistamine, blurb: "Allergy and sleep antihistamines."),
                 .init(category: .cardiovascular, blurb: "Blood pressure, heart, and cholesterol."),
                 .init(category: .antimicrobial, blurb: "Antibiotics, antivirals, and antifungals."),
                 .init(category: .gastrointestinal, blurb: "Acid, nausea, and gut motility."),
-                .init(category: .respiratory, blurb: "Inhalers, decongestants, and cough."),
+                .init(category: .respiratory, blurb: "Inhalers, decongestants, and cough medicines."),
                 .init(category: .endocrine, blurb: "Hormones, thyroid, and metabolic drugs."),
                 .init(category: .immunological, blurb: "Immune modulators and steroids."),
                 .init(category: .anticonvulsant, blurb: "Seizure and mood-stabilizing drugs."),

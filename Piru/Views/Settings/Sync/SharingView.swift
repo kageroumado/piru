@@ -109,7 +109,7 @@ struct AskTogetherSection: View {
             Toggle("Ask About Sessions Together", isOn: $asks)
                 .onChange(of: asks) { TogetherQuestion.Current.shared.refresh(in: modelContext) }
         } footer: {
-            Text("When someone logged around the same time as your current session, and nearby if you both logged a place, the Journal asks whether you were together.")
+            Text("When someone logs around the same time as your current session (and nearby, if both entries include a location), the Journal asks whether you were together.")
         }
         .listRowBackground(CardBackground())
     }

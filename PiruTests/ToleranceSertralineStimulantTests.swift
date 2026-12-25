@@ -45,4 +45,49 @@ struct ToleranceSertralineStimulantTests {
         let stimulant = params.targets.filter { ReceptorClasses.classify(target: $0.target, action: $0.action) == .catecholamineStimulant }
         #expect(!stimulant.isEmpty)
     }
+
+    @Test
+    func `Pure NET reuptake inhibition never classifies as catecholamine stimulant`() {
+        #expect(ReceptorClasses.classify(target: "NET", action: .reuptakeInhibitor) == .unknown)
+        #expect(ReceptorClasses.classify(target: "NET (norepinephrine transporter)", action: .reuptakeInhibitor) == .unknown)
+        #expect(ReceptorClasses.classify(target: "NET (−)-tramadol", action: .reuptakeInhibitor) == .unknown)
+        #expect(ReceptorClasses.classify(target: "NET", action: nil) == .unknown)
+        // Releasing agents (amphetamine, methamphetamine, MDMA) retain NET release, and DAT stays stimulant.
+        #expect(ReceptorClasses.classify(target: "NET", action: .releasingAgent) == .catecholamineStimulant)
+        #expect(ReceptorClasses.classify(target: "DAT", action: .reuptakeInhibitor) == .catecholamineStimulant)
+        #expect(ReceptorClasses.classify(target: "DAT", action: .releasingAgent) == .catecholamineStimulant)
+    }
+
+    @Test
+    func `NET-only non-stimulants do not drive stimulant tolerance or cross-tolerate with amphetamine`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let cases: [(name: String, mg: Double)] = [
+            ("Dextromethorphan", 300),
+            ("Fluoxetine", 40),
+            ("Paroxetine", 40),
+            ("Viloxazine", 200),
+            ("Tapentadol", 100),
+            ("Tramadol", 100),
+            ("Atomoxetine", 80),
+        ]
+        // Include Amphetamine in the params dictionary so missing-PK category fallbacks have a
+        // stimulant representative available — proving Viloxazine / Atomoxetine stay out even when
+        // a representative exists.
+        let ampParams = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Amphetamine")
+        for (name, mg) in cases {
+            let params = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: name)
+            let dose = ToleranceStore.SimDose(substance: name, amountMg: mg, timestamp: Self.now.addingTimeInterval(-2 * 3_600))
+            let result = ToleranceStore.simulate(
+                doses: [dose],
+                params: [name: params, "Amphetamine": ampParams],
+                now: Self.now,
+                weightKg: Self.weightKg,
+            )
+            #expect(result[.catecholamineStimulant] == nil, "\(name) must not drive stimulant cross-tolerance")
+        }
+        // Genuine primary classes stay intact on DXM (NMDA) and Tapentadol (μ-opioid), and Amphetamine stays stimulant.
+        #expect(await classes("Dextromethorphan", mg: 300).contains(.nmdaAntagonist))
+        #expect(await classes("Tapentadol", mg: 100).contains(.muOpioid))
+        #expect(await classes("Amphetamine", mg: 30).contains(.catecholamineStimulant))
+    }
 }

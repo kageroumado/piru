@@ -34,7 +34,7 @@ struct SharePiruView: View {
                     }
                 }
                 .controlSize(.large)
-                Text("Only Piru is in the picture. Nothing from your journal is.")
+                Text("Only Piru appears in the image. No journal data is included.")
                     .captionSecondary()
             }
             .padding(Spacing.xxl)

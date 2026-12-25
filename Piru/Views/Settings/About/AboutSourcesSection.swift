@@ -21,7 +21,7 @@ struct AboutSourcesSection: View {
                 CaptionedRowLabel(
                     title: "All Database Sources",
                     systemImage: "cylinder.split.1x2",
-                    caption: Text("Every source recorded in the substance database that ships with Piru."),
+                    caption: Text("Every source recorded in the included substance database."),
                 )
             }
         } header: {
@@ -80,7 +80,7 @@ private struct AboutSourceRowContent: View {
                 .foregroundStyle(Theme.secondaryLabel)
             if let license = source.license {
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                    Text("License")
+                    Text("License:")
                     // Verbatim: a license identifier is a proper noun.
                     Text(verbatim: license)
                 }

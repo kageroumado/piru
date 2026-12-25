@@ -20,7 +20,7 @@ struct JournalSettingsView: View {
                             CaptionedRowLabel(
                                 title: "Day Starts At",
                                 systemImage: "moon.stars",
-                                caption: Text("Entries before this hour count toward the previous day. Set to 12 AM for standard calendar days."),
+                                caption: Text("Entries before this hour count toward the previous day. Set to midnight for standard calendar days."),
                             )
                             Spacer()
                             Text(boundaryHourLabel)
@@ -44,7 +44,7 @@ struct JournalSettingsView: View {
                         CaptionedRowLabel(
                             title: "Combine Repeated Entries",
                             systemImage: "chart.line.uptrend.xyaxis",
-                            caption: Text("Combine repeated entries for the same substance into one curve. When off, each entry has its own curve."),
+                            caption: Text("Merges repeated doses of the same substance into one curve."),
                         )
                     }
                     .tint(Theme.accent)
@@ -53,7 +53,7 @@ struct JournalSettingsView: View {
                         CaptionedRowLabel(
                             title: "Stack Busy Sessions",
                             systemImage: "square.stack.3d.up",
-                            caption: Text("Splits a busy session's overlapping curves into one lane per substance."),
+                            caption: Text("Places overlapping curves into one lane per substance."),
                         )
                     }
                     .tint(Theme.accent)
@@ -62,8 +62,9 @@ struct JournalSettingsView: View {
                         Stepper(value: $laneModeThreshold, in: LaneModeDefaults.thresholdRange) {
                             HStack {
                                 CaptionedRowLabel(
-                                    title: "Stack From",
-                                    caption: Text("How many substances a session needs before it splits into lanes."),
+                                    title: "Split At",
+                                    systemImage: "square.split.1x2",
+                                    caption: Text("Minimum substances before curves split into lanes."),
                                 )
                                 Spacer()
                                 Text(laneModeThreshold, format: .number)
@@ -76,7 +77,7 @@ struct JournalSettingsView: View {
                         CaptionedRowLabel(
                             title: "Expand Session Graph",
                             systemImage: "arrow.up.backward.and.arrow.down.forward",
-                            caption: Text("Always show the full-height timeline. When off, graphs start compact and expand from the graph menu."),
+                            caption: Text("Opens session graphs at full height. When off, expand them from the graph menu."),
                         )
                     }
                     .tint(Theme.accent)
@@ -89,7 +90,7 @@ struct JournalSettingsView: View {
                         CaptionedRowLabel(
                             title: "Hide Supplements",
                             systemImage: "pill",
-                            caption: Text("Keeps supplement entries, and doses logged from a Quiet med, out of the Journal."),
+                            caption: Text("Excludes supplements and Quiet Med doses from the Journal."),
                         )
                     }
                     .tint(Theme.accent)
@@ -98,14 +99,14 @@ struct JournalSettingsView: View {
                         CaptionedRowLabel(
                             title: "Hide Meds & Other Classes",
                             systemImage: "cross.case",
-                            caption: Text("Keeps Peptides, Mind & Cognition, Pharmaceuticals, and Other / Miscellaneous entries out of the Journal."),
+                            caption: Text("Excludes Peptides, Mind & Cognition, Pharmaceuticals, and Miscellaneous entries from the Journal."),
                         )
                     }
                     .tint(Theme.accent)
                 } header: {
                     Text("Hidden Classes")
                 } footer: {
-                    Text("Hidden entries stay recorded, and Search, exports, and the rest of Insights still include them. Insights ▸ Usage never counts supplements or doses logged from a Quiet med, and leaves out the meds hidden here. Activity still charts them under their own class, a Quiet med's doses under Supplement.")
+                    Text("Hidden entries stay recorded and still appear in Search, exports, and other Insights. Insights ▸ Usage never counts supplements, Quiet Med doses, or meds hidden here. Activity still charts them under their own class, and Quiet Med doses under Supplement.")
                 }
 
                 Section {

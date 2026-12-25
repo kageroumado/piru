@@ -9,20 +9,42 @@ import SwiftUI
 /// `HStack` with a `Spacer` and the control trailing. Never `LabeledContent`:
 /// once the label wraps to a second line it stacks the value under the caption
 /// instead of keeping it trailing, and whether it wraps depends on the locale.
-struct CaptionedRowLabel: View {
+struct CaptionedRowLabel<CustomIcon: View>: View {
     let title: LocalizedStringKey
     var systemImage: String?
     let caption: Text
     /// The row's current state, under the caption in the title column — for a
     /// pushed row whose value is a summary too long to sit trailing.
     var detail: Text?
+    private let customIcon: CustomIcon?
+
+    init(
+        title: LocalizedStringKey,
+        caption: Text,
+        detail: Text? = nil,
+        @ViewBuilder icon: () -> CustomIcon,
+    ) {
+        self.title = title
+        self.systemImage = nil
+        self.caption = caption
+        self.detail = detail
+        self.customIcon = icon()
+    }
 
     var body: some View {
-        if let systemImage {
+        if let customIcon {
+            Label {
+                titleStack
+            } icon: {
+                customIcon
+                    .foregroundStyle(Theme.accent)
+            }
+        } else if let systemImage {
             Label {
                 titleStack
             } icon: {
                 Image(systemName: systemImage)
+                    .foregroundStyle(Theme.accent)
             }
         } else {
             titleStack
@@ -40,5 +62,20 @@ struct CaptionedRowLabel: View {
                     .foregroundStyle(Theme.secondaryLabel)
             }
         }
+    }
+}
+
+extension CaptionedRowLabel where CustomIcon == EmptyView {
+    init(
+        title: LocalizedStringKey,
+        systemImage: String? = nil,
+        caption: Text,
+        detail: Text? = nil,
+    ) {
+        self.title = title
+        self.systemImage = systemImage
+        self.caption = caption
+        self.detail = detail
+        self.customIcon = nil
     }
 }

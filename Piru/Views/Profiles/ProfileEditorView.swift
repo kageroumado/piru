@@ -268,7 +268,7 @@ private struct DeleteProfileSection: View {
             Button("Delete \(profile.name) and Their Journal", role: .destructive, action: delete)
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("\(profile.name)'s journal goes with the profile: every dose, session, note and med logged for them.")
+            Text("Deleting this profile also deletes \(profile.name)'s journal, including every dose, session, note, and medication logged for them.")
         }
         .alert("Couldn't Delete Profile", isPresented: Binding(
             get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } },

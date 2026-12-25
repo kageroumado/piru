@@ -124,6 +124,18 @@ struct PsylogsWebImportTests {
     }
 
     @Test
+    func `the summary counts what arrived, and nothing the second time`() throws {
+        let context = try makeContext()
+        let first = try DataExportImport.importJSON(data: Data(Self.file.utf8), context: context)
+        #expect(first.dosesImported == 4)
+        #expect(first.notesImported == 5)
+        #expect(first.totalSkipped == 0)
+        let second = try DataExportImport.importJSON(data: Data(Self.file.utf8), context: context)
+        #expect(second.isEmpty)
+        #expect(second.duplicatesSkipped == 4)
+    }
+
+    @Test
     func `two experiences about one dose both keep their text`() throws {
         let context = try makeContext()
         let experience = { (title: String) in

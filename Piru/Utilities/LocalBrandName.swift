@@ -70,6 +70,31 @@ nonisolated enum LocalBrandName {
         return nil
     }
 
+    /// Curated household brands marketed in `countryCode` for `canonicalName`,
+    /// regardless of Medical mode or UI script — used by the Medication Abroad
+    /// travel lookup so a traveler sees the exact local box name in another country.
+    static func regionalBrands(forCanonicalName canonicalName: String, countryCode: String) -> [String] {
+        let key = canonicalName.lowercased()
+        let country = countryCode.uppercased()
+        guard !country.isEmpty else { return [] }
+        var seen: Set<String> = []
+        var out: [String] = []
+        if let overrides = regionalOverrides[key] {
+            for entry in overrides where entry.countries.contains(country) {
+                if seen.insert(entry.brand.lowercased()).inserted {
+                    out.append(entry.brand)
+                }
+            }
+        }
+        let catalogEntries = catalogTable.withLock { $0[key] } ?? []
+        for entry in catalogEntries where entry.countries.contains(country) {
+            if seen.insert(entry.brand.lowercased()).inserted {
+                out.append(entry.brand)
+            }
+        }
+        return out
+    }
+
     /// Curated regional flagship brands for common OTC and Rx medicines where
     /// the household name differs by country or is not ranked `0` in `brands.json`.
     private static let regionalOverrides: [String: [Entry]] = [

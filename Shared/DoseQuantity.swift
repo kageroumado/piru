@@ -164,8 +164,21 @@ nonisolated enum DoseQuantity: Hashable, Sendable {
         "ml": .milliliters, "milliliter": .milliliters, "milliliters": .milliliters, "cc": .milliliters,
     ]
 
+    private static let internationalUnits: Set<String> = [
+        "iu", "international unit", "international units",
+    ]
+
     private static func key(_ unit: String) -> String {
-        unit.trimmingCharacters(in: .whitespaces).lowercased()
+        let lower = unit.trimmingCharacters(in: .whitespaces).lowercased()
+        if internationalUnits.contains(lower) { return "iu" }
+        return lower
+    }
+
+    /// True when `unit` names International Units (`"IU"`, `"iu"`,
+    /// `"international units"`), used for insulin and biologics as a first-class
+    /// non-solution dose unit.
+    static func isInternationalUnit(_ unit: String) -> Bool {
+        internationalUnits.contains(unit.trimmingCharacters(in: .whitespaces).lowercased())
     }
 
     static func massUnit(_ unit: String) -> UnitDoseMass? {

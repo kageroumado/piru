@@ -246,6 +246,10 @@ final class JournalModel {
     /// under. A recolor changes every entry's `tint`, so it forces a full
     /// re-resolve (rare — only when the user assigns a substance color).
     private var lastColorSignature: Int?
+    /// `CustomSubstanceStore.shared.revision` from the last derive pass, so
+    /// relabels and custom-substance edits invalidate cached titles and rows
+    /// without mixing process-local revisions into persisted fingerprints.
+    private var lastCustomRevision: Int?
 
     /// Monotonic token so a newer ``rebuildDerived`` supersedes an older one
     /// that's still suspended at an `await` (the cold-launch batch-cache wait, or
@@ -370,6 +374,7 @@ final class JournalModel {
         derived = seededDerived
         fingerprints = seededFingerprints
         lastColorSignature = colorSignature
+        lastCustomRevision = CustomSubstanceStore.shared.revision
         derivedRevision += 1
         rebuildFacets(entries: entries)
         return true
@@ -438,9 +443,15 @@ final class JournalModel {
         }
 
         let colorsChanged = colorSignature != lastColorSignature
+        let customRevision = CustomSubstanceStore.shared.revision
+        let customsChanged = customRevision != lastCustomRevision
+        let invalidateAll = colorsChanged || customsChanged
         let tintMap = Array(colors).tintMap
 
-        var newDerived: [PersistentIdentifier: EntryDerived] = colorsChanged ? [:] : derived
+        if customsChanged {
+            self.rows.removeAll()
+        }
+        var newDerived: [PersistentIdentifier: EntryDerived] = invalidateAll ? [:] : derived
         newDerived.reserveCapacity(entries.count)
         var newFingerprints: [PersistentIdentifier: Int] = [:]
         newFingerprints.reserveCapacity(entries.count)
@@ -453,7 +464,7 @@ final class JournalModel {
                 let id = entry.persistentModelID
                 let fp = Self.fingerprint(entry)
                 newFingerprints[id] = fp
-                if !colorsChanged, fingerprints[id] == fp, newDerived[id] != nil {
+                if !invalidateAll, fingerprints[id] == fp, newDerived[id] != nil {
                     continue
                 }
                 newDerived[id] = resolveEntry(entry, tintMap: tintMap)
@@ -498,7 +509,7 @@ final class JournalModel {
         // still carries the previous tail entries (outside the window), so the
         // list never shows holes while phase 2 catches up.
         resolve(prefixEntries[...])
-        let prefixChanged = colorsChanged || resolvedCount > 0
+        let prefixChanged = invalidateAll || resolvedCount > 0
         let prefixResolved = resolvedCount
         if prefixChanged {
             derived = newDerived
@@ -539,13 +550,14 @@ final class JournalModel {
 
         // Nothing actually changed — bail before touching published state so a
         // no-op trigger doesn't invalidate the views downstream.
-        if !colorsChanged, resolvedCount == 0, removed.isEmpty {
+        if !invalidateAll, resolvedCount == 0, removed.isEmpty {
             return
         }
 
         derived = newDerived
         fingerprints = newFingerprints
         lastColorSignature = colorSignature
+        lastCustomRevision = customRevision
         // Bump the revision when the *tail* (resolved after the phase-1 regroup)
         // changed `derived`, so the caller's final `rebuildGroups` — and any later
         // regroup — rebuilds the affected cards instead of no-opping on a stale

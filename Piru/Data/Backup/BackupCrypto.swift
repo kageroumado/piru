@@ -84,15 +84,15 @@ nonisolated enum BackupCrypto {
             case .emptyPassphrase:
                 String(localized: "A passphrase is required.")
             case .keyDerivationFailed:
-                String(localized: "Couldn't derive a key from the passphrase.")
+                String(localized: "Couldn't process the passphrase.")
             case let .unsupportedFormat(v):
-                String(localized: "This backup uses a newer format (v\(v)) than this version of Piru understands. Please update the app.")
+                String(localized: "This backup uses a newer format (v\(v)) that this version of Piru can't read. Update Piru to restore it.")
             case .malformed:
                 String(localized: "This file isn't a valid Piru backup.")
             case .deviceKeyUnavailable:
                 BackupError.deviceKeyUnavailableMessage
             case .keychainFailure:
-                String(localized: "Couldn't access the secure keychain.")
+                String(localized: "Couldn't access Keychain.")
             }
         }
 
@@ -100,9 +100,9 @@ nonisolated enum BackupCrypto {
         /// the only place that shows it.
         private static var deviceKeyUnavailableMessage: String {
             #if os(Android)
-                return String(localized: "This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.")
+                return String(localized: "Enter the 64-character backup key shown under Show Backup Key on the device that created this backup.")
             #else
-                return String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain brings it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.")
+                return String(localized: "This device doesn't have the key for this backup yet. iCloud Keychain syncs it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.")
             #endif
         }
     }

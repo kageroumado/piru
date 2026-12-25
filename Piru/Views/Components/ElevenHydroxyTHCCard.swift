@@ -21,10 +21,10 @@ struct ElevenHydroxyTHCCard: View {
                     Text("11-OH-THC")
                         .sectionLabel()
 
-                    Text("Swallowed THC passes through your liver first, which turns much of it into 11-hydroxy-THC, an active by-product that reaches the brain more easily and binds the CB1 receptor far more strongly than THC itself. That's why an edible tends to feel stronger, milligram for milligram, than the same amount smoked.")
+                    Text("Swallowed THC passes through your liver first, which turns much of it into 11-hydroxy-THC, an active byproduct that reaches the brain more easily and binds the CB1 receptor far more strongly than THC itself. That's why an edible tends to feel stronger, milligram for milligram, than the same amount smoked.")
                         .captionSecondary()
 
-                    Text("Edibles also come on slowly, usually 30 minutes to 2 hours, and last much longer, often 6–10 hours. That slow start is the redose trap: more taken before the first dose has arrived stacks into a far stronger, longer experience than intended.")
+                    Text("Edibles also take effect slowly, usually in 30 minutes to 2 hours, and last much longer, often 6–10 hours. Taking more before the first dose takes effect can combine into a much stronger, longer experience than intended.")
                         .captionSecondary()
                 }
                 .accessibilityElement(children: .combine)
@@ -33,7 +33,7 @@ struct ElevenHydroxyTHCCard: View {
         } header: {
             Text("11-OH-THC (Edibles)")
         } footer: {
-            Text("Based on first-pass metabolism of oral THC · educational. Onset and duration vary with dose, product, and tolerance.")
+            Text("Educational reference based on first-pass metabolism of oral THC. Onset and duration vary with dose, product, and tolerance.")
         }
     }
 }

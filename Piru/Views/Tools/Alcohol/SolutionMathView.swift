@@ -26,8 +26,6 @@ struct SolutionMathView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xxl) {
-                headerCard
-
                 Picker("Mode", selection: $mode) {
                     ForEach(Mode.allCases) { m in
                         Text(m.displayName)
@@ -50,36 +48,17 @@ struct SolutionMathView: View {
         .skinBackdrop()
     }
 
-    // MARK: - Header
-
-    private var headerCard: some View {
-        VStack(spacing: Spacing.sm) {
-            Image(systemName: "flask")
-                .font(.piru(.largeTitle))
-                .foregroundStyle(Theme.accent)
-                .accessibilityHidden(true)
-            Text("Solution Math")
-                .screenTitle()
-            Text("Work out a solution's concentration, or the solvent a target concentration needs.")
-                .captionSecondary()
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding()
-        .themeCard()
-    }
-
     // MARK: - Inputs
 
     private var inputCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             switch mode {
             case .solventNeeded:
-                numericField("Desired Concentration", value: $concentrationValue, unit: "mg/ml")
+                numericField("Desired Concentration", value: $concentrationValue, unit: "mg/mL")
                 numericField("Substance Amount", value: $substanceAmount, unit: "mg")
             case .concentration:
                 numericField("Substance Amount", value: $substanceAmount, unit: "mg")
-                numericField("Solvent Volume", value: $solventVolume, unit: "ml")
+                numericField("Solvent Volume", value: $solventVolume, unit: "mL")
             }
         }
         .padding()
@@ -102,6 +81,10 @@ struct SolutionMathView: View {
                     .padding(.trailing, Spacing.xl)
             }
             .background(Theme.inputBackground, in: RoundedRectangle(cornerRadius: Theme.CornerRadius.inner))
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.CornerRadius.inner)
+                    .strokeBorder(Theme.secondaryLabel.opacity(0.22), lineWidth: 1),
+            )
         }
     }
 
@@ -130,8 +113,8 @@ struct SolutionMathView: View {
 
     private var resultUnit: String {
         switch mode {
-        case .solventNeeded: "ml"
-        case .concentration: "mg/ml"
+        case .solventNeeded: "mL"
+        case .concentration: "mg/mL"
         }
     }
 
@@ -160,7 +143,7 @@ struct SolutionMathView: View {
                 .buttonStyle(.bordered)
                 .tint(Theme.accent)
             } else {
-                Text("--")
+                Text("—")
                     .font(.piru(.title, weight: .bold))
                     .foregroundStyle(Theme.secondaryLabel)
             }

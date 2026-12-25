@@ -200,7 +200,7 @@ private struct InjectionLevelsInputSection: View {
                     .captionSecondary()
             } else {
                 HStack(spacing: Spacing.xl) {
-                    labeledField(String(localized: "Dose each time"), value: $model.doseMg, unit: "mg")
+                    labeledField(String(localized: "Dose"), value: $model.doseMg, unit: "mg")
                     labeledField(String(localized: "Every"), value: $model.intervalDays, unit: String(localized: "days"))
                 }
                 if model.hasLogHistory {
@@ -214,8 +214,8 @@ private struct InjectionLevelsInputSection: View {
                     Text("Starts at today's level from your log. Next dose one interval after your last.")
                         .captionSecondary()
                 } else {
-                    labeledField(String(localized: "Starting level"), value: $model.startingLevel, unit: model.analyte.canonicalUnit)
-                    Text("The level in your body today, if any. First dose today.")
+                    labeledField(String(localized: "Starting level"), placeholder: String(localized: "Optional"), value: $model.startingLevel, unit: model.analyte.canonicalUnit)
+                    Text("Optional baseline serum level. Assumes first dose today.")
                         .captionSecondary()
                 }
             }
@@ -229,11 +229,12 @@ private struct InjectionLevelsInputSection: View {
         return Analyte.allCases.filter { withEsterData.contains($0.key) }
     }
 
-    private func labeledField(_ label: String, value: Binding<Double?>, unit: String) -> some View {
+    private func labeledField(_ label: String, placeholder: String? = nil, value: Binding<Double?>, unit: String) -> some View {
         VStack(alignment: .leading) {
             Text(label).captionSecondary()
             HStack(spacing: 0) {
-                TextField(label, value: value, format: .number)
+                TextField(placeholder ?? label, value: value, format: .number)
+                    .accessibilityLabel(Text(label))
                     .decimalKeyboard()
                     .padding(Spacing.md)
                 Divider().frame(height: 20)
@@ -305,9 +306,9 @@ private struct InjectionLevelsExplanationCard: View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             Text("An injected ester releases slowly from the oil depot, splits into the free hormone, and clears. The curve models that from your doses.")
                 .captionSecondary()
-            Text("It estimates a level. It never suggests a dose or a target. Your lab results fit the model to your measurements, which doesn't establish accuracy between them.")
+            Text("This model estimates hormone levels and never suggests a dose or target. Your lab results fit the model to your measurements, which does not establish accuracy between blood draws.")
                 .captionSecondary()
-            Text("Levels vary a lot between people, so an uncalibrated curve is a starting point, not a reading. One blood test fits the height. Two on different days fit the shape too. Retest after any change in dose, ester, interval, or site.")
+            Text("Levels vary widely between people, so an uncalibrated curve is a rough estimate, not a lab measurement. One blood test fits the height; two on different days fit the shape as well. Retest after any change in dose, ester, interval, or site.")
                 .captionSecondary()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -323,7 +324,7 @@ private struct InjectionLevelsNoDataCard: View {
                 .font(.title2)
                 .foregroundStyle(Theme.secondaryLabel)
                 .accessibilityHidden(true)
-            Text("No injectable ester data in this build.")
+            Text("No injectable ester data is available.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
                 .multilineTextAlignment(.center)

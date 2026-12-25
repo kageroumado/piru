@@ -17,7 +17,7 @@ struct TimelineNoteMark: View {
             HStack(spacing: 5) {
                 Image(systemName: TimelineGraphView.glyph(for: mark.kind))
                     .font(.system(size: 8, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.onAccent)
                     .frame(width: TimelineNoteLane.glyphSize, height: TimelineNoteLane.glyphSize)
                     .background(Theme.accent, in: Circle())
 

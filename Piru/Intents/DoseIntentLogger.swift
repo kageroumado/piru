@@ -98,7 +98,7 @@ enum DoseIntentLogger {
 
         var localizedStringResource: LocalizedStringResource {
             switch self {
-            case let .unknownSubstance(name): "Piru does not know a substance named “\(name)”."
+            case let .unknownSubstance(name): "No substance named “\(name)” was found."
             case .storeUnavailable: "The journal could not be opened."
             }
         }

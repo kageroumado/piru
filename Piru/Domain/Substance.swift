@@ -425,15 +425,27 @@ struct Substance: Identifiable {
         under shown: String,
         matchedAlias: String? = nil,
         language: ContentLanguage = .current,
+        region: String? = Locale.current.region?.identifier,
     ) -> String? {
         // A regional spelling ("Paracetamol") is the reader's own word for the
         // same name, so the canonical "Acetaminophen" never rides under it.
         // When Medical mode leads with a local brand ("Doliprane", "Tylenol"),
         // `genericDisplayTitle` leads the subtitle ("Paracétamol", "Acetaminophen").
+        // In Full (non-Medical) mode, the user's regional flagship brand still
+        // rides in the subtitle so common household names stay recognizable
+        // without displacing the canonical/generic title or any user relabel.
         let replacesCanonical = displayName != nil || LocalizedSubstanceName.resolve(canonicalName: name) != nil
         var candidates = [displayTitle, genericDisplayTitle]
         if replacesCanonical { candidates.append(name) }
         if let matchedAlias { candidates.append(matchedAlias) }
+        if let localBrand = LocalBrandName.resolve(
+            canonicalName: name,
+            region: region,
+            language: language,
+            active: true,
+        ) {
+            candidates.append(localBrand)
+        }
         candidates += (popularAliases + curatedBrands).filter { language.writesScript(of: $0) }
 
         var seen: Set = [Substance.aliasKey(shown)]
@@ -495,7 +507,15 @@ struct Substance: Identifiable {
     var defaultUnit: String {
         routes.first { $0.route == defaultRoute }?.unit
             ?? routes.first?.unit
-            ?? "mg"
+            ?? (usesInternationalUnitsByDefault ? "IU" : "mg")
+    }
+
+    /// Insulins (WHO ATC `A10A`, or names beginning with `"Insulin"`) are dosed
+    /// in International Units (`IU`) rather than milligrams even when no numeric
+    /// dose ladder is authored in the catalog.
+    private var usesInternationalUnitsByDefault: Bool {
+        atcPrimary?.hasPrefix("A10A") == true
+            || name.lowercased().hasPrefix("insulin")
     }
 
     func doseRange(for route: RouteOfAdministration) -> DoseRange? {

@@ -66,12 +66,43 @@ struct ByVolumeDosingDBTests {
     /// The capability is keyed by canonical name *and* alias, so a dose logged as "Ethanol" gets the
     /// by-volume panel rather than a bare mass field.
     @Test
-    func `Alcohol resolves through its aliases and nothing else does`() {
+    func `Alcohol resolves through its aliases and non-volume substances do not`() {
         let canonical = alcohol()
         #expect(canonical != nil)
         #expect(ByVolumeCatalog.capability(forAnyOf: ["ethanol"]) == canonical)
         #expect(ByVolumeCatalog.capability(forAnyOf: ["ETHYL ALCOHOL"]) == canonical)
-        #expect(ByVolumeCatalog.capability(forAnyOf: ["Caffeine"]) == nil)
+        #expect(ByVolumeCatalog.capability(forAnyOf: ["Ibuprofen"]) == nil)
+    }
+
+    @Test
+    func `Caffeine ships coffee and tea mass-per-volume presets on oral route`() throws {
+        let capability = try #require(
+            ByVolumeCatalog.capability(forAnyOf: ["Caffeine"]),
+            "no by_volume_dosing row for Caffeine",
+        )
+        #expect(capability.isMassPerVolume)
+        #expect(capability.hasDrinkPresets)
+        #expect(!capability.isVialConcentration)
+        #expect(capability.canonicalUnit == "mg")
+        #expect(capability.standardUnitMass == 0)
+        #expect(capability.offersVolumeInput(on: .oral))
+        #expect(!capability.offersVolumeInput(on: .insufflation))
+        #expect(!capability.offersVolumeInput(on: .intramuscular))
+
+        let kinds = capability.drinkPresets.map(\.kind)
+        #expect(kinds == [.espresso, .filterCoffee, .latte, .coldBrew, .blackTea, .greenTea, .matcha])
+        let espresso = try #require(capability.drinkPresets.first { $0.kind == .espresso })
+        let espressoMg = capability.canonicalAmount(
+            volumeML: espresso.volume.converted(to: .milliliters).value,
+            strength: espresso.defaultABV,
+        )
+        #expect(abs(espressoMg - 63.6) < 0.1)
+        let filter = try #require(capability.drinkPresets.first { $0.kind == .filterCoffee })
+        let filterMg = capability.canonicalAmount(
+            volumeML: filter.volume.converted(to: .milliliters).value,
+            strength: filter.defaultABV,
+        )
+        #expect(abs(filterMg - 96.0) < 0.1)
     }
 
     /// The capability converts through its own stored density, not the compiled default — the

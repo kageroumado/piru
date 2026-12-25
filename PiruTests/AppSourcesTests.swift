@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Testing
 @testable import Piru
 
@@ -94,6 +95,27 @@ struct AppSourcesTests {
         let dosewiki = AppSources.info(for: "dose.wiki")
         #expect(dosewiki?.url == "https://dose.wiki")
         #expect(dosewiki?.license == "CC0 1.0")
+    }
+
+    @Test
+    @MainActor
+    func `ANSM BDPM credits its Etalab license and real extract date`() throws {
+        let bdpm = try #require(AppSources.info(for: "ANSM BDPM"))
+        #expect(bdpm.url == "https://base-donnees-publique.medicaments.gouv.fr")
+        #expect(bdpm.license == "Etalab Licence Ouverte v2.0")
+        #expect(AppSources.slugToName["ansm-bdpm"] == "ANSM BDPM")
+        var detail = bdpm.detail
+        detail.locale = Locale(identifier: "en")
+        #expect(String(localized: detail).contains(AppSources.bdpmExtractDate))
+
+        let dbDate = try SubstanceStore.shared.substancesDB.read { db in
+            try String.fetchOne(db, sql: "SELECT value FROM manifest WHERE key = 'bdpm_extract_date'")
+        }
+        #expect(dbDate == AppSources.bdpmExtractDate)
+        let dbDesc = try SubstanceStore.shared.substancesDB.read { db in
+            try String.fetchOne(db, sql: "SELECT description FROM sources WHERE slug = 'ansm-bdpm'")
+        }
+        #expect(dbDesc?.contains(AppSources.bdpmExtractDate) == true)
     }
 
     @Test

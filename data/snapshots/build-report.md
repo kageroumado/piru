@@ -1,6 +1,6 @@
 # Piru SQLite build report
 
-Built 2026-12-24.5 → `Piru/Data/piru-substances.sqlite` (38,629,376 bytes, sha256 `3024372903ccc6d0867cd5822dd346a905746194b71ed0fec73a97eff5dfecf8`)
+Built 2026-12-25.5 → `Piru/Data/piru-substances.sqlite` (42,541,056 bytes, sha256 `f0adb4ae8a5b61652566a793a6e36fa7611bb913c53f74427cefd785d78a8f6c`)
 
 ## Row counts
 
@@ -8,15 +8,18 @@ Built 2026-12-24.5 → `Piru/Data/piru-substances.sqlite` (38,629,376 bytes, sha
 |---|---|
 | substances | 2,272 |
 | aliases | 21,765 |
-| sources | 31 |
-| source_field_priority | 2 |
-| citations | 3,158 |
+| sources | 32 |
+| source_field_priority | 3 |
+| citations | 3,218 |
 | categories | 2,421 |
 | tags | 7,164 |
-| dose_ranges | 2,690 |
-| durations | 10,096 |
+| dose_ranges | 2,691 |
+| durations | 10,019 |
 | drug_community_timelines | 917 |
 | drug_community_dose_references | 465 |
+| nervewing_articles | 240 |
+| nervewing_substance_reports | 595 |
+| nervewing_substance_estimates | 221 |
 | half_lives | 717 |
 | mechanisms_summary | 1,254 |
 | effects | 2,952 |
@@ -25,7 +28,7 @@ Built 2026-12-24.5 → `Piru/Data/piru-substances.sqlite` (38,629,376 bytes, sha
 | subjective_effect_concept_aliases | 1,178 |
 | tolerance | 0 |
 | diazepam_equivalents | 32 |
-| bindings | 1,471 |
+| bindings | 1,477 |
 | functional_assays | 178 |
 | biased_agonism | 23 |
 | receptor_oligomers | 8 |
@@ -48,8 +51,8 @@ Built 2026-12-24.5 → `Piru/Data/piru-substances.sqlite` (38,629,376 bytes, sha
 | regional_names | 6 |
 | localized_names | 9,012 |
 | opioid_mme | 11 |
-| interaction_rules | 96 |
-| substance_interaction_classes | 234 |
+| interaction_rules | 102 |
+| substance_interaction_classes | 263 |
 | category_interaction_classes | 29 |
 | category_mechanisms | 92 |
 | category_mechanism_bindings | 2 |
@@ -63,8 +66,8 @@ Built 2026-12-24.5 → `Piru/Data/piru-substances.sqlite` (38,629,376 bytes, sha
 | withdrawal_timing_bands | 3 |
 | withdrawal_acting_class | 9 |
 | taper_interventions | 16 |
-| by_volume_dosing | 2 |
-| drink_presets | 4 |
+| by_volume_dosing | 3 |
+| drink_presets | 11 |
 | zero_order_kinetics | 1 |
 | food_effects | 16 |
 | saturable_kinetics | 6 |
@@ -81,7 +84,7 @@ Built 2026-12-24.5 → `Piru/Data/piru-substances.sqlite` (38,629,376 bytes, sha
 | pd_risk_profiles | 302 |
 | pd_interaction_rules | 20 |
 | pair_interaction_overrides | 12 |
-| common_medications_by_country | 218 |
+| common_medications_by_country | 462 |
 
 ## Identifier corrections
 
@@ -165,8 +168,8 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 156 | 457 | 657 | 2,351 |
-| peer-review-primary | 0 | 1,002 | 0 | 1,578 |
+| piru-curated | 157 | 457 | 657 | 2,351 |
+| peer-review-primary | 0 | 1,008 | 0 | 1,578 |
 | dosewiki | 292 | 12 | 0 | 0 |
 | drug.community | 785 | 0 | 0 | 151 |
 | psychonautwiki | 376 | 0 | 63 | 316 |
@@ -196,3 +199,4 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | tfda | 0 | 0 | 0 | 0 |
 | mhlw-nhi | 0 | 0 | 0 | 0 |
 | kiesel-2018 | 0 | 0 | 0 | 0 |
+| nervewing | 0 | 0 | 0 | 0 |

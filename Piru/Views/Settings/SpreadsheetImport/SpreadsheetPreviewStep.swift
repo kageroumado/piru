@@ -18,7 +18,7 @@ struct SpreadsheetPreviewStep: View {
                     SummaryRow(title: "Already in your journal", value: duplicateCount)
                 }
                 if !conversion.skipped.isEmpty {
-                    SummaryRow(title: "Rows left out", value: conversion.skipped.count)
+                    SummaryRow(title: "Rows skipped", value: conversion.skipped.count)
                 }
                 SummaryRow(title: "Rows read", value: conversion.rowCount)
             } footer: {
@@ -26,7 +26,7 @@ struct SpreadsheetPreviewStep: View {
             }
 
             if !conversion.warnings.isEmpty {
-                Section("Worth Checking") {
+                Section("Needs Review") {
                     ForEach(Array(conversion.warnings.enumerated()), id: \.offset) { _, warning in
                         Label {
                             Text(SpreadsheetImportCopy.warning(warning))
@@ -57,7 +57,7 @@ struct SpreadsheetPreviewStep: View {
                             .listRowBackground(CardBackground())
                     }
                 } header: {
-                    Text("Left Out")
+                    Text("Skipped")
                 } footer: {
                     if conversion.skipped.count > Self.skippedShown {
                         Text("And \(conversion.skipped.count - Self.skippedShown) more.")

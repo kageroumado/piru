@@ -19,6 +19,14 @@
         "peak": {
           "min": 45,
           "max": 90
+        },
+        "offset": {
+          "min": 240,
+          "max": 300
+        },
+        "total": {
+          "min": 300,
+          "max": 480
         }
       },
       "durationSource": "pmid:7846196",

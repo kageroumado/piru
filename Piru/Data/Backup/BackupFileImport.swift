@@ -39,7 +39,7 @@ enum BackupFileImport {
     }
 
     enum Outcome {
-        case imported
+        case imported(ImportSummary)
         case locked(LockedBackup)
         /// A Piru export picked while the journal holds entries: nothing is
         /// imported until the caller has asked whether it merges or replaces.
@@ -110,11 +110,13 @@ enum BackupFileImport {
         if let people { return .needsPeople(people) }
         if asksStrategy(for: data, context: context) { return .asksStrategy(data) }
         do {
-            guard try await BackupManager.shared.restore(plaintext: data, strategy: .merge, context: context) else {
+            guard let summary = try await BackupManager.shared.restoreWithSummary(
+                plaintext: data, strategy: .merge, context: context,
+            ) else {
                 return .cancelled
             }
             DataExportImport.refreshLiveStores(container: context.container)
-            return .imported
+            return .imported(summary)
         } catch ImportFileError.encrypted {
             return await locked(data)
         } catch {
@@ -137,12 +139,13 @@ enum BackupFileImport {
     /// `choices`, as an encrypted backup's Merge does; any other file goes
     /// into the open journal (`context`).
     @MainActor
+    @discardableResult
     static func importJSON(
         _ data: Data,
         context: ModelContext,
         directory: ProfileDirectory = .shared,
         choices: [UUID: ProfileRestoreChoice] = [:],
-    ) throws {
+    ) throws -> ImportSummary {
         try BackupManager.shared.apply(
             plaintext: data, strategy: .merge, context: context, directory: directory, choices: choices,
         )

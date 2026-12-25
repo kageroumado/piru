@@ -96,7 +96,7 @@ private struct TabBarSection: View {
             } else if !store.canAddTab {
                 Text("The tab bar is full. Remove a tab to add another.")
             } else {
-                Text("Up to four tabs, plus Search.")
+                Text("Up to 4 tabs, plus Search.")
             }
         }
     }
@@ -118,7 +118,7 @@ private struct SearchTabSection: View {
                 }
             }
         } footer: {
-            Text("Search always sits at the end of the tab bar.")
+            Text("Search stays at the end of the tab bar.")
         }
     }
 }

@@ -49,8 +49,10 @@ extension DataExportImport {
         return try decoder.decode(LegacyPiruData.self, from: data)
     }
 
-    static func importLegacy(data: Data, context: ModelContext) throws {
+    @discardableResult
+    static func importLegacy(data: Data, context: ModelContext) throws -> ImportSummary {
         let imported = try decodeLegacy(data)
+        var summary = ImportSummary()
 
         for entry in imported.doseEntries {
             context.insert(DoseEntry(
@@ -66,6 +68,7 @@ extension DataExportImport {
                 latitude: entry.latitude,
                 longitude: entry.longitude,
             ))
+            summary.recordDose(substance: entry.substance, timestamp: entry.timestamp)
         }
 
         for item in imported.dailyDoseItems {
@@ -76,11 +79,13 @@ extension DataExportImport {
                 route: item.route,
                 sortOrder: item.sortOrder,
             ))
+            summary.dailyMedsImported += 1
         }
 
         for color in imported.substanceColors {
             let tint = LegacyColorImport.p3(fromSRGBHex: color.hexColor)
             context.insert(SubstanceColor(substance: color.substance, tint: tint, usesDefault: false))
         }
+        return summary
     }
 }

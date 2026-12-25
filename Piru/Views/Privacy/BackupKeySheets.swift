@@ -84,9 +84,9 @@ struct EnterBackupKeySheet: View {
                     } else {
                         switch purpose {
                         case .thisDevice:
-                            Text("The 64 characters another of your devices shows under Show Backup Key. Piru's backups on this device are encrypted with it from then on.")
+                            Text("The 64-character key shown under Show Backup Key on another device. Future Piru backups on this device will use this key.")
                         case .backupFile:
-                            Text("This backup opens with the backup key of the device that made it: the 64 characters that device shows under Show Backup Key.")
+                            Text("Enter the 64-character backup key shown under Show Backup Key on the device that created this backup.")
                         }
                     }
                 }

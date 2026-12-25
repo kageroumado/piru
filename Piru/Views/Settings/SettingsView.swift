@@ -58,7 +58,7 @@ private struct LanguageSection: View {
                 Label("Language", systemImage: "globe")
             }
         } footer: {
-            Text("Widgets switch at their next refresh.")
+            Text("Widgets update at their next refresh.")
         }
     }
 
@@ -95,10 +95,10 @@ private struct DetailLevelSection: View {
                     Text(mode.displayName).tag(mode)
                 }
             } label: {
-                Label("Catalog Mode", systemImage: "books.vertical")
+                Label("Substance Catalog", systemImage: "books.vertical")
             }
         } footer: {
-            Text("Medical shows approved medicines and supplements with local brand names first, and hides recreational and research compounds from browse and search. Full shows the entire catalog.")
+            Text("Medical shows approved medicines and supplements with local brand names first, and hides recreational and research compounds from browsing and search.")
         }
     }
 

@@ -6,7 +6,36 @@
   ],
   "category": "Antipsychotic",
   "defaultRoute": "oral",
-  "routes": [],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 20,
+          "max": 45
+        },
+        "comeup": {
+          "min": 30,
+          "max": 60
+        },
+        "peak": {
+          "min": 120,
+          "max": 360
+        },
+        "offset": {
+          "min": 360,
+          "max": 600
+        },
+        "total": {
+          "min": 480,
+          "max": 1200
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8ae62aaf-f8c5-417f-baac-0098369ca322",
+      "durationReason": "Seroquel IR FDA label: Tmax ~1.5 h, terminal t1/2 ~6 h; aligns offset with acute 8–20 h sedation/antipsychotic window."
+    }
+  ],
   "effects": [
     "Transient D2 blockade plus strong H1/5HT2A antagonism",
     "Strong sedation at low doses (H1 dominant) — widely misused for insomnia",

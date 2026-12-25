@@ -23,10 +23,12 @@
           "max": 1440
         },
         "total": {
-          "min": 1440,
-          "max": 2880
+          "min": 1080,
+          "max": 1800
         }
-      }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=33f60b40-3fca-11de-8f56-0002a5d5c51b",
+      "durationReason": "Fanapt FDA label (t1/2 18–33 h, twice-daily dosing); 18–30 h total matches its phase envelope."
     }
   ],
   "effects": [

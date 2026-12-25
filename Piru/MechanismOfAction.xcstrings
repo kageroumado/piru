@@ -1548,6 +1548,23 @@
         }
       }
     },
+    "Prodrug → Morphine (CYP2D6-Dependent Opioid)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロドラッグ → モルヒネ（CYP2D6依存性オピオイド）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전구약물 → 모르핀(CYP2D6 의존성 오피오이드)"
+          }
+        }
+      }
+    },
     "Prodrug deacetylated to 6-MAM and morphine, both potent μ-opioid receptor (MOR) full agonists." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1578,23 +1595,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "말초 선택적 α1-아드레날린 작용제인 데스글리미도드린의 전구약물로, 중추 작용이나 β-아드레날린 작용 없이 혈관을 수축시킵니다."
-          }
-        }
-      }
-    },
-    "Prodrug → Morphine (CYP2D6-Dependent Opioid)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プロドラッグ → モルヒネ（CYP2D6依存性オピオイド）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전구약물 → 모르핀(CYP2D6 의존성 오피오이드)"
           }
         }
       }

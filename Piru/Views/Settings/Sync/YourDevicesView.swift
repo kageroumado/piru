@@ -52,14 +52,14 @@ struct YourDevicesView: View {
         .navigationTitle("Your Devices")
         .inlineNavigationTitle()
         .confirmationDialog(
-            "Turn off Send & Receive Journal?", isPresented: $turningOff, titleVisibility: .visible,
+            "Turn off Journal Sync?", isPresented: $turningOff, titleVisibility: .visible,
         ) {
             Button("Turn Off", role: .destructive) {
                 Task(name: "Turn off sending and receiving") { await model.turnOff() }
             }
         } message: {
             let names = model.otherDevices.map(\.displayName) + people.wirePeople.map(\.profile.name)
-            Text("This device stops exchanging journals with \(names.formatted(.list(type: .and))). Nothing is deleted. Turn it back on anytime to catch up.")
+            Text("This device stops syncing with \(names.formatted(.list(type: .and))). Nothing is deleted. Turn it back on anytime to sync again.")
         }
         // Loaded on arrival and whenever the switch moves. The flows behind Connect with a Code
         // reload the device list when they finish; while the switch is on, a device another one
@@ -175,7 +175,7 @@ private struct SyncUnreadableSection: View {
     var body: some View {
         Section {
             Label {
-                Text("This device can't read its list of devices, so nothing is sent or received.")
+                Text("This device can't read its device list, so nothing is syncing.")
             } icon: {
                 Image(systemName: "exclamationmark.triangle")
             }
@@ -186,7 +186,7 @@ private struct SyncUnreadableSection: View {
                         Task(name: "Start over on this device") { await model.reset() }
                     }
                 } message: {
-                    Text("Nothing is deleted. This device keeps its journal, and your other devices are added back with a code.")
+                    Text("Nothing is deleted. This device keeps its journal, and you can reconnect your other devices with a code.")
                 }
         } footer: {
             if model.actionFailed {

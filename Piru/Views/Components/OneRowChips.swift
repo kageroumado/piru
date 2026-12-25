@@ -76,7 +76,6 @@ struct OneRowChips<Item: Identifiable, LeadingView: View, ChipView: View, Traili
                 .buttonStyle(.plain)
                 .fixedSize(horizontal: true, vertical: false)
                 .accessibilityLabel("Show \(items.count - visibleCount) more entries")
-                .accessibilityHint("Shows the remaining entries")
             }
             trailing()
                 .fixedSize(horizontal: true, vertical: false)

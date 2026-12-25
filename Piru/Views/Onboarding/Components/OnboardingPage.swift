@@ -26,31 +26,44 @@ struct OnboardingPage<Content: View, Footer: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.xxl) {
-                if let artwork {
-                    GlassIcon(artwork: artwork, size: OnboardingMetrics.heroSize)
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: Spacing.xxl) {
+                    if let artwork {
+                        GlassIcon(artwork: artwork, size: OnboardingMetrics.heroSize)
+                    }
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        title
+                            .font(.piru(.largeTitle, weight: .bold))
+                            .accessibilityAddTraits(.isHeader)
+                        subtitle
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    content
                 }
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    title
-                        .font(.piru(.largeTitle, weight: .bold))
-                        .accessibilityAddTraits(.isHeader)
-                    subtitle
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.secondaryLabel)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                content
-            }
-            .padding(.horizontal, Spacing.xxl)
-            .padding(.vertical, Spacing.md)
-            .readableColumn(maxWidth: OnboardingMetrics.columnWidth, alignment: .leading)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaBar(edge: .bottom) {
-            VStack(spacing: Spacing.xs) { footer }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.vertical, Spacing.md)
-                .readableColumn(maxWidth: OnboardingMetrics.columnWidth)
+                .frame(maxWidth: OnboardingMetrics.columnWidth, alignment: .leading)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .frame(maxWidth: .infinity)
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaBar(edge: .bottom) {
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                VStack(spacing: Spacing.xs) { footer }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.horizontal, Spacing.xxl)
+                    .padding(.vertical, Spacing.md)
+                    .frame(maxWidth: OnboardingMetrics.columnWidth, alignment: .center)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
         }
         .skinBackdrop()
         .inlineNavigationTitle()

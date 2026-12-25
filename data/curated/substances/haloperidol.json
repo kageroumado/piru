@@ -17,10 +17,20 @@
           "max": 360
         },
         "offset": {
-          "min": 360,
-          "max": 720
+          "min": 540,
+          "max": 1080
+        },
+        "onset": {
+          "min": 30,
+          "max": 60
+        },
+        "total": {
+          "min": 720,
+          "max": 1800
         }
-      }
+      },
+      "durationSource": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2008/016462s036lbl.pdf",
+      "durationReason": "Complete oral duration envelope for haloperidol (oral t1/2 14–37 h per FDA label), avoiding cross-source total splicing."
     },
     {
       "route": "intramuscular",

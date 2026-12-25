@@ -59,7 +59,7 @@ struct InteractionsSummaryCard: View {
             if top.isEmpty {
                 Group {
                     if activeCount >= 2 {
-                        Text("Nothing flagged for what's active now")
+                        Text("None flagged for active doses")
                     } else {
                         Text(Tool.interactions.subtitle)
                     }

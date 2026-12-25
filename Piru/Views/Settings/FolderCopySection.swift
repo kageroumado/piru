@@ -137,9 +137,9 @@ private struct BackupFolderPicker: ViewModifier {
                 Button("Cancel", role: .cancel) {}
             } message: { folder in
                 if folder.contents == .ownBackup {
-                    Text("Backing up here replaces it. Merge it first to keep entries it has and your journal lacks.")
+                    Text("Backing up here replaces the existing backup. Merge first to keep entries that are only in the backup.")
                 } else {
-                    Text("This device's key doesn't open it, and backing up here replaces it. To keep its entries, import it first with Import….")
+                    Text("This device's key can't open the existing backup, and backing up here will replace it. To keep its entries, import the file first.")
                 }
             }
             .alert("Backup", isPresented: failureBinding) {

@@ -19,14 +19,15 @@
           "max": 240
         },
         "offset": {
-          "min": 360,
-          "max": 720
+          "min": 540,
+          "max": 960
         },
         "total": {
           "min": 720,
           "max": 1440
         }
-      }
+      },
+      "durationReason": "Offset aligned with the 12–24 h once-daily/twice-daily clinical duration."
     }
   ],
   "effects": [

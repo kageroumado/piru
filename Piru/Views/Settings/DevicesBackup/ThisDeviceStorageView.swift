@@ -53,7 +53,7 @@ struct ThisDeviceStorageView: View {
             if StoreLaunchState.shared.storeUnavailable {
                 Section {
                     Label {
-                        Text("Piru couldn't open your journal file this time, so these counts are of temporary storage. The file is kept on this device, and anything logged now is gone when Piru closes.")
+                        Text("Piru couldn't open your journal file this time, so these counts reflect temporary storage. Your saved file remains on this device, and anything logged now will be lost when Piru closes.")
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.cautionAccent).accessibilityHidden(true)
                     }
@@ -85,7 +85,7 @@ private struct StoredCountsSection: View {
                 Text(ByteCountFormatter.string(fromByteCount: counts.storeBytes, countStyle: .file))
                     .foregroundStyle(Theme.secondaryLabel)
             } label: {
-                Text("Store Size")
+                Text("Database Size")
             }
         }
         .listRowBackground(CardBackground())

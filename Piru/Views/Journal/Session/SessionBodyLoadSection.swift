@@ -182,7 +182,7 @@ struct SessionBodyLoadSection: View {
     /// The minute the model is computed for, advanced by the section header's
     /// task: a `TimelineView` here would wrap the `Section`, and a `List` then
     /// draws the section's header and footer as ordinary rows.
-    @State private var now = Date.now
+    @State private var now = DebugClock.now
 
     var body: some View {
         let model = SessionBodyLoadModel.make(entries: entries, colorMap: colorMap, now: now)
@@ -190,7 +190,7 @@ struct SessionBodyLoadSection: View {
             model: model,
             header: header,
             isShown: !model.isEmpty && !(activeOnly && model.active.isEmpty),
-            advanceClock: { now = .now },
+            advanceClock: { now = DebugClock.now },
         )
     }
 }
@@ -232,6 +232,7 @@ private struct SessionBodyLoadRows: View {
                 // is copied to every row, and so would its loop be.
                 Text(header)
                     .task {
+                        guard DebugClock.override == nil else { return }
                         while !Task.isCancelled {
                             advanceClock()
                             let intoMinute = Date.now.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 60)

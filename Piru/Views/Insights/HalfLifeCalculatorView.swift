@@ -107,11 +107,11 @@ private struct HalfLifeInputSection: View {
                 }
             }
 
-            Toggle("Custom half-life", isOn: $model.useCustomHalfLife)
+            Toggle("Custom Half-Life", isOn: $model.useCustomHalfLife)
             if model.useCustomHalfLife {
                 HStack {
                     TextField("Hours", value: $model.customHalfLifeHours, format: .number)
-                        .accessibilityLabel(Text("Custom half-life"))
+                        .accessibilityLabel(Text("Custom Half-Life"))
                         .decimalKeyboard()
                         .textFieldStyle(.roundedBorder)
                     Text("hours")
@@ -409,7 +409,7 @@ private struct HalfLifeRelatedLinks: View {
                 .padding(.leading, Spacing.xs)
 
             GlanceCard(icon: "chart.line.flattrend.xyaxis", title: Text("Steady State"), route: .tool(.steadyState)) {
-                Text("Taking this daily? See where the level settles")
+                Text("Accumulation on a repeated schedule")
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
             }

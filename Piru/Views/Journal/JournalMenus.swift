@@ -156,7 +156,7 @@ struct JournalOptionsMenu: View {
                 Circle().fill(Theme.accent)
                 Image(systemName: "checkmark")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.onAccent)
                     .accessibilityHidden(true)
             } else {
                 Circle().strokeBorder(Color.secondary.opacity(Theme.Opacity.dimmed), lineWidth: 1.5)
@@ -207,7 +207,7 @@ struct JournalFilterMenu<Display: View>: View {
     /// Spoken filter state — the active/inactive cue is otherwise tint-only.
     private var filterValue: Text {
         guard hasActiveFilters else { return Text("Off") }
-        let parts = filters.tags.sorted().map { "#\($0)" }
+        let parts = filters.tags.sorted().map { "#\(TagExtractor.localizedDisplayName(for: $0))" }
             + filters.categories.map { String(localized: $0.displayName) }.sorted()
             + filters.routes.map { String(localized: $0.localizedName) }.sorted()
         return Text(verbatim: parts.joined(separator: ", "))
@@ -278,7 +278,7 @@ struct JournalFilterMenu<Display: View>: View {
                     ForEach(model.tags, id: \.self) { tag in
                         toggleRow(
                             isOn: filters.tags.contains(tag),
-                            title: Text(verbatim: "#\(tag)"),
+                            title: Text(verbatim: "#\(TagExtractor.localizedDisplayName(for: tag))"),
                         ) { toggle(tag, in: $filters.tags) }
                     }
                 } label: {

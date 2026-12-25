@@ -19,7 +19,7 @@ nonisolated enum LogKind: String, CaseIterable, Identifiable, Hashable {
         case .supplements: "Supplements"
         case .hormones: "Hormones"
         case .hotDrinks: "Coffee & Tea"
-        case .drinks: "Drinks"
+        case .drinks: "Alcohol"
         case .everythingElse: "Everything Else"
         }
     }
@@ -47,14 +47,6 @@ nonisolated enum LogKind: String, CaseIterable, Identifiable, Hashable {
 }
 
 extension EverydayForm {
-    /// The pictures behind Everything Else name more than one: "Cigarettes".
-    var pluralTitle: LocalizedStringResource {
-        switch self {
-        case .cigarette: "Cigarettes"
-        case .vape, .joint, .bowl, .hookah: title
-        }
-    }
-
     var artwork: GlassArtwork {
         switch self {
         case .cigarette: .cigarette

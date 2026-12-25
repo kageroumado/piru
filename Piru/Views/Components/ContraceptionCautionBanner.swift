@@ -15,9 +15,9 @@ struct ContraceptionCautionBanner: View {
         InfoBanner(
             icon: "pills.circle",
             iconTint: .cautionAccent,
-            title: "May reduce hormonal birth-control efficacy",
+            title: "May reduce hormonal contraception efficacy",
         ) {
-            Text("Induces \(inducer.enzyme.displayName), which clears the hormones in the combined pill, patch, ring, implant and hormonal IUD and lowers their levels. Anyone relying on hormonal contraception should consider a backup method. Often noted on the label, but easy to miss.")
+            Text("Induces \(inducer.enzyme.displayName), accelerating clearance of the hormones in the combined pill, patch, ring, implant, and hormonal IUD and lowering their levels. Anyone relying on hormonal contraception should consider a backup method.")
                 .captionSecondary()
                 .fixedSize(horizontal: false, vertical: true)
         }

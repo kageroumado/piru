@@ -171,7 +171,7 @@ struct WardrobeView: View {
 
 extension MascotMood {
     /// How Piru feels when nothing in particular is going on: sleepy at night.
-    static func current(at date: Date = .now, calendar: Calendar = .current) -> MascotMood {
+    static func current(at date: Date = DebugClock.now, calendar: Calendar = .current) -> MascotMood {
         let hour = calendar.component(.hour, from: date)
         return hour >= 23 || hour < 6 ? .sleepy : .calm
     }
@@ -241,7 +241,7 @@ private struct WardrobeMenu: View {
             #if os(iOS)
                 Button("App Icon", systemImage: "app") { navigator.present(.appIcons) }
             #endif
-            Button("Take Everything Off", systemImage: "hanger", action: undress).disabled(isBare)
+            Button("Remove All", systemImage: "hanger", action: undress).disabled(isBare)
         } label: {
             Image(systemName: "ellipsis")
         }
@@ -270,7 +270,7 @@ private struct WardrobeSaved: View {
                 } label: {
                     VStack(spacing: Spacing.xs) {
                         Image(systemName: "plus").font(.title2).foregroundStyle(Theme.accent).frame(width: Metrics.picture, height: Metrics.picture)
-                        Text("Save This Outfit").font(.caption.weight(.medium)).lineLimit(1)
+                        Text("Save Outfit").font(.caption.weight(.medium)).lineLimit(1)
                         if !PiruClub.isOpen { ClubMark() }
                     }
                     .padding(Spacing.md)
@@ -297,7 +297,7 @@ private struct WardrobeSaved: View {
             }
         }
         .scrollIndicators(.hidden)
-        .alert("Save This Outfit", isPresented: $isNaming) {
+        .alert("Save Outfit", isPresented: $isNaming) {
             TextField("Name", text: $name)
             Button("Cancel", role: .cancel) { name = "" }
             Button("Save", action: save)
@@ -349,7 +349,7 @@ enum WardrobeShelf: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringResource {
         switch self {
-        case .looks: "Looks"
+        case .looks: "Outfits"
         case .head: "Head"
         case .face: "Face"
         case .neck: "Neck"
@@ -586,7 +586,7 @@ struct DiaryToolCard: View {
         GlanceCard(icon: "heart", title: Text("Diary"), route: .diary) {
             HStack(spacing: Spacing.xl) {
                 MascotPicture(outfit: store.outfit, side: Metrics.picture)
-                Text("A page a day, and a wardrobe for Piru")
+                Text("Daily check-ins and Piru’s wardrobe")
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryLabel)
                     .frame(maxWidth: .infinity, alignment: .leading)

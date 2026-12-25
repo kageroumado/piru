@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import SwiftData
 
@@ -10,31 +11,163 @@ import SwiftData
 enum SyncLinkedMirror {
     /// The people the owner is paired with, each reached through one pairing: the one this device
     /// made, else one another of the owner's devices made and sent (``SyncAdoptedPairings``). A
-    /// person with neither is reached by no link mailbox here.
+    /// person with neither is reached by no link mailbox here. A person known to hold the owner's
+    /// current key is reached under it alone (``SyncPairingAcknowledgments``), and a pairing kept
+    /// with a key its owner rotated since is read under the new one (``SyncTakenRotations``); while
+    /// those cannot be read, no pairing kept from another device is.
     static func pairedPeers(
         directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared, adopted: SyncAdoptedPairings = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared, rotations: SyncTakenRotations = .shared,
+        now: Int64 = HybridClock.millis(Date()),
     ) -> [SyncPairedPeer] {
         guard !directory.owner.isDecoy else { return [] }
-        let own = (ownPairings(directory: directory, identities: identities) ?? []).compactMap(\.peer)
+        let own = (ownPairings(directory: directory, identities: identities, acknowledgments: acknowledgments, now: now) ?? [])
+            .compactMap(\.peer)
         let paired = Set(own.map(\.person))
         var seen = Set<UUID>()
         let others = adopted.all.map(\.pairing).filter { !paired.contains($0.person) && seen.insert($0.person).inserted }
-        return own + others.compactMap(\.peer)
+            .compactMap { pairing -> SyncPairedPeer? in
+                var pairing = pairing
+                guard let key = try? rotations.current(for: pairing.person, key: pairing.key) else { return nil }
+                pairing.key = key
+                return pairing.peer
+            }
+        let held = (try? acknowledgments.held()) ?? []
+        return (own + others).map { peer in
+            var peer = peer
+            if held.contains(SyncPairingAcknowledgment(person: peer.person, key: peer.identity.publicKey.rawRepresentation)) {
+                peer.earlier = []
+            }
+            return peer
+        }
+    }
+
+    /// The people this device paired with under the owner's identity. A person filed from another
+    /// device's pairing is paired as that pairing's identity, so they are none of these.
+    private static func ownPeople(_ directory: ProfileDirectory) -> [PiruPerson] {
+        let owner = directory.owner
+        directory.loadRegistryIfReadable()
+        return directory.people.filter { ($0.pairedAs ?? owner.id) == owner.id }.sorted { $0.id.uuidString < $1.id.uuidString }
     }
 
     /// The pairings this device made itself under the owner's identity: the people the owner's
-    /// devices send each other (``SyncAdoptedPairings``). A person filed from another device's
-    /// pairing is paired as that pairing's identity, so they are none of these. `nil` while they
-    /// cannot be told: the files or the identity cannot be read yet, or the decoy journal shows.
-    static func ownPairings(directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared) -> [SyncPairing]? {
+    /// devices send each other (``SyncAdoptedPairings``). Each names, beside the current key, the
+    /// earlier one its person holds (``SyncPairingKeyring/key(heldBy:)``). `nil` while they cannot
+    /// be told: the files or the identity cannot be read yet, or the decoy journal shows.
+    static func ownPairings(
+        directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared, now: Int64 = HybridClock.millis(Date()),
+    ) -> [SyncPairing]? {
         let owner = directory.owner
         guard !owner.isDecoy, directory.protectedData.isAvailable else { return nil }
-        directory.loadRegistryIfReadable()
-        let people = directory.people.filter { ($0.pairedAs ?? owner.id) == owner.id }
+        let people = ownPeople(directory)
         guard !people.isEmpty else { return [] }
-        guard let identity = identities.existingIdentity(for: owner.id) else { return nil }
-        return people.sorted { $0.id.uuidString < $1.id.uuidString }
-            .map { SyncPairing(person: $0.id, name: $0.theirName, key: $0.publicKey, identity: identity) }
+        guard let keyring = try? SyncPairingKeyring(
+            profileID: owner.id, identities: identities, acknowledgments: acknowledgments, now: now,
+        ) else { return nil }
+        return people.map { person in
+            SyncPairing(
+                person: person.id, name: person.theirName, key: person.publicKey, identity: keyring.current,
+                held: keyring.key(heldBy: person.id),
+            )
+        }
+    }
+
+    /// Gives the owner's pairing identity a new key at `now` after a device that held the old one
+    /// left the journal (``ShareIdentityStore/rotate(profileID:now:)``), and answers it with its
+    /// epoch. Each person paired under it who has shown no key first gets the key they hold kept
+    /// as known (unproved), so the rotation leaves what they hold as it was. `nil` while the decoy
+    /// journal shows, the files cannot be read, or the owner has no identity yet.
+    static func rotateOwnerKey(
+        directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared, now: Int64,
+    ) throws -> (identity: ShareIdentity, epoch: Int)? {
+        let owner = directory.owner
+        guard !owner.isDecoy, directory.protectedData.isAvailable,
+              let keyring = try SyncPairingKeyring(profileID: owner.id, identities: identities, acknowledgments: acknowledgments, now: now)
+        else { return nil }
+        for person in ownPeople(directory) {
+            try acknowledgments.record(person.id, key: keyring.key(heldBy: person.id).publicKey.rawRepresentation, proved: false)
+        }
+        guard let rotated = try identities.rotate(profileID: owner.id, now: now) else { return nil }
+        return (rotated, identities.epoch(for: owner.id))
+    }
+
+    /// The owner's rotated pairing identity as announcements need it: the current key, its epoch,
+    /// and the people paired under it who are not known to hold it. `nil` when it was never
+    /// rotated, while the decoy journal shows, or while the files cannot be read. Throws when the
+    /// acknowledgments cannot be read.
+    static func rotationState(
+        directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared,
+    ) throws -> (identity: ShareIdentity, epoch: Int, waiting: [UUID])? {
+        let owner = directory.owner
+        guard !owner.isDecoy, directory.protectedData.isAvailable, let identity = identities.existingIdentity(for: owner.id)
+        else { return nil }
+        let epoch = identities.epoch(for: owner.id)
+        guard epoch > 0 else { return nil }
+        let held = try acknowledgments.held()
+        let key = identity.publicKey.rawRepresentation
+        let waiting = ownPeople(directory).map(\.id).filter { !held.contains(SyncPairingAcknowledgment(person: $0, key: key)) }
+        return (identity, epoch, waiting)
+    }
+
+    /// The owner's pairing keys as tidying them needs: the keys it was rotated out of that are kept,
+    /// and for each person paired under it, their pairing key and the owner's key they hold. `nil`
+    /// when none are kept, while the decoy journal shows, or while the files cannot be read.
+    /// Throws when the acknowledgments cannot be read.
+    static func retiredKeys(
+        directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared,
+        acknowledgments: SyncPairingAcknowledgments = .shared, now: Int64,
+    ) throws -> (retired: [ShareIdentity], people: [(person: UUID, key: Data, held: Data)])? {
+        let owner = directory.owner
+        guard !owner.isDecoy, directory.protectedData.isAvailable,
+              let keyring = try SyncPairingKeyring(profileID: owner.id, identities: identities, acknowledgments: acknowledgments, now: now),
+              !keyring.retired.isEmpty
+        else { return nil }
+        let people = ownPeople(directory).map { person in
+            (person: person.id, key: person.publicKey, held: keyring.key(heldBy: person.id).publicKey.rawRepresentation)
+        }
+        return (keyring.retired.map(\.identity), people)
+    }
+
+    /// Forgets the owner's rotated-out keys whose public key is not in `keeping`.
+    static func forgetRetiredKeys(
+        keeping: Set<Data>, directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared,
+    ) throws {
+        let owner = directory.owner
+        guard !owner.isDecoy else { return }
+        try identities.forgetRetired(profileID: owner.id, keeping: keeping)
+    }
+
+    /// The keys of the paired person `person`'s that taking `key` for them replaces here: the one
+    /// their record names and those of the pairings kept for them from the owner's other devices,
+    /// sorted. `nil` while the decoy journal shows, which keeps the people it hides.
+    static func replacedKeys(_ person: UUID, by key: Data, directory: ProfileDirectory = .shared, adopted: SyncAdoptedPairings = .shared)
+        -> [Data]? {
+        guard !directory.owner.isDecoy else { return nil }
+        var replaced = Set(adopted.all.map(\.pairing).filter { $0.person == person }.map(\.key))
+        if let known = directory.person(id: person) {
+            replaced.insert(known.publicKey)
+        }
+        replaced.remove(key)
+        return replaced.sorted { $0.lexicographicallyPrecedes($1) }
+    }
+
+    /// Takes the owner's rotated key for the paired person `person`: their record here and every
+    /// pairing kept for them from the owner's other devices name `key` from now on. Changes nothing
+    /// while the decoy journal shows.
+    static func rekey(
+        _ person: UUID, to key: Data, directory: ProfileDirectory = .shared, adopted: SyncAdoptedPairings = .shared,
+    ) throws {
+        guard !directory.owner.isDecoy, let replaced = replacedKeys(person, by: key, directory: directory, adopted: adopted)
+        else { return }
+        if let known = directory.person(id: person), known.publicKey != key {
+            try directory.savePerson(
+                personID: known.id, name: known.theirName, avatar: known.profile.avatar, publicKey: key, replacingKey: true,
+            )
+        }
+        try adopted.rekey(person, from: Set(replaced), to: key)
     }
 
     /// Read-only containers for paired people currently shared with in `.sessions` scope, so
@@ -65,16 +198,18 @@ enum SyncLinkedMirror {
     /// read, while the decoy journal shows, or while the sharer is no paired person here.
     static func container(
         for link: SyncLinkedJournal, directory: ProfileDirectory = .shared, adopted: SyncAdoptedPairings = .shared,
+        rotations: SyncTakenRotations = .shared,
     ) -> ModelContainer? {
         guard !directory.owner.isDecoy else { return nil }
         if directory.person(id: link.sharer) == nil {
-            guard let pairing = adopted.all.map(\.pairing).first(where: {
-                $0.person == link.sharer && $0.identity == link.me && $0.key == link.sharerKey
-            }),
-                (try? directory.savePerson(
-                    personID: pairing.person, name: pairing.name, avatar: .monogram(for: pairing.name),
-                    publicKey: pairing.key, pairedAs: pairing.identity,
-                )) != nil
+            guard let sharerKey = try? rotations.current(for: link.sharer, key: link.sharerKey),
+                  let pairing = adopted.all.map(\.pairing).first(where: {
+                      $0.person == link.sharer && $0.identity == link.me && $0.key == sharerKey
+                  }),
+                  (try? directory.savePerson(
+                      personID: pairing.person, name: pairing.name, avatar: .monogram(for: pairing.name),
+                      publicKey: pairing.key, pairedAs: pairing.identity,
+                  )) != nil
             else { return nil }
         }
         return directory.container(for: link.sharer, writable: true)

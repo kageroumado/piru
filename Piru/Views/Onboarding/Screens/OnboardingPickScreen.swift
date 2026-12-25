@@ -19,7 +19,7 @@ struct OnboardingPickScreen: View {
     var body: some View {
         OnboardingPage(Text(kind.pickTitle)) {
             MedicationSearchField(
-                text: $search.query, prompt: kind == .medication ? "Name on the box" : "Search",
+                text: $search.query, prompt: kind == .medication ? "Brand or generic name" : "Search",
                 startsFocused: kind == .everythingElse, onScan: canScan ? { scanning = true } : nil,
             )
             if search.isActive {
@@ -27,12 +27,17 @@ struct OnboardingPickScreen: View {
                     choices: search.matches.map { MedicationChoice($0, kind: kind) }, kind: kind, query: search.query,
                     onPick: { flow.choose($0, kind: kind) }, onAdd: { adding = true },
                 )
-            } else if !starters.isEmpty {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    Text(StarterList.title(for: kind, region: region))
-                        .sectionHeader()
-                        .padding(.horizontal, Spacing.xs)
-                    MedicationList(choices: starters, kind: kind) { flow.choose($0, kind: kind) }
+            } else {
+                if canScan {
+                    ScanPackageCard { scanning = true }
+                }
+                if !starters.isEmpty {
+                    VStack(alignment: .leading, spacing: Spacing.md) {
+                        Text(StarterList.title(for: kind, region: region))
+                            .sectionHeader()
+                            .padding(.horizontal, Spacing.xs)
+                        MedicationList(choices: starters, kind: kind) { flow.choose($0, kind: kind) }
+                    }
                 }
             }
         }
@@ -118,7 +123,7 @@ private struct MedicationSearchField: View {
             .frame(minHeight: 48)
             .glassEffect(.regular.interactive(), in: .capsule)
             if let onScan {
-                Button("Scan Box", systemImage: "text.viewfinder", action: onScan)
+                Button("Scan Package", systemImage: "barcode.viewfinder", action: onScan)
                     .labelStyle(.iconOnly)
                     .font(.title3)
                     .foregroundStyle(.primary)
@@ -128,6 +133,39 @@ private struct MedicationSearchField: View {
             }
         }
         .task { if startsFocused { isFocused = true } }
+    }
+}
+
+private struct ScanPackageCard: View {
+    let action: () -> Void
+
+    var body: some View {
+        OnboardingCard {
+            Button(action: action) {
+                HStack(spacing: Spacing.xl) {
+                    Image(systemName: "barcode.viewfinder")
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 32, height: 32)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text("Scan Package")
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(.primary)
+                        Text("Read the barcode or label on the box")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondaryLabel)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.secondaryLabel)
+                        .accessibilityHidden(true)
+                }
+                .onboardingRow(isFirst: true)
+            }
+            .buttonStyle(PressableCardStyle(scale: 1))
+        }
     }
 }
 

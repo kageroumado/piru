@@ -141,9 +141,9 @@ extension EffectStoryStep {
     }
 
     static func overview(of story: EffectStory) -> String {
-        let feeling = Int(story.hour(at: story.feelingPeak).rounded())
+        let moodPeak = Int(story.hour(at: story.feelingPeak).rounded())
         let delay = DosePK.shortDuration(minutes: story.singleSleep.delayHours * 60)
-        return String(localized: "One dose, as the model draws it. Feeling peaks around hour \(feeling), while wakefulness delays sleep by about \(delay).")
+        return String(localized: "One modeled dose. Mood peaks around hour \(moodPeak), while body stimulation delays sleep by about \(delay).")
     }
 
     func sentence(for story: EffectStory) -> String {
@@ -153,28 +153,28 @@ extension EffectStoryStep {
         case .adapts:
             return String(localized: "Your brain adapts toward that higher level.")
         case .gap:
-            return String(localized: "Feeling tracks the gap above what your brain has adapted to.")
+            return String(localized: "Mood tracks the gap above what your brain has adapted to.")
         case .climb:
             let dopamine = Self.percent(story.dopamineFall(at: story.afterPeak))
-            let feeling = Self.percent(story.feelingFall(at: story.afterPeak))
-            return String(localized: "So it feels strongest on the way up. 2 hours after the peak, dopamine is down \(dopamine) while Feeling is down \(feeling).")
+            let mood = Self.percent(story.feelingFall(at: story.afterPeak))
+            return String(localized: "Effects feel strongest while dopamine is rising. 2 hours after the peak, dopamine is down \(dopamine) while Mood is down \(mood).")
         case .energy:
-            return String(localized: "Energy and focus follow a slower clock, declining steadily and outlasting Feeling.")
+            return String(localized: "Focus adapts more slowly, declining steadily and outlasting Mood.")
         case .sleepTail:
             let tail = DosePK.shortDuration(minutes: story.singleSleep.dissociationTailHours * 60)
-            return String(localized: "Body wakefulness adapts least of all, staying active about \(tail) after Feeling settles and setting your Sleep Horizon.")
+            return String(localized: "Body stimulation adapts least of all, staying active about \(tail) after Mood settles and setting your Sleep Horizon.")
         case .again:
             let hour = Int(EffectStory.repeatHour)
             let rise = Self.percent(story.repeatDopamineRise)
             let extraSleep = DosePK.shortDuration(minutes: story.repeatSleepExtraHours * 60)
             let ratio = story.repeatFeelingRatio
             if ratio < 0.9 {
-                return String(localized: "The same dose again at hour \(hour): dopamine climbs \(rise) higher, the second Feeling peak is \(Self.percent(1 - ratio)) smaller, and sleep shifts \(extraSleep) later.")
+                return String(localized: "The same dose again at hour \(hour): dopamine climbs \(rise) higher, the second Mood peak is \(Self.percent(1 - ratio)) smaller, and sleep shifts \(extraSleep) later.")
             }
             if ratio > 1.1 {
-                return String(localized: "The same dose again at hour \(hour): dopamine climbs \(rise) higher, Feeling rises \(Self.percent(ratio - 1)) above the first peak, and sleep shifts \(extraSleep) later.")
+                return String(localized: "The same dose again at hour \(hour): dopamine climbs \(rise) higher, Mood rises \(Self.percent(ratio - 1)) above the first peak, and sleep shifts \(extraSleep) later.")
             }
-            return String(localized: "The same dose again at hour \(hour): dopamine climbs \(rise) higher, Feeling matches the first peak, and sleep shifts \(extraSleep) later.")
+            return String(localized: "The same dose again at hour \(hour): dopamine climbs \(rise) higher, Mood matches the first peak, and sleep shifts \(extraSleep) later.")
         }
     }
 }
@@ -286,16 +286,29 @@ private struct EffectStoryStage: View {
     var body: some View {
         Group {
             if let drawingSince, let step {
-                TimelineView(.animation) { timeline in
-                    let elapsed = timeline.date.timeIntervalSince(drawingSince)
-                    EffectStoryCanvas(
-                        story: story,
-                        step: step,
-                        progress: elapsed / step.drawSeconds,
-                        focusBlend: elapsed / Metric.focusSeconds,
-                        previousFocus: previousFocus,
-                    )
-                }
+                #if os(Android)
+                    TimelineView(.animation(minimumInterval: 1.0 / 15.0)) { timeline in
+                        let elapsed = timeline.date.timeIntervalSince(drawingSince)
+                        EffectStoryCanvas(
+                            story: story,
+                            step: step,
+                            progress: elapsed / step.drawSeconds,
+                            focusBlend: elapsed / Metric.focusSeconds,
+                            previousFocus: previousFocus,
+                        )
+                    }
+                #else
+                    TimelineView(.animation) { timeline in
+                        let elapsed = timeline.date.timeIntervalSince(drawingSince)
+                        EffectStoryCanvas(
+                            story: story,
+                            step: step,
+                            progress: elapsed / step.drawSeconds,
+                            focusBlend: elapsed / Metric.focusSeconds,
+                            previousFocus: previousFocus,
+                        )
+                    }
+                #endif
             } else {
                 EffectStoryCanvas(story: story, step: step, progress: 1, focusBlend: 1, previousFocus: previousFocus)
             }
@@ -312,8 +325,6 @@ private struct EffectStoryCanvas: View {
     let previousFocus: Set<EffectStoryLane>
 
     @ScaledMetric(relativeTo: .caption) private var titleBand: CGFloat = 18
-
-    private static let wakeTint = Oklch(l: 0.64, c: 0.13, h: 255).displayP3.color
 
     var body: some View {
         let lanes = Lanes(titleBand: titleBand)
@@ -550,7 +561,7 @@ private struct EffectStoryCanvas: View {
         }
 
         let gap = picture.count(reveal.gap)
-        context.fill(picture.band(gap, top: picture.gapTop, bottom: picture.gapBottom), with: .color(EffectLens.feeling.color.opacity(0.3 * alpha)))
+        context.fill(picture.band(gap, top: picture.gapTop, bottom: picture.gapBottom), with: .color(EffectLens.mood.color.opacity(0.3 * alpha)))
 
         let adapted = picture.count(reveal.adapted)
         let adaptedY = { (index: Int) in picture.yDopamine(run.adapted[index]) }
@@ -577,9 +588,9 @@ private struct EffectStoryCanvas: View {
 
     private func drawFeeling(_ context: inout GraphicsContext, _ picture: Picture) {
         let run = picture.run, reveal = picture.reveal, alpha = picture.alpha(.feeling)
-        let lens = EffectLens.feeling
+        let lens = EffectLens.mood
         let zeroY = picture.feelingZeroY
-        laneTitle(&context, picture, String(localized: "Feeling"), top: picture.lanes.feelingTitle)
+        laneTitle(&context, picture, String(localized: "Mood"), top: picture.lanes.feelingTitle)
         baseline(&context, picture, y: zeroY, alpha: alpha)
         if reveal.feelingFlight >= 1 {
             let posTop = { (index: Int) in picture.yFeeling(max(0, run.feeling[index])) }
@@ -625,8 +636,8 @@ private struct EffectStoryCanvas: View {
 
     private func drawEnergy(_ context: inout GraphicsContext, _ picture: Picture) {
         let run = picture.run, alpha = picture.alpha(.energy), lanes = picture.lanes
-        let tint = EffectLens.energy.color
-        laneTitle(&context, picture, String(localized: "Energy"), top: lanes.energyTitle)
+        let tint = EffectLens.focus.color
+        laneTitle(&context, picture, String(localized: "Focus"), top: lanes.energyTitle)
         baseline(&context, picture, y: lanes.energyBase, alpha: alpha)
         let drawn = picture.count(picture.reveal.energy)
         let top = { (index: Int) in picture.yEnergy(run.energy[index]) }
@@ -640,11 +651,11 @@ private struct EffectStoryCanvas: View {
 
     private func drawWakefulness(_ context: inout GraphicsContext, _ picture: Picture) {
         let run = picture.run, alpha = picture.alpha(.wakefulness), lanes = picture.lanes
-        let tint = Self.wakeTint
-        laneTitle(&context, picture, String(localized: "Wakefulness"), top: lanes.wakeTitle)
+        let tint = EffectLens.body.color
+        laneTitle(&context, picture, String(localized: "Body"), top: lanes.wakeTitle)
         baseline(&context, picture, y: lanes.wakeBase, alpha: alpha)
         let drawn = picture.count(picture.reveal.wakefulness)
-        let top = { (index: Int) in picture.yWake(run.wakefulness[index]) }
+        let top = { (index: Int) in lanes.wakeBase - CGFloat(max(0, min(100, run.body[index])) / 100.0) * Lanes.wakePlot }
         context.fill(
             picture.band(drawn, top: top, bottom: { _ in lanes.wakeBase }),
             with: gradient(tint, from: lanes.wakeBase - Lanes.wakePlot, to: lanes.wakeBase, alpha: alpha),
@@ -667,7 +678,7 @@ private struct EffectStoryCanvas: View {
                 top: { mix(picture.gapTop($0), picture.yFeeling(max(0, run.feeling[$0])), feeling) },
                 bottom: { mix(picture.gapBottom($0), picture.feelingZeroY, feeling) },
             )
-            context.fill(path, with: .color(EffectLens.feeling.color.opacity(0.3 + 0.2 * feeling)))
+            context.fill(path, with: .color(EffectLens.mood.color.opacity(0.3 + 0.2 * feeling)))
         }
     }
 

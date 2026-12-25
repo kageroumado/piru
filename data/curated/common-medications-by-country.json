@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-22T11:30:00Z",
+  "generated_at_utc": "2026-12-25T04:36:24Z",
   "otc_prominence_layer": [
     "Acetaminophen",
     "Ibuprofen",
@@ -1680,6 +1680,1816 @@
         "bnf_substance": "Loperamide hydrochloride",
         "canonical_name": "Loperamide",
         "items_2025_2026": 1696127
+      }
+    ]
+  },
+  "US": {
+    "source": "AHRQ MEPS 2023 Prescribed Medicines PUF (HC-248A, US Public Domain)",
+    "top": [
+      {
+        "rxdrgnam": "ATORVASTATIN",
+        "canonical_name": "Atorvastatin",
+        "weighted_fills_2023": 115271515
+      },
+      {
+        "rxdrgnam": "METFORMIN",
+        "canonical_name": "Metformin",
+        "weighted_fills_2023": 85693171
+      },
+      {
+        "rxdrgnam": "LEVOTHYROXINE",
+        "canonical_name": "Levothyroxine",
+        "weighted_fills_2023": 80930390
+      },
+      {
+        "rxdrgnam": "LISINOPRIL",
+        "canonical_name": "Lisinopril",
+        "weighted_fills_2023": 76055040
+      },
+      {
+        "rxdrgnam": "AMLODIPINE",
+        "canonical_name": "Amlodipine",
+        "weighted_fills_2023": 68796068
+      },
+      {
+        "rxdrgnam": "ALBUTEROL",
+        "canonical_name": "Salbutamol",
+        "weighted_fills_2023": 59572220
+      },
+      {
+        "rxdrgnam": "METOPROLOL",
+        "canonical_name": "Metoprolol",
+        "weighted_fills_2023": 59547256
+      },
+      {
+        "rxdrgnam": "LOSARTAN",
+        "canonical_name": "Losartan",
+        "weighted_fills_2023": 56174735
+      },
+      {
+        "rxdrgnam": "GABAPENTIN",
+        "canonical_name": "Gabapentin",
+        "weighted_fills_2023": 45964506
+      },
+      {
+        "rxdrgnam": "OMEPRAZOLE",
+        "canonical_name": "Omeprazole",
+        "weighted_fills_2023": 45359608
+      },
+      {
+        "rxdrgnam": "SERTRALINE",
+        "canonical_name": "Sertraline",
+        "weighted_fills_2023": 42578019
+      },
+      {
+        "rxdrgnam": "ROSUVASTATIN",
+        "canonical_name": "Rosuvastatin",
+        "weighted_fills_2023": 42103430
+      },
+      {
+        "rxdrgnam": "PANTOPRAZOLE",
+        "canonical_name": "Pantoprazole",
+        "weighted_fills_2023": 37101751
+      },
+      {
+        "rxdrgnam": "ESCITALOPRAM",
+        "canonical_name": "Citalopram",
+        "weighted_fills_2023": 37088585
+      },
+      {
+        "rxdrgnam": "AMPHETAMINE-DEXTROAMPHETAMINE",
+        "canonical_name": "Amphetamine",
+        "weighted_fills_2023": 32698774
+      },
+      {
+        "rxdrgnam": "HYDROCHLOROTHIAZIDE",
+        "canonical_name": "Hydrochlorothiazide",
+        "weighted_fills_2023": 31775978
+      },
+      {
+        "rxdrgnam": "BUPROPION",
+        "canonical_name": "Bupropion",
+        "weighted_fills_2023": 30349391
+      },
+      {
+        "rxdrgnam": "FLUOXETINE",
+        "canonical_name": "Fluoxetine",
+        "weighted_fills_2023": 27518944
+      },
+      {
+        "rxdrgnam": "SEMAGLUTIDE",
+        "canonical_name": "Semaglutide",
+        "weighted_fills_2023": 25999112
+      },
+      {
+        "rxdrgnam": "MONTELUKAST",
+        "canonical_name": "Montelukast",
+        "weighted_fills_2023": 25893502
+      },
+      {
+        "rxdrgnam": "TRAZODONE",
+        "canonical_name": "Trazodone",
+        "weighted_fills_2023": 24708571
+      },
+      {
+        "rxdrgnam": "SIMVASTATIN",
+        "canonical_name": "Simvastatin",
+        "weighted_fills_2023": 24585762
+      },
+      {
+        "rxdrgnam": "AMOXICILLIN",
+        "canonical_name": "Amoxicillin",
+        "weighted_fills_2023": 23510711
+      },
+      {
+        "rxdrgnam": "TAMSULOSIN",
+        "canonical_name": "Tamsulosin",
+        "weighted_fills_2023": 22898081
+      },
+      {
+        "rxdrgnam": "ACETAMINOPHEN-HYDROCODONE",
+        "canonical_name": "Hydrocodone",
+        "weighted_fills_2023": 21506769
+      },
+      {
+        "rxdrgnam": "MELOXICAM",
+        "canonical_name": "Meloxicam",
+        "weighted_fills_2023": 20703690
+      },
+      {
+        "rxdrgnam": "APIXABAN",
+        "canonical_name": "Apixaban",
+        "weighted_fills_2023": 19829711
+      },
+      {
+        "rxdrgnam": "FUROSEMIDE",
+        "canonical_name": "Furosemide",
+        "weighted_fills_2023": 19138347
+      },
+      {
+        "rxdrgnam": "INSULIN GLARGINE",
+        "canonical_name": "Insulin glargine",
+        "weighted_fills_2023": 18424802
+      },
+      {
+        "rxdrgnam": "DULOXETINE",
+        "canonical_name": "Duloxetine",
+        "weighted_fills_2023": 18123729
+      },
+      {
+        "rxdrgnam": "IBUPROFEN",
+        "canonical_name": "Ibuprofen",
+        "weighted_fills_2023": 17525800
+      },
+      {
+        "rxdrgnam": "FLUTICASONE NASAL",
+        "canonical_name": "Fluticasone",
+        "weighted_fills_2023": 17434296
+      },
+      {
+        "rxdrgnam": "FAMOTIDINE",
+        "canonical_name": "Famotidine",
+        "weighted_fills_2023": 16904206
+      },
+      {
+        "rxdrgnam": "EMPAGLIFLOZIN",
+        "canonical_name": "Empagliflozin",
+        "weighted_fills_2023": 16744582
+      },
+      {
+        "rxdrgnam": "CARVEDILOL",
+        "canonical_name": "Carvedilol",
+        "weighted_fills_2023": 16566782
+      },
+      {
+        "rxdrgnam": "TRAMADOL",
+        "canonical_name": "Tramadol",
+        "weighted_fills_2023": 16010294
+      },
+      {
+        "rxdrgnam": "ALPRAZOLAM",
+        "canonical_name": "Alprazolam",
+        "weighted_fills_2023": 15881367
+      },
+      {
+        "rxdrgnam": "PREDNISONE",
+        "canonical_name": "Prednisone",
+        "weighted_fills_2023": 15794244
+      },
+      {
+        "rxdrgnam": "HYDROXYZINE",
+        "canonical_name": "Hydroxyzine",
+        "weighted_fills_2023": 15272377
+      },
+      {
+        "rxdrgnam": "BUSPIRONE",
+        "canonical_name": "Buspirone",
+        "weighted_fills_2023": 15229213
+      },
+      {
+        "rxdrgnam": "CLOPIDOGREL",
+        "canonical_name": "Clopidogrel",
+        "weighted_fills_2023": 15227565
+      },
+      {
+        "rxdrgnam": "GLIPIZIDE",
+        "canonical_name": "Glipizide",
+        "weighted_fills_2023": 15173476
+      },
+      {
+        "rxdrgnam": "CITALOPRAM",
+        "canonical_name": "Citalopram",
+        "weighted_fills_2023": 14769554
+      },
+      {
+        "rxdrgnam": "POTASSIUM CHLORIDE",
+        "canonical_name": "Potassium Chloride",
+        "weighted_fills_2023": 14514607
+      },
+      {
+        "rxdrgnam": "ALLOPURINOL",
+        "canonical_name": "Allopurinol",
+        "weighted_fills_2023": 14311840
+      },
+      {
+        "rxdrgnam": "ASPIRIN",
+        "canonical_name": "Aspirin",
+        "weighted_fills_2023": 14095182
+      },
+      {
+        "rxdrgnam": "CYCLOBENZAPRINE",
+        "canonical_name": "Cyclobenzaprine",
+        "weighted_fills_2023": 13973844
+      },
+      {
+        "rxdrgnam": "ERGOCALCIFEROL",
+        "canonical_name": "Vitamin D2",
+        "weighted_fills_2023": 13705856
+      },
+      {
+        "rxdrgnam": "OXYCODONE",
+        "canonical_name": "Oxycodone",
+        "weighted_fills_2023": 13502067
+      },
+      {
+        "rxdrgnam": "METHYLPHENIDATE",
+        "canonical_name": "Methylphenidate",
+        "weighted_fills_2023": 13248735
+      },
+      {
+        "rxdrgnam": "VENLAFAXINE",
+        "canonical_name": "Venlafaxine",
+        "weighted_fills_2023": 13234840
+      },
+      {
+        "rxdrgnam": "SPIRONOLACTONE",
+        "canonical_name": "Spironolactone",
+        "weighted_fills_2023": 12777046
+      },
+      {
+        "rxdrgnam": "ONDANSETRON",
+        "canonical_name": "Ondansetron",
+        "weighted_fills_2023": 12503158
+      },
+      {
+        "rxdrgnam": "ZOLPIDEM",
+        "canonical_name": "Zolpidem",
+        "weighted_fills_2023": 11482921
+      },
+      {
+        "rxdrgnam": "CETIRIZINE",
+        "canonical_name": "Cetirizine",
+        "weighted_fills_2023": 11399498
+      },
+      {
+        "rxdrgnam": "PRAVASTATIN",
+        "canonical_name": "Pravastatin",
+        "weighted_fills_2023": 11060711
+      },
+      {
+        "rxdrgnam": "HYDROCHLOROTHIAZIDE-LISINOPRIL",
+        "canonical_name": "Hydrochlorothiazide",
+        "weighted_fills_2023": 10986814
+      },
+      {
+        "rxdrgnam": "LAMOTRIGINE",
+        "canonical_name": "Lamotrigine",
+        "weighted_fills_2023": 10895179
+      },
+      {
+        "rxdrgnam": "QUETIAPINE",
+        "canonical_name": "Quetiapine",
+        "weighted_fills_2023": 10655018
+      },
+      {
+        "rxdrgnam": "FLUTICASONE-SALMETEROL",
+        "canonical_name": "Fluticasone-Salmeterol",
+        "weighted_fills_2023": 10648080
+      },
+      {
+        "rxdrgnam": "CLONAZEPAM",
+        "canonical_name": "Clonazepam",
+        "weighted_fills_2023": 10614830
+      },
+      {
+        "rxdrgnam": "DULAGLUTIDE",
+        "canonical_name": "Dulaglutide",
+        "weighted_fills_2023": 10358270
+      },
+      {
+        "rxdrgnam": "AZITHROMYCIN",
+        "canonical_name": "Azithromycin",
+        "weighted_fills_2023": 10337596
+      },
+      {
+        "rxdrgnam": "HYDROCHLOROTHIAZIDE-LOSARTAN",
+        "canonical_name": "Hydrochlorothiazide",
+        "weighted_fills_2023": 9882018
+      },
+      {
+        "rxdrgnam": "AMOXICILLIN-CLAVULANATE",
+        "canonical_name": "Amoxicillin-Clavulanate",
+        "weighted_fills_2023": 9831526
+      },
+      {
+        "rxdrgnam": "LATANOPROST OPHTHALMIC",
+        "canonical_name": "Latanoprost",
+        "weighted_fills_2023": 9792339
+      },
+      {
+        "rxdrgnam": "PROPRANOLOL",
+        "canonical_name": "Propranolol",
+        "weighted_fills_2023": 9699273
+      },
+      {
+        "rxdrgnam": "EZETIMIBE",
+        "canonical_name": "Ezetimibe",
+        "weighted_fills_2023": 9686244
+      },
+      {
+        "rxdrgnam": "TOPIRAMATE",
+        "canonical_name": "Topiramate",
+        "weighted_fills_2023": 9619220
+      },
+      {
+        "rxdrgnam": "PAROXETINE",
+        "canonical_name": "Paroxetine",
+        "weighted_fills_2023": 9577611
+      },
+      {
+        "rxdrgnam": "CHOLECALCIFEROL",
+        "canonical_name": "Vitamin D3",
+        "weighted_fills_2023": 9456247
+      },
+      {
+        "rxdrgnam": "BUDESONIDE-FORMOTEROL",
+        "canonical_name": "Budesonide-Formoterol",
+        "weighted_fills_2023": 9346242
+      },
+      {
+        "rxdrgnam": "ATENOLOL",
+        "canonical_name": "Atenolol",
+        "weighted_fills_2023": 9235306
+      },
+      {
+        "rxdrgnam": "LISDEXAMFETAMINE",
+        "canonical_name": "Lisdexamfetamine",
+        "weighted_fills_2023": 9134059
+      },
+      {
+        "rxdrgnam": "DOXYCYCLINE",
+        "canonical_name": "Doxycycline",
+        "weighted_fills_2023": 8823028
+      },
+      {
+        "rxdrgnam": "PREGABALIN",
+        "canonical_name": "Pregabalin",
+        "weighted_fills_2023": 8644141
+      },
+      {
+        "rxdrgnam": "ETHINYL ESTRADIOL-NORETHINDRONE",
+        "canonical_name": "Ethinyl Estradiol",
+        "weighted_fills_2023": 8611957
+      },
+      {
+        "rxdrgnam": "GLIMEPIRIDE",
+        "canonical_name": "Glimepiride",
+        "weighted_fills_2023": 8459351
+      },
+      {
+        "rxdrgnam": "TIZANIDINE",
+        "canonical_name": "Tizanidine",
+        "weighted_fills_2023": 8292865
+      },
+      {
+        "rxdrgnam": "CLONIDINE",
+        "canonical_name": "Clonidine",
+        "weighted_fills_2023": 8128032
+      },
+      {
+        "rxdrgnam": "FENOFIBRATE",
+        "canonical_name": "Fenofibrate",
+        "weighted_fills_2023": 8093231
+      },
+      {
+        "rxdrgnam": "INSULIN LISPRO",
+        "canonical_name": "Insulin lispro",
+        "weighted_fills_2023": 8053452
+      },
+      {
+        "rxdrgnam": "VALSARTAN",
+        "canonical_name": "Valsartan",
+        "weighted_fills_2023": 7983441
+      },
+      {
+        "rxdrgnam": "CEPHALEXIN",
+        "canonical_name": "Cephalexin",
+        "weighted_fills_2023": 7869738
+      },
+      {
+        "rxdrgnam": "BACLOFEN",
+        "canonical_name": "Baclofen",
+        "weighted_fills_2023": 7753151
+      },
+      {
+        "rxdrgnam": "RIVAROXABAN",
+        "canonical_name": "Rivaroxaban",
+        "weighted_fills_2023": 7743941
+      },
+      {
+        "rxdrgnam": "FERROUS SULFATE",
+        "canonical_name": null,
+        "weighted_fills_2023": 7699089
+      },
+      {
+        "rxdrgnam": "ESTRADIOL",
+        "canonical_name": "Estradiol",
+        "weighted_fills_2023": 7637607
+      },
+      {
+        "rxdrgnam": "AMITRIPTYLINE",
+        "canonical_name": "Amitriptyline",
+        "weighted_fills_2023": 7568933
+      },
+      {
+        "rxdrgnam": "FINASTERIDE",
+        "canonical_name": "Finasteride",
+        "weighted_fills_2023": 7546064
+      },
+      {
+        "rxdrgnam": "DAPAGLIFLOZIN",
+        "canonical_name": "Dapagliflozin",
+        "weighted_fills_2023": 7444832
+      },
+      {
+        "rxdrgnam": "FOLIC ACID",
+        "canonical_name": "Folic Acid",
+        "weighted_fills_2023": 7289613
+      },
+      {
+        "rxdrgnam": "ACETAMINOPHEN-OXYCODONE",
+        "canonical_name": "Oxycodone",
+        "weighted_fills_2023": 7273453
+      },
+      {
+        "rxdrgnam": "ARIPIPRAZOLE",
+        "canonical_name": "Aripiprazole",
+        "weighted_fills_2023": 7197548
+      },
+      {
+        "rxdrgnam": "OLMESARTAN",
+        "canonical_name": "Olmesartan",
+        "weighted_fills_2023": 7175746
+      },
+      {
+        "rxdrgnam": "ETHINYL ESTRADIOL-NORGESTIMATE",
+        "canonical_name": "Ethinyl Estradiol",
+        "weighted_fills_2023": 7175433
+      },
+      {
+        "rxdrgnam": "VALACYCLOVIR",
+        "canonical_name": "Valacyclovir",
+        "weighted_fills_2023": 7121821
+      },
+      {
+        "rxdrgnam": "MIRTAZAPINE",
+        "canonical_name": "Mirtazapine",
+        "weighted_fills_2023": 6977141
+      },
+      {
+        "rxdrgnam": "LORAZEPAM",
+        "canonical_name": "Lorazepam",
+        "weighted_fills_2023": 6963900
+      },
+      {
+        "rxdrgnam": "LEVETIRACETAM",
+        "canonical_name": "Levetiracetam",
+        "weighted_fills_2023": 6904402
+      },
+      {
+        "rxdrgnam": "INSULIN ASPART",
+        "canonical_name": "Insulin aspart",
+        "weighted_fills_2023": 6835070
+      },
+      {
+        "rxdrgnam": "NAPROXEN",
+        "canonical_name": "Naproxen",
+        "weighted_fills_2023": 6808487
+      },
+      {
+        "rxdrgnam": "CYANOCOBALAMIN",
+        "canonical_name": "Vitamin B12",
+        "weighted_fills_2023": 6738206
+      },
+      {
+        "rxdrgnam": "LORATADINE",
+        "canonical_name": "Loratadine",
+        "weighted_fills_2023": 6699690
+      },
+      {
+        "rxdrgnam": "DILTIAZEM",
+        "canonical_name": "Diltiazem",
+        "weighted_fills_2023": 6562727
+      },
+      {
+        "rxdrgnam": "SUMATRIPTAN",
+        "canonical_name": "Sumatriptan",
+        "weighted_fills_2023": 6484250
+      },
+      {
+        "rxdrgnam": "TRIAMCINOLONE TOPICAL",
+        "canonical_name": "Triamcinolone",
+        "weighted_fills_2023": 6453582
+      },
+      {
+        "rxdrgnam": "HYDRALAZINE",
+        "canonical_name": "Hydralazine",
+        "weighted_fills_2023": 6327003
+      },
+      {
+        "rxdrgnam": "TIRZEPATIDE",
+        "canonical_name": "Tirzepatide",
+        "weighted_fills_2023": 6310174
+      },
+      {
+        "rxdrgnam": "CELECOXIB",
+        "canonical_name": "Celecoxib",
+        "weighted_fills_2023": 6190144
+      },
+      {
+        "rxdrgnam": "ACETAMINOPHEN",
+        "canonical_name": "Acetaminophen",
+        "weighted_fills_2023": 5984655
+      },
+      {
+        "rxdrgnam": "ALENDRONATE",
+        "canonical_name": "Alendronate",
+        "weighted_fills_2023": 5876378
+      },
+      {
+        "rxdrgnam": "OXYBUTYNIN",
+        "canonical_name": "Oxybutynin",
+        "weighted_fills_2023": 5874391
+      },
+      {
+        "rxdrgnam": "HYDROCHLOROTHIAZIDE-TRIAMTERENE",
+        "canonical_name": "Hydrochlorothiazide",
+        "weighted_fills_2023": 5806865
+      },
+      {
+        "rxdrgnam": "WARFARIN",
+        "canonical_name": "Warfarin",
+        "weighted_fills_2023": 5793664
+      },
+      {
+        "rxdrgnam": "PROGESTERONE",
+        "canonical_name": "Progesterone",
+        "weighted_fills_2023": 5570117
+      },
+      {
+        "rxdrgnam": "FLUTICASONE/UMECLIDINIUM/VILANTEROL",
+        "canonical_name": "Fluticasone",
+        "weighted_fills_2023": 5533175
+      },
+      {
+        "rxdrgnam": "TESTOSTERONE",
+        "canonical_name": "Testosterone",
+        "weighted_fills_2023": 5372765
+      },
+      {
+        "rxdrgnam": "NIFEDIPINE",
+        "canonical_name": "Nifedipine",
+        "weighted_fills_2023": 5318747
+      },
+      {
+        "rxdrgnam": "METHOCARBAMOL",
+        "canonical_name": "Methocarbamol",
+        "weighted_fills_2023": 5288774
+      },
+      {
+        "rxdrgnam": "BENZONATATE",
+        "canonical_name": "Benzonatate",
+        "weighted_fills_2023": 5225511
+      },
+      {
+        "rxdrgnam": "SITAGLIPTIN",
+        "canonical_name": "Sitagliptin",
+        "weighted_fills_2023": 5171310
+      },
+      {
+        "rxdrgnam": "CHLORTHALIDONE",
+        "canonical_name": "Chlorthalidone",
+        "weighted_fills_2023": 5041667
+      },
+      {
+        "rxdrgnam": "ISOSORBIDE MONONITRATE",
+        "canonical_name": "Isosorbide Mononitrate",
+        "weighted_fills_2023": 5038469
+      },
+      {
+        "rxdrgnam": "DONEPEZIL",
+        "canonical_name": "Donepezil",
+        "weighted_fills_2023": 4919270
+      },
+      {
+        "rxdrgnam": "DICLOFENAC",
+        "canonical_name": "Diclofenac",
+        "weighted_fills_2023": 4895130
+      },
+      {
+        "rxdrgnam": "DEXMETHYLPHENIDATE",
+        "canonical_name": "Methylphenidate",
+        "weighted_fills_2023": 4826841
+      },
+      {
+        "rxdrgnam": "SULFAMETHOXAZOLE-TRIMETHOPRIM",
+        "canonical_name": "Sulfamethoxazole-Trimethoprim",
+        "weighted_fills_2023": 4675187
+      },
+      {
+        "rxdrgnam": "CLOBETASOL TOPICAL",
+        "canonical_name": "Clobetasol",
+        "weighted_fills_2023": 4643352
+      },
+      {
+        "rxdrgnam": "METHOTREXATE",
+        "canonical_name": "Methotrexate",
+        "weighted_fills_2023": 4611810
+      },
+      {
+        "rxdrgnam": "DICLOFENAC TOPICAL",
+        "canonical_name": "Diclofenac",
+        "weighted_fills_2023": 4543567
+      },
+      {
+        "rxdrgnam": "HYDROXYCHLOROQUINE",
+        "canonical_name": "Hydroxychloroquine",
+        "weighted_fills_2023": 4487557
+      },
+      {
+        "rxdrgnam": "LOVASTATIN",
+        "canonical_name": "Lovastatin",
+        "weighted_fills_2023": 4392660
+      },
+      {
+        "rxdrgnam": "PIOGLITAZONE",
+        "canonical_name": "Pioglitazone",
+        "weighted_fills_2023": 4381831
+      },
+      {
+        "rxdrgnam": "IRBESARTAN",
+        "canonical_name": "Irbesartan",
+        "weighted_fills_2023": 4225719
+      },
+      {
+        "rxdrgnam": "METHYLPREDNISOLONE",
+        "canonical_name": "Methylprednisolone",
+        "weighted_fills_2023": 4190064
+      },
+      {
+        "rxdrgnam": "NORETHINDRONE",
+        "canonical_name": "Norethisterone",
+        "weighted_fills_2023": 4162876
+      },
+      {
+        "rxdrgnam": "MECLIZINE",
+        "canonical_name": "Meclizine",
+        "weighted_fills_2023": 4086409
+      },
+      {
+        "rxdrgnam": "ETHINYL ESTRADIOL-LEVONORGESTREL",
+        "canonical_name": "Ethinyl Estradiol",
+        "weighted_fills_2023": 4052883
+      },
+      {
+        "rxdrgnam": "FLUTICASONE-VILANTEROL",
+        "canonical_name": "Fluticasone-Vilanterol",
+        "weighted_fills_2023": 4032316
+      },
+      {
+        "rxdrgnam": "KETOCONAZOLE TOPICAL",
+        "canonical_name": "Ketoconazole",
+        "weighted_fills_2023": 3997797
+      },
+      {
+        "rxdrgnam": "THYROID DESICCATED",
+        "canonical_name": null,
+        "weighted_fills_2023": 3945404
+      },
+      {
+        "rxdrgnam": "NITROFURANTOIN",
+        "canonical_name": "Nitrofurantoin",
+        "weighted_fills_2023": 3917549
+      },
+      {
+        "rxdrgnam": "ADALIMUMAB",
+        "canonical_name": null,
+        "weighted_fills_2023": 3900242
+      },
+      {
+        "rxdrgnam": "MEMANTINE",
+        "canonical_name": "Memantine",
+        "weighted_fills_2023": 3853518
+      },
+      {
+        "rxdrgnam": "ESOMEPRAZOLE",
+        "canonical_name": "Esomeprazole",
+        "weighted_fills_2023": 3828169
+      },
+      {
+        "rxdrgnam": "DOCUSATE",
+        "canonical_name": "Docusate",
+        "weighted_fills_2023": 3816433
+      },
+      {
+        "rxdrgnam": "ACYCLOVIR",
+        "canonical_name": "Acyclovir",
+        "weighted_fills_2023": 3766455
+      },
+      {
+        "rxdrgnam": "SILDENAFIL",
+        "canonical_name": "Sildenafil",
+        "weighted_fills_2023": 3760682
+      },
+      {
+        "rxdrgnam": "INSULIN DEGLUDEC",
+        "canonical_name": "Insulin degludec",
+        "weighted_fills_2023": 3665914
+      }
+    ]
+  },
+  "JP": {
+    "source": "MHLW 10th NDB Open Data FY2023 (Outpatient Oral Tablets/Capsules, Japan PDL 1.0)",
+    "top": [
+      {
+        "yj7": "2344009",
+        "label_ja": "マグミット",
+        "therapeutic_class_ja": "制酸剤",
+        "canonical_name": "Magnesium Oxide",
+        "units_fy2023": 3721604823
+      },
+      {
+        "yj7": "2171022",
+        "label_ja": "アムロジピン",
+        "therapeutic_class_ja": "血管拡張剤",
+        "canonical_name": "Amlodipine",
+        "units_fy2023": 3448573374
+      },
+      {
+        "yj7": "2329021",
+        "label_ja": "レバミピド",
+        "therapeutic_class_ja": "消化性潰瘍用剤",
+        "canonical_name": null,
+        "units_fy2023": 2239299193
+      },
+      {
+        "yj7": "3962002",
+        "label_ja": "メトホルミン塩酸塩",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": "Metformin",
+        "units_fy2023": 2221348982
+      },
+      {
+        "yj7": "2189017",
+        "label_ja": "ロスバスタチン",
+        "therapeutic_class_ja": "高脂血症用剤",
+        "canonical_name": "Rosuvastatin",
+        "units_fy2023": 1955448087
+      },
+      {
+        "yj7": "3136004",
+        "label_ja": "メチコバール",
+        "therapeutic_class_ja": "ビタミンＢ剤（ビタミンＢ１剤を除く。）",
+        "canonical_name": "Vitamin B12",
+        "units_fy2023": 1816192908
+      },
+      {
+        "yj7": "2233002",
+        "label_ja": "カルボシステイン",
+        "therapeutic_class_ja": "去たん剤",
+        "canonical_name": "Carbocisteine",
+        "units_fy2023": 1666020219
+      },
+      {
+        "yj7": "1141007",
+        "label_ja": "カロナール",
+        "therapeutic_class_ja": "解熱鎮痛消炎剤",
+        "canonical_name": "Acetaminophen",
+        "units_fy2023": 1613313166
+      },
+      {
+        "yj7": "1149019",
+        "label_ja": "ロキソプロフェンNa",
+        "therapeutic_class_ja": "解熱鎮痛消炎剤",
+        "canonical_name": "Loxoprofen",
+        "units_fy2023": 1482089211
+      },
+      {
+        "yj7": "2362001",
+        "label_ja": "ウルソデオキシコール酸",
+        "therapeutic_class_ja": "利胆剤",
+        "canonical_name": "Ursodiol",
+        "units_fy2023": 1272401759
+      },
+      {
+        "yj7": "2189015",
+        "label_ja": "アトルバスタチン",
+        "therapeutic_class_ja": "高脂血症用剤",
+        "canonical_name": "Atorvastatin",
+        "units_fy2023": 1143428329
+      },
+      {
+        "yj7": "3949003",
+        "label_ja": "フェブキソスタット",
+        "therapeutic_class_ja": "痛風治療剤",
+        "canonical_name": "Febuxostat",
+        "units_fy2023": 1106191347
+      },
+      {
+        "yj7": "2316009",
+        "label_ja": "ミヤBM",
+        "therapeutic_class_ja": "止しゃ剤，整腸剤",
+        "canonical_name": null,
+        "units_fy2023": 1036068249
+      },
+      {
+        "yj7": "3327002",
+        "label_ja": "トラネキサム酸",
+        "therapeutic_class_ja": "止血剤",
+        "canonical_name": "Tranexamic Acid",
+        "units_fy2023": 1008873547
+      },
+      {
+        "yj7": "2171014",
+        "label_ja": "ニフェジピン",
+        "therapeutic_class_ja": "血管拡張剤",
+        "canonical_name": "Nifedipine",
+        "units_fy2023": 983315668
+      },
+      {
+        "yj7": "3399003",
+        "label_ja": "リマプロストアルファデクス",
+        "therapeutic_class_ja": "その他の血液・体液用薬",
+        "canonical_name": null,
+        "units_fy2023": 960924289
+      },
+      {
+        "yj7": "1190017",
+        "label_ja": "プレガバリン",
+        "therapeutic_class_ja": "その他の中枢神経系用薬",
+        "canonical_name": "Pregabalin",
+        "units_fy2023": 920715038
+      },
+      {
+        "yj7": "2123016",
+        "label_ja": "ビソプロロールフマル酸塩",
+        "therapeutic_class_ja": "不整脈用剤",
+        "canonical_name": "Bisoprolol",
+        "units_fy2023": 920588343
+      },
+      {
+        "yj7": "4490023",
+        "label_ja": "フェキソフェナジン塩酸塩",
+        "therapeutic_class_ja": "その他のアレルギー用薬",
+        "canonical_name": "Fexofenadine",
+        "units_fy2023": 881479728
+      },
+      {
+        "yj7": "2329023",
+        "label_ja": "ランソプラゾール",
+        "therapeutic_class_ja": "消化性潰瘍用剤",
+        "canonical_name": "Lansoprazole",
+        "units_fy2023": 878182409
+      },
+      {
+        "yj7": "2189016",
+        "label_ja": "ピタバスタチンカルシウム",
+        "therapeutic_class_ja": "高脂血症用剤",
+        "canonical_name": "Pitavastatin",
+        "units_fy2023": 869914513
+      },
+      {
+        "yj7": "2329030",
+        "label_ja": "タケキャブ",
+        "therapeutic_class_ja": "消化性潰瘍用剤",
+        "canonical_name": null,
+        "units_fy2023": 840153332
+      },
+      {
+        "yj7": "3112006",
+        "label_ja": "エルデカルシトール",
+        "therapeutic_class_ja": "ビタミンＡ及びＤ剤",
+        "canonical_name": null,
+        "units_fy2023": 801507969
+      },
+      {
+        "yj7": "2329029",
+        "label_ja": "エソメプラゾール",
+        "therapeutic_class_ja": "消化性潰瘍用剤",
+        "canonical_name": "Esomeprazole",
+        "units_fy2023": 779552049
+      },
+      {
+        "yj7": "1179025",
+        "label_ja": "エチゾラム",
+        "therapeutic_class_ja": "精神神経用剤",
+        "canonical_name": "Etizolam",
+        "units_fy2023": 776924799
+      },
+      {
+        "yj7": "4490025",
+        "label_ja": "オロパタジン塩酸塩",
+        "therapeutic_class_ja": "その他のアレルギー用薬",
+        "canonical_name": "Olopatadine",
+        "units_fy2023": 770646771
+      },
+      {
+        "yj7": "2354003",
+        "label_ja": "センノシド",
+        "therapeutic_class_ja": "下剤，浣腸剤",
+        "canonical_name": "Sennosides",
+        "units_fy2023": 768385251
+      },
+      {
+        "yj7": "3399007",
+        "label_ja": "バイアスピリン",
+        "therapeutic_class_ja": "その他の血液・体液用薬",
+        "canonical_name": "Aspirin",
+        "units_fy2023": 765836975
+      },
+      {
+        "yj7": "2325003",
+        "label_ja": "ファモチジン",
+        "therapeutic_class_ja": "消化性潰瘍用剤",
+        "canonical_name": "Famotidine",
+        "units_fy2023": 742696623
+      },
+      {
+        "yj7": "2399010",
+        "label_ja": "モサプリドクエン酸塩",
+        "therapeutic_class_ja": "その他の消化器官用薬",
+        "canonical_name": null,
+        "units_fy2023": 741855361
+      },
+      {
+        "yj7": "4490026",
+        "label_ja": "モンテルカスト",
+        "therapeutic_class_ja": "その他のアレルギー用薬",
+        "canonical_name": "Montelukast",
+        "units_fy2023": 724299223
+      },
+      {
+        "yj7": "2149044",
+        "label_ja": "オルメサルタン",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": "Olmesartan",
+        "units_fy2023": 716036767
+      },
+      {
+        "yj7": "2239001",
+        "label_ja": "アンブロキソール塩酸塩",
+        "therapeutic_class_ja": "去たん剤",
+        "canonical_name": "Ambroxol",
+        "units_fy2023": 666779044
+      },
+      {
+        "yj7": "2456001",
+        "label_ja": "プレドニゾロン",
+        "therapeutic_class_ja": "副腎ホルモン剤",
+        "canonical_name": "Prednisolone",
+        "units_fy2023": 659045566
+      },
+      {
+        "yj7": "1149037",
+        "label_ja": "セレコキシブ",
+        "therapeutic_class_ja": "解熱鎮痛消炎剤",
+        "canonical_name": "Celecoxib",
+        "units_fy2023": 658124349
+      },
+      {
+        "yj7": "2431004",
+        "label_ja": "チラーヂンS",
+        "therapeutic_class_ja": "甲状腺，副甲状腺ホルモン剤",
+        "canonical_name": "Levothyroxine",
+        "units_fy2023": 651703723
+      },
+      {
+        "yj7": "2149032",
+        "label_ja": "カルベジロール",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": "Carvedilol",
+        "units_fy2023": 616570026
+      },
+      {
+        "yj7": "2316017",
+        "label_ja": "ビオスリー",
+        "therapeutic_class_ja": "止しゃ剤，整腸剤",
+        "canonical_name": null,
+        "units_fy2023": 612620365
+      },
+      {
+        "yj7": "2316020",
+        "label_ja": "ビオフェルミン",
+        "therapeutic_class_ja": "止しゃ剤，整腸剤",
+        "canonical_name": null,
+        "units_fy2023": 599063574
+      },
+      {
+        "yj7": "1139004",
+        "label_ja": "バルプロ酸ナトリウム",
+        "therapeutic_class_ja": "抗てんかん剤",
+        "canonical_name": "Valproate",
+        "units_fy2023": 598157013
+      },
+      {
+        "yj7": "2149042",
+        "label_ja": "テルミサルタン",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": "Telmisartan",
+        "units_fy2023": 593056496
+      },
+      {
+        "yj7": "1339005",
+        "label_ja": "ベタヒスチンメシル酸塩",
+        "therapeutic_class_ja": "鎮暈剤",
+        "canonical_name": null,
+        "units_fy2023": 571922665
+      },
+      {
+        "yj7": "1129009",
+        "label_ja": "ゾルピデム酒石酸塩",
+        "therapeutic_class_ja": "催眠鎮静剤，抗不安剤",
+        "canonical_name": "Zolpidem",
+        "units_fy2023": 567903467
+      },
+      {
+        "yj7": "3179115",
+        "label_ja": "シナール",
+        "therapeutic_class_ja": "混合ビタミン剤（ビタミンＡ・Ｄ混合製剤を除く。）",
+        "canonical_name": null,
+        "units_fy2023": 563704330
+      },
+      {
+        "yj7": "2149040",
+        "label_ja": "カンデサルタン",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": "Candesartan",
+        "units_fy2023": 553742339
+      },
+      {
+        "yj7": "4490022",
+        "label_ja": "ベポタスチンベシル酸塩",
+        "therapeutic_class_ja": "その他のアレルギー用薬",
+        "canonical_name": null,
+        "units_fy2023": 540490317
+      },
+      {
+        "yj7": "2183007",
+        "label_ja": "パルモディア",
+        "therapeutic_class_ja": "高脂血症用剤",
+        "canonical_name": null,
+        "units_fy2023": 524822675
+      },
+      {
+        "yj7": "2590010",
+        "label_ja": "シロドシン",
+        "therapeutic_class_ja": "その他の泌尿生殖器官及び肛門用薬",
+        "canonical_name": "Silodosin",
+        "units_fy2023": 512788153
+      },
+      {
+        "yj7": "2329028",
+        "label_ja": "ラベプラゾールNa",
+        "therapeutic_class_ja": "消化性潰瘍用剤",
+        "canonical_name": "Rabeprazole",
+        "units_fy2023": 502345439
+      },
+      {
+        "yj7": "2149048",
+        "label_ja": "アジルサルタン",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": null,
+        "units_fy2023": 497673736
+      },
+      {
+        "yj7": "3969010",
+        "label_ja": "ジャヌビア",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": "Sitagliptin",
+        "units_fy2023": 490775437
+      },
+      {
+        "yj7": "2223001",
+        "label_ja": "デキストロメトルファン臭化水素酸塩",
+        "therapeutic_class_ja": "鎮咳剤",
+        "canonical_name": "Dextromethorphan",
+        "units_fy2023": 475115435
+      },
+      {
+        "yj7": "3399008",
+        "label_ja": "クロピドグレル",
+        "therapeutic_class_ja": "その他の血液・体液用薬",
+        "canonical_name": "Clopidogrel",
+        "units_fy2023": 474526294
+      },
+      {
+        "yj7": "1149023",
+        "label_ja": "ノイロトロピン",
+        "therapeutic_class_ja": "解熱鎮痛消炎剤",
+        "canonical_name": null,
+        "units_fy2023": 459819898
+      },
+      {
+        "yj7": "2189010",
+        "label_ja": "プラバスタチンNa",
+        "therapeutic_class_ja": "高脂血症用剤",
+        "canonical_name": "Pravastatin",
+        "units_fy2023": 453853620
+      },
+      {
+        "yj7": "1190026",
+        "label_ja": "タリージェ",
+        "therapeutic_class_ja": "その他の中枢神経系用薬",
+        "canonical_name": "Mirogabalin",
+        "units_fy2023": 447713790
+      },
+      {
+        "yj7": "5900003",
+        "label_ja": "ヨクイニンエキス",
+        "therapeutic_class_ja": "その他の生薬及び漢方処方に基づく医薬品",
+        "canonical_name": null,
+        "units_fy2023": 445727936
+      },
+      {
+        "yj7": "2190006",
+        "label_ja": "トコフェロールニコチン酸エステル",
+        "therapeutic_class_ja": "その他の循環器官用薬",
+        "canonical_name": null,
+        "units_fy2023": 438274177
+      },
+      {
+        "yj7": "3112001",
+        "label_ja": "アルファカルシドール",
+        "therapeutic_class_ja": "ビタミンＡ及びＤ剤",
+        "canonical_name": null,
+        "units_fy2023": 432359788
+      },
+      {
+        "yj7": "1190027",
+        "label_ja": "デエビゴ",
+        "therapeutic_class_ja": "その他の中枢神経系用薬",
+        "canonical_name": "Lemborexant",
+        "units_fy2023": 418790288
+      },
+      {
+        "yj7": "2139005",
+        "label_ja": "フロセミド",
+        "therapeutic_class_ja": "利尿剤",
+        "canonical_name": "Furosemide",
+        "units_fy2023": 417331950
+      },
+      {
+        "yj7": "1124009",
+        "label_ja": "ブロチゾラム",
+        "therapeutic_class_ja": "催眠鎮静剤，抗不安剤",
+        "canonical_name": "Brotizolam",
+        "units_fy2023": 407690422
+      },
+      {
+        "yj7": "3943001",
+        "label_ja": "アロプリノール",
+        "therapeutic_class_ja": "痛風治療剤",
+        "canonical_name": "Allopurinol",
+        "units_fy2023": 402965496
+      },
+      {
+        "yj7": "3969004",
+        "label_ja": "ボグリボース",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": null,
+        "units_fy2023": 400502688
+      },
+      {
+        "yj7": "3222013",
+        "label_ja": "クエン酸第一鉄Na",
+        "therapeutic_class_ja": "無機質製剤",
+        "canonical_name": null,
+        "units_fy2023": 392497435
+      },
+      {
+        "yj7": "3961008",
+        "label_ja": "グリメピリド",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": "Glimepiride",
+        "units_fy2023": 382792696
+      },
+      {
+        "yj7": "2190041",
+        "label_ja": "エンレスト",
+        "therapeutic_class_ja": "その他の循環器官用薬",
+        "canonical_name": "Sacubitril",
+        "units_fy2023": 375795925
+      },
+      {
+        "yj7": "4490033",
+        "label_ja": "ビラノア",
+        "therapeutic_class_ja": "その他のアレルギー用薬",
+        "canonical_name": "Bilastine",
+        "units_fy2023": 374747067
+      },
+      {
+        "yj7": "2399009",
+        "label_ja": "メサラジン",
+        "therapeutic_class_ja": "その他の消化器官用薬",
+        "canonical_name": "Mesalazine",
+        "units_fy2023": 373468605
+      },
+      {
+        "yj7": "1149117",
+        "label_ja": "トアラセット",
+        "therapeutic_class_ja": "解熱鎮痛消炎剤",
+        "canonical_name": "Tramadol",
+        "units_fy2023": 372592162
+      },
+      {
+        "yj7": "2189018",
+        "label_ja": "エゼチミブ",
+        "therapeutic_class_ja": "高脂血症用剤",
+        "canonical_name": "Ezetimibe",
+        "units_fy2023": 372474315
+      },
+      {
+        "yj7": "1124023",
+        "label_ja": "アルプラゾラム",
+        "therapeutic_class_ja": "催眠鎮静剤，抗不安剤",
+        "canonical_name": "Alprazolam",
+        "units_fy2023": 370197452
+      },
+      {
+        "yj7": "2171017",
+        "label_ja": "ニコランジル",
+        "therapeutic_class_ja": "血管拡張剤",
+        "canonical_name": null,
+        "units_fy2023": 360155726
+      },
+      {
+        "yj7": "4490028",
+        "label_ja": "レボセチリジン塩酸塩",
+        "therapeutic_class_ja": "その他のアレルギー用薬",
+        "canonical_name": "Levocetirizine",
+        "units_fy2023": 359663688
+      },
+      {
+        "yj7": "5200120",
+        "label_ja": "ウチダの八味",
+        "therapeutic_class_ja": "漢方製剤",
+        "canonical_name": null,
+        "units_fy2023": 356594026
+      },
+      {
+        "yj7": "3969104",
+        "label_ja": "エクメット",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": "Vildagliptin",
+        "units_fy2023": 352810775
+      },
+      {
+        "yj7": "1249009",
+        "label_ja": "エペリゾン塩酸塩",
+        "therapeutic_class_ja": "鎮けい剤",
+        "canonical_name": null,
+        "units_fy2023": 351120681
+      },
+      {
+        "yj7": "1179052",
+        "label_ja": "デュロキセチン",
+        "therapeutic_class_ja": "精神神経用剤",
+        "canonical_name": "Duloxetine",
+        "units_fy2023": 349202433
+      },
+      {
+        "yj7": "3339004",
+        "label_ja": "エリキュース",
+        "therapeutic_class_ja": "血液凝固阻止剤",
+        "canonical_name": "Apixaban",
+        "units_fy2023": 343613242
+      },
+      {
+        "yj7": "2149041",
+        "label_ja": "バルサルタン",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": "Valsartan",
+        "units_fy2023": 337850406
+      },
+      {
+        "yj7": "3969019",
+        "label_ja": "フォシーガ",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": "Dapagliflozin",
+        "units_fy2023": 329076175
+      },
+      {
+        "yj7": "3332001",
+        "label_ja": "ワーファリン",
+        "therapeutic_class_ja": "血液凝固阻止剤",
+        "canonical_name": "Warfarin",
+        "units_fy2023": 327191449
+      },
+      {
+        "yj7": "1179042",
+        "label_ja": "クエチアピン",
+        "therapeutic_class_ja": "精神神経用剤",
+        "canonical_name": "Quetiapine",
+        "units_fy2023": 326762689
+      },
+      {
+        "yj7": "3399002",
+        "label_ja": "シロスタゾール",
+        "therapeutic_class_ja": "その他の血液・体液用薬",
+        "canonical_name": "Cilostazol",
+        "units_fy2023": 322421184
+      },
+      {
+        "yj7": "2133001",
+        "label_ja": "スピロノラクトン",
+        "therapeutic_class_ja": "利尿剤",
+        "canonical_name": "Spironolactone",
+        "units_fy2023": 307681084
+      },
+      {
+        "yj7": "4490017",
+        "label_ja": "プランルカスト",
+        "therapeutic_class_ja": "その他のアレルギー用薬",
+        "canonical_name": null,
+        "units_fy2023": 303082548
+      },
+      {
+        "yj7": "1169101",
+        "label_ja": "ドパコール",
+        "therapeutic_class_ja": "抗パーキンソン剤",
+        "canonical_name": "Carbidopa-Levodopa",
+        "units_fy2023": 294951513
+      },
+      {
+        "yj7": "2149117",
+        "label_ja": "テラムロ",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": null,
+        "units_fy2023": 292174095
+      },
+      {
+        "yj7": "2171021",
+        "label_ja": "ベニジピン塩酸塩",
+        "therapeutic_class_ja": "血管拡張剤",
+        "canonical_name": null,
+        "units_fy2023": 291616315
+      },
+      {
+        "yj7": "2149118",
+        "label_ja": "イルアミクス",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": null,
+        "units_fy2023": 290409672
+      },
+      {
+        "yj7": "5200070",
+        "label_ja": "クラシエ十味敗毒湯エキス",
+        "therapeutic_class_ja": "漢方製剤",
+        "canonical_name": null,
+        "units_fy2023": 285089718
+      },
+      {
+        "yj7": "3339002",
+        "label_ja": "リクシアナ",
+        "therapeutic_class_ja": "血液凝固阻止剤",
+        "canonical_name": "Edoxaban",
+        "units_fy2023": 281272568
+      },
+      {
+        "yj7": "2590008",
+        "label_ja": "タムスロシン塩酸塩",
+        "therapeutic_class_ja": "その他の泌尿生殖器官及び肛門用薬",
+        "canonical_name": "Tamsulosin",
+        "units_fy2023": 272398552
+      },
+      {
+        "yj7": "6149003",
+        "label_ja": "クラリスロマイシン",
+        "therapeutic_class_ja": "主としてグラム陽性菌，マイコプラズマに作用するもの",
+        "canonical_name": "Clarithromycin",
+        "units_fy2023": 268292664
+      },
+      {
+        "yj7": "2149037",
+        "label_ja": "シルニジピン",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": "Cilnidipine",
+        "units_fy2023": 265254625
+      },
+      {
+        "yj7": "1139003",
+        "label_ja": "リボトリール",
+        "therapeutic_class_ja": "抗てんかん剤",
+        "canonical_name": "Clonazepam",
+        "units_fy2023": 261053917
+      },
+      {
+        "yj7": "2329012",
+        "label_ja": "テプレノン",
+        "therapeutic_class_ja": "消化性潰瘍用剤",
+        "canonical_name": null,
+        "units_fy2023": 260817874
+      },
+      {
+        "yj7": "1124022",
+        "label_ja": "ロラゼパム",
+        "therapeutic_class_ja": "催眠鎮静剤，抗不安剤",
+        "canonical_name": "Lorazepam",
+        "units_fy2023": 259783860
+      },
+      {
+        "yj7": "1129010",
+        "label_ja": "エスゾピクロン",
+        "therapeutic_class_ja": "催眠鎮静剤，抗不安剤",
+        "canonical_name": "Zopiclone",
+        "units_fy2023": 258775230
+      },
+      {
+        "yj7": "3969023",
+        "label_ja": "ジャディアンス",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": "Empagliflozin",
+        "units_fy2023": 253914293
+      },
+      {
+        "yj7": "2359006",
+        "label_ja": "アミティーザ",
+        "therapeutic_class_ja": "下剤，浣腸剤",
+        "canonical_name": null,
+        "units_fy2023": 247425820
+      },
+      {
+        "yj7": "2183005",
+        "label_ja": "ベザフィブラート",
+        "therapeutic_class_ja": "高脂血症用剤",
+        "canonical_name": null,
+        "units_fy2023": 245993185
+      },
+      {
+        "yj7": "2329009",
+        "label_ja": "スルピリド",
+        "therapeutic_class_ja": "消化性潰瘍用剤",
+        "canonical_name": null,
+        "units_fy2023": 245398586
+      },
+      {
+        "yj7": "1139010",
+        "label_ja": "レベチラセタム",
+        "therapeutic_class_ja": "抗てんかん剤",
+        "canonical_name": "Levetiracetam",
+        "units_fy2023": 243785210
+      },
+      {
+        "yj7": "1124008",
+        "label_ja": "フルニトラゼパム",
+        "therapeutic_class_ja": "催眠鎮静剤，抗不安剤",
+        "canonical_name": "Flunitrazepam",
+        "units_fy2023": 240110967
+      },
+      {
+        "yj7": "3969009",
+        "label_ja": "ミグリトール",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": "Miglitol",
+        "units_fy2023": 236907794
+      },
+      {
+        "yj7": "2399005",
+        "label_ja": "ドンペリドン",
+        "therapeutic_class_ja": "その他の消化器官用薬",
+        "canonical_name": "Domperidone",
+        "units_fy2023": 234714944
+      },
+      {
+        "yj7": "2149121",
+        "label_ja": "ジルムロ",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": null,
+        "units_fy2023": 232238272
+      },
+      {
+        "yj7": "1179045",
+        "label_ja": "アリピプラゾール",
+        "therapeutic_class_ja": "精神神経用剤",
+        "canonical_name": "Aripiprazole",
+        "units_fy2023": 229945592
+      },
+      {
+        "yj7": "4490034",
+        "label_ja": "ルパフィン",
+        "therapeutic_class_ja": "その他のアレルギー用薬",
+        "canonical_name": "Rupatadine",
+        "units_fy2023": 227302069
+      },
+      {
+        "yj7": "2149026",
+        "label_ja": "ドキサゾシン",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": "Doxazosin",
+        "units_fy2023": 226467264
+      },
+      {
+        "yj7": "3969014",
+        "label_ja": "トラゼンタ",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": "Linagliptin",
+        "units_fy2023": 222890255
+      },
+      {
+        "yj7": "1190012",
+        "label_ja": "ドネペジル塩酸塩",
+        "therapeutic_class_ja": "その他の中枢神経系用薬",
+        "canonical_name": "Donepezil",
+        "units_fy2023": 222354946
+      },
+      {
+        "yj7": "1190023",
+        "label_ja": "ベルソムラ",
+        "therapeutic_class_ja": "その他の中枢神経系用薬",
+        "canonical_name": "Suvorexant",
+        "units_fy2023": 219164135
+      },
+      {
+        "yj7": "2491001",
+        "label_ja": "カリジノゲナーゼ",
+        "therapeutic_class_ja": "その他のホルモン剤（抗ホルモン剤を含む。）",
+        "canonical_name": null,
+        "units_fy2023": 216384953
+      },
+      {
+        "yj7": "1179038",
+        "label_ja": "リスペリドン",
+        "therapeutic_class_ja": "精神神経用剤",
+        "canonical_name": "Risperidone",
+        "units_fy2023": 215615407
+      },
+      {
+        "yj7": "2590017",
+        "label_ja": "ベオーバ",
+        "therapeutic_class_ja": "その他の泌尿生殖器官及び肛門用薬",
+        "canonical_name": "Vibegron",
+        "units_fy2023": 211346442
+      },
+      {
+        "yj7": "2149116",
+        "label_ja": "カムシア",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": null,
+        "units_fy2023": 211302261
+      },
+      {
+        "yj7": "1179012",
+        "label_ja": "クロチアゼパム",
+        "therapeutic_class_ja": "精神神経用剤",
+        "canonical_name": "Clotiazepam",
+        "units_fy2023": 209934658
+      },
+      {
+        "yj7": "2144002",
+        "label_ja": "エナラプリルマレイン酸塩",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": "Enalapril",
+        "units_fy2023": 209081588
+      },
+      {
+        "yj7": "2139008",
+        "label_ja": "アゾセミド",
+        "therapeutic_class_ja": "利尿剤",
+        "canonical_name": null,
+        "units_fy2023": 208177769
+      },
+      {
+        "yj7": "2590014",
+        "label_ja": "ベタニス",
+        "therapeutic_class_ja": "その他の泌尿生殖器官及び肛門用薬",
+        "canonical_name": "Mirabegron",
+        "units_fy2023": 207731544
+      },
+      {
+        "yj7": "2318001",
+        "label_ja": "ジメチコン",
+        "therapeutic_class_ja": "止しゃ剤，整腸剤",
+        "canonical_name": "Dimethicone",
+        "units_fy2023": 206206569
+      },
+      {
+        "yj7": "2132003",
+        "label_ja": "トリクロルメチアジド",
+        "therapeutic_class_ja": "利尿剤",
+        "canonical_name": null,
+        "units_fy2023": 205396623
+      },
+      {
+        "yj7": "2183006",
+        "label_ja": "フェノフィブラート",
+        "therapeutic_class_ja": "高脂血症用剤",
+        "canonical_name": "Fenofibrate",
+        "units_fy2023": 203664571
+      },
+      {
+        "yj7": "1179037",
+        "label_ja": "トラゾドン塩酸塩",
+        "therapeutic_class_ja": "精神神経用剤",
+        "canonical_name": "Trazodone",
+        "units_fy2023": 202816780
+      },
+      {
+        "yj7": "4490032",
+        "label_ja": "デザレックス",
+        "therapeutic_class_ja": "その他のアレルギー用薬",
+        "canonical_name": "Desloratadine",
+        "units_fy2023": 199720549
+      },
+      {
+        "yj7": "3122007",
+        "label_ja": "フルスルチアミン",
+        "therapeutic_class_ja": "ビタミンＢ１剤",
+        "canonical_name": null,
+        "units_fy2023": 199230256
+      },
+      {
+        "yj7": "1179046",
+        "label_ja": "セルトラリン",
+        "therapeutic_class_ja": "精神神経用剤",
+        "canonical_name": "Sertraline",
+        "units_fy2023": 191182372
+      },
+      {
+        "yj7": "1179017",
+        "label_ja": "炭酸リチウム",
+        "therapeutic_class_ja": "精神神経用剤",
+        "canonical_name": "Lithium",
+        "units_fy2023": 188819677
+      },
+      {
+        "yj7": "4490014",
+        "label_ja": "エピナスチン塩酸塩",
+        "therapeutic_class_ja": "その他のアレルギー用薬",
+        "canonical_name": "Epinastine",
+        "units_fy2023": 188113173
+      },
+      {
+        "yj7": "3214001",
+        "label_ja": "L-アスパラギン酸Ca",
+        "therapeutic_class_ja": "カルシウム剤",
+        "canonical_name": "Acetyl-L-Carnitine",
+        "units_fy2023": 188038692
+      },
+      {
+        "yj7": "1139002",
+        "label_ja": "カルバマゼピン",
+        "therapeutic_class_ja": "抗てんかん剤",
+        "canonical_name": "Carbamazepine",
+        "units_fy2023": 187699509
+      },
+      {
+        "yj7": "2149039",
+        "label_ja": "ロサルタンカリウム",
+        "therapeutic_class_ja": "血圧降下剤",
+        "canonical_name": "Losartan",
+        "units_fy2023": 186933213
+      },
+      {
+        "yj7": "3969013",
+        "label_ja": "レパグリニド",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": "Repaglinide",
+        "units_fy2023": 186079732
+      },
+      {
+        "yj7": "1149038",
+        "label_ja": "トラマドール塩酸塩",
+        "therapeutic_class_ja": "解熱鎮痛消炎剤",
+        "canonical_name": "Tramadol",
+        "units_fy2023": 182119881
+      },
+      {
+        "yj7": "1124007",
+        "label_ja": "トリアゾラム",
+        "therapeutic_class_ja": "催眠鎮静剤，抗不安剤",
+        "canonical_name": "Triazolam",
+        "units_fy2023": 178035671
+      },
+      {
+        "yj7": "2251001",
+        "label_ja": "テオフィリン",
+        "therapeutic_class_ja": "気管支拡張剤",
+        "canonical_name": "Theophylline",
+        "units_fy2023": 177994957
+      },
+      {
+        "yj7": "2499010",
+        "label_ja": "ジエノゲスト",
+        "therapeutic_class_ja": "その他のホルモン剤（抗ホルモン剤を含む。）",
+        "canonical_name": "Dienogest",
+        "units_fy2023": 176417092
+      },
+      {
+        "yj7": "1124020",
+        "label_ja": "ブロマゼパム",
+        "therapeutic_class_ja": "催眠鎮静剤，抗不安剤",
+        "canonical_name": "Bromazepam",
+        "units_fy2023": 176141921
+      },
+      {
+        "yj7": "3969011",
+        "label_ja": "エクア",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": "Vildagliptin",
+        "units_fy2023": 175898660
+      },
+      {
+        "yj7": "1190018",
+        "label_ja": "メマンチン塩酸塩",
+        "therapeutic_class_ja": "その他の中枢神経系用薬",
+        "canonical_name": "Memantine",
+        "units_fy2023": 172849025
+      },
+      {
+        "yj7": "1179051",
+        "label_ja": "ミルタザピン",
+        "therapeutic_class_ja": "精神神経用剤",
+        "canonical_name": "Mirtazapine",
+        "units_fy2023": 172779053
+      },
+      {
+        "yj7": "3969015",
+        "label_ja": "テネリア",
+        "therapeutic_class_ja": "糖尿病用剤",
+        "canonical_name": null,
+        "units_fy2023": 168564147
+      },
+      {
+        "yj7": "2359008",
+        "label_ja": "グーフィス",
+        "therapeutic_class_ja": "下剤，浣腸剤",
+        "canonical_name": null,
+        "units_fy2023": 168419735
+      },
+      {
+        "yj7": "3150002",
+        "label_ja": "トコフェロール酢酸エステル",
+        "therapeutic_class_ja": "ビタミンＥ剤",
+        "canonical_name": "Vitamin E",
+        "units_fy2023": 167155568
+      },
+      {
+        "yj7": "3219100",
+        "label_ja": "デノタス",
+        "therapeutic_class_ja": "カルシウム剤",
+        "canonical_name": null,
+        "units_fy2023": 165791966
+      },
+      {
+        "yj7": "2590003",
+        "label_ja": "セルニルトン",
+        "therapeutic_class_ja": "その他の泌尿生殖器官及び肛門用薬",
+        "canonical_name": null,
+        "units_fy2023": 165759105
+      },
+      {
+        "yj7": "2171006",
+        "label_ja": "ジルチアゼム塩酸塩",
+        "therapeutic_class_ja": "血管拡張剤",
+        "canonical_name": "Diltiazem",
+        "units_fy2023": 165462622
+      },
+      {
+        "yj7": "2499011",
+        "label_ja": "デュタステリド",
+        "therapeutic_class_ja": "その他のホルモン剤（抗ホルモン剤を含む。）",
+        "canonical_name": "Dutasteride",
+        "units_fy2023": 162113440
       }
     ]
   }

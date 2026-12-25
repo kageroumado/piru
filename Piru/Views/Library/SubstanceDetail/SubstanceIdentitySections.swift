@@ -70,7 +70,10 @@ struct InfoDisclosureSection: View {
         var cells: [(LocalizedStringResource, String)] = []
         let regionCode = Locale.current.region?.identifier
         if let countryReg = substance.regulatoryEntry(forCountry: regionCode) {
-            cells.append(("Availability", Self.countryRegulatoryDisplay(countryReg)))
+            cells.append(("Availability", countryReg.countryReadout))
+            if let attribution = countryReg.attributionLine {
+                cells.append(("Regulatory source", attribution))
+            }
         } else if let reg = substance.regulatoryStatus {
             cells.append(("Availability", Self.regulatoryDisplay(reg)))
         }
@@ -137,26 +140,7 @@ struct InfoDisclosureSection: View {
 
     /// Human-readable availability label from the parsed regulatory_status.
     private static func regulatoryDisplay(_ raw: String) -> String {
-        switch raw {
-        case "otc": return String(localized: "Over-the-counter")
-        case "rx": return String(localized: "Prescription only")
-        case "rx_otc_dependent": return String(localized: "OTC / Prescription")
-        case "controlled": return String(localized: "Controlled")
-        case "restricted": return String(localized: "Restricted")
-        default:
-            if raw.hasPrefix("controlled_schedule_"), let n = raw.split(separator: "_").last {
-                return String(localized: "Schedule \(String(n)) (controlled)")
-            }
-            return raw
-        }
-    }
-
-    /// Country-scoped availability readout ("Prescription only (FR)", "Schedule II (US)").
-    private static func countryRegulatoryDisplay(_ entry: SubstanceRegulatoryEntry) -> String {
-        if let schedule = entry.schedule, !schedule.isEmpty {
-            return "\(schedule) (\(entry.countryCode))"
-        }
-        return "\(regulatoryDisplay(entry.status)) (\(entry.countryCode))"
+        SubstanceRegulatoryStatusFormatter.fullDescription(status: raw, countryCode: nil)
     }
 }
 
@@ -255,7 +239,7 @@ struct ChemistrySection: View {
                     // is the best available data for most of these compounds, so
                     // the line never words that as a defect ("not measured").
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("Computed from the molecular structure (PubChem, NPS-DataHub) rather than measured in a lab.")
+                        Text("Computed physicochemical descriptors (PubChem, NPS-DataHub).")
                         if phys.hasLD50 {
                             Text("LD50 is rodent toxicity (order of magnitude), not a human safe dose.")
                         }
@@ -389,7 +373,7 @@ struct SourcesSection: View {
                             SourceLedgerRow(link: link, linked: false)
                         }
                     }
-                    Text("Each row lists what that source supplied here. Links open the source's own page. Always verify against the original.")
+                    Text("Verify dosing and pharmacology figures against the original source.")
                         .font(.caption2)
                         .foregroundStyle(Theme.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)

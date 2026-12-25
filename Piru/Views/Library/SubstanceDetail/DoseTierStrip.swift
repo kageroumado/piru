@@ -74,6 +74,7 @@ struct DoseTierStrip: View {
     ]
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         // Five columns hold a number and a word each only up to the largest
@@ -90,8 +91,21 @@ struct DoseTierStrip: View {
                     .padding(.horizontal, Spacing.xxs)
                     .background(
                         RoundedRectangle(cornerRadius: Theme.CornerRadius.inner)
-                            .fill(isSelected ? accent.opacity(0.12) : Color.platformTertiarySystemFill),
+                            .fill(
+                                isSelected
+                                    ? accent.opacity(colorScheme == .light ? 0.14 : 0.18)
+                                    : Color.platformTertiarySystemFill,
+                            ),
                     )
+                    .overlay {
+                        if isSelected {
+                            RoundedRectangle(cornerRadius: Theme.CornerRadius.inner)
+                                .strokeBorder(
+                                    accent.opacity(colorScheme == .light ? 0.65 : 0.45),
+                                    lineWidth: 1.5,
+                                )
+                        }
+                    }
                     // The value + name Texts combine into "Threshold, 30" without a
                     // custom label (which would mint a generic "%@, %@" catalog key);
                     // the selected tier reads as selected via the trait.

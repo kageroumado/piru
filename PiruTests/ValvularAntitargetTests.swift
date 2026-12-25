@@ -147,16 +147,49 @@ struct ValvularAntitargetTests {
         for name in engaging {
             let warning = SubstanceLibrary.valvularWarning(for: name)
             #expect(warning?.engagedByBindings == true, "\(name)'s own bindings engage 5-HT2B")
+            #expect(warning?.references.isEmpty == false, "\(name) carries a primary 5-HT2B citation")
+        }
+    }
+
+    @Test
+    func `Classic ergot and metabolite 5-HT2B agonists carry cited warnings`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        for name in [
+            "Cabergoline", "Ergotamine", "Dihydroergotamine",
+            "Norfenfluramine", "3,4-Methylenedioxyamphetamine", "mCPP",
+        ] {
+            let warning = try #require(
+                SubstanceLibrary.valvularWarning(for: name),
+                "\(name) is a confirmed 5-HT2B agonist and must show a valvular warning",
+            )
+            #expect(warning.engagedByBindings, "\(name) engages 5-HT2B directly")
+            #expect(!warning.references.isEmpty, "\(name) must surface a primary citation")
+        }
+        let fenfluramine = try #require(SubstanceLibrary.valvularWarning(for: "Fenfluramine"))
+        #expect(!fenfluramine.references.isEmpty, "Fenfluramine surfaces Norfenfluramine's 5-HT2B citation")
+    }
+
+    @Test
+    func `5-HT2B antagonists never raise a warning, even with an agonist metabolite`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        // Trazodone antagonizes 5-HT2B (Ki 73.6 nM, Rothman 2000), blocking its
+        // active metabolite mCPP; the other compounds block 5-HT2B or lack clinical agonism.
+        for name in [
+            "Trazodone", "Cariprazine", "Phentermine", "Viloxazine", "4,4-DMAR",
+            "Cyproheptadine", "Mirtazapine", "Olanzapine", "Clozapine", "Bromocriptine",
+        ] {
+            #expect(SubstanceLibrary.valvularWarning(for: name) == nil, "\(name) must not raise a valvular warning")
         }
     }
 
     @Test
     func `A binding-only substance shows it with no class behind it`() async throws {
-        // 2C-B belongs to no class in the bundled DB; its own Ki carries it.
+        // 2C-B belongs to no class in the bundled DB; its own Ki and citation carry it.
         await SubstanceStore.shared.ensureAllLoaded()
         let warning = try #require(SubstanceLibrary.valvularWarning(for: "2C-B"))
         #expect(warning.engagedByBindings)
         #expect(warning.declaringClass == nil)
+        #expect(!warning.references.isEmpty)
     }
 
     @Test

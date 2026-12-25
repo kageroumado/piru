@@ -28,15 +28,13 @@ struct ValvularWarningBanner: View {
             }
             // Outside the banner: it combines its children into one VoiceOver
             // element, which would swallow these links.
-            if let declaration = warning.declaringClass {
-                ForEach(declaration.references) { ref in
-                    sourceLine(
-                        slug: AppSources.literatureSlug,
-                        detail: ref.title,
-                        citation: ref.citation,
-                        accent: accent,
-                    )
-                }
+            ForEach(warning.references) { ref in
+                sourceLine(
+                    slug: AppSources.literatureSlug,
+                    detail: ref.title,
+                    citation: ref.citation,
+                    accent: accent,
+                )
             }
         }
     }

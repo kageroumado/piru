@@ -29,9 +29,14 @@ struct BrandPicker: View {
     @Binding var productName: String?
     /// The release facet the chosen brand names, matching `DoseEntry.releaseForm`.
     @Binding var releaseForm: String?
-    /// Cleared to the racemic parent (`nil`) whenever a brand is chosen — brands
-    /// never name an enantiomer.
+    /// The active stereoisomer facet, kept aligned with the picked brand's own
+    /// isomer (so picking Dexedrine preserves `"D"`, and choosing Unbranded keeps
+    /// the current isomer rather than jumping to the racemic parent).
     @Binding var isomer: String?
+    /// Per-country regulatory status for the base substance (fallback for brands
+    /// without a distinct product-level status, plus regulator + data date).
+    var regulatoryEntry: SubstanceRegulatoryEntry?
+    var regionCode: String? = Locale.current.region?.identifier
     let style: Style
 
     /// Presentation surface — mirrors ``IsomerPicker/Style``. Only the tray pill is
@@ -74,7 +79,7 @@ struct BrandPicker: View {
     private func select(_ brand: SubstanceStore.BrandProduct) {
         productName = brand.name
         releaseForm = brand.releaseForm
-        isomer = nil
+        isomer = brand.isomer
     }
 
     /// Whether the chosen extended-release brand was taken crushed: the brand stays,
@@ -92,7 +97,6 @@ struct BrandPicker: View {
     private func selectRegular() {
         productName = nil
         releaseForm = nil
-        isomer = nil
     }
 
     var body: some View {
@@ -161,6 +165,15 @@ struct BrandPicker: View {
                 }
             }
         }
+
+        if let regulatoryEntry, let badge = regulatoryEntry.shortBadge {
+            let attribution = regulatoryEntry.attributionLine
+            let summary = attribution.map { "\(regulatoryEntry.countryCode) · \(badge) · \($0)" }
+                ?? "\(regulatoryEntry.countryCode) · \(badge)"
+            Section {
+                Text(verbatim: summary)
+            }
+        }
     }
 
     /// One release-form submenu: the flagship brands, with the niche ones tucked
@@ -184,14 +197,28 @@ struct BrandPicker: View {
     }
 
     private func brandButton(_ brand: SubstanceStore.BrandProduct) -> some View {
-        Button {
+        let badge = brand.legalBadge(countryCode: regionCode, fallbackRegulatory: regulatoryEntry)
+        return Button {
             select(brand)
         } label: {
             if isSelected(brand) {
-                Label(brand.name, systemImage: "checkmark")
+                Label {
+                    brandRowText(brand.name, badge: badge)
+                } icon: {
+                    Image(systemName: "checkmark")
+                }
             } else {
-                Text(brand.name)
+                brandRowText(brand.name, badge: badge)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func brandRowText(_ name: String, badge: String?) -> some View {
+        if let badge {
+            Text(verbatim: "\(name) · \(badge)")
+        } else {
+            Text(verbatim: name)
         }
     }
 }

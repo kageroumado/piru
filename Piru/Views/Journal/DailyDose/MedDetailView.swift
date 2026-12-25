@@ -219,14 +219,22 @@ struct MedDetailView: View {
     // MARK: Sections
 
     private var headerSection: some View {
-        Section {
+        let title = item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
+        let brandSubtitle = DoseTitle.localBrandSubtitle(forSubstance: item.substance, displayedTitle: title)
+        return Section {
             HStack(spacing: Spacing.xl) {
                 Circle()
                     .fill(SubstancePalette.color(for: item.substance, colorMap: substanceColors.colorMap))
                     .frame(width: 10, height: 10)
                     .accessibilityHidden(true)
-                Text(item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance))
-                    .substanceTitle()
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(title)
+                        .substanceTitle()
+                    if let brandSubtitle {
+                        Text(verbatim: brandSubtitle)
+                            .captionSecondary()
+                    }
+                }
             }
         }
         .listRowBackground(CardBackground())
@@ -258,7 +266,7 @@ struct MedDetailView: View {
         } header: {
             Text("Dosage")
         } footer: {
-            Text("Checked off by an entry for the same substance and route.")
+            Text("Auto-checked when you log a dose with the same substance and route.")
         }
         .listRowBackground(CardBackground())
     }
@@ -330,7 +338,7 @@ struct MedDetailView: View {
             withAnimation(.snappy) { item.reminderTimesMinutes = times.sorted() }
         } label: {
             Label(
-                item.reminderTimesMinutes.isEmpty ? "Add a Time" : "Add Another Time",
+                item.reminderTimesMinutes.isEmpty ? "Add a Time" : "Add Time",
                 systemImage: "plus.circle.fill",
             )
         }
@@ -350,13 +358,13 @@ struct MedDetailView: View {
                         Text(choice.label).tag(choice)
                     }
                 } label: {
-                    Text("Ask Again")
+                    Text("Follow-Up")
                 }
             }
         } header: {
             Text("Reminders")
         } footer: {
-            Text("Ask Again sends another reminder if a dose isn't logged. “Default” uses the intervals in Notification Settings.")
+            Text("Sends a follow-up if no dose is logged. Default uses Notification Settings.")
         }
         .listRowBackground(CardBackground())
     }
@@ -364,14 +372,14 @@ struct MedDetailView: View {
     private var quietSection: some View {
         Section {
             Toggle(isOn: $item.isQuiet) {
-                Text("Quiet med")
+                Text("Quiet Med")
             }
             .onChange(of: item.isQuiet) {
                 // Quiet meds are also background meds (session folding).
                 item.isBackgroundMed = item.isQuiet
             }
         } footer: {
-            Text("Grouped under Supplements, off the timeline graphs. Reminders are silent.")
+            Text("Lists under Supplements, hides from timeline graphs, and silences reminders.")
         }
         .listRowBackground(CardBackground())
     }
@@ -387,7 +395,7 @@ struct MedDetailView: View {
     @ViewBuilder
     private var scheduleFooter: some View {
         if item.isAsNeeded {
-            Text("Never marked missed. A daily limit feeds the cumulative dose warnings.")
+            Text("Never marked missed. Setting a daily limit enables cumulative dose warnings.")
         } else if item.frequency == .specificDays, item.frequencyDays.isEmpty {
             Text("Select at least one day.")
         } else if item.reminderTimesMinutes.isEmpty {
@@ -492,9 +500,11 @@ struct MedDetailView: View {
     /// The esters offered for this med's substance on its current route
     /// (Estradiol → Cypionate / Valerate / Enanthate); empty elsewhere.
     private var esterForms: [String] {
-        guard item.route == .oral || item.route == .intramuscular || item.route == .subcutaneous,
-              let uid = substanceUID else { return [] }
-        return SubstanceStore.shared.esters(forParentUID: uid).map(\.label)
+        EsterPicker.forms(
+            forSubstanceName: item.substance,
+            uid: substanceUID,
+            route: item.route,
+        )
     }
 
     private var substanceUID: String? {
@@ -506,11 +516,25 @@ struct MedDetailView: View {
     }
 
     private var unitOptions: [String] {
-        guard let sub = resolvedSubstance else { return defaultUnits }
-        let routeUnits = sub.routes.map(\.unit)
-        let unique = Array(Set(routeUnits + defaultUnits))
-        let preferred = sub.unit(for: item.route)
-        return [preferred] + unique.filter { $0 != preferred }
+        let aliases = CustomUnitStore.shared
+            .mergedAliases(for: resolvedSubstance, named: item.substance)
+            .map(\.label)
+        var ordered: [String] = []
+        if let sub = resolvedSubstance {
+            ordered.append(sub.unit(for: item.route))
+        }
+        let current = item.unit.trimmingCharacters(in: .whitespaces)
+        if !current.isEmpty, !ordered.contains(current) {
+            ordered.append(current)
+        }
+        for label in aliases where !ordered.contains(label) {
+            ordered.append(label)
+        }
+        let routeUnits = resolvedSubstance?.routes.map(\.unit) ?? []
+        for unit in routeUnits + defaultUnits where !ordered.contains(unit) {
+            ordered.append(unit)
+        }
+        return ordered
     }
 
     /// The next time to append: 9:00 for the first, then 6 hours after the

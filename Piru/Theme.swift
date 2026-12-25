@@ -18,6 +18,13 @@ enum Theme {
         skin.accent
     }
 
+    /// Label color drawn on top of ``accent`` (prominent actions, count badges,
+    /// active filter pills). White in normal mode on the default skin; dark ink
+    /// under dark Increase Contrast (6.40:1 on `accent/text`).
+    static var onAccent: Color {
+        skin.onAccent
+    }
+
     /// De-emphasized body text. Kept as an accessor over the catalog symbol
     /// for its ~600 call sites; gated by `ColorContrastTests`.
     ///
@@ -78,6 +85,10 @@ struct SkinnedRoot<Content: View>: View {
 
     var body: some View {
         content
+            // Paint the skin's solid ground behind the entire root tree from
+            // frame 0 so app-switcher snapshots and root transitions never expose
+            // a blank white hosting view.
+            .background { skins.current.background.ignoresSafeArea() }
             // Re-created when a skin is chosen, so UIKit bars pick up the new
             // title face from the appearance proxy. Keyed on `chosen`, not
             // `current`: a try-on must not tear down the picker it happens in,
@@ -89,6 +100,7 @@ struct SkinnedRoot<Content: View>: View {
             .fontDesign(skins.current.fontDesign)
             .preferredColorScheme(skins.colorScheme.colorScheme)
             .presentedAppearance(skins.colorScheme.colorScheme)
+            .syncRootWindowBackground(skins.current.background, scheme: skins.colorScheme.colorScheme)
             .onAppear { SkinNavigationTitles.apply(skins.current) }
             .onChange(of: skins.current) { _, skin in SkinNavigationTitles.apply(skin) }
     }

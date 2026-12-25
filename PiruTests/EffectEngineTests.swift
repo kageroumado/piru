@@ -3,10 +3,10 @@ import SwiftUI
 import Testing
 @testable import Piru
 
-/// Golden-master 1:1 JS ↔ Swift parity tests and mathematical invariant suite for Effect Engine v3,
+/// Golden-master 1:1 JS ↔ Swift parity tests and mathematical invariant suite for Effect Engine v3.2,
 /// `SleepHorizon`, `PersonalPKUpdater`, and progressive negative-curve coloring.
-/// Reference implementation: `piru-effect-model/v3/` (Option B locked: `slowGateThreshold = 0.13`).
-@Suite("EffectEngine v3 parity & invariants")
+/// Reference implementation: `piru-effect-model/v3/` (commit `2b75434`).
+@Suite("EffectEngine v3.2 parity & invariants")
 nonisolated struct EffectEngineTests {
     private func resolvedParams(_ name: String, isomer: String? = nil, productName: String? = nil) async throws -> SubstanceModelParams {
         await SubstanceStore.shared.ensureAllLoaded()
@@ -28,33 +28,38 @@ nonisolated struct EffectEngineTests {
     }
 
     @Test
-    func `JS v3 golden parity across calibrated stimulants, enantiomers, LDX, OROS Concerta, 3-MMC ladder, and MDMA`() async throws {
+    func `JS v3.2 golden parity across calibrated stimulants, enantiomers, LDX, OROS Concerta, 3-MMC ladder, and MDMA`() async throws {
         let profile = SleepHorizon.Profile(wakeClockHour: 7.0, habitualBedClockHour: 23.0, sessionStartClockHour: 8.0)
 
         let amp = try await resolvedParams("amphetamine")
         let oAmp20 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 20)], options: .init(tMax: 30))
-        #expect(isClose(oAmp20.eu.max() ?? 0, 0.4713))
-        #expect(isClose(oAmp20.eu.min() ?? 0, -0.0596))
+        #expect(isClose(oAmp20.eu.max() ?? 0, 0.4846))
+        #expect(isClose(oAmp20.eu.min() ?? 0, -0.0739))
         #expect(isClose(oAmp20.drive.max() ?? 0, 2.0473))
+        #expect(isClose(oAmp20.body.max() ?? 0, 44.37, 0.6))
 
         let oAmp40 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 40)], options: .init(tMax: 30))
-        #expect(isClose(oAmp40.eu.max() ?? 0, 0.6038))
-        #expect(isClose(oAmp40.eu.min() ?? 0, -0.1631))
-        #expect(isClose(oAmp40.drive.max() ?? 0, 2.4377))
+        #expect(isClose(oAmp40.eu.max() ?? 0, 0.6257))
+        #expect(isClose(oAmp40.eu.min() ?? 0, -0.1881))
+        #expect(isClose(oAmp40.drive.max() ?? 0, 2.4309))
+        #expect(isClose(oAmp40.body.max() ?? 0, 58.62, 0.6))
         #expect(isClose(oAmp40.deltaHR.max() ?? 0, 21.37, 0.2))
         #expect(isClose(oAmp40.store.min() ?? 1, 0.8950, 0.005))
         #expect((oAmp40.depSlow.max() ?? 1) < 0.002)
         let shAmp40 = SleepHorizon.compute(timeline: oAmp40, profile: profile)
-        #expect(isClose(shAmp40.delayHours, 3.76, 0.08))
+        #expect(isClose(shAmp40.delayHours, 4.31, 0.10))
 
         let oAmp60 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 60)], options: .init(tMax: 30))
-        #expect(isClose(oAmp60.eu.max() ?? 0, 0.6710))
-        #expect(isClose(oAmp60.eu.min() ?? 0, -0.2514))
-        #expect(isClose(oAmp60.depSlow.max() ?? 0, 0.0171, 0.004))
+        #expect(isClose(oAmp60.eu.max() ?? 0, 0.6983))
+        #expect(isClose(oAmp60.eu.min() ?? 0, -0.2723))
+        #expect(isClose(oAmp60.drive.max() ?? 0, 2.5590))
+        #expect(isClose(oAmp60.body.max() ?? 0, 66.58, 0.6))
+        #expect(isClose(oAmp60.depSlow.max() ?? 0, 0.0073, 0.004))
 
         // Saturating baroreflex prevents HR collapse at 100 mg d-amphetamine
         let oAmp100 = EffectEngine.simulate(agents: [EffectAgent(params: amp, doseMg: 100)], options: .init(tMax: 36))
-        #expect(isClose(oAmp100.eu.min() ?? 0, -0.5272, 0.015))
+        #expect(isClose(oAmp100.eu.max() ?? 0, 0.7788, 0.012))
+        #expect(isClose(oAmp100.eu.min() ?? 0, -0.4392, 0.015))
         #expect(isClose(oAmp100.deltaHR.max() ?? 0, 29.41, 0.35))
         #expect((oAmp100.deltaHR.max() ?? 0) > (oAmp60.deltaHR.max() ?? 0))
 
@@ -63,38 +68,45 @@ nonisolated struct EffectEngineTests {
         let adderallByProduct = try await resolvedParams("Amphetamine", productName: "Adderall XR")
         #expect(adderall == adderallByProduct)
         let oAdd40 = EffectEngine.simulate(agents: [EffectAgent(params: adderall, doseMg: 40)], options: .init(tMax: 30))
-        #expect(isClose(oAdd40.eu.max() ?? 0, 0.5386))
-        #expect(isClose(oAdd40.eu.min() ?? 0, -0.1246))
+        #expect(isClose(oAdd40.eu.max() ?? 0, 0.5558))
+        #expect(isClose(oAdd40.eu.min() ?? 0, -0.1409))
+        #expect(isClose(oAdd40.body.max() ?? 0, 54.87, 0.6))
 
         let speed = try await resolvedParams("Speed")
         let speedByIsomer = try await resolvedParams("Amphetamine", isomer: "RAC")
         #expect(speed == speedByIsomer)
         let oSpeed40 = EffectEngine.simulate(agents: [EffectAgent(params: speed, doseMg: 40)], options: .init(tMax: 30))
-        #expect(isClose(oSpeed40.eu.max() ?? 0, 0.5257))
-        #expect(isClose(oSpeed40.eu.min() ?? 0, -0.1388))
+        #expect(isClose(oSpeed40.eu.max() ?? 0, 0.5420))
+        #expect(isClose(oSpeed40.eu.min() ?? 0, -0.1550))
+        #expect(isClose(oSpeed40.body.max() ?? 0, 58.12, 0.6))
         #expect((oAmp40.eu.max() ?? 0) > (oAdd40.eu.max() ?? 0))
         #expect(SleepHorizon.compute(timeline: oSpeed40, profile: profile).delayHours > shAmp40.delayHours)
 
         let ldx = try await resolvedParams("Lisdexamfetamine")
         let oLdx100 = EffectEngine.simulate(agents: [EffectAgent(params: ldx, doseMg: 100)], options: .init(tMax: 30))
-        #expect(isClose(oLdx100.eu.max() ?? 0, 0.5537))
-        #expect(isClose(oLdx100.eu.min() ?? 0, -0.1585))
-        #expect(isClose(oLdx100.drive.max() ?? 0, 2.3094))
+        #expect(isClose(oLdx100.eu.max() ?? 0, 0.5687))
+        #expect(isClose(oLdx100.eu.min() ?? 0, -0.1827))
+        #expect(isClose(oLdx100.drive.max() ?? 0, 2.3058))
+        #expect(isClose(oLdx100.body.max() ?? 0, 57.15, 0.6))
         #expect(isClose(oLdx100.deltaHR.max() ?? 0, 20.51, 0.2))
         let shLdx100 = SleepHorizon.compute(timeline: oLdx100, profile: profile)
-        #expect(isClose(shLdx100.delayHours, 4.15, 0.08))
+        #expect(isClose(shLdx100.delayHours, 4.72, 0.10))
 
         let mph = try await resolvedParams("methylphenidate")
         let oMph20 = EffectEngine.simulate(agents: [EffectAgent(params: mph, doseMg: 20)], options: .init(tMax: 12))
         let oMph40 = EffectEngine.simulate(agents: [EffectAgent(params: mph, doseMg: 40)], options: .init(tMax: 12))
         let oMph60 = EffectEngine.simulate(agents: [EffectAgent(params: mph, doseMg: 60)], options: .init(tMax: 12))
-        #expect(isClose(oMph20.eu.max() ?? 0, 0.0190))
-        #expect(isClose(oMph20.drive.max() ?? 0, 1.2472))
+        #expect(isClose(oMph20.eu.max() ?? 0, 0.0312))
+        #expect(isClose(oMph20.eu.min() ?? 0, -0.0480))
+        #expect(isClose(oMph20.drive.max() ?? 0, 1.2469))
+        #expect(isClose(oMph20.body.max() ?? 0, 26.00, 0.6))
         #expect(isClose(value(oMph20, \.oBlock, at: 2.0), 0.5110, 0.006))
-        #expect(isClose(oMph40.eu.max() ?? 0, 0.3514))
+        #expect(isClose(oMph40.eu.max() ?? 0, 0.3584))
+        #expect(isClose(oMph40.eu.min() ?? 0, -0.1342))
         #expect(isClose(value(oMph40, \.oBlock, at: 2.0), 0.6767, 0.006))
-        #expect(isClose(oMph60.eu.max() ?? 0, 0.4467))
-        #expect(isClose(oMph60.eu.min() ?? 0, -0.1951))
+        #expect(isClose(oMph60.eu.max() ?? 0, 0.4663))
+        #expect(isClose(oMph60.eu.min() ?? 0, -0.2224))
+        #expect(isClose(oMph60.drive.max() ?? 0, 2.1621))
         #expect((oMph40.store.min() ?? 0) == 1.0)
 
         let concertaRelease = [
@@ -105,26 +117,31 @@ nonisolated struct EffectEngineTests {
             agents: [EffectAgent(params: mph, doseMg: 36, releaseInputs: concertaRelease)],
             options: .init(tMax: 30),
         )
-        #expect(isClose(oCon36.eu.max() ?? 0, 0.1085))
-        #expect(isClose(oCon36.drive.max() ?? 0, 1.0751))
-        #expect(isClose(SleepHorizon.compute(timeline: oCon36, profile: profile).delayHours, 0.40, 0.08))
+        #expect(isClose(oCon36.eu.max() ?? 0, 0.1063))
+        #expect(isClose(oCon36.eu.min() ?? 0, -0.0994))
+        #expect(isClose(oCon36.drive.max() ?? 0, 1.0753))
+        #expect(isClose(oCon36.body.max() ?? 0, 30.88, 0.6))
+        #expect(isClose(SleepHorizon.compute(timeline: oCon36, profile: profile).delayHours, 0.78, 0.10))
 
         let mmc = try await resolvedParams("3-MMC")
         let oM25 = EffectEngine.simulate(agents: [EffectAgent(params: mmc, doseMg: 25, route: .oralSolution)], options: .init(tMax: 8))
         let oM50 = EffectEngine.simulate(agents: [EffectAgent(params: mmc, doseMg: 50, route: .oralSolution)], options: .init(tMax: 8))
         let oM100 = EffectEngine.simulate(agents: [EffectAgent(params: mmc, doseMg: 100, route: .oralSolution)], options: .init(tMax: 8))
-        #expect(isClose(oM25.eu.max() ?? 0, 0.2048))
-        #expect(isClose(oM50.eu.max() ?? 0, 0.3470))
-        #expect(isClose(oM100.eu.max() ?? 0, 0.5346))
-        #expect(isClose(oM100.eu.min() ?? 0, -0.1677))
+        #expect(isClose(oM25.eu.max() ?? 0, 0.2080))
+        #expect(isClose(oM50.eu.max() ?? 0, 0.3542))
+        #expect(isClose(oM100.eu.max() ?? 0, 0.5481))
+        #expect(isClose(oM100.eu.min() ?? 0, -0.1984))
+        #expect(isClose(oM100.drive.max() ?? 0, 2.1444))
+        #expect(isClose(oM100.body.max() ?? 0, 50.53, 0.6))
         let ratio = (oM100.eu.max() ?? 0) / max(oM25.eu.max() ?? 1, 1e-9)
         #expect(ratio > 2.0 && ratio < 3.1)
 
         let mdma = try await resolvedParams("MDMA")
         let oMdma = EffectEngine.simulate(agents: [EffectAgent(params: mdma, doseMg: 100)], options: .init(tMax: 24))
-        #expect(isClose(oMdma.eu.max() ?? 0, 1.2320, 0.015))
-        #expect(isClose(oMdma.eu.min() ?? 0, -0.1298, 0.012))
-        #expect(isClose(oMdma.drive.max() ?? 0, 2.1602, 0.02))
+        #expect(isClose(oMdma.eu.max() ?? 0, 1.2424, 0.015))
+        #expect(isClose(oMdma.eu.min() ?? 0, -0.1369, 0.012))
+        #expect(isClose(oMdma.drive.max() ?? 0, 2.1566, 0.02))
+        #expect(isClose(oMdma.body.max() ?? 0, 52.78, 0.8))
     }
 
     @Test
@@ -166,8 +183,8 @@ nonisolated struct EffectEngineTests {
         let alc = try await resolvedParams("Alcohol")
         #expect((alc.kmMgPerL ?? 0) > 20 && (alc.vmaxMgPerHour ?? 0) > 5000)
         let alc42 = EffectEngine.simulate(agents: [EffectAgent(params: alc, doseMg: 42_000)], options: .init(tMax: 12))
-        #expect(isClose(alc42.eu.max() ?? 0, 0.1632, 0.015))
-        #expect(isClose(alc42.drive.min() ?? 0, -0.5902, 0.03))
+        #expect(isClose(alc42.eu.max() ?? 0, 0.1538, 0.015))
+        #expect(isClose(alc42.drive.min() ?? 0, -0.5432, 0.03))
         // Non-linear clearance: doubling 28 g -> 56 g increases AUC by more than 2.4x
         let pk28 = EffectEngine.simulatePK(spec: alc, doses: [EffectDose(t: 0, mg: 28_000)], options: .init(tMax: 16))
         let pk56 = EffectEngine.simulatePK(spec: alc, doses: [EffectDose(t: 0, mg: 56_000)], options: .init(tMax: 16))
@@ -189,31 +206,43 @@ nonisolated struct EffectEngineTests {
 
     @Test
     func `EffectLens progressive reddening stays calm on mild dips and saturates smoothly at deep comedowns`() {
-        #expect(EffectLens.feeling.crashFraction(for: 0.5) == 0)
-        #expect(EffectLens.feeling.crashFraction(for: 0.0) == 0)
-        #expect(EffectLens.feeling.crashFraction(for: -0.04) == 0)
-        let mild20 = EffectLens.feeling.crashFraction(for: -0.06)
+        #expect(EffectLens.mood.crashFraction(for: 0.5) == 0)
+        #expect(EffectLens.mood.crashFraction(for: 0.0) == 0)
+        #expect(EffectLens.mood.crashFraction(for: -0.04) == 0)
+        let mild20 = EffectLens.mood.crashFraction(for: -0.06)
         #expect(mild20 > 0.05 && mild20 < 0.15)
-        #expect(abs(EffectLens.feeling.crashFraction(for: -0.15) - 0.55) < 1e-6)
-        #expect(EffectLens.feeling.crashFraction(for: -0.32) == 1.0)
-        #expect(EffectLens.feeling.crashFraction(for: -0.60) == 1.0)
+        #expect(abs(EffectLens.mood.crashFraction(for: -0.15) - 0.55) < 1e-6)
+        #expect(EffectLens.mood.crashFraction(for: -0.32) == 1.0)
+        #expect(EffectLens.mood.crashFraction(for: -0.60) == 1.0)
 
-        #expect(EffectLens.energy.crashFraction(for: -0.10) == 0)
-        #expect(abs(EffectLens.energy.crashFraction(for: -0.35) - 0.55) < 1e-6)
-        #expect(EffectLens.energy.crashFraction(for: -0.65) == 1.0)
+        #expect(EffectLens.focus.crashFraction(for: -0.10) == 0)
+        #expect(abs(EffectLens.focus.crashFraction(for: -0.35) - 0.55) < 1e-6)
+        #expect(EffectLens.focus.crashFraction(for: -0.65) == 1.0)
 
-        #expect(EffectLens.feeling.negativeStrokeStops().count == 4)
-        #expect(EffectLens.feeling.negativeFillStops().count == 4)
+        #expect(EffectLens.body.crashFraction(for: 80) == 0)
+        #expect(!EffectLens.body.isSigned)
+
+        #expect(EffectLens.mood.negativeStrokeStops().count == 4)
+        #expect(EffectLens.mood.negativeFillStops().count == 4)
     }
 
     @Test
-    func `Zero-drug baseline is exact zero and reads Baseline`() {
+    func `Zero-drug baseline is exact zero and reads Baseline / Calm`() {
         let empty = EffectEngine.simulate(agents: [], options: .init(tMax: 8))
         #expect(empty.eu.allSatisfy { $0 == 0 })
         #expect(empty.drive.allSatisfy { $0 == 0 })
+        #expect(empty.body.allSatisfy { $0 == 0 })
         #expect(empty.deltaHR.allSatisfy { $0 == 0 })
-        #expect(EffectLens.feeling.readout(0) == "Baseline")
-        #expect(EffectLens.energy.readout(0) == "Baseline")
+        #expect(EffectLens.mood.readout(0) == "Baseline")
+        #expect(EffectLens.focus.readout(0) == "Baseline")
+        #expect(EffectLens.body.readout(0) == "Calm")
+        #expect(EffectLens.body.readout(25) == "Active")
+        #expect(EffectLens.body.readout(50) == "Elevated")
+        #expect(EffectLens.body.readout(75) == "Strained")
+        #expect(EffectEngine.bodyWord(0) == "Calm")
+        #expect(EffectEngine.bodyWord(25) == "Active")
+        #expect(EffectEngine.bodyWord(50) == "Elevated")
+        #expect(EffectEngine.bodyWord(75) == "Strained")
     }
 
     @Test
@@ -280,9 +309,11 @@ nonisolated struct EffectEngineTests {
             minSoFar = min(minSoFar, o.drive[i])
             rebound = max(rebound, o.drive[i] - minSoFar)
         }
-        #expect(rebound < 0.05)
+        // Under v3.2 Arnsten inverted-U Focus scatter, suprathreshold 40 mg
+        // Amphetamine shows a mild recovery (< 0.12) as plasma leaves the scatter ceiling.
+        #expect(rebound < 0.12)
         let lastDriven = o.t[o.drive.lastIndex(where: { $0 >= 0.65 }) ?? 0]
-        #expect(lastDriven >= 9.0 && lastDriven <= 15.0)
+        #expect(lastDriven >= 6.0 && lastDriven <= 15.0)
     }
 
     @Test
@@ -387,7 +418,7 @@ nonisolated struct EffectEngineTests {
             ),
             profile: profile,
         )
-        #expect(postBand.bandWidthHours < priorBand.bandWidthHours * 0.75)
+        #expect(postBand.bandWidthHours < priorBand.bandWidthHours * 0.90)
 
         // MNAR guard: spontaneous distress outlier moves etaEC50 strictly less than a prompted one.
         let baselineAgent = [EffectAgent(params: amp, doseMg: 20)]

@@ -128,9 +128,9 @@ private struct DiarySpeech: View {
     }
 
     private var line: LocalizedStringKey {
-        if dayKey != Diary.dayKey() { return isWritten ? "I kept that day for you." : "We can still write that day." }
-        if isWritten { return "Today’s page is written." }
-        let hour = Calendar.current.component(.hour, from: .now)
+        if dayKey != Diary.dayKey() { return isWritten ? "This day is saved." : "You can still log this day." }
+        if isWritten { return "Saved for today." }
+        let hour = Calendar.current.component(.hour, from: DebugClock.now)
         return switch hour {
         case 5 ..< 12: "Good morning. How is it going?"
         case 12 ..< 18: "How is the day going?"
@@ -159,7 +159,7 @@ private struct DiaryWeek: View {
                 let count = keys.count(where: written.contains)
                 Group {
                     if goal > 0 {
-                        Text("\(count) of \(goal) days")
+                        Text("Goal: \(count)/\(goal)")
                     } else {
                         Text("\(count) days")
                     }
@@ -342,7 +342,7 @@ private struct DiaryRoutineRow: View {
                 }
                 .buttonStyle(.plain)
                 Toggle(isOn: Binding { isReviewed } set: { review($0) }) {
-                    Text("That’s how it went")
+                    Text("Record is accurate")
                         .font(.subheadline)
                 }
             }
@@ -380,7 +380,7 @@ private struct DiaryNextPiece: View {
                     }
                 } else {
                     MascotPicture(outfit: OutfitStore.shared.outfit, side: Metrics.picture)
-                    Text("Everything in the wardrobe is yours.").font(.headline)
+                    Text("You have every wardrobe item.").font(.headline)
                     Spacer(minLength: 0)
                 }
                 GlanceCardChevron()
@@ -402,7 +402,7 @@ private struct DiaryDoors: View {
         LazyVGrid(columns: columns, spacing: Spacing.xl) {
             CompactRouteCard(icon: "chart.dots.scatter", title: Text("What Changed?"), subtitle: Text("Compare your weeks"), route: .diaryReview)
             CompactRouteCard(icon: "stethoscope", title: Text("Next Appointment"), subtitle: Text("Questions, and one page to bring"), route: .appointment)
-            CompactRouteCard(icon: "book", title: Text("Focus with Piru"), subtitle: Text("A quiet timer, and company"), route: .focus)
+            CompactRouteCard(icon: "book", title: Text("Focus with Piru"), subtitle: Text("Simple focus timer"), route: .focus)
             CompactRouteCard(icon: "hanger", title: Text("Wardrobe"), subtitle: Text("Dress Piru"), route: .wardrobe)
         }
     }

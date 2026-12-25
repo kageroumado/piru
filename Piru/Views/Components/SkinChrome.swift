@@ -32,7 +32,7 @@ extension View {
         switch surface {
         case .glass:
             switch prominence {
-            case .prominent: buttonStyle(.glassProminent)
+            case .prominent: buttonStyle(.glassProminent).foregroundStyle(Theme.onAccent)
             case .neutral: buttonStyle(.glass)
             }
         case let .edged(stroke, strokeWidth, shadow, shadowOffset):

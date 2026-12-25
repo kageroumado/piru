@@ -153,7 +153,7 @@ struct ByVolumeDoseInputView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        } else if capability.isMassPerVolume {
+        } else if capability.isVialConcentration {
             // A volume with no concentration can't become a dose: the mg in a
             // syringe or a spoonful depend entirely on the mg/mL.
             Text("Enter the concentration. A volume alone isn't a dose.")

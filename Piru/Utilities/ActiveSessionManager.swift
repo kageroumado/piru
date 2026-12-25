@@ -43,7 +43,7 @@ final class ActiveSessionManager {
     /// Whether any tracked dose has started and is still within its duration
     /// window. A dose logged for later is tracked but counts only once its time comes.
     var hasActiveSession: Bool {
-        let now = Date.now
+        let now = DebugClock.now
         return activeEntries.contains { item in
             guard let end = Self.activeEndDate(for: item), item.snapshot.timestamp <= now else { return false }
             return now <= end
@@ -55,7 +55,7 @@ final class ActiveSessionManager {
     /// A dose planned for later today is tracked but not running yet, so it
     /// never makes its session the live one.
     func liveSession(in context: ModelContext) -> Session? {
-        let now = Date.now
+        let now = DebugClock.now
         let running = activeEntries.filter { item in
             guard let end = Self.activeEndDate(for: item), item.snapshot.timestamp <= now else { return false }
             return now <= end
@@ -76,7 +76,7 @@ final class ActiveSessionManager {
     /// qualifies, however late its start.
     func currentSession(in context: ModelContext) -> Session? {
         if let live = liveSession(in: context) { return live }
-        let now = Date.now
+        let now = DebugClock.now
         var descriptor = FetchDescriptor<Session>(
             predicate: #Predicate { $0.startDate <= now },
             sortBy: [SortDescriptor(\.startDate, order: .reverse)],
@@ -102,7 +102,7 @@ final class ActiveSessionManager {
             tracked = buildSubstanceStates(colorMap: cachedColorMap)
             statesMemo = (weightKg, tracked)
         }
-        let now = Date.now
+        let now = DebugClock.now
         return tracked.filter { $0.doseTimestamp <= now }
     }
 
@@ -145,10 +145,11 @@ final class ActiveSessionManager {
         // over the Live Activity rather than merely a fallback.
         // The forward bound keeps today's deliberately future-dated doses;
         // `pruneCompleted()` drops whatever has already run out.
-        let lookbackStart = Date.now.addingTimeInterval(-Substance.maxAcuteTimelineMinutes * 60)
+        let now = DebugClock.now
+        let lookbackStart = now.addingTimeInterval(-Substance.maxAcuteTimelineMinutes * 60)
         // Calendar day math, not +86_400 s: a DST transition makes the day 23 or
         // 25 hours long, and a fixed-seconds bound would clip or leak an hour.
-        let dayStart = Calendar.current.sessionDayStart(for: .now)
+        let dayStart = Calendar.current.sessionDayStart(for: now)
         let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
 
         let descriptor = FetchDescriptor<DoseEntry>(
@@ -209,7 +210,7 @@ final class ActiveSessionManager {
         let colorMap = Self.buildColorMap(from: allColors)
         cachedColorMap = colorMap
 
-        let now = Date.now
+        let now = DebugClock.now
         var addedAny = false
         for (entry, substance) in entries {
             let snapshot = DoseSnapshot(entry: entry)
@@ -397,7 +398,7 @@ final class ActiveSessionManager {
         func buildContentState(colorMap: [String: P3Color]) -> PiruActivityAttributes.ContentState {
             PiruActivityAttributes.ContentState(
                 activeSubstances: buildSubstanceStates(colorMap: colorMap),
-                lastUpdated: .now,
+                lastUpdated: DebugClock.now,
             )
         }
     #endif
@@ -479,7 +480,7 @@ final class ActiveSessionManager {
     }
 
     private func pruneCompleted() {
-        let now = Date.now
+        let now = DebugClock.now
         let countBefore = activeEntries.count
         activeEntries.removeAll { item in
             guard let endTime = Self.activeEndDate(for: item) else { return true }
@@ -501,8 +502,9 @@ final class ActiveSessionManager {
     private func scheduleNextPrune() {
         pruneTask?.cancel()
         pruneTask = nil
+        guard DebugClock.override == nil else { return }
 
-        let now = Date.now
+        let now = DebugClock.now
         guard let nextChange = activeEntries.compactMap({ item -> Date? in
             guard let end = Self.activeEndDate(for: item) else { return nil }
             let start = item.snapshot.timestamp

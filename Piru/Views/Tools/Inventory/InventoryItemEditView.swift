@@ -48,12 +48,16 @@ struct InventoryItemEditView: View {
     @State private var sharedWith: Set<UUID>
     @State private var stepperColumn = StepperColumn()
 
-    private static let unitOptions = ["µg", "mg", "g", "mL", "caps", "tabs", "drops"]
+    private static let unitOptions = ["µg", "mg", "g", "mL", "IU", "caps", "tabs", "drops"]
 
-    /// Always include the item's current unit so a peptide/IU unit not in the
-    /// common list doesn't render a blank picker.
+    /// Always include the substance's custom unit aliases and the item's
+    /// current unit so a custom or peptide/IU unit never renders a blank picker.
     private var unitChoices: [String] {
         var options = Self.unitOptions
+        let aliases = InventoryMath.unitAliases(for: item.substance).map(\.label)
+        for label in aliases.reversed() where !options.contains(label) {
+            options.insert(label, at: 0)
+        }
         let current = unit.trimmingCharacters(in: .whitespaces)
         if !current.isEmpty, !options.contains(current) {
             options.insert(current, at: 0)
@@ -108,15 +112,16 @@ struct InventoryItemEditView: View {
                         column: stepperColumn,
                     )
                     InventoryStepperRow(
-                        value: $doseSize, unit: unit, label: "One dose", stepBasis: stepBasis, showsLabel: true,
+                        value: $doseSize, unit: unit, label: "Single dose", stepBasis: stepBasis, showsLabel: true,
                         column: stepperColumn,
                     )
                     InventoryStepperRow(
-                        value: $threshold, unit: unit, label: "Warn below", stepBasis: stepBasis, showsLabel: true,
+                        value: $threshold, unit: unit, label: "Alert below", stepBasis: stepBasis, showsLabel: true,
                         column: stepperColumn,
                     )
                 } footer: {
-                    Text("Changing On hand is logged as a correction. 0 turns a row off.")
+                    Text("Changing On hand logs a correction. Setting Full supply, Single dose, or Alert below to 0 disables it.")
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .listRowBackground(CardBackground())
 
@@ -125,6 +130,7 @@ struct InventoryItemEditView: View {
                         TextField("Note", text: $correctionNote, axis: .vertical)
                     } footer: {
                         Text("Shown with this correction in the item's history.")
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .listRowBackground(CardBackground())
                 }
@@ -134,6 +140,9 @@ struct InventoryItemEditView: View {
                     InventorySharingSection(others: candidates, selection: $sharedWith)
                 }
             }
+            #if os(macOS)
+            .formStyle(.grouped)
+            #endif
             .scrollDismissesKeyboard(.interactively)
             .themedPage()
             .navigationTitle(item.displayTitle)
