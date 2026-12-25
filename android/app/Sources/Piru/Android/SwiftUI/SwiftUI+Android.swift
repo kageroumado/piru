@@ -262,10 +262,6 @@ extension View {
     func androidCoordinateSpace(_: NamedCoordinateSpace) -> some View { self }
     func androidScrollPosition(id _: Binding<(some Hashable)?>, anchor _: UnitPoint? = nil) -> some View { self }
 
-    func onScrollGeometryChange<T: Equatable>(
-        for _: T.Type, of _: @escaping (ScrollGeometry) -> T, action _: @escaping (T, T) -> Void,
-    ) -> some View { self }
-
     func accessibilityLabel(_ label: some StringProtocol) -> some View {
         accessibilityLabel(Text(String(label)))
     }
@@ -350,6 +346,19 @@ extension DatePicker where Label == Text {
         displayedComponents: DatePickerComponents,
     ) {
         self.init(titleKey, selection: selection, in: Date.distantPast ... range.upperBound, displayedComponents: displayedComponents)
+    }
+
+    /// A date from a bound onward (`in: start...`), which SkipFuseUI marks unavailable: the closed
+    /// range to the distant future, the same set of pickable dates.
+    init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeFrom<Date>) {
+        self.init(titleKey, selection: selection, in: range.lowerBound ... Date.distantFuture)
+    }
+
+    init(
+        _ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeFrom<Date>,
+        displayedComponents: DatePickerComponents,
+    ) {
+        self.init(titleKey, selection: selection, in: range.lowerBound ... Date.distantFuture, displayedComponents: displayedComponents)
     }
 }
 

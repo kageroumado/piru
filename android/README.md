@@ -45,7 +45,7 @@ Piru/ + Shared/ (iOS sources, read-only)
            Skip/*.kt composers
   generate ─ asset catalog (flattened), SF→Material symbolsets, material colorsets,
            Info.plist values, launcher icon (from Piru.icon's layers)
-  vendor ── pinned clones of GRDB, skip, skipstone, skip-ui, skip-fuse-ui, each with
+  vendor ── pinned clones of GRDB, skip-ui, skip-fuse-ui, each with
            vendor/<name>/*.patch, served through SwiftPM mirrors
         ▼
 $PIRU_ANDROID_STAGE  (a Skip Fuse package: native Swift on Android, SwiftUI → Compose)

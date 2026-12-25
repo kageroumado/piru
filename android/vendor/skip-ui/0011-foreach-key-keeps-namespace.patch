@@ -1,13 +1,13 @@
 Key ForEach elements by namespace and identity again: keyed by identity alone, sibling ForEach blocks that hold the same ID share Compose keys, and a row's saveable state comes back empty (a bridged view's syncState then traps on the missing StateSupport).
 
 diff --git a/Sources/SkipUI/SkipUI/Containers/ForEach.swift b/Sources/SkipUI/SkipUI/Containers/ForEach.swift
-index 6dd1292..d3fb448 100644
+index ec2d2fd..837dbf8 100644
 --- a/Sources/SkipUI/SkipUI/Containers/ForEach.swift
 +++ b/Sources/SkipUI/SkipUI/Containers/ForEach.swift
-@@ -296,7 +296,7 @@ final class ForEachIdentityModifier: RenderModifier {
-         self.namespace = namespace
-         self.identity = identity
-         super.init(action: { renderable, context in
+@@ -330,7 +330,7 @@ final class ForEachIdentityModifier: RenderModifier {
+             if let registerScrollTarget = EnvironmentValues.shared._registerScrollTarget, ForEachIdentityModifier.key(for: renderable) == nil {
+                 context.modifier = context.modifier.onPlaced { registerScrollTarget(identity, $0) }
+             }
 -            androidx.compose.runtime.key(identity) {
 +            androidx.compose.runtime.key(namespace, identity) {
                  renderable.Render(context: context)

@@ -1,15 +1,6 @@
 {
-  "originHash" : "08e5d937249fd8aca117f28704ec9fedec0ebb6a6bf35586263e2930bf5a1ebb",
+  "originHash" : "2945c418fb33c85583484421c09597defb2b1dea58c22329cd1e6e0e4e59cab0",
   "pins" : [
-    {
-      "identity" : "elfkit",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/marcprux/ELFKit.git",
-      "state" : {
-        "revision" : "adc9324508c2cbc6e47419c674a53567e7b74f4d",
-        "version" : "0.2.1"
-      }
-    },
     {
       "identity" : "grdb.swift",
       "kind" : "remoteSourceControl",
@@ -24,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skiptools/skip.git",
       "state" : {
-        "revision" : "bd3b6e164ae368078da0279380d5e495725cbb79",
-        "version" : "1.9.13"
+        "revision" : "43e365b140c163f4b78d8ce8dd4538eb9ccb9cfb",
+        "version" : "1.9.29"
       }
     },
     {
@@ -33,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skiptools/skip-android-bridge.git",
       "state" : {
-        "revision" : "fb3e0362ea8944c2f5dfba90172a144102ab7885",
-        "version" : "0.7.4"
+        "revision" : "dfa2166cb751f40c8ead43d95a0aed8b57ebce0c",
+        "version" : "0.7.6"
       }
     },
     {
@@ -69,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skiptools/skip-fuse-ui.git",
       "state" : {
-        "revision" : "592672ecc5e1dbd6e4ee4334706957da825f4f4c",
-        "version" : "1.19.4"
+        "revision" : "1f17d03bdb1d6e8c7319595bfaf3b9979b5806ed",
+        "version" : "1.21.1"
       }
     },
     {
@@ -87,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skiptools/skip-model.git",
       "state" : {
-        "revision" : "bd8a83dfe098eff4626b974dd3f706d017e08d79",
-        "version" : "1.8.1"
+        "revision" : "1fcdd90f0c6c910ff2d3bc820c95408570b20e50",
+        "version" : "1.9.1"
       }
     },
     {
@@ -96,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skiptools/skip-ui.git",
       "state" : {
-        "revision" : "2bcc4de6f477339c68c3a9673c8ad6e1407dc3af",
-        "version" : "1.66.4"
+        "revision" : "5d78902b3244375bcf2f4f904595a7686444763a",
+        "version" : "1.69.5"
       }
     },
     {
@@ -105,17 +96,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/skiptools/skip-unit.git",
       "state" : {
-        "revision" : "fc58e058f3d25675e047a758281c39dba5d52570",
-        "version" : "1.7.2"
-      }
-    },
-    {
-      "identity" : "skipstone",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/skiptools/skipstone.git",
-      "state" : {
-        "revision" : "28d9d2204d4fd058b1a1918714680bbe7e649ad1",
-        "version" : "1.9.13"
+        "revision" : "eb0f36b3b2f1e267686bc2308a42e66884f8493f",
+        "version" : "1.9.1"
       }
     },
     {
@@ -125,15 +107,6 @@
       "state" : {
         "revision" : "d757c18d7126dea382534e6e4f484b29240f3545",
         "version" : "1.5.3"
-      }
-    },
-    {
-      "identity" : "swift-argument-parser",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-argument-parser.git",
-      "state" : {
-        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
-        "version" : "1.8.2"
       }
     },
     {
@@ -188,24 +161,6 @@
       "state" : {
         "revision" : "4799286537280063c85a32f09884cfbca301b1a1",
         "version" : "602.0.0"
-      }
-    },
-    {
-      "identity" : "swift-tools-support-core",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/swiftlang/swift-tools-support-core.git",
-      "state" : {
-        "revision" : "c574915fe88e942e4c4c93376f022daa2ecf05f9",
-        "version" : "0.8.0"
-      }
-    },
-    {
-      "identity" : "universal",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/marcprux/universal.git",
-      "state" : {
-        "revision" : "7919463ce63685647cd3620e6fda5fb1a91fb9b0",
-        "version" : "5.3.0"
       }
     }
   ],

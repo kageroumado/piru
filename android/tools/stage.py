@@ -46,19 +46,11 @@ SQLITE = "sqlite-amalgamation-3530400"
 MATERIAL_SYMBOLS = "bd8cb85bd4bad964fe6918f79665bb40c3a8efef"
 
 # Pinned dependencies replaced by a patched local clone: (url, tag, version). The mirror maps
-# the original URL to the clone, so no manifest names the substitute. `skip` is patched to build
-# its tool from skipstone source, which is how skipstone's own patches reach the build.
+# the original URL to the clone, so no manifest names the substitute.
 VENDORED = {
     "GRDB.swift": ("https://github.com/groue/GRDB.swift.git", "v7.11.1", "7.11.1"),
-    "skip": ("https://github.com/skiptools/skip.git", "1.9.13", "1.9.13"),
-    "skipstone": ("https://github.com/skiptools/skipstone.git", "1.9.13", "1.9.13"),
-    "skip-fuse-ui": ("https://github.com/skiptools/skip-fuse-ui.git", "1.19.4", "1.19.4"),
-    "skip-ui": ("https://github.com/skiptools/skip-ui.git", "1.66.4", "1.66.4"),
-    "skip-android-bridge": (
-        "https://github.com/skiptools/skip-android-bridge.git",
-        "0.7.4",
-        "0.7.4",
-    ),
+    "skip-fuse-ui": ("https://github.com/skiptools/skip-fuse-ui.git", "1.21.1", "1.21.1"),
+    "skip-ui": ("https://github.com/skiptools/skip-ui.git", "1.69.5", "1.69.5"),
 }
 
 
@@ -743,7 +735,11 @@ def forget_moved_vendors(tree: Path):
         name: run("git", "rev-parse", "HEAD", cwd=tree / "Vendor" / name).stdout.strip()
         for name in VENDORED
     }
-    moved = {name for name in VENDORED if before.get(name) != now[name]}
+    moved = {name for name in set(before) | set(VENDORED) if before.get(name) != now.get(name)}
+    for stale in set(before) - set(VENDORED):
+        stale_clone = tree / "Vendor" / stale
+        if stale_clone.exists():
+            shutil.rmtree(stale_clone)
     if moved:
         resolved = tree / "Package.resolved"
         if resolved.exists():

@@ -17,6 +17,9 @@ kotlin {
 android {
     namespace = group as String
     compileSdk = libs.versions.android.sdk.compile.get().toInt()
+    libs.versions.android.sdk.compilePlatform.get().split(".").let {
+        if (it.size > 1 && it[0].toInt() == compileSdk) compileSdkMinor = it[1].toInt()
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
         targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
