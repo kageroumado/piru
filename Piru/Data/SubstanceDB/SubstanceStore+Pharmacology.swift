@@ -656,6 +656,18 @@ extension SubstanceStore {
         return SubstanceReadModel.metabolismRows(substanceID: substanceID, db: substancesDB, order: enabledSourceOrder)
     }
 
+    /// Sequential parent → active metabolite kinetics for a prodrug, resolved
+    /// from `substance_flags`, `half_lives`, `pk_routes`, and `metabolism`.
+    /// Returns `nil` for non-prodrugs or incomplete kinetic rows.
+    func prodrugKinetics(forSubstanceName name: String) -> ProdrugKinetics? {
+        guard let substanceID = substanceID(forNameOrAlias: name) else { return nil }
+        return SubstanceReadModel.prodrugKinetics(
+            substanceID: substanceID,
+            db: substancesDB,
+            order: enabledSourceOrder,
+        )
+    }
+
     /// Distill metabolism rows into the tolerance engine's ``PharmacologyParameters/MetaboliteContributor``s.
     /// Only rows that name a metabolite **and** carry a half-life become contributors — the PK
     /// shape needs the half-life, and an enzyme-only row (no metabolite) has nothing to fold. Rows are

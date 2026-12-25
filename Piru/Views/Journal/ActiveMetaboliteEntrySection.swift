@@ -29,6 +29,7 @@ import SwiftUI
 @MainActor
 final class ActiveMetaboliteEntryModel {
     private(set) var metabolites: [ActiveMetabolite] = []
+    private(set) var prodrugKinetics: ProdrugKinetics?
     private var loadedSubstance: String?
 
     func load(substanceName: String) {
@@ -36,11 +37,14 @@ final class ActiveMetaboliteEntryModel {
         loadedSubstance = substanceName
         let rows = SubstanceStore.shared.metabolism(forSubstanceName: substanceName)
         metabolites = SubstanceDetailModel.foldActiveMetabolites(from: rows)
+        prodrugKinetics = SubstanceStore.shared.prodrugKinetics(forSubstanceName: substanceName)
     }
 }
 
 struct ActiveMetaboliteEntrySection: View {
     let metabolites: [ActiveMetabolite]
+    let prodrugKinetics: ProdrugKinetics?
+    let doseTimestamp: Date
     let substance: Substance
     let accent: Color
 
@@ -58,13 +62,23 @@ struct ActiveMetaboliteEntrySection: View {
     }
 
     var body: some View {
-        if !shown.isEmpty {
+        if !shown.isEmpty || prodrugKinetics != nil {
             section
         }
     }
 
     private var section: some View {
         Section {
+            if let prodrugKinetics {
+                ProdrugConversionChart(
+                    kinetics: prodrugKinetics,
+                    doseTimestamp: doseTimestamp,
+                    parentColor: accent,
+                )
+                .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
             ForEach(shown) { metabolite in
                 ActiveMetaboliteCard(
                     metabolite: metabolite,

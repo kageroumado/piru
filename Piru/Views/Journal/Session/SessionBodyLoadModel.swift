@@ -43,6 +43,9 @@ struct SessionBodyLoadModel {
         /// Subjective effect state when this row represents a single dose, so the
         /// PK elimination curve can offer an aligned felt-effect overlay.
         let singleDoseEffectState: ActiveSubstanceState?
+        /// Prodrug → active metabolite kinetics when this row is a single logged
+        /// dose of a supported prodrug.
+        let prodrugKinetics: ProdrugKinetics?
 
         var id: String {
             "\(active.name)|\(unit)"
@@ -212,6 +215,9 @@ struct SessionBodyLoadModel {
                 } else {
                     nil
                 }
+                let prodrugKinetics: ProdrugKinetics? = active.doses.count == 1
+                    ? SubstanceStore.shared.prodrugKinetics(forSubstanceName: active.name)
+                    : nil
                 model.active.append(Active(
                     active: active,
                     displayName: title(canonical: active.name, products: group?.products),
@@ -222,6 +228,7 @@ struct SessionBodyLoadModel {
                     clearText: clearText(for: active, meds: scheduled[active.name.lowercased()] ?? [], now: now),
                     bloodAlcohol: BloodAlcoholEstimate.make(for: active, at: now),
                     singleDoseEffectState: resolvedEffectState,
+                    prodrugKinetics: prodrugKinetics,
                 ))
             }
         }
