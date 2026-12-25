@@ -109,6 +109,9 @@ struct MyMedsCard: View {
         /// The `DoseEntry.id` that ticked this slot, when it is taken — the
         /// dose an untick removes.
         var satisfyingEntryID: UUID?
+        /// The ``RoutineOccurrenceService/slotKey(substance:substanceUID:route:slotMinutes:)``
+        /// identifying this slot's occurrence for Skip Today / Undo Skip.
+        var slotKey = ""
 
         /// How long after its time a slot stays plainly due. Past this, a tap
         /// asks whether the dose was taken at the slot's time or just now.
@@ -314,6 +317,8 @@ struct MyMedsCard: View {
                     attemptLog(slots: [slot])
                 }
             },
+            onSkipToday: { skipToday(slots: [slot]) },
+            onUndoSkip: { undoSkip(slots: [slot]) },
             onOpen: {
                 navigator.openRecord(.medDetail(identityKey: slot.med.identityKey, sortOrder: slot.med.sortOrder), besideList: opensRecordsBesideList)
             },
@@ -321,11 +326,17 @@ struct MyMedsCard: View {
     }
 
     private func supplementsRow(quietSlots: [MedSlot]) -> some View {
-        SupplementsRowView(
+        let pending = quietSlots.filter { $0.state == .pending }
+        let skipped = quietSlots.filter { $0.state == .skipped }
+        return SupplementsRowView(
             takenCount: quietSlots.count(where: \.taken),
+            pendingCount: pending.count,
+            skippedCount: skipped.count,
             total: quietSlots.count,
             expanded: $supplementsExpanded,
-            onTakeAll: { attemptLog(slots: quietSlots.filter { !$0.taken }) },
+            onTakeAll: { attemptLog(slots: pending) },
+            onSkipToday: { skipToday(slots: pending) },
+            onUndoSkip: { undoSkip(slots: skipped) },
         )
     }
 
@@ -391,6 +402,22 @@ struct MyMedsCard: View {
 
         entryPendingRemoval = entry
         showingRemovalConfirmation = true
+    }
+
+    /// Marks `slots` skipped for today and reconciles pending reminders/alarms.
+    private func skipToday(slots: [MedSlot]) {
+        let keys = Set(slots.map(\.slotKey).filter { !$0.isEmpty })
+        guard !keys.isEmpty else { return }
+        RoutineOccurrenceService.skipToday(slotKeys: keys, in: modelContext)
+        DoseNotificationManager.syncMedReminders(in: modelContext)
+    }
+
+    /// Clears today's skip on `slots` and reconciles occurrences and reminders.
+    private func undoSkip(slots: [MedSlot]) {
+        let keys = Set(slots.map(\.slotKey).filter { !$0.isEmpty })
+        guard !keys.isEmpty else { return }
+        RoutineOccurrenceService.undoSkip(slotKeys: keys, in: modelContext)
+        DoseNotificationManager.syncMedReminders(in: modelContext)
     }
 
     // MARK: Helpers
@@ -609,9 +636,13 @@ private struct MyMedsFoldedRow: View {
 /// a one-tap Take All, and the disclosure chevron.
 private struct SupplementsRowView: View {
     let takenCount: Int
+    let pendingCount: Int
+    let skippedCount: Int
     let total: Int
     @Binding var expanded: Bool
     let onTakeAll: () -> Void
+    let onSkipToday: () -> Void
+    let onUndoSkip: () -> Void
 
     var body: some View {
         HStack(spacing: Spacing.lg) {
@@ -635,7 +666,7 @@ private struct SupplementsRowView: View {
             .accessibilityValue("\(takenCount) of \(total) taken")
             .accessibilityHint(expanded ? Text("Collapses the list") : Text("Expands the list"))
 
-            if takenCount < total {
+            if pendingCount > 0 {
                 Button(action: onTakeAll) {
                     Text("Take All")
                         .capsuleChip(
@@ -659,6 +690,14 @@ private struct SupplementsRowView: View {
             .accessibilityHidden(true)
         }
         .padding(.vertical, Spacing.xs)
+        .contextMenu {
+            if pendingCount > 0 {
+                Button("Skip Today", systemImage: "minus.circle", action: onSkipToday)
+            }
+            if skippedCount > 0 {
+                Button("Undo Skip", systemImage: "arrow.uturn.backward", action: onUndoSkip)
+            }
+        }
     }
 
     private var circle: some View {
@@ -697,6 +736,8 @@ private struct SlotRowView: View {
     /// passed, for a dose taken on time and checked off later.
     let onLogAtSlotTime: (() -> Void)?
     let onToggle: () -> Void
+    let onSkipToday: () -> Void
+    let onUndoSkip: () -> Void
     let onOpen: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -720,11 +761,6 @@ private struct SlotRowView: View {
             }
             .buttonStyle(.plain)
             .disabled(slotState == .skipped)
-            .contextMenu {
-                if let onLogAtSlotTime, let timeText {
-                    Button("Taken at \(timeText)", systemImage: "clock.arrow.circlepath", action: onLogAtSlotTime)
-                }
-            }
             // Either answer ticks this slot: the dose carries the slot it was
             // checked off for, whatever time it is stamped with.
             .confirmationDialog(Text("When did you take \(title)?"), isPresented: $askingWhen, titleVisibility: .visible) {
@@ -774,6 +810,16 @@ private struct SlotRowView: View {
         .padding(.vertical, Spacing.xs)
         .padding(.leading, indented ? Spacing.xxl : 0)
         .opacity(slotState == .skipped ? 0.6 : 1)
+        .contextMenu {
+            if slotState == .pending {
+                if let onLogAtSlotTime, let timeText {
+                    Button("Taken at \(timeText)", systemImage: "clock.arrow.circlepath", action: onLogAtSlotTime)
+                }
+                Button("Skip Today", systemImage: "minus.circle", action: onSkipToday)
+            } else if slotState == .skipped {
+                Button("Undo Skip", systemImage: "arrow.uturn.backward", action: onUndoSkip)
+            }
+        }
     }
 
     private var dismissed: Bool {

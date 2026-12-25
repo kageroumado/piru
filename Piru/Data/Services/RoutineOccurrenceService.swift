@@ -423,17 +423,49 @@ enum RoutineOccurrenceService {
         )
     }
 
-    /// The user's "stop asking about these today": every still-pending
-    /// occurrence whose slot key matches becomes `skipped` (sticky through
-    /// later reconciles). The caller resyncs reminders so the remaining
-    /// follow-ups cancel.
+    /// The user's "stop asking about these today": every unlogged pending or
+    /// missed occurrence whose slot key matches becomes `skipped` (sticky
+    /// through later reconciles). Materializes today's due occurrences first if
+    /// any requested key has no row yet. The caller resyncs reminders so the
+    /// remaining follow-ups cancel.
     static func skipToday(slotKeys: Set<String>, in context: ModelContext, now: Date = .now) {
+        guard !slotKeys.isEmpty else { return }
         let today = Calendar.current.journalDay(for: now)
-        for occurrence in todaysOccurrences(today, in: context)
-            where occurrence.state == .pending && slotKeys.contains(slotKey(for: occurrence)) {
-            occurrence.state = .skipped
+        var todayRows = todaysOccurrences(today, in: context)
+        let existingKeys = Set(todayRows.map(slotKey(for:)))
+        if !slotKeys.isSubset(of: existingKeys) {
+            reconcile(in: context, now: now)
+            todayRows = todaysOccurrences(today, in: context)
         }
-        try? context.save()
+        var changed = false
+        for occurrence in todayRows
+            where (occurrence.state == .pending || occurrence.state == .missed)
+            && slotKeys.contains(slotKey(for: occurrence)) {
+            occurrence.state = .skipped
+            changed = true
+        }
+        if changed {
+            try? context.save()
+        }
+    }
+
+    /// Reverses ``skipToday(slotKeys:in:now:)`` for today's skipped occurrences
+    /// matching `slotKeys`, returning them to `pending`. The caller resyncs
+    /// reminders (which re-runs reconciliation so any dose already logged today
+    /// can reclaim the slot and re-arms remaining reminders).
+    static func undoSkip(slotKeys: Set<String>, in context: ModelContext, now: Date = .now) {
+        guard !slotKeys.isEmpty else { return }
+        let today = Calendar.current.journalDay(for: now)
+        var changed = false
+        for occurrence in todaysOccurrences(today, in: context)
+            where occurrence.state == .skipped && slotKeys.contains(slotKey(for: occurrence)) {
+            occurrence.state = .pending
+            occurrence.satisfyingEntryID = nil
+            changed = true
+        }
+        if changed {
+            try? context.save()
+        }
     }
 
     // MARK: - Joins

@@ -53,6 +53,7 @@ final class MyMedsModel {
                     index: index,
                     state: state,
                     satisfyingEntryID: occurrencesByKey[key]?.satisfyingEntryID,
+                    slotKey: key,
                 ))
             }
         }
