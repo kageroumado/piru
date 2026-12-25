@@ -1,0 +1,584 @@
+import Foundation
+
+/// Per-receptor tolerance replay and 7-day rolling multi-day Insights simulator for Effect Engine v3.2.
+///
+/// Mirrors `piru-effect-model/v3/tolerance.js` and `simulateMultiDay` in `v3/engine.js` (commit `2b75434`):
+/// - Independently integrates 8 receptor channels (`DAT`, `NET`, `SERT`, `AUTONOMIC`, `OPIOID`, `GABA`,
+///   `SEROTONIN_2A`, `NMDA`) with negative-time history support and strictly causal 24 h escalation.
+/// - Runs 3-hour causal rolling tolerance knots across multi-day windows, `[-96 h, -24 h)` carryover
+///   warm-up, `[-24 h, 0)` pre-window PK/PD, and a `12 h` post-window tail for the final night's Sleep Horizon.
+nonisolated enum EffectToleranceEngine {
+    enum Channel: String, CaseIterable, Hashable, Sendable {
+        case dat = "DAT"
+        case net = "NET"
+        case sert = "SERT"
+        case autonomic = "AUTONOMIC"
+        case opioid = "OPIOID"
+        case gaba = "GABA"
+        case serotonin2A = "SEROTONIN_2A"
+        case nmda = "NMDA"
+    }
+
+    struct ChannelParams: Equatable, Sendable {
+        let adaptiveMax: Double
+        let tauAdaptiveDays: Double
+        let deepMax: Double
+        let tauDeepDays: Double
+        let tauChronicDays: Double
+        let escalationDoseThresholdRatio: Double
+    }
+
+    struct LayerState: Equatable, Hashable, Sendable {
+        var sAdaptive: Double = 0.0
+        var sDeep: Double = 0.0
+        var chronic: Double = 0.0
+    }
+
+    struct ReplayResult: Equatable, Hashable, Sendable {
+        var tolerance: EffectToleranceInput
+        var layers: [Channel: LayerState]
+
+        static var naive: Self {
+            var emptyLayers: [Channel: LayerState] = [:]
+            for c in Channel.allCases { emptyLayers[c] = LayerState() }
+            return Self(tolerance: .naive, layers: emptyLayers)
+        }
+    }
+
+    /// One historical dose for tolerance replay and multi-day rolling simulation.
+    /// Supply `params` directly when resolved from `SubstanceModelDatabase`, or leave `nil` to
+    /// resolve from `EffectSubstanceCatalog`.
+    struct HistoricalDose: Hashable, Sendable {
+        let substance: String
+        let mg: Double
+        /// Hours relative to evaluation / window origin (may be negative).
+        let hours: Double
+        let route: EffectRouteProfile
+        let product: String?
+        let isomer: String?
+        let releaseInputs: [EffectReleaseInput]?
+        let mealLagHours: Double
+        let durationHours: Double
+        /// Pre-resolved params & ceiling when sourced from Piru's bundled DB.
+        let params: SubstanceModelParams?
+        let ceilingMg: Double?
+
+        init(
+            substance: String,
+            mg: Double,
+            hours: Double,
+            route: EffectRouteProfile = .oral,
+            product: String? = nil,
+            isomer: String? = nil,
+            releaseInputs: [EffectReleaseInput]? = nil,
+            mealLagHours: Double = 0,
+            durationHours: Double = 0,
+            params: SubstanceModelParams? = nil,
+            ceilingMg: Double? = nil,
+        ) {
+            self.substance = substance
+            self.mg = mg
+            self.hours = hours
+            self.route = route
+            self.product = product
+            self.isomer = isomer
+            self.releaseInputs = releaseInputs
+            self.mealLagHours = mealLagHours
+            self.durationHours = max(0, durationHours)
+            self.params = params
+            self.ceilingMg = ceilingMg
+        }
+    }
+
+    struct MultiDaySummary: Equatable, Hashable, Sendable, Identifiable {
+        let day: Int
+        let sDAT: Double
+        let sNET: Double
+        let moodMax: Double
+        let moodMin: Double
+        let focusMax: Double
+        let focusMin: Double
+        let bodyMax: Double
+        let hrMax: Double
+        let sleepDelayHours: Double
+        let sleepCensored: Bool
+        let depressantSafetyFlag: Bool
+
+        var id: Int { day }
+    }
+
+    struct MultiDayResult: Equatable, Sendable {
+        let timeline: EffectTimeline
+        let days: [MultiDaySummary]
+        let sDATSeries: [Double]
+    }
+
+    static let channelParams: [Channel: ChannelParams] = [
+        .dat: ChannelParams(adaptiveMax: 1.45, tauAdaptiveDays: 6.0, deepMax: 1.40, tauDeepDays: 180.0, tauChronicDays: 21.0, escalationDoseThresholdRatio: 1.5),
+        .net: ChannelParams(adaptiveMax: 0.90, tauAdaptiveDays: 6.0, deepMax: 1.00, tauDeepDays: 180.0, tauChronicDays: 21.0, escalationDoseThresholdRatio: 1.5),
+        .sert: ChannelParams(adaptiveMax: 0.85, tauAdaptiveDays: 14.0, deepMax: 1.20, tauDeepDays: 180.0, tauChronicDays: 21.0, escalationDoseThresholdRatio: 1.5),
+        .autonomic: ChannelParams(adaptiveMax: 0.70, tauAdaptiveDays: 7.0, deepMax: 0.40, tauDeepDays: 120.0, tauChronicDays: 21.0, escalationDoseThresholdRatio: 2.0),
+        .opioid: ChannelParams(adaptiveMax: 1.30, tauAdaptiveDays: 7.0, deepMax: 0.90, tauDeepDays: 90.0, tauChronicDays: 21.0, escalationDoseThresholdRatio: 2.0),
+        .gaba: ChannelParams(adaptiveMax: 1.05, tauAdaptiveDays: 10.0, deepMax: 0.70, tauDeepDays: 90.0, tauChronicDays: 21.0, escalationDoseThresholdRatio: 2.0),
+        .serotonin2A: ChannelParams(adaptiveMax: 2.20, tauAdaptiveDays: 3.5, deepMax: 0.0, tauDeepDays: 60.0, tauChronicDays: 14.0, escalationDoseThresholdRatio: 2.0),
+        .nmda: ChannelParams(adaptiveMax: 1.25, tauAdaptiveDays: 7.0, deepMax: 0.70, tauDeepDays: 180.0, tauChronicDays: 21.0, escalationDoseThresholdRatio: 2.0),
+    ]
+
+    @inline(__always)
+    private static func stepLeaky(_ current: Double, target: Double, dtHours: Double, tauHours: Double) -> Double {
+        guard dtHours > 0, tauHours > 0 else { return current }
+        return target + (current - target) * exp(-dtHours / tauHours)
+    }
+
+    private struct ResolvedGroup {
+        let key: String
+        let params: SubstanceModelParams
+        let ceilingMg: Double
+        var doses: [EffectDose]
+    }
+
+    private static func resolveGroups(from history: [HistoricalDose], shiftBy originHours: Double) -> [ResolvedGroup] {
+        var order: [String] = []
+        var groups: [String: ResolvedGroup] = [:]
+
+        for d in history where d.mg > 0 {
+            let resolvedKey: String
+            let resolvedParams: SubstanceModelParams
+            let resolvedRelease: [EffectReleaseInput]?
+            let resolvedCeiling: Double
+
+            if let explicit = d.params {
+                let norm = d.substance.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                let iso = d.isomer?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() ?? ""
+                resolvedKey = iso.isEmpty ? norm : "\(norm)|\(iso)"
+                resolvedParams = explicit
+                resolvedRelease = d.releaseInputs
+                resolvedCeiling = d.ceilingMg ?? EffectSubstanceCatalog.therapeuticCeilingMg[norm] ?? explicit.refDoseMg
+            } else if let cat = EffectSubstanceCatalog.resolve(name: d.substance, product: d.product, isomer: d.isomer) {
+                resolvedKey = cat.id
+                resolvedParams = cat.params
+                resolvedRelease = d.releaseInputs ?? cat.releaseInputs
+                resolvedCeiling = d.ceilingMg ?? cat.therapeuticCeilingMg
+            } else {
+                continue
+            }
+
+            let dose = EffectDose(
+                t: d.hours - originHours,
+                mg: d.mg,
+                route: d.route,
+                releaseInputs: resolvedRelease,
+                mealLagHours: d.mealLagHours,
+                durationHours: d.durationHours,
+            )
+            if groups[resolvedKey] == nil {
+                order.append(resolvedKey)
+                groups[resolvedKey] = ResolvedGroup(
+                    key: resolvedKey,
+                    params: resolvedParams,
+                    ceilingMg: max(resolvedCeiling, 1e-6),
+                    doses: [dose],
+                )
+            } else {
+                groups[resolvedKey]!.doses.append(dose)
+            }
+        }
+
+        return order.compactMap { groups[$0] }
+    }
+
+    /// Replay 8-channel receptor tolerance strictly causally up to `evalAtHours`.
+    static func replayTolerance(
+        history: [HistoricalDose],
+        evalAtHours: Double,
+        stepHours: Double = 0.5,
+        bodyWeightKg: Double? = nil,
+    ) -> ReplayResult {
+        let prior = history.filter { $0.hours < evalAtHours && $0.mg > 0 }
+        guard !prior.isEmpty else { return .naive }
+
+        let originHours = min(0.0, prior.map(\.hours).min() ?? 0.0)
+        let spanHours = evalAtHours - originHours
+        guard spanHours > 0 else { return .naive }
+
+        let dt = min(0.25, max(1.0 / 60.0, stepHours))
+        let groups = resolveGroups(from: prior, shiftBy: originHours)
+
+        struct PKEntry {
+            let spec: SubstanceModelParams
+            let cUnboundNm: [Double]
+            let ceilingMg: Double
+            let doses: [EffectDose]
+            let hasMono: Bool
+            let hasOp: Bool
+            let hasGaba: Bool
+            let has5HT2A: Bool
+            let hasNMDA: Bool
+        }
+
+        var pkEntries: [PKEntry] = []
+        pkEntries.reserveCapacity(groups.count)
+        for var g in groups {
+            let sp = g.params
+            let hasMono = sp.c50DaNm < 1e8 && (sp.wDAT > 0 || sp.wNET > 0 || (sp.wSERT > 0 && sp.releaser))
+            let hasOp = sp.mu > 0 && sp.c50MuNm < 1e8
+            let hasGaba = sp.gaba > 0 && sp.c50GabaNm < 1e8
+            let has5HT2A = (sp.rec?.c2AAgonist ?? 0) > 0
+            let hasNMDA = (sp.rec?.nmda ?? 0) > 0
+            guard hasMono || hasOp || hasGaba || has5HT2A || hasNMDA else { continue }
+            g.doses.sort { $0.t < $1.t }
+            let pk = EffectEngine.simulatePK(
+                spec: sp,
+                doses: g.doses,
+                options: EffectSimulationOptions(tMax: spanHours, dt: dt, bodyWeightKg: bodyWeightKg),
+            )
+            pkEntries.append(PKEntry(
+                spec: sp,
+                cUnboundNm: pk.cUnboundNm,
+                ceilingMg: g.ceilingMg,
+                doses: g.doses,
+                hasMono: hasMono,
+                hasOp: hasOp,
+                hasGaba: hasGaba,
+                has5HT2A: has5HT2A,
+                hasNMDA: hasNMDA,
+            ))
+        }
+
+        guard !pkEntries.isEmpty else { return .naive }
+
+        var layers: [Channel: LayerState] = [:]
+        for c in Channel.allCases { layers[c] = LayerState() }
+
+        let n = Int((spanHours / dt).rounded())
+        for i in 0 ..< n {
+            let tCur = Double(i) * dt
+            var sumDAT = 0.0, sumNET = 0.0, sumSERT = 0.0, sumOp = 0.0, sumGaba = 0.0, sum2A = 0.0, sumNMDA = 0.0
+            var escDAT = 0.0, escNET = 0.0, escSERT = 0.0, escAUT = 0.0, escOp = 0.0, escGaba = 0.0, esc2A = 0.0, escNMDA = 0.0
+
+            for entry in pkEntries {
+                guard i < entry.cUnboundNm.count else { continue }
+                let cu = entry.cUnboundNm[i]
+                guard cu > 0 else { continue }
+                let sp = entry.spec
+
+                var dose24 = 0.0
+                for d in entry.doses {
+                    let dtD = tCur - d.t
+                    if dtD >= 0, dtD <= 24.0 {
+                        dose24 += d.mg
+                    } else if dtD < 0 {
+                        break
+                    }
+                }
+                let esc = dose24 / entry.ceilingMg
+
+                if entry.hasMono {
+                    if sp.wDAT > 0 {
+                        sumDAT += (cu * sp.wDAT) / sp.c50DaNm
+                        if esc > escDAT { escDAT = esc }
+                    }
+                    if sp.wNET > 0 {
+                        sumNET += (cu * sp.wNET) / sp.c50DaNm
+                        if esc > escNET { escNET = esc }
+                        if esc > escAUT { escAUT = esc }
+                    }
+                    if sp.wSERT > 0, sp.releaser {
+                        sumSERT += (cu * sp.wSERT) / sp.c50DaNm
+                        if esc > escSERT { escSERT = esc }
+                    }
+                }
+                if entry.hasOp {
+                    sumOp += (sp.mu * sp.muEff * cu) / sp.c50MuNm
+                    if esc > escOp { escOp = esc }
+                }
+                if entry.hasGaba {
+                    sumGaba += (sp.gaba * cu) / sp.c50GabaNm
+                    if esc > escGaba { escGaba = esc }
+                }
+                if entry.has5HT2A, let c50 = sp.rec?.c2AAgonist, c50 > 0 {
+                    sum2A += (3.5 * cu) / c50
+                    if esc > esc2A { esc2A = esc }
+                }
+                if entry.hasNMDA, let c50 = sp.rec?.nmda, c50 > 0 {
+                    sumNMDA += (2.4 * cu) / c50
+                    if esc > escNMDA { escNMDA = esc }
+                }
+            }
+
+            let autDrive = sumNET + 0.3 * sumDAT
+            let occByChannel: [Channel: Double] = [
+                .dat: sumDAT / (1.0 + sumDAT),
+                .net: sumNET / (1.0 + sumNET),
+                .sert: sumSERT / (1.0 + sumSERT),
+                .autonomic: autDrive / (1.0 + autDrive),
+                .opioid: sumOp / (1.0 + sumOp),
+                .gaba: sumGaba / (1.0 + sumGaba),
+                .serotonin2A: sum2A / (1.0 + sum2A),
+                .nmda: sumNMDA / (1.0 + sumNMDA),
+            ]
+            let escByChannel: [Channel: Double] = [
+                .dat: escDAT,
+                .net: escNET,
+                .sert: escSERT,
+                .autonomic: escAUT,
+                .opioid: escOp,
+                .gaba: escGaba,
+                .serotonin2A: esc2A,
+                .nmda: escNMDA,
+            ]
+
+            for ch in Channel.allCases {
+                guard let cfg = channelParams[ch], var st = layers[ch] else { continue }
+                let o = occByChannel[ch] ?? 0.0
+                let esc = escByChannel[ch] ?? 0.0
+                st.chronic = stepLeaky(st.chronic, target: o, dtHours: dt, tauHours: cfg.tauChronicDays * 24.0)
+                let adaptiveTarget = cfg.adaptiveMax * o
+                let tauUp = (ch == .serotonin2A && adaptiveTarget > st.sAdaptive) ? 6.0 : cfg.tauAdaptiveDays * 24.0
+                st.sAdaptive = stepLeaky(st.sAdaptive, target: adaptiveTarget, dtHours: dt, tauHours: tauUp)
+                let escGate = EffectEngine.smoothstep(esc, edge0: cfg.escalationDoseThresholdRatio, width: 1.0)
+                let chrGate = EffectEngine.smoothstep(st.chronic, edge0: 0.20, width: 0.25)
+                st.sDeep = stepLeaky(st.sDeep, target: cfg.deepMax * o * escGate * chrGate, dtHours: dt, tauHours: cfg.tauDeepDays * 24.0)
+                layers[ch] = st
+            }
+        }
+
+        func shift(_ ch: Channel) -> Double {
+            guard let st = layers[ch] else { return 1.0 }
+            return exp(st.sAdaptive + st.sDeep)
+        }
+
+        return ReplayResult(
+            tolerance: EffectToleranceInput(
+                sDAT: shift(.dat),
+                sNET: shift(.net),
+                sSERT: shift(.sert),
+                sAutonomic: shift(.autonomic),
+                sOpioid: shift(.opioid),
+                sGaba: shift(.gaba),
+                s5HT2A: shift(.serotonin2A),
+                sNMDA: shift(.nmda),
+            ),
+            layers: layers,
+        )
+    }
+
+    // MARK: - Multi-day rolling Insights simulation
+
+    /// Build `EffectAgent`s from a slice of `HistoricalDose`s.
+    static func effectAgents(from doses: [HistoricalDose], shiftHours: Double = 0) -> [EffectAgent] {
+        resolveGroups(from: doses, shiftBy: shiftHours).map {
+            EffectAgent(params: $0.params, doses: $0.doses)
+        }
+    }
+
+    /// Reconstruct causal prior carryover state from doses in `[-96 h, -24 h)` before a session or window.
+    static func reconstructPriorCarryover(
+        history: [HistoricalDose],
+        params: EffectParams = .init(),
+        individual: EffectIndividualParams = .population,
+        bodyWeightKg: Double? = nil,
+    ) -> EffectCarryoverState {
+        let earlyDoses = history.filter { $0.hours >= -96.0 && $0.hours < -24.0 && $0.mg > 0 }
+        guard !earlyDoses.isEmpty, let shiftStart = earlyDoses.map(\.hours).min() else {
+            return .fresh
+        }
+        let warmDuration = -24.0 - shiftStart
+        guard warmDuration > 0 else { return .fresh }
+
+        let tolWarm = replayTolerance(
+            history: history.filter { $0.hours < -24.0 },
+            evalAtHours: -24.0,
+            bodyWeightKg: bodyWeightKg,
+        ).tolerance
+        let warmAgents = effectAgents(from: earlyDoses, shiftHours: shiftStart)
+        guard !warmAgents.isEmpty else { return .fresh }
+
+        let warm = EffectEngine.simulate(
+            params,
+            agents: warmAgents,
+            options: EffectSimulationOptions(
+                tMax: warmDuration,
+                dt: 1.0 / 60.0,
+                sampleStride: 60,
+                tolerance: tolWarm,
+                individual: individual,
+                bodyWeightKg: bodyWeightKg,
+            ),
+        )
+        return warm.endCarryover
+    }
+
+    /// Simulate a rolling multi-day Insights window (default 7 days) with 3-hour causal tolerance knots,
+    /// `[-96 h, -24 h)` carryover warm-up, `[-24 h, 0)` pre-window PK/PD, and nightly Sleep Horizon drift.
+    static func simulateMultiDay(
+        history: [HistoricalDose],
+        windowDays: Int = 7,
+        dt: Double = 1.0 / 60.0,
+        sampleStride: Int = 5,
+        wakeClockHour: Double = 7.0,
+        habitualBedClockHour: Double = 23.0,
+        windowStartClockHour: Double = 0.0,
+        params: EffectParams = .init(),
+        individual: EffectIndividualParams = .population,
+        bodyWeightKg: Double? = nil,
+        carryover: EffectCarryoverState? = nil,
+    ) -> MultiDayResult {
+        let tMax = Double(max(1, windowDays)) * 24.0
+        let tailHours = 12.0
+        let tSimMax = tMax + tailHours
+
+        // 1. Build strictly causal 3-hour rolling tolerance knots from [-24h .. tSimMax]
+        let knotOrigin = -24.0
+        let knotStep = 3.0
+        let nKnots = Int(ceil((tSimMax - knotOrigin) / knotStep)) + 1
+        var knots: [EffectToleranceInput] = []
+        knots.reserveCapacity(nKnots)
+        for k in 0 ..< nKnots {
+            let h = knotOrigin + Double(k) * knotStep
+            let prior = history.filter { $0.hours < h }
+            knots.append(replayTolerance(history: prior, evalAtHours: h, bodyWeightKg: bodyWeightKg).tolerance)
+        }
+        let toleranceAtHour: (Double) -> EffectToleranceInput = { h in
+            let idx = max(0, min(nKnots - 1, Int(floor((h - knotOrigin) / knotStep))))
+            return knots[idx]
+        }
+
+        // 2. Prior carryover warm-up from [-96 h, -24 h)
+        let initialCarryover = carryover ?? reconstructPriorCarryover(
+            history: history,
+            params: params,
+            individual: individual,
+            bodyWeightKg: bodyWeightKg,
+        )
+
+        // 3. Simulate window + 12 h tail with pre-window [-24 h, 0) + causal rolling tolerance
+        let windowDoses = history.filter { $0.hours >= -24.0 && $0.hours <= tSimMax }
+        let agents = effectAgents(from: windowDoses)
+        let fullTimeline = EffectEngine.simulate(
+            params,
+            agents: agents,
+            options: EffectSimulationOptions(
+                tMax: tSimMax,
+                dt: dt,
+                sampleStride: sampleStride,
+                individual: individual,
+                bodyWeightKg: bodyWeightKg,
+                carryover: initialCarryover,
+            ),
+            toleranceAtHour: toleranceAtHour,
+        )
+
+        // 4. Per-day summaries + nightly Sleep Horizon anchored to each day's wake time
+        let firstWakeOffset = (wakeClockHour - windowStartClockHour + 24.0).truncatingRemainder(dividingBy: 24.0)
+        var days: [MultiDaySummary] = []
+        days.reserveCapacity(windowDays)
+        for d in 0 ..< windowDays {
+            let t0 = Double(d) * 24.0
+            let t1 = Double(d + 1) * 24.0
+            var mMax = -Double.infinity, mMin = Double.infinity
+            var fMax = -Double.infinity, fMin = Double.infinity
+            var bMax = -Double.infinity, hrMax = -Double.infinity
+            var hasDaySample = false
+
+            let wakeT = t0 + firstWakeOffset
+            let sleepEndT = min(tSimMax, wakeT + 26.0)
+            var sub = EffectTimeline()
+            for i in 0 ..< fullTimeline.t.count {
+                let tt = fullTimeline.t[i]
+                if tt >= t0, tt < t1 {
+                    hasDaySample = true
+                    mMax = max(mMax, fullTimeline.eu[i])
+                    mMin = min(mMin, fullTimeline.eu[i])
+                    fMax = max(fMax, fullTimeline.drive[i])
+                    fMin = min(fMin, fullTimeline.drive[i])
+                    bMax = max(bMax, fullTimeline.body[i])
+                    hrMax = max(hrMax, fullTimeline.deltaHR[i])
+                }
+                if tt >= wakeT, tt <= sleepEndT {
+                    sub.t.append(tt - wakeT)
+                    sub.eu.append(fullTimeline.eu[i])
+                    sub.autonomic.append(fullTimeline.autonomic[i])
+                    sub.centralWake.append(fullTimeline.centralWake[i])
+                    sub.sedation.append(fullTimeline.sedation[i])
+                    sub.oA2A.append(fullTimeline.oA2A[i])
+                    sub.oMelatonin.append(fullTimeline.oMelatonin[i])
+                    sub.dangerResp.append(fullTimeline.dangerResp[i])
+                }
+            }
+
+            let tolDay = toleranceAtHour(t0 + 8.0)
+            let sh: SleepHorizon.Estimate? = sub.t.count > 1
+                ? SleepHorizon.compute(
+                    timeline: sub,
+                    profile: SleepHorizon.Profile(
+                        wakeClockHour: wakeClockHour,
+                        habitualBedClockHour: habitualBedClockHour,
+                        sessionStartClockHour: wakeClockHour,
+                    ),
+                )
+                : nil
+
+            days.append(MultiDaySummary(
+                day: d + 1,
+                sDAT: (tolDay.sDAT * 100).rounded() / 100,
+                sNET: (tolDay.sNET * 100).rounded() / 100,
+                moodMax: hasDaySample ? (mMax * 100).rounded() / 100 : 0,
+                moodMin: hasDaySample ? (mMin * 100).rounded() / 100 : 0,
+                focusMax: hasDaySample ? (fMax * 100).rounded() / 100 : 0,
+                focusMin: hasDaySample ? (fMin * 100).rounded() / 100 : 0,
+                bodyMax: hasDaySample ? bMax.rounded() : 0,
+                hrMax: hasDaySample ? (hrMax * 10).rounded() / 10 : 0,
+                sleepDelayHours: sh?.delayHours ?? 0,
+                sleepCensored: sh?.censored ?? false,
+                depressantSafetyFlag: sh?.depressantSafetyFlag ?? false,
+            ))
+        }
+
+        // Trim visible timeline to [0 .. tMax]
+        var endLen = fullTimeline.t.count
+        while endLen > 0, fullTimeline.t[endLen - 1] > tMax + 1e-6 {
+            endLen -= 1
+        }
+        func trim(_ arr: [Double]) -> [Double] {
+            arr.count > endLen ? Array(arr.prefix(endLen)) : arr
+        }
+        var trimmed = fullTimeline
+        trimmed.t = trim(fullTimeline.t)
+        trimmed.eu = trim(fullTimeline.eu)
+        trimmed.feelingVAS = trim(fullTimeline.feelingVAS)
+        trimmed.drive = trim(fullTimeline.drive)
+        trimmed.energyVAS = trim(fullTimeline.energyVAS)
+        trimmed.body = trim(fullTimeline.body)
+        trimmed.autonomic = trim(fullTimeline.autonomic)
+        trimmed.centralWake = trim(fullTimeline.centralWake)
+        trimmed.deltaHR = trim(fullTimeline.deltaHR)
+        trimmed.deltaSBP = trim(fullTimeline.deltaSBP)
+        trimmed.content = trim(fullTimeline.content)
+        trimmed.liking = trim(fullTimeline.liking)
+        trimmed.depFast = trim(fullTimeline.depFast)
+        trimmed.depSlow = trim(fullTimeline.depSlow)
+        trimmed.cogWear = trim(fullTimeline.cogWear)
+        trimmed.anx = trim(fullTimeline.anx)
+        trimmed.D = trim(fullTimeline.D)
+        trimmed.adaptedD = trim(fullTimeline.adaptedD)
+        trimmed.store = trim(fullTimeline.store)
+        trimmed.storeSert = trim(fullTimeline.storeSert)
+        trimmed.oBlock = trim(fullTimeline.oBlock)
+        trimmed.oSertBlock = trim(fullTimeline.oSertBlock)
+        trimmed.oA2A = trim(fullTimeline.oA2A)
+        trimmed.oMelatonin = trim(fullTimeline.oMelatonin)
+        trimmed.sedation = trim(fullTimeline.sedation)
+        trimmed.htSed = trim(fullTimeline.htSed)
+        trimmed.dyn = trim(fullTimeline.dyn)
+        trimmed.dangerCV = trim(fullTimeline.dangerCV)
+        trimmed.dangerResp = trim(fullTimeline.dangerResp)
+        trimmed.recH1 = trim(fullTimeline.recH1)
+        trimmed.rec2C = trim(fullTimeline.rec2C)
+        trimmed.reca2 = trim(fullTimeline.reca2)
+        trimmed.cPlasmaNgMl = trim(fullTimeline.cPlasmaNgMl)
+
+        let sDATSeries = trimmed.t.map { (toleranceAtHour($0).sDAT * 1000).rounded() / 1000 }
+        return MultiDayResult(timeline: trimmed, days: days, sDATSeries: sDATSeries)
+    }
+}
