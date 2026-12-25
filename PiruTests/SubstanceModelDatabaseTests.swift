@@ -111,9 +111,16 @@ nonisolated struct SubstanceModelDatabaseTests {
     }
 
     @Test
-    func `Unmodelable substances resolve to nil`() async {
-        #expect(await params("LSD") == nil)
+    func `Unmodelable substances resolve to nil while v3.2 CNS substances resolve via catalog`() async throws {
         #expect(await params("vitamin d") == nil)
+        #expect(await params("creatine") == nil)
+
+        let lsd = try #require(await params("LSD"))
+        #expect((lsd.rec?.c2AAgonist ?? 0) > 0)
+        let pregabalin = try #require(await params("Pregabalin"))
+        #expect((pregabalin.rec?.calmAnxio ?? 0) > 0)
+        let ketamine = try #require(await params("Ketamine"))
+        #expect((ketamine.rec?.nmda ?? 0) > 0)
     }
 
     @Test
