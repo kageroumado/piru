@@ -922,7 +922,7 @@ extension DataExportImport {
     /// note that exported as that line.
     @MainActor
     @discardableResult
-    private static func importTimedNotes(_ timedNotes: [PsyLogTimedNote], into session: Session, context: ModelContext) -> Int {
+    static func importTimedNotes(_ timedNotes: [PsyLogTimedNote], into session: Session, context: ModelContext) -> Int {
         var held = Set((session.notes ?? []).flatMap { note in
             let ms = note.timestamp.msSince1970
             return ["\(ms)|\(note.text.trimmingCharacters(in: .whitespacesAndNewlines))", "\(ms)|\(TripReport.flattenedLine(for: note))"]

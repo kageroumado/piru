@@ -246,6 +246,9 @@ enum DataExportImport {
         case psyLog
         /// A DrugsPRO journal export (`v`, `e`, `u`).
         case drugsPro
+        /// A backup from the web app at psylogs.substance.wiki (`doses`), which
+        /// shares nothing with the PsyLog format but the name.
+        case psylogsWeb
         /// Piru's own early `doseEntries` backup format.
         case legacy
     }
@@ -274,6 +277,7 @@ enum DataExportImport {
         if object["experiences"] != nil { return .psyLog }
         if object["doseEntries"] != nil { return .legacy }
         if isDrugsPro(object) { return .drugsPro }
+        if object["doses"] is [Any] { return .psylogsWeb }
         throw ImportFileError.unrecognized
     }
 
@@ -293,6 +297,8 @@ enum DataExportImport {
             _ = try JSONDecoder().decode(PsyLogFile.self, from: data)
         case .drugsPro:
             _ = try JSONDecoder().decode(DrugsProFile.self, from: data)
+        case .psylogsWeb:
+            _ = try JSONDecoder().decode(PsylogsWebFile.self, from: data)
         case .legacy:
             try validateLegacy(data: data)
         }
@@ -336,6 +342,8 @@ enum DataExportImport {
             summary = result.summary
         case .drugsPro:
             summary = try importDrugsPro(data: data, context: context)
+        case .psylogsWeb:
+            summary = try importPsylogsWeb(data: data, context: context)
         case .legacy:
             summary = try importLegacy(data: data, context: context)
         }

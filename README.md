@@ -15,7 +15,7 @@ Piru puts doses, timestamped notes and estimated drug-level curves on one timeli
 ## Highlights
 
 - Compare doses and session notes with estimated drug levels on one timeline.
-- Import journals from PsychonautWiki Journal, DrugsPRO, and other apps that export in those formats.
+- Import journals from PsychonautWiki Journal, DrugsPRO, psylogs.substance.wiki, and other apps that export in those formats.
 - Official collaboration with [dose.wiki](https://dose.wiki/about), with its substance data available in the app.
 - Inspect the sources behind each substance field and choose their priority.
 - Keep the journal on your device, with exports and encrypted backups.
