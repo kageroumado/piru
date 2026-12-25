@@ -586,55 +586,97 @@ nonisolated struct PsyLogDailyDoseItem: Codable {
 
 /// One substance inside a PsychonautWiki 18 product custom unit's `doseComponents`.
 nonisolated struct PsyLogCustomUnitComponent: Equatable, Decodable {
-    var substanceName: String
+    /// Catalog substance name, or `nil` when the component names another custom
+    /// unit by ``customUnitId``.
+    var substanceName: String?
+    /// Referenced custom unit id when the component itself is a custom unit.
+    var customUnitId: Int?
     var dose: Double?
     var unit: String
+    var administrationRoute: String?
     var isEstimate: Bool
     var estimatedDoseStandardDeviation: Double?
 
     private enum CodingKeys: String, CodingKey {
         case substanceName
+        case customUnitId
+        case subcomponentCustomUnitId
         case dose
+        case dosePerUnit
+        case amount
         case unit
         case units
+        case originalUnit
+        case administrationRoute
+        case route
         case isEstimate
         case isDoseAnEstimate
         case estimatedDoseStandardDeviation
     }
 
     init(
-        substanceName: String,
+        substanceName: String?,
+        customUnitId: Int? = nil,
         dose: Double?,
         unit: String,
+        administrationRoute: String? = nil,
         isEstimate: Bool = false,
         estimatedDoseStandardDeviation: Double? = nil,
     ) {
         self.substanceName = substanceName
+        self.customUnitId = customUnitId
         self.dose = dose
         self.unit = unit
+        self.administrationRoute = administrationRoute
         self.isEstimate = isEstimate
         self.estimatedDoseStandardDeviation = estimatedDoseStandardDeviation
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        substanceName = try c.decode(String.self, forKey: .substanceName)
-        dose = (try? c.decodeIfPresent(Double.self, forKey: .dose)) ?? nil
+        let rawName = (try? c.decodeIfPresent(String.self, forKey: .substanceName))?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        substanceName = rawName?.isEmpty == false ? rawName : nil
+        customUnitId = (try? c.decodeIfPresent(Int.self, forKey: .customUnitId))
+            ?? (try? c.decodeIfPresent(Int.self, forKey: .subcomponentCustomUnitId))
+        guard substanceName != nil || customUnitId != nil else {
+            throw DecodingError.keyNotFound(
+                CodingKeys.substanceName,
+                DecodingError.Context(codingPath: c.codingPath, debugDescription: "Component needs substanceName or customUnitId"),
+            )
+        }
+        dose = (try? c.decodeIfPresent(Double.self, forKey: .dose))
+            ?? (try? c.decodeIfPresent(Double.self, forKey: .dosePerUnit))
+            ?? (try? c.decodeIfPresent(Double.self, forKey: .amount))
         let decodedUnit = (try? c.decodeIfPresent(String.self, forKey: .unit))
             ?? (try? c.decodeIfPresent(String.self, forKey: .units))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .originalUnit))
             ?? "mg"
         unit = decodedUnit.isEmpty ? "mg" : decodedUnit
+        let rawRoute = (try? c.decodeIfPresent(String.self, forKey: .administrationRoute))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .route))
+        administrationRoute = rawRoute?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? rawRoute : nil
         isEstimate = (try? c.decodeIfPresent(Bool.self, forKey: .isEstimate))
             ?? (try? c.decodeIfPresent(Bool.self, forKey: .isDoseAnEstimate))
             ?? false
         estimatedDoseStandardDeviation = (try? c.decodeIfPresent(Double.self, forKey: .estimatedDoseStandardDeviation)) ?? nil
     }
+
+    /// Resolves the component's substance name directly or through a referenced
+    /// custom unit.
+    func resolvedSubstanceName(customUnits: [Int: PsyLogCustomUnit]) -> String? {
+        if let substanceName, !substanceName.isEmpty { return substanceName }
+        guard let customUnitId, let referenced = customUnits[customUnitId] else { return nil }
+        let name = (referenced.substanceName ?? referenced.name).trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? nil : name
+    }
 }
 
 /// PsychonautWiki's custom unit. From PW 18 it is how PW stores a custom
-/// substance: doses name it by `id` and leave `substanceName` null. In PW 17
-/// and earlier it was a unit for a catalog substance, named in
-/// ``substanceName``, carrying `dose` in `originalUnit` per 1 `unit`.
+/// substance or component-backed product: doses name it by `id` and leave
+/// `substanceName` null. In PW 17 and earlier it was a unit for a catalog
+/// substance, named in ``substanceName``, carrying `dose` in `originalUnit`
+/// per 1 `unit`.
 nonisolated struct PsyLogCustomUnit: Codable {
     var id: Int
     var name: String
@@ -642,8 +684,10 @@ nonisolated struct PsyLogCustomUnit: Codable {
     var color: String?
     var note: String
     /// The catalog substance a PW 17 unit measured; `nil` for a PW 18 custom
-    /// substance.
+    /// substance or product.
     var substanceName: String?
+    /// Route recorded on the custom unit definition, when present.
+    var administrationRoute: String?
     /// PW 17 dose per 1 custom unit (in ``originalUnit``); `nil` for unquantified
     /// units like "puff" or PW 18 custom substances.
     var dose: Double?
@@ -652,10 +696,12 @@ nonisolated struct PsyLogCustomUnit: Codable {
     /// PW 17 estimate flag and standard deviation for ``dose``.
     var isEstimate: Bool
     var estimatedDoseStandardDeviation: Double?
-    /// PW 18 product components (e.g. a pill containing catalog substances).
+    /// PW 18 product components (e.g. a drink containing Alcohol or a pill
+    /// containing catalog substances).
     var doseComponents: [PsyLogCustomUnitComponent]
-    /// A PW 18 unit made of catalog substances (a pill of so much MDMA) is a
-    /// product, never a custom substance.
+    /// Whether the file declared components on this unit, even if they were
+    /// unparseable — keeps a component-backed product from being mistaken for
+    /// a standalone custom substance.
     var hasDoseComponents: Bool
     var creationDate: Int64
 
@@ -671,6 +717,8 @@ nonisolated struct PsyLogCustomUnit: Codable {
         case color
         case note
         case substanceName
+        case administrationRoute
+        case route
         case creationDate
         case tags
         case primaryTagID
@@ -678,6 +726,7 @@ nonisolated struct PsyLogCustomUnit: Codable {
         case zeroToleranceInDays
         case roaInfos
         case doseComponents
+        case components
         case isArchived
         case isHiddenInTimeline
         case areTimelinesOfSubcomponentsShown
@@ -692,6 +741,7 @@ nonisolated struct PsyLogCustomUnit: Codable {
         self.color = color
         self.note = note
         self.substanceName = nil
+        self.administrationRoute = nil
         self.dose = nil
         self.originalUnit = nil
         self.isEstimate = false
@@ -709,12 +759,21 @@ nonisolated struct PsyLogCustomUnit: Codable {
         color = try c.decodeIfPresent(String.self, forKey: .color)
         note = (try? c.decodeIfPresent(String.self, forKey: .note)) ?? ""
         substanceName = try? c.decodeIfPresent(String.self, forKey: .substanceName)
+        let rawRoute = (try? c.decodeIfPresent(String.self, forKey: .administrationRoute))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .route))
+        administrationRoute = rawRoute?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false ? rawRoute : nil
         dose = (try? c.decodeIfPresent(Double.self, forKey: .dose)) ?? nil
         originalUnit = (try? c.decodeIfPresent(String.self, forKey: .originalUnit)) ?? nil
         isEstimate = (try? c.decodeIfPresent(Bool.self, forKey: .isEstimate)) ?? false
         estimatedDoseStandardDeviation = (try? c.decodeIfPresent(Double.self, forKey: .estimatedDoseStandardDeviation)) ?? nil
-        doseComponents = (try? c.decodeIfPresent([PsyLogCustomUnitComponent].self, forKey: .doseComponents)) ?? []
-        hasDoseComponents = !doseComponents.isEmpty || ((try? c.nestedUnkeyedContainer(forKey: .doseComponents))?.count ?? 0) > 0
+        let decodedDoseComponents = (try? c.decodeIfPresent([PsyLogCustomUnitComponent].self, forKey: .doseComponents)) ?? []
+        let decodedComponents = decodedDoseComponents.isEmpty
+            ? ((try? c.decodeIfPresent([PsyLogCustomUnitComponent].self, forKey: .components)) ?? [])
+            : decodedDoseComponents
+        doseComponents = decodedComponents
+        let rawDoseComponentsCount = (try? c.nestedUnkeyedContainer(forKey: .doseComponents))?.count ?? 0
+        let rawComponentsCount = (try? c.nestedUnkeyedContainer(forKey: .components))?.count ?? 0
+        hasDoseComponents = !doseComponents.isEmpty || rawDoseComponentsCount > 0 || rawComponentsCount > 0
         creationDate = (try? c.decodeIfPresent(Int64.self, forKey: .creationDate)) ?? 0
     }
 
@@ -1133,11 +1192,18 @@ extension DataExportImport {
         // Custom unit lookup: id -> custom unit
         let customUnitMap = Dictionary(file.customUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         // PW 18 custom substances are the units that measure no catalog
-        // substance and are made of none.
+        // substance and carry no components.
         let pw18Customs = file.customUnits.filter { $0.substanceName == nil && !$0.hasDoseComponents }
             .map { PsyLogCustomSubstance(name: $0.name, units: $0.unit, description: $0.note) }
         summary.customSubstancesImported += importPsyLogCustomSubstances(
             file.customSubstances + pw18Customs, routeFrom: file.experiences, customUnits: customUnitMap, into: customStore,
+        )
+        summary.customSubstancesImported += importPsyLogComponentUnits(
+            file.customUnits,
+            routeFrom: file.experiences,
+            customUnits: customUnitMap,
+            into: customStore,
+            context: context,
         )
 
         // Dedup dose entries against what each store already holds (and within
@@ -1240,6 +1306,132 @@ extension DataExportImport {
         return added
     }
 
+    /// Imports component-backed PsychonautWiki 18 custom units as Piru
+    /// combination products (`CustomSubstanceEntry` with `components`) and
+    /// quantified single-substance custom units (PW 17 or 1-component PW 18)
+    /// as `CustomUnitPreset` rows, skipping duplicates and library name
+    /// collisions. Returns the number of combination products added to
+    /// `customStore`.
+    @MainActor
+    @discardableResult
+    private static func importPsyLogComponentUnits(
+        _ units: [PsyLogCustomUnit],
+        routeFrom experiences: [PsyLogExperience],
+        customUnits: [Int: PsyLogCustomUnit],
+        into customStore: CustomSubstanceStore,
+        context: ModelContext,
+    ) -> Int {
+        guard !units.isEmpty else { return 0 }
+        var routesByUnitID: [Int: RouteOfAdministration] = [:]
+        for ingestion in experiences.lazy.flatMap(\.ingestions) {
+            guard let id = ingestion.customUnitId, routesByUnitID[id] == nil else { continue }
+            routesByUnitID[id] = RouteOfAdministration.from(string: ingestion.administrationRoute)
+        }
+
+        let existingPresets = (try? context.fetch(FetchDescriptor<CustomUnitPreset>())) ?? []
+        var presetKeys = Set(existingPresets.map { "\($0.substanceName.lowercased())|\($0.label.lowercased())" })
+        var nextSortOrderBySubstance: [String: Double] = [:]
+        for preset in existingPresets {
+            let key = preset.substanceName.lowercased()
+            nextSortOrderBySubstance[key] = max(nextSortOrderBySubstance[key] ?? 0, preset.sortOrder + 1)
+        }
+
+        func insertPreset(substance: String, label: String, amountPerUnit: Double, unit: String) {
+            let trimmedLabel = label.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedLabel.isEmpty, amountPerUnit.isFinite, amountPerUnit > 0 else { return }
+            let subKey = substance.lowercased()
+            let dedupKey = "\(subKey)|\(trimmedLabel.lowercased())"
+            guard presetKeys.insert(dedupKey).inserted else { return }
+            let order = nextSortOrderBySubstance[subKey] ?? 0
+            nextSortOrderBySubstance[subKey] = order + 1
+            let resolvedUnit = unit.trimmingCharacters(in: .whitespacesAndNewlines)
+            context.insert(CustomUnitPreset(
+                substanceName: substance,
+                label: trimmedLabel,
+                amountPerUnit: amountPerUnit,
+                unit: resolvedUnit.isEmpty ? "mg" : resolvedUnit,
+                sortOrder: order,
+            ))
+        }
+
+        var productsAdded = 0
+        for cu in units {
+            let trimmedName = cu.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedUnit = cu.unit.trimmingCharacters(in: .whitespacesAndNewlines)
+            let unitRoute = cu.administrationRoute.map(RouteOfAdministration.from(string:))
+                ?? routesByUnitID[cu.id]
+                ?? .oral
+
+            if !cu.doseComponents.isEmpty {
+                let components: [CombinationComponent] = cu.doseComponents.compactMap { component in
+                    guard let rawName = component.resolvedSubstanceName(customUnits: customUnits),
+                          let perUnit = component.dose, perUnit.isFinite, perUnit > 0
+                    else { return nil }
+                    let canonical = SubstanceStore.shared.timelineRow(rawName)?.name ?? rawName
+                    let compRoute = component.administrationRoute.map(RouteOfAdministration.from(string:)) ?? unitRoute
+                    return CombinationComponent(
+                        substance: canonical,
+                        amountPerUnit: perUnit,
+                        unit: component.unit.isEmpty ? "mg" : component.unit,
+                        route: compRoute,
+                    )
+                }
+                guard !components.isEmpty else { continue }
+
+                // Register the component-backed custom unit as a product in
+                // CustomSubstanceStore unless its name shadows a catalog entry
+                // or an existing custom entry.
+                if !trimmedName.isEmpty,
+                   !customStore.contains(name: trimmedName),
+                   SubstanceStore.shared.timelineRow(trimmedName) == nil {
+                    let savedUnit = trimmedUnit.isEmpty ? ProductUnitWord.standard.rawValue : trimmedUnit
+                    customStore.add(CustomSubstanceEntry(
+                        name: trimmedName,
+                        defaultRoute: components.first?.route ?? unitRoute,
+                        unit: savedUnit,
+                        notes: cu.note,
+                        components: components,
+                    ))
+                    productsAdded += 1
+                }
+
+                // A single-component custom unit (e.g. "Beer 5%" = 13 g Alcohol)
+                // also registers as a CustomUnitPreset on its underlying substance
+                // so it appears in Custom Units and that substance's unit picker.
+                if components.count == 1 {
+                    let component = components[0]
+                    let presetLabel = (!trimmedName.isEmpty
+                        && trimmedName.caseInsensitiveCompare(component.substance) != .orderedSame)
+                        ? trimmedName
+                        : trimmedUnit
+                    insertPreset(
+                        substance: component.substance,
+                        label: presetLabel,
+                        amountPerUnit: component.amountPerUnit,
+                        unit: component.unit,
+                    )
+                }
+            } else if let cuSubstance = cu.substanceName?.trimmingCharacters(in: .whitespacesAndNewlines),
+                      !cuSubstance.isEmpty,
+                      let perUnit = cu.dose, perUnit.isFinite, perUnit > 0 {
+                // PW 17 quantified custom unit for a single substance.
+                let canonical = SubstanceStore.shared.timelineRow(cuSubstance)?.name ?? cuSubstance
+                let presetLabel = (!trimmedName.isEmpty
+                    && trimmedName.caseInsensitiveCompare(canonical) != .orderedSame)
+                    ? trimmedName
+                    : trimmedUnit
+                let resolvedUnit = (cu.originalUnit?.isEmpty == false ? cu.originalUnit : nil) ?? "mg"
+                insertPreset(
+                    substance: canonical,
+                    label: presetLabel,
+                    amountPerUnit: perUnit,
+                    unit: resolvedUnit,
+                )
+            }
+        }
+        return productsAdded
+    }
+
     /// Standard deviation of the product of two independent random variables
     /// `count × perUnit` (Goodman formula, matching PsychonautWiki's
     /// `CustomUnitDose.calculatedStandardDeviation`):
@@ -1266,14 +1458,19 @@ extension DataExportImport {
         let substance: String
         let amount: Double?
         let unit: String
+        var routeOverride: RouteOfAdministration?
         let isApproximate: Bool
         let amountDeviation: Double?
+        var combinationName: String?
+        var volumeML: Double?
+        var abv: Double?
     }
 
     /// Resolves substance name, dose amount, unit, and estimate uncertainty from
     /// an ingestion and its optional custom unit:
     /// - PW 18 product custom unit (`doseComponents`): scales each component by
-    ///   the logged unit count into that component's unit.
+    ///   the logged unit count into that component's unit and tags each entry
+    ///   with the custom unit's name as `combinationName`.
     /// - PW 17 custom unit (`substanceName != nil`): when `cu.dose` is set,
     ///   multiplies `count × cu.dose` into `cu.originalUnit` (with Goodman SD);
     ///   when unquantified (`cu.dose == nil`), keeps `count` in `cu.unit`.
@@ -1291,7 +1488,12 @@ extension DataExportImport {
 
         // PW 18 product custom unit with dose components.
         if let cu = customUnit, !cu.doseComponents.isEmpty {
-            return cu.doseComponents.map { component in
+            let trimmedName = cu.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let combinationName = trimmedName.isEmpty ? nil : trimmedName
+            let isLiquid = CombinationComponent.isVolumeUnitWord(cu.unit)
+            return cu.doseComponents.compactMap { component in
+                guard let substanceName = component.resolvedSubstanceName(customUnits: customUnits) else { return nil }
+                let compRoute = component.administrationRoute.map(RouteOfAdministration.from(string:))
                 if let count = ingestion.dose, let perUnit = component.dose, perUnit > 0 {
                     let resolvedUnit = component.unit.isEmpty ? ingestion.units : component.unit
                     let deviation = productStandardDeviation(
@@ -1303,20 +1505,26 @@ extension DataExportImport {
                         perUnitSD: component.estimatedDoseStandardDeviation,
                     )
                     return ResolvedPsyLogDose(
-                        substance: component.substanceName,
+                        substance: substanceName,
                         amount: count * perUnit,
                         unit: resolvedUnit,
+                        routeOverride: compRoute,
                         isApproximate: ingestion.isDoseAnEstimate || component.isEstimate,
                         amountDeviation: deviation,
+                        combinationName: combinationName,
+                        volumeML: isLiquid ? count : nil,
+                        abv: isLiquid ? perUnit : nil,
                     )
                 }
                 let fallbackUnit = !cu.unit.isEmpty ? cu.unit : ingestion.units
                 return ResolvedPsyLogDose(
-                    substance: component.substanceName,
+                    substance: substanceName,
                     amount: ingestion.dose,
                     unit: fallbackUnit,
+                    routeOverride: compRoute,
                     isApproximate: ingestion.isDoseAnEstimate || component.isEstimate,
                     amountDeviation: ingestion.dose == nil ? nil : ingestion.estimatedDoseStandardDeviation,
+                    combinationName: combinationName,
                 )
             }
         }
@@ -1411,25 +1619,32 @@ extension DataExportImport {
         let location = ingestion.location ?? experience.location
 
         for item in resolved {
+            let itemRoute = item.routeOverride ?? route
             let key = doseDedupKey(
-                substance: item.substance, timestamp: timestamp, amount: item.amount, unit: item.unit, route: route,
+                substance: item.substance, timestamp: timestamp, amount: item.amount, unit: item.unit, route: itemRoute,
             )
             if case let .duplicate(stored) = store.doseIndex.claim(key) {
-                // Backfill endTime onto an earlier import that predated duration support.
+                // Backfill endTime and combinationName onto an earlier import.
                 if let stored, stored.endTime == nil, let endTime {
                     stored.endTime = endTime
+                }
+                if let stored, stored.combinationName == nil, let combinationName = item.combinationName {
+                    stored.combinationName = combinationName
                 }
                 part.matched = part.matched ?? stored?.session
                 summary.duplicatesSkipped += 1
                 continue
             }
-            if route != .other {
+            if itemRoute != .other {
                 let unroutedKey = doseDedupKey(
                     substance: item.substance, timestamp: timestamp, amount: item.amount, unit: item.unit, route: .other,
                 )
                 if let stored = store.unroutedDoses[unroutedKey]?.popLast() {
-                    stored.route = route
+                    stored.route = itemRoute
                     if stored.endTime == nil, let endTime { stored.endTime = endTime }
+                    if stored.combinationName == nil, let combinationName = item.combinationName {
+                        stored.combinationName = combinationName
+                    }
                     part.matched = part.matched ?? stored.session
                     summary.duplicatesSkipped += 1
                     continue
@@ -1440,7 +1655,7 @@ extension DataExportImport {
                 substance: item.substance,
                 amount: item.amount ?? 0,
                 unit: item.unit,
-                route: route,
+                route: itemRoute,
                 timestamp: timestamp,
                 endTime: endTime,
                 timeZoneIdentifier: nil,
@@ -1452,6 +1667,9 @@ extension DataExportImport {
                 isApproximate: item.isApproximate,
                 amountDeviation: item.amountDeviation,
                 isUnknownDose: item.amount == nil,
+                volumeML: item.volumeML,
+                abv: item.abv,
+                combinationName: item.combinationName,
             )
             store.context.insert(entry)
             part.doses.append(entry)

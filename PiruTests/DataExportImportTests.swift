@@ -2050,9 +2050,14 @@ struct DataExportImportDrugsProTests {
         #expect(abs(mdma.amount - 150) < 0.001)
         #expect(mdma.unit == "mg")
         #expect(!mdma.isApproximate)
+        #expect(mdma.combinationName == "Pressed tab")
         #expect(abs(caffeine.amount - 75) < 0.001)
         #expect(caffeine.unit == "mg")
         #expect(caffeine.isApproximate)
-        #expect(store.all.isEmpty)
+        #expect(caffeine.combinationName == "Pressed tab")
+        let product = try #require(store.all.first { $0.name == "Pressed tab" })
+        #expect(product.isCombination)
+        #expect(product.unit == "tablet")
+        #expect(product.components?.count == 2)
     }
 }
