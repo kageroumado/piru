@@ -88,6 +88,8 @@ struct StagedDoseEditor: View {
             // them can be live at once (drink, route, salt, ester, brand,
             // isomer, approximate, note, not from stock, grapefruit), and at
             // accessibility sizes even two won't share a row without truncating each other.
+            let saltForms = item.librarySubstance?.saltForms(for: item.route) ?? []
+            let esterForms = item.esterForms(for: item.route)
             FlowLayout(spacing: Spacing.md) {
                 if byVolumeCapability != nil, byDrinkPreferred, !isSolution {
                     drinkTypeChip
@@ -102,23 +104,29 @@ struct StagedDoseEditor: View {
                         pillHeight: pillHeight,
                     )
                 }
-                SaltPicker(
-                    forms: item.librarySubstance?.saltForms(for: item.route) ?? [],
-                    selection: $item.saltForm,
-                    style: .menuPill(namespace: namespace, id: "salt-\(item.id)", height: pillHeight),
-                )
-                EsterPicker(
-                    forms: item.esterForms(for: item.route),
-                    selection: $item.saltForm,
-                    style: .menuPill(namespace: namespace, id: "ester-\(item.id)", height: pillHeight),
-                )
-                BrandPicker(
-                    brands: brandProducts,
-                    productName: $item.productName,
-                    releaseForm: $item.releaseForm,
-                    isomer: $item.isomer,
-                    style: .menuPill(namespace: namespace, id: "brand-\(item.id)", height: pillHeight),
-                )
+                if saltForms.count > 1 {
+                    SaltPicker(
+                        forms: saltForms,
+                        selection: $item.saltForm,
+                        style: .menuPill(namespace: namespace, id: "salt-\(item.id)", height: pillHeight),
+                    )
+                }
+                if !esterForms.isEmpty {
+                    EsterPicker(
+                        forms: esterForms,
+                        selection: $item.saltForm,
+                        style: .menuPill(namespace: namespace, id: "ester-\(item.id)", height: pillHeight),
+                    )
+                }
+                if brandProducts.contains(where: \.isExtendedRelease) {
+                    BrandPicker(
+                        brands: brandProducts,
+                        productName: $item.productName,
+                        releaseForm: $item.releaseForm,
+                        isomer: $item.isomer,
+                        style: .menuPill(namespace: namespace, id: "brand-\(item.id)", height: pillHeight),
+                    )
+                }
                 if showsIsomerPill {
                     IsomerPicker(
                         options: isomerPickerOptions,

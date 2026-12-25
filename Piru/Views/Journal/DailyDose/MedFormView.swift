@@ -286,10 +286,12 @@ struct MedFormView: View {
     /// (Estradiol → Cypionate / Valerate / Enanthate); empty for a product, a
     /// custom substance, or a route the esters don't apply to.
     private var esterForms: [String] {
-        guard !draft.isProduct,
-              draft.route == .oral || draft.route == .intramuscular || draft.route == .subcutaneous,
-              let uid = draft.selectedSubstance?.substanceUID else { return [] }
-        return SubstanceStore.shared.esters(forParentUID: uid).map(\.label)
+        guard !draft.isProduct else { return [] }
+        return EsterPicker.forms(
+            forSubstanceName: draft.substance,
+            uid: draft.selectedSubstance?.substanceUID,
+            route: draft.route,
+        )
     }
 
     private var scheduleSection: some View {

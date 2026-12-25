@@ -26,6 +26,7 @@ struct MenuPillLabel<MenuContent: View>: View {
             Image(systemName: systemImage)
                 .imageScale(.small)
             Text(text)
+                .lineLimit(1)
             Image(systemName: "chevron.down")
                 .font(.caption2.weight(.semibold))
         }

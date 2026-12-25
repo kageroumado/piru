@@ -492,9 +492,11 @@ struct MedDetailView: View {
     /// The esters offered for this med's substance on its current route
     /// (Estradiol → Cypionate / Valerate / Enanthate); empty elsewhere.
     private var esterForms: [String] {
-        guard item.route == .oral || item.route == .intramuscular || item.route == .subcutaneous,
-              let uid = substanceUID else { return [] }
-        return SubstanceStore.shared.esters(forParentUID: uid).map(\.label)
+        EsterPicker.forms(
+            forSubstanceName: item.substance,
+            uid: substanceUID,
+            route: item.route,
+        )
     }
 
     private var substanceUID: String? {
