@@ -357,10 +357,12 @@ struct SessionDetailView: View {
                     signature: mechanisticSignature,
                 )
                 #if DEBUG
-                    if model.mechanisticResult != nil, ScreenshotTour.takeStagedOpenEffectEstimates() {
-                        tourOpenEffectEstimates = true
+                    if !Task.isCancelled, model.mechanisticResult != nil {
+                        if ScreenshotTour.takeStagedOpenEffectEstimates() {
+                            tourOpenEffectEstimates = true
+                        }
+                        ScreenshotTour.signalMechanisticFinished()
                     }
-                    ScreenshotTour.signalMechanisticFinished()
                 #endif
             }
         #if DEBUG

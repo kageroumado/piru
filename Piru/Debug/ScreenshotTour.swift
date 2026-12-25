@@ -1376,16 +1376,17 @@
             private static var originalDisclosure: UserProfile?
             private static var originalLibraryMode: LibraryMode?
             private static var originalOwnerName: String?
+            private static var originalOwnerAvatar: ProfileAvatar?
 
             func setOwnerName(_ name: String) {
                 var owner = ProfileDirectory.shared.owner
                 if Self.originalOwnerName == nil {
                     Self.originalOwnerName = owner.name
+                    Self.originalOwnerAvatar = owner.avatar
                 }
-                if owner.name != name {
-                    owner.name = name
-                    try? ProfileDirectory.shared.update(owner)
-                }
+                owner.name = name
+                owner.avatar = .monogram(for: name)
+                try? ProfileDirectory.shared.update(owner)
             }
 
             func setShared(_ key: String, _ value: Any) {
@@ -1424,11 +1425,13 @@
                 }
                 if let name = Self.originalOwnerName {
                     var owner = ProfileDirectory.shared.owner
-                    if owner.name != name {
-                        owner.name = name
-                        try? ProfileDirectory.shared.update(owner)
+                    owner.name = name
+                    if let avatar = Self.originalOwnerAvatar {
+                        owner.avatar = avatar
                     }
+                    try? ProfileDirectory.shared.update(owner)
                     Self.originalOwnerName = nil
+                    Self.originalOwnerAvatar = nil
                 }
             }
 
