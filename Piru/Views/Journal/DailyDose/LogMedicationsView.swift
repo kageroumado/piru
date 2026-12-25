@@ -133,8 +133,10 @@ struct LogMedicationsView: View {
         // `caution` pair — two stimulants, cannabis with a benzo — is true and
         // belongs in the session review, not in front of the button; a sheet
         // that appears for those is a sheet people learn to dismiss unread.
-        let warnings = InteractionChecker.checkBatch(selectedSubstanceNames, against: active)
-            .admitted(.notable)
+        let warnings = MutedInteractionPairsStore.shared.filteringUnmuted(
+            InteractionChecker.checkBatch(selectedSubstanceNames, against: active)
+                .admitted(.notable),
+        )
 
         if warnings.isEmpty {
             logSelected()
@@ -175,13 +177,21 @@ struct InteractionWarningSheet: View {
     let warnings: [InteractionResult]
     let onProceed: () -> Void
     let onCancel: () -> Void
+    var allowsMuting = true
+
+    @State private var mutedStore = MutedInteractionPairsStore.shared
+
+    private var allMuted: Bool {
+        allowsMuting && !warnings.isEmpty && warnings.allSatisfy { mutedStore.isMuted($0.substanceA, $0.substanceB) }
+    }
 
     var body: some View {
         NavigationStack {
             List {
                 Group {
-                    Section {
-                        ForEach(Array(warnings.enumerated()), id: \.offset) { _, warning in
+                    ForEach(Array(warnings.enumerated()), id: \.offset) { index, warning in
+                        let isMuted = allowsMuting && mutedStore.isMuted(warning.substanceA, warning.substanceB)
+                        Section {
                             NavigationLink {
                                 InteractionTimelineView(
                                     substanceA: warning.substanceA,
@@ -191,22 +201,54 @@ struct InteractionWarningSheet: View {
                                 )
                             } label: {
                                 InteractionWarningRow(warning: warning)
+                                    .opacity(isMuted ? 0.55 : 1)
                             }
                             .buttonStyle(.plain)
+
+                            if allowsMuting {
+                                InteractionWarningMuteRow(
+                                    substanceA: warning.substanceA,
+                                    substanceB: warning.substanceB,
+                                    titleA: warning.titleA,
+                                    titleB: warning.titleB,
+                                    isMuted: isMuted,
+                                    onMute: { mutedStore.mute(warning.substanceA, warning.substanceB) },
+                                    onUnmute: { mutedStore.unmute(warning.substanceA, warning.substanceB) },
+                                )
+                            }
+                        } header: {
+                            if index == 0 {
+                                Text("^[\(warnings.count) interaction](inflect: true) detected")
+                            }
+                        } footer: {
+                            if allowsMuting, index == warnings.count - 1 {
+                                Text("Muted pairs only hide My Meds warnings. You can still inspect them in Interactions or unmute them in Settings.")
+                            }
                         }
-                    } header: {
-                        Text("^[\(warnings.count) interaction](inflect: true) detected")
                     }
 
                     Section {
-                        Button(role: .destructive) {
-                            onProceed()
-                        } label: {
-                            HStack {
-                                Spacer()
-                                Label("Log Anyway", systemImage: "exclamationmark.triangle")
-                                    .cardTitle()
-                                Spacer()
+                        if allMuted {
+                            Button {
+                                onProceed()
+                            } label: {
+                                HStack {
+                                    Spacer()
+                                    Label("Log Meds", systemImage: "checkmark.circle.fill")
+                                        .cardTitle()
+                                    Spacer()
+                                }
+                            }
+                        } else {
+                            Button(role: .destructive) {
+                                onProceed()
+                            } label: {
+                                HStack {
+                                    Spacer()
+                                    Label("Log Anyway", systemImage: "exclamationmark.triangle")
+                                        .cardTitle()
+                                    Spacer()
+                                }
                             }
                         }
                     }
@@ -222,6 +264,40 @@ struct InteractionWarningSheet: View {
                         .accessibilityLabel("Close")
                 }
             }
+        }
+    }
+}
+
+private struct InteractionWarningMuteRow: View {
+    let substanceA: String
+    let substanceB: String
+    let titleA: String
+    let titleB: String
+    let isMuted: Bool
+    let onMute: () -> Void
+    let onUnmute: () -> Void
+
+    var body: some View {
+        if isMuted {
+            HStack(spacing: Spacing.md) {
+                Label("Won't warn again for this pair", systemImage: "checkmark.circle")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.secondaryLabel)
+                Spacer(minLength: Spacing.sm)
+                Button("Undo", action: onUnmute)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.accent)
+                    .buttonStyle(.borderless)
+            }
+            .accessibilityLabel(Text("Muted warnings for \(titleA) and \(titleB)"))
+        } else {
+            Button(action: onMute) {
+                Label("Don't warn again for this pair", systemImage: "bell.slash")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Don't warn again for \(titleA) and \(titleB)"))
         }
     }
 }

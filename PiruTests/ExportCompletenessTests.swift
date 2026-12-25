@@ -340,6 +340,7 @@ private let excludedSettingKeys: [String: String] = [
     "watchSync.generationOwners": "which journal the watch logs into on this device",
     "watchSync.resetGenerations": "which journal the watch logs into on this device",
     "medsRoutineFoldDone": "migration bookkeeping",
+    "mutedInteractionPairs": "recurring My Meds interaction warning pairs silenced on this device",
     "myMedsMissedNoticeDismissedDays": "per-day notice dismissals",
     "notificationMasterEnabled": "mirror of NotificationPreferences, which is exported",
     "notificationQuietHoursEnabled": "mirror of NotificationPreferences, which is exported",

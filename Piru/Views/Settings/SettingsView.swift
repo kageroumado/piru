@@ -140,6 +140,8 @@ private struct SubstanceNamesSection: View {
 /// the ones about the app; the ones that edit the owner's own data are hidden there
 /// (`ownRecordsOnly()`).
 private struct ScreensSection: View {
+    @State private var mutedInteractions = MutedInteractionPairsStore.shared
+
     var body: some View {
         Section {
             // Profiles lists everyone, the people added from their own device included. Android
@@ -151,6 +153,17 @@ private struct ScreensSection: View {
             #endif
             SettingsScreenLink(screen: .notifications)
                 .ownRecordsOnly()
+            if !mutedInteractions.isEmpty {
+                NavigationLink(value: SettingsScreen.mutedInteractions) {
+                    LabeledContent {
+                        Text("\(mutedInteractions.pairs.count)")
+                            .foregroundStyle(Theme.secondaryLabel)
+                    } label: {
+                        Label(SettingsScreen.mutedInteractions.title, systemImage: SettingsScreen.mutedInteractions.systemImage)
+                    }
+                }
+                .ownRecordsOnly()
+            }
             SettingsScreenLink(screen: .journal)
             SettingsScreenLink(screen: .privacy)
                 .ownRecordsOnly()
@@ -170,6 +183,7 @@ private enum SettingsScreen: Hashable {
     case sharing
     case profiles
     case notifications
+    case mutedInteractions
     case journal
     case privacy
     case devicesBackup
@@ -183,6 +197,7 @@ private enum SettingsScreen: Hashable {
         case .sharing: "Sharing"
         case .profiles: "Profiles"
         case .notifications: "Notifications"
+        case .mutedInteractions: "Muted Interaction Warnings"
         case .journal: "Journal"
         case .privacy: "Privacy"
         case .devicesBackup: "Devices & Backup"
@@ -198,6 +213,7 @@ private enum SettingsScreen: Hashable {
         case .sharing: "person.2"
         case .profiles: "person.crop.circle"
         case .notifications: "bell.badge"
+        case .mutedInteractions: "bell.slash"
         case .journal: "book"
         case .privacy: "hand.raised"
         case .devicesBackup: "laptopcomputer.and.iphone"
@@ -231,6 +247,7 @@ private struct SettingsScreenView: View {
                 ProfilesSettingsView()
             #endif
         case .notifications: NotificationSettingsView()
+        case .mutedInteractions: MutedInteractionsSettingsView()
         case .journal: JournalSettingsView()
         case .privacy: PrivacySettingsView()
         case .devicesBackup: DataStorageView()

@@ -280,11 +280,14 @@ final class AdherenceModel {
         at timestamp: Date?,
         against recentEntries: [DoseEntry],
         now: Date = .now,
+        mutedStore: MutedInteractionPairsStore = .shared,
     ) -> Bool {
         guard calendar.isJournalDayToday(day, now: now) else { return true }
         let names = slots.map(\.med.substance)
         let active = InteractionChecker.activeEntries(from: recentEntries)
-        let warnings = InteractionChecker.checkBatch(names, against: active).admitted(.notable)
+        let warnings = mutedStore.filteringUnmuted(
+            InteractionChecker.checkBatch(names, against: active).admitted(.notable),
+        )
         guard !warnings.isEmpty else { return true }
         pendingSlots = slots
         pendingTimestamp = timestamp

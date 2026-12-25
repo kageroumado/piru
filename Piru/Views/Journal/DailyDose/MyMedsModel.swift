@@ -66,10 +66,17 @@ final class MyMedsModel {
     /// blocking warnings and the slots are held for the confirmation sheet.
     ///
     /// See `LogMedicationsView.attemptLog`: only `.notable` and above may block.
-    func mayLog(slots: [MyMedsCard.MedSlot], at timestamp: Date?, against recentEntries: [DoseEntry]) -> Bool {
+    func mayLog(
+        slots: [MyMedsCard.MedSlot],
+        at timestamp: Date?,
+        against recentEntries: [DoseEntry],
+        mutedStore: MutedInteractionPairsStore = .shared,
+    ) -> Bool {
         let names = slots.map(\.med.substance)
         let active = InteractionChecker.activeEntries(from: recentEntries)
-        let warnings = InteractionChecker.checkBatch(names, against: active).admitted(.notable)
+        let warnings = mutedStore.filteringUnmuted(
+            InteractionChecker.checkBatch(names, against: active).admitted(.notable),
+        )
         guard !warnings.isEmpty else { return true }
         pendingSlots = slots
         pendingTimestamp = timestamp
