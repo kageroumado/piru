@@ -267,6 +267,7 @@ struct DoseSnapshot {
 
             if currentActivity != nil {
                 startUpdateTimer()
+                scheduleBackgroundRefresh()
                 pushUpdate(ActivityContent(state: state, staleDate: Self.staleDate(for: state)))
             } else {
                 startActivity(state: state)
@@ -609,7 +610,7 @@ struct DoseSnapshot {
                 }
             }
             guard let next = boundaries.filter({ $0 > now }).min() else { return Self.maximumTick }
-            return next.timeIntervalSince(now)
+            return next.timeIntervalSince(now) + Self.boundaryRepaintLag
         }
 
         private static let minimumTick: TimeInterval = 30

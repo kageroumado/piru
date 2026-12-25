@@ -65,17 +65,20 @@ struct SessionCardView: View, Equatable {
     private var fullCard: some View {
         HStack(spacing: Spacing.xl) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text(card.title ?? card.timeLabel)
-                    .cardTitle()
                 HStack(spacing: Spacing.md) {
-                    Text(
-                        verbatim: card.title == nil
-                            ? card.doseCountText
-                            : "\(card.timeLabel)  ·  \(card.doseCountText)",
-                    )
-                    .captionSecondary()
-                    if let sessionID = card.sessionID {
+                    Text(card.title ?? card.timeLabel)
+                        .cardTitle()
+                    if card.title == nil, card.doseCount <= 1, let sessionID = card.sessionID {
                         SharedSessionMark(sessionID: sessionID, diameter: 16)
+                    }
+                }
+                if let subtitle = cardSubtitle {
+                    HStack(spacing: Spacing.md) {
+                        Text(verbatim: subtitle)
+                            .captionSecondary()
+                        if let sessionID = card.sessionID {
+                            SharedSessionMark(sessionID: sessionID, diameter: 16)
+                        }
                     }
                 }
                 HStack(spacing: Spacing.sm) {
@@ -100,6 +103,17 @@ struct SessionCardView: View, Equatable {
         .frame(maxWidth: .infinity, alignment: .leading)
         .themeCard(enabled: !inGroup)
         .contentShape(Theme.cardShape)
+    }
+
+    /// Subtitle beneath the title: time and/or multi-entry count. A single-entry
+    /// untitled card omits the redundant "1 entry" above its single substance name.
+    private var cardSubtitle: String? {
+        if card.title == nil {
+            return card.doseCount > 1 ? card.doseCountText : nil
+        }
+        return card.doseCount > 1
+            ? "\(card.timeLabel)  ·  \(card.doseCountText)"
+            : card.timeLabel
     }
 
     private var substanceDots: some View {

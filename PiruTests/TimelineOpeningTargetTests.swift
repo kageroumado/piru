@@ -118,4 +118,13 @@ struct TimelineOpeningTargetTests {
         let split = try #require(TimelineOpeningTarget.split(days, viewportHeight: 418))
         #expect(abs((1_640 - split.y) - 418 * TimelineOpeningTarget.screenFraction) < 1)
     }
+
+    @Test
+    func `An envelope reaching the slice top skips the split instead of cutting the top card`() {
+        // Ideal cut: 200 - 0.3 * 500 = 50, inside an envelope from 4 to 240.
+        // Clearing moves above y = 0 while Now (200) is still within 0.7 * 500 = 350.
+        let envelope = TimelineDayLayout.SessionEnvelope(id: UUID(), yStart: 4, yEnd: 240, hiddenDoseCount: 0)
+        let days = [slice(day: 2, nowY: 200, height: 1_200, envelopes: [envelope])]
+        #expect(TimelineOpeningTarget.split(days, viewportHeight: 500) == nil)
+    }
 }

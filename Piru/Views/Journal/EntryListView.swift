@@ -413,6 +413,12 @@ struct EntryListView: View {
                 model.handOver(in: modelContext)
             }
         }
+        .onChange(of: CustomSubstanceStore.shared.revision) {
+            Task {
+                await rebuildAll(animated: false)
+                model.handOver(in: modelContext)
+            }
+        }
         .sheet(isPresented: $showingCalendar) {
             calendarSheet(proxy: proxy)
                 .presentationDetents([.medium])
@@ -557,7 +563,7 @@ struct EntryListView: View {
     }
 
     private var timelineRebuildKey: String {
-        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(clockTick)"
+        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(clockTick)"
     }
 
     /// The Timeline grouping rendered as list rows — the same continuous

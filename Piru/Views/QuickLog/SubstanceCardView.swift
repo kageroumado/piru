@@ -454,7 +454,7 @@ struct SubstanceCardView: View, Equatable {
     private func chipCountBadge(_ count: Int) -> some View {
         Text(verbatim: "\(count)")
             .font(.caption2.weight(.bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.onAccent)
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
             .background(Theme.accent, in: skinChipShape())

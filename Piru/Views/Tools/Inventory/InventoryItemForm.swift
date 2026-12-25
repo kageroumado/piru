@@ -245,6 +245,9 @@ struct InventoryItemForm: View {
                 baselineSection
                 noteSection
             }
+            #if os(macOS)
+            .formStyle(.grouped)
+            #endif
             .scrollDismissesKeyboard(.interactively)
             .themedPage()
             .navigationTitle(navTitle)
@@ -309,6 +312,7 @@ struct InventoryItemForm: View {
                 .tint(Theme.accent)
         } footer: {
             Text("Sets the resulting amount as a full supply so the supply bar shows how much remains. Leave off if this is not a full restock.")
+                .fixedSize(horizontal: false, vertical: true)
         }
         .listRowBackground(CardBackground())
     }
@@ -447,8 +451,10 @@ private struct InventoryAmountSection: View {
         } footer: {
             if draft.mode == .pieces, isRestock {
                 Text("Added at this strength, in the item's unit.")
+                    .fixedSize(horizontal: false, vertical: true)
             } else if draft.mode == .pieces {
                 Text("Counted in \(draft.countUnit). Doses logged in mg are deducted using this strength.")
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .listRowBackground(CardBackground())
@@ -544,6 +550,7 @@ private struct InventoryFormSection: View {
                 .pickerStyle(.menu)
             } footer: {
                 Text("Doses of the chosen form are deducted from this item. An item set to Any covers all other forms.")
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .listRowBackground(CardBackground())
         }

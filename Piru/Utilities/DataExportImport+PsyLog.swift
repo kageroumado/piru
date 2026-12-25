@@ -500,10 +500,57 @@ nonisolated struct PsyLogDailyDoseItem: Codable {
     var sortOrder: Int
 }
 
+/// One substance inside a PsychonautWiki 18 product custom unit's `doseComponents`.
+nonisolated struct PsyLogCustomUnitComponent: Equatable, Decodable {
+    var substanceName: String
+    var dose: Double?
+    var unit: String
+    var isEstimate: Bool
+    var estimatedDoseStandardDeviation: Double?
+
+    private enum CodingKeys: String, CodingKey {
+        case substanceName
+        case dose
+        case unit
+        case units
+        case isEstimate
+        case isDoseAnEstimate
+        case estimatedDoseStandardDeviation
+    }
+
+    init(
+        substanceName: String,
+        dose: Double?,
+        unit: String,
+        isEstimate: Bool = false,
+        estimatedDoseStandardDeviation: Double? = nil,
+    ) {
+        self.substanceName = substanceName
+        self.dose = dose
+        self.unit = unit
+        self.isEstimate = isEstimate
+        self.estimatedDoseStandardDeviation = estimatedDoseStandardDeviation
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        substanceName = try c.decode(String.self, forKey: .substanceName)
+        dose = (try? c.decodeIfPresent(Double.self, forKey: .dose)) ?? nil
+        let decodedUnit = (try? c.decodeIfPresent(String.self, forKey: .unit))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .units))
+            ?? "mg"
+        unit = decodedUnit.isEmpty ? "mg" : decodedUnit
+        isEstimate = (try? c.decodeIfPresent(Bool.self, forKey: .isEstimate))
+            ?? (try? c.decodeIfPresent(Bool.self, forKey: .isDoseAnEstimate))
+            ?? false
+        estimatedDoseStandardDeviation = (try? c.decodeIfPresent(Double.self, forKey: .estimatedDoseStandardDeviation)) ?? nil
+    }
+}
+
 /// PsychonautWiki's custom unit. From PW 18 it is how PW stores a custom
 /// substance: doses name it by `id` and leave `substanceName` null. In PW 17
 /// and earlier it was a unit for a catalog substance, named in
-/// ``substanceName``.
+/// ``substanceName``, carrying `dose` in `originalUnit` per 1 `unit`.
 nonisolated struct PsyLogCustomUnit: Codable {
     var id: Int
     var name: String
@@ -513,6 +560,16 @@ nonisolated struct PsyLogCustomUnit: Codable {
     /// The catalog substance a PW 17 unit measured; `nil` for a PW 18 custom
     /// substance.
     var substanceName: String?
+    /// PW 17 dose per 1 custom unit (in ``originalUnit``); `nil` for unquantified
+    /// units like "puff" or PW 18 custom substances.
+    var dose: Double?
+    /// PW 17 base unit that ``dose`` is measured in (e.g. `"mg"`, `"µg"`).
+    var originalUnit: String?
+    /// PW 17 estimate flag and standard deviation for ``dose``.
+    var isEstimate: Bool
+    var estimatedDoseStandardDeviation: Double?
+    /// PW 18 product components (e.g. a pill containing catalog substances).
+    var doseComponents: [PsyLogCustomUnitComponent]
     /// A PW 18 unit made of catalog substances (a pill of so much MDMA) is a
     /// product, never a custom substance.
     var hasDoseComponents: Bool
@@ -523,6 +580,10 @@ nonisolated struct PsyLogCustomUnit: Codable {
         case name
         case unit
         case unitPlural
+        case originalUnit
+        case dose
+        case isEstimate
+        case estimatedDoseStandardDeviation
         case color
         case note
         case substanceName
@@ -547,6 +608,11 @@ nonisolated struct PsyLogCustomUnit: Codable {
         self.color = color
         self.note = note
         self.substanceName = nil
+        self.dose = nil
+        self.originalUnit = nil
+        self.isEstimate = false
+        self.estimatedDoseStandardDeviation = nil
+        self.doseComponents = []
         self.hasDoseComponents = false
         self.creationDate = creationDate
     }
@@ -559,7 +625,12 @@ nonisolated struct PsyLogCustomUnit: Codable {
         color = try c.decodeIfPresent(String.self, forKey: .color)
         note = (try? c.decodeIfPresent(String.self, forKey: .note)) ?? ""
         substanceName = try? c.decodeIfPresent(String.self, forKey: .substanceName)
-        hasDoseComponents = ((try? c.nestedUnkeyedContainer(forKey: .doseComponents))?.count ?? 0) > 0
+        dose = (try? c.decodeIfPresent(Double.self, forKey: .dose)) ?? nil
+        originalUnit = (try? c.decodeIfPresent(String.self, forKey: .originalUnit)) ?? nil
+        isEstimate = (try? c.decodeIfPresent(Bool.self, forKey: .isEstimate)) ?? false
+        estimatedDoseStandardDeviation = (try? c.decodeIfPresent(Double.self, forKey: .estimatedDoseStandardDeviation)) ?? nil
+        doseComponents = (try? c.decodeIfPresent([PsyLogCustomUnitComponent].self, forKey: .doseComponents)) ?? []
+        hasDoseComponents = !doseComponents.isEmpty || ((try? c.nestedUnkeyedContainer(forKey: .doseComponents))?.count ?? 0) > 0
         creationDate = (try? c.decodeIfPresent(Int64.self, forKey: .creationDate)) ?? 0
     }
 
@@ -985,6 +1056,142 @@ extension DataExportImport {
         }
     }
 
+    /// Standard deviation of the product of two independent random variables
+    /// `count × perUnit` (Goodman formula, matching PsychonautWiki's
+    /// `CustomUnitDose.calculatedStandardDeviation`):
+    /// `Var(X·Y) = (sdX² + X²)(sdY² + Y²) − X²·Y²`.
+    private nonisolated static func productStandardDeviation(
+        count: Double,
+        countIsEstimate: Bool,
+        countSD: Double?,
+        perUnit: Double,
+        perUnitIsEstimate: Bool,
+        perUnitSD: Double?,
+    ) -> Double? {
+        let sdX = countIsEstimate ? (countSD ?? 0) : 0
+        let sdY = perUnitIsEstimate ? (perUnitSD ?? 0) : 0
+        let sum1 = sdX * sdX + count * count
+        let sum2 = sdY * sdY + perUnit * perUnit
+        let variance = sum1 * sum2 - (count * count) * (perUnit * perUnit)
+        return variance > 1e-7 ? sqrt(variance) : nil
+    }
+
+    /// One resolved dose derived from a `PsyLogIngestion` (one per component
+    /// for a PW 18 multi-component custom unit; one otherwise).
+    private struct ResolvedPsyLogDose {
+        let substance: String
+        let amount: Double?
+        let unit: String
+        let isApproximate: Bool
+        let amountDeviation: Double?
+    }
+
+    /// Resolves substance name, dose amount, unit, and estimate uncertainty from
+    /// an ingestion and its optional custom unit:
+    /// - PW 18 product custom unit (`doseComponents`): scales each component by
+    ///   the logged unit count into that component's unit.
+    /// - PW 17 custom unit (`substanceName != nil`): when `cu.dose` is set,
+    ///   multiplies `count × cu.dose` into `cu.originalUnit` (with Goodman SD);
+    ///   when unquantified (`cu.dose == nil`), keeps `count` in `cu.unit`.
+    /// - PW 18 custom substance or plain ingestion: keeps `dose` and `units` as
+    ///   recorded.
+    private static func resolvedDoses(
+        for ingestion: PsyLogIngestion,
+        customUnits: [Int: PsyLogCustomUnit],
+    ) -> [ResolvedPsyLogDose] {
+        // PW writes `dose: null` for a dose taken without knowing how much,
+        // which lands as an unknown dose. A non-positive number is no dose.
+        if let dose = ingestion.dose, dose <= 0 { return [] }
+
+        let customUnit = ingestion.customUnitId.flatMap { customUnits[$0] }
+
+        // PW 18 product custom unit with dose components.
+        if let cu = customUnit, !cu.doseComponents.isEmpty {
+            return cu.doseComponents.map { component in
+                if let count = ingestion.dose, let perUnit = component.dose, perUnit > 0 {
+                    let resolvedUnit = component.unit.isEmpty ? ingestion.units : component.unit
+                    let deviation = productStandardDeviation(
+                        count: count,
+                        countIsEstimate: ingestion.isDoseAnEstimate,
+                        countSD: ingestion.estimatedDoseStandardDeviation,
+                        perUnit: perUnit,
+                        perUnitIsEstimate: component.isEstimate,
+                        perUnitSD: component.estimatedDoseStandardDeviation,
+                    )
+                    return ResolvedPsyLogDose(
+                        substance: component.substanceName,
+                        amount: count * perUnit,
+                        unit: resolvedUnit,
+                        isApproximate: ingestion.isDoseAnEstimate || component.isEstimate,
+                        amountDeviation: deviation,
+                    )
+                }
+                let fallbackUnit = !cu.unit.isEmpty ? cu.unit : ingestion.units
+                return ResolvedPsyLogDose(
+                    substance: component.substanceName,
+                    amount: ingestion.dose,
+                    unit: fallbackUnit,
+                    isApproximate: ingestion.isDoseAnEstimate || component.isEstimate,
+                    amountDeviation: ingestion.dose == nil ? nil : ingestion.estimatedDoseStandardDeviation,
+                )
+            }
+        }
+
+        // PW 17 custom unit measuring a catalog substance.
+        if let cu = customUnit, let cuSubstance = cu.substanceName, !cuSubstance.isEmpty {
+            let name = ingestion.substanceName ?? cuSubstance
+            if let count = ingestion.dose, let perUnit = cu.dose, perUnit > 0 {
+                let resolvedUnit = (cu.originalUnit?.isEmpty == false ? cu.originalUnit : nil) ?? ingestion.units
+                let deviation = productStandardDeviation(
+                    count: count,
+                    countIsEstimate: ingestion.isDoseAnEstimate,
+                    countSD: ingestion.estimatedDoseStandardDeviation,
+                    perUnit: perUnit,
+                    perUnitIsEstimate: cu.isEstimate,
+                    perUnitSD: cu.estimatedDoseStandardDeviation,
+                )
+                return [ResolvedPsyLogDose(
+                    substance: name,
+                    amount: count * perUnit,
+                    unit: resolvedUnit,
+                    isApproximate: ingestion.isDoseAnEstimate || cu.isEstimate,
+                    amountDeviation: deviation,
+                )]
+            }
+            let unit = if cu.dose != nil, let orig = cu.originalUnit, !orig.isEmpty {
+                orig
+            } else if !cu.unit.isEmpty {
+                cu.unit
+            } else {
+                ingestion.units
+            }
+            return [ResolvedPsyLogDose(
+                substance: name,
+                amount: ingestion.dose,
+                unit: unit,
+                isApproximate: ingestion.isDoseAnEstimate || cu.isEstimate,
+                amountDeviation: ingestion.dose == nil ? nil : ingestion.estimatedDoseStandardDeviation,
+            )]
+        }
+
+        // Plain ingestion or PW 18 custom substance.
+        let name: String
+        if let directName = ingestion.substanceName {
+            name = directName
+        } else if let cu = customUnit {
+            name = cu.name
+        } else {
+            return []
+        }
+        return [ResolvedPsyLogDose(
+            substance: name,
+            amount: ingestion.dose,
+            unit: ingestion.units,
+            isApproximate: ingestion.isDoseAnEstimate,
+            amountDeviation: ingestion.estimatedDoseStandardDeviation,
+        )]
+    }
+
     /// Inserts one ingestion into `store`, unless the store already holds it.
     @MainActor
     private static func importIngestion(
@@ -994,20 +1201,8 @@ extension DataExportImport {
         into store: PsyLogStoreImport,
         part: inout PsyLogExperiencePart,
     ) {
-        // Resolve substance name: prefer direct name, fall back to custom unit
-        let name: String
-        if let directName = ingestion.substanceName {
-            name = directName
-        } else if let cuId = ingestion.customUnitId, let cu = customUnits[cuId] {
-            name = cu.name
-        } else {
-            return
-        }
-
-        // PW writes `dose: null` for a dose taken without knowing how
-        // much, which lands as an unknown dose. A zero is no dose at all.
-        let dose = ingestion.dose
-        if let dose, dose <= 0 { return }
+        let resolved = resolvedDoses(for: ingestion, customUnits: customUnits)
+        guard !resolved.isEmpty else { return }
 
         // The shared parser, never a table of this importer's own: PW
         // writes SMOKED beside INHALED (and PsyLog files carry the same
@@ -1019,50 +1214,57 @@ extension DataExportImport {
             let end = Date(ms: ms)
             return end > timestamp ? end : nil
         }
-        let key = doseDedupKey(substance: name, timestamp: timestamp, amount: dose, unit: ingestion.units, route: route)
-        if case let .duplicate(stored) = store.doseIndex.claim(key) {
-            // Backfill endTime onto an earlier import that predated duration support.
-            if let stored, stored.endTime == nil, let endTime {
-                stored.endTime = endTime
-            }
-            part.matched = part.matched ?? stored?.session
-            return
-        }
-        if route != .other {
-            let unroutedKey = doseDedupKey(substance: name, timestamp: timestamp, amount: dose, unit: ingestion.units, route: .other)
-            if let stored = store.unroutedDoses[unroutedKey]?.popLast() {
-                stored.route = route
-                if stored.endTime == nil, let endTime { stored.endTime = endTime }
-                part.matched = part.matched ?? stored.session
-                return
-            }
-        }
-
         let extractedTags = TagExtractor.extractTags(from: ingestion.notes)
         // A dose's own location (a Piru extension, present only in older
         // Piru PsyLog exports) wins; otherwise inherit the experience's
         // location. PsychonautWiki stores location per experience, so we
         // copy it onto every dose to fit Piru's per-dose model.
         let location = ingestion.location ?? experience.location
-        let entry = DoseEntry(
-            substance: name,
-            amount: dose ?? 0,
-            unit: ingestion.units,
-            route: route,
-            timestamp: timestamp,
-            endTime: endTime,
-            timeZoneIdentifier: nil,
-            notes: ingestion.notes.isEmpty ? nil : ingestion.notes,
-            tags: extractedTags,
-            locationName: location?.name,
-            latitude: location?.latitude,
-            longitude: location?.longitude,
-            isApproximate: ingestion.isDoseAnEstimate,
-            amountDeviation: ingestion.estimatedDoseStandardDeviation,
-            isUnknownDose: dose == nil,
-        )
-        store.context.insert(entry)
-        part.doses.append(entry)
+
+        for item in resolved {
+            let key = doseDedupKey(
+                substance: item.substance, timestamp: timestamp, amount: item.amount, unit: item.unit, route: route,
+            )
+            if case let .duplicate(stored) = store.doseIndex.claim(key) {
+                // Backfill endTime onto an earlier import that predated duration support.
+                if let stored, stored.endTime == nil, let endTime {
+                    stored.endTime = endTime
+                }
+                part.matched = part.matched ?? stored?.session
+                continue
+            }
+            if route != .other {
+                let unroutedKey = doseDedupKey(
+                    substance: item.substance, timestamp: timestamp, amount: item.amount, unit: item.unit, route: .other,
+                )
+                if let stored = store.unroutedDoses[unroutedKey]?.popLast() {
+                    stored.route = route
+                    if stored.endTime == nil, let endTime { stored.endTime = endTime }
+                    part.matched = part.matched ?? stored.session
+                    continue
+                }
+            }
+
+            let entry = DoseEntry(
+                substance: item.substance,
+                amount: item.amount ?? 0,
+                unit: item.unit,
+                route: route,
+                timestamp: timestamp,
+                endTime: endTime,
+                timeZoneIdentifier: nil,
+                notes: ingestion.notes.isEmpty ? nil : ingestion.notes,
+                tags: extractedTags,
+                locationName: location?.name,
+                latitude: location?.latitude,
+                longitude: location?.longitude,
+                isApproximate: item.isApproximate,
+                amountDeviation: item.amountDeviation,
+                isUnknownDose: item.amount == nil,
+            )
+            store.context.insert(entry)
+            part.doses.append(entry)
+        }
     }
 
     /// Each PsychonautWiki experience becomes one Piru session per profile

@@ -341,6 +341,138 @@ nonisolated struct SceneRenderer {
         )
     }
 
+    // MARK: Particle layout (size-independent normalized coordinates)
+
+    /// Periodic phase in `[0, 1)` driven solely by `time` and `rate`, never by
+    /// canvas dimensions. Resizing a window or sheet rescales particle
+    /// coordinates linearly instead of shifting `time mod size` by millions of
+    /// points when `time` is `timeIntervalSinceReferenceDate`.
+    static func wrappedUnit(start: Double, rate: Double, time: TimeInterval) -> Double {
+        let raw = (start + time * rate).truncatingRemainder(dividingBy: 1)
+        return raw < 0 ? raw + 1 : raw
+    }
+
+    struct GlyphPlacement: Equatable, Sendable {
+        let u: Double
+        let v: Double
+        let edge: Double
+        let glyphIndex: Int
+        let fontSize: Double
+        let opacity: Double
+        let phase: Double
+        let skip: Double
+    }
+
+    /// Fixed jittered grid in normalized `[0, 1]` coordinates so resizing
+    /// rescales stickers smoothly instead of reseeding or re-bucketing rows.
+    static func glyphPlacements(glyphCount: Int, columns: Int = 4, rows: Int = 8) -> [GlyphPlacement] {
+        guard glyphCount > 0, columns > 0, rows > 0 else { return [] }
+        var rng = SeededRNG(seed: 0x61F5_7919)
+        let cellW = 1.0 / Double(columns)
+        let cellH = 1.0 / Double(rows)
+        var placements: [GlyphPlacement] = []
+        placements.reserveCapacity(columns * rows)
+        for row in 0 ..< rows {
+            for col in 0 ..< columns {
+                let skip = rng.unit()
+                let u = (Double(col) + 0.12 + rng.unit() * 0.76) * cellW
+                let v = (Double(row) + 0.10 + rng.unit() * 0.80) * cellH
+                let edge = min(u, 1 - u) * 2 // 0 at the edge, 1 at center
+                let glyphIndex = Int(rng.next() % UInt64(glyphCount))
+                let fontSize = 12 + rng.unit() * 14 + (1 - edge) * 8
+                let opacity = 0.22 + rng.unit() * 0.3 + (1 - edge) * 0.12
+                let phase = rng.unit()
+                placements.append(GlyphPlacement(
+                    u: u, v: v, edge: edge, glyphIndex: glyphIndex,
+                    fontSize: fontSize, opacity: opacity, phase: phase, skip: skip,
+                ))
+            }
+        }
+        return placements
+    }
+
+    struct StarPlacement: Equatable, Sendable {
+        let u: Double
+        let v: Double
+        let tier: Double
+        let radius: CGFloat
+        let period: Double
+        let phase: Double
+        let drift: Double
+    }
+
+    /// Night-sky stars in normalized `[0, 1]` coordinates from a size-free seed.
+    static func starPlacements(seed: UInt64, density: Double) -> [StarPlacement] {
+        let count = max(1, Int((170 * density).rounded()))
+        var rng = SeededRNG(seed: seed)
+        var placements: [StarPlacement] = []
+        placements.reserveCapacity(count)
+        for _ in 0 ..< count {
+            let u = rng.unit()
+            let v = rng.unit()
+            let tier = rng.unit()
+            let r: CGFloat = tier > 0.9 ? 1.9 + rng.unit() : tier > 0.6 ? 1.1 + rng.unit() * 0.6 : 0.5 + rng.unit() * 0.5
+            let period = 1.4 + rng.unit() * 3.2
+            let phase = rng.unit() * 2 * .pi
+            let drift = 2 + rng.unit() * 3
+            placements.append(StarPlacement(u: u, v: v, tier: tier, radius: r, period: period, phase: phase, drift: drift))
+        }
+        return placements
+    }
+
+    struct BubblePlacement: Equatable, Sendable {
+        let u: Double
+        let v: Double
+        let radius: CGFloat
+        let phase: Double
+    }
+
+    /// Underwater bubbles in normalized `[0, 1]` coordinates at `time`.
+    static func bubblePlacements(count: Int = 26, time: TimeInterval) -> [BubblePlacement] {
+        var rng = SeededRNG(seed: 0xB0B)
+        let referenceSpan = 900.0
+        var placements: [BubblePlacement] = []
+        placements.reserveCapacity(count)
+        for _ in 0 ..< count {
+            let u = rng.unit()
+            let r = 1.5 + rng.unit() * 3.5
+            let speed = 14 + rng.unit() * 22
+            let phase = rng.unit() * 6.28
+            let start = rng.unit()
+            let v = wrappedUnit(start: start, rate: speed / referenceSpan, time: time)
+            placements.append(BubblePlacement(u: u, v: v, radius: r, phase: phase))
+        }
+        return placements
+    }
+
+    struct JellyfishPlacement: Equatable, Sendable {
+        let u: Double
+        let v: Double
+        let scale: Double
+        let phase: Double
+        let speciesIndex: Int
+    }
+
+    /// Underwater jellyfish lanes in normalized `[0, 1]` coordinates at `time`.
+    static func jellyfishPlacements(count: Int = 7, speciesCount: Int, time: TimeInterval) -> [JellyfishPlacement] {
+        guard count > 0, speciesCount > 0 else { return [] }
+        var rng = SeededRNG(seed: 0x1E11)
+        let referenceSpan = 1_080.0
+        let speed = 16.0
+        var placements: [JellyfishPlacement] = []
+        placements.reserveCapacity(count)
+        for i in 0 ..< count {
+            let u = 0.12 + 0.76 * rng.unit()
+            let scale = 0.55 + rng.unit() * 0.7
+            let phase = rng.unit()
+            let start = (Double(i) + rng.unit() * 0.25) / Double(count)
+            let speciesIndex = Int(rng.next() % UInt64(speciesCount))
+            let v = wrappedUnit(start: start, rate: speed / referenceSpan, time: time)
+            placements.append(JellyfishPlacement(u: u, v: v, scale: scale, phase: phase, speciesIndex: speciesIndex))
+        }
+        return placements
+    }
+
     // MARK: Glyph stickers
 
     /// One sticker per cell of a jittered grid, so the field is spread rather
@@ -349,51 +481,42 @@ nonisolated struct SceneRenderer {
     func drawGlyphs(in context: inout GraphicsContext, share: Double) {
         let glyphs = decor.glyphs
         guard size.width > 0, size.height > 0, !glyphs.isEmpty else { return }
-        var rng = SeededRNG(seed: UInt64(size.width) &* 7_919 &+ UInt64(size.height) &* 104_729)
-        let columns = 4
-        let rows = max(6, Int(size.height / 110))
-        let cellW = size.width / CGFloat(columns)
-        let cellH = (size.height - 80) / CGFloat(rows)
-        for row in 0 ..< rows {
-            for col in 0 ..< columns {
-                // Leave cells empty so it reads as scattered, not tiled.
-                let skip = rng.unit()
-                let x = CGFloat(col) * cellW + 12 + rng.unit() * (cellW - 24)
-                let y = 80 + CGFloat(row) * cellH + 8 + rng.unit() * (cellH - 16)
-                let edge = min(x, size.width - x) / (size.width / 2) // 0 at the edge, 1 at center
-                let glyphIndex = Int(rng.next() % UInt64(glyphs.count))
-                let glyph = glyphs[glyphIndex]
-                let fontSize = 12 + rng.unit() * 14 + (1 - edge) * 8
-                let opacity = 0.22 + rng.unit() * 0.3 + (1 - edge) * 0.12
-                let phase = rng.unit()
-                if skip > share * 0.82 { continue }
+        let topInset = min(80, size.height * 0.1)
+        let usableHeight = max(0, size.height - topInset)
+        for item in Self.glyphPlacements(glyphCount: glyphs.count) {
+            if item.skip > share * 0.82 { continue }
+            let x = item.u * size.width
+            let y = topInset + item.v * usableHeight
+            let glyph = glyphs[item.glyphIndex]
+            let fontSize = item.fontSize
+            let opacity = item.opacity
+            let phase = item.phase
 
-                let spins = ["✦", "✧", "✿", "✗", "✚", "⋆", "✩"].contains(glyph.symbol)
-                let twinkles = ["✦", "✧", "☆", "⋆", "✩"].contains(glyph.symbol)
-                // The site's `drift` (a slow bob), `.bob` sway, `.spin` (8–12s)
-                // and the ✦ twinkle, each on this sticker's own phase.
-                let bob = 4 + phase * 4
-                let sway = 5 + (1 - phase) * 5
-                let dy = 8 * sin((time / bob + phase) * 2 * .pi)
-                let dx = 4 * sin((time / sway + phase * 3) * 2 * .pi)
-                let spin = spins ? (time / (8 + phase * 4)) * 360 * (phase < 0.5 ? 1 : -1) : 0
-                let brightness = twinkles ? 0.55 + 0.45 * (0.5 + 0.5 * sin((time / 1.6 + phase) * 2 * .pi)) : 1
+            let spins = ["✦", "✧", "✿", "✗", "✚", "⋆", "✩"].contains(glyph.symbol)
+            let twinkles = ["✦", "✧", "☆", "⋆", "✩"].contains(glyph.symbol)
+            // The site's `drift` (a slow bob), `.bob` sway, `.spin` (8–12s)
+            // and the ✦ twinkle, each on this sticker's own phase.
+            let bob = 4 + phase * 4
+            let sway = 5 + (1 - phase) * 5
+            let dy = 8 * sin((time / bob + phase) * 2 * .pi)
+            let dx = 4 * sin((time / sway + phase * 3) * 2 * .pi)
+            let spin = spins ? (time / (8 + phase * 4)) * 360 * (phase < 0.5 ? 1 : -1) : 0
+            let brightness = twinkles ? 0.55 + 0.45 * (0.5 + 0.5 * sin((time / 1.6 + phase) * 2 * .pi)) : 1
 
-                let shift = parallax(0.35 + 0.5 * (1 - edge))
-                let center = CGPoint(x: x + dx + shift.width, y: y + dy + shift.height)
-                if twinkles {
-                    bloom(glyph.color, at: center, radius: fontSize * 0.9, alpha: 0.35 * opacity * brightness, in: &context)
-                }
-                let bucket = Self.glyphSizes.indices.min { abs(Self.glyphSizes[$0] - fontSize) < abs(Self.glyphSizes[$1] - fontSize) } ?? 0
-                let index = Self.atlasIndex(glyph: glyphIndex, bucket: bucket)
-                guard atlas.indices.contains(index) else { continue }
-                let image = context.resolve(atlas[index])
-                context.drawLayer { layer in
-                    layer.opacity = opacity * brightness
-                    layer.translateBy(x: center.x, y: center.y)
-                    layer.rotate(by: .degrees(spin))
-                    layer.draw(image, at: .zero, anchor: .center)
-                }
+            let shift = parallax(0.35 + 0.5 * (1 - item.edge))
+            let center = CGPoint(x: x + dx + shift.width, y: y + dy + shift.height)
+            if twinkles {
+                bloom(glyph.color, at: center, radius: fontSize * 0.9, alpha: 0.35 * opacity * brightness, in: &context)
+            }
+            let bucket = Self.glyphSizes.indices.min { abs(Self.glyphSizes[$0] - fontSize) < abs(Self.glyphSizes[$1] - fontSize) } ?? 0
+            let index = Self.atlasIndex(glyph: item.glyphIndex, bucket: bucket)
+            guard atlas.indices.contains(index) else { continue }
+            let image = context.resolve(atlas[index])
+            context.drawLayer { layer in
+                layer.opacity = opacity * brightness
+                layer.translateBy(x: center.x, y: center.y)
+                layer.rotate(by: .degrees(spin))
+                layer.draw(image, at: .zero, anchor: .center)
             }
         }
     }
@@ -404,24 +527,19 @@ nonisolated struct SceneRenderer {
     /// sine drift, and a halo behind a bright core — the halo a gradient, so
     /// it costs one fill.
     func drawStars(_ sky: SkinNightSky, in context: inout GraphicsContext) {
-        var rng = SeededRNG(seed: sky.seed &+ UInt64(size.height))
-        let count = Int(170 * sky.density * Double(size.height) / 900)
+        let stars = Self.starPlacements(seed: sky.seed, density: sky.density)
         if dark { context.blendMode = .plusLighter }
-        for i in 0 ..< count {
-            let baseX = rng.unit() * size.width
-            let baseY = rng.unit() * size.height
-            let tier = rng.unit()
-            let r: CGFloat = tier > 0.9 ? 1.9 + rng.unit() : tier > 0.6 ? 1.1 + rng.unit() * 0.6 : 0.5 + rng.unit() * 0.5
-            let period = 1.4 + rng.unit() * 3.2
-            let phase = rng.unit() * 2 * .pi
-            let drift = 2 + rng.unit() * 3
-            let shift = parallax(0.15 + 0.6 * tier)
-            let y = baseY + drift * sin(time / (5 + Double(i % 5)) + phase) + shift.height
+        for (i, star) in stars.enumerated() {
+            let baseX = star.u * size.width
+            let baseY = star.v * size.height
+            let r = star.radius
+            let shift = parallax(0.15 + 0.6 * star.tier)
+            let y = baseY + star.drift * sin(time / (5 + Double(i % 5)) + star.phase) + shift.height
             let x = baseX + shift.width
-            let twinkle = 0.5 + 0.5 * sin(time * 2 * .pi / period + phase)
+            let twinkle = 0.5 + 0.5 * sin(time * 2 * .pi / star.period + star.phase)
             let brightness = 0.35 + 0.65 * twinkle
             let center = CGPoint(x: x, y: y)
-            if tier > 0.6 {
+            if star.tier > 0.6 {
                 bloom(sky.haloColor, at: center, radius: r * 4.5, alpha: (dark ? 0.55 : 0.35) * brightness, in: &context)
             }
             context.fill(
@@ -429,7 +547,7 @@ nonisolated struct SceneRenderer {
                 with: .color(sky.starColor.opacity((dark ? 0.95 : 0.8) * brightness)),
             )
             // The brightest stars get four points.
-            if tier > 0.9 {
+            if star.tier > 0.9 {
                 var cross = Path()
                 let arm = r * (3 + twinkle * 1.5)
                 cross.move(to: CGPoint(x: x - arm, y: y)); cross.addLine(to: CGPoint(x: x + arm, y: y))
@@ -629,18 +747,13 @@ nonisolated struct SceneRenderer {
     }
 
     private func drawBubbles(_ water: SkinUnderwater, in context: inout GraphicsContext) {
-        var rng = SeededRNG(seed: 0xB0B)
         let span = size.height + 60
-        for _ in 0 ..< 26 {
-            let x0 = rng.unit() * size.width
-            let r = 1.5 + rng.unit() * 3.5
-            let speed = 14 + rng.unit() * 22
-            let phase = rng.unit() * 6.28
-            let start = rng.unit() * span
-            // Rise, wobble, wrap.
+        for bubble in Self.bubblePlacements(time: time) {
+            let r = bubble.radius
+            // Rise, wobble, wrap — vertical phase is normalized so a resize rescales smoothly.
             let shift = parallax(0.3 + Double(r) / 5 * 0.7)
-            let y = size.height + 30 - (start + speed * time).truncatingRemainder(dividingBy: span) + shift.height
-            let x = x0 + 6 * sin(time / 1.7 + phase) + shift.width
+            let y = size.height + 30 - bubble.v * span + shift.height
+            let x = bubble.u * size.width + 6 * sin(time / 1.7 + bubble.phase) + shift.width
             let alpha = dark ? 0.45 : 0.6
             context.stroke(
                 Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
@@ -662,20 +775,14 @@ nonisolated struct SceneRenderer {
     /// light with distance.
     private func drawJellyfish(_ water: SkinUnderwater, in context: inout GraphicsContext) {
         guard !water.bells.isEmpty else { return }
-        var rng = SeededRNG(seed: 0x1E11 &+ UInt64(size.width))
-        // Evenly staggered along the wrap, all at one pace: jellies with their
-        // own speeds lap each other and drift into packs within minutes, so
-        // depth shows in size and parallax, never in speed.
-        let count = max(6, Int(size.height / 120))
         let span = size.height + 240
         let speed = 16.0
         let cast: [JellySpecies] = [.piru, .piru, .remi, .remi, .sparkler, .aurora, .koko, .bitjelly]
-        for i in 0 ..< count {
-            let laneX = size.width * (0.12 + 0.76 * rng.unit())
-            let scale = 0.55 + rng.unit() * 0.7
-            let phase = rng.unit()
-            let start = (Double(i) + rng.unit() * 0.25) / Double(count) * span
-            let species = cast[Int(rng.next() % UInt64(cast.count))]
+        for (i, jelly) in Self.jellyfishPlacements(speciesCount: cast.count, time: time).enumerated() {
+            let laneX = size.width * jelly.u
+            let scale = jelly.scale
+            let phase = jelly.phase
+            let species = cast[jelly.speciesIndex]
             let bellColor = water.bells[i % water.bells.count]
             let depth = (scale - 0.55) / 0.7
             let shift = parallax(0.25 + 0.75 * depth)
@@ -686,7 +793,7 @@ nonisolated struct SceneRenderer {
             let motion = JellyMotion(period: beat.period, amp: beat.amp, sway: 14 * scale / unit, swayPeriod: 7 + Double(i), rise: rise / unit, phase: phase)
             let off = motion.offset(at: time)
             let x = laneX + off.x * unit + shift.width
-            let y = size.height + 160 - (start + rise * time).truncatingRemainder(dividingBy: span) + (off.y + rise / unit * time) * unit + shift.height
+            let y = size.height + 160 - jelly.v * span + (off.y + rise / unit * time) * unit + shift.height
             let tiltDeg = 3.5 * sin(time * 2 * .pi / 9 + phase * 6.28)
             let alpha = (dark ? 1.0 : 0.85) * (0.55 + 0.45 * depth)
             // Light lost with distance: far jellies sink toward the water.

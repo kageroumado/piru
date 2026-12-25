@@ -347,12 +347,8 @@ extension View {
     /// leaves the other holding the sheet.
     func presentedAppearance(_ scheme: ColorScheme?) -> some View {
         #if os(iOS)
-            onChange(of: scheme) { _, scheme in
-                let style: UIUserInterfaceStyle = switch scheme {
-                case .light: .light
-                case .dark: .dark
-                default: .unspecified
-                }
+            onChange(of: scheme, initial: true) { _, scheme in
+                let style = Self.interfaceStyle(for: scheme)
                 for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
                     for window in scene.windows {
                         var presented = window.rootViewController?.presentedViewController
@@ -372,7 +368,78 @@ extension View {
             self
         #endif
     }
+
+    /// Keeps the hosting `UIWindow` and its root view synchronized with the
+    /// active skin's background color and forced appearance from frame 0, so
+    /// iOS app-switcher snapshots never capture a light `.systemBackground`
+    /// behind a dark skin or appearance override.
+    func syncRootWindowBackground(_ background: Color, scheme: ColorScheme?) -> some View {
+        #if os(iOS)
+            self.background {
+                RootWindowAppearanceSync(background: background, style: Self.interfaceStyle(for: scheme))
+                    .frame(width: 0, height: 0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        #else
+            self
+        #endif
+    }
+
+    #if os(iOS)
+        static func interfaceStyle(for scheme: ColorScheme?) -> UIUserInterfaceStyle {
+            switch scheme {
+            case .light: .light
+            case .dark: .dark
+            default: .unspecified
+            }
+        }
+    #endif
 }
+
+#if os(iOS)
+    /// Synchronizes the enclosing `UIWindow` (never sibling overlay windows such
+    /// as `PrivacyShieldWindows`) with the root skin background and appearance.
+    private struct RootWindowAppearanceSync: UIViewRepresentable {
+        let background: Color
+        let style: UIUserInterfaceStyle
+
+        func makeUIView(context _: Context) -> HostView {
+            let view = HostView()
+            view.backgroundColor = .clear
+            view.isUserInteractionEnabled = false
+            view.apply(background: UIColor(background), style: style)
+            return view
+        }
+
+        func updateUIView(_ uiView: HostView, context _: Context) {
+            uiView.apply(background: UIColor(background), style: style)
+        }
+
+        final class HostView: UIView {
+            private var pendingBackground: UIColor?
+            private var pendingStyle: UIUserInterfaceStyle = .unspecified
+
+            func apply(background: UIColor, style: UIUserInterfaceStyle) {
+                pendingBackground = background
+                pendingStyle = style
+                syncWindow()
+            }
+
+            override func didMoveToWindow() {
+                super.didMoveToWindow()
+                syncWindow()
+            }
+
+            private func syncWindow() {
+                guard let window, let background = pendingBackground else { return }
+                window.overrideUserInterfaceStyle = pendingStyle
+                window.backgroundColor = background
+                window.rootViewController?.view.backgroundColor = background
+            }
+        }
+    }
+#endif
 
 // MARK: - Toolbar Placement Shims
 

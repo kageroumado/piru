@@ -68,6 +68,7 @@ struct InventorySharingSection: View {
             Text("Shared With")
         } footer: {
             Text("Their doses are deducted from this stock as well. Only you can change sharing settings or delete this item.")
+                .fixedSize(horizontal: false, vertical: true)
         }
         .listRowBackground(CardBackground())
     }

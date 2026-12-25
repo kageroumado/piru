@@ -172,7 +172,7 @@ struct UnifiedTimelineView: View {
     /// category is known.
     private var rebuildKey: String {
         let filters = journal.filters.hasActiveFilters ? "\(journal.filters.signature)|\(journal.builtLogRevision ?? -1)" : "-"
-        return "\(DoseLogService.shared.shownRevision)|\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(hidesSupplements)|\(hidesMeds)|\(dynamicTypeSize)|\(clockTick)|\(filters)"
+        return "\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(hidesSupplements)|\(hidesMeds)|\(dynamicTypeSize)|\(clockTick)|\(filters)"
     }
 
     private var hiddenCategories: Set<SubstanceCategory> {

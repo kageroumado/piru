@@ -172,12 +172,12 @@ extension SessionStateExport {
         states.sort { $0.doseTimestamp < $1.doseTimestamp }
 
         // Elimination grouped by canonical substance (so the combined body-load
-        // curve stays correct), but titled with the brand when every dose in the
-        // group shares one — the common single-med case. A group mixing forms
-        // (Concerta + Ritalin) keeps the canonical "Methylphenidate", since one
-        // brand can't title a total that isn't all that brand.
+        // curve stays correct). A personal relabel outranks both brand and
+        // canonical; otherwise a shared brand titles the group (with crushed
+        // noted when applicable), and mixed forms fall back to the localized
+        // canonical title.
         var order: [String] = []
-        var groups: [String: (name: String, entries: [DoseEntry], products: Set<String>)] = [:]
+        var groups: [String: (canonical: String, fallback: String, entries: [DoseEntry], products: Set<String>)] = [:]
         let workingIDs = Set(working.map(\.id))
         for entry in logged {
             let substance = SubstanceLibrary.lookup(entry.substance)
@@ -188,17 +188,23 @@ extension SessionStateExport {
                    forSubstanceName: substance?.name ?? entry.substance,
                    weightKg: UserProfileStore.shared.effectiveWeightKg,
                ) == nil { continue }
-            let name = substance?.displayTitle ?? entry.substance
-            let key = name.lowercased()
-            if groups[key] == nil { order.append(key); groups[key] = (name, [], []) }
+            let canonical = substance?.name ?? entry.substance
+            let fallback = substance?.displayTitle ?? entry.substance
+            let key = canonical.lowercased()
+            if groups[key] == nil { order.append(key); groups[key] = (canonical, fallback, [], []) }
             groups[key]?.entries.append(entry)
-            let product = entry.productName?.trimmingCharacters(in: .whitespaces)
-            groups[key]?.products.insert(product?.isEmpty == false ? product! : "")
+            let product = entry.productName?.trimmingCharacters(in: .whitespaces) ?? ""
+            let labeled = product.isEmpty ? "" : DoseTitle.productTitle(product, releaseForm: entry.releaseForm)
+            groups[key]?.products.insert(labeled)
         }
         let eliminations = order.compactMap { key -> EliminationGroup? in
             guard let group = groups[key] else { return nil }
             let brand = (group.products.count == 1 && !group.products.contains("")) ? group.products.first : nil
-            return makeEliminationGroup(name: brand ?? group.name, entries: group.entries, now: now)
+            let title = CustomSubstanceStore.shared.displayName(
+                for: group.canonical,
+                fallback: brand ?? group.fallback,
+            )
+            return makeEliminationGroup(name: title, entries: group.entries, now: now)
         }
 
         let names = Array(Set(working.map(\.substance)))
@@ -305,7 +311,7 @@ extension SessionStateExport {
     // MARK: Elimination (combined per substance)
 
     /// Per-dose first-order kinetics contributing to a substance's combined curve.
-    private struct FirstOrderDose { let offsetMinutes, amount, ke, ka, consumptionDurationMinutes: Double }
+    private struct FirstOrderDose { let offsetMinutes, amount: Double; let kinetics: DoseKinetics }
     /// Per-dose zero-order (alcohol) contribution.
     private struct ZeroOrderDose { let offsetMinutes, doseMg, consumptionDurationMinutes: Double }
 
@@ -323,11 +329,10 @@ extension SessionStateExport {
 
         // A group containing a dose whose form we don't model can't be totalled:
         // this curve is the *combined* body load for the substance, so one
-        // extended-release dose in it makes the sum unknowable, not merely
-        // approximate. Reported as `.unknown` — the state this export already has
-        // for "no half-life data", which reads "elimination not modeled" rather
-        // than drawing a confident wrong curve.
-        if entries.contains(where: \.namesUnmodeledForm) {
+        // unmodeled extended-release dose in it makes the sum unknowable, not
+        // merely approximate. Products with an authored release profile (or
+        // depot forms) stay modeled; unmodeled forms report `.unknown`.
+        if entries.contains(where: { !PKResolver.isDepot(entry: $0) && !$0.hasModeledRelease }) {
             return EliminationGroup(
                 id: name.lowercased(), name: name, doseCount: entries.count, model: .unknown,
                 curve: [], unit: entries.first?.unit ?? "mg", horizonMinutes: 1, groupStart: earliest,
@@ -357,7 +362,6 @@ extension SessionStateExport {
         guard let halfLife = resolveHalfLife(substance: substance, name: name), halfLife > 0 else {
             return EliminationGroup(id: name.lowercased(), name: name, doseCount: entries.count, model: .unknown, curve: [], unit: entries.first?.unit ?? "mg", horizonMinutes: 1, groupStart: earliest)
         }
-        let ke = PKModel.ke(fromHalfLifeMinutes: halfLife)
         // Summed in the unit most doses share — 500 mg + 1 g is 1 500 mg, not 501
         // of anything. A dose in another unit family (mL against mg) can't join
         // the total and is left out of the curve.
@@ -366,33 +370,30 @@ extension SessionStateExport {
               let first = quantified.first(where: { $0.1.family == unitOf.family })?.0 else {
             return EliminationGroup(id: name.lowercased(), name: name, doseCount: entries.count, model: .unknown, curve: [], unit: entries.first?.unit ?? "mg", horizonMinutes: 1, groupStart: earliest)
         }
-        let doses = quantified.compactMap { entry, dose in
-            dose.value(inUnitOf: unitOf).map {
-                FirstOrderDose(
-                    offsetMinutes: offset(entry),
-                    amount: $0,
-                    ke: ke,
-                    ka: resolveKa(substance: substance, route: entry.route, ke: ke),
-                    consumptionDurationMinutes: entry.consumptionDurationMinutes ?? 0,
-                )
-            }
+        let doses = quantified.compactMap { entry, dose -> FirstOrderDose? in
+            guard let value = dose.value(inUnitOf: unitOf) else { return nil }
+            let isDepot = PKResolver.isDepot(entry: entry)
+            let entryHalfLife = PKResolver.halfLifeMinutes(for: entry, substance: substance) ?? halfLife
+            let kinetics = PKResolver.kinetics(
+                for: entry.releaseFields,
+                substance: substance,
+                halfLifeMinutes: entryHalfLife,
+                isDepot: isDepot,
+            )
+            return FirstOrderDose(offsetMinutes: offset(entry), amount: value, kinetics: kinetics)
         }
         return firstOrderGroup(name: name, halfLife: halfLife, doses: doses, unit: first.unit, groupStart: earliest, doseCount: entries.count, now: now)
     }
 
     private static func firstOrderGroup(name: String, halfLife: Double, doses: [FirstOrderDose], unit: String, groupStart: Date, doseCount: Int, now: Date) -> EliminationGroup {
         let totalDosed = doses.reduce(0) { $0 + $1.amount }
-        let kineticsByDose = doses.map {
-            DoseKinetics.immediate(ke: $0.ke, ka: $0.ka, consumptionDurationMinutes: $0.consumptionDurationMinutes)
-        }
         func body(_ global: Double) -> Double {
-            zip(doses, kineticsByDose).reduce(0.0) { acc, pair in
-                let (dose, kinetics) = pair
+            doses.reduce(0.0) { acc, dose in
                 let t = global - dose.offsetMinutes
-                return t >= 0 ? acc + dose.amount * kinetics.fractionRemaining(at: t) : acc
+                return t >= 0 ? acc + dose.amount * dose.kinetics.fractionRemaining(at: t) : acc
             }
         }
-        let maxOffset = doses.map { $0.offsetMinutes + $0.consumptionDurationMinutes }.max() ?? 0
+        let maxOffset = doses.map { $0.offsetMinutes + $0.kinetics.releaseEndMinutes }.max() ?? 0
         let cap = maxOffset + halfLife * 20
         let cross = crossings(body: body, total: totalDosed, targets: [0.5, 0.1, 0.03], cap: cap)
         let horizon = max(cross[2], 1)
@@ -501,14 +502,6 @@ extension SessionStateExport {
             return hl
         }
         return nil
-    }
-
-    private static func resolveKa(substance: Substance?, route: RouteOfAdministration, ke: Double) -> Double {
-        if let substance, let duration = substance.resolveDuration(for: route) {
-            let timeToPeak = (duration.onset?.midpoint ?? 0) + (duration.comeup?.midpoint ?? 0)
-            return timeToPeak > 0 ? PKModel.estimateKa(timeToPeak: timeToPeak, ke: ke) : PKModel.defaultKa(ke: ke)
-        }
-        return PKModel.defaultKa(ke: ke)
     }
 
     /// Trim raw CYP/FDA-label fragments from an interaction description, matching

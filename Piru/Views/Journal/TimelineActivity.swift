@@ -110,13 +110,58 @@ enum TimelineActivity {
         return max(min(toThreshold, halfLife * pkActiveHalfLives, baselineMinutes), 1)
     }
 
-    /// Body-load mode: ``pkActiveMinutes(halfLife:ke:ka:)`` from each dose.
-    /// Doses that draw no body-load curve contribute nothing.
+    /// Body-load mode for a dose with authored product-release kinetics:
+    /// holds the axis open across the release window plus up to
+    /// ``pkActiveHalfLives`` half-lives (capped at ``baselineMinutes``).
+    nonisolated static func pkActiveMinutes(halfLife: Double, kinetics: DoseKinetics) -> Double {
+        let toThreshold = kinetics.minutesUntilConcentration(activeThreshold)
+        let cap = kinetics.releaseEndMinutes + halfLife * pkActiveHalfLives
+        return max(min(toThreshold, cap, baselineMinutes), 1)
+    }
+
+    /// Resolve per-entry kinetics for PK mode, honoring authored product
+    /// release profiles, depot half-lives, meals, and consumption spans.
+    /// Returns `nil` when the entry names an unmodeled form.
+    static func resolveKinetics(
+        for entry: DoseEntry,
+        substance: Substance?,
+        baseConstants: PKConstants,
+    ) -> DoseKinetics? {
+        let isDepot = PKResolver.isDepot(entry: entry)
+        if !isDepot, !entry.hasModeledRelease { return nil }
+        if entry.productRelease != nil || entry.meal != nil || isDepot
+            || entry.saltForm != nil || entry.isomer != nil || entry.productName != nil {
+            let halfLife = PKResolver.halfLifeMinutes(for: entry, substance: substance) ?? baseConstants.halfLife
+            return PKResolver.kinetics(
+                for: entry.releaseFields,
+                substance: substance,
+                halfLifeMinutes: halfLife,
+                isDepot: isDepot,
+            )
+        }
+        return DoseKinetics.immediate(
+            ke: baseConstants.ke,
+            ka: baseConstants.ka,
+            consumptionDurationMinutes: entry.consumptionDurationMinutes ?? 0,
+        )
+    }
+
+    /// Body-load mode: ``pkActiveMinutes(halfLife:ke:ka:)`` (or
+    /// ``pkActiveMinutes(halfLife:kinetics:)`` for extended-release products)
+    /// from each dose. Doses that draw no body-load curve contribute nothing.
     static func pkActiveSpans(entries: [DoseEntry]) -> [ActiveSpan] {
         var constantsCache: [String: PKConstants?] = [:]
+        var substanceCache: [String: Substance?] = [:]
         var spans: [ActiveSpan] = []
         for entry in entries {
             let key = entry.substance.lowercased()
+            let substance: Substance?
+            if let cached = substanceCache[key] {
+                substance = cached
+            } else {
+                substance = SubstanceLibrary.lookup(entry.substance)
+                substanceCache[key] = substance
+            }
             let constants: PKConstants?
             if let cached = constantsCache[key] {
                 constants = cached
@@ -125,17 +170,33 @@ enum TimelineActivity {
                 constantsCache[key] = constants
             }
             guard let constants else { continue }
-            let minutes = pkActiveMinutes(halfLife: constants.halfLife, ke: constants.ke, ka: constants.ka)
-                + (entry.consumptionDurationMinutes ?? 0)
+            let isDepot = PKResolver.isDepot(entry: entry)
+            if !isDepot, !entry.hasModeledRelease { continue }
+            let minutes: Double
+            if entry.productRelease != nil || isDepot {
+                let halfLife = PKResolver.halfLifeMinutes(for: entry, substance: substance) ?? constants.halfLife
+                let kinetics = PKResolver.kinetics(
+                    for: entry.releaseFields,
+                    substance: substance,
+                    halfLifeMinutes: halfLife,
+                    isDepot: isDepot,
+                )
+                minutes = pkActiveMinutes(halfLife: halfLife, kinetics: kinetics)
+            } else {
+                minutes = pkActiveMinutes(halfLife: constants.halfLife, ke: constants.ke, ka: constants.ka)
+                    + (entry.consumptionDurationMinutes ?? 0)
+            }
             spans.append(ActiveSpan(key: key, interval: DateInterval(start: entry.timestamp, duration: minutes * 60)))
         }
         return spans
     }
 
     /// Body-load mode's activity per dose: from the dose to six half-lives
-    /// after it, the same cutoff ``TimelineStripBuilder/computeRemainingFractions(entries:)``
-    /// treats as cleared. Doses that draw no body-load curve (not
-    /// ``Substance/modelsBodyLoad``, no half-life) contribute nothing.
+    /// past the end of release, the same cutoff
+    /// ``TimelineStripBuilder/computeRemainingFractions(entries:)`` treats as
+    /// cleared. Doses that draw no body-load curve (not
+    /// ``Substance/modelsBodyLoad``, unmodeled release, no half-life)
+    /// contribute nothing.
     static func pkActivityIntervals(entries: [DoseEntry]) -> [DateInterval] {
         var substanceCache: [String: Substance?] = [:]
         var intervals: [DateInterval] = []
@@ -149,9 +210,23 @@ enum TimelineActivity {
                 substanceCache[key] = substance
             }
             if substance?.modelsBodyLoad == false { continue }
-            guard let halfLife = PKResolver.halfLifeMinutes(substance: substance) else { continue }
-            let extra = entry.consumptionDurationMinutes ?? 0
-            intervals.append(DateInterval(start: entry.timestamp, duration: max(0, (halfLife * 6 + extra) * 60)))
+            let isDepot = PKResolver.isDepot(entry: entry)
+            if !isDepot, !entry.hasModeledRelease { continue }
+            guard let halfLife = PKResolver.halfLifeMinutes(for: entry, substance: substance),
+                  halfLife > 0 else { continue }
+            let minutes: Double
+            if entry.productRelease != nil {
+                let kinetics = PKResolver.kinetics(
+                    for: entry.releaseFields,
+                    substance: substance,
+                    halfLifeMinutes: halfLife,
+                    isDepot: isDepot,
+                )
+                minutes = kinetics.tailMinutes(halfLives: 6)
+            } else {
+                minutes = halfLife * 6 + (entry.consumptionDurationMinutes ?? 0)
+            }
+            intervals.append(DateInterval(start: entry.timestamp, duration: max(0, minutes * 60)))
         }
         return intervals
     }

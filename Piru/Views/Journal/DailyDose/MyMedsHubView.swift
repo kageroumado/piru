@@ -134,7 +134,8 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
     /// carries no slots.
     private static func openMembers(
         of group: MedTimeGroup, items: [DailyDoseItem], todayEntries: [DoseEntry],
-        calendar: Calendar, now: Date, boundaryHour: Int,
+        calendar: Calendar, now: Date,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> [(item: DailyDoseItem, openSlots: [Int])] {
         let products = CustomSubstanceStore.shared.productMeds
         let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)

@@ -90,7 +90,9 @@ private final class SceneShield {
         window = UIWindow(windowScene: scene)
         window.windowLevel = .alert + 1
         window.backgroundColor = .clear
-        let host = UIHostingController(rootView: SceneShieldRoot(activity: activity))
+        let host = UIHostingController(rootView: SceneShieldRoot(activity: activity) { [weak window] scheme in
+            window?.overrideUserInterfaceStyle = Self.interfaceStyle(for: scheme)
+        })
         host.view.backgroundColor = .clear
         window.rootViewController = host
         refresh()
@@ -102,6 +104,7 @@ private final class SceneShield {
     }
 
     func refresh() {
+        window.overrideUserInterfaceStyle = Self.interfaceStyle(for: SkinStore.shared.colorScheme)
         let covers = AppLockStore.shared.isLocked || (!activity.isActive && PrivacyStore.shared.blursAppSwitcher)
         window.isHidden = !covers
         // VoiceOver and every other accessibility client read this window
@@ -110,10 +113,19 @@ private final class SceneShield {
             other.accessibilityElementsHidden = covers
         }
     }
+
+    private static func interfaceStyle(for scheme: SkinColorScheme) -> UIUserInterfaceStyle {
+        switch scheme {
+        case .light: .light
+        case .dark: .dark
+        case .system: .unspecified
+        }
+    }
 }
 
 private struct SceneShieldRoot: View {
     let activity: SceneShield.Activity
+    let onSchemeChange: (SkinColorScheme) -> Void
     @State private var skins = SkinStore.shared
 
     var body: some View {
@@ -121,5 +133,8 @@ private struct SceneShieldRoot: View {
             .tint(Theme.accent)
             .fontDesign(skins.current.fontDesign)
             .preferredColorScheme(skins.colorScheme.colorScheme)
+            .onChange(of: skins.colorScheme, initial: true) { _, scheme in
+                onSchemeChange(scheme)
+            }
     }
 }

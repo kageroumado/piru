@@ -58,6 +58,12 @@ nonisolated enum PDFReportGenerator {
 
     struct EntrySnapshot {
         let substance: String
+        /// User-facing dose title (relabel, brand product, or localized name);
+        /// `nil` falls back to ``substance`` for legacy test callers.
+        var displayName: String?
+        /// User-facing substance-level title when a substance group mixes
+        /// distinct product brands (relabel or localized canonical name).
+        var substanceDisplayName: String?
         let amount: Double
         let unit: String
         let route: String
@@ -65,6 +71,10 @@ nonisolated enum PDFReportGenerator {
         let notes: String?
         /// A dose with no amount: printed as `?`, left out of the average.
         var isUnknownDose = false
+
+        var resolvedDisplayName: String {
+            displayName ?? substance
+        }
 
         var amountDisplay: String {
             isUnknownDose ? "?" : amount.doseFormatted
@@ -81,16 +91,26 @@ nonisolated enum PDFReportGenerator {
         /// Elimination half-life, resolved on the main actor alongside the id. The PK chart section
         /// needs it and this renderer cannot reach the store — same reason `substanceID` rides here.
         var halfLifeMinutes: Double?
+        /// Per-dose plasma kinetics (including extended-release ``ProductRelease``
+        /// timing when logged under a modeled ER brand), resolved on main.
+        var kinetics: DoseKinetics?
         /// ``DoseEntry/combinationName``, for crediting a product med.
         var combinationName: String?
     }
 
     struct DailyDoseSnapshot {
         let substance: String
+        /// User-facing medication title (brand product or personal relabel);
+        /// `nil` falls back to ``substance``.
+        var displayName: String?
         let amount: Double
         let unit: String
         let route: String
         let sortOrder: Int
+
+        var resolvedDisplayName: String {
+            displayName ?? substance
+        }
         /// See ``EntrySnapshot/identityKey``.
         var identityKey: String = ""
         var routeRaw: String = ""
@@ -221,14 +241,14 @@ nonisolated enum PDFReportGenerator {
                 drawSubstanceSummary(&cursor, summary: summary)
 
                 let topForPK = summary.prefix(5)
-                let pkSubstances = topForPK.compactMap { stat -> (name: String, halfLife: Double, doseCount: Int)? in
+                let pkSubstances = topForPK.compactMap { stat -> (name: String, halfLife: Double, kinetics: DoseKinetics?)? in
                     guard let hl = stat.halfLifeMinutes, hl > 0 else { return nil }
-                    return (name: stat.name, halfLife: hl, doseCount: stat.totalDoses)
+                    return (name: stat.name, halfLife: hl, kinetics: stat.kinetics)
                 }
                 if !pkSubstances.isEmpty {
                     drawSectionHeader(&cursor, title: "Pharmacokinetic Profiles")
                     for pk in pkSubstances {
-                        drawPKChart(&cursor, substanceName: pk.name, halfLifeMinutes: pk.halfLife)
+                        drawPKChart(&cursor, substanceName: pk.name, halfLifeMinutes: pk.halfLife, kinetics: pk.kinetics)
                     }
                 }
             }
@@ -397,7 +417,7 @@ nonisolated enum PDFReportGenerator {
             cursor.ensureSpace(Layout.rowHeight)
             drawRowBackground(&cursor, rowIndex: idx, height: Layout.rowHeight)
             x = Layout.margin
-            item.substance.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: nameAttr)
+            item.resolvedDisplayName.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: nameAttr)
             x += colWidths[0]
             "\(item.amount.doseFormatted) \(item.unit)".draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
             x += colWidths[1]
@@ -463,7 +483,7 @@ nonisolated enum PDFReportGenerator {
             let pctAttr = pct >= 80 ? goodAttr : (pct >= 50 ? warnAttr : badAttr)
 
             x = Layout.margin
-            dose.substance.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: nameAttr)
+            dose.resolvedDisplayName.draw(at: CGPoint(x: x, y: cursor.y), withAttributes: nameAttr)
             x += colWidths[0]
             "\(daysTaken)".draw(at: CGPoint(x: x, y: cursor.y), withAttributes: rowAttr)
             x += colWidths[1]
@@ -717,6 +737,7 @@ nonisolated enum PDFReportGenerator {
     private struct SubstanceStat {
         let name: String
         let halfLifeMinutes: Double?
+        let kinetics: DoseKinetics?
         let totalDoses: Int
         let averageDose: Double
         let unit: String
@@ -727,7 +748,7 @@ nonisolated enum PDFReportGenerator {
 
     private static func buildSubstanceSummary(from entries: [EntrySnapshot]) -> [SubstanceStat] {
         let grouped = Dictionary(grouping: entries) { $0.substance }
-        return grouped.map { name, entries in
+        return grouped.map { canonical, entries in
             let sorted = entries.sorted { $0.timestamp < $1.timestamp }
             let mostCommonUnit = Dictionary(grouping: entries, by: \.unit)
                 .max(by: { $0.value.count < $1.value.count })?.key ?? "mg"
@@ -740,8 +761,17 @@ nonisolated enum PDFReportGenerator {
             let avgDose = known.isEmpty ? 0 : known.reduce(0, +) / Double(known.count)
             let mostCommonRoute = Dictionary(grouping: entries, by: \.route)
                 .max(by: { $0.value.count < $1.value.count })?.key ?? "Oral"
+            let distinctTitles = Set(entries.map(\.resolvedDisplayName))
+            let displayName = distinctTitles.count == 1
+                ? entries[0].resolvedDisplayName
+                : (entries.compactMap(\.substanceDisplayName).first ?? canonical)
+            // Use the most frequently logged dose kinetics for this substance
+            // (so a Concerta regimen draws Concerta's release profile).
+            let dominantKinetics = Dictionary(grouping: entries.compactMap(\.kinetics)) { $0 }
+                .max(by: { $0.value.count < $1.value.count })?.key
             return SubstanceStat(
-                name: name, halfLifeMinutes: entries.compactMap(\.halfLifeMinutes).first,
+                name: displayName, halfLifeMinutes: entries.compactMap(\.halfLifeMinutes).first,
+                kinetics: dominantKinetics,
                 totalDoses: entries.count, averageDose: avgDose,
                 unit: mostCommonUnit, route: mostCommonRoute,
                 firstTaken: sorted.first!.timestamp, lastTaken: sorted.last!.timestamp,
@@ -794,7 +824,42 @@ nonisolated enum PDFReportGenerator {
 
     // MARK: - PK Concentration Chart
 
-    private static func drawPKChart(_ cursor: inout Cursor, substanceName: String, halfLifeMinutes: Double) {
+    /// Pure PK curve sampling for a PDF chart: normalized `[0, 1]` values over
+    /// `[0, totalMinutes]`, honoring extended-release ``DoseKinetics`` when
+    /// provided and falling back to one-compartment default-ka otherwise.
+    static func pkChartSeries(
+        halfLifeMinutes: Double,
+        kinetics: DoseKinetics? = nil,
+        steps: Int = 200,
+    ) -> (totalMinutes: Double, values: [Double])? {
+        let resolved: DoseKinetics
+        if let kinetics, kinetics.zeroOrder == nil {
+            resolved = kinetics
+        } else {
+            let ke = PKModel.ke(fromHalfLifeMinutes: halfLifeMinutes)
+            let ka = PKModel.defaultKa(ke: ke)
+            resolved = .immediate(ke: ke, ka: ka)
+        }
+        let peakVal = resolved.peakConcentration
+        guard peakVal > 0 else { return nil }
+        let maxHorizon = max(50_000, resolved.tailMinutes(halfLives: 10))
+        let totalMinutes = resolved.minutesUntilConcentration(0.05, maxMinutes: maxHorizon)
+        guard totalMinutes > 0 else { return nil }
+        var values: [Double] = []
+        values.reserveCapacity(steps + 1)
+        for i in 0 ... steps {
+            let t = totalMinutes * Double(i) / Double(steps)
+            values.append(min(1, max(0, resolved.concentration(at: t) / peakVal)))
+        }
+        return (totalMinutes, values)
+    }
+
+    private static func drawPKChart(
+        _ cursor: inout Cursor,
+        substanceName: String,
+        halfLifeMinutes: Double,
+        kinetics: DoseKinetics? = nil,
+    ) {
         let chartWidth = Layout.contentWidth
         let chartHeight: CGFloat = 80
         let totalHeight: CGFloat = chartHeight + 30 // title + chart + bottom margin
@@ -814,21 +879,11 @@ nonisolated enum PDFReportGenerator {
         let chartOriginX = Layout.margin
         let chartOriginY = cursor.y
 
-        // PK model parameters
-        let ke = PKModel.ke(fromHalfLifeMinutes: halfLifeMinutes)
-        let ka = PKModel.defaultKa(ke: ke)
-        let cmaxVal = PKModel.cmax(ke: ke, ka: ka)
-        guard cmaxVal > 0 else {
+        guard let series = pkChartSeries(halfLifeMinutes: halfLifeMinutes, kinetics: kinetics) else {
             cursor.y += chartHeight + 10
             return
         }
-
-        // Determine time range: out to 5% of Cmax on descending side
-        let totalMinutes = PKModel.timeToFraction(0.05, ke: ke, ka: ka)
-        guard totalMinutes > 0 else {
-            cursor.y += chartHeight + 10
-            return
-        }
+        let totalMinutes = series.totalMinutes
 
         // Grid background
         let gridRect = CGRect(x: chartOriginX, y: chartOriginY, width: chartWidth, height: chartHeight)
@@ -876,11 +931,9 @@ nonisolated enum PDFReportGenerator {
 
         // Draw PK curve
         let curvePath = UIBezierPath()
-        let steps = 200
-        for i in 0 ... steps {
-            let t = totalMinutes * Double(i) / Double(steps)
-            let c = PKModel.concentration(at: t, ke: ke, ka: ka) / cmaxVal
-            let px = chartOriginX + CGFloat(t / totalMinutes) * chartWidth
+        let steps = max(1, series.values.count - 1)
+        for (i, c) in series.values.enumerated() {
+            let px = chartOriginX + CGFloat(Double(i) / Double(steps)) * chartWidth
             let py = chartOriginY + chartHeight - CGFloat(c) * chartHeight
             if i == 0 {
                 curvePath.move(to: CGPoint(x: px, y: py))
@@ -897,10 +950,8 @@ nonisolated enum PDFReportGenerator {
         // Filled area under curve
         let fillPath = UIBezierPath()
         fillPath.move(to: CGPoint(x: chartOriginX, y: chartOriginY + chartHeight))
-        for i in 0 ... steps {
-            let t = totalMinutes * Double(i) / Double(steps)
-            let c = PKModel.concentration(at: t, ke: ke, ka: ka) / cmaxVal
-            let px = chartOriginX + CGFloat(t / totalMinutes) * chartWidth
+        for (i, c) in series.values.enumerated() {
+            let px = chartOriginX + CGFloat(Double(i) / Double(steps)) * chartWidth
             let py = chartOriginY + chartHeight - CGFloat(c) * chartHeight
             fillPath.addLine(to: CGPoint(x: px, y: py))
         }
@@ -1007,7 +1058,7 @@ nonisolated enum PDFReportGenerator {
                 xPos += 15
 
                 // Bold substance name
-                let nameStr = entry.substance as NSString
+                let nameStr = entry.resolvedDisplayName as NSString
                 nameStr.draw(at: CGPoint(x: xPos, y: cursor.y), withAttributes: nameAttr)
                 xPos += nameStr.size(withAttributes: nameAttr).width + 6
 

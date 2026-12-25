@@ -14,7 +14,7 @@ nonisolated extension SceneRenderer {
     /// Origami's washi ground with its grain, Kaze's raked sand bending around
     /// stones, sakura petals on Kaze's fall, and fireflies after dark.
     func drawPaperGarden(_ garden: SkinPaperGarden, in context: inout GraphicsContext) {
-        var rng = SeededRNG(seed: 0x5A0D &+ UInt64(size.width))
+        var rng = SeededRNG(seed: 0x5A0D)
         let light = !dark
         if let grain = textures.grain {
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .tiledImage(grain, scale: 1 / 3))
@@ -73,15 +73,17 @@ nonisolated extension SceneRenderer {
         // Petals on Kaze's fall: 60±30 pt/s at −0.3±0.5 rad, xAccel 10, yAccel −15 (SpriteKit y-up).
         var prng = SeededRNG(seed: 0x9E7A1)
         let span = size.height + 120
+        let referenceSpan = 960.0
         for _ in 0 ..< 22 {
-            let start = prng.unit() * 30
-            let t = (time + start).truncatingRemainder(dividingBy: 14)
+            let start = prng.unit()
+            let t = Self.wrappedUnit(start: start, rate: 1 / 14.0, time: time) * 14.0
             let angle = -0.3 + (prng.unit() - 0.5)
             let speed = 60 + (prng.unit() - 0.5) * 60
             let vx = cos(angle) * speed * 0.35, vy = -sin(angle) * speed * 0.35 + 25
             let x0 = -40 + prng.unit() * size.width * 0.8
             let x = x0 + vx * t + 5 * t * t * 0.3 + parallax(0.3 + prng.unit() * 0.5).width
-            let y = (vy * t + 7.5 * t * t * 0.3).truncatingRemainder(dividingBy: span) - 60
+            let v = Self.wrappedUnit(start: 0, rate: 1, time: (vy * t + 7.5 * t * t * 0.3) / referenceSpan)
+            let y = v * span - 60
             let rot = 1.5 * t + prng.unit() * 6.28
             let alpha = max(0.2, 0.8 - 0.05 * t)
             let scale = 0.3 + prng.unit() * 0.3
@@ -270,12 +272,12 @@ nonisolated extension SceneRenderer {
             context.fill(Path(ellipseIn: CGRect(x: orb.x - 20, y: orb.y - 20, width: 40, height: 40)), with: .color(sky.sun.opacity(0.95)))
         }
         // Clouds: Kumo's three layers.
+        let cloudReferenceSpan = 860.0
         for (speed, yPos, scale, alpha) in [(8.0, 0.12, 1.2, 0.15), (15.0, 0.22, 1.0, 0.2), (22.0, 0.08, 0.8, 0.12)] {
             let shift = parallax(speed / 22 * 0.6)
-            let xOffset = (time * speed).truncatingRemainder(dividingBy: Double(size.width) * 2)
             for i in 0 ..< 3 {
-                let baseX = Double(i) * Double(size.width) * 0.7 - xOffset
-                let x = (baseX < -260 ? baseX + Double(size.width) * 2 : baseX) + shift.width
+                let u = Self.wrappedUnit(start: Double(i) * 0.35, rate: -speed / cloudReferenceSpan, time: time)
+                let x = -260 + u * Double(size.width) * 2 + shift.width
                 let y = size.height * yPos + sin(time * 0.3 + Double(i)) * 10 + shift.height
                 let w = 200 * scale, h = 60 * scale
                 var cloud = Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: h / 2)
@@ -288,23 +290,27 @@ nonisolated extension SceneRenderer {
         // Weather by season. Snow is the clouds' white at night and the rain's
         // ink by day, where white flakes would not show.
         var wrng = SeededRNG(seed: 0x8A1)
+        let weatherReferenceSpan = 900.0
         let m = clock.month
         let flake = dark ? sky.cloud : sky.rain
         if m == 12 || m <= 2 {
             for _ in 0 ..< 60 {
                 let x0 = wrng.unit() * size.width, vx = -20 + wrng.unit() * 40, vy = 40 + wrng.unit() * 80
-                let scale = 0.3 + wrng.unit() * 0.7, phase = wrng.unit() * 6.28, start = wrng.unit() * 12
-                let t = (time + start).truncatingRemainder(dividingBy: 12)
+                let scale = 0.3 + wrng.unit() * 0.7, phase = wrng.unit() * 6.28, start = wrng.unit()
+                let t = Self.wrappedUnit(start: start, rate: 1 / 12.0, time: time) * 12.0
                 let x = x0 + vx * t + sin((phase + t) * 2) * 15 + parallax(0.5).width
-                let y = (-20 + vy * t).truncatingRemainder(dividingBy: size.height + 40)
+                let v = Self.wrappedUnit(start: start, rate: vy / weatherReferenceSpan, time: time)
+                let y = -20 + v * (size.height + 40)
                 context.fill(Path(ellipseIn: CGRect(x: x - 3 * scale, y: y - 3 * scale, width: 6 * scale, height: 6 * scale)), with: .color(flake.opacity((0.4 + wrng.unit() * 0.5) * (1 - t / 12 * 0.3) * (dark ? 1 : 0.5))))
             }
         } else if m == 3 || m == 4 || m == 10 || m == 11 {
             for _ in 0 ..< 90 {
                 let x0 = -20 + wrng.unit() * (size.width + 40), vx = -15 + wrng.unit() * 20, vy = 600 + wrng.unit() * 400
-                let scale = 0.5 + wrng.unit() * 0.5, alpha = 0.2 + wrng.unit() * 0.3, start = wrng.unit() * 2
-                let t = (time + start).truncatingRemainder(dividingBy: 2)
-                let x = x0 + vx * t + parallax(0.3).width, y = (-100 + vy * t).truncatingRemainder(dividingBy: size.height + 120) - 20
+                let scale = 0.5 + wrng.unit() * 0.5, alpha = 0.2 + wrng.unit() * 0.3, start = wrng.unit()
+                let t = Self.wrappedUnit(start: start, rate: 1 / 2.0, time: time) * 2.0
+                let x = x0 + vx * t + parallax(0.3).width
+                let v = Self.wrappedUnit(start: start, rate: vy / weatherReferenceSpan, time: time)
+                let y = -20 + v * (size.height + 120)
                 context.fill(Path(roundedRect: CGRect(x: x, y: y, width: 1.5 * scale, height: 18 * scale * 0.7), cornerRadius: 1), with: .color(sky.rain.opacity(0.6 * alpha * 0.7)))
             }
         }

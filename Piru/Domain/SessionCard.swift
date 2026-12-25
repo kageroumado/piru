@@ -34,6 +34,7 @@ struct SessionCard: Identifiable, Equatable {
     let timeLabel: String
     let uniqueSubstances: [String]
     let substanceSummary: String
+    let doseCount: Int
     let doseCountText: String
 
     /// Built once rather than per card — the clock format is constant.
@@ -81,6 +82,7 @@ struct SessionCard: Identifiable, Equatable {
             let first = display.prefix(3).joined(separator: ", ")
             substanceSummary = String(localized: "\(first) +\(display.count - 3) more")
         }
+        doseCount = entries.count
         doseCountText = entries.count == 1
             ? String(localized: "1 entry")
             : String(localized: "\(entries.count) entries")

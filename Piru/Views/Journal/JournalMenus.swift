@@ -156,7 +156,7 @@ struct JournalOptionsMenu: View {
                 Circle().fill(Theme.accent)
                 Image(systemName: "checkmark")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.onAccent)
                     .accessibilityHidden(true)
             } else {
                 Circle().strokeBorder(Color.secondary.opacity(Theme.Opacity.dimmed), lineWidth: 1.5)
