@@ -148,6 +148,18 @@ struct DoseDurationSection: View {
         }
     }
 
+    private var selectedFormulationProfile: FormulationTimelineProfile? {
+        guard let selectedBrandProduct else { return nil }
+        return model.detailInsights.formulations.first { $0.name == selectedBrandProduct }
+    }
+
+    private var scopedFoodShift: FoodShiftInsight? {
+        if let normalized = selectedFormulationProfile?.normalizedName {
+            return model.detailInsights.foodEffects.first { $0.product?.lowercased() == normalized }
+        }
+        return model.detailInsights.genericFoodEffect
+    }
+
     var body: some View {
         if let route = routes.activeSubstanceRoute {
             let salt = routes.activeDoseVariant
@@ -211,6 +223,10 @@ struct DoseDurationSection: View {
                         // Lets the card shape its curve the same way the journal does.
                         // Without it the two disagreed for ~a third of the library.
                         curveCategory: substance.category,
+                        routeLabel: String(localized: route.route.localizedName),
+                        selectedBrandName: selectedBrandProduct,
+                        measuredCourse: selectedFormulationProfile?.measuredCourse ?? [],
+                        foodShift: scopedFoodShift,
                     )
                     sourceRows(for: route)
 
@@ -227,11 +243,13 @@ struct DoseDurationSection: View {
                 .listRowSeparator(.hidden)
             }
 
-            if !options.isEmpty {
+            if !options.isEmpty || !model.detailInsights.formulations.isEmpty {
                 BrandedFormulationsSection(
                     options: options,
                     selection: $selectedBrandProduct,
                     accent: substance.category.color,
+                    profiles: model.detailInsights.formulations,
+                    foodEffects: model.detailInsights.foodEffects,
                 )
             }
         }
@@ -370,7 +388,7 @@ struct RouteChips: View {
 }
 
 /// Opens an entry form for the selected substance.
-private struct RecordEntryButton: View {
+struct RecordEntryButton: View {
     let substanceName: String
     @Environment(\.appNavigator) private var navigator
 

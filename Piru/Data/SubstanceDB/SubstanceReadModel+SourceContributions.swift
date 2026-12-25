@@ -120,6 +120,7 @@ extension SubstanceReadModel {
         ("subjective_effects", .effects, true),
         ("spectrum_levels", .effects, false),
         ("descriptions", .overview, true),
+        ("nervewing_substance_reports", .overview, false),
         ("mechanisms_summary", .pharmacology, true),
         ("bindings", .pharmacology, true),
         ("off_targets", .pharmacology, true),

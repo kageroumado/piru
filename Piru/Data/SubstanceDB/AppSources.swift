@@ -24,6 +24,9 @@ enum AppSources {
     /// and ``substanceURL(for:substance:)``.
     private static let euda = "EUDA (formerly EMCDDA)"
 
+    /// Database source slug for Nervewing's field reports and overviews.
+    static let nervewingSlug = "nervewing"
+
     static let all: [SourceInfo] = [
         SourceInfo(
             name: "TripSit",
@@ -124,6 +127,13 @@ enum AppSources {
             detail: "WHO Expert Committee on Drug Dependence",
             description: "Expert committee reviews.",
         ),
+        SourceInfo(
+            name: "Nervewing",
+            url: "https://nervewing.blogspot.com",
+            detail: "nervewing.blogspot.com",
+            description: "First-hand psychoactive bioassays and summaries.",
+            license: "Author permission",
+        ),
     ]
 
     static func info(for name: String) -> SourceInfo? {
@@ -150,6 +160,7 @@ enum AppSources {
         "freeodwiki": "FreeOD Wiki",
         "dosewiki": "dose.wiki",
         "drug.community": "substance.wiki",
+        "nervewing": "Nervewing",
     ]
 
     /// Deep link to a FreeOD Wiki substance page. The pages are titled in

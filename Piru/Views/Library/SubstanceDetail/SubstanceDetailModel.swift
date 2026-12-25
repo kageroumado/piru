@@ -107,6 +107,14 @@ final class SubstanceDetailModel {
     /// The substance's 2D skeleton, drawn faint behind the whole screen.
     var moleculeStructure: MoleculeStructure?
 
+    /// Aggregated visual insights powering the redesigned substance detail cards
+    /// (brand Gantt timelines, food shifts, directional enzyme bridges, safety collisions,
+    /// cross-route bioavailability, active-metabolite decay, and calibrated receptor bars).
+    var detailInsights: SubstanceDetailInsights = .empty
+
+    /// Bundled Nervewing field reports and optional isolated n=1 dose/duration estimates.
+    var nervewingData: NervewingSubstanceData?
+
     /// O(n) dose-history aggregates for the history card.
     var historyStats = HistoryStats()
 
@@ -132,7 +140,12 @@ final class SubstanceDetailModel {
     /// Resolve every store-backed field for the substance at the current
     /// disclosure tier. Each query is skipped for tiers that don't show its
     /// surface.
-    func load(substanceName: String, category: SubstanceCategory, policy: DisclosurePolicy) {
+    func load(
+        substanceName: String,
+        category: SubstanceCategory,
+        policy: DisclosurePolicy,
+        substance: Substance? = nil,
+    ) {
         // Always fetch provenance — per-field source attribution is shown to
         // every tier so users can see where each fact came from.
         provenance = store.provenance(forSubstanceName: substanceName)
@@ -140,6 +153,12 @@ final class SubstanceDetailModel {
         wikiDoseReferences = store.wikiDoseReferences(forSubstanceName: substanceName)
 
         moleculeStructure = store.moleculeStructure(forSubstanceName: substanceName)
+        nervewingData = store.nervewingData(forSubstanceName: substanceName)
+        if let resolved = substance ?? SubstanceLibrary.resolveFull(substanceName) ?? SubstanceLibrary.lookup(substanceName) {
+            detailInsights = store.detailInsights(for: resolved)
+        } else {
+            detailInsights = .empty
+        }
 
         // Ungated by tier. A row here is a consequence ("ulcerative cystitis in
         // chronic high-dose users"), not an affinity table, and tiering in this

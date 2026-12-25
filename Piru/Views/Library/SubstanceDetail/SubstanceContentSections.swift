@@ -10,6 +10,8 @@ struct OverviewSection: View {
     let overview: SubstanceOverview?
     /// Only for the source deep link; the name it needs is already in the shell.
     let substance: Substance
+    /// When Nervewing supplies the overview, links straight to the full offline report.
+    var leadNervewingReport: NervewingReport?
 
     @State private var overviewExpanded = false
 
@@ -57,6 +59,30 @@ struct OverviewSection: View {
                         deepLink: overview.citation?.resolvedURL
                             ?? SubstanceSourceLinks.deepLink(overview.sourceSlug, substance: substance),
                     )
+                    if overview.sourceSlug == AppSources.nervewingSlug, let report = leadNervewingReport {
+                        Divider().opacity(0.45)
+                        NavigationLink {
+                            NervewingReportReaderView(substance: substance, report: report)
+                        } label: {
+                            HStack(spacing: Spacing.md) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Read full report")
+                                        .font(.subheadline.weight(.medium))
+                                        .foregroundStyle(Color.primary)
+                                    Text(verbatim: "\(report.title) · \(report.formattedDate) · \(String(localized: "\(report.readTimeMinutes) min read"))")
+                                        .captionSecondary()
+                                        .lineLimit(1)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(Theme.accent)
+                                    .accessibilityHidden(true)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
         }

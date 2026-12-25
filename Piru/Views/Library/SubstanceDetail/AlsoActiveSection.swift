@@ -10,16 +10,18 @@ import SwiftUI
 struct AlsoActiveSection: View {
     let substance: Substance
     let model: SubstanceDetailModel
+    /// Optional pre-filtered list; defaults to duration-changing active metabolites.
+    var metabolites: [ActiveMetabolite]?
     /// Opens the glossary entry for metabolism from the section header's ⓘ.
     let onGlossary: (PharmacologyGlossarySheet.Topic) -> Void
 
     @Environment(\.appNavigator) private var navigator
 
     var body: some View {
-        let durationChangingMetabolites = model.durationChangingMetabolites(for: substance)
-        if !durationChangingMetabolites.isEmpty {
+        let shownMetabolites = metabolites ?? model.durationChangingMetabolites(for: substance)
+        if !shownMetabolites.isEmpty {
             Section {
-                ForEach(durationChangingMetabolites) { metabolite in
+                ForEach(shownMetabolites) { metabolite in
                     ActiveMetaboliteCard(
                         metabolite: metabolite,
                         parentName: substance.displayTitle,

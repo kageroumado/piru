@@ -1,22 +1,14 @@
 import SwiftUI
 
-/// The placement-driven composition of the substance-detail screen. It reuses
-/// the existing section views as content but decides — per the user's
-/// disclosure tier and the compound's spine — which sections render inline,
-/// which fold into a collapsed group, which move behind a "Show all" deep page,
-/// and which are hidden. The single source of truth is
-/// ``DisclosurePolicy/placement(for:spine:)``.
-///
-/// This is the thin coordinator the redesign calls for: no async data of its
-/// own (that lives in the shared ``SubstanceDetailModel``), no duplicated
-/// route/salt state (owned by ``SubstanceDetailView``) — just the arrangement.
+/// The placement-driven composition of the substance-detail screen. It coordinates
+/// the visual detail sections and decides — per the user's disclosure tier and the
+/// compound's spine — which sections render inline, which start folded, and which
+/// are hidden. The single source of truth is ``DisclosurePolicy/placement(for:spine:)``.
 struct SubstanceDetailLayout: View {
     let substance: Substance
     /// Threaded separately from `substance` so it survives the shell→full-record
     /// swap: `Substance` is `Equatable` on `id` alone, so diffing `substance`
-    /// can't see the overview appear and SwiftUI would skip this whole layout —
-    /// an `Equatable` `SubstanceOverview?` field the diff *can* see forces the
-    /// re-render when the resolved record lands.
+    /// can't see the overview appear and SwiftUI would skip this whole layout.
     let overview: SubstanceOverview?
     let model: SubstanceDetailModel
     let policy: DisclosurePolicy
@@ -39,52 +31,80 @@ struct SubstanceDetailLayout: View {
         policy.placement(for: section, displayClass: substance.displayClass)
     }
 
+    private var insights: SubstanceDetailInsights {
+        model.detailInsights
+    }
+
+    private var majorOffTargets: [DetailOffTargetInsight] {
+        insights.offTargets.filter { $0.concernLevel.lowercased() == "high" }
+    }
+
+    /// Acute polymorphic prodrug conversions whose metabolizer variation chart adds
+    /// information not already captured by the dual-curve washout chart (e.g., Codeine → Morphine).
+    /// Excludes multi-day washout metabolites (e.g., Norfluoxetine) already charted in `InYourBodyDetailSection`.
+    private var polymorphicMetabolites: [ActiveMetabolite] {
+        model.activeMetabolites.filter {
+            $0.conversionVariesByGenetics && $0.isMateriallyActive && ($0.halfLifeMinutes ?? 0) < 1440
+        }
+    }
+
     var body: some View {
-        // Header — identity above the fold: name, category chip, alias chips,
-        // formula.
-        SubstanceDetailHeader(substance: substance)
+        // Header — identity above the fold: name, category chip, unified status/Rx/OTC
+        // pill, optional enzyme-perpetrator warning, and curated aliases.
+        SubstanceDetailHeader(substance: substance, insights: insights)
 
         // Your history — the user's own data leads (only when entries exist).
         if !historyEntries.isEmpty {
             HistorySection(entries: historyEntries, model: model, defaultUnit: substance.defaultUnit)
-            // A hormone with depot ester curves: the serum level those doses add
-            // up to, straight from the Injection Levels tool.
             if let analyte = DepotLevels.analyte(forSubstanceUID: substance.substanceUID) {
                 DepotLevelsSection(analyte: analyte)
             }
         }
 
-        // Dose & Duration — the single most-consulted card. Inline on the
-        // recreational spine; hidden on the medical one (the matrix decides).
+        // Dose & Duration — inline on the recreational spine; falls back to isolated
+        // Nervewing n=1 estimates for rare compounds with zero standard dose/duration.
         if placement(.doseDuration) == .inline {
-            DoseDurationSection(
-                routes: routes,
-                routeSelection: routeSelection,
-                saltSelection: saltSelection,
-                isomerSelection: isomerSelection,
-                provenance: model.provenance,
-                model: model,
-                initialBrand: initialBrand,
-            )
+            if routes.activeSubstanceRoute != nil {
+                DoseDurationSection(
+                    routes: routes,
+                    routeSelection: routeSelection,
+                    saltSelection: saltSelection,
+                    isomerSelection: isomerSelection,
+                    provenance: model.provenance,
+                    model: model,
+                    initialBrand: initialBrand,
+                )
+            } else if let nw = model.nervewingData, nw.hasFallbackDoseOrDuration {
+                NervewingFallbackDoseSection(substance: substance, data: nw)
+            }
             WikiDoseReferenceSection(records: model.wikiDoseReferences)
         }
 
         WikiTimingSection(records: model.wikiTimings)
 
-        // Effects — the dose dial and what's reported at each band. The dose
-        // card above carries the same five tiers as a *grid*: same scale,
-        // different instrument for a different question.
-        if placement(.effects) == .inline {
-            EffectsSection(substance: substance, policy: policy, showAllEffects: showAllEffects)
-        }
+        // Safety & Interactions — prioritized direct collisions above directional
+        // enzyme-level bridges, shown on both recreational and medical spines.
+        MixWithCareSection(
+            substance: substance,
+            collisions: insights.bodyCollisions,
+            valvularWarning: model.valvularWarning,
+            majorOffTargets: majorOffTargets,
+            contraceptionCaution: model.contraceptionCaution,
+        )
 
-        // What it is, in prose — above the pharmacology so the plain-language
-        // "what is this" comes before the mechanism detail. Self-hides for the
-        // ~80% of the library with no overview.
-        OverviewSection(overview: overview, substance: substance)
+        DrugLevelsEnzymeSection(
+            substanceName: substance.displayTitle,
+            hubs: insights.enzymeHubs,
+        )
 
-        // Inventory — directly under Overview: once you know what it is, the next
-        // practical question is whether you have any.
+        // Overview prose — supports FreeOD Wiki and Nervewing fills/replacements.
+        OverviewSection(
+            overview: overview,
+            substance: substance,
+            leadNervewingReport: model.nervewingData?.leadReport,
+        )
+
+        // Inventory — directly under Overview.
         InventoryStockSection(
             substanceName: substance.name,
             selectedSaltForm: selectedSaltForm,
@@ -92,60 +112,79 @@ struct SubstanceDetailLayout: View {
         )
         .ownRecordsOnly()
 
-        // How Long It Stays — the benzodiazepine duration ladder, directly above
-        // the pharmacology because it's the class differentiator a benzo reader
-        // reaches for first. Self-hides outside the family.
+        // Reported Effects — compact summary + top 4 bars on the main screen;
+        // "All effects" pushes the interactive dial and full grouped list.
+        if placement(.effects) == .inline {
+            CompactEffectsSection(substance: substance, policy: policy, showAllEffects: showAllEffects)
+        }
+
+        // First-person field reports (Nervewing), collapsed by default.
+        if let nw = model.nervewingData {
+            NervewingReportsSection(substance: substance, data: nw)
+        }
+
+        // Class-specific ladders (self-hide outside benzodiazepines / antidepressants).
         BenzoDurationSection(substance: substance, model: model)
-
-        // What makes it different / In the body — mechanism · receptor · PK ·
-        // metabolism, one inline block or one deep-page target.
-        pharmacologyInline
-
-        // What else it touches — hERG, bladder, taste receptors. Called
-        // unconditionally rather than through the placement matrix: it self-hides
-        // on absent data and folds identically at every tier and on both spines,
-        // so a matrix row would encode no decision. The matrix is for sections
-        // whose placement actually varies.
-        OffTargetSection(substance: substance, model: model)
-
-        // The antidepressant class explainer, self-hiding outside its family —
-        // out of the placement matrix for the same reason as OffTarget above.
         DrugClassSection(substance: substance)
 
-        // Metabolites doing some of the work — on the main screen at every tier.
-        AlsoActiveSection(substance: substance, model: model, onGlossary: onGlossary)
-
-        // What CYP2D6 does to this substance — present for a CYP2D6-major substrate.
-        if let cyp2d6Info = model.cyp2d6Info {
-            CYP2D6NoteSection(
-                substanceName: substance.displayTitle,
-                cyp2d6Info: cyp2d6Info,
+        // In Your Body — cross-route absorption, dual-curve active-metabolite clearance,
+        // deduplicated metabolites, and folded PK study details.
+        if placement(.pharmacokinetics) != .hidden {
+            InYourBodyDetailSection(
+                substance: substance,
+                model: model,
+                policy: policy,
+                onGlossary: onGlossary,
             )
         }
 
-        // The genes behind that note and the ones it does not cover — CYP3A4,
-        // OPRM1, COMT — each with the study. Self-hiding, folded at every tier.
+        // Polymorphic active-metabolite conversion chart (e.g., Codeine → Morphine CYP2D6).
+        if !polymorphicMetabolites.isEmpty {
+            AlsoActiveSection(
+                substance: substance,
+                model: model,
+                metabolites: polymorphicMetabolites,
+                onGlossary: onGlossary,
+            )
+        }
+
+        // How It Works — mechanism headline, class signature, calibrated target bars,
+        // unbarred downstream effects, and signaling cascade.
+        if placement(.mechanism) != .hidden {
+            HowItWorksSection(
+                substance: substance,
+                model: model,
+                policy: policy,
+                onGlossary: onGlossary,
+            )
+        }
+
+        // Water & Heat + Common Myths (recreational spine only).
+        if placement(.water) == .inline, let water = substance.waterHeat {
+            WaterHeatDetailSection(
+                guidance: water,
+                accent: substance.category.color,
+                labelColor: substance.category.labelColor,
+            )
+        }
+
+        if placement(.misconceptions) == .inline, !substance.misconceptions.isEmpty {
+            CommonMythsDetailSection(
+                misconceptions: substance.misconceptions,
+                accent: substance.category.color,
+            )
+        }
+
+        // Reference depth: off-targets, genetics, target evidence, family context,
+        // peptides, notes, identity, chemistry, and sources — each folded cleanly.
+        referenceDepth
+    }
+
+    @ViewBuilder private var referenceDepth: some View {
+        OffTargetSection(substance: substance, model: model)
         PharmacogeneticsSection(substance: substance, model: model)
-
-        // Pathway bias, receptor complexes, in-vivo imaging; self-hiding, and
-        // present for only a small share of compounds.
         TargetEvidenceSection(substance: substance, model: model)
-
-        // What the family shares. Above Safety because for a research chemical
-        // with no data of its own this is most of what there is to read.
         ClassContextSection(model: model)
-
-        // Safety — combinations, water & heat, and myth
-        // corrections in one card below the pharmacology, beside Prescribing.
-        // Self-hides when a compound carries none of them.
-        SafetySection(
-            substance: substance,
-            policy: policy,
-            accent: substance.category.color,
-            valvularWarning: model.valvularWarning,
-        )
-
-        // Peptide protocol/reconstitution (self-hides for non-peptides).
         SubstancePeptideSection(substance: substance)
 
         if let personalNotes, !personalNotes.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -157,35 +196,8 @@ struct SubstanceDetailLayout: View {
             }
         }
 
-        // Reference depth: identity, chemistry and sources, each a collapsed card.
-        referenceDepth
-    }
-
-    /// The pharmacology cluster, keyed on `.mechanism` as its representative
-    /// placement row.
-    @ViewBuilder private var pharmacologyInline: some View {
-        if placement(.mechanism) != .hidden {
-            PharmacologySections(
-                substance: substance,
-                model: model,
-                policy: policy,
-                profile: profile,
-                onGlossary: onGlossary,
-            )
-        }
-    }
-
-    @ViewBuilder private var referenceDepth: some View {
-        // Identity — category, default route, and the full alias list, collapsed.
-        // The header's alias chips only exist for a substance with curated
-        // `popularAliases`, and the fallback deliberately refuses to dump the
-        // raw alias list up there. Without this row most substances with
-        // aliases could not show them at all, so identity keeps a home at
-        // reference depth.
         InfoDisclosureSection(substance: substance, model: model)
 
-        // Chemistry and Sources are collapsed cards on the page. Never wrap them
-        // in a launcher that pushes a screen holding one collapsed card.
         if placement(.chemistry) != .hidden, ChemistrySection.hasData(for: substance) {
             ChemistrySection(
                 substance: substance,
@@ -202,24 +214,31 @@ struct SubstanceDetailLayout: View {
     }
 }
 
-/// The detail header — identity above the fold, as a **title block rather than a
-/// card**: the name at display size, a byline that says *what kind of thing* this
-/// is (category chip · formula), and the curated "also known as" chips with an
-/// overflow count for the rest of the search index.
-///
-/// Deliberately background-less and outside the card rhythm (proto8's `.head`):
-/// as its own card the byline burned a full row of vertical space to carry one
-/// chip. The screen's real title lives here — the nav bar keeps only the compact
-/// one (see ``SubstanceDetailView``).
+/// The detail header — identity above the fold as a background-less title block:
+/// display name, category chip, unified Rx/OTC/status badge, optional enzyme-perpetrator
+/// warning flag, and curated aliases with overflow count.
 private struct SubstanceDetailHeader: View {
     let substance: Substance
+    let insights: SubstanceDetailInsights
 
     @State private var profileStore = UserProfileStore.shared
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// Popular aliases shown as chips before the overflow count. When Medical
-    /// mode leads the hero title with a local brand ("Doliprane", "Tylenol"),
-    /// the generic name ("Paracétamol", "Acetaminophen") leads here.
+    private var statusMarkerKind: SubstanceStatusMarker.Kind? {
+        SubstanceStatusMarker.Kind.resolve(for: substance)
+    }
+
+    private var perpetratorFlag: EnzymeBridgeHub? {
+        insights.enzymeHubs.first { $0.direction == .blocksOthers || $0.direction == .speedsOthers }
+    }
+
+    private var unifiedStatusLabel: String? {
+        if statusMarkerKind == .prescription { return "Rx" }
+        if statusMarkerKind == nil, let reg = insights.regulatorySummary { return reg }
+        return nil
+    }
+
+    /// Popular aliases shown as text before the overflow count. When Medical mode
+    /// leads the hero title with a local brand, the generic name leads here.
     private var shownAliases: [String] {
         var list: [String] = []
         let generic = substance.genericDisplayTitle
@@ -234,8 +253,6 @@ private struct SubstanceDetailHeader: View {
         return list
     }
 
-    /// Additional chemical/search names beyond the shown chips — the full alias
-    /// index minus the curated ones already displayed.
     private var overflowCount: Int {
         let shown = Set(shownAliases.map { $0.lowercased() })
         let extras = substance.aliases.filter { alias in
@@ -246,36 +263,20 @@ private struct SubstanceDetailHeader: View {
     }
 
     var body: some View {
-        // **A section header, not a row.** In a grouped list every row is clipped
-        // to a rounded rect, and at any inset that curve bites into whatever sits
-        // in a corner — it was shaving the category chip at the bottom-left, and
-        // no amount of slack fixes it because the clip follows the row. Section
-        // headers are outside that chrome entirely, which is also what makes this
-        // read as a title rather than a card pretending to be one.
         Section {
             EmptyView()
         } header: {
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(substance.displayTitle)
                     .font(.piru(size: 40, weight: .heavy, design: .rounded, relativeTo: .largeTitle, maximumSize: 64))
                     .skinHeroTitle()
-                    // `Color.primary`, not `.primary`: a section header carries a
-                    // secondary style, and the hierarchical `.primary` resolves to
-                    // the primary *level of that style* — which is still gray. The
-                    // absolute label color is the only way to get a black title
-                    // out of a header.
                     .foregroundStyle(Color.primary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.5)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
 
-                // The formula drops under the chip at accessibility sizes,
-                // where the two cannot share a row.
-                let bylineLayout = dynamicTypeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
-                    : AnyLayout(HStackLayout(spacing: Spacing.md))
-                bylineLayout {
+                FlowLayout(spacing: Spacing.sm) {
                     if profileStore.libraryMode == .medical,
                        substance.isApprovedMedicine,
                        let medicalCategory = substance.medicalCategory,
@@ -284,23 +285,24 @@ private struct SubstanceDetailHeader: View {
                     } else {
                         CategoryChip(category: substance.category)
                     }
-                    if let formula = substance.formula {
-                        ChemicalFormula.text(formula, style: .footnote)
+
+                    if let badge = unifiedStatusLabel {
+                        Text(verbatim: badge)
+                            .font(.caption2.weight(.semibold))
                             .foregroundStyle(Theme.secondaryLabel)
-                            .lineLimit(1)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.platformTertiarySystemFill, in: skinChipShape())
+                            .accessibilityLabel(statusMarkerKind.map { Text($0.detail) } ?? Text(verbatim: badge))
+                    } else if let kind = statusMarkerKind {
+                        SubstanceStatusMarker(kind: kind)
+                    }
+
+                    if let perp = perpetratorFlag {
+                        perpetratorBadge(for: perp)
                     }
                 }
 
-                // Framing marker (prescription / research compound / no human
-                // data), on its own line rather than beside the category chip:
-                // its titles are phrases, and a third item in that row overflows
-                // the header at large text sizes and in Chinese.
-                if let kind = SubstanceStatusMarker.Kind.resolve(for: substance) {
-                    SubstanceStatusMarker(kind: kind)
-                }
-
-                // Plain text, never capsules: a gray capsule on this page is a
-                // route button, and the names are not buttons.
                 if !shownAliases.isEmpty {
                     Text(verbatim: aliasLine)
                         .font(.subheadline)
@@ -310,7 +312,6 @@ private struct SubstanceDetailHeader: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Headers arrive uppercased and in the secondary style by default.
             .textCase(nil)
             .listRowInsets(EdgeInsets())
         }
@@ -319,7 +320,36 @@ private struct SubstanceDetailHeader: View {
         #endif
     }
 
-    /// "Ecstasy · Molly · E · 31 more".
+    private func perpetratorBadge(for hub: EnzymeBridgeHub) -> some View {
+        let isBlocking = hub.direction == .blocksOthers
+        let tint: Color = isBlocking ? .cautionText : .infoText
+        let fill: Color = isBlocking ? .cautionAccent : .infoAccent
+        return Label {
+            if let washout = hub.washoutWeeksOrDays {
+                let span = washout.isWeeks
+                    ? String(localized: "\(washout.value) wk", comment: "Enzyme washout duration in weeks")
+                    : String(localized: "\(washout.value)d", comment: "Enzyme washout duration in days")
+                if isBlocking {
+                    Text("Slows \(hub.pathway) for \(span)", comment: "Hero enzyme inhibitor badge with washout")
+                } else {
+                    Text("Speeds up \(hub.pathway) for \(span)", comment: "Hero enzyme inducer badge with washout")
+                }
+            } else if isBlocking {
+                Text("Slows \(hub.pathway)", comment: "Hero enzyme inhibitor badge")
+            } else {
+                Text("Speeds up \(hub.pathway)", comment: "Hero enzyme inducer badge")
+            }
+        } icon: {
+            Image(systemName: "arrow.triangle.branch")
+        }
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(tint)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(fill.opacity(Theme.Opacity.tint), in: skinChipShape())
+        .lineLimit(1)
+    }
+
     private var aliasLine: String {
         var parts = shownAliases
         if overflowCount > 0 {
@@ -337,8 +367,7 @@ private struct SubstanceDetailHeader: View {
     }
 }
 
-/// The category tag in the detail header ("Empathogen", "Stimulant"): the hero
-/// chip, so it is capitalized (``ChipLabel``).
+/// The category tag in the detail header ("Empathogen", "Stimulant").
 struct CategoryChip: View {
     let category: SubstanceCategory
 
@@ -349,8 +378,7 @@ struct CategoryChip: View {
     }
 }
 
-/// Clinical category chip shown on approved medicines when Library Mode is `.medical`
-/// (e.g. "Anesthetic" for Ketamine instead of "Dissociative").
+/// Clinical category chip shown on approved medicines when Library Mode is `.medical`.
 private struct MedicalCategoryChip: View {
     let medicalCategory: String
 

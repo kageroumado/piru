@@ -75,13 +75,14 @@ private struct MythBustRow: View {
 
     private var claimRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
-            Image(systemName: "xmark.circle.fill")
+            Image(systemName: "questionmark.circle.fill")
                 .font(.subheadline)
-                .foregroundStyle(Theme.secondaryLabel)
+                .foregroundStyle(Color.infoText)
                 .frame(width: Self.markerWidth - 8, alignment: .leading)
                 .accessibilityHidden(true)
             Text(myth.claim)
                 .sectionLabel()
+                .foregroundStyle(Color.primary)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 // Prefix so VoiceOver never reads the claim as an endorsed

@@ -250,13 +250,25 @@ struct FreeODLocaleResolutionTests {
         defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
 
         store.languageOverride = .en
-        // 3-Me-PCP is a research chemical PsychonautWiki doesn't cover, so its
-        // overview is machine-translated from FreeOD's Chinese — present, no Han,
-        // flagged machine-translated, and attributed to FreeOD (not PW).
-        let overview = try #require(store.lookup("3-Me-PCP")?.overview)
+        // Doxylamine has an English overview only via FreeOD's machine-translated
+        // Chinese — present, no Han, flagged machine-translated, and attributed
+        // to FreeOD.
+        let overview = try #require(store.lookup("Doxylamine")?.overview)
         #expect(!hasHan(overview.text))
         #expect(overview.machineTranslated == true)
         #expect(overview.sourceSlug == "freeodwiki")
+
+        // 3-Me-PCP has an original English Nervewing overview that outranks
+        // FreeOD's machine translation; disabling Nervewing falls back to FreeOD.
+        let nwOverview = try #require(store.lookup("3-Me-PCP")?.overview)
+        #expect(nwOverview.machineTranslated == false)
+        #expect(nwOverview.sourceSlug == AppSources.nervewingSlug)
+
+        store.setSource(AppSources.nervewingSlug, enabled: false)
+        let fallback = try #require(store.lookup("3-Me-PCP")?.overview)
+        #expect(!hasHan(fallback.text))
+        #expect(fallback.machineTranslated == true)
+        #expect(fallback.sourceSlug == "freeodwiki")
     }
 
     @Test
