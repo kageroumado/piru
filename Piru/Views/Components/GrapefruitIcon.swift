@@ -15,7 +15,7 @@ struct GrapefruitIcon: View {
 
 /// Halved citrus cross-section: outer rind ring plus six evenly spaced radial
 /// segment dividers meeting at a small center pith ring.
-private struct GrapefruitSliceShape: Shape {
+private nonisolated struct GrapefruitSliceShape: Shape {
     func path(in rect: CGRect) -> Path {
         let side = min(rect.width, rect.height)
         let center = CGPoint(x: rect.midX, y: rect.midY)

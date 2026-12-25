@@ -298,7 +298,7 @@ struct EntryEditContent: View {
     /// picker (Estradiol → Cypionate / Valerate / Enanthate).
     private var draftEsterForms: [String] {
         EsterPicker.forms(
-            forSubstanceName: draft.substance,
+            forSubstanceName: entry.substance,
             uid: substance?.substanceUID,
             route: draft.route,
         )

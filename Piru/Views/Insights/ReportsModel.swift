@@ -102,6 +102,7 @@ final class ReportsModel {
     }
 
     private func rebuildScope(sessions: [Session], entries: [DoseEntry]) {
+        let bounds = byDateBounds
         let scopeEntries: [DoseEntry] = switch mode {
         case .latest:
             if selectedSessions.isEmpty {
@@ -112,7 +113,6 @@ final class ReportsModel {
                     .flatMap { $0.doses ?? [] }
             }
         case .byDate:
-            let bounds = byDateBounds
             entries.filter { $0.timestamp >= bounds.start && $0.timestamp <= bounds.end }
         }
 
