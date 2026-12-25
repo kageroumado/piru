@@ -127,4 +127,50 @@ struct ProductDurationTests {
         #expect(entry.drawsNoAcuteCurve, "no effect envelope, so a timestamp marker")
         #expect(entry.hasModeledRelease, "its release profile still models the body load")
     }
+
+    @Test
+    func `Nicotine 24h transdermal patches deliver a continuous 24h zero-order curve`() throws {
+        let nicotine = try #require(SubstanceLibrary.lookup("Nicotine"))
+        for product in ["NiQuitin Clear", "Nicoderm CQ"] {
+            let release = try #require(SubstanceLibrary.productRelease(for: product), "\(product) missing release")
+            #expect(release.inputs.count == 1)
+            #expect(release.inputs[0].kind == .zeroOrder(minutes: 1440))
+            let dur = try #require(SubstanceLibrary.productDuration(for: product), "\(product) missing duration")
+            #expect((dur.total?.min ?? 0) >= 1440)
+
+            let entry = DoseEntry(
+                substance: "Nicotine", amount: 21, unit: "mg", route: .transdermal,
+                productName: product,
+            )
+            let state = try #require(ActiveSubstanceState.from(entry: entry, tint: .neutral))
+            #expect(state.totalMinutes >= 1440, "\(product) timeline must span at least 24 h")
+            let modeled = try #require(entry.modeledKinetics(substance: nicotine))
+            // Continuous 24 h zero-order input with 2 h t1/2 stays near plateau through hour 20.
+            let at1h = modeled.kinetics.concentration(at: 60)
+            let at12h = modeled.kinetics.concentration(at: 720)
+            let at20h = modeled.kinetics.concentration(at: 1200)
+            #expect(at12h > at1h, "\(product) must keep building/sustaining past 1 h")
+            #expect(at20h > 0.9 * at12h, "\(product) must remain at plateau through 20 h")
+        }
+    }
+
+    @Test
+    func `Nicorette Invisipatch delivers a continuous 16h zero-order curve`() throws {
+        let nicotine = try #require(SubstanceLibrary.lookup("Nicotine"))
+        let release = try #require(SubstanceLibrary.productRelease(for: "Nicorette Invisipatch"))
+        #expect(release.inputs.count == 1)
+        #expect(release.inputs[0].kind == .zeroOrder(minutes: 960))
+
+        let entry = DoseEntry(
+            substance: "Nicotine", amount: 15, unit: "mg", route: .transdermal,
+            productName: "Nicorette Invisipatch",
+        )
+        let state = try #require(ActiveSubstanceState.from(entry: entry, tint: .neutral))
+        #expect(state.totalMinutes >= 960 && state.totalMinutes <= 1200)
+        let modeled = try #require(entry.modeledKinetics(substance: nicotine))
+        let at12h = modeled.kinetics.concentration(at: 720)
+        let at20h = modeled.kinetics.concentration(at: 1200)
+        #expect(at12h > 0, "16 h patch should be delivering nicotine at 12 h")
+        #expect(at20h < 0.35 * at12h, "16 h patch should decline rapidly after removal at 16 h")
+    }
 }

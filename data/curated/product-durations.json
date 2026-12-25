@@ -255,6 +255,66 @@
         "offset": { "min": 180, "max": 240 },
         "total": { "min": 660, "max": 780 }
       }
+    },
+    {
+      "parent": "Nicotine",
+      "product": "NiQuitin Clear",
+      "route": "transdermal",
+      "basis": "label",
+      "source": "93b2d1b9-83c1-40b5-b6af-90c38c8d6cef",
+      "note": "24-hour transdermal nicotine patch (Alza rate-controlling membrane, 21/14/7 mg delivered over 24 h; Step 1 holds 114 mg total). Plasma nicotine rises within 1 h, plateaus through 24 h wear (Fant 2000, doi:10.1016/s0091-3057(00)00399-3), and declines over ~2–3 h after removal.",
+      "duration": {
+        "onset": { "min": 30, "max": 60 },
+        "comeup": { "min": 60, "max": 180 },
+        "peak": { "min": 1080, "max": 1200 },
+        "offset": { "min": 120, "max": 180 },
+        "total": { "min": 1440, "max": 1560 }
+      }
+    },
+    {
+      "parent": "Nicotine",
+      "product": "Nicoderm CQ",
+      "route": "transdermal",
+      "basis": "label",
+      "source": "93b2d1b9-83c1-40b5-b6af-90c38c8d6cef",
+      "note": "24-hour transdermal nicotine patch (NDA020165, 21/14/7 mg delivered over 24 h; Fant 2000, doi:10.1016/s0091-3057(00)00399-3). Sustained delivery through 24 h wear followed by ~2–3 h post-removal decline.",
+      "duration": {
+        "onset": { "min": 30, "max": 60 },
+        "comeup": { "min": 60, "max": 180 },
+        "peak": { "min": 1080, "max": 1200 },
+        "offset": { "min": 120, "max": 180 },
+        "total": { "min": 1440, "max": 1560 }
+      }
+    },
+    {
+      "parent": "Nicotine",
+      "product": "Nicorette Invisipatch",
+      "route": "transdermal",
+      "basis": "study",
+      "source": null,
+      "note": "16-hour waking-hours transdermal nicotine patch (UK EMC SmPC, 25/15/10 mg delivered over 16 h; Fant 2000, doi:10.1016/s0091-3057(00)00399-3). Gradual rise to Tmax ~6.5 h, sustained across 16 h wear, declining ~2–3 h after bedtime removal.",
+      "duration": {
+        "onset": { "min": 30, "max": 60 },
+        "comeup": { "min": 120, "max": 240 },
+        "peak": { "min": 600, "max": 720 },
+        "offset": { "min": 120, "max": 180 },
+        "total": { "min": 960, "max": 1140 }
+      }
+    },
+    {
+      "parent": "Nicotine",
+      "product": "Nicorette Invisi",
+      "route": "transdermal",
+      "basis": "study",
+      "source": null,
+      "note": "Short name for Nicorette Invisipatch (16-hour transdermal nicotine patch; Fant 2000, doi:10.1016/s0091-3057(00)00399-3).",
+      "duration": {
+        "onset": { "min": 30, "max": 60 },
+        "comeup": { "min": 120, "max": 240 },
+        "peak": { "min": 600, "max": 720 },
+        "offset": { "min": 120, "max": 180 },
+        "total": { "min": 960, "max": 1140 }
+      }
     }
   ]
 }
