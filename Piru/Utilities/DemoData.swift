@@ -80,10 +80,8 @@ import SwiftData
             case transmascT
             /// A psychedelic journal with no meds: an LSD session three hours in
             /// with MDMA added at the peak forty minutes ago, plus two past
-            /// sessions annotated end to end. The live session is placed from
-            /// `DebugClock.now`, so pin `-piruNow` near the wall clock: the tab
-            /// accessory reads the wall clock and hides a session that has not
-            /// started yet. The dose.wiki About page's screenshots come from this one.
+            /// sessions annotated end to end. Anchored to `DebugClock.now`.
+            /// The dose.wiki About page's screenshots come from this one.
             case tripJournal
             /// Profiles Alice and Bob (made if missing) and last night shared
             /// between the three: the owner, Alice and Bob each have a session
@@ -107,6 +105,17 @@ import SwiftData
             /// A live session with eight substances active at once, plus one
             /// finished party (``seedCrowdedSession(context:now:)``).
             case crowdedSession
+            /// Clean 28-day ADHD & daily Rx store persona (Concerta, L-Theanine,
+            /// coffee, rated check-ins, upward diary trend, Dr. Lin). Zero
+            /// recreational substances or nighttime benzos.
+            case adhdStore
+            /// Clean 30-day biohacker / quantified-self store persona (Vyvanse,
+            /// espresso, L-Theanine, Semax, BPC-157, Magnesium, Melatonin).
+            case biohackerStore
+            /// Clean 90-day HRT & lab-calibration store persona (Estradiol
+            /// Valerate IM every 5 days, Progesterone, 3 calibrated E2 labs +
+            /// suppressed T labs, Dr. Alvarez).
+            case hrtStore
         }
 
         /// Seed the persona named by `-piruPersona`, if any. Returns `true`
@@ -164,6 +173,9 @@ import SwiftData
             case .singleDaily: seedSingleDaily(context: context, now: DebugClock.now)
             case .firstDay: seedFirstDay(context: context, now: DebugClock.now)
             case .crowdedSession: seedCrowdedSession(context: context, now: DebugClock.now)
+            case .adhdStore: seedAdhdStore(context: context, now: DebugClock.now)
+            case .biohackerStore: seedBiohackerStore(context: context, now: DebugClock.now)
+            case .hrtStore: seedHrtStore(context: context, now: DebugClock.now)
             }
 
             // Inventory caches are a replay over doses, so they can only be
