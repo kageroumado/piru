@@ -45,11 +45,16 @@ struct EntryListView: View {
     /// Settings ▸ Journal ▸ Hidden Classes. On the view for the same reason.
     @AppStorage(JournalVisibility.hidesSupplementsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesSupplements = false
     @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
+    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
 
     /// The classes kept out of the list. Search still finds them: a search
     /// asks when something was taken, hidden or not.
     private var hiddenCategories: Set<SubstanceCategory> {
         isSearchSurface ? [] : JournalVisibility.hiddenCategories(supplements: hidesSupplements, meds: hidesMeds)
+    }
+
+    private var hiddenTimelineSubstances: Set<String> {
+        TimelineVisibility.decode(hiddenTimelineRaw)
     }
     @State private var showingCalendar = false
     @State private var showingSubstances = false
@@ -189,6 +194,7 @@ struct EntryListView: View {
             stackRedoses: prefs.stackRedoses,
             revision: DoseLogService.shared.shownRevision,
             dayBoundaryHour: dayBoundaryHour,
+            hiddenTimelineSubstances: hiddenTimelineSubstances,
         )
     }
 
@@ -343,13 +349,24 @@ struct EntryListView: View {
         .onChange(of: model.filters.signature) { resetWindowAndRegroup() }
         .onChange(of: dayBoundaryHour) { regroup() }
         .onChange(of: hiddenCategories) { resetWindowAndRegroup() }
+        .onChange(of: hiddenTimelineRaw) { regroup() }
         // The Timeline grouping's layouts. Waits a beat so the filter/search
         // regroup above lands first — the timeline renders `model.filtered`
         // whenever a filter or search is active, the raw log otherwise.
         .task(id: timelineRebuildKey) {
             guard grouping == .timeline else { return }
             let hidden = hiddenCategories
-            let cacheable = !isSearchSurface && !model.filters.hasActiveFilters && searchText.isEmpty && hidden.isEmpty
+            let hiddenCurves = hiddenTimelineSubstances
+            let options = UnifiedTimelineModel.Options(
+                zoom: prefs.zoom,
+                compressGaps: prefs.compressGaps,
+                pkCurves: prefs.pkCurves,
+                curveScale: prefs.curveScale,
+                showsAxis: prefs.showsAxis,
+                bubbleStyle: prefs.bubbleStyle,
+                showsVitals: prefs.showsVitals,
+            )
+            let cacheable = !isSearchSurface && !model.filters.hasActiveFilters && searchText.isEmpty && hidden.isEmpty && hiddenCurves.isEmpty
             // The launch cache first, keyed off the store's identity, so a
             // hit paints without reading `entries` (materializing the
             // whole log on the main actor).
@@ -357,13 +374,7 @@ struct EntryListView: View {
                await timelineModel.restoreCached(
                    container: modelContext.container,
                    revision: timelineRebuildKey.hashValue,
-                   zoom: prefs.zoom,
-                   compressGaps: prefs.compressGaps,
-                   pkCurves: prefs.pkCurves,
-                   curveScale: prefs.curveScale,
-                   showsAxis: prefs.showsAxis,
-                   bubbleStyle: prefs.bubbleStyle,
-                   showsVitals: prefs.showsVitals,
+                   options: options,
                ) {
                 return
             }
@@ -382,14 +393,9 @@ struct EntryListView: View {
                 colors: substanceColors,
                 colorMap: substanceColors.colorMap,
                 revision: timelineRebuildKey.hashValue,
-                zoom: prefs.zoom,
-                compressGaps: prefs.compressGaps,
-                pkCurves: prefs.pkCurves,
-                curveScale: prefs.curveScale,
-                showsAxis: prefs.showsAxis,
-                bubbleStyle: prefs.bubbleStyle,
-                showsVitals: prefs.showsVitals,
+                options: options,
                 hiding: hidden,
+                hidingCurves: hiddenCurves,
                 cacheable: cacheable,
             )
         }
@@ -577,7 +583,7 @@ struct EntryListView: View {
     }
 
     private var timelineRebuildKey: String {
-        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(clockTick)"
+        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(clockTick)"
     }
 
     /// The Timeline grouping rendered as list rows — the same continuous

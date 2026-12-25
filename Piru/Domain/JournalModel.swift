@@ -645,6 +645,7 @@ final class JournalModel {
         stackRedoses: Bool,
         revision: Int,
         dayBoundaryHour: Int,
+        hiddenTimelineSubstances: Set<String> = [],
     ) {
         groupedSearchText = searchText
         rebuildGroups(
@@ -657,6 +658,7 @@ final class JournalModel {
             filterCategories: filters.categories,
             filterRoutes: filters.routes,
             hiddenCategories: hiddenCategories,
+            hiddenTimelineSubstances: hiddenTimelineSubstances,
             stackRedoses: stackRedoses,
             revision: revision,
             dayBoundaryHour: dayBoundaryHour,
@@ -676,6 +678,7 @@ final class JournalModel {
         filterCategories: Set<SubstanceCategory>,
         filterRoutes: Set<RouteOfAdministration>,
         hiddenCategories: Set<SubstanceCategory> = [],
+        hiddenTimelineSubstances: Set<String> = [],
         stackRedoses: Bool,
         revision: Int,
         dayBoundaryHour: Int = Calendar.sessionDayBoundaryHour,
@@ -691,6 +694,7 @@ final class JournalModel {
         sigHasher.combine(filterCategories)
         sigHasher.combine(filterRoutes)
         sigHasher.combine(hiddenCategories)
+        sigHasher.combine(hiddenTimelineSubstances)
         // Fold the dose-log revision in so a change that affects *grouping*
         // but not per-entry resolution — a session split/merge, a moved
         // timestamp — still re-buckets. (The derive step may legitimately no-op
@@ -766,6 +770,7 @@ final class JournalModel {
                 var markers: [DoseMarker] = []
                 for entry in sessionEntries {
                     guard let d = derived[entry.persistentModelID] else { continue }
+                    if TimelineVisibility.hides(entry: entry, hidden: hiddenTimelineSubstances) { continue }
                     if let state = d.state { states.append(state) }
                     if let marker = d.marker { markers.append(marker) }
                 }

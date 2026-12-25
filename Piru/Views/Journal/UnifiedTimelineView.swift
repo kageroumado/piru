@@ -54,6 +54,7 @@ struct UnifiedTimelineView: View {
     @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore) private var showsVitals = false
     @AppStorage(JournalVisibility.hidesSupplementsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesSupplements = false
     @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
+    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -135,22 +136,26 @@ struct UnifiedTimelineView: View {
             .task(id: DoseLogService.shared.shownRevision) { await deriveFacets() }
             .task(id: rebuildKey) {
                 let hidden = hiddenCategories
+                let hiddenCurves = hiddenTimelineSubstances
+                let options = UnifiedTimelineModel.Options(
+                    zoom: zoom,
+                    compressGaps: compressGaps,
+                    pkCurves: pkCurves,
+                    curveScale: curveScale,
+                    showsAxis: showsAxis,
+                    bubbleStyle: bubbleStyle,
+                    showsVitals: showsVitals,
+                )
                 let isFiltered = journal.filters.hasActiveFilters
                 // The launch cache first, as the Journal's strip does: a hit
                 // paints without building the strip on the main actor. It holds
-                // the whole log, so a strip with classes hidden or a filter set
-                // builds instead.
-                if !isFiltered, hidden.isEmpty, model.days.isEmpty,
+                // the whole log, so a strip with classes hidden, hidden curves,
+                // or a filter set builds instead.
+                if !isFiltered, hidden.isEmpty, hiddenCurves.isEmpty, model.days.isEmpty,
                    await model.restoreCached(
                        container: modelContext.container,
                        revision: rebuildKey.hashValue,
-                       zoom: zoom,
-                       compressGaps: compressGaps,
-                       pkCurves: pkCurves,
-                       curveScale: curveScale,
-                       showsAxis: showsAxis,
-                       bubbleStyle: bubbleStyle,
-                       showsVitals: showsVitals,
+                       options: options,
                    ) {
                     return
                 }
@@ -162,15 +167,10 @@ struct UnifiedTimelineView: View {
                     colors: substanceColors,
                     colorMap: substanceColors.colorMap,
                     revision: rebuildKey.hashValue,
-                    zoom: zoom,
-                    compressGaps: compressGaps,
-                    pkCurves: pkCurves,
-                    curveScale: curveScale,
-                    showsAxis: showsAxis,
-                    bubbleStyle: bubbleStyle,
-                    showsVitals: showsVitals,
+                    options: options,
                     hiding: hidden,
-                    cacheable: !isFiltered && hidden.isEmpty,
+                    hidingCurves: hiddenCurves,
+                    cacheable: !isFiltered && hidden.isEmpty && hiddenCurves.isEmpty,
                 )
             }
         }
@@ -181,11 +181,15 @@ struct UnifiedTimelineView: View {
     /// category is known.
     private var rebuildKey: String {
         let filters = journal.filters.hasActiveFilters ? "\(journal.filters.signature)|\(journal.builtLogRevision ?? -1)" : "-"
-        return "\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(hidesSupplements)|\(hidesMeds)|\(dynamicTypeSize)|\(clockTick)|\(filters)"
+        return "\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(zoom)|\(compressGaps)|\(pkCurves)|\(curveScale.rawValue)|\(showsAxis)|\(bubbleStyle.rawValue)|\(showsVitals)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(dynamicTypeSize)|\(clockTick)|\(filters)"
     }
 
     private var hiddenCategories: Set<SubstanceCategory> {
         JournalVisibility.hiddenCategories(supplements: hidesSupplements, meds: hidesMeds)
+    }
+
+    private var hiddenTimelineSubstances: Set<String> {
+        TimelineVisibility.decode(hiddenTimelineRaw)
     }
 
     /// Resolves each dose's category for the filter menu and the filtered

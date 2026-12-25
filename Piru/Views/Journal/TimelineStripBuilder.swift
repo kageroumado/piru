@@ -247,6 +247,7 @@ struct TimelineStripBuilder {
         heartRate: [HeartRateSample] = [],
         sessions: [PersistentIdentifier: Session] = [:],
         resolved: Resolved? = nil,
+        hiddenCurveSubstances: Set<String> = [],
     ) {
         // A dose with a non-finite timestamp has no place on any axis.
         let entries = entries.filter(\.timestamp.timeIntervalSinceReferenceDate.isFinite)
@@ -261,8 +262,22 @@ struct TimelineStripBuilder {
         }()
         remainingFractions = resolved.remainingFractions
 
+        // Memoize hidden-curve checks per distinct substance name so large logs
+        // pay at most one catalog lookup per unique substance.
+        var hiddenCurveCache: [String: Bool] = [:]
+        func hidesCurve(_ substanceName: String) -> Bool {
+            guard !hiddenCurveSubstances.isEmpty else { return false }
+            let key = substanceName.lowercased()
+            if let known = hiddenCurveCache[key] { return known }
+            let hidden = TimelineVisibility.hides(substanceName: substanceName, hidden: hiddenCurveSubstances)
+            hiddenCurveCache[key] = hidden
+            return hidden
+        }
+
         // One state per dose that resolves duration data — the curves' input
-        // and, per entry, the bubble's phase progress.
+        // and, per entry, the bubble's phase progress. Substances hidden via
+        // Settings ▸ Journal ▸ Timeline ▸ Hide From Timelines keep their dose
+        // bubbles on the strip while omitting their curves.
         var states: [ActiveSubstanceState] = []
         let statesByEntry = resolved.states
         // The doses whose spans may hold the axis open. A background med is
@@ -273,6 +288,7 @@ struct TimelineStripBuilder {
             // Depot doses get no effect state (ActiveSubstanceState.from returns nil
             // for them centrally) — no acute curve or phase, just the dose bubble.
             guard let state = statesByEntry[entry.persistentModelID] else { continue }
+            if hidesCurve(entry.substance) { continue }
             states.append(state)
             if resolved.protecting.contains(entry.persistentModelID) {
                 protectingStates.append(state)
@@ -319,9 +335,10 @@ struct TimelineStripBuilder {
         })
         curveEndsBySubstance = drawnEnds
         // Body-load mode's input; effect mode never reads it.
+        let pkEntries = hiddenCurveSubstances.isEmpty ? entries : entries.filter { !hidesCurve($0.substance) }
         var bySubstance: [String: [DoseEntry]] = [:]
         if style.pkMode {
-            bySubstance = Dictionary(grouping: entries) { $0.substance.lowercased() }
+            bySubstance = Dictionary(grouping: pkEntries) { $0.substance.lowercased() }
             for k in bySubstance.keys {
                 bySubstance[k]?.sort { $0.timestamp < $1.timestamp }
             }
@@ -378,7 +395,7 @@ struct TimelineStripBuilder {
         let globalStart = byDay[oldestDay]!.map(\.timestamp).min()!.addingTimeInterval(-5 * 60)
         let currentTime = now
         let modeledCurves: [DateInterval] = style.pkMode
-            ? TimelineActivity.pkActivityIntervals(entries: entries)
+            ? TimelineActivity.pkActivityIntervals(entries: pkEntries)
             : grouped.flatMap { key, substanceStates in
                 zip(substanceStates, drawnEnds[key] ?? []).map { state, end in
                     DateInterval(start: state.doseTimestamp, duration: max(0, end * 60))
@@ -400,7 +417,7 @@ struct TimelineStripBuilder {
         // the spans compression must leave at the uniform scale.
         let activeIntervals = TimelineActivity.protectingIntervals(
             style.pkMode
-                ? TimelineActivity.pkActiveSpans(entries: entries.filter { !$0.isBackgroundMed })
+                ? TimelineActivity.pkActiveSpans(entries: pkEntries.filter { !$0.isBackgroundMed })
                 : TimelineActivity.activeSpans(states: protectingStates),
         )
         let activeByDay: [Date: Date] = Dictionary(

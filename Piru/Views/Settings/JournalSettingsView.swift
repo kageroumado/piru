@@ -10,6 +10,7 @@ struct JournalSettingsView: View {
     @AppStorage(SessionGraphDefaults.enlargedKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite)) private var sessionGraphEnlarged = SessionGraphDefaults.enlargedDefault
     @AppStorage(JournalVisibility.hidesSupplementsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesSupplements = false
     @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
+    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
 
     var body: some View {
         List {
@@ -81,6 +82,24 @@ struct JournalSettingsView: View {
                         )
                     }
                     .tint(Theme.accent)
+
+                    NavigationLink {
+                        HiddenTimelineSubstancesView()
+                    } label: {
+                        HStack {
+                            CaptionedRowLabel(
+                                title: "Hide From Timelines",
+                                systemImage: "eye.slash",
+                                caption: Text("Keeps chosen substances off timeline curves while leaving their entries in the Journal."),
+                            )
+                            let hiddenCount = TimelineVisibility.decode(hiddenTimelineRaw).count
+                            if hiddenCount > 0 {
+                                Spacer()
+                                Text(hiddenCount, format: .number)
+                                    .foregroundStyle(Theme.secondaryLabel)
+                            }
+                        }
+                    }
                 } header: {
                     Text("Timeline")
                 }
