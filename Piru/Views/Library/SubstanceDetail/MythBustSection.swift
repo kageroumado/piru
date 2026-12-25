@@ -3,9 +3,8 @@ import SwiftUI
 /// The misconceptions block — evidence-checked corrections to popular claims,
 /// each with per-claim citation chips. A refuting paper reads as an accent chip;
 /// the *retracted source* of a myth is marked and, when it links, points at the
-/// retraction notice rather than the discredited paper. Rendered inside the
-/// ``SafetySection`` card under a "Common misconceptions" sub-heading; the caller
-/// gates on empty data. See ``MythBust``.
+/// retraction notice rather than the discredited paper. Rendered inside
+/// ``CommonMythsDetailSection``; the caller gates on empty data. See ``MythBust``.
 struct MythBustList: View {
     let misconceptions: [MythBust]
     var accent: Color = Theme.accent

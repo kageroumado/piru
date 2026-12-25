@@ -2738,7 +2738,6 @@ T = {
     "PubChem CID": ("PubChem CID", "PubChem CID"),
     # Substance detail: merged effects, folded chemistry, copyable fields
     "Search experiences on Erowid": ("在 Erowid 上搜索体验报告", "在 Erowid 上搜尋體驗報告"),
-    "All effects (%lld)": ("全部效应（%lld）", "全部效應（%lld）"),
     # PsychonautWiki effect categories (dynamic LocalizedStringKey — not auto-extracted)
     "Physical": ("身体", "身體"),
     "Cognitive": ("认知", "認知"),
@@ -3549,10 +3548,7 @@ T = {
     ),
     "Also known as": ("别名", "別名"),
     # Substance detail: misconceptions and the "for the curious" launcher
-    "Common misconceptions": ("常见误解", "常見誤解"),
     "Combinations": ("组合", "組合"),
-    "Water & heat": ("水分与温度", "水分與溫度"),
-    "Danger": ("危险", "危險"),
     "Guideline: %@": ("指南：%@", "指南：%@"),
     "Myth: %@": ("误解：%@", "誤解：%@"),
     "Retracted source: %@": ("已撤稿的来源：%@", "已撤稿的來源：%@"),
@@ -4754,16 +4750,6 @@ T = {
         "兌換代碼",
     ),
     # What CYP2D6 does to a substance (CYP2D6NoteSection).
-    "Activated by CYP2D6": ("由 CYP2D6 活化", "由 CYP2D6 活化"),
-    "Cleared by CYP2D6": ("由 CYP2D6 清除", "由 CYP2D6 清除"),
-    "CYP2D6 converts %@ into an active metabolite.": (
-        "CYP2D6 将 %@ 转化为一种活性代谢物。",
-        "CYP2D6 將 %@ 轉化為一種活性代謝物。",
-    ),
-    "CYP2D6 is the main enzyme clearing %@ from the body.": (
-        "CYP2D6 是将 %@ 从体内清除的主要酶。",
-        "CYP2D6 是將 %@ 從體內清除的主要酶。",
-    ),
     # Metabolizer variation chart
     "Fast metabolizer": ("快代谢型", "快代謝型"),
     "Slow metabolizer": ("慢代谢型", "慢代謝型"),
@@ -12369,10 +12355,6 @@ if __name__ == "__main__":
         "TestFlight builds don't have paid skins anymore. The App Store version has every skin, and your journal comes with you when you switch.",
         "Redeem a Code",
         # What CYP2D6 does to a substance (CYP2D6NoteSection).
-        "Activated by CYP2D6",
-        "Cleared by CYP2D6",
-        "CYP2D6 converts %@ into an active metabolite.",
-        "CYP2D6 is the main enzyme clearing %@ from the body.",
         # Isomer picker racemic-parent label.
         "Regular",
         # QuickLog "Form" pill accessibility label.

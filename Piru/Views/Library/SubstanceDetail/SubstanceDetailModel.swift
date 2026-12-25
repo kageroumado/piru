@@ -87,10 +87,6 @@ final class SubstanceDetailModel {
     /// rifampicin…) — it can lower hormonal-contraception levels.
     var contraceptionCaution: MetabolicModulation.Modulator?
 
-    /// CYP2D6 metabolism classification, derived from ``metabolismRows``. Non-nil when the
-    /// substance has at least one metabolism row where CYP2D6 is a primary pathway.
-    var cyp2d6Info: CYP2D6Info?
-
     /// DA↔5-HT character / releaser-blocker card, derived from the bindings.
     var monoamineProfile: MonoamineProfile?
 
@@ -229,11 +225,10 @@ final class SubstanceDetailModel {
             pkInteractionTitles = [:]
         }
 
-        // One metabolism fetch feeds "Also Active", the CYP2D6 note and the
+        // One metabolism fetch feeds "Also Active" and the
         // grapefruit/smoking education.
         let rows = policy.showsPharmacokinetics ? metabolismRows : store.metabolism(forSubstanceName: substanceName)
         activeMetabolites = Self.foldActiveMetabolites(from: rows)
-        cyp2d6Info = CYP2D6Info.from(metabolismRows: rows)
         metabolicEducation = policy.showsMechanism
             ? MetabolicModulation.educationalEffects(
                 forSubstance: substanceName,
