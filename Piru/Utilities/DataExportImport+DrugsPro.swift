@@ -164,17 +164,22 @@ extension DataExportImport {
     /// `schedule` in DrugsPRO; schedules, effect selections, prices, and
     /// achievement state are left behind.
     @MainActor
-    static func importDrugsPro(data: Data, context: ModelContext) throws {
+    @discardableResult
+    static func importDrugsPro(data: Data, context: ModelContext) throws -> ImportSummary {
         let file = try JSONDecoder().decode(DrugsProFile.self, from: data)
         var ledger = DrugsProLedger(file.usage)
         let calendar = Calendar.current
+        var summary = ImportSummary()
 
         var doseIndex = ImportedDoseIndex((try? context.fetch(FetchDescriptor<DoseEntry>())) ?? [])
 
         for experience in file.experiences {
             guard let day = DrugsProLedger.day(experience.date, calendar: calendar),
                   let first = experience.substances.min(by: { $0.minutesAhead < $1.minutesAhead })
-            else { continue }
+            else {
+                summary.invalidSkipped += experience.substances.count
+                continue
+            }
             let firstClock = first.timeHHMM.flatMap(DrugsProLedger.minutes) ?? 0
             // `date` is the day of the experience's zero point, which a deleted
             // first dose can leave hours before the earliest remaining one, so
@@ -184,7 +189,11 @@ extension DataExportImport {
             var sessionDoses: [DoseEntry] = []
             var matchedSession: Session?
             // A missing amount is an unknown dose; a zero is no dose at all.
-            for substance in experience.substances where (substance.doseMult ?? 1) > 0 {
+            for substance in experience.substances {
+                guard (substance.doseMult ?? 1) > 0 else {
+                    summary.invalidSkipped += 1
+                    continue
+                }
                 let elapsed = start + substance.minutesAhead
                 let clock = substance.timeHHMM.flatMap(DrugsProLedger.minutes) ?? ((elapsed % 1440) + 1440) % 1440
                 // The day comes from the offset and the minute from the clock:
@@ -193,7 +202,10 @@ extension DataExportImport {
                 let dayOffset = Int((Double(elapsed - clock) / 1440).rounded())
                 guard let doseDay = calendar.date(byAdding: .day, value: dayOffset, to: day),
                       let wallClock = calendar.date(bySettingHour: clock / 60, minute: clock % 60, second: 0, of: doseDay)
-                else { continue }
+                else {
+                    summary.invalidSkipped += 1
+                    continue
+                }
                 // Held where a file's millisecond timestamps are: `Calendar`
                 // takes a year tens of thousands past that range.
                 let timestamp = Date(ms: wallClock.msSince1970)
@@ -206,6 +218,7 @@ extension DataExportImport {
                 let key = doseDedupKey(substance: substance.name, timestamp: timestamp, amount: substance.doseMult, unit: unit, route: route)
                 if case let .duplicate(stored) = doseIndex.claim(key) {
                     matchedSession = matchedSession ?? stored?.session
+                    summary.duplicatesSkipped += 1
                     continue
                 }
 
@@ -224,6 +237,7 @@ extension DataExportImport {
                 )
                 context.insert(entry)
                 sessionDoses.append(entry)
+                summary.recordDose(substance: substance.name, timestamp: timestamp)
             }
 
             let title = experience.title.trimmingCharacters(in: .whitespaces)
@@ -245,6 +259,7 @@ extension DataExportImport {
                 colorRows.append(row)
             }
         }
+        return summary
     }
 }
 

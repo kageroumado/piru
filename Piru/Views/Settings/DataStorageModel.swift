@@ -131,10 +131,10 @@ final class DataStorageModel {
 
     private func finishImport(_ outcome: BackupFileImport.Outcome) -> ImportStep {
         switch outcome {
-        case .imported:
+        case let .imported(summary):
             notice = Notice(
                 title: String(localized: "Import Complete"),
-                message: String(localized: "Your data was imported."),
+                message: summary.formattedMessage(),
             )
         case let .locked(backup):
             return .locked(backup)
@@ -161,10 +161,10 @@ final class DataStorageModel {
 
     private func finishPeopleImport(_ outcome: PsyLogImportRequest.Outcome) {
         switch outcome {
-        case .imported:
+        case let .imported(summary):
             notice = Notice(
                 title: String(localized: "Import Complete"),
-                message: String(localized: "Your data was imported."),
+                message: summary.formattedMessage(),
             )
         case .cancelled:
             break
@@ -237,7 +237,7 @@ final class DataStorageModel {
         guard let pending = pendingRestore else { return }
         pendingRestore = nil
         do {
-            guard try await manager.restore(
+            guard let summary = try await manager.restoreWithSummary(
                 plaintext: pending, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
             ) else { return }
             if turningSyncOff {
@@ -247,7 +247,7 @@ final class DataStorageModel {
             DataExportImport.refreshLiveStores(container: context.container)
             notice = Notice(
                 title: String(localized: "Restore Complete"),
-                message: String(localized: "Your backup was restored."),
+                message: summary.formattedMessage(),
             )
         } catch {
             notice = Notice(title: String(localized: "Restore Failed"), message: error.localizedDescription)

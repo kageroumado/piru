@@ -850,11 +850,13 @@ extension DataExportImport {
     /// holds at the same moment, whether as the same text or as the structured
     /// note that exported as that line.
     @MainActor
-    private static func importTimedNotes(_ timedNotes: [PsyLogTimedNote], into session: Session, context: ModelContext) {
+    @discardableResult
+    private static func importTimedNotes(_ timedNotes: [PsyLogTimedNote], into session: Session, context: ModelContext) -> Int {
         var held = Set((session.notes ?? []).flatMap { note in
             let ms = note.timestamp.msSince1970
             return ["\(ms)|\(note.text.trimmingCharacters(in: .whitespacesAndNewlines))", "\(ms)|\(TripReport.flattenedLine(for: note))"]
         })
+        var inserted = 0
         for timed in timedNotes {
             let text = timed.note.trimmingCharacters(in: .whitespacesAndNewlines)
             // Keyed on the time as stored, which is not the file's when
@@ -863,13 +865,16 @@ extension DataExportImport {
             let time = Date(ms: timed.time)
             guard !text.isEmpty, held.insert("\(time.msSince1970)|\(text)").inserted else { continue }
             context.insert(SessionNote(timestamp: time, text: text, session: session))
+            inserted += 1
         }
+        return inserted
     }
 
     /// Imports a PsychonautWiki file into `context`'s journal and, with a
     /// `routing` that maps the file's named people to profiles, each person's
     /// doses into that profile's store. Without one, only the file owner's
-    /// unnamed doses import. Returns the other stores written into, unsaved.
+    /// unnamed doses import. Returns the other stores written into (unsaved)
+    /// and the structured import summary.
     @MainActor
     @discardableResult
     static func importPsyLog(
@@ -877,17 +882,18 @@ extension DataExportImport {
         context: ModelContext,
         customStore: CustomSubstanceStore,
         routing: PsyLogRouting? = nil,
-    ) throws -> [PsyLogImportedStore] {
+    ) throws -> (otherStores: [PsyLogImportedStore], summary: ImportSummary) {
         let file = try JSONDecoder().decode(PsyLogFile.self, from: data)
         let routing = routing ?? .ownerOnly()
-        importCustomSubstances(file.piruCustomSubstances, into: customStore)
+        var summary = ImportSummary()
+        summary.customSubstancesImported += importCustomSubstances(file.piruCustomSubstances, into: customStore)
         // Custom unit lookup: id -> custom unit
         let customUnitMap = Dictionary(file.customUnits.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         // PW 18 custom substances are the units that measure no catalog
         // substance and are made of none.
         let pw18Customs = file.customUnits.filter { $0.substanceName == nil && !$0.hasDoseComponents }
             .map { PsyLogCustomSubstance(name: $0.name, units: $0.unit, description: $0.note) }
-        importPsyLogCustomSubstances(
+        summary.customSubstancesImported += importPsyLogCustomSubstances(
             file.customSubstances + pw18Customs, routeFrom: file.experiences, customUnits: customUnitMap, into: customStore,
         )
 
@@ -915,10 +921,10 @@ extension DataExportImport {
                       let target = store(for: profile) else { continue }
                 if parts[profile] == nil { partOrder.append(profile) }
                 var part = parts[profile] ?? PsyLogExperiencePart()
-                importIngestion(ingestion, of: experience, customUnits: customUnitMap, into: target, part: &part)
+                importIngestion(ingestion, of: experience, customUnits: customUnitMap, into: target, part: &part, summary: &summary)
                 parts[profile] = part
             }
-            importSessions(of: experience, parts: parts, order: partOrder, owner: routing.owner, stores: stores)
+            summary.notesImported += importSessions(of: experience, parts: parts, order: partOrder, owner: routing.owner, stores: stores)
         }
 
         // PsyLog makes every substance carry one of its palette names; those
@@ -946,11 +952,13 @@ extension DataExportImport {
                     route: RouteOfAdministration.from(string: item.route),
                     sortOrder: item.sortOrder,
                 ))
+                summary.dailyMedsImported += 1
             }
         }
-        return storeOrder.dropFirst().compactMap { profile in
+        let otherStores = storeOrder.dropFirst().compactMap { profile in
             stores[profile].map { PsyLogImportedStore(profile: profile, context: $0.context) }
         }
+        return (otherStores, summary)
     }
 
     /// Adds each PsychonautWiki custom substance the journal has no custom
@@ -959,13 +967,15 @@ extension DataExportImport {
     /// left to the library: a custom entry under it would override the library
     /// record with an uncategorized one.
     @MainActor
+    @discardableResult
     private static func importPsyLogCustomSubstances(
         _ list: [PsyLogCustomSubstance],
         routeFrom experiences: [PsyLogExperience],
         customUnits: [Int: PsyLogCustomUnit],
         into customStore: CustomSubstanceStore,
-    ) {
-        guard !list.isEmpty else { return }
+    ) -> Int {
+        guard !list.isEmpty else { return 0 }
+        var added = 0
         var routes: [String: RouteOfAdministration] = [:]
         for ingestion in experiences.lazy.flatMap(\.ingestions) {
             let named = ingestion.substanceName ?? ingestion.customUnitId.flatMap { customUnits[$0]?.name }
@@ -982,7 +992,9 @@ extension DataExportImport {
                 unit: custom.units.isEmpty ? "mg" : custom.units,
                 notes: custom.description,
             ))
+            added += 1
         }
+        return added
     }
 
     /// Inserts one ingestion into `store`, unless the store already holds it.
@@ -993,6 +1005,7 @@ extension DataExportImport {
         customUnits: [Int: PsyLogCustomUnit],
         into store: PsyLogStoreImport,
         part: inout PsyLogExperiencePart,
+        summary: inout ImportSummary,
     ) {
         // Resolve substance name: prefer direct name, fall back to custom unit
         let name: String
@@ -1001,13 +1014,17 @@ extension DataExportImport {
         } else if let cuId = ingestion.customUnitId, let cu = customUnits[cuId] {
             name = cu.name
         } else {
+            summary.invalidSkipped += 1
             return
         }
 
         // PW writes `dose: null` for a dose taken without knowing how
         // much, which lands as an unknown dose. A zero is no dose at all.
         let dose = ingestion.dose
-        if let dose, dose <= 0 { return }
+        if let dose, dose <= 0 {
+            summary.invalidSkipped += 1
+            return
+        }
 
         // The shared parser, never a table of this importer's own: PW
         // writes SMOKED beside INHALED (and PsyLog files carry the same
@@ -1026,6 +1043,7 @@ extension DataExportImport {
                 stored.endTime = endTime
             }
             part.matched = part.matched ?? stored?.session
+            summary.duplicatesSkipped += 1
             return
         }
         if route != .other {
@@ -1034,6 +1052,7 @@ extension DataExportImport {
                 stored.route = route
                 if stored.endTime == nil, let endTime { stored.endTime = endTime }
                 part.matched = part.matched ?? stored.session
+                summary.duplicatesSkipped += 1
                 return
             }
         }
@@ -1063,6 +1082,7 @@ extension DataExportImport {
         )
         store.context.insert(entry)
         part.doses.append(entry)
+        summary.recordDose(substance: name, timestamp: timestamp)
     }
 
     /// Each PsychonautWiki experience becomes one Piru session per profile
@@ -1072,13 +1092,14 @@ extension DataExportImport {
     /// the first profile's when the owner took nothing, and when more than one
     /// profile took part their sessions share one `sharedExperienceID`.
     @MainActor
+    @discardableResult
     private static func importSessions(
         of experience: PsyLogExperience,
         parts: [UUID: PsyLogExperiencePart],
         order: [UUID],
         owner: UUID,
         stores: [UUID: PsyLogStoreImport],
-    ) {
+    ) -> Int {
         let text = experience.text.trimmingCharacters(in: .whitespacesAndNewlines)
         var sessions: [(profile: UUID, session: Session)] = []
         for profile in order {
@@ -1094,14 +1115,16 @@ extension DataExportImport {
             }
             if let session { sessions.append((profile, session)) }
         }
+        var notesInserted = 0
         if let holder = sessions.first(where: { $0.profile == owner }) ?? sessions.first,
            let store = stores[holder.profile] {
-            importTimedNotes(experience.timedNotes, into: holder.session, context: store.context)
+            notesInserted = importTimedNotes(experience.timedNotes, into: holder.session, context: store.context)
         }
-        guard sessions.count > 1 else { return }
+        guard sessions.count > 1 else { return notesInserted }
         let shared = sessions.lazy.compactMap(\.session.sharedExperienceID).first ?? UUID()
         for (_, session) in sessions where session.sharedExperienceID != shared {
             session.sharedExperienceID = shared
         }
+        return notesInserted
     }
 }

@@ -21,6 +21,134 @@ extension Date {
     }
 }
 
+/// Structured counts returned by every journal import so completion screens
+/// can report exactly what arrived, what was skipped, and why.
+nonisolated struct ImportSummary: Equatable, Sendable {
+    var dosesImported = 0
+    var notesImported = 0
+    var distinctSubstances = 0
+    var earliestDate: Date?
+    var latestDate: Date?
+    var duplicatesSkipped = 0
+    var invalidSkipped = 0
+    var skippedReasons: [String] = []
+    var unrecognizedSubstances: [String] = []
+    var customSubstancesImported = 0
+    var dailyMedsImported = 0
+
+    /// Canonical/raw substance names observed during this import; folded into
+    /// ``distinctSubstances`` and ``unrecognizedSubstances`` on finalization.
+    var importedSubstanceNames: Set<String> = []
+
+    var totalSkipped: Int {
+        duplicatesSkipped + invalidSkipped
+    }
+
+    var isEmpty: Bool {
+        dosesImported == 0 && notesImported == 0 && dailyMedsImported == 0 && customSubstancesImported == 0
+    }
+
+    mutating func recordDose(substance: String, timestamp: Date) {
+        dosesImported += 1
+        importedSubstanceNames.insert(substance)
+        distinctSubstances = importedSubstanceNames.count
+        if let earliest = earliestDate {
+            if timestamp < earliest { earliestDate = timestamp }
+        } else {
+            earliestDate = timestamp
+        }
+        if let latest = latestDate {
+            if timestamp > latest { latestDate = timestamp }
+        } else {
+            latestDate = timestamp
+        }
+    }
+
+    @MainActor
+    mutating func merge(_ other: ImportSummary) {
+        dosesImported += other.dosesImported
+        notesImported += other.notesImported
+        duplicatesSkipped += other.duplicatesSkipped
+        invalidSkipped += other.invalidSkipped
+        customSubstancesImported += other.customSubstancesImported
+        dailyMedsImported += other.dailyMedsImported
+        importedSubstanceNames.formUnion(other.importedSubstanceNames)
+        distinctSubstances = max(distinctSubstances, importedSubstanceNames.count)
+        if let otherEarliest = other.earliestDate {
+            earliestDate = earliestDate.map { min($0, otherEarliest) } ?? otherEarliest
+        }
+        if let otherLatest = other.latestDate {
+            latestDate = latestDate.map { max($0, otherLatest) } ?? otherLatest
+        }
+        unrecognizedSubstances = Array(Set(unrecognizedSubstances).union(other.unrecognizedSubstances)).sorted()
+        rebuildSkippedReasons()
+    }
+
+    /// Populate ``skippedReasons`` from the duplicate and invalid counters.
+    @MainActor
+    mutating func rebuildSkippedReasons() {
+        var reasons: [String] = []
+        if duplicatesSkipped > 0 {
+            reasons.append(String(inflecting: "^[\(duplicatesSkipped) duplicate dose](inflect: true) already in journal"))
+        }
+        if invalidSkipped > 0 {
+            reasons.append(String(inflecting: "^[\(invalidSkipped) entry](inflect: true) skipped (missing substance or invalid dose)"))
+        }
+        skippedReasons = reasons
+    }
+
+    /// Date span formatted for summary rows (`Mar 2019 – Dec 2026` or `Dec 2026`).
+    var dateRangeText: String? {
+        guard let earliestDate else { return nil }
+        let start = earliestDate.formatted(.dateTime.month(.abbreviated).year())
+        guard let latestDate else { return start }
+        let end = latestDate.formatted(.dateTime.month(.abbreviated).year())
+        return start == end ? start : "\(start) – \(end)"
+    }
+
+    /// Human-readable multi-part summary for completion alerts and notices.
+    @MainActor
+    func formattedMessage() -> String {
+        if isEmpty {
+            if duplicatesSkipped > 0 {
+                return String(inflecting: "No new entries imported. ^[\(duplicatesSkipped) duplicate dose](inflect: true) already in your journal.")
+            }
+            if invalidSkipped > 0 {
+                return String(inflecting: "No valid entries found. ^[\(invalidSkipped) entry](inflect: true) skipped.")
+            }
+            return String(localized: "No new entries found in this file.")
+        }
+
+        var lines: [String] = []
+        var importedParts: [String] = []
+        if dosesImported > 0 {
+            if distinctSubstances > 0 {
+                importedParts.append(
+                    String(inflecting: "^[\(dosesImported) dose](inflect: true) across ^[\(distinctSubstances) substance](inflect: true)"),
+                )
+            } else {
+                importedParts.append(String(inflecting: "^[\(dosesImported) dose](inflect: true)"))
+            }
+        }
+        if notesImported > 0 {
+            importedParts.append(String(inflecting: "^[\(notesImported) note](inflect: true)"))
+        }
+        if dailyMedsImported > 0 {
+            importedParts.append(String(inflecting: "^[\(dailyMedsImported) scheduled med](inflect: true)"))
+        }
+        if !importedParts.isEmpty {
+            lines.append(String(localized: "Imported \(importedParts.joined(separator: ", "))."))
+        }
+        if let span = dateRangeText {
+            lines.append(String(localized: "Date range: \(span)."))
+        }
+        if !skippedReasons.isEmpty {
+            lines.append(String(localized: "Skipped: \(skippedReasons.joined(separator: "; "))."))
+        }
+        return lines.joined(separator: "\n")
+    }
+}
+
 // MARK: - Export / Import
 
 /// The on-disk shapes Piru can write.
@@ -181,6 +309,7 @@ enum DataExportImport {
     /// owner's doses import. Each store written into is finished and committed
     /// under its own profile's scope.
     @MainActor
+    @discardableResult
     static func importJSON(
         data: Data,
         context: ModelContext,
@@ -188,22 +317,27 @@ enum DataExportImport {
         mode: ImportMode = .merge,
         settings: SettingsScope = .live,
         psyLogRouting: PsyLogRouting? = nil,
-    ) throws {
+    ) throws -> ImportSummary {
         var fileSettings: PiruSettingsData?
         var otherStores: [PsyLogImportedStore] = []
+        var summary: ImportSummary
         switch try classify(data) {
         case let .piruNative(appVersion):
             do {
-                fileSettings = try importPiruNative(data: data, context: context, customStore: customStore)
+                let result = try importPiruNative(data: data, context: context, customStore: customStore)
+                fileSettings = result.settings
+                summary = result.summary
             } catch let error as DecodingError {
                 throw ImportFileError.malformedNative(appVersion: appVersion, underlying: error)
             }
         case .psyLog:
-            otherStores = try importPsyLog(data: data, context: context, customStore: customStore, routing: psyLogRouting)
+            let result = try importPsyLog(data: data, context: context, customStore: customStore, routing: psyLogRouting)
+            otherStores = result.otherStores
+            summary = result.summary
         case .drugsPro:
-            try importDrugsPro(data: data, context: context)
+            summary = try importDrugsPro(data: data, context: context)
         case .legacy:
-            try importLegacy(data: data, context: context)
+            summary = try importLegacy(data: data, context: context)
         }
         resolveImportedDoses(in: context)
         // A file with no color rows (or one that predates them) would leave every
@@ -226,6 +360,13 @@ enum DataExportImport {
                 try commitImport(context: store.context)
             }
         }
+
+        summary.distinctSubstances = summary.importedSubstanceNames.count
+        summary.unrecognizedSubstances = summary.importedSubstanceNames
+            .filter { SubstanceStore.shared.substanceID(forNameOrAlias: $0) == nil && !customStore.contains(name: $0) }
+            .sorted()
+        summary.rebuildSkippedReasons()
+        return summary
     }
 
     /// Clusters session-less imported doses into sessions and resolves the PSID
@@ -378,7 +519,10 @@ enum DataExportImport {
 
     /// Merge imported custom substances into the store: add new ones, update
     /// same-name matches (keeping the existing row's UUID), skip exact dupes.
-    static func importCustomSubstances(_ list: [PiruCustomSubstanceData], into customStore: CustomSubstanceStore) {
+    /// Returns the number of added or updated custom entries.
+    @discardableResult
+    static func importCustomSubstances(_ list: [PiruCustomSubstanceData], into customStore: CustomSubstanceStore) -> Int {
+        var importedCount = 0
         var existingByName: [String: CustomSubstanceEntry] = Dictionary(
             customStore.all.map { ($0.name.lowercased(), $0) },
             uniquingKeysWith: { first, _ in first },
@@ -404,11 +548,14 @@ enum DataExportImport {
                 )
                 customStore.update(merged)
                 existingByName[key] = merged
+                importedCount += 1
             } else {
                 customStore.add(incoming)
                 existingByName[key] = incoming
+                importedCount += 1
             }
         }
+        return importedCount
     }
 
     /// Content-based identity for a dose entry, used to skip duplicates on
