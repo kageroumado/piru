@@ -130,7 +130,7 @@ private struct DiarySpeech: View {
     private var line: LocalizedStringKey {
         if dayKey != Diary.dayKey() { return isWritten ? "This day is saved." : "You can still log this day." }
         if isWritten { return "Saved for today." }
-        let hour = Calendar.current.component(.hour, from: .now)
+        let hour = Calendar.current.component(.hour, from: DebugClock.now)
         return switch hour {
         case 5 ..< 12: "Good morning. How is it going?"
         case 12 ..< 18: "How is the day going?"

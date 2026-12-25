@@ -116,7 +116,7 @@ struct ToleranceToolView: View {
         // no-ops when only the schedule changed). One `now` serves the replay and the projection seeded
         // from it.
         .task(id: "\(recomputeSignature)|\(medItemsSignature)") {
-            let now = Date.now
+            let now = DebugClock.now
             await tolerance.recompute(from: entries, now: now)
             hasReplayed = true
             await tolerance.recomputeProjections(from: entries, scheduledMeds: scheduledMeds(now: now), now: now)
@@ -126,7 +126,7 @@ struct ToleranceToolView: View {
         // Its projections follow, seeded from the alone snapshot it just filled.
         .task(id: perSubstanceTaskID) {
             guard detailMode == .perSubstance else { return }
-            let now = Date.now
+            let now = DebugClock.now
             await tolerance.recomputePerSubstance(from: entries, now: now)
             await tolerance.recomputeProjections(from: entries, scheduledMeds: scheduledMeds(now: now), now: now)
         }
@@ -165,7 +165,7 @@ struct ToleranceToolView: View {
     /// journal side is in ``recomputeSignature``.
     private var medItemsSignature: Int {
         var hasher = Hasher()
-        hasher.combine(Calendar.current.startOfDay(for: .now))
+        hasher.combine(Calendar.current.startOfDay(for: DebugClock.now))
         for item in medItems {
             hasher.combine(item.substance)
             hasher.combine(item.identityKey)

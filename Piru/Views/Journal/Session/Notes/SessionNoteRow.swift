@@ -175,9 +175,15 @@ struct SessionNoteRow: View, Equatable {
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Theme.secondaryLabel)
                 if showRelativeTime {
-                    Text(display.timestamp, format: .relative(presentation: .numeric, unitsStyle: .abbreviated))
-                        .font(.caption2)
-                        .foregroundStyle(Theme.tertiaryLabel)
+                    Group {
+                        if let pinned = DebugClock.override {
+                            Text(EntryDoseFormat.relativeText(from: display.timestamp, now: pinned))
+                        } else {
+                            Text(display.timestamp, format: .relative(presentation: .numeric, unitsStyle: .abbreviated))
+                        }
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(Theme.tertiaryLabel)
                 }
             }
             .lineLimit(1)

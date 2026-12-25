@@ -169,7 +169,7 @@ struct ToleranceRecoveryLegend: View {
     private var title: String {
         guard let selectedDay, selectedDay > 0 else { return String(localized: "Now") }
         return ToleranceBaselineDate.text(
-            for: Date.now.addingTimeInterval(selectedDay * 86_400),
+            for: DebugClock.now.addingTimeInterval(selectedDay * 86_400),
             precision: timeUnit == .hours ? .minute : .day,
         )
     }

@@ -265,7 +265,7 @@ func tolerancePercentText(_ percent: Double) -> String {
 }
 
 /// When a class reads near baseline, as a sentence: a date `minutes` from `now`, or "now" at zero.
-func toleranceNearBaselineText(minutes: Double, now: Date = .now) -> String {
+func toleranceNearBaselineText(minutes: Double, now: Date = DebugClock.now) -> String {
     guard minutes > 0 else { return String(localized: "Near baseline now") }
     let date = ToleranceBaselineDate.text(
         for: now.addingTimeInterval(minutes * 60),
@@ -296,7 +296,7 @@ func toleranceProjectionText(_ outcome: ToleranceStore.ToleranceProjection.Outco
 }
 
 /// The secondary line under a projected class: where the model reads near baseline with no more doses.
-func toleranceNoFurtherText(minutes: Double, now: Date = .now) -> String {
+func toleranceNoFurtherText(minutes: Double, now: Date = DebugClock.now) -> String {
     guard minutes > 0 else { return String(localized: "Near baseline now with no further doses") }
     let date = ToleranceBaselineDate.text(
         for: now.addingTimeInterval(minutes * 60),

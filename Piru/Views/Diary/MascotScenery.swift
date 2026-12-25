@@ -53,7 +53,7 @@ struct MascotSceneryView: View {
     let scenery: MascotScenery
     /// A picture holds one moment; on screen the rain falls and the stars turn.
     var isStill = false
-    var date = Date.now
+    var date = DebugClock.now
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 

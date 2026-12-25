@@ -82,7 +82,7 @@ struct DepotCurveChart: View {
                         .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.muted))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 4]))
                 }
-                RuleMark(x: .value("Now", Date.now))
+                RuleMark(x: .value("Now", DebugClock.now))
                     .foregroundStyle(Theme.accent.opacity(0.35))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             }
@@ -186,7 +186,7 @@ struct DepotCurveMiniChart: View {
                     .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.muted))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
             }
-            RuleMark(x: .value("Now", Date.now))
+            RuleMark(x: .value("Now", DebugClock.now))
                 .foregroundStyle(tint.opacity(0.35))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
         }

@@ -88,7 +88,7 @@ struct SessionBodyLoadModel {
     /// keying) and join with the live body-load result. Cheap for a session's
     /// handful of doses — the library lookups behind it are cached.
     @MainActor
-    static func make(entries: [DoseEntry], colorMap: [String: Color], now: Date = .now) -> SessionBodyLoadModel {
+    static func make(entries: [DoseEntry], colorMap: [String: Color], now: Date = DebugClock.now) -> SessionBodyLoadModel {
         struct Group {
             var name: String
             var total = 0.0
@@ -316,12 +316,12 @@ struct SessionBodyLoadModel {
     /// eleven-week error stated with total confidence. Beyond that horizon the
     /// calendar date is the only honest form, and the hour is dropped with it
     /// (a to-the-hour claim months out is noise).
-    static func milestoneText(_ date: Date) -> String {
+    static func milestoneText(_ date: Date, now: Date = DebugClock.now) -> String {
         let calendar = Calendar.current
-        if calendar.isDateInToday(date) {
+        if calendar.isDate(date, inSameDayAs: now) {
             return date.formatted(date: .omitted, time: .shortened)
         }
-        let daysAhead = calendar.dateComponents([.day], from: .now, to: date).day ?? 0
+        let daysAhead = calendar.dateComponents([.day], from: now, to: date).day ?? 0
         guard daysAhead < 6 else {
             return date.formatted(.dateTime.month(.abbreviated).day())
         }

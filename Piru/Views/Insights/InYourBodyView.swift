@@ -81,12 +81,13 @@ struct InYourBodyView: View {
         .task(id: refreshToken) {
             await SubstanceStore.shared.ensureAllLoaded()
             hasInjectableHormone = HormoneLevelsLog.hasInjectableHormone(in: allEntries)
-            await manager.refresh(entries: allEntries, colors: substanceColors, range: range)
+            let now = DebugClock.now
+            await manager.refresh(entries: allEntries, colors: substanceColors, range: range, now: now)
             let colorMap = substanceColors.colorMap
             refreshActive(colorMap: colorMap)
             filter.setActiveNames(Set(activeSubstances.map(\.name)))
             let allProjections = SteadyStateProjectionBuilder.compute(
-                entries: allEntries, colorMap: colorMap, active: activeSubstances,
+                entries: allEntries, colorMap: colorMap, active: activeSubstances, now: now,
             )
             projections = allProjections
             substanceProjections = Dictionary(uniqueKeysWithValues: allProjections.map { ($0.id, $0) })
@@ -97,6 +98,7 @@ struct InYourBodyView: View {
                 ))
             }
             // Remaining amounts and blood alcohol move with the clock.
+            guard DebugClock.override == nil else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(60))
                 refreshActive(colorMap: colorMap)
@@ -105,7 +107,7 @@ struct InYourBodyView: View {
     }
 
     private func refreshActive(colorMap: [String: Color]) {
-        let now = Date.now
+        let now = DebugClock.now
         activeSubstances = ActiveSubstanceCalculator.compute(from: allEntries, colorMap: colorMap, now: now)
         bloodAlcohol = activeSubstances.reduce(into: [:]) { result, active in
             result[active.id] = BloodAlcoholEstimate.make(for: active, at: now)
@@ -379,17 +381,18 @@ struct InYourBodyView: View {
 
     /// A time today, a weekday and time within the week, a date beyond.
     private static func activeUntilText(_ date: Date) -> String {
-        if Calendar.current.isDateInToday(date) {
+        let now = DebugClock.now
+        if Calendar.current.isDate(date, inSameDayAs: now) {
             return date.formatted(date: .omitted, time: .shortened)
         }
-        if date.timeIntervalSinceNow < 6 * 86_400 {
+        if date.timeIntervalSince(now) < 6 * 86_400 {
             return date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
         }
         return date.formatted(.dateTime.month(.abbreviated).day())
     }
 
     private static func doseTimestampText(_ date: Date) -> String {
-        if Calendar.current.isDateInToday(date) {
+        if Calendar.current.isDate(date, inSameDayAs: DebugClock.now) {
             return date.formatted(date: .omitted, time: .shortened)
         }
         return date.formatted(.dateTime.month(.abbreviated).day().hour().minute())
@@ -397,7 +400,7 @@ struct InYourBodyView: View {
 
     private func timeAgoText(_ date: Date?) -> String {
         guard let date else { return "" }
-        let elapsed = Date.now.timeIntervalSince(date)
+        let elapsed = DebugClock.now.timeIntervalSince(date)
         if elapsed < 60 { return String(localized: "Just now") }
         let minutes = Int(elapsed / 60)
         if minutes < 60 { return String(localized: "\(minutes)m ago") }

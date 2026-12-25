@@ -151,6 +151,7 @@ struct EntryReadHero: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
+            let now = DebugClock.override ?? context.date
             VStack(alignment: .leading, spacing: Spacing.xl) {
                 VStack(alignment: .leading, spacing: 3) {
                     // At accessibility sizes the chips drop under the amount;
@@ -171,12 +172,12 @@ struct EntryReadHero: View {
                                 .padding(.trailing, -6)
                         }
                     }
-                    Text(verbatim: timestampLine(now: context.date))
+                    Text(verbatim: timestampLine(now: now))
                         .font(.subheadline)
                         .foregroundStyle(Theme.secondaryLabel)
                         .monospacedDigit()
-                    if let endTime = entry.endTime, context.date >= entry.timestamp, context.date < endTime {
-                        let remainingSeconds = (endTime.timeIntervalSince(context.date) / 60).rounded(.up) * 60
+                    if let endTime = entry.endTime, now >= entry.timestamp, now < endTime {
+                        let remainingSeconds = (endTime.timeIntervalSince(now) / 60).rounded(.up) * 60
                         HStack(spacing: Spacing.xs) {
                             Image(systemName: "timer")
                                 .imageScale(.small)
@@ -211,8 +212,8 @@ struct EntryReadHero: View {
                 }
 
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    EntryLiveStatus(state: state, now: context.date, clearedDate: clearedDate)
-                    if let state, context.date < state.doseTimestamp.addingTimeInterval(state.totalMinutes * 60) {
+                    EntryLiveStatus(state: state, now: now, clearedDate: clearedDate)
+                    if let state, now < state.doseTimestamp.addingTimeInterval(state.totalMinutes * 60) {
                         DoseSleepClause(
                             effectsEnd: state.doseTimestamp.addingTimeInterval(state.totalMinutes * 60),
                             affectsSleep: substance.map { SubstanceCategory.wakePromoting.contains($0.category) } ?? false,

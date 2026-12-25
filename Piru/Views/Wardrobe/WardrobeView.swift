@@ -171,7 +171,7 @@ struct WardrobeView: View {
 
 extension MascotMood {
     /// How Piru feels when nothing in particular is going on: sleepy at night.
-    static func current(at date: Date = .now, calendar: Calendar = .current) -> MascotMood {
+    static func current(at date: Date = DebugClock.now, calendar: Calendar = .current) -> MascotMood {
         let hour = calendar.component(.hour, from: date)
         return hour >= 23 || hour < 6 ? .sleepy : .calm
     }

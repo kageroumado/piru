@@ -633,9 +633,10 @@ private extension View {
 
         var body: some View {
             TimelineView(.periodic(from: .now, by: 60)) { context in
+                let currentTime = DebugClock.override ?? context.date
                 ZStack {
                     Button(action: showSessionPill ? onShowSessionDetail : onAdd) {
-                        bodyContent(currentTime: context.date)
+                        bodyContent(currentTime: currentTime)
                             .frame(maxWidth: .infinity)
                             .contentShape(Rectangle())
                     }
@@ -648,7 +649,7 @@ private extension View {
                         // Shortcuts need the width the session curve takes, so
                         // they show only on the idle face.
                         if !showSessionPill {
-                            DockShortcutSlots(currentTime: context.date, compact: compact, controlSide: controlSide)
+                            DockShortcutSlots(currentTime: currentTime, compact: compact, controlSide: controlSide)
                                 .transition(.opacity)
                         }
                         Spacer()
