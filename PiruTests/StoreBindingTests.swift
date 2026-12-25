@@ -71,6 +71,7 @@ struct StoreBindingTests {
     @Test
     func `A tag picked in one journal's filters is gone in the next journal`() throws {
         let filters = JournalFilters.shared
+        filters.substances = ["Caffeine"]
         filters.tags = ["zz-real-journal-tag"]
         filters.routes = [.oral]
         defer { filters.clear() }

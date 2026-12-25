@@ -1,23 +1,28 @@
 import SwiftUI
 
-/// One removable chip per active filter value (tags, then categories, then
-/// routes) and a trailing Clear. Only rendered while a filter is active — the
-/// funnel menu is where filters are *applied*; this strip is where the current
-/// selection stays visible and individually dismissible.
+/// One removable chip per active filter value (substances, categories, tags,
+/// then routes) and a trailing Clear. Only rendered while a filter is active —
+/// the funnel menu is where filters are *applied*; this strip is where the
+/// current selection stays visible and individually dismissible.
 struct JournalActiveFilterBar: View {
     let filters: JournalFilters
 
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: Spacing.md) {
-                ForEach(filters.tags.sorted(), id: \.self) { tag in
-                    JournalFilterChip(title: Text(verbatim: "#\(TagExtractor.localizedDisplayName(for: tag))")) {
-                        filters.tags.remove(tag)
+                ForEach(filters.substances.sorted(), id: \.self) { substance in
+                    JournalFilterChip(title: Text(verbatim: substance)) {
+                        filters.substances.remove(substance)
                     }
                 }
                 ForEach(filters.categories.sorted { $0.rawValue < $1.rawValue }, id: \.self) { category in
                     JournalFilterChip(title: Text(category.displayName)) {
                         filters.categories.remove(category)
+                    }
+                }
+                ForEach(filters.tags.sorted(), id: \.self) { tag in
+                    JournalFilterChip(title: Text(verbatim: "#\(TagExtractor.localizedDisplayName(for: tag))")) {
+                        filters.tags.remove(tag)
                     }
                 }
                 ForEach(filters.routes.sorted { $0.rawValue < $1.rawValue }, id: \.self) { route in

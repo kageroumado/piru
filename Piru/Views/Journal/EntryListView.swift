@@ -52,6 +52,7 @@ struct EntryListView: View {
         isSearchSurface ? [] : JournalVisibility.hiddenCategories(supplements: hidesSupplements, meds: hidesMeds)
     }
     @State private var showingCalendar = false
+    @State private var showingSubstances = false
 
     /// Rename / Move Doses / Share targets set from a session card's context
     /// menu; the matching alert and sheets hang off the list.
@@ -238,7 +239,11 @@ struct EntryListView: View {
                     #endif
                 #endif
                 ToolbarItem(placement: .platformTopBarTrailing) {
-                    JournalFilterMenu(model: model, filters: model.filters) {
+                    JournalFilterMenu(
+                        model: model,
+                        filters: model.filters,
+                        onShowSubstances: { showingSubstances = true },
+                    ) {
                         if grouping == .timeline {
                             TimelineOptionsMenuContent(
                                 zoom: prefs.$zoom,
@@ -423,6 +428,10 @@ struct EntryListView: View {
             calendarSheet(proxy: proxy)
                 .presentationDetents([.medium])
                 .presentationBackground(.regularMaterial)
+        }
+        .sheet(isPresented: $showingSubstances) {
+            @Bindable var filters = model.filters
+            SubstanceFilterSheet(substances: model.substances, selection: $filters.substances)
         }
         .sessionCardActions(cardActions, colors: substanceColors)
     }

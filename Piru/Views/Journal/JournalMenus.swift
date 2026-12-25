@@ -198,6 +198,7 @@ struct JournalOptionsMenu: View {
 struct JournalFilterMenu<Display: View>: View {
     let model: JournalModel
     @Bindable var filters: JournalFilters
+    let onShowSubstances: () -> Void
     @ViewBuilder let display: () -> Display
 
     private var hasActiveFilters: Bool {
@@ -207,8 +208,9 @@ struct JournalFilterMenu<Display: View>: View {
     /// Spoken filter state — the active/inactive cue is otherwise tint-only.
     private var filterValue: Text {
         guard hasActiveFilters else { return Text("Off") }
-        let parts = filters.tags.sorted().map { "#\(TagExtractor.localizedDisplayName(for: $0))" }
+        let parts = filters.substances.sorted()
             + filters.categories.map { String(localized: $0.displayName) }.sorted()
+            + filters.tags.sorted().map { "#\(TagExtractor.localizedDisplayName(for: $0))" }
             + filters.routes.map { String(localized: $0.localizedName) }.sorted()
         return Text(verbatim: parts.joined(separator: ", "))
     }
@@ -259,6 +261,12 @@ struct JournalFilterMenu<Display: View>: View {
             display()
         }
         Section("Filter") {
+            if model.substances.count > 1 || !filters.substances.isEmpty {
+                Button(action: onShowSubstances) {
+                    facetLabel("Substances", systemImage: "pill", count: filters.substances.count, ellipsis: true)
+                }
+            }
+
             if !model.categories.isEmpty {
                 Menu {
                     ForEach(model.categories, id: \.self) { category in
@@ -309,13 +317,21 @@ struct JournalFilterMenu<Display: View>: View {
         }
     }
 
-    /// A submenu's title with a `(count)` suffix once that facet has selections,
-    /// so the collapsed top level advertises what's applied. The facet name stays
-    /// localized; the numeric suffix is universal.
-    private func facetLabel(_ title: LocalizedStringResource, systemImage: String, count: Int) -> some View {
-        Label {
+    /// A facet row's title with a `(count)` suffix once that facet has
+    /// selections, so the collapsed top level advertises what's applied. Rows
+    /// that open a sheet carry a trailing ellipsis.
+    private func facetLabel(
+        _ title: LocalizedStringResource,
+        systemImage: String,
+        count: Int,
+        ellipsis: Bool = false,
+    ) -> some View {
+        let suffix = ellipsis ? "\u{2026}" : ""
+        return Label {
             if count > 0 {
-                Text(verbatim: "\(String(localized: title)) (\(count))")
+                Text(verbatim: "\(String(localized: title)) (\(count))\(suffix)")
+            } else if ellipsis {
+                Text(verbatim: "\(String(localized: title))\(suffix)")
             } else {
                 Text(title)
             }

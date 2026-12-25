@@ -37,6 +37,7 @@ struct UnifiedTimelineView: View {
     /// Bubble heights grow with the text size, so a change re-lays the strip.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingCalendar = false
+    @State private var showingSubstances = false
     /// Advanced by ``TimelineClockTick`` so the strip's "now" follows the clock.
     @State private var clockTick = 0
     /// Set once the first built strip has been scrolled to Now, so later
@@ -84,7 +85,11 @@ struct UnifiedTimelineView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .platformTopBarTrailing) {
-                    JournalFilterMenu(model: journal, filters: journal.filters) {
+                    JournalFilterMenu(
+                        model: journal,
+                        filters: journal.filters,
+                        onShowSubstances: { showingSubstances = true },
+                    ) {
                         TimelineOptionsMenuContent(
                             zoom: $zoom,
                             compressGaps: $compressGaps,
@@ -108,6 +113,10 @@ struct UnifiedTimelineView: View {
                 calendarSheet(proxy: proxy)
                     .presentationDetents([.medium])
                     .presentationBackground(.regularMaterial)
+            }
+            .sheet(isPresented: $showingSubstances) {
+                @Bindable var filters = journal.filters
+                SubstanceFilterSheet(substances: journal.substances, selection: $filters.substances)
             }
             .timelineClockTick($clockTick)
             .onChange(of: model.days.isEmpty) { _, isEmpty in
