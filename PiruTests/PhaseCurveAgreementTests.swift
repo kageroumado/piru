@@ -138,4 +138,48 @@ struct PhaseCurveAgreementTests {
         #expect(abs(decoded.offsetEndMinutes - 370) < 1e-9)
         #expect(decoded.totalMinutes == 370)
     }
+
+    @Test
+    func `Substance detail EffectCurveShape holds flat through onset and matches the dose timeline`() throws {
+        // Lisdexamfetamine oral: onset 60–90m (75m), comeup 30–60m (45m),
+        // peak 180–300m (240m), offset 240–360m (300m).
+        let profile = DurationProfile(
+            onset: DurationRange(min: 60, max: 90),
+            comeup: DurationRange(min: 30, max: 60),
+            peak: DurationRange(min: 180, max: 300),
+            offset: DurationRange(min: 240, max: 360),
+            afterglow: DurationRange(min: 120, max: 360),
+            total: DurationRange(min: 600, max: 840),
+        )
+        let boundaries = try #require(DurationCurveView.boundaries(for: profile, category: .stimulant))
+        #expect(abs(boundaries.onsetEnd - 75) < 1e-9)
+        #expect(abs(boundaries.comeupEnd - 120) < 1e-9)
+        #expect(abs(boundaries.peakEnd - 360) < 1e-9)
+        #expect(abs(boundaries.offsetEnd - 660) < 1e-9)
+
+        // Flat through onset: every point in [0, onsetEnd] stays at or below footLo (0.03).
+        for minutes in stride(from: 0.0, through: boundaries.onsetEnd, by: 5.0) {
+            let v = EffectCurveShape.intensity(at: minutes, boundaries: boundaries)
+            #expect(v <= Fit.footLo + 1e-6, "onset at \(minutes)m should stay flat, got \(v)")
+        }
+        // Anchors agree with the dose timeline's generalized-Gaussian curve.
+        #expect(abs(EffectCurveShape.intensity(at: boundaries.onsetEnd, boundaries: boundaries) - Fit.footLo) < 1e-6)
+        #expect(abs(EffectCurveShape.intensity(at: boundaries.comeupEnd, boundaries: boundaries) - Fit.crestHi) < 1e-6)
+        #expect(abs(EffectCurveShape.intensity(at: boundaries.peakEnd, boundaries: boundaries) - Fit.crestHi) < 1e-6)
+        #expect(abs(EffectCurveShape.intensity(at: boundaries.offsetEnd, boundaries: boundaries) - Fit.tailLo) < 1e-6)
+
+        // Missing come-up still keeps the onset lag flat and synthesizes a smooth climb
+        // instead of ramping from t = 0 or jumping in 1 minute.
+        let noComeup = PhaseBoundaries(onsetEnd: 50, comeupEnd: 50, peakEnd: 170, offsetEnd: 290, afterglowEnd: 290)
+        #expect(EffectCurveShape.intensity(at: 25, boundaries: noComeup) <= Fit.footLo + 1e-6)
+        #expect(abs(EffectCurveShape.intensity(at: 50, boundaries: noComeup) - Fit.footLo) < 1e-6)
+        #expect(EffectCurveShape.intensity(at: 65, boundaries: noComeup) > Fit.footLo)
+        #expect(EffectCurveShape.intensity(at: 65, boundaries: noComeup) < Fit.crestHi)
+        #expect(abs(EffectCurveShape.intensity(at: 80, boundaries: noComeup) - Fit.crestHi) < 1e-6)
+
+        // Zero-onset route starts lifting immediately at t = 0.
+        let instant = PhaseBoundaries(onsetEnd: 0, comeupEnd: 5, peakEnd: 30, offsetEnd: 90, afterglowEnd: 90)
+        #expect(abs(EffectCurveShape.intensity(at: 0, boundaries: instant) - Fit.footLo) < 1e-6)
+        #expect(abs(EffectCurveShape.intensity(at: 5, boundaries: instant) - Fit.crestHi) < 1e-6)
+    }
 }

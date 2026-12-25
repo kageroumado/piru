@@ -833,18 +833,23 @@ private struct MonochromeDoseGraph: View {
         let opacity: Double
     }
 
+    private var anchors: TimelineCurveModel.CurveAnchors {
+        EffectCurveShape.curveAnchors(for: boundaries)
+    }
+
     private var bands: [Band] {
-        [
-            Band(id: 0, start: 0, end: boundaries.onsetEnd, opacity: 0.05),
-            Band(id: 1, start: boundaries.onsetEnd, end: boundaries.comeupEnd, opacity: 0.07),
-            Band(id: 2, start: boundaries.comeupEnd, end: boundaries.peakEnd, opacity: 0.12),
-            Band(id: 3, start: boundaries.peakEnd, end: boundaries.offsetEnd, opacity: 0.07),
+        let a = anchors
+        return [
+            Band(id: 0, start: 0, end: a.onsetEnd, opacity: 0.05),
+            Band(id: 1, start: a.onsetEnd, end: a.comeupEnd, opacity: 0.07),
+            Band(id: 2, start: a.comeupEnd, end: a.peakEnd, opacity: 0.12),
+            Band(id: 3, start: a.peakEnd, end: a.offsetEnd, opacity: 0.07),
         ]
     }
 
     var body: some View {
         GeometryReader { geo in
-            let total = max(boundaries.offsetEnd, 1)
+            let total = max(anchors.offsetEnd, 1)
             let width = geo.size.width
             let plotTop: CGFloat = 12
             let plotH = max(geo.size.height - plotTop, 1)

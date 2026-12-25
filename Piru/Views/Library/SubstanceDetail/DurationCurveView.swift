@@ -37,18 +37,23 @@ struct DurationCurveView: View {
         let opacity: Double
     }
 
+    private var anchors: TimelineCurveModel.CurveAnchors {
+        EffectCurveShape.curveAnchors(for: boundaries)
+    }
+
     private var bands: [Band] {
-        [
-            Band(id: 0, start: 0, end: boundaries.onsetEnd, opacity: 0.28),
-            Band(id: 1, start: boundaries.onsetEnd, end: boundaries.comeupEnd, opacity: 0.40),
-            Band(id: 2, start: boundaries.comeupEnd, end: boundaries.peakEnd, opacity: 0.60),
-            Band(id: 3, start: boundaries.peakEnd, end: boundaries.offsetEnd, opacity: 0.34),
+        let a = anchors
+        return [
+            Band(id: 0, start: 0, end: a.onsetEnd, opacity: 0.28),
+            Band(id: 1, start: a.onsetEnd, end: a.comeupEnd, opacity: 0.40),
+            Band(id: 2, start: a.comeupEnd, end: a.peakEnd, opacity: 0.60),
+            Band(id: 3, start: a.peakEnd, end: a.offsetEnd, opacity: 0.34),
         ]
     }
 
     var body: some View {
         GeometryReader { geo in
-            let total = max(boundaries.offsetEnd, 1)
+            let total = max(anchors.offsetEnd, 1)
             let width = geo.size.width
             let plotTop: CGFloat = 14
             let plotH = max(geo.size.height - plotTop, 1)
@@ -117,26 +122,52 @@ struct DurationCurveView: View {
     }
 }
 
-/// A stylized effect-over-time curve derived from a duration profile's phase
-/// boundaries: an S-rise across come-up, a plateau across peak, a fall across
+/// Idealized effect-over-time curve derived from a duration profile's phase
+/// boundaries using ``TimelineCurveModel/EffectCurveParams``: flat through
+/// onset, rising across come-up, gently domed across peak, and falling across
 /// offset. The x-axis stops at `offsetEnd` (the acute end). `strokeOnly` traces
 /// just the top line; otherwise it closes to the baseline for a fill.
 ///
 /// Shared by ``DurationCurveView`` (in-app, accent) and the share card's
-/// `MonochromeDoseGraph` (plate, monochrome) so both read on one curve.
+/// `MonochromeDoseGraph` (plate, monochrome) so both agree with the dose
+/// timeline.
 nonisolated struct EffectCurveShape: Shape {
     let boundaries: PhaseBoundaries
     var strokeOnly: Bool = false
 
+    static func curveAnchors(for boundaries: PhaseBoundaries) -> TimelineCurveModel.CurveAnchors {
+        TimelineCurveModel.curveAnchors(
+            onsetEnd: boundaries.onsetEnd,
+            comeupEnd: boundaries.comeupEnd,
+            peakEnd: boundaries.peakEnd,
+            offsetEnd: boundaries.offsetEnd,
+            comeupSpread: nil,
+            offsetSpread: nil,
+        )
+    }
+
+    static func intensity(at minutes: Double, boundaries: PhaseBoundaries) -> Double {
+        guard minutes >= 0 else { return 0 }
+        let anchors = curveAnchors(for: boundaries)
+        return TimelineCurveModel.EffectCurveParams(anchors: anchors, peakSpreadMinutes: nil)
+            .value(at: minutes)
+    }
+
     func path(in rect: CGRect) -> Path {
-        let total = max(boundaries.offsetEnd, 1)
+        let anchors = Self.curveAnchors(for: boundaries)
+        let params = TimelineCurveModel.EffectCurveParams(anchors: anchors, peakSpreadMinutes: nil)
+        let total = max(anchors.offsetEnd, 1)
         let steps = 96
+        // Inset the baseline slightly so the 2.2 pt stroke stays unclipped across the flat onset lag.
+        let strokePad = min(CGFloat(1.5), rect.height * 0.04)
+        let usableH = max(rect.height - strokePad, 1)
         var path = Path()
         if !strokeOnly { path.move(to: CGPoint(x: rect.minX, y: rect.maxY)) }
         for i in 0 ... steps {
             let f = Double(i) / Double(steps)
             let x = rect.minX + rect.width * CGFloat(f)
-            let y = rect.maxY - rect.height * CGFloat(intensity(at: f * total))
+            let value = min(max(params.value(at: f * total), 0), 1)
+            let y = rect.maxY - strokePad - usableH * CGFloat(value)
             if i == 0, strokeOnly {
                 path.move(to: CGPoint(x: x, y: y))
             } else {
@@ -148,19 +179,5 @@ nonisolated struct EffectCurveShape: Shape {
             path.closeSubpath()
         }
         return path
-    }
-
-    private func intensity(at t: Double) -> Double {
-        let comeupEnd = max(boundaries.comeupEnd, boundaries.onsetEnd + 1)
-        let peakEnd = max(boundaries.peakEnd, comeupEnd + 1)
-        let offsetEnd = max(boundaries.offsetEnd, peakEnd + 1)
-        func smooth(_ a: Double, _ b: Double, _ x: Double) -> Double {
-            guard b > a else { return x >= b ? 1 : 0 }
-            let u = min(max((x - a) / (b - a), 0), 1)
-            return u * u * (3 - 2 * u)
-        }
-        if t <= comeupEnd { return 0.06 + 0.94 * smooth(0, comeupEnd, t) }
-        if t <= peakEnd { return 1 }
-        return 0.06 + 0.94 * (1 - smooth(peakEnd, offsetEnd, t))
     }
 }
