@@ -10,6 +10,7 @@ nonisolated enum MechanisticSessionModel {
     /// recoloring never invalidates the simulation cache.
     struct DoseInput: Hashable, Sendable {
         let name: String
+        /// The stereo code the dose was logged with (`"D"`, `"S"`), which selects the enantiomer's own profile.
         let isomer: String?
         let dose: Measurement<UnitDoseMass>
         let route: RouteOfAdministration
@@ -418,6 +419,7 @@ nonisolated enum MechanisticSessionModel {
     /// One agent's doses: a substance name and the enantiomer row its doses are modeled on.
     private struct AgentKey: Hashable {
         let name: String
+        /// The stereo code the dose was logged with (`"D"`, `"S"`), which selects the enantiomer's own profile.
         let isomer: String?
     }
 
