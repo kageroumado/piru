@@ -42840,8 +42840,8 @@
     "mechanism_summary": "Histamine H1 Receptor Inverse Agonist (Second-Generation)",
     "effects": [],
     "references": [
-      "Wikipedia: Fexofenadine, §Pharmacokinetics (revision 1377042469)",
       "Allegra Hives 24Hr (fexofenadine hydrochloride) label",
+      "Wikipedia: Fexofenadine, §Pharmacokinetics (revision 1377042469)",
       "https://en.wikipedia.org/wiki/Fexofenadine"
     ],
     "data_gaps": []
@@ -50763,8 +50763,8 @@
     "mechanism_summary": "Serotonin-Dopamine Antagonist (Second-Generation Antipsychotic)",
     "effects": [],
     "references": [
-      "Wikipedia: Iloperidone (revision 1324495639)",
       "Fanapt (iloperidone) label",
+      "Wikipedia: Iloperidone (revision 1324495639)",
       "https://en.wikipedia.org/wiki/Iloperidone"
     ],
     "data_gaps": [
@@ -57023,8 +57023,8 @@
     "mechanism_summary": "Dopamine D2 Receptor Antagonist (First-Generation Antipsychotic)",
     "effects": [],
     "references": [
-      "Wikipedia: Loxapine (revision 1379513544)",
       "Adasuve (loxapine) label",
+      "Wikipedia: Loxapine (revision 1379513544)",
       "https://en.wikipedia.org/wiki/Loxapine"
     ],
     "data_gaps": [
@@ -57507,8 +57507,8 @@
     "mechanism_summary": "Serotonin-Dopamine Antagonist (Second-Generation Antipsychotic)",
     "effects": [],
     "references": [
-      "Pharmacokinetics and Pharmacodynamics of Lurasidone Hydrochloride, a Second-Generation Antipsychotic: A Systematic Review of the Published Literature.",
       "Latuda (lurasidone hydrochloride) label",
+      "Pharmacokinetics and Pharmacodynamics of Lurasidone Hydrochloride, a Second-Generation Antipsychotic: A Systematic Review of the Published Literature.",
       "https://en.wikipedia.org/wiki/Lurasidone"
     ],
     "data_gaps": [
@@ -67856,6 +67856,8 @@
       "Vasoconstriction"
     ],
     "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=93b2d1b9-83c1-40b5-b6af-90c38c8d6cef",
+      "A pharmacokinetic crossover study to compare the absorption characteristics of three transdermal nicotine patches",
       "Metabolism and Disposition Kinetics of Nicotine"
     ],
     "data_gaps": []

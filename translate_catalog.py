@@ -10762,6 +10762,43 @@ T = {
     "Water & Heat": ("饮水与体温", "飲水與體溫"),
     "Weaker or blunted": ("效果减弱或钝化", "效果減弱或鈍化"),
     "Works less well": ("效果会打折扣", "效果會打折扣"),
+    # F250 ANSM BDPM extract date, F224 Buspirone rules, F297 Coffee/Tea presets, F294 Japan starter list
+    "base-donnees-publique.medicaments.gouv.fr · Extract %@": (
+        "base-donnees-publique.medicaments.gouv.fr · 提取日期 %@",
+        "base-donnees-publique.medicaments.gouv.fr · 擷取日期 %@",
+    ),
+    "French national public medicines database.": (
+        "法国国家公共药品数据库。",
+        "法國國家公共藥品資料庫。",
+    ),
+    "Risk of serotonin syndrome and elevated blood pressure. The buspirone label contraindicates combining it with MAOIs (including linezolid and intravenous methylene blue) and requires a 14-day washout.": (
+        "存在血清素综合征和血压升高风险。丁螺环酮说明书禁止与 MAOI（包括利奈唑胺和静脉亚甲蓝）联用，并要求 14 天洗脱期。",
+        "存在血清素症候群和血壓升高風險。丁螺環酮仿單禁止與 MAOI（包括利奈唑胺和靜脈亞甲藍）併用，並要求 14 天沖洗期。",
+    ),
+    "Serotonin syndrome risk. Buspirone activates 5-HT1A receptors alongside a serotonin-raising drug, and the buspirone label advises monitoring for serotonin syndrome.": (
+        "血清素综合征风险。丁螺环酮与升高血清素的药物同用时会激活 5-HT1A 受体，丁螺环酮说明书建议监测血清素综合征。",
+        "血清素症候群風險。丁螺環酮與升高血清素的藥物同用時會活化 5-HT1A 受體，丁螺環酮仿單建議監測血清素症候群。",
+    ),
+    "Added serotonergic activity. Buspirone is often prescribed with SSRIs, and the buspirone label advises monitoring for serotonin syndrome when combined with other serotonergic drugs.": (
+        "血清素活性叠加。丁螺环酮常与 SSRI 联合处方，丁螺环酮说明书建议与其他血清素能药物合用时监测血清素综合征。",
+        "血清素活性疊加。丁螺環酮常與 SSRI 聯合處方，丁螺環酮仿單建議與其他血清素能藥物併用時監測血清素症候群。",
+    ),
+    "Added serotonergic activity. Buspirone is often prescribed with SNRIs, and the buspirone label advises monitoring for serotonin syndrome when combined with other serotonergic drugs.": (
+        "血清素活性叠加。丁螺环酮常与 SNRI 联合处方，丁螺环酮说明书建议与其他血清素能药物合用时监测血清素综合征。",
+        "血清素活性疊加。丁螺環酮常與 SNRI 聯合處方，丁螺環酮仿單建議與其他血清素能藥物併用時監測血清素症候群。",
+    ),
+    "Trials found no added motor or cognitive impairment with alcohol. Individual CNS effects can vary, and the buspirone label still advises avoiding alcohol.": (
+        "临床试验未发现与酒精同用会增加运动或认知损害。个体中枢神经反应可能不同，丁螺环酮说明书仍建议避免饮酒。",
+        "臨床試驗未發現與酒精同用會增加運動或認知損害。個體中樞神經反應可能不同，丁螺環酮仿單仍建議避免飲酒。",
+    ),
+    "Espresso": ("浓缩咖啡", "濃縮咖啡"),
+    "Filter Coffee": ("滴滤咖啡", "濾泡咖啡"),
+    "Latte": ("拿铁", "拿鐵"),
+    "Cold Brew": ("冷萃咖啡", "冷萃咖啡"),
+    "Black Tea": ("红茶", "紅茶"),
+    "Green Tea": ("绿茶", "綠茶"),
+    "Matcha": ("抹茶", "抹茶"),
+    "Common in Japan": ("日本常见药", "日本常見藥"),
 }
 
 # Widget translations
@@ -10841,6 +10878,13 @@ WATCH_T = {
             "Wine",
             "Shot",
             "Pint",
+            "Espresso",
+            "Filter Coffee",
+            "Latte",
+            "Cold Brew",
+            "Black Tea",
+            "Green Tea",
+            "Matcha",
             "By Mass",
             "By Volume",
             "Concentration",
@@ -10868,7 +10912,11 @@ WATCH_T = {
     "Syncing to iPhone": ("正在同步到 iPhone", "正在同步到 iPhone"),
     "Decrease ABV": ("降低酒精度", "降低酒精度"),
     "Increase ABV": ("提高酒精度", "提高酒精度"),
+    "Decrease concentration": ("降低浓度", "降低濃度"),
+    "Increase concentration": ("提高浓度", "提高濃度"),
     "%@%% ABV": ("%@%% 酒精度", "%@%% 酒精度"),
+    "%@ %@/mL": ("%1$@ %2$@/mL", "%1$@ %2$@/mL"),
+    "≈ %@ %@": ("≈ %1$@ %2$@", "≈ %1$@ %2$@"),
     "≈ %@ g · ≈ %@ drinks": ("≈ %1$@ g · ≈ %2$@ 标准杯", "≈ %1$@ g · ≈ %2$@ 標準杯"),
     "%@ mL · %@%%": ("%1$@ 毫升 · %2$@%%", "%1$@ 毫升 · %2$@%%"),
 }
@@ -13955,6 +14003,21 @@ if __name__ == "__main__":
             "slow CYP2D6",
             "typical CYP2D6",
             "· blood peak %@",
+            "base-donnees-publique.medicaments.gouv.fr · Extract %@",
+            "French national public medicines database.",
+            "Risk of serotonin syndrome and elevated blood pressure. The buspirone label contraindicates combining it with MAOIs (including linezolid and intravenous methylene blue) and requires a 14-day washout.",
+            "Serotonin syndrome risk. Buspirone activates 5-HT1A receptors alongside a serotonin-raising drug, and the buspirone label advises monitoring for serotonin syndrome.",
+            "Added serotonergic activity. Buspirone is often prescribed with SSRIs, and the buspirone label advises monitoring for serotonin syndrome when combined with other serotonergic drugs.",
+            "Added serotonergic activity. Buspirone is often prescribed with SNRIs, and the buspirone label advises monitoring for serotonin syndrome when combined with other serotonergic drugs.",
+            "Trials found no added motor or cognitive impairment with alcohol. Individual CNS effects can vary, and the buspirone label still advises avoiding alcohol.",
+            "Espresso",
+            "Filter Coffee",
+            "Latte",
+            "Cold Brew",
+            "Black Tea",
+            "Green Tea",
+            "Matcha",
+            "Common in Japan",
         }
     )
     print("--- Piru main app catalog ---")
