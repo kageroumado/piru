@@ -436,6 +436,11 @@ struct EntryListView: View {
                 if model.filters.hasActiveFilters {
                     filterBar
                 }
+                TimelineCurvesTipBanner(
+                    hasEntries: !entries.isEmpty,
+                    pkCurves: prefs.$pkCurves,
+                    showsAxis: prefs.$showsAxis,
+                )
                 MyMedsCard(substanceColors: substanceColors, fold: headerFold)
                     .ownRecordsOnly()
                     .rebuildsEachJournalDay()
@@ -730,4 +735,39 @@ enum JournalMenuAction {
     case skins
     case settings
     case help
+}
+
+/// Contextual first-moment tip (discoverability.md #5): surfaces the Timeline's
+/// body-load (PK) curves toggle once entries exist and curves are still off.
+private struct TimelineCurvesTipBanner: View {
+    let hasEntries: Bool
+    @Binding var pkCurves: Bool
+    @Binding var showsAxis: Bool
+
+    @State private var tips = ContextualTipStore.shared
+
+    var body: some View {
+        if tips.shouldShowTimelineCurves(
+            isTimelineGrouping: true,
+            hasEntries: hasEntries,
+            pkCurvesEnabled: pkCurves,
+            showsAxis: showsAxis,
+        ) {
+            ContextualTipBanner(
+                tip: .timelineCurves,
+                onAction: {
+                    pkCurves = true
+                    showsAxis = true
+                    tips.dismiss(.timelineCurves)
+                },
+                onDismiss: {
+                    tips.dismiss(.timelineCurves)
+                },
+            )
+            .padding(.horizontal, Spacing.xxl)
+            .padding(.vertical, Spacing.md)
+            .themeCard()
+            .padding(.rowStandard)
+        }
+    }
 }

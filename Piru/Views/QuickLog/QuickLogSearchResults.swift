@@ -83,6 +83,7 @@ struct QuickLogSearchResults: View {
     var onAddCombination: ((CustomSubstanceEntry) -> Void)?
 
     @State private var customSubstanceStore = CustomSubstanceStore.shared
+    @State private var tips = ContextualTipStore.shared
 
     /// One fixed height for every result row — content varies (a substance may
     /// lack a dose band), the rhythm must not. Scaled so two lines still fit
@@ -99,7 +100,15 @@ struct QuickLogSearchResults: View {
                 row(result)
             }
             if let onCreateCustom {
-                if !results.isEmpty {
+                if results.isEmpty, tips.shouldShowCustomSubstances(customCount: 0, emptySearchQueryLength: 2) {
+                    ContextualTipBanner(
+                        tip: .customSubstances,
+                        onDismiss: { tips.dismiss(.customSubstances) },
+                    )
+                    .padding(.horizontal, Spacing.xxl)
+                    .padding(.vertical, Spacing.sm)
+                    Divider().padding(.leading, Spacing.xxl)
+                } else if !results.isEmpty {
                     Divider().padding(.leading, Spacing.xxl)
                 }
                 createCustomRow(onCreateCustom)

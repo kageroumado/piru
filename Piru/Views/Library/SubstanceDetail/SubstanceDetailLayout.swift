@@ -56,6 +56,7 @@ struct SubstanceDetailLayout: View {
         // Your history — the user's own data leads (only when entries exist).
         if !historyEntries.isEmpty {
             HistorySection(entries: historyEntries, model: model, defaultUnit: substance.defaultUnit)
+            ToleranceRecoveryTipSection(timestamps: historyEntries.map(\.timestamp))
             if let analyte = DepotLevels.analyte(forSubstanceUID: substance.substanceUID) {
                 DepotLevelsSection(analyte: analyte)
             }
@@ -209,6 +210,37 @@ struct SubstanceDetailLayout: View {
             let links = model.sourceLinks(for: substance)
             if !links.isEmpty {
                 SourcesSection(showsSources: true, links: links)
+            }
+        }
+    }
+}
+
+/// Contextual first-moment tip (discoverability.md #3): surfaces Modeled Tolerance
+/// & recovery once this substance has been logged on at least 3 distinct days.
+private struct ToleranceRecoveryTipSection: View {
+    let timestamps: [Date]
+
+    @Environment(\.appNavigator) private var navigator
+    @State private var tips = ContextualTipStore.shared
+
+    private var showsTip: Bool {
+        let days = ContextualTipRules.distinctCalendarDays(of: timestamps)
+        return tips.shouldShowToleranceRecovery(distinctDaysLogged: days)
+    }
+
+    var body: some View {
+        if showsTip {
+            Section {
+                ContextualTipBanner(
+                    tip: .toleranceRecovery,
+                    onAction: {
+                        tips.markToleranceVisited()
+                        navigator.open(.insight(.tolerance), home: .insights)
+                    },
+                    onDismiss: {
+                        tips.dismiss(.toleranceRecovery)
+                    },
+                )
             }
         }
     }
