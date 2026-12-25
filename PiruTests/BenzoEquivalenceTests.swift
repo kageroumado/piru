@@ -57,9 +57,9 @@ struct BenzoEquivalenceTests {
 ///
 /// `ToleranceStore` models a PK-less benzodiazepine AS diazepam at an equivalent dose and raises the
 /// result's confidence floor from `.unverified` to `.low` on the strength of the ratio — an upgrade
-/// only a validated clinical equivalence earns. The upstream dataset carries no per-value source, so
-/// the pipeline attaches a citation only where the value agrees with Ashton Table 1 and
-/// `SubstanceReadModel.diazepamPerMg` refuses the rest.
+/// only a cited clinical equivalence earns. Every numeric row in `diazepam_equivalents` cites either
+/// Ashton Table 1 or primary clinical literature (e.g. Inada & Inagaki 2015), while designer benzos
+/// without validated clinical equivalences ship with no numbers and stay out of the engine.
 @Suite("BenzoEquivalence · shipped rows")
 @MainActor
 struct BenzoEquivalenceDataTests {
@@ -67,41 +67,47 @@ struct BenzoEquivalenceDataTests {
         await SubstanceStore.shared.ensureAllLoaded()
     }
 
-    /// Ashton omits these five, so nothing sources their number. They keep their converter row —
-    /// a reader looking up phenazepam should see what is known — but must not reach the engine.
-    static let uncited: Set<String> = [
+    /// Designer benzodiazepines without validated clinical equivalences keep their explanatory
+    /// converter row, but carry no numeric factor and must never reach the tolerance engine.
+    static let unconvertible: Set<String> = [
+        "Diclazepam", "Flubromazepam", "Flubromazolam", "Pyrazolam",
+    ]
+
+    /// Clinical benzos absent from Ashton Table 1 that carry primary-literature equivalences
+    /// (Inada & Inagaki 2015, Midazolam / Phenazepam primary PK/clinical sources).
+    static let supplementalCited: Set<String> = [
         "Brotizolam", "Etizolam", "Flutoprazepam", "Midazolam", "Phenazepam",
     ]
 
     @Test
     func `Only a cited equivalence reaches the tolerance engine`() {
         let store = SubstanceStore.shared
-        for name in Self.uncited {
+        for name in Self.unconvertible {
             let params = store.pharmacologyParameters(forSubstanceName: name)
             #expect(
                 params.diazepamPerMg == nil,
-                "\(name) has no Ashton entry, so its ratio must not upgrade the confidence floor",
+                "\(name) has no validated clinical equivalence, so it must not reach the engine",
             )
         }
-        // The gate is worth nothing if it also blocks the cited ones.
-        for name in ["Alprazolam", "Lorazepam", "Temazepam", "Clonazepam"] {
+        // Cited Ashton and primary-literature clinical benzos both reach the engine.
+        for name in ["Alprazolam", "Lorazepam", "Temazepam", "Clonazepam"] + Array(Self.supplementalCited) {
             #expect(store.pharmacologyParameters(forSubstanceName: name).diazepamPerMg != nil, "\(name)")
         }
     }
 
     @Test
-    func `The converter still shows the uncited rows, marked`() {
+    func `Every numeric converter row carries a primary citation`() {
         let rows = SubstanceStore.shared.benzoEquivalences()
         #expect(rows.count > 20)
-        for row in rows where Self.uncited.contains(row.name) {
-            #expect(!row.equivalent.isCited, "\(row.name) should not claim a citation")
-            #expect(row.diazepamPerMg != nil, "\(row.name) should still convert in the tool")
+        for row in rows where row.diazepamPerMg != nil {
+            #expect(row.equivalent.isCited, "\(row.name) shipped a numeric equivalence without a citation")
         }
-        let cited = rows.filter(\.equivalent.isCited)
-        #expect(cited.count >= 23, "found \(cited.count) cited rows")
-        for row in cited {
-            #expect(!Self.uncited.contains(row.name))
+        for row in rows where Self.supplementalCited.contains(row.name) {
+            #expect(row.equivalent.isCited, "\(row.name) should carry its primary-literature citation")
+            #expect(row.diazepamPerMg != nil, "\(row.name) should convert in the tool")
         }
+        let citedNumeric = rows.filter { $0.equivalent.isCited && $0.diazepamPerMg != nil }
+        #expect(citedNumeric.count >= 28, "found \(citedNumeric.count) cited numeric rows")
     }
 
     /// Diazepam is the unit this table is expressed in, so it must convert to itself exactly.

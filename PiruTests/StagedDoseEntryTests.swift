@@ -273,7 +273,7 @@ struct EsterPickerTests {
 
         let bareDose = StagedDose(substanceName: "Estradiol", amount: 4, unit: "mg", route: .intramuscular)
         #expect(bareDose.librarySubstance == nil)
-        #expect(bareDose.substanceUID != nil)
+        #expect(bareDose.substanceUID == nil)
 
         for route in [RouteOfAdministration.intramuscular, .subcutaneous, .oral, .sublingual, .buccal] {
             let forms = bareDose.esterForms(for: route)

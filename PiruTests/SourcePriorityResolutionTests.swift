@@ -304,21 +304,21 @@ struct FreeODLocaleResolutionTests {
         let (store, tempDir) = try makeIsolatedSubstanceStore()
         defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
 
-        // Caffeine's effects come from English-only sources, yet a zh user must
-        // still see translated labels — the Stage 2 controlled-vocabulary payoff
-        // (the label is translated once at the vocab level, not per occurrence).
+        // Scopolamine's flat effects come from English-only FDA label data, yet a
+        // zh user must still see translated labels — the Stage 2 controlled-vocabulary
+        // payoff (the label is translated once at the vocab level, not per occurrence).
         store.languageOverride = .en
-        let en = store.lookup("Caffeine")?.effects ?? []
+        let en = store.lookup("Scopolamine")?.effects ?? []
         #expect(!en.isEmpty)
         #expect(en.allSatisfy { !hasHan($0) })
-        #expect(en.contains("Anxiety"))
+        #expect(en.contains("Dizziness"))
 
         store.languageOverride = .zhHans
-        let zh = store.lookup("Caffeine")?.effects ?? []
+        let zh = store.lookup("Scopolamine")?.effects ?? []
         #expect(!zh.isEmpty)
         #expect(zh.contains { hasHan($0) })
-        // The vocab maps "Anxiety" → 焦虑 for every substance, regardless of source.
-        #expect(zh.contains("焦虑"))
-        #expect(!zh.contains("Anxiety"))
+        // The vocab maps "Dizziness" → 头晕 for every substance, regardless of source.
+        #expect(zh.contains("头晕"))
+        #expect(!zh.contains("Dizziness"))
     }
 }

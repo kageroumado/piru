@@ -135,16 +135,23 @@ struct ValvularAntitargetTests {
     }
 
     @Test
-    func `All 22 substances whose bindings engage 5-HT2B show the warning`() async {
+    func `All 20 substances whose quantified bindings engage 5-HT2B show the warning`() async {
         await SubstanceStore.shared.ensureAllLoaded()
         let engaging = [
             "25B-NBOMe", "25C-NBOMe", "25D-NBOMe", "25E-NBOMe", "25H-NBOMe", "25I-NBOH", "25I-NBOMe",
             "25N-NBOMe", "2C-B", "2C-B-FLY", "5-APB", "5-APDB", "6-APB", "6-APDB", "Bromo-DragonFLY",
-            "DOB", "DOC", "DOET", "DOI", "DOM", "LSD", "Psilocin",
+            "DOB", "DOI", "DOM", "LSD", "Psilocin",
         ]
         for name in engaging {
             let warning = SubstanceLibrary.valvularWarning(for: name)
             #expect(warning?.engagedByBindings == true, "\(name)'s own bindings engage 5-HT2B")
+            #expect(warning?.references.isEmpty == false, "\(name) carries a primary 5-HT2B citation")
+        }
+        // DOC and DOET carry cited 5-HT2B agonism without raw nM Kᵢ and surface the
+        // valvular warning through their phenethylamine psychedelic class declaration.
+        for name in ["DOC", "DOET"] {
+            let warning = SubstanceLibrary.valvularWarning(for: name)
+            #expect(warning?.declaringClass != nil, "\(name) shows the class-level 5-HT2B warning")
             #expect(warning?.references.isEmpty == false, "\(name) carries a primary 5-HT2B citation")
         }
     }

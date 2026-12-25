@@ -111,11 +111,20 @@ struct DoseEquivalentTests {
 
     @Test
     func `A drug with an absorbed route gets one`() throws {
-        let rows = SubstanceStore.shared.concentrationThresholds(forSubstanceName: "Citalopram")
+        let rows = SubstanceStore.shared.concentrationThresholds(forSubstanceName: "Morphine")
         let anchored = try #require(rows.first { $0.doseEquivalent != nil })
         let anchor = try #require(anchored.doseEquivalent)
         #expect(anchor.route != .intravenous)
         #expect(anchor.milligrams > 0)
+    }
+
+    @Test
+    func `A prescription drug with a suppressed dose ladder gets no derived dose anchor`() {
+        // Citalopram's therapeutic ladder is deliberately suppressed, so printing a
+        // derived dose equivalent would reintroduce the omitted clinical dose.
+        let rows = SubstanceStore.shared.concentrationThresholds(forSubstanceName: "Citalopram")
+        #expect(!rows.isEmpty)
+        #expect(rows.allSatisfy { $0.doseEquivalent == nil })
     }
 
     @Test

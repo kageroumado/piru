@@ -85,8 +85,14 @@ struct ToleranceSertralineStimulantTests {
             )
             #expect(result[.catecholamineStimulant] == nil, "\(name) must not drive stimulant cross-tolerance")
         }
-        // Genuine primary classes stay intact on DXM (NMDA) and Tapentadol (μ-opioid), and Amphetamine stays stimulant.
-        #expect(await classes("Dextromethorphan", mg: 300).contains(.nmdaAntagonist))
+        // Genuine primary classes stay intact: DXM keeps NMDA classification on its
+        // target bindings (parent F=2% converts to divergent metabolite dextrorphan),
+        // while Ketamine (NMDA), Tapentadol (μ-opioid), and Amphetamine (stimulant)
+        // drive their respective simulated classes.
+        let dxmParams = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: "Dextromethorphan")
+        let dxmNMDA = dxmParams.targets.filter { ReceptorClasses.classify(target: $0.target, action: $0.action) == .nmdaAntagonist }
+        #expect(!dxmNMDA.isEmpty)
+        #expect(await classes("Ketamine", mg: 100).contains(.nmdaAntagonist))
         #expect(await classes("Tapentadol", mg: 100).contains(.muOpioid))
         #expect(await classes("Amphetamine", mg: 30).contains(.catecholamineStimulant))
     }

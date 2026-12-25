@@ -299,7 +299,8 @@ struct StagedDose: Identifiable, Equatable {
         }
         // Fold an injectable ester into the name — "Estradiol Valerate" — matching
         // ``DoseTitle/resolve(for:)`` so the tray and the journal row agree.
-        if SubstanceStore.shared.isEster(saltForm, forParentUID: substanceUID),
+        let parentUID = substanceUID ?? SubstanceLibrary.substanceUID(for: substanceName)
+        if SubstanceStore.shared.isEster(saltForm, forParentUID: parentUID),
            let ester = saltForm, !base.localizedCaseInsensitiveContains(ester) {
             return "\(base) \(ester)"
         }
