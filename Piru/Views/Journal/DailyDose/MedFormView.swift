@@ -27,6 +27,10 @@ private final class MedFormDraft {
     var schedule: MedScheduleChoice = .frequency(.daily)
     var selectedWeekdays: Set<Int> = []
     var intervalDays = DoseFrequency.defaultIntervalDays
+    var intervalHours = DailyDoseItem.defaultIntervalHours
+    var shiftsFromLastDose = false
+    var hasHourlyStartTime = true
+    var hourlyStartMinutes = 8 * 60
     /// The first due day of a cadence that counts from it: today's journal
     /// day until the user picks another.
     var startDate: Date = Calendar.current.journalDay(for: .now)
@@ -83,6 +87,15 @@ private final class MedFormDraft {
 
     var isAsNeeded: Bool {
         schedule == .asNeeded
+    }
+
+    var isHourlyInterval: Bool {
+        schedule == .everyNHours
+    }
+
+    var supportsShiftingInterval: Bool {
+        guard !isAsNeeded else { return false }
+        return isHourlyInterval || frequency.intervalDays(custom: intervalDays) != nil
     }
 
     var isValidWindow: Bool {
@@ -227,8 +240,8 @@ struct MedFormView: View {
 
     /// A schedule that makes sense, a substance (or a complete product), and an amount.
     private var canSave: Bool {
-        guard !(draft.frequency == .specificDays && draft.selectedWeekdays.isEmpty) else { return false }
-        if !draft.isAsNeeded, draft.timingMode == .timeWindow, !draft.isValidWindow {
+        guard !(draft.frequency == .specificDays && !draft.isHourlyInterval && draft.selectedWeekdays.isEmpty) else { return false }
+        if !draft.isAsNeeded, !draft.isHourlyInterval, draft.timingMode == .timeWindow, !draft.isValidWindow {
             return false
         }
         if draft.isProduct {
@@ -324,7 +337,9 @@ struct MedFormView: View {
         @Bindable var draft = draft
         return Section {
             Picker("Repeats", selection: scheduleBinding) {
-                ForEach(DoseFrequency.allCases) { freq in
+                Text(DoseFrequency.daily.displayName).tag(MedScheduleChoice.frequency(.daily))
+                Text("Every N hours").tag(MedScheduleChoice.everyNHours)
+                ForEach(DoseFrequency.allCases.filter { $0 != .daily }) { freq in
                     Text(freq.displayName).tag(MedScheduleChoice.frequency(freq))
                 }
                 Text("As needed").tag(MedScheduleChoice.asNeeded)
@@ -338,23 +353,27 @@ struct MedFormView: View {
                         Text("No daily limit entered")
                     }
                 }
-            }
-
-            if draft.frequency == .specificDays, !draft.isAsNeeded {
-                WeekdayPicker(selection: $draft.selectedWeekdays)
-            }
-
-            if draft.frequency == .everyNDays, !draft.isAsNeeded {
-                Stepper(value: $draft.intervalDays, in: DoseFrequency.intervalRange) {
-                    Text("Every \(draft.intervalDays) days")
+            } else if draft.isHourlyInterval {
+                hourlyRows
+            } else {
+                if draft.frequency == .specificDays {
+                    WeekdayPicker(selection: $draft.selectedWeekdays)
                 }
-            }
 
-            if draft.frequency.countsFromStartDate, !draft.isAsNeeded {
-                DatePicker("Starting from", selection: $draft.startDate, displayedComponents: .date)
-            }
+                if draft.frequency == .everyNDays {
+                    Stepper(value: $draft.intervalDays, in: DoseFrequency.intervalRange) {
+                        Text("Every \(draft.intervalDays) days")
+                    }
+                }
 
-            if !draft.isAsNeeded {
+                if draft.frequency.countsFromStartDate {
+                    DatePicker("Starting from", selection: $draft.startDate, displayedComponents: .date)
+                }
+
+                if draft.supportsShiftingInterval {
+                    Toggle("Shift next dose from last taken", isOn: $draft.shiftsFromLastDose)
+                }
+
                 Picker("Timing", selection: $draft.timingMode.animation()) {
                     Text("Fixed Times").tag(MedTimingMode.fixedTimes)
                     Text("Time Window").tag(MedTimingMode.timeWindow)
@@ -372,6 +391,32 @@ struct MedFormView: View {
             Text("Schedule")
         } footer: {
             scheduleFooter
+        }
+    }
+
+    /// Hourly interval controls: interval hours stepper, shifting toggle,
+    /// optional starting time, and reminder switches.
+    private var hourlyRows: some View {
+        @Bindable var draft = draft
+        return Group {
+            Stepper(value: $draft.intervalHours, in: DailyDoseItem.intervalHoursRange) {
+                Text("Every \(draft.intervalHours) hours")
+            }
+            Toggle("Shift next dose from last taken", isOn: $draft.shiftsFromLastDose)
+            Toggle("Starting Time", isOn: $draft.hasHourlyStartTime.animation())
+            if draft.hasHourlyStartTime {
+                DatePicker("First dose", selection: hourlyStartBinding, displayedComponents: .hourAndMinute)
+            }
+            Toggle(isOn: $draft.remind) {
+                Text("Remind Me")
+            }
+            #if os(iOS) && !SKIP
+                if draft.remind, !draft.isQuiet, MedAlarmManager.isSupported {
+                    Toggle(isOn: alarmBinding) {
+                        Label("Alarm", systemImage: "alarm")
+                    }
+                }
+            #endif
         }
     }
 
@@ -484,10 +529,21 @@ struct MedFormView: View {
     private var scheduleFooter: some View {
         if draft.isAsNeeded {
             Text("Never marked missed. Setting a daily limit enables cumulative dose warnings.")
+        } else if draft.isHourlyInterval {
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                if draft.shiftsFromLastDose {
+                    Text("Taking a dose late shifts the next due time and reminder forward from when you logged it.")
+                } else {
+                    Text("Repeats every \(draft.intervalHours) hours.")
+                }
+            }
         } else {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 if draft.frequency == .specificDays, draft.selectedWeekdays.isEmpty {
                     Text("Select at least one day.")
+                }
+                if draft.supportsShiftingInterval, draft.shiftsFromLastDose {
+                    Text("Taking a dose late shifts the next due time and reminder forward from when you logged it.")
                 }
                 if draft.timingMode == .timeWindow {
                     if !draft.isValidWindow {
@@ -549,11 +605,14 @@ struct MedFormView: View {
                 // today, never from the day the med was first saved. A daily
                 // or weekday schedule hides its start date, so one still ahead
                 // comes back to today rather than hiding the med until then.
-                let countedFromStart = !draft.isAsNeeded && draft.frequency.countsFromStartDate
+                let countedFromStart = !draft.isAsNeeded && !draft.isHourlyInterval && draft.frequency.countsFromStartDate
                 draft.schedule = newValue
                 draft.scheduleTouched = true
+                if !draft.supportsShiftingInterval {
+                    draft.shiftsFromLastDose = false
+                }
                 let today = Calendar.current.journalDay(for: .now)
-                if !draft.isAsNeeded, draft.frequency.countsFromStartDate {
+                if !draft.isAsNeeded, !draft.isHourlyInterval, draft.frequency.countsFromStartDate {
                     if !countedFromStart { draft.startDate = today }
                 } else {
                     draft.startDate = min(draft.startDate, today)
@@ -631,6 +690,13 @@ struct MedFormView: View {
         )
     }
 
+    private var hourlyStartBinding: Binding<Date> {
+        Binding(
+            get: { ClockTime.date(draft.hourlyStartMinutes) },
+            set: { draft.hourlyStartMinutes = ClockTime.minutes(of: $0) },
+        )
+    }
+
     /// The next time to append: 9:00 for the first, then 6 hours after the
     /// latest existing time (capped to late evening) — a sensible booster gap
     /// the user adjusts with one tap.
@@ -696,7 +762,17 @@ struct MedFormView: View {
             draft.amount = item.amount
             draft.unit = item.unit
             draft.route = item.route
-            draft.schedule = item.isAsNeeded ? .asNeeded : .frequency(item.frequency)
+            if item.isAsNeeded {
+                draft.schedule = .asNeeded
+            } else if let hours = item.intervalHours, hours > 0 {
+                draft.schedule = .everyNHours
+                draft.intervalHours = hours
+                draft.hasHourlyStartTime = !item.reminderTimesMinutes.isEmpty
+                draft.hourlyStartMinutes = item.reminderTimesMinutes.min() ?? (8 * 60)
+            } else {
+                draft.schedule = .frequency(item.frequency)
+            }
+            draft.shiftsFromLastDose = item.shiftsFromLastDose
             draft.selectedWeekdays = Set(item.frequencyDays)
             draft.intervalDays = item.frequencyIntervalDays
             draft.startDate = item.startDate == .distantPast ? Calendar.current.journalDay(for: .now) : item.startDate
@@ -785,15 +861,22 @@ struct MedFormView: View {
         target.amount = parsedAmount
         target.unit = saved.unit
         target.route = saved.route
-        target.frequency = draft.isAsNeeded ? .daily : draft.frequency
+        target.frequency = (draft.isAsNeeded || draft.isHourlyInterval) ? .daily : draft.frequency
         target.frequencyDays = Array(draft.selectedWeekdays)
         target.frequencyIntervalDays = draft.intervalDays
+        target.intervalHours = draft.isHourlyInterval ? draft.intervalHours : nil
+        target.shiftsFromLastDose = draft.supportsShiftingInterval ? draft.shiftsFromLastDose : false
         target.startDate = MedSchedule.startDateToSave(
-            stored: item?.startDate, picked: draft.startDate, frequency: draft.frequency,
+            stored: item?.startDate, picked: draft.startDate,
+            frequency: draft.isHourlyInterval ? .daily : draft.frequency,
             isAsNeeded: draft.isAsNeeded, today: Calendar.current.journalDay(for: .now),
         )
-        let usesWindow = !draft.isAsNeeded && draft.timingMode == .timeWindow
-        target.reminderTimesMinutes = (draft.isAsNeeded || usesWindow) ? [] : sortedTimes
+        let usesWindow = !draft.isAsNeeded && !draft.isHourlyInterval && draft.timingMode == .timeWindow
+        if draft.isHourlyInterval {
+            target.reminderTimesMinutes = draft.hasHourlyStartTime ? [draft.hourlyStartMinutes] : []
+        } else {
+            target.reminderTimesMinutes = (draft.isAsNeeded || usesWindow) ? [] : sortedTimes
+        }
         target.windowStartMinutes = (usesWindow && draft.hasWindowStart) ? draft.windowStartMinutes : nil
         target.cutoffMinutes = usesWindow ? draft.cutoffMinutes : nil
         target.preCutoffReminderMinutes = (usesWindow && draft.remind) ? draft.preCutoffLead.rawValue : nil

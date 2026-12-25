@@ -118,12 +118,103 @@ enum RoutineOccurrenceService {
         let expiredPredicate = #Predicate<RoutineOccurrence> { $0.dueDay < today && $0.stateRaw == pendingRaw }
         let expired = ((try? context.fetch(FetchDescriptor(predicate: expiredPredicate))) ?? []).map(\.persistentModelID)
 
-        let items = ((try? context.fetch(FetchDescriptor<DailyDoseItem>())) ?? [])
-            .filter { !$0.isAsNeeded && AdherenceCalculator.isDue(startDate: $0.startDate, frequency: $0.frequency, frequencyDays: $0.frequencyDays, intervalDays: $0.frequencyIntervalDays, on: today) }
-            .map { item in
-                let times = item.hasDailyWindow ? [] : item.reminderTimesMinutes.sorted()
-                return ItemSnapshot(substance: item.substance, substanceUID: item.substanceUID, route: item.route, slots: times.isEmpty ? [nil] : times)
+        let allItems = (try? context.fetch(FetchDescriptor<DailyDoseItem>())) ?? []
+        let needsHistory = allItems.contains { !$0.isAsNeeded && ($0.usesShiftingInterval || $0.isHourlyInterval) }
+        let historyEntries: [DoseEntry] = if needsHistory {
+            (try? context.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)]))) ?? []
+        } else {
+            []
+        }
+
+        let items: [ItemSnapshot] = allItems.compactMap { item -> ItemSnapshot? in
+            guard !item.isAsNeeded else { return nil }
+            if let hours = item.intervalHours, hours > 0 {
+                let startDay = calendar.startOfDay(for: item.startDate)
+                guard today >= startDay else { return nil }
+                if !item.shiftsFromLastDose, hours < 24 {
+                    let anchor = item.reminderTimesMinutes.min {
+                        Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
+                            < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
+                    } ?? (8 * 60)
+                    let slots = MedSchedule.hourlySlotMinutes(
+                        intervalHours: hours, anchorMinutes: anchor, boundaryHour: boundaryHour,
+                    )
+                    return ItemSnapshot(
+                        substance: item.substance, substanceUID: item.substanceUID,
+                        route: item.route, slots: slots.map(Optional.some),
+                    )
+                }
+                let matched = historyEntries.filter { entry in
+                    MedSchedule.matches(
+                        entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
+                        entryRoute: entry.route,
+                        itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
+                    )
+                }
+                let todayMatched = matched.filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) == today }
+                let latest = matched.first.map {
+                    MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier)
+                }
+                let nowRef = calendar.journalDayStart(of: today, boundaryHour: boundaryHour)
+                var slotMinutes: [Int?] = todayMatched.map {
+                    $0.medSlotMinutes ?? MedSchedule.clockMinutes(of: $0.timestamp, calendar: calendar)
+                }
+                if let nextDue = MedSchedule.nextIntervalDueDate(
+                    intervalHours: hours,
+                    frequency: item.frequency,
+                    intervalDays: item.frequencyIntervalDays,
+                    shiftsFromLastDose: item.shiftsFromLastDose,
+                    startDate: item.startDate,
+                    reminderTimesMinutes: item.reminderTimesMinutes,
+                    lastDose: latest,
+                    now: nowRef,
+                    calendar: calendar,
+                    boundaryHour: boundaryHour,
+                ), calendar.journalDay(for: nextDue, boundaryHour: boundaryHour) <= today {
+                    let nextClock = MedSchedule.clockMinutes(of: nextDue, calendar: calendar)
+                    if !slotMinutes.contains(nextClock) {
+                        slotMinutes.append(nextClock)
+                    }
+                }
+                guard !slotMinutes.isEmpty else { return nil }
+                return ItemSnapshot(
+                    substance: item.substance, substanceUID: item.substanceUID,
+                    route: item.route, slots: slotMinutes,
+                )
             }
+
+            if item.usesShiftingInterval {
+                let prior = historyEntries.first { entry in
+                    entry.journalDay(in: calendar, boundaryHour: boundaryHour) < today
+                        && MedSchedule.matches(
+                            entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
+                            entryRoute: entry.route,
+                            itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
+                        )
+                }.map { MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier) }
+                guard MedSchedule.isShiftingDayDue(
+                    frequency: item.frequency,
+                    intervalDays: item.frequencyIntervalDays,
+                    startDate: item.startDate,
+                    lastDoseBeforeDay: prior,
+                    on: today,
+                    includeOverdue: true,
+                    calendar: calendar,
+                    boundaryHour: boundaryHour,
+                ) else { return nil }
+            } else {
+                guard AdherenceCalculator.isDue(
+                    startDate: item.startDate, frequency: item.frequency,
+                    frequencyDays: item.frequencyDays, intervalDays: item.frequencyIntervalDays, on: today,
+                ) else { return nil }
+            }
+
+            let times = item.hasDailyWindow ? [] : item.reminderTimesMinutes.sorted()
+            return ItemSnapshot(
+                substance: item.substance, substanceUID: item.substanceUID,
+                route: item.route, slots: times.isEmpty ? [nil] : times,
+            )
+        }
         let occurrencePredicate = #Predicate<RoutineOccurrence> { $0.dueDay == today }
         let occurrences = ((try? context.fetch(FetchDescriptor(predicate: occurrencePredicate))) ?? []).map {
             OccurrenceSnapshot(

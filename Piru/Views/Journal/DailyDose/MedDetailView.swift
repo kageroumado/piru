@@ -11,6 +11,8 @@ private struct MedEditSnapshot {
     let frequency: DoseFrequency
     let frequencyDays: [Int]
     let frequencyIntervalDays: Int
+    let intervalHours: Int?
+    let shiftsFromLastDose: Bool
     let startDate: Date
     let maxPerDay: Int?
     let reminderTimesMinutes: [Int]
@@ -31,6 +33,8 @@ private struct MedEditSnapshot {
         frequency = item.frequency
         frequencyDays = item.frequencyDays
         frequencyIntervalDays = item.frequencyIntervalDays
+        intervalHours = item.intervalHours
+        shiftsFromLastDose = item.shiftsFromLastDose
         startDate = item.startDate
         maxPerDay = item.maxPerDay
         reminderTimesMinutes = item.reminderTimesMinutes
@@ -52,6 +56,8 @@ private struct MedEditSnapshot {
         item.frequency = frequency
         item.frequencyDays = frequencyDays
         item.frequencyIntervalDays = frequencyIntervalDays
+        item.intervalHours = intervalHours
+        item.shiftsFromLastDose = shiftsFromLastDose
         item.startDate = startDate
         item.maxPerDay = maxPerDay
         item.reminderTimesMinutes = reminderTimesMinutes
@@ -308,7 +314,9 @@ struct MedDetailView: View {
     private var scheduleSection: some View {
         Section {
             Picker("Repeats", selection: scheduleBinding) {
-                ForEach(DoseFrequency.allCases) { freq in
+                Text(DoseFrequency.daily.displayName).tag(MedScheduleChoice.frequency(.daily))
+                Text("Every N hours").tag(MedScheduleChoice.everyNHours)
+                ForEach(DoseFrequency.allCases.filter { $0 != .daily }) { freq in
                     Text(freq.displayName).tag(MedScheduleChoice.frequency(freq))
                 }
                 Text("As needed").tag(MedScheduleChoice.asNeeded)
@@ -322,18 +330,31 @@ struct MedDetailView: View {
                         Text("No daily limit entered")
                     }
                 }
-            } else if item.frequency == .specificDays {
-                WeekdayPicker(selection: weekdays)
-            } else if item.frequency.countsFromStartDate {
-                if item.frequency == .everyNDays {
-                    Stepper(value: $item.frequencyIntervalDays, in: DoseFrequency.intervalRange) {
-                        Text("Every \(item.frequencyIntervalDays) days")
-                    }
+            } else if item.isHourlyInterval {
+                Stepper(value: intervalHoursBinding, in: DailyDoseItem.intervalHoursRange) {
+                    Text("Every \(item.intervalHours ?? DailyDoseItem.defaultIntervalHours) hours")
                 }
-                DatePicker("Starting from", selection: startDateBinding, displayedComponents: .date)
-            }
+                Toggle("Shift next dose from last taken", isOn: $item.shiftsFromLastDose)
+                Toggle("Starting Time", isOn: hasHourlyStartBinding)
+                if !item.reminderTimesMinutes.isEmpty {
+                    DatePicker("First dose", selection: hourlyStartBinding, displayedComponents: .hourAndMinute)
+                }
+            } else {
+                if item.frequency == .specificDays {
+                    WeekdayPicker(selection: weekdays)
+                } else if item.frequency.countsFromStartDate {
+                    if item.frequency == .everyNDays {
+                        Stepper(value: $item.frequencyIntervalDays, in: DoseFrequency.intervalRange) {
+                            Text("Every \(item.frequencyIntervalDays) days")
+                        }
+                    }
+                    DatePicker("Starting from", selection: startDateBinding, displayedComponents: .date)
+                }
 
-            if !item.isAsNeeded {
+                if item.supportsShiftingInterval {
+                    Toggle("Shift next dose from last taken", isOn: $item.shiftsFromLastDose)
+                }
+
                 Picker("Timing", selection: timingModeBinding) {
                     Text("Fixed Times").tag(MedTimingMode.fixedTimes)
                     Text("Time Window").tag(MedTimingMode.timeWindow)
@@ -428,7 +449,7 @@ struct MedDetailView: View {
                         Text("Follow-Up")
                     }
                 }
-            } else if item.remind, !item.reminderTimesMinutes.isEmpty {
+            } else if item.remind, item.isHourlyInterval || !item.reminderTimesMinutes.isEmpty {
                 #if os(iOS) && !SKIP
                     if !item.isQuiet, MedAlarmManager.isSupported {
                         Toggle(isOn: alarmBinding) {
@@ -479,14 +500,24 @@ struct MedDetailView: View {
     private var scheduleFooter: some View {
         if item.isAsNeeded {
             Text("Never marked missed. Setting a daily limit enables cumulative dose warnings.")
+        } else if let hours = item.intervalHours, hours > 0 {
+            if item.shiftsFromLastDose {
+                Text("Taking a dose late shifts the next due time and reminder forward from when you logged it.")
+            } else {
+                Text("Repeats every \(hours) hours.")
+            }
         } else if item.frequency == .specificDays, item.frequencyDays.isEmpty {
             Text("Select at least one day.")
         } else if let cutoff = item.cutoffMinutes {
             if !MedSchedule.isValidWindow(startMinutes: item.windowStartMinutes, cutoffMinutes: cutoff) {
                 Text("Window start must be before the cutoff time.")
+            } else if item.usesShiftingInterval {
+                Text("Taking a dose late shifts the next due time and reminder forward from when you logged it.")
             } else {
                 Text("Marked missed after \(ClockTime.text(cutoff)), still loggable if taken late.")
             }
+        } else if item.usesShiftingInterval {
+            Text("Taking a dose late shifts the next due time and reminder forward from when you logged it.")
         } else if item.reminderTimesMinutes.isEmpty {
             Text("No set time. This med still counts toward adherence once per due day.")
         }
@@ -496,11 +527,36 @@ struct MedDetailView: View {
 
     private var canSave: Bool {
         if item.isAsNeeded { return true }
-        if item.frequency == .specificDays, item.frequencyDays.isEmpty { return false }
-        if let cutoff = item.cutoffMinutes {
+        if !item.isHourlyInterval, item.frequency == .specificDays, item.frequencyDays.isEmpty { return false }
+        if !item.isHourlyInterval, let cutoff = item.cutoffMinutes {
             return MedSchedule.isValidWindow(startMinutes: item.windowStartMinutes, cutoffMinutes: cutoff)
         }
         return true
+    }
+
+    private var intervalHoursBinding: Binding<Int> {
+        Binding(
+            get: { item.intervalHours ?? DailyDoseItem.defaultIntervalHours },
+            set: { item.intervalHours = $0 },
+        )
+    }
+
+    private var hasHourlyStartBinding: Binding<Bool> {
+        Binding(
+            get: { !item.reminderTimesMinutes.isEmpty },
+            set: { enabled in
+                withAnimation(.snappy) {
+                    item.reminderTimesMinutes = enabled ? [8 * 60] : []
+                }
+            },
+        )
+    }
+
+    private var hourlyStartBinding: Binding<Date> {
+        Binding(
+            get: { ClockTime.date(item.reminderTimesMinutes.first ?? (8 * 60)) },
+            set: { item.reminderTimesMinutes = [ClockTime.minutes(of: $0)] },
+        )
     }
 
     private var timingModeBinding: Binding<MedTimingMode> {
@@ -569,23 +625,45 @@ struct MedDetailView: View {
 
     private var scheduleBinding: Binding<MedScheduleChoice> {
         Binding(
-            get: { item.isAsNeeded ? .asNeeded : .frequency(item.frequency) },
+            get: {
+                if item.isAsNeeded { return .asNeeded }
+                if item.isHourlyInterval { return .everyNHours }
+                return .frequency(item.frequency)
+            },
             set: { choice in
                 switch choice {
                 case .asNeeded:
                     item.isAsNeeded = true
+                    item.intervalHours = nil
+                    item.shiftsFromLastDose = false
                     item.windowStartMinutes = nil
                     item.cutoffMinutes = nil
                     item.preCutoffReminderMinutes = nil
+                case .everyNHours:
+                    item.isAsNeeded = false
+                    item.frequency = .daily
+                    item.intervalHours = item.intervalHours ?? DailyDoseItem.defaultIntervalHours
+                    item.windowStartMinutes = nil
+                    item.cutoffMinutes = nil
+                    item.preCutoffReminderMinutes = nil
+                    if item.reminderTimesMinutes.count > 1, let first = item.reminderTimesMinutes.min() {
+                        item.reminderTimesMinutes = [first]
+                    }
+                    let today = Calendar.current.journalDay(for: .now)
+                    if item.startDate > today { item.startDate = today }
                 case let .frequency(freq):
                     // The first cadence that counts from a start date counts
                     // from today, never from the day the med was saved. A
                     // daily or weekday schedule hides its start date, so one
                     // still ahead comes back to today rather than hiding the
                     // med until then.
-                    let countedFromStart = !item.isAsNeeded && item.frequency.countsFromStartDate
+                    let countedFromStart = !item.isAsNeeded && !item.isHourlyInterval && item.frequency.countsFromStartDate
                     item.isAsNeeded = false
+                    item.intervalHours = nil
                     item.frequency = freq
+                    if !item.supportsShiftingInterval {
+                        item.shiftsFromLastDose = false
+                    }
                     let today = Calendar.current.journalDay(for: .now)
                     if freq.countsFromStartDate {
                         if !countedFromStart || item.startDate == .distantPast { item.startDate = today }
@@ -614,6 +692,10 @@ struct MedDetailView: View {
                     if isOn, item.preCutoffReminderMinutes == nil {
                         item.preCutoffReminderMinutes = MedTimingMode.defaultPreCutoffLeadMinutes
                     }
+                    item.remind = isOn
+                    return
+                }
+                if item.isHourlyInterval {
                     item.remind = isOn
                     return
                 }
@@ -657,7 +739,7 @@ struct MedDetailView: View {
             #endif
         } else {
             #if os(iOS) && !SKIP
-                if item.remind, !item.reminderTimesMinutes.isEmpty, !item.isQuiet, item.useAlarm, MedAlarmManager.isSupported {
+                if item.remind, item.isHourlyInterval || !item.reminderTimesMinutes.isEmpty, !item.isQuiet, item.useAlarm, MedAlarmManager.isSupported {
                     if alarmAuthStatus == .denied {
                         Text("Alarms are turned off in Settings. Piru will send a regular notification instead.")
                     } else {

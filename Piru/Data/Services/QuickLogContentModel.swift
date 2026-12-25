@@ -410,13 +410,17 @@ final class QuickLogContentModel {
     /// ``cachedTodayEntries`` was captured are dropped before any read.
     func makeDailyGroups(dailyDoseItems allItems: [DailyDoseItem], now: Date = .now) -> [DailyCategoryGroup] {
         let today = Calendar.current.journalDay(for: now, boundaryHour: Calendar.sessionDayBoundaryHour)
+        let todayEntries = liveTodayEntries
+        let liveRecent = recentEntries.filter { !$0.isDeleted }
+        let historyEntries = liveRecent.isEmpty ? todayEntries : liveRecent
         // A med off its schedule today (a weekday or every-N-days med on an
         // off day) has no pill, no count and nothing to stage.
-        let dailyDoseItems = allItems.filter { !$0.isDeleted && ($0.isAsNeeded || AdherenceCalculator.isDue($0, on: today)) }
+        let dailyDoseItems = allItems.filter {
+            !$0.isDeleted && ($0.isAsNeeded || AdherenceCalculator.isDue($0, on: today, entries: historyEntries))
+        }
         guard !dailyDoseItems.isEmpty else { return [] }
 
-        let todayEntries = liveTodayEntries
-        let dueSlots = DueNowSlot.derive(items: dailyDoseItems, todayEntries: todayEntries, now: now)
+        let dueSlots = DueNowSlot.derive(items: dailyDoseItems, todayEntries: todayEntries, historyEntries: historyEntries, now: now)
         func due(in group: MedTimeGroup) -> [DueNowSlot] {
             dueSlots.filter { slot in
                 slot.groupAnchorMinutes.map { MedTimeGroup.group(forMinutes: $0) == group } ?? (group == .anytime)

@@ -467,7 +467,16 @@ private struct MedRow: View {
         }
         let times = item.reminderTimesMinutes
         var text: String
-        if let cutoff = item.cutoffMinutes {
+        if let hours = item.intervalHours, hours > 0 {
+            text = "\(dose) · \(String(localized: "Every \(hours) hours"))"
+            if let first = times.min() {
+                text += " · \(ClockTime.text(first))"
+            }
+            if item.shiftsFromLastDose {
+                text += " · \(String(localized: "Shifts from last dose"))"
+            }
+            return text
+        } else if let cutoff = item.cutoffMinutes {
             if let start = item.windowStartMinutes {
                 text = "\(dose) · \(ClockTime.text(start))–\(ClockTime.text(cutoff))"
             } else {
@@ -485,6 +494,9 @@ private struct MedRow: View {
         }
         if item.frequency != .daily {
             text += " · \(item.frequencyShortLabel)"
+        }
+        if item.usesShiftingInterval {
+            text += " · \(String(localized: "Shifts from last dose"))"
         }
         return text
     }

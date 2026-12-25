@@ -238,6 +238,8 @@ final class AdherenceModel {
             hasher.combine(item.windowStartMinutes)
             hasher.combine(item.cutoffMinutes)
             hasher.combine(item.preCutoffReminderMinutes)
+            hasher.combine(item.intervalHours)
+            hasher.combine(item.shiftsFromLastDose)
             hasher.combine(item.isAsNeeded)
             hasher.combine(item.isDeleted)
         }
@@ -291,6 +293,7 @@ final class AdherenceModel {
             let adherence = AdherenceCalculator.adherence(
                 for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
                 calendar: calendar, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens,
+                allEntries: entries,
             )
             data.append(adherence)
             byDay[dayStart] = adherence
@@ -301,6 +304,7 @@ final class AdherenceModel {
             byDay[dayStart] = AdherenceCalculator.adherence(
                 for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
                 calendar: calendar, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens,
+                allEntries: entries,
             )
         }
 
@@ -314,6 +318,7 @@ final class AdherenceModel {
             dailyItems: dailyItems,
             occurrences: occurrences,
             scheduleOpens: scheduleOpens,
+            allEntries: entries,
             calendar: calendar,
             boundaryHour: boundaryHour,
         )
@@ -404,11 +409,13 @@ final class AdherenceModel {
         dailyItems: [DailyDoseItem],
         occurrences: [RoutineOccurrence],
         scheduleOpens: [ObjectIdentifier: Date] = [:],
+        allEntries: [DoseEntry]? = nil,
         calendar: Calendar = .current,
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> AdherenceDaySnapshot {
         let normalizedDay = calendar.startOfDay(for: day)
         let products = CustomSubstanceStore.shared.productMeds
+        let history = allEntries ?? dayEntries
 
         var skippedKeys: Set<String> = []
         for occurrence in occurrences where occurrence.state == .skipped
@@ -433,13 +440,26 @@ final class AdherenceModel {
             let opensDay = scheduleOpens[ObjectIdentifier(item)]
             let startDay = calendar.startOfDay(for: item.startDate)
             let beforeStart = normalizedDay < startDay || (opensDay.map { normalizedDay < $0 } ?? false)
-            let scheduled = AdherenceCalculator.isDue(item, on: normalizedDay, calendar: calendar)
-                && (opensDay.map { normalizedDay >= $0 } ?? true)
+            let opensOk = opensDay.map { normalizedDay >= $0 } ?? true
+            let scheduled: Bool = if item.isHourlyInterval || item.usesShiftingInterval {
+                AdherenceCalculator.isDue(
+                    item, on: normalizedDay, entries: history, includeOverdue: false,
+                    calendar: calendar, boundaryHour: boundaryHour,
+                ) && opensOk
+            } else {
+                AdherenceCalculator.isDue(item, on: normalizedDay, calendar: calendar) && opensOk
+            }
+            let loggedLate = !scheduled && !itemDoses.isEmpty && opensOk
+                && (item.isHourlyInterval || item.usesShiftingInterval)
+                && AdherenceCalculator.isDue(
+                    item, on: normalizedDay, entries: history, includeOverdue: true,
+                    calendar: calendar, boundaryHour: boundaryHour,
+                )
             let loggedBeforeStart = !itemDoses.isEmpty && normalizedDay < startDay
             return EvaluatedMed(
                 item: item,
                 doses: itemDoses,
-                scheduled: scheduled,
+                scheduled: scheduled || loggedLate,
                 loggedBeforeStart: loggedBeforeStart,
                 beforeStart: beforeStart,
             )

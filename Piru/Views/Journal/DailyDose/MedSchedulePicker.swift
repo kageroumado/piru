@@ -6,6 +6,7 @@ import SwiftUI
 /// picker so the schedule stays one decision.
 enum MedScheduleChoice: Hashable {
     case frequency(DoseFrequency)
+    case everyNHours
     case asNeeded
 }
 

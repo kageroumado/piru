@@ -115,6 +115,10 @@ struct MyMedsCard: View {
         /// Daily-window bounds when the med uses a cutoff window rather than fixed times.
         var windowStartMinutes: Int?
         var cutoffMinutes: Int?
+        /// Exact due timestamp for an hourly/shifting-interval slot.
+        var dueDate: Date?
+        /// Whether logging this slot shifts subsequent due times from the logged timestamp.
+        var isShiftingInterval = false
 
         /// How long after its time a slot stays plainly due. Past this, a tap
         /// asks whether the dose was taken at the slot's time or just now.
@@ -133,12 +137,27 @@ struct MyMedsCard: View {
         }
 
         var isDueNow: Bool {
-            isDue(at: Self.nowMinutes)
+            isDue(at: .now)
         }
 
         /// Pending, and more than ``lateAfterMinutes`` past its time.
         var isLate: Bool {
             isLate(at: Self.nowMinutes)
+        }
+
+        /// Exact instant check for `dueDate`-backed interval slots, falling back
+        /// to `nowMinutes` for clock-based and window slots.
+        func isDue(
+            at now: Date,
+            calendar: Calendar = .current,
+            boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+        ) -> Bool {
+            guard state == .pending else { return false }
+            if let dueDate {
+                return dueDate <= now
+            }
+            let nowMinutes = calendar.journalMinutes(for: now, loggedIn: nil, boundaryHour: boundaryHour)
+            return isDue(at: nowMinutes, boundaryHour: boundaryHour)
         }
 
         /// Pending and strictly past the daily window's cutoff time.
@@ -238,7 +257,9 @@ struct MyMedsCard: View {
     private var card: some View {
         // The slot derivation rebuilds the occurrence index and walks every
         // item, so derive it once per body pass and hand slices down.
-        let slots = MyMedsModel.slots(items: items, occurrences: todayOccurrences)
+        let needsHistory = items.contains { !$0.isAsNeeded && ($0.usesShiftingInterval || $0.isHourlyInterval) }
+        let historyEntries = needsHistory ? DoseLogEntries.shared.entries(in: modelContext) : []
+        let slots = MyMedsModel.slots(items: items, occurrences: todayOccurrences, entries: historyEntries)
         if !slots.isEmpty {
             // The Supplements fold only pays for itself with 2+ quiet slots — a
             // single quiet med renders as a plain row rather than a one-item group.
@@ -361,7 +382,7 @@ struct MyMedsCard: View {
             subtitle: "\(slot.med.amount.doseFormatted) \(slot.med.unit.unitDisplay(for: slot.med.amount))",
             timeText: timeText,
             slotState: slot.state,
-            due: slot.isDue(at: nowMinutes),
+            due: slot.dueDate != nil ? slot.isDue(at: .now) : slot.isDue(at: nowMinutes),
             windowMissed: slot.isWindowMissed(at: nowMinutes),
             asksWhenTaken: slot.isLate(at: nowMinutes),
             indented: indented,
@@ -443,7 +464,7 @@ struct MyMedsCard: View {
         // Meds pass no deferredBookkeeping: routine medications skip the
         // ramp-down notifications on purpose.
         DoseLogService.shared.logBatch(batch, colors: Array(substanceColors), in: modelContext)
-        if slots.contains(where: \.hasDailyWindow) {
+        if slots.contains(where: { $0.hasDailyWindow || $0.isShiftingInterval }) {
             DoseNotificationManager.syncMedReminders(in: modelContext)
         }
         model.clearPending()

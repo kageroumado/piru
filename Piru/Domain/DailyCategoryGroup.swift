@@ -47,6 +47,8 @@ struct DueNowSlot: Identifiable {
     /// Daily-window bounds when the med uses a cutoff window instead of fixed times.
     var windowStartMinutes: Int?
     var cutoffMinutes: Int?
+    /// Exact next-due instant for an hourly or shifting-interval med.
+    var dueDate: Date?
 
     /// The clock minute used to file this slot into a `MedTimeGroup`.
     var groupAnchorMinutes: Int? {

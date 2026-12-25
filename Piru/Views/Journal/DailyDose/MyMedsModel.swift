@@ -22,6 +22,7 @@ final class MyMedsModel {
     /// journal-day clock (a 02:00 slot comes after 22:00 with a 4 AM start).
     static func slots(
         items: [DailyDoseItem], occurrences: [RoutineOccurrence],
+        entries: [DoseEntry] = [],
         boundaryHour: Int = Calendar.sessionDayBoundaryHour, now: Date = .now,
     ) -> [MyMedsCard.MedSlot] {
         var slots: [MyMedsCard.MedSlot] = []
@@ -29,8 +30,120 @@ final class MyMedsModel {
             occurrences.map { (RoutineOccurrenceService.slotKey(for: $0), $0) },
             uniquingKeysWith: { _, last in last },
         )
-        let today = Calendar.current.journalDay(for: now, boundaryHour: boundaryHour)
-        for item in items where !item.isAsNeeded && AdherenceCalculator.isDue(item, on: today) {
+        let calendar = Calendar.current
+        let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
+        for item in items where !item.isAsNeeded {
+            if let hours = item.intervalHours, hours > 0 {
+                let startDay = calendar.startOfDay(for: item.startDate)
+                guard today >= startDay else { continue }
+                if !item.shiftsFromLastDose, hours < 24 {
+                    let anchor = item.reminderTimesMinutes.min {
+                        Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
+                            < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
+                    } ?? (8 * 60)
+                    let fixedTimes = MedSchedule.hourlySlotMinutes(
+                        intervalHours: hours, anchorMinutes: anchor, boundaryHour: boundaryHour,
+                    )
+                    for (index, slotMinutes) in fixedTimes.enumerated() {
+                        let key = RoutineOccurrenceService.slotKey(
+                            substance: item.substance,
+                            substanceUID: item.substanceUID,
+                            route: item.route,
+                            slotMinutes: slotMinutes,
+                        )
+                        let state: MyMedsCard.SlotState = switch occurrencesByKey[key]?.state {
+                        case .logged: .taken
+                        case .skipped: .skipped
+                        default: .pending
+                        }
+                        slots.append(MyMedsCard.MedSlot(
+                            med: DailyMedSnapshot(item),
+                            itemID: item.persistentModelID,
+                            time: slotMinutes,
+                            index: index,
+                            state: state,
+                            satisfyingEntryID: occurrencesByKey[key]?.satisfyingEntryID,
+                            slotKey: key,
+                        ))
+                    }
+                    continue
+                }
+
+                let matched = entries
+                    .filter { $0.timestamp <= now && AdherenceCalculator.entryMatches(entry: $0, item: item) }
+                    .sorted { $0.timestamp < $1.timestamp }
+                let todayMatched = matched.filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) == today }
+                var slotIndex = 0
+                for dose in todayMatched {
+                    let takenMinutes = dose.medSlotMinutes ?? MedSchedule.clockMinutes(of: dose.timestamp, calendar: calendar)
+                    let key = RoutineOccurrenceService.slotKey(
+                        substance: item.substance,
+                        substanceUID: item.substanceUID,
+                        route: item.route,
+                        slotMinutes: takenMinutes,
+                    )
+                    slots.append(MyMedsCard.MedSlot(
+                        med: DailyMedSnapshot(item),
+                        itemID: item.persistentModelID,
+                        time: takenMinutes,
+                        index: slotIndex,
+                        state: .taken,
+                        satisfyingEntryID: dose.id,
+                        slotKey: key,
+                        dueDate: dose.timestamp,
+                        isShiftingInterval: item.usesShiftingInterval,
+                    ))
+                    slotIndex += 1
+                }
+                let latest = matched.last.map {
+                    MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier)
+                }
+                if let nextDue = MedSchedule.nextIntervalDueDate(
+                    intervalHours: hours,
+                    frequency: item.frequency,
+                    intervalDays: item.frequencyIntervalDays,
+                    shiftsFromLastDose: item.shiftsFromLastDose,
+                    startDate: item.startDate,
+                    reminderTimesMinutes: item.reminderTimesMinutes,
+                    lastDose: latest,
+                    now: now,
+                    calendar: calendar,
+                    boundaryHour: boundaryHour,
+                ), calendar.journalDay(for: nextDue, boundaryHour: boundaryHour) <= today {
+                    let nextMinutes = MedSchedule.clockMinutes(of: nextDue, calendar: calendar)
+                    let key = RoutineOccurrenceService.slotKey(
+                        substance: item.substance,
+                        substanceUID: item.substanceUID,
+                        route: item.route,
+                        slotMinutes: nextMinutes,
+                    )
+                    let occState = occurrencesByKey[key]?.state
+                    if occState != .logged {
+                        slots.append(MyMedsCard.MedSlot(
+                            med: DailyMedSnapshot(item),
+                            itemID: item.persistentModelID,
+                            time: nextMinutes,
+                            index: slotIndex,
+                            state: occState == .skipped ? .skipped : .pending,
+                            satisfyingEntryID: nil,
+                            slotKey: key,
+                            dueDate: nextDue,
+                            isShiftingInterval: item.usesShiftingInterval,
+                        ))
+                    }
+                }
+                continue
+            }
+
+            if item.usesShiftingInterval {
+                guard AdherenceCalculator.isDue(
+                    item, on: today, entries: entries, includeOverdue: true,
+                    calendar: calendar, boundaryHour: boundaryHour,
+                ) else { continue }
+            } else {
+                guard AdherenceCalculator.isDue(item, on: today) else { continue }
+            }
+
             if let cutoff = item.cutoffMinutes {
                 let key = RoutineOccurrenceService.slotKey(
                     substance: item.substance,
@@ -53,6 +166,7 @@ final class MyMedsModel {
                     slotKey: key,
                     windowStartMinutes: item.windowStartMinutes,
                     cutoffMinutes: cutoff,
+                    isShiftingInterval: item.usesShiftingInterval,
                 ))
                 continue
             }
@@ -79,6 +193,7 @@ final class MyMedsModel {
                     state: state,
                     satisfyingEntryID: occurrencesByKey[key]?.satisfyingEntryID,
                     slotKey: key,
+                    isShiftingInterval: item.usesShiftingInterval,
                 ))
             }
         }

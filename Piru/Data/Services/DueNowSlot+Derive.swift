@@ -19,16 +19,114 @@ extension DueNowSlot {
     /// Today is the journal day, and times are read on its clock
     /// (``Foundation/Calendar/journalMinutes(for:loggedIn:boundaryHour:)``).
     static func derive(
-        items: [DailyDoseItem], todayEntries: [DoseEntry], now: Date = .now,
+        items: [DailyDoseItem], todayEntries: [DoseEntry],
+        historyEntries: [DoseEntry]? = nil,
+        now: Date = .now,
         calendar: Calendar = .current,
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> [DueNowSlot] {
         guard !items.isEmpty else { return [] }
         let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
         let nowMinutes = calendar.journalMinutes(for: now, loggedIn: nil, boundaryHour: boundaryHour)
+        let history = historyEntries ?? todayEntries
 
         var slots: [DueNowSlot] = []
-        for item in items where !item.isAsNeeded && AdherenceCalculator.isDue(item, on: today, calendar: calendar) {
+        for item in items where !item.isAsNeeded {
+            if let hours = item.intervalHours, hours > 0 {
+                let matched = history.filter {
+                    $0.timestamp <= now && AdherenceCalculator.entryMatches(entry: $0, item: item)
+                }
+                if item.shiftsFromLastDose {
+                    let last = matched.max { $0.timestamp < $1.timestamp }.map {
+                        MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier)
+                    }
+                    guard let nextDue = MedSchedule.nextIntervalDueDate(
+                        intervalHours: hours,
+                        frequency: item.frequency,
+                        intervalDays: item.frequencyIntervalDays,
+                        shiftsFromLastDose: true,
+                        startDate: item.startDate,
+                        reminderTimesMinutes: item.reminderTimesMinutes,
+                        lastDose: last,
+                        now: now,
+                        calendar: calendar,
+                        boundaryHour: boundaryHour,
+                    ) else { continue }
+                    let leadMinutes = min(dueSoonLeadMinutes, max(15, hours * 60 / 4))
+                    guard nextDue <= now.addingTimeInterval(TimeInterval(leadMinutes * 60)) else { continue }
+                    let clock = MedSchedule.clockMinutes(of: nextDue, calendar: calendar)
+                    slots.append(DueNowSlot(
+                        id: "\(item.identityKey)|interval|\(Int(nextDue.timeIntervalSince1970))",
+                        item: DailyMedSnapshot(item),
+                        slotMinutes: clock,
+                        dueDate: nextDue,
+                    ))
+                } else if hours < 24 {
+                    guard today >= calendar.startOfDay(for: item.startDate) else { continue }
+                    let anchor = item.reminderTimesMinutes.min {
+                        Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
+                            < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
+                    } ?? (8 * 60)
+                    let fixedTimes = MedSchedule.hourlySlotMinutes(
+                        intervalHours: hours, anchorMinutes: anchor, boundaryHour: boundaryHour,
+                    )
+                    let doses = todayEntries
+                        .filter { AdherenceCalculator.entryMatches(entry: $0, item: item) }
+                        .map { (minutes: $0.journalMinutes(in: calendar, boundaryHour: boundaryHour), slot: $0.medSlotMinutes) }
+                    let open = MedSchedule.openSlots(times: fixedTimes, doses: doses, boundaryHour: boundaryHour)
+                    guard let slot = open.first else { continue }
+                    guard Calendar.journalMinutes(ofSlot: slot, boundaryHour: boundaryHour) <= nowMinutes + dueSoonLeadMinutes else { continue }
+                    slots.append(DueNowSlot(id: "\(item.identityKey)|\(slot)", item: DailyMedSnapshot(item), slotMinutes: slot))
+                } else {
+                    let last = matched.max { $0.timestamp < $1.timestamp }.map {
+                        MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier)
+                    }
+                    guard let nextDue = MedSchedule.nextIntervalDueDate(
+                        intervalHours: hours,
+                        frequency: item.frequency,
+                        intervalDays: item.frequencyIntervalDays,
+                        shiftsFromLastDose: false,
+                        startDate: item.startDate,
+                        reminderTimesMinutes: item.reminderTimesMinutes,
+                        lastDose: last,
+                        now: now,
+                        calendar: calendar,
+                        boundaryHour: boundaryHour,
+                    ) else { continue }
+                    guard nextDue <= now.addingTimeInterval(TimeInterval(dueSoonLeadMinutes * 60)) else { continue }
+                    let clock = MedSchedule.clockMinutes(of: nextDue, calendar: calendar)
+                    slots.append(DueNowSlot(
+                        id: "\(item.identityKey)|interval|\(Int(nextDue.timeIntervalSince1970))",
+                        item: DailyMedSnapshot(item),
+                        slotMinutes: clock,
+                        dueDate: nextDue,
+                    ))
+                }
+                continue
+            }
+
+            if item.usesShiftingInterval {
+                let prior = history
+                    .filter {
+                        $0.journalDay(in: calendar, boundaryHour: boundaryHour) < today
+                            && AdherenceCalculator.entryMatches(entry: $0, item: item)
+                    }
+                    .max { $0.timestamp < $1.timestamp }
+                    .map { MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier) }
+                guard MedSchedule.isShiftingDayDue(
+                    frequency: item.frequency,
+                    intervalDays: item.frequencyIntervalDays,
+                    startDate: item.startDate,
+                    lastDoseBeforeDay: prior,
+                    on: today,
+                    includeOverdue: true,
+                    calendar: calendar,
+                    boundaryHour: boundaryHour,
+                ) else { continue }
+            } else {
+                guard AdherenceCalculator.isDue(item, on: today, calendar: calendar) else { continue }
+            }
+
             let status = openSlots(of: item, todayEntries: todayEntries, calendar: calendar, boundaryHour: boundaryHour)
             if let cutoff = item.cutoffMinutes {
                 guard !status.hasDose else { continue }
