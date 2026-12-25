@@ -117,6 +117,7 @@ struct InventoryItemEditView: View {
                     )
                 } footer: {
                     Text("Changing On hand logs a correction. Setting Full supply, Single dose, or Alert below to 0 disables it.")
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .listRowBackground(CardBackground())
 
@@ -125,6 +126,7 @@ struct InventoryItemEditView: View {
                         TextField("Note", text: $correctionNote, axis: .vertical)
                     } footer: {
                         Text("Shown with this correction in the item's history.")
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .listRowBackground(CardBackground())
                 }
@@ -134,6 +136,9 @@ struct InventoryItemEditView: View {
                     InventorySharingSection(others: candidates, selection: $sharedWith)
                 }
             }
+            #if os(macOS)
+            .formStyle(.grouped)
+            #endif
             .scrollDismissesKeyboard(.interactively)
             .themedPage()
             .navigationTitle(item.displayTitle)
