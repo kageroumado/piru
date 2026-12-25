@@ -44,6 +44,19 @@ struct DueNowSlot: Identifiable {
     let item: DailyMedSnapshot
     /// Minutes from midnight, or `nil` for an "anytime" med (due all day).
     let slotMinutes: Int?
+    /// Daily-window bounds when the med uses a cutoff window instead of fixed times.
+    var windowStartMinutes: Int?
+    var cutoffMinutes: Int?
+    /// Exact next-due instant for an hourly or shifting-interval med.
+    var dueDate: Date?
+
+    /// The clock minute used to file this slot into a `MedTimeGroup`.
+    var groupAnchorMinutes: Int? {
+        if let cutoffMinutes {
+            return windowStartMinutes ?? cutoffMinutes
+        }
+        return slotMinutes
+    }
 
     /// How far ahead of a slot's set time it starts counting as "due now".
     static let dueSoonLeadMinutes = 60

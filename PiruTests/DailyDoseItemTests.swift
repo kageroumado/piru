@@ -24,6 +24,14 @@ struct DailyDoseItemTests {
         #expect(item.isQuiet == false)
         #expect(item.isAsNeeded == false)
         #expect(item.maxPerDay == nil)
+        #expect(item.windowStartMinutes == nil)
+        #expect(item.cutoffMinutes == nil)
+        #expect(item.preCutoffReminderMinutes == nil)
+        #expect(item.hasDailyWindow == false)
+        #expect(item.intervalHours == nil)
+        #expect(item.shiftsFromLastDose == false)
+        #expect(item.isHourlyInterval == false)
+        #expect(item.usesShiftingInterval == false)
     }
 
     @Test
@@ -105,5 +113,57 @@ struct DailyDoseItemTests {
         )
         #expect(item.frequency == .specificDays)
         #expect(item.frequencyDays == [2, 4, 6])
+    }
+
+    @Test
+    func `Daily window fields activate window mode and reminder state`() {
+        let item = DailyDoseItem(
+            substance: "Lisdexamfetamine",
+            amount: 40,
+            windowStartMinutes: 7 * 60,
+            cutoffMinutes: 11 * 60,
+            preCutoffReminderMinutes: 30,
+        )
+        #expect(item.hasDailyWindow)
+        #expect(item.hasConfiguredReminder)
+        #expect(item.windowStartMinutes == 420)
+        #expect(item.cutoffMinutes == 660)
+        #expect(item.preCutoffReminderMinutes == 30)
+
+        item.preCutoffReminderMinutes = nil
+        #expect(item.hasDailyWindow)
+        #expect(!item.hasConfiguredReminder)
+    }
+
+    @Test
+    func `Hourly and shifting interval fields derive cadence helpers cleanly`() {
+        let hourly = DailyDoseItem(
+            substance: "Amoxicillin",
+            amount: 500,
+            intervalHours: 8,
+            shiftsFromLastDose: true,
+        )
+        #expect(hourly.isHourlyInterval)
+        #expect(hourly.supportsShiftingInterval)
+        #expect(hourly.usesShiftingInterval)
+        #expect(hourly.effectiveIntervalSeconds == 8.0 * 3_600)
+        #expect(hourly.hasConfiguredReminder)
+
+        let every3Days = DailyDoseItem(
+            substance: "Estradiol",
+            amount: 4,
+            frequency: .everyNDays,
+            frequencyIntervalDays: 3,
+            shiftsFromLastDose: true,
+        )
+        #expect(!every3Days.isHourlyInterval)
+        #expect(every3Days.supportsShiftingInterval)
+        #expect(every3Days.usesShiftingInterval)
+        #expect(every3Days.effectiveIntervalSeconds == 3.0 * 86_400)
+
+        // Daily cadence does not use shifting intervals even if the flag is set.
+        let plainDaily = DailyDoseItem(substance: "Caffeine", amount: 100, frequency: .daily, shiftsFromLastDose: true)
+        #expect(!plainDaily.supportsShiftingInterval)
+        #expect(!plainDaily.usesShiftingInterval)
     }
 }

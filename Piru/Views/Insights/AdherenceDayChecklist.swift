@@ -128,9 +128,12 @@ struct AdherenceDayChecklistCard: View {
         let subtitle = slot.slotCount > 1
             ? "\(doseText) · \(slot.slotIndex + 1)/\(slot.slotCount)"
             : doseText
-        let scheduledTimeText = slot.slotMinutes.map(ClockTime.text)
+        let scheduledTimeText = slot.hasDailyWindow
+            ? slot.windowStatusText(isToday: isToday, nowMinutes: nowMinutes)
+            : slot.slotMinutes.map(ClockTime.text)
         let loggedTimeText = slot.loggedTimestamp?.formatted(date: .omitted, time: .shortened)
         let due = slot.isDueNow(isToday: isToday, nowMinutes: nowMinutes)
+        let windowMissed = slot.isWindowMissed(isToday: isToday, nowMinutes: nowMinutes)
         // Offer "Taken at <slot time>" only on Today once that slot's time has
         // passed — never for a future time later today or redundantly on past days.
         let slotDate: Date? = if isToday, due, let minutes = slot.slotMinutes {
@@ -146,6 +149,7 @@ struct AdherenceDayChecklistCard: View {
             loggedTimeText: loggedTimeText,
             slotState: slot.state,
             due: due,
+            windowMissed: windowMissed,
             asksWhenTaken: slot.isLate(isToday: isToday, nowMinutes: nowMinutes),
             indented: indented,
             allowsEditing: allowsEditing,
@@ -245,6 +249,7 @@ private struct AdherenceSlotRow: View {
     let loggedTimeText: String?
     let slotState: MyMedsCard.SlotState
     let due: Bool
+    let windowMissed: Bool
     let asksWhenTaken: Bool
     let indented: Bool
     let allowsEditing: Bool
@@ -354,6 +359,9 @@ private struct AdherenceSlotRow: View {
             Text("Skipped")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
+        } else if windowMissed {
+            Text("Missed")
+                .capsuleChip(text: Theme.secondaryLabel, fill: Theme.secondaryLabel)
         } else if due, scheduledTimeText != nil {
             Text("due")
                 .capsuleChip(text: Theme.accent, fill: Theme.accent)

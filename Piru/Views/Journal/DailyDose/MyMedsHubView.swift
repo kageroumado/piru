@@ -75,6 +75,9 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
         if item.isAsNeeded {
             return group == .asNeeded
         }
+        if let cutoff = item.cutoffMinutes {
+            return Self.group(forMinutes: item.windowStartMinutes ?? cutoff) == group
+        }
         let times = item.reminderTimesMinutes
         guard !times.isEmpty else { return group == .anytime }
         return times.contains { Self.group(forMinutes: $0) == group }
@@ -121,7 +124,18 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
         }
         let nowMinutes = calendar.journalMinutes(for: now, loggedIn: nil, boundaryHour: boundaryHour)
         let dueSoon = open.filter { member in
-            member.item.isAsNeeded || member.item.reminderTimesMinutes.isEmpty || member.openSlots.contains {
+            if let cutoff = member.item.cutoffMinutes {
+                if case .open = MedSchedule.windowPhase(
+                    windowStartMinutes: member.item.windowStartMinutes,
+                    cutoffMinutes: cutoff,
+                    nowMinutes: nowMinutes,
+                    boundaryHour: boundaryHour,
+                ) {
+                    return true
+                }
+                return false
+            }
+            return member.item.isAsNeeded || member.item.reminderTimesMinutes.isEmpty || member.openSlots.contains {
                 Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) <= nowMinutes + DueNowSlot.dueSoonLeadMinutes
             }
         }
@@ -148,6 +162,9 @@ enum MedTimeGroup: Int, CaseIterable, Identifiable {
                 .map { entry in
                     (minutes: entry.journalMinutes(in: calendar, boundaryHour: boundaryHour), slot: entry.medSlotMinutes)
                 }
+            if let cutoff = item.cutoffMinutes {
+                return doses.isEmpty ? (item, [cutoff]) : nil
+            }
             let times = item.reminderTimesMinutes
             let slots = times.isEmpty ? [anytimeSlotMinutes] : times
             let slotsInGroup = times.isEmpty ? slots : times.filter { Self.group(forMinutes: $0) == group }
@@ -424,7 +441,7 @@ private struct MedRow: View {
 
                 Spacer()
 
-                let hasReminder = item.remind && !item.reminderTimesMinutes.isEmpty
+                let hasReminder = item.hasConfiguredReminder
                 let hasAlarm = hasReminder && item.useAlarm && !item.isQuiet && MedAlarmManager.isSupported
                 Image(systemName: hasAlarm ? "alarm.fill" : (hasReminder ? "bell.fill" : "bell.slash"))
                     .font(.caption)
@@ -450,7 +467,22 @@ private struct MedRow: View {
         }
         let times = item.reminderTimesMinutes
         var text: String
-        if times.isEmpty {
+        if let hours = item.intervalHours, hours > 0 {
+            text = "\(dose) · \(String(localized: "Every \(hours) hours"))"
+            if let first = times.min() {
+                text += " · \(ClockTime.text(first))"
+            }
+            if item.shiftsFromLastDose {
+                text += " · \(String(localized: "Shifts from last dose"))"
+            }
+            return text
+        } else if let cutoff = item.cutoffMinutes {
+            if let start = item.windowStartMinutes {
+                text = "\(dose) · \(ClockTime.text(start))–\(ClockTime.text(cutoff))"
+            } else {
+                text = "\(dose) · \(String(localized: "Take by \(ClockTime.text(cutoff))"))"
+            }
+        } else if times.isEmpty {
             text = "\(dose) · \(String(localized: "anytime"))"
         } else {
             let inGroup = times.filter { MedTimeGroup.group(forMinutes: $0) == group }
@@ -462,6 +494,9 @@ private struct MedRow: View {
         }
         if item.frequency != .daily {
             text += " · \(item.frequencyShortLabel)"
+        }
+        if item.usesShiftingInterval {
+            text += " · \(String(localized: "Shifts from last dose"))"
         }
         return text
     }

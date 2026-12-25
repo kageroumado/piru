@@ -226,7 +226,7 @@ struct TodayMedsProvider: TimelineProvider {
                 frequencyDays: item.frequencyDays, intervalDays: item.frequencyIntervalDays, on: day,
             ) else { continue }
 
-            let times = item.reminderTimesMinutes.sorted {
+            let times = item.hasDailyWindow ? [] : item.reminderTimesMinutes.sorted {
                 Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
             }
             let matchedDoses = dayEntries

@@ -300,6 +300,15 @@ nonisolated struct PiruDailyDoseData: Codable {
     var isQuiet: Bool?
     var isAsNeeded: Bool?
     var maxPerDay: Int?
+    /// Daily-window bounds and pre-cutoff reminder lead time (minutes). Optional
+    /// on decode so older files import with `nil`.
+    var windowStartMinutes: Int?
+    var cutoffMinutes: Int?
+    var preCutoffReminderMinutes: Int?
+    /// Hourly interval cadence and shift-from-last-dose behavior. Optional on
+    /// decode so older files import with `nil` / `false`.
+    var intervalHours: Int?
+    var shiftsFromLastDose: Bool?
     /// The N of an every-N-days schedule. Optional on decode, so an older
     /// file imports with the model's default.
     var frequencyIntervalDays: Int?
@@ -481,6 +490,11 @@ extension DataExportImport {
                 useAlarm: item.useAlarm,
                 askAgainOverrideMinutes: item.askAgainOverrideMinutes,
                 isQuiet: item.isQuiet, isAsNeeded: item.isAsNeeded, maxPerDay: item.maxPerDay,
+                windowStartMinutes: item.windowStartMinutes,
+                cutoffMinutes: item.cutoffMinutes,
+                preCutoffReminderMinutes: item.preCutoffReminderMinutes,
+                intervalHours: item.intervalHours,
+                shiftsFromLastDose: item.shiftsFromLastDose,
                 frequencyIntervalDays: item.frequencyIntervalDays,
             )
         }
@@ -728,6 +742,11 @@ extension DataExportImport {
                 reminderTimesMinutes: (item.reminderTimesMinutes ?? []).compactMap(importedSlot), remind: item.remind ?? true,
                 useAlarm: item.useAlarm ?? false,
                 isQuiet: item.isQuiet ?? item.isBackgroundMed, isAsNeeded: item.isAsNeeded ?? false, maxPerDay: item.maxPerDay,
+                windowStartMinutes: item.windowStartMinutes.flatMap(importedSlot),
+                cutoffMinutes: item.cutoffMinutes.flatMap(importedSlot),
+                preCutoffReminderMinutes: item.preCutoffReminderMinutes.flatMap { (0 ... 1_440).contains($0) ? $0 : nil },
+                intervalHours: item.intervalHours.flatMap { (1 ... 168).contains($0) ? $0 : nil },
+                shiftsFromLastDose: item.shiftsFromLastDose ?? false,
             )
             med.askAgainOverrideMinutes = item.askAgainOverrideMinutes.map(importedCadence)
             context.insert(med)

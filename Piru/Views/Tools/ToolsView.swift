@@ -292,8 +292,14 @@ private struct MyMedsToolCard: View {
 
                     // The rows' checks already say what is done today; the
                     // line under them only says what comes next.
-                    let nextSlot = slots.first { $0.state == .pending && !$0.isDueNow && $0.time != nil }
-                    if let nextSlot, let time = nextSlot.time {
+                    let nowMinutes = MyMedsCard.MedSlot.nowMinutes
+                    let nextSlot = slots.first { slot in
+                        guard slot.state == .pending, !slot.isDue(at: nowMinutes), !slot.isWindowMissed(at: nowMinutes) else {
+                            return false
+                        }
+                        return slot.time != nil || slot.windowStartMinutes != nil
+                    }
+                    if let nextSlot, let time = nextSlot.time ?? nextSlot.windowStartMinutes {
                         footerLine(
                             systemImage: "clock",
                             text: Text("Next: \(displayName(for: nextSlot.med)) at \(ClockTime.text(time))"),
@@ -330,8 +336,12 @@ private struct MyMedsToolCard: View {
     }
 
     private func medsRow(_ slot: MyMedsCard.MedSlot) -> some View {
-        HStack(spacing: Spacing.lg) {
-            MedSlotCheck(state: slot.state, due: slot.isDueNow)
+        let nowMinutes = MyMedsCard.MedSlot.nowMinutes
+        let trailingTime = slot.hasDailyWindow
+            ? slot.windowStatusText(at: nowMinutes)
+            : slot.time.map(ClockTime.text)
+        return HStack(spacing: Spacing.lg) {
+            MedSlotCheck(state: slot.state, due: slot.isDue(at: nowMinutes))
             Text(displayName(for: slot.med))
                 .font(.subheadline.weight(slot.taken ? .regular : .medium))
                 .foregroundStyle(slot.taken ? Theme.secondaryLabel : .primary)
@@ -340,9 +350,9 @@ private struct MyMedsToolCard: View {
             HStack(spacing: Spacing.xs) {
                 Text("\(slot.med.amount.doseFormatted) \(slot.med.unit.unitDisplay(for: slot.med.amount))")
                     .font(.footnote.monospacedDigit())
-                if let time = slot.time {
+                if let trailingTime {
                     Text("·")
-                    Text(ClockTime.text(time))
+                    Text(trailingTime)
                         .font(.footnote.monospacedDigit())
                 }
             }

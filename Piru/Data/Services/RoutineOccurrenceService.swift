@@ -118,12 +118,103 @@ enum RoutineOccurrenceService {
         let expiredPredicate = #Predicate<RoutineOccurrence> { $0.dueDay < today && $0.stateRaw == pendingRaw }
         let expired = ((try? context.fetch(FetchDescriptor(predicate: expiredPredicate))) ?? []).map(\.persistentModelID)
 
-        let items = ((try? context.fetch(FetchDescriptor<DailyDoseItem>())) ?? [])
-            .filter { !$0.isAsNeeded && AdherenceCalculator.isDue(startDate: $0.startDate, frequency: $0.frequency, frequencyDays: $0.frequencyDays, intervalDays: $0.frequencyIntervalDays, on: today) }
-            .map { item in
-                let times = item.reminderTimesMinutes.sorted()
-                return ItemSnapshot(substance: item.substance, substanceUID: item.substanceUID, route: item.route, slots: times.isEmpty ? [nil] : times)
+        let allItems = (try? context.fetch(FetchDescriptor<DailyDoseItem>())) ?? []
+        let needsHistory = allItems.contains { !$0.isAsNeeded && ($0.usesShiftingInterval || $0.isHourlyInterval) }
+        let historyEntries: [DoseEntry] = if needsHistory {
+            (try? context.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)]))) ?? []
+        } else {
+            []
+        }
+
+        let items: [ItemSnapshot] = allItems.compactMap { item -> ItemSnapshot? in
+            guard !item.isAsNeeded else { return nil }
+            if let hours = item.intervalHours, hours > 0 {
+                let startDay = calendar.startOfDay(for: item.startDate)
+                guard today >= startDay else { return nil }
+                if !item.shiftsFromLastDose, hours < 24 {
+                    let anchor = item.reminderTimesMinutes.min {
+                        Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
+                            < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
+                    } ?? (8 * 60)
+                    let slots = MedSchedule.hourlySlotMinutes(
+                        intervalHours: hours, anchorMinutes: anchor, boundaryHour: boundaryHour,
+                    )
+                    return ItemSnapshot(
+                        substance: item.substance, substanceUID: item.substanceUID,
+                        route: item.route, slots: slots.map(Optional.some),
+                    )
+                }
+                let matched = historyEntries.filter { entry in
+                    MedSchedule.matches(
+                        entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
+                        entryRoute: entry.route,
+                        itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
+                    )
+                }
+                let todayMatched = matched.filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) == today }
+                let latest = matched.first.map {
+                    MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier)
+                }
+                let nowRef = calendar.journalDayStart(of: today, boundaryHour: boundaryHour)
+                var slotMinutes: [Int?] = todayMatched.map {
+                    $0.medSlotMinutes ?? MedSchedule.clockMinutes(of: $0.timestamp, calendar: calendar)
+                }
+                if let nextDue = MedSchedule.nextIntervalDueDate(
+                    intervalHours: hours,
+                    frequency: item.frequency,
+                    intervalDays: item.frequencyIntervalDays,
+                    shiftsFromLastDose: item.shiftsFromLastDose,
+                    startDate: item.startDate,
+                    reminderTimesMinutes: item.reminderTimesMinutes,
+                    lastDose: latest,
+                    now: nowRef,
+                    calendar: calendar,
+                    boundaryHour: boundaryHour,
+                ), calendar.journalDay(for: nextDue, boundaryHour: boundaryHour) <= today {
+                    let nextClock = MedSchedule.clockMinutes(of: nextDue, calendar: calendar)
+                    if !slotMinutes.contains(nextClock) {
+                        slotMinutes.append(nextClock)
+                    }
+                }
+                guard !slotMinutes.isEmpty else { return nil }
+                return ItemSnapshot(
+                    substance: item.substance, substanceUID: item.substanceUID,
+                    route: item.route, slots: slotMinutes,
+                )
             }
+
+            if item.usesShiftingInterval {
+                let prior = historyEntries.first { entry in
+                    entry.journalDay(in: calendar, boundaryHour: boundaryHour) < today
+                        && MedSchedule.matches(
+                            entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
+                            entryRoute: entry.route,
+                            itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
+                        )
+                }.map { MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier) }
+                guard MedSchedule.isShiftingDayDue(
+                    frequency: item.frequency,
+                    intervalDays: item.frequencyIntervalDays,
+                    startDate: item.startDate,
+                    lastDoseBeforeDay: prior,
+                    on: today,
+                    includeOverdue: true,
+                    calendar: calendar,
+                    boundaryHour: boundaryHour,
+                ) else { return nil }
+            } else {
+                guard AdherenceCalculator.isDue(
+                    startDate: item.startDate, frequency: item.frequency,
+                    frequencyDays: item.frequencyDays, intervalDays: item.frequencyIntervalDays, on: today,
+                ) else { return nil }
+            }
+
+            let times = item.hasDailyWindow ? [] : item.reminderTimesMinutes.sorted()
+            return ItemSnapshot(
+                substance: item.substance, substanceUID: item.substanceUID,
+                route: item.route, slots: times.isEmpty ? [nil] : times,
+            )
+        }
         let occurrencePredicate = #Predicate<RoutineOccurrence> { $0.dueDay == today }
         let occurrences = ((try? context.fetch(FetchDescriptor(predicate: occurrencePredicate))) ?? []).map {
             OccurrenceSnapshot(
@@ -423,17 +514,49 @@ enum RoutineOccurrenceService {
         )
     }
 
-    /// The user's "stop asking about these today": every still-pending
-    /// occurrence whose slot key matches becomes `skipped` (sticky through
-    /// later reconciles). The caller resyncs reminders so the remaining
-    /// follow-ups cancel.
+    /// The user's "stop asking about these today": every unlogged pending or
+    /// missed occurrence whose slot key matches becomes `skipped` (sticky
+    /// through later reconciles). Materializes today's due occurrences first if
+    /// any requested key has no row yet. The caller resyncs reminders so the
+    /// remaining follow-ups cancel.
     static func skipToday(slotKeys: Set<String>, in context: ModelContext, now: Date = .now) {
+        guard !slotKeys.isEmpty else { return }
         let today = Calendar.current.journalDay(for: now)
-        for occurrence in todaysOccurrences(today, in: context)
-            where occurrence.state == .pending && slotKeys.contains(slotKey(for: occurrence)) {
-            occurrence.state = .skipped
+        var todayRows = todaysOccurrences(today, in: context)
+        let existingKeys = Set(todayRows.map(slotKey(for:)))
+        if !slotKeys.isSubset(of: existingKeys) {
+            reconcile(in: context, now: now)
+            todayRows = todaysOccurrences(today, in: context)
         }
-        try? context.save()
+        var changed = false
+        for occurrence in todayRows
+            where (occurrence.state == .pending || occurrence.state == .missed)
+            && slotKeys.contains(slotKey(for: occurrence)) {
+            occurrence.state = .skipped
+            changed = true
+        }
+        if changed {
+            try? context.save()
+        }
+    }
+
+    /// Reverses ``skipToday(slotKeys:in:now:)`` for today's skipped occurrences
+    /// matching `slotKeys`, returning them to `pending`. The caller resyncs
+    /// reminders (which re-runs reconciliation so any dose already logged today
+    /// can reclaim the slot and re-arms remaining reminders).
+    static func undoSkip(slotKeys: Set<String>, in context: ModelContext, now: Date = .now) {
+        guard !slotKeys.isEmpty else { return }
+        let today = Calendar.current.journalDay(for: now)
+        var changed = false
+        for occurrence in todaysOccurrences(today, in: context)
+            where occurrence.state == .skipped && slotKeys.contains(slotKey(for: occurrence)) {
+            occurrence.state = .pending
+            occurrence.satisfyingEntryID = nil
+            changed = true
+        }
+        if changed {
+            try? context.save()
+        }
     }
 
     // MARK: - Joins

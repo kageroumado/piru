@@ -101,6 +101,7 @@ enum MedAlarmManager {
     static func planAlarms(
         items: [DailyDoseItem],
         satisfiedSlots: Set<String>,
+        lastDoses: [UUID: MedSchedule.LastDoseAnchor] = [:],
         remindersAllowed: Bool = true,
         hidesNames: Bool = false,
         hidesDetails: Bool = false,
@@ -113,7 +114,7 @@ enum MedAlarmManager {
 
         let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
         let eligible = items.filter {
-            !$0.isAsNeeded && !$0.isQuiet && $0.remind && $0.useAlarm && !$0.reminderTimesMinutes.isEmpty
+            !$0.isQuiet && $0.useAlarm && $0.hasConfiguredReminder
         }
 
         var planned: [PlannedAlarm] = []
@@ -150,12 +151,98 @@ enum MedAlarmManager {
                 )
             }
 
-            for timeMinutes in item.reminderTimesMinutes.sorted() {
+            if item.isHourlyInterval || item.usesShiftingInterval {
+                let isWindowShifting = item.hasDailyWindow && item.preCutoffReminderMinutes != nil
+                let effectiveTimes: [Int] = if isWindowShifting,
+                                               let cutoff = item.cutoffMinutes,
+                                               let lead = item.preCutoffReminderMinutes {
+                    [MedSchedule.preCutoffReminderMinutes(
+                        cutoffMinutes: cutoff,
+                        leadMinutes: lead,
+                        windowStartMinutes: item.windowStartMinutes,
+                        boundaryHour: boundaryHour,
+                    )]
+                } else {
+                    item.reminderTimesMinutes
+                }
+                let satisfiedMinutes: Set<Int> = Set(effectiveTimes.filter { time in
+                    let key = RoutineOccurrenceService.slotKey(
+                        substance: item.substance, substanceUID: item.substanceUID,
+                        route: item.route, slotMinutes: isWindowShifting ? nil : time,
+                    )
+                    return satisfiedSlots.contains(key)
+                })
+                let anySatisfied = satisfiedSlots.contains(RoutineOccurrenceService.slotKey(
+                    substance: item.substance, substanceUID: item.substanceUID,
+                    route: item.route, slotMinutes: nil,
+                ))
+                let firings = MedSchedule.nextIntervalReminderDates(
+                    intervalHours: item.intervalHours,
+                    frequency: item.frequency,
+                    intervalDays: item.frequencyIntervalDays,
+                    shiftsFromLastDose: item.shiftsFromLastDose,
+                    startDate: item.startDate,
+                    reminderTimesMinutes: effectiveTimes,
+                    lastDose: lastDoses[item.syncID],
+                    satisfiedSlots: satisfiedMinutes,
+                    satisfiedToday: isWindowShifting ? anySatisfied : false,
+                    limit: DoseNotificationManager.duePrimariesPerSlot,
+                    now: now,
+                    calendar: calendar,
+                    boundaryHour: boundaryHour,
+                )
+                for fireDate in firings where fireDate > now {
+                    let clock = MedSchedule.clockMinutes(of: fireDate, calendar: calendar)
+                    let occSlot: Int? = isWindowShifting ? nil : clock
+                    let slotKey = RoutineOccurrenceService.slotKey(
+                        substance: item.substance, substanceUID: item.substanceUID,
+                        route: item.route, slotMinutes: occSlot,
+                    )
+                    if calendar.journalDay(for: fireDate, boundaryHour: boundaryHour) == today,
+                       satisfiedSlots.contains(slotKey) {
+                        continue
+                    }
+                    planned.append(PlannedAlarm(
+                        id: alarmID(
+                            profileID: profileID,
+                            medSyncID: item.syncID,
+                            slotMinutes: clock,
+                            discriminator: "interval-\(Int(fireDate.timeIntervalSince1970))",
+                        ),
+                        profileID: profileID,
+                        medSyncID: item.syncID,
+                        slotMinutes: clock,
+                        skipTarget: "slot|\(slotKey)",
+                        title: title,
+                        trigger: .fixed(fireDate),
+                    ))
+                }
+                continue
+            }
+
+            let triggerSlots: [(fireTime: Int, occurrenceSlot: Int?)] = if item.hasDailyWindow,
+                                                                           let cutoff = item.cutoffMinutes,
+                                                                           let lead = item.preCutoffReminderMinutes {
+                [(
+                    fireTime: MedSchedule.preCutoffReminderMinutes(
+                        cutoffMinutes: cutoff,
+                        leadMinutes: lead,
+                        windowStartMinutes: item.windowStartMinutes,
+                        boundaryHour: boundaryHour,
+                    ),
+                    occurrenceSlot: nil,
+                )]
+            } else {
+                item.reminderTimesMinutes.sorted().map { (fireTime: $0, occurrenceSlot: $0) }
+            }
+
+            for triggerSlot in triggerSlots {
+                let timeMinutes = triggerSlot.fireTime
                 let slotKey = RoutineOccurrenceService.slotKey(
                     substance: item.substance,
                     substanceUID: item.substanceUID,
                     route: item.route,
-                    slotMinutes: timeMinutes,
+                    slotMinutes: triggerSlot.occurrenceSlot,
                 )
                 let satisfied = satisfiedSlots.contains(slotKey)
                 let skipTarget = "slot|\(slotKey)"
@@ -325,17 +412,18 @@ enum MedAlarmActionHandler {
         guard let item = items.first(where: { $0.syncID == medSyncID }) else { return false }
 
         RoutineOccurrenceService.reconcile(in: context, now: now)
+        let occurrenceSlotMinutes: Int? = item.hasDailyWindow ? nil : slotMinutes
         let slotKey = RoutineOccurrenceService.slotKey(
             substance: item.substance,
             substanceUID: item.substanceUID,
             route: item.route,
-            slotMinutes: slotMinutes,
+            slotMinutes: occurrenceSlotMinutes,
         )
         guard !RoutineOccurrenceService.satisfiedSlotKeys(in: context, now: now).contains(slotKey) else {
             return false
         }
 
-        let entries = DoseEntry.medicationEntries(item, at: now, slotMinutes: slotMinutes)
+        let entries = DoseEntry.medicationEntries(item, at: now, slotMinutes: occurrenceSlotMinutes)
         guard !entries.isEmpty else { return false }
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
         let batch: [(entry: DoseEntry, substance: Substance?)] = entries.map { entry in

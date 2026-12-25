@@ -170,6 +170,76 @@ final class DailyDoseItem {
     /// Optional PRN daily cap ("up to N× daily") surfaced to the cumulative
     /// dose warning engine. Only meaningful while ``isAsNeeded`` is `true`.
     var maxPerDay: Int?
+    /// Optional earliest time for a daily time-window schedule (minutes from
+    /// midnight). Only meaningful while ``cutoffMinutes`` is non-nil; `nil`
+    /// means the window opens at the start of the journal day.
+    var windowStartMinutes: Int?
+    /// Latest administration time for a daily time-window schedule (minutes
+    /// from midnight). When non-nil (and not as-needed), the med operates in
+    /// time-window mode rather than fixed reminder times.
+    var cutoffMinutes: Int?
+    /// Lead time in minutes before ``cutoffMinutes`` for a conditional
+    /// pre-cutoff reminder (e.g. 15, 30, 60, 120), sent only if still unlogged
+    /// and unskipped today.
+    var preCutoffReminderMinutes: Int?
+    /// Hourly interval cadence ("Every N hours", e.g. 4, 6, 8, 12). When
+    /// non-nil and positive (and not as-needed), the med runs on an hourly
+    /// interval schedule rather than a day-based cadence.
+    var intervalHours: Int?
+    /// When `true` on an interval schedule (hourly or day-based interval), the
+    /// next due time is anchored to `lastLoggedTimestamp + interval` so a late
+    /// dose shifts the next due time and reminder forward.
+    var shiftsFromLastDose: Bool = false
+
+    /// Hourly interval bounds offered by the schedule stepper.
+    static let intervalHoursRange: ClosedRange<Int> = 1 ... 72
+    /// Default interval when switching a med to Every N hours.
+    static let defaultIntervalHours = 8
+
+    /// Whether this med runs on an every-N-hours schedule.
+    var isHourlyInterval: Bool {
+        !isAsNeeded && (intervalHours ?? 0) > 0
+    }
+
+    /// Whether this med runs on a daily cutoff window rather than fixed times.
+    var hasDailyWindow: Bool {
+        !isAsNeeded && !isHourlyInterval && cutoffMinutes != nil
+    }
+
+    /// Whether this med's cadence is an interval that can shift from the last logged dose.
+    var supportsShiftingInterval: Bool {
+        guard !isAsNeeded else { return false }
+        return isHourlyInterval || frequency.intervalDays(custom: frequencyIntervalDays) != nil
+    }
+
+    /// Whether this med actively shifts its next due time from the last logged dose.
+    var usesShiftingInterval: Bool {
+        shiftsFromLastDose && supportsShiftingInterval
+    }
+
+    /// Interval length in seconds for an hourly or day-based interval schedule; `nil` otherwise.
+    var effectiveIntervalSeconds: TimeInterval? {
+        guard !isAsNeeded else { return nil }
+        if let hours = intervalHours, hours > 0 {
+            return TimeInterval(hours) * 3_600
+        }
+        if let days = frequency.intervalDays(custom: frequencyIntervalDays) {
+            return TimeInterval(days) * 86_400
+        }
+        return nil
+    }
+
+    /// Whether this med has at least one active reminder trigger configured.
+    var hasConfiguredReminder: Bool {
+        guard !isAsNeeded, remind else { return false }
+        if hasDailyWindow {
+            return preCutoffReminderMinutes != nil
+        }
+        if isHourlyInterval {
+            return true
+        }
+        return !reminderTimesMinutes.isEmpty
+    }
 
     /// Daily reminder times as minutes from midnight (480 = 8:00), 0–N
     /// entries — one med with a morning dose and an afternoon booster is ONE
@@ -221,6 +291,9 @@ final class DailyDoseItem {
     /// ("Every 5 days"); every other cadence reads its fixed
     /// ``DoseFrequency/shortLabel``.
     var frequencyShortLabel: String {
+        if let hours = intervalHours, hours > 0 {
+            return String(localized: "Every \(hours) hours")
+        }
         if frequency == .everyNDays {
             let days = frequency.intervalDays(custom: frequencyIntervalDays) ?? frequencyIntervalDays
             return String(localized: "Every \(days) days")
@@ -251,6 +324,11 @@ final class DailyDoseItem {
         isQuiet: Bool = false,
         isAsNeeded: Bool = false,
         maxPerDay: Int? = nil,
+        windowStartMinutes: Int? = nil,
+        cutoffMinutes: Int? = nil,
+        preCutoffReminderMinutes: Int? = nil,
+        intervalHours: Int? = nil,
+        shiftsFromLastDose: Bool = false,
     ) {
         self.substance = substance
         self.amount = amount
@@ -274,6 +352,11 @@ final class DailyDoseItem {
         self.isQuiet = isQuiet
         self.isAsNeeded = isAsNeeded
         self.maxPerDay = maxPerDay
+        self.windowStartMinutes = windowStartMinutes
+        self.cutoffMinutes = cutoffMinutes
+        self.preCutoffReminderMinutes = preCutoffReminderMinutes
+        self.intervalHours = intervalHours
+        self.shiftsFromLastDose = shiftsFromLastDose
     }
 
     /// This daily item's substance-identity key — joined against a dose's

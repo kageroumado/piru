@@ -102,6 +102,66 @@ enum AdherenceCalculator {
         )
     }
 
+    /// Whether `item` is due on `date`, accounting for hourly and shifting-interval
+    /// schedules when `entries` provides dose history.
+    static func isDue(
+        _ item: DailyDoseItem,
+        on date: Date,
+        entries: [DoseEntry],
+        includeOverdue: Bool = true,
+        calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> Bool {
+        let day = calendar.startOfDay(for: date)
+        let start = calendar.startOfDay(for: item.startDate)
+        guard day >= start else { return false }
+
+        if let hours = item.intervalHours, hours > 0 {
+            if hours < 24 { return true }
+            let products = CustomSubstanceStore.shared.productMeds
+            let matcher = MedMatcher(item, products: products)
+            let prior = entries
+                .filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) < day && matcher.matches($0) }
+                .max { $0.timestamp < $1.timestamp }
+                .map { MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier) }
+            guard let nextDue = MedSchedule.nextIntervalDueDate(
+                intervalHours: hours,
+                frequency: item.frequency,
+                intervalDays: item.frequencyIntervalDays,
+                shiftsFromLastDose: item.shiftsFromLastDose,
+                startDate: item.startDate,
+                reminderTimesMinutes: item.reminderTimesMinutes,
+                lastDose: prior,
+                now: calendar.journalDayStart(of: day, boundaryHour: boundaryHour),
+                calendar: calendar,
+                boundaryHour: boundaryHour,
+            ) else { return false }
+            let dueDay = calendar.journalDay(for: nextDue, boundaryHour: boundaryHour)
+            return includeOverdue ? day >= dueDay : day == dueDay
+        }
+
+        if item.usesShiftingInterval {
+            let products = CustomSubstanceStore.shared.productMeds
+            let matcher = MedMatcher(item, products: products)
+            let prior = entries
+                .filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) < day && matcher.matches($0) }
+                .max { $0.timestamp < $1.timestamp }
+                .map { MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier) }
+            return MedSchedule.isShiftingDayDue(
+                frequency: item.frequency,
+                intervalDays: item.frequencyIntervalDays,
+                startDate: item.startDate,
+                lastDoseBeforeDay: prior,
+                on: day,
+                includeOverdue: includeOverdue,
+                calendar: calendar,
+                boundaryHour: boundaryHour,
+            )
+        }
+
+        return isDue(item, on: day, calendar: calendar)
+    }
+
     /// Whether a prescription item is due on a given date, based on its frequency and start date.
     static func isDue(_ item: DailyDoseItem, on date: Date, calendar: Calendar = .current) -> Bool {
         isDue(
@@ -252,9 +312,11 @@ enum AdherenceCalculator {
         calendar: Calendar = .current,
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
         scheduleOpens: [ObjectIdentifier: Date] = [:],
+        allEntries: [DoseEntry]? = nil,
     ) -> DayAdherence {
         let day = calendar.startOfDay(for: date)
         let dayEntries = entries.filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) == day }
+        let history = allEntries ?? entries
         let products = CustomSubstanceStore.shared.productMeds
 
         // Filter to items due on this date, plus any scheduled med with a
@@ -266,10 +328,20 @@ enum AdherenceCalculator {
         for item in dailyItems where !item.isAsNeeded {
             let matcher = MedMatcher(item, products: products)
             let itemDoses = dayEntries.filter { matcher.matches($0) }
-            let scheduled = isDue(item, on: day, calendar: calendar)
-                && (scheduleOpens[ObjectIdentifier(item)].map { day >= $0 } ?? true)
+            let opensOk = scheduleOpens[ObjectIdentifier(item)].map { day >= $0 } ?? true
+            let scheduled: Bool
+            var loggedLate = false
+            if item.isHourlyInterval || item.usesShiftingInterval {
+                scheduled = isDue(item, on: day, entries: history, includeOverdue: false, calendar: calendar, boundaryHour: boundaryHour)
+                    && opensOk
+                if !scheduled, !itemDoses.isEmpty, opensOk {
+                    loggedLate = isDue(item, on: day, entries: history, includeOverdue: true, calendar: calendar, boundaryHour: boundaryHour)
+                }
+            } else {
+                scheduled = isDue(item, on: day, calendar: calendar) && opensOk
+            }
             let loggedBeforeStart = !itemDoses.isEmpty && day < calendar.startOfDay(for: item.startDate)
-            if scheduled || loggedBeforeStart {
+            if scheduled || loggedBeforeStart || loggedLate {
                 dueEntries.append((item, itemDoses))
             }
         }
@@ -289,8 +361,30 @@ enum AdherenceCalculator {
         var morningTaken = 0, morningTotal = 0, eveningTaken = 0, eveningTotal = 0
         var splittable = true
         for (item, itemDoses) in dueEntries {
-            // A multi-time med expects one dose slot per reminder time.
-            let itemExpected = max(1, item.reminderTimesMinutes.count)
+            // A daily-window med expects one dose on the day; an hourly med
+            // expects its sub-day cadence; a multi-time med expects one slot per
+            // reminder time.
+            let itemExpected: Int
+            if let hours = item.intervalHours, hours > 0 {
+                if hours < 24 {
+                    if !item.shiftsFromLastDose, let anchor = item.reminderTimesMinutes.min(by: {
+                        Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
+                            < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
+                    }) {
+                        itemExpected = max(1, MedSchedule.hourlySlotMinutes(
+                            intervalHours: hours, anchorMinutes: anchor, boundaryHour: boundaryHour,
+                        ).count)
+                    } else {
+                        itemExpected = max(1, 24 / hours)
+                    }
+                } else {
+                    itemExpected = 1
+                }
+            } else if item.hasDailyWindow {
+                itemExpected = 1
+            } else {
+                itemExpected = max(1, item.reminderTimesMinutes.count)
+            }
             let hits = itemDoses.count
             let itemTaken = min(hits, itemExpected)
             itemResults.append(ItemAdherence(item: item, takenCount: itemTaken, totalCount: itemExpected))
@@ -303,6 +397,7 @@ enum AdherenceCalculator {
             // when it was taken even when it was checked off for a slot
             // (``DoseEntry/medSlotMinutes``): an 8:00 dose taken at 15:00 is
             // not an on-time morning dose.
+            guard !item.hasDailyWindow, !item.isHourlyInterval else { splittable = false; continue }
             let times = item.reminderTimesMinutes
             guard !times.isEmpty else { splittable = false; continue }
             let morningSlots = times.count { Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour) < noonMinutes }
@@ -355,5 +450,40 @@ enum AdherenceCalculator {
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> Date {
         calendar.date(ofSlot: minutes, inJournalDay: day, boundaryHour: boundaryHour)
+    }
+
+    /// Whether a daily-window med's window on `day` has closed without a logged
+    /// dose as of `now`. Always `false` when the med has no daily window, is not
+    /// due on `day`, or already has a matching dose logged on `day`.
+    static func isWindowMissed(
+        _ item: DailyDoseItem,
+        entries: [DoseEntry],
+        on day: Date,
+        at now: Date = .now,
+        calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> Bool {
+        guard let cutoff = item.cutoffMinutes, !item.isAsNeeded else { return false }
+        let normalizedDay = calendar.startOfDay(for: day)
+        guard isDue(item, on: normalizedDay, calendar: calendar) else { return false }
+        let products = CustomSubstanceStore.shared.productMeds
+        let matcher = MedMatcher(item, products: products)
+        let loggedOnDay = entries.contains {
+            $0.journalDay(in: calendar, boundaryHour: boundaryHour) == normalizedDay && matcher.matches($0)
+        }
+        guard !loggedOnDay else { return false }
+        let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
+        if normalizedDay < today { return true }
+        if normalizedDay > today { return false }
+        let nowMinutes = calendar.journalMinutes(for: now, loggedIn: nil, boundaryHour: boundaryHour)
+        if case .missed = MedSchedule.windowPhase(
+            windowStartMinutes: item.windowStartMinutes,
+            cutoffMinutes: cutoff,
+            nowMinutes: nowMinutes,
+            boundaryHour: boundaryHour,
+        ) {
+            return true
+        }
+        return false
     }
 }

@@ -358,4 +358,114 @@ struct RoutineOccurrenceTests {
         #expect(missedMorning.satisfyingEntryID == nil)
         #expect(skippedEvening.state == .skipped)
     }
+
+    // MARK: - Skip Today & Undo Skip (F013)
+
+    @Test
+    func `Skip Today materializes un-reconciled single-slot med and Undo Skip restores it`() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let item = addItem("Sertraline", times: [9 * 60], in: context)
+
+        // Calling skipToday directly without a prior reconcile materializes and skips.
+        let slotKey = key(item, slot: 9 * 60)
+        RoutineOccurrenceService.skipToday(slotKeys: [slotKey], in: context, now: suiteNow)
+        let skippedSlots = MyMedsModel.slots(items: [item], occurrences: try occurrences(in: context), now: suiteNow)
+        #expect(skippedSlots.count == 1)
+        #expect(skippedSlots.first?.state == .skipped)
+        #expect(skippedSlots.first?.slotKey == slotKey)
+
+        // Undo Skip returns the occurrence to pending.
+        RoutineOccurrenceService.undoSkip(slotKeys: [slotKey], in: context, now: suiteNow)
+        RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
+        let restoredSlots = MyMedsModel.slots(items: [item], occurrences: try occurrences(in: context), now: suiteNow)
+        #expect(restoredSlots.first?.state == .pending)
+    }
+
+    @Test
+    func `Skip Today and Undo Skip work per-slot on multi-slot meds and anytime meds`() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let multi = addItem("Methylphenidate", times: [8 * 60, 13 * 60], in: context)
+        let anytime = addItem("Vitamin D3", times: [], in: context)
+        RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
+
+        let morningKey = key(multi, slot: 8 * 60)
+        let afternoonKey = key(multi, slot: 13 * 60)
+        let anytimeKey = key(anytime, slot: nil)
+
+        // Skip only the morning slot of the multi-slot med and the anytime med.
+        RoutineOccurrenceService.skipToday(slotKeys: [morningKey, anytimeKey], in: context, now: suiteNow)
+        var slots = MyMedsModel.slots(items: [multi, anytime], occurrences: try occurrences(in: context), now: suiteNow)
+        #expect(slots.first { $0.slotKey == morningKey }?.state == .skipped)
+        #expect(slots.first { $0.slotKey == afternoonKey }?.state == .pending)
+        #expect(slots.first { $0.slotKey == anytimeKey }?.state == .skipped)
+
+        // Undo Skip on morning leaves anytime skipped and afternoon pending.
+        RoutineOccurrenceService.undoSkip(slotKeys: [morningKey], in: context, now: suiteNow)
+        slots = MyMedsModel.slots(items: [multi, anytime], occurrences: try occurrences(in: context), now: suiteNow)
+        #expect(slots.first { $0.slotKey == morningKey }?.state == .pending)
+        #expect(slots.first { $0.slotKey == afternoonKey }?.state == .pending)
+        #expect(slots.first { $0.slotKey == anytimeKey }?.state == .skipped)
+    }
+
+    @Test
+    func `Skip Today skips a missed slot without overwriting a logged slot; Undo Skip lets an existing dose reclaim the slot`() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let itemA = addItem("Sertraline", times: [8 * 60], in: context)
+        let itemB = addItem("Melatonin", times: [21 * 60], in: context)
+        addEntry("Sertraline", in: context)
+        RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
+
+        // Simulate itemB marked missed today; skipToday transitions missed -> skipped,
+        // while logged itemA stays logged.
+        let all = try occurrences(in: context)
+        let occB = try #require(all.first { $0.substance == "Melatonin" })
+        occB.state = .missed
+        try context.save()
+
+        let keyA = key(itemA, slot: 8 * 60)
+        let keyB = key(itemB, slot: 21 * 60)
+        RoutineOccurrenceService.skipToday(slotKeys: [keyA, keyB], in: context, now: suiteNow)
+        #expect(try occurrences(in: context).first { $0.substance == "Sertraline" }?.state == .logged)
+        #expect(try occurrences(in: context).first { $0.substance == "Melatonin" }?.state == .skipped)
+
+        // Log Melatonin while skipped, then undo skip -> reconcile matches the dose.
+        addEntry("Melatonin", in: context)
+        RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
+        #expect(try occurrences(in: context).first { $0.substance == "Melatonin" }?.state == .skipped)
+
+        RoutineOccurrenceService.undoSkip(slotKeys: [keyB], in: context, now: suiteNow)
+        RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
+        #expect(try occurrences(in: context).first { $0.substance == "Melatonin" }?.state == .logged)
+    }
+
+    @Test
+    func `Skipping a slot cancels today's pending reminder and Undo Skip restores it`() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let now = try #require(Calendar.current.date(bySettingHour: 7, minute: 0, second: 0, of: suiteNow))
+        let item = addItem("Sertraline", times: [9 * 60], in: context)
+        RoutineOccurrenceService.reconcile(in: context, now: now)
+
+        let slotKey = key(item, slot: 9 * 60)
+        RoutineOccurrenceService.skipToday(slotKeys: [slotKey], in: context, now: now)
+        let satisfiedSkipped = RoutineOccurrenceService.satisfiedSlotKeys(in: context, now: now)
+        let skippedPlan = DoseNotificationManager.planMedRequests(
+            items: [item], satisfiedSlots: satisfiedSkipped, askAgainDefault: [10], now: now,
+        )
+        let todayNine = try #require(Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: now))
+        #expect(skippedPlan.primaries.allSatisfy { $0.fireDate != nil && $0.fireDate != todayNine })
+
+        RoutineOccurrenceService.undoSkip(slotKeys: [slotKey], in: context, now: now)
+        let satisfiedRestored = RoutineOccurrenceService.satisfiedSlotKeys(in: context, now: now)
+        #expect(!satisfiedRestored.contains(slotKey))
+        let restoredPlan = DoseNotificationManager.planMedRequests(
+            items: [item], satisfiedSlots: satisfiedRestored, askAgainDefault: [10], now: now,
+        )
+        // Repeating daily trigger restored once unskipped.
+        #expect(restoredPlan.primaries.count == 1)
+        #expect(restoredPlan.primaries.first?.fireDate == nil)
+    }
 }
