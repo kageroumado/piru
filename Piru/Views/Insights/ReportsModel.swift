@@ -208,7 +208,7 @@ final class ReportsModel {
     func scopedSessions(from sessions: [Session]) -> [Session] {
         switch mode {
         case .latest:
-            sessions.filter { selectedSessions.contains($0.id) }
+            return sessions.filter { selectedSessions.contains($0.id) }
         case .byDate:
             let bounds = byDateBounds
             return sessions.filter { session in
