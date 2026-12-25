@@ -1,0 +1,38 @@
+{
+  "name": "Truffles",
+  "category": "Psychedelic",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "g",
+      "doses": {
+        "common": {
+          "lower": 10,
+          "upper": 15
+        },
+        "strong": {
+          "lower": 34,
+          "upper": 34
+        }
+      },
+      "doseSource": "pmid:35873251",
+      "doseReason": "Cited primary source: Psilocybe Hollandia) contained 1.9 mg of psilocybin and 10.5 mg of psilocin. Participants ingested an average (SD) 34.2 (8.9) grams of truffles.",
+      "duration": {
+        "onset": {
+          "min": 20,
+          "max": 40
+        },
+        "peak": {
+          "min": 60,
+          "max": 90
+        },
+        "total": {
+          "min": 294,
+          "max": 360
+        }
+      },
+      "durationSource": "pmid:35873251",
+      "durationReason": "Cited primary source: studies have demonstrated that subjective alterations after psilocybin intake begin 20–40 min following administration, peak around 60–90 min, and subside by 6 h..."
+    }
+  ]
+}

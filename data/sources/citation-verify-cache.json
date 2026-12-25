@@ -1350,6 +1350,13 @@
   "title": "The pharmacokinetics of 3-fluoroamphetamine following delivery using clinically relevant routes of administration",
   "year": "2020"
  },
+ "doi:10.1007/s40120-014-0016-7": {
+  "authors": "Fernandes H, Moreira R.",
+  "journal": "Neurology and therapy",
+  "subjects": [],
+  "title": "Mexazolam: clinical efficacy and tolerability in the treatment of anxiety",
+  "year": "2014"
+ },
  "doi:10.1007/s40120-021-00251-6": {
   "journal": "Neurology and therapy",
   "subjects": [],
@@ -2548,6 +2555,13 @@
   "subjects": [],
   "title": "Long-term chamomile (Matricaria chamomilla L.) treatment for generalized anxiety disorder: A randomized clinical trial",
   "year": "2016"
+ },
+ "doi:10.1016/j.pnpbp.2012.05.021": {
+  "authors": "Corkery JM, Elliott S, Schifano F, Corazza O, Ghodse AH.",
+  "journal": "Progress in neuro-psychopharmacology & biological psychiatry",
+  "subjects": [],
+  "title": "2-DPMP (desoxypipradrol, 2-benzhydrylpiperidine, 2-phenylmethylpiperidine) and D2PM (diphenyl-2-pyrrolidin-2-yl-methanol, diphenylprolinol): A preliminary review",
+  "year": "2012"
  },
  "doi:10.1016/j.pnpbp.2024.110984": {
   "journal": "Progress in Neuro-Psychopharmacology and Biological Psychiatry",
@@ -5481,6 +5495,13 @@
   "title": "Pharmacokinetics of methylphenidate in hyperkinetic children.",
   "year": 1979
  },
+ "doi:10.1111/j.1365-2125.1983.tb02087.x": {
+  "authors": "Culig J, Ehsanullah RS, Hallett C, Iliopoulou A, Matheson I, Turner P.",
+  "journal": "British journal of clinical pharmacology",
+  "subjects": [],
+  "title": "A clinical pharmacological comparison of diclofensine (Ro 8-4650) with nomifensine and amitriptyline in normal human volunteers",
+  "year": "1983"
+ },
  "doi:10.1111/j.1365-2125.1983.tb02270.x": {
   "journal": "British journal of clinical pharmacology",
   "subjects": [],
@@ -5528,6 +5549,13 @@
   "subjects": [],
   "title": "Clinical pharmacology of prochlorperazine in healthy young males",
   "year": "1991"
+ },
+ "doi:10.1111/j.1365-2125.1992.tb04066.x": {
+  "authors": "Paterson S.",
+  "journal": "British journal of clinical pharmacology",
+  "subjects": [],
+  "title": "Pharmacokinetics of dipipanone after a single oral dose",
+  "year": "1992"
  },
  "doi:10.1111/j.1365-2125.1995.tb04413.x": {
   "journal": "British journal of clinical pharmacology",
@@ -7423,6 +7451,42 @@
   "title": "Oral treatment with alpha-lipoic acid improves symptomatic diabetic polyneuropathy: the SYDNEY 2 trial",
   "year": "2006"
  },
+ "doi:10.2810/107576": {
+  "authors": [
+   "European Monitoring Centre for Drugs and Drug Addiction (EMCDDA)"
+  ],
+  "journal": "EMCDDA Risk Assessments, Publications Office of the European Union",
+  "subjects": [],
+  "title": "Report on the risk assessment of N,N-diethyl-2-[[4-(1-methylethoxy)phenyl]methyl]-5-nitro-1H-benzimidazole-1-ethanamine (isotonitazene) in accordance with Article 5c of Regulation (EC) No 1920/2006 (as amended)",
+  "year": "2020"
+ },
+ "doi:10.2810/21296": {
+  "authors": [
+   "European Monitoring Centre for Drugs and Drug Addiction (EMCDDA)"
+  ],
+  "journal": "Publications Office of the European Union (ISBN 978-92-9168-672-8; Catalogue TD-AK-13-002-EN-N)",
+  "subjects": [],
+  "title": "Report on the risk assessment of 5-(2-aminopropyl)indole in the framework of the Council Decision on new psychoactive substances",
+  "year": "2014"
+ },
+ "doi:10.2810/5691": {
+  "authors": [
+   "European Monitoring Centre for Drugs and Drug Addiction (EMCDDA)"
+  ],
+  "journal": "EMCDDA Risk Assessments, Publications Office of the European Union",
+  "subjects": [],
+  "title": "Report on the risk assessment of 3,4-dichloro-N-{[1-(dimethylamino)cyclohexyl]methyl}benzamide (AH-7921) in the framework of the Council Decision on new psychoactive substances",
+  "year": "2014"
+ },
+ "doi:10.2810/59253": {
+  "authors": [
+   "European Monitoring Centre for Drugs and Drug Addiction (EMCDDA)"
+  ],
+  "journal": "EMCDDA Risk Assessments No. 17, Publications Office of the European Union",
+  "subjects": [],
+  "title": "Report on the risk assessment of 1-cyclohexyl-4-(1,2-diphenylethyl)piperazine (MT-45) in the framework of the Council Decision on new psychoactive substances",
+  "year": "2015"
+ },
  "doi:10.2903/j.efsa.2011.2051": {
   "journal": "EFSA Journal",
   "subjects": [],
@@ -8081,6 +8145,19 @@
   "title": "Clinical pharmacology of new histamine H1 receptor antagonists.",
   "year": "1999"
  },
+ "pmid:10397378": {
+  "authors": [
+   "R\u00e4tz",
+   "Schlienger",
+   "Linder",
+   "Langewitz",
+   "Haefeli"
+  ],
+  "journal": "Clin Ther",
+  "subjects": [],
+  "title": "Pharmacokinetics and pharmacodynamics of clomethiazole after oral and rectal administration in healthy subjects.",
+  "year": "1999"
+ },
  "pmid:10404423": {
   "authors": [
    "Callaway",
@@ -8196,6 +8273,19 @@
   "journal": "Xenobiotica; the fate of foreign compounds in biological systems",
   "subjects": [],
   "title": "Determination of the human cytochrome P450 isoforms involved in the metabolism of zolmitriptan.",
+  "year": "1999"
+ },
+ "pmid:10574310": {
+  "authors": [
+   "de",
+   "Ufkes",
+   "van",
+   "van",
+   "de"
+  ],
+  "journal": "Addict Behav",
+  "subjects": [],
+  "title": "Craving patterns in methadone maintenance treatment with dextromoramide as adjuvant.",
   "year": "1999"
  },
  "pmid:10591456": {
@@ -8334,6 +8424,21 @@
   "journal": "Anesthesiology",
   "subjects": [],
   "title": "Subunit-dependent inhibition of human neuronal nicotinic acetylcholine receptors and other ligand-gated ion channels by dissociative anesthetics ketamine and dizocilpine.",
+  "year": "2000"
+ },
+ "pmid:10761164": {
+  "authors": [
+   "M\u00f8ller",
+   "N\u00f8rholt",
+   "Ganry",
+   "Insuasty",
+   "Vincent",
+   "Skoglund",
+   "Sindet-Pedersen"
+  ],
+  "journal": "J Clin Pharmacol",
+  "subjects": [],
+  "title": "Time to onset of analgesia and analgesic efficacy of effervescent acetaminophen 1000 mg compared to tablet acetaminophen 1000 mg in postoperative dental pain: a single-dose, double-blind, randomized, placebo-controlled study.",
   "year": "2000"
  },
  "pmid:10792196": {
@@ -10066,6 +10171,15 @@
   "title": "Characterization of the human calmodulin-like protein expressed in Escherichia coli.",
   "year": "1992"
  },
+ "pmid:1349495": {
+  "authors": [
+   "Paterson"
+  ],
+  "journal": "Br J Clin Pharmacol",
+  "subjects": [],
+  "title": "Pharmacokinetics of dipipanone after a single oral dose.",
+  "year": "1992"
+ },
  "pmid:1350205": {
   "authors": [
    "Hooper",
@@ -10108,6 +10222,19 @@
   "journal": "European journal of pharmacology",
   "subjects": [],
   "title": "Characterization of the binding of [3H](+)-pentazocine to sigma recognition sites in guinea pig brain.",
+  "year": "1992"
+ },
+ "pmid:1360528": {
+  "authors": [
+   "Fujimaki",
+   "Sudo",
+   "Hakusui",
+   "Tachizawa",
+   "Murasaki"
+  ],
+  "journal": "J Pharm Pharmacol",
+  "subjects": [],
+  "title": "Single- and multiple-dose pharmacokinetics of nefiracetam, a new nootropic agent, in healthy volunteers.",
   "year": "1992"
  },
  "pmid:1362938": {
@@ -12118,6 +12245,24 @@
   "title": "[Fulminant hepatitis probably induced by medifoxamine (Cledial)].",
   "year": "1991"
  },
+ "pmid:17535036": {
+  "authors": [
+   "Ferreira",
+   "Figueira",
+   "Bessa-Peixoto",
+   "Marieiro",
+   "Albuquerque",
+   "Paz",
+   "Cerqueira",
+   "Dami\u00e3o",
+   "Dolgner",
+   "Dingemanse"
+  ],
+  "journal": "Clin Drug Investig",
+  "subjects": [],
+  "title": "Psychomotor and anxiolytic effects of mexazolam in patients with generalised anxiety disorder.",
+  "year": "2003"
+ },
  "pmid:17542456": {
   "authors": [
    "Buffington",
@@ -12415,6 +12560,19 @@
   "subjects": [],
   "title": "Tofisopam inhibits the pharmacokinetics of CYP3A4 substrate midazolam.",
   "year": "2008"
+ },
+ "pmid:1800395": {
+  "authors": [
+   "Colino",
+   "Lastra",
+   "L\u00f3pez",
+   "Ledesma",
+   "Mari\u00f1o"
+  ],
+  "journal": "Int J Clin Pharmacol Ther Toxicol",
+  "subjects": [],
+  "title": "Open-loop feedback control of serum bentazepam concentrations and Bayesian estimation in multiple dosage regimens in patients.",
+  "year": "1991"
  },
  "pmid:18004297": {
   "authors": [
@@ -13000,6 +13158,20 @@
   "subjects": [],
   "title": "Interindividual variation in the pharmacokinetics of Delta9-tetrahydrocannabinol as related to genetic polymorphisms in CYP2C9.",
   "year": "2009"
+ },
+ "pmid:19032172": {
+  "authors": [
+   "Somogyi",
+   "Larsen",
+   "Abadi",
+   "Jittiwutikarn",
+   "Ali",
+   "White"
+  ],
+  "journal": "Br J Clin Pharmacol",
+  "subjects": [],
+  "title": "Flexible dosing of tincture of opium in the management of opioid withdrawal: pharmacokinetics and pharmacodynamics.",
+  "year": "2008"
  },
  "pmid:19053744": {
   "authors": [
@@ -14710,6 +14882,19 @@
   "title": "The clinical significance of lithium-nonsteroidal anti-inflammatory drug interactions.",
   "year": "1990"
  },
+ "pmid:22687464": {
+  "authors": [
+   "Corkery",
+   "Elliott",
+   "Schifano",
+   "Corazza",
+   "Ghodse"
+  ],
+  "journal": "Progress in neuro-psychopharmacology & biological psychiatry",
+  "subjects": [],
+  "title": "2-DPMP (desoxypipradrol, 2-benzhydrylpiperidine, 2-phenylmethylpiperidine) and D2PM (diphenyl-2-pyrrolidin-2-yl-methanol, diphenylprolinol): A preliminary review.",
+  "year": "2012"
+ },
  "pmid:22748617": {
   "authors": [
    "Das",
@@ -15048,6 +15233,21 @@
   "title": "The pharmacokinetics of the antidepressant tianeptine and its main metabolite in healthy humans--influence of alcohol co-administration.",
   "year": "1990"
  },
+ "pmid:23420115": {
+  "authors": [
+   "Baggott",
+   "Childs",
+   "Hart",
+   "de",
+   "Palmer",
+   "Wilkinson",
+   "de"
+  ],
+  "journal": "Psychopharmacology (Berl)",
+  "subjects": [],
+  "title": "Psychopharmacology of theobromine in healthy volunteers.",
+  "year": "2013"
+ },
  "pmid:23425659": {
   "authors": [
    "Yousefi",
@@ -15074,6 +15274,18 @@
   "journal": "Menopause (New York, N.Y.)",
   "subjects": [],
   "title": "Letters to the editor.",
+  "year": "2013"
+ },
+ "pmid:23441963": {
+  "authors": [
+   "Nell",
+   "Siebert",
+   "Chellan",
+   "Gericke"
+  ],
+  "journal": "J Altern Complement Med",
+  "subjects": [],
+  "title": "A randomized, double-blind, parallel-group, placebo-controlled trial of Extract Sceletium tortuosum (Zembrin) in healthy adults.",
   "year": "2013"
  },
  "pmid:23469684": {
@@ -16640,6 +16852,21 @@
   "title": "Tricyclic antidepressants and dextromethorphan bind with higher affinity to the phencyclidine receptor in the absence of magnesium and L-glutamate.",
   "year": "1989"
  },
+ "pmid:2568661": {
+  "authors": [
+   "Murasaki",
+   "Mori",
+   "Noguchi",
+   "Hada",
+   "Hasegawa",
+   "Jinbo",
+   "Kamijima"
+  ],
+  "journal": "Prog Neuropsychopharmacol Biol Psychiatry",
+  "subjects": [],
+  "title": "Comparison of therapeutic efficacy of neuroses between CM6912 (ethyl loflazepate) and diazepam in a double-blind trial.",
+  "year": "1989"
+ },
  "pmid:25688761": {
   "authors": [
    "Kolanos",
@@ -16975,6 +17202,16 @@
   "subjects": [],
   "title": "Pharmacokinetics of mitragynine in man.",
   "year": "2015"
+ },
+ "pmid:26000220": {
+  "authors": [
+   "Fernandes",
+   "Moreira"
+  ],
+  "journal": "Neurol Ther",
+  "subjects": [],
+  "title": "Mexazolam: clinical efficacy and tolerability in the treatment of anxiety.",
+  "year": "2014"
  },
  "pmid:26000707": {
   "authors": [
@@ -17635,6 +17872,20 @@
   "subjects": [],
   "title": "NMDAR inhibition-independent antidepressant actions of ketamine metabolites.",
   "year": "2016"
+ },
+ "pmid:2714730": {
+  "authors": [
+   "Pagani",
+   "Barzaghi",
+   "Crema",
+   "Perucca",
+   "Ego",
+   "Rovei"
+  ],
+  "journal": "Fundam Clin Pharmacol",
+  "subjects": [],
+  "title": "Pharmacokinetics of dextromoramide in surgical patients.",
+  "year": "1989"
  },
  "pmid:27156124": {
   "authors": [
@@ -18508,6 +18759,19 @@
   "title": "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine.",
   "year": "2017"
  },
+ "pmid:2864049": {
+  "authors": [
+   "Swift",
+   "Swift",
+   "Ankier",
+   "Pidgen",
+   "Robinson"
+  ],
+  "journal": "Br J Clin Pharmacol",
+  "subjects": [],
+  "title": "Single dose pharmacokinetics and pharmacodynamics of oral loprazolam in the elderly.",
+  "year": "1985"
+ },
  "pmid:28655495": {
   "authors": [
    "Ulrich",
@@ -18662,6 +18926,17 @@
   "title": "Could remifentanil reduce duration of mechanical ventilation in comparison with other opioids for mechanically ventilated patients? A systematic review and meta-analysis.",
   "year": "2017"
  },
+ "pmid:2877954": {
+  "authors": [
+   "Gonzalez",
+   "Mari\u00f1o",
+   "Dominguez-Gil"
+  ],
+  "journal": "Int J Clin Pharmacol Ther Toxicol",
+  "subjects": [],
+  "title": "Pharmacokinetics of tiadipone: a new anxiolytic.",
+  "year": "1986"
+ },
  "pmid:28810159": {
   "authors": [
    "Palamar",
@@ -18703,6 +18978,21 @@
   "title": "A comparison of the neurotoxic potential of methylenedioxyamphetamine (MDA) and its N-methylated and N-ethylated derivatives.",
   "year": "1987"
  },
+ "pmid:2883980": {
+  "authors": [
+   "Bun",
+   "Philip",
+   "Berger",
+   "Necciari",
+   "Al-Mallah",
+   "Serradimign",
+   "Cano"
+  ],
+  "journal": "Arzneimittelforschung",
+  "subjects": [],
+  "title": "Plasma levels and pharmacokinetics of single and multiple dose of tetrazepam in healthy volunteers.",
+  "year": "1987"
+ },
  "pmid:2884340": {
   "authors": [
    "Kubo",
@@ -18724,6 +19014,17 @@
   "journal": "The American journal of cardiology",
   "subjects": [],
   "title": "Pharmacokinetic overview of doxazosin.",
+  "year": "1987"
+ },
+ "pmid:2885366": {
+  "authors": [
+   "Martucci",
+   "Manna",
+   "Agnoli"
+  ],
+  "journal": "Int Clin Psychopharmacol",
+  "subjects": [],
+  "title": "A clinical and neurophysiological evaluation of clotiazepam, a new thienodiazepine derivative.",
   "year": "1987"
  },
  "pmid:28856569": {
@@ -18843,6 +19144,20 @@
   "title": "Quantification of Morphine, Codeine, and Thebaine in Home-Brewed Poppy Seed Tea by LC-MS/MS.",
   "year": "2018"
  },
+ "pmid:2897763": {
+  "authors": [
+   "Wolff",
+   "Leward",
+   "Hagman",
+   "Andersson",
+   "Larsson",
+   "Elgen"
+  ],
+  "journal": "Acta Med Scand",
+  "subjects": [],
+  "title": "Analgesic treatment in acute myocardial infarction. A double-blind comparison of ketobemidone + the spasmolytic A29 (Ketogan) and morphine.",
+  "year": "1988"
+ },
  "pmid:28988906": {
   "authors": [
    "Mayer",
@@ -18895,6 +19210,24 @@
   "journal": "Archives internationales de pharmacodynamie et de therapie",
   "subjects": [],
   "title": "Neuroleptic-like, anticonvulsant and antinociceptive effects of aporphine alkaloids: bulbocapnine, corytuberine, boldine and glaucine.",
+  "year": "1988"
+ },
+ "pmid:2908133": {
+  "authors": [
+   "Scarpini",
+   "Baron",
+   "Bet",
+   "Bottini",
+   "Bresolin",
+   "Meola",
+   "Pezzoli",
+   "Vallar",
+   "Monza",
+   "Scarlato"
+  ],
+  "journal": "Neuropsychobiology",
+  "subjects": [],
+  "title": "Low doses of ketazolam in anxiety: a double-blind, placebo-controlled study.",
   "year": "1988"
  },
  "pmid:29145890": {
@@ -18998,6 +19331,38 @@
   "journal": "Aging cell",
   "subjects": [],
   "title": "The mitochondrial ATP synthase is a shared drug target for aging and dementia.",
+  "year": "2018"
+ },
+ "pmid:29339723": {
+  "authors": [
+   "Elia",
+   "Ungal",
+   "Kao",
+   "Ambrosini",
+   "De",
+   "Larsen",
+   "Chiavacci",
+   "Wang",
+   "Kurian",
+   "Titchen",
+   "Sykes",
+   "Hwang",
+   "Kumar",
+   "Potts",
+   "Davis",
+   "Malatack",
+   "Slattery",
+   "Moorthy",
+   "Zuppa",
+   "Weller",
+   "Byrne",
+   "Li",
+   "Kraft",
+   "Hakonarson"
+  ],
+  "journal": "Nat Commun",
+  "subjects": [],
+  "title": "Fasoracetam in adolescents with ADHD and glutamatergic gene network variants disrupting mGluR neurotransmitter signaling.",
   "year": "2018"
  },
  "pmid:29350497": {
@@ -19731,6 +20096,18 @@
   "title": "Plant-Based Modulators of Endocannabinoid Signaling.",
   "year": "2019"
  },
+ "pmid:3082341": {
+  "authors": [
+   "Yeates",
+   "Laufen",
+   "R\u00e4der",
+   "Leitold"
+  ],
+  "journal": "Arzneimittelforschung",
+  "subjects": [],
+  "title": "Preliminary study of the pharmacokinetics of desmethyldiazepam administered as drops or tablets.",
+  "year": "1986"
+ },
  "pmid:30877748": {
   "authors": [
    "Farhadi",
@@ -19757,6 +20134,17 @@
   "subjects": [],
   "title": "Pharmacokinetics and subjective effects of a novel oral LSD formulation in healthy subjects.",
   "year": "2019"
+ },
+ "pmid:3088654": {
+  "authors": [
+   "Chait",
+   "Uhlenhuth",
+   "Johanson"
+  ],
+  "journal": "Psychopharmacology (Berl)",
+  "subjects": [],
+  "title": "The discriminative stimulus and subjective effects of d-amphetamine, phenmetrazine and fenfluramine in humans.",
+  "year": "1986"
  },
  "pmid:30891619": {
   "authors": [
@@ -20841,6 +21229,18 @@
   "title": "Randomized Controlled Crossover Trials of the Pharmacokinetics of PRC-063, a Novel Multilayer Extended-Release Formulation of Methylphenidate, in Healthy Adults.",
   "year": "2020"
  },
+ "pmid:33041752": {
+  "authors": [
+   "Hepsomali",
+   "Groeger",
+   "Nishihira",
+   "Scholey"
+  ],
+  "journal": "Front Neurosci",
+  "subjects": [],
+  "title": "Effects of Oral Gamma-Aminobutyric Acid (GABA) Administration on Stress and Sleep in Humans: A Systematic Review.",
+  "year": "2020"
+ },
  "pmid:33086877": {
   "authors": [
    "Shinjyo",
@@ -21232,6 +21632,22 @@
   "journal": "Journal of clinical pharmacology",
   "subjects": [],
   "title": "Effect of after-dinner administration on the pharmacokinetics of oral flunitrazepam and loprazolam.",
+  "year": "1988"
+ },
+ "pmid:3392236": {
+  "authors": [
+   "Mamelak",
+   "Bunting",
+   "Galin",
+   "Price",
+   "Csima",
+   "Young",
+   "Klein",
+   "Pelchat"
+  ],
+  "journal": "J Clin Pharmacol",
+  "subjects": [],
+  "title": "Serum and quantitative electroencephalographic pharmacokinetics of loprazolam in the elderly.",
   "year": "1988"
  },
  "pmid:33991326": {
@@ -22008,6 +22424,21 @@
   "title": "Review article: Clinical manifestations and outcomes of chronic nitrous oxide misuse: A systematic review.",
   "year": "2022"
  },
+ "pmid:35777607": {
+  "authors": [
+   "Kanumuri",
+   "Mamallapalli",
+   "Nelson",
+   "McCurdy",
+   "Mathews",
+   "Xing",
+   "Sharma"
+  ],
+  "journal": "J Ethnopharmacol",
+  "subjects": [],
+  "title": "Clinical pharmacokinetics of kavalactones after oral dosing of standardized kava extract in healthy volunteers.",
+  "year": "2022"
+ },
  "pmid:35785702": {
   "authors": [
    "Schreiber",
@@ -22033,6 +22464,19 @@
   "journal": "Archives of toxicology",
   "subjects": [],
   "title": "Going deeper into the toxicokinetics of synthetic cannabinoids: in vitro contribution of human carboxylesterases.",
+  "year": "2022"
+ },
+ "pmid:35873251": {
+  "authors": [
+   "Kiraga",
+   "Kuypers",
+   "Uthaug",
+   "Ramaekers",
+   "Mason"
+  ],
+  "journal": "Front Psychiatry",
+  "subjects": [],
+  "title": "Decreases in State and Trait Anxiety Post-psilocybin: A Naturalistic, Observational Study Among Retreat Attendees.",
   "year": "2022"
  },
  "pmid:35887174": {
@@ -22080,6 +22524,22 @@
   "subjects": [],
   "title": "Echoes of ancient DNA in living modern humans affect risk for neuropsychiatric disease and brain structure and function of networks subserving higher-order cognition.",
   "year": "2023"
+ },
+ "pmid:36017529": {
+  "authors": [
+   "Akhgarjand",
+   "Asoudeh",
+   "Bagheri",
+   "Kalantar",
+   "Vahabi",
+   "Shab-Bidar",
+   "Rezvani",
+   "Djafarian"
+  ],
+  "journal": "Phytother Res",
+  "subjects": [],
+  "title": "Does Ashwagandha supplementation have a beneficial effect on the management of anxiety and stress? A systematic review and meta-analysis of randomized controlled trials.",
+  "year": "2022"
  },
  "pmid:36099411": {
   "authors": [
@@ -22474,6 +22934,17 @@
   "title": "Receptor Binding Profiles for Tryptamine Psychedelics and Effects of 4-Propionoxy-N,N-dimethyltryptamine in Mice.",
   "year": "2023"
  },
+ "pmid:37110609": {
+  "authors": [
+   "Welna",
+   "Szymczycha-Madeja",
+   "Pohl"
+  ],
+  "journal": "Molecules",
+  "subjects": [],
+  "title": "Novel ICP-OES-Based Method for the Reliable Determination of the Total Content of 15 Elements in Yerba Mate Drinks along with the Determination of Caffeine and the In Vitro Bioaccessibility of the Compounds.",
+  "year": "2023"
+ },
  "pmid:37132222": {
   "authors": [
    "Vadhel",
@@ -22528,6 +22999,28 @@
   "journal": "Translational psychiatry",
   "subjects": [],
   "title": "Acute effects of intravenous DMT in a randomized placebo-controlled study in healthy participants.",
+  "year": "2023"
+ },
+ "pmid:37231080": {
+  "authors": [
+   "Ley",
+   "Holze",
+   "Arikci",
+   "Becker",
+   "Straumann",
+   "Klaiber",
+   "Coviello",
+   "Dierbach",
+   "Thomann",
+   "Duthaler",
+   "Luethi",
+   "Varghese",
+   "Eckert",
+   "Liechti"
+  ],
+  "journal": "Neuropsychopharmacology",
+  "subjects": [],
+  "title": "Comparative acute effects of mescaline, lysergic acid diethylamide, and psilocybin in a randomized, double-blind, placebo-controlled cross-over study in healthy participants.",
   "year": "2023"
  },
  "pmid:37276825": {
@@ -22796,6 +23289,29 @@
   "title": "In vitro cannabinoid activity profiling of generic ban-evading brominated synthetic cannabinoid receptor agonists and their analogs.",
   "year": "2024"
  },
+ "pmid:38138432": {
+  "authors": [
+   "Doesburg-van",
+   "Zimmermann-Klemd",
+   "Gr\u00fcndemann"
+  ],
+  "journal": "Molecules",
+  "subjects": [],
+  "title": "An Overview on the Hallucinogenic Peyote and Its Alkaloid Mescaline: The Importance of Context, Ceremony and Culture.",
+  "year": "2023"
+ },
+ "pmid:38144272": {
+  "authors": [
+   "Kim",
+   "Venkatesan",
+   "Rathi",
+   "Antony"
+  ],
+  "journal": "Heliyon",
+  "subjects": [],
+  "title": "Pharmacokinetics and bioequivalence of Withania somnifera (Ashwagandha) extracts - A double blind, crossover study in healthy adults.",
+  "year": "2023"
+ },
  "pmid:38145984": {
   "authors": [
    "Levinstein",
@@ -22839,6 +23355,19 @@
   "subjects": [],
   "title": "Structure-activity relationships for locomotor stimulant effects and monoamine transporter interactions of substituted amphetamines and cathinones.",
   "year": "2024"
+ },
+ "pmid:3816876": {
+  "authors": [
+   "Gielsdorf",
+   "Molz",
+   "Hausleiter",
+   "Achtert",
+   "Philipp"
+  ],
+  "journal": "Eur J Drug Metab Pharmacokinet",
+  "subjects": [],
+  "title": "Pharmacokinetic profile of metaclazepam (Talis), a new 1.4-benzodiazepine. Influence of different dosage regimens on the pharmacokinetic profile of metaclazepam and its main metabolite under steady-state conditions.",
+  "year": "1986"
  },
  "pmid:38171419": {
   "authors": [
@@ -22898,6 +23427,15 @@
   "subjects": [],
   "title": "In vivo validation of psilacetin as a prodrug yielding modestly lower peripheral psilocin exposure than psilocybin.",
   "year": "2023"
+ },
+ "pmid:38277240": {
+  "authors": [
+   "Pallanti"
+  ],
+  "journal": "Int Clin Psychopharmacol",
+  "subjects": [],
+  "title": "The role of benzodiazepines in common conditions: a narrative review focusing on lormetazepam.",
+  "year": "2024"
  },
  "pmid:38301014": {
   "authors": [
@@ -23194,6 +23732,19 @@
   "journal": "ACS pharmacology & translational science",
   "subjects": [],
   "title": "1-(2,5-Dimethoxy-4-iodophenyl)-2-aminopropane (DOI): From an Obscure to Pivotal Member of the DOX Family of Serotonergic Psychedelic Agents - A Review.",
+  "year": "2024"
+ },
+ "pmid:38921476": {
+  "authors": [
+   "Manier",
+   "Mumber",
+   "Zapp",
+   "Eckstein",
+   "Meyer"
+  ],
+  "journal": "Metabolites",
+  "subjects": [],
+  "title": "Characterization and Metabolism of Drug Products Containing the Cocaine-Like New Psychoactive Substances Indatraline and Troparil.",
   "year": "2024"
  },
  "pmid:38927116": {
@@ -23612,6 +24163,17 @@
   "title": "Theanine.",
   "year": "2006"
  },
+ "pmid:4054198": {
+  "authors": [
+   "O'Boyle",
+   "Lambe",
+   "Darragh"
+  ],
+  "journal": "Eur J Clin Pharmacol",
+  "subjects": [],
+  "title": "Central effects in man of the novel schistosomicidal benzodiazepine meclonazepam.",
+  "year": "1985"
+ },
  "pmid:40543327": {
   "authors": [
    "Bardhi",
@@ -23687,6 +24249,21 @@
   "subjects": [],
   "title": "Safety and tolerability of multiple sublingual microdoses of 5-MeO-DMT in adults with moderate symptoms of depression and/or anxiety: a randomized, double-blind, placebo-controlled study.",
   "year": "2025"
+ },
+ "pmid:4067815": {
+  "authors": [
+   "Misawa",
+   "Nishimura",
+   "Yanaura",
+   "Ueno",
+   "Igarashi",
+   "Sato",
+   "Kitagawa"
+  ],
+  "journal": "J Pharmacobiodyn",
+  "subjects": [],
+  "title": "Attenuation of aspirin analgesia by calcium loading in healthy subjects.",
+  "year": "1985"
  },
  "pmid:40686501": {
   "authors": [
@@ -23987,6 +24564,17 @@
   "title": "Benzodiazepine Dependence: Clinical and Molecular Aspects, Preventive Strategies and Therapeutic Approaches.",
   "year": "2026"
  },
+ "pmid:417376": {
+  "authors": [
+   "Kripke",
+   "Lavie",
+   "Hernandez"
+  ],
+  "journal": "Psychopharmacology (Berl)",
+  "subjects": [],
+  "title": "Polygraphic evaluation of ethchlorvynol (14 days).",
+  "year": "1978"
+ },
  "pmid:41825934": {
   "authors": [
    "Nadal-Gratac\u00f3s",
@@ -24074,6 +24662,21 @@
   "journal": "Psychopharmacology",
   "subjects": [],
   "title": "Comparison of next-morning residual effects by bedtime administration of vornorexant and zopiclone in healthy older participants: postural stability, neuropsychological functions, and subjective sleepiness in a randomized clinical study.",
+  "year": "2026"
+ },
+ "pmid:42210629": {
+  "authors": [
+   "Krug",
+   "Guddat",
+   "G\u00f6rgens",
+   "Walpurgis",
+   "Toma",
+   "Thomas",
+   "Thevis"
+  ],
+  "journal": "Drug Test Anal",
+  "subjects": [],
+  "title": "Investigations Into the Metabolism and Elimination of Flmodafinil and Fladrafinil for Sports Drug Testing Purposes.",
   "year": "2026"
  },
  "pmid:42218107": {
@@ -24185,6 +24788,17 @@
   "title": "The Use of Montelukast in Pediatric Asthma and Anti-Inflammatory Effects - Easy Choice or a Balancing Act?",
   "year": "2026"
  },
+ "pmid:4314659": {
+  "authors": [
+   "Davison",
+   "Duffy",
+   "Osselton"
+  ],
+  "journal": "Can Med Assoc J",
+  "subjects": [],
+  "title": "A comparison of sleep patterns in natural and mandrax- and tuinal-induced sleep.",
+  "year": "1970"
+ },
  "pmid:455892": {
   "authors": [
    "Garg",
@@ -24230,6 +24844,15 @@
   "subjects": [],
   "title": "[Hydrocortisone hemisuccinate in the therapy of isovolemic hypotension of anesthesiological interest].",
   "year": "1974"
+ },
+ "pmid:4914614": {
+  "authors": [
+   "Brown"
+  ],
+  "journal": "Can Med Assoc J",
+  "subjects": [],
+  "title": "A comparative study of three hypnotics: methyprylon, glutethimide and chloral hydrate.",
+  "year": "1970"
  },
  "pmid:4962734": {
   "authors": [
@@ -24291,6 +24914,19 @@
   "title": "Synthesis and pharmacological activity of befuraline (N-benzo[b]furan-2-ylcarbonyl-N'-benzylpiperazine), a new antidepressant compound.",
   "year": "1979"
  },
+ "pmid:6102913": {
+  "authors": [
+   "Bondesson",
+   "Arn\u00e9r",
+   "Anderson",
+   "Bor\u00e9us",
+   "Hartvig"
+  ],
+  "journal": "Eur J Clin Pharmacol",
+  "subjects": [],
+  "title": "Clinical pharmacokinetics and oral bioavailability of ketobemidone.",
+  "year": "1980"
+ },
  "pmid:6105920": {
   "authors": [
    "Kim",
@@ -24316,6 +24952,16 @@
   "title": "Kinetics and biotransformation of lormetazepam. II. Radioimmunologic determinations in plasma and urine of young and elderly subjects: first-pass effect.",
   "year": "1980"
  },
+ "pmid:6109568": {
+  "authors": [
+   "Aden",
+   "O'Hair"
+  ],
+  "journal": "Clin Ther",
+  "subjects": [],
+  "title": "Effectiveness of bedtime dosing of benzodiazepines: a placebo-controlled comparison of halazepam and clorazepate.",
+  "year": "1980"
+ },
  "pmid:6109586": {
   "authors": [
    "Eberts FS",
@@ -24337,6 +24983,16 @@
   "title": "Clinical pharmacokinetics of oxazepam and lorazepam.",
   "year": "1981"
  },
+ "pmid:6112027": {
+  "authors": [
+   "Cautreels",
+   "Jeanniot"
+  ],
+  "journal": "Biomed Mass Spectrom",
+  "subjects": [],
+  "title": "Quantitative analysis of CM 6912 (ethyl loflazepate) and its metabolites in plasma and urine by chemical ionization gas chromatography mass spectrometry. Application to pharmacokinetic studies in man.",
+  "year": "1980"
+ },
  "pmid:6112146": {
   "authors": [
    "Robertson"
@@ -24346,6 +25002,29 @@
   "title": "Octopamine--after a decade as a putative neuroregulator.",
   "year": "1981"
  },
+ "pmid:6119933": {
+  "authors": [
+   "Rawal",
+   "Sj\u00f6strand",
+   "Dahlstr\u00f6m",
+   "Nydahl",
+   "Ostelius"
+  ],
+  "journal": "Anesth Analg",
+  "subjects": [],
+  "title": "Epidural morphine for postoperative pain relief: a comparative study with intramuscular narcotic and intercostal nerve block.",
+  "year": "1982"
+ },
+ "pmid:6120717": {
+  "authors": [
+   "Nicholson",
+   "Stone"
+  ],
+  "journal": "Br J Clin Pharmacol",
+  "subjects": [],
+  "title": "Hypnotic activity and effects on performance of lormetazepam and camazepam--analogues of temazepam.",
+  "year": "1982"
+ },
  "pmid:6121870": {
   "authors": [
    "Sethy",
@@ -24354,6 +25033,16 @@
   "journal": "The Journal of pharmacy and pharmacology",
   "subjects": [],
   "title": "Determination of biological activity of alprazolam, triazolam and their metabolites.",
+  "year": "1982"
+ },
+ "pmid:6123123": {
+  "authors": [
+   "Boucsein",
+   "Wendt-Suhl"
+  ],
+  "journal": "Pharmacopsychiatria",
+  "subjects": [],
+  "title": "[Psychological and physiological effects of cloxazolam and diazepam under anxiety-evoking and control conditions on healthy subjects (author's transl)].",
   "year": "1982"
  },
  "pmid:6127410": {
@@ -24506,6 +25195,45 @@
   "title": "Determination of biological activity of adinazolam and its metabolites.",
   "year": "1984"
  },
+ "pmid:6148954": {
+  "authors": [
+   "Baumg\u00e4rtner",
+   "Cautreels",
+   "Langenbahn"
+  ],
+  "journal": "Arzneimittelforschung",
+  "subjects": [],
+  "title": "Biotransformation and pharmacokinetics of tetrazepam in man.",
+  "year": "1984"
+ },
+ "pmid:6150857": {
+  "authors": [
+   "Pacifici",
+   "Cuoci",
+   "Guarneri",
+   "Fornaro",
+   "Arcidiacono",
+   "Cappelli",
+   "Moggi",
+   "Placidi"
+  ],
+  "journal": "Eur J Clin Pharmacol",
+  "subjects": [],
+  "title": "Placental transfer of pinazepam and its metabolite N-desmethyldiazepam in women at term.",
+  "year": "1984"
+ },
+ "pmid:6150943": {
+  "authors": [
+   "Ochs",
+   "Greenblatt",
+   "Verburg-Ochs",
+   "Locniskar"
+  ],
+  "journal": "J Clin Pharmacol",
+  "subjects": [],
+  "title": "Comparative single-dose kinetics of oxazolam, prazepam, and clorazepate: three precursors of desmethyldiazepam.",
+  "year": "1984"
+ },
  "pmid:6187275": {
   "authors": [
    "Kaiko",
@@ -24626,6 +25354,16 @@
   "title": "Pharmacokinetics of the oral narcotic analgesic bezitramide and preliminary observations on its effect on experimentally induced pain.",
   "year": "1984"
  },
+ "pmid:6541929": {
+  "authors": [
+   "Hopes",
+   "Debus"
+  ],
+  "journal": "Arzneimittelforschung",
+  "subjects": [],
+  "title": "[The combined effects of oxazolam and alcohol on achievement and mood in healthy subjects].",
+  "year": "1984"
+ },
  "pmid:6642787": {
   "authors": [
    "Jansson",
@@ -24671,6 +25409,16 @@
   "title": "[Pharmacokinetics of oral prazepam].",
   "year": "1981"
  },
+ "pmid:6814470": {
+  "authors": [
+   "Redpath",
+   "Pleuvry"
+  ],
+  "journal": "Br J Clin Pharmacol",
+  "subjects": [],
+  "title": "Double-blind comparison of the respiratory and sedative effects of codeine phosphate and (+/-)-glaucine phosphate in human volunteers.",
+  "year": "1982"
+ },
  "pmid:6834256": {
   "authors": [
    "Hindmarsh",
@@ -24693,6 +25441,31 @@
   "journal": "Anesthesia and analgesia",
   "subjects": [],
   "title": "Absolute bioavailability of oral and intramuscular diazepam: effects of age and sex.",
+  "year": "1983"
+ },
+ "pmid:6849782": {
+  "authors": [
+   "Vermeulen",
+   "Rietveld",
+   "Breimer"
+  ],
+  "journal": "Br J Clin Pharmacol",
+  "subjects": [],
+  "title": "Disposition of hexobarbitone in healthy man: kinetics of parent drug and metabolites following oral administration.",
+  "year": "1983"
+ },
+ "pmid:6860528": {
+  "authors": [
+   "Culig",
+   "Ehsanullah",
+   "Hallett",
+   "Iliopoulou",
+   "Matheson",
+   "Turner"
+  ],
+  "journal": "Br J Clin Pharmacol",
+  "subjects": [],
+  "title": "A clinical pharmacological comparison of diclofensine (Ro 8-4650) with nomifensine and amitriptyline in normal human volunteers.",
   "year": "1983"
  },
  "pmid:700911": {
@@ -24718,6 +25491,18 @@
   "journal": "Biology of the neonate",
   "subjects": [],
   "title": "Comparative in vivo and in vitro effect of mono- and disaccharides on intestinal brush border enzyme activities in suckling rats.",
+  "year": "1981"
+ },
+ "pmid:7028646": {
+  "authors": [
+   "Dierckx",
+   "Leblanc",
+   "Decoster",
+   "Criscuolo"
+  ],
+  "journal": "Int J Clin Pharmacol Ther Toxicol",
+  "subjects": [],
+  "title": "Double-blind study of glaucine in chronic cough.",
   "year": "1981"
  },
  "pmid:7037262": {
@@ -24754,6 +25539,21 @@
   "subjects": [],
   "title": "Phenobarbital pharmacokinetics and bioavailability in adults.",
   "year": "1982"
+ },
+ "pmid:707131": {
+  "authors": [
+   "Jostell",
+   "Agurell",
+   "Allg\u00e9n",
+   "Kuylenstierna",
+   "Lindgren",
+   "Aberg",
+   "Osterl\u00f6f"
+  ],
+  "journal": "Acta Pharmacol Toxicol (Copenh)",
+  "subjects": [],
+  "title": "Pharmacokinetics of clomethiazole in healthy adults.",
+  "year": "1978"
  },
  "pmid:7088016": {
   "authors": [
@@ -24845,6 +25645,17 @@
   "journal": "Clinical pharmacology and therapeutics",
   "subjects": [],
   "title": "Meperidine disposition in man: influence of urinary pH and route of administration.",
+  "year": "1981"
+ },
+ "pmid:7325347": {
+  "authors": [
+   "Ravjower",
+   "Alon",
+   "Hossli"
+  ],
+  "journal": "Anasth Intensivther Notfallmed",
+  "subjects": [],
+  "title": "[Buprenorphine and nicomorphine in a double-blind trial for the control of postoperative pain (author's transl)].",
   "year": "1981"
  },
  "pmid:7351114": {
@@ -25200,6 +26011,17 @@
   "journal": "Epilepsy research",
   "subjects": [],
   "title": "CL 218,872 a triazolopyridazine with a selective affinity for the benzodiazepine BZ1 receptor subtype, retards the development and expression of amygdaloid-kindled seizures: effects of flumazenil.",
+  "year": "1993"
+ },
+ "pmid:7905288": {
+  "authors": [
+   "Nair",
+   "Ahmed",
+   "Kin"
+  ],
+  "journal": "J Psychiatry Neurosci",
+  "subjects": [],
+  "title": "Biochemistry and pharmacology of reversible inhibitors of MAO-A agents: focus on moclobemide.",
   "year": "1993"
  },
  "pmid:7931216": {
@@ -25565,6 +26387,19 @@
   "journal": "Pharmaceutical research",
   "subjects": [],
   "title": "Enantioselective pharmacokinetics of dl-threo-methylphenidate in humans.",
+  "year": "1993"
+ },
+ "pmid:8462537": {
+  "authors": [
+   "Koopman-Kimenai",
+   "Vree",
+   "Booij",
+   "Dirksen",
+   "Nijhuis"
+  ],
+  "journal": "Eur J Anaesthesiol",
+  "subjects": [],
+  "title": "Pharmacokinetics of intravenously administered nicomorphine and its metabolites in man.",
   "year": "1993"
  },
  "pmid:8496700": {

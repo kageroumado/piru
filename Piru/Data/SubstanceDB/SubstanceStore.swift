@@ -577,12 +577,13 @@ final class SubstanceStore {
             }
 
             // Reconcile: a bundled-DB upgrade can introduce new sources (e.g.
-            // pyrls/medtap/benzos-cited/nps-datahub) that an existing user's
-            // already-seeded prefs table lacks. Insert any missing slugs at
-            // their bundled default priority/enabled so their data resolves.
+            // pyrls/medtap/nps-datahub) or retire old ones. Insert any missing
+            // slugs at their bundled default priority/enabled and remove slugs
+            // no longer present in the bundled DB so retired rows do not linger.
             let bundledSources = try substancesDB.read { db in
                 try Row.fetchAll(db, sql: "SELECT slug, default_priority, default_enabled FROM sources ORDER BY default_priority")
             }
+            let bundledSlugs = Set(bundledSources.map { $0["slug"] as String })
             try userPrefsDB.write { db in
                 let known = try String.fetchAll(db, sql: "SELECT source_slug FROM source_preferences")
                 let knownSet = Set(known)
@@ -590,6 +591,12 @@ final class SubstanceStore {
                     try db.execute(
                         sql: "INSERT OR IGNORE INTO source_preferences(source_slug, priority, enabled) VALUES (?, ?, ?)",
                         arguments: [row["slug"] as String, row["default_priority"] as Int, row["default_enabled"] as Int],
+                    )
+                }
+                for stale in known where !bundledSlugs.contains(stale) {
+                    try db.execute(
+                        sql: "DELETE FROM source_preferences WHERE source_slug = ?",
+                        arguments: [stale],
                     )
                 }
             }
@@ -623,7 +630,7 @@ final class SubstanceStore {
     private static let sourceOrderMigrationKey = "piru.sourceOrderMigrationVersion"
     /// Bump this (and it re-applies bundled default source priority to every
     /// install on next launch) whenever the default `SOURCES` order changes.
-    private static let currentSourceOrderMigration = 2
+    private static let currentSourceOrderMigration = 3
 
     // MARK: - Source priority
 
@@ -687,13 +694,13 @@ final class SubstanceStore {
     /// The sources shown in the user-facing priority screen — the ones that
     /// actually compete for the fields on a substance card (dose, duration,
     /// effects, category, mechanism). Identifier-only and niche sources (PubChem,
-    /// Wikidata, NPS Data Hub, PDSP, Erowid, DEA, pyrls, MedTAP, benzo-equivalency,
-    /// FreeOD Wiki — the last floats up on its own in Chinese) still resolve at
-    /// their bundled priority but aren't user-reorderable: they rarely or never
-    /// win a displayed field, so surfacing them only adds noise.
+    /// Wikidata, NPS Data Hub, PDSP, DEA, pyrls, MedTAP, FreeOD Wiki — the last
+    /// floats up on its own in Chinese) still resolve at their bundled priority
+    /// but aren't user-reorderable: they rarely or never win a displayed field,
+    /// so surfacing them only adds noise.
     nonisolated static let reorderableSourceSlugs: Set<String> = [
         "piru-curated", "peer-review-primary", "dosewiki", "drug.community",
-        "psychonautwiki", "tripsit", "dailymed",
+        "psychonautwiki", "dailymed",
     ]
 
     /// ``sourceStates()`` limited to the reorderable primary sources, in the

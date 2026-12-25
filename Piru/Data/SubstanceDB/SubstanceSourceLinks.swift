@@ -26,22 +26,14 @@ enum SubstanceSourceLinks {
         if slug == "dosewiki" {
             return AppSources.dosewikiURL(slug: substance.dosewikiSlug)
         }
-        // PsychonautWiki and TripSit name compounds their own way, so link the
-        // page name each source used rather than Piru's.
+        // PsychonautWiki names compounds its own way, so link the page name it
+        // used rather than Piru's.
         if slug == "psychonautwiki" {
             return AppSources.psychonautwikiURL(page: substance.psychonautwikiPage)
-        }
-        if slug == "tripsit" {
-            return AppSources.tripsitURL(slug: substance.tripsitSlug)
         }
         if slug == "nervewing" {
             return SubstanceStore.shared.nervewingData(forSubstanceName: substance.name)?.leadArticleURL
         }
-        // The Shulgin books (PiHKAL/TiHKAL) only have a book homepage, not a
-        // per-substance page. The citation carries the real chapter link, so
-        // don't offer the misleading homepage — `mergedLinks` upgrades the
-        // bare "TiHKAL" row to the citation's chapter URL.
-        if slug == "erowid-pihkal" || slug == "erowid-tihkal" { return nil }
         // The hand-curated overlay has no per-substance page of its own. When we
         // curated a real reference for the compound (NIH ODS / examine.com for a
         // supplement, a paper for an RC), link the attribution to that source

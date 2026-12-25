@@ -1,4 +1,42 @@
 {
   "name": "Dalt",
-  "displayName": "DALT"
+  "displayName": "DALT",
+  "routes": [
+    {
+      "route": "inhalation",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 100,
+          "upper": 100
+        }
+      },
+      "doseSource": "https://nervewing.blogspot.com/2016/10/dalt.html",
+      "doseReason": "Cited primary source: In these experiments I smoked the HCl salt. ... Dose: 100 mg ... ROA: Smoked",
+      "duration": {
+        "onset": {
+          "min": 1,
+          "max": 7
+        },
+        "comeup": {
+          "min": 8,
+          "max": 15
+        },
+        "peak": {
+          "min": 20,
+          "max": 30
+        },
+        "offset": {
+          "min": 45,
+          "max": 45
+        },
+        "total": {
+          "min": 90,
+          "max": 90
+        }
+      },
+      "durationSource": "https://nervewing.blogspot.com/2016/10/dalt.html",
+      "durationReason": "Cited primary source: T0:07-By now the substance has sort of melted ... The effects are anxiolytic and dissociating. ... T0:15-I feel like I am just fading ... T0:45-I am out of the pe..."
+    }
+  ]
 }

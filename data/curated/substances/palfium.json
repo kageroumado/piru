@@ -1,0 +1,29 @@
+{
+  "name": "Palfium",
+  "category": "Opioid",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 5,
+          "upper": 10
+        }
+      },
+      "doseSource": "pmid:10574310",
+      "doseReason": "Cited primary source: Subjects currently stabilised on methadone, received 5 or 10 mg dextromoramide besides methadone.",
+      "duration": {
+        "peak": {
+          "min": 30,
+          "max": 240
+        }
+      },
+      "durationSource": "pmid:2714730",
+      "durationReason": "Cited primary source: Dextromoramide was rapidly absorbed from the gastrointestinal tract, with peak plasma levels between 68 and 177 micrograms/L usually achieved within 0.5-4.0 h aft..."
+    }
+  ],
+  "aliases": [
+    "Dextromoramide"
+  ]
+}

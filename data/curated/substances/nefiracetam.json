@@ -28,7 +28,15 @@
           "max": 600
         }
       },
-      "durationReason": "Complete oral envelope (~6–10 h) so onset and total are not spliced from TripSit."
+      "durationReason": "Complete oral envelope (~6–10 h) so onset and total are not spliced from TripSit.",
+      "doses": {
+        "common": {
+          "lower": 200,
+          "upper": 300
+        }
+      },
+      "doseSource": "pmid:1360528",
+      "doseReason": "Cited primary source: Nefiracetam was administered orally at doses of 10-200 mg in the single-dose studies, and at doses of 200 mg three times a day for seven days in the multiple-dose..."
     }
   ],
   "effects": [

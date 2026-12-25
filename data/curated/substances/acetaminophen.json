@@ -14,7 +14,23 @@
           "lower": 650,
           "upper": 1000
         }
-      }
+      },
+      "duration": {
+        "onset": {
+          "min": 20,
+          "max": 45
+        },
+        "peak": {
+          "min": 45,
+          "max": 60
+        },
+        "total": {
+          "min": 240,
+          "max": 360
+        }
+      },
+      "durationSource": "pmid:10761164",
+      "durationReason": "Cited primary source: The median time to onset of analgesia was significantly shorter with effervescent acetaminophen (20 minutes) compared to tablet acetaminophen (45 minutes). [...]..."
     }
   ],
   "sources": [

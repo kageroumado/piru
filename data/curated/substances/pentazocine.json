@@ -1,0 +1,38 @@
+{
+  "name": "Pentazocine",
+  "category": "Opioid",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 50,
+          "upper": 50
+        },
+        "strong": {
+          "lower": 100,
+          "upper": 100
+        }
+      },
+      "doseSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=017ef042-40aa-44c9-baa8-037f06356845",
+      "doseReason": "Cited primary source: equivalent to 50 mg base [...] in a dosing range of 1 tablet every 3 to 4 hours as needed for pain, at the lowest dose necessary to achieve adequate analgesia. [....",
+      "duration": {
+        "onset": {
+          "min": 15,
+          "max": 30
+        },
+        "peak": {
+          "min": 30,
+          "max": 240
+        },
+        "total": {
+          "min": 180,
+          "max": 240
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=017ef042-40aa-44c9-baa8-037f06356845",
+      "durationReason": "Cited primary source: Onset of significant analgesia usually occurs between 15 and 30 minutes after oral administration, and duration of action is usually three hours or longer. [...]..."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Ronlax",
+  "category": "Depressant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 1,
+          "upper": 2
+        }
+      },
+      "doseSource": "pmid:2568661",
+      "doseReason": "Cited primary source: CM6912 was given to CM-1 group on the basis of twice daily dose of 1 mg each in the morning and evening and to CM-2 group on the basis of once daily dose of 2 mg...",
+      "duration": {
+        "peak": {
+          "min": 90,
+          "max": 180
+        }
+      },
+      "durationSource": "pmid:6112027",
+      "durationReason": "Cited primary source: Pharmacokinetic data were obtained from human volunteers given a single oral dose of 2 mg CM 6912 in tablet form. Cp max values ranged from 30 to 55 ng ml-1 and w..."
+    }
+  ],
+  "aliases": [
+    "Ethyl loflazepate"
+  ]
+}

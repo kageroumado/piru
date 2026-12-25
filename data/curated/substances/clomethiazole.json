@@ -1,0 +1,26 @@
+{
+  "name": "Clomethiazole",
+  "category": "Depressant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 192,
+          "upper": 384
+        }
+      },
+      "doseSource": "pmid:707131",
+      "doseReason": "Cited primary source: The fraction of the given dose that reached the systemic circulation after 1 capsule of clomethiazole (192 mg clomethiazole) was 0.25 +/- 0.18, after 2 capsules (...",
+      "duration": {
+        "peak": {
+          "min": 43,
+          "max": 67
+        }
+      },
+      "durationSource": "pmid:10397378",
+      "durationReason": "Cited primary source: Peak serum concentrations were significantly higher after oral administration (mean +/- SEM, oral 1.76 +/- 0.47 microg/mL vs rectal 0.48 +/- 0.14 microg/mL; P = 0..."
+    }
+  ]
+}

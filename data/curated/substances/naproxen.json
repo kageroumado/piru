@@ -2,5 +2,35 @@
   "name": "Naproxen",
   "halfLifeMinutes": 870,
   "halfLifeSource": "FDA label for Naproxen (naproxen), Clinical Pharmacology/Pharmacokinetics: t½ 12 to 17 hours",
-  "halfLifeNotes": "Stated range 12–17 hours (midpoint used); half-life is unchanged across naproxen and naproxen sodium products."
+  "halfLifeNotes": "Stated range 12–17 hours (midpoint used); half-life is unchanged across naproxen and naproxen sodium products.",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 200,
+          "upper": 400
+        }
+      },
+      "doseSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00ef5b30-71d0-4cb4-84a3-48c67d1cea2a",
+      "doseReason": "Cited primary source: Adults and children 12 years and older take 1 tablet every 8 to 12 hours while symptoms last for the first dose you may take 2 tablets within the first hour do no...",
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 36
+        },
+        "peak": {
+          "min": 60,
+          "max": 240
+        },
+        "total": {
+          "min": 480,
+          "max": 720
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=000155a8-709c-44e5-a75f-cd890f3a7caf",
+      "durationReason": "Cited primary source: After administration of naproxen tablets, peak plasma levels are attained in 2 to 4 hours. After oral administration of naproxen sodium tablets, peak plasma level..."
+    }
+  ]
 }

@@ -2,7 +2,7 @@
 
 Rows and cells the build refused: a class or tag ceiling, a cited toxic floor (`data/curated/toxic-dose-floors.json`), a phase too short for its route, a Shulgin no-activity bound, a ladder ten times from every other source, or characters from a script no source text uses. Each is a value to report upstream; each rule is in `pipeline/build/dose_gates.py`.
 
-97 row(s) deleted.
+93 row(s) deleted.
 
 ## Shulgin no-activity bound · the DOSAGE line is not a dose
 
@@ -106,15 +106,6 @@ Rows and cells the build refused: a class or tag ceiling, a cited toxic floor (`
 | Acetylfentanyl | freeodwiki | sublingual | strong_upper 20 mg — 7 tier(s) above the ceiling; fentanyl is dosed in tens of micrograms and no anilidopiperidine in human use is more than ~100× weaker (PMID 40721041 ranks six analogs within a decade of fentanyl in vivo); a tier above 2 mg is a milligram written for a microgram |
 | Acetylfentanyl | psychonautwiki | insufflation | strong_upper 20 mg — 6 tier(s) above the ceiling; fentanyl is dosed in tens of micrograms and no anilidopiperidine in human use is more than ~100× weaker (PMID 40721041 ranks six analogs within a decade of fentanyl in vivo); a tier above 2 mg is a milligram written for a microgram |
 | Acetylfentanyl | psychonautwiki | sublingual | strong_upper 20 mg — 6 tier(s) above the ceiling; fentanyl is dosed in tens of micrograms and no anilidopiperidine in human use is more than ~100× weaker (PMID 40721041 ranks six analogs within a decade of fentanyl in vivo); a tier above 2 mg is a milligram written for a microgram |
-| Acetylfentanyl | tripsit | oral | strong_upper 7 mg — 5 tier(s) above the ceiling; fentanyl is dosed in tens of micrograms and no anilidopiperidine in human use is more than ~100× weaker (PMID 40721041 ranks six analogs within a decade of fentanyl in vivo); a tier above 2 mg is a milligram written for a microgram |
-| Valerylfentanyl | tripsit | oral | light_lower 50 mg — 2 tier(s) above the ceiling; fentanyl is dosed in tens of micrograms and no anilidopiperidine in human use is more than ~100× weaker (PMID 40721041 ranks six analogs within a decade of fentanyl in vivo); a tier above 2 mg is a milligram written for a microgram |
-
-## cross-source outlier · common ≥ 10× from the other sources
-
-| substance | source | route | detail |
-|---|---|---|---|
-| Cannabis | tripsit | inhalation | common 20–60 mg vs a median of 3 mg across 4 other sources (13.3×; context recreational) |
-| Psilocybin mushrooms | psychonautwiki | oral | common 10–25 mg vs a median of 2000 mg across 3 other sources (0.00875×; context recreational) |
 
 ## foreign script · characters no source text uses
 

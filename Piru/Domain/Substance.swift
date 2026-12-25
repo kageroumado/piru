@@ -119,12 +119,10 @@ struct Substance: Identifiable {
     /// ("4-meo-butyrfentanyl" for "4-Methoxybutyrfentanyl"), so the slug can't
     /// be derived from `name`. Detail-only; nil when there's no dose.wiki entry.
     let dosewikiSlug: String?
-    /// PsychonautWiki article title and TripSit key, for deep-linking each
-    /// source's page. Both come from the source's own record name, which often
-    /// differs from `name` (TripSit's "3-fmc" is "3-Fluoromethcathinone" here).
-    /// Detail-only; nil when that source has no entry.
+    /// PsychonautWiki article title, for deep-linking its page. Comes from the
+    /// source's own record name, which often differs from `name`. Detail-only;
+    /// nil when PsychonautWiki has no entry.
     let psychonautwikiPage: String?
-    let tripsitSlug: String?
     /// Long-form overview prose ("what it is / history / risk profile"),
     /// resolved locale-first (native Chinese when the app runs in Chinese,
     /// machine-translated English as a fallback). Detail-only; nil when no
@@ -217,7 +215,6 @@ struct Substance: Identifiable {
         freeodwikiSlug: String? = nil,
         dosewikiSlug: String? = nil,
         psychonautwikiPage: String? = nil,
-        tripsitSlug: String? = nil,
         overview: SubstanceOverview? = nil,
         smiles: String? = nil,
         iupacName: String? = nil,
@@ -268,7 +265,6 @@ struct Substance: Identifiable {
         self.freeodwikiSlug = freeodwikiSlug
         self.dosewikiSlug = dosewikiSlug
         self.psychonautwikiPage = psychonautwikiPage
-        self.tripsitSlug = tripsitSlug
         self.overview = overview
         self.smiles = smiles
         self.iupacName = iupacName
@@ -918,7 +914,6 @@ extension Substance: Codable {
         freeodwikiSlug = nil
         dosewikiSlug = nil
         psychonautwikiPage = nil
-        tripsitSlug = nil
         overview = nil
         smiles = nil
         iupacName = nil

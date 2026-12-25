@@ -1,0 +1,62 @@
+{
+  "name": "Ketobemidone",
+  "category": "Opioid",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 5,
+          "upper": 10
+        }
+      },
+      "doseSource": "pmid:6102913",
+      "doseReason": "Cited primary source: The low oral bioavailability and rapid elimination of ketobemidone demonstrated in this study suggest that the usual dosage recommendation for oral Ketogin (ketob..."
+    },
+    {
+      "route": "intravenous",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 2.5,
+          "upper": 5
+        }
+      },
+      "doseSource": "pmid:2897763",
+      "doseReason": "Cited primary source: The test drugs were administered i.v. in an initial dose of 0.5 ml (2.5 mg Ketogan, 5 mg morphine) followed, if necessary, by additional injections of 0.25 ml. Al...",
+      "duration": {
+        "onset": {
+          "min": 15,
+          "max": 30
+        }
+      },
+      "durationSource": "pmid:2897763",
+      "durationReason": "Cited primary source: Treatment with Ketogan resulted in a significantly higher proportion of patients who were completely free of pain 15 and 30 min after the initial injection: 16% a..."
+    },
+    {
+      "route": "intramuscular",
+      "unit": "mg",
+      "duration": {
+        "total": {
+          "min": 330,
+          "max": 330
+        }
+      },
+      "durationSource": "pmid:6119933",
+      "durationReason": "Cited primary source: The first group received intramuscular narcotic analgesic ketobemidone, the second group was given 0.5% bupivacaine-epinephrine intercostal nerve block, and the t..."
+    },
+    {
+      "route": "rectal",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 10,
+          "upper": 10
+        }
+      },
+      "doseSource": "pmid:7215421",
+      "doseReason": "Cited primary source: and following rectal administration of one suppository of Ketogin, containing ketobemidone chloride 10 mg and the spasmolytic component 50 mg."
+    }
+  ]
+}

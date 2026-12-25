@@ -2,5 +2,27 @@
   "name": "Cinolazepam",
   "halfLifeMinutes": 540,
   "halfLifeSource": "pmid:2889679",
-  "halfLifeNotes": "Stated as the drug's characterization in the abstract of a placebo-controlled sleep-laboratory study in 20 young healthy adults, not measured as an endpoint of that study; no dedicated human PK study is indexed in PubMed."
+  "halfLifeNotes": "Stated as the drug's characterization in the abstract of a placebo-controlled sleep-laboratory study in 20 young healthy adults, not measured as an endpoint of that study; no dedicated human PK study is indexed in PubMed.",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 40,
+          "upper": 40
+        }
+      },
+      "doseSource": "pmid:2889679",
+      "doseReason": "Cited primary source: According to the parallel group design subjects received either a placebo or 40 mg cinolazepam.",
+      "duration": {
+        "total": {
+          "min": 450,
+          "max": 480
+        }
+      },
+      "durationSource": "pmid:2889679",
+      "durationReason": "Cited primary source: Somnopolygraphic investigations were carried out between 22h30 and 06h00. The drug was given orally half an hour before bedtime. Each 30 sec epoch was scored acco..."
+    }
+  ]
 }

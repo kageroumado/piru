@@ -1,0 +1,30 @@
+{
+  "name": "Tetrazepam",
+  "category": "Benzodiazepine",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 50,
+          "upper": 50
+        }
+      },
+      "doseSource": "pmid:2883980",
+      "doseReason": "Cited primary source: Tetrazepam was given orally as a single dose of 50 mg and repeated administration for 5 consecutive days of 50 mg at 12-h intervals, in tablet form.",
+      "duration": {
+        "onset": {
+          "min": 21,
+          "max": 33
+        },
+        "peak": {
+          "min": 104,
+          "max": 127
+        }
+      },
+      "durationSource": "pmid:6148954",
+      "durationReason": "Cited primary source: Tetrazepam is rapidly absorbed after oral administration with a lag-time of 0.45 +/- 0.10 h and reaches a peak serum level of 0.57 +/- 0.06 mg/l at 1.92 +/- 0.19..."
+    }
+  ]
+}

@@ -2,5 +2,35 @@
   "name": "Methyprylon",
   "halfLifeMinutes": 552,
   "halfLifeSource": "pmid:2866242",
-  "halfLifeNotes": "Mean ± SD 9.2 ± 2.2 h after a single 300 mg oral dose in 10 healthy volunteers (abstract-stated value; full text could not be extracted); elimination is nonlinear and much slower in overdose (pmid:1686463)."
+  "halfLifeNotes": "Mean ± SD 9.2 ± 2.2 h after a single 300 mg oral dose in 10 healthy volunteers (abstract-stated value; full text could not be extracted); elimination is nonlinear and much slower in overdose (pmid:1686463).",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 300,
+          "upper": 300
+        }
+      },
+      "doseSource": "pmid:2866242",
+      "doseReason": "Cited primary source: Single oral doses of 300 mg of methyprylon were administered to 10 healthy volunteers.",
+      "duration": {
+        "onset": {
+          "min": 45,
+          "max": 45
+        },
+        "peak": {
+          "min": 120,
+          "max": 120
+        },
+        "total": {
+          "min": 300,
+          "max": 480
+        }
+      },
+      "durationSource": "NLM Hazardous Substances Data Bank (HSDB): Methyprylon (CID 4162)",
+      "durationReason": "Cited primary source: MAX PLASMA CONCN OF APPROX 1.0 MG/100 ML IS REACHED AFTER 2 HR. [...] Plasma half-life is 6 to 16 hours. Onset of action within 45 minutes. Duration of action 5 t..."
+    }
+  ]
 }

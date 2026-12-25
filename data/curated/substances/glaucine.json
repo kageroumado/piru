@@ -1,0 +1,30 @@
+{
+  "name": "Glaucine",
+  "category": "Opioid",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "light": {
+          "lower": 30,
+          "upper": 30
+        },
+        "common": {
+          "lower": 30,
+          "upper": 60
+        }
+      },
+      "doseSource": "pmid:6814470",
+      "doseReason": "Cited primary source: Two antitussive agents (+/-)-glaucine phosphate and codeine phosphate have been compared with placebo ... in ten healthy volunteers (22-36 years). ... 30 mg ... 6...",
+      "duration": {
+        "total": {
+          "min": 360,
+          "max": 360
+        }
+      },
+      "durationSource": "pmid:7028646",
+      "durationReason": "Cited primary source: The antitussive effects of glaucine and codeine were practically superimposable up to the 6th h, when glaucine effect declined."
+    }
+  ]
+}

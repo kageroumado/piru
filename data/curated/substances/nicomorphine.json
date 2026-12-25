@@ -1,0 +1,50 @@
+{
+  "name": "Nicomorphine",
+  "category": "Opioid",
+  "routes": [
+    {
+      "route": "intravenous",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 10,
+          "upper": 30
+        }
+      },
+      "doseSource": "pmid:8462537",
+      "doseReason": "Cited primary source: Intravenous doses of 30, 20 and 10 mg nicomorphine (Vilan) are extremely quickly metabolized into the metabolites 6-nicotinoylmorphine and morphine."
+    },
+    {
+      "route": "intramuscular",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 10,
+          "upper": 10
+        }
+      },
+      "doseSource": "pmid:7325347",
+      "doseReason": "Cited primary source: Analgesic effects as well as side effects, circulatory and respiratory parameters of 0.3 mg Buprenorphine (Temgesic) were compared to 10 mg Nicomorphine (Vilan) i..."
+    },
+    {
+      "route": "rectal",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 30,
+          "upper": 30
+        }
+      },
+      "doseSource": "pmid:7889023",
+      "doseReason": "Cited primary source: The pharmacokinetics of 30 mg nicomorphine after rectal administration with a suppository are described in 8 patients under combined general and epidural anaesthe...",
+      "duration": {
+        "onset": {
+          "min": 8,
+          "max": 8
+        }
+      },
+      "durationSource": "pmid:7889023",
+      "durationReason": "Cited primary source: Morphine appeared almost instantaneously with a lag-time of 8 min and had a final elimination half-life of 1.48 +/- 0.48 h."
+    }
+  ]
+}

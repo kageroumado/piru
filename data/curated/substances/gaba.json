@@ -27,7 +27,23 @@
           "min": 180,
           "max": 420
         }
-      }
+      },
+      "doses": {
+        "light": {
+          "lower": 25,
+          "upper": 50
+        },
+        "common": {
+          "lower": 100,
+          "upper": 200
+        },
+        "strong": {
+          "lower": 800,
+          "upper": 800
+        }
+      },
+      "doseSource": "pmid:33041752",
+      "doseReason": "Cited primary source: I: 25 mg GABA + 250 ml hypotonic beverage I: 50 mg GABA + 250 ml hypotonic beverage [...] I: 100 mg GABA (capsule)"
     }
   ],
   "effects": [

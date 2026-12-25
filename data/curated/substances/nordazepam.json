@@ -4,5 +4,19 @@
   "description": "Nordazepam (desmethyldiazepam) is a long-acting 1,4-benzodiazepine anxiolytic and the shared active metabolite of diazepam, clorazepate, prazepam, chlordiazepoxide, medazepam, and halazepam. Oral tablet bioavailability is essentially complete relative to intravenous dosing, and systemic elimination is slow (mean half-life roughly 40 to 100 hours depending on age and hepatic clearance), producing pronounced accumulation during repeated dosing before hepatic hydroxylation to oxazepam.",
   "descriptionReferences": [
     "pmid:2906643"
+  ],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 5,
+          "upper": 10
+        }
+      },
+      "doseSource": "pmid:3082341",
+      "doseReason": "Cited primary source: Desmethyldiazepam (Vegesan) was administered in the form of 5-mg and 10-mg tablets and of 10-mg drops to 4 male and 4 female young healthy volunteers."
+    }
   ]
 }

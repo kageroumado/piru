@@ -148,7 +148,7 @@ struct EquivalenceAgreementTests {
                 gated += 1
             }
         }
-        #expect(agreed >= 23, "only \(agreed) cited benzos compared across the two read paths")
-        #expect(gated > 0, "the citation gate stopped gating anything — check the ingester")
+        #expect(agreed >= 28, "only \(agreed) cited benzos compared across the two read paths")
+        #expect(gated == 0, "uncited benzodiazepine equivalences shipped (\(gated))")
     }
 }

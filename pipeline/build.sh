@@ -25,9 +25,7 @@ if [ "$MODE" = "full" ]; then
   python3 pipeline/fetch/brushers/fetch_drug_community.py
   step "1b/8 Fetch dose.wiki articles, drafts included → data/sources/dosewiki.json"
   python3 pipeline/fetch/dosewiki.py
-  step "1c/8 Fetch TripSit drugs.json → data/sources/tripsit.json"
-  python3 pipeline/fetch/brushers/fetch_tripsit.py
-  step "1d/8 Update the FreeOD Wiki clone and extract → data/sources/freeodwiki.json"
+  step "1c/8 Update the FreeOD Wiki clone and extract → data/sources/freeodwiki.json"
   # The clone lives beside the repo with the other out-of-repo data.
   FREEOD="${PIRU_DATASOURCES:-../piru-data}/freeodwiki"
   if [ -d "$FREEOD/.git" ]; then git -C "$FREEOD" pull -q --ff-only

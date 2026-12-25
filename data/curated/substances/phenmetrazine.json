@@ -1,0 +1,18 @@
+{
+  "name": "Phenmetrazine",
+  "category": "Stimulant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 25,
+          "upper": 50
+        }
+      },
+      "doseSource": "pmid:3088654",
+      "doseReason": "Cited primary source: Discriminators were tested with doses of PMT (25 and 50 mg) and FFL (20 and 40 mg) to determine whether the DS properties of these drugs would substitute for thos..."
+    }
+  ]
+}

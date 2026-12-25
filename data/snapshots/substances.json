@@ -748,8 +748,7 @@
     "aliases": [
       "2-AI",
       "2-aminoindan",
-      "2-indanamine",
-      "2ai"
+      "2-indanamine"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -868,21 +867,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -1016,9 +1013,7 @@
     "aliases": [
       "2-F-amphetamine",
       "2-FA",
-      "2-FMP",
       "2-氟苯丙胺",
-      "2fa",
       "o-FA",
       "ortho-fluoroamphetamine"
     ],
@@ -1058,15 +1053,12 @@
     "aliases": [
       "2-F-DCK",
       "2-FDCK",
-      "2-FL-2'-oxo-PCM",
       "2-FL-2'-氧代-PCM",
       "2-Fluoroketamine",
       "2-氟去氯氯胺酮",
       "2F-DCK",
       "2F-ketamine",
       "2FDCK",
-      "2f-KET",
-      "2fket",
       "Fluoroketamine",
       "氟氯胺酮"
     ],
@@ -1281,10 +1273,12 @@
       "2,N,N-Trimethyltryptamine",
       "2-Methyl-N",
       "2-methyl-DMT",
+      "4-Hydroxy-N",
       "N",
       "N-TMT",
       "N-dimethyltryptamine",
-      "TIHKAL #34"
+      "TIHKAL #34",
+      "赛洛辛"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -1630,13 +1624,14 @@
       "rectal"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -1694,21 +1689,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -2203,21 +2196,19 @@
       "phenethylamine",
       "research-chemical"
     ],
-    "default_route": "sublingual",
-    "all_routes": [
-      "sublingual"
-    ],
-    "routes_with_dose": [
-      "sublingual"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -2241,21 +2232,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "sublingual",
-    "all_routes": [
-      "sublingual"
-    ],
-    "routes_with_dose": [
-      "sublingual"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -2502,13 +2491,11 @@
     "all_routes": [
       "buccal",
       "insufflation",
-      "oral",
-      "sublingual"
+      "oral"
     ],
     "routes_with_dose": [
       "insufflation",
-      "oral",
-      "sublingual"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -2709,21 +2696,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -2794,10 +2779,8 @@
       "insufflation",
       "sublingual"
     ],
-    "routes_with_dose": [
-      "insufflation"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -2805,6 +2788,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -3395,13 +3379,11 @@
     "all_routes": [
       "inhalation",
       "insufflation",
-      "oral",
       "sublingual"
     ],
     "routes_with_dose": [
       "inhalation",
       "insufflation",
-      "oral",
       "sublingual"
     ],
     "has_dose_data": true,
@@ -4419,7 +4401,6 @@
     "aliases": [
       "3-CMC",
       "3-氯甲卡西酮",
-      "3cmc",
       "Clophedrone",
       "m-chloro-methcathinone",
       "克洛芬酮"
@@ -4623,7 +4604,6 @@
       "3-FA",
       "3-氟苯丙胺",
       "3F-AMP",
-      "3fa",
       "PAL-353",
       "m-fluoroamphetamine",
       "meta-fluoroamphetamine"
@@ -5042,16 +5022,10 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -5059,6 +5033,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -5250,23 +5225,19 @@
       "sigma-1",
       "tentative"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -5284,21 +5255,19 @@
       "cathinone",
       "habit-forming"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation"
-    ],
-    "routes_with_dose": [
-      "insufflation"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -5917,7 +5886,7 @@
     "display_name": "",
     "aliases": [
       "4'-Chlordiazepam",
-      "4-Chlorodiazepam",
+      "4-chlorodiazepam",
       "Chlorodiazepam",
       "Ro 5-4864",
       "Ro5-4864"
@@ -6110,23 +6079,19 @@
     "tags": [
       "research-chemical"
     ],
-    "default_route": "inhalation",
-    "all_routes": [
-      "inhalation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "inhalation",
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -6279,11 +6244,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://nervewing.blogspot.com/2018/06/4-aco-dpt.html"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -6394,15 +6360,11 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -6411,6 +6373,8 @@
       "https://en.wikipedia.org/wiki/4-Benzylpiperidine"
     ],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -6845,21 +6809,19 @@
       "habit-forming",
       "tentative"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation"
-    ],
-    "routes_with_dose": [
-      "insufflation"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -6904,7 +6866,6 @@
     "aliases": [
       "4-FA",
       "4-FMP",
-      "4fa",
       "Flux",
       "PAL-303",
       "PFA",
@@ -7352,13 +7313,9 @@
     "name": "4-HO-DPT",
     "display_name": "",
     "aliases": [
-      "4-Hydroxy-N",
       "4-hydroxy-DPT",
       "4hodpt",
-      "N-dimethyltryptamine",
-      "Procin",
-      "n-dipropyltryptamine",
-      "赛洛辛"
+      "Procin"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -7555,13 +7512,11 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
+    "default_route": "",
+    "all_routes": [],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -7569,6 +7524,7 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -7590,13 +7546,11 @@
       "tentative",
       "tryptamine"
     ],
-    "default_route": "inhalation",
+    "default_route": "oral",
     "all_routes": [
-      "inhalation",
       "oral"
     ],
     "routes_with_dose": [
-      "inhalation",
       "oral"
     ],
     "has_dose_data": true,
@@ -8560,14 +8514,11 @@
     "name": "4F-MPH",
     "display_name": "",
     "aliases": [
-      "4-FL-MPH",
       "4-FMPH",
       "4-Fluoro-methylphenidate",
       "4-Fluoromethylphenidate",
-      "4-fluoro-MPH",
       "4-氟哌甲酯",
       "4F Ritalin",
-      "4fmph",
       "erythro-4F-MPH",
       "pF-MPH",
       "para-fluoromethylphenidate",
@@ -8616,23 +8567,19 @@
       "research-chemical",
       "synthetic-cannabinoid"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -8701,14 +8648,10 @@
       "tentative",
       "weaker-than-PVP"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation"
-    ],
-    "routes_with_dose": [
-      "insufflation"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -8716,6 +8659,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -8978,11 +8922,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://nervewing.blogspot.com/2016/05/5-apdb.html"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -9161,13 +9106,14 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -9219,7 +9165,6 @@
       "5-hydroxy-tryptophan",
       "5-hydroxytryptophan DL-FORM",
       "5-羥基色氨酸",
-      "5htp",
       "Cincofarm",
       "DL-5-HTP",
       "DL-5-hydroxytryptophan",
@@ -9337,11 +9282,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Report on the risk assessment of 5-(2-aminopropyl)indole in the framework of the Council Decision on new psychoactive substances"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -9397,21 +9343,19 @@
       "SSRA-NRI",
       "research-chemical"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -9458,7 +9402,7 @@
       "α,O-DMS",
       "α,O-Dimethylserotonin"
     ],
-    "category": "Empathogen",
+    "category": "Other",
     "display_class": "recreational",
     "tags": [
       "5-HT2A-agonist",
@@ -9752,23 +9696,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -9785,27 +9725,23 @@
     ],
     "default_route": "inhalation",
     "all_routes": [
-      "inhalation",
-      "insufflation",
-      "oral"
+      "inhalation"
     ],
     "routes_with_dose": [
-      "inhalation",
-      "insufflation",
-      "oral"
+      "inhalation"
     ],
     "has_dose_data": true,
-    "has_duration_data": false,
+    "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://nervewing.blogspot.com/2020/05/5-meo-malt.html"
+    ],
     "data_gaps": [
-      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -9817,13 +9753,11 @@
     "tags": [
       "research-chemical"
     ],
-    "default_route": "inhalation",
+    "default_route": "oral",
     "all_routes": [
-      "inhalation",
       "oral"
     ],
     "routes_with_dose": [
-      "inhalation",
       "oral"
     ],
     "has_dose_data": true,
@@ -9832,11 +9766,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://nervewing.blogspot.com/2020/10/5-meo-met.html"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -9893,21 +9828,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -9958,13 +9891,11 @@
       "tentative",
       "tryptamine"
     ],
-    "default_route": "inhalation",
+    "default_route": "oral",
     "all_routes": [
-      "inhalation",
       "oral"
     ],
     "routes_with_dose": [
-      "inhalation",
       "oral"
     ],
     "has_dose_data": true,
@@ -9984,9 +9915,7 @@
   {
     "name": "5-MeO-TMT",
     "display_name": "",
-    "aliases": [
-      "Indapex"
-    ],
+    "aliases": [],
     "category": "Psychedelic",
     "display_class": "recreational",
     "tags": [
@@ -10062,16 +9991,10 @@
       "SNDRA-predicted",
       "research-chemical"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -10079,6 +10002,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -10096,21 +10020,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -10479,21 +10401,19 @@
       "habit-forming",
       "research-chemical"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -10513,23 +10433,19 @@
       "habit-forming",
       "research-chemical"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -10549,21 +10465,19 @@
       "morphine-derivative",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -10822,10 +10736,7 @@
     "name": "a-ET",
     "display_name": "",
     "aliases": [
-      "AET",
       "Monase",
-      "a-ethyltryptamine",
-      "alpha-ethyl-tryptamine",
       "etryptamine",
       "α-ethyltryptamine",
       "αET"
@@ -10873,21 +10784,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -10990,7 +10899,7 @@
     "name": "Ab-chminaca",
     "display_name": "",
     "aliases": [],
-    "category": "Other",
+    "category": "Cannabinoid",
     "display_class": "recreational",
     "tags": [
       "full-agonist-CB1",
@@ -11003,12 +10912,10 @@
     ],
     "default_route": "inhalation",
     "all_routes": [
-      "inhalation",
-      "oral"
+      "inhalation"
     ],
     "routes_with_dose": [
-      "inhalation",
-      "oral"
+      "inhalation"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -11044,12 +10951,10 @@
     ],
     "default_route": "inhalation",
     "all_routes": [
-      "inhalation",
-      "oral"
+      "inhalation"
     ],
     "routes_with_dose": [
-      "inhalation",
-      "oral"
+      "inhalation"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -11641,13 +11546,14 @@
       "sublingual"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -12657,16 +12563,18 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Report on the risk assessment of 3,4-dichloro-N-{[1-(dimethylamino)cyclohexyl]methyl}benzamide (AH-7921) in the framework of the Council Decision on new psychoactive substances"
+    ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -13315,13 +13223,11 @@
       "historic",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
+    "default_route": "",
+    "all_routes": [],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -13329,6 +13235,7 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -13724,7 +13631,6 @@
       "A-PiHP",
       "alpha-PHiP",
       "alpha-pyrrolidinoisohexanophenone",
-      "pihp",
       "α-PHiP",
       "α-PiHP",
       "α-Pyrrolidinoisohexaphenone",
@@ -13779,8 +13685,7 @@
       "alpha-PHP",
       "aphp",
       "α-PHP",
-      "α-Pyrrolidinohexiophenone",
-      "αphp"
+      "α-Pyrrolidinohexiophenone"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -14549,10 +14454,8 @@
     "aliases": [
       "AA",
       "AFA",
-      "Amfonelicacid",
       "WIN 25,978",
-      "WIN-25,978",
-      "win25978"
+      "WIN-25,978"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -14565,15 +14468,11 @@
       "no-human-data",
       "research-chemical"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -14582,6 +14481,8 @@
       "https://en.wikipedia.org/wiki/Amfonelic_acid"
     ],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -14855,23 +14756,21 @@
     "display_name": "",
     "aliases": [],
     "category": "Other",
-    "display_class": "recreational",
+    "display_class": "medical_rx",
     "tags": [],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -15354,9 +15253,6 @@
       "TENTIN",
       "Xelstrym",
       "Zenzedi",
-      "adderal",
-      "aderal",
-      "aderall",
       "alpha-Methylbenzeneethaneamine",
       "alpha-methylphenethylamine",
       "alpha-methylphenylethylamine",
@@ -15370,7 +15266,6 @@
       "beta-Phenylisopropylamine",
       "beta-phenylisopropylamin",
       "black beauties",
-      "d-amph",
       "desoxynorephedrine",
       "dextroamphetamine/amphetamine",
       "dextroamphetamine/dextroamphetamine/amphetamine/amphetamine",
@@ -16686,7 +16581,7 @@
       "睡茄"
     ],
     "category": "Supplement",
-    "display_class": "recreational",
+    "display_class": "otc",
     "tags": [
       "HPA-modulator",
       "OTC",
@@ -16712,6 +16607,7 @@
     "mechanism_summary": "![](/文件/Withanolide_series.png)\n\nChemical structure of withanolides found in ashwagandha",
     "effects": [],
     "references": [
+      "Does Ashwagandha supplementation have a beneficial effect on the management of anxiety and stress? A systematic review and meta-analysis of randomized controlled trials.",
       "https://en.wikipedia.org/wiki/Withania_somnifera",
       "https://examine.com/supplements/ashwagandha/"
     ],
@@ -16981,20 +16877,20 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 300.0,
     "mechanism_summary": "Selective inhibitor of the presynaptic norepinephrine transporter.",
     "effects": [],
     "references": [
-      "Disposition and metabolic fate of atomoxetine hydrochloride: the role of CYP2D6 in human disposition and metabolism",
-      "Strattera (atomoxetine hydrochloride) label, §12.1 Mechanism of Action"
+      "Strattera (atomoxetine hydrochloride) label, §12.1 Mechanism of Action",
+      "Disposition and metabolic fate of atomoxetine hydrochloride: the role of CYP2D6 in human disposition and metabolism"
     ],
-    "data_gaps": []
+    "data_gaps": [
+      "dose_ranges_by_route"
+    ]
   },
   {
     "name": "Atorvastatin",
@@ -18150,21 +18046,19 @@
       "barbiturate-long-acting",
       "habit-forming"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -18704,6 +18598,7 @@
     "name": "Bentazepam",
     "display_name": "",
     "aliases": [
+      "Tiadipone",
       "thiadipone",
       "tiadipona"
     ],
@@ -18728,11 +18623,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Open-loop feedback control of serum bentazepam concentrations and Bayesian estimation in multiple dosage regimens in patients."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -20150,14 +20046,10 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -20165,6 +20057,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -20215,21 +20108,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -20346,7 +20237,7 @@
       "Β-methoxy-2C-D",
       "β-三甲氧基苯乙胺"
     ],
-    "category": "Psychedelic",
+    "category": "Other",
     "display_class": "recreational",
     "tags": [
       "PIHKAL",
@@ -21197,7 +21088,7 @@
       "牟靜",
       "立舒定"
     ],
-    "category": "Benzodiazepine",
+    "category": "Depressant",
     "display_class": "recreational",
     "tags": [
       "CYP1A2-substrate",
@@ -21859,14 +21750,12 @@
       "hybrid-releaser-blocker",
       "research-chemical"
     ],
-    "default_route": "oral",
+    "default_route": "insufflation",
     "all_routes": [
-      "oral"
+      "insufflation"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -21876,6 +21765,7 @@
       "https://en.wikipedia.org/wiki/Buphedrone"
     ],
     "data_gaps": [
+      "dose_ranges_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -22049,7 +21939,7 @@
       "载班（Zyban）"
     ],
     "category": "Antidepressant",
-    "display_class": "dual_use",
+    "display_class": "medical_rx",
     "tags": [
       "CYP2B6-substrate",
       "CYP2D6-inhibitor-strong",
@@ -22060,19 +21950,11 @@
       "seizure-risk",
       "smoking-cessation"
     ],
-    "default_route": "inhalation",
-    "all_routes": [
-      "inhalation",
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "inhalation",
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": 1260.0,
     "mechanism_summary": "Weak inhibitor of the neuronal reuptake of norepinephrine and dopamine.",
@@ -22082,7 +21964,10 @@
       "https://en.wikipedia.org/wiki/Bupropion",
       "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0173-0556"
     ],
-    "data_gaps": []
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route"
+    ]
   },
   {
     "name": "Buspirone",
@@ -22318,13 +22203,11 @@
       "tentative",
       "wooden-chest-syndrome-risk"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
+    "default_route": "",
+    "all_routes": [],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -22332,6 +22215,7 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -22938,16 +22822,18 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Hypnotic activity and effects on performance of lormetazepam and camazepam--analogues of temazepam."
+    ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -25406,7 +25292,7 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -25415,6 +25301,7 @@
       "https://en.wikipedia.org/wiki/Meclofenoxate"
     ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -25781,7 +25668,6 @@
       "Somnote",
       "Trichloroacetaldehyde monohydrate",
       "Welldorm",
-      "chloral-hydrate",
       "可律靜內服"
     ],
     "category": "Depressant",
@@ -25839,11 +25725,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://www.medicines.org.uk/emc/product/8135/smpc"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -27018,7 +26905,7 @@
       "来士普"
     ],
     "category": "Antidepressant",
-    "display_class": "dual_use",
+    "display_class": "medical_rx",
     "tags": [
       "CYP2C19-substrate",
       "QTc-prolongation-risk",
@@ -27031,14 +26918,10 @@
       "prescription-only",
       "serotonin-syndrome-risk"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": 2160.0,
@@ -27051,6 +26934,7 @@
       "https://en.wikipedia.org/wiki/Escitalopram"
     ],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route"
     ]
   },
@@ -27641,11 +27525,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Pharmacokinetics of clomethiazole in healthy adults."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -27936,13 +27821,11 @@
       "habit-forming",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
+    "default_route": "",
+    "all_routes": [],
     "routes_with_dose": [],
     "has_dose_data": false,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -27950,6 +27833,7 @@
     "references": [],
     "data_gaps": [
       "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -27979,16 +27863,18 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Report on the risk assessment of N,N-diethyl-2-[[4-(1-methylethoxy)phenyl]methyl]-5-nitro-1H-benzimidazole-1-ethanamine (isotonitazene) in accordance with Article 5c of Regulation (EC) No 1920/2006 (as amended)"
+    ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -28072,10 +27958,8 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 4200.0,
@@ -28085,7 +27969,9 @@
       "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11b72861-64c9-4cdc-9289-c7fa9ea23bf6",
       "Clinical Pharmacokinetics of Diazepam"
     ],
-    "data_gaps": []
+    "data_gaps": [
+      "dose_ranges_by_route"
+    ]
   },
   {
     "name": "Clotiazepam",
@@ -28119,15 +28005,17 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": 612.0,
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "A clinical and neurophysiological evaluation of clotiazepam, a new thienodiazepine derivative.",
       "Effect of cirrhosis and renal failure on the kinetics of clotiazepam."
     ],
     "data_gaps": [
+      "duration_by_route",
       "mechanism_of_action"
     ]
   },
@@ -28213,16 +28101,18 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "[Psychological and physiological effects of cloxazolam and diazepam under anxiety-evoking and control conditions on healthy subjects (author's transl)]."
+    ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -29379,11 +29269,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://www.medicines.org.uk/emc/product/10639/smpc"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -29397,21 +29288,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -30026,11 +29915,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "2-DPMP (desoxypipradrol, 2-benzhydrylpiperidine, 2-phenylmethylpiperidine) and D2PM (diphenyl-2-pyrrolidin-2-yl-methanol, diphenylprolinol): A preliminary review"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -30232,12 +30122,12 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
+    "default_route": "inhalation",
     "all_routes": [
-      "oral"
+      "inhalation"
     ],
     "routes_with_dose": [
-      "oral"
+      "inhalation"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -30245,11 +30135,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://nervewing.blogspot.com/2016/10/dalt.html"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -32001,7 +31892,7 @@
       "tentative",
       "tryptamine"
     ],
-    "default_route": "inhalation",
+    "default_route": "insufflation",
     "all_routes": [
       "inhalation",
       "insufflation",
@@ -32010,7 +31901,6 @@
       "rectal"
     ],
     "routes_with_dose": [
-      "inhalation",
       "insufflation",
       "intravenous",
       "oral",
@@ -32795,16 +32685,18 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "A clinical pharmacological comparison of diclofensine (Ro 8-4650) with nomifensine and amitriptyline in normal human volunteers"
+    ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -33304,21 +33196,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -33527,14 +33417,10 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation"
-    ],
-    "routes_with_dose": [
-      "insufflation"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -33542,6 +33428,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -33867,11 +33754,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Pharmacokinetics of dipipanone after a single oral dose"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -34167,8 +34055,7 @@
     "display_name": "",
     "aliases": [
       "CID 180081",
-      "MK-801",
-      "mk801"
+      "MK-801"
     ],
     "category": "Dissociative",
     "display_class": "recreational",
@@ -34603,13 +34490,11 @@
     "default_route": "inhalation",
     "all_routes": [
       "inhalation",
-      "insufflation",
       "intravenous",
       "oral"
     ],
     "routes_with_dose": [
       "inhalation",
-      "insufflation",
       "intravenous",
       "oral"
     ],
@@ -34628,11 +34513,12 @@
   },
   {
     "name": "DMXE",
-    "display_name": "",
+    "display_name": "DXME",
     "aliases": [
       "3-Me-2'-oxo-PCE",
       "3D-MXE",
       "Deoxymethoxetamine",
+      "Dxme",
       "Warm-K",
       "脱氧甲氧基氯胺酮"
     ],
@@ -34642,7 +34528,8 @@
       "NMDA-antagonist",
       "arylcyclohexylamine",
       "designer-dissociative",
-      "research-chemical"
+      "research-chemical",
+      "unidentified-RC"
     ],
     "default_route": "insufflation",
     "all_routes": [
@@ -35174,19 +35061,21 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://nervewing.blogspot.com/2021/02/doip.html"
+    ],
     "data_gaps": [
-      "dose_ranges_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -36317,37 +36206,6 @@
     "display_class": "recreational",
     "tags": [
       "ion-exchange-resin"
-    ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
-    "has_protocol_dosing": false,
-    "half_life_minutes": null,
-    "mechanism_summary": "",
-    "effects": [],
-    "references": [],
-    "data_gaps": [
-      "half_life_minutes",
-      "mechanism_of_action",
-      "references"
-    ]
-  },
-  {
-    "name": "Dxme",
-    "display_name": "DXME",
-    "aliases": [],
-    "category": "Dissociative",
-    "display_class": "recreational",
-    "tags": [
-      "habit-forming",
-      "research-chemical",
-      "unidentified-RC"
     ],
     "default_route": "oral",
     "all_routes": [
@@ -38586,8 +38444,8 @@
     "mechanism_summary": "GABA-A Positive Allosteric Modulator (Benzodiazepine)",
     "effects": [],
     "references": [
-      "FDA label for Estazolam (estazolam), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 10–24 h",
-      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f349a44-6d04-01d1-c8b7-12254aead77d"
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f349a44-6d04-01d1-c8b7-12254aead77d",
+      "FDA label for Estazolam (estazolam), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 10–24 h"
     ],
     "data_gaps": []
   },
@@ -38885,14 +38743,10 @@
       "quinazolinone",
       "research-chemical"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -38900,6 +38754,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -38987,14 +38842,10 @@
       "no-human-data",
       "research-chemical"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -39004,6 +38855,7 @@
       "In Europe, an early, cold dawn for modern humans."
     ],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
@@ -39278,8 +39130,7 @@
     "name": "Ethylpropyltryptamine",
     "display_name": "",
     "aliases": [
-      "EPT",
-      "n,n-ethylpropyltryptamine"
+      "EPT"
     ],
     "category": "Psychedelic",
     "display_class": "recreational",
@@ -40253,6 +40104,7 @@
     "mechanism_summary": "Racetam Nootropic (Glutamatergic/Cholinergic Modulator)",
     "effects": [],
     "references": [
+      "Fasoracetam in adolescents with ADHD and glutamatergic gene network variants disrupting mGluR neurotransmitter signaling.",
       "https://en.wikipedia.org/wiki/Fasoracetam"
     ],
     "data_gaps": [
@@ -41111,9 +40963,7 @@
     "aliases": [
       "Bisfluoroadrafinil",
       "CRL-40,941",
-      "CRL-40-941",
-      "Fluorafinil",
-      "fluoromodafinil"
+      "Fluorafinil"
     ],
     "category": "Eugeroic",
     "display_class": "recreational",
@@ -41133,15 +40983,17 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [
-      "https://en.wikipedia.org/wiki/Fladrafinil"
+      "https://en.wikipedia.org/wiki/Fladrafinil",
+      "Investigations Into the Metabolism and Elimination of Flmodafinil and Fladrafinil for Sports Drug Testing Purposes."
     ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -41274,10 +41126,8 @@
       "4-Fluoromethcathinone",
       "4-氟甲卡西酮",
       "4F-MCAT",
-      "4fmc",
       "CAS 7589-39-7",
-      "drone",
-      "fpephedrone"
+      "drone"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -41346,7 +41196,6 @@
     "aliases": [
       "Bisfluoromodafinil",
       "CRL-40,940",
-      "CRL-40-940",
       "Flodafinil",
       "Fluoromodafinil",
       "Lauflumide",
@@ -41563,7 +41412,7 @@
       "fluclo",
       "氟氯替唑仑"
     ],
-    "category": "Benzodiazepine",
+    "category": "Depressant",
     "display_class": "recreational",
     "tags": [
       "GABAA-PAM",
@@ -42335,21 +42184,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -42751,11 +42598,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://nervewing.blogspot.com/2026/03/a-new-assessment-of-benzodiazepines-and.html"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -43949,8 +43797,7 @@
     ],
     "default_route": "insufflation",
     "all_routes": [
-      "insufflation",
-      "oral"
+      "insufflation"
     ],
     "routes_with_dose": [
       "insufflation"
@@ -44205,7 +44052,7 @@
       "γ-aminobutyric acid"
     ],
     "category": "Supplement",
-    "display_class": "recreational",
+    "display_class": "otc",
     "tags": [
       "GABAergic",
       "OTC",
@@ -44230,6 +44077,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "Effects of Oral Gamma-Aminobutyric Acid (GABA) Administration on Stress and Sleep in Humans: A Systematic Review.",
       "https://en.wikipedia.org/wiki/Gamma-Aminobutyric_acid",
       "https://examine.com/supplements/gaba/"
     ],
@@ -45392,11 +45240,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Double-blind comparison of the respiratory and sedative effects of codeine phosphate and (+/-)-glaucine phosphate in human volunteers."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -45639,11 +45488,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "A comparative study of three hypnotics: methyprylon, glutethimide and chloral hydrate."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -46335,6 +46185,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "Effectiveness of bedtime dosing of benzodiazepines: a placebo-controlled comparison of halazepam and clorazepate.",
       "Clinical pharmacokinetics of the newer benzodiazepines."
     ],
     "data_gaps": [
@@ -46616,23 +46467,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -46909,7 +46756,8 @@
     "name": "Hexobarbital",
     "display_name": "",
     "aliases": [
-      "Evipal"
+      "Evipal",
+      "Hexobarbitone"
     ],
     "category": "Depressant",
     "display_class": "recreational",
@@ -46932,11 +46780,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Disposition of hexobarbitone in healthy man: kinetics of parent drug and metabolites following oral administration."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -47195,21 +47044,19 @@
     "tags": [
       "research-chemical"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -47387,9 +47234,7 @@
     "display_name": "",
     "aliases": [
       "HupA",
-      "Huperzine-a",
       "Selagine",
-      "h-a",
       "石山碱甲",
       "石杉碱甲"
     ],
@@ -47405,13 +47250,11 @@
       "nootropic",
       "tentative"
     ],
-    "default_route": "insufflation",
+    "default_route": "oral",
     "all_routes": [
-      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
-      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -48087,7 +47930,7 @@
       "羟嗪"
     ],
     "category": "Antihistamine",
-    "display_class": "dual_use",
+    "display_class": "medical_rx",
     "tags": [
       "5-HT2A-antagonist",
       "H1-antagonist",
@@ -48100,16 +47943,11 @@
       "prescription-only",
       "sedating"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "intramuscular",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": 1200.0,
     "mechanism_summary": "Blocks histamine H1 receptors, with weaker blockade of serotonin 5-HT2A receptors.",
@@ -48121,7 +47959,10 @@
       "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0517-4201",
       "Wikipedia: Hydroxyzine, §Pharmacodynamics (revision 1379310850)"
     ],
-    "data_gaps": []
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route"
+    ]
   },
   {
     "name": "Ibandronate",
@@ -48357,6 +48198,7 @@
     "mechanism_summary": "Cyclooxygenase (COX) Inhibitor (NSAID)",
     "effects": [],
     "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4a64522f-b7d8-47f7-bf07-c9e8f1086425",
       "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=36800-074",
       "Wikipedia: Ibuprofen, §Pharmacology (revision 1380458618)"
     ],
@@ -49173,23 +49015,19 @@
       "stimulant",
       "tentative"
     ],
-    "default_route": "inhalation",
-    "all_routes": [
-      "inhalation",
-      "insufflation"
-    ],
-    "routes_with_dose": [
-      "inhalation",
-      "insufflation"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -50177,21 +50015,19 @@
       "methadone-isomer",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -50295,23 +50131,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -51201,28 +51033,26 @@
       "habit-forming",
       "miscategorized"
     ],
-    "default_route": "inhalation",
+    "default_route": "oral",
     "all_routes": [
-      "inhalation",
-      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
-      "inhalation",
-      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "A randomized, double-blind, parallel-group, placebo-controlled trial of Extract Sceletium tortuosum (Zembrin) in healthy adults."
+    ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -51262,10 +51092,11 @@
     "half_life_minutes": null,
     "mechanism_summary": "从药理学上说，卡瓦的效应来自植物中发现的 18 种不同化学成分，也就是卡瓦内酯，其中已有六种被发现会在体内直接产生精神活性。首先是麻醉椒苦素、7,8-二氢麻醉椒苦素和 7,8-二氢醉椒素，它们都会作用于 GABA 受体，并表现为激动作用，从而产生人们熟悉的抗焦虑效应。7,8-二氢麻醉椒苦素还是一种可逆的选择性单胺氧化酶抑制剂，具体作用于 MAO-B 酶。接下来是甲氧醉椒素，它的独特之处在于能够激活内源性大麻素系统中的 CB 受体。去甲氧基醉椒素同样也是一种 MAO-B 抑制剂，并且能够提高伏隔核中的多巴胺水平。这一点，再加上其可能提高血清素和其他儿茶酚胺浓度，或许就是卡瓦被认为能促进注意力的原因呢。最后是醉椒素。已有证据表明，醉椒素可能是一种血清素-去甲肾上腺素再摄取抑制剂（SNRI），也有证据显示它可能是 NMDA 受体的激活剂。醉椒素也已被证明是一种有效的 GABA 受体激动剂，并且是增强 GABA 效能的正向变构调节剂。由于其对钠离子（Na）通道的拮抗作用，醉椒素还具有较弱的抗癫痫作用。它同时也是一种有效的心境稳定剂，既能作为钙离子（Ca）通道的拮抗剂，也能作为钾离子通道（K 通道）的正向调节剂。它对钙离子通道的作用也使其成为有效的抗惊厥剂，并且与甲氧醉椒素协同后，能够通过同时作用于钙离子通道和内源性大麻素系统而产生良好的镇痛效果哦。",
     "effects": [],
-    "references": [],
+    "references": [
+      "Clinical pharmacokinetics of kavalactones after oral dosing of standardized kava extract in healthy volunteers."
+    ],
     "data_gaps": [
-      "half_life_minutes",
-      "references"
+      "half_life_minutes"
     ]
   },
   {
@@ -51401,15 +51232,17 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "Low doses of ketazolam in anxiety: a double-blind, placebo-controlled study.",
       "Anxiolytic efficacy and safety of ketazolam compared with diazepam and placebo."
     ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -51429,12 +51262,17 @@
       "habit-forming",
       "neuropathic-pain"
     ],
-    "default_route": "oral",
+    "default_route": "intravenous",
     "all_routes": [
-      "oral"
+      "intramuscular",
+      "intravenous",
+      "oral",
+      "rectal"
     ],
     "routes_with_dose": [
-      "oral"
+      "intravenous",
+      "oral",
+      "rectal"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -51443,6 +51281,8 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "Clinical pharmacokinetics and oral bioavailability of ketobemidone.",
+      "Analgesic treatment in acute myocardial infarction. A double-blind comparison of ketobemidone + the spasmolytic A29 (Ketogan) and morphine.",
       "Clinical pharmacokinetics of ketobemidone. Its bioavailability after rectal administration."
     ],
     "data_gaps": [
@@ -54510,6 +54350,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "Single dose pharmacokinetics and pharmacodynamics of oral loprazolam in the elderly.",
       "Effect of after-dinner administration on the pharmacokinetics of oral flunitrazepam and loprazolam."
     ],
     "data_gaps": [
@@ -54644,13 +54485,11 @@
       "no-CYP-metabolism",
       "no-active-metabolite"
     ],
-    "default_route": "intramuscular",
+    "default_route": "oral",
     "all_routes": [
-      "intramuscular",
       "oral"
     ],
     "routes_with_dose": [
-      "intramuscular",
       "oral"
     ],
     "has_dose_data": true,
@@ -54737,6 +54576,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "The role of benzodiazepines in common conditions: a narrative review focusing on lormetazepam.",
       "Kinetics and biotransformation of lormetazepam. II. Radioimmunologic determinations in plasma and urine of young and elderly subjects: first-pass effect"
     ],
     "data_gaps": [
@@ -55020,14 +54860,12 @@
       "hawaiian baby woodrose (oral)",
       "morning glory (oral)",
       "oral",
-      "other",
       "sublingual"
     ],
     "routes_with_dose": [
       "hawaiian baby woodrose (oral)",
       "morning glory (oral)",
       "oral",
-      "other",
       "sublingual"
     ],
     "has_dose_data": true,
@@ -56052,21 +55890,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -56503,13 +56339,11 @@
     "default_route": "insufflation",
     "all_routes": [
       "insufflation",
-      "oral",
-      "rectal"
+      "oral"
     ],
     "routes_with_dose": [
       "insufflation",
-      "oral",
-      "rectal"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -56697,21 +56531,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -57104,23 +56936,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "inhalation",
-    "all_routes": [
-      "inhalation",
-      "sublingual"
-    ],
-    "routes_with_dose": [
-      "inhalation",
-      "sublingual"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -57227,11 +57055,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Central effects in man of the novel schistosomicidal benzodiazepine meclonazepam."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -58599,16 +58428,18 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Pharmacokinetic profile of metaclazepam (Talis), a new 1.4-benzodiazepine. Influence of different dosage regimens on the pharmacokinetic profile of metaclazepam and its main metabolite under steady-state conditions."
+    ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -58656,10 +58487,8 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -58667,6 +58496,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "half_life_minutes",
       "references"
     ]
@@ -58907,21 +58737,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -59492,7 +59320,6 @@
     "display_name": "",
     "aliases": [
       "3-MeO-2'-oxo-PCE",
-      "3-MeO-2'oxo-PCE",
       "3-MeO-2-oxo-PCE",
       "KMAX",
       "M-ket",
@@ -59693,21 +59520,19 @@
       "research-chemical",
       "wooden-chest-syndrome-risk"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -60203,23 +60028,19 @@
       "quinazolinone",
       "research-chemical"
     ],
-    "default_route": "inhalation",
-    "all_routes": [
-      "inhalation",
-      "sublingual"
-    ],
-    "routes_with_dose": [
-      "inhalation",
-      "sublingual"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -60290,7 +60111,6 @@
     "aliases": [
       "HDMP-28",
       "Methylnapthidate",
-      "methylnaphtidate",
       "萘哌甲酯"
     ],
     "category": "Stimulant",
@@ -60976,11 +60796,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Psychomotor and anxiolytic effects of mexazolam in patients with generalised anxiety disorder."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -61000,13 +60821,11 @@
       "tentative",
       "weak-SSRA"
     ],
-    "default_route": "insufflation",
+    "default_route": "oral",
     "all_routes": [
-      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
-      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -61801,15 +61620,11 @@
       "tentative",
       "tryptamine"
     ],
-    "default_route": "inhalation",
+    "default_route": "oral",
     "all_routes": [
-      "inhalation",
-      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
-      "inhalation",
-      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -62816,21 +62631,19 @@
       "pethidine-analog",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -63175,11 +62988,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Report on the risk assessment of 1-cyclohexyl-4-(1,2-diphenylethyl)piperazine (MT-45) in the framework of the Council Decision on new psychoactive substances"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -63607,8 +63421,7 @@
       "Hex-En",
       "Hexen",
       "N-Ethylnorhexedrone",
-      "NEH",
-      "n-ethyl-hexedrone"
+      "NEH"
     ],
     "category": "Stimulant",
     "display_class": "recreational",
@@ -63622,13 +63435,11 @@
     "default_route": "inhalation",
     "all_routes": [
       "inhalation",
-      "insufflation",
-      "oral"
+      "insufflation"
     ],
     "routes_with_dose": [
       "inhalation",
-      "insufflation",
-      "oral"
+      "insufflation"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -64499,6 +64310,7 @@
     "mechanism_summary": "Cyclooxygenase (COX) Inhibitor (NSAID)",
     "effects": [],
     "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00ef5b30-71d0-4cb4-84a3-48c67d1cea2a",
       "FDA label for Naproxen (naproxen), Clinical Pharmacology/Pharmacokinetics: t½ 12 to 17 hours",
       "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=46122-101"
     ],
@@ -64696,23 +64508,19 @@
       "habit-forming",
       "research-chemical"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -64848,6 +64656,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "Single- and multiple-dose pharmacokinetics of nefiracetam, a new nootropic agent, in healthy volunteers.",
       "https://en.wikipedia.org/wiki/Nefiracetam",
       "Nefiracetam (DM‐9384): A Novel Antiamnesic Drug"
     ],
@@ -65166,12 +64975,16 @@
       "morphine-ester",
       "tentative"
     ],
-    "default_route": "oral",
+    "default_route": "intramuscular",
     "all_routes": [
-      "oral"
+      "intramuscular",
+      "intravenous",
+      "rectal"
     ],
     "routes_with_dose": [
-      "oral"
+      "intramuscular",
+      "intravenous",
+      "rectal"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -65179,11 +64992,14 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Pharmacokinetics of intravenously administered nicomorphine and its metabolites in man.",
+      "[Buprenorphine and nicomorphine in a double-blind trial for the control of postoperative pain (author's transl)].",
+      "Rectal administration of nicomorphine in patients improves biological availability of morphine and its glucuronide conjugates."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -65445,13 +65261,14 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -65612,21 +65429,19 @@
       "metabolite-as-drug",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -65678,16 +65493,10 @@
       "habit-forming",
       "tentative"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -65695,6 +65504,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -65795,21 +65605,19 @@
       "tentative",
       "triazolobenzodiazepine"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -66179,13 +65987,11 @@
     "default_route": "insufflation",
     "all_routes": [
       "insufflation",
-      "oral",
-      "sublingual"
+      "oral"
     ],
     "routes_with_dose": [
       "insufflation",
-      "oral",
-      "sublingual"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -66258,16 +66064,18 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": 4200.0,
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "Preliminary study of the pharmacokinetics of desmethyldiazepam administered as drops or tablets.",
       "Desmethyldiazepam Pharmacokinetics: Studies Following Intravenous and Oral Desmethyldiazepam, Oral Clorazepate, and Intravenous Diazepam",
       "Clinical Pharmacokinetics of Diazepam"
     ],
     "data_gaps": [
+      "duration_by_route",
       "mechanism_of_action"
     ]
   },
@@ -67660,13 +67468,11 @@
       "habit-forming",
       "plant-mixture"
     ],
-    "default_route": "inhalation",
+    "default_route": "oral",
     "all_routes": [
-      "inhalation",
       "oral"
     ],
     "routes_with_dose": [
-      "inhalation",
       "oral"
     ],
     "has_dose_data": true,
@@ -67675,11 +67481,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5c1ddfd9-b0be-4e7f-a48c-68f8dc96e672"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -68150,11 +67957,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "[The combined effects of oxazolam and alcohol on achievement and mood in healthy subjects]."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -68781,7 +68589,7 @@
     "name": "Palfium",
     "display_name": "",
     "aliases": [
-      "dextromoramide"
+      "Dextromoramide"
     ],
     "category": "Opioid",
     "display_class": "recreational",
@@ -68806,6 +68614,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "Craving patterns in methadone maintenance treatment with dextromoramide as adjuvant.",
       "Determination and pharmacokinetics of dextromoramide in methadone maintenance therapy"
     ],
     "data_gaps": [
@@ -69210,21 +69019,19 @@
       "research-chemical",
       "wooden-chest-syndrome-risk"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -69247,14 +69054,10 @@
       "tentative",
       "wooden-chest-syndrome-risk"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation"
-    ],
-    "routes_with_dose": [
-      "insufflation"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -69262,6 +69065,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -70057,14 +69861,12 @@
       "habit-forming",
       "sigma-1-agonist"
     ],
-    "default_route": "intramuscular",
+    "default_route": "oral",
     "all_routes": [
-      "intramuscular",
-      "intravenous"
+      "oral"
     ],
     "routes_with_dose": [
-      "intramuscular",
-      "intravenous"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -70073,6 +69875,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=017ef042-40aa-44c9-baa8-037f06356845",
       "Bioavailability and first-pass metabolism of oral pentazocine in man."
     ],
     "data_gaps": [
@@ -70100,13 +69903,11 @@
     "default_route": "insufflation",
     "all_routes": [
       "insufflation",
-      "oral",
-      "rectal"
+      "oral"
     ],
     "routes_with_dose": [
       "insufflation",
-      "oral",
-      "rectal"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -70142,15 +69943,11 @@
       "barbiturate",
       "habit-forming"
     ],
-    "default_route": "intramuscular",
+    "default_route": "oral",
     "all_routes": [
-      "intramuscular",
-      "intravenous",
       "oral"
     ],
     "routes_with_dose": [
-      "intramuscular",
-      "intravenous",
       "oral"
     ],
     "has_dose_data": true,
@@ -70649,12 +70446,12 @@
     "category": "Psychedelic",
     "display_class": "recreational",
     "tags": [],
-    "default_route": "other",
+    "default_route": "oral",
     "all_routes": [
-      "other"
+      "oral"
     ],
     "routes_with_dose": [
-      "other"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -70662,11 +70459,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "An Overview on the Hallucinogenic Peyote and Its Alkaloid Mescaline: The Importance of Context, Ceremony and Culture."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -70684,21 +70482,19 @@
       "tentative",
       "weak-DAT"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation"
-    ],
-    "routes_with_dose": [
-      "insufflation"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -71003,16 +70799,10 @@
       "habit-forming",
       "tentative"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -71020,6 +70810,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -71128,15 +70919,17 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": 480.0,
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "The discriminative stimulus and subjective effects of d-amphetamine, phenmetrazine and fenfluramine in humans.",
       "Role of phenmetrazine as an active metabolite of phendimetrazine: evidence from studies of drug discrimination and pharmacokinetics in rhesus monkeys"
     ],
     "data_gaps": [
+      "duration_by_route",
       "mechanism_of_action"
     ]
   },
@@ -71310,10 +71103,8 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 1410.0,
@@ -71323,7 +71114,9 @@
       "https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=0093-2109",
       "Wikipedia: Phentermine (revision 1382262177)"
     ],
-    "data_gaps": []
+    "data_gaps": [
+      "dose_ranges_by_route"
+    ]
   },
   {
     "name": "Phentermine+Fenfluramine",
@@ -72000,16 +71793,18 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Placental transfer of pinazepam and its metabolite N-desmethyldiazepam in women at term."
+    ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -72180,11 +71975,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://nervewing.blogspot.com/2021/12/pipt.html"
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -72491,6 +72287,7 @@
     "name": "Placdyl",
     "display_name": "",
     "aliases": [
+      "Ethchlorvynol",
       "Placidyl",
       "ethchlorvnol"
     ],
@@ -72514,11 +72311,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Polygraphic evaluation of ethchlorvynol (14 days)."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -73908,15 +73706,11 @@
       "unknown-mechanism",
       "unreplicated"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
@@ -73925,6 +73719,8 @@
       "https://en.wikipedia.org/wiki/PRL-8-53"
     ],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action"
     ]
@@ -74451,14 +74247,10 @@
       "UGT1A9-substrate",
       "habit-forming"
     ],
-    "default_route": "intravenous",
-    "all_routes": [
-      "intravenous"
-    ],
-    "routes_with_dose": [
-      "intravenous"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": 360.0,
@@ -74468,6 +74260,7 @@
       "Pharmacokinetic implications for the clinical use of propofol"
     ],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "mechanism_of_action"
     ]
@@ -74514,7 +74307,7 @@
       "心律整"
     ],
     "category": "Cardiovascular",
-    "display_class": "dual_use",
+    "display_class": "medical_rx",
     "tags": [
       "CYP1A2-substrate",
       "anti-anxiety-physical",
@@ -74569,16 +74362,12 @@
       "cyclohexyl-amphetamine",
       "habit-forming"
     ],
-    "default_route": "insufflation",
+    "default_route": "oral",
     "all_routes": [
-      "insufflation",
-      "oral",
-      "other"
+      "oral"
     ],
     "routes_with_dose": [
-      "insufflation",
-      "oral",
-      "other"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -74606,21 +74395,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -75056,13 +74843,11 @@
       "tentative",
       "tryptamine"
     ],
-    "default_route": "insufflation",
+    "default_route": "oral",
     "all_routes": [
-      "insufflation",
       "oral"
     ],
     "routes_with_dose": [
-      "insufflation",
       "oral"
     ],
     "has_dose_data": true,
@@ -75203,8 +74988,6 @@
       "Psychedelic Mushrooms",
       "Shrooms",
       "Teonanacatl",
-      "mushroom",
-      "psylocybin",
       "古巴裸盖菇",
       "魔法蘑菇"
     ],
@@ -75458,14 +75241,10 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -75473,6 +75252,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -75810,23 +75590,19 @@
       "stimulant",
       "tentative"
     ],
-    "default_route": "inhalation",
-    "all_routes": [
-      "inhalation",
-      "insufflation"
-    ],
-    "routes_with_dose": [
-      "inhalation",
-      "insufflation"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -77387,19 +77163,21 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [],
-    "has_dose_data": false,
+    "routes_with_dose": [
+      "oral"
+    ],
+    "has_dose_data": true,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "https://www.kegg.jp/medicus-bin/japic_med?japic_code=00001601"
+    ],
     "data_gaps": [
-      "dose_ranges_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -78134,9 +77912,9 @@
     "name": "Ronlax",
     "display_name": "",
     "aliases": [
+      "Ethyl loflazepate",
       "Meilax",
       "Victan",
-      "ethyl loflazepate",
       "ethyl-loflazepate"
     ],
     "category": "Depressant",
@@ -78159,11 +77937,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Comparison of therapeutic efficacy of neuroses between CM6912 (ethyl loflazepate) and diazepam in a double-blind trial."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -78411,13 +78190,11 @@
     "default_route": "inhalation",
     "all_routes": [
       "inhalation",
-      "insufflation",
-      "oral"
+      "insufflation"
     ],
     "routes_with_dose": [
       "inhalation",
-      "insufflation",
-      "oral"
+      "insufflation"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -80515,7 +80292,7 @@
       "Viaredin"
     ],
     "category": "Other",
-    "display_class": "recreational",
+    "display_class": "medical_rx",
     "tags": [
       "phosphodiesterase-5 inhibitor"
     ],
@@ -80523,10 +80300,8 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 240.0,
@@ -80536,7 +80311,9 @@
       "FDA label for Viagra (sildenafil citrate), Clinical Pharmacology 12.3 Pharmacokinetics - terminal t½ ≈ 4 h",
       "Wikipedia: Sildenafil, §Mechanism of action (revision 1382351405)"
     ],
-    "data_gaps": []
+    "data_gaps": [
+      "dose_ranges_by_route"
+    ]
   },
   {
     "name": "Silodosin",
@@ -81814,12 +81591,10 @@
     ],
     "default_route": "intravenous",
     "all_routes": [
-      "intravenous",
-      "oral"
+      "intravenous"
     ],
     "routes_with_dose": [
-      "intravenous",
-      "oral"
+      "intravenous"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -81917,6 +81692,7 @@
     "mechanism_summary": "",
     "effects": [],
     "references": [
+      "https://base-donnees-publique.medicaments.gouv.fr/affichageDoc.php?specid=64384738&typedoc=R",
       "https://en.wikipedia.org/wiki/Sulbutiamine"
     ],
     "data_gaps": [
@@ -82559,7 +82335,7 @@
       "犀樂挺"
     ],
     "category": "Other",
-    "display_class": "recreational",
+    "display_class": "medical_rx",
     "tags": [
       "phosphodiesterase-5 inhibitor"
     ],
@@ -82567,10 +82343,8 @@
     "all_routes": [
       "oral"
     ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": true,
     "has_protocol_dosing": false,
     "half_life_minutes": 1050.0,
@@ -82582,7 +82356,9 @@
       "Tadalafil pharmacokinetics in healthy subjects",
       "https://en.wikipedia.org/wiki/Tadalafil"
     ],
-    "data_gaps": []
+    "data_gaps": [
+      "dose_ranges_by_route"
+    ]
   },
   {
     "name": "Tafamidis",
@@ -84183,11 +83959,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Plasma levels and pharmacokinetics of single and multiple dose of tetrazepam in healthy volunteers."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -84235,18 +84012,10 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "inhalation",
-    "all_routes": [
-      "inhalation",
-      "insufflation",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "inhalation",
-      "insufflation",
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -84254,6 +84023,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -84313,11 +84083,7 @@
       "Syndros",
       "Synthetic THC",
       "Tetrahydrocannabinol",
-      "cesamet",
-      "delta9-THC",
-      "delta9-tetrahydrocannabinol",
       "Δ9-THC",
-      "δ9--tetrahydrocannabinol",
       "四氢大麻酚",
       "四氫大麻酚"
     ],
@@ -84529,7 +84295,7 @@
     "display_name": "",
     "aliases": [],
     "category": "Other",
-    "display_class": "recreational",
+    "display_class": "medical_rx",
     "tags": [],
     "default_route": "oral",
     "all_routes": [
@@ -84544,12 +84310,13 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Psychopharmacology of theobromine in healthy volunteers."
+    ],
     "data_gaps": [
       "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -84676,14 +84443,10 @@
       "habit-forming",
       "research-chemical"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -84691,6 +84454,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
@@ -87063,7 +86827,7 @@
       "美舒鬱"
     ],
     "category": "Antidepressant",
-    "display_class": "dual_use",
+    "display_class": "medical_rx",
     "tags": [
       "5-HT2A-antagonist",
       "CYP3A4-substrate",
@@ -87076,15 +86840,11 @@
       "serotonin-syndrome-risk",
       "ssri and 5ht2 receptor antagonist"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": 464.75800154489,
     "mechanism_summary": "Serotonin Antagonist and Reuptake Inhibitor (SARI)",
@@ -87094,7 +86854,10 @@
       "https://en.wikipedia.org/wiki/Trazodone",
       "Pharmacokinetics of trazodone during multiple dosing to psychiatric patients."
     ],
-    "data_gaps": []
+    "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route"
+    ]
   },
   {
     "name": "Treosulfan",
@@ -87861,24 +87624,26 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
+    "default_route": "insufflation",
     "all_routes": [
-      "oral"
+      "insufflation"
     ],
     "routes_with_dose": [
-      "oral"
+      "insufflation"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Characterization and Metabolism of Drug Products Containing the Cocaine-Like New Psychoactive Substances Indatraline and Troparil."
+    ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -87995,12 +87760,12 @@
     "category": "Psychedelic",
     "display_class": "recreational",
     "tags": [],
-    "default_route": "other",
+    "default_route": "oral",
     "all_routes": [
-      "other"
+      "oral"
     ],
     "routes_with_dose": [
-      "other"
+      "oral"
     ],
     "has_dose_data": true,
     "has_duration_data": true,
@@ -88008,11 +87773,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Decreases in State and Trait Anxiety Post-psilocybin: A Naturalistic, Observational Study Among Retreat Attendees."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -88046,11 +87812,12 @@
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "A comparison of sleep patterns in natural and mandrax- and tuinal-induced sleep."
+    ],
     "data_gaps": [
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -88141,21 +87908,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "rectal",
-    "all_routes": [
-      "rectal"
-    ],
-    "routes_with_dose": [
-      "rectal"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -90581,21 +90346,19 @@
       "research-chemical",
       "tentative"
     ],
-    "default_route": "oral",
-    "all_routes": [
-      "oral"
-    ],
-    "routes_with_dose": [
-      "oral"
-    ],
-    "has_dose_data": true,
-    "has_duration_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
+      "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",
       "references"
@@ -90805,16 +90568,18 @@
       "oral"
     ],
     "has_dose_data": true,
-    "has_duration_data": true,
+    "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
     "mechanism_summary": "",
     "effects": [],
-    "references": [],
+    "references": [
+      "Novel ICP-OES-Based Method for the Reliable Determination of the Total Content of 15 Elements in Yerba Mate Drinks along with the Determination of Caffeine and the In Vitro Bioaccessibility of the Compounds."
+    ],
     "data_gaps": [
+      "duration_by_route",
       "half_life_minutes",
-      "mechanism_of_action",
-      "references"
+      "mechanism_of_action"
     ]
   },
   {
@@ -91404,18 +91169,10 @@
       "pyrazolodiazepine",
       "veterinary"
     ],
-    "default_route": "insufflation",
-    "all_routes": [
-      "insufflation",
-      "intramuscular",
-      "oral"
-    ],
-    "routes_with_dose": [
-      "insufflation",
-      "intramuscular",
-      "oral"
-    ],
-    "has_dose_data": true,
+    "default_route": "",
+    "all_routes": [],
+    "routes_with_dose": [],
+    "has_dose_data": false,
     "has_duration_data": false,
     "has_protocol_dosing": false,
     "half_life_minutes": null,
@@ -91423,6 +91180,7 @@
     "effects": [],
     "references": [],
     "data_gaps": [
+      "dose_ranges_by_route",
       "duration_by_route",
       "half_life_minutes",
       "mechanism_of_action",

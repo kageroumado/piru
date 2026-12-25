@@ -264,7 +264,6 @@ extension Substance {
             freeodwikiSlug: freeodwikiSlug,
             dosewikiSlug: dosewikiSlug,
             psychonautwikiPage: psychonautwikiPage,
-            tripsitSlug: tripsitSlug,
             overview: overview,
             smiles: smiles,
             iupacName: iupacName,

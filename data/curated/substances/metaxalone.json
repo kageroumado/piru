@@ -1,0 +1,22 @@
+{
+  "name": "Metaxalone",
+  "category": "Depressant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "peak": {
+          "min": 180,
+          "max": 294
+        },
+        "total": {
+          "min": 360,
+          "max": 480
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01199953-8124-4ace-947f-7b11989b44c3",
+      "durationReason": "Cited primary source: The recommended dose for adults and children over 12 years of age is one 800 mg tablet three to four times a day. [...] Time-to-peak concentration (T max ) was al..."
+    }
+  ]
+}

@@ -2,8 +2,7 @@
   "dose-source-exceptions": [
     "drug.community | Amobarbital | doses",
     "drug.community | Bromoketamine | doses",
-    "drug.community | Mitragynine | doses",
-    "tripsit | Allobarbital | doses"
+    "drug.community | Mitragynine | doses"
   ],
   "substance-flags": [
     "2-MMC | model-calibrated"

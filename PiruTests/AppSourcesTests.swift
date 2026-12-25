@@ -16,9 +16,9 @@ struct AppSourcesTests {
 
     @Test
     func `Lookup by name returns correct source`() {
-        let tripSit = AppSources.info(for: "TripSit")
-        #expect(tripSit != nil)
-        #expect(tripSit?.url == "https://tripsit.me")
+        let pw = AppSources.info(for: "PsychonautWiki")
+        #expect(pw != nil)
+        #expect(pw?.url == "https://psychonautwiki.org")
     }
 
     @Test
@@ -36,7 +36,6 @@ struct AppSourcesTests {
     @Test
     func `All expected sources are present`() {
         let names = Set(AppSources.all.map(\.name))
-        #expect(names.contains("TripSit"))
         #expect(names.contains("OpenFDA"))
         #expect(names.contains("PsychonautWiki"))
         #expect(names.contains("PubMed"))
@@ -46,9 +45,12 @@ struct AppSourcesTests {
 
     @Test
     func `Only sources whose data ships are listed`() {
-        // DrugBank is a build-time cross-check; none of its values reach the
-        // bundled database, so a row for it would claim data Piru lacks.
+        // DrugBank is a build-time cross-check and non-commercial sources are
+        // retired; none of their values reach the bundled database.
         #expect(AppSources.info(for: "DrugBank") == nil)
+        #expect(AppSources.info(for: "TripSit") == nil)
+        #expect(AppSources.info(for: "PiHKAL") == nil)
+        #expect(AppSources.info(for: "TiHKAL") == nil)
     }
 
     @Test
@@ -84,7 +86,7 @@ struct AppSourcesTests {
     func `Every slug the DB attributes maps to a named source`() throws {
         // `license(forSlug:)` and the Sources list both go through this map, so
         // a bundled slug missing from it shows an unlicensed, unnamed row.
-        for slug in ["dosewiki", "freeodwiki", "psychonautwiki", "tripsit"] {
+        for slug in ["dosewiki", "freeodwiki", "psychonautwiki"] {
             let name = try #require(AppSources.slugToName[slug], "\(slug) has no display name")
             #expect(AppSources.info(for: name) != nil, "\(slug) names no source")
         }
@@ -142,9 +144,7 @@ struct AppSourcesTests {
     }
 
     @Test
-    func `PsychonautWiki and TripSit links use each source's own page name`() {
-        // Piru's name often differs from the source's ("3-Fluoromethcathinone"
-        // is TripSit's "3-fmc"), so building from it lands on a missing page.
+    func `PsychonautWiki links use the source's own page name`() {
         #expect(
             AppSources.psychonautwikiURL(page: "Bromo-DragonFLY")?.absoluteString
                 == "https://psychonautwiki.org/wiki/Bromo-DragonFLY",
@@ -153,9 +153,7 @@ struct AppSourcesTests {
             AppSources.psychonautwikiURL(page: "Choline bitartrate")?.absoluteString
                 == "https://psychonautwiki.org/wiki/Choline_bitartrate",
         )
-        #expect(AppSources.tripsitURL(slug: "3-fmc")?.absoluteString == "https://tripsit.me/factsheets/3-fmc")
         #expect(AppSources.psychonautwikiURL(page: nil) == nil)
-        #expect(AppSources.tripsitURL(slug: "") == nil)
     }
 
     @Test

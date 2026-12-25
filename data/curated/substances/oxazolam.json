@@ -1,0 +1,26 @@
+{
+  "name": "Oxazolam",
+  "category": "Benzodiazepine",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 20,
+          "upper": 60
+        }
+      },
+      "doseSource": "pmid:6541929",
+      "doseReason": "Cited primary source: 20 mg and 60 mg of oxazolam and placebo were combined with 0.55 g/kg alcohol and alcohol placebo.",
+      "duration": {
+        "peak": {
+          "min": 516,
+          "max": 516
+        }
+      },
+      "durationSource": "pmid:6150943",
+      "durationReason": "Cited primary source: Twelve healthy volunteers received a single 40-mg oral dose of the benzodiazepine derivative oxazolam, which serves primarily as a precursor of the active substan..."
+    }
+  ]
+}

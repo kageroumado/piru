@@ -1,0 +1,18 @@
+{
+  "name": "Cloxazolam",
+  "category": "Benzodiazepine",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 3,
+          "upper": 3
+        }
+      },
+      "doseSource": "pmid:6123123",
+      "doseReason": "Cited primary source: The physical and psychophysiological effects of an orally administered single dose of 3 mg cloxazolam as compared to 5 mg diazepam and a placebo were investigated..."
+    }
+  ]
+}

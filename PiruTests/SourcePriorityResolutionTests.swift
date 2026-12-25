@@ -20,9 +20,9 @@ struct SourcePriorityResolutionTests {
 
         // Find a substance whose category disagrees across sources — that's
         // where reordering has visible effect. Caffeine is a safe baseline
-        // because tripsit and drug.community both carry it.
-        let withTripsitFirst = ["tripsit"] + original.filter { $0 != "tripsit" }
-        store.setSourcePriority(orderedSlugs: withTripsitFirst)
+        // because psychonautwiki and drug.community both carry it.
+        let withPWFirst = ["psychonautwiki"] + original.filter { $0 != "psychonautwiki" }
+        store.setSourcePriority(orderedSlugs: withPWFirst)
         let categorySourceA = store.provenance(forSubstanceName: "Caffeine")?.categorySource
 
         let withDrugCommunityFirst = ["drug.community"] + original.filter { $0 != "drug.community" }
@@ -42,14 +42,14 @@ struct SourcePriorityResolutionTests {
         let (store, tempDir) = try makeIsolatedSubstanceStore()
         defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
 
-        store.setSource("tripsit", enabled: false)
+        store.setSource("psychonautwiki", enabled: false)
         let prov = store.provenance(forSubstanceName: "Caffeine")
-        #expect(prov?.categorySource != "tripsit")
-        #expect(prov?.halfLifeSource != "tripsit")
-        #expect(prov?.mechanismSource != "tripsit")
+        #expect(prov?.categorySource != "psychonautwiki")
+        #expect(prov?.halfLifeSource != "psychonautwiki")
+        #expect(prov?.mechanismSource != "psychonautwiki")
         for (_, route) in prov?.routesBySource ?? [:] {
-            #expect(route.doseSource != "tripsit")
-            #expect(route.durationSource != "tripsit")
+            #expect(route.doseSource != "psychonautwiki")
+            #expect(route.durationSource != "psychonautwiki")
         }
     }
 }

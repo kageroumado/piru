@@ -66,7 +66,6 @@ PROPERTY_NAMES = {
     ("substances", "dosewiki_slug"): "SubstanceSourceLinks",
     ("substances", "drug_community_slug"): "SubstanceSourceLinks",
     ("substances", "psychonautwiki_page"): "SubstanceSourceLinks",
-    ("substances", "tripsit_slug"): "SubstanceSourceLinks",
     # ValvularWarning (Data/Pharmacology) reads the 5-HT2B affinity tier; the
     # Safety section shows the warning it yields.
     ("bindings", "affinity_tier"): "valvularWarning",

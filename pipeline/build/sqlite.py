@@ -277,14 +277,10 @@ DOSEWIKI = REPO / "data/sources/dosewiki.json"
 NERVEWING = REPO / "data/sources/nervewing.json"
 DOSEWIKI_IDS = REPO / "data/curated/dosewiki-ids.json"
 DOSEWIKI_REFERENCE_CORRECTIONS = REPO / "data/curated/dosewiki-reference-corrections.json"
-TRIPSIT = REPO / "data/sources/tripsit.json"
+CATALOG_TAXONOMY = REPO / "data/curated/catalog-taxonomy.json"
 #: Sources whose page URL is built from their own name for a substance, and the
-#: `substances` column that keeps that name. TripSit keys are its names lowercased.
-_SOURCE_PAGE_COLUMNS = {"psychonautwiki": "psychonautwiki_page", "tripsit": "tripsit_slug"}
-#: TripSit keys whose factsheet TripSit has removed: its own API answers "Drug with
-#: that name not found". `tripsit.json` predates the removal,
-#: so its data stays attributed but gets no link. Delete when the snapshot is refreshed.
-_TRIPSIT_REMOVED_PAGES = {"2c-g-5", "dimethocaine", "dxme", "ic-26"}
+#: `substances` column that keeps that name.
+_SOURCE_PAGE_COLUMNS = {"psychonautwiki": "psychonautwiki_page"}
 MEDTAP_PK = REPO / "data/sources/medtap-pk.json"
 # Citation link-health cache produced by pipeline/audit/validate_links.py.
 # The build drops citations this proved dead (HTTP 404/410) so no broken link ships.
@@ -316,7 +312,6 @@ DOSE_CONTEXT_BY_SOURCE: dict[str, str] = {
     "medtap": "therapeutic",
     "dea-orange-book": "therapeutic",
     "psychonautwiki": "recreational",
-    "tripsit": "recreational",
     "freeodwiki": "recreational",
     "dosewiki": "recreational",
     "drug.community": "recreational",
@@ -430,7 +425,6 @@ SOURCES = [
     # corrected in the piru-curated layer (which outranks everything).
     ("drug.community", "substance.wiki", "Community database."),
     ("psychonautwiki", "PsychonautWiki", "Community wiki at psychonautwiki.org. CC BY-SA 4.0."),
-    ("tripsit", "TripSit", "TripSit's drug database at tripsit.me. Free for non-commercial use."),
     (
         "dailymed",
         "DailyMed",
@@ -569,10 +563,10 @@ SOURCE_FIELD_PRIORITY: tuple[tuple[str, str, str, str], ...] = (
     (
         "descriptions",
         "nervewing",
-        "tripsit",
+        "psychonautwiki",
         "Nervewing's original English bioassay summaries fill missing overviews "
         "for rare compounds and beat machine-translated FreeOD Wiki English, "
-        "while staying below curated Piru, dose.wiki, PsychonautWiki, and TripSit.",
+        "while staying below curated Piru, dose.wiki, and PsychonautWiki.",
     ),
     (
         "durations",
@@ -1348,7 +1342,6 @@ CREATE TABLE substances (
     -- `3-fmc` is `3-Fluoromethcathinone` here), so the app cannot build these
     -- links from its own name. Carried across merges via _merge_into's COALESCE.
     psychonautwiki_page TEXT,
-    tripsit_slug TEXT,
     -- Pharmacokinetics REFERENCE-SUBSTANCE pointer (the derivation layer). When a
     -- substance has no citeable PK of its own, a curated flagship `pk_reference`
     -- names a structural-analogue surrogate whose PK the resolver may borrow
@@ -3496,6 +3489,7 @@ IDENTIFIER_CORRECTIONS: dict[str, dict] = {
     # free base — desalt the formula to match the structure (MW recomputed by
     # reconcile_formula_mass). PubChem CID 5284603.
     "Oxycodone": {"formula": "C18H21NO4"},
+    "2C-IP": {"formula": "C13H21NO2"},
     # Stored as the hydrochloride (XEHNLVMHWYPNEQ, CID 122764, C9H12ClN) while
     # its merged-in 2-AI record carried the free base. The row is the molecule:
     # 2,3-dihydro-1H-inden-2-amine, CID 76310, C9H11N.
@@ -5098,7 +5092,7 @@ def is_chemistry_noise(name: str) -> bool:
 # dual_use (dose shown). drug.community is deliberately EXCLUDED — it is a
 # long-tail dataset that also carries CLINICAL doses for prescription meds, so
 # trusting it would promote SSRIs/MAOIs/antipsychotics to a recreational ladder.
-REC_SOURCE_SLUGS = {"psychonautwiki", "tripsit"}
+REC_SOURCE_SLUGS = {"psychonautwiki"}
 # WEAK recreational provenance: confers recreational status only to NON-medical
 # compounds (long-tail research chemicals), never promotes a medical drug.
 WEAK_REC_SOURCE_SLUGS = {"drug.community"}
@@ -6101,6 +6095,12 @@ _NAME_REMAP: dict[str, str] = {
     # name folds to an alias — nobody calls it "Lysergic Acid Diethylamide".
     "lysergic acid diethylamide": "LSD",
     "crack": "Cocaine",
+    "dxme": "DMXE",
+    "4-chlorodiazepam": "4'-Chlorodiazepam",
+    "md-php": "MDPHP",
+    "dichloropane": "RTI-111",
+    "eticyclidone": "O-pce",
+    "mdnmp": "Pentylone",
     "dimethyltryptamine": "DMT",  # DMT = N,N-dimethyltryptamine
     "dimethyltryptamine fumarate": "DMT",  # DMT fumarate salt
     "dimethyltryptamine hydrochloride": "DMT",  # DMT HCl salt
@@ -6266,6 +6266,23 @@ _CANONICAL_CASE: dict[str, str] = {
     "mdai": "MDAI",
     "mdpa": "MDPA",
     "mdphp": "MDPHP",
+    "2c-ip": "2C-IP",
+    "25ip-nbome": "25Ip-NBOMe",
+    "3-meo-pcmo": "3-MeO-PCMO",
+    "3-meo-pcpr": "3-MeO-PCPR",
+    "3-meo-pcpy": "3-MeO-PCPY",
+    "4-ho-mcpt": "4-HO-MCPT",
+    "5-bpdi": "5-BPDI",
+    "5-dbfpv": "5-Dbfpv",
+    "5f-akb48": "5F-Akb48",
+    "5-meo-dibf": "5-MeO-DIBF",
+    "5-meo-nipt": "5-MeO-NIPT",
+    "ab-chminaca": "Ab-chminaca",
+    "ab-fubinaca": "Ab-fubinaca",
+    "a-pvp": "A-pvp",
+    "o-desmethyltramadol": "O-desmethyltramadol",
+    "o-pce": "O-pce",
+    "rti-111": "RTI-111",
     "mbdb": "MBDB",
     "mbzp": "MBZP",
     "bzp": "BZP",
@@ -6325,6 +6342,9 @@ _REMOVE_NAMES: set[str] = {
     # properties of modafinil"; §12.3: inactive in preclinical models.
     normalise("Modafinil acid"),
     normalise("Modafinil sulfone"),
+    # Pharmacologically inactive compounds without human dosing.
+    normalise("C30-NBOMe"),
+    normalise("Dimethylone"),
 }
 
 # Tags that mark a row as pharmacologically inert / fake. A substance carrying
@@ -6844,8 +6864,8 @@ class Build:
             self.stats.setdefault("name_remapped", 0)
             self.stats["name_remapped"] += 1
         name = smart_title_case(name)
-        name = _CANONICAL_CASE.get(normalise(name), name)
         name = chem_caps(name)
+        name = _CANONICAL_CASE.get(normalise(name), name)
         norm = normalise(name)
         if norm in self.substance_ids:
             sid = self.substance_ids[norm]
@@ -8556,10 +8576,6 @@ class Build:
             return None
         if slug in _SOURCE_PAGE_COLUMNS:
             column, page = _SOURCE_PAGE_COLUMNS[slug], source_page
-            if slug == "tripsit":
-                page = page.lower()
-                if page in _TRIPSIT_REMOVED_PAGES:
-                    page = None
             self.cur.execute(
                 f"UPDATE substances SET {column}=COALESCE({column}, ?) WHERE id=?", (page, sid)
             )
@@ -8688,9 +8704,7 @@ class Build:
         # range carries the point value with it, as sqrt(min*max), so every reader of
         # `half_life_minutes` keeps working.
         lo, hi = s.get("halfLifeMinutesMin"), s.get("halfLifeMinutesMax")
-        if slug != "tripsit" and (
-            s.get("halfLifeMinutes") is not None or (lo is not None and hi is not None)
-        ):
+        if s.get("halfLifeMinutes") is not None or (lo is not None and hi is not None):
             point = s.get("halfLifeMinutes")
             self.add_half_life(
                 sid,
@@ -8734,18 +8748,17 @@ class Build:
                 s["description"],
                 citation=first_citable_reference(s.get("descriptionReferences")),
             )
-        if slug != "tripsit":
-            effects_ref = s.get("effectsSource")
-            for e in s.get("effects") or []:
-                self.add_effect(sid, slug, e, citation=effects_ref)
-            se_ref = s.get("subjectiveEffectsSource")
-            for se in s.get("subjectiveEffects") or []:
-                if isinstance(se, dict):
-                    self.add_subjective_effect(
-                        sid, slug, se.get("name"), se.get("description"), citation=se_ref
-                    )
-                elif isinstance(se, str):
-                    self.add_subjective_effect(sid, slug, se, citation=se_ref)
+        effects_ref = s.get("effectsSource")
+        for e in s.get("effects") or []:
+            self.add_effect(sid, slug, e, citation=effects_ref)
+        se_ref = s.get("subjectiveEffectsSource")
+        for se in s.get("subjectiveEffects") or []:
+            if isinstance(se, dict):
+                self.add_subjective_effect(
+                    sid, slug, se.get("name"), se.get("description"), citation=se_ref
+                )
+            elif isinstance(se, str):
+                self.add_subjective_effect(sid, slug, se, citation=se_ref)
         if s.get("toleranceInfo"):
             self.add_tolerance(sid, slug, s["toleranceInfo"])
         return sid
@@ -9119,7 +9132,7 @@ class Build:
                 continue
             # Curated data is ingested from CURATED_DIR, not here — ignore any
             # stale piru-curated rows a collector run may have left behind.
-            if slug in ("piru-curated", "erowid-pihkal", "erowid-tihkal"):
+            if slug in ("piru-curated", "erowid-pihkal", "erowid-tihkal", "tripsit"):
                 continue
             if slug == "wikidata":
                 name = (substance.get("name") or "").strip()
@@ -9165,7 +9178,6 @@ class Build:
         compounds and routes retain complete cited coverage."""
         stats = {"doses": 0, "durations": 0, "doses_covered": 0, "durations_covered": 0}
         index = self._alias_index()
-        tripsit_id = self.source_ids.get("tripsit", -1)
         for entry in load_shulgin_monographs(path):
             target = (entry.get("substance") or "").strip()
             if not target:
@@ -9178,7 +9190,7 @@ class Build:
                     "SELECT 1 FROM categories c JOIN sources so ON so.id = c.source_id "
                     "WHERE c.substance_id = ? AND so.slug IN ("
                     "'piru-curated', 'dosewiki', 'drug.community', 'psychonautwiki', "
-                    "'tripsit', 'dailymed', 'freeodwiki') LIMIT 1",
+                    "'dailymed', 'freeodwiki') LIMIT 1",
                     (sid,),
                 ).fetchone()
                 if not has_cat:
@@ -9196,9 +9208,8 @@ class Build:
                     )
                 if doses:
                     has_open_dose = self.cur.execute(
-                        "SELECT 1 FROM dose_ranges WHERE substance_id = ? AND route = ? "
-                        "AND source_id != ? LIMIT 1",
-                        (sid, route_key, tripsit_id),
+                        "SELECT 1 FROM dose_ranges WHERE substance_id = ? AND route = ? LIMIT 1",
+                        (sid, route_key),
                     ).fetchone()
                     if has_open_dose:
                         stats["doses_covered"] += 1
@@ -9220,9 +9231,8 @@ class Build:
                             stats["doses"] += 1
                 if r.get("duration"):
                     has_open_dur = self.cur.execute(
-                        "SELECT 1 FROM durations WHERE substance_id = ? AND route = ? "
-                        "AND source_id != ? LIMIT 1",
-                        (sid, route_key, tripsit_id),
+                        "SELECT 1 FROM durations WHERE substance_id = ? AND route = ? LIMIT 1",
+                        (sid, route_key),
                     ).fetchone()
                     if has_open_dur:
                         stats["durations_covered"] += 1
@@ -9237,6 +9247,63 @@ class Build:
                         )
                         if self.stats["durations"] > before:
                             stats["durations"] += 1
+        return stats
+
+    def ingest_catalog_taxonomy_identity(self, path: Path = CATALOG_TAXONOMY) -> set[str]:
+        """Seed catalog-only substances from `data/curated/catalog-taxonomy.json`
+        so downstream identifier backfill (PubChem, Wikidata, NPS) attaches to them
+        and stub pruning preserves them."""
+        names: set[str] = set()
+        if not path.exists():
+            return names
+        for entry in json.loads(path.read_text()).get("entries", []):
+            target = (entry.get("substance") or "").strip()
+            if not target:
+                continue
+            if entry.get("seed_substance"):
+                names.add(normalise(target))
+                self.upsert_substance(target, source_slug="piru-curated")
+        return names
+
+    def ingest_catalog_taxonomy_metadata(self, path: Path = CATALOG_TAXONOMY) -> dict[str, int]:
+        """Gap-fill curated categories, synonyms, and structural tags from
+        `data/curated/catalog-taxonomy.json`. Category rows are written only where
+        no higher-priority community or clinical source already supplied one."""
+        stats = {"categories": 0, "aliases": 0, "tags": 0, "unmatched": 0}
+        if not path.exists():
+            return stats
+        index = self._alias_index()
+        for entry in json.loads(path.read_text()).get("entries", []):
+            target = (entry.get("substance") or "").strip()
+            if not target:
+                continue
+            sid = self.substance_ids.get(normalise(target)) or index.get(normalise(target))
+            if sid is None:
+                stats["unmatched"] += 1
+                continue
+            if entry.get("category"):
+                has_cat = self.cur.execute(
+                    "SELECT 1 FROM categories c JOIN sources so ON so.id = c.source_id "
+                    "WHERE c.substance_id = ? AND so.slug IN ("
+                    "'piru-curated', 'dosewiki', 'drug.community', 'psychonautwiki', "
+                    "'dailymed', 'freeodwiki') LIMIT 1",
+                    (sid,),
+                ).fetchone()
+                if not has_cat:
+                    before = self.stats["categories"]
+                    self.add_category(sid, "piru-curated", entry["category"])
+                    if self.stats["categories"] > before:
+                        stats["categories"] += 1
+            for alias in entry.get("aliases") or []:
+                before = self.stats["aliases"]
+                self._add_alias(sid, alias, "piru-curated")
+                if self.stats["aliases"] > before:
+                    stats["aliases"] += 1
+            for tag in entry.get("tags") or []:
+                before = self.stats["tags"]
+                self.add_tag(sid, "piru-curated", tag)
+                if self.stats["tags"] > before:
+                    stats["tags"] += 1
         return stats
 
     def ingest_bundled_substances(self, path: Path) -> None:
@@ -11310,7 +11377,6 @@ class Build:
             "freeodwiki_slug=COALESCE(freeodwiki_slug,(SELECT freeodwiki_slug FROM substances WHERE id=:l)), "
             "dosewiki_slug=COALESCE(dosewiki_slug,(SELECT dosewiki_slug FROM substances WHERE id=:l)), "
             "psychonautwiki_page=COALESCE(psychonautwiki_page,(SELECT psychonautwiki_page FROM substances WHERE id=:l)), "
-            "tripsit_slug=COALESCE(tripsit_slug,(SELECT tripsit_slug FROM substances WHERE id=:l)), "
             "pk_reference_name=COALESCE(pk_reference_name,(SELECT pk_reference_name FROM substances WHERE id=:l)), "
             "pk_reference_fields=COALESCE(pk_reference_fields,(SELECT pk_reference_fields FROM substances WHERE id=:l)), "
             "pk_reference_confidence=COALESCE(pk_reference_confidence,(SELECT pk_reference_confidence FROM substances WHERE id=:l)) "
@@ -15451,9 +15517,7 @@ class Build:
         already folded its aliases into the survivor) and AFTER external ingest
         (so pyrls/medtap indications etc. count as content).
         """
-        rec_ids = [
-            self.source_ids[s] for s in ("psychonautwiki", "tripsit") if s in self.source_ids
-        ]
+        rec_ids = [self.source_ids[s] for s in ("psychonautwiki",) if s in self.source_ids]
         rec_csv = ",".join(str(i) for i in rec_ids) or "-1"
         # "Content" = any substance-referencing table that isn't pure metadata.
         # Computed from the live schema so new fact tables are covered without
@@ -16369,9 +16433,13 @@ def main() -> int:
     )
     shulgin_names = build.ingest_shulgin_monographs_identity(SHULGIN_MONOGRAPHS)
     print(f"After Shulgin monograph identity: {len(shulgin_names)} compounds", file=sys.stderr)
+    taxonomy_names = build.ingest_catalog_taxonomy_identity(CATALOG_TAXONOMY)
+    print(f"After catalog taxonomy identity: {len(taxonomy_names)} seeded", file=sys.stderr)
 
     if SOURCED.exists():
-        build.ingest_sourced_substances(SOURCED, known_names=curated_names | shulgin_names)
+        build.ingest_sourced_substances(
+            SOURCED, known_names=curated_names | shulgin_names | taxonomy_names
+        )
         print(f"After sourced (per-record attribution): {build.stats}", file=sys.stderr)
     else:
         print(
@@ -16427,6 +16495,8 @@ def main() -> int:
     # class-mechanism pass, whose "no measured row for this target" skip is what
     # keeps a class generalisation from sitting beside a measurement.
     build.ingest_dosewiki(DOSEWIKI)
+    taxonomy_meta = build.ingest_catalog_taxonomy_metadata(CATALOG_TAXONOMY)
+    print(f"Catalog taxonomy metadata: {taxonomy_meta}", file=sys.stderr)
     shulgin_dosing = build.ingest_shulgin_monographs_dosing(SHULGIN_MONOGRAPHS)
     print(f"Shulgin monograph dosing: {shulgin_dosing}", file=sys.stderr)
 
@@ -16572,7 +16642,7 @@ def main() -> int:
     # dedup so unmerged-duplicate stubs have already folded into their survivor,
     # and after external ingest so pyrls/medtap data counts as content.
     dropped = build.drop_orphan_stubs(
-        protect_norms={normalise(n) for n in curated_names | shulgin_names}
+        protect_norms={normalise(n) for n in curated_names | shulgin_names | taxonomy_names}
     )
     print(f"Orphan stub drop: {dropped}", file=sys.stderr)
 

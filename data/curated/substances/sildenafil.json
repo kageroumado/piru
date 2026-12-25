@@ -2,5 +2,27 @@
   "name": "Sildenafil",
   "halfLifeMinutes": 240,
   "halfLifeSource": "FDA label for Viagra (sildenafil citrate), Clinical Pharmacology 12.3 Pharmacokinetics - terminal t½ ≈ 4 h",
-  "halfLifeNotes": "Healthy adults; the active N-desmethyl metabolite shares the same terminal half-life, which lengthens with age over 65, hepatic impairment, severe renal impairment, or strong CYP3A4 inhibitors."
+  "halfLifeNotes": "Healthy adults; the active N-desmethyl metabolite shares the same terminal half-life, which lengthens with age over 65, hepatic impairment, severe renal impairment, or strong CYP3A4 inhibitors.",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 60
+        },
+        "peak": {
+          "min": 30,
+          "max": 120
+        },
+        "total": {
+          "min": 120,
+          "max": 240
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b0be196-0c62-461c-94f4-9a35339b4501",
+      "durationReason": "Cited primary source: VIAGRA may be taken anywhere from 30 minutes to 4 hours before sexual activity. [...] plasma concentrations are reached within 30 to 120 minutes (median 60 minute..."
+    }
+  ]
 }

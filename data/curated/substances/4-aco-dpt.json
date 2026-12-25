@@ -1,0 +1,46 @@
+{
+  "name": "4-AcO-DPT",
+  "category": "Psychedelic",
+  "routes": [
+    {
+      "route": "insufflation",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 25,
+          "upper": 25
+        }
+      },
+      "doseSource": "https://nervewing.blogspot.com/2018/06/4-aco-dpt.html",
+      "doseReason": "Cited primary source: Dosage: 25 mg intranasal ... It's suddenly so powerful and all consuming. I'm glad I did not try to redose.",
+      "duration": {
+        "onset": {
+          "min": 5,
+          "max": 15
+        },
+        "comeup": {
+          "min": 25,
+          "max": 35
+        },
+        "peak": {
+          "min": 110,
+          "max": 150
+        },
+        "offset": {
+          "min": 90,
+          "max": 150
+        },
+        "total": {
+          "min": 240,
+          "max": 300
+        },
+        "afterglow": {
+          "min": 60,
+          "max": 180
+        }
+      },
+      "durationSource": "https://nervewing.blogspot.com/2018/06/4-aco-dpt.html",
+      "durationReason": "Cited primary source: T0:05 - Feeling a bit light and wavy with tingling in my extremities. This would perhaps be described as the onset. ... T0:30 - Uh oh, it's coming on much stronge..."
+    }
+  ]
+}

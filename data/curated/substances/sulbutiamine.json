@@ -17,5 +17,27 @@
   "tags": [
     "nootropic",
     "thiamine-derivative"
+  ],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 400,
+          "upper": 600
+        }
+      },
+      "doseSource": "https://base-donnees-publique.medicaments.gouv.fr/affichageDoc.php?specid=64384738&typedoc=R",
+      "doseReason": "Cited primary source: Sulbutiamine.................................................................................................................. 200,000 mg Pour un comprimé enrobé....",
+      "duration": {
+        "peak": {
+          "min": 60,
+          "max": 120
+        }
+      },
+      "durationSource": "https://base-donnees-publique.medicaments.gouv.fr/affichageDoc.php?specid=64384738&typedoc=R",
+      "durationReason": "Cited primary source: La sulbutiamine est rapidement absorbée et la concentration sanguine maximale est atteinte entre 1 à 2 heures après administration. La demi-vie est de 5 heures en..."
+    }
   ]
 }

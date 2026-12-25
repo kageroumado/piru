@@ -6,5 +6,35 @@
   ],
   "halfLifeMinutes": 1020,
   "halfLifeSource": "FDA label for Estazolam (estazolam), Clinical Pharmacology/Pharmacokinetics: t½ ≈ 10–24 h",
-  "halfLifeNotes": "Range of mean estimates in adults, dose-independent; 18.4 h mean in subjects aged 59–68 and shortened in smokers."
+  "halfLifeNotes": "Range of mean estimates in adults, dose-independent; 18.4 h mean in subjects aged 59–68 and shortened in smokers.",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "light": {
+          "lower": 0.5,
+          "upper": 0.5
+        },
+        "common": {
+          "lower": 1,
+          "upper": 2
+        }
+      },
+      "doseSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f349a44-6d04-01d1-c8b7-12254aead77d",
+      "doseReason": "Cited primary source: The recommended initial dose for adults is 1 mg at bedtime; however, some patients may need a 2 mg dose. [...] In small or debilitated older patients, a starting...",
+      "duration": {
+        "peak": {
+          "min": 30,
+          "max": 120
+        },
+        "total": {
+          "min": 600,
+          "max": 1440
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f349a44-6d04-01d1-c8b7-12254aead77d",
+      "durationReason": "Cited primary source: peak estazolam plasma concentrations occurred within two hours after dosing (range 0.5 to 6.0 hours) [...] The range of estimates for the mean elimination half-li..."
+    }
+  ]
 }

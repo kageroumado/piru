@@ -1,0 +1,26 @@
+{
+  "name": "5-MeO-PYR-T",
+  "category": "Psychedelic",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 0.5,
+          "upper": 2
+        }
+      },
+      "doseSource": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#43)",
+      "doseReason": "Cited primary source: DOSAGE : 0.5 - 2 mg, orally",
+      "duration": {
+        "total": {
+          "min": 180,
+          "max": 360
+        }
+      },
+      "durationSource": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#43)",
+      "durationReason": "Cited primary source: DURATION : several hours ... (with 0.5 mg, orally) ... Within minutes I noticed what can only be called ear-ringing without any ear-ringing. ... Recovery was quit..."
+    }
+  ]
+}

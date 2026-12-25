@@ -1,0 +1,22 @@
+{
+  "name": "Cyclobenzaprine",
+  "category": "Depressant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "peak": {
+          "min": 240,
+          "max": 276
+        },
+        "total": {
+          "min": 480,
+          "max": 1080
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00b20a8c-debd-e930-e063-6394a90a7ed0",
+      "durationReason": "Cited primary source: For most patients, the recommended dose of cyclobenzaprine hydrochloride tablets is 5 mg three times a day. Based on individual patient response, the dose may be..."
+    }
+  ]
+}

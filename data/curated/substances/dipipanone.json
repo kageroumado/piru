@@ -1,0 +1,26 @@
+{
+  "name": "Dipipanone",
+  "category": "Opioid",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 10,
+          "upper": 10
+        }
+      },
+      "doseSource": "pmid:1349495",
+      "doseReason": "Cited primary source: A single oral dose of Diconal (dipipanone HCl 10 mg, cyclizine HCl 30 mg) was given to six volunteers.",
+      "duration": {
+        "peak": {
+          "min": 60,
+          "max": 120
+        }
+      },
+      "durationSource": "pmid:1349495",
+      "durationReason": "Cited primary source: The mean peak plasma dipipanone concentration was 29 ng ml-1, the time to peak plasma concentration was 1-2 h, the mean elimination half-life was 3.5 h and the me..."
+    }
+  ]
+}

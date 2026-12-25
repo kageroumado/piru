@@ -1,0 +1,34 @@
+{
+  "name": "Meclonazepam",
+  "category": "Benzodiazepine",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "light": {
+          "lower": 1,
+          "upper": 1
+        },
+        "common": {
+          "lower": 1,
+          "upper": 2
+        },
+        "strong": {
+          "lower": 2,
+          "upper": 4
+        }
+      },
+      "doseSource": "pmid:4054198",
+      "doseReason": "Cited primary source: The effects of single oral doses of meclonazepam, 1, 2 and 4 mg on central arousal, psychomotor performance and subjective mood were studied in two double-blind p...",
+      "duration": {
+        "total": {
+          "min": 480,
+          "max": 1200
+        }
+      },
+      "durationSource": "https://nervewing.blogspot.com/2026/03/a-new-assessment-of-benzodiazepines-and.html",
+      "durationReason": "Cited primary source: Duration would be typically be 8-20 hours depending on dose"
+    }
+  ]
+}

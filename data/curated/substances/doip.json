@@ -1,0 +1,46 @@
+{
+  "name": "Doip",
+  "category": "Psychedelic",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "light": {
+          "lower": 5,
+          "upper": 5
+        },
+        "common": {
+          "lower": 10,
+          "upper": 15
+        }
+      },
+      "doseSource": "https://nervewing.blogspot.com/2021/02/doip.html",
+      "doseReason": "Cited primary source: Dosage: 5 mg oral in solution ... I only had 5 mg at my disposal, which I would ultimately consider a low dose of this compound. ... For those with less sensitive...",
+      "duration": {
+        "onset": {
+          "min": 54,
+          "max": 60
+        },
+        "comeup": {
+          "min": 120,
+          "max": 126
+        },
+        "peak": {
+          "min": 60,
+          "max": 73
+        },
+        "offset": {
+          "min": 240,
+          "max": 317
+        },
+        "total": {
+          "min": 495,
+          "max": 570
+        }
+      },
+      "durationSource": "https://nervewing.blogspot.com/2021/02/doip.html",
+      "durationReason": "Cited primary source: T0:54- Onset of a suddenly intense nausea. ... T1:45- A slow and steady come up ... T3:00- Shaking a lot more ... The psychedelic headspace peeks out from its hid..."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "PiPT",
+  "category": "Psychedelic",
+  "routes": [
+    {
+      "route": "inhalation",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 30,
+          "upper": 30
+        }
+      },
+      "doseSource": "https://nervewing.blogspot.com/2021/12/pipt.html",
+      "doseReason": "Cited primary source: Dosage: 30 mg vaporized ... I should also mention that this was the fumarate salt ... I don't think there is much value in going beyond a dose this high",
+      "duration": {
+        "onset": {
+          "min": 1,
+          "max": 8
+        },
+        "comeup": {
+          "min": 10,
+          "max": 20
+        },
+        "peak": {
+          "min": 30,
+          "max": 40
+        },
+        "offset": {
+          "min": 90,
+          "max": 90
+        },
+        "total": {
+          "min": 150,
+          "max": 150
+        }
+      },
+      "durationSource": "https://nervewing.blogspot.com/2021/12/pipt.html",
+      "durationReason": "Cited primary source: T0:08- ... I am beginning to see a lot of grainy multicolored visual snow ... T0:38- This feels like the plateau of a peak. ... T1:00- The overall intensity of th..."
+    }
+  ]
+}

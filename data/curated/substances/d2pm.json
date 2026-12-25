@@ -1,0 +1,30 @@
+{
+  "name": "D2pm",
+  "category": "Stimulant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 35,
+          "upper": 50
+        }
+      },
+      "doseSource": "pmid:22687464",
+      "doseReason": "Cited primary source: The typical human active dose of D2PM is 2-5mg (EDND, 2012b); however user reports suggest that rectal doses range from 10-30mg and oral doses from 35-50mg (ReDNe...",
+      "duration": {
+        "onset": {
+          "min": 15,
+          "max": 15
+        },
+        "total": {
+          "min": 600,
+          "max": 600
+        }
+      },
+      "durationSource": "pmid:22687464",
+      "durationReason": "Cited primary source: The desired psychoactive effects of D2PM, similar to those of 2-DPMP, appear to occur after 15 mins and may last up to 10hrs."
+    }
+  ]
+}

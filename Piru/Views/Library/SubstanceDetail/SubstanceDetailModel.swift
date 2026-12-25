@@ -345,7 +345,7 @@ final class SubstanceDetailModel {
             references = substance.references
             pageSlugs = [
                 substance.drugCommunitySlug, substance.freeodwikiSlug, substance.dosewikiSlug,
-                substance.psychonautwikiPage, substance.tripsitSlug,
+                substance.psychonautwikiPage,
             ]
             identifiers = [substance.formula, substance.cas, substance.inchikey, substance.smiles]
             pubchemCID = substance.pubchemCID

@@ -1,3 +1,21 @@
 {
-  "name": "AH-7921"
+  "name": "AH-7921",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "light": {
+          "lower": 10,
+          "upper": 40
+        },
+        "common": {
+          "lower": 40,
+          "upper": 150
+        }
+      },
+      "doseSource": "doi:10.2810/5691",
+      "doseReason": "Cited primary source: Based on the limited information available from user websites and deaths reported by the Member States, the typical route of administration of AH-7921 is oral or..."
+    }
+  ]
 }

@@ -1,0 +1,30 @@
+{
+  "name": "Opium",
+  "category": "Opioid",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 60,
+          "upper": 200
+        }
+      },
+      "doseSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5c1ddfd9-b0be-4e7f-a48c-68f8dc96e672",
+      "doseReason": "Cited primary source: Usual Adult Dose – 0.6 mL orally 4 times a day. [...] Each 100 mL contains 1 g of anhydrous morphine (represents the equivalent of 10 g of Powdered Opium, USP)",
+      "duration": {
+        "peak": {
+          "min": 30,
+          "max": 60
+        },
+        "total": {
+          "min": 240,
+          "max": 360
+        }
+      },
+      "durationSource": "pmid:19032172",
+      "durationReason": "Cited primary source: Plasma morphine concentrations changed significantly across the interdosing interval (P = 0.0001), rising to a maximum at 1 h after dosing."
+    }
+  ]
+}

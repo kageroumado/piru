@@ -1,0 +1,34 @@
+{
+  "name": "Viloxazine",
+  "category": "Stimulant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 200,
+          "upper": 400
+        },
+        "strong": {
+          "lower": 600,
+          "upper": 600
+        }
+      },
+      "doseSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aedf408d-0f84-418d-9416-7c39ddb0d29a",
+      "doseReason": "Cited primary source: Adult patients : Recommended starting dosage is 200 mg once daily. May titrate in increments of 200 mg weekly, to maximum recommended dosage of 600 mg once daily",
+      "duration": {
+        "peak": {
+          "min": 180,
+          "max": 540
+        },
+        "total": {
+          "min": 720,
+          "max": 1440
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aedf408d-0f84-418d-9416-7c39ddb0d29a",
+      "durationReason": "Cited primary source: The median (range) time to peak plasma concentration of viloxazine (T max ) was approximately 5 hours, with a range of 3 to 9 hours, following a single 200 mg dos..."
+    }
+  ]
+}

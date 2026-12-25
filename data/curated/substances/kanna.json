@@ -1,0 +1,22 @@
+{
+  "name": "Kanna",
+  "category": "Depressant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "light": {
+          "lower": 8,
+          "upper": 8
+        },
+        "common": {
+          "lower": 25,
+          "upper": 25
+        }
+      },
+      "doseSource": "pmid:23441963",
+      "doseReason": "Cited primary source: The objective of the study was to evaluate the safety and tolerability of two doses (8 mg and 25 mg once daily) of a 2:1 standardized extract of the South African..."
+    }
+  ]
+}

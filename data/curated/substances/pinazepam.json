@@ -1,0 +1,18 @@
+{
+  "name": "Pinazepam",
+  "category": "Benzodiazepine",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 5,
+          "upper": 10
+        }
+      },
+      "doseSource": "pmid:6150857",
+      "doseReason": "Cited primary source: Pinazepam was administered orally as a single (10 mg) dose to 13 women, or in multiple doses of 5 mg daily to 12 women."
+    }
+  ]
+}

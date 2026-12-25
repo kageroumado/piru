@@ -81,7 +81,9 @@ class TestShortCodes(unittest.TestCase):
             inchikey="MYWUZJCMWCOHBA-VIFPVBQESA-N",
             source_slug="psychonautwiki",
         )
-        build.upsert_substance("T", inchikey="MYWUZJCMWCOHBA-VIFPVBQESA-N", source_slug="tripsit")
+        build.upsert_substance(
+            "T", inchikey="MYWUZJCMWCOHBA-VIFPVBQESA-N", source_slug="drug.community"
+        )
         self.assertEqual(build.dedup_substances().get("groups", 0), 0)
 
 
@@ -218,7 +220,6 @@ _SALT_STORED_PENDING = {
     "BZP",
     "Bemethyl",
     "Cyputylone",
-    "D2pm",
     "Dimethocaine",
     "MBDB",
     "MBZP",

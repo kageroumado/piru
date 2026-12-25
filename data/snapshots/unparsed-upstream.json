@@ -2833,7 +2833,7 @@
  },
  {
   "source": "drug.community",
-  "substance": "MD-PHP",
+  "substance": "MDPHP",
   "route": "inhalation",
   "field": "threshold",
   "raw": "2–5",
@@ -2841,7 +2841,7 @@
  },
  {
   "source": "drug.community",
-  "substance": "MD-PHP",
+  "substance": "MDPHP",
   "route": "oral",
   "field": "threshold",
   "raw": "5–10",
@@ -3777,6 +3777,14 @@
  },
  {
   "source": "freeodwiki",
+  "substance": "Chlordiazepoxide",
+  "route": "oral",
+  "field": "afterglow",
+  "raw": "{\"min\": 9000.0, \"max\": 18000.0}",
+  "reason": "duration_afterglow_implausible"
+ },
+ {
+  "source": "freeodwiki",
   "substance": "Codeine",
   "route": "oral",
   "field": "timeline",
@@ -3814,14 +3822,6 @@
   "field": "timeline",
   "raw": "{\"total\": {\"min\": 120.0, \"max\": 240.0}, \"onset\": {\"min\": 20.0, \"max\": 40.0}, \"peak\": {\"min\": 60.0, \"max\": 120.0}, \"offset\": {\"min\": 180.0, \"max\": 360.0}}",
   "reason": "duration_profile_contradictory"
- },
- {
-  "source": "freeodwiki",
-  "substance": "Librium",
-  "route": "oral",
-  "field": "afterglow",
-  "raw": "{\"min\": 9000.0, \"max\": 18000.0}",
-  "reason": "duration_afterglow_implausible"
  },
  {
   "source": "freeodwiki",
@@ -3990,181 +3990,5 @@
   "field": "ladder",
   "raw": "{\"unit\": \"μg\", \"threshold\": 25.0, \"light\": {\"lower\": 2.0, \"upper\": 3.0}, \"common\": {\"lower\": 4.0, \"upper\": 5.0}, \"strong\": {\"lower\": 6.0, \"upper\": 8.0}, \"heavy\": 8.0}",
   "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "tripsit",
-  "substance": "25G-NBOMe",
-  "route": "sublingual",
-  "field": "ladder",
-  "raw": "{\"unit\": \"µg\", \"threshold\": 500, \"light\": {\"lower\": 1000, \"upper\": 1500}, \"common\": {\"lower\": 1500, \"upper\": 2000}, \"heavy\": 2000}",
-  "reason": "dose_ranges_duplicate_dropped"
- },
- {
-  "source": "tripsit",
-  "substance": "25N-NBOMe",
-  "route": "sublingual",
-  "field": "ladder",
-  "raw": "{\"unit\": \"µg\", \"light\": {\"lower\": 100, \"upper\": 300}, \"common\": {\"lower\": 300, \"upper\": 800}, \"strong\": {\"lower\": 800, \"upper\": 1300}}",
-  "reason": "dose_ranges_duplicate_dropped"
- },
- {
-  "source": "tripsit",
-  "substance": "2C-E",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"light\": {\"lower\": 5, \"upper\": 10}, \"common\": {\"lower\": 10, \"upper\": 15}, \"strong\": {\"lower\": 15, \"upper\": 30}, \"heavy\": 25}",
-  "reason": "dropped_regressed_tiers"
- },
- {
-  "source": "tripsit",
-  "substance": "4-HO-MPMI",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"µg\", \"threshold\": 500, \"light\": {\"lower\": 750, \"upper\": 750}, \"common\": {\"lower\": 1, \"upper\": 2}}",
-  "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "tripsit",
-  "substance": "Alcohol",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"units\", \"light\": {\"lower\": 1, \"upper\": 2}, \"common\": {\"lower\": 2, \"upper\": 4}, \"heavy\": 5}",
-  "reason": "dropped_unquantified_unit"
- },
- {
-  "source": "tripsit",
-  "substance": "Aspirin",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"threshold\": 50, \"light\": {\"lower\": 75, \"upper\": 75}, \"common\": {\"lower\": 325, \"upper\": 325}, \"heavy\": 1.6}",
-  "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "tripsit",
-  "substance": "Bupropion",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg/day\", \"light\": {\"lower\": 150, \"upper\": 150}, \"common\": {\"lower\": 150, \"upper\": 300}, \"strong\": {\"lower\": 300, \"upper\": 450}, \"heavy\": 450}",
-  "reason": "dropped_daily_unit"
- },
- {
-  "source": "tripsit",
-  "substance": "Butyrfentanyl",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"light\": {\"lower\": 400, \"upper\": 800}, \"common\": {\"lower\": 800, \"upper\": 1500}, \"strong\": {\"lower\": 1.5, \"upper\": 3}}",
-  "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "tripsit",
-  "substance": "Cloniprazepam",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"light\": {\"lower\": 1, \"upper\": 5}, \"common\": {\"lower\": 1, \"upper\": 2}, \"strong\": {\"lower\": 2, \"upper\": 4}}",
-  "reason": "dropped_regressed_tiers"
- },
- {
-  "source": "tripsit",
-  "substance": "DOI",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"µg\", \"threshold\": 500, \"light\": {\"lower\": 750, \"upper\": 750}, \"common\": {\"lower\": 1, \"upper\": 1}, \"heavy\": 3}",
-  "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "tripsit",
-  "substance": "Diazepam",
-  "route": "oral",
-  "field": "afterglow",
-  "raw": "{\"max\": 7200, \"min\": 60}",
-  "reason": "duration_afterglow_implausible"
- },
- {
-  "source": "tripsit",
-  "substance": "Doip",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"µg\", \"threshold\": 800, \"light\": {\"lower\": 800, \"upper\": 1500}, \"common\": {\"lower\": 1.5, \"upper\": 3}, \"heavy\": 3}",
-  "reason": "dropped_inverted_tiers"
- },
- {
-  "source": "tripsit",
-  "substance": "Hexobarbital",
-  "route": "oral",
-  "field": "onset",
-  "raw": "{\"max\": 2, \"min\": 1}",
-  "reason": "duration_onset_impossible"
- },
- {
-  "source": "tripsit",
-  "substance": "LSA",
-  "route": "other",
-  "field": "ladder",
-  "raw": "{\"unit\": \"seeds\", \"light\": {\"lower\": 50, \"upper\": 100}, \"common\": {\"lower\": 100, \"upper\": 250}, \"strong\": {\"lower\": 250, \"upper\": 400}, \"heavy\": 400}",
-  "reason": "dose_ranges_duplicate_dropped"
- },
- {
-  "source": "tripsit",
-  "substance": "Medazepam",
-  "route": "oral",
-  "field": "afterglow",
-  "raw": "{\"max\": 10320, \"min\": 60}",
-  "reason": "duration_afterglow_implausible"
- },
- {
-  "source": "tripsit",
-  "substance": "Methamphetamine",
-  "route": "inhalation",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"light\": {\"lower\": 5, \"upper\": 10}, \"common\": {\"lower\": 10, \"upper\": 20}, \"strong\": {\"lower\": 30, \"upper\": 60}, \"heavy\": 50}",
-  "reason": "dropped_regressed_tiers"
- },
- {
-  "source": "tripsit",
-  "substance": "Nordazepam",
-  "route": "oral",
-  "field": "afterglow",
-  "raw": "{\"max\": 7200, \"min\": 60}",
-  "reason": "duration_afterglow_implausible"
- },
- {
-  "source": "tripsit",
-  "substance": "Peyote",
-  "route": "other",
-  "field": "ladder",
-  "raw": "{\"unit\": \"g\", \"light\": {\"lower\": 50, \"upper\": 100}, \"common\": {\"lower\": 100, \"upper\": 150}, \"heavy\": 200}",
-  "reason": "dose_ranges_duplicate_dropped"
- },
- {
-  "source": "tripsit",
-  "substance": "Propylhexedrine",
-  "route": "other",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"light\": {\"lower\": 10, \"upper\": 20}, \"common\": {\"lower\": 20, \"upper\": 50}, \"heavy\": 50}",
-  "reason": "dose_ranges_duplicate_dropped"
- },
- {
-  "source": "tripsit",
-  "substance": "Propylhexedrine",
-  "route": "other",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"light\": {\"lower\": 20, \"upper\": 60}, \"common\": {\"lower\": 60, \"upper\": 125}, \"strong\": {\"lower\": 125, \"upper\": 250}, \"heavy\": 250}",
-  "reason": "dose_ranges_duplicate_dropped"
- },
- {
-  "source": "tripsit",
-  "substance": "Rilmazafone",
-  "route": "oral",
-  "field": "ladder",
-  "raw": "{\"unit\": \"mg\", \"light\": {\"lower\": 1, \"upper\": 5}, \"common\": {\"lower\": 1, \"upper\": 2}, \"strong\": {\"lower\": 2, \"upper\": 4}}",
-  "reason": "dropped_regressed_tiers"
- },
- {
-  "source": "tripsit",
-  "substance": "Truffles",
-  "route": "other",
-  "field": "ladder",
-  "raw": "{\"unit\": \"g\", \"light\": {\"lower\": 5, \"upper\": 5}, \"common\": {\"lower\": 10, \"upper\": 10}, \"heavy\": 15}",
-  "reason": "dose_ranges_duplicate_dropped"
  }
 ]

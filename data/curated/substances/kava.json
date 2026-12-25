@@ -1,3 +1,25 @@
 {
-  "name": "Kava"
+  "name": "Kava",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 75,
+          "upper": 225
+        }
+      },
+      "doseSource": "pmid:35777607",
+      "doseReason": "Cited primary source: indicating that dose linearity in pharmacokinetics can be expected from 75 mg to 225 mg total kavalactones dosing.",
+      "duration": {
+        "peak": {
+          "min": 60,
+          "max": 180
+        }
+      },
+      "durationSource": "pmid:35777607",
+      "durationReason": "Cited primary source: All five kavalactones showed fast absorption with the time to reach maximum concentration (T_max_) following single dosing ranging between 1 and 3 h"
+    }
+  ]
 }

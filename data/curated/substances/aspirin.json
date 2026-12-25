@@ -1,0 +1,26 @@
+{
+  "name": "Aspirin",
+  "category": "Other",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 45
+        },
+        "peak": {
+          "min": 40,
+          "max": 90
+        },
+        "total": {
+          "min": 180,
+          "max": 360
+        }
+      },
+      "durationSource": "pmid:4067815",
+      "durationReason": "Cited primary source: Aspirin (1.0 g) caused a significant analgesia, the effect reaching the maximum at 90 min and prolonging for about 3 h. [...] The plasma aspirin concentration rea..."
+    }
+  ]
+}

@@ -61,7 +61,7 @@ struct RowCitationTests {
 
     @Test
     func `Any other source keeps its own name, cited or not`() {
-        #expect(rowSourceName(slug: "tripsit", citation: nil) == "TripSit")
+        #expect(rowSourceName(slug: "psychonautwiki", citation: nil) == "PsychonautWiki")
     }
 
     @Test

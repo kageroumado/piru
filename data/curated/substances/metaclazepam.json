@@ -1,0 +1,18 @@
+{
+  "name": "Metaclazepam",
+  "category": "Benzodiazepine",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 5,
+          "upper": 15
+        }
+      },
+      "doseSource": "pmid:3816876",
+      "doseReason": "Cited primary source: Two dosage regimens were compared by a randomized two-way crossover design: a once-a-day dosing (15 mg metaclazepam in the evening, = A) versus a twice-a-day dosi..."
+    }
+  ]
+}

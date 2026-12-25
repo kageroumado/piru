@@ -4,5 +4,19 @@
   "description": "Ketazolam is a long-acting oxazinobenzodiazepine anxiolytic structurally related to diazepam, prescribed outside the United States for generalized anxiety and muscle spasticity. In double-blind clinical comparisons, once-daily bedtime ketazolam demonstrated anxiolytic efficacy comparable to divided-dose diazepam. In vivo it is biotransformed into active benzodiazepine metabolites including diazepam and desmethyldiazepam, accounting for its extended duration and gradual onset.",
   "descriptionReferences": [
     "pmid:6105920"
+  ],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 15,
+          "upper": 30
+        }
+      },
+      "doseSource": "pmid:2908133",
+      "doseReason": "Cited primary source: A multicenter, double-blind, between-patient trial comparing two doses of ketazolam (15 and 30 mg) with placebo, each given once daily, in the evening, to 92 outp..."
+    }
   ]
 }

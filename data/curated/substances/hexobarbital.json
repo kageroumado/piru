@@ -1,0 +1,29 @@
+{
+  "name": "Hexobarbital",
+  "aliases": [
+    "Hexobarbitone"
+  ],
+  "category": "Depressant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 500,
+          "upper": 500
+        }
+      },
+      "doseSource": "pmid:6849782",
+      "doseReason": "Cited primary source: 1 Hexobarbitone plasma kinetics were determined in six healthy volunteers, who received 500 mg hexobarbitone orally.",
+      "duration": {
+        "peak": {
+          "min": 48,
+          "max": 96
+        }
+      },
+      "durationSource": "pmid:6849782",
+      "durationReason": "Cited primary source: The mean maximal plasma concentration was 7.1 +/- 2.1 micrograms/ml and was reached 1.2 +/- 0.4 h after drug administration."
+    }
+  ]
+}

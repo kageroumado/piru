@@ -339,7 +339,12 @@ def analyze_file(entry: dict, rec: dict | None) -> dict:
             if any(v is not None for v in ctuple):
                 up = rec["doses"].get(route, {}) if rec else {}
                 rf["doses"] = classify_dose(unit, ctuple, up)
-                dose_fps.append(((unit, tuple(round_sig(v) for v in ctuple)), route))
+                dose_fps.append(
+                    (
+                        (unit, tuple(round_sig(v) for v in ctuple), r.get("doseSource") or ""),
+                        route,
+                    )
+                )
         dur = r.get("duration") or {}
         cdur = duration_dict(dur)
         if cdur:
@@ -352,6 +357,7 @@ def analyze_file(entry: dict, rec: dict | None) -> dict:
                         tuple(
                             sorted((p, round_sig(a), round_sig(b)) for p, (a, b) in cdur.items())
                         ),
+                        r.get("durationSource") or "",
                     ),
                     route,
                 )

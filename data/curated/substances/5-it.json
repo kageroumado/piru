@@ -1,0 +1,26 @@
+{
+  "name": "5-IT",
+  "category": "Empathogen",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 20,
+          "upper": 20
+        }
+      },
+      "doseSource": "doi:10.2810/21296",
+      "doseReason": "Cited primary source: This is the 5-isomer, 5-(2-aminopropyl)indole or 5-IT, which, at 20 milligrams orally, is a long-lived stimulant producing increased heart-rate, anorexia, diuresi...",
+      "duration": {
+        "total": {
+          "min": 720,
+          "max": 720
+        }
+      },
+      "durationSource": "Shulgin AT, Shulgin A. TiHKAL: The Continuation. Transform Press, 1997. ISBN 0-9630096-9-9 (#48)",
+      "durationReason": "Cited primary source: at 20 milligrams orally, is a long-lived stimulant producing increased heart-rate, anorexia, diuresis, and slight hyperthermia for about twelve hours."
+    }
+  ]
+}

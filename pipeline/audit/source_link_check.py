@@ -188,13 +188,6 @@ def psychonautwiki_url(sub: Substance) -> str | None:
     )
 
 
-def tripsit_url(sub: Substance) -> str | None:
-    # TripSit's own key (its record name, lowercased), captured by the build.
-    if not sub.tripsit_slug:
-        return None
-    return "https://tripsit.me/factsheets/" + swift_path_encode(sub.tripsit_slug)
-
-
 def freeodwiki_url(sub: Substance) -> str | None:
     # Chinese page titles, so the build captures `freeodwiki_slug`. A missing
     # slug yields nil, so this is NO_LINK rather than HOMEPAGE: the row shows as
@@ -272,9 +265,6 @@ SOURCES: dict[str, SourceSpec] = {
             "https://psychonautwiki.org",
             "page",
             psychonautwiki_url,
-        ),
-        SourceSpec(
-            "tripsit", "TripSit", "https://tripsit.me", "page", tripsit_url, oracle="tripsit"
         ),
         SourceSpec(
             "freeodwiki",
@@ -434,7 +424,6 @@ class Substance:
     drug_community_slug: str | None
     dosewiki_slug: str | None
     psychonautwiki_page: str | None
-    tripsit_slug: str | None
 
     def mention_terms(self) -> list[str]:
         """Names a real page for this substance should contain. Short Latin
@@ -473,9 +462,9 @@ def load_pairs(db_path: Path) -> tuple[dict[int, Substance], list[tuple[str, int
         substances: dict[int, Substance] = {}
         for row in conn.execute(
             "SELECT id, canonical_name, display_name, freeodwiki_slug, drug_community_slug, "
-            "dosewiki_slug, psychonautwiki_page, tripsit_slug FROM substances"
+            "dosewiki_slug, psychonautwiki_page FROM substances"
         ):
-            substances[row[0]] = Substance(row[0], row[1], row[2], [], *row[3:8])
+            substances[row[0]] = Substance(row[0], row[1], row[2], [], *row[3:7])
         for sid, alias in conn.execute("SELECT substance_id, alias FROM aliases"):
             if sid in substances:
                 substances[sid].aliases.append(alias)
@@ -816,74 +805,12 @@ class Oracles:
     def __init__(self, throttle: HostThrottle) -> None:
         self.throttle = throttle
         self._dc_slugs: set[str] | None = None
-        self._tripsit_names: set[str] | None = None
         self._lock = threading.Lock()
 
     def check(self, oracle: str, sub: Substance) -> tuple[bool | None, str]:
-        if oracle == "tripsit":
-            return self._tripsit(sub)
         if oracle == "drug.community":
             return self._drug_community(sub)
         return None, f"no oracle named {oracle!r}"
-
-    def _tripsit(self, sub: Substance) -> tuple[bool | None, str]:
-        """Bulk list first, per-drug API only for what the list misses.
-
-        Asking 530 times what one request answers earns a 429 within a minute
-        (measured: the host's limiter pushed us to ~10s/request). The bulk list
-        is a POSITIVE oracle only — it holds canonical names, so a URL built
-        from an alias is absent from it without being wrong, and only those fall
-        through to the per-drug endpoint, which does resolve aliases."""
-        if self._tripsit_names is None:
-            with self._lock:
-                if self._tripsit_names is None:
-                    self._tripsit_names = self._tripsit_bulk()
-        # The link is built from TripSit's own key, so that is what to look up.
-        key = sub.tripsit_slug or sub.name
-        if normalize_for_match(key) in self._tripsit_names:
-            return True, f"tripsit lists {key} among {len(self._tripsit_names)} drugs"
-
-        # The factsheet page is a shell over this API; `data[0].err` is the
-        # site's own not-found signal.
-        url = "https://tripbot.tripsit.me/api/tripsit/getDrug/" + urllib.parse.quote(key.lower())
-        resp = fetch(url, self.throttle, max_bytes=400_000)
-        if resp.error or resp.status is None or resp.status >= 400:
-            return None, f"tripsit API status={resp.status} error={resp.error}"
-        try:
-            payload = json.loads(resp.text)
-        except ValueError:
-            return None, "tripsit API returned non-JSON"
-        data = payload.get("data") or []
-        if not data:
-            return None, "tripsit API returned no data field"
-        entry = data[0]
-        if isinstance(entry, dict) and entry.get("err"):
-            return False, entry.get("msg", "not found")
-        name = (
-            (entry.get("pretty_name") or entry.get("name") or "") if isinstance(entry, dict) else ""
-        )
-        return True, f"tripsit API has {name or key}"
-
-    def _tripsit_bulk(self) -> set[str]:
-        """Every drug name TripSit knows, in one request. Empty on failure —
-        callers then fall back to the per-drug endpoint."""
-        resp = fetch(
-            "https://tripbot.tripsit.me/api/tripsit/getAllDrugNames",
-            self.throttle,
-            max_bytes=2_000_000,
-        )
-        if resp.error or resp.status != 200:
-            return set()
-        try:
-            payload = json.loads(resp.text)
-        except ValueError:
-            return set()
-        names = payload.get("data") if isinstance(payload, dict) else payload
-        if isinstance(names, list) and len(names) == 1 and isinstance(names[0], list):
-            names = names[0]  # the API wraps its payload in a one-element list
-        if not isinstance(names, list):
-            return set()
-        return {normalize_for_match(str(name)) for name in names if name}
 
     def _drug_community(self, sub: Substance) -> tuple[bool | None, str]:
         # One bootstrap fetch covers every substance, so this costs one request
@@ -1015,7 +942,6 @@ def working_alias(spec: SourceSpec, sub: Substance, throttle: HostThrottle) -> s
                 sub.drug_community_slug,
                 sub.dosewiki_slug,
                 sub.psychonautwiki_page,
-                sub.tripsit_slug,
             )
         )
         if not candidate:

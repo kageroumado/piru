@@ -1,0 +1,26 @@
+{
+  "name": "Mexazolam",
+  "category": "Benzodiazepine",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 1,
+          "upper": 1
+        }
+      },
+      "doseSource": "pmid:17535036",
+      "doseReason": "Cited primary source: After a placebo run-in period, patients were assigned to mexazolam 1mg three times daily (n = 32) or placebo (n = 28) for 21 days.",
+      "duration": {
+        "peak": {
+          "min": 60,
+          "max": 120
+        }
+      },
+      "durationSource": "pmid:26000220",
+      "durationReason": "Cited primary source: The time-to-peak plasma concentration for CND is 1–2 h following the administration of a single oral dose of mexazolam."
+    }
+  ]
+}

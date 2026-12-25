@@ -1,27 +1,27 @@
 # Piru SQLite build report
 
-Built 2026-12-25.13 → `Piru/Data/piru-substances.sqlite` (42,266,624 bytes, sha256 `8e44728abb75398409548c343a36f5706d0871c0037a131e4fafe854499e871c`)
+Built 2026-12-25.17 → `Piru/Data/piru-substances.sqlite` (42,135,552 bytes, sha256 `fd894652a4147cc1545fa7ee18077c170dbcd0a417e3353fd68f8c3552f288ad`)
 
 ## Row counts
 
 | Table | Rows |
 |---|---|
-| substances | 2,272 |
-| aliases | 21,765 |
-| sources | 29 |
+| substances | 2,271 |
+| aliases | 21,723 |
+| sources | 28 |
 | source_field_priority | 3 |
-| citations | 3,238 |
-| categories | 2,413 |
-| tags | 7,147 |
-| dose_ranges | 2,635 |
-| durations | 9,965 |
+| citations | 3,321 |
+| categories | 2,342 |
+| tags | 6,937 |
+| dose_ranges | 2,127 |
+| durations | 8,880 |
 | drug_community_timelines | 917 |
 | drug_community_dose_references | 465 |
 | nervewing_articles | 240 |
 | nervewing_substance_reports | 595 |
 | nervewing_substance_estimates | 221 |
 | half_lives | 712 |
-| mechanisms_summary | 1,254 |
+| mechanisms_summary | 1,248 |
 | effects | 76 |
 | subjective_effects | 24,216 |
 | subjective_effect_concepts | 506 |
@@ -44,7 +44,7 @@ Built 2026-12-25.13 → `Piru/Data/piru-substances.sqlite` (42,266,624 bytes, sh
 | substance_classes | 676 |
 | class_warnings | 5 |
 | class_warning_exclusions | 8 |
-| molecule_shapes | 1,486 |
+| molecule_shapes | 1,484 |
 | class_reference_compounds | 40 |
 | class_representatives | 7 |
 | substance_flags | 47 |
@@ -96,28 +96,28 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | 1P-LSD | inchikey | key_from_own_smiles | `JSMQOVGXBIDBIE-UHFFFAOYSA-N` | `JSMQOVGXBIDBIE-OXQOHEQNSA-N` |
 | 4-EMC | inchikey | key_from_own_smiles | `FUYPDKFWOHBUFT-VIFPVBQESA-N` | `FUYPDKFWOHBUFT-UHFFFAOYSA-N` |
 | Buprenorphine | smiles | smiles_regains_stereo | `COC12CCC3(CC1C(C)(O)C(C)(C)C)C1Cc4ccc(O)c5OC2C3(CCN1CC1CC1)c45` | `CO[C@]12CC[C@@]3(C[C@@H]1[C@](C)(O)C(C)(C)C)[C@H]1CC4=C5C(O[C@@H]2[C@@]35CCN1CC1CC1)=C(O)C=C4` |
+| Meclonazepam | inchikey | key_from_own_smiles | `LMUVYJCAFWGNSY-UHFFFAOYSA-N` | `LMUVYJCAFWGNSY-VIFPVBQESA-N` |
+| Nicomorphine | smiles | smiles_regains_stereo | `O=C(OC1C=CC2C3Cc4ccc(OC(=O)c5cccnc5)c5OC1C2(CCN3C)c45)c1cccnc1` | `CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)OC(=O)C6=CN=CC=C6)O[C@H]3[C@H](C=C4)OC(=O)C7=CN=CC=C7` |
 | ETH-LAD | inchikey | key_from_own_smiles | `MYNOUXJLOHVSMQ-UHFFFAOYSA-N` | `MYNOUXJLOHVSMQ-DNVCBOLYSA-N` |
+| Thiopropamine | smiles | freebase_replaces_salt | `[Cl-].CC(N)Cc1cccs1.[H+]` | `CC(CC1=CC=CS1)N` |
+| Thiopropamine | inchikey | freebase_replaces_salt | `MJRDCJBNRNAXIK-UHFFFAOYSA-N` | `NYVQQTOGYLBBDQ-UHFFFAOYSA-N` |
+| Thiopropamine | formula | freebase_replaces_salt | `` | `` |
 | 1P-ETH-LAD | smiles | smiles_regains_stereo | `CCN(CC)C(=O)C1CN(CC)C2Cc3cn(C(=O)CC)c4cccc(C2=C1)c34` | `CCN1C[C@@H](C=C2[C@H]1Cc1cn(c3c1c2ccc3)C(=O)CC)C(=O)N(CC)CC` |
 | 3,4-CTMP | inchikey | key_from_own_smiles | `JUKMAYKVHWKRKY-CHWSQXEVSA-N` | `JUKMAYKVHWKRKY-UHFFFAOYSA-N` |
-| Amfecloral | inchikey | key_from_own_smiles | `VBZDETYCYXPOAK-OVCLIPMQSA-N` | `VBZDETYCYXPOAK-UHFFFAOYSA-N` |
+| Desomorphine | smiles | smiles_regains_stereo | `CN1CCC23C4CCCC3C1Cc1ccc(O)c(O4)c12` | `CN1CC[C@@]23[C@@H]4[C@H]1Cc1c3c(O[C@H]2CCC4)c(cc1)O` |
 | Dextropropoxyphene | smiles | smiles_regains_stereo | `CCC(=O)OC(Cc1ccccc1)(C(C)CN(C)C)c1ccccc1` | `CCC(=O)O[C@@](CC1=CC=CC=C1)([C@H](C)CN(C)C)C1=CC=CC=C1` |
 | Dihydrocodeine | smiles | smiles_regains_stereo | `COc1ccc2CC3N(C)CCC45C3CCC(O)C5Oc1c24` | `[H][C@@]12OC3=C4C(C[C@H]5N(C)CC[C@@]14[C@@]5([H])CC[C@@H]2O)=CC=C3OC` |
 | Ethylmorphine | smiles | smiles_regains_stereo | `CCOc1ccc2CC3N(C)CCC45C3C=CC(O)C5Oc1c24` | `CCOc1ccc2c3c1O[C@@H]1[C@@]43CCN([C@H](C2)[C@@H]4C=C[C@@H]1O)C` |
 | LSA | inchikey | key_from_own_smiles | `GENAHGKEFJLNJB-UHFFFAOYSA-N` | `GENAHGKEFJLNJB-QMTHXVAHSA-N` |
-| Meclonazepam | inchikey | key_from_own_smiles | `LMUVYJCAFWGNSY-UHFFFAOYSA-N` | `LMUVYJCAFWGNSY-VIFPVBQESA-N` |
-| Nicomorphine | smiles | smiles_regains_stereo | `O=C(OC1C=CC2C3Cc4ccc(OC(=O)c5cccnc5)c5OC1C2(CCN3C)c45)c1cccnc1` | `CN1CC[C@]23[C@@H]4[C@H]1CC5=C2C(=C(C=C5)OC(=O)C6=CN=CC=C6)O[C@H]3[C@H](C=C4)OC(=O)C7=CN=CC=C7` |
+| Proscaline | inchikey | key_from_own_smiles | `HYWLMSUAZVDUFW-UHFFFAOYSA-O` | `HYWLMSUAZVDUFW-UHFFFAOYSA-N` |
+| Amfecloral | inchikey | key_from_own_smiles | `VBZDETYCYXPOAK-OVCLIPMQSA-N` | `VBZDETYCYXPOAK-UHFFFAOYSA-N` |
 | Nitemazepam | smiles | freebase_replaces_salt | `O=N(=O)c1ccc2N(C)C(=O)C(O)N=C(c3ccccc3)c2c1.[H+]` | `CN1C2=C(C=C(C=C2)[N+](=O)[O-])C(=NC(C1=O)O)C3=CC=CC=C3` |
 | Nitemazepam | inchikey | freebase_replaces_salt | `QRWVNMAJJIQCEG-UHFFFAOYSA-O` | `QRWVNMAJJIQCEG-UHFFFAOYSA-N` |
 | Nitemazepam | formula | freebase_replaces_salt | `` | `` |
-| Proscaline | inchikey | key_from_own_smiles | `HYWLMSUAZVDUFW-UHFFFAOYSA-O` | `HYWLMSUAZVDUFW-UHFFFAOYSA-N` |
-| Thiopropamine | smiles | freebase_replaces_salt | `[Cl-].CC(N)Cc1cccs1.[H+]` | `CC(CC1=CC=CS1)N` |
-| Thiopropamine | inchikey | freebase_replaces_salt | `MJRDCJBNRNAXIK-UHFFFAOYSA-N` | `NYVQQTOGYLBBDQ-UHFFFAOYSA-N` |
-| Thiopropamine | formula | freebase_replaces_salt | `` | `` |
-| Desomorphine | smiles | smiles_regains_stereo | `CN1CCC23C4CCCC3C1Cc1ccc(O)c(O4)c12` | `CN1CC[C@@]23[C@@H]4[C@H]1Cc1c3c(O[C@H]2CCC4)c(cc1)O` |
 
 ## Dose gates
 
-97 row(s) deleted by `pipeline/build/dose_gates.py`; the rows are in `data/snapshots/dose-gate-report.md`.
+93 row(s) deleted by `pipeline/build/dose_gates.py`; the rows are in `data/snapshots/dose-gate-report.md`.
 
 ## Row citations
 
@@ -125,7 +125,7 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 
 ## Upstream values the build could not read
 
-521 dose or duration value(s) refused, or read only in part; each is listed in `data/snapshots/unparsed-upstream.json` for reporting upstream (`pipeline/audit/upstream_report.py`).
+499 dose or duration value(s) refused, or read only in part; each is listed in `data/snapshots/unparsed-upstream.json` for reporting upstream (`pipeline/audit/upstream_report.py`).
 
 | source | reason | values |
 |---|---|---|
@@ -156,35 +156,27 @@ Identifier columns a source was allowed to overwrite because the stored row cont
 | psychonautwiki | duration_afterglow_implausible | 5 |
 | psychonautwiki | duration_onset_impossible | 1 |
 | psychonautwiki | duration_profile_contradictory | 6 |
-| tripsit | dose_ranges_duplicate_dropped | 7 |
-| tripsit | dropped_daily_unit | 1 |
-| tripsit | dropped_inverted_tiers | 5 |
-| tripsit | dropped_regressed_tiers | 4 |
-| tripsit | dropped_unquantified_unit | 1 |
-| tripsit | duration_afterglow_implausible | 3 |
-| tripsit | duration_onset_impossible | 1 |
 
 ## Per-source coverage
 
 | Source | Dose ranges | Bindings | Categories | Tags |
 |---|---|---|---|---|
-| piru-curated | 157 | 457 | 665 | 2,351 |
-| peer-review-primary | 74 | 1,008 | 136 | 2,110 |
-| dosewiki | 292 | 12 | 0 | 0 |
-| drug.community | 785 | 0 | 0 | 151 |
-| psychonautwiki | 376 | 0 | 66 | 316 |
-| tripsit | 573 | 0 | 453 | 1,267 |
+| piru-curated | 228 | 457 | 856 | 3,408 |
+| peer-review-primary | 73 | 1,008 | 136 | 2,110 |
+| dosewiki | 291 | 12 | 0 | 0 |
+| drug.community | 784 | 0 | 0 | 151 |
+| psychonautwiki | 377 | 0 | 212 | 316 |
 | dailymed | 0 | 0 | 0 | 0 |
 | pdsp | 0 | 0 | 0 | 0 |
 | pubchem | 0 | 0 | 0 | 0 |
-| wikidata | 0 | 0 | 107 | 340 |
+| wikidata | 0 | 0 | 120 | 340 |
 | dea-orange-book | 0 | 0 | 0 | 0 |
-| pyrls | 0 | 0 | 106 | 612 |
+| pyrls | 0 | 0 | 109 | 612 |
 | medtap | 0 | 0 | 0 | 0 |
 | nps-datahub | 0 | 0 | 0 | 0 |
-| freeodwiki | 378 | 0 | 46 | 0 |
+| freeodwiki | 374 | 0 | 56 | 0 |
 | fda-gsrs | 0 | 0 | 568 | 0 |
-| openfda-ndc | 0 | 0 | 261 | 0 |
+| openfda-ndc | 0 | 0 | 280 | 0 |
 | openfda-moa | 0 | 0 | 0 | 0 |
 | fda-ddi-table | 0 | 0 | 0 | 0 |
 | cpic | 0 | 0 | 0 | 0 |

@@ -5,7 +5,20 @@
   ],
   "category": "Benzodiazepine",
   "defaultRoute": "oral",
-  "routes": [],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "total": {
+          "min": 600,
+          "max": 960
+        }
+      },
+      "durationSource": "https://nervewing.blogspot.com/2026/03/a-new-assessment-of-benzodiazepines-and.html",
+      "durationReason": "Cited primary source: Duration would typically be 10-16 hours depending on dose"
+    }
+  ],
   "effects": [
     "Long-duration; serial-dosing risk leading to multi-day blackouts and dependence.",
     "Active metabolite of flurazepam now sold standalone",

@@ -19,7 +19,19 @@
           "min": 120,
           "max": 240
         }
-      }
+      },
+      "doses": {
+        "common": {
+          "lower": 50,
+          "upper": 400
+        },
+        "strong": {
+          "lower": 400,
+          "upper": 800
+        }
+      },
+      "doseSource": "pmid:29339723",
+      "doseReason": "Cited primary source: A single-dose pharmacokinetic profiling from 50-800 mg was followed by a single-blind placebo at week 1 and subsequent symptom-driven dose advancement up to 400 m..."
     }
   ],
   "effects": [

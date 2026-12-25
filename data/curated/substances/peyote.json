@@ -1,0 +1,34 @@
+{
+  "name": "Peyote",
+  "category": "Psychedelic",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "g",
+      "doses": {
+        "common": {
+          "lower": 10,
+          "upper": 20
+        }
+      },
+      "doseSource": "pmid:38138432",
+      "doseReason": "Cited primary source: An average intake of 3 to 6 of the cactus buds (approx. 10 to 20 g dry weight) contains a dose of mescaline equivalent to 200–400 mg mescaline sulphate [33] or 17...",
+      "duration": {
+        "onset": {
+          "min": 48,
+          "max": 60
+        },
+        "peak": {
+          "min": 120,
+          "max": 240
+        },
+        "total": {
+          "min": 582,
+          "max": 720
+        }
+      },
+      "durationSource": "pmid:37231080",
+      "durationReason": "Cited primary source: Time to onset (h) 0.8 ± 0.5^+***##^ (0.4–1.9) 0.9 ± 0.6^+#^ (0.1–2.7) [...] Time to offset (h) 10.5 ± 1.9^+###^ (7.4–14) 12.0 ± 3.4^+**###^ (7.9–22) [...] Time to..."
+    }
+  ]
+}

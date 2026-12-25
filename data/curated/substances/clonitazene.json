@@ -1,0 +1,18 @@
+{
+  "name": "Clonitazene",
+  "category": "Opioid",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 50,
+          "upper": 100
+        }
+      },
+      "doseSource": "doi:10.2810/107576",
+      "doseReason": "Cited primary source: In a human pain-treatment clinical study with clonitazene administered either by injection (repeated 15–30 mg subcutaneous or intramuscular doses) or orally (repe..."
+    }
+  ]
+}

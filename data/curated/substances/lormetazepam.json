@@ -6,5 +6,27 @@
   ],
   "halfLifeMinutes": 600,
   "halfLifeSource": "pmid:6108174",
-  "halfLifeNotes": "Terminal-phase half-life in healthy young subjects (Hümpel 1980, radioimmunoassay after IV and oral dosing); trend toward slower terminal disposition in the elderly; value from the abstract (full text unavailable — papers get could not extract text)."
+  "halfLifeNotes": "Terminal-phase half-life in healthy young subjects (Hümpel 1980, radioimmunoassay after IV and oral dosing); trend toward slower terminal disposition in the elderly; value from the abstract (full text unavailable — papers get could not extract text).",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 0.5,
+          "upper": 2
+        }
+      },
+      "doseSource": "pmid:38277240",
+      "doseReason": "Cited primary source: Multiple randomized, placebo-controlled studies have demonstrated that lormetazepam dose-dependently increases total sleep time, decreases wakefulness over a dosi...",
+      "duration": {
+        "peak": {
+          "min": 120,
+          "max": 120
+        }
+      },
+      "durationSource": "pmid:6108174",
+      "durationReason": "Cited primary source: Oral doses were completely absorbed with widely varying absorption half-lifes (t1/2s) amounting to an average of 0.67 +/- 0.53 hr. Dose-dependent maximum plasma l..."
+    }
+  ]
 }

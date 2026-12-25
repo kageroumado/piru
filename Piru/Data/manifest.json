@@ -1,6 +1,6 @@
 {
-  "content_version": "2026-12-25.13",
-  "generated_at": "2026-12-25T15:52:24.932114+00:00",
+  "content_version": "2026-12-25.17",
+  "generated_at": "2026-12-25T16:49:22.642404+00:00",
   "generator_version": "pipeline/build/sqlite.py",
   "schema_version": 7,
   "sources": {
@@ -37,12 +37,12 @@
     "dosewiki": {
       "bindings": 12,
       "categories": 0,
-      "dose_ranges": 292
+      "dose_ranges": 291
     },
     "drug.community": {
       "bindings": 0,
       "categories": 0,
-      "dose_ranges": 785
+      "dose_ranges": 784
     },
     "fda-ddi-table": {
       "bindings": 0,
@@ -56,8 +56,8 @@
     },
     "freeodwiki": {
       "bindings": 0,
-      "categories": 46,
-      "dose_ranges": 378
+      "categories": 56,
+      "dose_ranges": 374
     },
     "health-canada-dpd": {
       "bindings": 0,
@@ -101,7 +101,7 @@
     },
     "openfda-ndc": {
       "bindings": 0,
-      "categories": 261,
+      "categories": 280,
       "dose_ranges": 0
     },
     "pdsp": {
@@ -112,17 +112,17 @@
     "peer-review-primary": {
       "bindings": 1020,
       "categories": 136,
-      "dose_ranges": 74
+      "dose_ranges": 73
     },
     "piru-curated": {
       "bindings": 469,
-      "categories": 665,
-      "dose_ranges": 157
+      "categories": 856,
+      "dose_ranges": 228
     },
     "psychonautwiki": {
       "bindings": 0,
-      "categories": 66,
-      "dose_ranges": 376
+      "categories": 212,
+      "dose_ranges": 377
     },
     "pubchem": {
       "bindings": 0,
@@ -131,7 +131,7 @@
     },
     "pyrls": {
       "bindings": 0,
-      "categories": 106,
+      "categories": 109,
       "dose_ranges": 0
     },
     "tfda": {
@@ -139,19 +139,14 @@
       "categories": 0,
       "dose_ranges": 0
     },
-    "tripsit": {
-      "bindings": 0,
-      "categories": 453,
-      "dose_ranges": 573
-    },
     "wikidata": {
       "bindings": 0,
-      "categories": 107,
+      "categories": 120,
       "dose_ranges": 0
     }
   },
   "sqlite_path": "piru-substances.sqlite",
-  "sqlite_sha256": "8e44728abb75398409548c343a36f5706d0871c0037a131e4fafe854499e871c",
-  "sqlite_size_bytes": 42266624,
-  "substance_count": 2272
+  "sqlite_sha256": "fd894652a4147cc1545fa7ee18077c170dbcd0a417e3353fd68f8c3552f288ad",
+  "sqlite_size_bytes": 42135552,
+  "substance_count": 2271
 }

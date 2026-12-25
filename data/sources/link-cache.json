@@ -4,6 +4,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://base-donnees-publique.medicaments.gouv.fr/affichageDoc.php?specid=64384738&typedoc=R": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://base-donnees-publique.medicaments.gouv.fr/medicament/64556465/extrait": {
     "checked": "2026-12-23",
     "status": 200,
@@ -71,6 +76,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=000155a8-709c-44e5-a75f-cd890f3a7caf": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=006cf920-04ae-0b53-cb91-85481972abc2": {
     "checked": "2026-10-31",
     "status": 200,
@@ -96,6 +106,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00b20a8c-debd-e930-e063-6394a90a7ed0": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00b5e716-5564-4bbd-acaf-df2bc45a5663": {
     "checked": "2026-12-23",
     "status": 200,
@@ -103,6 +118,11 @@
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00cbc656-768d-4995-bb6d-a0d4b32a248c": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00ef5b30-71d0-4cb4-84a3-48c67d1cea2a": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -116,6 +136,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01199953-8124-4ace-947f-7b11989b44c3": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=013450dd-cd42-46c7-98d6-9a2925761978": {
     "checked": "2026-10-31",
     "status": 200,
@@ -123,6 +148,16 @@
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=015a6179-bacb-452d-b594-4de628ddc11d": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0170876a-d8cd-4a2d-8397-db2acdf72ffb": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=017ef042-40aa-44c9-baa8-037f06356845": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -173,6 +208,11 @@
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02a4af27-c83c-4166-950c-7a1cb12d198d": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02b8f684-b1ca-4ab7-9567-bcacc6a92779": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -1177,6 +1217,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4a64522f-b7d8-47f7-bf07-c9e8f1086425": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b1a6f05-ae3e-4f29-bc2d-8e9f51e5fe3e": {
     "checked": "2026-12-23",
     "status": 200,
@@ -1412,6 +1457,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5c1ddfd9-b0be-4e7f-a48c-68f8dc96e672": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5ccb77f9-d47b-4381-ad5c-5b92524e1c4a": {
     "checked": "2026-12-23",
     "status": 200,
@@ -1564,6 +1614,11 @@
   },
   "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6674d53a-7137-4822-8841-4982f702a1b8": {
     "checked": "2026-12-23",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6698bc44-b971-49cc-a5de-11e569493c59": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -8438,6 +8493,26 @@
     "status": 403,
     "verdict": "unknown"
   },
+  "https://doi.org/10.2810/107576": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://doi.org/10.2810/21296": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://doi.org/10.2810/5691": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://doi.org/10.2810/59253": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://doi.org/10.2903/j.efsa.2011.2051": {
     "checked": "2026-12-23",
     "status": 403,
@@ -13676,13 +13751,53 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://nervewing.blogspot.com/2016/05/5-apdb.html": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://nervewing.blogspot.com/2016/10/dalt.html": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://nervewing.blogspot.com/2018/06/4-aco-dpt.html": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://nervewing.blogspot.com/2020/02/4-aco-met-redux.html": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://nervewing.blogspot.com/2020/05/5-meo-malt.html": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://nervewing.blogspot.com/2020/10/5-meo-met.html": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://nervewing.blogspot.com/2021/02/doip.html": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://nervewing.blogspot.com/2021/12/pipt.html": {
     "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
   "https://nervewing.blogspot.com/2025/10/fxipr.html": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://nervewing.blogspot.com/2026/03/a-new-assessment-of-benzodiazepines-and.html": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -13976,6 +14091,11 @@
     "status": 203,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/10397378/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/10404423/": {
     "checked": "2026-10-31",
     "status": 203,
@@ -14016,6 +14136,11 @@
     "status": 203,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/10574310/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/10591456/": {
     "checked": "2026-10-31",
     "status": 203,
@@ -14054,6 +14179,11 @@
   "https://pubmed.ncbi.nlm.nih.gov/10754635/": {
     "checked": "2026-10-31",
     "status": 203,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/10761164/": {
+    "checked": "2026-12-25",
+    "status": 200,
     "verdict": "ok"
   },
   "https://pubmed.ncbi.nlm.nih.gov/10792196/": {
@@ -14521,6 +14651,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/1349495/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/1350205/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -14538,6 +14673,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/1359973/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/1360528/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -15146,6 +15286,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/17535036/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/17542456/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -15244,6 +15389,11 @@
   "https://pubmed.ncbi.nlm.nih.gov/17989974/": {
     "checked": "2026-12-23",
     "status": 203,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/1800395/": {
+    "checked": "2026-12-25",
+    "status": 200,
     "verdict": "ok"
   },
   "https://pubmed.ncbi.nlm.nih.gov/18004297/": {
@@ -15403,6 +15553,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/19005461/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/19032172/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -15926,6 +16081,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/22687464/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/22748617/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -16016,8 +16176,18 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/23420115/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/23425659/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/23441963/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -16421,6 +16591,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/2568661/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/25688761/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -16513,6 +16688,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/25995615/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/26000220/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -16708,6 +16888,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/27144355/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/2714730/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -16936,6 +17121,11 @@
     "status": 203,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/2864049/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/28655495/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -16976,6 +17166,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/2877954/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/28810159/": {
     "checked": "2026-12-23",
     "status": 203,
@@ -16986,6 +17181,11 @@
     "status": 203,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/2883980/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/2884340/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -16993,6 +17193,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/2884857/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/2885366/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -17031,6 +17236,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/2897763/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/28988906/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -17048,6 +17258,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/2907279/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/2908133/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -17078,6 +17293,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/29316249/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/29339723/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -17281,8 +17501,18 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/3082341/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/30883864/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/3088654/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -17586,6 +17816,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/33041752/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/33086877/": {
     "checked": "2026-12-23",
     "status": 203,
@@ -17689,6 +17924,11 @@
   "https://pubmed.ncbi.nlm.nih.gov/3392235/": {
     "checked": "2026-12-25",
     "status": 203,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/3392236/": {
+    "checked": "2026-12-25",
+    "status": 200,
     "verdict": "ok"
   },
   "https://pubmed.ncbi.nlm.nih.gov/33991326/": {
@@ -17891,6 +18131,11 @@
     "status": 203,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/35777607/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/35785702/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -17898,6 +18143,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/35788413/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/35873251/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -17913,6 +18163,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/35922549/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/36017529/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18026,6 +18281,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/37110609/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/37132222/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -18033,6 +18293,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/37221177/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/37231080/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18096,8 +18361,23 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/38138432/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/38144272/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/38154512/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/3816876/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18118,6 +18398,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/38264637/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/38277240/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18203,6 +18488,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/38898956/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/38921476/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18326,6 +18616,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/4054198/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/40543327/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -18338,6 +18633,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/40658345/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/4067815/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18436,6 +18736,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/417376/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/41825934/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -18453,6 +18758,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/42174196/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/42210629/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18491,6 +18801,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/4314659/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/455892/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -18503,6 +18818,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/4758074/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/4914614/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18531,6 +18851,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/6102913/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/6105920/": {
     "checked": "2026-12-25",
     "status": 203,
@@ -18538,6 +18863,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/6108174/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/6109568/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18551,8 +18881,28 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/6112027/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/6119933/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/6120717/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/6121870/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/6123123/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18606,6 +18956,21 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/6148954/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/6150857/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/6150943/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/6187275/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -18636,6 +19001,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/6541929/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/6642787/": {
     "checked": "2026-12-23",
     "status": 203,
@@ -18656,6 +19026,11 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/6814470/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/6834256/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -18666,8 +19041,23 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/6849782/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/6860528/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/700911/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/7028646/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18683,6 +19073,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/7068937/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/707131/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18713,6 +19108,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/7297021/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/7325347/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18821,8 +19221,18 @@
     "status": 203,
     "verdict": "ok"
   },
+  "https://pubmed.ncbi.nlm.nih.gov/7889023/": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://pubmed.ncbi.nlm.nih.gov/7902274/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/7905288/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -18933,6 +19343,11 @@
   },
   "https://pubmed.ncbi.nlm.nih.gov/8430051/": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://pubmed.ncbi.nlm.nih.gov/8462537/": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },
@@ -20024,6 +20439,21 @@
     "status": 200,
     "verdict": "ok"
   },
+  "https://www.kegg.jp/medicus-bin/japic_med?japic_code=00001601": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://www.medicines.org.uk/emc/product/10639/smpc": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://www.medicines.org.uk/emc/product/8135/smpc": {
+    "checked": "2026-12-25",
+    "status": 200,
+    "verdict": "ok"
+  },
   "https://www.ncbi.nlm.nih.gov/books/NBK425164/": {
     "checked": "2026-10-31",
     "status": 200,
@@ -20175,6 +20605,11 @@
   },
   "https://www.pmda.go.jp/drugs/2025/P20250902004/400059000_30700AMX00199_A100_1.pdf": {
     "checked": "2026-10-31",
+    "status": 200,
+    "verdict": "ok"
+  },
+  "https://www.soft-tox.org/assets/NPSLiterature/Buphedrone.pdf": {
+    "checked": "2026-12-25",
     "status": 200,
     "verdict": "ok"
   },

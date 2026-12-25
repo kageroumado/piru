@@ -1,0 +1,31 @@
+{
+  "name": "Flutazolam",
+  "category": "Benzodiazepine",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "heavy": 12,
+        "light": {
+          "lower": 0.2,
+          "upper": 4
+        },
+        "common": {
+          "lower": 4,
+          "upper": 12
+        }
+      },
+      "doseSource": "https://nervewing.blogspot.com/2026/03/a-new-assessment-of-benzodiazepines-and.html",
+      "doseReason": "Cited primary source: **Flutazolam (Coreminal)** ... My typical oral dosage (with tolerance) would be: Therapeutic: .2-4 mg / Recreational: 4-12 mg / Intoxicated: 12+ mg / Hypnotic: n/...",
+      "duration": {
+        "total": {
+          "min": 480,
+          "max": 1200
+        }
+      },
+      "durationSource": "https://nervewing.blogspot.com/2026/03/a-new-assessment-of-benzodiazepines-and.html",
+      "durationReason": "Cited primary source: Duration would be typically be 8-20 hours depending on dose"
+    }
+  ]
+}

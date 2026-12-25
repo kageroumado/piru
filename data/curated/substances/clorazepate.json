@@ -4,5 +4,23 @@
   "description": "Clorazepate dipotassium is a long-acting benzodiazepine prodrug indicated for anxiety disorders, acute alcohol withdrawal, and adjunctive management of partial seizures. Orally ingested clorazepate is rapidly decarboxylated in gastric acid to its active metabolite desmethyldiazepam (nordiazepam), leaving virtually no circulating parent drug. Desmethyldiazepam is highly protein-bound (97 to 98%), has an apparent plasma half-life of roughly 40 to 50 hours, and accumulates with repeated dosing before undergoing hepatic hydroxylation to conjugated oxazepam.",
   "descriptionReferences": [
     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11b72861-64c9-4cdc-9289-c7fa9ea23bf6"
+  ],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "peak": {
+          "min": 30,
+          "max": 60
+        },
+        "total": {
+          "min": 1680,
+          "max": 1800
+        }
+      },
+      "durationSource": "pmid:9963",
+      "durationReason": "Cited primary source: The effect of nordiazepam (10 mg) and clorazepate (15 mg) were comparable, and each modified sleep for about 28-30 h after ingestion."
+    }
   ]
 }

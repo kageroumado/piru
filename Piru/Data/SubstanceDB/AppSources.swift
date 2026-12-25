@@ -33,13 +33,6 @@ enum AppSources {
 
     static let all: [SourceInfo] = [
         SourceInfo(
-            name: "TripSit",
-            url: "https://tripsit.me",
-            detail: "tripsit.me",
-            description: "Community database.",
-            license: "Free for non-commercial use",
-        ),
-        SourceInfo(
             name: "OpenFDA",
             url: "https://open.fda.gov",
             detail: "open.fda.gov · National Drug Code directory",
@@ -79,20 +72,6 @@ enum AppSources {
             url: "https://pubmed.ncbi.nlm.nih.gov",
             detail: "pubmed.ncbi.nlm.nih.gov",
             description: "Biomedical literature index.",
-        ),
-        SourceInfo(
-            name: "PiHKAL",
-            url: "https://isomerdesign.com/pihkal/browse/pk",
-            detail: "Phenethylamines I Have Known and Loved, Shulgin & Shulgin (1991)",
-            description: "Reference text by Alexander and Ann Shulgin.",
-            license: "Book II · non-commercial reproduction",
-        ),
-        SourceInfo(
-            name: "TiHKAL",
-            url: "https://isomerdesign.com/pihkal/browse/tk",
-            detail: "Tryptamines I Have Known and Loved, Shulgin & Shulgin (1997)",
-            description: "Reference text by Alexander and Ann Shulgin.",
-            license: "Book II · non-commercial reproduction",
         ),
         SourceInfo(
             name: "DailyMed",
@@ -157,17 +136,14 @@ enum AppSources {
     /// `rowSourceName(slug:citation:)`).
     static let literatureSlug = "peer-review-primary"
 
-    /// Maps the bundled DB's wire `slug` (e.g. "tripsit", "psychonautwiki") to
+    /// Maps the bundled DB's wire `slug` (e.g. "dosewiki", "psychonautwiki") to
     /// the display-name keys used by ``all`` / ``substanceURL(for:substance:)``.
     /// Only sources with a usable per-substance page are listed; others have no
     /// deep link.
     static let slugToName: [String: String] = [
-        "tripsit": "TripSit",
         "psychonautwiki": "PsychonautWiki",
         "dailymed": "DailyMed",
         "peer-review-primary": "PubMed",
-        "erowid-pihkal": "PiHKAL",
-        "erowid-tihkal": "TiHKAL",
         "freeodwiki": "FreeOD Wiki",
         "dosewiki": "dose.wiki",
         "drug.community": "substance.wiki",
@@ -221,19 +197,9 @@ enum AppSources {
         return URL(string: "https://psychonautwiki.org/wiki/\(encoded)")
     }
 
-    /// Deep link to a TripSit factsheet, from TripSit's own key captured at build
-    /// time ("3-fmc" for Piru's "3-Fluoromethcathinone"). Returns `nil` without
-    /// one, for the reason spelled out on ``freeodwikiURL(slug:)``.
-    static func tripsitURL(slug: String?) -> URL? {
-        guard let slug, !slug.isEmpty,
-              let encoded = slug.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
-        else { return nil }
-        return URL(string: "https://tripsit.me/factsheets/\(encoded)")
-    }
-
     /// Deep link to a source's page for a substance, keyed by the DB `slug`
     /// rather than the display name. Used by the dose/duration source rows so
-    /// "Dose data · TripSit" becomes a tappable link to that compound's page.
+    /// "Dose data · PsychonautWiki" becomes a tappable link to that compound's page.
     static func substanceURL(forSlug slug: String, substance: String) -> URL? {
         guard let name = slugToName[slug] else { return nil }
         return substanceURL(for: name, substance: substance)

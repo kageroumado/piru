@@ -4,5 +4,23 @@
   "description": "Halazepam is a long-acting N-trifluoroethyl 1,4-benzodiazepine anxiolytic developed for anxiety management and later discontinued in most markets. It undergoes oxidative hepatic metabolism to desmethyldiazepam (nordiazepam) as its principal active circulating metabolite alongside 3-hydroxyhalazepam and oxazepam. Because desmethyldiazepam clears slowly over several days, repeated dosing leads to sustained accumulation and an extended sedative profile.",
   "descriptionReferences": [
     "pmid:6133664"
+  ],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 20,
+          "upper": 40
+        },
+        "strong": {
+          "lower": 80,
+          "upper": 160
+        }
+      },
+      "doseSource": "pmid:6109568",
+      "doseReason": "Cited primary source: They were randomly assigned to four weeks of treatment with halazepam (80 to 160 mg), clorazepate (15 to 30 mg), or placebo, each administered in a single dose at..."
+    }
   ]
 }

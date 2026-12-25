@@ -1,0 +1,22 @@
+{
+  "name": "Phentermine",
+  "category": "Stimulant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "peak": {
+          "min": 180,
+          "max": 264
+        },
+        "total": {
+          "min": 720,
+          "max": 1440
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02b8f684-b1ca-4ab7-9567-bcacc6a92779",
+      "durationReason": "Cited primary source: Late evening administration should be avoided (risk of insomnia). [...] reaches peak concentrations (C max ) after 3 to 4.4 hours."
+    }
+  ]
+}

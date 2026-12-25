@@ -1,0 +1,30 @@
+{
+  "name": "Tuinal",
+  "category": "Depressant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 200,
+          "upper": 200
+        }
+      },
+      "doseSource": "pmid:4314659",
+      "doseReason": "Cited primary source: 200 mg. Tuinal (equal parts of quinalbarbitone sodium and amylobarbitone sodium) in 14 normal subjects",
+      "duration": {
+        "onset": {
+          "min": 10,
+          "max": 15
+        },
+        "total": {
+          "min": 180,
+          "max": 240
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6698bc44-b971-49cc-a5de-11e569493c59",
+      "durationReason": "Cited primary source: Seconal Sodium is classified as a short-acting barbiturate when taken orally. Its onset of action is 10 to 15 minutes and its duration of action ranges from 3 to..."
+    }
+  ]
+}

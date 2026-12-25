@@ -17,21 +17,15 @@ struct SourceDurationComparisonTests {
         let slugs = profiles.map(\.sourceSlug)
         #expect(Set(slugs).count == slugs.count)
         #expect(try Set(slugs) == rawSourceSlugs(substance: "MDMA", route: "oral"))
-        #expect(slugs.contains("tripsit"))
+        #expect(slugs.contains("psychonautwiki"))
         #expect(slugs.contains("dosewiki"))
     }
 
     @Test
     func `A source keeps only the phases it states`() throws {
-        let profiles = store.durationProfiles(forSubstanceName: "MDMA", route: .oral)
-        let tripsit = try #require(profiles.first { $0.sourceSlug == "tripsit" })
-        #expect(tripsit.duration.onset == DurationRange(min: 20, max: 70))
-        #expect(tripsit.duration.total == DurationRange(min: 180, max: 300))
-        #expect(tripsit.duration.peak == nil)
-        #expect(tripsit.duration.comeup == nil)
-
-        let totalOnly = try #require(profiles.first { $0.sourceSlug == "erowid-pihkal" })
-        #expect(totalOnly.duration.total == DurationRange(min: 240, max: 360))
+        let profiles = store.durationProfiles(forSubstanceName: "2C-SE", route: .oral)
+        let totalOnly = try #require(profiles.first { $0.sourceSlug == "peer-review-primary" })
+        #expect(totalOnly.duration.total == DurationRange(min: 360, max: 480))
         #expect(totalOnly.duration.onset == nil)
         #expect(totalOnly.duration.peak == nil)
     }

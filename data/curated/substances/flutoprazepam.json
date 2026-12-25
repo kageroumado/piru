@@ -4,5 +4,23 @@
   "description": "Flutoprazepam is a long-acting 1,4-benzodiazepine anxiolytic and antispasmodic prescribed mainly in Japan. Following oral administration, unchanged parent drug concentrations remain very low and drop below detection within 6 to 9 hours, while clinical activity is carried predominantly by its major active metabolite N-desalkylflurazepam. That metabolite appears rapidly in serum and declines slowly with an average elimination half-life near 90 hours, producing prolonged duration and accumulation with repeated dosing.",
   "descriptionReferences": [
     "pmid:2633923"
+  ],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "peak": {
+          "min": 120,
+          "max": 240
+        },
+        "total": {
+          "min": 240,
+          "max": 540
+        }
+      },
+      "durationSource": "pmid:2633923",
+      "durationReason": "Cited primary source: Mild CNS effects (documented by prolonged choice reaction time) were present at 2 and 4 h but were no longer detectable at 9 h."
+    }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "name": "Rilmazafone",
+  "category": "Benzodiazepine",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "light": {
+          "lower": 1,
+          "upper": 1
+        },
+        "common": {
+          "lower": 1,
+          "upper": 2
+        }
+      },
+      "doseSource": "https://www.kegg.jp/medicus-bin/japic_med?japic_code=00001601",
+      "doseReason": "Cited primary source: ＜不眠症＞ 通常、成人にはリルマザホン塩酸塩水和物として1回1〜2mgを就寝前に経口投与する。なお、年齢、疾患、症状により適宜増減するが、高齢者には1回2mgまでとする。＜麻酔前投薬＞ 通常、成人にはリルマザホン塩酸塩水和物として1回2mgを就寝前又は手術前に経口投与する。",
+      "duration": {
+        "total": {
+          "min": 240,
+          "max": 480
+        }
+      },
+      "durationSource": "https://nervewing.blogspot.com/2026/03/a-new-assessment-of-benzodiazepines-and.html",
+      "durationReason": "Cited primary source: Duration would typically be 4-8 hours depending on dose"
+    }
+  ]
+}

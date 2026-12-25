@@ -2870,7 +2870,7 @@ class TestIsomerFoldVariantOnlyTags(unittest.TestCase):
         parent = build.upsert_substance("Ketamine", source_slug="piru-curated")
         variant = build.upsert_substance("Arketamine", source_slug="piru-curated")
         for tag in parent_tags:
-            build.add_tag(parent, "tripsit", tag)
+            build.add_tag(parent, "psychonautwiki", tag)
         for tag in variant_tags:
             build.add_tag(variant, "piru-curated", tag)
         build._drop_variant_only_tags(variant)
@@ -5131,7 +5131,7 @@ class TestAliasOwners(unittest.TestCase):
         ket = self._sub(build, "Ketamine", 0.5, popular_aliases=["Ket", "K"])
         clon = self._sub(build, "Clonazepam", 0.9)
         build._add_alias(clon, "K", "dosewiki")
-        build._add_alias(ket, "K", "tripsit")
+        build._add_alias(ket, "K", "psychonautwiki")
         build.resolve_alias_owners(overrides={})
         self.assertEqual(self._owner(db, "k"), ["Ketamine"])
         # The losing claim stays on its row for display and search.

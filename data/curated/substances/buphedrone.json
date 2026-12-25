@@ -5,7 +5,20 @@
   ],
   "category": "Stimulant",
   "defaultRoute": "insufflation",
-  "routes": [],
+  "routes": [
+    {
+      "route": "insufflation",
+      "unit": "mg",
+      "duration": {
+        "total": {
+          "min": 120,
+          "max": 120
+        }
+      },
+      "durationSource": "https://www.soft-tox.org/assets/NPSLiterature/Buphedrone.pdf",
+      "durationReason": "Cited primary source: On the drug forums, the users report effects similar to that of mephedrone. It is ingested orally, by insufflations and smoking on foil. Compulsive re-dosing is c..."
+    }
+  ],
   "effects": [
     "Methcathinone homolog — longer alkyl chain",
     "Empathogenic stimulant effects",

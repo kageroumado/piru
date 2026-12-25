@@ -1,0 +1,42 @@
+{
+  "name": "5-MeO-MET",
+  "category": "Psychedelic",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 25,
+          "upper": 25
+        }
+      },
+      "doseSource": "https://nervewing.blogspot.com/2020/10/5-meo-met.html",
+      "doseReason": "Cited primary source: Dosage: 25 mg fumarate salt oral in gel cap ... T0:00-Dose taken on an empty stomach.",
+      "duration": {
+        "onset": {
+          "min": 15,
+          "max": 15
+        },
+        "comeup": {
+          "min": 15,
+          "max": 25
+        },
+        "peak": {
+          "min": 20,
+          "max": 45
+        },
+        "offset": {
+          "min": 120,
+          "max": 180
+        },
+        "total": {
+          "min": 180,
+          "max": 240
+        }
+      },
+      "durationSource": "https://nervewing.blogspot.com/2020/10/5-meo-met.html",
+      "durationReason": "Cited primary source: T0:15- Feeling a bit stimmy, anxious, on edge ... T1:00- Already the discomfort seems to be receding just a bit ... T3:00- Experience is for the most part over. I..."
+    }
+  ]
+}

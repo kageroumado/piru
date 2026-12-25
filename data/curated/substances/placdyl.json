@@ -1,0 +1,38 @@
+{
+  "name": "Placdyl",
+  "category": "Depressant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 500,
+          "upper": 500
+        }
+      },
+      "doseSource": "pmid:417376",
+      "doseReason": "Cited primary source: AFTER ORAL INGESTION OF 1 G OF ETHCHLORVYNOL, SYMPTOMS OF CNS DEPRESSION OCCUR WITHIN 15-30 MIN. [...] ORAL ADMIN OF 200 MG, 500 MG & 750 MG ... PRODUCED PEAK PLA...",
+      "duration": {
+        "onset": {
+          "min": 15,
+          "max": 30
+        },
+        "peak": {
+          "min": 60,
+          "max": 120
+        },
+        "total": {
+          "min": 300,
+          "max": 360
+        }
+      },
+      "durationSource": "NLM Hazardous Substances Data Bank (HSDB): Ethchlorvynol (CID 5281077)",
+      "durationReason": "Cited primary source: SYMPTOMS OF CNS DEPRESSION OCCUR WITHIN 15-30 MIN. [...] WITHIN 1 TO 2 HR [...] HALF-LIFE FOR ... DISTRIBUTION ... 5 TO 6 HR"
+    }
+  ],
+  "aliases": [
+    "Ethchlorvynol",
+    "Placidyl"
+  ]
+}

@@ -4,5 +4,35 @@
   "description": "Loprazolam is an intermediate-acting imidazobenzodiazepine hypnotic prescribed in Europe and the United Kingdom for short-term management of insomnia. Taking oral loprazolam after a meal slows its absorption rate, lowers peak plasma concentrations, and delays time to peak without reducing the overall extent of absorption or changing its elimination half-life. It produces typical GABA-A receptor-mediated sedative, anxiolytic, muscle-relaxant, and anticonvulsant effects.",
   "descriptionReferences": [
     "pmid:3392235"
+  ],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 0.5,
+          "upper": 1
+        }
+      },
+      "doseSource": "pmid:2864049",
+      "doseReason": "Cited primary source: The pharmacokinetics of the benzodiazepine hypnotic, loprazolam (1.0 mg orally), and the pharmacodynamic response to single oral doses (0.5 mg and 1.0 mg) have be...",
+      "duration": {
+        "onset": {
+          "min": 30,
+          "max": 30
+        },
+        "peak": {
+          "min": 120,
+          "max": 120
+        },
+        "total": {
+          "min": 570,
+          "max": 570
+        }
+      },
+      "durationSource": "pmid:3392236",
+      "durationReason": "Cited primary source: The serum half-life of loprazolam was found to be 5 hours, and the peak serum concentration was reached after 2 hours. Quantitative EEG changes were observed afte..."
+    }
   ]
 }

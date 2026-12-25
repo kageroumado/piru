@@ -9,7 +9,28 @@
   ],
   "category": "Supplement",
   "defaultRoute": "oral",
-  "routes": [],
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 300,
+          "upper": 600
+        }
+      },
+      "doseSource": "pmid:36017529",
+      "doseReason": "Cited primary source: Additionally, the non-linear dose-response analysis indicated a favorable effect of Ashwagandha supplementation on anxiety until 12,000 mg/d and stress at dose of...",
+      "duration": {
+        "peak": {
+          "min": 90,
+          "max": 137
+        }
+      },
+      "durationSource": "pmid:38144272",
+      "durationReason": "Cited primary source: Table 8 Comparison of pharmacokinetic parameters of total withanolides concentration in blood plasma with Withania somnifera extracts. [...] t half∗ 9.756 ± 0.517..."
+    }
+  ],
   "effects": [
     "HPA axis modulator — reduces cortisol, attenuates stress response",
     "Among the best-evidenced adaptogens with multiple RCTs",

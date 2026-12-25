@@ -53,10 +53,10 @@ struct SubstanceProvenanceTests {
         defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
         let originalOrder = store.enabledSourceOrder
 
-        // Push tripsit to the top; ask Caffeine; record the dose source.
-        let withTripsitFirst = ["tripsit"] + originalOrder.filter { $0 != "tripsit" }
-        store.setSourcePriority(orderedSlugs: withTripsitFirst)
-        let oralDoseSourceWithTripsitFirst = store
+        // Push psychonautwiki to the top; ask Caffeine; record the dose source.
+        let withPWFirst = ["psychonautwiki"] + originalOrder.filter { $0 != "psychonautwiki" }
+        store.setSourcePriority(orderedSlugs: withPWFirst)
+        let oralDoseSourceWithPWFirst = store
             .provenance(forSubstanceName: "Caffeine")?
             .routesBySource[.oral]?
             .doseSource
@@ -74,7 +74,7 @@ struct SubstanceProvenanceTests {
 
         // The invariant: whatever slug is returned must be the new
         // highest-priority enabled source that has data for the route.
-        if let slug = oralDoseSourceWithTripsitFirst {
+        if let slug = oralDoseSourceWithPWFirst {
             #expect(store.enabledSourceOrder.contains(slug))
         }
         if let slug = oralDoseSourceWithCuratedFirst {

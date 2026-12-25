@@ -1,0 +1,22 @@
+{
+  "name": "Atomoxetine",
+  "category": "Stimulant",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "duration": {
+        "peak": {
+          "min": 60,
+          "max": 150
+        },
+        "total": {
+          "min": 720,
+          "max": 1440
+        }
+      },
+      "durationSource": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=309de576-c318-404a-bc15-660c2b1876fb",
+      "durationReason": "Cited primary source: T max median 1 hour 2.5 hour [...] Atomoxetine half-life 5.2 hours 21.6 hours"
+    }
+  ]
+}

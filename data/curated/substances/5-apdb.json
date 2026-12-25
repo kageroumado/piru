@@ -1,0 +1,42 @@
+{
+  "name": "5-APDB",
+  "category": "Empathogen",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 100,
+          "upper": 100
+        }
+      },
+      "doseSource": "https://nervewing.blogspot.com/2016/05/5-apdb.html",
+      "doseReason": "Cited primary source: Dosage: 100 mg 5-APDB oral in gel cap",
+      "duration": {
+        "onset": {
+          "min": 40,
+          "max": 40
+        },
+        "comeup": {
+          "min": 30,
+          "max": 30
+        },
+        "peak": {
+          "min": 230,
+          "max": 350
+        },
+        "offset": {
+          "min": 120,
+          "max": 240
+        },
+        "total": {
+          "min": 420,
+          "max": 540
+        }
+      },
+      "durationSource": "https://nervewing.blogspot.com/2016/05/5-apdb.html",
+      "durationReason": "Cited primary source: T0:40-Starting to feel first onset. ... T1:10-Peak beginning to set in. ... T5:00-Still rolling. ... T7:00-Feeling mentally stimulated, yet foggy. ... the comedow..."
+    }
+  ]
+}

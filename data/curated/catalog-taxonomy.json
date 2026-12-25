@@ -1,0 +1,5224 @@
+{
+  "_comment": "Curated catalog taxonomy (canonical names, drug categories, common synonyms, and structural/pharmacological classification tags) for substances lacking an upstream open-wiki taxonomy row. Applied as gap-fill so higher-priority open sources govern wherever present while preserving complete search, category, and structural-tag coverage.",
+  "entries": [
+    {
+      "substance": "1,4-Butanediol",
+      "category": "Depressant",
+      "aliases": [
+        "1,4-BD",
+        "14bd",
+        "BD"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "1B-LSD",
+      "category": "Psychedelic",
+      "aliases": [
+        "1b"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "1Cp-LSD",
+      "category": "Psychedelic",
+      "aliases": [
+        "1cP",
+        "1cplsd",
+        "Curie"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "1P-ETH-LAD",
+      "category": "Psychedelic",
+      "aliases": [
+        "1PETHLAD"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "1P-LSD",
+      "category": "Psychedelic",
+      "aliases": [
+        "1P",
+        "1plsd"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2,5-Dimethoxy-4-ethoxyamphetamine",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-Aminoindane",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-Chloro-Ephenidine",
+      "seed_substance": true,
+      "category": "Dissociative",
+      "aliases": [
+        "2-CL-ephenidine",
+        "2-chloroephenidine",
+        "2chloroephenidine",
+        "2clephenidine"
+      ],
+      "tags": [
+        "NMDA-antagonist",
+        "diarylethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-DPMP",
+      "category": "Stimulant",
+      "aliases": [
+        "2-desoxypiperadol",
+        "2dpmp",
+        "Desoxypipradol",
+        "Desoxypipradrol"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-FEA",
+      "aliases": [
+        "2-fluoroethylamphetamine"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-Fluoroamphetamine",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2-Fluorodeschloroketamine",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-FMA",
+      "category": "Stimulant",
+      "aliases": [
+        "2FMA"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2-ME-DMT",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-MeO-Ketamine",
+      "category": "Dissociative",
+      "tags": [
+        "NMDA-antagonist",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2-Methyl-2-Butanol",
+      "category": "Depressant",
+      "aliases": [
+        "2M2B"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-Methylamphetamine",
+      "category": "Stimulant",
+      "aliases": [
+        "2-MA"
+      ],
+      "tags": [
+        "DRI",
+        "NDRI",
+        "TAAR1",
+        "habit-forming",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-Methylethcathinone",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-MMC",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-MPPP",
+      "category": "Stimulant",
+      "aliases": [
+        "n-piperidinecathinone"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2-NMC",
+      "category": "Other",
+      "tags": [
+        "inactive"
+      ]
+    },
+    {
+      "substance": "2-PTA",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "aliases": [
+        "2-(p-tolyl)acetamide",
+        "4-methyl-2-PA"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "25B-NBOH",
+      "category": "Psychedelic",
+      "aliases": [
+        "25bnboh",
+        "2C-B-NBOH",
+        "2cb-NBOH",
+        "NBOH-2cb"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOH",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "25B-NBOMe",
+      "category": "Psychedelic",
+      "aliases": [
+        "25b"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "25C-NBOH",
+      "category": "Psychedelic",
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOH",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "25C-NBOMe",
+      "category": "Psychedelic",
+      "aliases": [
+        "25c",
+        "2c-NBOMe"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "25D-NBOMe",
+      "category": "Psychedelic",
+      "aliases": [
+        "25d",
+        "2C-D-NBOMe"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "25E-NBOMe",
+      "category": "Psychedelic",
+      "aliases": [
+        "25e"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "phenethylamine",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "25G-NBOMe",
+      "category": "Psychedelic",
+      "aliases": [
+        "25g",
+        "25gnbome"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "25H-NBOMe",
+      "category": "Psychedelic",
+      "aliases": [
+        "25-H-NBOMe",
+        "25H"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "25I-NBF",
+      "category": "Psychedelic",
+      "tags": [
+        "5-HT2A-agonist",
+        "NBF",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "25I-NBMD",
+      "category": "Psychedelic",
+      "tags": [
+        "NBMD",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "25I-NBOH",
+      "category": "Psychedelic",
+      "aliases": [
+        "Cimbi-27",
+        "NBOH-2ci"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOH",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "25I-NBOMe",
+      "category": "Psychedelic",
+      "aliases": [
+        "2-C-I-NBOMe",
+        "25-I",
+        "25I"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "25Ip-NBOMe",
+      "category": "Psychedelic",
+      "aliases": [
+        "25ip"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "25N-NBOMe",
+      "category": "Psychedelic",
+      "aliases": [
+        "2-C-N-NBOMe",
+        "25n"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "25T-2-NBOMe",
+      "category": "Psychedelic",
+      "aliases": [
+        "25T2-NBOMe"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2C-B",
+      "aliases": [
+        "2-CB",
+        "2cb",
+        "Bees",
+        "Nexus"
+      ]
+    },
+    {
+      "substance": "2C-B-AN",
+      "seed_substance": true,
+      "category": "Psychedelic",
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2C-B-FLY",
+      "category": "Psychedelic",
+      "aliases": [
+        "2CB-FLY",
+        "2CBFLY"
+      ],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2C-B-FLY-NBOMe",
+      "category": "Empathogen",
+      "aliases": [
+        "2cbflynbome"
+      ],
+      "tags": [
+        "2C-x",
+        "NBOMe",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2C-C",
+      "category": "Psychedelic",
+      "aliases": [
+        "2CC"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2C-D",
+      "category": "Psychedelic",
+      "aliases": [
+        "2C-M",
+        "2CD",
+        "2cm"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2C-E",
+      "category": "Psychedelic",
+      "aliases": [
+        "2ce"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2C-G",
+      "category": "Psychedelic",
+      "aliases": [
+        "2cg"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2C-G-5",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2C-I",
+      "category": "Psychedelic",
+      "aliases": [
+        "2CI"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2C-IP",
+      "category": "Psychedelic",
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2C-N",
+      "category": "Psychedelic",
+      "aliases": [
+        "2cn"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2C-P",
+      "category": "Psychedelic",
+      "aliases": [
+        "2CP"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2C-P-NBOMe",
+      "category": "Psychedelic",
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2C-T",
+      "aliases": [
+        "2ct"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2C-T-2",
+      "category": "Psychedelic",
+      "aliases": [
+        "2CT2"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2C-T-21",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2C-T-4",
+      "category": "Psychedelic",
+      "aliases": [
+        "2-ct4",
+        "2CT4",
+        "2c-t4",
+        "2ct-4"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "2C-T-4-NBOMe",
+      "category": "Psychedelic",
+      "tags": [
+        "5-HT2A-agonist",
+        "NBOMe",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "2C-T-7",
+      "aliases": [
+        "2ct7"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "3,4-CTMP",
+      "category": "Stimulant",
+      "aliases": [
+        "3,4-dichloromethylphenidate",
+        "34ctmp"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "3,4-Methylenedioxyamphetamine",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "3,6-DMPM",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-Chloromethcathinone",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-Fluoroamphetamine",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-Fluoroethamphetamine",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-Fluoromethcathinone",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "3-FMA",
+      "aliases": [
+        "3fma"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "3-FPM",
+      "category": "Stimulant",
+      "aliases": [
+        "3-FPH",
+        "3F-Phenmetrazine",
+        "3FPM",
+        "3f-P",
+        "3fp",
+        "PAL-593"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "3-HO-PCE",
+      "category": "Dissociative",
+      "aliases": [
+        "3HOPCE"
+      ],
+      "tags": [
+        "NMDA-antagonist",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-HO-PCP",
+      "aliases": [
+        "3hopcp"
+      ],
+      "tags": [
+        "habit-forming",
+        "sigma-1",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-MEC",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-MeO-PCE",
+      "aliases": [
+        "3meopce",
+        "methoxyieticyclidine"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-MeO-PCMO",
+      "category": "Dissociative",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-MeO-PCP",
+      "aliases": [
+        "3meopcp"
+      ],
+      "tags": [
+        "habit-forming",
+        "sigma-1"
+      ]
+    },
+    {
+      "substance": "3-MeO-PCPR",
+      "category": "Dissociative",
+      "tags": [
+        "NMDA-antagonist",
+        "habit-forming",
+        "research-chemical",
+        "sigma-1",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-MeO-PCPY",
+      "category": "Dissociative",
+      "tags": [
+        "NMDA-antagonist",
+        "arylcyclohexylamine",
+        "habit-forming",
+        "research-chemical",
+        "sigma-1",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3-Meomc",
+      "category": "Empathogen",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "3-MMC",
+      "aliases": [
+        "3-MEPH",
+        "3-Mephedrone",
+        "3methylmethcathinone",
+        "3mmc"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "3-OH-Phenazepam",
+      "aliases": [
+        "3-HO-P",
+        "3-HO-Phenazepam",
+        "3-Hydroxyphenazepam",
+        "3-OH-P",
+        "3hop",
+        "3hophenazepam",
+        "3ohp",
+        "3ohphenazepam"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "3C-E",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "3C-P",
+      "category": "Psychedelic",
+      "aliases": [
+        "3cp"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4'-Chlorodiazepam",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4,4-DMAR",
+      "category": "Empathogen",
+      "aliases": [
+        "4,4-DMAP",
+        "Serotoni"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-AcO-DALT",
+      "seed_substance": true,
+      "category": "Psychedelic",
+      "aliases": [
+        "4acodalt"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-AcO-DET",
+      "category": "Psychedelic",
+      "aliases": [
+        "4-Acetoxy-DET",
+        "Ethacetin",
+        "Ethylacybin"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-AcO-DiPT",
+      "category": "Psychedelic",
+      "aliases": [
+        "4-Acetoxy-DiPT",
+        "4acodipt",
+        "Aces",
+        "Ipracetin",
+        "Iprocetyl"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-AcO-DMT",
+      "category": "Psychedelic",
+      "aliases": [
+        "4-AcO",
+        "4-Acetoxy-DMT",
+        "4acodmt",
+        "Psilacetin"
+      ],
+      "tags": [
+        "5-HT2A-agonist",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-AcO-DPT",
+      "category": "Psychedelic",
+      "aliases": [
+        "4acodpt"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-AcO-MET",
+      "aliases": [
+        "4-Acetoxy-MET",
+        "4acomet",
+        "Metacetin"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-AcO-MiPT",
+      "aliases": [
+        "4acomipt",
+        "Mipracetin"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Benzylpiperidine",
+      "aliases": [
+        "4-PMPD"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Chlorobuphedrone",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-Chloromethamphetamine",
+      "category": "Other",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-CMC",
+      "aliases": [
+        "4cmc"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "4-EMC",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "4-EPD",
+      "category": "Stimulant",
+      "aliases": [
+        "4-ethylpentedrone"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Fluoroamphetamine",
+      "category": "Empathogen",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-Fluoroethamphetamine",
+      "category": "Stimulant",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Fluoroethylphenidate",
+      "category": "Stimulant",
+      "aliases": [
+        "4-FEPH",
+        "4F-EPH"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Fluoropentedrone",
+      "aliases": [
+        "4-F-pentedrone",
+        "4-FPD",
+        "4f-pentedrone"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Fluorophenibut",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Fluorophenylpiperazine",
+      "category": "Empathogen",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-FMA",
+      "category": "Empathogen",
+      "aliases": [
+        "4-fluromethamphetamine",
+        "4FMA"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-FPM",
+      "seed_substance": true,
+      "category": "Other",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-HO-DET",
+      "category": "Psychedelic",
+      "aliases": [
+        "4-hydroxy-DET",
+        "4hodet"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-HO-DiPT",
+      "category": "Psychedelic",
+      "aliases": [
+        "Iprocin"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-HO-DPT",
+      "category": "Psychedelic",
+      "aliases": [
+        "4-Hydroxy-N",
+        "4hodpt",
+        "n-dipropyltryptamine"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-HO-EPT",
+      "category": "Psychedelic",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-HO-MCPT",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-HO-MET",
+      "category": "Psychedelic",
+      "aliases": [
+        "4homet",
+        "Metocin",
+        "homet"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-HO-MiPT",
+      "category": "Psychedelic",
+      "aliases": [
+        "4-HO",
+        "4homipt",
+        "Miprocin",
+        "ho-mipt",
+        "homipt"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "4-HO-MPMI",
+      "seed_substance": true,
+      "category": "Psychedelic",
+      "aliases": [
+        "lucigenol"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-HO-MPT",
+      "category": "Psychedelic",
+      "aliases": [
+        "4hompt"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-MEC",
+      "aliases": [
+        "4-Methylethcathinone",
+        "4mec"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "4-MeO-MiPT",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-MeO-PCP",
+      "category": "Dissociative",
+      "aliases": [
+        "4meopcp"
+      ],
+      "tags": [
+        "NMDA-antagonist",
+        "habit-forming",
+        "research-chemical",
+        "sigma-1"
+      ]
+    },
+    {
+      "substance": "4-Methoxybutyrfentanyl",
+      "category": "Opioid",
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Methylaminorex",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Methylmethylphenidate",
+      "category": "Stimulant",
+      "aliases": [
+        "4-MMPH",
+        "4-Me-TMP",
+        "4-metmp"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Methylphenmetrazine",
+      "category": "Empathogen",
+      "aliases": [
+        "4-MPM",
+        "Mephenmetrazine"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-Methylthioamphetamine",
+      "category": "Empathogen",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4-MPD",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4F-MPH",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4F-NEB",
+      "tags": [
+        "research-chemical",
+        "synthetic-cannabinoid"
+      ],
+      "seed_substance": true
+    },
+    {
+      "substance": "4F-PHP",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "synthetic-cannabinoid",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "4F-PVP",
+      "category": "Stimulant",
+      "aliases": [
+        "4f-A-PVP",
+        "pfpvp"
+      ],
+      "tags": [
+        "DRI",
+        "habit-forming",
+        "pyrrolidinophenone",
+        "research-chemical",
+        "synthetic-cannabinoid",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5-APB",
+      "category": "Empathogen",
+      "aliases": [
+        "5apb"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-APDB",
+      "category": "Empathogen",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-APDI",
+      "category": "Empathogen",
+      "aliases": [
+        "IAP"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5-BPDI",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5-Bromo-DMT",
+      "tags": [
+        "5-HT2A-agonist",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5-Dbfpv",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5-EAPB",
+      "category": "Empathogen",
+      "aliases": [
+        "5eapb"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-IAI",
+      "category": "Empathogen",
+      "aliases": [
+        "5iai"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-IT",
+      "category": "Empathogen",
+      "aliases": [
+        "5-API"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-MAPB",
+      "category": "Empathogen",
+      "aliases": [
+        "5MAPB"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-Mapdb",
+      "category": "Empathogen",
+      "aliases": [
+        "5mapdb"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-MeO-AMT",
+      "category": "Empathogen",
+      "aliases": [
+        "5meoamt"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-MeO-DALT",
+      "category": "Psychedelic",
+      "aliases": [
+        "5meodalt"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-MeO-DIBF",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5-MeO-DiPT",
+      "aliases": [
+        "5meodipt",
+        "Foxy",
+        "foxy-methoxy"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-MeO-DMT",
+      "category": "Psychedelic",
+      "aliases": [
+        "5-MeO",
+        "5-medmt",
+        "5meo",
+        "5meodmt",
+        "toads"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-MeO-DPT",
+      "category": "Psychedelic",
+      "aliases": [
+        "5meodpt"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-MeO-EiPT",
+      "seed_substance": true,
+      "category": "Psychedelic",
+      "aliases": [
+        "5meoeipt"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5-MeO-MALT",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-MeO-MET",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-MeO-MiPT",
+      "aliases": [
+        "5meo-MiPT",
+        "5meomipt",
+        "Moxy"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-MeO-NIPT",
+      "category": "Psychedelic",
+      "aliases": [
+        "5meonipt"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5-MeO-PYR-T",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5-MeO-TMT",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5-Methyl-bk-MDEA",
+      "category": "Stimulant",
+      "aliases": [
+        "5-Me",
+        "5-methyl-ethylone"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "5-PPDI",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5F-Akb48",
+      "aliases": [
+        "5F-APINACA",
+        "5fakb48",
+        "5fapinaca"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "synthetic-cannabinoid",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "5F-PB-22",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "synthetic-cannabinoid",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "6-APB",
+      "aliases": [
+        "6APB"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "6-APDB",
+      "category": "Empathogen",
+      "aliases": [
+        "4-Desoxy-MDA"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "6-EAPB",
+      "category": "Empathogen",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "6-MAPB",
+      "category": "Empathogen",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "6-MDDM",
+      "category": "Opioid",
+      "aliases": [
+        "6-methylenedihydrodesoxymorphine"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "a-ET",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "A-pbp",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "aliases": [
+        "alpha-pbp"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "A-pvp",
+      "aliases": [
+        "Flakka",
+        "alpha-PVP",
+        "alpha-Pyrrolidinopentiophenone",
+        "apvp",
+        "flocka",
+        "α-PVP",
+        "αpvp"
+      ],
+      "tags": [
+        "DRI",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "A-pvt",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "aliases": [
+        "apvt"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Ab-chminaca",
+      "category": "Other",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Ab-fubinaca",
+      "aliases": [
+        "ab-fub"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "synthetic-cannabinoid",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Acetaminophen",
+      "aliases": [
+        "Tylenol"
+      ]
+    },
+    {
+      "substance": "Acetildenafil",
+      "category": "Other",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Acetylfentanyl",
+      "category": "Opioid",
+      "aliases": [
+        "a-f",
+        "acetyl-fentanyl"
+      ],
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Acrylfentanyl",
+      "category": "Opioid",
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Adinazolam",
+      "aliases": [
+        "Deracyn"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Adrafinil",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Afloqualone",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "AH-7921",
+      "category": "Opioid",
+      "aliases": [
+        "ah7921"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "AL-LAD",
+      "category": "Psychedelic",
+      "aliases": [
+        "allad"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Alcohol",
+      "category": "Depressant",
+      "aliases": [
+        "Booze",
+        "EtOH",
+        "Ethanol",
+        "beer",
+        "hooch"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "ALD-52",
+      "category": "Psychedelic",
+      "aliases": [
+        "1A-LSD",
+        "1alsd",
+        "ald52"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "ALEPH",
+      "aliases": [
+        "DOT",
+        "para-DOT"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "ALEPH-2",
+      "category": "Psychedelic",
+      "aliases": [
+        "DOT-2",
+        "aleph2",
+        "dot2"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Allobarbital",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Allylescaline",
+      "category": "Psychedelic",
+      "aliases": [
+        "AL"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "alpha-PiHP",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "alpha-Pyrrolidinohexiophenone",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Alprazolam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Ksalol",
+        "Niravam",
+        "Xanax",
+        "prazolam"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "AM-2201",
+      "aliases": [
+        "AM2201"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Amfecloral",
+      "category": "Stimulant"
+    },
+    {
+      "substance": "Amfonelic acid",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Aminorex",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Aminotadalafil",
+      "seed_substance": true,
+      "category": "Other"
+    },
+    {
+      "substance": "Amobarbital",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Amphetamine",
+      "category": "Stimulant",
+      "aliases": [
+        "Pep",
+        "Speed",
+        "amfetamine",
+        "amph",
+        "amphetamin",
+        "amphetamines",
+        "hearts",
+        "pepp"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "AMT",
+      "category": "Psychedelic",
+      "aliases": [
+        "Alpha-methyltryptamine",
+        "Indopan",
+        "alphamethyltryptamine",
+        "monase"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Aniracetam",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Aspirin",
+      "category": "Other",
+      "aliases": [
+        "acetylsalicylate"
+      ]
+    },
+    {
+      "substance": "Atomoxetine",
+      "category": "Stimulant",
+      "aliases": [
+        "Strattera"
+      ],
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Ayahuasca",
+      "aliases": [
+        "pharmahuasca",
+        "yage"
+      ]
+    },
+    {
+      "substance": "Baclofen",
+      "category": "Depressant",
+      "aliases": [
+        "Gablofen"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Barbital",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Bentazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "thiadipone",
+        "tiadipona"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Benzodioxole-fentanyl",
+      "category": "Opioid",
+      "tags": [
+        "MOR-agonist",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Benzydamine",
+      "aliases": [
+        "tantum"
+      ],
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "bk-2C-B",
+      "category": "Psychedelic",
+      "aliases": [
+        "B-K-2-C-B",
+        "B-K-2cb",
+        "B-k2-C-B",
+        "B-k2-CB",
+        "B-k2cb",
+        "bk-2-CB",
+        "bk-2cb",
+        "bk2cb"
+      ],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "bk-2C-I",
+      "category": "Psychedelic",
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Bk-ivp",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "BOD",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Bromadol",
+      "category": "Opioid",
+      "aliases": [
+        "BDPC"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Bromantane",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Bromazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Brazepam",
+        "Lectopam",
+        "Lexilium",
+        "Lexotan",
+        "Lexotanil"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Bromazolam",
+      "aliases": [
+        "XLI-268",
+        "xli268"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Bromo-dragonfly",
+      "category": "Psychedelic",
+      "aliases": [
+        "BDFLY",
+        "DOB-DragonFLY",
+        "bromo-d-fly",
+        "bromo-dragon-fly"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Brotizolam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Lendormin"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Buphedrone",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Buprenorphine",
+      "category": "Opioid",
+      "aliases": [
+        "Bupe",
+        "Suboxone",
+        "Subs"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Bupropion",
+      "aliases": [
+        "Amfebutamone"
+      ]
+    },
+    {
+      "substance": "Butylone",
+      "aliases": [
+        "B1",
+        "bk-methyl-j"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Butyrfentanyl",
+      "category": "Opioid",
+      "aliases": [
+        "b-f",
+        "bf"
+      ],
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "BZP",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Caffeine",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Camazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "albego",
+        "limpidon",
+        "paxor"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Cannabis",
+      "aliases": [
+        "Hash",
+        "Marijuana",
+        "Weed",
+        "dagga"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Carisoprodol",
+      "category": "Depressant",
+      "aliases": [
+        "Soma"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Cathinone",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Centrophenoxine",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Changa",
+      "category": "Psychedelic",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Chloral Hydrate",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Chloral-betaine",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Chlordiazepoxide",
+      "category": "Benzodiazepine",
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Chloroform",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Cinolazepam",
+      "aliases": [
+        "geroderm"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Citalopram",
+      "tags": [
+        "SRI"
+      ]
+    },
+    {
+      "substance": "Clobazam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Frisium"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Clomethiazole",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Clonazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Klonopin",
+        "kpin"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Clonazolam",
+      "aliases": [
+        "C-lam"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Cloniprazepam",
+      "category": "Benzodiazepine",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Clonitazene",
+      "category": "Opioid",
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "nitazene",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Clorazepate",
+      "aliases": [
+        "novo-clopate",
+        "tranxene",
+        "tranzene"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Clotiazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "clozan",
+        "distensan",
+        "rize",
+        "rizen",
+        "trecalmo",
+        "veratran"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Cloxazolam",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Cocaine",
+      "category": "Stimulant",
+      "aliases": [
+        "Coke"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Codeine",
+      "category": "Opioid",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Coluracetam",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Coronaridine",
+      "seed_substance": true,
+      "category": "Psychedelic",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Cyclizine",
+      "category": "Depressant"
+    },
+    {
+      "substance": "Cyclo-methiodrone",
+      "category": "Empathogen",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Cyclobenzaprine",
+      "category": "Depressant",
+      "aliases": [
+        "Fexmid",
+        "Flexeril",
+        "apo-cyclobenzaprin",
+        "novo-cycloprine"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Cyclopentyl-fentanyl",
+      "category": "Opioid",
+      "aliases": [
+        "cp-f",
+        "cpf"
+      ],
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Cyclopropylmescaline",
+      "category": "Psychedelic",
+      "aliases": [
+        "4-cyclopropylmethoxy-3"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "D2pm",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "aliases": [
+        "diphenylprolinol"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Dalt",
+      "category": "Psychedelic",
+      "aliases": [
+        "diallyltryptamine",
+        "n,n-diallyltryptamine"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Datura",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Delorazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Nordiclazepam"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Deschloroetizolam",
+      "aliases": [
+        "Etizolam-2"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Deschloroketamine",
+      "aliases": [
+        "2'-oxo-PCM",
+        "opcm"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Desmethylflunitrazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Fonazepam",
+        "Norflunitrazepam",
+        "Ro05-4435"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "DET",
+      "category": "Psychedelic",
+      "aliases": [
+        "Diethyltryptamine"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Dextromethorphan",
+      "category": "Dissociative",
+      "aliases": [
+        "DM",
+        "DXM",
+        "Dex",
+        "Robitussin",
+        "Robo",
+        "robotussin",
+        "syrup"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Dextropropoxyphene",
+      "category": "Opioid",
+      "aliases": [
+        "Co-proxamol",
+        "Darvocet",
+        "capadex",
+        "coproxamol",
+        "di-gesic"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Diazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Valium"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Dibutylone",
+      "tags": [
+        "inactive"
+      ]
+    },
+    {
+      "substance": "Diclazepam",
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Diclofensine",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "aliases": [
+        "ro8-4650"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Diethyl-ether",
+      "category": "Depressant",
+      "aliases": [
+        "ether"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Dihydrocodeine",
+      "category": "Opioid",
+      "aliases": [
+        "DHC"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Dimemebfe",
+      "category": "Empathogen",
+      "aliases": [
+        "5-MeO-BFE"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Dimethocaine",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "aliases": [
+        "CMD",
+        "DMC",
+        "Larocaine"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Diphenhydramine",
+      "aliases": [
+        "DPH"
+      ]
+    },
+    {
+      "substance": "Diphenidine",
+      "category": "Dissociative",
+      "aliases": [
+        "DPD"
+      ],
+      "tags": [
+        "NMDA-antagonist",
+        "diarylethylamine",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Dipipanone",
+      "category": "Opioid",
+      "aliases": [
+        "Diconal"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "DIPT",
+      "category": "Psychedelic",
+      "aliases": [
+        "diisopropyltryptamine"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Dizocilpine",
+      "category": "Dissociative",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "DMAA",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "DMT",
+      "category": "Psychedelic",
+      "aliases": [
+        "Dimethyltryptamine",
+        "N,N-DMT"
+      ]
+    },
+    {
+      "substance": "DOB",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "DOC",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "DOET",
+      "category": "Psychedelic",
+      "aliases": [
+        "DOE"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "DOI",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Doip",
+      "category": "Psychedelic",
+      "tags": [
+        "5-HT2A-agonist",
+        "DOx",
+        "phenethylamine",
+        "radioligand-origin",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "DOM",
+      "category": "Psychedelic",
+      "aliases": [
+        "STP"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "DON",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "DOPR",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Doxylamine",
+      "tags": [
+        "5-HT2A-agonist",
+        "DOx",
+        "phenethylamine"
+      ]
+    },
+    {
+      "substance": "DPT",
+      "category": "Psychedelic",
+      "aliases": [
+        "Dipropyltryptamine"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Ephedrine",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Ephenidine",
+      "category": "Dissociative",
+      "tags": [
+        "NMDA-antagonist",
+        "diarylethylamine",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Escaline",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Estazolam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "elprazolam",
+        "eurodin",
+        "prosom"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "ETH-LAD",
+      "category": "Psychedelic",
+      "aliases": [
+        "ethlad"
+      ],
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Ethaqualone",
+      "category": "Depressant",
+      "aliases": [
+        "etaqualone"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Ethketamine",
+      "aliases": [
+        "N-Ethylnorketamine",
+        "NEK",
+        "n-ethyl-norketamine"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Ethylcathinone",
+      "aliases": [
+        "ETH-CAT",
+        "Ethcathinone",
+        "e-cat"
+      ],
+      "tags": [
+        "DRI",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Ethylmorphine",
+      "category": "Opioid",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Ethylone",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Ethylphenidate",
+      "category": "Stimulant",
+      "aliases": [
+        "EPH"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Ethylpropyltryptamine",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Etizolam",
+      "aliases": [
+        "Depas",
+        "Etiz",
+        "Etizola",
+        "Sedekopan",
+        "inxity",
+        "lamet",
+        "towa",
+        "zoly"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Etodesnitazene",
+      "tags": [
+        "MOR-agonist",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Fasoracetam",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Fentanyl",
+      "category": "Opioid",
+      "aliases": [
+        "Fent"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Fladrafinil",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Flephedrone",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Flmodafinil",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Flualprazolam",
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Flubromazepam",
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Flubromazolam",
+      "aliases": [
+        "f-lam",
+        "flam"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Fluclotizolam",
+      "category": "Benzodiazepine",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Flunitrazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Rohypnol",
+        "Roofies"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Flunitrazolam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "fln"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Fluorolintane",
+      "category": "Dissociative",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Fluoxetine",
+      "tags": [
+        "SRI"
+      ]
+    },
+    {
+      "substance": "Flurazepam",
+      "aliases": [
+        "Dalmane"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Flutazolam",
+      "category": "Benzodiazepine",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Flutoprazepam",
+      "aliases": [
+        "Restas"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Fluvoxamine",
+      "aliases": [
+        "faverin"
+      ]
+    },
+    {
+      "substance": "Furanylfentanyl",
+      "category": "Opioid",
+      "aliases": [
+        "Fu-F",
+        "Furanyl-fentanyl"
+      ],
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "G-130",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Gabapentin",
+      "aliases": [
+        "Neurontin"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "GBL",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "GHB",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Glaucine",
+      "category": "Opioid",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Glutethimide",
+      "category": "Depressant",
+      "aliases": [
+        "doriden",
+        "elrodorm",
+        "glimid",
+        "noxyron"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Halazepam",
+      "aliases": [
+        "Paxipam"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Halothane",
+      "category": "Depressant",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "HDEP-28",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "aliases": [
+        "ethylnaphthidate"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Heroin",
+      "category": "Opioid",
+      "aliases": [
+        "Diamorphine"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Hexedrone",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Hexobarbital",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Homomazindol",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Homosildenafil",
+      "seed_substance": true,
+      "category": "Other",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "HOT-2",
+      "category": "Psychedelic",
+      "aliases": [
+        "hot2"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "HOT-7",
+      "aliases": [
+        "hot7"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Huperzine A",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Hydrocodone",
+      "category": "Opioid",
+      "aliases": [
+        "Hydro",
+        "Vicodin"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Hydromorphone",
+      "category": "Opioid",
+      "aliases": [
+        "Dilaudid",
+        "diluadid"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Ibogaine",
+      "aliases": [
+        "Iboga"
+      ]
+    },
+    {
+      "substance": "Ibuprofen",
+      "category": "Other"
+    },
+    {
+      "substance": "Indapyrophenidone",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Isomethadone",
+      "category": "Opioid",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Isophenmetrazine",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Isopropylphenidate",
+      "category": "Stimulant",
+      "aliases": [
+        "IPH",
+        "IPP",
+        "IPPD",
+        "IPPH"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Isoproscaline",
+      "category": "Psychedelic",
+      "aliases": [
+        "IP"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Kanna",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Kava",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Ketamine",
+      "aliases": [
+        "K",
+        "Ket",
+        "Kitty",
+        "Special K",
+        "kittens"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Ketazolam",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Ketobemidone",
+      "category": "Opioid",
+      "aliases": [
+        "kbd"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Khat",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming"
+      ],
+      "seed_substance": true
+    },
+    {
+      "substance": "Kratom",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Lisdexamfetamine",
+      "category": "Stimulant",
+      "aliases": [
+        "Lisdexamphetamine",
+        "Lisdextroamphetamine",
+        "Vyvanse",
+        "lisdextroamfetamine"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Loprazolam",
+      "aliases": [
+        "dormonoct"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Lorazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Ativan"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Lormetazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "noctamid"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "LSA",
+      "category": "Psychedelic",
+      "aliases": [
+        "Morning",
+        "hbmg",
+        "hbw",
+        "hbwr",
+        "morning_glory",
+        "morningglory",
+        "ololiuqui"
+      ]
+    },
+    {
+      "substance": "LSD",
+      "category": "Psychedelic",
+      "aliases": [
+        "Acid",
+        "Cid",
+        "Lucy"
+      ]
+    },
+    {
+      "substance": "LSM-775",
+      "category": "Psychedelic",
+      "aliases": [
+        "LSM"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "LSZ",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "MBDB",
+      "category": "Empathogen",
+      "aliases": [
+        "eden"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "MBZP",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "aliases": [
+        "methylbenylpiperazine"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "mCPP",
+      "category": "Stimulant",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "MDAI",
+      "category": "Empathogen",
+      "tags": [
+        "SNDRI",
+        "SRI",
+        "habit-forming",
+        "phenethylamine",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Mdea",
+      "category": "Empathogen",
+      "aliases": [
+        "Eve"
+      ],
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "MDMA",
+      "aliases": [
+        "Adam",
+        "Ecstasy",
+        "MD",
+        "Mandy",
+        "Molly",
+        "X",
+        "XTC"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "MDOH",
+      "category": "Empathogen",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "MDPA",
+      "category": "Empathogen",
+      "aliases": [
+        "methylenedioxyphenylacetamide"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "MDPHP",
+      "category": "Stimulant",
+      "aliases": [
+        "monkey-dust"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "MDPV",
+      "aliases": [
+        "bath_salts"
+      ],
+      "tags": [
+        "DRI",
+        "habit-forming",
+        "pyrrolidinophenone",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Mebroqualone",
+      "category": "Depressant",
+      "aliases": [
+        "MBQ"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Meclonazepam",
+      "category": "Benzodiazepine",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Medazepam",
+      "aliases": [
+        "Azepamid",
+        "Mezapam",
+        "Nobrium",
+        "Raporan",
+        "Rudotel",
+        "talis"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Memantine",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Mephedrone",
+      "category": "Empathogen",
+      "aliases": [
+        "4-MMC",
+        "4-Methylmethcathinone",
+        "4mmc",
+        "M-CAT",
+        "Meow Meow"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Mephtetramine",
+      "seed_substance": true,
+      "category": "Other",
+      "aliases": [
+        "mtta"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Mescaline",
+      "category": "Psychedelic",
+      "aliases": [
+        "Buttons",
+        "mesc"
+      ]
+    },
+    {
+      "substance": "Met",
+      "category": "Psychedelic",
+      "aliases": [
+        "Methylethyltryptamine"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Metaclazepam",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Metaxalone",
+      "category": "Depressant",
+      "aliases": [
+        "Skelaxin"
+      ]
+    },
+    {
+      "substance": "Methadone",
+      "category": "Opioid",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Methallylescaline",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Methamnetamine",
+      "category": "Empathogen",
+      "aliases": [
+        "N-methyl-PAL-287",
+        "methylnaphetamine",
+        "mnt"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Methamphetamine",
+      "category": "Stimulant",
+      "aliases": [
+        "Desoxyn",
+        "Ice",
+        "Meth",
+        "tik"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Methaqualone",
+      "category": "Depressant",
+      "aliases": [
+        "Ludes",
+        "Mandrax",
+        "Quaaludes",
+        "qualudes"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Methedrone",
+      "aliases": [
+        "bk-PMMA"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Methiodone",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Methiopropamine",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Methoxetamine",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Methoxmetamine",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Methoxphenidine",
+      "aliases": [
+        "2-MXP",
+        "Methoxyphenidine"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Methoxyacetyl-fentanyl",
+      "category": "Opioid",
+      "aliases": [
+        "desfluoroocfentanil",
+        "maf"
+      ],
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Methylmethaqualone",
+      "category": "Depressant",
+      "aliases": [
+        "MMQ"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Methylmorphenate",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Methylnaphthidate",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Methylone",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Methylphenidate",
+      "aliases": [
+        "MPH"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Methyprylon",
+      "category": "Depressant",
+      "aliases": [
+        "Noludar"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Metizolam",
+      "aliases": [
+        "Desmethyletizolam",
+        "metiz"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Mexazolam",
+      "aliases": [
+        "melex",
+        "sedoxil"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Mexedrone",
+      "aliases": [
+        "4-MMeOC"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Midazolam",
+      "category": "Benzodiazepine",
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "MIPT",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Moclobemide",
+      "category": "Other",
+      "tags": [
+        "MAOI-A"
+      ]
+    },
+    {
+      "substance": "Modafinil",
+      "tags": [
+        "DAT-inhibitor",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Morpheridine",
+      "category": "Opioid",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Morphine",
+      "category": "Opioid",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "MT-45",
+      "category": "Opioid",
+      "aliases": [
+        "IC-6",
+        "MT45"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "N-Ethylhexedrone",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "N-Ethylpentedrone",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "N-Methylbisfluoromodafinil",
+      "category": "Stimulant",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Naphyrone",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Naproxen",
+      "category": "Other"
+    },
+    {
+      "substance": "Neb",
+      "category": "Stimulant",
+      "aliases": [
+        "n-ethylbuphedrone"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Nefiracetam",
+      "aliases": [
+        "nerfiracetam"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Nicomorphine",
+      "category": "Opioid",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Nicotine",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Nifoxipam",
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Nimetazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Erimin"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Nitemazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "3-hydroxynimetazepam"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Nitracaine",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Nitrazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Mogadon",
+        "baronite",
+        "dormin",
+        "dreem",
+        "enzed",
+        "gentravit",
+        "hypnonex",
+        "hypnoril",
+        "hypnotex",
+        "konit",
+        "nicare",
+        "nigap",
+        "nipam",
+        "nirosun",
+        "nitavan",
+        "nithra"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Nitrazolam",
+      "category": "Benzodiazepine",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Nitrous",
+      "category": "Dissociative",
+      "aliases": [
+        "Hippy Crack",
+        "N2O",
+        "NOS",
+        "Nitrous Oxide",
+        "laughing_gas",
+        "n20"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Noopept",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Nordazepam",
+      "aliases": [
+        "desmethyldiazepam",
+        "nordaz",
+        "nordiazepam"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Norflurazepam",
+      "aliases": [
+        "N-desalkylflurazepam"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "O-desmethyltramadol",
+      "category": "Opioid",
+      "aliases": [
+        "O-DSMT",
+        "O-SMT",
+        "ODT"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "O-pce",
+      "aliases": [
+        "2'-oxo-PCE",
+        "2-oxo-PCE",
+        "Eticyclidone",
+        "OPCE"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Opium",
+      "category": "Opioid",
+      "aliases": [
+        "O"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Oxazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Serax"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Oxazolam",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Oxiracetam",
+      "aliases": [
+        "Neuractiv",
+        "Neuromet"
+      ]
+    },
+    {
+      "substance": "Oxycodone",
+      "category": "Opioid",
+      "aliases": [
+        "Oxy",
+        "OxyContin",
+        "Oxynorm",
+        "Percocet"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Oxymorphone",
+      "category": "Opioid",
+      "aliases": [
+        "Opana",
+        "stopsigns"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Pagoclone",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Palfium",
+      "category": "Opioid",
+      "aliases": [
+        "dextromoramide"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Para-Methoxyamphetamine",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Parafluorobutyrfentanyl",
+      "category": "Opioid",
+      "aliases": [
+        "4-FBF",
+        "4-fluorobutyrfentanyl",
+        "pfbf"
+      ],
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Parafluorofentanyl",
+      "category": "Opioid",
+      "aliases": [
+        "4-fluorofentanyl",
+        "pff"
+      ],
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Paroxetine",
+      "tags": [
+        "SRI"
+      ]
+    },
+    {
+      "substance": "PCE",
+      "category": "Dissociative",
+      "aliases": [
+        "Eticyclidine"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "PCP",
+      "category": "Dissociative",
+      "aliases": [
+        "Dust",
+        "Phencyclidine",
+        "Wet",
+        "angel",
+        "angel_dust",
+        "angeldust"
+      ],
+      "tags": [
+        "NMDA-antagonist",
+        "habit-forming",
+        "sigma-1"
+      ]
+    },
+    {
+      "substance": "Pemoline",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Pentazocine",
+      "category": "Opioid",
+      "aliases": [
+        "Talwin"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Pentedrone",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Pentobarbital",
+      "category": "Depressant",
+      "aliases": [
+        "Nembutal",
+        "novopentobarb"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Pentylone",
+      "aliases": [
+        "4-meppp",
+        "bk-MBDP",
+        "bk-methyl-K"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Pethidine",
+      "category": "Opioid",
+      "aliases": [
+        "Demerol",
+        "Meperidine"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Peyote",
+      "seed_substance": true,
+      "category": "Psychedelic"
+    },
+    {
+      "substance": "Pfbt",
+      "category": "Stimulant",
+      "aliases": [
+        "4-fluorotropacocaine"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Phenazepam",
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Phenethylamine",
+      "category": "Nootropic"
+    },
+    {
+      "substance": "Phenetrazine",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Phenibut",
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Phenmetrazine",
+      "category": "Stimulant",
+      "aliases": [
+        "Preludin"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Phenobarbital",
+      "category": "Depressant",
+      "aliases": [
+        "Luminal",
+        "Phenobarbitone",
+        "pheno"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Phentermine",
+      "category": "Stimulant",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Phenylpiracetam",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Picamilon",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Pinazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "domar"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "PiPT",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Piracetam",
+      "aliases": [
+        "Geratam",
+        "Lucetam",
+        "biotropil",
+        "breinox",
+        "noostan",
+        "oikamid"
+      ]
+    },
+    {
+      "substance": "Placdyl",
+      "category": "Depressant",
+      "aliases": [
+        "Placidyl",
+        "ethchlorvnol"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Prazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Centrac",
+        "Centrax",
+        "Demetrin",
+        "Lysanxia",
+        "Pozapam",
+        "Prasepine",
+        "Prazene",
+        "Reapam",
+        "Trepidan"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "PRE-084",
+      "category": "Other",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Pregabalin",
+      "aliases": [
+        "Lyrica",
+        "pregablin"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "PRL-8-53",
+      "aliases": [
+        "prl853"
+      ],
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "PRO-LAD",
+      "category": "Psychedelic",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Prolintane",
+      "category": "Stimulant",
+      "aliases": [
+        "Catovit",
+        "Promotil",
+        "Villescon"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Propofol",
+      "category": "Depressant",
+      "aliases": [
+        "diprivan",
+        "milk-of-amnesia"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Propranolol",
+      "aliases": [
+        "Hemangeol",
+        "Inderal",
+        "innopran"
+      ]
+    },
+    {
+      "substance": "Propylhexedrine",
+      "category": "Stimulant",
+      "aliases": [
+        "Benzedrex",
+        "hexahdromethamphetamine",
+        "propylhexadrine"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Propylphenidate",
+      "category": "Stimulant",
+      "aliases": [
+        "PPH"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Proscaline",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Pseudoephedrine",
+      "category": "Stimulant"
+    },
+    {
+      "substance": "Psilocin",
+      "aliases": [
+        "4-HO-DMT",
+        "4-OH-DMT"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Pst",
+      "category": "Opioid",
+      "aliases": [
+        "poppy-seed-tea",
+        "poppy-tea"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "PV-8",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "aliases": [
+        "a-phpp"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Pyrazolam",
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Pyrophenidone",
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Quazepam",
+      "aliases": [
+        "doral"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Rilmazafone",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "rhythmy"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Rolicyclidine",
+      "category": "Dissociative",
+      "aliases": [
+        "PCPy"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Ronlax",
+      "category": "Depressant",
+      "aliases": [
+        "Meilax",
+        "Victan",
+        "ethyl-loflazepate"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "RTI-111",
+      "category": "Stimulant",
+      "aliases": [
+        "Dichloropane"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Scopolamine",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Secobarbital",
+      "category": "Depressant",
+      "aliases": [
+        "Seconal"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Sertraline",
+      "tags": [
+        "SRI"
+      ]
+    },
+    {
+      "substance": "Sildenafil",
+      "category": "Other"
+    },
+    {
+      "substance": "Sinicuichi",
+      "seed_substance": true,
+      "category": "Psychedelic",
+      "aliases": [
+        "heimia-salicifolia",
+        "shrubby-yellowcrest",
+        "sini",
+        "sun-opener",
+        "willow-leaf-heimia"
+      ],
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Sufentanil",
+      "category": "Opioid",
+      "tags": [
+        "MOR-agonist",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Sulbutiamine",
+      "aliases": [
+        "Enerion",
+        "bisibuthiamine",
+        "sulbut",
+        "youvitan"
+      ],
+      "tags": [
+        "habit-forming",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Tapentadol",
+      "category": "Opioid",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Temazepam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Restoril"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Tetrahydrofuran-fentanyl",
+      "category": "Opioid",
+      "aliases": [
+        "thf-f",
+        "thff"
+      ],
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Tetrazepam",
+      "category": "Benzodiazepine",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Th-pvp",
+      "category": "Stimulant",
+      "tags": [
+        "DRI",
+        "habit-forming",
+        "pyrrolidinophenone",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "THC",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Theacrine",
+      "category": "Stimulant"
+    },
+    {
+      "substance": "Theobromine",
+      "category": "Other"
+    },
+    {
+      "substance": "Thiopental",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Thiopropamine",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "aliases": [
+        "normethiopropamine",
+        "tpa"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "Tianeptine",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Tiletamine",
+      "aliases": [
+        "Telazol"
+      ],
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Tilidine",
+      "category": "Opioid",
+      "aliases": [
+        "Valoron",
+        "Valtran",
+        "tilidate",
+        "tilidin"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "TMA-2",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "TMA-6",
+      "category": "Psychedelic",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Tolibut",
+      "category": "Depressant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Tramadol",
+      "category": "Opioid",
+      "aliases": [
+        "tram"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Triazolam",
+      "category": "Benzodiazepine",
+      "aliases": [
+        "Halcion"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Troparil",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Truffles",
+      "seed_substance": true,
+      "category": "Psychedelic"
+    },
+    {
+      "substance": "Tuinal",
+      "category": "Depressant",
+      "aliases": [
+        "beans",
+        "chirstmas-trees",
+        "jeebs",
+        "nawls",
+        "rainbows",
+        "tuinol"
+      ],
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "U-47700",
+      "category": "Opioid",
+      "aliases": [
+        "u47700"
+      ],
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical"
+      ]
+    },
+    {
+      "substance": "U-49900",
+      "category": "Opioid",
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "U-51754",
+      "aliases": [
+        "methene-U-47700",
+        "methene-u47700"
+      ],
+      "tags": [
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Valerylfentanyl",
+      "category": "Opioid",
+      "aliases": [
+        "vf"
+      ],
+      "tags": [
+        "MOR-agonist",
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Viloxazine",
+      "category": "Stimulant",
+      "tags": [
+        "tentative"
+      ]
+    },
+    {
+      "substance": "W-15",
+      "category": "Opioid",
+      "tags": [
+        "habit-forming",
+        "research-chemical",
+        "tentative"
+      ]
+    },
+    {
+      "substance": "Yerba-mate",
+      "seed_substance": true,
+      "category": "Stimulant",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Yopo",
+      "category": "Empathogen",
+      "aliases": [
+        "anadenanthera"
+      ]
+    },
+    {
+      "substance": "Zaleplon",
+      "tags": [
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Zolazepam",
+      "category": "Benzodiazepine",
+      "tags": [
+        "GABAA-PAM",
+        "benzodiazepine",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Zolpidem",
+      "category": "Depressant",
+      "aliases": [
+        "Ambien",
+        "Stilnox"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "Zopiclone",
+      "category": "Depressant",
+      "aliases": [
+        "Imovane",
+        "Zimovane"
+      ],
+      "tags": [
+        "GABAA-PAM",
+        "habit-forming"
+      ]
+    },
+    {
+      "substance": "βH-2C-B",
+      "category": "Psychedelic",
+      "aliases": [
+        "BH-2c-B",
+        "BH-2cb",
+        "BOH-2C-B",
+        "BOH-2cb",
+        "BOHB"
+      ],
+      "tags": [
+        "2C-x",
+        "5-HT2A-agonist",
+        "phenethylamine",
+        "research-chemical",
+        "tentative"
+      ]
+    }
+  ]
+}

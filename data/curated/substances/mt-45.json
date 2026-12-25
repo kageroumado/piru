@@ -1,0 +1,35 @@
+{
+  "name": "MT-45",
+  "category": "Opioid",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "heavy": 100,
+        "common": {
+          "lower": 25,
+          "upper": 75
+        },
+        "strong": {
+          "lower": 75,
+          "upper": 100
+        }
+      },
+      "doseSource": "doi:10.2810/59253",
+      "doseReason": "Cited primary source: The tentative single doses reported by users are 15–30 mg for nasal intake and 25–75 mg for oral administration; re-dosing is common. Self-reported doses in non-f...",
+      "duration": {
+        "onset": {
+          "min": 60,
+          "max": 60
+        },
+        "total": {
+          "min": 120,
+          "max": 120
+        }
+      },
+      "durationSource": "doi:10.2810/59253",
+      "durationReason": "Cited primary source: According to these self-reports, the psychoactive effects of MT-45 become apparent at about 15 minutes after nasal intake of 30 mg, or at about 60 minutes after o..."
+    }
+  ]
+}

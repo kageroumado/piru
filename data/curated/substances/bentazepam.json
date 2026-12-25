@@ -1,0 +1,33 @@
+{
+  "name": "Bentazepam",
+  "aliases": [
+    "Tiadipone"
+  ],
+  "category": "Benzodiazepine",
+  "routes": [
+    {
+      "route": "oral",
+      "unit": "mg",
+      "doses": {
+        "common": {
+          "lower": 25,
+          "upper": 25
+        }
+      },
+      "doseSource": "pmid:1800395",
+      "doseReason": "Cited primary source: The time course of serum levels of bentazepam was studied in 10 patients receiving anxiolytic agent orally at a dose of 25 mg on multiple dosage regimens with dos...",
+      "duration": {
+        "onset": {
+          "min": 29,
+          "max": 62
+        },
+        "peak": {
+          "min": 60,
+          "max": 180
+        }
+      },
+      "durationSource": "pmid:2877954",
+      "durationReason": "Cited primary source: The absorption process showed wide interindividual differences with a mean value for the lag time of 0.76 +/- 0.28 h. Tiadipone reaches a maximum plasma concentra..."
+    }
+  ]
+}
