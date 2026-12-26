@@ -73,10 +73,11 @@ diff --git a/Piru/Views/Tools/ToolsView.swift b/Piru/Views/Tools/ToolsView.swift
 index 2411f5d1..73921c05 100644
 --- a/Piru/Views/Tools/ToolsView.swift
 +++ b/Piru/Views/Tools/ToolsView.swift
-@@ -130,7 +130,9 @@ struct ToolsView: View {
-                     .rebuildsEachJournalDay()
+@@ -135,8 +135,10 @@ struct ToolsView: View {
                  InventorySummaryCard()
+                     .accessibilityIdentifier("tools.inventory")
                  InteractionsSummaryCard()
+                     .accessibilityIdentifier("tools.interactions")
 -                SkinsToolCard()
 +                #if !os(Android)
 +                    SkinsToolCard()

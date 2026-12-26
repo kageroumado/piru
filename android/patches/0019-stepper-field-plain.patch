@@ -29,9 +29,9 @@ diff --git a/Piru/Views/Tools/Inventory/InventorySupport.swift b/Piru/Views/Tool
  
      private var labelText: some View {
 @@ -396,6 +407,28 @@
-     /// Fredoka) or drops the custom font when unfocused. While focused, the
-     /// overlaid `TextField` takes over inside a box sized to whichever of the
-     /// skin face and system monospaced digits is wider, with one digit of slack.
+     /// Fredoka) or drops the custom font when unfocused. The overlaid `TextField`
+     /// keeps full opacity with clear foreground while unfocused so VoiceOver and
+     /// UI automation always see and tap the real text field directly.
 +    #if os(Android)
 +        private func amountField(fills _: Bool) -> some View {
 +            // Compose's text field fills its row and has no intrinsic width to fix, so the number
@@ -57,9 +57,9 @@ diff --git a/Piru/Views/Tools/Inventory/InventorySupport.swift b/Piru/Views/Tool
      private func amountField(fills: Bool) -> some View {
          HStack(alignment: .firstTextBaseline, spacing: 5) {
              ZStack(alignment: .trailing) {
-@@ -438,6 +471,7 @@
-         .accessibilityAddTraits(.isButton)
-         .onTapGesture { focused = true }
+@@ -447,6 +480,7 @@
+         .frame(maxWidth: fills ? .infinity : nil)
+         .frame(minHeight: 38)
      }
 +    #endif
  
