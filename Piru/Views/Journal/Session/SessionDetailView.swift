@@ -93,6 +93,20 @@ struct SessionDetailView: View {
         max(0, DebugClock.now.timeIntervalSince(session.startDate) / 3_600)
     }
 
+    private static func mechanisticTaskKey(
+        signature: Int,
+        profile: UserProfileStore,
+        readsHealth: Bool,
+    ) -> Int {
+        var hasher = Hasher()
+        hasher.combine(signature)
+        hasher.combine(profile.weightKg)
+        hasher.combine(profile.effectiveWakeMinutes)
+        hasher.combine(profile.effectiveBedtimeMinutes)
+        hasher.combine(readsHealth)
+        return hasher.finalize()
+    }
+
     /// Dose ticks for the mechanistic charts: every logged dose — the curve-backed
     /// ones (one per dose) plus the duration-less markers. Built at the render site
     /// so a recolor updates the tick colors without invalidating the simulation cache.
@@ -188,6 +202,12 @@ struct SessionDetailView: View {
             : day.markers.filter { !TimelineVisibility.hides(substanceName: $0.substanceName, hidden: hiddenCurves) }
         let ongoing = hasOngoingDose(visibleStates)
         let mechanisticSignature = SessionResolveModel.mechanisticSignature(doses: day.mechanisticDoses)
+        let readsHealth = !directory.showsLinkedProfile && HealthKitVitals.shared.isOn(overlay: showSessionVitals)
+        let mechanisticTaskKey = Self.mechanisticTaskKey(
+            signature: mechanisticSignature,
+            profile: UserProfileStore.shared,
+            readsHealth: readsHealth,
+        )
         return List {
             Group {
                 if entries.isEmpty {
@@ -346,7 +366,7 @@ struct SessionDetailView: View {
                     readsHealth: !directory.showsLinkedProfile,
                 )
             }
-            .task(id: mechanisticSignature) {
+            .task(id: mechanisticTaskKey) {
                 await SubstanceStore.shared.ensureAllLoaded()
                 let resolved = resolvedDay
                 await model.computeMechanistic(
@@ -355,6 +375,7 @@ struct SessionDetailView: View {
                     pharmacology: resolved.mechanisticPharmacology,
                     startDate: session.startDate,
                     signature: mechanisticSignature,
+                    useHealthKitCalibration: readsHealth,
                 )
                 #if DEBUG
                     if !Task.isCancelled, model.mechanisticResult != nil {

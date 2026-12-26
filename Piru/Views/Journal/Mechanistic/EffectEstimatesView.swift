@@ -230,7 +230,7 @@ struct EffectEstimatesView: View {
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                         Text("Calibrated")
                             .fontWeight(.semibold)
-                        Text("Adjusted from \(post.observationsUsed) prior check-ins.")
+                        calibrationDetail(for: post)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -255,6 +255,25 @@ struct EffectEstimatesView: View {
             .fixedSize(horizontal: false, vertical: true)
             .listRowInsets(EdgeInsets(top: 0, leading: Spacing.xxl, bottom: 0, trailing: Spacing.xxl))
             .listRowBackground(Color.clear)
+        }
+    }
+
+    private func calibrationDetail(for post: PersonalPKUpdater.Posterior) -> Text {
+        switch (post.usesCheckIns, post.usesHeartRate, post.usesSleep) {
+        case (true, true, true):
+            Text("Adjusted from prior check-ins, Apple Health heart rate, and sleep.")
+        case (true, true, false):
+            Text("Adjusted from prior check-ins and Apple Health heart rate.")
+        case (true, false, true):
+            Text("Adjusted from prior check-ins and Apple Health sleep.")
+        case (false, true, true):
+            Text("Adjusted from Apple Health heart rate and sleep.")
+        case (false, true, false):
+            Text("Adjusted from Apple Health heart rate.")
+        case (false, false, true):
+            Text("Adjusted from Apple Health sleep.")
+        default:
+            Text("Adjusted from \(post.observationsUsed) prior check-ins.")
         }
     }
 
@@ -357,7 +376,7 @@ struct EffectModelAssumptionsView: View {
             }
             .listRowBackground(CardBackground())
             Section("Calibration & Personalization") {
-                Text("The model covers 63 CNS substances across stimulants, entactogens, opioids, benzodiazepines, gabapentinoids, GHB, dissociatives, psychedelics, SSRIs, and cardiovascular or sleep adjuncts, with manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8-channel causal tolerance replay, and optional on-device calibration from your prior check-ins.")
+                Text("The model covers 63 CNS substances across stimulants, entactogens, opioids, benzodiazepines, gabapentinoids, GHB, dissociatives, psychedelics, SSRIs, and cardiovascular or sleep adjuncts, with manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8-channel causal tolerance replay, and optional on-device calibration from your prior check-ins and Apple Health heart rate and sleep.")
             }
             .listRowBackground(CardBackground())
             Section("Limitations") {

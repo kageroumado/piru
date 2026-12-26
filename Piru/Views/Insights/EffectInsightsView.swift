@@ -15,6 +15,8 @@ struct EffectInsightsView: View {
     @State private var model = EffectInsightsModel()
     @State private var selectedLens: EffectLens = .mood
     @State private var selectedDate: Date?
+    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
+    private var showSessionVitals = false
 
     var body: some View {
         ScrollView {
@@ -46,7 +48,12 @@ struct EffectInsightsView: View {
         }
         .skinBackdrop()
         .task(id: refreshToken) {
-            await model.load(entries: allEntries, notes: checkInNotes)
+            guard EffectInsightsEntitlement.isUnlocked(.multiDayEffects) else { return }
+            await model.load(
+                entries: allEntries,
+                notes: checkInNotes,
+                useHealthKitCalibration: HealthKitVitals.shared.isOn(overlay: showSessionVitals),
+            )
         }
     }
 
@@ -55,6 +62,9 @@ struct EffectInsightsView: View {
         hasher.combine(DoseLogService.shared.revision)
         hasher.combine(checkInNotes.count)
         hasher.combine(UserProfileStore.shared.weightKg)
+        hasher.combine(UserProfileStore.shared.effectiveWakeMinutes)
+        hasher.combine(UserProfileStore.shared.effectiveBedtimeMinutes)
+        hasher.combine(showSessionVitals)
         return hasher.finalize()
     }
 
@@ -322,7 +332,7 @@ private struct EffectInsightsFooter: View {
             HStack(spacing: Spacing.sm) {
                 ExperimentalTag()
                 if let post = personalization, post.converged, post.observationsUsed >= 2 {
-                    Text("Calibrated from \(post.observationsUsed) check-ins")
+                    calibrationLabel(for: post)
                         .captionSecondary()
                 }
             }
@@ -332,5 +342,24 @@ private struct EffectInsightsFooter: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Spacing.xs)
+    }
+
+    private func calibrationLabel(for post: PersonalPKUpdater.Posterior) -> Text {
+        switch (post.usesCheckIns, post.usesHeartRate, post.usesSleep) {
+        case (true, true, true):
+            Text("Calibrated from check-ins, Apple Health heart rate, and sleep")
+        case (true, true, false):
+            Text("Calibrated from check-ins and Apple Health heart rate")
+        case (true, false, true):
+            Text("Calibrated from check-ins and Apple Health sleep")
+        case (false, true, true):
+            Text("Calibrated from Apple Health heart rate and sleep")
+        case (false, true, false):
+            Text("Calibrated from Apple Health heart rate")
+        case (false, false, true):
+            Text("Calibrated from Apple Health sleep")
+        default:
+            Text("Calibrated from \(post.observationsUsed) check-ins")
+        }
     }
 }

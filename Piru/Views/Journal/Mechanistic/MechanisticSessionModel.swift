@@ -75,6 +75,24 @@ nonisolated enum MechanisticSessionModel {
         let doses: [DoseInput]
         let tolerance: EffectToleranceInput
         let checkIns: [CheckInSnapshot]
+        let deltaHR: [PersonalPKUpdater.HeartRatePoint]
+        let sleepOnsetClockContinuousHour: Double?
+
+        init(
+            startDate: Date,
+            doses: [DoseInput],
+            tolerance: EffectToleranceInput,
+            checkIns: [CheckInSnapshot] = [],
+            deltaHR: [PersonalPKUpdater.HeartRatePoint] = [],
+            sleepOnsetClockContinuousHour: Double? = nil,
+        ) {
+            self.startDate = startDate
+            self.doses = doses
+            self.tolerance = tolerance
+            self.checkIns = checkIns
+            self.deltaHR = deltaHR
+            self.sleepOnsetClockContinuousHour = sleepOnsetClockContinuousHour
+        }
     }
 
     /// A dose event positioned on the chart's time axis.
@@ -247,17 +265,21 @@ nonisolated enum MechanisticSessionModel {
     }
 
     /// Fit personal EB-MAP random effects and baseline Mood/Focus offsets from prior sessions
-    /// carrying structured check-ins (`mood` / `energy` ratings). Returns `nil` when fewer than
-    /// 2 valid check-in observations exist or the optimizer fails to converge.
+    /// carrying structured check-ins (`mood` / `energy` ratings) and/or Apple Health heart-rate
+    /// and sleep-onset observations. Returns `nil` when fewer than 2 valid observations exist
+    /// or the optimizer fails to converge.
     static func fitPersonalization(
         sessions: [CalibrationSessionInput],
         pharmacology: [String: PharmacologyParameters],
         bodyWeightKg: Double? = nil,
+        wakeClockHour: Double = 7.0,
+        habitualBedClockHour: Double = 23.0,
     ) -> PersonalPKUpdater.Posterior? {
         var records: [PersonalPKUpdater.SessionRecord] = []
         var totalObs = 0
         for s in sessions {
             let agents = effectAgents(doses: s.doses, pharmacology: pharmacology)
+            guard !agents.isEmpty else { continue }
             var checkIns: [PersonalPKUpdater.CheckInPoint] = []
             for note in s.checkIns {
                 let m = note.modelMood
@@ -274,12 +296,28 @@ nonisolated enum MechanisticSessionModel {
                 if m != nil { totalObs += 1 }
                 if f != nil { totalObs += 1 }
             }
-            guard !checkIns.isEmpty else { continue }
+            let hrPoints = s.deltaHR.filter {
+                $0.hoursSinceStart.isFinite
+                    && $0.deltaBpm.isFinite
+                    && $0.hoursSinceStart >= 0.0
+                    && $0.hoursSinceStart <= 36.0
+            }
+            totalObs += hrPoints.count
+            let sleepOnset = s.sleepOnsetClockContinuousHour.flatMap { $0.isFinite ? $0 : nil }
+            if sleepOnset != nil { totalObs += 1 }
+
+            guard !checkIns.isEmpty || !hrPoints.isEmpty || sleepOnset != nil else { continue }
             records.append(PersonalPKUpdater.SessionRecord(
                 agents: agents,
                 tolerance: s.tolerance,
-                sleepProfile: SleepHorizon.Profile(sessionStart: s.startDate),
+                sleepProfile: SleepHorizon.Profile(
+                    sessionStart: s.startDate,
+                    wakeClockHour: wakeClockHour,
+                    habitualBedClockHour: habitualBedClockHour,
+                ),
                 bodyWeightKg: bodyWeightKg,
+                deltaHR: hrPoints,
+                sleepOnsetClockContinuousHour: sleepOnset,
                 checkIns: checkIns,
             ))
         }

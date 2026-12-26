@@ -99,9 +99,48 @@ nonisolated enum PersonalPKUpdater {
         let posteriorSD: EffectUncertaintySD
         let sessionsUsed: Int
         let observationsUsed: Int
+        let checkInObservations: Int
+        let heartRateObservations: Int
+        let sleepObservations: Int
         let objective: Double
         let status: Status
         let converged: Bool
+
+        init(
+            individual: EffectIndividualParams,
+            posteriorSD: EffectUncertaintySD,
+            sessionsUsed: Int,
+            observationsUsed: Int,
+            checkInObservations: Int = 0,
+            heartRateObservations: Int = 0,
+            sleepObservations: Int = 0,
+            objective: Double,
+            status: Status,
+            converged: Bool,
+        ) {
+            self.individual = individual
+            self.posteriorSD = posteriorSD
+            self.sessionsUsed = sessionsUsed
+            self.observationsUsed = observationsUsed
+            self.checkInObservations = checkInObservations
+            self.heartRateObservations = heartRateObservations
+            self.sleepObservations = sleepObservations
+            self.objective = objective
+            self.status = status
+            self.converged = converged
+        }
+
+        var usesCheckIns: Bool {
+            checkInObservations > 0
+        }
+
+        var usesHeartRate: Bool {
+            heartRateObservations > 0
+        }
+
+        var usesSleep: Bool {
+            sleepObservations > 0
+        }
     }
 
     private struct FitContext {
@@ -300,7 +339,10 @@ nonisolated enum PersonalPKUpdater {
                 ec50: min(config.omegaEC50, sqrt(max(1e-6, cov[2][2]))),
             ),
             sessionsUsed: sessionsUsed,
-            observationsUsed: initEval.obsCount,
+            observationsUsed: finalR.obsCount,
+            checkInObservations: finalR.checkInObs,
+            heartRateObservations: finalR.hrObs,
+            sleepObservations: finalR.sleepObs,
             objective: cost,
             status: status,
             converged: converged,
@@ -352,7 +394,7 @@ nonisolated enum PersonalPKUpdater {
         moodBase: Double,
         focusBase: Double,
         ctx: FitContext,
-    ) -> (res: [Double], obsCount: Int) {
+    ) -> (res: [Double], obsCount: Int, checkInObs: Int, hrObs: Int, sleepObs: Int) {
         let config = ctx.config
         var res = [
             eta.0 / config.omegaCL,
@@ -360,6 +402,9 @@ nonisolated enum PersonalPKUpdater {
             eta.2 / config.omegaEC50,
         ]
         var obsCount = 0
+        var checkInObs = 0
+        var hrObs = 0
+        var sleepObs = 0
         let ind = EffectIndividualParams(
             etaCL: eta.0,
             etaLag: eta.1,
@@ -395,6 +440,7 @@ nonisolated enum PersonalPKUpdater {
                     let pred = interpolate(t: tl.t, y: tl.deltaHR, at: pt.hoursSinceStart)
                     res.append(((pred - pt.deltaBpm) / config.sigmaHRBpm) * densityScale)
                     obsCount += 1
+                    hrObs += 1
                 }
             }
 
@@ -403,6 +449,7 @@ nonisolated enum PersonalPKUpdater {
                 if !sh.censored {
                     res.append((sh.onsetClockContinuousHour - obsSleep) / config.sigmaSleepHours)
                     obsCount += 1
+                    sleepObs += 1
                 }
             }
 
@@ -412,23 +459,27 @@ nonisolated enum PersonalPKUpdater {
                     let pred = interpolate(t: tl.t, y: tl.eu, at: ci.hoursSinceStart)
                     res.append(((pred - obsM) / config.sigmaMoodSigned) * w)
                     obsCount += 1
+                    checkInObs += 1
                 } else if let obsF = ci.feelingVAS, obsF.isFinite {
                     let pred = interpolate(t: tl.t, y: tl.feelingVAS, at: ci.hoursSinceStart)
                     res.append(((pred - obsF) / config.sigmaFeelingVAS) * w)
                     obsCount += 1
+                    checkInObs += 1
                 }
                 if let obsFocus = ci.focus, obsFocus.isFinite {
                     let pred = interpolate(t: tl.t, y: tl.drive, at: ci.hoursSinceStart)
                     res.append(((pred - obsFocus) / config.sigmaFocusSigned) * w)
                     obsCount += 1
+                    checkInObs += 1
                 } else if let obsE = ci.energyVAS, obsE.isFinite {
                     let pred = interpolate(t: tl.t, y: tl.energyVAS, at: ci.hoursSinceStart)
                     res.append(((pred - obsE) / config.sigmaEnergyVAS) * w)
                     obsCount += 1
+                    checkInObs += 1
                 }
             }
         }
-        return (res, obsCount)
+        return (res, obsCount, checkInObs, hrObs, sleepObs)
     }
 
     private static func interpolate(t: [Double], y: [Double], at query: Double) -> Double {

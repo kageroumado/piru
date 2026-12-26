@@ -276,4 +276,369 @@ struct SessionDetailModelTests {
         #expect(snap.modeledDoseCount >= 7)
         #expect(snap.days.allSatisfy { $0.summary.bodyMax > 15 })
     }
+
+    // MARK: - User sleep schedule propagation & cache invalidation
+
+    @Test
+    func `Night-shift and custom sleep schedules flow from UserProfileStore into SessionDetailModel and invalidate cache`() async throws {
+        let container = try makeContainer()
+        let profileStore = UserProfileStore()
+        profileStore.configure(container: container, legacyPrefsDBURL: nil)
+
+        let pharma = await pharmacologyMap(for: ["Amphetamine"])
+        let cal = Calendar.current
+        let dayStart = cal.startOfDay(for: Date(timeIntervalSince1970: 1_706_000_000))
+        // Session at 16:00 local time.
+        let start = cal.date(bySettingHour: 16, minute: 0, second: 0, of: dayStart) ?? dayStart.addingTimeInterval(16 * 3_600)
+        let dose = DoseEntry(substance: "Amphetamine", amount: 20, unit: "mg", route: .oral, timestamp: start)
+        let doses = SessionResolveModel.computeMechanisticDoses([dose], startDate: start)
+
+        // Default 07:00 / 23:00 schedule: taking 20 mg amphetamine at 16:00 causes major sleep delay past 23:00.
+        let model = SessionDetailModel()
+        await model.computeMechanistic(
+            supported: true,
+            doses: doses,
+            pharmacology: pharma,
+            startDate: start,
+            signature: 501,
+            historyEntries: [],
+            historyNotes: [],
+            bodyWeightKg: 70,
+            profileStore: profileStore,
+        )
+        let defaultResult = try #require(model.mechanisticResult)
+        let defaultHorizon = try #require(defaultResult.sleepHorizon)
+        #expect(abs(defaultHorizon.median.habitualBedClockHour - 23.0) < 1e-6)
+
+        // Switch the SAME UserProfileStore to night-shift (15:00 wake / 07:00 bed) and re-run with the SAME signature.
+        profileStore.setWakeMinutes(15 * 60)
+        profileStore.setBedtimeMinutes(7 * 60)
+        await model.computeMechanistic(
+            supported: true,
+            doses: doses,
+            pharmacology: pharma,
+            startDate: start,
+            signature: 501,
+            historyEntries: [],
+            historyNotes: [],
+            bodyWeightKg: 70,
+            profileStore: profileStore,
+        )
+        let nightResult = try #require(model.mechanisticResult)
+        let nightHorizon = try #require(nightResult.sleepHorizon)
+
+        // Cache must invalidate and Sleep Horizon must align to the 07:00 habitual bedtime (near on-time vs delayed evening).
+        #expect(abs(nightHorizon.median.habitualBedClockHour - 7.0) < 1e-6)
+        #expect(nightHorizon.onsetP50ContinuousHour > defaultHorizon.onsetP50ContinuousHour + 4.0)
+        #expect(nightHorizon.delayP50Hours < defaultHorizon.delayP50Hours - 1.5)
+    }
+
+    @Test
+    func `Custom wake/bed schedule flows from UserProfileStore into EffectInsightsModel and invalidates token`() async throws {
+        let container = try makeContainer()
+        let profileStore = UserProfileStore()
+        profileStore.configure(container: container, legacyPrefsDBURL: nil)
+
+        let cal = Calendar.current
+        let now = Date(timeIntervalSince1970: 1_706_500_000)
+        let todayStart = cal.startOfDay(for: now)
+        // Dose at 16:00 each day: late afternoon for a day sleeper (delays 23:00 bed), morning for a 15:00/07:00 night-shifter.
+        let entries: [DoseEntry] = (0 ..< 7).map { offset in
+            let day = cal.date(byAdding: .day, value: -offset, to: todayStart)!
+            let ts = cal.date(bySettingHour: 16, minute: 0, second: 0, of: day) ?? day.addingTimeInterval(16 * 3_600)
+            return DoseEntry(substance: "Amphetamine", amount: 25, unit: "mg", route: .oral, timestamp: ts)
+        }
+
+        let model = EffectInsightsModel()
+        await model.load(entries: entries, notes: [], now: now, bodyWeightKg: 70, profileStore: profileStore)
+        let daySnap = try #require(model.snapshot)
+        let dayAvgDelay = daySnap.days.map(\.summary.sleepDelayHours).reduce(0, +) / Double(daySnap.days.count)
+
+        // Mutate schedule on UserProfileStore without changing entries or notes — token must invalidate and recompute.
+        profileStore.setWakeMinutes(15 * 60)
+        profileStore.setBedtimeMinutes(7 * 60)
+        await model.load(entries: entries, notes: [], now: now, bodyWeightKg: 70, profileStore: profileStore)
+        let nightSnap = try #require(model.snapshot)
+        let nightAvgDelay = nightSnap.days.map(\.summary.sleepDelayHours).reduce(0, +) / Double(nightSnap.days.count)
+
+        #expect(dayAvgDelay > 2.0)
+        #expect(nightAvgDelay < dayAvgDelay - 1.5)
+    }
+
+    // MARK: - Apple Health HR & sleep calibration
+
+    @Test
+    func `VitalsAnalysis calibrationDeltaHR filters workout spikes and requires reliable resting baseline`() {
+        let start = Date(timeIntervalSince1970: 1_707_000_000)
+        let normalSamples = [
+            HeartRateSample(date: start.addingTimeInterval(1.0 * 3_600), bpm: 78, isWorkout: false),
+            HeartRateSample(date: start.addingTimeInterval(1.1 * 3_600), bpm: 80, isWorkout: false),
+            HeartRateSample(date: start.addingTimeInterval(2.0 * 3_600), bpm: 88, isWorkout: false),
+            HeartRateSample(date: start.addingTimeInterval(2.2 * 3_600), bpm: 86, isWorkout: false),
+            HeartRateSample(date: start.addingTimeInterval(4.0 * 3_600), bpm: 74, isWorkout: false),
+        ]
+        let workoutSpikes = [
+            HeartRateSample(date: start.addingTimeInterval(1.15 * 3_600), bpm: 175, isWorkout: true),
+            HeartRateSample(date: start.addingTimeInterval(2.1 * 3_600), bpm: 182, isWorkout: true),
+            HeartRateSample(date: start.addingTimeInterval(3.0 * 3_600), bpm: 168, isWorkout: true),
+        ]
+
+        let clean = VitalsAnalysis.calibrationDeltaHR(
+            from: normalSamples,
+            restingHeartRate: 62,
+            sessionStart: start,
+            windowHours: 12,
+        )
+        let withWorkouts = VitalsAnalysis.calibrationDeltaHR(
+            from: normalSamples + workoutSpikes,
+            restingHeartRate: 62,
+            sessionStart: start,
+            windowHours: 12,
+        )
+
+        #expect(clean.count == 3)
+        #expect(withWorkouts == clean)
+        #expect(abs(clean[0].deltaBpm - 17.0) < 0.01)
+        #expect(abs(clean[1].deltaBpm - 25.0) < 0.01)
+        #expect(abs(clean[2].deltaBpm - 12.0) < 0.01)
+
+        // Missing or implausible resting HR skips HR calibration cleanly.
+        #expect(VitalsAnalysis.calibrationDeltaHR(from: normalSamples, restingHeartRate: nil, sessionStart: start).isEmpty)
+        #expect(VitalsAnalysis.calibrationDeltaHR(from: normalSamples, restingHeartRate: 15, sessionStart: start).isEmpty)
+        #expect(VitalsAnalysis.calibrationDeltaHR(from: normalSamples, restingHeartRate: 160, sessionStart: start).isEmpty)
+    }
+
+    @Test
+    func `VitalsSleepAnalysis handles midnight wraparound, filters naps, resists outliers, and extracts post-session onset`() throws {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        func date(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+            utc.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+        }
+
+        // 4 main nights wrapping around midnight (23:30–07:30, 00:30–08:30, 23:45–07:45, 00:15–08:15)
+        // plus 1 short daytime nap (14:00–15:00) and 1 brief mid-night awakening gap (15 min).
+        let intervals: [SleepInterval] = [
+            SleepInterval(start: date(1, 23, 30), end: date(2, 3, 0)),
+            SleepInterval(start: date(2, 3, 15), end: date(2, 7, 30)), // 15m awakening merges into 1 bout
+            SleepInterval(start: date(2, 14, 0), end: date(2, 15, 0)), // 1h nap filtered out
+            SleepInterval(start: date(3, 0, 30), end: date(3, 8, 30)),
+            SleepInterval(start: date(3, 23, 45), end: date(4, 7, 45)),
+            SleepInterval(start: date(5, 0, 15), end: date(5, 8, 15)),
+        ]
+
+        let schedule = try #require(VitalsSleepAnalysis.habitualSchedule(from: intervals, calendar: utc))
+        #expect(schedule.nightsUsed == 4)
+        // Circular mean around midnight must land near 00:00 (NOT 12:00 noon!) and wake near 08:00.
+        let bedDistFromMidnight = min(schedule.bedtimeMinutes, 1_440 - schedule.bedtimeMinutes)
+        #expect(bedDistFromMidnight <= 15)
+        #expect(abs(schedule.wakeMinutes - 8 * 60) <= 15)
+
+        // Post-session onset: session starts day 3 at 09:00, daytime nap at 14:00 ignored, real sleep at 01:30 next day → 25.5.
+        let sessionStart = date(3, 9, 0)
+        let sessionIntervals = [
+            SleepInterval(start: date(3, 14, 0), end: date(3, 15, 15)),
+            SleepInterval(start: date(4, 1, 30), end: date(4, 8, 0)),
+        ]
+        let onset = try #require(VitalsSleepAnalysis.postSessionSleepOnsetClockHour(
+            from: sessionIntervals,
+            sessionStart: sessionStart,
+            wakeClockHour: 7.0,
+            habitualBedClockHour: 23.0,
+            calendar: utc,
+        ))
+        #expect(abs(onset - 25.5) < 1e-6)
+    }
+
+    @Test
+    func `fitPersonalization accepts workout-filtered deltaHR and sleep onset, ignores workout spikes, and degrades cleanly when empty`() async throws {
+        let pharma = await pharmacologyMap(for: ["Amphetamine"])
+        let start = Date(timeIntervalSince1970: 1_708_000_000)
+        let dose = DoseEntry(substance: "Amphetamine", amount: 30, unit: "mg", route: .oral, timestamp: start)
+        let doses = SessionResolveModel.computeMechanisticDoses([dose], startDate: start)
+        let agents = MechanisticSessionModel.effectAgents(doses: doses, pharmacology: pharma)
+
+        // Generate synthetic slow-metabolizer HR + sleep onset from known etaCL = -0.35.
+        let slowInd = EffectIndividualParams(etaCL: -0.35, etaLag: 0.0, etaEC50: 0.0)
+        let truthTl = EffectEngine.simulate(
+            agents: agents,
+            options: EffectSimulationOptions(tMax: 34, individual: slowInd, bodyWeightKg: 70),
+        )
+        let sleepProfile = SleepHorizon.Profile(sessionStart: start, wakeClockHour: 7.0, habitualBedClockHour: 23.0)
+        let truthSleep = SleepHorizon.compute(timeline: truthTl, profile: sleepProfile)
+        let resting = 60.0
+
+        func interpHR(at hour: Double) -> Double {
+            guard let idx = truthTl.t.firstIndex(where: { $0 >= hour }) else { return 0 }
+            return truthTl.deltaHR[idx]
+        }
+
+        let cleanHR: [HeartRateSample] = [1.5, 3.0, 5.0, 8.0, 11.0].map { h in
+            HeartRateSample(date: start.addingTimeInterval(h * 3_600), bpm: resting + interpHR(at: h), isWorkout: false)
+        }
+        let spikedHR = cleanHR + [
+            HeartRateSample(date: start.addingTimeInterval(2.0 * 3_600), bpm: 185, isWorkout: true),
+            HeartRateSample(date: start.addingTimeInterval(4.0 * 3_600), bpm: 178, isWorkout: true),
+        ]
+
+        let cleanDelta = VitalsAnalysis.calibrationDeltaHR(from: cleanHR, restingHeartRate: resting, sessionStart: start)
+        let spikedDelta = VitalsAnalysis.calibrationDeltaHR(from: spikedHR, restingHeartRate: resting, sessionStart: start)
+
+        let cleanSessions = (0 ..< 3).map { i in
+            MechanisticSessionModel.CalibrationSessionInput(
+                startDate: start.addingTimeInterval(-Double(i * 4) * 86_400),
+                doses: doses,
+                tolerance: .naive,
+                deltaHR: cleanDelta,
+                sleepOnsetClockContinuousHour: truthSleep.onsetClockContinuousHour,
+            )
+        }
+        let spikedSessions = (0 ..< 3).map { i in
+            MechanisticSessionModel.CalibrationSessionInput(
+                startDate: start.addingTimeInterval(-Double(i * 4) * 86_400),
+                doses: doses,
+                tolerance: .naive,
+                deltaHR: spikedDelta,
+                sleepOnsetClockContinuousHour: truthSleep.onsetClockContinuousHour,
+            )
+        }
+
+        let cleanPost = try #require(MechanisticSessionModel.fitPersonalization(
+            sessions: cleanSessions,
+            pharmacology: pharma,
+            bodyWeightKg: 70,
+            wakeClockHour: 7.0,
+            habitualBedClockHour: 23.0,
+        ))
+        let spikedPost = try #require(MechanisticSessionModel.fitPersonalization(
+            sessions: spikedSessions,
+            pharmacology: pharma,
+            bodyWeightKg: 70,
+            wakeClockHour: 7.0,
+            habitualBedClockHour: 23.0,
+        ))
+
+        #expect(cleanPost.converged)
+        #expect(cleanPost.usesHeartRate)
+        #expect(cleanPost.usesSleep)
+        #expect(!cleanPost.usesCheckIns)
+        #expect(cleanPost.individual.etaCL < -0.10)
+        #expect(spikedPost == cleanPost)
+
+        // Empty HealthKit observations with no check-ins degrade cleanly to nil.
+        let emptyPost = MechanisticSessionModel.fitPersonalization(
+            sessions: [
+                MechanisticSessionModel.CalibrationSessionInput(
+                    startDate: start,
+                    doses: doses,
+                    tolerance: .naive,
+                ),
+            ],
+            pharmacology: pharma,
+            bodyWeightKg: 70,
+        )
+        #expect(emptyPost == nil)
+    }
+
+    @Test
+    func `SessionDetailModel and EffectInsightsModel wire HealthKit calibration and invalidate cache on toggle`() async throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let pharma = await pharmacologyMap(for: ["Amphetamine"])
+        let targetStart = Date(timeIntervalSince1970: 1_709_000_000)
+
+        var priorEntries: [DoseEntry] = []
+        var hkMap: [UUID: HealthKitCalibrationObservation] = [:]
+
+        for idx in 1 ... 3 {
+            let sStart = targetStart.addingTimeInterval(-Double(idx * 2) * 86_400)
+            let session = Session(startDate: sStart)
+            let dose = DoseEntry(substance: "Amphetamine", amount: 30, unit: "mg", route: .oral, timestamp: sStart)
+            dose.session = session
+            context.insert(session)
+            context.insert(dose)
+            priorEntries.append(dose)
+            hkMap[session.id] = HealthKitCalibrationObservation(
+                deltaHR: [
+                    PersonalPKUpdater.HeartRatePoint(hoursSinceStart: 2.0, deltaBpm: 24),
+                    PersonalPKUpdater.HeartRatePoint(hoursSinceStart: 5.0, deltaBpm: 20),
+                    PersonalPKUpdater.HeartRatePoint(hoursSinceStart: 9.0, deltaBpm: 14),
+                ],
+                sleepOnsetClockContinuousHour: 26.5,
+            )
+        }
+        try context.save()
+
+        let targetDose = DoseEntry(substance: "Amphetamine", amount: 30, unit: "mg", route: .oral, timestamp: targetStart)
+        let targetDoses = SessionResolveModel.computeMechanisticDoses([targetDose], startDate: targetStart)
+
+        let detailModel = SessionDetailModel()
+        // First run with HealthKit calibration off → uncalibrated.
+        await detailModel.computeMechanistic(
+            supported: true,
+            doses: targetDoses,
+            pharmacology: pharma,
+            startDate: targetStart,
+            signature: 601,
+            historyEntries: priorEntries,
+            historyNotes: [],
+            bodyWeightKg: 70,
+            useHealthKitCalibration: false,
+        )
+        let uncalibrated = try #require(detailModel.mechanisticResult)
+        #expect(uncalibrated.personalization == nil)
+
+        // Toggle HealthKit calibration on with the SAME signature → cache invalidates and HR + sleep calibrate the model.
+        await detailModel.computeMechanistic(
+            supported: true,
+            doses: targetDoses,
+            pharmacology: pharma,
+            startDate: targetStart,
+            signature: 601,
+            historyEntries: priorEntries,
+            historyNotes: [],
+            bodyWeightKg: 70,
+            useHealthKitCalibration: true,
+            healthKitObservations: hkMap,
+        )
+        let calibrated = try #require(detailModel.mechanisticResult)
+        let post = try #require(calibrated.personalization)
+        #expect(post.converged)
+        #expect(post.usesHeartRate)
+        #expect(post.usesSleep)
+
+        // Same toggle works on EffectInsightsModel without stale token reuse.
+        let insights = EffectInsightsModel()
+        let allEntries = priorEntries + [targetDose]
+        await insights.load(
+            entries: allEntries,
+            notes: [],
+            now: targetStart.addingTimeInterval(3_600),
+            bodyWeightKg: 70,
+            useHealthKitCalibration: false,
+        )
+        #expect(insights.snapshot?.personalization == nil)
+
+        await insights.load(
+            entries: allEntries,
+            notes: [],
+            now: targetStart.addingTimeInterval(3_600),
+            bodyWeightKg: 70,
+            useHealthKitCalibration: true,
+            healthKitObservations: hkMap,
+        )
+        let insightsPost = try #require(insights.snapshot?.personalization)
+        #expect(insightsPost.converged)
+        #expect(insightsPost.usesHeartRate)
+        #expect(insightsPost.usesSleep)
+    }
+
+    @Test
+    func `EffectInsightsEntitlement defaults to unlocked while PiruClub is not on sale`() {
+        #expect(!PiruClub.isOnSale)
+        #expect(!EffectInsightsEntitlement.enforcesGate)
+        for capability in EffectInsightsEntitlement.Capability.allCases {
+            #expect(EffectInsightsEntitlement.isUnlocked(capability))
+        }
+    }
 }
