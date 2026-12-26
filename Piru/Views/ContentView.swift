@@ -328,10 +328,13 @@ private struct RootSheetAccessibilityModifier: ViewModifier {
                 var chain: [UIViewController] = [root]
                 var current = root
                 while let next = nextPresented(from: current) {
+                    if next is UISearchController {
+                        break
+                    }
                     if next.modalPresentationStyle == .popover, !(next is UIAlertController) {
                         break
                     }
-                    if !next.isBeingDismissed {
+                    if !next.isBeingDismissed, next.viewIfLoaded?.window != nil {
                         chain.append(next)
                     }
                     current = next

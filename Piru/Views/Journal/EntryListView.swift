@@ -567,6 +567,7 @@ struct EntryListView: View {
                 content()
             }
             .listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, 0)
             #if canImport(UIKit)
                 .listSectionSpacing(.custom(2))
             #endif

@@ -369,13 +369,18 @@ private struct AdherenceSlotRow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 } else {
-                    HStack(spacing: Spacing.lg) {
+                    HStack(spacing: Spacing.md) {
                         titleText
                             .lineLimit(1)
-                        Spacer(minLength: 4)
-                        stateChip
-                        trailingDetail
-                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        HStack(spacing: Spacing.sm) {
+                            stateChip
+                            trailingDetail
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                                .allowsTightening(true)
+                        }
+                        .layoutPriority(1)
                     }
                     .contentShape(Rectangle())
                 }
@@ -404,27 +409,41 @@ private struct AdherenceSlotRow: View {
             Text("Skipped")
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
+                .fixedSize()
         } else if windowMissed {
             Text("Missed")
                 .capsuleChip(text: Theme.secondaryLabel, fill: Theme.secondaryLabel)
+                .fixedSize()
         } else if due, scheduledTimeText != nil {
             Text("due")
                 .capsuleChip(text: Theme.accent, fill: Theme.accent)
+                .fixedSize()
         }
     }
 
+    @ViewBuilder
     private var trailingDetail: some View {
-        HStack(spacing: Spacing.xs) {
+        if let displayedTimeText {
+            if taken {
+                HStack(spacing: Spacing.xs) {
+                    Text(subtitle)
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(Theme.secondaryLabel)
+                    Middot()
+                        .foregroundStyle(Theme.secondaryLabel)
+                    Text(displayedTimeText)
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(Color.successText)
+                }
+            } else {
+                Text("\(subtitle) · \(displayedTimeText)")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
+        } else {
             Text(subtitle)
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(Theme.secondaryLabel)
-            if let displayedTimeText {
-                Middot()
-                    .foregroundStyle(Theme.secondaryLabel)
-                Text(displayedTimeText)
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(taken ? Color.successText : Theme.secondaryLabel)
-            }
         }
     }
 

@@ -373,24 +373,25 @@ struct TimelineStripDayContent: View {
                 let footerAnchorY = yEnd - TimelineDayLayout.envelopeFooterHeight / 2
                 let ownsEnvelope = ownsAccessibility(at: footerAnchorY, bandStart: bandStart, bandEnd: bandEnd)
                 let isSelected = selectedRecord == .session(id: envelope.id)
+                let envelopeY = yStart - bandStart
                 if ownsEnvelope {
                     SessionEnvelopeButton(
                         sessionID: envelope.id,
                         hiddenDoseCount: envelope.hiddenDoseCount,
                         isSelected: isSelected,
+                        accessibilityIdentifier: Self.sessionAccessibilityIdentifier(dayDate: day.date, index: index),
                     ) { onSessionTap(envelope.id) }
-                        .accessibilityIdentifier(
-                            Self.sessionAccessibilityIdentifier(dayDate: day.date, index: index),
-                        )
                         .frame(width: width, height: yEnd - yStart)
-                        .offset(y: yStart - bandStart)
+                        .padding(.top, max(0, envelopeY))
+                        .offset(y: min(0, envelopeY))
                 } else {
                     // Non-owning half of a split day slice draws only the frosted
                     // envelope surface up to the cut line, with no duplicate
                     // Button or "Session" label in the accessibility tree.
                     SessionEnvelopeBackdrop(isSelected: isSelected)
                         .frame(width: width, height: yEnd - yStart)
-                        .offset(y: yStart - bandStart)
+                        .padding(.top, max(0, envelopeY))
+                        .offset(y: min(0, envelopeY))
                 }
             }
 
@@ -406,67 +407,68 @@ struct TimelineStripDayContent: View {
                             shiftedTop: shiftedTop,
                             expandedChildHeight: expandedChildHeight,
                         )
-                        VStack(spacing: TimelineDayLayout.cardSpacing) {
-                            ForEach(positioned) { entry in
-                                let item = entry.item
-                                let ownsItem = ownsAccessibility(at: entry.midY, bandStart: bandStart, bandEnd: bandEnd)
-                                let intersectsBand = entry.bottomY > bandStart && entry.topY < visibleBandEnd
-                                if item.isCompound {
-                                    let isExpanded = expansion.isExpanded(item.id)
-                                    if ownsItem || intersectsBand {
-                                        TimelineCompoundBubble(
-                                            item: item,
-                                            style: day.style.bubbleStyle,
-                                            isExpanded: isExpanded,
-                                            rendersInteractive: ownsItem,
-                                        ) {
-                                            withAnimation(.snappy) { expansion.toggle(item.id) }
-                                        }
-                                    } else {
-                                        Color.clear.frame(height: entry.height)
-                                    }
-                                    if isExpanded {
-                                        ForEach(entry.ingredients, id: \.item.id) { ingredient in
-                                            let ingMidY = ingredient.topY + ingredient.height / 2
-                                            let ownsIngredient = ownsAccessibility(at: ingMidY, bandStart: bandStart, bandEnd: bandEnd)
-                                            let ingIntersectsBand = (ingredient.topY + ingredient.height) > bandStart && ingredient.topY < visibleBandEnd
-                                            if ownsIngredient || ingIntersectsBand {
-                                                TimelineDoseBubble(
-                                                    item: ingredient.item,
-                                                    style: .compact,
-                                                    pkMode: day.style.pkMode,
-                                                    sharedSessionID: nil,
-                                                    rendersInteractive: ownsIngredient,
-                                                ) {
-                                                    onEntryTap(ingredient.item)
-                                                }
-                                                .padding(.leading, Spacing.md)
-                                            } else {
-                                                Color.clear.frame(height: ingredient.height)
-                                            }
-                                        }
-                                    }
-                                } else if ownsItem || intersectsBand {
-                                    TimelineDoseBubble(
+                        ForEach(positioned) { entry in
+                            let item = entry.item
+                            let ownsItem = ownsAccessibility(at: entry.midY, bandStart: bandStart, bandEnd: bandEnd)
+                            let intersectsBand = entry.bottomY > bandStart && entry.topY < visibleBandEnd
+                            let itemY = entry.topY - bandStart
+                            if item.isCompound {
+                                let isExpanded = expansion.isExpanded(item.id)
+                                if ownsItem || intersectsBand {
+                                    TimelineCompoundBubble(
                                         item: item,
                                         style: day.style.bubbleStyle,
-                                        pkMode: day.style.pkMode,
-                                        sharedSessionID: group.sessionOpenedByBubble,
+                                        isExpanded: isExpanded,
                                         rendersInteractive: ownsItem,
                                     ) {
-                                        if let sessionID = group.sessionOpenedByBubble {
-                                            onSessionTap(sessionID)
-                                        } else {
-                                            onEntryTap(item)
+                                        withAnimation(.snappy) { expansion.toggle(item.id) }
+                                    }
+                                    .padding(.horizontal, Self.bubbleInset)
+                                    .padding(.top, max(0, itemY))
+                                    .offset(y: min(0, itemY))
+                                }
+                                if isExpanded {
+                                    ForEach(entry.ingredients, id: \.item.id) { ingredient in
+                                        let ingMidY = ingredient.topY + ingredient.height / 2
+                                        let ownsIngredient = ownsAccessibility(at: ingMidY, bandStart: bandStart, bandEnd: bandEnd)
+                                        let ingIntersectsBand = (ingredient.topY + ingredient.height) > bandStart && ingredient.topY < visibleBandEnd
+                                        let ingY = ingredient.topY - bandStart
+                                        if ownsIngredient || ingIntersectsBand {
+                                            TimelineDoseBubble(
+                                                item: ingredient.item,
+                                                style: .compact,
+                                                pkMode: day.style.pkMode,
+                                                sharedSessionID: nil,
+                                                rendersInteractive: ownsIngredient,
+                                            ) {
+                                                onEntryTap(ingredient.item)
+                                            }
+                                            .padding(.leading, Spacing.md)
+                                            .padding(.horizontal, Self.bubbleInset)
+                                            .padding(.top, max(0, ingY))
+                                            .offset(y: min(0, ingY))
                                         }
                                     }
-                                } else {
-                                    Color.clear.frame(height: entry.height)
                                 }
+                            } else if ownsItem || intersectsBand {
+                                TimelineDoseBubble(
+                                    item: item,
+                                    style: day.style.bubbleStyle,
+                                    pkMode: day.style.pkMode,
+                                    sharedSessionID: group.sessionOpenedByBubble,
+                                    rendersInteractive: ownsItem,
+                                ) {
+                                    if let sessionID = group.sessionOpenedByBubble {
+                                        onSessionTap(sessionID)
+                                    } else {
+                                        onEntryTap(item)
+                                    }
+                                }
+                                .padding(.horizontal, Self.bubbleInset)
+                                .padding(.top, max(0, itemY))
+                                .offset(y: min(0, itemY))
                             }
                         }
-                        .padding(.horizontal, Self.bubbleInset)
-                        .offset(y: shiftedTop - bandStart)
                     }
                 }
             }
@@ -975,6 +977,7 @@ struct SessionEnvelopeButton: View {
     var sessionID: UUID?
     var hiddenDoseCount = 0
     var isSelected = false
+    var accessibilityIdentifier: String?
     let onTap: () -> Void
     @Environment(\.colorScheme) private var colorScheme
 
@@ -1029,7 +1032,7 @@ struct SessionEnvelopeButton: View {
     }
 
     var body: some View {
-        Button(action: onTap) {
+        ZStack(alignment: .bottom) {
             Self.surface(colorScheme: colorScheme)
                 .overlay {
                     if isSelected {
@@ -1037,35 +1040,54 @@ struct SessionEnvelopeButton: View {
                             .strokeBorder(Theme.accent, lineWidth: 2)
                     }
                 }
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .overlay(alignment: .bottom) {
-                    // Chevron styled and inset identically to the bubbles'
-                    // (bubble inset 6 + bubble padding 10), so the two columns
-                    // of chevrons align.
-                    HStack(spacing: Spacing.md) {
-                        if hiddenDoseCount > 0 {
-                            Text("+\(hiddenDoseCount) more")
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(Theme.secondaryLabel)
-                        }
-                        Spacer(minLength: 0)
-                        if let sessionID {
-                            SharedSessionMark(sessionID: sessionID, diameter: 16)
-                        }
-                        Text("Session")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(Theme.secondaryLabel)
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(Theme.tertiaryLabel)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, Spacing.xxl)
-                    .padding(.vertical, Spacing.sm)
-                }
                 .contentShape(.rect)
+                .onTapGesture(perform: onTap)
+                .accessibilityHidden(true)
+
+            footerButton
+        }
+    }
+
+    /// Scoped strictly to the bottom "Session ›" footer bar so accessibility
+    /// center-point taps land on the visible footer instead of the bubbles
+    /// stacked over the upper card area.
+    @ViewBuilder
+    private var footerButton: some View {
+        let button = Button(action: onTap) {
+            // Chevron styled and inset identically to the bubbles'
+            // (bubble inset 6 + bubble padding 10), so the two columns
+            // of chevrons align.
+            HStack(spacing: Spacing.md) {
+                if hiddenDoseCount > 0 {
+                    Text("+\(hiddenDoseCount) more")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(Theme.secondaryLabel)
+                }
+                Spacer(minLength: 0)
+                if let sessionID {
+                    SharedSessionMark(sessionID: sessionID, diameter: 16)
+                }
+                Text("Session")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Theme.secondaryLabel)
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Theme.tertiaryLabel)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, Spacing.xxl)
+            .padding(.vertical, Spacing.sm)
+            .frame(maxWidth: .infinity, minHeight: TimelineDayLayout.envelopeFooterHeight)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+
+        if let accessibilityIdentifier {
+            button.accessibilityIdentifier(accessibilityIdentifier)
+        } else {
+            button
+        }
     }
 }
 
