@@ -140,25 +140,29 @@ struct InventoryListView: View {
         // search is the primary way in, and a hidden field reads as "there is no
         // search here".
         .searchable(text: $model.searchText, placement: .automatic, prompt: Text("Search Inventory"))
+        .settingsSearchFieldAccessibility(
+            label: String(localized: "Search Inventory"),
+            identifier: "inventory.search",
+        )
         #if os(iOS)
-            .fullScreenCover(isPresented: $showsScanner) {
-                LabelScannerView { reading in
-                    Task {
-                        let identified = await BoxIdentifier.identify(reading)
-                        navigator.present(.inventoryItemForm(
-                            id: nil,
-                            prefillSubstance: identified.canonicalName,
-                            prefill: identified.inventoryPrefill,
-                        ))
-                    }
+        .fullScreenCover(isPresented: $showsScanner) {
+            LabelScannerView { reading in
+                Task {
+                    let identified = await BoxIdentifier.identify(reading)
+                    navigator.present(.inventoryItemForm(
+                        id: nil,
+                        prefillSubstance: identified.canonicalName,
+                        prefill: identified.inventoryPrefill,
+                    ))
                 }
             }
+        }
         #endif
-            .sheet(isPresented: $showsClassOrder) {
-                // Seeded with the manager's *current* section order, so the editor
-                // opens showing exactly what's on screen behind it.
-                InventoryClassOrderView(model: model, categories: sections.compactMap(\.category))
-            }
+        .sheet(isPresented: $showsClassOrder) {
+            // Seeded with the manager's *current* section order, so the editor
+            // opens showing exactly what's on screen behind it.
+            InventoryClassOrderView(model: model, categories: sections.compactMap(\.category))
+        }
     }
 
     // MARK: Empty states

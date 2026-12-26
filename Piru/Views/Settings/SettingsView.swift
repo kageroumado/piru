@@ -193,6 +193,7 @@ private struct ScreensSection: View {
                         Label(SettingsScreen.mutedInteractions.title, systemImage: SettingsScreen.mutedInteractions.systemImage)
                     }
                 }
+                .accessibilityIdentifier(SettingsScreen.mutedInteractions.accessibilityIdentifier)
                 .ownRecordsOnly()
             }
             SettingsScreenLink(screen: .journal)
@@ -254,6 +255,22 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .about: "info.circle"
         }
     }
+
+    var accessibilityIdentifier: String {
+        switch self {
+        case .sharing: "settings.row.sharing"
+        case .profiles: "settings.row.profiles"
+        case .notifications: "settings.row.notifications"
+        case .mutedInteractions: "settings.row.mutedWarnings"
+        case .journal: "settings.row.journal"
+        case .privacy: "settings.row.privacy"
+        case .devicesBackup: "settings.row.backup"
+        case .tabs: "settings.row.tabs"
+        case .yourBody: "settings.row.yourBody"
+        case .sourcePriority: "settings.row.sourcePriority"
+        case .about: "settings.row.about"
+        }
+    }
 }
 
 private struct SettingsScreenLink: View {
@@ -263,6 +280,7 @@ private struct SettingsScreenLink: View {
         NavigationLink(value: screen) {
             Label(screen.title, systemImage: screen.systemImage)
         }
+        .accessibilityIdentifier(screen.accessibilityIdentifier)
     }
 }
 
@@ -395,6 +413,7 @@ private struct SettingsSearchResultsSection: View {
                             NavigationLink(value: screen) {
                                 SettingsSearchResultLabel(entry: entry)
                             }
+                            .accessibilityIdentifier(screen.accessibilityIdentifier)
                         case .skins:
                             #if !os(Android)
                                 Button {
@@ -403,6 +422,7 @@ private struct SettingsSearchResultsSection: View {
                                     SettingsSearchResultLabel(entry: entry)
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityIdentifier("settings.row.skins")
                             #endif
                         default:
                             EmptyView()
@@ -486,11 +506,13 @@ extension View {
             override func didMove(toParent parent: UIViewController?) {
                 super.didMove(toParent: parent)
                 apply()
+                DispatchQueue.main.async { [weak self] in self?.apply() }
             }
 
             override func viewDidAppear(_ animated: Bool) {
                 super.viewDidAppear(animated)
                 apply()
+                DispatchQueue.main.async { [weak self] in self?.apply() }
             }
 
             override func viewDidLayoutSubviews() {
@@ -502,16 +524,36 @@ extension View {
                 var current: UIViewController? = parent
                 while let controller = current {
                     if let field = controller.navigationItem.searchController?.searchBar.searchTextField {
-                        field.accessibilityLabel = fieldLabel
-                        field.accessibilityIdentifier = fieldIdentifier
+                        configure(field)
                         return
                     }
                     current = controller.parent
                 }
                 if let field = navigationController?.topViewController?.navigationItem.searchController?.searchBar.searchTextField {
+                    configure(field)
+                    return
+                }
+                if let navBar = navigationController?.navigationBar,
+                   let searchBar = findSearchBar(in: navBar) {
+                    configure(searchBar.searchTextField)
+                }
+            }
+
+            private func configure(_ field: UISearchTextField) {
+                if field.accessibilityLabel != fieldLabel {
                     field.accessibilityLabel = fieldLabel
+                }
+                if field.accessibilityIdentifier != fieldIdentifier {
                     field.accessibilityIdentifier = fieldIdentifier
                 }
+            }
+
+            private func findSearchBar(in view: UIView) -> UISearchBar? {
+                if let bar = view as? UISearchBar { return bar }
+                for subview in view.subviews {
+                    if let found = findSearchBar(in: subview) { return found }
+                }
+                return nil
             }
         }
     }

@@ -19,6 +19,7 @@ struct SkinPreviewCard: View {
     @State private var timeline = SkinPreviewTimeline.shared
     @State private var skins = SkinStore.shared
     @State private var picture: Image?
+    @State private var overlayPicture: Image?
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
 
@@ -42,15 +43,20 @@ struct SkinPreviewCard: View {
         let scale = width / screen.width
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius(width: width), style: .continuous)
         ZStack {
-            // Live only where it can be: the app is wearing this skin, so the
-            // timeline's views resolve to it, with real glass over the moving
-            // scene. Every other card is one picture.
-            if animates, skin == skins.current, !timeline.days.isEmpty {
+            // The active centered card animates its backdrop live underneath a
+            // transparent offscreen snapshot of the miniature timeline so zero
+            // miniature StaticText views enter the accessibility tree. Every
+            // other card is one pre-rendered picture.
+            if animates, skin == skins.current, let overlayPicture {
                 SkinBackdrop(skin: skin, animates: true)
-                SkinPreviewScreen(days: timeline.days, skin: skin)
                     .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                overlayPicture.resizable()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             } else if let picture {
                 picture.resizable()
+                    .accessibilityHidden(true)
             } else {
                 skin.background
             }
@@ -79,12 +85,33 @@ struct SkinPreviewCard: View {
                 if Task.isCancelled { return }
             }
         }
+        .task(id: OverlayInputs(
+            active: animates && skin == skins.current,
+            dark: colorScheme == .dark,
+            hue: skin == .kaleidoscope ? KaleidoscopeTint.shared.hue : nil,
+        )) {
+            guard animates, skin == skins.current else { return }
+            for _ in 0 ..< Metrics.renderAttempts {
+                if let rendered = await timeline.overlaySnapshot(for: skin, dark: colorScheme == .dark, scale: displayScale) {
+                    overlayPicture = rendered
+                    return
+                }
+                try? await Task.sleep(for: Metrics.retryDelay)
+                if Task.isCancelled { return }
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(skin.displayName))
     }
 }
 
 private struct PictureInputs: Equatable {
+    let dark: Bool
+    let hue: Double?
+}
+
+private struct OverlayInputs: Equatable {
+    let active: Bool
     let dark: Bool
     let hue: Double?
 }

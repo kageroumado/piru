@@ -23,28 +23,15 @@ struct RelativeAmountDial: View {
                 .contentTransition(.opacity)
                 .accessibilityHidden(true)
 
-            Slider(value: position, in: Self.range, step: 1)
-                .tint(Theme.accent)
-                .accessibilityRepresentation {
-                    Color.clear
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Text("How much"))
-                        .accessibilityValue(Text(amount.label))
-                        .accessibilityHint(Text("Adjusts between a little and a lot"))
-                        .accessibilityIdentifier("levelDial.slider")
-                        .accessibilityAdjustableAction { direction in
-                            let steps = RelativeAmount.allCases
-                            guard let idx = steps.firstIndex(of: amount) else { return }
-                            switch direction {
-                            case .increment:
-                                if idx + 1 < steps.count { amount = steps[idx + 1] }
-                            case .decrement:
-                                if idx > 0 { amount = steps[idx - 1] }
-                            @unknown default:
-                                break
-                            }
-                        }
-                }
+            // Keep the native Slider's finite numeric AXValue intact so
+            // assistive tech and slider automation never receive NaN; convey
+            // the qualitative stop label via hint and the discrete stop buttons.
+            Slider(value: position, in: Self.range, step: 1) {
+                Text("How much")
+            }
+            .tint(Theme.accent)
+            .accessibilityHint(Text(amount.label))
+            .accessibilityIdentifier("levelDial.slider")
 
             stepStops
 

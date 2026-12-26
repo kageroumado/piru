@@ -25,6 +25,7 @@ struct SessionNoteEditor: View {
     @State private var showSideEffects = false
     @State private var showDescriptors = false
     @State private var form = CheckInForm.unresolved
+    @State private var formAccessibilityEpoch = 0
     @FocusState private var textFocused: Bool
     @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
     private var showSessionVitals = false
@@ -125,6 +126,16 @@ struct SessionNoteEditor: View {
         .onChange(of: draft.timestamp) { _, _ in
             if !draft.isEditing { draft.refreshHeartRate() }
         }
+        // iOS 27 `Form` (`UICollectionView`) leaves rows and section headers that
+        // first laid out under the keyboard (`textFocused == true`) as empty
+        // accessibility stubs even after the keyboard dismisses. Bumping an
+        // epoch on keyboard dismissal forces fresh accessible cells for those
+        // sections without disturbing the text editor or scroll position.
+        .onChange(of: textFocused) { _, focused in
+            if !focused {
+                formAccessibilityEpoch += 1
+            }
+        }
         .onAppear { textFocused = true }
     }
 
@@ -175,7 +186,11 @@ struct SessionNoteEditor: View {
             DescriptorToggleChips(slugs: form.highlights, draft: draft)
         } header: {
             Text("Noticing")
+                .accessibilityLabel(Text("Noticing"))
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("noteEditor.section.noticing")
         }
+        .id("noticing.section.\(formAccessibilityEpoch)")
     }
 
     /// Collapsed by default: the list is long, most of it is absent most of the
@@ -269,12 +284,15 @@ struct SessionNoteEditor: View {
             Section {
                 if form.showsMood {
                     SevenStepRow(title: "Mood", low: "Low", high: "High", identifier: "mood", value: $draft.mood)
+                        .id("mood.\(formAccessibilityEpoch)")
                 }
                 if form.showsEnergy {
                     SevenStepRow(title: "Energy", low: "Sedated", high: "Stimulated", identifier: "energy", value: $draft.energy)
+                        .id("energy.\(formAccessibilityEpoch)")
                 }
                 if form.showsSocial {
                     SevenStepRow(title: "Sociability", low: "Alone", high: "Social", identifier: "sociability", value: $draft.social)
+                        .id("sociability.\(formAccessibilityEpoch)")
                 }
             }
         }
@@ -378,6 +396,9 @@ private struct SevenStepRow: View {
                         .foregroundStyle(Theme.tertiaryLabel)
                 }
             }
+            // Keep the native Slider's finite numeric AXValue so VoiceOver and
+            // slider automation never receive NaN, and carry the signed or
+            // "Not recorded" state in the sibling text and accessibility hint.
             Group {
                 Slider(value: sliderValue, in: -3 ... 3, step: 1) {
                     Text(title)
@@ -387,26 +408,12 @@ private struct SevenStepRow: View {
                     Text(high).font(.caption2).foregroundStyle(Theme.secondaryLabel)
                 }
                 .tint(value == nil ? Color.secondary.opacity(Theme.Opacity.muted) : Theme.accent)
-            }
-            .accessibilityRepresentation {
-                Color.clear
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(title))
-                    .accessibilityValue(spokenValue)
-                    .accessibilityIdentifier("noteEditor.slider.\(identifier)")
-                    .accessibilityAdjustableAction { direction in
-                        switch direction {
-                        case .increment:
-                            value = min(3, (value ?? 0) + 1)
-                        case .decrement:
-                            value = max(-3, (value ?? 0) - 1)
-                        @unknown default:
-                            break
-                        }
-                    }
+                .accessibilityHint(spokenValue)
+                .accessibilityIdentifier("noteEditor.slider.\(identifier)")
             }
         }
         .padding(.vertical, Spacing.xxs)
+        .accessibilityElement(children: .contain)
     }
 }
 

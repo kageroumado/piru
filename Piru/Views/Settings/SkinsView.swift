@@ -13,8 +13,9 @@ struct SkinsSheet: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.displayScale) private var displayScale
 
-    /// Tall enough for the carousel, its caption, its dots and its button.
-    private static let panel: PresentationDetent = .height(486)
+    /// Tall enough for the carousel, its caption, its dots, its button, and
+    /// two-line footer caption clear of the home indicator on 390pt phones.
+    private static let panel: PresentationDetent = .height(480)
 
     private static var opening: PresentationDetent {
         #if DEBUG
@@ -154,7 +155,6 @@ struct SkinsView: View {
                 Group {
                     Section {
                         SkinWardrobe(focused: $focused, use: wear, cardWidth: Self.panelCardWidth)
-                            .padding(.bottom, Spacing.md)
                             .onScrollVisibilityChange(threshold: 0.3) { wardrobeVisible = $0 }
                             .listRowInsets(EdgeInsets())
                             .listRowBackground(Color.clear)
@@ -270,6 +270,7 @@ struct SkinsView: View {
                 }
                 .listRowBackground(CardBackground())
             }
+            .contentMargins(.top, 0, for: .scrollContent)
             .scrollContentBackground(.hidden)
             // Keyed on `skins.current` so switching away from a photo scene like
             // Gatsby discards its async Canvas texture on the same frame its
@@ -331,9 +332,9 @@ struct SkinsView: View {
         }
     }
 
-    /// Small enough that the carousel, its caption, its dots and its button
-    /// fit the panel.
-    private static let panelCardWidth: CGFloat = 124
+    /// Small enough that the carousel, its caption, its dots, its button, and
+    /// footer caption fit the panel at 390pt width without clipping.
+    private static let panelCardWidth: CGFloat = 118
     private static let layoutPickerWidth: CGFloat = 132
 
     /// Puts a skin from the grid in front and on the app. The carousel may be

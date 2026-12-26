@@ -136,4 +136,21 @@ struct ToolsAndAccessoryTests {
         #expect(SessionAccessoryInfo.medsDueText(2) == "2 meds due")
         #expect(SessionAccessoryInfo.medsDueText(5) == "5 meds due")
     }
+
+    @Test
+    func `Settings root screens expose unique stable accessibility identifiers`() {
+        let screens: [SettingsScreen] = [
+            .sharing, .profiles, .notifications, .mutedInteractions,
+            .journal, .privacy, .devicesBackup, .tabs,
+            .yourBody, .sourcePriority, .about,
+        ]
+        let identifiers = screens.map(\.accessibilityIdentifier)
+        #expect(Set(identifiers).count == screens.count)
+        #expect(SettingsScreen.profiles.accessibilityIdentifier == "settings.row.profiles")
+        #expect(SettingsScreen.mutedInteractions.accessibilityIdentifier == "settings.row.mutedWarnings")
+        #expect(SettingsScreen.devicesBackup.accessibilityIdentifier == "settings.row.backup")
+        #expect(SettingsScreen.journal.accessibilityIdentifier == "settings.row.journal")
+        #expect(SettingsScreen.yourBody.accessibilityIdentifier == "settings.row.yourBody")
+        #expect(SettingsScreen.about.accessibilityIdentifier == "settings.row.about")
+    }
 }

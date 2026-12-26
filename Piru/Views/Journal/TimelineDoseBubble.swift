@@ -16,6 +16,10 @@ struct TimelineDoseBubble: View {
     /// The session this bubble stands for when it draws no envelope (a
     /// one-dose session); the bubble then marks who else was in it.
     var sharedSessionID: UUID?
+    /// `false` for visual-only seam continuations in the non-owning half of a
+    /// split day slice so no duplicate `Menu` (`PopUpButton`) or swipe control
+    /// enters the accessibility tree.
+    var rendersInteractive = true
     let onTap: () -> Void
     @Environment(\.selectedRecord) private var selectedRecord
     @Environment(\.colorScheme) private var colorScheme
@@ -87,9 +91,13 @@ struct TimelineDoseBubble: View {
 
     var body: some View {
         // An offscreen render draws a `Menu`, a UIKit control on iOS, as a
-        // yellow placeholder; the picture needs only the bubble.
-        if rendersFlat {
+        // yellow placeholder; the picture needs only the bubble. A split-slice
+        // visual continuation likewise renders the surface alone so no second
+        // interactive control enters the accessibility tree.
+        if rendersFlat || !rendersInteractive {
             bubbleLabel
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         } else {
             interactiveBubble
         }
@@ -111,6 +119,7 @@ struct TimelineDoseBubble: View {
             }
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("timeline.dose.\(item.id.uuidString.lowercased())")
         .menuStyle(.button)
         .buttonStyle(.plain)
         .timelineDoseSwipe(item, bubbleWidth: Self.width(for: style))
@@ -362,6 +371,7 @@ struct TimelineCompoundBubble: View {
     let item: TimelineDayLayout.CardItem
     let style: TimelineBubbleStyle
     let isExpanded: Bool
+    var rendersInteractive = true
     let onToggle: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
@@ -391,8 +401,10 @@ struct TimelineCompoundBubble: View {
 
     var body: some View {
         let label = compoundLabel
-        if rendersFlat {
+        if rendersFlat || !rendersInteractive {
             label
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         } else {
             Button(action: onToggle) {
                 label
@@ -402,6 +414,7 @@ struct TimelineCompoundBubble: View {
             .accessibilityLabel(Text("\(item.displayName), \(CompoundEntryGrouping.ingredientCountLabel(ingredientCount))"))
             .accessibilityValue(isExpanded ? Text("Expanded") : Text("Collapsed"))
             .accessibilityHint(isExpanded ? Text("Collapses ingredients") : Text("Expands ingredients"))
+            .accessibilityIdentifier("timeline.compound.\(item.id.uuidString.lowercased())")
         }
     }
 

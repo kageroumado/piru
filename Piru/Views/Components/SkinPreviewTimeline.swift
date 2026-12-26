@@ -42,6 +42,7 @@ final class SkinPreviewTimeline {
     }
 
     @ObservationIgnored private var snapshots: [SnapshotKey: Image] = [:]
+    @ObservationIgnored private var overlaySnapshots: [SnapshotKey: Image] = [:]
     @ObservationIgnored private var preparation: Task<Void, Never>?
     /// The wording ``days`` and ``snapshots`` are in, once a preparation started.
     @ObservationIgnored private(set) var preparedWording: Wording?
@@ -100,6 +101,7 @@ final class SkinPreviewTimeline {
         if preparation == nil || preparedWording != wording {
             preparedWording = wording
             snapshots.removeAll()
+            overlaySnapshots.removeAll()
             preparation = Task(name: "Skin preview timeline") {
                 let built = await self.build()
                 // A later wording's build owns `days` once it has started.
@@ -184,6 +186,35 @@ final class SkinPreviewTimeline {
         }
     }
 
+    /// Transparent-ground picture of the timeline overlay alone, layered over
+    /// a live animated ``SkinBackdrop`` on the active carousel card so the
+    /// scene animates without mounting miniature `Text` views in the
+    /// accessibility tree.
+    func overlaySnapshot(for skin: Skin, dark: Bool, scale: CGFloat, in wording: Wording = .current) async -> Image? {
+        let hue = skin == .kaleidoscope ? KaleidoscopeTint.shared.hue : nil
+        let key = SnapshotKey(skin: skin, dark: dark, wording: wording, hue: hue)
+        if let cached = overlaySnapshots[key] { return cached }
+        if hue != nil {
+            overlaySnapshots = overlaySnapshots.filter { $0.key.skin != skin || $0.key.dark != dark }
+        }
+        await prepare(in: wording)
+        guard !Task.isCancelled else { return nil }
+        let previous = lastRender
+        let render = Task(name: "Skin preview overlay render") { () -> Image? in
+            await previous?.value
+            if let cached = self.overlaySnapshots[key] { return cached }
+            try? await Task.sleep(for: Self.renderSpacing)
+            guard !Task.isCancelled else { return nil }
+            return self.renderOverlay(key, scale: scale)
+        }
+        lastRender = Task(name: "Skin preview queue") { _ = await render.value }
+        return await withTaskCancellationHandler {
+            await render.value
+        } onCancel: {
+            render.cancel()
+        }
+    }
+
     /// Renders every skin's card ahead of the screen that will show them all,
     /// until the screen goes away.
     func warm(dark: Bool, scale: CGFloat) async {
@@ -191,6 +222,22 @@ final class SkinPreviewTimeline {
             guard !Task.isCancelled else { return }
             _ = await snapshot(for: skin, dark: dark, scale: scale)
         }
+    }
+
+    private func renderOverlay(_ key: SnapshotKey, scale: CGFloat) -> Image? {
+        guard !days.isEmpty, preparedWording == key.wording else { return nil }
+        let content = SkinPreviewScreen(days: days, skin: key.skin)
+            .frame(width: Self.screenSize.width, height: Self.screenSize.height)
+            .environment(\.colorScheme, key.dark ? .dark : .light)
+            .environment(\.locale, AppLanguageRuntime.locale(for: key.wording.localization, base: .current))
+            .environment(\.rendersTimelineFlat, true)
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = scale * Self.pictureScale
+        renderer.proposedSize = ProposedViewSize(Self.screenSize)
+        guard let rendered = SkinStore.shared.rendering(as: key.skin, { renderer.cgImage }) else { return nil }
+        let image = Image(decorative: rendered, scale: renderer.scale)
+        overlaySnapshots[key] = image
+        return image
     }
 
     private func render(_ key: SnapshotKey, scale: CGFloat) -> Image? {

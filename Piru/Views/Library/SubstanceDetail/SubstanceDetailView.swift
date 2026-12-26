@@ -351,6 +351,7 @@ struct SubstanceDetailView: View {
                 } label: {
                     Label("Record an Entry", systemImage: "plus.circle")
                 }
+                .accessibilityIdentifier("substanceDetail.recordEntry")
 
                 Button {
                     toggleFavorite()

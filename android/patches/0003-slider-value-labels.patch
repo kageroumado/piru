@@ -1,12 +1,11 @@
 SessionNoteEditor: Compose sliders take no minimum/maximum value labels, so on Android they sit beside the slider in an HStack.
 
 diff --git a/Piru/Views/Journal/Session/Notes/SessionNoteEditor.swift b/Piru/Views/Journal/Session/Notes/SessionNoteEditor.swift
-index ad19abff..4b4cdc55 100644
 --- a/Piru/Views/Journal/Session/Notes/SessionNoteEditor.swift
 +++ b/Piru/Views/Journal/Session/Notes/SessionNoteEditor.swift
-@@ -378,14 +378,26 @@ private struct SevenStepRow: View {
-                 }
-             }
+@@ -400,16 +400,30 @@
+             // slider automation never receive NaN, and carry the signed or
+             // "Not recorded" state in the sibling text and accessibility hint.
              Group {
 -                Slider(value: sliderValue, in: -3 ... 3, step: 1) {
 -                    Text(title)
@@ -16,6 +15,8 @@ index ad19abff..4b4cdc55 100644
 -                    Text(high).font(.caption2).foregroundStyle(Theme.secondaryLabel)
 -                }
 -                .tint(value == nil ? Color.secondary.opacity(Theme.Opacity.muted) : Theme.accent)
+-                .accessibilityHint(spokenValue)
+-                .accessibilityIdentifier("noteEditor.slider.\(identifier)")
 +                #if os(Android)
 +                    // Compose sliders take no value labels; they sit beside it.
 +                    HStack(spacing: Spacing.sm) {
@@ -24,6 +25,8 @@ index ad19abff..4b4cdc55 100644
 +                            Text(title)
 +                        }
 +                        .tint(value == nil ? Color.secondary.opacity(Theme.Opacity.muted) : Theme.accent)
++                        .accessibilityHint(spokenValue)
++                        .accessibilityIdentifier("noteEditor.slider.\(identifier)")
 +                        Text(high).font(.caption2).foregroundStyle(Theme.secondaryLabel)
 +                    }
 +                #else
@@ -35,7 +38,9 @@ index ad19abff..4b4cdc55 100644
 +                        Text(high).font(.caption2).foregroundStyle(Theme.secondaryLabel)
 +                    }
 +                    .tint(value == nil ? Color.secondary.opacity(Theme.Opacity.muted) : Theme.accent)
++                    .accessibilityHint(spokenValue)
++                    .accessibilityIdentifier("noteEditor.slider.\(identifier)")
 +                #endif
              }
-             .accessibilityRepresentation {
-                 Color.clear
+         }
+         .padding(.vertical, Spacing.xxs)
