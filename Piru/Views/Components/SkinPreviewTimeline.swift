@@ -239,8 +239,12 @@ struct SkinPreviewScreen: View {
             alignment: .top,
         )
         .clipped()
-        // What `SkinnedRoot` gives every real screen.
+        // What `SkinnedRoot` gives every real screen, plus flat timeline bubbles
+        // so live miniature previews never instantiate UIKit Menu PopUpButtons
+        // that leak into the accessibility tree.
         .tint(skin.accent)
         .fontDesign(skin.fontDesign)
+        .environment(\.rendersTimelineFlat, true)
+        .accessibilityHidden(true)
     }
 }

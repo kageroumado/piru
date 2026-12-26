@@ -40,6 +40,45 @@ struct SettingsSearchTests {
     }
 
     @Test
+    func `1.20 setting keywords resolve to Your Body, Notifications, Journal, and Devices & Backup`() {
+        let expectations: [(query: String, target: SettingsSearchTarget)] = [
+            // Your Body (sleep schedule & horizon)
+            ("bedtime", .screen(.yourBody)),
+            ("wake", .screen(.yourBody)),
+            ("wake time", .screen(.yourBody)),
+            ("sleep", .screen(.yourBody)),
+            ("sleep schedule", .screen(.yourBody)),
+            ("sleep horizon", .screen(.yourBody)),
+            // Notifications (AlarmKit)
+            ("alarm", .screen(.notifications)),
+            ("alarms", .screen(.notifications)),
+            ("alarmkit", .screen(.notifications)),
+            ("ring", .screen(.notifications)),
+            // Journal (hidden timelines, curves, milder active interactions, over time)
+            ("hide", .screen(.journal)),
+            ("hide from timelines", .screen(.journal)),
+            ("curves", .screen(.journal)),
+            ("milder", .screen(.journal)),
+            ("active interactions", .screen(.journal)),
+            ("over time", .screen(.journal)),
+            // Devices & Backup (self-hosted server / WebDAV)
+            ("server", .screen(.devicesBackup)),
+            ("webdav", .screen(.devicesBackup)),
+            ("nextcloud", .screen(.devicesBackup)),
+            ("nas", .screen(.devicesBackup)),
+            ("own server", .screen(.devicesBackup)),
+        ]
+
+        for (query, expected) in expectations {
+            let results = SettingsSearchIndex.matches(query: query, in: defaultEntries)
+            #expect(
+                results.contains { $0.target == expected },
+                "Query \"\(query)\" did not match expected target \(expected)",
+            )
+        }
+    }
+
+    @Test
     func `multi-token and case-insensitive queries match across title and keywords`() {
         let backup = SettingsSearchIndex.matches(query: "ICLOUD backup", in: defaultEntries)
         #expect(backup.first?.target == .screen(.devicesBackup))

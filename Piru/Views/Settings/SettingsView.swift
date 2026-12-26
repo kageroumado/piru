@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+    import UIKit
+#endif
 
 struct SettingsView: View {
     @Environment(\.appNavigator) private var navigator
@@ -30,6 +33,10 @@ struct SettingsView: View {
         }
         .themedPage()
         .searchable(text: $searchQuery, placement: .automatic, prompt: Text("Search Settings"))
+        .settingsSearchFieldAccessibility(
+            label: String(localized: "Search Settings"),
+            identifier: "settings.search",
+        )
         .navigationTitle("Settings")
         .navigationDestination(for: SettingsScreen.self) { screen in
             SettingsScreenView(screen: screen)
@@ -429,3 +436,83 @@ private struct SettingsSearchResultLabel: View {
         .padding(.vertical, Spacing.xxs)
     }
 }
+
+// MARK: - Search Field Accessibility
+
+extension View {
+    /// Attaches an explicit accessibility label and identifier to the `.searchable`
+    /// text field hosted by the enclosing navigation controller on UIKit.
+    func settingsSearchFieldAccessibility(label: String, identifier: String) -> some View {
+        #if canImport(UIKit)
+            background {
+                SearchFieldAccessibilityBridge(label: label, identifier: identifier)
+            }
+        #else
+            self
+        #endif
+    }
+}
+
+#if canImport(UIKit)
+    private struct SearchFieldAccessibilityBridge: UIViewControllerRepresentable {
+        let label: String
+        let identifier: String
+
+        func makeUIViewController(context _: Context) -> BridgeController {
+            BridgeController(label: label, identifier: identifier)
+        }
+
+        func updateUIViewController(_ controller: BridgeController, context _: Context) {
+            controller.fieldLabel = label
+            controller.fieldIdentifier = identifier
+            controller.apply()
+        }
+
+        final class BridgeController: UIViewController {
+            var fieldLabel: String
+            var fieldIdentifier: String
+
+            init(label: String, identifier: String) {
+                fieldLabel = label
+                fieldIdentifier = identifier
+                super.init(nibName: nil, bundle: nil)
+            }
+
+            @available(*, unavailable)
+            required init?(coder _: NSCoder) {
+                fatalError("init(coder:) has not been implemented")
+            }
+
+            override func didMove(toParent parent: UIViewController?) {
+                super.didMove(toParent: parent)
+                apply()
+            }
+
+            override func viewDidAppear(_ animated: Bool) {
+                super.viewDidAppear(animated)
+                apply()
+            }
+
+            override func viewDidLayoutSubviews() {
+                super.viewDidLayoutSubviews()
+                apply()
+            }
+
+            func apply() {
+                var current: UIViewController? = parent
+                while let controller = current {
+                    if let field = controller.navigationItem.searchController?.searchBar.searchTextField {
+                        field.accessibilityLabel = fieldLabel
+                        field.accessibilityIdentifier = fieldIdentifier
+                        return
+                    }
+                    current = controller.parent
+                }
+                if let field = navigationController?.topViewController?.navigationItem.searchController?.searchBar.searchTextField {
+                    field.accessibilityLabel = fieldLabel
+                    field.accessibilityIdentifier = fieldIdentifier
+                }
+            }
+        }
+    }
+#endif

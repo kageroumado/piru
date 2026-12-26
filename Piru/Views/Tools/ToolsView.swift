@@ -129,20 +129,26 @@ struct ToolsView: View {
         ScrollView {
             VStack(spacing: 14) {
                 if !tabs.contains(.library) {
-                    LibraryToolCard()
+                    ToolsLibraryCard()
                 }
                 MyMedsToolCard()
                     .rebuildsEachJournalDay()
+                    .accessibilityIdentifier("tools.myMeds")
                 InventorySummaryCard()
+                    .accessibilityIdentifier("tools.inventory")
                 InteractionsSummaryCard()
+                    .accessibilityIdentifier("tools.interactions")
                 SkinsToolCard()
                 #if !os(Android)
                     if !tabs.contains(.pinned(.diary)) {
                         DiaryToolCard()
+                            .accessibilityIdentifier("tools.diary")
                     }
                 #endif
                 DataBackupToolCard()
+                    .accessibilityIdentifier("tools.backup")
                 EducationCard()
+                    .accessibilityIdentifier("tools.education")
 
                 LazyVGrid(columns: gridColumns, spacing: Spacing.xl) {
                     ForEach(compactTools) { tool in
@@ -152,6 +158,7 @@ struct ToolsView: View {
                             subtitle: Text(tool.subtitle),
                             route: .tool(tool),
                         )
+                        .accessibilityIdentifier("tools.\(tool.rawValue)")
                     }
                 }
             }
@@ -161,6 +168,101 @@ struct ToolsView: View {
         }
         .skinBackdrop()
         .appNavigationBar("Tools")
+    }
+}
+
+/// The Library in Tools while it has no tab: a strip of classes respecting
+/// the active ``LibraryMode`` (clinical WHO ATC classes in Medical mode,
+/// full effect families in Full mode).
+struct ToolsLibraryCard: View {
+    @State private var profileStore = UserProfileStore.shared
+    @State private var classes: [ToolsLibraryClass] = []
+
+    private enum Metrics {
+        static let tileWidth: CGFloat = 148
+        /// ``ClassLabel``'s height inside the tile's padding, held before the classes load.
+        static let tileHeight: CGFloat = 106
+        static let tileCornerRadius: CGFloat = 18
+        static let tilePadding: CGFloat = 14
+        static let moleculeSide: CGFloat = 104
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xl) {
+            RouteLink(.library) {
+                GlanceCardHeader(icon: TabID.library.systemImage, title: Text("Library")) { GlanceCardChevron() }
+                    .padding(.horizontal, Spacing.xxl)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("tools.library")
+
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: Spacing.lg) {
+                    ForEach(classes) { item in
+                        RouteLink(item.route) { tile(item) }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("tools.library.\(item.id)")
+                    }
+                }
+                .padding(.horizontal, Spacing.xxl)
+                .frame(minHeight: Metrics.tileHeight)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .padding(.vertical, Spacing.xxl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .themeCard()
+        .skinFrameCorners()
+        .task(id: profileStore.libraryMode) {
+            // `browsable(for:)` reads the whole catalog, so it waits for the warmed cache.
+            await SubstanceStore.shared.ensureAllLoaded()
+            classes = ToolsLibraryClass.classes(for: profileStore.libraryMode)
+        }
+    }
+
+    private func tile(_ item: ToolsLibraryClass) -> some View {
+        FamilyGradientCard(color: item.color, cornerRadius: Metrics.tileCornerRadius, padding: Metrics.tilePadding) {
+            if let molecule = item.molecule {
+                MoleculeView(key: molecule)
+                    .frame(width: Metrics.moleculeSide, height: Metrics.moleculeSide)
+                    .opacity(Theme.Opacity.dimmed)
+                    .offset(x: 14, y: -10)
+            }
+        } content: {
+            ClassLabel(icon: item.icon, title: item.title)
+                .minimumScaleFactor(0.75)
+        }
+        .frame(width: Metrics.tileWidth)
+    }
+}
+
+/// One list the Tools ▸ Library strip opens: a single family, or a class inside an umbrella family.
+struct ToolsLibraryClass: Identifiable {
+    let id: String
+    let title: LocalizedStringResource
+    let icon: String
+    let color: Color
+    var molecule: String?
+    let route: PushRoute
+
+    static func classes(for mode: LibraryMode) -> [ToolsLibraryClass] {
+        LibraryFamily.browsable(for: mode).flatMap(all(in:))
+    }
+
+    static func all(in family: LibraryFamily) -> [ToolsLibraryClass] {
+        if let route = family.source?.route {
+            return [ToolsLibraryClass(
+                id: family.id, title: family.title, icon: family.icon, color: family.color,
+                molecule: family.molecule, route: route,
+            )]
+        }
+        return family.subclasses.map { sub in
+            ToolsLibraryClass(
+                id: "\(family.id).\(sub.id)", title: sub.title, icon: sub.icon,
+                color: sub.color, route: sub.route,
+            )
+        }
     }
 }
 
@@ -183,6 +285,7 @@ private struct SkinsToolCard: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("tools.skins")
 
             ScrollView(.horizontal) {
                 LazyHStack(spacing: Spacing.lg) {
@@ -194,6 +297,7 @@ private struct SkinsToolCard: View {
                             SkinPreviewCard(skin: skin, width: Metrics.previewWidth)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("tools.skins.\(skin.rawValue)")
                     }
                 }
                 .padding(.horizontal, Spacing.xxl)

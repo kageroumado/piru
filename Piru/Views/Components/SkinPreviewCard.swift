@@ -49,15 +49,13 @@ struct SkinPreviewCard: View {
                 SkinBackdrop(skin: skin, animates: true)
                 SkinPreviewScreen(days: timeline.days, skin: skin)
                     .allowsHitTesting(false)
-                    // Its rows are real journal buttons; in a picture of a
-                    // journal they would read as controls that do nothing.
-                    .accessibilityHidden(true)
             } else if let picture {
                 picture.resizable()
             } else {
                 skin.background
             }
         }
+        .accessibilityHidden(true)
         .frame(width: screen.width, height: screen.height)
         .scaleEffect(scale, anchor: .topLeading)
         // A fixed frame, whatever the skin: the carousel must not move as the
@@ -81,7 +79,7 @@ struct SkinPreviewCard: View {
                 if Task.isCancelled { return }
             }
         }
-        .accessibilityElement()
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(skin.displayName))
     }
 }

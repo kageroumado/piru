@@ -78,4 +78,30 @@ struct SkinStoreTests {
         #expect(Skin.piru.fontDesign == nil)
         #expect(Skin.allCases.first == .piru)
     }
+
+    @Test
+    func `Skin slider value and range are always finite and never NaN`() {
+        let skins = Skin.available
+        #expect(!skins.isEmpty)
+
+        for (offset, skin) in skins.enumerated() {
+            let value = SkinWardrobe.sliderValue(for: skin, in: skins)
+            #expect(value.isFinite)
+            #expect(value == Double(offset + 1))
+            #expect(SkinWardrobe.skin(forSliderValue: value, in: skins) == skin)
+        }
+
+        // Empty list, single-skin list, unknown skin, and non-finite slider inputs stay safe.
+        #expect(SkinWardrobe.sliderValue(for: .piru, in: []).isFinite)
+        #expect(SkinWardrobe.sliderValue(for: .paperGarden, in: skins).isFinite)
+        let emptyRange = SkinWardrobe.sliderRange(count: 0)
+        #expect(emptyRange.lowerBound < emptyRange.upperBound)
+        let singleRange = SkinWardrobe.sliderRange(count: 1)
+        #expect(singleRange.lowerBound < singleRange.upperBound)
+        #expect(SkinWardrobe.skin(forSliderValue: .nan, in: skins) == nil)
+        #expect(SkinWardrobe.skin(forSliderValue: .infinity, in: skins) == nil)
+        #expect(SkinWardrobe.skin(forSliderValue: 999, in: skins) == skins.last)
+        #expect(SkinWardrobe.skin(forSliderValue: -5, in: skins) == skins.first)
+        #expect(SkinWardrobe.skin(forSliderValue: 1, in: []) == nil)
+    }
 }

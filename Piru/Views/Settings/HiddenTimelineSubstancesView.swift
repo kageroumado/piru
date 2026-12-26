@@ -41,6 +41,10 @@ struct HiddenTimelineSubstancesView: View {
         }
         .themedPage()
         .searchable(text: $query, prompt: "Search substances")
+        .settingsSearchFieldAccessibility(
+            label: String(localized: "Search substances"),
+            identifier: "hiddenTimeline.search",
+        )
         .navigationTitle("Hide From Timelines")
         .inlineNavigationTitle()
         .toolbar {
@@ -72,26 +76,30 @@ struct HiddenTimelineSubstancesView: View {
         }
     }
 
+    private var visibleLoggedRows: [Row] {
+        loggedRows.filter { !hiddenKeys.contains($0.id) }
+    }
+
     @ViewBuilder
     private var browseContent: some View {
         if !hiddenRows.isEmpty {
             Section {
                 ForEach(hiddenRows) { row in
-                    substanceRow(row, isHidden: true)
+                    substanceRow(row, isHidden: true, section: "hidden")
                 }
             } header: {
                 Text("Hidden")
             } footer: {
-                if loggedRows.isEmpty {
+                if visibleLoggedRows.isEmpty {
                     explanationFooter
                 }
             }
         }
 
-        if !loggedRows.isEmpty {
+        if !visibleLoggedRows.isEmpty {
             Section {
-                ForEach(loggedRows) { row in
-                    substanceRow(row, isHidden: hiddenKeys.contains(row.id))
+                ForEach(visibleLoggedRows) { row in
+                    substanceRow(row, isHidden: false, section: "journal")
                 }
             } header: {
                 Text("In Your Journal")
@@ -100,7 +108,7 @@ struct HiddenTimelineSubstancesView: View {
             }
         }
 
-        if hiddenRows.isEmpty, loggedRows.isEmpty {
+        if hiddenRows.isEmpty, visibleLoggedRows.isEmpty {
             ContentUnavailableView(
                 "No Logged Substances",
                 systemImage: "eye.slash",
@@ -118,7 +126,7 @@ struct HiddenTimelineSubstancesView: View {
         } else {
             Section {
                 ForEach(searchRows) { row in
-                    substanceRow(row, isHidden: hiddenKeys.contains(row.id))
+                    substanceRow(row, isHidden: hiddenKeys.contains(row.id), section: "search")
                 }
             } footer: {
                 explanationFooter
@@ -130,7 +138,7 @@ struct HiddenTimelineSubstancesView: View {
         Text("Entries stay visible in your Journal, Search, and Insights. Only their timeline curves are hidden.")
     }
 
-    private func substanceRow(_ row: Row, isHidden: Bool) -> some View {
+    private func substanceRow(_ row: Row, isHidden: Bool, section: String) -> some View {
         Button {
             hiddenRaw = TimelineVisibility.toggling(row.id, in: hiddenRaw)
         } label: {
@@ -142,14 +150,16 @@ struct HiddenTimelineSubstancesView: View {
                         .captionSecondary()
                 }
                 Spacer()
-                Image(systemName: "checkmark")
-                    .foregroundStyle(Theme.accent)
-                    .opacity(isHidden ? 1 : 0)
-                    .accessibilityHidden(true)
+                if isHidden {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(Theme.accent)
+                        .accessibilityHidden(true)
+                }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("hiddenTimeline.\(section).\(row.id)")
         .accessibilityAddTraits(isHidden ? [.isSelected] : [])
     }
 

@@ -129,6 +129,7 @@ nonisolated enum SettingsSearchIndex {
                 keywords: [
                     "notifications", "alerts", "reminders", "quiet hours", "follow-up", "hydration",
                     "sleep", "phase", "cumulative", "check-in", "live activity", "low stock", "time sensitive", "pause",
+                    "alarm", "alarms", "alarmkit", "ring",
                 ],
                 ownRecordsOnly: true,
             ),
@@ -149,7 +150,8 @@ nonisolated enum SettingsSearchIndex {
                 systemImage: "book",
                 keywords: [
                     "journal", "day starts", "boundary", "entry times", "timeline", "curves", "lanes",
-                    "stack", "redoses", "supplements", "hidden", "meds", "adherence", "noon", "units",
+                    "stack", "redoses", "supplements", "hidden", "hide", "hide from timelines",
+                    "milder", "active interactions", "over time", "meds", "adherence", "noon", "units",
                 ],
                 ownRecordsOnly: false,
             ),
@@ -172,8 +174,9 @@ nonisolated enum SettingsSearchIndex {
                 subtitle: "iCloud backup, sync, export, import, saved copies, and delete data",
                 systemImage: "laptopcomputer.and.iphone",
                 keywords: [
-                    "devices", "backup", "icloud", "sync", "relay", "server", "export", "import",
-                    "json", "csv", "spreadsheet", "pdf", "psylog", "restore", "recovery", "snapshots", "storage", "delete",
+                    "devices", "backup", "icloud", "sync", "relay", "server", "webdav", "nextcloud", "nas", "own server",
+                    "export", "import", "json", "csv", "spreadsheet", "pdf", "psylog", "restore", "recovery", "snapshots",
+                    "storage", "delete",
                 ],
                 ownRecordsOnly: true,
             ),
@@ -195,6 +198,7 @@ nonisolated enum SettingsSearchIndex {
                 keywords: [
                     "body", "weight", "health", "apple health", "healthkit", "heart rate", "blood pressure",
                     "vitals", "grapefruit", "cyp3a4", "alcohol", "flush", "aldh2", "metabolism", "units", "kg", "lbs",
+                    "bedtime", "wake", "wake time", "sleep", "sleep schedule", "sleep horizon",
                 ],
                 ownRecordsOnly: true,
             ),

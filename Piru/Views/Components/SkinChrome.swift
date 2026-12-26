@@ -202,8 +202,10 @@ struct NeonButtonStyle: ButtonStyle {
         let pressed = configuration.isPressed
         let filled = prominence == .prominent || pressed
         configuration.label
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
             .foregroundStyle(filled ? skin.onAccent : skin.accent)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .background {
                 shape.fill(filled ? skin.accent : skin.cardBackground.opacity(0.85))

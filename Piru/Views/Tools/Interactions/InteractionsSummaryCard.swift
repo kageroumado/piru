@@ -26,20 +26,15 @@ struct InteractionsSummaryCard: View {
         _entries = Query(descriptor)
     }
 
-    @State private var top: [ActiveInteraction] = []
-    /// How many ranked interactions beyond the shown ones exist.
-    @State private var moreCount = 0
-    /// How many substances are active now: from two up, an empty result
-    /// means nothing was flagged between them.
-    @State private var activeCount = 0
-    /// The dose-log revision `top` was computed from. The task below also
+    @State private var summary = Summary.empty
+    /// The dose-log revision `summary` was computed from. The task below also
     /// fires on every re-appearance of the Tools tab with the id unchanged,
     /// and just reading `entries` then materializes the whole 120-day window
     /// on the main actor (65–75 ms per appearance in the traces).
     @State private var computedRevision: Int?
 
     /// A ranked interaction between two currently-active substances.
-    private struct ActiveInteraction: Identifiable {
+    struct ActiveInteraction: Identifiable, Equatable {
         let id: String
         let a: String
         let b: String
@@ -48,7 +43,50 @@ struct InteractionsSummaryCard: View {
         let lead: String
     }
 
-    private static let maxShown = 3
+    /// Derived Tools ▸ Interactions card state. When dangerous/unsafe findings
+    /// exist, those occupy the top rows and quieter cautions roll into `+N more`.
+    /// When only caution findings exist among active doses, those cautions fill
+    /// the top rows directly so the card never reports "None flagged" while
+    /// active cautions are present.
+    struct Summary: Equatable {
+        let top: [ActiveInteraction]
+        let moreCount: Int
+        let activeCount: Int
+
+        static let empty = Summary(top: [], moreCount: 0, activeCount: 0)
+
+        var showsNoneFlagged: Bool {
+            top.isEmpty && activeCount >= 2
+        }
+
+        static func make(
+            activeCount: Int,
+            results: [InteractionResult],
+            maxShown: Int = InteractionsSummaryCard.maxShown,
+        ) -> Summary {
+            guard activeCount >= 2 else {
+                return Summary(top: [], moreCount: 0, activeCount: activeCount)
+            }
+            let admitted = results.admitted(.notable)
+            let visible = admitted.isEmpty ? results : admitted
+            let top = visible.prefix(maxShown).map {
+                ActiveInteraction(
+                    id: "\($0.substanceA)|\($0.substanceB)",
+                    a: $0.titleA,
+                    b: $0.titleB,
+                    severity: $0.severity,
+                    lead: $0.leadClause,
+                )
+            }
+            return Summary(
+                top: top,
+                moreCount: max(0, results.count - top.count),
+                activeCount: activeCount,
+            )
+        }
+    }
+
+    static let maxShown = 3
 
     var body: some View {
         GlanceCard(
@@ -56,9 +94,9 @@ struct InteractionsSummaryCard: View {
             title: Text(Tool.interactions.name),
             route: .tool(.interactions),
         ) {
-            if top.isEmpty {
+            if summary.top.isEmpty {
                 Group {
-                    if activeCount >= 2 {
+                    if summary.showsNoneFlagged {
                         Text("None flagged for active doses")
                     } else {
                         Text(Tool.interactions.subtitle)
@@ -69,11 +107,11 @@ struct InteractionsSummaryCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 VStack(spacing: Spacing.lg) {
-                    ForEach(top) { interaction in
+                    ForEach(summary.top) { interaction in
                         row(interaction)
                     }
-                    if moreCount > 0 {
-                        GlanceMoreRow(count: moreCount)
+                    if summary.moreCount > 0 {
+                        GlanceMoreRow(count: summary.moreCount)
                     }
                 }
             }
@@ -118,26 +156,11 @@ struct InteractionsSummaryCard: View {
         await SubstanceStore.shared.ensureAllLoaded()
         let active = InteractionChecker.activeEntries(from: entries)
         let names = Array(Set(active.map(\.substance)))
-        activeCount = names.count
         guard names.count >= 2 else {
-            top = []
-            moreCount = 0
+            summary = Summary(top: [], moreCount: 0, activeCount: names.count)
             return
         }
-        // `.background` findings are true but do not belong on a glance card
-        // beside opioid + benzodiazepine; they stay in the count and open the
-        // explorer.
         let results = InteractionChecker.checkBatch(names, against: [])
-        let admitted = results.admitted(.notable)
-        top = admitted.prefix(Self.maxShown).map {
-            ActiveInteraction(
-                id: "\($0.substanceA)|\($0.substanceB)",
-                a: $0.titleA,
-                b: $0.titleB,
-                severity: $0.severity,
-                lead: $0.leadClause,
-            )
-        }
-        moreCount = max(0, results.count - top.count)
+        summary = Summary.make(activeCount: names.count, results: results)
     }
 }

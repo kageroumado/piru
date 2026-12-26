@@ -95,6 +95,7 @@ private struct MacToolbarActions: View {
                 MacSessionPill()
             }
             .accessibilityLabel(Text("Session"))
+            .accessibilityIdentifier("accessory.status")
         }
 
         if !shortcuts.isEmpty {
@@ -111,6 +112,8 @@ private struct MacToolbarActions: View {
             .badge(status.dueCount)
             .keyboardShortcut("n", modifiers: .command)
             .help(status.label(preferences.labels).map { Text(verbatim: $0) } ?? Text("Record an Entry"))
+            .accessibilityValue(status.dueCount > 0 ? Text(verbatim: SessionAccessoryInfo.medsDueText(status.dueCount)) : Text(verbatim: ""))
+            .accessibilityIdentifier("accessory.quickLog")
             .accessibilityInputLabels([Text("Record an Entry"), Text("Record"), Text("Add")])
     }
 

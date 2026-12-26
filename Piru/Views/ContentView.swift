@@ -33,6 +33,7 @@ struct ContentView: View {
     var body: some View {
         rootNavigation
             .id(RootIdentity(englishSubstanceNames: englishSubstanceNames, localization: language.localization))
+            .modifier(RootSheetAccessibilityModifier(navigator: navigator))
             .sheetStackPresenter(navigator)
             .dismissesKeyboardOnTap()
             .modifier(OnboardingGateModifier())
@@ -126,6 +127,16 @@ struct ContentView: View {
 
 // MARK: - Launch Chrome Modifiers
 
+/// Hides the underlying tab tree and bottom accessory from assistive tech while
+/// any modal sheet or full-screen cover is presented above it.
+private struct RootSheetAccessibilityModifier: ViewModifier {
+    let navigator: AppNavigator
+
+    func body(content: Content) -> some View {
+        content.accessibilityHidden(!navigator.sheetStack.isEmpty)
+    }
+}
+
 /// Presents onboarding until the user completes it. Owns the `@AppStorage` flag
 /// so its toggling never re-runs the root body.
 private struct OnboardingGateModifier: ViewModifier {
@@ -133,19 +144,25 @@ private struct OnboardingGateModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         #if os(iOS)
-            content.fullScreenCover(isPresented: .init(
-                get: { !hasCompletedOnboarding },
-                set: { if !$0 { hasCompletedOnboarding = true } },
-            ), onDismiss: { OnboardingFlow.openLanding() }) {
-                OnboardingView()
-            }
+            content
+                .accessibilityHidden(!hasCompletedOnboarding)
+                .fullScreenCover(isPresented: .init(
+                    get: { !hasCompletedOnboarding },
+                    set: { if !$0 { hasCompletedOnboarding = true } },
+                ), onDismiss: { OnboardingFlow.openLanding() }) {
+                    OnboardingView()
+                        .accessibilityAddTraits(.isModal)
+                }
         #else
-            content.sheet(isPresented: .init(
-                get: { !hasCompletedOnboarding },
-                set: { if !$0 { hasCompletedOnboarding = true } },
-            ), onDismiss: { OnboardingFlow.openLanding() }) {
-                OnboardingView()
-            }
+            content
+                .accessibilityHidden(!hasCompletedOnboarding)
+                .sheet(isPresented: .init(
+                    get: { !hasCompletedOnboarding },
+                    set: { if !$0 { hasCompletedOnboarding = true } },
+                ), onDismiss: { OnboardingFlow.openLanding() }) {
+                    OnboardingView()
+                        .accessibilityAddTraits(.isModal)
+                }
         #endif
     }
 }
@@ -176,11 +193,13 @@ private struct StoreDiagnosticsModifier: ViewModifier {
             } message: {
                 Text(diagnosticsError ?? "")
             }
+            .accessibilityHidden(preparingDiagnostics)
             .overlay {
                 if preparingDiagnostics {
                     ProgressView().controlSize(.large)
                         .padding(Spacing.xxxl)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.CornerRadius.container))
+                        .accessibilityAddTraits(.isModal)
                 }
             }
     }
@@ -649,13 +668,17 @@ private extension View {
         var body: some View {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 let currentTime = DebugClock.override ?? context.date
+                let activeStates = ActiveSessionManager.shared.activeSubstanceStates
                 ZStack {
                     Button(action: showSessionPill ? onShowSessionDetail : onAdd) {
-                        bodyContent(currentTime: currentTime)
+                        bodyContent(currentTime: currentTime, states: activeStates)
                             .frame(maxWidth: .infinity)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(statusAccessibilityLabel(states: activeStates, currentTime: currentTime))
+                    .accessibilityValue(statusAccessibilityValue)
+                    .accessibilityIdentifier("accessory.status")
                     // The visible text changes every minute ("Next: … in 12h 2m"),
                     // so Voice Control gets names that hold still.
                     .accessibilityInputLabels(showSessionPill ? [Text("Session")] : [Text("Next dose"), Text("Log")])
@@ -681,11 +704,27 @@ private extension View {
             .modifier(LogTipAnchor(active: showLogTip))
         }
 
-        private func bodyContent(currentTime: Date) -> some View {
+        private func statusAccessibilityLabel(states: [ActiveSubstanceState], currentTime: Date) -> Text {
+            if showSessionPill {
+                Text(verbatim: SessionAccessoryInfo.accessibilitySummary(states: states, currentTime: currentTime))
+            } else {
+                Text("Record an Entry")
+            }
+        }
+
+        private var statusAccessibilityValue: Text {
+            if !showSessionPill, dueCount > 0 {
+                Text(verbatim: SessionAccessoryInfo.medsDueText(dueCount))
+            } else {
+                Text(verbatim: "")
+            }
+        }
+
+        private func bodyContent(currentTime: Date, states: [ActiveSubstanceState]) -> some View {
             HStack(spacing: Spacing.lg) {
                 if showSessionPill {
                     SessionAccessoryInfo(
-                        states: ActiveSessionManager.shared.activeSubstanceStates,
+                        states: states,
                         currentTime: currentTime,
                         placement: placement,
                     )
@@ -735,11 +774,14 @@ private extension View {
                     .contentShape(Circle())
                     .overlay(alignment: .topTrailing) {
                         DockDueBadge(count: dueCount)
+                            .accessibilityHidden(true)
                             .offset(x: compact ? 2 : 0, y: compact ? -2 : 2)
                     }
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Record an Entry"))
+            .accessibilityValue(dueCount > 0 ? Text(verbatim: SessionAccessoryInfo.medsDueText(dueCount)) : Text(verbatim: ""))
+            .accessibilityIdentifier("accessory.quickLog")
             .accessibilityInputLabels([Text("Record an Entry"), Text("Record"), Text("Add")])
         }
     }
@@ -792,36 +834,99 @@ struct SessionAccessoryInfo: View {
             .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(uniqueNames)
-                    .sectionLabel()
-                    .lineLimit(1)
+                let title = Self.titleParts(from: uniqueDisplayNames, compact: placement == .inline)
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    Text(verbatim: title.primary)
+                        .sectionLabel()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    if title.extraCount > 0 {
+                        Text(verbatim: "+\(title.extraCount)")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .fixedSize()
+                    }
+                }
 
                 if placement != .inline {
                     Text("\(elapsedText) ago \u{00B7} ~\(remainingText) left")
                         .captionSecondary()
+                        .lineLimit(1)
                 }
             }
         }
     }
 
-    private var uniqueNames: String {
+    struct TitleParts: Equatable, Sendable {
+        let primary: String
+        let extraCount: Int
+    }
+
+    /// Formats active substance names for the accessory pill so 390pt widths show
+    /// `FirstSubstance +N` instead of truncating a comma-joined list.
+    nonisolated static func titleParts(from names: [String], compact: Bool) -> TitleParts {
+        guard let first = names.first else { return TitleParts(primary: "", extraCount: 0) }
+        guard names.count > 1 else { return TitleParts(primary: first, extraCount: 0) }
+        if !compact, names.count == 2 {
+            let joined = names.joined(separator: ", ")
+            if joined.count <= 18 {
+                return TitleParts(primary: joined, extraCount: 0)
+            }
+        }
+        return TitleParts(primary: first, extraCount: names.count - 1)
+    }
+
+    /// Grammatically accurate due-meds count ("1 med due", "2 meds due").
+    /// Foundation's English inflector leaves the informal noun "med" uninflected,
+    /// so singular and plural forms are selected explicitly while keeping the
+    /// localized `"%lld meds due"` string for plural counts.
+    static func medsDueText(_ count: Int) -> String {
+        if count == 1 {
+            String(localized: "1 med due")
+        } else {
+            String(localized: "\(count) meds due")
+        }
+    }
+
+    static func accessibilitySummary(states: [ActiveSubstanceState], currentTime: Date) -> String {
+        let names = uniqueDisplayNames(from: states)
+        guard !names.isEmpty else { return String(localized: "Session") }
+        let elapsed = elapsedText(for: states, currentTime: currentTime)
+        let remaining = remainingText(for: states, currentTime: currentTime)
+        let timing = String(localized: "\(elapsed) ago \u{00B7} ~\(remaining) left")
+        return "\(names.joined(separator: ", ")), \(timing)"
+    }
+
+    private var uniqueDisplayNames: [String] {
+        Self.uniqueDisplayNames(from: states)
+    }
+
+    private static func uniqueDisplayNames(from states: [ActiveSubstanceState]) -> [String] {
         var seen = Set<String>()
         return states.compactMap { state in
             let key = state.substanceName.lowercased()
             guard !seen.contains(key) else { return nil }
             seen.insert(key)
             return state.displayLabel()
-        }.joined(separator: ", ")
+        }
     }
 
     private var elapsedText: String {
-        guard let start = states.map(\.doseTimestamp).min() else { return String(localized: "0m") }
-        return Self.formatDuration(currentTime.timeIntervalSince(start))
+        Self.elapsedText(for: states, currentTime: currentTime)
     }
 
     private var remainingText: String {
+        Self.remainingText(for: states, currentTime: currentTime)
+    }
+
+    private static func elapsedText(for states: [ActiveSubstanceState], currentTime: Date) -> String {
+        guard let start = states.map(\.doseTimestamp).min() else { return String(localized: "0m") }
+        return formatDuration(currentTime.timeIntervalSince(start))
+    }
+
+    private static func remainingText(for states: [ActiveSubstanceState], currentTime: Date) -> String {
         let end = states.map { $0.doseTimestamp.addingTimeInterval($0.totalMinutes * 60) }.max() ?? currentTime
-        return Self.formatDuration(max(0, end.timeIntervalSince(currentTime)))
+        return formatDuration(max(0, end.timeIntervalSince(currentTime)))
     }
 
     private static func formatDuration(_ interval: TimeInterval) -> String {
