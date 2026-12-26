@@ -11774,6 +11774,140 @@ T = {
         "模型覆盖 63 种中枢神经物质，涵盖兴奋剂、共情剂、阿片类、苯二氮䓬类、加巴喷丁类、GHB、解离剂、致幻剂、SSRI 以及心血管和助眠辅助药物；内置原研缓释曲线（Concerta、Adderall XR、Metadate CD、Ritalin LA、Focalin XR、Mydayis、Jornay PM、Wellbutrin XL）、8 通道因果耐受回放，并支持基于过往状态记录及 Apple 健康心率和睡眠数据的本机个体化校准。",
         "模型涵蓋 63 種中樞神經物質，涵蓋興奮劑、共情劑、阿片類、苯二氮平類、加巴噴丁類、GHB、解離劑、致幻劑、SSRI 以及心血管和助眠輔助藥物；內建原廠緩釋曲線（Concerta、Adderall XR、Metadate CD、Ritalin LA、Focalin XR、Mydayis、Jornay PM、Wellbutrin XL）、8 通道因果耐受回放，並支援基於過往狀態記錄及 Apple 健康心率和睡眠資料的本機個體化校準。",
     ),
+    # QA Waves 1-3
+    "%@ %lld": (
+        "%1$@ %2$lld",
+        "%1$@ %2$lld",
+    ),
+    "%@, %@ details": (
+        "%1$@，%2$@ 详情",
+        "%1$@，%2$@ 詳情",
+    ),
+    "%lld of %lld taken · %lld skipped": (
+        "已服 %1$lld/%2$lld · 已跳过 %3$lld",
+        "已服 %1$lld/%2$lld · 已略過 %3$lld",
+    ),
+    "%lld of %lld taken, %lld skipped": (
+        "已服 %1$lld/%2$lld，已跳过 %3$lld",
+        "已服 %1$lld/%2$lld，已略過 %3$lld",
+    ),
+    "1 med due": (
+        "1 项待服",
+        "1 項待服",
+    ),
+    "Add Entry": (
+        "添加记录",
+        "新增紀錄",
+    ),
+    "Add question": (
+        "添加问题",
+        "新增問題",
+    ),
+    "Alarms aren't available on this device. Piru will send a regular notification at %@ if not yet logged.": (
+        "此设备不支持闹钟功能。如果届时尚未记录，Piru 将在 %@ 发送常规通知。",
+        "此裝置不支援鬧鐘功能。如果屆時尚未紀錄，Piru 將在 %@ 傳送一般通知。",
+    ),
+    "Alarms aren't available on this device. Piru will send a regular notification instead.": (
+        "此设备不支持闹钟功能。Piru 将改为发送常规通知。",
+        "此裝置不支援鬧鐘功能。Piru 將改為傳送一般通知。",
+    ),
+    "Count × dose": (
+        "数量 × 单次剂量",
+        "數量 × 單次劑量",
+    ),
+    "Delete this appointment?": (
+        "删除这次就诊预约？",
+        "刪除這次就診預約？",
+    ),
+    "Diary note": (
+        "日记备注",
+        "日記備註",
+    ),
+    "Display as": (
+        "显示名称",
+        "顯示名稱",
+    ),
+    "e.g. mg, mL, µg": (
+        "例如 mg、mL、µg",
+        "例如 mg、mL、µg",
+    ),
+    "Last appointment with": (
+        "上次就诊对象",
+        "上次就診對象",
+    ),
+    "Lists under Supplements, hides from timeline graphs, and groups reminders by time of day.": (
+        "归入补剂列表、隐藏时间轴曲线，并按时段合并提醒。",
+        "歸入補充品列表、隱藏時間軸曲線，並按時段合併提醒。",
+    ),
+    "Measured by volume or weight: enter concentration per unit, then log how much you took.": (
+        "按体积或重量计量：先输入每单位浓度，记录时填写实际用量。",
+        "依體積或重量計量：先輸入每單位濃度，紀錄時填寫實際用量。",
+    ),
+    "Muted Warnings": (
+        "已静音提示",
+        "已靜音提示",
+    ),
+    "Optional dose tiers, in your chosen unit.": (
+        "可选剂量分级，使用你选择的单位。",
+        "可選劑量分級，使用你選擇的單位。",
+    ),
+    "Original name: %@": (
+        "原名：%@",
+        "原名：%@",
+    ),
+    "Peaked %@ (%lld%%) about %@ after the first dose": (
+        "首次服用后约 %3$@ 达到峰值：%1$@（%2$lld%%）",
+        "首次服用後約 %3$@ 達到峰值：%1$@（%2$lld%%）",
+    ),
+    "Peaked %@ about %@ after the first dose": (
+        "首次服用后约 %2$@ 达到峰值：%1$@",
+        "首次服用後約 %2$@ 達到峰值：%1$@",
+    ),
+    "Product name": (
+        "产品名称",
+        "產品名稱",
+    ),
+    "Product name (e.g. Oral solution)": (
+        "产品名称（如口服液）",
+        "產品名稱（如口服液）",
+    ),
+    "Reminds quietly at %@ only if not yet logged.": (
+        "如果届时尚未记录，将于 %@ 合并安静提醒。",
+        "如果屆時尚未紀錄，將於 %@ 合併安靜提醒。",
+    ),
+    "Reminds quietly without an alarm.": (
+        "安静提醒，不响铃。",
+        "安靜提醒，不響鈴。",
+    ),
+    "Restock %@": (
+        "补货 %@",
+        "補貨 %@",
+    ),
+    "Shares one grouped reminder per time of day with your other quiet meds.": (
+        "与其他安静用药按时段共享一条合并提醒。",
+        "與其他安靜用藥按時段共享一條合併提醒。",
+    ),
+    "Strength is per %@, and logging asks for the weight you took.": (
+        "浓度以每 %@ 计，记录时会询问服用重量。",
+        "濃度以每 %@ 計，紀錄時會詢問服用重量。",
+    ),
+    "Strength is per mL, and logging asks for the volume you took.": (
+        "浓度以每 mL 计，记录时会询问服用体积。",
+        "濃度以每 mL 計，紀錄時會詢問服用體積。",
+    ),
+    "This removes the appointment and its ^[%lld saved question](inflect: true).": (
+        "这将删除此次就诊预约及其 %lld 个已保存问题。",
+        "這將刪除此次就診預約及其 %lld 個已儲存問題。",
+    ),
+    "This removes the appointment from your Diary.": (
+        "这将从日记中删除此次就诊预约。",
+        "這將從日記中刪除此次就診預約。",
+    ),
+    "Unmutes warnings for %@ and %@": (
+        "取消静音 %1$@ 与 %2$@ 的警告",
+        "取消靜音 %1$@ 與 %2$@ 的警告",
+    ),
+    # QA Waves 1-3
 }
 
 # Widget translations
