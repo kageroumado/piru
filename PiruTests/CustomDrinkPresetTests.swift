@@ -82,7 +82,7 @@ struct CustomDrinkPresetTests {
     }
 
     @Test
-    func `seeds the curated coffee and tea presets for caffeine with mg per mL labels`() throws {
+    func `seeds the curated caffeine beverage presets with mg per mL labels`() throws {
         let capability = try #require(
             ByVolumeCatalog.capability(forAnyOf: ["Caffeine"]),
             "no by_volume_dosing row for Caffeine in the bundled DB",
@@ -94,9 +94,10 @@ struct CustomDrinkPresetTests {
             predicate: #Predicate { $0.substanceName == "caffeine" },
             sortBy: [SortDescriptor(\.sortOrder)],
         ))
-        #expect(seeded.count == 7)
+        #expect(seeded.count == 10)
         #expect(seeded.map(\.name) == [
             "Espresso", "Filter Coffee", "Latte", "Cold Brew", "Black Tea", "Green Tea", "Matcha",
+            "Energy Drink", "Large Energy Drink", "Cola",
         ])
         let espresso = try #require(seeded.first)
         #expect(espresso.volumeML == 30)
@@ -104,6 +105,12 @@ struct CustomDrinkPresetTests {
         #expect(espresso.detailLabel.contains("2.12 mg/mL"))
         let greenTea = try #require(seeded.first { $0.name == "Green Tea" })
         #expect(greenTea.detailLabel.contains("0.12 mg/mL"))
+        let energyDrink = try #require(seeded.first { $0.name == "Energy Drink" })
+        #expect(energyDrink.volumeML == 250)
+        #expect(energyDrink.detailLabel.contains("0.32 mg/mL"))
+        let cola = try #require(seeded.first { $0.name == "Cola" })
+        #expect(cola.volumeML == 330)
+        #expect(cola.detailLabel.contains("0.1 mg/mL"))
     }
 }
 

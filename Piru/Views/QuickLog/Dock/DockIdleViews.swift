@@ -294,6 +294,13 @@ extension DockLabelContext {
 /// something to do in the Log sheet, where the due pills are first on screen.
 struct DockDueBadge: View {
     let count: Int
+    /// Hides the badge from assistive tech when mounted on the accessory `+`
+    /// button, which already announces the due-meds count on its own value.
+    var isDecorative: Bool = true
+
+    static func accessibilityText(for count: Int) -> String {
+        SessionAccessoryInfo.medsDueText(count)
+    }
 
     var body: some View {
         if count > 0 {
@@ -304,7 +311,8 @@ struct DockDueBadge: View {
                 .padding(.horizontal, 5)
                 .frame(minWidth: 16, minHeight: 16)
                 .background(Theme.accent, in: skinChipShape())
-                .accessibilityLabel(Text("\(count) meds due"))
+                .accessibilityLabel(Text(verbatim: Self.accessibilityText(for: count)))
+                .accessibilityHidden(isDecorative)
         }
     }
 }

@@ -99,7 +99,6 @@ struct TrayTimePopover: View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             DatePicker("Date", selection: singleDateBinding, displayedComponents: .date)
                 .datePickerStyle(.graphical)
-                .accessibilityLabel(Text("Date"))
                 .accessibilityIdentifier("quicklog.when.date")
 
             HStack {
@@ -110,7 +109,6 @@ struct TrayTimePopover: View {
                 DatePicker("Time", selection: singleDateBinding, displayedComponents: .hourAndMinute)
                     .labelsHidden()
                     .fixedSize()
-                    .accessibilityLabel(Text("Time"))
                     .accessibilityIdentifier("quicklog.when.time")
             }
         }
@@ -130,7 +128,6 @@ struct TrayTimePopover: View {
                 DatePicker("Start time", selection: startBinding)
                     .labelsHidden()
                     .fixedSize()
-                    .accessibilityLabel(Text("Start time"))
                     .accessibilityIdentifier("quicklog.when.start")
             }
             HStack {
@@ -141,7 +138,6 @@ struct TrayTimePopover: View {
                 DatePicker("End time", selection: endBinding, in: range.start.addingTimeInterval(60)...)
                     .labelsHidden()
                     .fixedSize()
-                    .accessibilityLabel(Text("End time"))
                     .accessibilityIdentifier("quicklog.when.end")
             }
 

@@ -163,4 +163,39 @@ struct QuickLogDockDetentTests {
         geometry.setRegionOverflows(false)
         #expect(!geometry.contentOverflows)
     }
+
+    // MARK: Empty-state peek safe-area guard & due badge copy
+
+    @Test
+    func `empty peek overlap check flags home-indicator intrusion at 390x844 and clears settled platter`() {
+        // Clipped 390x844pt platter parked at 50pt from bottom (QA3-P2-03).
+        #expect(QuickLogDockMetrics.isPeekOverlappingBottomEdge(
+            platterMinY: 794,
+            platterMaxY: 864,
+            windowMaxY: 844,
+            bottomSafeArea: 34,
+        ))
+        // Settled 390x844pt platter floating 28pt above bottom, clearing the home indicator.
+        #expect(!QuickLogDockMetrics.isPeekOverlappingBottomEdge(
+            platterMinY: 746,
+            platterMaxY: 816,
+            windowMaxY: 844,
+            bottomSafeArea: 34,
+        ))
+        // Settled 440x956pt platter floating cleanly above the home indicator.
+        #expect(!QuickLogDockMetrics.isPeekOverlappingBottomEdge(
+            platterMinY: 857,
+            platterMaxY: 928,
+            windowMaxY: 956,
+            bottomSafeArea: 34,
+        ))
+    }
+
+    @Test
+    func `DockDueBadge uses grammatical singular and plural text and defaults to decorative`() {
+        #expect(DockDueBadge.accessibilityText(for: 1) == "1 med due")
+        #expect(DockDueBadge.accessibilityText(for: 2) == "2 meds due")
+        #expect(DockDueBadge.accessibilityText(for: 5) == "5 meds due")
+        #expect(DockDueBadge(count: 1).isDecorative)
+    }
 }

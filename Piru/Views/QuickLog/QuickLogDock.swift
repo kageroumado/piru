@@ -31,9 +31,9 @@ enum QuickLogDockMetrics {
     static var searchBlockHeight: CGFloat {
         fieldHeight + 16 + 6
     }
-    /// The rest detent: the floating search bar. Detent heights are measured
-    /// from the screen bottom (they include the home-indicator region), so
-    /// this is bar + float.
+    /// The rest detent: the floating search bar, measured above the bottom
+    /// safe-area inset that the sheet presentation reserves for the home
+    /// indicator.
     static var peekHeight: CGFloat {
         searchBlockHeight + bareFloat
     }
@@ -45,6 +45,23 @@ enum QuickLogDockMetrics {
     /// tray holds doses (see ``QuickLogDock/refreshDetents()``).
     static var emptyDetents: Set<PresentationDetent> {
         [peekDetent, .medium, .large]
+    }
+
+    /// Whether a peek-detent platter frame in window coordinates sits too low,
+    /// clipping past the bottom edge or intruding into the home-indicator
+    /// clearance zone.
+    static func isPeekOverlappingBottomEdge(
+        platterMinY: CGFloat,
+        platterMaxY: CGFloat,
+        windowMaxY: CGFloat,
+        bottomSafeArea: CGFloat,
+        minimumVisibleHeight: CGFloat = peekHeight,
+    ) -> Bool {
+        guard windowMaxY > 0 else { return false }
+        let visibleHeight = windowMaxY - platterMinY
+        if visibleHeight < minimumVisibleHeight - 1 { return true }
+        let clearance: CGFloat = bottomSafeArea > 0 ? min(bottomSafeArea, 16) : 0
+        return platterMaxY > windowMaxY - clearance + 1
     }
 }
 
@@ -356,6 +373,14 @@ struct QuickLogDock: View {
             // A routine prestaged before the sheet mounted (notification deep
             // link) should land already showing the tray.
             .onAppear(perform: handleAppear)
+            .onChange(of: containerHeight) { oldHeight, newHeight in
+                guard oldHeight == 0, newHeight > 0, tray.isEmpty else { return }
+                scheduleEmptyPeekSettle()
+            }
+            .onChange(of: content.hasLoaded) { _, loaded in
+                guard loaded, tray.isEmpty else { return }
+                scheduleEmptyPeekSettle()
+            }
             .task { await content.loadBrowseFamilies() }
     }
 
@@ -526,7 +551,9 @@ struct QuickLogDock: View {
             )
         }
         #if canImport(UIKit)
-        .background { SheetHostProbe(box: bookkeeping.host) }
+        .background {
+            SheetHostProbe(box: bookkeeping.host, onHostSettled: scheduleEmptyPeekSettle)
+        }
         #endif
         // The empty⇄staged face swap mounts and unmounts dock content with no
         // animation: the sheet's detent change is the one animated element, and
@@ -657,7 +684,10 @@ struct QuickLogDock: View {
 
     private func handleAppear() {
         geometry.setHasOpenEditor(!tray.expandedItemIDs.isEmpty)
-        guard !tray.isEmpty else { return }
+        guard !tray.isEmpty else {
+            scheduleEmptyPeekSettle()
+            return
+        }
         refreshDetents()
         if tray.expandedItemIDs.isEmpty, let compactDetent = bookkeeping.compactDetent {
             detent = compactDetent
@@ -665,6 +695,57 @@ struct QuickLogDock: View {
             detent = prefersLargeForExpandedEditor ? .large : .medium
             if detent == .medium { scheduleFitCheck() }
         }
+    }
+
+    /// Re-validates the empty-tray peek detent once the cover's presentation
+    /// transition and bottom safe-area insets settle, so UIKit never leaves the
+    /// bare search pill parked over the home indicator on compact screens.
+    private func scheduleEmptyPeekSettle() {
+        guard tray.isEmpty, !searchActive, detent == QuickLogDockMetrics.peekDetent else { return }
+        #if canImport(UIKit)
+            bookkeeping.peekSettleGeneration &+= 1
+            let generation = bookkeeping.peekSettleGeneration
+            let revalidate: @MainActor () -> Void = {
+                guard generation == bookkeeping.peekSettleGeneration,
+                      tray.isEmpty, !searchActive, detent == QuickLogDockMetrics.peekDetent,
+                      geometry.isHeightBare,
+                      let sheet = bookkeeping.host.sheetController
+                else { return }
+                let isDragging = sheet.presentedView?.gestureRecognizers?.contains {
+                    $0.state == .began || $0.state == .changed
+                } ?? false
+                guard !isDragging else { return }
+                sheet.invalidateDetents()
+                guard bookkeeping.host.isPeekClipped(minimumVisibleHeight: QuickLogDockMetrics.peekHeight) else { return }
+                if let peekID = memberIdentifier(height: QuickLogDockMetrics.peekHeight, in: sheet) {
+                    let currentDetents = sheet.detents
+                    sheet.animateChanges {
+                        sheet.detents = currentDetents
+                        sheet.selectedDetentIdentifier = peekID
+                        sheet.invalidateDetents()
+                        sheet.containerView?.setNeedsLayout()
+                        sheet.containerView?.layoutIfNeeded()
+                    }
+                } else {
+                    refreshDetents(collapseIfEmpty: true)
+                }
+            }
+            let coordinator = bookkeeping.host.viewController?.transitionCoordinator
+                ?? bookkeeping.host.viewController?.presentingViewController?.transitionCoordinator
+            if let coordinator {
+                coordinator.animate(alongsideTransition: nil) { _ in
+                    Task { @MainActor in
+                        await Task.yield()
+                        revalidate()
+                    }
+                }
+            } else {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(200))
+                    revalidate()
+                }
+            }
+        #endif
     }
 
     // MARK: Detents

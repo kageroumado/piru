@@ -164,6 +164,111 @@ struct TrayCommitBar: View {
     }
 }
 
+// MARK: - Tray Interaction Grouping
+
+/// One deduplicated interaction row for ``TrayWarningBanner``. Pairs that share
+/// the same clinical summary (e.g. two stimulants each pairing with an opioid
+/// under `"Stimulants mask overdose signs"`) fold under one headline with every
+/// interacting substance pair named underneath.
+struct TrayInteractionLine: Identifiable, Equatable {
+    let id: String
+    let severity: InteractionSeverity
+    let mechanism: InteractionMechanism
+    let headline: String
+    let detail: String?
+
+    var symbolName: String {
+        severity == .dangerous ? mechanism.filledIconName : mechanism.iconName
+    }
+}
+
+enum TrayInteractionBannerModel {
+    /// Group interaction results by shared summary headline while preserving
+    /// worst-first ordering, naming every interacting pair underneath so no two
+    /// rows print identical anonymous warning copy.
+    static func lines(from warnings: [InteractionResult], stagedCount: Int) -> [TrayInteractionLine] {
+        struct Bucket {
+            var severity: InteractionSeverity
+            var mechanism: InteractionMechanism
+            let headline: String
+            var results: [InteractionResult]
+            var seenPairs: Set<String>
+        }
+
+        var buckets: [Bucket] = []
+        var indexByKey: [String: Int] = [:]
+
+        for warning in warnings {
+            let headline = warning.leadClause
+            let groupKey = headline.lowercased()
+            let pairKey = normalizedPairKey(for: warning)
+
+            if let index = indexByKey[groupKey] {
+                if warning.severity > buckets[index].severity {
+                    buckets[index].severity = warning.severity
+                    buckets[index].mechanism = warning.mechanism
+                }
+                if buckets[index].seenPairs.insert(pairKey).inserted {
+                    buckets[index].results.append(warning)
+                }
+            } else {
+                indexByKey[groupKey] = buckets.count
+                buckets.append(Bucket(
+                    severity: warning.severity,
+                    mechanism: warning.mechanism,
+                    headline: headline,
+                    results: [warning],
+                    seenPairs: [pairKey],
+                ))
+            }
+        }
+
+        return buckets.map { bucket in
+            let detail = formattedDetail(for: bucket.results, stagedCount: stagedCount)
+            return TrayInteractionLine(
+                id: "\(bucket.severity.rawValue)|\(bucket.headline.lowercased())",
+                severity: bucket.severity,
+                mechanism: bucket.mechanism,
+                headline: bucket.headline,
+                detail: detail,
+            )
+        }
+    }
+
+    private static func normalizedPairKey(for warning: InteractionResult) -> String {
+        if let counterpart = warning.counterpart {
+            return "active|\(warning.substanceA.lowercased())|\(counterpart.entryID.uuidString)"
+        }
+        let pair = [warning.substanceA.lowercased(), warning.substanceB.lowercased()].sorted()
+        return "staged|\(pair[0])|\(pair[1])"
+    }
+
+    private static func formattedDetail(for results: [InteractionResult], stagedCount: Int) -> String? {
+        guard !results.isEmpty else { return nil }
+        if results.count == 1, let only = results.first {
+            if let counterpart = only.counterpart {
+                return stagedCount > 1 ? "\(only.titleA) · \(counterpart.trayLine)" : counterpart.trayLine
+            }
+            return "\(only.titleA) + \(only.titleB)"
+        }
+
+        let hasActiveCounterpart = results.contains { $0.counterpart != nil }
+        var lines: [String] = []
+        var seenText: Set<String> = []
+        for result in results {
+            let text = if let counterpart = result.counterpart {
+                "\(result.titleA) · \(counterpart.trayLine)"
+            } else {
+                "\(result.titleA) + \(result.titleB)"
+            }
+            if seenText.insert(text).inserted {
+                lines.append(text)
+            }
+        }
+        return lines.joined(separator: hasActiveCounterpart ? "\n" : ", ")
+    }
+}
+
 // MARK: - Warnings
 
 /// Interactions, the meal's onset delay and the late-dose sleep clause share one
@@ -243,20 +348,19 @@ struct TrayWarningBanner: View {
     /// say: `.task` on a view that renders nothing never runs, and the first
     /// check would never fire.
     private var banner: some View {
-        let shown = interactions
+        let shown = TrayInteractionBannerModel.lines(from: interactions, stagedCount: model.staged.count)
         let mealLines = TrayMealConsequence.lines(staged: model.staged, meal: model.meal)
         return VStack(spacing: 0) {
             Color.clear.frame(height: 0)
             if !shown.isEmpty || !redoseWarnings.isEmpty || !sleepWarnings.isEmpty || !mealLines.isEmpty {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    ForEach(Array(shown.prefix(3).enumerated()), id: \.offset) { _, warning in
+                    ForEach(shown.prefix(3)) { warning in
                         warningRow(
-                            symbol: warning.severity == .dangerous
-                                ? warning.mechanism.filledIconName : warning.mechanism.iconName,
+                            symbol: warning.symbolName,
                             color: warning.severity.labelColor,
-                            detail: warning.counterpart?.trayLine,
+                            detail: warning.detail,
                         ) {
-                            Text(warning.leadClause)
+                            Text(verbatim: warning.headline)
                         }
                     }
                     ForEach(redoseWarnings) { warning in

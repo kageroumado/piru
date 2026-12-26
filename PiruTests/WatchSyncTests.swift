@@ -283,7 +283,7 @@ struct WatchSyncTests {
     }
 
     @Test
-    func `A caffeine tile carries coffee and tea presets and converts without alcohol density`() {
+    func `A caffeine tile carries curated beverage presets and converts without alcohol density`() {
         _ = SubstanceStore.shared
         let coffee = QuickLogDose(
             substance: "Caffeine", route: .oral, amount: 96, unit: "mg", sortOrder: 0,
@@ -294,7 +294,10 @@ struct WatchSyncTests {
         )
         #expect(manifest.items.first?.isByVolume == true)
         let presets = manifest.presets(forSubstance: "Caffeine")
-        #expect(presets.count == 7)
+        #expect(presets.count == 10)
+        #expect(presets.contains { $0.name == "Energy Drink" })
+        #expect(presets.contains { $0.name == "Large Energy Drink" })
+        #expect(presets.contains { $0.name == "Cola" })
         #expect(presets.allSatisfy { $0.isMassPerVolume == true && $0.canonicalUnit == "mg" })
 
         let payload = WatchDosePayload(
