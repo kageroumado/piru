@@ -74,4 +74,46 @@ struct SessionBodyLoadNamingTests {
         ])
         #expect(resolved.contains("美金刚"))
     }
+
+    @Test
+    func `Future-dated doses are excluded from Total in Your Body count and denominator until start time`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let taken = DoseEntry(
+            substance: "Methylphenidate",
+            amount: 10,
+            unit: "mg",
+            route: .oral,
+            timestamp: now.addingTimeInterval(-20 * 60),
+        )
+        let planned = DoseEntry(
+            substance: "Methylphenidate",
+            amount: 10,
+            unit: "mg",
+            route: .oral,
+            timestamp: now.addingTimeInterval(3 * 3_600),
+        )
+        let futureOnly = DoseEntry(
+            substance: "Caffeine",
+            amount: 100,
+            unit: "mg",
+            route: .oral,
+            timestamp: now.addingTimeInterval(2 * 3_600),
+        )
+
+        let model = SessionBodyLoadModel.make(entries: [taken, planned, futureOnly], colorMap: [:], now: now)
+        let mph = try #require(model.active.first { $0.active.name == "Methylphenidate" })
+        #expect(mph.count == 1)
+        #expect(mph.sessionTotal == 10)
+        #expect(mph.remaining > 0 && mph.remaining <= 10)
+        #expect(!model.active.contains { $0.active.name == "Caffeine" })
+        #expect(!model.cleared.contains { $0.displayName == "Caffeine" })
+
+        // Once the clock advances past the planned dose's timestamp, both doses count.
+        let later = now.addingTimeInterval(3.5 * 3_600)
+        let laterModel = SessionBodyLoadModel.make(entries: [taken, planned], colorMap: [:], now: later)
+        let laterMph = try #require(laterModel.active.first { $0.active.name == "Methylphenidate" })
+        #expect(laterMph.count == 2)
+        #expect(laterMph.sessionTotal == 20)
+    }
 }

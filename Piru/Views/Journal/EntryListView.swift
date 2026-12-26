@@ -94,6 +94,9 @@ struct EntryListView: View {
     /// The pinned My Meds card's fold, moved by the timeline's scrolling and
     /// read only by the card, so a scroll tick never re-evaluates this body.
     @State private var headerFold = JournalHeaderFold()
+    /// Shared across both halves of a split Now slice so expanding a compound
+    /// bubble shifts both halves identically.
+    @State private var compoundExpansion = TimelineCompoundExpansion()
 
     /// The strip's display options plus the day cards' redose stacking, read
     /// live from the app-group defaults the rest of the app writes.
@@ -227,7 +230,8 @@ struct EntryListView: View {
                 viewportHeight.value = height
             }
         }
-        .safeAreaBar(edge: .top) { pinnedHeader }
+        .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader }
+        .environment(\.timelineCompoundExpansion, compoundExpansion)
         .themedPage()
         .appNavigationBar("Journal", enabled: !isSearchSurface, showsOverflow: false)
         .journalProfileSubtitle(enabled: !isSearchSurface)

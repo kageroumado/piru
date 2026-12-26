@@ -719,21 +719,36 @@ struct TimelineGraphView: View, Equatable {
             let samples = renderer.scrubSamples(atMinute: minute)
             let heartRate = renderer.scrubHeartRate(atMinute: minute, visibleSpan: visibleSpan)
             if !samples.isEmpty || heartRate != nil {
-                let calloutWidth: CGFloat = 158
+                let shownSamples = Array(samples.prefix(4))
+                let overflowCount = max(0, samples.count - shownSamples.count)
+                let calloutWidth: CGFloat = shownSamples.contains(where: { $0.detail != nil }) ? 174 : 158
                 let maxLeft = max(4, geom.width + geom.inset * 2 - calloutWidth - 4)
                 let left = min(max(scrubX - calloutWidth / 2, 4), maxLeft)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: "\(renderer.scrubClockTime(atMinute: minute))  ·  \(TimelineGraphRenderer.scrubElapsed(atMinute: minute))")
                         .font(.caption2.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.secondary)
-                    ForEach(samples.prefix(4)) { sample in
+                    ForEach(shownSamples) { sample in
                         HStack(spacing: 5) {
                             Circle()
                                 .fill(sample.color)
                                 .frame(width: 7, height: 7)
-                            Text(sample.name)
-                                .font(.caption2)
-                                .lineLimit(1)
+                            if let detail = sample.detail {
+                                HStack(spacing: 3) {
+                                    Text(sample.name)
+                                        .font(.caption2)
+                                        .lineLimit(1)
+                                    Text(verbatim: detail)
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                        .fixedSize()
+                                }
+                            } else {
+                                Text(sample.name)
+                                    .font(.caption2)
+                                    .lineLimit(1)
+                            }
                             Spacer(minLength: 6)
                             VStack(alignment: .trailing, spacing: 0) {
                                 Text(verbatim: "\(Int((sample.shareOfPeak * 100).rounded()))%")
@@ -747,6 +762,11 @@ struct TimelineGraphView: View, Equatable {
                                 }
                             }
                         }
+                    }
+                    if overflowCount > 0 {
+                        Text("+\(overflowCount) more")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
                     if let heartRate {
                         HStack(spacing: 5) {

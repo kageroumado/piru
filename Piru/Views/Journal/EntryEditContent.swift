@@ -28,7 +28,7 @@ struct EntryEditContent: View {
                 .labelsHidden()
                 .disabled(draft.isUnknownDose)
             }
-            if EverydayForm(unit: draft.unit)?.measure == .level || (draft.isUnknownDose && draft.relativeAmount != nil) {
+            if isLevelInput {
                 RelativeAmountDial(
                     amount: Binding(
                         get: { draft.relativeAmount ?? .usual },
@@ -72,29 +72,31 @@ struct EntryEditContent: View {
                     .labelsHidden()
                 }
             }
-            Toggle(isOn: $draft.isApproximate) {
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("Approximate amount")
-                    Text("Marks the dose with ~; the estimated amount is still used for curves.")
-                        .captionSecondary()
+            if !isLevelInput {
+                Toggle(isOn: $draft.isApproximate) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text("Approximate amount")
+                        Text("Marks the dose with ~; the estimated amount is still used for curves.")
+                            .captionSecondary()
+                    }
                 }
-            }
-            .disabled(draft.isUnknownDose)
-            if draft.isApproximate, !draft.isUnknownDose {
-                DoseDeviationRow(text: $draft.deviation, unit: draft.unit)
-            }
-            Toggle(isOn: $draft.isUnknownDose) {
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("Unknown amount")
-                    Text("Logs the dose with no number. Draws a dotted timing curve; excluded from body load, totals, and tolerance.")
-                        .captionSecondary()
+                .disabled(draft.isUnknownDose)
+                if draft.isApproximate, !draft.isUnknownDose {
+                    DoseDeviationRow(text: $draft.deviation, unit: draft.unit)
                 }
-            }
-            .onChange(of: draft.isUnknownDose) {
-                if draft.isUnknownDose {
-                    draft.isApproximate = false
-                    draft.isExcludedFromInventory = false
-                    amountFocused = false
+                Toggle(isOn: $draft.isUnknownDose) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text("Unknown amount")
+                        Text("Logs the dose with no number. Draws a dotted timing curve; excluded from body load, totals, and tolerance.")
+                            .captionSecondary()
+                    }
+                }
+                .onChange(of: draft.isUnknownDose) {
+                    if draft.isUnknownDose {
+                        draft.isApproximate = false
+                        draft.isExcludedFromInventory = false
+                        amountFocused = false
+                    }
                 }
             }
             EntryInventoryOptOutToggle(
@@ -277,6 +279,13 @@ struct EntryEditContent: View {
     }
 
     // MARK: - Derived
+
+    /// `.level` everyday forms (e.g. Vape) record a qualitative level with no
+    /// numeric dose, so Approximate and Unknown amount toggles stay hidden here
+    /// just as in Quick Log.
+    private var isLevelInput: Bool {
+        EverydayForm(unit: draft.unit)?.measure == .level || (draft.isUnknownDose && draft.relativeAmount != nil)
+    }
 
     /// The by-volume capability on the draft's route — an ester's vial input
     /// only on an injection route (``ByVolumeDosing/offersVolumeInput(on:)``).

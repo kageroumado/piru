@@ -240,6 +240,7 @@ private struct SessionBodyLoadRows: View {
                     )
                     .padding(.vertical, Spacing.xxs)
                     .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("session.bodyLoad.cleared.\(row.displayName.lowercased())")
                 }
             } header: {
                 // The clock rides on the header: a modifier on the `Section`
@@ -310,6 +311,7 @@ private struct SessionBodyLoadRows: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("session.bodyLoad.\(row.active.name.lowercased())")
         .accessibilityValue(isOpen ? Text("Expanded") : Text("Collapsed"))
         .accessibilityHint(isOpen ? Text("Hides the elimination curve") : Text("Shows the elimination curve"))
         if isOpen {

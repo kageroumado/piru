@@ -94,8 +94,9 @@ struct SubstanceFilterSheet: View {
     }
 
     private func row(_ substance: UsageSubstanceRef) -> some View {
-        Button {
-            if shown.contains(substance.name) {
+        let isSelected = shown.contains(substance.name)
+        return Button {
+            if isSelected {
                 shown.remove(substance.name)
             } else {
                 shown.insert(substance.name)
@@ -107,10 +108,12 @@ struct SubstanceFilterSheet: View {
                 Spacer()
                 Image(systemName: "checkmark")
                     .foregroundStyle(Theme.accent)
-                    .opacity(shown.contains(substance.name) ? 1 : 0)
+                    .opacity(isSelected ? 1 : 0)
                     .accessibilityHidden(true)
             }
         }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("filter.substance.\(substance.name.lowercased())")
     }
 
     /// A category section header with a one-tap select/deselect for the whole
@@ -130,6 +133,8 @@ struct SubstanceFilterSheet: View {
             }
             .font(.caption.weight(.semibold))
             .textCase(nil)
+            .accessibilityIdentifier(allOn ? "filter.none.\(category.rawValue)" : "filter.all.\(category.rawValue)")
+            .accessibilityHint(Text(category.displayName))
         }
     }
 

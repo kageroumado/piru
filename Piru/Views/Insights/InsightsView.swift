@@ -177,22 +177,29 @@ struct InsightsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.xxl) {
                 usageCard
+                    .accessibilityIdentifier("insights.usage")
                 adherenceCard
+                    .accessibilityIdentifier("insights.adherence")
                 if hasInjectableHormone {
                     HormoneLevelsInsightCard()
+                        .accessibilityIdentifier("insights.hormoneLevels")
                 }
                 inYourBodyCard
+                    .accessibilityIdentifier("insights.inYourBody")
                 largeCard(icon: "chart.line.uptrend.xyaxis", tint: .orange, title: "7-Day Effects", route: .insight(.effectInsights)) {
                     Text("Rolling Mood, Focus, Body, and Sleep Horizon across the week")
                         .captionSecondary()
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .accessibilityIdentifier("insights.7DayEffects")
                 InsightsToleranceCard()
+                    .accessibilityIdentifier("insights.tolerance")
                 largeCard(icon: "chart.xyaxis.line", tint: .pink, title: "Receptor Load", route: .insight(.receptorLoad)) {
                     Text("Modeled load on each receptor mechanism over time")
                         .captionSecondary()
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .accessibilityIdentifier("insights.receptorLoad")
 
                 LazyVGrid(columns: compactColumns, spacing: Spacing.xl) {
                     #if !os(Android)
@@ -203,6 +210,7 @@ struct InsightsView: View {
                             subtitle: Text("Compare your weeks"),
                             route: .diaryReview,
                         )
+                        .accessibilityIdentifier("insights.whatChanged")
                         CompactRouteCard(
                             icon: "stethoscope",
                             tint: .blue,
@@ -210,6 +218,7 @@ struct InsightsView: View {
                             subtitle: Text("Questions, and one page to bring"),
                             route: .appointment,
                         )
+                        .accessibilityIdentifier("insights.nextAppointment")
                     #endif
                     CompactRouteCard(
                         icon: "list.clipboard",
@@ -218,6 +227,7 @@ struct InsightsView: View {
                         subtitle: Text("Trends, exposure, and overlap"),
                         route: .insight(.patterns),
                     )
+                    .accessibilityIdentifier("insights.patterns")
                     if hasRatedNotes {
                         CompactRouteCard(
                             icon: "checkmark.bubble",
@@ -226,6 +236,7 @@ struct InsightsView: View {
                             subtitle: Text("Compare your dose ratings"),
                             route: .insight(.feltPatterns),
                         )
+                        .accessibilityIdentifier("insights.didItWork")
                     }
                     CompactRouteCard(
                         icon: "square.and.arrow.up.on.square",
@@ -234,6 +245,7 @@ struct InsightsView: View {
                         subtitle: Text("Export sessions and journal summaries"),
                         route: .insight(.reports),
                     )
+                    .accessibilityIdentifier("insights.reports")
                 }
             }
             .padding(.horizontal)

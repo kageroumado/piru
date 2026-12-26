@@ -93,7 +93,14 @@ struct ActiveMetaboliteEntrySection: View {
                 .listRowSeparator(.hidden)
             }
         } header: {
-            Label("Also Active", systemImage: "arrow.trianglehead.branch")
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: "arrow.trianglehead.branch")
+                    .accessibilityHidden(true)
+                Text("Also Active")
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Also Active"))
+            .accessibilityAddTraits(.isHeader)
         } footer: {
             Text("What your body makes from this dose. Not a measured level.")
         }

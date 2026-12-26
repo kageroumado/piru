@@ -25,12 +25,28 @@ struct RelativeAmountDial: View {
 
             Slider(value: position, in: Self.range, step: 1)
                 .tint(Theme.accent)
-                .accessibilityLabel("How much")
-                .accessibilityValue(Text(amount.label))
-                .accessibilityHint("Adjusts between a little and a lot")
+                .accessibilityRepresentation {
+                    Color.clear
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text("How much"))
+                        .accessibilityValue(Text(amount.label))
+                        .accessibilityHint(Text("Adjusts between a little and a lot"))
+                        .accessibilityIdentifier("levelDial.slider")
+                        .accessibilityAdjustableAction { direction in
+                            let steps = RelativeAmount.allCases
+                            guard let idx = steps.firstIndex(of: amount) else { return }
+                            switch direction {
+                            case .increment:
+                                if idx + 1 < steps.count { amount = steps[idx + 1] }
+                            case .decrement:
+                                if idx > 0 { amount = steps[idx - 1] }
+                            @unknown default:
+                                break
+                            }
+                        }
+                }
 
             stepStops
-                .accessibilityHidden(true)
 
             anchorLabels
                 .accessibilityHidden(true)
@@ -66,6 +82,9 @@ struct RelativeAmountDial: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(step.label))
+        .accessibilityIdentifier("levelDial.stop.\(step.rawValue)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     /// Leading, resting-center, and trailing labels — each tappable to jump
@@ -90,5 +109,6 @@ struct RelativeAmountDial: View {
                 .foregroundStyle(isSelected ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.secondaryLabel))
         }
         .buttonStyle(.plain)
+        .accessibilityHidden(true)
     }
 }

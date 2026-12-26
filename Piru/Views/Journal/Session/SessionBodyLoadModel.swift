@@ -124,7 +124,10 @@ struct SessionBodyLoadModel {
             let family: DoseQuantity.Family
         }
         var groups: [GroupKey: Group] = [:]
-        for entry in entries where !entry.route.isLocalOnly {
+        // Exclude local-only routes and future-dated doses not yet taken at `now`,
+        // matching `ActiveSubstanceCalculator.compute` so the active dose count
+        // (`N×`) and total denominator agree with the modeled numerator and % eliminated.
+        for entry in entries where !entry.route.isLocalOnly && entry.timestamp <= now {
             let substance = SubstanceLibrary.lookup(entry.substance)
             guard let dose = substance?.quantity(of: entry) ?? entry.quantity else { continue }
             let canonical = substance?.name ?? entry.substance

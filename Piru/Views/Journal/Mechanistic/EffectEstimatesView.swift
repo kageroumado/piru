@@ -273,7 +273,7 @@ struct EffectEstimatesView: View {
         case (false, false, true):
             Text("Adjusted from Apple Health sleep.")
         default:
-            Text("Adjusted from \(post.observationsUsed) prior check-ins.")
+            Text("Adjusted from \(post.displayCheckInCount) prior check-ins.")
         }
     }
 
@@ -307,6 +307,9 @@ struct EffectEstimatesView: View {
                     .foregroundStyle(.primary)
             }
             .textCase(nil)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(lens.label))
+            .accessibilityAddTraits(.isHeader)
         }
     }
 }

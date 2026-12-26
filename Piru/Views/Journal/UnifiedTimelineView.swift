@@ -44,6 +44,7 @@ struct UnifiedTimelineView: View {
     /// rebuilds leave the reader where they scrolled.
     @State private var hasOpenedAtNow = false
     @State private var viewportHeight = TimelineViewportHeight()
+    @State private var compoundExpansion = TimelineCompoundExpansion()
     @GestureState private var pinchScale: CGFloat = 1
     @AppStorage("timelineZoom", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var zoom = 1.0
     @AppStorage("timelineCompression", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var compressGaps = true
@@ -79,11 +80,12 @@ struct UnifiedTimelineView: View {
             .onGeometryChange(for: CGFloat.self) { TimelineViewportHeight.visible(in: $0) } action: { viewportHeight.value = $0 }
             .skinBackdrop()
             .simultaneousGesture(magnification)
-            .safeAreaBar(edge: .top) {
+            .safeAreaInset(edge: .top, spacing: 0) {
                 if journal.filters.hasActiveFilters {
                     JournalActiveFilterBar(filters: journal.filters)
                 }
             }
+            .environment(\.timelineCompoundExpansion, compoundExpansion)
             .toolbar {
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalFilterMenu(

@@ -44,6 +44,7 @@ struct DayEntryRow: View, Equatable {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("session.entry.\(display.core.entryID.uuidString)")
         .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 20))
         // A sharer's dose in a linked profile carries no edit action (``JournalEditor``).
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {

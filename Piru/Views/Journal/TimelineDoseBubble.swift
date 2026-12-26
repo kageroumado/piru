@@ -271,7 +271,7 @@ struct TimelineDoseBubble: View {
             // Only a dose still inside its window gets the minute clock; every
             // historical bubble would otherwise schedule its own timer and a
             // subgraph that evaluates to nothing.
-            TimelineView(.periodic(from: .now, by: 60)) { context in
+            TimelineView(.periodic(from: DoseElapsedLabel.minuteEpoch, by: 60)) { context in
                 let now = DebugClock.override ?? context.date
                 let end = state.doseTimestamp.addingTimeInterval(state.totalMinutes * 60)
                 if now >= state.doseTimestamp, now < end {
@@ -282,42 +282,54 @@ struct TimelineDoseBubble: View {
     }
 }
 
-/// How long ago the dose was taken ("12m ago", "3h ago"), in the top-right
-/// corner of a full bubble. Shown for the first ``window`` after the dose:
-/// past that, the strip's own time axis says when it was, and a day-old bubble
+/// How long ago a dose was taken ("12m ago", "3h ago") or how long until a
+/// future-dated dose ("in 2h 55m"), in the top-right corner of a full bubble.
+/// Shown for future doses and for the first ``window`` after the dose: past
+/// that, the strip's own time axis says when it was, and a day-old bubble
 /// carrying "yesterday" would only repeat the day header.
 ///
-/// The minute clock lives here, in the leaf, so a tick redraws this one label
-/// and never the bubble or the strip around it.
-private struct DoseElapsedLabel: View {
+/// The minute clock lives here, in the leaf, aligned to the wall-clock minute
+/// boundary so both halves of a split day slice always agree on the same text.
+struct DoseElapsedLabel: View {
     let timestamp: Date
 
-    private static let window: TimeInterval = 12 * 3600
+    private static let window: TimeInterval = 12 * 3_600
+
+    /// Start of the current wall-clock minute, so every live bubble ticks on
+    /// the exact same schedule rather than per-mount sub-second offsets.
+    static var minuteEpoch: Date {
+        let seconds = floor(Date.now.timeIntervalSinceReferenceDate / 60) * 60
+        return Date(timeIntervalSinceReferenceDate: seconds)
+    }
 
     /// Whether a bubble gets the label at all, decided on each bubble render,
     /// so a historical bubble never schedules a timer.
     static func applies(to timestamp: Date, now: Date) -> Bool {
-        let elapsed = now.timeIntervalSince(timestamp)
-        return elapsed >= 0 && elapsed < window
+        now.timeIntervalSince(timestamp) < window
     }
 
-    /// "Just now", "12m ago", "3h ago". Built from the app's own strings, which
-    /// Android's Foundation can show; it has no `RelativeDateTimeFormatter`.
+    /// "in 3h", "Just now", "12m ago", "3h ago". Built from the app's own
+    /// strings, which Android's Foundation can show; it has no
+    /// `RelativeDateTimeFormatter`.
     static func label(elapsed: TimeInterval) -> String {
-        let minutes = Int(elapsed / 60)
+        if elapsed <= -60 {
+            let wait = (-elapsed / 60).rounded(.up) * 60
+            return String(localized: "in \(wait.durationHM)")
+        }
+        let minutes = Int(max(0, elapsed) / 60)
         if minutes < 1 { return String(localized: "Just now") }
         if minutes < 60 { return String(localized: "\(minutes)m ago") }
         return String(localized: "\(minutes / 60)h ago")
     }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 60)) { context in
+        TimelineView(.periodic(from: Self.minuteEpoch, by: 60)) { context in
             let now = DebugClock.override ?? context.date
             let elapsed = now.timeIntervalSince(timestamp)
-            if elapsed >= 0, elapsed < Self.window {
+            if elapsed < Self.window {
                 Text(verbatim: Self.label(elapsed: elapsed))
                     .font(.caption2.monospacedDigit())
-                    .foregroundStyle(Theme.secondaryLabel)
+                    .foregroundStyle(elapsed <= -60 ? Theme.accent : Theme.secondaryLabel)
                     .lineLimit(1)
                     .fixedSize()
             }

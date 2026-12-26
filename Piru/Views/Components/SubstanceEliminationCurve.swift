@@ -78,7 +78,7 @@ struct SubstanceEliminationCurve: View {
 
     private func accessibilityValue(data: EliminationCurveData, halfLife: Double?) -> Text {
         let remaining = active.totalRemaining.doseFormatted
-        let eliminated = Int(active.eliminatedFraction * 100)
+        let eliminated = Int((active.eliminatedFraction * 100).rounded())
         var parts: [String] = []
         if let halfLife {
             parts.append(String(localized: "\(remaining) \(active.unit) remaining, \(eliminated)% eliminated, half-life \(Self.formatDuration(halfLife))"))

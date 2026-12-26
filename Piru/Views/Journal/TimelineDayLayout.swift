@@ -507,10 +507,25 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
         }
 
         let groupOffsets: [UUID: CGFloat]
+        let groupExtras: [UUID: CGFloat]
         let envelopeBounds: [UUID: Bounds]
         let totalExtraHeight: CGFloat
+        let deepestExpandedBottom: CGFloat
 
-        static let none = ExpansionLayout(groupOffsets: [:], envelopeBounds: [:], totalExtraHeight: 0)
+        static let none = ExpansionLayout(
+            groupOffsets: [:],
+            groupExtras: [:],
+            envelopeBounds: [:],
+            totalExtraHeight: 0,
+            deepestExpandedBottom: 0,
+        )
+
+        /// Expanded slice height needed so every shifted bubble and envelope fits
+        /// inside the bottom of the slice without overlapping the next day.
+        func expandedTotalHeight(base: CGFloat, bottomMargin: CGFloat = 12) -> CGFloat {
+            guard totalExtraHeight > 0 else { return base }
+            return max(base, deepestExpandedBottom + bottomMargin)
+        }
     }
 
     /// Computes vertical shifts for groups and session envelopes in `band`
@@ -531,6 +546,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
         guard !inScope.isEmpty else { return .none }
 
         var groupOffsets: [UUID: CGFloat] = [:]
+        var groupExtras: [UUID: CGFloat] = [:]
         var extraByGroup: [(group: CardGroup, extra: CGFloat)] = []
         var cumulative: CGFloat = 0
 
@@ -541,6 +557,7 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
                 return sum + CGFloat(item.compoundIngredients.count) * (childCardHeight + Self.cardSpacing)
             }
             if extra > 0 {
+                groupExtras[group.id] = extra
                 extraByGroup.append((group, extra))
                 cumulative += extra
             }
@@ -561,10 +578,19 @@ nonisolated struct TimelineDayLayout: Identifiable, Equatable, Codable, Sendable
             )
         }
 
+        let deepestGroupBottom = inScope
+            .filter { !$0.inSession }
+            .map { $0.bottomY + (groupOffsets[$0.id] ?? 0) + (groupExtras[$0.id] ?? 0) }
+            .max() ?? 0
+        let deepestEnvelopeBottom = envelopeBounds.values.map(\.yEnd).max() ?? 0
+        let deepestExpandedBottom = max(deepestGroupBottom, deepestEnvelopeBottom)
+
         return ExpansionLayout(
             groupOffsets: groupOffsets,
+            groupExtras: groupExtras,
             envelopeBounds: envelopeBounds,
             totalExtraHeight: cumulative,
+            deepestExpandedBottom: deepestExpandedBottom,
         )
     }
 }
@@ -620,13 +646,20 @@ nonisolated struct TimelineOpeningTarget: Equatable {
         guard let (index, nowY) = now(in: days, viewportHeight: viewportHeight) else { return nil }
         let ideal = (nowY - screenFraction * viewportHeight).rounded()
         guard ideal > 0 else { return nil }
-        let clear = clearOfBubbles(ideal, in: days[index])
+        let day = days[index]
+        let clear = clearOfBubbles(ideal, in: day)
         if clear <= 0 {
-            return nowY <= furthestCut * viewportHeight ? nil : (days[index].id, ideal)
+            if nowY <= furthestCut * viewportHeight { return nil }
+            let fallback = clearOfIndividualBubbles(ideal, in: day, nowY: nowY, viewportHeight: viewportHeight)
+            return fallback > 0 ? (day.id, fallback) : nil
         }
-        let y = nowY - clear <= furthestCut * viewportHeight ? clear : ideal
+        let y: CGFloat = if nowY - clear <= furthestCut * viewportHeight {
+            clear
+        } else {
+            clearOfIndividualBubbles(ideal, in: day, nowY: nowY, viewportHeight: viewportHeight)
+        }
         guard y > 0 else { return nil }
-        return (days[index].id, y)
+        return (day.id, y)
     }
 
     /// How far above Now a cut may move to clear the bubbles, as a fraction of the screen.
@@ -640,6 +673,36 @@ nonisolated struct TimelineOpeningTarget: Equatable {
         var cut = y
         while let span = spans.first(where: { $0.0 - cutMargin < cut && cut < $0.1 + cutMargin }) {
             cut = (span.0 - cutMargin).rounded(.down)
+        }
+        return cut
+    }
+
+    /// When a tall session envelope reaches too far above Now to clear as a
+    /// whole, move the cut into the inter-bubble gap above any individual
+    /// bubble `y` would slice through so no glass card or timestamp is cut in
+    /// half across the split seam.
+    private static func clearOfIndividualBubbles(
+        _ y: CGFloat,
+        in day: TimelineDayLayout,
+        nowY: CGFloat,
+        viewportHeight: CGFloat,
+    ) -> CGFloat {
+        var spans: [(CGFloat, CGFloat)] = []
+        for group in day.cardGroups {
+            for idx in 0 ..< group.visibleItems.count {
+                let top = group.topY + CGFloat(idx) * (group.cardHeight + TimelineDayLayout.cardSpacing)
+                spans.append((top, top + group.cardHeight))
+            }
+        }
+        var cut = y
+        let halfGap = TimelineDayLayout.cardSpacing / 2
+        while let span = spans.first(where: { cut > $0.0 && cut < $0.1 }) {
+            let above = (span.0 - halfGap).rounded(.down)
+            if above > 0, nowY - above <= furthestCut * viewportHeight {
+                cut = above
+            } else {
+                break
+            }
         }
         return cut
     }

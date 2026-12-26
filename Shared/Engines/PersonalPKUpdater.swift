@@ -100,6 +100,9 @@ nonisolated enum PersonalPKUpdater {
         let sessionsUsed: Int
         let observationsUsed: Int
         let checkInObservations: Int
+        /// Distinct check-in notes that contributed at least one finite mood or
+        /// energy/focus rating (one per note rather than one per slider).
+        let checkInsUsed: Int
         let heartRateObservations: Int
         let sleepObservations: Int
         let objective: Double
@@ -112,6 +115,7 @@ nonisolated enum PersonalPKUpdater {
             sessionsUsed: Int,
             observationsUsed: Int,
             checkInObservations: Int = 0,
+            checkInsUsed: Int = 0,
             heartRateObservations: Int = 0,
             sleepObservations: Int = 0,
             objective: Double,
@@ -123,11 +127,17 @@ nonisolated enum PersonalPKUpdater {
             self.sessionsUsed = sessionsUsed
             self.observationsUsed = observationsUsed
             self.checkInObservations = checkInObservations
+            self.checkInsUsed = checkInsUsed
             self.heartRateObservations = heartRateObservations
             self.sleepObservations = sleepObservations
             self.objective = objective
             self.status = status
             self.converged = converged
+        }
+
+        /// Distinct check-in note count for user-facing calibration copy.
+        var displayCheckInCount: Int {
+            checkInsUsed > 0 ? checkInsUsed : observationsUsed
         }
 
         var usesCheckIns: Bool {
@@ -341,6 +351,7 @@ nonisolated enum PersonalPKUpdater {
             sessionsUsed: sessionsUsed,
             observationsUsed: finalR.obsCount,
             checkInObservations: finalR.checkInObs,
+            checkInsUsed: finalR.checkInsUsed,
             heartRateObservations: finalR.hrObs,
             sleepObservations: finalR.sleepObs,
             objective: cost,
@@ -394,7 +405,7 @@ nonisolated enum PersonalPKUpdater {
         moodBase: Double,
         focusBase: Double,
         ctx: FitContext,
-    ) -> (res: [Double], obsCount: Int, checkInObs: Int, hrObs: Int, sleepObs: Int) {
+    ) -> (res: [Double], obsCount: Int, checkInObs: Int, checkInsUsed: Int, hrObs: Int, sleepObs: Int) {
         let config = ctx.config
         var res = [
             eta.0 / config.omegaCL,
@@ -403,6 +414,7 @@ nonisolated enum PersonalPKUpdater {
         ]
         var obsCount = 0
         var checkInObs = 0
+        var checkInsUsed = 0
         var hrObs = 0
         var sleepObs = 0
         let ind = EffectIndividualParams(
@@ -455,6 +467,7 @@ nonisolated enum PersonalPKUpdater {
 
             for ci in ciPts {
                 let w = ci.prompted ? 1.0 : sqrt(config.spontaneousWeight)
+                let prevCheckInObs = checkInObs
                 if let obsM = ci.mood, obsM.isFinite {
                     let pred = interpolate(t: tl.t, y: tl.eu, at: ci.hoursSinceStart)
                     res.append(((pred - obsM) / config.sigmaMoodSigned) * w)
@@ -477,9 +490,12 @@ nonisolated enum PersonalPKUpdater {
                     obsCount += 1
                     checkInObs += 1
                 }
+                if checkInObs > prevCheckInObs {
+                    checkInsUsed += 1
+                }
             }
         }
-        return (res, obsCount, checkInObs, hrObs, sleepObs)
+        return (res, obsCount, checkInObs, checkInsUsed, hrObs, sleepObs)
     }
 
     private static func interpolate(t: [Double], y: [Double], at query: Double) -> Double {

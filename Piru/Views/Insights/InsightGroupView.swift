@@ -105,6 +105,7 @@ struct InsightGroupView: View {
                     ) {
                         InsightGroupPreview(insight: insight)
                     }
+                    .accessibilityIdentifier("insights.group.\(insight.rawValue)")
                 }
             }
             .padding(.horizontal)

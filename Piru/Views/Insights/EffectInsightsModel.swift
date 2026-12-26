@@ -30,6 +30,16 @@ final class EffectInsightsModel {
         let days: [DayRow]
         let modeledDoseCount: Int
         let personalization: PersonalPKUpdater.Posterior?
+
+        /// Calibrated personal baseline offset for Mood (`0` when uncalibrated).
+        var moodBaseline: Double {
+            personalization?.individual.etaMoodBase ?? 0
+        }
+
+        /// Calibrated personal baseline offset for Focus (`0` when uncalibrated).
+        var focusBaseline: Double {
+            personalization?.individual.etaFocusBase ?? 0
+        }
     }
 
     private(set) var snapshot: Snapshot?

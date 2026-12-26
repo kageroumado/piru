@@ -23,8 +23,14 @@ struct TimelineStripDayContent: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     /// The hour pills' text size, which the canvas cannot scale itself.
     @ScaledMetric(relativeTo: .footnote) private var hourMarkFontSize = TimelineGutterFont.primary.size
-    /// Which collapsed multi-ingredient compound bubbles are expanded inline.
-    @State private var expansion = CompoundExpansionState()
+    /// Shared compound expansion state across split halves of a day slice.
+    @Environment(\.timelineCompoundExpansion) private var sharedExpansion
+    /// Fallback expansion state when rendered outside a shared host.
+    @State private var localExpansion = TimelineCompoundExpansion()
+
+    private var expansion: TimelineCompoundExpansion {
+        sharedExpansion ?? localExpansion
+    }
 
     /// Horizontal inset of every bubble within its column, so a session
     /// envelope's edge stays visible around the bubbles it wraps.
@@ -52,15 +58,35 @@ struct TimelineStripDayContent: View {
         max(0, bandEnd - bandStart)
     }
 
+    /// Whether this band owns the accessibility element anchored at slice-local
+    /// `anchorY`. Partitions `[0, totalHeight]` across split rows so every
+    /// bubble, `Now` tag, note, milestone, and `Session` footer appears once
+    /// in VoiceOver and automated UI inspection.
+    private func ownsAccessibility(at anchorY: CGFloat, bandStart: CGFloat, bandEnd: CGFloat) -> Bool {
+        guard yRange != nil else { return true }
+        let isFirstBand = bandStart <= 0
+        let isLastBand = bandEnd >= day.totalHeight
+        let afterStart = isFirstBand || anchorY >= bandStart
+        let beforeEnd = isLastBand || anchorY < bandEnd
+        return afterStart && beforeEnd
+    }
+
     var body: some View {
         let start = bandStart
         let end = bandEnd
+        let isLastBand = end >= day.totalHeight
         let expandedChildHeight = TimelineDoseBubble.height(for: .compact)
+        // Compute expansion shifts across the whole day slice so both halves of
+        // a split day agree on exact bubble and envelope coordinates. Only the
+        // bottom band grows its frame to hold overflow, keeping the mid-day
+        // split seam continuous with zero gap across the curves.
         let expansionLayout = day.expansionLayout(
             expandedIDs: expansion.expandedIDs,
             childCardHeight: expandedChildHeight,
-            inBand: start ..< end,
         )
+        let extraBottom: CGFloat = isLastBand
+            ? max(0, expansionLayout.expandedTotalHeight(base: day.totalHeight) - day.totalHeight)
+            : 0
         GeometryReader { geo in
             let bubbleWidth = TimelineDoseBubble.width(for: day.style.bubbleStyle)
             let columnWidth = bubbleWidth + 2 * Self.bubbleInset
@@ -69,12 +95,12 @@ struct TimelineStripDayContent: View {
 
             ZStack(alignment: .topLeading) {
                 strip(bubbleLeft: bubbleLeft, columnX: columnX, bandStart: start, bandEnd: end)
-                if expansionLayout.totalExtraHeight > 0 {
+                if extraBottom > 0 {
                     // Continue the time axis spine through the extra vertical height
-                    // opened by expanded compound rows so the strip never breaks.
+                    // appended at the bottom of the slice by expanded compound rows.
                     Rectangle()
                         .fill(Color.primary.opacity(day.showsLiveEdge || day.isToday ? 0.22 : 0.12))
-                        .frame(width: day.showsLiveEdge || day.isToday ? 1 : 0.7, height: expansionLayout.totalExtraHeight)
+                        .frame(width: day.showsLiveEdge || day.isToday ? 1 : 0.7, height: extraBottom)
                         .offset(x: TimelineGutter.axisX - 0.5, y: bandHeight)
                         .allowsHitTesting(false)
                 }
@@ -93,14 +119,21 @@ struct TimelineStripDayContent: View {
                 )
                 gutterMarks(bandStart: start, bandEnd: end)
                 doseDots(bandStart: start, bandEnd: end)
-                bubbleColumn(width: columnWidth, bandStart: start, bandEnd: end, expansionLayout: expansionLayout)
+                bubbleColumn(
+                    width: columnWidth,
+                    bandStart: start,
+                    bandEnd: end,
+                    extraBottom: extraBottom,
+                    expandedChildHeight: expandedChildHeight,
+                    expansionLayout: expansionLayout,
+                )
                 #if os(Android)
-                    .environment(\.timelineBubbleWidth, bubbleWidth)
+                .environment(\.timelineBubbleWidth, bubbleWidth)
                 #endif
-                    .offset(x: columnX)
+                .offset(x: columnX)
             }
         }
-        .frame(height: bandHeight + expansionLayout.totalExtraHeight)
+        .frame(height: bandHeight + extraBottom)
         .overlay(alignment: .topLeading) {
             if start == 0 {
                 TimelineDayHeader(date: day.date, isToday: day.isToday)
@@ -125,26 +158,30 @@ struct TimelineStripDayContent: View {
 
     // MARK: Gutter marks
 
-    private static let bandCullMargin: CGFloat = 64
+    private static let markCullMargin: CGFloat = TimelineGutterMarkMetrics.singleLineHeight / 2 + 4
+    private static let bubbleCullMargin: CGFloat = 16
 
     /// Dose capsules and the Now tag, each hanging from the strip's leading
     /// edge across the axis. Drawn under the dose dots, so a capsule is pinned
     /// by the dot in its slot. The hour pills are on the canvas
     /// (``drawHourMarks(in:visibleY:)``).
     private func gutterMarks(bandStart: CGFloat, bandEnd: CGFloat) -> some View {
-        let visible = (bandStart - Self.bandCullMargin) ... (bandEnd + Self.bandCullMargin)
+        let visible = (bandStart - Self.markCullMargin) ... (bandEnd + Self.markCullMargin)
         return ZStack(alignment: .topLeading) {
             ForEach(day.cardGroups.filter { $0.showsTimeLabel && visible.contains($0.labelY) }) { group in
                 TimelineTimeCapsule(date: group.representativeTime)
                     .offset(x: TimelineGutter.edgeInset, y: group.labelY - bandStart - TimelineGutterMarkMetrics.singleLineHeight / 2)
+                    .accessibilityHidden(!ownsAccessibility(at: group.labelY, bandStart: bandStart, bandEnd: bandEnd))
             }
             if let y = day.nowY, visible.contains(y) {
                 TimelineNowMark()
                     .offset(x: TimelineGutter.edgeInset, y: y - bandStart - TimelineGutterMarkMetrics.singleLineHeight / 2)
+                    .accessibilityHidden(!ownsAccessibility(at: y, bandStart: bandStart, bandEnd: bandEnd))
             }
             if let wordState = day.wordState, visible.contains(wordState.y) {
                 TimelineWordStateMark(state: wordState)
                     .offset(x: TimelineGutter.edgeInset, y: wordState.y - bandStart - TimelineGutterMarkMetrics.singleLineHeight / 2)
+                    .accessibilityHidden(!ownsAccessibility(at: wordState.y, bandStart: bandStart, bandEnd: bandEnd))
             }
         }
     }
@@ -161,7 +198,8 @@ struct TimelineStripDayContent: View {
         bandEnd: CGFloat,
     ) -> some View {
         let x = TimelineMilestoneLane.markX(axisX: TimelineGutter.axisX, curveWidth: laneWidth)
-        let visible = (bandStart - Self.bandCullMargin) ... (bandEnd + Self.bandCullMargin)
+        let margin = TimelineMilestoneLane.markHeight / 2 + 4
+        let visible = (bandStart - margin) ... (bandEnd + margin)
         return ForEach(day.milestones.filter { visible.contains($0.y) }) { milestone in
             let width = TimelineMilestoneLane.markWidth(
                 markX: x, bubbleLeft: bubbleLeft,
@@ -170,6 +208,7 @@ struct TimelineStripDayContent: View {
             if width >= TimelineMilestoneLane.minimumMarkWidth {
                 TimelineMilestoneMark(milestone: milestone, color: milestoneColor, width: width)
                     .offset(x: x, y: milestone.y - bandStart - TimelineMilestoneLane.markHeight / 2)
+                    .accessibilityHidden(!ownsAccessibility(at: milestone.y, bandStart: bandStart, bandEnd: bandEnd))
             }
         }
     }
@@ -188,7 +227,8 @@ struct TimelineStripDayContent: View {
         bandStart: CGFloat,
         bandEnd: CGFloat,
     ) -> some View {
-        let visible = (bandStart - Self.bandCullMargin) ... (bandEnd + Self.bandCullMargin)
+        let margin = TimelineNoteLane.glyphSize / 2 + 4
+        let visible = (bandStart - margin) ... (bandEnd + margin)
         return ForEach(day.noteMarks.filter { visible.contains($0.y) }) { mark in
             let x = TimelineNoteLane.glyphX(
                 axisX: TimelineGutter.axisX,
@@ -204,6 +244,7 @@ struct TimelineStripDayContent: View {
                 navigator.present(.sessionNoteEditor(sessionID: mark.sessionID, noteID: mark.id))
             }
             .offset(x: x, y: mark.y - bandStart - TimelineNoteLane.glyphSize / 2)
+            .accessibilityHidden(!ownsAccessibility(at: mark.y, bandStart: bandStart, bandEnd: bandEnd))
         }
     }
 
@@ -211,7 +252,7 @@ struct TimelineStripDayContent: View {
     /// drawn above the capsules so a capsule hanging across the axis is
     /// pinned by its dot.
     private func doseDots(bandStart: CGFloat, bandEnd: CGFloat) -> some View {
-        let visible = (bandStart - Self.bandCullMargin) ... (bandEnd + Self.bandCullMargin)
+        let visible = (bandStart - Self.markCullMargin) ... (bandEnd + Self.markCullMargin)
         return ForEach(day.doseDots.filter { visible.contains($0.y) }) { dot in
             LegendDot(color: dot.color)
                 .padding(1.5)
@@ -223,21 +264,69 @@ struct TimelineStripDayContent: View {
 
     // MARK: Bubble column
 
+    private struct PositionedItem: Identifiable {
+        let item: TimelineDayLayout.CardItem
+        let midY: CGFloat
+        let ingredients: [(item: TimelineDayLayout.CardItem, midY: CGFloat)]
+
+        var id: UUID {
+            item.id
+        }
+    }
+
+    private func positionedItems(
+        in group: TimelineDayLayout.CardGroup,
+        shiftedTop: CGFloat,
+        expandedChildHeight: CGFloat,
+    ) -> [PositionedItem] {
+        var cursorY = shiftedTop
+        var result: [PositionedItem] = []
+        result.reserveCapacity(group.visibleItems.count)
+        for item in group.visibleItems {
+            let itemMidY = cursorY + group.cardHeight / 2
+            cursorY += group.cardHeight + TimelineDayLayout.cardSpacing
+            var ingredients: [(item: TimelineDayLayout.CardItem, midY: CGFloat)] = []
+            if item.isCompound, expansion.isExpanded(item.id) {
+                for ingredient in item.compoundIngredients {
+                    let ingMidY = cursorY + expandedChildHeight / 2
+                    ingredients.append((ingredient, ingMidY))
+                    cursorY += expandedChildHeight + TimelineDayLayout.cardSpacing
+                }
+            }
+            result.append(PositionedItem(item: item, midY: itemMidY, ingredients: ingredients))
+        }
+        return result
+    }
+
     private func bubbleColumn(
         width: CGFloat,
         bandStart: CGFloat,
         bandEnd: CGFloat,
+        extraBottom: CGFloat,
+        expandedChildHeight: CGFloat,
         expansionLayout: TimelineDayLayout.ExpansionLayout,
     ) -> some View {
-        let minY = bandStart - Self.bandCullMargin
-        let maxY = bandEnd + Self.bandCullMargin
-        let visibleEnvelopes = day.envelopes.filter { $0.yEnd >= minY && $0.yStart <= maxY }
-        let visibleGroups = day.cardGroups.filter { $0.bottomY >= minY && $0.topY <= maxY }
+        let minY = bandStart - Self.bubbleCullMargin
+        let maxY = bandEnd + extraBottom + Self.bubbleCullMargin
+        let visibleEnvelopes = day.envelopes.filter { envelope in
+            let adjusted = expansionLayout.envelopeBounds[envelope.id]
+            let yStart = adjusted?.yStart ?? envelope.yStart
+            let yEnd = adjusted?.yEnd ?? envelope.yEnd
+            return yEnd >= minY && yStart <= maxY
+        }
+        let visibleGroups = day.cardGroups.filter { group in
+            let shift = expansionLayout.groupOffsets[group.id] ?? 0
+            let extra = expansionLayout.groupExtras[group.id] ?? 0
+            let shiftedTop = group.topY + shift
+            let shiftedBottom = group.bottomY + shift + extra
+            return shiftedBottom >= minY && shiftedTop <= maxY
+        }
         return ZStack(alignment: .topLeading) {
             ForEach(visibleEnvelopes) { envelope in
                 let adjusted = expansionLayout.envelopeBounds[envelope.id]
                 let yStart = adjusted?.yStart ?? envelope.yStart
                 let yEnd = adjusted?.yEnd ?? envelope.yEnd
+                let footerAnchorY = yEnd - TimelineDayLayout.envelopeFooterHeight / 2
                 SessionEnvelopeButton(
                     sessionID: envelope.id,
                     hiddenDoseCount: envelope.hiddenDoseCount,
@@ -245,6 +334,7 @@ struct TimelineStripDayContent: View {
                 ) { onSessionTap(envelope.id) }
                     .frame(width: width, height: yEnd - yStart)
                     .offset(y: yStart - bandStart)
+                    .accessibilityHidden(!ownsAccessibility(at: footerAnchorY, bandStart: bandStart, bandEnd: bandEnd))
             }
 
             // Zero spacing: stacked bubbles sit 8 pt apart, and a partial glass
@@ -253,8 +343,16 @@ struct TimelineStripDayContent: View {
                 ZStack(alignment: .topLeading) {
                     ForEach(visibleGroups) { group in
                         let groupShift = expansionLayout.groupOffsets[group.id] ?? 0
+                        let shiftedTop = group.topY + groupShift
+                        let positioned = positionedItems(
+                            in: group,
+                            shiftedTop: shiftedTop,
+                            expandedChildHeight: expandedChildHeight,
+                        )
                         VStack(spacing: TimelineDayLayout.cardSpacing) {
-                            ForEach(group.visibleItems) { item in
+                            ForEach(positioned) { entry in
+                                let item = entry.item
+                                let ownsItem = ownsAccessibility(at: entry.midY, bandStart: bandStart, bandEnd: bandEnd)
                                 if item.isCompound {
                                     let isExpanded = expansion.isExpanded(item.id)
                                     TimelineCompoundBubble(
@@ -264,17 +362,19 @@ struct TimelineStripDayContent: View {
                                     ) {
                                         withAnimation(.snappy) { expansion.toggle(item.id) }
                                     }
+                                    .accessibilityHidden(!ownsItem)
                                     if isExpanded {
-                                        ForEach(item.compoundIngredients) { ingredient in
+                                        ForEach(entry.ingredients, id: \.item.id) { ingredient in
                                             TimelineDoseBubble(
-                                                item: ingredient,
+                                                item: ingredient.item,
                                                 style: .compact,
                                                 pkMode: day.style.pkMode,
                                                 sharedSessionID: nil,
                                             ) {
-                                                onEntryTap(ingredient)
+                                                onEntryTap(ingredient.item)
                                             }
                                             .padding(.leading, Spacing.md)
+                                            .accessibilityHidden(!ownsAccessibility(at: ingredient.midY, bandStart: bandStart, bandEnd: bandEnd))
                                         }
                                     }
                                 } else {
@@ -290,11 +390,12 @@ struct TimelineStripDayContent: View {
                                             onEntryTap(item)
                                         }
                                     }
+                                    .accessibilityHidden(!ownsItem)
                                 }
                             }
                         }
                         .padding(.horizontal, Self.bubbleInset)
-                        .offset(y: group.topY + groupShift - bandStart)
+                        .offset(y: shiftedTop - bandStart)
                     }
                 }
             }
@@ -875,4 +976,29 @@ struct SessionEnvelopeButton: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+/// Observable holder for ``CompoundExpansionState`` so both halves of a split
+/// Now day slice observe and mutate the same expanded compound set.
+@Observable
+@MainActor
+final class TimelineCompoundExpansion {
+    private(set) var state = CompoundExpansionState()
+
+    var expandedIDs: Set<UUID> {
+        state.expandedIDs
+    }
+
+    func isExpanded(_ id: UUID) -> Bool {
+        state.isExpanded(id)
+    }
+
+    func toggle(_ id: UUID) {
+        state.toggle(id)
+    }
+}
+
+extension EnvironmentValues {
+    /// Shared compound-bubble expansion state across both halves of a split day slice.
+    @Entry var timelineCompoundExpansion: TimelineCompoundExpansion?
 }

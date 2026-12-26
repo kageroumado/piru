@@ -209,10 +209,31 @@ struct TimelineGraphRenderer {
     struct ScrubSample: Identifiable {
         let id: Int
         let name: String
+        /// Dose disambiguator (e.g. `"120 mg"` vs `"? mg"`) populated only when
+        /// multiple samples at the same scrubbed instant share ``name``.
+        let detail: String?
         let color: Color
         let value: Double
         let shareOfPeak: Double
         let phase: LocalizedStringResource?
+    }
+
+    /// Compact dose text used to disambiguate duplicate same-substance scrub rows.
+    private func scrubDoseDetail(for group: [ActiveSubstanceState]) -> String? {
+        guard let first = group.first else { return nil }
+        if group.count == 1 {
+            if first.isShapeOnly { return "? \(first.unit)" }
+            return "\(first.amount.doseFormatted) \(first.unit)"
+        }
+        if group.allSatisfy(\.isShapeOnly) {
+            return "? \(first.unit)"
+        }
+        let unit = first.unit
+        if group.allSatisfy({ !$0.isShapeOnly && $0.unit == unit }) {
+            let sum = group.reduce(0.0) { $0 + $1.amount }
+            return "\(sum.doseFormatted) \(unit)"
+        }
+        return first.isShapeOnly ? "? \(unit)" : "\(first.amount.doseFormatted) \(unit)"
     }
 
     /// Localized phase label for a dose `elapsed` minutes in: the phase the
@@ -227,7 +248,17 @@ struct TimelineGraphRenderer {
     /// readout matches whatever the canvas drew.
     func scrubSamples(atMinute global: Double) -> [ScrubSample] {
         let yNorm = yNormalization
-        var out: [ScrubSample] = []
+        struct RawSample {
+            let id: Int
+            let name: String
+            let doseDetail: String?
+            let timestamp: Date
+            let color: Color
+            let value: Double
+            let shareOfPeak: Double
+            let phase: LocalizedStringResource?
+        }
+        var raw: [RawSample] = []
         if stackRedoses {
             for (gi, group) in stackedGroups.enumerated() {
                 guard let first = group.first else { continue }
@@ -236,9 +267,14 @@ struct TimelineGraphRenderer {
                 let v = min(1, max(0, stackedIntensity(atGlobalMinutes: global, group: group) * yNorm * stackedAmplitudeFactor(gi)))
                 guard v > 0.01 else { continue }
                 let leading = leadingDose(of: group, atMinute: global) ?? first
-                out.append(ScrubSample(
-                    id: gi, name: first.substanceName, color: first.tint.color,
-                    value: v, shareOfPeak: shareOfPeak(v, curve: gi),
+                raw.append(RawSample(
+                    id: gi,
+                    name: first.substanceName,
+                    doseDetail: scrubDoseDetail(for: group),
+                    timestamp: first.doseTimestamp,
+                    color: first.tint.color,
+                    value: v,
+                    shareOfPeak: shareOfPeak(v, curve: gi),
                     phase: scrubPhaseName(elapsed: global - minutesFromStart(of: leading), for: leading),
                 ))
             }
@@ -249,14 +285,52 @@ struct TimelineGraphRenderer {
                 guard local >= 0, local <= TimelineCurveModel.curveExtent(for: s) else { continue }
                 let v = min(1, max(0, TimelineCurveModel.intensity(at: local, for: s) * drawnAmplitude(for: s)))
                 guard v > 0.01 else { continue }
-                out.append(ScrubSample(
-                    id: i, name: s.substanceName, color: s.tint.color,
-                    value: v, shareOfPeak: shareOfPeak(v, curve: i),
+                raw.append(RawSample(
+                    id: i,
+                    name: s.substanceName,
+                    doseDetail: scrubDoseDetail(for: [s]),
+                    timestamp: s.doseTimestamp,
+                    color: s.tint.color,
+                    value: v,
+                    shareOfPeak: shareOfPeak(v, curve: i),
                     phase: scrubPhaseName(elapsed: local, for: s),
                 ))
             }
         }
-        return out.sorted { $0.value > $1.value }
+        var nameCounts: [String: Int] = [:]
+        var nameDetailCounts: [String: Int] = [:]
+        for item in raw {
+            let nameKey = item.name.lowercased()
+            nameCounts[nameKey, default: 0] += 1
+            if let detail = item.doseDetail {
+                nameDetailCounts["\(nameKey)|\(detail)", default: 0] += 1
+            }
+        }
+        return raw
+            .sorted { $0.value > $1.value }
+            .map { item in
+                let nameKey = item.name.lowercased()
+                let resolvedDetail: String?
+                if (nameCounts[nameKey] ?? 0) > 1 {
+                    if let detail = item.doseDetail, (nameDetailCounts["\(nameKey)|\(detail)"] ?? 0) > 1 {
+                        let clock = AppDateText.string(from: item.timestamp, template: "j:mm")
+                        resolvedDetail = "\(detail) · \(clock)"
+                    } else {
+                        resolvedDetail = item.doseDetail
+                    }
+                } else {
+                    resolvedDetail = nil
+                }
+                return ScrubSample(
+                    id: item.id,
+                    name: item.name,
+                    detail: resolvedDetail,
+                    color: item.color,
+                    value: item.value,
+                    shareOfPeak: item.shareOfPeak,
+                    phase: item.phase,
+                )
+            }
     }
 
     /// Minutes between the first dose drawn and this one.
@@ -1023,6 +1097,11 @@ struct TimelineGraphRenderer {
                 // labels land below the vitals lane, not inside it.
                 graphHeight: graphHeight + belowCurvesTotal,
             )
+            let noteAvoidanceFrames = noteGlyphFrames(
+                geom: geom,
+                visibleStart: vStart,
+                visibleSpan: vSpan,
+            ).map { $0.insetBy(dx: -4, dy: -3) }
             drawRelativeTimeLabels(
                 context: context,
                 size: size,
@@ -1032,7 +1111,7 @@ struct TimelineGraphRenderer {
                 graphTop: graphTop,
                 dataSpan: viewport.totalSpan,
                 avoiding: markerSlots.map(\.x),
-                milestoneFrames: milestoneStacks,
+                milestoneFrames: milestoneStacks + noteAvoidanceFrames,
             )
         }
     }

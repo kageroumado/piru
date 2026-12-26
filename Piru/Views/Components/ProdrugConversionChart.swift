@@ -198,8 +198,8 @@ struct ProdrugConversionChart: View {
                 ProdrugLineSwatch(color: .primary.opacity(0.45), dash: [2, 2.5])
                     .frame(width: 14, height: 3)
                     .accessibilityHidden(true)
-                if let tmax = kinetics.reportedMetaboliteTmaxMinutes {
-                    Text("Converted · Peak ~\(DosePK.shortDuration(minutes: tmax))")
+                if kinetics.metabolitePeakMinutes > 0 {
+                    Text("Converted · Peak ~\(DosePK.shortDuration(minutes: kinetics.metabolitePeakMinutes))")
                         .font(.caption2)
                         .foregroundStyle(Theme.secondaryLabel)
                 } else {
