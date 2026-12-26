@@ -197,4 +197,85 @@ struct FuzzySearchTests {
         #expect(twoCP.displayName == "2C-P-NBOMe")
         #expect(twoCP.matchedAlias == nil)
     }
+
+    // MARK: - Pharmacopeia impurity filtering, cross-word boundary guard & exact canonical ranking
+
+    @Test
+    @MainActor
+    func `Pharmacopeia impurity and related-compound aliases are excluded from search suggestions`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+
+        let caffeineHits = SubstanceLibrary.searchMatches("Caffeine", limit: 20)
+        #expect(caffeineHits.first?.substance.name == "Caffeine")
+        #expect(!caffeineHits.contains { ($0.matchedAlias ?? "").localizedCaseInsensitiveContains("impurity") })
+        #expect(!caffeineHits.contains { $0.substance.name == "Theophylline" && ($0.matchedAlias ?? "").localizedCaseInsensitiveContains("caffeine") })
+
+        #expect(SubstanceStore.isPharmacopeiaStandardAlias("caffeine impurity a"))
+        #expect(SubstanceStore.isPharmacopeiaStandardAlias("candesartan cilexetil related compound g"))
+        #expect(!SubstanceStore.isPharmacopeiaStandardAlias("caffeine"))
+        #expect(!SubstanceStore.isPharmacopeiaStandardAlias("concerta"))
+    }
+
+    @Test
+    func `Compact word matching never bridges across whitespace word boundaries`() {
+        #expect(!SubstanceStore.compactWordContains("lsd", in: "methizol sd", rawQuery: "lsd"))
+        #expect(!SubstanceStore.compactWordContains("thc", in: "numark max strength congestion relief", rawQuery: "thc"))
+        #expect(!SubstanceStore.compactWordContains("thc", in: "apremilast hcs", rawQuery: "thc"))
+        #expect(!SubstanceStore.compactWordContains("pcp", in: "acido tranexamico apc pharmlog", rawQuery: "pcp"))
+
+        // Intra-word hyphenated chemical tokens still match cleanly at token boundaries.
+        #expect(SubstanceStore.compactWordContains("2cb", in: "bk-2c-b", rawQuery: "2cb"))
+        #expect(SubstanceStore.compactWordContains("acodmt", in: "4-aco-dmt", rawQuery: "acodmt"))
+        #expect(SubstanceStore.compactWordContains("2cg", in: "2c-g-5", rawQuery: "2c g"))
+    }
+
+    @Test(arguments: ["Caffeine", "Alcohol", "Clotrimazole"])
+    @MainActor
+    func `Exact canonical substance always outranks combination products in Quick Log search`(query: String) async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+
+        let libraryMatches = SubstanceLibrary.searchMatches(query, limit: 10)
+        let bundledCombos: [(entry: CustomSubstanceEntry, isExact: Bool)] = SubstanceStore.shared
+            .searchCombinationProductMatches(query, limit: 3)
+            .compactMap { match in
+                match.product.asCustomSubstanceEntry().map { (entry: $0, isExact: match.isExact) }
+            }
+
+        let merged = QuickLogSearchMerger.merge(
+            query: query,
+            recentCards: [],
+            userCombinations: [],
+            bundledCombinations: bundledCombos,
+            everydayHits: [],
+            libraryMatches: libraryMatches,
+            customSubstances: [],
+        )
+
+        let first = try #require(merged.first, "Expected Quick Log results for '\(query)'")
+        guard case let .library(match) = first else {
+            Issue.record("Expected exact canonical library hit at #1 for '\(query)', got \(first)")
+            return
+        }
+        #expect(match.substance.name.caseInsensitiveCompare(query) == .orderedSame)
+    }
+
+    @Test
+    @MainActor
+    func `All seven chemical hardening queries still resolve cleanly`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        for (query, expected) in [
+            ("2cb", "2C-B"),
+            ("2cg5", "2C-G-5"),
+            ("4acodmt", "4-AcO-DMT"),
+            ("5mapb", "5-MAPB"),
+            ("2c-g-5", "2C-G-5"),
+        ] {
+            let first = try #require(SubstanceLibrary.searchMatches(query, limit: 10).first)
+            #expect(first.substance.name == expected)
+        }
+        let nbomeHits = SubstanceLibrary.searchMatches("NBOMe", limit: 20).map(\.substance.name)
+        #expect(nbomeHits.contains("25I-NBOMe"))
+        let twentyFiveIHits = SubstanceLibrary.searchMatches("25I", limit: 20).map(\.substance.name)
+        #expect(twentyFiveIHits.contains("25I-NBOMe"))
+    }
 }

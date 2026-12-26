@@ -103,6 +103,11 @@ struct StagedDose: Identifiable, Equatable {
     /// Emoji of the selected drink preset, carried onto the quick-log chip so a
     /// re-logged drink keeps its glyph. Display-only; not persisted on `DoseEntry`.
     var emoji: String?
+    /// True when this draft's by-volume preset was filled from the substance's
+    /// default first drink preset (so the Log CTA stays enabled immediately),
+    /// allowing the editor's initial appear pass to upgrade it to the user's
+    /// most recent logged drink when history exists.
+    var isDefaultByVolumeSeed = false
     /// The combination product this row was staged from ("Co-codamol" on its
     /// paracetamol row), carried onto the committed entry. `nil` for a dose
     /// staged on its own. For a liquid product, ``volumeML`` is the volume

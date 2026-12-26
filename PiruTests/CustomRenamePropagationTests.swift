@@ -146,6 +146,7 @@ struct CustomRenamePropagationTests {
         let favorite = FavoriteSubstance(substance: "ZZ Old Blend")
         let color = SubstanceColor(substance: "ZZ Old Blend", tint: P3Color(red: 0.2, green: 0.7, blue: 0.4), usesDefault: false)
         let preset = CustomUnitPreset(substanceName: "ZZ Old Blend", label: "scoop", amountPerUnit: 15, unit: "mg")
+        let quickLogDose = QuickLogDose(substance: "ZZ Old Blend", route: .oral, amount: 15, unit: "mg", sortOrder: 0)
 
         context.insert(dose1)
         context.insert(dose2)
@@ -155,6 +156,7 @@ struct CustomRenamePropagationTests {
         context.insert(favorite)
         context.insert(color)
         context.insert(preset)
+        context.insert(quickLogDose)
         try context.save()
 
         env.customStore.add(CustomSubstanceEntry(
@@ -180,6 +182,7 @@ struct CustomRenamePropagationTests {
         #expect(outcome.favoritesRenamed == 1)
         #expect(outcome.colorsRenamed == 1)
         #expect(outcome.unitPresetsRenamed == 1)
+        #expect(outcome.quickLogDosesRenamed == 1)
         #expect(outcome.componentsRenamed == 1)
 
         // Past doses are renamed while keeping their original amounts and units.
@@ -200,6 +203,11 @@ struct CustomRenamePropagationTests {
         #expect(favorite.substance == "ZZ Morning Blend")
         #expect(color.substance == "ZZ Morning Blend")
         #expect(preset.substanceName == "zz morning blend")
+        #expect(quickLogDose.substance == "ZZ Morning Blend")
+
+        let quickLogModel = QuickLogContentModel()
+        quickLogModel.rebuildCards(quickLogDoses: [quickLogDose], favorites: [favorite])
+        #expect(quickLogModel.cachedCards.map(\.substanceName) == ["ZZ Morning Blend"])
 
         let stack = try #require(env.customStore.first(whereName: "ZZ Stack Cap"))
         #expect(stack.components?.first?.substance == "ZZ Morning Blend")

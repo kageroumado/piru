@@ -51,6 +51,7 @@ struct SubstanceSearchField: View {
         VStack(alignment: .leading, spacing: 0) {
             TextField("Substance name", text: $text)
                 .accessibilityLabel(Text("Substance name"))
+                .accessibilityIdentifier("substance.search.field")
                 .autocorrectionDisabled()
                 .focused($isFocused)
                 .disabled(locked)

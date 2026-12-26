@@ -123,12 +123,13 @@ struct QuickLogSearchResults: View {
     private func row(_ result: QuickLogSearchResult) -> some View {
         switch result {
         case let .recent(card):
+            let title = card.title ?? customSubstanceStore.displayName(for: card.substanceName)
             resultRow(
                 result: result,
-                name: card.title ?? customSubstanceStore.displayName(for: card.substanceName),
+                name: title,
                 badge: medBadge(uid: card.substanceUID, name: card.substanceName),
                 tint: card.tint?.color ?? .gray,
-                detail: card.routes.first?.librarySubstance.flatMap { Self.substanceDetail($0) }
+                detail: card.routes.first?.librarySubstance.flatMap { Self.substanceDetail($0, displayedTitle: title) }
                     ?? card.routes.first.map { String(localized: $0.route.localizedName) },
             )
         case let .library(match):
@@ -137,7 +138,7 @@ struct QuickLogSearchResults: View {
                 name: match.displayName,
                 badge: medBadge(uid: match.substance.substanceUID, name: match.substance.name),
                 tint: match.substance.category.color,
-                detail: Self.substanceDetail(match.substance, matchedAlias: match.matchedAlias),
+                detail: Self.substanceDetail(match.substance, matchedAlias: match.matchedAlias, displayedTitle: match.displayName),
             )
         case let .custom(substance):
             resultRow(
@@ -179,16 +180,22 @@ struct QuickLogSearchResults: View {
     /// When the query named an alias, the identity displaces the dose band: a row
     /// titled "Concerta" has to answer *what is that* before it answers *how much*,
     /// and a successful brand match currently looks identical to a failed one.
-    static func substanceDetail(_ substance: Substance, matchedAlias: String? = nil) -> String? {
+    static func substanceDetail(
+        _ substance: Substance,
+        matchedAlias: String? = nil,
+        displayedTitle: String? = nil,
+    ) -> String? {
         if let matchedAlias { return resolvedIdentity(substance, matchedAlias: matchedAlias) }
+        let shownTitle = displayedTitle ?? substance.displayTitle
+        let shownKey = Substance.aliasKey(shownTitle)
         var parts: [String] = []
         if substance.displayName != nil,
-           Substance.aliasKey(substance.displayTitle) != Substance.aliasKey(substance.name) {
+           shownKey != Substance.aliasKey(substance.name) {
             parts.append(substance.name)
         } else if let brandOrGeneric = DoseTitle.localBrandSubtitle(
             forSubstance: substance.name,
-            displayedTitle: substance.displayTitle,
-        ) {
+            displayedTitle: shownTitle,
+        ), Substance.aliasKey(brandOrGeneric) != shownKey {
             parts.append(brandOrGeneric)
         }
         parts.append(String(localized: substance.category.displayName))

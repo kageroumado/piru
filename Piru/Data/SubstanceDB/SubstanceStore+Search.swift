@@ -84,6 +84,64 @@ extension SubstanceStore {
         return String(key.filter { $0.isLetter || $0.isNumber })
     }
 
+    /// True when `compactQ` matches a token-aligned prefix inside a single
+    /// whitespace-separated word of `key` after stripping intra-word punctuation
+    /// (hyphens, slashes). Never crosses spaces and never starts mid-word, so
+    /// `"lsd"` never bridges `"methizol sd"` (`methizo[l sd]`) and `"thc"` never
+    /// bridges `"strength cherry"`, while `"2cb"` still matches `"bk-2c-b"` and
+    /// `"acodmt"` still matches `"4-aco-dmt"`.
+    nonisolated static func compactWordContains(_ compactQ: String, in key: String, rawQuery: String) -> Bool {
+        guard compactQ.count >= 3 else { return false }
+        let hasIntraWordPunctuation = key.contains { !$0.isLetter && !$0.isNumber && !$0.isWhitespace }
+        // Fast path: when neither the query nor the key carries intra-word punctuation,
+        // plain `key.contains(rawQuery)` already covers every within-word match.
+        guard hasIntraWordPunctuation || rawQuery != compactQ else { return false }
+
+        for word in key.split(whereSeparator: \.isWhitespace) {
+            var atTokenStart = true
+            var index = word.startIndex
+            while index < word.endIndex {
+                let ch = word[index]
+                let isAlnum = ch.isLetter || ch.isNumber
+                if isAlnum {
+                    if atTokenStart {
+                        var qIdx = compactQ.startIndex
+                        var wIdx = index
+                        while qIdx < compactQ.endIndex, wIdx < word.endIndex {
+                            let wCh = word[wIdx]
+                            if wCh.isLetter || wCh.isNumber {
+                                if wCh != compactQ[qIdx] { break }
+                                qIdx = compactQ.index(after: qIdx)
+                            }
+                            wIdx = word.index(after: wIdx)
+                        }
+                        if qIdx == compactQ.endIndex { return true }
+                        atTokenStart = false
+                    }
+                } else {
+                    atTokenStart = true
+                }
+                index = word.index(after: index)
+            }
+        }
+        return false
+    }
+
+    /// Pharmacopeia chromatography reference standards (`"CAFFEINE IMPURITY A"`,
+    /// `"CANDESARTAN CILEXETIL RELATED COMPOUND G"`) identify a different analyte
+    /// as a calibration impurity of the named drug and must not appear as user-facing
+    /// search suggestions.
+    nonisolated static func isPharmacopeiaStandardAlias(_ normalizedKey: String) -> Bool {
+        if normalizedKey.contains("related compound") { return true }
+        if normalizedKey == "impurity"
+            || normalizedKey.hasPrefix("impurity ")
+            || normalizedKey.hasSuffix(" impurity")
+            || normalizedKey.contains(" impurity ") {
+            return true
+        }
+        return false
+    }
+
     /// ASCII digits in order, so fuzzy matching never substitutes one numbered
     /// isomer or position for another (`2C-G-5` vs `2C-G-3`).
     private nonisolated static func digitSequence(_ text: String) -> String {
@@ -236,7 +294,7 @@ extension SubstanceStore {
 
         func containsQuery(_ key: String) -> Bool {
             if key.contains(q) || kanaAlternatives.contains(where: { key.contains($0) }) { return true }
-            return compactQ.count >= 3 && compactNormalized(key).contains(compactQ)
+            return compactWordContains(compactQ, in: key, rawQuery: q)
         }
 
         var exactIDs: [Int64] = []
@@ -281,6 +339,7 @@ extension SubstanceStore {
         if exactIDs.isEmpty {
             for key in [q] + kanaAlternatives {
                 if let id = aliasIndex[key], isAllowed(id),
+                   !isPharmacopeiaStandardAlias(key),
                    !isSharedChemicalAffix(key, forSubstanceID: id, nameIndex: nameIndex, idToSubstance: idToSubstance) {
                     exactIDs.append(id); seen.insert(id); noteAlias(key, id)
                     break
@@ -292,6 +351,7 @@ extension SubstanceStore {
                 .filter {
                     !seen.contains($0.value)
                         && isAllowed($0.value)
+                        && !isPharmacopeiaStandardAlias($0.key)
                         && compactNormalized($0.key) == compactQ
                         && !isSharedChemicalAffix($0.key, forSubstanceID: $0.value, nameIndex: nameIndex, idToSubstance: idToSubstance)
                 }
@@ -317,7 +377,7 @@ extension SubstanceStore {
         // lexicographic), so both the ranking and the displayed alias are
         // deterministic and the shortest alias wins. Short ambiguous aliases
         // flagged `exact_match_only` match only in the exact tier above.
-        for (key, id) in aliasIndex where !seen.contains(id) && isAllowed(id) && !exactMatchOnlyAliases.contains(key) && startsWithQuery(key) {
+        for (key, id) in aliasIndex where !seen.contains(id) && isAllowed(id) && !exactMatchOnlyAliases.contains(key) && !isPharmacopeiaStandardAlias(key) && startsWithQuery(key) {
             guard !isSharedChemicalAffix(key, forSubstanceID: id, nameIndex: nameIndex, idToSubstance: idToSubstance) else {
                 continue
             }
@@ -327,7 +387,7 @@ extension SubstanceStore {
             where !seen.contains(id) {
             prefixIDs.append(id); seen.insert(id)
         }
-        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && isAllowed($0.value) && !exactMatchOnlyAliases.contains($0.key) && containsQuery($0.key) }
+        let aliasContains = aliasIndex.filter { !seen.contains($0.value) && isAllowed($0.value) && !exactMatchOnlyAliases.contains($0.key) && !isPharmacopeiaStandardAlias($0.key) && containsQuery($0.key) }
             .map { (key: $0.key, id: $0.value) }
         for hit in aliasContains.sorted(by: byKey) where seen.insert(hit.id).inserted {
             containsIDs.append(hit.id)

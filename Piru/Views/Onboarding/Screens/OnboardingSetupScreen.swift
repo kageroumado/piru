@@ -165,6 +165,18 @@ private struct SetupAmountField: View {
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
                 .focused($isFocused)
+                .accessibilityLabel(Text("Amount"))
+                .accessibilityIdentifier("onboarding.medication.amount")
+            #if os(iOS)
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Done") {
+                            isFocused = false
+                        }
+                    }
+                }
+            #endif
             Text(verbatim: setup.unit.unitDisplay(for: setup.amount ?? 0))
                 .foregroundStyle(Theme.secondaryLabel)
         }

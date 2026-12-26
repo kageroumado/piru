@@ -259,6 +259,16 @@ struct StagedDoseEditor: View {
         .sheet(isPresented: $showDrinkManager) {
             DrinkPresetManagerView(substanceName: item.substanceName)
         }
+        #if os(iOS)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    dismissEditorKeyboard()
+                }
+            }
+        }
+        #endif
     }
 
     /// The amount surface: the alcohol/ester/solution logger, the branded-pill
@@ -486,12 +496,23 @@ struct StagedDoseEditor: View {
         if let capability = libraryVolumeCapability {
             CustomDrinkPreset.seedIfNeeded(for: item.substanceName, capability: capability, context: modelContext)
             model.seedFromLastByVolumeLog(item: &item, capability: capability, context: modelContext)
-            model.seedByDrinkFieldsIfNeeded(from: item, capability: capability)
+            item.isDefaultByVolumeSeed = false
+            model.seedByDrinkFieldsIfNeeded(from: item, capability: capability, force: true)
             model.drinkName = item.drinkName ?? ""
             model.drinkEmoji = item.emoji ?? ""
             syncCustomDrink()
         }
     }
+
+    #if os(iOS)
+        private func dismissEditorKeyboard() {
+            amountFocused = false
+            noteFocused = false
+            deviationFocused = false
+            abvFocused = false
+            volumeFocused = false
+        }
+    #endif
 
     /// Identity facets and timing that can change which tracked inventory item
     /// claims this staged dose.

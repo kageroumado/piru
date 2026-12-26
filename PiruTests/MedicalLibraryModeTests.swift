@@ -166,6 +166,39 @@ struct MedicalLibraryModeTests {
     }
 
     @Test
+    func `Medical mode search for LSD does not match Methimazole via Methizol Sd`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+
+        let lsdMedical = SubstanceLibrary.searchMatches("LSD", limit: 20, mode: .medical).map(\.substance.name)
+        #expect(!lsdMedical.contains("Methimazole"), "Medical search for 'LSD' should not match Methimazole via 'Methizol Sd', got \(lsdMedical)")
+        #expect(!lsdMedical.contains("LSD"))
+
+        let thcMedical = SubstanceLibrary.searchMatches("THC", limit: 20, mode: .medical).map(\.substance.name)
+        #expect(!thcMedical.contains("Phenylephrine"))
+        #expect(!thcMedical.contains("Apremilast"))
+    }
+
+    @Test
+    func `Recently Searched filters hidden recreational compounds in Medical mode and restores them in Full mode`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+
+        let activity = SearchActivityModel()
+        let history = ["2-FXiPr", "5-APB", "Sertraline", "Ibuprofen"]
+
+        await activity.loadSearched(history, mode: .medical)
+        let medicalNames = activity.searched.map(\.name)
+        #expect(!medicalNames.contains("2-FXiPr"))
+        #expect(!medicalNames.contains("5-APB"))
+        #expect(medicalNames.contains("Sertraline"))
+        #expect(medicalNames.contains("Ibuprofen"))
+
+        await activity.loadSearched(history, mode: .full)
+        let fullNames = activity.searched.map(\.name)
+        #expect(fullNames.contains("5-APB"))
+        #expect(fullNames.contains("Sertraline"))
+    }
+
+    @Test
     func `PushRoute.libraryMedicalCategory behaves as a list level and round-trips Codable`() throws {
         let route = PushRoute.libraryMedicalCategory("Anesthetic")
         #expect(!route.opensBesideList)

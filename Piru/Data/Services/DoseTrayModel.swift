@@ -753,15 +753,30 @@ final class DoseTrayModel {
             return
         }
         let saltForm = saltForm ?? librarySubstance?.saltForms(for: route).first
-        // By-volume substances (alcohol, an injectable ester) start at zero: the
-        // editor seeds the drink or vial from the substance's last by-volume
-        // log, which is a better default than a reference dose in grams.
-        // Everyday forms (cigarettes, joints, vapes) seed 1 piece or the usual
-        // level so opening Quick Log on an inhaled form lands ready to log.
-        let isByVolume = librarySubstance?.byVolumeDosing.map { unit == $0.canonicalUnit } ?? false
+        // By-volume substances with curated drink presets (Alcohol, Caffeine)
+        // seed from their first preset so staging immediately leaves the Log
+        // CTA enabled instead of blocking the tray at 0 / 0; the editor still
+        // upgrades to the user's most recent logged drink on appear when one
+        // exists. Injectable vials (no presets) stay at zero so no arbitrary
+        // concentration is assumed. Everyday forms (cigarettes, joints, vapes)
+        // seed 1 piece or the usual level.
+        let byVolumeCapability = librarySubstance?.byVolumeDosing.flatMap { capability -> ByVolumeDosing? in
+            guard unit == capability.canonicalUnit, capability.offersVolumeInput(on: route) else { return nil }
+            return capability
+        }
+        let defaultDrinkPreset = byVolumeCapability?.drinkPresets.first
         let everydayForm = EverydayForm(unit: unit)
         let isLevel = everydayForm?.measure == .level
-        let seedAmount: Double = if isByVolume || isLevel {
+        let seedAmount: Double = if let capability = byVolumeCapability {
+            if let preset = defaultDrinkPreset {
+                (capability.canonicalAmount(
+                    volumeML: preset.volume.converted(to: .milliliters).value,
+                    strength: preset.defaultABV,
+                ) * 10).rounded() / 10
+            } else {
+                0
+            }
+        } else if isLevel {
             0
         } else if everydayForm?.measure == .count {
             1
@@ -779,6 +794,13 @@ final class DoseTrayModel {
             tint: tint,
             librarySubstance: librarySubstance,
         )
+        if let preset = defaultDrinkPreset {
+            draft.volumeML = preset.volume.converted(to: .milliliters).value
+            draft.abv = preset.defaultABV
+            draft.drinkName = String(localized: preset.name)
+            draft.emoji = preset.kind.emoji
+            draft.isDefaultByVolumeSeed = true
+        }
         if isLevel {
             draft.isUnknownAmount = true
             draft.relativeAmount = .usual

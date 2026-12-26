@@ -60,7 +60,8 @@ struct EntryLevelEstimateCard: View {
     }
 
     var body: some View {
-        if let remainingPercent, remainingPercent > 5 {
+        if let remainingPercent, remainingPercent > 5,
+           lastDoseAmount > 0, EverydayForm(unit: unit)?.measure != .level {
             cardContent(remainingPercent: remainingPercent)
         }
     }

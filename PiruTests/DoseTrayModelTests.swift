@@ -316,4 +316,77 @@ struct DoseTrayModelTests {
         tray.stage(combination: CustomSubstanceEntry(name: "Empty"))
         #expect(tray.isEmpty)
     }
+
+    // MARK: By-volume default presets & .level active pill suppression
+
+    @Test
+    func `Staging Caffeine or Alcohol draft seeds a valid default drink preset so Log stays enabled`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+
+        for substanceName in ["Caffeine", "Alcohol"] {
+            let substance = try #require(SubstanceLibrary.lookup(substanceName))
+            let tray = DoseTrayModel()
+            tray.stageDraft(
+                substance: substance.name,
+                route: substance.defaultRoute,
+                unit: substance.defaultUnit,
+                tint: nil,
+                librarySubstance: substance,
+            )
+
+            let staged = try #require(tray.staged.first)
+            #expect(staged.totalAmount > 0, "Expected \(substanceName) draft to seed a positive default dose")
+            #expect(staged.volumeML != nil && (staged.volumeML ?? 0) > 0)
+            #expect(staged.abv != nil && (staged.abv ?? 0) > 0)
+            #expect(staged.drinkName?.isEmpty == false)
+            #expect(staged.isDefaultByVolumeSeed)
+            #expect(tray.isCommittable, "Expected Log CTA to stay enabled after staging \(substanceName)")
+        }
+    }
+
+    @Test
+    func `Quick Log recent PK badge is suppressed for level-only and zero-amount unknown entries`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+
+        let levelBadge = CardPKBadge(
+            remainingPercent: 95,
+            lastDoseAmount: 0,
+            lastDoseUnit: EverydayForm.vape.unit,
+            lastDoseTimestamp: .now.addingTimeInterval(-60),
+            lastDoseRoute: .inhalation,
+        )
+        #expect(!levelBadge.showsBadge)
+
+        let numericBadge = CardPKBadge(
+            remainingPercent: 80,
+            lastDoseAmount: 100,
+            lastDoseUnit: "mg",
+            lastDoseTimestamp: .now.addingTimeInterval(-600),
+            lastDoseRoute: .oral,
+        )
+        #expect(numericBadge.showsBadge)
+
+        // End-to-end through QuickLogContentModel.rebuildEntryDerived.
+        let model = QuickLogContentModel()
+        let vapeQuickLog = QuickLogDose(
+            substance: "Nicotine",
+            route: .inhalation,
+            amount: 0,
+            unit: EverydayForm.vape.unit,
+            sortOrder: 0,
+            lastUsedAt: .now,
+        )
+        let vapeEntry = DoseEntry(
+            substance: "Nicotine",
+            amount: 0,
+            unit: EverydayForm.vape.unit,
+            route: .inhalation,
+            timestamp: .now.addingTimeInterval(-120),
+            isUnknownDose: true,
+            relativeAmount: .usual,
+        )
+        model.rebuildCards(quickLogDoses: [vapeQuickLog], favorites: [])
+        model.rebuildEntryDerived(allEntries: [vapeEntry], dailyDoseItems: [])
+        #expect(model.cachedMostRecent[vapeEntry.identityKey] == nil)
+    }
 }

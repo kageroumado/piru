@@ -209,10 +209,14 @@ final class QuickLogContentModel {
         var badges: [String: CardPKBadge] = [:]
         badges.reserveCapacity(mostRecentEntry.count)
         for (identity, entry) in mostRecentEntry {
-            // A form whose kinetics we decline to model (Concerta, a depot) draws
-            // no "est. X active" badge — that is base-form timing wearing the
-            // product's name, exactly what every other surface withholds.
-            guard !entry.namesUnmodeledForm else { continue }
+            // A form whose kinetics we decline to model (Concerta, a depot) or
+            // an unmeasured / level-only entry ("Usual vape", amount 0) has no
+            // numeric body load to estimate, so withhold the "est. X active" badge.
+            guard !entry.namesUnmodeledForm,
+                  !entry.isUnknownDose,
+                  entry.amount > 0,
+                  EverydayForm(unit: entry.unit)?.measure != .level
+            else { continue }
             guard let remainingPercent = DosePK.status(
                 substanceName: entry.substance,
                 route: entry.route,

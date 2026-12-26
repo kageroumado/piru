@@ -45,16 +45,31 @@ nonisolated struct MedicationChoice: Hashable, Identifiable {
         )
     }
 
-    /// The substance under a brand's name, by the form the brand sells
-    /// (escitalopram under Lexapro). Unbranded rows stay single-line; route is
-    /// chosen on the setup screen rather than locked in the starter list.
+    /// The generic substance (or single-isomer form, e.g. Escitalopram under
+    /// Lexapro) whenever ``title`` displays a brand name, never repeating
+    /// ``title`` on both lines. Unbranded rows whose title is already generic
+    /// stay single-line.
     @MainActor
     func detail(for _: LogKind) -> String? {
-        guard productName != nil else { return nil }
-        return DoseTitle.resolve(
-            substance: substance, productName: nil, namesForm: isomer != nil,
-            isomer: isomer, releaseForm: nil, saltForm: saltForm,
-        )
+        let resolvedTitle = title
+        let library = SubstanceLibrary.lookup(substance)
+        let canonical = library?.name ?? substance
+        let base: String = if let isomer,
+                              let composed = SubstanceLibrary.formTitle(for: canonical, isomer: isomer, release: nil) {
+            composed
+        } else if let library {
+            library.genericDisplayTitle
+        } else {
+            RegionalSubstanceName.resolve(canonicalName: canonical) ?? canonical
+        }
+        let generic: String = if SubstanceStore.shared.isEster(saltForm, forParentUID: library?.substanceUID),
+                                 let ester = saltForm, !base.localizedCaseInsensitiveContains(ester) {
+            "\(base) \(ester)"
+        } else {
+            base
+        }
+        guard Substance.aliasKey(generic) != Substance.aliasKey(resolvedTitle) else { return nil }
+        return generic
     }
 }
 

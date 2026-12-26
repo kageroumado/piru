@@ -350,6 +350,13 @@ enum SearchTabScope: String, CaseIterable, Identifiable {
         case .journal: "Search entries"
         }
     }
+
+    var accessibilityPrompt: String {
+        switch self {
+        case .library: String(localized: "Search substances")
+        case .journal: String(localized: "Search entries")
+        }
+    }
 }
 
 /// The Search tab. Declares the `.searchable` field and hands its content to
@@ -369,7 +376,7 @@ struct SearchView: View {
 
     var body: some View {
         SearchSurface(scope: $scope, searchText: $searchText)
-            .searchable(text: $searchText, prompt: Text(scope.prompt))
+            .alwaysVisibleSearch(text: $searchText, prompt: Text(scope.prompt))
             // The system's scope bar, shown under the field once it is focused —
             // the control Music uses for "Apple Music | Library".
             .searchScopes($scope, activation: .onSearchPresentation) {
@@ -377,6 +384,14 @@ struct SearchView: View {
                     Text(scope.title).tag(scope)
                 }
             }
+        #if canImport(UIKit)
+            .background(
+                SearchBarAccessibilityConfigurator(
+                    label: scope.accessibilityPrompt,
+                    identifier: "search.tab.field",
+                ),
+            )
+        #endif
     }
 }
 

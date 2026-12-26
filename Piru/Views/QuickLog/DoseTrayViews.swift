@@ -280,8 +280,18 @@ struct TrayWarningBanner: View {
                         }
                     }
                 }
+                .padding(.horizontal, Spacing.lg)
+                .padding(.vertical, Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, Spacing.lg)
+                .background(
+                    Color.platformSecondarySystemGroupedBackground,
+                    in: RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous),
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: Theme.CornerRadius.medium, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5),
+                )
+                .padding(.bottom, Spacing.md)
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }

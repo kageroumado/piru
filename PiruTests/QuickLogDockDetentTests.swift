@@ -139,6 +139,21 @@ struct QuickLogDockDetentTests {
     }
 
     @Test
+    func `a tall editor opens straight at large instead of clipping behind the commit bar at medium`() {
+        let fromPeek = DockDetentPolicy.stagedSelection(
+            current: peek, wasCompact: false, compact: compact, hasExpandedRows: true,
+            prefersLargeForEditor: true,
+        )
+        #expect(fromPeek == .large)
+
+        let fromMedium = DockDetentPolicy.stagedSelection(
+            current: .medium, wasCompact: false, compact: compact, hasExpandedRows: true,
+            prefersLargeForEditor: true,
+        )
+        #expect(fromMedium == .large)
+    }
+
+    @Test
     func `an editor that fits does not overflow`() {
         let geometry = DockSheetGeometry()
         geometry.setHasOpenEditor(true)

@@ -211,50 +211,38 @@ struct DockMiddleContent: View {
 
     // MARK: Search results
 
-    /// The ranked hits shown beneath the field (recent → combination → library
-    /// → custom). A combination the user authored outranks a library hit for
-    /// the same word: it is the product they named, and the library may carry
-    /// that name as a brand alias of one component.
+    /// The ranked hits shown beneath the field. Exact canonical substance matches
+    /// always lead — a combination product whose ingredient list mentions
+    /// "Caffeine", "Alcohol", or "Clotrimazole" must never outrank that canonical
+    /// substance itself.
     private var results: [QuickLogSearchResult] {
         let query = searchText.lowercased()
         guard !query.isEmpty else { return [] }
-        let recentCards = content.cachedCards
-            // Match the card's names, not its id — the id is an opaque
-            // substance-identity key (a PSID uid), so filtering on it would miss
-            // a resolved card by its own name. Matching the product/form title
-            // too makes a Concerta recents chip findable by "concerta".
-            .filter { card in
-                card.substanceName.lowercased().contains(query)
-                    || card.title?.lowercased().contains(query) == true
-                    || card.productName?.lowercased().contains(query) == true
-            }
-            .prefix(2)
-
-        // The same catalog substance can be both a recent and a library hit —
-        // list it once. A library match is a duplicate when it shares a recent's
-        // PSID uid or, failing that, its canonical name; a genuinely custom
-        // substance (no uid, distinct name) collides with neither.
-        let recentUIDs = Set(recentCards.compactMap(\.substanceUID).filter { !$0.isEmpty })
-        let recentNames = Set(recentCards.map { $0.substanceName.lowercased() })
-
-        var results: [QuickLogSearchResult] = recentCards.map { .recent($0) }
-        results += filteredCombinations.prefix(1).map { .combination($0) }
-        results += EverydayDose.matching(query).prefix(2).compactMap { dose in
-            SubstanceLibrary.lookup(dose.substance).map { .everyday(dose, $0) }
+        let recentCards = Array(
+            content.cachedCards
+                // Match the card's names, not its id — the id is an opaque
+                // substance-identity key (a PSID uid), so filtering on it would miss
+                // a resolved card by its own name. Matching the product/form title
+                // too makes a Concerta recents chip findable by "concerta".
+                .filter { card in
+                    card.substanceName.lowercased().contains(query)
+                        || card.title?.lowercased().contains(query) == true
+                        || card.productName?.lowercased().contains(query) == true
+                }
+                .prefix(2),
+        )
+        let everydayHits: [(EverydayDose, Substance)] = EverydayDose.matching(query).prefix(2).compactMap { dose in
+            SubstanceLibrary.lookup(dose.substance).map { (dose, $0) }
         }
-        results += content.cachedLibraryResults
-            .filter { match in
-                // An ester match ("Estradiol Valerate") is a distinct form from a
-                // plain-Estradiol recent — it stages a different dose (the ester
-                // pre-set), so keep it rather than dedup it against the base.
-                if let alias = match.matchedAlias, SubstanceLibrary.saltForm(for: alias) != nil { return true }
-                let uidDuplicate = match.substance.substanceUID.map { !$0.isEmpty && recentUIDs.contains($0) } ?? false
-                return !(uidDuplicate || recentNames.contains(match.substance.name.lowercased()))
-            }
-            .prefix(3)
-            .map { .library($0) }
-        results += filteredCustomSubstances.prefix(1).map { .custom($0) }
-        return Array(results.prefix(4))
+        return QuickLogSearchMerger.merge(
+            query: searchText,
+            recentCards: recentCards,
+            userCombinations: matchingCustomEntries.filter(\.isCombination),
+            bundledCombinations: bundledCombinationCandidates,
+            everydayHits: everydayHits,
+            libraryMatches: content.cachedLibraryResults,
+            customSubstances: filteredCustomSubstances,
+        )
     }
 
     /// The custom entries whose canonical name OR personal display name holds
@@ -275,16 +263,16 @@ struct DockMiddleContent: View {
         }
     }
 
-    private var filteredCombinations: [CustomSubstanceEntry] {
-        var results = matchingCustomEntries.filter(\.isCombination)
-        guard !searchText.isEmpty else { return results }
-        var seen = Set(results.map { $0.name.lowercased() })
-        for bundled in SubstanceStore.shared.searchCombinationProducts(searchText, limit: 3) {
-            guard let entry = bundled.asCustomSubstanceEntry(),
+    private var bundledCombinationCandidates: [(entry: CustomSubstanceEntry, isExact: Bool)] {
+        guard !searchText.isEmpty else { return [] }
+        var seen = Set(matchingCustomEntries.filter(\.isCombination).map { $0.name.lowercased() })
+        var out: [(entry: CustomSubstanceEntry, isExact: Bool)] = []
+        for match in SubstanceStore.shared.searchCombinationProductMatches(searchText, limit: 3) {
+            guard let entry = match.product.asCustomSubstanceEntry(),
                   seen.insert(entry.name.lowercased()).inserted else { continue }
-            results.append(entry)
+            out.append((entry: entry, isExact: match.isExact))
         }
-        return results
+        return out
     }
 
     private var filteredCustomSubstances: [Substance] {
@@ -294,5 +282,83 @@ struct DockMiddleContent: View {
             // carries its full dose/duration data (labeled with the personal
             // name); a net-new custom falls back to its own asSubstance.
             .compactMap { SubstanceLibrary.lookup($0.name) ?? $0.asSubstance }
+    }
+}
+
+/// Pure, testable merger for Quick Log's in-dock search results.
+///
+/// Ranking guarantees:
+/// 1. An exact canonical substance name match (recent or library) always ranks
+///    ahead of combination products and aliases.
+/// 2. User-authored combinations outrank bundled combination products.
+/// 3. Exact bundled combination brand matches ("Excedrin") lead when there is
+///    no exact canonical substance, while ingredient-substring combination hits
+///    ("CEFALINE HAUTH", "AVAGARD CHG", "Candid-B Cream") trail library hits.
+@MainActor
+enum QuickLogSearchMerger {
+    static func merge(
+        query: String,
+        recentCards: [SubstanceCard],
+        userCombinations: [CustomSubstanceEntry],
+        bundledCombinations: [(entry: CustomSubstanceEntry, isExact: Bool)],
+        everydayHits: [(EverydayDose, Substance)],
+        libraryMatches: [SubstanceMatch],
+        customSubstances: [Substance],
+        limit: Int = 4,
+    ) -> [QuickLogSearchResult] {
+        let q = SubstanceStore.searchKey(query)
+        guard !q.isEmpty else { return [] }
+        let compactQ = SubstanceStore.compactSearchKey(query)
+
+        func isExactName(_ candidate: String) -> Bool {
+            let key = SubstanceStore.searchKey(candidate)
+            return key == q || (!compactQ.isEmpty && SubstanceStore.compactSearchKey(key) == compactQ)
+        }
+
+        // Deduplicate library hits already represented by a matching recent card,
+        // keeping ester aliases ("Estradiol Valerate") distinct from the base card.
+        let recentUIDs = Set(recentCards.compactMap(\.substanceUID).filter { !$0.isEmpty })
+        let recentNames = Set(recentCards.map { $0.substanceName.lowercased() })
+        let dedupedLibrary = libraryMatches.filter { match in
+            if let alias = match.matchedAlias, SubstanceLibrary.saltForm(for: alias) != nil { return true }
+            let uidDuplicate = match.substance.substanceUID.map { !$0.isEmpty && recentUIDs.contains($0) } ?? false
+            return !(uidDuplicate || recentNames.contains(match.substance.name.lowercased()))
+        }
+
+        let exactRecent = recentCards.filter { isExactName($0.substanceName) || ($0.title.map(isExactName) ?? false) }
+        let otherRecent = recentCards.filter { card in !exactRecent.contains { $0.id == card.id } }
+
+        let exactCanonicalLibrary = dedupedLibrary.filter { match in
+            match.matchedAlias == nil && (isExactName(match.substance.name) || isExactName(match.substance.displayTitle))
+        }
+        let otherLibrary = dedupedLibrary.filter { match in
+            !exactCanonicalLibrary.contains { $0.id == match.id }
+        }
+
+        let exactBundledCombos = bundledCombinations.filter(\.isExact).map(\.entry)
+        let partialBundledCombos = bundledCombinations.filter { !$0.isExact }.map(\.entry)
+
+        var merged: [QuickLogSearchResult] = []
+        // 1. Exact canonical substance matches (recent or library) always lead.
+        merged += exactRecent.map { .recent($0) }
+        merged += exactCanonicalLibrary.prefix(3).map { .library($0) }
+        // 2. Remaining matching recents and user-authored combinations.
+        merged += otherRecent.map { .recent($0) }
+        merged += userCombinations.prefix(1).map { .combination($0) }
+        // 3. Exact bundled combination product brand hits ("Excedrin").
+        if userCombinations.isEmpty {
+            merged += exactBundledCombos.prefix(1).map { .combination($0) }
+        }
+        // 4. Everyday forms ("joint", "vape") and remaining library matches.
+        merged += everydayHits.prefix(2).map { .everyday($0.0, $0.1) }
+        let librarySlotsRemaining = max(0, 3 - exactCanonicalLibrary.prefix(3).count)
+        merged += otherLibrary.prefix(librarySlotsRemaining).map { .library($0) }
+        // 5. Partial/ingredient-substring bundled combinations only after library hits.
+        if userCombinations.isEmpty, exactBundledCombos.isEmpty {
+            merged += partialBundledCombos.prefix(1).map { .combination($0) }
+        }
+        merged += customSubstances.prefix(1).map { .custom($0) }
+
+        return Array(merged.prefix(limit))
     }
 }

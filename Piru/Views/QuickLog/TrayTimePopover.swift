@@ -88,12 +88,32 @@ struct TrayTimePopover: View {
             if time.isDuration {
                 overTimeControls
             } else {
-                DatePicker("When", selection: singleDateBinding)
-                    .datePickerStyle(.graphical)
+                atOnceControls
             }
         }
         .frame(width: 320)
         .padding(Spacing.xl)
+    }
+
+    private var atOnceControls: some View {
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            DatePicker("Date", selection: singleDateBinding, displayedComponents: .date)
+                .datePickerStyle(.graphical)
+                .accessibilityLabel(Text("Date"))
+                .accessibilityIdentifier("quicklog.when.date")
+
+            HStack {
+                Text("Time")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.secondaryLabel)
+                Spacer()
+                DatePicker("Time", selection: singleDateBinding, displayedComponents: .hourAndMinute)
+                    .labelsHidden()
+                    .fixedSize()
+                    .accessibilityLabel(Text("Time"))
+                    .accessibilityIdentifier("quicklog.when.time")
+            }
+        }
     }
 
     private var overTimeControls: some View {
@@ -102,8 +122,28 @@ struct TrayTimePopover: View {
         let durationMinutes = Int((durationSeconds / 60).rounded())
 
         return VStack(alignment: .leading, spacing: Spacing.lg) {
-            DatePicker("Start", selection: startBinding)
-            DatePicker("End", selection: endBinding, in: range.start.addingTimeInterval(60)...)
+            HStack {
+                Text("Start")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.secondaryLabel)
+                Spacer()
+                DatePicker("Start time", selection: startBinding)
+                    .labelsHidden()
+                    .fixedSize()
+                    .accessibilityLabel(Text("Start time"))
+                    .accessibilityIdentifier("quicklog.when.start")
+            }
+            HStack {
+                Text("End")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.secondaryLabel)
+                Spacer()
+                DatePicker("End time", selection: endBinding, in: range.start.addingTimeInterval(60)...)
+                    .labelsHidden()
+                    .fixedSize()
+                    .accessibilityLabel(Text("End time"))
+                    .accessibilityIdentifier("quicklog.when.end")
+            }
 
             HStack(spacing: Spacing.sm) {
                 ForEach(quickSpanMinutes, id: \.self) { minutes in

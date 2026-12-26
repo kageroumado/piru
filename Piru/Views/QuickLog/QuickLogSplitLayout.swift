@@ -256,8 +256,9 @@ private struct QuickLogSplitTray: View {
                 TrayStagedListCard(model: tray)
             }
             .contentMargins(Spacing.xl, for: .scrollContent)
+            .contentMargins(.bottom, Spacing.xxxl, for: .scrollContent)
             .scrollDismissesKeyboard(.interactively)
-            .scrollEdgeEffectStyle(.soft, for: .bottom)
+            .scrollEdgeEffectStyle(.hard, for: .bottom)
             .safeAreaBar(edge: .bottom) {
                 TrayCommitBar(model: tray, content: content, onCommit: onCommit)
                 #if os(macOS)

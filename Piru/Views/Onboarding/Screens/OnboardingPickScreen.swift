@@ -24,8 +24,12 @@ struct OnboardingPickScreen: View {
             )
             if search.isActive {
                 MedicationResults(
-                    choices: search.matches.map { MedicationChoice($0, kind: kind) }, kind: kind, query: search.query,
-                    onPick: { flow.choose($0, kind: kind) }, onAdd: { adding = true },
+                    choices: search.matches.map { MedicationChoice($0, kind: kind) },
+                    kind: kind,
+                    query: search.query,
+                    hasExactMatch: search.hasExactMatch,
+                    onPick: { flow.choose($0, kind: kind) },
+                    onAdd: { adding = true },
                 )
             } else {
                 if canScan {
@@ -80,6 +84,33 @@ final class MedicationSearch {
         !query.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
+    /// True when the query matches a returned catalog substance's canonical
+    /// name, displayed title, generic name, or alias exactly — suppressing the
+    /// "+ Add" fallback row for medications already in the catalog.
+    var hasExactMatch: Bool {
+        Self.hasExactCatalogMatch(query: query, in: matches)
+    }
+
+    static func hasExactCatalogMatch(query: String, in matches: [SubstanceMatch]) -> Bool {
+        let q = SubstanceStore.searchKey(query)
+        guard !q.isEmpty else { return false }
+        let compactQ = SubstanceStore.compactSearchKey(query)
+        func equalsQuery(_ candidate: String) -> Bool {
+            let key = SubstanceStore.searchKey(candidate)
+            return key == q || (!compactQ.isEmpty && SubstanceStore.compactSearchKey(key) == compactQ)
+        }
+        return matches.contains { match in
+            let titles = [
+                match.substance.name,
+                match.substance.displayTitle,
+                match.substance.genericDisplayTitle,
+                match.matchedAlias,
+            ].compactMap(\.self)
+            if titles.contains(where: equalsQuery) { return true }
+            return match.substance.aliases.contains(where: equalsQuery)
+        }
+    }
+
     /// Runs for the query as it stands; a newer one cancels it.
     func run(mode: LibraryMode) async {
         guard isActive else {
@@ -112,6 +143,8 @@ private struct MedicationSearchField: View {
                     .autocorrectionDisabled()
                     .submitLabel(.search)
                     .focused($isFocused)
+                    .accessibilityLabel(Text(prompt))
+                    .accessibilityIdentifier("onboarding.medication.search")
                 if !text.isEmpty {
                     Button("Clear", systemImage: "xmark.circle.fill") { text = "" }
                         .labelStyle(.iconOnly)
@@ -191,6 +224,7 @@ private struct MedicationResults: View {
     let choices: [MedicationChoice]
     let kind: LogKind
     let query: String
+    let hasExactMatch: Bool
     let onPick: (MedicationChoice) -> Void
     let onAdd: () -> Void
 
@@ -198,8 +232,10 @@ private struct MedicationResults: View {
         if !choices.isEmpty {
             MedicationList(choices: choices, kind: kind, onPick: onPick)
         }
-        OnboardingCard {
-            OnboardingAddRow(title: "Add “\(query)”", isFirst: true, action: onAdd)
+        if choices.isEmpty || !hasExactMatch {
+            OnboardingCard {
+                OnboardingAddRow(title: "Add “\(query.trimmingCharacters(in: .whitespaces))”", isFirst: true, action: onAdd)
+            }
         }
     }
 }

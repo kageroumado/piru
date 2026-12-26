@@ -274,6 +274,13 @@ struct ByVolumeDosingTests {
         let caffeineDetail = try #require(QuickLogSearchResults.substanceDetail(caffeine))
         #expect(!caffeineDetail.contains("By glass or g"))
         #expect(caffeineDetail.contains("mg"))
+
+        // A branded recent card ("Ozempic") must pair with its generic name
+        // ("Semaglutide · Peptide") rather than repeating "Ozempic · Peptide".
+        let semaglutide = try #require(SubstanceLibrary.lookup("Semaglutide"))
+        let ozempicDetail = try #require(QuickLogSearchResults.substanceDetail(semaglutide, displayedTitle: "Ozempic"))
+        #expect(ozempicDetail.hasPrefix("Semaglutide · "))
+        #expect(!ozempicDetail.hasPrefix("Ozempic · "))
     }
 
     // MARK: - Caffeine beverage presets (energy drink & cola)

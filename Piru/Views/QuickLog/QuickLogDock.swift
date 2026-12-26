@@ -88,6 +88,7 @@ enum DockDetentPolicy {
         compact: PresentationDetent,
         hasExpandedRows: Bool,
         compactOutgrowsMedium: Bool = false,
+        prefersLargeForEditor: Bool = false,
         keepsSummary: Bool = false,
         settleWhenCollapsed: Bool = false,
     ) -> PresentationDetent {
@@ -97,8 +98,9 @@ enum DockDetentPolicy {
         let atSummary = current == QuickLogDockMetrics.peekDetent
         let staged: Set<PresentationDetent> = [compact, .medium, .large]
         let needsMove = wasCompact || atSummary || !staged.contains(current)
+            || (hasExpandedRows && prefersLargeForEditor && current == .medium)
         guard needsMove else { return current }
-        if hasExpandedRows { return compactOutgrowsMedium ? .large : .medium }
+        if hasExpandedRows { return (compactOutgrowsMedium || prefersLargeForEditor) ? .large : .medium }
         return atSummary && keepsSummary ? current : compact
     }
 
@@ -407,7 +409,7 @@ struct QuickLogDock: View {
                 )
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.top, Spacing.md)
-                .padding(.bottom, Spacing.xxl)
+                .padding(.bottom, Spacing.xxxl)
             }
             // Maps behavior: dragging up inside the dock resizes it first;
             // content scrolls only at the tallest detent. At accessibility
@@ -438,10 +440,10 @@ struct QuickLogDock: View {
                 if newHeight > oldHeight { scheduleFitCheck() }
             }
             .scrollDismissesKeyboard(.interactively)
-            // The commit bar lives in the scroll's bottom safe-area bar with
-            // the soft edge effect — content passes beneath it instead of
-            // being hard-clipped above it.
-            .scrollEdgeEffectStyle(.soft, for: .bottom)
+            // Hard bottom edge keeps scrolled editor pills cleanly clipped
+            // above the commit bar instead of bleeding blurred shapes behind
+            // tray warnings and meta chips.
+            .scrollEdgeEffectStyle(.hard, for: .bottom)
             .safeAreaBar(edge: .bottom) {
                 DockCommitBarArea(
                     tray: tray,
@@ -600,13 +602,35 @@ struct QuickLogDock: View {
         bookkeeping.fitCheckGeneration &+= 1
         let generation = bookkeeping.fitCheckGeneration
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(600))
+            try? await Task.sleep(for: .milliseconds(350))
             guard generation == bookkeeping.fitCheckGeneration,
                   detent == .medium, !searchActive, !tray.expandedItemIDs.isEmpty,
                   geometry.contentOverflows
             else { return }
             moveDetent(to: .large)
         }
+    }
+
+    /// Tall editors (by-volume drink steppers, branded strength pickers, or an
+    /// open editor alongside sibling rows or active warnings) overflow `.medium`
+    /// and collide with the bottom commit bar, so expand straight to `.large`.
+    private var prefersLargeForExpandedEditor: Bool {
+        guard !tray.expandedItemIDs.isEmpty else { return false }
+        if tray.staged.count > 1 || commitBarHeight > 150 { return true }
+        guard let expanded = tray.staged.first(where: { tray.expandedItemIDs.contains($0.id) }) else {
+            return false
+        }
+        if let capability = expanded.librarySubstance?.byVolumeDosing,
+           expanded.unit == capability.canonicalUnit,
+           capability.offersVolumeInput(on: expanded.route) {
+            return true
+        }
+        if let product = expanded.productName, !product.isEmpty,
+           expanded.unit == "mg",
+           SubstanceLibrary.productStrengths(for: product) != nil {
+            return true
+        }
+        return false
     }
 
     private func handleExpandedItemsChanged() {
@@ -638,7 +662,8 @@ struct QuickLogDock: View {
         if tray.expandedItemIDs.isEmpty, let compactDetent = bookkeeping.compactDetent {
             detent = compactDetent
         } else {
-            detent = .medium
+            detent = prefersLargeForExpandedEditor ? .large : .medium
+            if detent == .medium { scheduleFitCheck() }
         }
     }
 
@@ -744,6 +769,7 @@ struct QuickLogDock: View {
                 hasExpandedRows: !tray.expandedItemIDs.isEmpty,
                 // `.medium` is about half the container.
                 compactOutgrowsMedium: containerHeight > 0 && newValue > containerHeight * 0.5,
+                prefersLargeForEditor: prefersLargeForExpandedEditor,
                 // Only a dock that *arrived* at the summary with doses in it
                 // stays folded; a first staging (one dose, or a whole routine
                 // at once) from the bare pill opens the tray.
@@ -1140,8 +1166,12 @@ struct QuickLogDock: View {
             refreshDetents()
             if tray.expandedItemIDs.isEmpty, let compactDetent = bookkeeping.compactDetent {
                 moveDetent(to: compactDetent, height: bookkeeping.compactValue)
+            } else if prefersLargeForExpandedEditor {
+                moveDetent(to: .large)
             } else {
-                moveDetent(to: .medium)
+                applyDetents(detents, selecting: .medium) {
+                    scheduleFitCheck()
+                }
             }
         }
     }

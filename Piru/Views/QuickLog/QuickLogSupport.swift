@@ -37,6 +37,11 @@ struct DockSheetHost: View {
     @Binding var showEditSheet: Bool
     @Binding var showScanner: Bool
     let onCommit: () -> Void
+    /// Hosted here on compact iOS because the dock occupies the cover's sole
+    /// presentation slot — presenting Discard Entries on the cover itself
+    /// dismissed the dock before confirmation.
+    var confirmingDiscard: Binding<Bool> = .constant(false)
+    var onDiscard: () -> Void = {}
 
     @Environment(\.appNavigator) private var navigator
 
@@ -69,6 +74,9 @@ struct DockSheetHost: View {
             showEditSheet: $showEditSheet,
             showScanner: $showScanner,
         ))
+        .confirmationDialog(Text("Discard Entries"), isPresented: confirmingDiscard, titleVisibility: .hidden) {
+            Button("Discard Entries", role: .destructive, action: onDiscard)
+        }
         // Navigator sheets launched from quick log (Manage Routines, Edit
         // Routine…) present here, stacked on the dock — the dock occupies
         // the cover's only presentation slot, so they can't present there.
