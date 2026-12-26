@@ -1,7 +1,3 @@
-// Apple frameworks with no Android counterpart in this build, as the smallest surface the
-// shared code calls, each behaving the way the app already handles the feature being off:
-// no widgets to reload, no Health data, no StoreKit, no MapKit search.
-
 import SwiftUI
 
 // MARK: - WidgetKit
@@ -77,8 +73,32 @@ final class HealthKitVitals {
 
     func connectWouldPrompt() async -> Bool { false }
 
+    enum SleepSyncResult: Equatable {
+        case updated(HabitualSleepSchedule)
+        case noData
+        case manualOverride
+        case unavailable
+    }
+
     func vitals(from _: Date, to _: Date) async -> SessionVitals {
         SessionVitals(heartRate: [], bloodPressure: [])
+    }
+
+    @discardableResult
+    func syncHabitualSleepSchedule(
+        lookbackDays _: Int = 28,
+        now _: Date = .now,
+        profileStore _: UserProfileStore = .shared,
+    ) async -> SleepSyncResult {
+        .unavailable
+    }
+
+    func calibrationObservations(
+        for _: [(id: UUID, startDate: Date, windowHours: Double)],
+        wakeClockHour _: Double,
+        habitualBedClockHour _: Double,
+    ) async -> [UUID: HealthKitCalibrationObservation] {
+        [:]
     }
 }
 

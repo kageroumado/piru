@@ -246,6 +246,76 @@ struct UserProfileStoreTests {
         second.setBedtimeMinutes(nil)
         #expect(second.bedtimeMinutes == nil)
         #expect(second.effectiveBedtimeMinutes == 23 * 60)
+        #expect(second.sleepScheduleSource == .estimated)
+    }
+
+    @Test
+    func `Wake and bedtime unify provenance, protect manual schedules from HealthKit, and clear cleanly`() throws {
+        let container = try makeContainer()
+        let store = UserProfileStore()
+        store.configure(container: container, legacyPrefsDBURL: nil)
+
+        #expect(store.wakeMinutes == nil)
+        #expect(store.effectiveWakeMinutes == 7 * 60)
+        #expect(store.effectiveWakeClockHour == 7.0)
+        #expect(store.effectiveBedtimeClockHour == 23.0)
+        #expect(store.sleepScheduleSource == .estimated)
+        #expect(store.isSleepScheduleEstimated)
+        #expect(!store.hasCustomSleepSchedule)
+
+        // HealthKit populates when estimated.
+        store.setHealthKitSleepSchedule(wakeMinutes: 8 * 60 + 15, bedtimeMinutes: 23 * 60 + 45)
+        #expect(store.wakeMinutes == 8 * 60 + 15)
+        #expect(store.bedtimeMinutes == 23 * 60 + 45)
+        #expect(store.sleepScheduleSource == .healthKit)
+        #expect(!store.isSleepScheduleEstimated)
+        #expect(store.hasCustomSleepSchedule)
+
+        // HealthKit can refresh its own estimate.
+        store.setHealthKitSleepSchedule(wakeMinutes: 8 * 60 + 30, bedtimeMinutes: 23 * 60 + 30)
+        #expect(store.wakeMinutes == 8 * 60 + 30)
+        #expect(store.bedtimeMinutes == 23 * 60 + 30)
+
+        // Manual edit flips provenance to manual and blocks future HealthKit overwrites.
+        store.setWakeMinutes(15 * 60)
+        #expect(store.sleepScheduleSource == .manual)
+        store.setBedtimeMinutes(7 * 60)
+        store.setHealthKitSleepSchedule(wakeMinutes: 6 * 60, bedtimeMinutes: 22 * 60)
+        #expect(store.wakeMinutes == 15 * 60)
+        #expect(store.bedtimeMinutes == 7 * 60)
+        #expect(store.sleepScheduleSource == .manual)
+
+        // Survives reload across stores on the same container.
+        let reloaded = UserProfileStore()
+        reloaded.configure(container: container, legacyPrefsDBURL: nil)
+        #expect(reloaded.wakeMinutes == 15 * 60)
+        #expect(reloaded.bedtimeMinutes == 7 * 60)
+        #expect(reloaded.sleepScheduleSource == .manual)
+
+        // Clear restores 07:00 / 23:00 defaults and estimated provenance.
+        reloaded.clearSleepSchedule()
+        #expect(reloaded.wakeMinutes == nil)
+        #expect(reloaded.bedtimeMinutes == nil)
+        #expect(reloaded.effectiveWakeMinutes == 7 * 60)
+        #expect(reloaded.effectiveBedtimeMinutes == 23 * 60)
+        #expect(reloaded.sleepScheduleSource == .estimated)
+    }
+
+    @Test
+    func `Pre-migration bedtime record without provenance loads as manual so HealthKit will not clobber it`() throws {
+        let container = try makeContainer()
+        let legacy = UserProfileRecord(bedtimeMinutes: 22 * 60, wakeMinutes: nil, sleepScheduleSourceRaw: "estimated")
+        container.mainContext.insert(legacy)
+        try container.mainContext.save()
+
+        let store = UserProfileStore()
+        store.configure(container: container, legacyPrefsDBURL: nil)
+        #expect(store.bedtimeMinutes == 22 * 60)
+        #expect(store.sleepScheduleSource == .manual)
+
+        store.setHealthKitSleepSchedule(wakeMinutes: 8 * 60, bedtimeMinutes: 23 * 60 + 30)
+        #expect(store.bedtimeMinutes == 22 * 60)
+        #expect(store.wakeMinutes == nil)
     }
 }
 

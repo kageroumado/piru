@@ -90,6 +90,7 @@ struct OnboardingStepsScreen: View {
         Task(name: "Connect Apple Health from import guide") {
             await HealthKitVitals.shared.requestFullAccess()
             _ = await HealthKitBodyMass.shared.syncLatest()
+            _ = await HealthKitVitals.shared.syncHabitualSleepSchedule()
             showSessionVitals = true
             connectingHealth = false
             flow.finish()

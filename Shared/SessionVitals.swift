@@ -480,4 +480,246 @@ nonisolated enum VitalsAnalysis {
             workoutMinutes: Int((workoutSpan(of: inWindow) / 60).rounded()),
         )
     }
+
+    /// Plausible adult resting-heart-rate bounds (bpm) required before subtracting resting HR
+    /// for EB-MAP calibration.
+    static let calibrationRestingHRRange: ClosedRange<Double> = 35.0 ... 110.0
+
+    /// Convert non-workout heart-rate samples inside `[sessionStart, sessionStart + windowHours]`
+    /// into downsampled delta-HR observations (`bpm - restingHeartRate`) for ``PersonalPKUpdater``.
+    ///
+    /// Samples inside recorded workouts are dropped before binning, each bin takes the median bpm
+    /// to reject isolated wrist-sensor spikes, and sessions without a reliable resting baseline
+    /// return an empty array.
+    static func calibrationDeltaHR(
+        from samples: [HeartRateSample],
+        restingHeartRate: Double?,
+        sessionStart: Date,
+        windowHours: Double = 16.0,
+        bucketMinutes: Double = 30.0,
+        maxPoints: Int = 32,
+    ) -> [PersonalPKUpdater.HeartRatePoint] {
+        guard let resting = restingHeartRate,
+              resting.isFinite,
+              calibrationRestingHRRange.contains(resting),
+              windowHours > 0,
+              bucketMinutes > 0
+        else { return [] }
+
+        let bucketHours = bucketMinutes / 60.0
+        var bins: [Int: [(hour: Double, bpm: Double)]] = [:]
+        for sample in samples {
+            guard !sample.isWorkout,
+                  sample.bpm.isFinite,
+                  (30.0 ... 220.0).contains(sample.bpm)
+            else { continue }
+            let hours = sample.date.timeIntervalSince(sessionStart) / 3_600.0
+            guard hours >= 0.0, hours <= windowHours else { continue }
+            let delta = sample.bpm - resting
+            guard (-30.0 ... 90.0).contains(delta) else { continue }
+            let idx = Int(floor(hours / bucketHours))
+            bins[idx, default: []].append((hour: hours, bpm: sample.bpm))
+        }
+
+        guard !bins.isEmpty else { return [] }
+        let sortedKeys = bins.keys.sorted().prefix(maxPoints)
+        return sortedKeys.compactMap { key in
+            guard let items = bins[key], !items.isEmpty else { return nil }
+            let sortedBpm = items.map(\.bpm).sorted()
+            let mid = sortedBpm.count / 2
+            let medianBpm = sortedBpm.count.isMultiple(of: 2)
+                ? (sortedBpm[mid - 1] + sortedBpm[mid]) * 0.5
+                : sortedBpm[mid]
+            let meanHour = items.reduce(0.0) { $0 + $1.hour } / Double(items.count)
+            return PersonalPKUpdater.HeartRatePoint(
+                hoursSinceStart: meanHour,
+                deltaBpm: medianBpm - resting,
+            )
+        }
+    }
+}
+
+/// One asleep-stage interval read from HealthKit (`asleepUnspecified`, `asleepCore`, `asleepDeep`, `asleepREM`).
+nonisolated struct SleepInterval: Hashable, Sendable {
+    let start: Date
+    let end: Date
+}
+
+/// Consolidated overnight or daytime sleep bout merged across sleep stages and brief awakenings.
+nonisolated struct SleepBout: Hashable, Sendable {
+    let start: Date
+    let end: Date
+    let asleepDuration: TimeInterval
+}
+
+/// Habitual wake and bedtime estimated from recent asleep sleep bouts, in minutes from midnight (`0...1439`).
+nonisolated struct HabitualSleepSchedule: Equatable, Hashable, Sendable {
+    let wakeMinutes: Int
+    let bedtimeMinutes: Int
+    let nightsUsed: Int
+}
+
+/// Per-session Apple Health observations supplied to ``PersonalPKUpdater``.
+nonisolated struct HealthKitCalibrationObservation: Hashable, Sendable {
+    let deltaHR: [PersonalPKUpdater.HeartRatePoint]
+    let sleepOnsetClockContinuousHour: Double?
+
+    static let empty = HealthKitCalibrationObservation(deltaHR: [], sleepOnsetClockContinuousHour: nil)
+
+    var isEmpty: Bool {
+        deltaHR.isEmpty && sleepOnsetClockContinuousHour == nil
+    }
+}
+
+/// Pure sleep-bout consolidation, circular habitual-schedule estimation, and post-session sleep
+/// onset extraction over asleep-stage intervals.
+nonisolated enum VitalsSleepAnalysis {
+    /// Merge consecutive asleep intervals separated by at most `maxGap` (default 45 min) into
+    /// consolidated bouts while computing non-overlapping asleep duration across multiple sources.
+    static func consolidatedBouts(
+        from intervals: [SleepInterval],
+        maxGap: TimeInterval = 45 * 60,
+    ) -> [SleepBout] {
+        let valid = intervals
+            .filter { $0.end > $0.start }
+            .sorted { lhs, rhs in
+                lhs.start != rhs.start ? lhs.start < rhs.start : lhs.end < rhs.end
+            }
+        guard let first = valid.first else { return [] }
+
+        var bouts: [SleepBout] = []
+        var curStart = first.start
+        var curEnd = first.end
+        var curAsleep = first.end.timeIntervalSince(first.start)
+
+        for iv in valid.dropFirst() {
+            if iv.start.timeIntervalSince(curEnd) <= maxGap {
+                let effectiveStart = max(iv.start, curEnd)
+                if iv.end > effectiveStart {
+                    curAsleep += iv.end.timeIntervalSince(effectiveStart)
+                }
+                if iv.end > curEnd { curEnd = iv.end }
+            } else {
+                bouts.append(SleepBout(start: curStart, end: curEnd, asleepDuration: curAsleep))
+                curStart = iv.start
+                curEnd = iv.end
+                curAsleep = iv.end.timeIntervalSince(iv.start)
+            }
+        }
+        bouts.append(SleepBout(start: curStart, end: curEnd, asleepDuration: curAsleep))
+        return bouts
+    }
+
+    /// Estimate habitual bedtime and wake time from consolidated main sleep bouts (at least
+    /// `minBoutHours` asleep and `minimumNights` bouts) using outlier-resistant circular statistics
+    /// so midnight wraparound and night-shift schedules stay accurate.
+    static func habitualSchedule(
+        from intervals: [SleepInterval],
+        calendar: Calendar = .current,
+        minimumNights: Int = 3,
+        minBoutHours: Double = 3.0,
+        maxBoutSpanHours: Double = 18.0,
+    ) -> HabitualSleepSchedule? {
+        let minAsleepSeconds = minBoutHours * 3_600.0
+        let maxSpanSeconds = maxBoutSpanHours * 3_600.0
+        let mainBouts = consolidatedBouts(from: intervals).filter { bout in
+            bout.asleepDuration >= minAsleepSeconds
+                && bout.end.timeIntervalSince(bout.start) <= maxSpanSeconds
+        }
+        guard mainBouts.count >= minimumNights else { return nil }
+
+        let bedMinutesList = mainBouts.map { clockMinutes(of: $0.start, calendar: calendar) }
+        let wakeMinutesList = mainBouts.map { clockMinutes(of: $0.end, calendar: calendar) }
+        guard let bed = robustCircularMeanMinutes(bedMinutesList),
+              let wake = robustCircularMeanMinutes(wakeMinutesList)
+        else { return nil }
+
+        let sleepSpan = (wake - bed + 1_440) % 1_440
+        guard (180 ... 840).contains(sleepSpan) else { return nil }
+
+        return HabitualSleepSchedule(
+            wakeMinutes: wake,
+            bedtimeMinutes: bed,
+            nightsUsed: mainBouts.count,
+        )
+    }
+
+    /// Find the first clear post-session consolidated sleep bout and return its onset as a
+    /// continuous clock hour relative to `sessionStart`'s start day (matching ``SleepHorizon``'s
+    /// `onsetClockContinuousHour` coordinate frame).
+    static func postSessionSleepOnsetClockHour(
+        from intervals: [SleepInterval],
+        sessionStart: Date,
+        wakeClockHour: Double,
+        habitualBedClockHour: Double,
+        calendar: Calendar = .current,
+        minBoutHours: Double = 3.0,
+    ) -> Double? {
+        let comps = calendar.dateComponents([.hour, .minute], from: sessionStart)
+        let startClockHour = Double(comps.hour ?? 8) + Double(comps.minute ?? 0) / 60.0
+
+        let habitualAwake = habitualBedClockHour >= wakeClockHour
+            ? habitualBedClockHour - wakeClockHour
+            : habitualBedClockHour + 24.0 - wakeClockHour
+        let rawSinceWake = startClockHour >= wakeClockHour
+            ? startClockHour - wakeClockHour
+            : startClockHour + 24.0 - wakeClockHour
+        let isEarlyWake = rawSinceWake >= 21.5
+        let habitualSessionHour = isEarlyWake
+            ? (habitualAwake + (24.0 - rawSinceWake))
+            : (habitualAwake - rawSinceWake)
+
+        let earliestHours = max(0.25, habitualSessionHour - 3.0)
+        let latestHours = min(34.0, max(16.0, habitualSessionHour + 12.0))
+        let minAsleepSeconds = minBoutHours * 3_600.0
+
+        for bout in consolidatedBouts(from: intervals) {
+            guard bout.asleepDuration >= minAsleepSeconds else { continue }
+            let hoursSinceStart = bout.start.timeIntervalSince(sessionStart) / 3_600.0
+            guard hoursSinceStart >= earliestHours, hoursSinceStart <= latestHours else { continue }
+            return startClockHour + hoursSinceStart
+        }
+        return nil
+    }
+
+    private static func clockMinutes(of date: Date, calendar: Calendar) -> Double {
+        let comps = calendar.dateComponents([.hour, .minute, .second], from: date)
+        return Double(comps.hour ?? 0) * 60.0
+            + Double(comps.minute ?? 0)
+            + Double(comps.second ?? 0) / 60.0
+    }
+
+    private static func robustCircularMeanMinutes(_ minutesList: [Double]) -> Int? {
+        guard !minutesList.isEmpty else { return nil }
+        let twoPi = 2.0 * Double.pi
+        var sinSum = 0.0
+        var cosSum = 0.0
+        let angles = minutesList.map { ($0 / 1_440.0) * twoPi }
+        for theta in angles {
+            sinSum += sin(theta)
+            cosSum += cos(theta)
+        }
+        let n = Double(angles.count)
+        let meanSin = sinSum / n
+        let meanCos = cosSum / n
+        guard hypot(meanSin, meanCos) >= 0.25 else { return nil }
+
+        let meanAngle = atan2(meanSin, meanCos)
+        let offsets = angles.map { theta -> Double in
+            var diff = (theta - meanAngle).truncatingRemainder(dividingBy: twoPi)
+            if diff > .pi { diff -= twoPi }
+            if diff < -.pi { diff += twoPi }
+            return diff
+        }.sorted()
+        let mid = offsets.count / 2
+        let medianOffset = offsets.count.isMultiple(of: 2)
+            ? (offsets[mid - 1] + offsets[mid]) * 0.5
+            : offsets[mid]
+
+        var robustAngle = (meanAngle + medianOffset).truncatingRemainder(dividingBy: twoPi)
+        if robustAngle < 0 { robustAngle += twoPi }
+        let rawMinutes = (robustAngle / twoPi) * 1_440.0
+        let rounded = (Int((rawMinutes / 5.0).rounded()) * 5) % 1_440
+        return rounded >= 0 ? rounded : rounded + 1_440
+    }
 }

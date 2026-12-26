@@ -51,6 +51,14 @@ final class UserProfileRecord {
     /// default (23:00 / 1380 min). Defaulted to `nil` for lightweight migration.
     var bedtimeMinutes: Int?
 
+    /// Usual wake time as minutes from midnight (`0...1439`), or `nil` for the
+    /// default (07:00 / 420 min). Defaulted to `nil` for lightweight migration.
+    var wakeMinutes: Int?
+
+    /// Sleep-schedule provenance wire value (mirrors `UserProfileStore.SleepScheduleSource.rawValue`:
+    /// `"estimated"`, `"manual"`, or `"healthKit"`). Defaulted for lightweight migration.
+    var sleepScheduleSourceRaw: String = "estimated"
+
     /// Which life of this record's key it is, counted by sync: it rises when the record is made again
     /// after a deletion, so the new one takes an id of its own (``SyncGenerational``).
     var syncGeneration: Int = 0
@@ -66,6 +74,8 @@ final class UserProfileRecord {
         cyp2c19StatusRaw: String? = nil,
         cyp2c9StatusRaw: String? = nil,
         bedtimeMinutes: Int? = nil,
+        wakeMinutes: Int? = nil,
+        sleepScheduleSourceRaw: String = "estimated",
     ) {
         self.disclosureTierRaw = disclosureTierRaw
         self.bodyWeightKg = bodyWeightKg
@@ -77,5 +87,7 @@ final class UserProfileRecord {
         self.cyp2c19StatusRaw = cyp2c19StatusRaw
         self.cyp2c9StatusRaw = cyp2c9StatusRaw
         self.bedtimeMinutes = bedtimeMinutes
+        self.wakeMinutes = wakeMinutes
+        self.sleepScheduleSourceRaw = sleepScheduleSourceRaw
     }
 }

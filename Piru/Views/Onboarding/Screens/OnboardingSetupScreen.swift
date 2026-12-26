@@ -353,6 +353,7 @@ private struct SetupBodyOptionsCard: View {
                 Task(name: "Connect Apple Health from onboarding") {
                     await vitals.requestFullAccess()
                     _ = await HealthKitBodyMass.shared.syncLatest()
+                    _ = await vitals.syncHabitualSleepSchedule()
                     showSessionVitals = true
                     isConnecting = false
                 }

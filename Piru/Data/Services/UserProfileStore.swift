@@ -28,6 +28,9 @@ final class UserProfileStore {
     /// Plausible manual-entry bounds (kg). Input outside this range is rejected as a typo.
     static let weightRangeKg = 20.0 ... 300.0
 
+    /// Default usual wake time in minutes from midnight (07:00 / 7:00 AM).
+    static let defaultWakeMinutes = 7 * 60
+
     /// Default usual bedtime in minutes from midnight (23:00 / 11:00 PM).
     static let defaultBedtimeMinutes = 23 * 60
 
@@ -36,6 +39,16 @@ final class UserProfileStore {
         case healthKit
         case manual
         /// No real value stored; ``effectiveWeightKg`` is the population default.
+        case estimated
+    }
+
+    /// Provenance of the stored sleep schedule — controls whether Apple Health sleep history
+    /// can update wake and bed times without overriding a user's manual schedule.
+    enum SleepScheduleSource: String, Codable, Sendable {
+        case healthKit
+        case manual
+        /// No custom schedule stored; ``effectiveWakeMinutes`` and ``effectiveBedtimeMinutes``
+        /// fall back to the 07:00 / 23:00 population defaults.
         case estimated
     }
 
@@ -85,7 +98,13 @@ final class UserProfileStore {
     /// User's usual bedtime as minutes from midnight (`0...1439`), or `nil` for default (23:00).
     private(set) var bedtimeMinutes: Int?
 
-    /// Effective bedtime in minutes from midnight (user choice or 23:00 default).
+    /// User's usual wake time as minutes from midnight (`0...1439`), or `nil` for default (07:00).
+    private(set) var wakeMinutes: Int?
+
+    /// Provenance of the stored sleep schedule (`.estimated` when using 07:00 / 23:00 defaults).
+    private(set) var sleepScheduleSource: SleepScheduleSource = .estimated
+
+    /// Effective bedtime in minutes from midnight (user choice, Health estimate, or 23:00 default).
     var effectiveBedtimeMinutes: Int {
         bedtimeMinutes ?? Self.defaultBedtimeMinutes
     }
@@ -93,6 +112,26 @@ final class UserProfileStore {
     /// Effective bedtime in continuous 24h clock hours (e.g. `23.0` for 23:00).
     var effectiveBedtimeClockHour: Double {
         Double(effectiveBedtimeMinutes) / 60.0
+    }
+
+    /// Effective wake time in minutes from midnight (user choice, Health estimate, or 07:00 default).
+    var effectiveWakeMinutes: Int {
+        wakeMinutes ?? Self.defaultWakeMinutes
+    }
+
+    /// Effective wake time in continuous 24h clock hours (e.g. `7.0` for 07:00).
+    var effectiveWakeClockHour: Double {
+        Double(effectiveWakeMinutes) / 60.0
+    }
+
+    /// `true` when either wake time or bedtime differs from the unset default.
+    var hasCustomSleepSchedule: Bool {
+        bedtimeMinutes != nil || wakeMinutes != nil
+    }
+
+    /// `true` when no custom or Health-derived sleep schedule is stored.
+    var isSleepScheduleEstimated: Bool {
+        sleepScheduleSource == .estimated
     }
 
     /// Combined snapshot for pure pharmacogenetic row matching.
@@ -137,6 +176,8 @@ final class UserProfileStore {
             cyp2c19Status = nil
             cyp2c9Status = nil
             bedtimeMinutes = nil
+            wakeMinutes = nil
+            sleepScheduleSource = .estimated
             if self === Self.shared { LocalBrandName.setActive(false) }
             return
         }
@@ -150,7 +191,19 @@ final class UserProfileStore {
         cyp2d6Status = record.cyp2d6StatusRaw.flatMap(MetabolizerStatus.init(rawValue:))
         cyp2c19Status = record.cyp2c19StatusRaw.flatMap(MetabolizerStatus.init(rawValue:))
         cyp2c9Status = record.cyp2c9StatusRaw.flatMap(MetabolizerStatus.init(rawValue:))
-        bedtimeMinutes = record.bedtimeMinutes.flatMap { (0 ..< 1_440).contains($0) ? $0 : nil }
+        let parsedBed = record.bedtimeMinutes.flatMap { (0 ..< 1_440).contains($0) ? $0 : nil }
+        let parsedWake = record.wakeMinutes.flatMap { (0 ..< 1_440).contains($0) ? $0 : nil }
+        bedtimeMinutes = parsedBed
+        wakeMinutes = parsedWake
+        let parsedSource = SleepScheduleSource(rawValue: record.sleepScheduleSourceRaw)
+        if parsedBed == nil, parsedWake == nil {
+            sleepScheduleSource = .estimated
+        } else if let parsedSource, parsedSource != .estimated {
+            sleepScheduleSource = parsedSource
+        } else {
+            // Preserve user-configured bedtime from installs migrated before provenance existed.
+            sleepScheduleSource = .manual
+        }
         if self === Self.shared { LocalBrandName.setActive(libraryMode == .medical) }
     }
 
@@ -237,14 +290,74 @@ final class UserProfileStore {
         }
     }
 
-    // MARK: - Usual bedtime
+    // MARK: - Sleep schedule (unified wake time + usual bedtime)
 
-    /// Persist usual bedtime in minutes from midnight (`0...1439`), or `nil` to reset to 23:00.
+    /// Persist usual bedtime in minutes from midnight (`0...1439`), or `nil` to clear it.
+    /// Setting a non-nil bedtime records manual provenance so Apple Health sync will not overwrite it.
     func setBedtimeMinutes(_ minutes: Int?) {
         if let minutes, !(0 ..< 1_440).contains(minutes) { return }
-        guard minutes != bedtimeMinutes else { return }
+        let nextSource: SleepScheduleSource = if minutes != nil {
+            .manual
+        } else if wakeMinutes != nil {
+            sleepScheduleSource == .healthKit ? .healthKit : .manual
+        } else {
+            .estimated
+        }
+        guard minutes != bedtimeMinutes || nextSource != sleepScheduleSource else { return }
         bedtimeMinutes = minutes
-        ensureRecord().bedtimeMinutes = minutes
+        sleepScheduleSource = nextSource
+        let r = ensureRecord()
+        r.bedtimeMinutes = minutes
+        r.sleepScheduleSourceRaw = nextSource.rawValue
+        save()
+    }
+
+    /// Persist usual wake time in minutes from midnight (`0...1439`), or `nil` to clear it.
+    /// Setting a non-nil wake time records manual provenance so Apple Health sync will not overwrite it.
+    func setWakeMinutes(_ minutes: Int?) {
+        if let minutes, !(0 ..< 1_440).contains(minutes) { return }
+        let nextSource: SleepScheduleSource = if minutes != nil {
+            .manual
+        } else if bedtimeMinutes != nil {
+            sleepScheduleSource == .healthKit ? .healthKit : .manual
+        } else {
+            .estimated
+        }
+        guard minutes != wakeMinutes || nextSource != sleepScheduleSource else { return }
+        wakeMinutes = minutes
+        sleepScheduleSource = nextSource
+        let r = ensureRecord()
+        r.wakeMinutes = minutes
+        r.sleepScheduleSourceRaw = nextSource.rawValue
+        save()
+    }
+
+    /// Record a habitual sleep schedule estimated from Apple Health sleep analysis.
+    /// Ignored when the user has already set a manual schedule, or when values are unchanged.
+    func setHealthKitSleepSchedule(wakeMinutes wake: Int, bedtimeMinutes bed: Int) {
+        guard (0 ..< 1_440).contains(wake), (0 ..< 1_440).contains(bed) else { return }
+        guard sleepScheduleSource != .manual else { return }
+        if sleepScheduleSource == .healthKit, wakeMinutes == wake, bedtimeMinutes == bed { return }
+        wakeMinutes = wake
+        bedtimeMinutes = bed
+        sleepScheduleSource = .healthKit
+        let r = ensureRecord()
+        r.wakeMinutes = wake
+        r.bedtimeMinutes = bed
+        r.sleepScheduleSourceRaw = SleepScheduleSource.healthKit.rawValue
+        save()
+    }
+
+    /// Clear both wake time and bedtime, reverting to the 07:00 / 23:00 defaults (estimated).
+    func clearSleepSchedule() {
+        guard wakeMinutes != nil || bedtimeMinutes != nil || sleepScheduleSource != .estimated else { return }
+        wakeMinutes = nil
+        bedtimeMinutes = nil
+        sleepScheduleSource = .estimated
+        let r = ensureRecord()
+        r.wakeMinutes = nil
+        r.bedtimeMinutes = nil
+        r.sleepScheduleSourceRaw = SleepScheduleSource.estimated.rawValue
         save()
     }
 

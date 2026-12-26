@@ -41,27 +41,55 @@ struct YourBodyView: View {
         .task { connectWouldPrompt = await vitals.connectWouldPrompt() }
     }
 
-    // MARK: - Sleep (usual bedtime)
+    // MARK: - Sleep (unified wake time + usual bedtime)
+
+    private var wakeDateBinding: Binding<Date> {
+        clockDateBinding(
+            minutes: { profile.effectiveWakeMinutes },
+            defaultHour: 7,
+            set: { profile.setWakeMinutes($0) },
+        )
+    }
 
     private var bedtimeDateBinding: Binding<Date> {
+        clockDateBinding(
+            minutes: { profile.effectiveBedtimeMinutes },
+            defaultHour: 23,
+            set: { profile.setBedtimeMinutes($0) },
+        )
+    }
+
+    private func clockDateBinding(
+        minutes: @escaping () -> Int,
+        defaultHour: Int,
+        set: @escaping (Int) -> Void,
+    ) -> Binding<Date> {
         Binding(
             get: {
                 let calendar = Calendar.current
                 let start = calendar.startOfDay(for: Date.now)
-                let minutes = profile.effectiveBedtimeMinutes
-                return calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: start)
-                    ?? start.addingTimeInterval(Double(minutes) * 60)
+                let current = minutes()
+                return calendar.date(bySettingHour: current / 60, minute: current % 60, second: 0, of: start)
+                    ?? start.addingTimeInterval(Double(current) * 60)
             },
             set: { newDate in
                 let comps = Calendar.current.dateComponents([.hour, .minute], from: newDate)
-                let total = (comps.hour ?? 23) * 60 + (comps.minute ?? 0)
-                profile.setBedtimeMinutes(min(max(total, 0), 1_439))
+                let total = (comps.hour ?? defaultHour) * 60 + (comps.minute ?? 0)
+                set(min(max(total, 0), 1_439))
             },
         )
     }
 
     private var sleepSection: some View {
         Section {
+            DatePicker(
+                selection: wakeDateBinding,
+                displayedComponents: .hourAndMinute,
+            ) {
+                Label("Usual wake time", systemImage: "sunrise")
+            }
+            .tint(Theme.accent)
+
             DatePicker(
                 selection: bedtimeDateBinding,
                 displayedComponents: .hourAndMinute,
@@ -70,19 +98,24 @@ struct YourBodyView: View {
             }
             .tint(Theme.accent)
 
-            if profile.bedtimeMinutes != nil {
+            if profile.hasCustomSleepSchedule {
                 Button {
-                    profile.setBedtimeMinutes(nil)
+                    profile.clearSleepSchedule()
                 } label: {
-                    let defaultTime = CaffeineBedtimeEstimate.formatClockMinutes(UserProfileStore.defaultBedtimeMinutes)
-                    Text("Use default (\(defaultTime))")
+                    let defaultWake = CaffeineBedtimeEstimate.formatClockMinutes(UserProfileStore.defaultWakeMinutes)
+                    let defaultBed = CaffeineBedtimeEstimate.formatClockMinutes(UserProfileStore.defaultBedtimeMinutes)
+                    Text("Use defaults (\(defaultWake) / \(defaultBed))")
                         .foregroundStyle(Theme.secondaryLabel)
                 }
             }
         } header: {
             Text("Sleep")
         } footer: {
-            Text("Used to estimate caffeine remaining at bedtime.")
+            if profile.sleepScheduleSource == .healthKit {
+                Text("Estimated from Apple Health sleep history. Used for Sleep Horizon and bedtime caffeine.")
+            } else {
+                Text("Used for Sleep Horizon and bedtime caffeine.")
+            }
         }
         .listRowBackground(CardBackground())
     }
@@ -158,7 +191,7 @@ struct YourBodyView: View {
         } header: {
             Text("Apple Health")
         } footer: {
-            Text("Shows your body weight, heart rate, blood pressure and workouts from Health alongside your journal. Change what Piru can see in the Health app's settings.")
+            Text("Shows your body weight, heart rate, blood pressure, workouts, and sleep from Health alongside your journal. Change what Piru can see in the Health app's settings.")
         }
         .listRowBackground(CardBackground())
     }
@@ -196,13 +229,17 @@ struct YourBodyView: View {
     // MARK: - Actions
 
     /// The one combined flow: a single Health sheet covering weight + heart rate +
-    /// blood pressure, the overlay switched on, then a silent weight read.
+    /// blood pressure + workouts + sleep, the overlay switched on, then silent reads
+    /// for body weight and habitual sleep schedule.
     private func connect() async {
         guard !isConnecting else { return }
         isConnecting = true
         await HealthKitVitals.shared.requestFullAccess()
         showSessionVitals = true
-        let result = await bodyMass.syncLatest()
+        async let weightResult = bodyMass.syncLatest()
+        async let sleepSync = vitals.syncHabitualSleepSchedule()
+        let result = await weightResult
+        _ = await sleepSync
         connectWouldPrompt = await vitals.connectWouldPrompt()
         isConnecting = false
         if case let .updated(kg) = result { setWeightProgrammatically(kg) }

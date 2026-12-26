@@ -115,6 +115,10 @@ nonisolated struct PiruProfileData: Codable, Equatable {
     var cyp2c9Status: String?
     /// Usual bedtime in minutes from midnight (`0...1439`); absent in older backups.
     var bedtimeMinutes: Int?
+    /// Usual wake time in minutes from midnight (`0...1439`); absent in older backups.
+    var wakeMinutes: Int?
+    /// Sleep-schedule provenance wire value (`"estimated"`, `"manual"`, `"healthKit"`); absent in older backups.
+    var sleepScheduleSource: String?
     /// Which life of this record's key it is, so a restore keeps the sync id
     /// derived from it. Optional on decode, so an older file imports at 0.
     var syncGeneration: Int?
@@ -159,6 +163,8 @@ extension PiruProfileData {
         cyp2c19Status = record.cyp2c19StatusRaw
         cyp2c9Status = record.cyp2c9StatusRaw
         bedtimeMinutes = record.bedtimeMinutes
+        wakeMinutes = record.wakeMinutes
+        sleepScheduleSource = record.sleepScheduleSourceRaw
         syncGeneration = record.syncGeneration
     }
 
@@ -173,6 +179,8 @@ extension PiruProfileData {
         record.cyp2c19StatusRaw = cyp2c19Status
         record.cyp2c9StatusRaw = cyp2c9Status
         record.bedtimeMinutes = bedtimeMinutes.flatMap(DataExportImport.importedSlot)
+        record.wakeMinutes = wakeMinutes.flatMap(DataExportImport.importedSlot)
+        if let sleepScheduleSource { record.sleepScheduleSourceRaw = sleepScheduleSource }
         if let syncGeneration { record.syncGeneration = syncGeneration }
     }
 }

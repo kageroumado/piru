@@ -126,6 +126,8 @@ struct SyncStoreTests {
             cyp2c19StatusRaw: MetabolizerStatus.ultrarapid.rawValue,
             cyp2c9StatusRaw: MetabolizerStatus.intermediate.rawValue,
             bedtimeMinutes: 22 * 60 + 30,
+            wakeMinutes: 6 * 60 + 15,
+            sleepScheduleSourceRaw: "manual",
         )
         let prefs = NotificationPreferences()
         prefs.masterEnabled = true
@@ -186,6 +188,8 @@ struct SyncStoreTests {
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.cyp2c19StatusRaw == "ultrarapid")
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.cyp2c9StatusRaw == "intermediate")
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.bedtimeMinutes == 22 * 60 + 30)
+        #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.wakeMinutes == 6 * 60 + 15)
+        #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.sleepScheduleSourceRaw == "manual")
         #expect(try NotificationPreferences.fetchAllForSync(in: contextB).first?.askAgainDefaultMinutes == [10, 20])
         #expect(try SubstanceColor.fetchAllForSync(in: contextB).first?.usesDefault == false)
         #expect(try FavoriteSubstance.fetchAllForSync(in: contextB).first?.substance == "Caffeine")

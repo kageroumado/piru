@@ -34,6 +34,17 @@ final class HealthKitVitals {
     private var workoutType: HKSampleType {
         HKObjectType.workoutType()
     }
+    private var sleepAnalysisType: HKCategoryType {
+        HKCategoryType(.sleepAnalysis)
+    }
+
+    /// Outcome of syncing habitual sleep schedule from Apple Health sleep analysis.
+    enum SleepSyncResult: Equatable {
+        case updated(HabitualSleepSchedule)
+        case noData
+        case manualOverride
+        case unavailable
+    }
 
     /// Whether HealthKit exists on this device at all (false on iPad, etc.),
     /// and the open journal is the device owner's: the heart rate and blood
@@ -81,8 +92,11 @@ final class HealthKitVitals {
     /// Workouts are read for exactly one purpose: to know which heart-rate samples to set
     /// aside. A run raises heart rate past anything in the substance library, so without them
     /// a workout inside a dose's window reads as that dose's response.
+    /// Sleep analysis is read for two purposes: estimating habitual wake/bedtime when the
+    /// user has not entered a manual schedule, and providing observed post-session sleep onset
+    /// for on-device ``PersonalPKUpdater`` calibration.
     private var readTypes: Set<HKObjectType> {
-        [heartRateType, restingHeartRateType, systolicType, diastolicType, workoutType]
+        [heartRateType, restingHeartRateType, systolicType, diastolicType, workoutType, sleepAnalysisType]
     }
 
     /// Request read access to the whole Health integration — body weight, heart
@@ -136,7 +150,9 @@ final class HealthKitVitals {
     func connectWouldPrompt() async -> Bool {
         guard isAvailable else { return false }
         let store = store
-        let promptable: Set<HKObjectType> = [heartRateType, restingHeartRateType, workoutType, HKQuantityType(.bodyMass)]
+        let promptable: Set<HKObjectType> = [
+            heartRateType, restingHeartRateType, workoutType, sleepAnalysisType, HKQuantityType(.bodyMass),
+        ]
         // Same synchronous-`NSException` hazard as `requestFullAccess()` — this is
         // what crashed on merely opening Settings ▸ Apple Health. Treat a raised
         // exception as "nothing to prompt for" so the Connect affordance just hides.
@@ -167,6 +183,77 @@ final class HealthKitVitals {
             bloodPressure: bp,
             restingHeartRate: resting,
         )
+    }
+
+    /// Silently estimate habitual wake/bedtime from the last 14–30 days (default 28 days) of
+    /// asleep sleep-analysis samples and push into `profileStore` only when the user has not
+    /// set a manual schedule. Never prompts, so safe to call on launch and after Connect.
+    @discardableResult
+    func syncHabitualSleepSchedule(
+        lookbackDays: Int = 28,
+        now: Date = .now,
+        profileStore: UserProfileStore = .shared,
+    ) async -> SleepSyncResult {
+        guard isAvailable else { return .unavailable }
+        guard profileStore.sleepScheduleSource != .manual else { return .manualOverride }
+        let generation = JournalResetGeneration.current()
+        let start = now.addingTimeInterval(-Double(max(14, min(30, lookbackDays))) * 86_400)
+        let intervals = await asleepSleepIntervals(from: start, to: now)
+        guard generation == JournalResetGeneration.current() else { return .noData }
+        guard profileStore.sleepScheduleSource != .manual else { return .manualOverride }
+        guard let schedule = VitalsSleepAnalysis.habitualSchedule(from: intervals) else { return .noData }
+        profileStore.setHealthKitSleepSchedule(
+            wakeMinutes: schedule.wakeMinutes,
+            bedtimeMinutes: schedule.bedtimeMinutes,
+        )
+        return .updated(schedule)
+    }
+
+    /// Fetch workout-filtered downsampled delta-HR points and post-session sleep onset for prior
+    /// calibration sessions. Fetches resting HR once and queries every session window concurrently.
+    func calibrationObservations(
+        for sessions: [(id: UUID, startDate: Date, windowHours: Double)],
+        wakeClockHour: Double,
+        habitualBedClockHour: Double,
+    ) async -> [UUID: HealthKitCalibrationObservation] {
+        guard isAvailable, !sessions.isEmpty else { return [:] }
+        let restingHR = await latestRestingHeartRate()
+        return await withTaskGroup(of: (UUID, HealthKitCalibrationObservation).self) { group in
+            for item in sessions {
+                group.addTask {
+                    let hrEnd = item.startDate.addingTimeInterval(item.windowHours * 3_600)
+                    let sleepEnd = item.startDate.addingTimeInterval(34.0 * 3_600)
+                    async let hr = self.heartRateSamples(from: item.startDate, to: hrEnd)
+                    async let workouts = self.workoutIntervals(from: item.startDate, to: hrEnd)
+                    async let sleep = self.asleepSleepIntervals(from: item.startDate, to: sleepEnd)
+                    let markedHR = await Self.marking(hr, asWorkout: workouts)
+                    let deltaHR = VitalsAnalysis.calibrationDeltaHR(
+                        from: markedHR,
+                        restingHeartRate: restingHR,
+                        sessionStart: item.startDate,
+                        windowHours: item.windowHours,
+                    )
+                    let sleepOnset = await VitalsSleepAnalysis.postSessionSleepOnsetClockHour(
+                        from: sleep,
+                        sessionStart: item.startDate,
+                        wakeClockHour: wakeClockHour,
+                        habitualBedClockHour: habitualBedClockHour,
+                    )
+                    return (
+                        item.id,
+                        HealthKitCalibrationObservation(
+                            deltaHR: deltaHR,
+                            sleepOnsetClockContinuousHour: sleepOnset,
+                        ),
+                    )
+                }
+            }
+            var out: [UUID: HealthKitCalibrationObservation] = [:]
+            for await (id, obs) in group where !obs.isEmpty {
+                out[id] = obs
+            }
+            return out
+        }
     }
 
     /// Flag every heart-rate sample recorded inside a workout. Unreadable workouts (denied, or
@@ -275,6 +362,36 @@ final class HealthKitVitals {
                 let unit = HKUnit.count().unitDivided(by: .minute())
                 let bpm = (samples?.first as? HKQuantitySample)?.quantity.doubleValue(for: unit)
                 continuation.resume(returning: bpm)
+            }
+            store.execute(query)
+        }
+    }
+
+    /// Asleep sleep-analysis intervals overlapping `[start, end]`, excluding `.inBed` and `.awake`.
+    private func asleepSleepIntervals(from start: Date, to end: Date) async -> [SleepInterval] {
+        guard end > start else { return [] }
+        let type = sleepAnalysisType
+        return await withCheckedContinuation { continuation in
+            let predicate = HKQuery.predicateForSamples(withStart: start, end: end)
+            let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
+            let query = HKSampleQuery(
+                sampleType: type, predicate: predicate,
+                limit: HKObjectQueryNoLimit, sortDescriptors: [sort],
+            ) { _, samples, error in
+                if let error {
+                    Logger.healthKitVitals.error("Sleep-analysis query failed: \(error.localizedDescription, privacy: .public)")
+                }
+                let asleepValues: Set<Int> = [
+                    HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue,
+                    HKCategoryValueSleepAnalysis.asleepCore.rawValue,
+                    HKCategoryValueSleepAnalysis.asleepDeep.rawValue,
+                    HKCategoryValueSleepAnalysis.asleepREM.rawValue,
+                ]
+                let out: [SleepInterval] = (samples as? [HKCategorySample])?.compactMap { sample in
+                    guard asleepValues.contains(sample.value), sample.endDate > sample.startDate else { return nil }
+                    return SleepInterval(start: sample.startDate, end: sample.endDate)
+                } ?? []
+                continuation.resume(returning: out)
             }
             store.execute(query)
         }

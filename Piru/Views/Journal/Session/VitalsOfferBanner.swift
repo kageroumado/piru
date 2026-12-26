@@ -57,6 +57,7 @@ struct VitalsOfferBanner: View {
             await HealthKitVitals.shared.requestFullAccess()
         }
         _ = await HealthKitBodyMass.shared.syncLatest()
+        _ = await HealthKitVitals.shared.syncHabitualSleepSchedule()
         isConnectingVitals = false
         didOfferSessionVitals = true
         showSessionVitals = true

@@ -264,6 +264,9 @@ struct PiruApp: App {
                 if UserProfileStore.shared.weightSource == .healthKit {
                     Task { await HealthKitBodyMass.shared.syncLatest() }
                 }
+                if UserProfileStore.shared.sleepScheduleSource == .healthKit {
+                    Task { await HealthKitVitals.shared.syncHabitualSleepSchedule() }
+                }
             },
         )
     }
