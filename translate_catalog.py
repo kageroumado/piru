@@ -11708,6 +11708,72 @@ T = {
         "在场次时间线上叠加显示心率和血压。如果缺少血压数据，请在 **设置 ▸ 健康 ▸ Piru** 中开启。",
         "在場次時間軸上疊加顯示心率和血壓。如果缺少血壓資料，請在 **設定 ▸ 健康 ▸ Piru** 中開啟。",
     ),
+    "Usual wake time": ("日常起床时间", "日常起床時間"),
+    "Use defaults (%@ / %@)": ("使用默认值（%@ / %@）", "使用預設值（%@ / %@）"),
+    "Used for Sleep Horizon and bedtime caffeine.": (
+        "用于睡眠地平线和睡前咖啡因估算。",
+        "用於睡眠地平線和睡前咖啡因估算。",
+    ),
+    "Estimated from Apple Health sleep history. Used for Sleep Horizon and bedtime caffeine.": (
+        "根据 Apple 健康睡眠记录估算。用于睡眠地平线和睡前咖啡因估算。",
+        "根據 Apple 健康睡眠紀錄估算。用於睡眠地平線和睡前咖啡因估算。",
+    ),
+    "Shows your body weight, heart rate, blood pressure, workouts, and sleep from Health alongside your journal. Change what Piru can see in the Health app's settings.": (
+        "把“健康”中的体重、心率、血压、锻炼和睡眠与你的日记并排显示。可在“健康”App 的设置中更改 Piru 能看到的内容。",
+        "把「健康」中的體重、心率、血壓、體能訓練和睡眠與你的日記並排顯示。可在「健康」App 的設定中更改 Piru 能看到的內容。",
+    ),
+    "Calibrated from check-ins, Apple Health heart rate, and sleep": (
+        "已根据状态记录、Apple 健康心率和睡眠校准",
+        "已根據狀態記錄、Apple 健康心率和睡眠校準",
+    ),
+    "Calibrated from check-ins and Apple Health heart rate": (
+        "已根据状态记录和 Apple 健康心率校准",
+        "已根據狀態記錄和 Apple 健康心率校準",
+    ),
+    "Calibrated from check-ins and Apple Health sleep": (
+        "已根据状态记录和 Apple 健康睡眠校准",
+        "已根據狀態記錄和 Apple 健康睡眠校準",
+    ),
+    "Calibrated from Apple Health heart rate and sleep": (
+        "已根据 Apple 健康心率和睡眠校准",
+        "已根據 Apple 健康心率和睡眠校準",
+    ),
+    "Calibrated from Apple Health heart rate": (
+        "已根据 Apple 健康心率校准",
+        "已根據 Apple 健康心率校準",
+    ),
+    "Calibrated from Apple Health sleep": (
+        "已根据 Apple 健康睡眠校准",
+        "已根據 Apple 健康睡眠校準",
+    ),
+    "Adjusted from prior check-ins, Apple Health heart rate, and sleep.": (
+        "已根据此前状态记录、Apple 健康心率和睡眠进行个体化调整。",
+        "已根據此前狀態記錄、Apple 健康心率和睡眠進行個體化調整。",
+    ),
+    "Adjusted from prior check-ins and Apple Health heart rate.": (
+        "已根据此前状态记录和 Apple 健康心率进行个体化调整。",
+        "已根據此前狀態記錄和 Apple 健康心率進行個體化調整。",
+    ),
+    "Adjusted from prior check-ins and Apple Health sleep.": (
+        "已根据此前状态记录和 Apple 健康睡眠进行个体化调整。",
+        "已根據此前狀態記錄和 Apple 健康睡眠進行個體化調整。",
+    ),
+    "Adjusted from Apple Health heart rate and sleep.": (
+        "已根据 Apple 健康心率和睡眠进行个体化调整。",
+        "已根據 Apple 健康心率和睡眠進行個體化調整。",
+    ),
+    "Adjusted from Apple Health heart rate.": (
+        "已根据 Apple 健康心率进行个体化调整。",
+        "已根據 Apple 健康心率進行個體化調整。",
+    ),
+    "Adjusted from Apple Health sleep.": (
+        "已根据 Apple 健康睡眠进行个体化调整。",
+        "已根據 Apple 健康睡眠進行個體化調整。",
+    ),
+    "The model covers 63 CNS substances across stimulants, entactogens, opioids, benzodiazepines, gabapentinoids, GHB, dissociatives, psychedelics, SSRIs, and cardiovascular or sleep adjuncts, with manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8-channel causal tolerance replay, and optional on-device calibration from your prior check-ins and Apple Health heart rate and sleep.": (
+        "模型覆盖 63 种中枢神经物质，涵盖兴奋剂、共情剂、阿片类、苯二氮䓬类、加巴喷丁类、GHB、解离剂、致幻剂、SSRI 以及心血管和助眠辅助药物；内置原研缓释曲线（Concerta、Adderall XR、Metadate CD、Ritalin LA、Focalin XR、Mydayis、Jornay PM、Wellbutrin XL）、8 通道因果耐受回放，并支持基于过往状态记录及 Apple 健康心率和睡眠数据的本机个体化校准。",
+        "模型涵蓋 63 種中樞神經物質，涵蓋興奮劑、共情劑、阿片類、苯二氮平類、加巴噴丁類、GHB、解離劑、致幻劑、SSRI 以及心血管和助眠輔助藥物；內建原廠緩釋曲線（Concerta、Adderall XR、Metadate CD、Ritalin LA、Focalin XR、Mydayis、Jornay PM、Wellbutrin XL）、8 通道因果耐受回放，並支援基於過往狀態記錄及 Apple 健康心率和睡眠資料的本機個體化校準。",
+    ),
 }
 
 # Widget translations
@@ -13621,6 +13687,24 @@ if __name__ == "__main__":
         "Show English substance names in lists and titles. Search finds both.",
         "Piru on Discord",
         "Hidden entries stay in Search, exports, and Insights. Usage excludes supplements, Quiet Med doses, and classes hidden here.",
+        "The model covers 63 CNS substances across stimulants, entactogens, opioids, benzodiazepines, gabapentinoids, GHB, dissociatives, psychedelics, SSRIs, and cardiovascular or sleep adjuncts, with manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8-channel causal tolerance replay, and optional on-device calibration from your prior check-ins and Apple Health heart rate and sleep.",
+        "Adjusted from Apple Health heart rate.",
+        "Used for Sleep Horizon and bedtime caffeine.",
+        "Usual wake time",
+        "Calibrated from Apple Health heart rate and sleep",
+        "Calibrated from Apple Health heart rate",
+        "Shows your body weight, heart rate, blood pressure, workouts, and sleep from Health alongside your journal. Change what Piru can see in the Health app's settings.",
+        "Calibrated from check-ins, Apple Health heart rate, and sleep",
+        "Use defaults (%@ / %@)",
+        "Calibrated from Apple Health sleep",
+        "Calibrated from check-ins and Apple Health heart rate",
+        "Calibrated from check-ins and Apple Health sleep",
+        "Adjusted from prior check-ins and Apple Health heart rate.",
+        "Adjusted from Apple Health sleep.",
+        "Adjusted from prior check-ins and Apple Health sleep.",
+        "Adjusted from Apple Health heart rate and sleep.",
+        "Estimated from Apple Health sleep history. Used for Sleep Horizon and bedtime caffeine.",
+        "Adjusted from prior check-ins, Apple Health heart rate, and sleep.",
     }
 
     NEW_KEYS.update(

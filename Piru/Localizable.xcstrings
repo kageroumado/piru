@@ -45416,6 +45416,390 @@
         }
       }
     },
+    "Adjusted from Apple Health heart rate and sleep." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de frecuencia cardíaca y sueño de Apple Salud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de frecuencia cardíaca y sueño de Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusté à partir de la fréquence cardiaque et du sommeil Apple Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの心拍数と睡眠をもとに調整しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 건강 심박수와 수면을 바탕으로 조정되었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado com base em frequência cardíaca e sono do Apple Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорректировано по пульсу и сну из Apple Health."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sağlık nabzı ve uykusuna göre uyarlandı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据 Apple 健康心率和睡眠进行个体化调整。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據 Apple 健康心率和睡眠進行個體化調整。"
+          }
+        }
+      }
+    },
+    "Adjusted from Apple Health heart rate." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de frecuencia cardíaca de Apple Salud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de frecuencia cardíaca de Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusté à partir de la fréquence cardiaque Apple Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの心拍数をもとに調整しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 건강 심박수를 바탕으로 조정되었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado com base na frequência cardíaca do Apple Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорректировано по пульсу из Apple Health."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sağlık nabzına göre uyarlandı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据 Apple 健康心率进行个体化调整。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據 Apple 健康心率進行個體化調整。"
+          }
+        }
+      }
+    },
+    "Adjusted from Apple Health sleep." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de sueño de Apple Salud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de sueño de Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusté à partir du sommeil Apple Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの睡眠をもとに調整しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 건강 수면을 바탕으로 조정되었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado com base no sono do Apple Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорректировано по сну из Apple Health."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sağlık uykusuna göre uyarlandı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据 Apple 健康睡眠进行个体化调整。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據 Apple 健康睡眠進行個體化調整。"
+          }
+        }
+      }
+    },
+    "Adjusted from prior check-ins and Apple Health heart rate." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de registros previos y frecuencia cardíaca de Apple Salud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de registros previos y frecuencia cardíaca de Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusté à partir des points d’étape précédents et de la fréquence cardiaque Apple Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去の体調チェックとヘルスケアの心拍数をもとに調整しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 체크인과 Apple 건강 심박수를 바탕으로 조정되었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado com base em check-ins anteriores e frequência cardíaca do Apple Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорректировано по предыдущим отметкам и пульсу из Apple Health."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki durum kontrollerine ve Apple Sağlık nabzına göre uyarlandı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据此前状态记录和 Apple 健康心率进行个体化调整。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據此前狀態記錄和 Apple 健康心率進行個體化調整。"
+          }
+        }
+      }
+    },
+    "Adjusted from prior check-ins and Apple Health sleep." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de registros previos y sueño de Apple Salud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de registros previos y sueño de Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusté à partir des points d’étape précédents et du sommeil Apple Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去の体調チェックとヘルスケアの睡眠をもとに調整しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 체크인과 Apple 건강 수면을 바탕으로 조정되었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado com base em check-ins anteriores e sono do Apple Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорректировано по предыдущим отметкам и сну из Apple Health."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki durum kontrollerine ve Apple Sağlık uykusuna göre uyarlandı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据此前状态记录和 Apple 健康睡眠进行个体化调整。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據此前狀態記錄和 Apple 健康睡眠進行個體化調整。"
+          }
+        }
+      }
+    },
+    "Adjusted from prior check-ins, Apple Health heart rate, and sleep." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de registros previos, frecuencia cardíaca y sueño de Apple Salud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado a partir de registros previos, frecuencia cardíaca y sueño de Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusté à partir des points d’étape précédents, de la fréquence cardiaque et du sommeil Apple Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去の体調チェックとヘルスケアの心拍数・睡眠をもとに調整しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 체크인과 Apple 건강 심박수·수면을 바탕으로 조정되었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustado com base em check-ins anteriores, frequência cardíaca e sono do Apple Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скорректировано по предыдущим отметкам, пульсу и сну из Apple Health."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki durum kontrollerine, Apple Sağlık nabzına ve uykusuna göre uyarlandı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据此前状态记录、Apple 健康心率和睡眠进行个体化调整。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據此前狀態記錄、Apple 健康心率和睡眠進行個體化調整。"
+          }
+        }
+      }
+    },
     "Adjustment" : {
       "localizations" : {
         "es" : {
@@ -72748,6 +73132,390 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已根據 %lld 筆狀態記錄校準"
+          }
+        }
+      }
+    },
+    "Calibrated from Apple Health heart rate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con frecuencia cardíaca de Apple Salud"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con frecuencia cardíaca de Apple Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibré avec la fréquence cardiaque Apple Santé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの心拍数で調整済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 건강 심박수로 보정됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado com frequência cardíaca do Apple Saúde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калибровка по пульсу из Apple Health"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sağlık nabzıyla kalibre edildi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据 Apple 健康心率校准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據 Apple 健康心率校準"
+          }
+        }
+      }
+    },
+    "Calibrated from Apple Health heart rate and sleep" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con frecuencia cardíaca y sueño de Apple Salud"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con frecuencia cardíaca y sueño de Apple Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibré avec la fréquence cardiaque et le sommeil Apple Santé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの心拍数と睡眠で調整済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 건강 심박수와 수면으로 보정됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado com frequência cardíaca e sono do Apple Saúde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калибровка по пульсу и сну из Apple Health"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sağlık nabzı ve uykusuyla kalibre edildi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据 Apple 健康心率和睡眠校准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據 Apple 健康心率和睡眠校準"
+          }
+        }
+      }
+    },
+    "Calibrated from Apple Health sleep" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con sueño de Apple Salud"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con sueño de Apple Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibré avec le sommeil Apple Santé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの睡眠で調整済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 건강 수면으로 보정됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado com sono do Apple Saúde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калибровка по сну из Apple Health"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sağlık uykusuyla kalibre edildi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据 Apple 健康睡眠校准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據 Apple 健康睡眠校準"
+          }
+        }
+      }
+    },
+    "Calibrated from check-ins and Apple Health heart rate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con registros y frecuencia cardíaca de Apple Salud"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con registros y frecuencia cardíaca de Apple Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibré avec les points d’étape et la fréquence cardiaque Apple Santé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体調チェックとヘルスケアの心拍数で調整済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체크인과 Apple 건강 심박수로 보정됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado com check-ins e frequência cardíaca do Apple Saúde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калибровка по отметкам и пульсу из Apple Health"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durum kontrolleri ve Apple Sağlık nabzıyla kalibre edildi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据状态记录和 Apple 健康心率校准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據狀態記錄和 Apple 健康心率校準"
+          }
+        }
+      }
+    },
+    "Calibrated from check-ins and Apple Health sleep" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con registros y sueño de Apple Salud"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con registros y sueño de Apple Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibré avec les points d’étape et le sommeil Apple Santé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体調チェックとヘルスケアの睡眠で調整済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체크인과 Apple 건강 수면으로 보정됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado com check-ins e sono do Apple Saúde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калибровка по отметкам и сну из Apple Health"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durum kontrolleri ve Apple Sağlık uykusuyla kalibre edildi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据状态记录和 Apple 健康睡眠校准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據狀態記錄和 Apple 健康睡眠校準"
+          }
+        }
+      }
+    },
+    "Calibrated from check-ins, Apple Health heart rate, and sleep" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con registros, frecuencia cardíaca y sueño de Apple Salud"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado con registros, frecuencia cardíaca y sueño de Apple Salud"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibré avec les points d’étape, la fréquence cardiaque et le sommeil Apple Santé"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体調チェックとヘルスケアの心拍数・睡眠で調整済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체크인과 Apple 건강 심박수·수면으로 보정됨"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calibrado com check-ins, frequência cardíaca e sono do Apple Saúde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Калибровка по отметкам, пульсу и сну из Apple Health"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durum kontrolleri, Apple Sağlık nabzı ve uykusuyla kalibre edildi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根据状态记录、Apple 健康心率和睡眠校准"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已根據狀態記錄、Apple 健康心率和睡眠校準"
           }
         }
       }
@@ -124130,6 +124898,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "估計的效果結束"
+          }
+        }
+      }
+    },
+    "Estimated from Apple Health sleep history. Used for Sleep Horizon and bedtime caffeine." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado con tu historial de sueño de Apple Salud. Se usa para el horizonte de sueño y la cafeína al acostarte."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado con tu historial de sueño de Apple Salud. Se usa para el horizonte de sueño y la cafeína al acostarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimé à partir de ton historique de sommeil Apple Santé. Utilisé pour l’horizon de sommeil et la caféine au coucher."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの睡眠履歴から推定しました。スリープホライズンと就寝時のカフェイン推定に使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 건강 수면 기록으로 추정했습니다. 수면 예측선과 취침 시 카페인 추정에 사용됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado com base no histórico de sono do Apple Saúde. Usado para o Horizonte de Sono e a cafeína na hora de dormir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценено по истории сна Apple Health. Используется для прогноза сна и расчёта кофеина ко сну."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Sağlık uyku geçmişinden tahmin edildi. Uyku Ufku ve yatma saatindeki kafein tahmini için kullanılır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据 Apple 健康睡眠记录估算。用于睡眠地平线和睡前咖啡因估算。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據 Apple 健康睡眠紀錄估算。用於睡眠地平線和睡前咖啡因估算。"
           }
         }
       }
@@ -283769,6 +284601,7 @@
       }
     },
     "Shows your body weight, heart rate, blood pressure and workouts from Health alongside your journal. Change what Piru can see in the Health app's settings." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -283828,6 +284661,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "把「健康」中的體重、心率、血壓和體能訓練與你的日記並排顯示。可在「健康」App 的設定中更改 Piru 能看到的內容。"
+          }
+        }
+      }
+    },
+    "Shows your body weight, heart rate, blood pressure, workouts, and sleep from Health alongside your journal. Change what Piru can see in the Health app's settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra tu peso corporal, frecuencia cardíaca, presión arterial, entrenamientos y sueño de Salud junto a tu diario. Cambia lo que Piru puede ver en la configuración de la app Salud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra tu peso corporal, frecuencia cardíaca, presión arterial, entrenamientos y sueño de Salud junto a tu diario. Cambia lo que Piru puede ver en los ajustes de la app Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche ton poids, ta fréquence cardiaque, ta tension artérielle, tes entraînements et ton sommeil issus de Santé à côté de ton journal. Modifie ce que Piru peut voir dans les réglages de l’app Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの体重、心拍数、血圧、ワークアウト、睡眠を記録と並べて表示します。Piruが読み取れる項目は、ヘルスケアアプリの設定で変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저널 옆에 건강 앱의 체중, 심박수, 혈압, 운동, 수면을 표시합니다. Piru가 볼 수 있는 항목은 건강 앱 설정에서 바꾸세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra seu peso corporal, frequência cardíaca, pressão arterial, treinos e sono do app Saúde junto ao seu diário. Altere o que o Piru pode ver nos ajustes do app Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает вес тела, пульс, давление, тренировки и сон из Health рядом с твоим журналом. Изменяй, что Piru может видеть, в настройках приложения «Здоровье»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlık’taki vücut ağırlığını, nabzını, tansiyonunu, antrenmanlarını ve uykunu günlüğünün yanında gösterir. Piru’nun neleri görebileceğini Sağlık uygulamasının ayarlarından değiştirebilirsin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把“健康”中的体重、心率、血压、锻炼和睡眠与你的日记并排显示。可在“健康”App 的设置中更改 Piru 能看到的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把「健康」中的體重、心率、血壓、體能訓練和睡眠與你的日記並排顯示。可在「健康」App 的設定中更改 Piru 能看到的內容。"
           }
         }
       }
@@ -312015,7 +312912,72 @@
         }
       }
     },
+    "The model covers 63 CNS substances across stimulants, entactogens, opioids, benzodiazepines, gabapentinoids, GHB, dissociatives, psychedelics, SSRIs, and cardiovascular or sleep adjuncts, with manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8-channel causal tolerance replay, and optional on-device calibration from your prior check-ins and Apple Health heart rate and sleep." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo cubre 63 sustancias del SNC entre estimulantes, entactógenos, opioides, benzodiacepinas, gabapentinoides, GHB, disociativos, psicodélicos, ISRS y coadyuvantes cardiovasculares o del sueño, con perfiles de liberación prolongada del fabricante (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), simulación causal de tolerancia en 8 canales y calibración local opcional a partir de tus registros previos y de la frecuencia cardíaca y el sueño de Apple Salud."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo cubre 63 sustancias del SNC entre estimulantes, entactógenos, opioides, benzodiacepinas, gabapentinoides, GHB, disociativos, psicodélicos, ISRS y coadyuvantes cardiovasculares o del sueño, con perfiles de liberación prolongada del fabricante (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), simulación causal de tolerancia en 8 canales y calibración local opcional a partir de tus registros previos y de la frecuencia cardíaca y el sueño de Apple Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle couvre 63 substances du SNC — stimulants, entactogènes, opioïdes, benzodiazépines, gabapentinoïdes, GHB, dissociatifs, psychédéliques, ISRS et adjuvants cardiovasculaires ou du sommeil — avec les profils de libération prolongée des fabricants (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), un recalcul causal de la tolérance sur 8 voies et une calibration locale facultative à partir de tes points d’étape précédents ainsi que de la fréquence cardiaque et du sommeil Apple Santé."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このモデルは精神刺激薬、エンタクトゲン、オピオイド、ベンゾジアゼピン、ガバペンチノイド、GHB、解離薬、サイケデリック、SSRI、心血管・睡眠補助薬を含む63種の中枢神経物質に対応し、徐放製剤の放出プロファイル（Concerta、Adderall XR、Metadate CD、Ritalin LA、Focalin XR、Mydayis、Jornay PM、Wellbutrin XL）、8経路の因果的耐性計算、過去の体調チェックおよびヘルスケアの心拍数・睡眠データによる端末内調整を備えています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 모델은 각성제, 엠파토젠, 오피오이드, 벤조디아제핀, 가바펜티노이드, GHB, 해리제, 사이키델릭, SSRI 및 심혈관·수면 보조제를 포함한 63종의 중추신경 물질을 다루며, 서방형 방출 프로파일(Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8채널 인과적 내성 시뮬레이션, 이전 체크인 및 Apple 건강 심박수·수면 기반 온디바이스 보정을 포함합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo cobre 63 substâncias do SNC entre estimulantes, entactógenos, opioides, benzodiazepínicos, gabapentinoides, GHB, dissociativos, psicodélicos, ISRS e coadjuvantes cardiovasculares ou de sono, com perfis de liberação prolongada dos fabricantes (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), simulação causal de tolerância em 8 canais e calibração local opcional a partir dos seus check-ins anteriores e da frequência cardíaca e do sono do Apple Saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель охватывает 63 вещества ЦНС — стимуляторы, энтактогены, опиоиды, бензодиазепины, габапентиноиды, GHB, диссоциативы, психоделики, СИОЗС и вспомогательные сердечно-сосудистые или снотворные средства — с профилями пролонгированного высвобождения производителей (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8-канальным причинным расчётом толерантности и локальной калибровкой по прошлым отметкам, а также пульсу и сну из Apple Health."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model; uyarıcılar, entaktojenler, opioidler, benzodiazepinler, gabapentinoidler, GHB, disosiyatifler, psikedelikler, SSRI’lar ve kardiyovasküler ya da uyku destekleri genelinde 63 MSS maddesini kapsar; üretici uzatılmış salım profillerini (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8 kanallı nedensel tolerans tekrarını ve önceki durum kontrolleri ile Apple Sağlık nabız ve uyku verilerinden isteğe bağlı cihaz içi kalibrasyonu içerir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型覆盖 63 种中枢神经物质，涵盖兴奋剂、共情剂、阿片类、苯二氮䓬类、加巴喷丁类、GHB、解离剂、致幻剂、SSRI 以及心血管和助眠辅助药物；内置原研缓释曲线（Concerta、Adderall XR、Metadate CD、Ritalin LA、Focalin XR、Mydayis、Jornay PM、Wellbutrin XL）、8 通道因果耐受回放，并支持基于过往状态记录及 Apple 健康心率和睡眠数据的本机个体化校准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型涵蓋 63 種中樞神經物質，涵蓋興奮劑、共情劑、阿片類、苯二氮平類、加巴噴丁類、GHB、解離劑、致幻劑、SSRI 以及心血管和助眠輔助藥物；內建原廠緩釋曲線（Concerta、Adderall XR、Metadate CD、Ritalin LA、Focalin XR、Mydayis、Jornay PM、Wellbutrin XL）、8 通道因果耐受回放，並支援基於過往狀態記錄及 Apple 健康心率和睡眠資料的本機個體化校準。"
+          }
+        }
+      }
+    },
     "The model covers 63 CNS substances across stimulants, entactogens, opioids, benzodiazepines, gabapentinoids, GHB, dissociatives, psychedelics, SSRIs, and cardiovascular or sleep adjuncts, with manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8-channel causal tolerance replay, and optional on-device calibration from your prior check-ins." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -334415,6 +335377,7 @@
       }
     },
     "Use default (%@)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -334474,6 +335437,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用預設（%@）"
+          }
+        }
+      }
+    },
+    "Use defaults (%@ / %@)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar valores predeterminados (%1$@ / %2$@)"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar valores predeterminados (%1$@ / %2$@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeurs par défaut (%1$@ / %2$@)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトに戻す（%1$@ / %2$@）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본값 사용 (%1$@ / %2$@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar padrões (%1$@ / %2$@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По умолчанию (%1$@ / %2$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsayılanları kullan (%1$@ / %2$@)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用默认值（%@ / %@）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用預設值（%@ / %@）"
           }
         }
       }
@@ -335706,6 +336733,70 @@
         }
       }
     },
+    "Used for Sleep Horizon and bedtime caffeine." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa para el horizonte de sueño y la cafeína al acostarte."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa para el horizonte de sueño y la cafeína al acostarte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé pour l’horizon de sommeil et la caféine au coucher."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スリープホライズンと就寝時のカフェイン推定に使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수면 예측선과 취침 시 카페인 추정에 사용됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado para o Horizonte de Sono e a cafeína na hora de dormir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется для прогноза сна и расчёта кофеина ко сну."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku Ufku ve yatma saatindeki kafein tahmini için kullanılır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于睡眠地平线和睡前咖啡因估算。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於睡眠地平線和睡前咖啡因估算。"
+          }
+        }
+      }
+    },
     "Used only when you connect it, for display beside your journal." : {
       "localizations" : {
         "es" : {
@@ -335771,6 +336862,7 @@
       }
     },
     "Used to estimate caffeine remaining at bedtime." : {
+      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -336663,6 +337755,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "平常入睡時間"
+          }
+        }
+      }
+    },
+    "Usual wake time" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora habitual de despertar"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora habitual de despertar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure habituelle de réveil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつもの起床時刻"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소 기상 시간"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horário habitual de acordar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычное время подъёма"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alışılmış uyanma saati"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常起床时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常起床時間"
           }
         }
       }

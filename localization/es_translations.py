@@ -5613,6 +5613,24 @@ ES = {
     "Piru on Discord": "Piru en Discord",
     "Report bugs, suggest features, or compare notes with other users.": "Reporta errores, sugiere funciones o comparte notas con otros usuarios.",
     "Overlays heart rate and blood pressure on session timelines. If blood pressure is missing, enable it in **Settings ▸ Health ▸ Piru**.": "Muestra la frecuencia cardíaca y la presión arterial sobre la línea de tiempo de cada sesión. Si falta la presión arterial, actívala en **Configuración ▸ Salud ▸ Piru**.",
+    "Usual wake time": "Hora habitual de despertar",
+    "Use defaults (%@ / %@)": "Usar valores predeterminados (%1$@ / %2$@)",
+    "Used for Sleep Horizon and bedtime caffeine.": "Se usa para el horizonte de sueño y la cafeína al acostarte.",
+    "Estimated from Apple Health sleep history. Used for Sleep Horizon and bedtime caffeine.": "Estimado con tu historial de sueño de Apple Salud. Se usa para el horizonte de sueño y la cafeína al acostarte.",
+    "Shows your body weight, heart rate, blood pressure, workouts, and sleep from Health alongside your journal. Change what Piru can see in the Health app's settings.": "Muestra tu peso corporal, frecuencia cardíaca, presión arterial, entrenamientos y sueño de Salud junto a tu diario. Cambia lo que Piru puede ver en la configuración de la app Salud.",
+    "Calibrated from check-ins, Apple Health heart rate, and sleep": "Calibrado con registros, frecuencia cardíaca y sueño de Apple Salud",
+    "Calibrated from check-ins and Apple Health heart rate": "Calibrado con registros y frecuencia cardíaca de Apple Salud",
+    "Calibrated from check-ins and Apple Health sleep": "Calibrado con registros y sueño de Apple Salud",
+    "Calibrated from Apple Health heart rate and sleep": "Calibrado con frecuencia cardíaca y sueño de Apple Salud",
+    "Calibrated from Apple Health heart rate": "Calibrado con frecuencia cardíaca de Apple Salud",
+    "Calibrated from Apple Health sleep": "Calibrado con sueño de Apple Salud",
+    "Adjusted from prior check-ins, Apple Health heart rate, and sleep.": "Ajustado a partir de registros previos, frecuencia cardíaca y sueño de Apple Salud.",
+    "Adjusted from prior check-ins and Apple Health heart rate.": "Ajustado a partir de registros previos y frecuencia cardíaca de Apple Salud.",
+    "Adjusted from prior check-ins and Apple Health sleep.": "Ajustado a partir de registros previos y sueño de Apple Salud.",
+    "Adjusted from Apple Health heart rate and sleep.": "Ajustado a partir de frecuencia cardíaca y sueño de Apple Salud.",
+    "Adjusted from Apple Health heart rate.": "Ajustado a partir de frecuencia cardíaca de Apple Salud.",
+    "Adjusted from Apple Health sleep.": "Ajustado a partir de sueño de Apple Salud.",
+    "The model covers 63 CNS substances across stimulants, entactogens, opioids, benzodiazepines, gabapentinoids, GHB, dissociatives, psychedelics, SSRIs, and cardiovascular or sleep adjuncts, with manufacturer extended-release schedules (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), 8-channel causal tolerance replay, and optional on-device calibration from your prior check-ins and Apple Health heart rate and sleep.": "El modelo cubre 63 sustancias del SNC entre estimulantes, entactógenos, opioides, benzodiacepinas, gabapentinoides, GHB, disociativos, psicodélicos, ISRS y coadyuvantes cardiovasculares o del sueño, con perfiles de liberación prolongada del fabricante (Concerta, Adderall XR, Metadate CD, Ritalin LA, Focalin XR, Mydayis, Jornay PM, Wellbutrin XL), simulación causal de tolerancia en 8 canales y calibración local opcional a partir de tus registros previos y de la frecuencia cardíaca y el sueño de Apple Salud.",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings
@@ -5693,4 +5711,5 @@ ES_ES = {
     "Add Route": "Añadir vía",
     "Not set": "Sin ajustar",
     "Overlays heart rate and blood pressure on session timelines. If blood pressure is missing, enable it in **Settings ▸ Health ▸ Piru**.": "Muestra la frecuencia cardíaca y la presión arterial sobre la línea de tiempo de cada sesión. Si falta la presión arterial, actívala en **Ajustes ▸ Salud ▸ Piru**.",
+    "Shows your body weight, heart rate, blood pressure, workouts, and sleep from Health alongside your journal. Change what Piru can see in the Health app's settings.": "Muestra tu peso corporal, frecuencia cardíaca, presión arterial, entrenamientos y sueño de Salud junto a tu diario. Cambia lo que Piru puede ver en los ajustes de la app Salud.",
 }
