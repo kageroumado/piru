@@ -114,6 +114,7 @@ private final class MedFormDraft {
 /// tier, and "As needed" is a schedule choice rather than a separate concept.
 struct MedFormView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     /// Always presented as a *local* sheet (from the My Meds hub) — dismissal
     /// must be the environment dismiss, not navigator.dismiss(), which would
     /// pop the hosting navigator sheet out from under it.
@@ -124,6 +125,7 @@ struct MedFormView: View {
     @State private var draft: MedFormDraft
     @State private var showsNameTaken = false
     @State private var showsComponentPicker = false
+    @State private var showingReconstitutionCalculator = false
 
     /// `product` opens the form on a saved product no med names yet, so
     /// saving makes it one: an As needed med of one unit (or mL) by default.
@@ -154,20 +156,67 @@ struct MedFormView: View {
             .map(\.label)
         var ordered: [String] = []
         if let sub = draft.selectedSubstance {
-            ordered.append(sub.unit(for: draft.route))
+            ordered.append(MedDefaultUnit.unit(for: sub, route: draft.route))
         }
-        let current = draft.unit.trimmingCharacters(in: .whitespaces)
+        let current = MedDefaultUnit.normalized(draft.unit)
         if !current.isEmpty, !ordered.contains(current) {
             ordered.append(current)
         }
         for label in aliases where !ordered.contains(label) {
             ordered.append(label)
         }
-        let routeUnits = draft.selectedSubstance?.routes.map(\.unit) ?? []
+        let routeUnits = draft.selectedSubstance?.routes.map { MedDefaultUnit.normalized($0.unit) } ?? []
         for unit in routeUnits + defaultUnits where !ordered.contains(unit) {
             ordered.append(unit)
         }
         return ordered
+    }
+
+    private var offersReconstitutionCalculator: Bool {
+        if draft.isProduct {
+            if draft.isLiquid { return true }
+            return draft.product.components.contains { component in
+                ReconstitutionDefaults.appliesToMedication(
+                    unit: component.unit,
+                    route: component.route,
+                    suppliedForm: nil,
+                )
+            }
+        }
+        return ReconstitutionDefaults.appliesToMedication(
+            unit: draft.unit,
+            route: draft.route,
+            suppliedForm: draft.selectedSubstance?.peptideProfile?.suppliedForm,
+        )
+    }
+
+    private var reconstitutionDefaults: ReconstitutionDefaults {
+        if draft.isProduct {
+            let lead = draft.product.components.first
+            let leadSubstance = lead.flatMap { SubstanceLibrary.lookup($0.substance) }
+            let title = draft.product.trimmedName.isEmpty
+                ? (lead?.displayName ?? String(localized: "Medication"))
+                : draft.product.trimmedName
+            return ReconstitutionDefaults.forMedication(
+                name: title,
+                amount: lead?.amount ?? (draft.amount ?? 0),
+                unit: lead?.unit ?? draft.product.savedUnitWord,
+                substance: leadSubstance,
+            )
+        }
+        let title: String = if let productName = draft.productName, !productName.isEmpty {
+            productName
+        } else if !draft.substance.isEmpty {
+            CustomSubstanceStore.shared.displayName(for: draft.substance)
+        } else {
+            String(localized: "Medication")
+        }
+        return ReconstitutionDefaults.forMedication(
+            name: title,
+            amount: draft.amount ?? 0,
+            unit: draft.unit,
+            substance: draft.selectedSubstance,
+        )
     }
 
     private var askAgainCadence: [Int] {
@@ -184,12 +233,22 @@ struct MedFormView: View {
                         kindSection
                     }
                     if draft.isProduct {
-                        MedProductNameSection(draft: draft.product)
-                        MedProductUnitSection(draft: draft.product)
+                        MedProductNameSection(draft: draft.product, isCompounded: draft.isCompounded)
+                        MedProductUnitSection(draft: draft.product, isCompounded: draft.isCompounded)
                         MedProductComponentsSection(draft: draft.product, allowsSeveral: draft.isCompounded) {
                             showsComponentPicker = true
                         }
                         MedProductDoseSection(amount: $draft.amount, unitWord: draft.product.unitWord, isLiquid: draft.isLiquid)
+                        if offersReconstitutionCalculator {
+                            Section {
+                                Button {
+                                    showingReconstitutionCalculator = true
+                                } label: {
+                                    Label("Reconstitution Calculator", systemImage: "syringe")
+                                }
+                                .accessibilityIdentifier("medForm.reconstitutionCalculator")
+                            }
+                        }
                     } else {
                         substanceSection
                         dosageSection
@@ -204,6 +263,10 @@ struct MedFormView: View {
                 draft: draft.product,
                 allowsSeveral: draft.isCompounded,
             )
+            .sheet(isPresented: $showingReconstitutionCalculator) {
+                ReconstitutionCalculatorSheet(defaults: reconstitutionDefaults)
+                    .presentationDetents([.medium, .large])
+            }
             .themedPage()
             .navigationTitle(isEditing ? "Edit Med" : "Add a Med")
             .inlineNavigationTitle()
@@ -211,12 +274,24 @@ struct MedFormView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
                         .accessibilityLabel("Cancel")
+                        .accessibilityIdentifier("medForm.cancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button { save() } label: { Image(systemName: "checkmark").fontWeight(.semibold) }
-                        .skinButtonStyle(.prominent)
-                        .disabled(!canSave)
+                    if canSave {
+                        Button { save() } label: { Image(systemName: "checkmark").fontWeight(.semibold) }
+                            .skinButtonStyle(.prominent)
+                            .accessibilityLabel("Save")
+                            .accessibilityIdentifier("medForm.save")
+                    } else {
+                        Button {} label: {
+                            Image(systemName: "checkmark")
+                                .fontWeight(.semibold)
+                                .foregroundStyle(Theme.secondaryLabel)
+                        }
+                        .disabled(true)
                         .accessibilityLabel("Save")
+                        .accessibilityIdentifier("medForm.save")
+                    }
                 }
             }
             .alert("Name Taken", isPresented: $showsNameTaken) {
@@ -232,6 +307,14 @@ struct MedFormView: View {
                 }
                 if draft.isProduct, draft.amount == nil {
                     draft.amount = 1
+                }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    let current = MedAlarmManager.authorizationStatus
+                    if current != .notDetermined || draft.alarmAuthStatus != .unsupported {
+                        draft.alarmAuthStatus = current
+                    }
                 }
             }
             .onAppear(perform: loadItem)
@@ -270,8 +353,10 @@ struct MedFormView: View {
             .pickerStyle(.segmented)
             .labelsHidden()
         } footer: {
-            if draft.isProduct {
+            if draft.isCompounded {
                 Text("Logged as one item: one tap records every component.")
+            } else if draft.isLiquid {
+                Text("Measured by volume or weight: enter concentration per unit, then log how much you took.")
             }
         }
     }
@@ -293,20 +378,23 @@ struct MedFormView: View {
             HStack {
                 TextField("Amount", value: $draft.amount, format: .number)
                     .accessibilityLabel(Text("Amount"))
+                    .accessibilityIdentifier("medForm.amount")
                     .decimalKeyboard()
                 Picker("Unit", selection: $draft.unit) {
                     ForEach(currentUnits, id: \.self) { Text($0) }
                 }
                 .labelsHidden()
+                .accessibilityIdentifier("medForm.unit")
             }
             Picker("Route", selection: $draft.route) {
                 ForEach(draft.availableRoutes) { r in
                     Text(r.localizedName).tag(r)
                 }
             }
+            .accessibilityIdentifier("medForm.route")
             .onChange(of: draft.route) {
                 if let sub = draft.selectedSubstance {
-                    draft.unit = sub.unit(for: draft.route)
+                    draft.unit = MedDefaultUnit.unit(for: sub, route: draft.route)
                 }
                 // Only an ester follows the route; an imported mineral salt stays.
                 if SubstanceStore.shared.isEster(draft.saltForm, forParentUID: draft.selectedSubstance?.substanceUID) {
@@ -314,6 +402,14 @@ struct MedFormView: View {
                 }
             }
             EsterPicker(forms: esterForms, selection: $draft.saltForm, style: .formRow)
+            if offersReconstitutionCalculator {
+                Button {
+                    showingReconstitutionCalculator = true
+                } label: {
+                    Label("Reconstitution Calculator", systemImage: "syringe")
+                }
+                .accessibilityIdentifier("medForm.reconstitutionCalculator")
+            }
         } header: {
             Text("Dosage")
         } footer: {
@@ -368,10 +464,13 @@ struct MedFormView: View {
 
                 if draft.frequency.countsFromStartDate {
                     DatePicker("Starting from", selection: $draft.startDate, displayedComponents: .date)
+                        .accessibilityLabel("Starting from")
+                        .accessibilityIdentifier("medForm.startDate")
                 }
 
                 if draft.supportsShiftingInterval {
                     Toggle("Shift next dose from last taken", isOn: $draft.shiftsFromLastDose)
+                        .accessibilityIdentifier("medForm.shiftsFromLastDose")
                 }
 
                 Picker("Timing", selection: $draft.timingMode.animation()) {
@@ -403,18 +502,22 @@ struct MedFormView: View {
                 Text("Every \(draft.intervalHours) hours")
             }
             Toggle("Shift next dose from last taken", isOn: $draft.shiftsFromLastDose)
+                .accessibilityIdentifier("medForm.shiftsFromLastDose")
             Toggle("Starting Time", isOn: $draft.hasHourlyStartTime.animation())
+                .accessibilityIdentifier("medForm.hasHourlyStartTime")
             if draft.hasHourlyStartTime {
                 DatePicker("First dose", selection: hourlyStartBinding, displayedComponents: .hourAndMinute)
+                    .accessibilityLabel("First dose")
+                    .accessibilityIdentifier("medForm.hourlyStart")
             }
-            Toggle(isOn: $draft.remind) {
-                Text("Remind Me")
-            }
+            Toggle("Remind Me", isOn: $draft.remind)
+                .accessibilityIdentifier("medForm.remind")
             #if os(iOS) && !SKIP
                 if draft.remind, !draft.isQuiet, MedAlarmManager.isSupported {
                     Toggle(isOn: alarmBinding) {
                         Label("Alarm", systemImage: "alarm")
                     }
+                    .accessibilityIdentifier("medForm.alarm")
                 }
             #endif
         }
@@ -455,14 +558,14 @@ struct MedFormView: View {
             }
 
             if !draft.times.isEmpty {
-                Toggle(isOn: $draft.remind) {
-                    Text("Remind Me")
-                }
+                Toggle("Remind Me", isOn: $draft.remind)
+                    .accessibilityIdentifier("medForm.remind")
                 #if os(iOS) && !SKIP
                     if draft.remind, !draft.isQuiet, MedAlarmManager.isSupported {
                         Toggle(isOn: alarmBinding) {
                             Label("Alarm", systemImage: "alarm")
                         }
+                        .accessibilityIdentifier("medForm.alarm")
                     }
                 #endif
             }
@@ -475,21 +578,25 @@ struct MedFormView: View {
         @Bindable var draft = draft
         return Group {
             Toggle("Window Start", isOn: $draft.hasWindowStart.animation())
+                .accessibilityIdentifier("medForm.hasWindowStart")
             if draft.hasWindowStart {
                 DatePicker(
                     "Opens at",
                     selection: windowStartBinding,
                     displayedComponents: .hourAndMinute,
                 )
+                .accessibilityLabel("Opens at")
+                .accessibilityIdentifier("medForm.windowStart")
             }
             DatePicker(
                 "Take by",
                 selection: cutoffBinding,
                 displayedComponents: .hourAndMinute,
             )
-            Toggle(isOn: $draft.remind) {
-                Text("Remind Me")
-            }
+            .accessibilityLabel("Take by")
+            .accessibilityIdentifier("medForm.windowCutoff")
+            Toggle("Remind Me", isOn: $draft.remind)
+                .accessibilityIdentifier("medForm.remind")
             if draft.remind {
                 Picker("Before Cutoff", selection: $draft.preCutoffLead) {
                     ForEach(PreCutoffLeadChoice.allCases) { choice in
@@ -501,6 +608,7 @@ struct MedFormView: View {
                         Toggle(isOn: alarmBinding) {
                             Label("Alarm", systemImage: "alarm")
                         }
+                        .accessibilityIdentifier("medForm.alarm")
                     }
                 #endif
             }
@@ -517,11 +625,10 @@ struct MedFormView: View {
 
     private var quietSection: some View {
         Section {
-            Toggle(isOn: quietBinding) {
-                Text("Quiet Med")
-            }
+            Toggle("Quiet Med", isOn: quietBinding)
+                .accessibilityIdentifier("medForm.quiet")
         } footer: {
-            Text("Lists under Supplements, hides from timeline graphs, and silences reminders.")
+            Text("Lists under Supplements, hides from timeline graphs, and groups reminders by time of day.")
         }
     }
 
@@ -536,6 +643,27 @@ struct MedFormView: View {
                 } else {
                     Text("Repeats every \(draft.intervalHours) hours.")
                 }
+                if draft.remind {
+                    #if os(iOS) && !SKIP
+                        if !draft.isQuiet, MedAlarmManager.isSupported {
+                            if draft.alarmAuthStatus == .unsupported {
+                                Text("Alarms aren't available on this device. Piru will send a regular notification instead.")
+                            } else if draft.useAlarm {
+                                if draft.alarmAuthStatus == .denied {
+                                    Text("Alarms are turned off in Settings. Piru will send a regular notification instead.")
+                                } else {
+                                    Text("Rings an alarm at each time, even in Silent or Focus mode.")
+                                }
+                            }
+                        } else if draft.isQuiet {
+                            Text("Reminds quietly without an alarm.")
+                        }
+                    #else
+                        if draft.isQuiet {
+                            Text("Reminds quietly without an alarm.")
+                        }
+                    #endif
+                }
             }
         } else {
             VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -548,44 +676,57 @@ struct MedFormView: View {
                 if draft.timingMode == .timeWindow {
                     if !draft.isValidWindow {
                         Text("Window start must be before the cutoff time.")
+                            .foregroundStyle(.red)
                     } else if draft.remind {
                         let fireMinutes = MedSchedule.preCutoffReminderMinutes(
                             cutoffMinutes: draft.cutoffMinutes,
                             leadMinutes: draft.preCutoffLead.rawValue,
                             windowStartMinutes: draft.hasWindowStart ? draft.windowStartMinutes : nil,
                         )
-                        #if os(iOS) && !SKIP
-                            if draft.useAlarm, !draft.isQuiet, MedAlarmManager.isSupported {
-                                if draft.alarmAuthStatus == .denied {
-                                    Text("Alarms are turned off in Settings. Piru will send a regular notification at \(ClockTime.text(fireMinutes)) if not yet logged.")
+                        if draft.isQuiet {
+                            Text("Reminds quietly at \(ClockTime.text(fireMinutes)) only if not yet logged.")
+                        } else {
+                            #if os(iOS) && !SKIP
+                                if MedAlarmManager.isSupported, draft.alarmAuthStatus == .unsupported {
+                                    Text("Alarms aren't available on this device. Piru will send a regular notification at \(ClockTime.text(fireMinutes)) if not yet logged.")
+                                } else if draft.useAlarm, MedAlarmManager.isSupported {
+                                    if draft.alarmAuthStatus == .denied {
+                                        Text("Alarms are turned off in Settings. Piru will send a regular notification at \(ClockTime.text(fireMinutes)) if not yet logged.")
+                                    } else {
+                                        Text("Rings an alarm at \(ClockTime.text(fireMinutes)) only if not yet logged.")
+                                    }
                                 } else {
-                                    Text("Rings an alarm at \(ClockTime.text(fireMinutes)) only if not yet logged.")
+                                    Text("Reminds at \(ClockTime.text(fireMinutes)) only if not yet logged.")
                                 }
-                            } else {
+                            #else
                                 Text("Reminds at \(ClockTime.text(fireMinutes)) only if not yet logged.")
-                            }
-                        #else
-                            Text("Reminds at \(ClockTime.text(fireMinutes)) only if not yet logged.")
-                        #endif
+                            #endif
+                        }
                     } else {
                         Text("Marked missed after \(ClockTime.text(draft.cutoffMinutes)), still loggable if taken late.")
                     }
                 } else if draft.times.isEmpty {
                     Text("No set time. This med still counts toward adherence once per due day.")
                 } else if draft.remind {
-                    #if os(iOS) && !SKIP
-                        if draft.useAlarm, !draft.isQuiet, MedAlarmManager.isSupported {
-                            if draft.alarmAuthStatus == .denied {
-                                Text("Alarms are turned off in Settings. Piru will send a regular notification instead.")
+                    if draft.isQuiet {
+                        Text("Shares one grouped reminder per time of day with your other quiet meds.")
+                    } else {
+                        #if os(iOS) && !SKIP
+                            if MedAlarmManager.isSupported, draft.alarmAuthStatus == .unsupported {
+                                Text("Alarms aren't available on this device. Piru will send a regular notification instead.")
+                            } else if draft.useAlarm, MedAlarmManager.isSupported {
+                                if draft.alarmAuthStatus == .denied {
+                                    Text("Alarms are turned off in Settings. Piru will send a regular notification instead.")
+                                } else {
+                                    Text("Rings an alarm at each time, even in Silent or Focus mode.")
+                                }
                             } else {
-                                Text("Rings an alarm at each time, even in Silent or Focus mode.")
+                                Text("A reminder at each time. If you don't log it, Piru asks again \(askAgainListText) later.")
                             }
-                        } else {
+                        #else
                             Text("A reminder at each time. If you don't log it, Piru asks again \(askAgainListText) later.")
-                        }
-                    #else
-                        Text("A reminder at each time. If you don't log it, Piru asks again \(askAgainListText) later.")
-                    #endif
+                        #endif
+                    }
                 }
                 if draft.timingMode == .fixedTimes, !draft.times.isEmpty, consequence != nil {
                     Text("Estimated onset and offset times come from this med's duration data, using the same model as the timeline.")
@@ -642,19 +783,20 @@ struct MedFormView: View {
                     }
                     let status = MedAlarmManager.authorizationStatus
                     draft.alarmAuthStatus = status
-                    if status == .authorized {
+                    switch status {
+                    case .authorized, .denied:
                         draft.useAlarm = true
-                    } else if status == .notDetermined {
+                    case .unsupported:
+                        draft.useAlarm = false
+                    case .notDetermined:
                         draft.useAlarm = true
                         Task {
                             let granted = await MedAlarmManager.requestAuthorization()
                             draft.alarmAuthStatus = granted
-                            if granted != .authorized {
+                            if granted == .unsupported {
                                 draft.useAlarm = false
                             }
                         }
-                    } else {
-                        draft.useAlarm = true
                     }
                 },
             )
@@ -722,7 +864,7 @@ struct MedFormView: View {
         draft.productName = named.productName
         draft.saltForm = named.saltForm
         draft.route = named.esterRoute ?? sub.defaultRoute
-        draft.unit = sub.unit(for: draft.route)
+        draft.unit = MedDefaultUnit.unit(for: sub, route: draft.route)
         draft.availableRoutes = sub.orderedRoutes
         // Supplements default into the Quiet tier — a smart default only, so
         // it never overrides a choice the user already made.

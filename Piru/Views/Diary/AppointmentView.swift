@@ -9,6 +9,7 @@ struct AppointmentView: View {
     @Environment(\.appNavigator) private var navigator
     @Query(sort: \Appointment.date) private var appointments: [Appointment]
     @State private var pageTarget: Appointment?
+    @State private var appointmentPendingDeletion: Appointment?
 
     private var next: Appointment? {
         let today = Calendar.current.startOfDay(for: .now)
@@ -41,25 +42,28 @@ struct AppointmentView: View {
                     }
                     Section {
                         Button("Delete Appointment", role: .destructive) {
-                            Appointments.delete(next, in: modelContext)
+                            appointmentPendingDeletion = next
                         }
+                        .accessibilityIdentifier("appointment.delete")
                     }
                 } else {
                     Section {
                         Button("Add Appointment", systemImage: "calendar.badge.plus") { Appointments.add(in: modelContext) }
+                            .accessibilityIdentifier("appointment.add")
                     } footer: {
                         Text("Keep questions for your next appointment in one place.")
                     }
                 }
                 if let last {
                     PastAppointmentSection(appointment: last) {
-                        Appointments.delete(last, in: modelContext)
+                        appointmentPendingDeletion = last
                     }
                 } else {
                     Section {
                         Button("Add a Past Appointment", systemImage: "clock.arrow.circlepath") {
                             Appointments.add(daysFromNow: -28, in: modelContext)
                         }
+                        .accessibilityIdentifier("appointment.addPast")
                     } footer: {
                         Text("“What Changed?” can then count from that day.")
                     }
@@ -71,6 +75,29 @@ struct AppointmentView: View {
         .navigationTitle("Next Appointment")
         .inlineNavigationTitle()
         .tabAccessoryClearance()
+        .confirmationDialog(
+            "Delete this appointment?",
+            isPresented: Binding(
+                get: { appointmentPendingDeletion != nil },
+                set: { if !$0 { appointmentPendingDeletion = nil } },
+            ),
+            titleVisibility: .visible,
+            presenting: appointmentPendingDeletion,
+        ) { target in
+            Button("Delete Appointment", role: .destructive) {
+                Appointments.delete(target, in: modelContext)
+                appointmentPendingDeletion = nil
+            }
+            Button("Cancel", role: .cancel) {
+                appointmentPendingDeletion = nil
+            }
+        } message: { target in
+            if target.questions.isEmpty {
+                Text("This removes the appointment from your Diary.")
+            } else {
+                Text("This removes the appointment and its ^[\(target.questions.count) saved question](inflect: true).")
+            }
+        }
         .sheet(item: $pageTarget) { target in
             AppointmentPageSheet(appointment: target, since: last?.date)
         }
@@ -85,6 +112,8 @@ private struct AppointmentFields: View {
         Section {
             DatePicker("Date", selection: $appointment.date, in: Calendar.current.startOfDay(for: .now)...)
             TextField("Appointment with", text: $appointment.who)
+                .accessibilityLabel("Appointment with")
+                .accessibilityIdentifier("appointment.with")
         }
         .onChange(of: appointment.date) { Appointments.save(in: modelContext) }
         .onChange(of: appointment.who) { Appointments.save(in: modelContext) }
@@ -104,7 +133,10 @@ private struct PastAppointmentSection: View {
         Section("Last Appointment") {
             DatePicker("Date", selection: $appointment.date, in: ...yesterday, displayedComponents: .date)
             TextField("Appointment with", text: $appointment.who)
+                .accessibilityLabel("Last appointment with")
+                .accessibilityIdentifier("appointment.past.with")
             Button("Delete", role: .destructive, action: delete)
+                .accessibilityIdentifier("appointment.past.delete")
         }
         .onChange(of: appointment.date) { Appointments.save(in: modelContext) }
         .onChange(of: appointment.who) { Appointments.save(in: modelContext) }
@@ -127,10 +159,17 @@ private struct AppointmentQuestions: View {
             HStack {
                 TextField("Add a question", text: $draft, axis: .vertical)
                     .onSubmit(keep)
-                Button("Add", systemImage: "plus.circle.fill", action: keep)
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
-                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityLabel("Add a question")
+                    .accessibilityIdentifier("appointment.newQuestion")
+                Button(action: keep) {
+                    Image(systemName: "plus.circle.fill")
+                        .frame(minWidth: IconSize.touchTarget, minHeight: IconSize.touchTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .accessibilityLabel("Add question")
+                .accessibilityIdentifier("appointment.addQuestion")
             }
         }
     }

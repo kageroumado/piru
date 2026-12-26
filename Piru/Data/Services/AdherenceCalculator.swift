@@ -313,6 +313,7 @@ enum AdherenceCalculator {
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
         scheduleOpens: [ObjectIdentifier: Date] = [:],
         allEntries: [DoseEntry]? = nil,
+        now: Date = .now,
     ) -> DayAdherence {
         let day = calendar.startOfDay(for: date)
         let dayEntries = entries.filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) == day }
@@ -362,23 +363,20 @@ enum AdherenceCalculator {
         var splittable = true
         for (item, itemDoses) in dueEntries {
             // A daily-window med expects one dose on the day; an hourly med
-            // expects its sub-day cadence; a multi-time med expects one slot per
-            // reminder time.
+            // shares one slot plan with My Meds and Adherence's day checklist;
+            // a multi-time med expects one slot per reminder time.
             let itemExpected: Int = if let hours = item.intervalHours, hours > 0 {
-                if hours < 24 {
-                    if !item.shiftsFromLastDose, let anchor = item.reminderTimesMinutes.min(by: {
-                        Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
-                            < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
-                    }) {
-                        max(1, MedSchedule.hourlySlotMinutes(
-                            intervalHours: hours, anchorMinutes: anchor, boundaryHour: boundaryHour,
-                        ).count)
-                    } else {
-                        max(1, 24 / hours)
-                    }
-                } else {
-                    1
-                }
+                hourlyDaySlotPlan(
+                    for: item,
+                    hours: hours,
+                    on: day,
+                    dayDoses: itemDoses,
+                    history: history,
+                    products: products,
+                    now: now,
+                    calendar: calendar,
+                    boundaryHour: boundaryHour,
+                ).expectedCount
             } else if item.hasDailyWindow {
                 1
             } else {
@@ -449,6 +447,85 @@ enum AdherenceCalculator {
         boundaryHour: Int = Calendar.sessionDayBoundaryHour,
     ) -> Date {
         calendar.date(ofSlot: minutes, inJournalDay: day, boundaryHour: boundaryHour)
+    }
+
+    /// Unified hourly-interval slot plan for a single journal day, shared by
+    /// Journal's My Meds card, Adherence's day checklist, and Adherence's daily
+    /// and monthly denominators so all three agree on Every-N-hours schedules.
+    enum HourlyDaySlotPlan {
+        /// Fixed non-shifting sub-day slots (`hours < 24`).
+        case fixed([Int])
+        /// Shifting hourly or ≥24-hour slots: doses taken on `day`, plus the
+        /// next due occurrence when it falls on (or overdue onto) `day`.
+        case dynamic(taken: [DoseEntry], nextDue: (minutes: Int, dueDate: Date)?)
+
+        var expectedCount: Int {
+            switch self {
+            case let .fixed(times):
+                max(1, times.count)
+            case let .dynamic(taken, nextDue):
+                max(1, taken.count + (nextDue != nil ? 1 : 0))
+            }
+        }
+    }
+
+    /// Derives the day's hourly slots for `item` on journal day `day`.
+    static func hourlyDaySlotPlan(
+        for item: DailyDoseItem,
+        hours: Int,
+        on day: Date,
+        dayDoses: [DoseEntry],
+        history: [DoseEntry],
+        products: [String: MedSchedule.ProductMed] = CustomSubstanceStore.shared.productMeds,
+        now: Date = .now,
+        calendar: Calendar = .current,
+        boundaryHour: Int = Calendar.sessionDayBoundaryHour,
+    ) -> HourlyDaySlotPlan {
+        if !item.shiftsFromLastDose, hours < 24 {
+            let anchor = item.reminderTimesMinutes.min {
+                Calendar.journalMinutes(ofSlot: $0, boundaryHour: boundaryHour)
+                    < Calendar.journalMinutes(ofSlot: $1, boundaryHour: boundaryHour)
+            } ?? (8 * 60)
+            return .fixed(MedSchedule.hourlySlotMinutes(
+                intervalHours: hours, anchorMinutes: anchor, boundaryHour: boundaryHour,
+            ))
+        }
+
+        let normalizedDay = calendar.startOfDay(for: day)
+        let isToday = calendar.isJournalDayToday(normalizedDay, now: now, boundaryHour: boundaryHour)
+        let referenceNow = isToday ? now : calendar.journalDayStart(of: normalizedDay, boundaryHour: boundaryHour)
+        let matcher = MedMatcher(item, products: products)
+        let sortedDayDoses = dayDoses
+            .filter { !isToday || $0.timestamp <= now }
+            .sorted { $0.timestamp < $1.timestamp }
+        let matchedUpToDay = history
+            .filter { entry in
+                let entryDay = entry.journalDay(in: calendar, boundaryHour: boundaryHour)
+                guard entryDay <= normalizedDay else { return false }
+                if isToday, entry.timestamp > now { return false }
+                return matcher.matches(entry)
+            }
+            .max { $0.timestamp < $1.timestamp }
+            .map { MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier) }
+
+        let nextDue: (minutes: Int, dueDate: Date)? = if let candidate = MedSchedule.nextIntervalDueDate(
+            intervalHours: hours,
+            frequency: item.frequency,
+            intervalDays: item.frequencyIntervalDays,
+            shiftsFromLastDose: item.shiftsFromLastDose,
+            startDate: item.startDate,
+            reminderTimesMinutes: item.reminderTimesMinutes,
+            lastDose: matchedUpToDay,
+            now: referenceNow,
+            calendar: calendar,
+            boundaryHour: boundaryHour,
+        ), calendar.journalDay(for: candidate, boundaryHour: boundaryHour) <= normalizedDay {
+            (MedSchedule.clockMinutes(of: candidate, calendar: calendar), candidate)
+        } else {
+            nil
+        }
+
+        return .dynamic(taken: sortedDayDoses, nextDue: nextDue)
     }
 
     /// Whether a daily-window med's window on `day` has closed without a logged

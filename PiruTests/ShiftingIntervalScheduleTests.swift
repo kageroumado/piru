@@ -390,4 +390,117 @@ struct ShiftingIntervalScheduleTests {
         #expect(imported.intervalHours == 8)
         #expect(imported.shiftsFromLastDose == true)
     }
+
+    // MARK: - Journal vs Adherence parity for Every-N-hours schedules
+
+    @Test
+    func `Shifting Every-6-hours med matches slot count across Journal MyMeds, Adherence day checklist, and monthly summary`() throws {
+        let calendar = Calendar.current
+        let dec26 = Self.at(12, 26, 0, 0, calendar: calendar)
+        let at933 = Self.at(12, 26, 9, 33, calendar: calendar)
+        let at925 = Self.at(12, 26, 9, 25, calendar: calendar)
+        let at926 = Self.at(12, 26, 9, 26, calendar: calendar)
+
+        let synthroid = DailyDoseItem(
+            substance: "Levothyroxine", amount: 50, unit: "µg", route: .oral, sortOrder: 0,
+            startDate: dec26, productName: "Synthroid",
+            windowStartMinutes: 7 * 60, cutoffMinutes: 11 * 60, preCutoffReminderMinutes: 30,
+        )
+        let zoloft = DailyDoseItem(
+            substance: "Sertraline", amount: 50, unit: "mg", route: .oral, sortOrder: 1,
+            startDate: dec26, productName: "Zoloft", reminderTimesMinutes: [8 * 60],
+        )
+        let advil = DailyDoseItem(
+            substance: "Ibuprofen", amount: 400, unit: "mg", route: .oral, sortOrder: 2,
+            startDate: dec26, productName: "Advil", reminderTimesMinutes: [8 * 60],
+            intervalHours: 6, shiftsFromLastDose: true,
+        )
+        let ultram = DailyDoseItem(
+            substance: "Tramadol", amount: 50, unit: "mg", route: .oral, sortOrder: 3,
+            startDate: dec26, productName: "Ultram",
+        )
+        let creatine = DailyDoseItem(
+            substance: "Creatine Monohydrate", amount: 5, unit: "g", route: .oral, sortOrder: 4,
+            startDate: dec26, reminderTimesMinutes: [9 * 60], isQuiet: true,
+        )
+        let vitaminD = DailyDoseItem(
+            substance: "Vitamin D3", amount: 2_000, unit: "IU", route: .oral, sortOrder: 5,
+            startDate: dec26, reminderTimesMinutes: [9 * 60], isQuiet: true,
+        )
+        let items = [synthroid, zoloft, advil, ultram, creatine, vitaminD]
+
+        let entries = [
+            DoseEntry(medication: synthroid, timestamp: at925),
+            DoseEntry(medication: zoloft, timestamp: at926, slotMinutes: 8 * 60),
+            DoseEntry(medication: advil, timestamp: at925, slotMinutes: 8 * 60),
+            DoseEntry(medication: ultram, timestamp: at926),
+        ]
+
+        let container = try makeContainer()
+        let context = container.mainContext
+        for item in items { context.insert(item) }
+        for entry in entries { context.insert(entry) }
+        try context.save()
+        RoutineOccurrenceService.reconcile(in: context, now: at933)
+        let occurrences = try context.fetch(FetchDescriptor<RoutineOccurrence>())
+
+        let journalSlots = MyMedsModel.slots(
+            items: items, occurrences: occurrences, entries: entries,
+            boundaryHour: Self.boundary, now: at933,
+        )
+        let journalTaken = journalSlots.count(where: \.taken)
+        let journalTotal = journalSlots.count
+
+        let daySnap = AdherenceModel.daySnapshot(
+            for: dec26, dayEntries: entries, dailyItems: items, occurrences: occurrences,
+            allEntries: entries, now: at933, calendar: calendar, boundaryHour: Self.boundary,
+        )
+        let dayCalc = AdherenceCalculator.adherence(
+            for: dec26, entries: entries, dailyItems: items,
+            calendar: calendar, boundaryHour: Self.boundary, allEntries: entries, now: at933,
+        )
+
+        #expect(journalTaken == 4)
+        #expect(journalTotal == 7)
+        #expect(daySnap.takenCount == journalTaken)
+        #expect(daySnap.totalCount == journalTotal)
+        #expect(dayCalc.takenCount == journalTaken)
+        #expect(dayCalc.totalCount == journalTotal)
+
+        // Both Advil slots (8:00 AM taken + 3:25 PM shifted pending) appear on Adherence's day checklist.
+        let advilAdherenceSlots = daySnap.slots.filter { $0.med.substance == "Ibuprofen" }
+        #expect(advilAdherenceSlots.count == 2)
+        #expect(advilAdherenceSlots.first(where: { $0.state == .taken })?.slotMinutes == 8 * 60)
+        #expect(advilAdherenceSlots.first(where: { $0.state == .pending })?.slotMinutes == 15 * 60 + 25)
+    }
+
+    @Test
+    func `Fixed non-shifting Every-8-hours med agrees across Journal, Adherence day, and Adherence calculator`() {
+        let calendar = Calendar.current
+        let dec26 = Self.at(12, 26, 0, 0, calendar: calendar)
+        let at10 = Self.at(12, 26, 10, 0, calendar: calendar)
+        let med = DailyDoseItem(
+            substance: "Amoxicillin", amount: 500, unit: "mg", route: .oral,
+            startDate: dec26, reminderTimesMinutes: [8 * 60],
+            intervalHours: 8, shiftsFromLastDose: false,
+        )
+        let taken = DoseEntry(medication: med, timestamp: Self.at(12, 26, 8, 10, calendar: calendar), slotMinutes: 8 * 60)
+
+        let journalSlots = MyMedsModel.slots(items: [med], occurrences: [], entries: [taken], boundaryHour: Self.boundary, now: at10)
+        let daySnap = AdherenceModel.daySnapshot(
+            for: dec26, dayEntries: [taken], dailyItems: [med], occurrences: [],
+            allEntries: [taken], now: at10, calendar: calendar, boundaryHour: Self.boundary,
+        )
+        let dayCalc = AdherenceCalculator.adherence(
+            for: dec26, entries: [taken], dailyItems: [med],
+            calendar: calendar, boundaryHour: Self.boundary, allEntries: [taken], now: at10,
+        )
+
+        #expect(journalSlots.count == 3)
+        #expect(daySnap.slots.count == 3)
+        #expect(daySnap.totalCount == 3)
+        #expect(daySnap.takenCount == 1)
+        #expect(dayCalc.totalCount == 3)
+        #expect(dayCalc.takenCount == 1)
+    }
 }

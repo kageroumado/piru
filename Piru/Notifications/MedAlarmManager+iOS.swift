@@ -36,7 +36,8 @@
                 return mapAuthorization(state)
             } catch {
                 Logger.medAlarms.error("AlarmKit authorization failed: \(error.localizedDescription, privacy: .public)")
-                return authorizationStatus
+                let current = authorizationStatus
+                return current == .notDetermined ? .unsupported : current
             }
         }
 

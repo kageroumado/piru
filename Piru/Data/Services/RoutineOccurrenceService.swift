@@ -537,6 +537,7 @@ enum RoutineOccurrenceService {
         }
         if changed {
             try? context.save()
+            DoseLogService.shared.changed()
         }
     }
 
@@ -556,6 +557,7 @@ enum RoutineOccurrenceService {
         }
         if changed {
             try? context.save()
+            DoseLogService.shared.changed()
         }
     }
 

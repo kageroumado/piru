@@ -66,6 +66,17 @@ struct DiaryTests {
     }
 
     @Test
+    func `Routine accuracy toggle updates an existing page cleanly`() throws {
+        let context = try makeContext(), key = Diary.dayKey()
+        DiaryPages.write(key, in: context) { $0.mood = 4 }
+        DiaryPages.write(key, in: context) { $0.routineReviewed = true }
+        #expect(DiaryPages.page(for: key, in: context)?.routineReviewed == true)
+        DiaryPages.write(key, in: context) { $0.routineReviewed = false }
+        #expect(DiaryPages.page(for: key, in: context)?.routineReviewed == false)
+        #expect(DiaryPages.page(for: key, in: context)?.mood == 4)
+    }
+
+    @Test
     func `An empty page is not a page`() throws {
         let context = try makeContext()
         #expect(DiaryPages.write(Diary.dayKey(), in: context) { $0.note = "  " } == nil)

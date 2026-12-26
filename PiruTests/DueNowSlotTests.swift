@@ -203,4 +203,56 @@ struct DueNowSlotTests {
         let slots = DueNowSlot.derive(items: [item], todayEntries: [resolved], now: noon)
         #expect(slots.isEmpty) // covered — not due
     }
+
+    @Test
+    func `Skip Today excludes fixed, window, and quiet slots from DueNowSlot and bumps revision`() throws {
+        let context = try ModelContext(makeContainer())
+        let today = Calendar.current.journalDay(for: noon)
+        let morning = try #require(Calendar.current.date(bySettingHour: 9, minute: 30, second: 0, of: today))
+
+        let synthroid = DailyDoseItem(
+            substance: "Levothyroxine", amount: 50, unit: "µg", route: .oral, sortOrder: 0,
+            startDate: today, productName: "Synthroid",
+            windowStartMinutes: 7 * 60, cutoffMinutes: 11 * 60, preCutoffReminderMinutes: 30,
+        )
+        let zoloft = DailyDoseItem(
+            substance: "Sertraline", amount: 50, unit: "mg", route: .oral, sortOrder: 1,
+            startDate: today, productName: "Zoloft", reminderTimesMinutes: [8 * 60],
+        )
+        let creatine = DailyDoseItem(
+            substance: "Creatine Monohydrate", amount: 5, unit: "g", route: .oral, sortOrder: 2,
+            startDate: today, reminderTimesMinutes: [9 * 60], isQuiet: true,
+        )
+        let vitaminD = DailyDoseItem(
+            substance: "Vitamin D3", amount: 2_000, unit: "IU", route: .oral, sortOrder: 3,
+            startDate: today, reminderTimesMinutes: [9 * 60], isQuiet: true,
+        )
+        let items = [synthroid, zoloft, creatine, vitaminD]
+        for item in items { context.insert(item) }
+        try context.save()
+
+        #expect(DueNowSlot.derive(items: items, todayEntries: [], now: morning).count == 4)
+
+        let revisionBefore = DoseLogService.shared.revision
+        let synthroidKey = RoutineOccurrenceService.slotKey(
+            substance: synthroid.substance, substanceUID: synthroid.substanceUID, route: synthroid.route, slotMinutes: nil,
+        )
+        RoutineOccurrenceService.skipToday(slotKeys: [synthroidKey], in: context, now: morning)
+        #expect(DoseLogService.shared.revision > revisionBefore)
+        #expect(DueNowSlot.derive(items: items, todayEntries: [], now: morning).count == 3)
+
+        // Skipping both Supplements drops the due count by 2 more.
+        let supplementKeys = Set([creatine, vitaminD].map {
+            RoutineOccurrenceService.slotKey(
+                substance: $0.substance, substanceUID: $0.substanceUID, route: $0.route, slotMinutes: 9 * 60,
+            )
+        })
+        RoutineOccurrenceService.skipToday(slotKeys: supplementKeys, in: context, now: morning)
+        let remaining = DueNowSlot.derive(items: items, todayEntries: [], now: morning)
+        #expect(remaining.map(\.item.substance) == ["Sertraline"])
+
+        // Undo Skip restores the due count immediately.
+        RoutineOccurrenceService.undoSkip(slotKeys: supplementKeys.union([synthroidKey]), in: context, now: morning)
+        #expect(DueNowSlot.derive(items: items, todayEntries: [], now: morning).count == 4)
+    }
 }

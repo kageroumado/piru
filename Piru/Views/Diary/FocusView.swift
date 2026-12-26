@@ -166,8 +166,15 @@ private struct FocusRunning: View {
                     }
             }
             .accessibilityHidden(true)
-            Button("Stop", action: timer.stop)
-                .controlSize(.large)
+            Button(action: timer.stop) {
+                Text("Stop")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(Theme.accent)
+                    .frame(minWidth: 88, minHeight: IconSize.touchTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("focus.stop")
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, Date.now >= end { finish() }

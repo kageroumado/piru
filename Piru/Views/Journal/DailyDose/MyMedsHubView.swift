@@ -256,6 +256,7 @@ struct MyMedsHubView: View {
                     Image(systemName: "plus")
                 }
                 .accessibilityLabel("Add a Med")
+                .accessibilityIdentifier("mymeds.toolbar.add")
             }
         }
         .sheet(isPresented: $showingAddMed) {
@@ -284,6 +285,7 @@ struct MyMedsHubView: View {
         GlassPillButton(title: "Add a Med") {
             showingAddMed = true
         }
+        .accessibilityIdentifier("mymeds.empty.add")
     }
 
     private func belongs(_ item: DailyDoseItem, to group: MedTimeGroup) -> Bool {
@@ -314,6 +316,7 @@ private struct CombinationProductTipSection: View {
             Section {
                 ContextualTipBanner(
                     tip: .combinationProducts,
+                    actionIdentifier: "mymeds.tip.add",
                     onAction: {
                         tips.dismiss(.combinationProducts)
                         onAddMed()

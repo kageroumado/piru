@@ -113,6 +113,7 @@ struct MedDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appNavigator) private var navigator
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var substanceColors: [SubstanceColor]
 
     @State private var showingProductEditor = false
@@ -166,7 +167,7 @@ struct MedDetailView: View {
     }
 
     var body: some View {
-        List {
+        Form {
             headerSection
             if let product = CustomSubstanceStore.shared.combination(named: item.substance) {
                 MedProductDetailSection(item: item, product: product) {
@@ -221,15 +222,32 @@ struct MedDetailView: View {
                     let identityKey = item.identityKey, sortOrder = item.sortOrder
                     item.saltForm = saltForm
                     close(identityKey: identityKey, sortOrder: sortOrder)
-                } label: { Image(systemName: "checkmark") }
-                    .disabled(!canSave)
-                    .accessibilityLabel("Save")
+                } label: {
+                    Image(systemName: "checkmark")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(canSave ? Theme.accent : Theme.secondaryLabel)
+                }
+                .disabled(!canSave)
+                .accessibilityLabel("Save")
+                .accessibilityIdentifier("medDetail.save")
             }
         }
         .onAppear {
             if snapshot == nil {
                 snapshot = MedEditSnapshot(item)
                 saltForm = item.saltForm
+            }
+            let current = MedAlarmManager.authorizationStatus
+            if current != .notDetermined || alarmAuthStatus != .unsupported {
+                alarmAuthStatus = current
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                let current = MedAlarmManager.authorizationStatus
+                if current != .notDetermined || alarmAuthStatus != .unsupported {
+                    alarmAuthStatus = current
+                }
             }
         }
         .tabAccessoryClearance()
@@ -302,6 +320,7 @@ struct MedDetailView: View {
                 } label: {
                     Label("Reconstitution Calculator", systemImage: "syringe")
                 }
+                .accessibilityIdentifier("medDetail.reconstitutionCalculator")
             }
         } header: {
             Text("Dosage")
@@ -335,9 +354,13 @@ struct MedDetailView: View {
                     Text("Every \(item.intervalHours ?? DailyDoseItem.defaultIntervalHours) hours")
                 }
                 Toggle("Shift next dose from last taken", isOn: $item.shiftsFromLastDose)
+                    .accessibilityIdentifier("medDetail.shiftsFromLastDose")
                 Toggle("Starting Time", isOn: hasHourlyStartBinding)
+                    .accessibilityIdentifier("medDetail.hasHourlyStartTime")
                 if !item.reminderTimesMinutes.isEmpty {
                     DatePicker("First dose", selection: hourlyStartBinding, displayedComponents: .hourAndMinute)
+                        .accessibilityLabel("First dose")
+                        .accessibilityIdentifier("medForm.hourlyStart")
                 }
             } else {
                 if item.frequency == .specificDays {
@@ -349,10 +372,13 @@ struct MedDetailView: View {
                         }
                     }
                     DatePicker("Starting from", selection: startDateBinding, displayedComponents: .date)
+                        .accessibilityLabel("Starting from")
+                        .accessibilityIdentifier("medForm.startDate")
                 }
 
                 if item.supportsShiftingInterval {
                     Toggle("Shift next dose from last taken", isOn: $item.shiftsFromLastDose)
+                        .accessibilityIdentifier("medDetail.shiftsFromLastDose")
                 }
 
                 Picker("Timing", selection: timingModeBinding) {
@@ -413,19 +439,24 @@ struct MedDetailView: View {
     @ViewBuilder
     private var windowRows: some View {
         Toggle("Window Start", isOn: hasWindowStartBinding)
+            .accessibilityIdentifier("medDetail.hasWindowStart")
         if item.windowStartMinutes != nil {
             DatePicker("Opens at", selection: windowStartBinding, displayedComponents: .hourAndMinute)
+                .accessibilityLabel("Opens at")
+                .accessibilityIdentifier("medForm.windowStart")
         }
         DatePicker("Take by", selection: cutoffBinding, displayedComponents: .hourAndMinute)
+            .accessibilityLabel("Take by")
+            .accessibilityIdentifier("medForm.windowCutoff")
     }
 
     private var remindersSection: some View {
         Section {
             // Never `.disabled` on an empty time list: `remind` defaults on, so
             // a med with no set time would sit lit and ignore every tap.
-            Toggle(isOn: remindBinding) {
-                Text("Remind Me")
-            }
+            Toggle("Remind Me", isOn: remindBinding)
+                .tint(Theme.accent)
+                .accessibilityIdentifier("medDetail.remind")
 
             if item.hasDailyWindow {
                 if item.remind, item.preCutoffReminderMinutes != nil {
@@ -439,6 +470,8 @@ struct MedDetailView: View {
                             Toggle(isOn: alarmBinding) {
                                 Label("Alarm", systemImage: "alarm")
                             }
+                            .tint(Theme.accent)
+                            .accessibilityIdentifier("medDetail.alarm")
                         }
                     #endif
                     Picker(selection: askAgainBinding) {
@@ -455,6 +488,8 @@ struct MedDetailView: View {
                         Toggle(isOn: alarmBinding) {
                             Label("Alarm", systemImage: "alarm")
                         }
+                        .tint(Theme.accent)
+                        .accessibilityIdentifier("medDetail.alarm")
                     }
                 #endif
                 Picker(selection: askAgainBinding) {
@@ -475,15 +510,15 @@ struct MedDetailView: View {
 
     private var quietSection: some View {
         Section {
-            Toggle(isOn: $item.isQuiet) {
-                Text("Quiet Med")
-            }
-            .onChange(of: item.isQuiet) {
-                // Quiet meds are also background meds (session folding).
-                item.isBackgroundMed = item.isQuiet
-            }
+            Toggle("Quiet Med", isOn: $item.isQuiet)
+                .tint(Theme.accent)
+                .accessibilityIdentifier("medDetail.quiet")
+                .onChange(of: item.isQuiet) {
+                    // Quiet meds are also background meds (session folding).
+                    item.isBackgroundMed = item.isQuiet
+                }
         } footer: {
-            Text("Lists under Supplements, hides from timeline graphs, and silences reminders.")
+            Text("Lists under Supplements, hides from timeline graphs, and groups reminders by time of day.")
         }
         .listRowBackground(CardBackground())
     }
@@ -511,6 +546,7 @@ struct MedDetailView: View {
         } else if let cutoff = item.cutoffMinutes {
             if !MedSchedule.isValidWindow(startMinutes: item.windowStartMinutes, cutoffMinutes: cutoff) {
                 Text("Window start must be before the cutoff time.")
+                    .foregroundStyle(.red)
             } else if item.usesShiftingInterval {
                 Text("Taking a dose late shifts the next due time and reminder forward from when you logged it.")
             } else {
@@ -724,26 +760,44 @@ struct MedDetailView: View {
                 leadMinutes: lead,
                 windowStartMinutes: item.windowStartMinutes,
             )
-            #if os(iOS) && !SKIP
-                if !item.isQuiet, item.useAlarm, MedAlarmManager.isSupported {
-                    if alarmAuthStatus == .denied {
-                        Text("Alarms are turned off in Settings. Piru will send a regular notification at \(ClockTime.text(fireMinutes)) if not yet logged.")
+            if item.isQuiet {
+                Text("Reminds quietly at \(ClockTime.text(fireMinutes)) only if not yet logged.")
+            } else {
+                #if os(iOS) && !SKIP
+                    if MedAlarmManager.isSupported, alarmAuthStatus == .unsupported {
+                        Text("Alarms aren't available on this device. Piru will send a regular notification at \(ClockTime.text(fireMinutes)) if not yet logged.")
+                    } else if item.useAlarm, MedAlarmManager.isSupported {
+                        if alarmAuthStatus == .denied {
+                            Text("Alarms are turned off in Settings. Piru will send a regular notification at \(ClockTime.text(fireMinutes)) if not yet logged.")
+                        } else {
+                            Text("Rings an alarm at \(ClockTime.text(fireMinutes)) only if not yet logged.")
+                        }
                     } else {
-                        Text("Rings an alarm at \(ClockTime.text(fireMinutes)) only if not yet logged.")
+                        Text("Reminds at \(ClockTime.text(fireMinutes)) only if not yet logged.")
                     }
-                } else {
+                #else
                     Text("Reminds at \(ClockTime.text(fireMinutes)) only if not yet logged.")
-                }
-            #else
-                Text("Reminds at \(ClockTime.text(fireMinutes)) only if not yet logged.")
-            #endif
+                #endif
+            }
+        } else if item.remind, item.isQuiet, item.isHourlyInterval || !item.reminderTimesMinutes.isEmpty {
+            if item.isHourlyInterval {
+                Text("Reminds quietly without an alarm.")
+            } else {
+                Text("Shares one grouped reminder per time of day with your other quiet meds.")
+            }
         } else {
             #if os(iOS) && !SKIP
-                if item.remind, item.isHourlyInterval || !item.reminderTimesMinutes.isEmpty, !item.isQuiet, item.useAlarm, MedAlarmManager.isSupported {
-                    if alarmAuthStatus == .denied {
-                        Text("Alarms are turned off in Settings. Piru will send a regular notification instead.")
+                if item.remind, item.isHourlyInterval || !item.reminderTimesMinutes.isEmpty, !item.isQuiet, MedAlarmManager.isSupported {
+                    if alarmAuthStatus == .unsupported {
+                        Text("Alarms aren't available on this device. Piru will send a regular notification instead.")
+                    } else if item.useAlarm {
+                        if alarmAuthStatus == .denied {
+                            Text("Alarms are turned off in Settings. Piru will send a regular notification instead.")
+                        } else {
+                            Text("Rings an alarm at each time, even in Silent or Focus mode.")
+                        }
                     } else {
-                        Text("Rings an alarm at each time, even in Silent or Focus mode.")
+                        Text("Sends a follow-up if no dose is logged. Default uses Notification Settings.")
                     }
                 } else {
                     Text("Sends a follow-up if no dose is logged. Default uses Notification Settings.")
@@ -765,19 +819,20 @@ struct MedDetailView: View {
                     }
                     let status = MedAlarmManager.authorizationStatus
                     alarmAuthStatus = status
-                    if status == .authorized {
+                    switch status {
+                    case .authorized, .denied:
                         item.useAlarm = true
-                    } else if status == .notDetermined {
+                    case .unsupported:
+                        item.useAlarm = false
+                    case .notDetermined:
                         item.useAlarm = true
                         Task {
                             let granted = await MedAlarmManager.requestAuthorization()
                             alarmAuthStatus = granted
-                            if granted != .authorized {
+                            if granted == .unsupported {
                                 item.useAlarm = false
                             }
                         }
-                    } else {
-                        item.useAlarm = true
                     }
                 },
             )
@@ -850,16 +905,16 @@ struct MedDetailView: View {
             .map(\.label)
         var ordered: [String] = []
         if let sub = resolvedSubstance {
-            ordered.append(sub.unit(for: item.route))
+            ordered.append(MedDefaultUnit.unit(for: sub, route: item.route))
         }
-        let current = item.unit.trimmingCharacters(in: .whitespaces)
+        let current = MedDefaultUnit.normalized(item.unit)
         if !current.isEmpty, !ordered.contains(current) {
             ordered.append(current)
         }
         for label in aliases where !ordered.contains(label) {
             ordered.append(label)
         }
-        let routeUnits = resolvedSubstance?.routes.map(\.unit) ?? []
+        let routeUnits = resolvedSubstance?.routes.map { MedDefaultUnit.normalized($0.unit) } ?? []
         for unit in routeUnits + defaultUnits where !ordered.contains(unit) {
             ordered.append(unit)
         }

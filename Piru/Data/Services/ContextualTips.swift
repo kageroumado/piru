@@ -261,6 +261,7 @@ final class ContextualTipStore {
 /// Non-intrusive, dismissible inline contextual tip card matching Piru's card chrome.
 struct ContextualTipBanner: View {
     let tip: ContextualTipKind
+    var actionIdentifier: String?
     var onAction: (() -> Void)?
     let onDismiss: () -> Void
 
@@ -288,9 +289,12 @@ struct ContextualTipBanner: View {
                         Text(actionTitle)
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(Theme.accent)
+                            .frame(minWidth: IconSize.touchTarget, minHeight: IconSize.touchTarget, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .padding(.top, Spacing.xxs)
+                    .accessibilityIdentifier(actionIdentifier ?? "tip.action.\(tip.rawValue)")
+                    .padding(.vertical, -Spacing.md)
                 }
             }
 
