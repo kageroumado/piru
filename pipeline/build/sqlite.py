@@ -6493,7 +6493,7 @@ _ALIAS_BLOCKLIST: dict[str, set[str]] = {
     # related-drug label leaked another compound's name in as an alias. Each
     # alias below names a DIFFERENT substance that has its own entry — dangerous
     # in a dose tracker (searching the alias resolves to the wrong drug).
-    "salicylic acid": {"bismuth", "ibuprofen", "magnesium"},
+    "salicylic acid": {"bismuth", "ibuprofen", "ibuprofen sodium", "magnesium"},
     "loratadine": {"fexofenadine"},
     "famotidine": {"ranitidine"},
     "epinephrine": {"bupivacaine"},
