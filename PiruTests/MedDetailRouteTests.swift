@@ -78,4 +78,72 @@ struct MedDetailRouteTests {
         try context.save()
         #expect(try MedDetailRoute.resolve(identityKey: key, sortOrder: 0, in: items(context)) === restored)
     }
+
+    @Test
+    func `Edit Med hides Follow-Up picker for Time Window meds while showing it for fixed-time and hourly reminders`() {
+        let timeWindow = DailyDoseItem(
+            substance: "Levothyroxine",
+            amount: 50,
+            unit: "µg",
+            remind: true,
+            windowStartMinutes: 7 * 60,
+            cutoffMinutes: 11 * 60,
+            preCutoffReminderMinutes: 30,
+        )
+        #expect(!MedDetailView.showsFollowUpPicker(for: timeWindow))
+
+        let fixedTimes = DailyDoseItem(
+            substance: "Sertraline",
+            amount: 50,
+            reminderTimesMinutes: [8 * 60],
+            remind: true,
+        )
+        #expect(MedDetailView.showsFollowUpPicker(for: fixedTimes))
+
+        let fixedTimesNoRemind = DailyDoseItem(
+            substance: "Sertraline",
+            amount: 50,
+            reminderTimesMinutes: [8 * 60],
+            remind: false,
+        )
+        #expect(!MedDetailView.showsFollowUpPicker(for: fixedTimesNoRemind))
+
+        let anytime = DailyDoseItem(substance: "Sertraline", amount: 50, reminderTimesMinutes: [], remind: true)
+        #expect(!MedDetailView.showsFollowUpPicker(for: anytime))
+
+        let hourly = DailyDoseItem(substance: "Ibuprofen", amount: 400, remind: true, intervalHours: 6)
+        #expect(MedDetailView.showsFollowUpPicker(for: hourly))
+
+        let prn = DailyDoseItem(substance: "Ibuprofen", amount: 400, reminderTimesMinutes: [8 * 60], remind: true, isAsNeeded: true)
+        #expect(!MedDetailView.showsFollowUpPicker(for: prn))
+    }
+
+    @Test
+    func `Alarm toggle policy preserves fallback state when denied and reverts only when unsupported`() {
+        #expect(
+            MedAlarmTogglePolicy.resolve(requestedOn: true, currentStatus: .authorized)
+                == .init(useAlarm: true, authStatus: .authorized, needsAuthorizationRequest: false),
+        )
+        #expect(
+            MedAlarmTogglePolicy.resolve(requestedOn: true, currentStatus: .denied)
+                == .init(useAlarm: true, authStatus: .denied, needsAuthorizationRequest: false),
+        )
+        #expect(
+            MedAlarmTogglePolicy.resolve(requestedOn: true, currentStatus: .unsupported)
+                == .init(useAlarm: false, authStatus: .unsupported, needsAuthorizationRequest: false),
+        )
+        #expect(
+            MedAlarmTogglePolicy.resolve(requestedOn: true, currentStatus: .notDetermined)
+                == .init(useAlarm: true, authStatus: .notDetermined, needsAuthorizationRequest: true),
+        )
+        #expect(
+            MedAlarmTogglePolicy.resolve(requestedOn: false, currentStatus: .denied)
+                == .init(useAlarm: false, authStatus: .denied, needsAuthorizationRequest: false),
+        )
+
+        #expect(MedAlarmTogglePolicy.applyAuthorizationResult(currentUseAlarm: true, granted: .authorized))
+        #expect(MedAlarmTogglePolicy.applyAuthorizationResult(currentUseAlarm: true, granted: .denied))
+        #expect(!MedAlarmTogglePolicy.applyAuthorizationResult(currentUseAlarm: true, granted: .unsupported))
+        #expect(!MedAlarmTogglePolicy.applyAuthorizationResult(currentUseAlarm: false, granted: .authorized))
+    }
 }

@@ -346,11 +346,15 @@ private struct DiaryRoutineRow: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                Toggle("Record is accurate", isOn: Binding { isReviewed } set: { review($0) })
-                    .font(.subheadline)
-                    .tint(Theme.accent)
-                    .frame(minHeight: IconSize.touchTarget)
-                    .accessibilityIdentifier("diary.routineAccurate")
+                ReliableToggle(
+                    "Record is accurate",
+                    isOn: Binding { isReviewed } set: { review($0) },
+                    accessibilityID: "diary.routineAccurate",
+                )
+                .font(.subheadline)
+                .tint(Theme.accent)
+                .frame(minHeight: IconSize.touchTarget)
+                .contentShape(Rectangle())
             }
         }
     }

@@ -1,5 +1,8 @@
 import SwiftData
 import SwiftUI
+#if canImport(UIKit) && !SKIP
+    import UIKit
+#endif
 
 /// The med's editable fields as they were when the editor opened, so Cancel
 /// can put them back.
@@ -353,10 +356,8 @@ struct MedDetailView: View {
                 Stepper(value: intervalHoursBinding, in: DailyDoseItem.intervalHoursRange) {
                     Text("Every \(item.intervalHours ?? DailyDoseItem.defaultIntervalHours) hours")
                 }
-                Toggle("Shift next dose from last taken", isOn: $item.shiftsFromLastDose)
-                    .accessibilityIdentifier("medDetail.shiftsFromLastDose")
-                Toggle("Starting Time", isOn: hasHourlyStartBinding)
-                    .accessibilityIdentifier("medDetail.hasHourlyStartTime")
+                ReliableToggle("Shift next dose from last taken", isOn: $item.shiftsFromLastDose, accessibilityID: "medDetail.shiftsFromLastDose")
+                ReliableToggle("Starting Time", isOn: hasHourlyStartBinding, accessibilityID: "medDetail.hasHourlyStartTime")
                 if !item.reminderTimesMinutes.isEmpty {
                     DatePicker("First dose", selection: hourlyStartBinding, displayedComponents: .hourAndMinute)
                         .accessibilityLabel("First dose")
@@ -377,8 +378,7 @@ struct MedDetailView: View {
                 }
 
                 if item.supportsShiftingInterval {
-                    Toggle("Shift next dose from last taken", isOn: $item.shiftsFromLastDose)
-                        .accessibilityIdentifier("medDetail.shiftsFromLastDose")
+                    ReliableToggle("Shift next dose from last taken", isOn: $item.shiftsFromLastDose, accessibilityID: "medDetail.shiftsFromLastDose")
                 }
 
                 Picker("Timing", selection: timingModeBinding) {
@@ -438,8 +438,7 @@ struct MedDetailView: View {
 
     @ViewBuilder
     private var windowRows: some View {
-        Toggle("Window Start", isOn: hasWindowStartBinding)
-            .accessibilityIdentifier("medDetail.hasWindowStart")
+        ReliableToggle("Window Start", isOn: hasWindowStartBinding, accessibilityID: "medDetail.hasWindowStart")
         if item.windowStartMinutes != nil {
             DatePicker("Opens at", selection: windowStartBinding, displayedComponents: .hourAndMinute)
                 .accessibilityLabel("Opens at")
@@ -454,9 +453,8 @@ struct MedDetailView: View {
         Section {
             // Never `.disabled` on an empty time list: `remind` defaults on, so
             // a med with no set time would sit lit and ignore every tap.
-            Toggle("Remind Me", isOn: remindBinding)
+            ReliableToggle("Remind Me", isOn: remindBinding, accessibilityID: "medDetail.remind")
                 .tint(Theme.accent)
-                .accessibilityIdentifier("medDetail.remind")
 
             if item.hasDailyWindow {
                 if item.remind, item.preCutoffReminderMinutes != nil {
@@ -467,29 +465,20 @@ struct MedDetailView: View {
                     }
                     #if os(iOS) && !SKIP
                         if !item.isQuiet, MedAlarmManager.isSupported {
-                            Toggle(isOn: alarmBinding) {
+                            ReliableToggle(isOn: alarmBinding, accessibilityID: "medDetail.alarm") {
                                 Label("Alarm", systemImage: "alarm")
                             }
                             .tint(Theme.accent)
-                            .accessibilityIdentifier("medDetail.alarm")
                         }
                     #endif
-                    Picker(selection: askAgainBinding) {
-                        ForEach(AskAgainChoice.allCases) { choice in
-                            Text(choice.label).tag(choice)
-                        }
-                    } label: {
-                        Text("Follow-Up")
-                    }
                 }
-            } else if item.remind, item.isHourlyInterval || !item.reminderTimesMinutes.isEmpty {
+            } else if Self.showsFollowUpPicker(for: item) {
                 #if os(iOS) && !SKIP
                     if !item.isQuiet, MedAlarmManager.isSupported {
-                        Toggle(isOn: alarmBinding) {
+                        ReliableToggle(isOn: alarmBinding, accessibilityID: "medDetail.alarm") {
                             Label("Alarm", systemImage: "alarm")
                         }
                         .tint(Theme.accent)
-                        .accessibilityIdentifier("medDetail.alarm")
                     }
                 #endif
                 Picker(selection: askAgainBinding) {
@@ -510,9 +499,8 @@ struct MedDetailView: View {
 
     private var quietSection: some View {
         Section {
-            Toggle("Quiet Med", isOn: $item.isQuiet)
+            ReliableToggle("Quiet Med", isOn: $item.isQuiet, accessibilityID: "medDetail.quiet")
                 .tint(Theme.accent)
-                .accessibilityIdentifier("medDetail.quiet")
                 .onChange(of: item.isQuiet) {
                     // Quiet meds are also background meds (session folding).
                     item.isBackgroundMed = item.isQuiet
@@ -808,31 +796,33 @@ struct MedDetailView: View {
         }
     }
 
+    /// Time Window schedules configure a pre-cutoff reminder (`Before Cutoff`)
+    /// rather than a per-med `Follow-Up` cadence, matching `MedFormView`.
+    static func showsFollowUpPicker(for item: DailyDoseItem) -> Bool {
+        guard !item.isAsNeeded, !item.hasDailyWindow, item.remind else { return false }
+        return item.isHourlyInterval || !item.reminderTimesMinutes.isEmpty
+    }
+
     #if os(iOS) && !SKIP
         private var alarmBinding: Binding<Bool> {
             Binding(
                 get: { item.useAlarm },
                 set: { isOn in
-                    guard isOn else {
-                        item.useAlarm = false
-                        return
-                    }
-                    let status = MedAlarmManager.authorizationStatus
-                    alarmAuthStatus = status
-                    switch status {
-                    case .authorized, .denied:
-                        item.useAlarm = true
-                    case .unsupported:
-                        item.useAlarm = false
-                    case .notDetermined:
-                        item.useAlarm = true
-                        Task {
-                            let granted = await MedAlarmManager.requestAuthorization()
-                            alarmAuthStatus = granted
-                            if granted == .unsupported {
-                                item.useAlarm = false
-                            }
-                        }
+                    let resolution = MedAlarmTogglePolicy.resolve(
+                        requestedOn: isOn,
+                        currentStatus: MedAlarmManager.authorizationStatus,
+                    )
+                    alarmAuthStatus = resolution.authStatus
+                    item.useAlarm = resolution.useAlarm
+                    guard resolution.needsAuthorizationRequest else { return }
+                    Task(name: "Request med alarm authorization") {
+                        let granted = await MedAlarmManager.requestAuthorization()
+                        alarmAuthStatus = granted
+                        guard !item.isDeleted, item.modelContext != nil else { return }
+                        item.useAlarm = MedAlarmTogglePolicy.applyAuthorizationResult(
+                            currentUseAlarm: item.useAlarm,
+                            granted: granted,
+                        )
                     }
                 },
             )
@@ -987,3 +977,331 @@ private struct DeleteMedSection: View {
         onDeleted(identityKey, sortOrder)
     }
 }
+
+// MARK: - Alarm toggle policy & switch tap recovery
+
+/// Pure state transition for the Alarm toggle shared by `MedDetailView` and
+/// `MedFormView`. Keeps `useAlarm` enabled when authorization is `.denied` so
+/// the fallback footer explains regular notifications will fire until Alarms
+/// are re-enabled in Settings, and reverts `useAlarm` only when AlarmKit
+/// reports `.unsupported`.
+nonisolated enum MedAlarmTogglePolicy {
+    struct Resolution: Equatable, Sendable {
+        let useAlarm: Bool
+        let authStatus: MedAlarmAuthorizationStatus
+        let needsAuthorizationRequest: Bool
+    }
+
+    static func resolve(
+        requestedOn: Bool,
+        currentStatus: MedAlarmAuthorizationStatus,
+    ) -> Resolution {
+        guard requestedOn else {
+            return Resolution(useAlarm: false, authStatus: currentStatus, needsAuthorizationRequest: false)
+        }
+        switch currentStatus {
+        case .authorized, .denied:
+            return Resolution(useAlarm: true, authStatus: currentStatus, needsAuthorizationRequest: false)
+        case .unsupported:
+            return Resolution(useAlarm: false, authStatus: .unsupported, needsAuthorizationRequest: false)
+        case .notDetermined:
+            return Resolution(useAlarm: true, authStatus: .notDetermined, needsAuthorizationRequest: true)
+        }
+    }
+
+    static func applyAuthorizationResult(
+        currentUseAlarm: Bool,
+        granted: MedAlarmAuthorizationStatus,
+    ) -> Bool {
+        granted == .unsupported ? false : currentUseAlarm
+    }
+}
+
+/// Native `Toggle` that recovers from iOS 27 Liquid Glass `UISwitch` dropping
+/// rapid (<13 ms) taps before firing `UIControl.Event.valueChanged`.
+///
+/// Native human taps, switch dragging, haptics, and VoiceOver activation remain
+/// untouched: the UIKit tap observer only toggles if a tap landed on this row's
+/// switch and neither the binding setter nor `UISwitch.isOn` changed within the
+/// grace window.
+struct ReliableToggle<Label: View>: View {
+    private let isOn: Binding<Bool>
+    private let accessibilityID: String?
+    private let label: Label
+
+    #if canImport(UIKit) && !SKIP
+        @Environment(\.isEnabled) private var isEnabled
+        @State private var tracker = ReliableToggleTracker()
+    #endif
+
+    init(isOn: Binding<Bool>, accessibilityID: String? = nil, @ViewBuilder label: () -> Label) {
+        self.isOn = isOn
+        self.accessibilityID = accessibilityID
+        self.label = label()
+    }
+
+    init(_ titleKey: LocalizedStringKey, isOn: Binding<Bool>, accessibilityID: String? = nil) where Label == Text {
+        self.isOn = isOn
+        self.accessibilityID = accessibilityID
+        self.label = Text(titleKey)
+    }
+
+    var body: some View {
+        #if canImport(UIKit) && !SKIP
+            let tracked = Binding<Bool>(
+                get: { isOn.wrappedValue },
+                set: { newValue in
+                    tracker.recordNativeWrite()
+                    isOn.wrappedValue = newValue
+                },
+            )
+            // Attach the accessibility identifier directly on the `Toggle` rather than
+            // on the outer wrapper so SwiftUI does not duplicate the `AXUniqueId` onto
+            // the background `UIViewRepresentable` fallback host.
+            toggleControl(isOn: tracked)
+                .background {
+                    SwitchFastTapFallback(
+                        tracker: tracker,
+                        isEnabled: isEnabled,
+                        currentValue: { isOn.wrappedValue },
+                        setValue: { newValue in
+                            withAnimation(.snappy(duration: 0.25)) {
+                                isOn.wrappedValue = newValue
+                            }
+                        },
+                    )
+                    .accessibilityHidden(true)
+                }
+        #else
+            toggleControl(isOn: isOn)
+        #endif
+    }
+
+    @ViewBuilder
+    private func toggleControl(isOn: Binding<Bool>) -> some View {
+        if let accessibilityID {
+            Toggle(isOn: isOn) { label }
+                .accessibilityIdentifier(accessibilityID)
+        } else {
+            Toggle(isOn: isOn) { label }
+        }
+    }
+}
+
+#if canImport(UIKit) && !SKIP
+    @MainActor
+    private final class ReliableToggleTracker {
+        private(set) var nativeWriteCount = 0
+        var fallbackTask: Task<Void, Never>?
+
+        func recordNativeWrite() {
+            nativeWriteCount += 1
+            fallbackTask?.cancel()
+            fallbackTask = nil
+        }
+
+        func cancelPendingFallback() {
+            fallbackTask?.cancel()
+            fallbackTask = nil
+        }
+    }
+
+    private struct SwitchFastTapFallback: UIViewRepresentable {
+        let tracker: ReliableToggleTracker
+        let isEnabled: Bool
+        let currentValue: () -> Bool
+        let setValue: (Bool) -> Void
+
+        func makeCoordinator() -> Coordinator {
+            Coordinator(tracker: tracker, isEnabled: isEnabled, currentValue: currentValue, setValue: setValue)
+        }
+
+        func makeUIView(context: Context) -> HostView {
+            let view = HostView()
+            view.isUserInteractionEnabled = false
+            view.isAccessibilityElement = false
+            view.accessibilityElementsHidden = true
+            view.coordinator = context.coordinator
+            context.coordinator.hostView = view
+            return view
+        }
+
+        func updateUIView(_ uiView: HostView, context: Context) {
+            context.coordinator.hostView = uiView
+            context.coordinator.tracker = tracker
+            context.coordinator.isEnabled = isEnabled
+            context.coordinator.currentValue = currentValue
+            context.coordinator.setValue = setValue
+        }
+
+        static func dismantleUIView(_: HostView, coordinator: Coordinator) {
+            coordinator.detach()
+        }
+
+        final class HostView: UIView {
+            weak var coordinator: Coordinator?
+
+            override func didMoveToWindow() {
+                super.didMoveToWindow()
+                if let window {
+                    coordinator?.attach(to: window)
+                } else {
+                    coordinator?.detach()
+                }
+            }
+
+            override func hitTest(_: CGPoint, with _: UIEvent?) -> UIView? {
+                nil
+            }
+        }
+
+        @MainActor
+        final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+            private enum Metrics {
+                static let switchZoneWidth: CGFloat = 84
+                static let switchHitInset: CGFloat = -8
+                static let nativeControlGraceMilliseconds = 80
+            }
+
+            weak var hostView: HostView?
+            var tracker: ReliableToggleTracker
+            var isEnabled: Bool
+            var currentValue: () -> Bool
+            var setValue: (Bool) -> Void
+
+            private weak var window: UIWindow?
+            private weak var recognizer: UITapGestureRecognizer?
+            private weak var pendingSwitch: UISwitch?
+
+            init(
+                tracker: ReliableToggleTracker,
+                isEnabled: Bool,
+                currentValue: @escaping () -> Bool,
+                setValue: @escaping (Bool) -> Void,
+            ) {
+                self.tracker = tracker
+                self.isEnabled = isEnabled
+                self.currentValue = currentValue
+                self.setValue = setValue
+            }
+
+            func attach(to window: UIWindow) {
+                if self.window === window, recognizer != nil { return }
+                detach()
+                let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap))
+                tap.cancelsTouchesInView = false
+                tap.delaysTouchesBegan = false
+                tap.delaysTouchesEnded = false
+                tap.delegate = self
+                window.addGestureRecognizer(tap)
+                self.window = window
+                recognizer = tap
+            }
+
+            func detach() {
+                tracker.cancelPendingFallback()
+                pendingSwitch = nil
+                if let recognizer {
+                    window?.removeGestureRecognizer(recognizer)
+                }
+                recognizer = nil
+                window = nil
+            }
+
+            @objc
+            private func handleTap() {
+                guard isEnabled, let hostView, Self.isEffectivelyVisible(hostView) else { return }
+                let capturedSwitch = pendingSwitch
+                let switchOnAtTap = capturedSwitch?.isOn
+                let writeCountAtTap = tracker.nativeWriteCount
+                let valueAtTap = currentValue()
+
+                tracker.cancelPendingFallback()
+                tracker.fallbackTask = Task(name: "Recover rapid switch tap") { [weak self, weak capturedSwitch] in
+                    try? await Task.sleep(for: .milliseconds(Metrics.nativeControlGraceMilliseconds))
+                    guard !Task.isCancelled, let self, self.isEnabled else { return }
+                    guard self.tracker.nativeWriteCount == writeCountAtTap else { return }
+                    if let capturedSwitch, let switchOnAtTap, capturedSwitch.isOn != switchOnAtTap {
+                        return
+                    }
+                    guard self.currentValue() == valueAtTap else { return }
+                    self.setValue(!valueAtTap)
+                }
+            }
+
+            func gestureRecognizer(
+                _: UIGestureRecognizer,
+                shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer,
+            ) -> Bool {
+                true
+            }
+
+            func gestureRecognizer(
+                _: UIGestureRecognizer,
+                shouldReceive touch: UITouch,
+            ) -> Bool {
+                pendingSwitch = nil
+                guard isEnabled, let hostView, Self.isEffectivelyVisible(hostView) else { return false }
+
+                if let hitSwitch = Self.enclosingSwitch(of: touch.view) {
+                    guard hitSwitch.isEnabled, hitSwitch.isUserInteractionEnabled else { return false }
+                    let switchRect = hostView.convert(hitSwitch.bounds, from: hitSwitch)
+                    guard hostView.bounds
+                        .insetBy(dx: Metrics.switchHitInset, dy: Metrics.switchHitInset)
+                        .intersects(switchRect) else { return false }
+                    pendingSwitch = hitSwitch
+                    return true
+                }
+
+                guard let hitView = touch.view,
+                      !Self.isTextInput(hitView),
+                      Self.owningViewController(of: hitView) === Self.owningViewController(of: hostView) else {
+                    return false
+                }
+                let point = touch.location(in: hostView)
+                guard hostView.bounds.contains(point) else { return false }
+                let isRTL = hostView.effectiveUserInterfaceLayoutDirection == .rightToLeft
+                return isRTL
+                    ? point.x <= Metrics.switchZoneWidth
+                    : point.x >= hostView.bounds.width - Metrics.switchZoneWidth
+            }
+
+            private static func enclosingSwitch(of view: UIView?) -> UISwitch? {
+                var current = view
+                while let candidate = current {
+                    if let switchControl = candidate as? UISwitch { return switchControl }
+                    current = candidate.superview
+                }
+                return nil
+            }
+
+            private static func isTextInput(_ view: UIView?) -> Bool {
+                var current = view
+                while let candidate = current {
+                    if candidate is UITextField || candidate is UITextView { return true }
+                    current = candidate.superview
+                }
+                return false
+            }
+
+            private static func isEffectivelyVisible(_ view: UIView) -> Bool {
+                guard view.window != nil else { return false }
+                var current: UIView? = view
+                while let candidate = current {
+                    if candidate.isHidden || candidate.alpha <= 0.01 { return false }
+                    current = candidate.superview
+                }
+                return true
+            }
+
+            private static func owningViewController(of view: UIView?) -> UIViewController? {
+                var responder: UIResponder? = view
+                while let current = responder {
+                    if let controller = current as? UIViewController { return controller }
+                    responder = current.next
+                }
+                return nil
+            }
+        }
+    }
+#endif

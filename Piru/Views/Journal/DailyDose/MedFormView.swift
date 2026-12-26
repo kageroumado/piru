@@ -469,8 +469,7 @@ struct MedFormView: View {
                 }
 
                 if draft.supportsShiftingInterval {
-                    Toggle("Shift next dose from last taken", isOn: $draft.shiftsFromLastDose)
-                        .accessibilityIdentifier("medForm.shiftsFromLastDose")
+                    ReliableToggle("Shift next dose from last taken", isOn: $draft.shiftsFromLastDose, accessibilityID: "medForm.shiftsFromLastDose")
                 }
 
                 Picker("Timing", selection: $draft.timingMode.animation()) {
@@ -501,23 +500,19 @@ struct MedFormView: View {
             Stepper(value: $draft.intervalHours, in: DailyDoseItem.intervalHoursRange) {
                 Text("Every \(draft.intervalHours) hours")
             }
-            Toggle("Shift next dose from last taken", isOn: $draft.shiftsFromLastDose)
-                .accessibilityIdentifier("medForm.shiftsFromLastDose")
-            Toggle("Starting Time", isOn: $draft.hasHourlyStartTime.animation())
-                .accessibilityIdentifier("medForm.hasHourlyStartTime")
+            ReliableToggle("Shift next dose from last taken", isOn: $draft.shiftsFromLastDose, accessibilityID: "medForm.shiftsFromLastDose")
+            ReliableToggle("Starting Time", isOn: $draft.hasHourlyStartTime.animation(), accessibilityID: "medForm.hasHourlyStartTime")
             if draft.hasHourlyStartTime {
                 DatePicker("First dose", selection: hourlyStartBinding, displayedComponents: .hourAndMinute)
                     .accessibilityLabel("First dose")
                     .accessibilityIdentifier("medForm.hourlyStart")
             }
-            Toggle("Remind Me", isOn: $draft.remind)
-                .accessibilityIdentifier("medForm.remind")
+            ReliableToggle("Remind Me", isOn: $draft.remind, accessibilityID: "medForm.remind")
             #if os(iOS) && !SKIP
                 if draft.remind, !draft.isQuiet, MedAlarmManager.isSupported {
-                    Toggle(isOn: alarmBinding) {
+                    ReliableToggle(isOn: alarmBinding, accessibilityID: "medForm.alarm") {
                         Label("Alarm", systemImage: "alarm")
                     }
-                    .accessibilityIdentifier("medForm.alarm")
                 }
             #endif
         }
@@ -558,14 +553,12 @@ struct MedFormView: View {
             }
 
             if !draft.times.isEmpty {
-                Toggle("Remind Me", isOn: $draft.remind)
-                    .accessibilityIdentifier("medForm.remind")
+                ReliableToggle("Remind Me", isOn: $draft.remind, accessibilityID: "medForm.remind")
                 #if os(iOS) && !SKIP
                     if draft.remind, !draft.isQuiet, MedAlarmManager.isSupported {
-                        Toggle(isOn: alarmBinding) {
+                        ReliableToggle(isOn: alarmBinding, accessibilityID: "medForm.alarm") {
                             Label("Alarm", systemImage: "alarm")
                         }
-                        .accessibilityIdentifier("medForm.alarm")
                     }
                 #endif
             }
@@ -577,8 +570,7 @@ struct MedFormView: View {
     private var windowRows: some View {
         @Bindable var draft = draft
         return Group {
-            Toggle("Window Start", isOn: $draft.hasWindowStart.animation())
-                .accessibilityIdentifier("medForm.hasWindowStart")
+            ReliableToggle("Window Start", isOn: $draft.hasWindowStart.animation(), accessibilityID: "medForm.hasWindowStart")
             if draft.hasWindowStart {
                 DatePicker(
                     "Opens at",
@@ -595,8 +587,7 @@ struct MedFormView: View {
             )
             .accessibilityLabel("Take by")
             .accessibilityIdentifier("medForm.windowCutoff")
-            Toggle("Remind Me", isOn: $draft.remind)
-                .accessibilityIdentifier("medForm.remind")
+            ReliableToggle("Remind Me", isOn: $draft.remind, accessibilityID: "medForm.remind")
             if draft.remind {
                 Picker("Before Cutoff", selection: $draft.preCutoffLead) {
                     ForEach(PreCutoffLeadChoice.allCases) { choice in
@@ -605,10 +596,9 @@ struct MedFormView: View {
                 }
                 #if os(iOS) && !SKIP
                     if !draft.isQuiet, MedAlarmManager.isSupported {
-                        Toggle(isOn: alarmBinding) {
+                        ReliableToggle(isOn: alarmBinding, accessibilityID: "medForm.alarm") {
                             Label("Alarm", systemImage: "alarm")
                         }
-                        .accessibilityIdentifier("medForm.alarm")
                     }
                 #endif
             }
@@ -625,8 +615,7 @@ struct MedFormView: View {
 
     private var quietSection: some View {
         Section {
-            Toggle("Quiet Med", isOn: quietBinding)
-                .accessibilityIdentifier("medForm.quiet")
+            ReliableToggle("Quiet Med", isOn: quietBinding, accessibilityID: "medForm.quiet")
         } footer: {
             Text("Lists under Supplements, hides from timeline graphs, and groups reminders by time of day.")
         }
@@ -777,26 +766,20 @@ struct MedFormView: View {
             Binding(
                 get: { draft.useAlarm },
                 set: { isOn in
-                    guard isOn else {
-                        draft.useAlarm = false
-                        return
-                    }
-                    let status = MedAlarmManager.authorizationStatus
-                    draft.alarmAuthStatus = status
-                    switch status {
-                    case .authorized, .denied:
-                        draft.useAlarm = true
-                    case .unsupported:
-                        draft.useAlarm = false
-                    case .notDetermined:
-                        draft.useAlarm = true
-                        Task {
-                            let granted = await MedAlarmManager.requestAuthorization()
-                            draft.alarmAuthStatus = granted
-                            if granted == .unsupported {
-                                draft.useAlarm = false
-                            }
-                        }
+                    let resolution = MedAlarmTogglePolicy.resolve(
+                        requestedOn: isOn,
+                        currentStatus: MedAlarmManager.authorizationStatus,
+                    )
+                    draft.alarmAuthStatus = resolution.authStatus
+                    draft.useAlarm = resolution.useAlarm
+                    guard resolution.needsAuthorizationRequest else { return }
+                    Task(name: "Request med alarm authorization") {
+                        let granted = await MedAlarmManager.requestAuthorization()
+                        draft.alarmAuthStatus = granted
+                        draft.useAlarm = MedAlarmTogglePolicy.applyAuthorizationResult(
+                            currentUseAlarm: draft.useAlarm,
+                            granted: granted,
+                        )
                     }
                 },
             )
