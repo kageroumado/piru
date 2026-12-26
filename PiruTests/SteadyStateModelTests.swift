@@ -143,4 +143,19 @@ struct SteadyStateModelTests {
         #expect(last.amount >= r.troughAmount * 0.98)
         #expect(last.amount <= r.peakAmount * 1.02)
     }
+
+    // MARK: - Interval presets (QA3-07)
+
+    @Test
+    func `Interval presets have strictly unique ascending hours with Every 2 days after Once daily`() {
+        let presets = SteadyStateModel.intervalPresets
+        let hours = presets.map(\.hours)
+        #expect(Set(hours).count == hours.count)
+        #expect(hours == hours.sorted())
+        #expect(hours.filter { $0 == 12 }.count == 1)
+        #expect(hours == [4, 6, 8, 12, 24, 48, 168])
+
+        let labels = presets.map { String(localized: $0.label) }
+        #expect(Set(labels).count == labels.count)
+    }
 }

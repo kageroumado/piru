@@ -214,7 +214,8 @@ struct InventorySupplyBar: View {
 /// A "nice" step increment ≈10% of the current value, snapped to a 1 / 2.5 / 5 ×
 /// 10ᵏ series — the same heuristic the quick-log dose stepper uses
 /// (`DoseTray.niceStep`), so a 200,000 IU stock nudges by 25,000 while a 5 g bag
-/// nudges by 0.5.
+/// nudges by 0.5. Discrete count units (`pens`, `tabs`, `caps`, `drops`,
+/// `pumps`, `packs`) always step by whole `1` increments.
 enum InventoryStep {
     static func nice(for value: Double) -> Double {
         let basis = max(abs(value), 1)
@@ -223,6 +224,18 @@ enum InventoryStep {
         let normalized = raw / magnitude
         let snapped: Double = normalized < 1.75 ? 1 : normalized < 3.75 ? 2.5 : normalized < 7.5 ? 5 : 10
         return snapped * magnitude
+    }
+
+    static func step(
+        for value: Double,
+        unit: String,
+        stepBasis: Double? = nil,
+        fixedStep: Double? = nil,
+    ) -> Double {
+        if let fixedStep, fixedStep > 0 { return fixedStep }
+        if InventoryMath.isWholeCountUnit(unit) { return 1 }
+        if let stepBasis, stepBasis > 0 { return nice(for: stepBasis) }
+        return nice(for: value)
     }
 }
 
@@ -253,8 +266,8 @@ final class StepperColumn {
 struct InventoryStepperRow: View {
     @Binding var value: Double
     let unit: String
-    /// What quantity this stepper edits, spoken as the VoiceOver label of the
-    /// combined, adjustable element the whole row collapses into.
+    /// What quantity this stepper edits, used for the visible row label and
+    /// the numeric field's VoiceOver label.
     let label: LocalizedStringResource
     /// A fixed dose-anchored increment basis (the substance's reference dose) so
     /// caffeine nudges in ~5 mg regardless of the current value; falls back to a
@@ -275,6 +288,9 @@ struct InventoryStepperRow: View {
     /// The group this labeled row belongs to: every row's amount takes the
     /// widest amount's width, so the − and + buttons stand in two columns.
     var column: StepperColumn?
+    /// Stable prefix for child control accessibility identifiers (`<prefix>.decrease`,
+    /// `<prefix>.field`, `<prefix>.unit`, `<prefix>.increase`).
+    var accessibilityIDPrefix: String?
 
     @Environment(\.locale) private var locale
     @State private var stepTick = 0
@@ -282,9 +298,18 @@ struct InventoryStepperRow: View {
     @FocusState private var focused: Bool
 
     private var step: Double {
-        if let fixedStep, fixedStep > 0 { return fixedStep }
-        if let stepBasis, stepBasis > 0 { return InventoryStep.nice(for: stepBasis) }
-        return InventoryStep.nice(for: value)
+        InventoryStep.step(for: value, unit: unit, stepBasis: stepBasis, fixedStep: fixedStep)
+    }
+
+    private var idPrefix: String {
+        if let accessibilityIDPrefix, !accessibilityIDPrefix.isEmpty {
+            return accessibilityIDPrefix
+        }
+        let slug = label.key
+            .lowercased()
+            .replacingOccurrences(of: #"[^a-z0-9]+"#, with: "-", options: .regularExpression)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+        return "stepper.\(slug.isEmpty ? "amount" : slug)"
     }
 
     var body: some View {
@@ -313,20 +338,6 @@ struct InventoryStepperRow: View {
             }
             .onChange(of: focused) { _, _ in
                 editText = Self.editString(for: value, locale: locale)
-            }
-            // One slider for the whole row: swipes step by `accessibleStep`, the
-            // spoken value is the amount with its unit, and assistive tech gets a
-            // numeric position. The range grows with the value, so it never caps
-            // the amount.
-            .accessibilityRepresentation {
-                Slider(
-                    value: Binding(get: { value }, set: { bump(to: max(0, $0)) }),
-                    in: 0 ... max(value + accessibleStep * Self.accessibleStepsAhead, accessibleStep),
-                    step: accessibleStep,
-                ) {
-                    Text(label)
-                }
-                .accessibilityValue(Text(verbatim: "\(value.doseFormatted) \(displayUnit)"))
             }
     }
 
@@ -375,27 +386,14 @@ struct InventoryStepperRow: View {
         }
     }
 
-    /// How far past the current amount the accessible slider's range reaches.
-    private static let accessibleStepsAhead = 100.0
-
-    /// The accessible slider's step: the dose-anchored `step`, or a tenth of the
-    /// amount when that is larger. Never the raw `step` alone: a stepped Slider
-    /// resolves one tick per step across its whole range, so a 50 g stock nudged
-    /// by 5 mg is ten thousand ticks per body evaluation, which the scene
-    /// watchdog kills. This keeps the tick count near a hundred at any amount.
-    private var accessibleStep: Double {
-        max(step, InventoryStep.nice(for: value))
-    }
-
     /// The number and its unit share a baseline so "50,000 mg" reads as one
-    /// figure; the pair is centered between the step buttons. The whole field is
-    /// tappable to type an exact amount.
+    /// figure; the pair is centered between the step buttons.
     ///
     /// At rest, a visible `Text` renders the formatted figure in the skin's
     /// display face so `UITextField` never clips proportional faces (such as
-    /// Fredoka) or drops the custom font when unfocused. While focused, the
-    /// overlaid `TextField` takes over inside a box sized to whichever of the
-    /// skin face and system monospaced digits is wider, with one digit of slack.
+    /// Fredoka) or drops the custom font when unfocused. The overlaid `TextField`
+    /// keeps full opacity with clear foreground while unfocused so VoiceOver and
+    /// UI automation always see and tap the real text field directly.
     private func amountField(fills: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
             ZStack(alignment: .trailing) {
@@ -405,6 +403,7 @@ struct InventoryStepperRow: View {
                     .lineLimit(1)
                     .fixedSize()
                     .opacity(focused ? 0 : 1)
+                    .accessibilityHidden(true)
                 if focused {
                     let sizing = amountSizingText(fills: fills)
                     Text(verbatim: sizing)
@@ -413,30 +412,38 @@ struct InventoryStepperRow: View {
                         .lineLimit(1)
                         .fixedSize()
                         .hidden()
+                        .accessibilityHidden(true)
                     Text(verbatim: sizing)
                         .font(.title2.weight(.semibold))
                         .monospacedDigit()
                         .lineLimit(1)
                         .fixedSize()
                         .hidden()
+                        .accessibilityHidden(true)
                 }
             }
+            .frame(minWidth: 44, minHeight: 38, alignment: .trailing)
             .overlay(alignment: .trailing) {
-                TextField("0", text: $editText)
-                    .decimalKeyboard()
-                    .multilineTextAlignment(.trailing)
-                    .font(.piru(.title2, weight: .semibold))
-                    .monospacedDigit()
-                    .focused($focused)
-                    .opacity(focused ? 1 : 0)
+                TextField(text: $editText, prompt: focused ? Text(verbatim: "0") : Text(verbatim: "")) {
+                    Text(label)
+                }
+                .decimalKeyboard()
+                .multilineTextAlignment(.trailing)
+                .font(.piru(.title2, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(focused ? Color.primary : Color.clear)
+                .tint(focused ? Theme.accent : Color.clear)
+                .focused($focused)
+                .accessibilityLabel(Text(label))
+                .accessibilityValue(Text(verbatim: "\(amountDisplayText) \(displayUnit)"))
+                .accessibilityIdentifier("\(idPrefix).field")
             }
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
             unitView
         }
         .frame(maxWidth: fills ? .infinity : nil)
         .frame(minHeight: 38)
-        .contentShape(Rectangle())
-        .accessibilityAddTraits(.isButton)
-        .onTapGesture { focused = true }
     }
 
     private var amountDisplayText: String {
@@ -535,12 +542,19 @@ struct InventoryStepperRow: View {
                 }
                 .font(.body.weight(.medium))
                 .foregroundStyle(Theme.secondaryLabel)
+                .padding(.horizontal, Spacing.xs)
+                .frame(minHeight: 38)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.borderless)
+            .accessibilityLabel(Text("Unit"))
+            .accessibilityValue(Text(verbatim: displayUnit))
+            .accessibilityIdentifier("\(idPrefix).unit")
         } else {
             Text(displayUnit)
                 .font(.body.weight(.medium))
                 .foregroundStyle(Theme.secondaryLabel)
+                .accessibilityHidden(true)
         }
     }
 
@@ -551,15 +565,17 @@ struct InventoryStepperRow: View {
     }
 
     private func stepButton(systemImage: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        let isDecrease = systemImage == "minus"
+        return Button(action: action) {
             Image(systemName: systemImage)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.primary)
                 .frame(width: 38, height: 38)
                 .background(Color.platformSecondarySystemFill, in: Circle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(systemImage == "minus" ? "Decrease" : "Increase")
+        .buttonStyle(.borderless)
+        .accessibilityLabel(isDecrease ? Text("Decrease") : Text("Increase"))
+        .accessibilityIdentifier("\(idPrefix).\(isDecrease ? "decrease" : "increase")")
     }
 
     private func bump(to newValue: Double) {

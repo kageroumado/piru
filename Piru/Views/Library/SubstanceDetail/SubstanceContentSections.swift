@@ -12,6 +12,7 @@ struct OverviewSection: View {
     let substance: Substance
     /// When Nervewing supplies the overview, links straight to the full offline report.
     var leadNervewingReport: NervewingReport?
+    var onOpenNervewingReport: ((NervewingReport) -> Void)?
 
     @State private var overviewExpanded = false
 
@@ -59,10 +60,12 @@ struct OverviewSection: View {
                         deepLink: overview.citation?.resolvedURL
                             ?? SubstanceSourceLinks.deepLink(overview.sourceSlug, substance: substance),
                     )
-                    if overview.sourceSlug == AppSources.nervewingSlug, let report = leadNervewingReport {
+                    if overview.sourceSlug == AppSources.nervewingSlug,
+                       let report = leadNervewingReport,
+                       let onOpenNervewingReport {
                         Divider().opacity(0.45)
-                        NavigationLink {
-                            NervewingReportReaderView(substance: substance, report: report)
+                        Button {
+                            onOpenNervewingReport(report)
                         } label: {
                             HStack(spacing: Spacing.md) {
                                 VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -81,7 +84,7 @@ struct OverviewSection: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.borderless)
                     }
                 }
             }

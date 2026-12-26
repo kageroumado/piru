@@ -7,6 +7,7 @@ import SwiftUI
 struct NervewingFallbackDoseSection: View {
     let substance: Substance
     let data: NervewingSubstanceData
+    var onOpenReport: ((NervewingReport) -> Void)?
 
     private var activeRouteLabel: String {
         let raw = (data.fallbackDose?.route ?? data.fallbackDuration?.route ?? "oral").lowercased()
@@ -68,9 +69,9 @@ struct NervewingFallbackDoseSection: View {
 
                     NervewingAttributionFooter(
                         label: "Dose & Duration",
-                        substance: substance,
                         leadReport: data.leadReport,
                         sourceURL: attributionURL,
+                        onOpenReport: onOpenReport,
                     )
                 }
 
@@ -173,6 +174,7 @@ private struct NervewingDurationMetricsStrip: View {
 struct NervewingReportsSection: View {
     let substance: Substance
     let data: NervewingSubstanceData
+    var onOpenReport: ((NervewingReport) -> Void)?
 
     @State private var isExpanded = false
     @State private var showAllReports = false
@@ -188,44 +190,35 @@ struct NervewingReportsSection: View {
                 count: data.reports.count,
                 isExpanded: $isExpanded,
             ) {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(visibleReports) { report in
-                        if report.id != visibleReports.first?.id {
-                            Divider()
-                                .opacity(0.45)
-                                .padding(.vertical, Spacing.sm)
-                        }
-                        NavigationLink {
-                            NervewingReportReaderView(substance: substance, report: report)
-                        } label: {
-                            NervewingReportRow(report: report)
-                        }
-                        .buttonStyle(.plain)
+                ForEach(visibleReports) { report in
+                    Button {
+                        onOpenReport?(report)
+                    } label: {
+                        NervewingReportRow(report: report)
                     }
-
-                    if data.reports.count > 4, !showAllReports {
-                        Divider()
-                            .opacity(0.45)
-                            .padding(.vertical, Spacing.sm)
-                        Button {
-                            withAnimation(.snappy(duration: 0.2)) { showAllReports = true }
-                        } label: {
-                            Text("Show all \(data.reports.count) reports")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(Theme.accent)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, Spacing.xxs)
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    NervewingAttributionFooter(
-                        label: "First-person reports",
-                        substance: substance,
-                        leadReport: nil,
-                        sourceURL: URL(string: "https://nervewing.blogspot.com/"),
-                    )
+                    .buttonStyle(.plain)
                 }
+
+                if data.reports.count > 4, !showAllReports {
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) { showAllReports = true }
+                    } label: {
+                        Text("Show all \(data.reports.count) reports")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, Spacing.xxs)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                NervewingAttributionFooter(
+                    label: "First-person reports",
+                    leadReport: nil,
+                    sourceURL: URL(string: "https://nervewing.blogspot.com/"),
+                    topPadding: 0,
+                )
+                .listRowSeparator(.hidden, edges: .top)
             }
         }
     }
@@ -292,9 +285,12 @@ private struct NervewingReportRow: View {
 
 private struct NervewingAttributionFooter: View {
     let label: LocalizedStringResource
-    let substance: Substance
     let leadReport: NervewingReport?
     let sourceURL: URL?
+    var topPadding: CGFloat = Spacing.sm
+    var onOpenReport: ((NervewingReport) -> Void)?
+
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         HStack(spacing: SourceAttributionRow.glyphSpacing) {
@@ -306,21 +302,23 @@ private struct NervewingAttributionFooter: View {
                 .font(.caption2)
                 .foregroundStyle(Theme.secondaryLabel)
             if let sourceURL {
-                Link(destination: sourceURL) {
+                Button {
+                    openURL(sourceURL)
+                } label: {
                     Text(verbatim: "Nervewing")
                         .font(.caption2)
                         .foregroundStyle(Theme.accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.borderless)
             } else {
                 Text(verbatim: "Nervewing")
                     .font(.caption2)
                     .foregroundStyle(Theme.accent)
             }
             Spacer(minLength: 8)
-            if let leadReport {
-                NavigationLink {
-                    NervewingReportReaderView(substance: substance, report: leadReport)
+            if let leadReport, let onOpenReport {
+                Button {
+                    onOpenReport(leadReport)
                 } label: {
                     HStack(spacing: 3) {
                         Text("Read source report")
@@ -330,11 +328,12 @@ private struct NervewingAttributionFooter: View {
                             .accessibilityHidden(true)
                     }
                     .foregroundStyle(Theme.accent)
+                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.borderless)
             }
         }
-        .padding(.top, Spacing.sm)
+        .padding(.top, topPadding)
     }
 }
 
@@ -415,10 +414,12 @@ struct NervewingReportReaderView: View {
     }
 
     private var summaryCard: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
+        let cleanedSummary = NervewingMarkdownSanitizer.cleanSummary(report.cardSummary)
+        let cleanedNotes = NervewingMarkdownSanitizer.cleanChemistryNotes(report.chemistryNotes)
+        return VStack(alignment: .leading, spacing: Spacing.md) {
             Text("Report Summary")
                 .sectionLabel()
-            Text(verbatim: report.cardSummary)
+            Text(verbatim: cleanedSummary)
                 .font(.subheadline)
                 .foregroundStyle(Theme.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
@@ -436,12 +437,28 @@ struct NervewingReportReaderView: View {
                 .padding(.top, Spacing.xxs)
             }
 
-            if let chem = report.chemistryNotes, !chem.isEmpty {
+            if !cleanedNotes.isEmpty {
                 Divider().opacity(0.45)
-                Text(verbatim: chem)
-                    .font(.caption)
-                    .foregroundStyle(Theme.secondaryLabel)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    if cleanedNotes.count == 1 {
+                        Text(verbatim: cleanedNotes[0].text)
+                            .font(.caption)
+                            .foregroundStyle(Theme.secondaryLabel)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        ForEach(cleanedNotes) { note in
+                            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                                Text(verbatim: "•")
+                                    .font(.caption)
+                                    .foregroundStyle(Theme.tertiaryLabel)
+                                Text(verbatim: note.text)
+                                    .font(.caption)
+                                    .foregroundStyle(Theme.secondaryLabel)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -452,14 +469,25 @@ struct NervewingReportReaderView: View {
     private var bodyCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(blocks) { block in
-                if block.isHeading {
+                switch block.kind {
+                case .heading:
                     Text(verbatim: block.text)
                         .font(.headline)
                         .foregroundStyle(Color.primary)
                         .padding(.top, Spacing.sm)
                         .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text(AttributedString(markdownOrPlain: block.text))
+                case let .list(items):
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        ForEach(items) { item in
+                            Text(NervewingMarkdownSanitizer.attributedInline(item.text))
+                                .font(.subheadline)
+                                .lineSpacing(3)
+                                .foregroundStyle(Color.primary.opacity(colorScheme == .dark ? 0.90 : 0.88))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                case .paragraph:
+                    Text(NervewingMarkdownSanitizer.attributedInline(block.text))
                         .font(.subheadline)
                         .lineSpacing(4)
                         .foregroundStyle(Color.primary.opacity(colorScheme == .dark ? 0.90 : 0.88))
@@ -501,15 +529,74 @@ struct NervewingReportReaderView: View {
     }
 }
 
-private nonisolated struct NervewingParagraphBlock: Identifiable, Sendable {
+nonisolated struct NervewingTextItem: Identifiable, Hashable, Sendable {
     let id: Int
     let text: String
-    let isHeading: Bool
 }
 
-/// Cleans scraped Blogger markdown into reader paragraphs: drops offline-broken remote
-/// image tags, replaces inline HTML superscripts, and strips a duplicated H1 title.
-private enum NervewingMarkdownSanitizer {
+nonisolated struct NervewingParagraphBlock: Identifiable, Hashable, Sendable {
+    enum Kind: Hashable, Sendable {
+        case heading
+        case paragraph
+        case list([NervewingTextItem])
+    }
+
+    let id: Int
+    let text: String
+    let kind: Kind
+
+    var isHeading: Bool {
+        kind == .heading
+    }
+}
+
+/// Cleans scraped Blogger markdown and editorial notes for the offline reader:
+/// drops broken remote images, converts inline HTML superscripts, preserves
+/// list and line breaks, and removes internal pipeline/typo annotations.
+nonisolated enum NervewingMarkdownSanitizer {
+    /// Parses inline Markdown while preserving every newline verbatim —
+    /// Foundation's default `.full` mode collapses Markdown lists into one line
+    /// when rendered by SwiftUI `Text`.
+    static func attributedInline(_ text: String) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
+    }
+
+    /// Removes internal URL-slug / scraper discrepancy remarks from a report summary.
+    static func cleanSummary(_ raw: String) -> String {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        text = text.replacingOccurrences(
+            of: #";\s*note URL slug typo\s+'[^']*'"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive],
+        )
+        text = text.replacingOccurrences(
+            of: #"\s*Note minor source discrepancies:[^.]*\.(?:\s*|$)"#,
+            with: " ",
+            options: [.regularExpression, .caseInsensitive],
+        )
+        return tidyWhitespace(text)
+    }
+
+    /// Splits numbered chemistry notes into reader-facing lines and removes
+    /// internal scraper/pipeline typo notes and raw corpus `#NNN` index tags.
+    static func cleanChemistryNotes(_ raw: String?) -> [NervewingTextItem] {
+        guard let raw else { return [] }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return [] }
+
+        let parts: [String] = if trimmed.range(of: #"(?:^|\s)1\)\s+"#, options: .regularExpression) != nil,
+                                 trimmed.range(of: #"\s2\)\s+"#, options: .regularExpression) != nil {
+            splitNumberedItems(trimmed)
+        } else {
+            [trimmed]
+        }
+
+        return parts.compactMap { sanitizeNoteItem($0) }
+            .enumerated()
+            .map { NervewingTextItem(id: $0.offset, text: $0.element) }
+    }
+
     static func extractBlocks(from rawMarkdown: String, removingTitle title: String) -> [NervewingParagraphBlock] {
         let filteredLines = rawMarkdown
             .components(separatedBy: "\n")
@@ -533,12 +620,161 @@ private enum NervewingMarkdownSanitizer {
             }
         }
 
-        return rawBlocks.enumerated().map { idx, block in
-            if block.hasPrefix("## ") || block.hasPrefix("### ") {
+        var result: [NervewingParagraphBlock] = []
+        for block in rawBlocks {
+            let lines = block
+                .components(separatedBy: "\n")
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+
+            if lines.count == 1, block.hasPrefix("## ") || block.hasPrefix("### ") {
                 let heading = block.replacingOccurrences(of: "^#{2,3}\\s+", with: "", options: .regularExpression)
-                return NervewingParagraphBlock(id: idx, text: heading, isHeading: true)
+                result.append(NervewingParagraphBlock(id: result.count, text: heading, kind: .heading))
+                continue
             }
-            return NervewingParagraphBlock(id: idx, text: block, isHeading: false)
+
+            if lines.count >= 2 {
+                let listLineFlags = lines.map(isListLine)
+                let listLineCount = listLineFlags.filter(\.self).count
+                if listLineCount >= 2 {
+                    // Preserve an optional non-list header line right above list items
+                    // (e.g., "**Sensory**\n1. Are there...").
+                    var startIndex = 0
+                    if !listLineFlags[0], listLineFlags.dropFirst().allSatisfy(\.self) {
+                        result.append(NervewingParagraphBlock(id: result.count, text: lines[0], kind: .paragraph))
+                        startIndex = 1
+                    }
+                    let items = lines[startIndex...]
+                        .map(formatListLine)
+                        .enumerated()
+                        .map { NervewingTextItem(id: $0.offset, text: $0.element) }
+                    result.append(
+                        NervewingParagraphBlock(
+                            id: result.count,
+                            text: items.map(\.text).joined(separator: "\n"),
+                            kind: .list(items),
+                        ),
+                    )
+                    continue
+                }
+            }
+
+            result.append(NervewingParagraphBlock(id: result.count, text: block, kind: .paragraph))
         }
+        return result
+    }
+
+    // MARK: - Helpers
+
+    private static func isListLine(_ line: String) -> Bool {
+        line.range(of: #"^(?:[-*•]\s+|\d+[.):]\s+|[a-z]\.\s+)"#, options: .regularExpression) != nil
+    }
+
+    private static func formatListLine(_ line: String) -> String {
+        if let range = line.range(of: #"^[-*]\s+"#, options: .regularExpression) {
+            let remainder = String(line[range.upperBound...])
+            // TOC items already carry explicit numbers (e.g. "- **1: Question**").
+            if remainder.range(of: #"^(?:\*{1,2})?\d+[.:]"#, options: .regularExpression) != nil {
+                return remainder
+            }
+            return "• \(remainder)"
+        }
+        return line
+    }
+
+    private static func splitNumberedItems(_ text: String) -> [String] {
+        guard let regex = try? NSRegularExpression(pattern: #"(?:^|\s+)\d+\)\s+"#) else {
+            return [text]
+        }
+        let ns = text as NSString
+        let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+        guard matches.count >= 2 else { return [text] }
+        var items: [String] = []
+        for idx in matches.indices {
+            let start = matches[idx].range.upperBound
+            let end = idx + 1 < matches.count ? matches[idx + 1].range.location : ns.length
+            let chunk = ns.substring(with: NSRange(location: start, length: end - start))
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if !chunk.isEmpty { items.append(chunk) }
+        }
+        return items
+    }
+
+    private static func sanitizeNoteItem(_ raw: String) -> String? {
+        let lower = raw.lowercased()
+        // Drop standalone typo-tracking entries generated by the scrape pipeline.
+        if lower.hasPrefix("typo ") || lower.hasPrefix("typos ")
+            || lower.hasPrefix("author typo")
+            || lower.hasPrefix("note typo") {
+            return nil
+        }
+
+        var text = raw
+        // Strip inline "— NOTE TYPO ..." clauses to end of sentence/note.
+        text = text.replacingOccurrences(
+            of: #"\s*[—–-]\s*NOTE\s+TYPO\b.*$"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive],
+        )
+        // Strip pipeline URL/filename mismatch notices (including backticked paths with dots).
+        text = text.replacingOccurrences(
+            of: #"(?:^|\s)NOTE\s+URL/FILENAME\s+MISMATCH:.*?(?=\s+Confirmed\b|\s+First\b|$)"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive],
+        )
+        // Strip parenthetical author-typo notes.
+        text = text.replacingOccurrences(
+            of: #"\s*\(Note:[^)]*typo[^)]*\)"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive],
+        )
+        // Strip sentences calling out source typos or unproofread slug discrepancies.
+        for pattern in [
+            #"(?:^|\s)Typo in source text:[^.]*(?:\.|$)"#,
+            #"(?:^|\s)Mentions author's early typo[^.]*(?:\.|$)"#,
+            #"(?:^|\s)Source contains minor unproofread naming discrepancies.*$"#,
+        ] {
+            text = text.replacingOccurrences(of: pattern, with: "", options: [.regularExpression, .caseInsensitive])
+        }
+        // Remove raw corpus index numbers ("confirmed later in #219", "(#112)", "(#182)").
+        text = text.replacingOccurrences(
+            of: #",\s*confirmed(?:\s+later)?\s+in\s+#\d+"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive],
+        )
+        text = text.replacingOccurrences(
+            of: #"\s*confirmed(?:\s+later)?\s+in\s+#\d+"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive],
+        )
+        text = text.replacingOccurrences(
+            of: #"\s*\(#\d+\)"#,
+            with: "",
+            options: .regularExpression,
+        )
+        text = text.replacingOccurrences(
+            of: #"\s+in\s+#\d+"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive],
+        )
+        text = text.replacingOccurrences(
+            of: #"\s+#\d+"#,
+            with: "",
+            options: .regularExpression,
+        )
+
+        text = tidyWhitespace(text)
+        guard !text.isEmpty else { return nil }
+        if let last = text.last, !".!?)\"'".contains(last) {
+            text.append(".")
+        }
+        return text
+    }
+
+    private static func tidyWhitespace(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"\s+([.,;:])"#, with: "$1", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

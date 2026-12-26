@@ -426,27 +426,47 @@ struct CustomSubstanceFormView: View {
 
     // MARK: - Rows
 
-    private func rangeRow(_ label: LocalizedStringResource, min: Binding<Double?>, max: Binding<Double?>, suffix: LocalizedStringResource) -> some View {
-        HStack {
+    private func rangeRow(
+        _ label: LocalizedStringResource,
+        min: Binding<Double?>,
+        max: Binding<Double?>,
+        suffix: LocalizedStringResource,
+        accessibilityID: String,
+    ) -> some View {
+        let baseName = String(localized: label)
+        return HStack {
             Text(label)
             Spacer()
             TextField("min", value: min, format: .number)
                 .decimalKeyboard().multilineTextAlignment(.trailing).frame(width: 56)
+                .accessibilityLabel(Text(verbatim: "\(baseName) min"))
+                .accessibilityIdentifier("\(accessibilityID)Min")
             Text("–").foregroundStyle(Theme.secondaryLabel)
                 .accessibilityHidden(true)
             TextField("max", value: max, format: .number)
                 .decimalKeyboard().multilineTextAlignment(.trailing).frame(width: 56)
+                .accessibilityLabel(Text(verbatim: "\(baseName) max"))
+                .accessibilityIdentifier("\(accessibilityID)Max")
             Text(suffix).foregroundStyle(Theme.secondaryLabel)
+                .accessibilityHidden(true)
         }
     }
 
-    private func singleRow(_ label: LocalizedStringResource, value: Binding<Double?>, suffix: String) -> some View {
+    private func singleRow(
+        _ label: LocalizedStringResource,
+        value: Binding<Double?>,
+        suffix: String,
+        accessibilityID: String,
+    ) -> some View {
         HStack {
             Text(label)
             Spacer()
             TextField("amount", value: value, format: .number)
                 .decimalKeyboard().multilineTextAlignment(.trailing).frame(width: 72)
+                .accessibilityLabel(Text(label))
+                .accessibilityIdentifier(accessibilityID)
             Text(suffix).foregroundStyle(Theme.secondaryLabel)
+                .accessibilityHidden(true)
         }
     }
 
@@ -460,6 +480,8 @@ struct CustomSubstanceFormView: View {
                         LabeledContent("Substance", value: draft.name)
                         TextField("Display as (e.g. joint)", text: $draft.displayName)
                             .autocorrectionDisabled()
+                            .accessibilityLabel(Text("Display as"))
+                            .accessibilityIdentifier("customSubstance.displayAs")
                     } header: {
                         Text("Display Name")
                     } footer: {
@@ -469,6 +491,8 @@ struct CustomSubstanceFormView: View {
                     Section("Name") {
                         TextField("Substance name", text: $draft.name)
                             .autocorrectionDisabled()
+                            .accessibilityLabel(Text("Substance name"))
+                            .accessibilityIdentifier("customSubstance.name")
                     }
                 }
 
@@ -494,6 +518,8 @@ struct CustomSubstanceFormView: View {
                 Section("Notes") {
                     TextField("Notes", text: $draft.notes, axis: .vertical)
                         .lineLimit(3 ... 6)
+                        .accessibilityLabel(Text("Notes"))
+                        .accessibilityIdentifier("customSubstance.notes")
                 }
             }
             .themedPage()
@@ -537,8 +563,16 @@ struct CustomSubstanceFormView: View {
                     Text(route.localizedName).tag(route)
                 }
             }
-            TextField("Unit (e.g. mg, mL, µg)", text: $draft.unit)
-                .autocorrectionDisabled()
+            HStack {
+                Text("Unit")
+                Spacer()
+                TextField("e.g. mg, mL, µg", text: $draft.unit)
+                    .autocorrectionDisabled()
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 160)
+                    .accessibilityLabel(Text("Unit"))
+                    .accessibilityIdentifier("customSubstance.unit")
+            }
         }
 
         Section {
@@ -607,15 +641,19 @@ struct CustomSubstanceFormView: View {
         }
 
         Section {
-            singleRow("Threshold", value: $draft.activeRoute.doses.threshold, suffix: draft.unitLabel)
-            rangeRow("Light", min: $draft.activeRoute.doses.lightMin, max: $draft.activeRoute.doses.lightMax, suffix: "\(draft.unitLabel)")
-            rangeRow("Common", min: $draft.activeRoute.doses.commonMin, max: $draft.activeRoute.doses.commonMax, suffix: "\(draft.unitLabel)")
-            rangeRow("Strong", min: $draft.activeRoute.doses.strongMin, max: $draft.activeRoute.doses.strongMax, suffix: "\(draft.unitLabel)")
-            singleRow("Heavy", value: $draft.activeRoute.doses.heavy, suffix: draft.unitLabel)
+            singleRow("Threshold", value: $draft.activeRoute.doses.threshold, suffix: draft.unitLabel, accessibilityID: "customSubstance.dose.threshold")
+            rangeRow("Light", min: $draft.activeRoute.doses.lightMin, max: $draft.activeRoute.doses.lightMax, suffix: "\(draft.unitLabel)", accessibilityID: "customSubstance.dose.light")
+            rangeRow("Common", min: $draft.activeRoute.doses.commonMin, max: $draft.activeRoute.doses.commonMax, suffix: "\(draft.unitLabel)", accessibilityID: "customSubstance.dose.common")
+            rangeRow("Strong", min: $draft.activeRoute.doses.strongMin, max: $draft.activeRoute.doses.strongMax, suffix: "\(draft.unitLabel)", accessibilityID: "customSubstance.dose.strong")
+            singleRow("Heavy", value: $draft.activeRoute.doses.heavy, suffix: draft.unitLabel, accessibilityID: "customSubstance.dose.heavy")
         } header: {
             Text("Reported Dose Ranges")
         } footer: {
-            Text("Optional dose tiers, in your chosen unit. Leave blank to keep the library values.")
+            if isPersonalizing {
+                Text("Optional dose tiers, in your chosen unit. Leave blank to keep the library values.")
+            } else {
+                Text("Optional dose tiers, in your chosen unit.")
+            }
         }
 
         Section {
@@ -624,7 +662,10 @@ struct CustomSubstanceFormView: View {
                 Spacer()
                 TextField("minutes", value: $draft.halfLifeMinutes, format: .number)
                     .decimalKeyboard().multilineTextAlignment(.trailing).frame(width: 80)
+                    .accessibilityLabel(Text("Half-life"))
+                    .accessibilityIdentifier("customSubstance.halfLife")
                 Text("minutes").foregroundStyle(Theme.secondaryLabel)
+                    .accessibilityHidden(true)
             }
         } header: {
             Text("Half-Life")
@@ -635,12 +676,12 @@ struct CustomSubstanceFormView: View {
         Section {
             Toggle("Custom duration", isOn: $draft.activeRoute.duration.hasDuration.animation())
             if draft.activeRoute.duration.hasDuration {
-                rangeRow("Onset", min: $draft.activeRoute.duration.onsetMin, max: $draft.activeRoute.duration.onsetMax, suffix: "minutes")
-                rangeRow("Come-up", min: $draft.activeRoute.duration.comeupMin, max: $draft.activeRoute.duration.comeupMax, suffix: "minutes")
-                rangeRow("Peak", min: $draft.activeRoute.duration.peakMin, max: $draft.activeRoute.duration.peakMax, suffix: "minutes")
-                rangeRow("Offset", min: $draft.activeRoute.duration.offsetMin, max: $draft.activeRoute.duration.offsetMax, suffix: "minutes")
-                rangeRow("Afterglow", min: $draft.activeRoute.duration.afterglowMin, max: $draft.activeRoute.duration.afterglowMax, suffix: "minutes")
-                rangeRow("Total", min: $draft.activeRoute.duration.totalMin, max: $draft.activeRoute.duration.totalMax, suffix: "minutes")
+                rangeRow("Onset", min: $draft.activeRoute.duration.onsetMin, max: $draft.activeRoute.duration.onsetMax, suffix: "minutes", accessibilityID: "customSubstance.duration.onset")
+                rangeRow("Come-up", min: $draft.activeRoute.duration.comeupMin, max: $draft.activeRoute.duration.comeupMax, suffix: "minutes", accessibilityID: "customSubstance.duration.comeup")
+                rangeRow("Peak", min: $draft.activeRoute.duration.peakMin, max: $draft.activeRoute.duration.peakMax, suffix: "minutes", accessibilityID: "customSubstance.duration.peak")
+                rangeRow("Offset", min: $draft.activeRoute.duration.offsetMin, max: $draft.activeRoute.duration.offsetMax, suffix: "minutes", accessibilityID: "customSubstance.duration.offset")
+                rangeRow("Afterglow", min: $draft.activeRoute.duration.afterglowMin, max: $draft.activeRoute.duration.afterglowMax, suffix: "minutes", accessibilityID: "customSubstance.duration.afterglow")
+                rangeRow("Total", min: $draft.activeRoute.duration.totalMin, max: $draft.activeRoute.duration.totalMax, suffix: "minutes", accessibilityID: "customSubstance.duration.total")
             }
         } header: {
             Text("Duration")

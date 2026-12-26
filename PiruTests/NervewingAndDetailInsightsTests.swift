@@ -168,4 +168,89 @@ struct NervewingAndDetailInsightsTests {
         #expect(model.nervewingData != nil)
         #expect(model.nervewingData?.reports.isEmpty == false)
     }
+
+    // MARK: - Caffeine Rx badge guard & personalization (QA1-13 / QA3-15)
+
+    @Test
+    func `Caffeine and OTC/supplement compounds never display a misleading Rx hero badge`() throws {
+        let caffeine = try #require(SubstanceLibrary.resolveFull("Caffeine"))
+        let caffeineInsights = SubstanceStore.shared.detailInsights(for: caffeine)
+        #expect(SubstanceDetailHeader.resolvedStatusLabel(
+            for: caffeine,
+            statusMarkerKind: SubstanceStatusMarker.Kind.resolve(for: caffeine),
+            regulatorySummary: caffeineInsights.regulatorySummary,
+        ) == nil)
+
+        // Shell-first frame before full-record upgrade must also never flash Rx for Caffeine.
+        let caffeineShell = try #require(SubstanceLibrary.shell("Caffeine"))
+        #expect(SubstanceDetailHeader.resolvedStatusLabel(
+            for: caffeineShell,
+            statusMarkerKind: SubstanceStatusMarker.Kind.resolve(for: caffeineShell),
+            regulatorySummary: "Rx",
+        ) == nil)
+
+        // OTC compounds classified displayClass == .otc show OTC rather than Rx.
+        let melatonin = try #require(SubstanceLibrary.resolveFull("Melatonin"))
+        #expect(SubstanceDetailHeader.resolvedStatusLabel(
+            for: melatonin,
+            statusMarkerKind: SubstanceStatusMarker.Kind.resolve(for: melatonin),
+            regulatorySummary: "Rx",
+        ) == "OTC")
+
+        // True prescription medicines keep Rx (medicalRx and dualUse).
+        let fluoxetine = try #require(SubstanceLibrary.resolveFull("Fluoxetine"))
+        #expect(SubstanceDetailHeader.resolvedStatusLabel(
+            for: fluoxetine,
+            statusMarkerKind: SubstanceStatusMarker.Kind.resolve(for: fluoxetine),
+            regulatorySummary: "Rx",
+        ) == "Rx")
+
+        let quetiapine = try #require(SubstanceLibrary.resolveFull("Quetiapine"))
+        #expect(SubstanceDetailHeader.resolvedStatusLabel(
+            for: quetiapine,
+            statusMarkerKind: SubstanceStatusMarker.Kind.resolve(for: quetiapine),
+            regulatorySummary: "Rx",
+        ) == "Rx")
+
+        // Peptide protocol compounds yield nil so the Peptide protocol reference chip renders.
+        let semaglutide = try #require(SubstanceLibrary.resolveFull("Semaglutide"))
+        let semaKind = SubstanceStatusMarker.Kind.resolve(for: semaglutide)
+        #expect(semaKind == .peptideProtocol)
+        #expect(SubstanceDetailHeader.resolvedStatusLabel(
+            for: semaglutide,
+            statusMarkerKind: semaKind,
+            regulatorySummary: "Rx",
+        ) == nil)
+    }
+
+    // MARK: - Nervewing reader sanitization & TOC line breaks (QA3-11)
+
+    @Test
+    func `NervewingMarkdownSanitizer strips internal pipeline typo notes and preserves TOC list line breaks`() throws {
+        let rawTypoNote = "1) Author synthesized ~90 novel compounds in a pharmacology lab. 2) Mentions corroborating that commercial 'FXE' (3-F-2'-oxo-PCE) was actually Canket — NOTE TYPO in this post: author wrote '2F-3'-oxo-PCE' instead of the correct '2F-2'-oxo-PCE' confirmed in #219."
+        let cleaned = NervewingMarkdownSanitizer.cleanChemistryNotes(rawTypoNote).map(\.text)
+        #expect(cleaned.count == 2)
+        #expect(cleaned.allSatisfy { !$0.localizedCaseInsensitiveContains("NOTE TYPO") && !$0.contains("#219") })
+        #expect(cleaned[1].contains("Canket"))
+
+        let rawSummary = "An ASAP-MS confirmed bioassay of O-PCPr (2'-oxo-PCPr; note URL slug typo 'o-pcipr.html')."
+        let cleanedSummary = NervewingMarkdownSanitizer.cleanSummary(rawSummary)
+        #expect(!cleanedSummary.localizedCaseInsensitiveContains("slug typo"))
+        #expect(cleanedSummary.contains("(2'-oxo-PCPr)"))
+
+        // Real FAQ post from bundled DB preserves individual Table of Contents items.
+        let faqData = try #require(SubstanceStore.shared.nervewingData(forSubstanceName: "2-FXiPr"))
+        let faq = try #require(faqData.reports.first { $0.slug.contains("frequently-asked-questions") })
+        let blocks = NervewingMarkdownSanitizer.extractBlocks(from: faq.bodyMarkdown, removingTitle: faq.title)
+        let tocBlock = try #require(blocks.first { block in
+            if case let .list(items) = block.kind {
+                return items.count >= 20
+            }
+            return false
+        })
+        if case let .list(items) = tocBlock.kind {
+            #expect(items.first?.text.contains("1:") == true)
+            #expect(items.first?.text.hasPrefix("- ") == false)
+        }
+    }
 }

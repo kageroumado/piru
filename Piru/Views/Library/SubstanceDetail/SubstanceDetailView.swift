@@ -47,6 +47,9 @@ struct SubstanceDetailView: View {
     /// Drives the push to the grouped "All effects" screen from the Effects
     /// header's "Show All" (a header NavigationLink isn't reliably hittable).
     @State private var showAllEffects = false
+    /// Drives the push to an offline Nervewing field report from any List row
+    /// without stacking `NavigationLink`s inside a single cell.
+    @State private var selectedNervewingReport: NervewingReport?
     /// Presents the "Share Substance" sheet (colorful specimen card + detail picker).
     @State private var showShareSheet = false
     /// Presents the reconstitution calculator sheet prefilled for this substance.
@@ -96,6 +99,16 @@ struct SubstanceDetailView: View {
     /// reflects the user's customizations and updates live when they change.
     private var substance: Substance {
         personalOverride.map { baseSubstance.applyingOverride(from: $0) } ?? baseSubstance
+    }
+
+    /// Canonical library title shown beneath a personalized `Display as` name.
+    private var personalizedOriginalSubtitle: String? {
+        guard let customDisplay = personalOverride?.displayName?.trimmingCharacters(in: .whitespaces),
+              !customDisplay.isEmpty
+        else { return nil }
+        let original = baseSubstance.displayTitle
+        guard original.caseInsensitiveCompare(substance.displayTitle) != .orderedSame else { return nil }
+        return original
     }
 
     private var profile: UserProfile {
@@ -201,6 +214,9 @@ struct SubstanceDetailView: View {
         List {
             SubstanceDetailLayout(
                 substance: substance,
+                displayTitle: substance.displayTitle,
+                originalNameSubtitle: personalizedOriginalSubtitle,
+                personalOverride: personalOverride,
                 overview: substance.overview,
                 model: model,
                 policy: policy,
@@ -215,6 +231,7 @@ struct SubstanceDetailView: View {
                 selectedSaltForm: selectedSaltForm,
                 personalNotes: personalOverride?.notes,
                 showAllEffects: $showAllEffects,
+                onOpenNervewingReport: { selectedNervewingReport = $0 },
                 onGlossary: { glossaryTopic = $0 },
             )
             .listRowBackground(CardBackground())
@@ -259,6 +276,9 @@ struct SubstanceDetailView: View {
         .inlineNavigationTitle()
         .navigationDestination(isPresented: $showAllEffects) {
             EffectsAndIntensityView(substanceName: substance.name, showsExperienceReports: showsErowidReports)
+        }
+        .navigationDestination(item: $selectedNervewingReport) { report in
+            NervewingReportReaderView(substance: substance, report: report)
         }
         .sheet(item: $glossaryTopic) { topic in
             PharmacologyGlossarySheet(topic: topic)

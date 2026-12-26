@@ -141,8 +141,15 @@ enum InventoryMath {
         }
         guard candidates.count > 1 else { return candidates.first }
 
+        let penStrengths = Self.penStrengths(for: productName)
         let doseSnap: DoseSnapshot? = if let amount, let unit, amount > 0 {
-            DoseSnapshot(amount: amount, unit: unit, timestamp: date, volumeML: volumeML)
+            DoseSnapshot(
+                amount: amount,
+                unit: unit,
+                timestamp: date,
+                volumeML: volumeML,
+                penStrengthsMG: penStrengths,
+            )
         } else {
             nil
         }
@@ -266,7 +273,13 @@ enum InventoryMath {
                 return DoseSnapshot(amount: qty, unit: product.unit, timestamp: dose.timestamp, volumeML: dose.volumeML)
             }
         }
-        return DoseSnapshot(amount: dose.amount, unit: dose.unit, timestamp: dose.timestamp, volumeML: dose.volumeML)
+        return DoseSnapshot(
+            amount: dose.amount,
+            unit: dose.unit,
+            timestamp: dose.timestamp,
+            volumeML: dose.volumeML,
+            penStrengthsMG: Self.penStrengths(for: dose.productName ?? item.productName),
+        )
     }
 
     /// Every item's consumption doses, keyed by `ObjectIdentifier(item)`: each
@@ -325,10 +338,11 @@ enum InventoryMath {
         return assignedDoses(for: all, in: buckets)[ObjectIdentifier(item)] ?? []
     }
 
-    /// The units that count pieces rather than measure them — the two the
-    /// inventory unit pickers offer. A stock in one of these needs a
-    /// ``InventoryItem/unitStrengthMG`` to meet a dose logged in milligrams.
-    nonisolated static let countUnits: Set<String> = ["tabs", "caps"]
+    /// The units that count discrete pieces (tablets, capsules, injection pens)
+    /// rather than continuous mass/volume. A stock in one of these meets a dose
+    /// logged in milligrams through ``InventoryItem/unitStrengthMG`` (or catalog
+    /// pen strengths for strengthless pen stock).
+    nonisolated static let countUnits: Set<String> = ["tabs", "caps", "pens"]
 
     /// Every unit that can carry a per-unit strength or concentration in mg
     /// (pieces in mg/unit, or liquid solutions in mg/mL).
@@ -338,8 +352,44 @@ enum InventoryMath {
         countUnits.contains(DoseQuantity.unitKey(unit))
     }
 
+    /// Any discrete count unit that increments in whole steps of 1 (tablets,
+    /// capsules, pens, drops, pumps, packs, puffs, etc.).
+    nonisolated static func isWholeCountUnit(_ unit: String) -> Bool {
+        String.singularizableCountUnits.contains(DoseQuantity.unitKey(unit))
+    }
+
     nonisolated static func supportsStrength(_ unit: String) -> Bool {
         strengthUnits.contains(DoseQuantity.unitKey(unit))
+    }
+
+    /// Curated single-pen strengths (mg) when `productName` names a pen product
+    /// (e.g. Ozempic, Wegovy, Mounjaro, Zepbound).
+    static func penStrengths(for productName: String?) -> [Double] {
+        guard let product = InventoryItem.facet(productName),
+              let strengths = SubstanceLibrary.productStrengths(for: product),
+              strengths.form.lowercased() == "pen"
+        else { return [] }
+        return strengths.strengths
+    }
+
+    /// Whole pen count represented by a mass dose logged against a pen stock
+    /// with no explicit `unitStrengthMG`: an exact match to a catalog pen
+    /// strength (e.g. 0.5 mg Ozempic) is 1 pen, an exact integer multiple of a
+    /// catalog pen strength deducts that multiple, and any other mass injection
+    /// deducts 1 pen.
+    nonisolated static func penCount(forMilligrams doseMG: Double, catalogPenStrengths: [Double]) -> Double {
+        guard doseMG > 0 else { return 0 }
+        let strengths = catalogPenStrengths.filter { $0 > 0 }
+        if strengths.contains(where: { abs(doseMG - $0) / $0 < 0.001 }) {
+            return 1
+        }
+        for strength in strengths.sorted(by: >) {
+            let count = doseMG / strength
+            if count >= 1, abs(count - count.rounded()) < 0.001 {
+                return count.rounded()
+            }
+        }
+        return 1
     }
 
     /// Quantized strength bucket (0.0001 mg resolution) so float noise never
@@ -427,7 +477,8 @@ enum InventoryMath {
 
     /// Amount to deduct from a stock denominated in `unit` for `dose`. Prefers
     /// explicit `dose.volumeML` when drawing from a volume bottle (`mL`), else
-    /// tries direct unit/strength conversion, then falls back to `dose.volumeML`.
+    /// tries direct unit/strength conversion, then infers whole pen count for
+    /// strengthless `pens` stock, then falls back to `dose.volumeML`.
     nonisolated static func deduction(
         for dose: DoseSnapshot,
         unit: String,
@@ -447,6 +498,12 @@ enum InventoryMath {
         ) {
             return converted
         }
+        if unitStrengthMG == nil,
+           DoseQuantity.unitKey(unit) == "pens",
+           let doseMG = DoseQuantity(dose.amount, unit: dose.unit, aliases: aliases).milligrams,
+           doseMG > 0 {
+            return penCount(forMilligrams: doseMG, catalogPenStrengths: dose.penStrengthsMG)
+        }
         if let volumeML = dose.volumeML, volumeML > 0 {
             return convert(volumeML, from: CombinationComponent.volumeUnitWord, to: unit, aliases: aliases)
         }
@@ -461,12 +518,20 @@ enum InventoryMath {
         let unit: String
         let timestamp: Date
         let volumeML: Double?
+        let penStrengthsMG: [Double]
 
-        nonisolated init(amount: Double, unit: String, timestamp: Date, volumeML: Double? = nil) {
+        nonisolated init(
+            amount: Double,
+            unit: String,
+            timestamp: Date,
+            volumeML: Double? = nil,
+            penStrengthsMG: [Double] = [],
+        ) {
             self.amount = amount
             self.unit = unit
             self.timestamp = timestamp
             self.volumeML = volumeML
+            self.penStrengthsMG = penStrengthsMG
         }
     }
 

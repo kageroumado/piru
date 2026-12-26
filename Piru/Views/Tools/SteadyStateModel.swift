@@ -41,6 +41,26 @@ nonisolated enum SteadyStateModel {
         let amount: Double
     }
 
+    /// Preset dosing intervals offered by ``SteadyStateView``'s interval menu.
+    struct IntervalPreset: Identifiable, Equatable {
+        let hours: Double
+        let label: LocalizedStringResource
+
+        var id: Double {
+            hours
+        }
+    }
+
+    static let intervalPresets: [IntervalPreset] = [
+        IntervalPreset(hours: 4, label: "Every 4 hours"),
+        IntervalPreset(hours: 6, label: "Every 6 hours"),
+        IntervalPreset(hours: 8, label: "Every 8 hours"),
+        IntervalPreset(hours: 12, label: "Every 12 hours"),
+        IntervalPreset(hours: 24, label: "Once daily"),
+        IntervalPreset(hours: 48, label: "Every 2 days"),
+        IntervalPreset(hours: 168, label: "Weekly"),
+    ]
+
     /// Half-lives the model projects, in minutes: one minute to ten years.
     /// The bounds keep every derived time (the curve's span, the dose count, the
     /// chart's axis ticks) finite and inside `Int`, whatever a user types.

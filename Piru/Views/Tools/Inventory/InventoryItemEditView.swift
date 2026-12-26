@@ -114,22 +114,27 @@ struct InventoryItemEditView: View {
                         onUnitChange: { unit = $0 },
                         showsLabel: true,
                         column: stepperColumn,
+                        accessibilityIDPrefix: "inventory.edit.onHand",
                     )
                     InventoryStepperRow(
                         value: $baseline, unit: unit, label: "Full supply", stepBasis: stepBasis, showsLabel: true,
                         column: stepperColumn,
+                        accessibilityIDPrefix: "inventory.edit.fullSupply",
                     )
                     InventoryStepperRow(
                         value: $doseSize, unit: unit, label: "Single dose", stepBasis: stepBasis, showsLabel: true,
                         column: stepperColumn,
+                        accessibilityIDPrefix: "inventory.edit.singleDose",
                     )
                     InventoryStepperRow(
                         value: $threshold, unit: unit, label: "Alert below", stepBasis: stepBasis, showsLabel: true,
                         column: stepperColumn,
+                        accessibilityIDPrefix: "inventory.edit.alertBelow",
                     )
                     InventoryStepperRow(
                         value: $packSize, unit: unit, label: "Pack size", stepBasis: stepBasis, showsLabel: true,
                         column: stepperColumn,
+                        accessibilityIDPrefix: "inventory.edit.packSize",
                     )
                     if InventoryMath.supportsStrength(unit) {
                         InventoryStepperRow(
@@ -139,6 +144,7 @@ struct InventoryItemEditView: View {
                             stepBasis: InventoryMath.referenceDose(substance: item.substance, saltForm: item.saltForm, unit: "mg"),
                             showsLabel: true,
                             column: stepperColumn,
+                            accessibilityIDPrefix: "inventory.edit.strength",
                         )
                     }
                 } footer: {
@@ -150,6 +156,8 @@ struct InventoryItemEditView: View {
                 if correctsOnHand {
                     Section {
                         TextField("Note", text: $correctionNote, axis: .vertical)
+                            .accessibilityLabel(Text("Note"))
+                            .accessibilityIdentifier("inventory.edit.note")
                     } footer: {
                         Text("Shown with this correction in the item's history.")
                             .fixedSize(horizontal: false, vertical: true)

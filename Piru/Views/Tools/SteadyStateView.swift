@@ -111,8 +111,12 @@ private struct SteadyStateInputSection: View {
                             .padding(Spacing.md)
                         Divider().frame(height: 20)
                         Menu {
-                            ForEach(intervalPresets, id: \.hours) { preset in
-                                Button(preset.label) { inputs.intervalHours = preset.hours }
+                            ForEach(SteadyStateModel.intervalPresets) { preset in
+                                Button {
+                                    inputs.intervalHours = preset.hours
+                                } label: {
+                                    Text(preset.label)
+                                }
                             }
                         } label: {
                             Image(systemName: "clock")
@@ -140,18 +144,6 @@ private struct SteadyStateInputSection: View {
         }
         .padding()
         .themeCard()
-    }
-
-    private var intervalPresets: [(label: String, hours: Double)] {
-        [
-            (String(localized: "Every 4 hours"), 4),
-            (String(localized: "Every 6 hours"), 6),
-            (String(localized: "Every 8 hours"), 8),
-            (String(localized: "Every 12 hours"), 12),
-            (String(localized: "Once daily"), 24),
-            (String(localized: "Twice daily"), 12),
-            (String(localized: "Weekly"), 168),
-        ]
     }
 }
 
