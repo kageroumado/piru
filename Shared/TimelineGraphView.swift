@@ -123,6 +123,7 @@ struct TimelineGraphView: View, Equatable {
         earliestDose: .distantPast,
         maxDoseBySubstance: [:],
         stackedGroups: [],
+        stackedCourses: [],
         stackedAmplitudeFactors: [],
         drawnPeaks: [],
         peakCurveValue: 0.0001,
