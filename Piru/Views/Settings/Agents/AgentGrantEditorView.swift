@@ -26,6 +26,7 @@ struct AgentGrantEditorView: View {
                 if case .editing = model.state {
                     AgentGrantManageSection(
                         name: model.form.name,
+                        remoteClientHost: model.remoteClientHost,
                         replaceToken: model.replaceToken,
                         remove: removeAndLeave,
                     )
@@ -279,6 +280,9 @@ private struct AgentWriteLimitsSection: View {
 
 private struct AgentGrantManageSection: View {
     let name: String
+    /// Set for an agent that signed in remotely: its tokens are its client's
+    /// to renew, so the section offers removal alone.
+    let remoteClientHost: String?
     let replaceToken: () -> Void
     let remove: () -> Void
 
@@ -287,12 +291,14 @@ private struct AgentGrantManageSection: View {
 
     var body: some View {
         Section {
-            Button("Replace Token") { confirmingReplace = true }
-                .confirmationDialog("Replace the Token?", isPresented: $confirmingReplace, titleVisibility: .visible) {
-                    Button("Replace Token", action: replaceToken)
-                } message: {
-                    Text("The current token stops working at once. You'll give the agent the new one.")
-                }
+            if remoteClientHost == nil {
+                Button("Replace Token") { confirmingReplace = true }
+                    .confirmationDialog("Replace the Token?", isPresented: $confirmingReplace, titleVisibility: .visible) {
+                        Button("Replace Token", action: replaceToken)
+                    } message: {
+                        Text("The current token stops working at once. You'll give the agent the new one.")
+                    }
+            }
             Button("Remove Agent", role: .destructive) { confirmingRemove = true }
                 .confirmationDialog(
                     Text("Remove \(name)?"), isPresented: $confirmingRemove, titleVisibility: .visible,
@@ -301,6 +307,10 @@ private struct AgentGrantManageSection: View {
                 } message: {
                     Text("Its token stops working at once, and the changes it has waiting are dropped. Its past calls stay in the activity log.")
                 }
+        } footer: {
+            if let remoteClientHost {
+                Text("Signed in from \(remoteClientHost). Remove it to sign it out; it can sign in again only when you approve it in Piru.")
+            }
         }
     }
 }

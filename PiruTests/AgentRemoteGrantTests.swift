@@ -66,15 +66,23 @@ struct AgentRemoteGrantTests {
         bench.now += 1
         #expect(!admits(bench, .remote(first.accessToken, resource: Self.resource)))
 
-        let refreshed = bench.enforcer.refreshRemote(first.refreshToken, clientID: Self.client.clientID, resource: Self.resource, now: bench.now)
-        guard case let .issued(second) = refreshed else {
-            Issue.record("The refresh was refused: \(refreshed)")
-            return
-        }
+        let second = try issued(refresh(bench, first.refreshToken))
         #expect(second.grantID == ref.id)
         #expect(second.accessToken != first.accessToken)
         #expect(second.refreshToken != first.refreshToken)
         #expect(admits(bench, .remote(second.accessToken, resource: Self.resource)))
+    }
+
+    private func refresh(_ bench: AgentTestBench, _ token: String) -> AgentRemoteRefresh {
+        bench.enforcer.refreshRemote(token, clientID: Self.client.clientID, resource: Self.resource, now: bench.now)
+    }
+
+    private func issued(_ outcome: AgentRemoteRefresh) throws -> AgentRemoteTokens {
+        guard case let .issued(tokens) = outcome else {
+            Issue.record("The refresh was not issued: \(outcome)")
+            throw CancellationError()
+        }
+        return tokens
     }
 
     @Test
@@ -82,17 +90,123 @@ struct AgentRemoteGrantTests {
         let bench = try AgentTestBench()
         let ref = try approve(bench)
         let first = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
-        guard case let .issued(second) = bench.enforcer.refreshRemote(
-            first.refreshToken, clientID: Self.client.clientID, resource: Self.resource, now: bench.now,
-        ) else {
-            Issue.record("The first refresh was refused")
-            return
-        }
-        let replay = bench.enforcer.refreshRemote(first.refreshToken, clientID: Self.client.clientID, resource: Self.resource, now: bench.now)
-        #expect(replay == .replayed(grantID: ref.id))
+        let second = try issued(refresh(bench, first.refreshToken))
+        #expect(refresh(bench, first.refreshToken) == .replayed(grantID: ref.id))
         #expect(!admits(bench, .remote(second.accessToken, resource: Self.resource)))
-        #expect(bench.enforcer.refreshRemote(second.refreshToken, clientID: Self.client.clientID, resource: Self.resource, now: bench.now) == .refused)
+        #expect(refresh(bench, second.refreshToken) == .refused)
         #expect(try bench.stores().grants.grants.first { $0.id == ref.id }?.revokedAt != nil)
+    }
+
+    @Test
+    func `Any earlier refresh token of the family ends the grant, not only the last one`() throws {
+        let bench = try AgentTestBench()
+        let ref = try approve(bench)
+        let first = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+        let second = try issued(refresh(bench, first.refreshToken))
+        let third = try issued(refresh(bench, second.refreshToken))
+        #expect(admits(bench, .remote(third.accessToken, resource: Self.resource)))
+        #expect(refresh(bench, first.refreshToken) == .replayed(grantID: ref.id))
+        #expect(!admits(bench, .remote(third.accessToken, resource: Self.resource)))
+        #expect(refresh(bench, third.refreshToken) == .refused)
+    }
+
+    @Test
+    func `A forged token naming a family ends that grant, and one naming none is refused`() throws {
+        let bench = try AgentTestBench()
+        let ref = try approve(bench)
+        let tokens = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+        #expect(refresh(bench, "piru_rt_AAAAAAAAAAAAAAAAAAAAAA.forged") == .refused)
+        #expect(refresh(bench, "piru_rt_short") == .refused)
+        #expect(refresh(bench, tokens.accessToken) == .refused)
+        #expect(admits(bench, .remote(tokens.accessToken, resource: Self.resource)))
+        let family = try #require(tokens.refreshToken.split(separator: ".").first)
+        #expect(refresh(bench, String(family) + ".forged-secret") == .replayed(grantID: ref.id))
+        #expect(!admits(bench, .remote(tokens.accessToken, resource: Self.resource)))
+    }
+
+    @Test
+    func `A family lasts 90 days however often it is refreshed`() throws {
+        let bench = try AgentTestBench()
+        let ref = try approve(bench)
+        var tokens = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+        for _ in 0 ..< 3 {
+            bench.now += 29 * 86_400
+            tokens = try issued(refresh(bench, tokens.refreshToken))
+        }
+        bench.now += 3 * 86_400
+        #expect(refresh(bench, tokens.refreshToken) == .refused)
+    }
+
+    @Test
+    func `A remote grant's token is never replaced in Settings`() throws {
+        let bench = try AgentTestBench()
+        let ref = try approve(bench)
+        let tokens = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+        let stores = try bench.stores()
+        #expect(stores.grants.rotateToken(of: ref.id) == nil)
+        let grant = try #require(stores.grants.grants.first { $0.id == ref.id })
+        let editor = AgentGrantEditorModel(editing: grant, in: stores, enforcer: bench.enforcer)
+        #expect(editor.remoteClientHost == "agent.example.com")
+        editor.replaceToken()
+        #expect(editor.revealedToken == nil)
+        #expect(admits(bench, .remote(tokens.accessToken, resource: Self.resource)))
+        #expect(try issued(refresh(bench, tokens.refreshToken)).grantID == ref.id)
+    }
+
+    @Test
+    func `Removing a remote grant in Settings ends its refresh token`() throws {
+        let bench = try AgentTestBench()
+        let ref = try approve(bench)
+        let tokens = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+        let stores = try bench.stores()
+        let grant = try #require(stores.grants.grants.first { $0.id == ref.id })
+        AgentGrantEditorModel(editing: grant, in: stores, enforcer: bench.enforcer).remove()
+        #expect(!admits(bench, .remote(tokens.accessToken, resource: Self.resource)))
+        #expect(refresh(bench, tokens.refreshToken) == .refused)
+    }
+
+    @Test
+    func `A revocation the grants file can't take is held, refused everywhere, and written once it can be`() throws {
+        let bench = try AgentTestBench()
+        let ref = try approve(bench)
+        let tokens = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+        let folder = bench.folder(for: .real)
+        let file = folder.appendingPathComponent("grants.json")
+        let manager = FileManager.default
+        try manager.setAttributes([.posixPermissions: 0o444], ofItemAtPath: file.path)
+        try manager.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        defer {
+            try? manager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+            try? manager.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+        }
+
+        #expect(!bench.enforcer.revokeRemote(ref))
+        #expect(bench.enforcer.remoteRevocations.contains(ref))
+        #expect(!admits(bench, .remote(tokens.accessToken, resource: Self.resource)))
+        #expect(refresh(bench, tokens.refreshToken) == .refused)
+        #expect(bench.enforcer.issueRemoteTokens(ref, now: bench.now) == nil)
+
+        try manager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        try manager.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+        #expect(!admits(bench, .remote(tokens.accessToken, resource: Self.resource)))
+        #expect(bench.enforcer.remoteRevocations.isEmpty)
+        let reread = AgentGrantStore(folder: folder)
+        #expect(reread.grants.first { $0.id == ref.id }?.revokedAt != nil)
+    }
+
+    @Test
+    func `A revocation made while the files can't be read is held until they can`() throws {
+        let bench = try AgentTestBench()
+        let ref = try approve(bench)
+        let tokens = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+        bench.filesAreReadable = false
+        #expect(!bench.enforcer.revokeRemote(ref))
+        #expect(refresh(bench, tokens.refreshToken) == .refused)
+        bench.filesAreReadable = true
+        #expect(!admits(bench, .remote(tokens.accessToken, resource: Self.resource)))
+        #expect(refresh(bench, tokens.refreshToken) == .refused)
+        #expect(bench.enforcer.remoteRevocations.isEmpty)
+        #expect(AgentGrantStore(folder: bench.folder(for: .real)).grants.first { $0.id == ref.id }?.revokedAt != nil)
     }
 
     @Test
@@ -100,15 +214,15 @@ struct AgentRemoteGrantTests {
         let bench = try AgentTestBench()
         let ref = try approve(bench)
         let tokens = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
-        let refresh = { (client: String, resource: String) in
+        let attempt = { (client: String, resource: String) in
             bench.enforcer.refreshRemote(tokens.refreshToken, clientID: client, resource: resource, now: bench.now)
         }
-        #expect(refresh("https://evil.example.com/client.json", Self.resource) == .refused)
-        #expect(refresh(Self.client.clientID, "https://other.example.org/mcp") == .refused)
+        #expect(attempt("https://evil.example.com/client.json", Self.resource) == .refused)
+        #expect(attempt(Self.client.clientID, "https://other.example.org/mcp") == .refused)
         // A refusal rotates nothing: the token still works for its own client.
         #expect(admits(bench, .remote(tokens.accessToken, resource: Self.resource)))
         bench.now += 30 * 86_400
-        #expect(refresh(Self.client.clientID, Self.resource) == .refused)
+        #expect(attempt(Self.client.clientID, Self.resource) == .refused)
     }
 
     @Test

@@ -238,9 +238,11 @@ final class AgentGrantStore {
         save()
     }
 
-    /// Give grant `id` a new token; the old one stops working at once.
+    /// Give grant `id` a new token; the old one stops working at once. A
+    /// remote grant's tokens are its client's, renewed by its refresh token,
+    /// so it gets none: removing the grant is what signs that client out.
     func rotateToken(of id: UUID) -> String? {
-        guard let index = grants.firstIndex(where: { $0.id == id }) else { return nil }
+        guard let index = grants.firstIndex(where: { $0.id == id }), grants[index].remote == nil else { return nil }
         let token = AgentToken.mint()
         grants[index].tokenPrefix = AgentToken.visiblePrefix(of: token)
         grants[index].tokenHash = AgentToken.hash(token)

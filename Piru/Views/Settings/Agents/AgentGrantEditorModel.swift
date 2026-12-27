@@ -50,6 +50,13 @@ final class AgentGrantEditorModel {
         revealedToken = made.token
     }
 
+    /// The host a remote grant's client signed in from, or `nil` for a grant
+    /// made here. A remote grant's token can't be replaced, only removed.
+    var remoteClientHost: String? {
+        guard case let .editing(id) = state else { return nil }
+        return stores.grants.grants.first { $0.id == id }?.remote?.client.clientHost
+    }
+
     /// Give the grant a new token; the old one stops working at once.
     func replaceToken() {
         guard case let .editing(id) = state, let token = stores.grants.rotateToken(of: id) else { return }
@@ -65,6 +72,13 @@ final class AgentGrantEditorModel {
     func remove() {
         guard case let .editing(id) = state else { return }
         revealedToken = nil
+        #if os(macOS)
+            // A remote client holds a refresh token: it is refused from now
+            // on even when the file below can't be written.
+            if remoteClientHost != nil {
+                enforcer.revokeRemote(AgentRemoteGrantRef(id: id, lens: stores.lens))
+            }
+        #endif
         stores.grants.remove(id)
         enforcer.pending.discard(grant: id)
     }
