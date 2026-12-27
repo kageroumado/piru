@@ -95,6 +95,102 @@ struct ReportsModelTests {
     }
 
     @Test
+    func `By Date scopes a session by any live dose in range, wherever it lies among the session's doses`() throws {
+        let context = try makeContext()
+        let cal = Calendar.current
+        let day = cal.startOfDay(for: Date(timeIntervalSince1970: 1_750_000_000))
+        let nextDay = try #require(cal.date(byAdding: .day, value: 1, to: day))
+
+        // In range through one dose among four; the relationship array is unordered.
+        let straddling = makeSession(in: context, substance: "Caffeine", at: day.addingTimeInterval(-3_600))
+        for offset in [12 * 3_600.0, 30 * 3_600.0, -2 * 86_400.0] {
+            let entry = DoseEntry(substance: "Caffeine", amount: 10, timestamp: day.addingTimeInterval(offset))
+            entry.session = straddling
+            context.insert(entry)
+        }
+        let before = makeSession(in: context, substance: "L-Theanine", at: day.addingTimeInterval(-1))
+        let after = makeSession(in: context, substance: "Modafinil", at: nextDay)
+        let lastInstant = makeSession(in: context, substance: "Melatonin", at: nextDay.addingTimeInterval(-0.5))
+        // Its one dose in range is deleted, so no live dose is in range.
+        let emptied = makeSession(in: context, substance: "Nicotine", at: day.addingTimeInterval(-86_400))
+        let deleted = DoseEntry(substance: "Nicotine", amount: 2, timestamp: day.addingTimeInterval(3_600))
+        deleted.session = emptied
+        context.insert(deleted)
+        try context.save()
+        context.delete(deleted)
+
+        let sessions = [after, lastInstant, straddling, before, emptied]
+        let model = ReportsModel()
+        model.mode = .byDate
+        model.customStart = day
+        model.customEnd = day
+
+        let bounds = model.byDateBounds
+        let bySortedDoses = sessions.filter { session in
+            session.orderedDoses.contains { $0.timestamp >= bounds.start && $0.timestamp <= bounds.end }
+        }
+        let scoped = model.scopedSessions(from: sessions).map(\.id)
+        #expect(scoped == bySortedDoses.map(\.id))
+        #expect(scoped == [lastInstant.id, straddling.id])
+    }
+
+    @Test
+    func `The notes count equals a fresh count after each change of scope, sessions, notes and doses`() throws {
+        let context = try makeContext()
+        let cal = Calendar.current
+        let day = cal.startOfDay(for: Date(timeIntervalSince1970: 1_750_000_000))
+        let noon = day.addingTimeInterval(12 * 3_600)
+
+        let noted = makeSession(in: context, substance: "Caffeine", at: noon, noteText: "Clear")
+        let plain = makeSession(in: context, substance: "Modafinil", at: noon.addingTimeInterval(3_600))
+        let older = makeSession(
+            in: context, substance: "L-Theanine", at: noon.addingTimeInterval(-10 * 86_400), noteText: "Calm",
+        )
+        try context.save()
+
+        let model = ReportsModel()
+        model.mode = .byDate
+        model.customStart = day
+        model.customEnd = day
+
+        func expectCount(_ expected: Int, in sessions: [Session], _ step: String) {
+            #expect(model.sessionsWithNotesCount(in: sessions) == expected, "\(step)")
+            #expect(model.sessionsWithNotes(in: sessions).count == expected, "\(step), counted fresh")
+            #expect(model.sessionsWithNotesCount(in: sessions) == expected, "\(step), asked again")
+        }
+
+        let all = [plain, noted, older]
+        expectCount(1, in: all, "one day")
+
+        // The same number of sessions, another session among them.
+        expectCount(1, in: [older, noted], "two sessions, one in range with notes")
+        expectCount(0, in: [older, plain], "two sessions, none in range with notes")
+        expectCount(1, in: all, "every session again")
+
+        model.customStart = day.addingTimeInterval(-11 * 86_400)
+        expectCount(2, in: all, "wider range")
+
+        model.mode = .latest
+        expectCount(0, in: all, "Latest, nothing selected")
+        model.toggleSession(older.id)
+        expectCount(1, in: all, "Latest, one selected with notes")
+        model.toggleSession(plain.id)
+        expectCount(1, in: all, "Latest, one more selected without notes")
+
+        SessionNoteService.add(to: plain, timestamp: noon.addingTimeInterval(5_400), text: "Late note")
+        expectCount(2, in: all, "a note added")
+
+        model.mode = .byDate
+        model.customStart = day
+        expectCount(2, in: all, "one day, two sessions with notes")
+
+        let dose = try #require(noted.orderedDoses.first)
+        dose.timestamp = day.addingTimeInterval(-5 * 86_400)
+        DoseLogService.shared.changed()
+        expectCount(1, in: all, "a dose moved out of range")
+    }
+
+    @Test
     func `writeMarkdownFile writes UTF-8 markdown file with requested stem`() throws {
         let content = "# Session Report\n\nCaffeine 100 mg"
         let url = try #require(ReportsModel.writeMarkdownFile(content, stem: "piru-test-report"))

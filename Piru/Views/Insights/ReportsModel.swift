@@ -211,8 +211,14 @@ final class ReportsModel {
             return sessions.filter { selectedSessions.contains($0.id) }
         case .byDate:
             let bounds = byDateBounds
+            // Never `orderedDoses` here: whether a live dose falls in the range
+            // needs no order, and its sort reads every timestamp several times.
             return sessions.filter { session in
-                session.orderedDoses.contains { $0.timestamp >= bounds.start && $0.timestamp <= bounds.end }
+                (session.doses ?? []).contains { dose in
+                    guard !dose.isGone else { return false }
+                    let timestamp = dose.timestamp
+                    return timestamp >= bounds.start && timestamp <= bounds.end
+                }
             }
         }
     }
@@ -404,6 +410,43 @@ final class ReportsModel {
     /// a trip report exists for.
     func sessionsWithNotes(in sessions: [Session]) -> [Session] {
         scopedSessions(from: sessions).filter { TripReport.hasNotes($0) }
+    }
+
+    /// One answer of ``sessionsWithNotesCount(in:)`` with everything it was
+    /// counted from: the scope, the sessions themselves, and the dose log's
+    /// revision, which every write to a dose, a session or a session note moves.
+    private struct NotesCount {
+        let mode: ExportMode
+        let selectedSessions: Set<UUID>
+        let start: Date
+        let end: Date
+        let revision: Int
+        let sessions: [Session]
+        let count: Int
+    }
+
+    /// The last count. Not observed: the Reports body fills it, and a fill
+    /// must leave that body valid.
+    @ObservationIgnored private var notesCount: NotesCount?
+
+    /// How many sessions in scope have a trip report: the count of
+    /// ``sessionsWithNotes(in:)``, taken once per change of the scope, the
+    /// sessions or the dose log. The Reports body asks on every pass, and a
+    /// count reads the doses and notes of every session.
+    func sessionsWithNotesCount(in sessions: [Session]) -> Int {
+        let bounds = byDateBounds
+        let revision = DoseLogService.shared.revision
+        if let last = notesCount, last.mode == mode, last.selectedSessions == selectedSessions,
+           last.start == bounds.start, last.end == bounds.end, last.revision == revision,
+           last.sessions.elementsEqual(sessions, by: { $0 === $1 }) {
+            return last.count
+        }
+        let count = sessionsWithNotes(in: sessions).count
+        notesCount = NotesCount(
+            mode: mode, selectedSessions: selectedSessions, start: bounds.start, end: bounds.end,
+            revision: revision, sessions: sessions, count: count,
+        )
+        return count
     }
 
     /// One trip report per scoped session with notes, oldest first, joined

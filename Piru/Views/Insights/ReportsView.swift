@@ -131,7 +131,7 @@ struct ReportsView: View {
     // MARK: - Export Cards
 
     private var exportCards: some View {
-        let notesCount = model.sessionsWithNotes(in: sessions).count
+        let notesCount = model.sessionsWithNotesCount(in: sessions)
         return VStack(spacing: 0) {
             #if canImport(UIKit)
                 ExportCard(
