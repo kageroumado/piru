@@ -393,6 +393,48 @@ struct InventoryTests {
         #expect(InventoryMath.doses(for: item, in: ctx, since: .distantPast).count == 41)
     }
 
+    /// A read for one item fetches only the doses that can land in its
+    /// bucket. That bucket has to hold exactly the doses the whole fetch files
+    /// there: by captured PSID, by name, and by combination name.
+    @Test
+    func `The one-bucket fetch holds the doses the whole fetch files under that key`() throws {
+        let ctx = try makeContext()
+        let key = InventoryMath.matchKey(for: drug)
+        let byName = logDose(ctx, amount: 10, at: 1)
+        let byPSID = DoseEntry(
+            substance: "ZZTestInventoryAlias", amount: 20, substanceUID: key,
+            timestamp: now.addingTimeInterval(2 * 3_600),
+        )
+        let byCombination = DoseEntry(
+            substance: "ZZTestInventoryLead", amount: 30, substanceUID: "ZZ-TEST-LEAD",
+            timestamp: now.addingTimeInterval(3 * 3_600), combinationName: drug,
+        )
+        let otherPSID = DoseEntry(
+            substance: "ZZTestInventoryOther", amount: 40, substanceUID: "ZZ-TEST-OTHER",
+            timestamp: now.addingTimeInterval(4 * 3_600),
+        )
+        for dose in [byPSID, byCombination, otherPSID] {
+            ctx.insert(dose)
+        }
+        // Another substance by name, and a dose from before the read starts.
+        logDose(ctx, substance: "ZZTestInventoryOther", amount: 50, at: 5)
+        logDose(ctx, amount: 60, at: -1)
+        let expected = Set([byName.id, byPSID.id, byCombination.id])
+
+        // Unsaved doses are matched in memory, saved ones by the store.
+        for saved in [false, true] {
+            if saved { try ctx.save() }
+            let whole = InventoryMath.dosesByMatchKey(since: now, in: ctx)[key] ?? []
+            let narrowed = InventoryMath.dosesByMatchKey(since: now, matching: key, in: ctx)[key] ?? []
+            #expect(Set(whole.map(\.id)) == expected)
+            #expect(Set(narrowed.map(\.id)) == expected)
+            #expect(narrowed.count == whole.count)
+        }
+
+        let item = makeItem(ctx, initial: 100)
+        #expect(Set(InventoryMath.doses(for: item, in: ctx).map(\.id)) == Set([byName.id, byPSID.id]))
+    }
+
     // MARK: - Scoped recompute (log-path optimization)
 
     /// The log path's `recompute(forSubstances:)` must land the **affected**
