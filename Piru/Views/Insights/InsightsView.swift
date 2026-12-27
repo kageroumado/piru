@@ -88,15 +88,9 @@ final class InsightsModel {
         }
         await SubstanceStore.shared.ensureAllLoaded()
         let cal = calendar
-        // Journal days, each dose on the clock of the zone it was logged in.
         let boundaryHour = Calendar.sessionDayBoundaryHour
-        var entriesByDay: [Date: [DoseEntry]] = [:]
-        for entry in entries {
-            entriesByDay[entry.journalDay(in: cal, boundaryHour: boundaryHour), default: []].append(entry)
-        }
-
         let cells = computeMonthCells(
-            cal: cal, entriesByDay: entriesByDay, dailyItems: dailyItems,
+            cal: cal, entries: entries, dailyItems: dailyItems, boundaryHour: boundaryHour,
             scheduleOpens: AdherenceCalculator.scheduleOpens(for: dailyItems, entries: entries, boundaryHour: boundaryHour),
         )
         monthCells = cells
@@ -111,13 +105,27 @@ final class InsightsModel {
         computedToken = token
     }
 
+    /// How far before a month's first midnight a dose of that month can lie. A
+    /// dose's journal day is a date on the clock of the zone it was logged in,
+    /// and no two zones' clocks are more than 26 hours apart.
+    private static let zoneSpread: TimeInterval = 2 * 86_400
+
     private func computeMonthCells(
-        cal: Calendar, entriesByDay: [Date: [DoseEntry]], dailyItems: [DailyDoseItem],
+        cal: Calendar, entries: [DoseEntry], dailyItems: [DailyDoseItem], boundaryHour: Int,
         scheduleOpens: [ObjectIdentifier: Date],
     ) -> [DayAdherence?] {
         guard !dailyItems.isEmpty,
               let start = cal.date(from: cal.dateComponents([.year, .month], from: cal.journalDay(for: .now))),
               let range = cal.range(of: .day, in: .month, for: start) else { return [] }
+
+        // Journal days, each dose on the clock of the zone it was logged in. Only
+        // the doses that can fall in this month are placed on one: the day costs a
+        // calendar computation per dose, and the cells read this month alone.
+        let earliest = start.addingTimeInterval(-Self.zoneSpread)
+        var entriesByDay: [Date: [DoseEntry]] = [:]
+        for entry in entries where entry.timestamp >= earliest {
+            entriesByDay[entry.journalDay(in: cal, boundaryHour: boundaryHour), default: []].append(entry)
+        }
 
         let firstWeekday = cal.component(.weekday, from: start) - cal.firstWeekday
         let leadingBlanks = (firstWeekday + 7) % 7
