@@ -291,6 +291,17 @@ final class ToleranceStore {
 
     @ObservationIgnored private var parametersMemo: ParametersMemo?
 
+    /// The shared dose log as replay snapshots, with the store, the log revision and the cutoff it
+    /// was read for.
+    private struct LogSnapshotMemo {
+        weak var context: ModelContext?
+        let revision: Int
+        let cutoff: Date
+        let snapshots: [DoseSnapshot]
+    }
+
+    @ObservationIgnored private var logSnapshotMemo: LogSnapshotMemo?
+
     /// How many times this store has read pharmacology from the database. Tests read it to check
     /// that replays of one log share one read.
     @ObservationIgnored private(set) var parameterReadCount = 0
@@ -404,20 +415,40 @@ final class ToleranceStore {
     /// all here — every entry point folds entries through this one function.
     /// The replay reads each substance's default-form pharmacology, so 10 mg of
     /// dexmethylphenidate enters as the 20 mg of racemic methylphenidate it equals.
-    nonisolated static func snapshots(of entries: [DoseEntry]) -> [DoseSnapshot] {
-        entries.compactMap { entry in
-            guard !entry.route.isLocalOnly else { return nil }
-            return entry.quantity.map { quantity in
-                let equivalent = SubstanceModelDatabase.defaultFormEquivalent(name: entry.substance, isomer: entry.isomer)
-                return DoseSnapshot(
-                    substance: entry.substance,
-                    dose: quantity.scaled(by: equivalent),
-                    timestamp: entry.timestamp,
-                    productName: entry.productName,
-                    releaseForm: entry.releaseForm,
-                )
-            }
+    ///
+    /// With a `cutoff`, a dose before it is left out on its timestamp alone, ahead of every other
+    /// read: a replay drops what is older than its lookback.
+    nonisolated static func snapshots(of entries: [DoseEntry], since cutoff: Date? = nil) -> [DoseSnapshot] {
+        entries.compactMap { entry -> DoseSnapshot? in
+            let timestamp = entry.timestamp
+            if let cutoff, timestamp < cutoff { return nil }
+            guard !entry.route.isLocalOnly, let quantity = entry.quantity else { return nil }
+            let substance = entry.substance
+            let equivalent = SubstanceModelDatabase.defaultFormEquivalent(name: substance, isomer: entry.isomer)
+            return DoseSnapshot(
+                substance: substance,
+                dose: quantity.scaled(by: equivalent),
+                timestamp: timestamp,
+                productName: entry.productName,
+                releaseForm: entry.releaseForm,
+            )
         }
+    }
+
+    /// The shared dose log (``DoseLogEntries``) as replay snapshots, from the start of `now`'s
+    /// lookback window on. One pass over the journal serves every replay of one store at one log
+    /// revision: the joint replay, its projection, the per-substance replay, and the tool opened
+    /// again on the same log. A snapshot read for an earlier `now` serves a later one, whose
+    /// replays drop the doses that have left the window since.
+    func logSnapshots(in context: ModelContext, now: Date = .now) -> [DoseSnapshot] {
+        let revision = DoseLogService.shared.revision
+        let cutoff = now.addingTimeInterval(-Self.defaultLookbackDays * 86_400)
+        if let memo = logSnapshotMemo, memo.context === context, memo.revision == revision, memo.cutoff <= cutoff {
+            return memo.snapshots
+        }
+        let snapshots = Self.snapshots(of: DoseLogEntries.shared.entries(in: context), since: cutoff)
+        logSnapshotMemo = LogSnapshotMemo(context: context, revision: revision, cutoff: cutoff, snapshots: snapshots)
+        return snapshots
     }
 
     @DatabaseActor
@@ -487,8 +518,12 @@ final class ToleranceStore {
     /// no-op, so flipping back to the view is free) and off-main. Called lazily by the view when the
     /// per-substance mode appears, so the default per-mechanism view never pays for it.
     func recomputePerSubstance(from entries: [DoseEntry], now: Date = .now) async {
+        await recomputePerSubstance(snapshots: Self.snapshots(of: entries), now: now)
+    }
+
+    /// ``recomputePerSubstance(from:now:)`` over value snapshots.
+    func recomputePerSubstance(snapshots: [DoseSnapshot], now: Date = .now) async {
         let weightKg = UserProfileStore.shared.effectiveWeightKg
-        let snapshots = Self.snapshots(of: entries)
         let signature = Self.signature(entries: snapshots, weightKg: weightKg, now: now)
         if signature == perSubstanceSignature { return }
 
@@ -558,8 +593,14 @@ final class ToleranceStore {
     func recomputeProjections(
         from entries: [DoseEntry], scheduledMeds: [ScheduledMedSnapshot], now: Date = .now,
     ) async {
+        await recomputeProjections(snapshots: Self.snapshots(of: entries), scheduledMeds: scheduledMeds, now: now)
+    }
+
+    /// ``recomputeProjections(from:scheduledMeds:now:)`` over value snapshots.
+    func recomputeProjections(
+        snapshots: [DoseSnapshot], scheduledMeds: [ScheduledMedSnapshot], now: Date = .now,
+    ) async {
         let weightKg = UserProfileStore.shared.effectiveWeightKg
-        let snapshots = Self.snapshots(of: entries)
         let logKey = Self.logKey(entries: snapshots, weightKg: weightKg, now: now)
         guard stateLogKey == logKey else { return }
         let signature = "\(Self.signature(entries: snapshots, weightKg: weightKg, now: now))|\(Self.scheduleSignature(scheduledMeds))"

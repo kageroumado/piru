@@ -15,7 +15,9 @@ struct BodyLoadChart: View {
     /// Differentiate Without Color.
     let markers: [String: ChartSeriesMarker]
     let dates: [Date]
-    @Binding var selectedDate: Date?
+    /// Where a drag across the chart puts the picked instant. The body hands the chart
+    /// its binding and reads nothing from it: the rule and the readout do.
+    let scrub: BodyLoadScrub
 
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
 
@@ -108,14 +110,9 @@ struct BodyLoadChart: View {
             RuleMark(x: .value("Now", DebugClock.now))
                 .foregroundStyle(Theme.accent.opacity(0.35))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-            if let selectedDate {
-                RuleMark(x: .value("Selected", selectedDate))
-                    .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.muted))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-            }
         }
         .frame(height: CGFloat(names.count) * Self.laneHeight + Self.axisHeight)
-        .chartXSelection(value: $selectedDate)
+        .chartXSelection(value: scrub.selection)
         .chartXScale(domain: domain)
         .chartXScrollWindow(fullLength: span.length, window: usageChartWindowSeconds, initialX: span.windowStart)
         .chartYScale(domain: 0 ... Double(max(names.count, 1)))
@@ -164,6 +161,9 @@ struct BodyLoadChart: View {
             }
         }
         .chartSummaryAccessibility(label: Text("Modeled levels over time"), value: Text(summary))
+        #if !os(Android)
+            .chartOverlay { proxy in BodyLoadScrubRule(scrub: scrub, proxy: proxy) }
+        #endif
     }
 
     private var summary: String {
@@ -176,7 +176,80 @@ struct BodyLoadChart: View {
     }
 }
 
+// MARK: - Scrub
+
+/// The instant picked by scrubbing ``BodyLoadChart``. The rule over the plot and the
+/// readout under the chart observe ``date``, so a drag re-evaluates those two views
+/// and the chart keeps the marks it has.
+@Observable @MainActor
+final class BodyLoadScrub {
+    private(set) var date: Date?
+    /// ``date`` again, outside observation, for ``selection``'s getter.
+    @ObservationIgnored private var picked: Date?
+
+    func pick(_ instant: Date?) {
+        guard instant != picked else { return }
+        picked = instant
+        date = instant
+    }
+
+    /// The binding `chartXSelection` writes through. Its getter runs as the binding is
+    /// made, inside the chart's body, so it reads the copy outside observation: that
+    /// body builds every mark and must take no dependency on the pick.
+    var selection: Binding<Date?> {
+        Binding(get: { self.picked }, set: { self.pick($0) })
+    }
+}
+
+#if !os(Android)
+    /// The dashed rule at the picked instant, drawn over the plot where the chart's own
+    /// rule marks sit: full height, and only while the instant is inside the visible
+    /// part of a scrolled plot.
+    private struct BodyLoadScrubRule: View {
+        let scrub: BodyLoadScrub
+        let proxy: ChartProxy
+
+        var body: some View {
+            if let date = scrub.date {
+                GeometryReader { geometry in
+                    if let position = proxy.position(forX: date),
+                       let plot = proxy.plotFrame.map({ geometry[$0] }),
+                       let visible = proxy.plotContainerFrame.map({ geometry[$0] }) {
+                        let x = plot.minX + position
+                        if x >= visible.minX, x <= visible.maxX {
+                            Path { path in
+                                path.move(to: CGPoint(x: x, y: visible.minY))
+                                path.addLine(to: CGPoint(x: x, y: visible.maxY))
+                            }
+                            .stroke(
+                                Theme.secondaryLabel.opacity(Theme.Opacity.muted),
+                                style: StrokeStyle(lineWidth: 1, dash: [3, 3]),
+                            )
+                        }
+                    }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+    }
+#endif
+
 // MARK: - Scrub readout
+
+/// ``BodyLoadReadout`` for the instant ``BodyLoadScrub`` holds, and nothing while it
+/// holds none.
+struct BodyLoadScrubReadout: View {
+    let series: [BodyLoadTrail.Series]
+    let markers: [String: ChartSeriesMarker]
+    let scrub: BodyLoadScrub
+
+    var body: some View {
+        if let date = scrub.date {
+            BodyLoadReadout(series: series, markers: markers, date: date)
+        }
+    }
+}
 
 /// The tooltip for `chartXSelection`: the estimated real amount of each substance
 /// in the body at the scrubbed instant — restoring the magnitude the normalized

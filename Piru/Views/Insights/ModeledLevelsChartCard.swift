@@ -9,7 +9,7 @@ struct ModeledLevelsChartCard: View {
     let range: UsageTimeRange
     let filter: ModeledLevelsFilter
 
-    @State private var selectedDate: Date?
+    @State private var scrub = BodyLoadScrub()
 
     var body: some View {
         let markers = filter.markers(trail.series)
@@ -23,10 +23,8 @@ struct ModeledLevelsChartCard: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, Spacing.xxl)
             } else {
-                BodyLoadChart(series: chartSeries, markers: markers, dates: trail.dates, selectedDate: $selectedDate)
-                if let selectedDate {
-                    BodyLoadReadout(series: chartSeries, markers: markers, date: selectedDate)
-                }
+                BodyLoadChart(series: chartSeries, markers: markers, dates: trail.dates, scrub: scrub)
+                BodyLoadScrubReadout(series: chartSeries, markers: markers, scrub: scrub)
                 if !filter.isFiltering, drawn < total {
                     HStack {
                         Text("Showing \(drawn) of \(total)")
@@ -38,9 +36,11 @@ struct ModeledLevelsChartCard: View {
                 }
             }
         }
-        .onChange(of: range) { selectedDate = nil }
+        .onChange(of: range) { scrub.pick(nil) }
         #if DEBUG
-            .task { selectedDate = ScreenshotTour.takeStagedSelection(.modeledLevels) ?? selectedDate }
+            .task {
+                if let staged = ScreenshotTour.takeStagedSelection(.modeledLevels) { scrub.pick(staged) }
+            }
         #endif
     }
 

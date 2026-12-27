@@ -1,5 +1,7 @@
 import Foundation
+import Observation
 import SwiftUI
+import Synchronization
 import Testing
 @testable import Piru
 
@@ -120,6 +122,40 @@ struct ModeledLevelsFilterTests {
         #expect(filter.markers(trail) == before)
         #expect(Set(before.values).count == trail.count)
         #expect(before["Caffeine"] == ChartSeriesMarker(index: 0))
+    }
+
+    /// The chart's body makes the selection binding and builds every mark, so the
+    /// binding must leave it out of what a scrub re-evaluates.
+    @Test
+    func `A scrub reaches the views that read the pick, and the selection binding reads without observing it`() {
+        let scrub = BodyLoadScrub()
+        let instant = Date(timeIntervalSince1970: 3_600)
+
+        // `onChange` is `@Sendable`, so each flag is guarded rather than a captured `var`.
+        let bindingFired = Mutex(false)
+        withObservationTracking {
+            _ = scrub.selection.wrappedValue
+        } onChange: {
+            bindingFired.withLock { $0 = true }
+        }
+        let pickFired = Mutex(false)
+        withObservationTracking {
+            _ = scrub.date
+        } onChange: {
+            pickFired.withLock { $0 = true }
+        }
+
+        scrub.selection.wrappedValue = instant
+        let bindingObserved = bindingFired.withLock { $0 }
+        let pickObserved = pickFired.withLock { $0 }
+        #expect(!bindingObserved)
+        #expect(pickObserved)
+        #expect(scrub.date == instant)
+        #expect(scrub.selection.wrappedValue == instant)
+
+        scrub.pick(nil)
+        #expect(scrub.date == nil)
+        #expect(scrub.selection.wrappedValue == nil)
     }
 }
 
