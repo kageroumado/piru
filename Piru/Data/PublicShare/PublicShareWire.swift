@@ -147,7 +147,8 @@ nonisolated enum PublicShareWire {
 
     /// The snapshot JSON an offline link carries, `nil` for any other link.
     static func json(offlineLink link: URL) -> Data? {
-        guard link.path == Layout.sharePath, let fragment = link.fragment,
+        // `URL.path` drops the trailing slash and reads "/s" here.
+        guard link.path(percentEncoded: false) == Layout.sharePath, let fragment = link.fragment,
               fragment.hasPrefix(Layout.offlinePrefix),
               let deflated = PublicShareBase64.decode(String(fragment.dropFirst(Layout.offlinePrefix.count)))
         else { return nil }
