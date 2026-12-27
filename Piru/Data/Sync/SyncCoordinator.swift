@@ -513,7 +513,7 @@ final class SyncCoordinator {
     /// the engine and installs it, all before anything awaits.
     func makeEngine(container: ModelContainer, stateDirectory: URL) -> SyncEngine? {
         do {
-            applyPendingReplacement(stateDirectory: stateDirectory)
+            guard applyPendingReplacement(stateDirectory: stateDirectory) else { return nil }
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
             // The journal keeps the server it first ran on; with the address lost, nothing runs.
             guard Self.folder != nil || Self.relayOverride != nil || SyncServerChoice.bind(to: members) != nil else { return nil }
@@ -552,8 +552,14 @@ final class SyncCoordinator {
     ///   journal's ledger/outbox/inbox/tracker (keeping `clock` and `sentSequence` monotonic and
     ///   setting `awaitingCatchUp = true`) so the device catches up cleanly with its existing peers
     ///   without forking or creating a duplicate device.
-    func applyPendingReplacement(stateDirectory: URL) {
-        guard let replacement = Self.pendingReplacement else { return }
+    ///
+    /// Answers `false` when a journal's reset did not run (``resetStates(of:in:device:)``). The
+    /// replacement then stays pending, which keeps every pass from running, and the next start
+    /// carries it out. Never clear it over a reset that did not run: an engine started on a
+    /// ledger the replacement never reset would merge the journal that was replaced into the
+    /// one that replaced it.
+    func applyPendingReplacement(stateDirectory: URL) -> Bool {
+        guard let replacement = Self.pendingReplacement else { return true }
         switch replacement {
         case .deleteEverything:
             try? FileManager.default.removeItem(at: stateDirectory)
@@ -564,23 +570,53 @@ final class SyncCoordinator {
                 ProfileSwitcher.leaveLinkedProfile()
             }
         case .replace:
-            let identity = try? SyncIdentity.load()
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
             let journals = Set(
                 ([members.joinedJournal, try? Self.linkedJournal()].compactMap(\.self))
                     + members.linkedJournals.map(\.journal),
             )
-            if let identity {
-                for journal in journals {
-                    let url = stateDirectory.appending(path: journal.uuidString).appending(path: "state.sqlite")
-                    guard FileManager.default.fileExists(atPath: url.path) else { continue }
-                    if let state = try? SyncStateStore(url: url) {
-                        try? state.resetLedgerForReplace(journal: journal, device: identity.device)
-                    }
-                }
+            guard Self.resetStates(of: journals, in: stateDirectory, device: { try SyncIdentity.load().device }) else {
+                return false
             }
         }
         UserDefaults.standard.removeObject(forKey: Self.pendingKey)
+        return true
+    }
+
+    /// Resets the saved sync state of each of `journals` that has one, for a journal that was
+    /// replaced, and answers whether every reset ran. `false` leaves the replacement to the next
+    /// start: a suspended database refused a reset, this device's identity could not be read, or
+    /// a saved state would not take it. `device` is read only when there is a state to reset,
+    /// and a reset that ran is run again by the next call, to the same end.
+    ///
+    /// A file that is no database counts as reset. No engine can start on it, and a replacement
+    /// that waited for it would keep sync stopped for good.
+    nonisolated static func resetStates(
+        of journals: Set<UUID>, in stateDirectory: URL, device: () throws -> SyncDeviceID,
+    ) -> Bool {
+        let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
+        let saved = journals
+            .map { (journal: $0, url: stateDirectory.appending(path: $0.uuidString).appending(path: "state.sqlite")) }
+            .filter { FileManager.default.fileExists(atPath: $0.url.path) }
+        guard !saved.isEmpty else { return true }
+        do {
+            let device = try device()
+            for state in saved {
+                do {
+                    try SyncStateStore(url: state.url).resetLedgerForReplace(journal: state.journal, device: device)
+                } catch where SyncStateStore.isNoDatabase(error) {
+                    log.error("A saved sync state is no database: the journal's replacement leaves it as it is")
+                }
+            }
+            return true
+        } catch where DatabaseSuspension.refused(error) {
+            log.notice("The journal's replacement waits: its sync state is suspended")
+        } catch SecretStorageError.deviceLocked {
+            log.notice("The journal's replacement waits: this device's identity is locked")
+        } catch {
+            log.error("The journal's replacement waits: \(String(describing: error), privacy: .public)")
+        }
+        return false
     }
 
     private func membership(_ members: SyncMembershipStore, journal: UUID, link: SyncMembership) throws -> SyncMembership {

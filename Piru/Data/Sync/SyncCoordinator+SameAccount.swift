@@ -78,7 +78,13 @@ extension SyncCoordinator {
             if !keepsCopy { mergeCopy = nil }
         }
         guard Self.joinsByAccount, Self.isEnabled else { return true }
-        applyPendingReplacement(stateDirectory: stateDirectory)
+        guard applyPendingReplacement(stateDirectory: stateDirectory) else {
+            // The replacement waits for its reset, and the question and its answer wait with it.
+            accountMerge = asked
+            approvedAccountMerge = approved
+            keepsCopy = true
+            return false
+        }
         let members = SyncMembershipStore(stateDirectory: stateDirectory)
         let journal = members.joinedJournal ?? Self.relayJournal().journal
         // A record that is there, readable or not, is this device's journal.
