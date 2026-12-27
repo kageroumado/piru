@@ -118,6 +118,7 @@ enum ExportedSettings {
         .init(key: "esterEditorByVolume", domain: .standard, kind: .bool),
         .init(key: "byVolumePreferredVolumeUnit", domain: .standard, kind: .string),
         .init(key: "liveActivityEnabled", domain: .standard, kind: .bool),
+        .init(key: MedAlarmSound.storageKey, domain: .standard, kind: .string),
         .init(key: "substanceNamesInEnglish", domain: .standard, kind: .bool),
         .init(key: AdherenceCalculator.splitsDayKey, domain: .standard, kind: .bool),
         .init(key: Diary.goalKey, domain: .standard, kind: .int),

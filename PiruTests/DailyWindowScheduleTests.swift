@@ -250,7 +250,7 @@ struct DailyWindowScheduleTests {
     }
 
     @Test
-    func `Pre-cutoff AlarmKit alarm schedules at cutoff minus lead, cancels on satisfaction, and logs via handler`() throws {
+    func `Pre-cutoff AlarmKit alarm schedules at cutoff minus lead and cancels on satisfaction`() {
         let med = windowMed(start: 7 * 60, cutoff: 11 * 60, lead: 60, remind: true, useAlarm: true)
         let now = Self.at(12, 3, 8, 0)
 
@@ -270,17 +270,9 @@ struct DailyWindowScheduleTests {
             now: now, calendar: Self.paris, boundaryHour: Self.boundary,
         )
         #expect(satisfiedPlan.alarms.first?.trigger == .fixed(Self.at(12, 4, 10, 0)))
-
-        // Alarm Log action marks the daily-window occurrence logged idempotently.
-        let container = try makeContainer()
-        let context = container.mainContext
-        context.insert(med)
-        try context.save()
-
-        let logged = MedAlarmActionHandler.logMed(syncID: med.syncID, slotMinutes: 10 * 60, in: context, now: .now)
-        #expect(logged)
-        let duplicate = MedAlarmActionHandler.logMed(syncID: med.syncID, slotMinutes: 10 * 60, in: context, now: .now)
-        #expect(!duplicate)
-        #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 1)
+        // What a resync reads to end a snooze: the window's slot is done, for a med that still rings.
+        #expect(satisfiedPlan.satisfiedSlots == [slotKey])
+        #expect(satisfiedPlan.alarmMeds[med.syncID]?.slotKey(slotMinutes: nil) == slotKey)
+        #expect(openPlan.alarms.first.map(\.occurrenceSlot) == .some(nil))
     }
 }

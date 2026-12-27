@@ -11503,6 +11503,18 @@ T = {
     ),
     "Skip Target": ("跳过目标", "略過目標"),
     "Stop Alarm": ("停止闹钟", "停止鬧鐘"),
+    "Snooze": ("稍后提醒", "稍後提醒"),
+    "Snoozed": ("稍后再响", "稍後再響"),
+    "Alarm Sound": ("闹钟铃声", "鬧鐘鈴聲"),
+    "For meds with Alarm turned on.": ("用于开启了闹钟的用药。", "用於開啟了鬧鐘的用藥。"),
+    "Chime": ("钟声", "鐘聲"),
+    "Marimba": ("马林巴琴", "馬林巴琴"),
+    "Glass": ("玻璃", "玻璃"),
+    "Sunrise": ("日出", "日出"),
+    "Tap a sound to hear it. Default is the iPhone’s own alarm sound, which only plays when an alarm rings.": (
+        "轻点铃声即可试听。“默认”是 iPhone 自带的闹钟铃声，只有闹钟响起时才会播放。",
+        "點一下鈴聲即可試聽。「預設」是 iPhone 內建的鬧鐘鈴聲，只有鬧鐘響起時才會播放。",
+    ),
     "Stops the ringing medication alarm.": ("停止正在响铃的用药闹钟。", "停止正在響鈴的用藥鬧鐘。"),
     "With active %@, total reaches heavy range (~%@)": (
         "加上体内残留的 %1$@，总量达到高剂量区间（~%2$@）",
@@ -15895,6 +15907,14 @@ def fill(project_root: Path) -> None:
             "Marks today's medication reminder skipped.",
             "Skip Target",
             "Stop Alarm",
+            "Snooze",
+            "Alarm Sound",
+            "For meds with Alarm turned on.",
+            "Chime",
+            "Marimba",
+            "Glass",
+            "Sunrise",
+            "Tap a sound to hear it. Default is the iPhone’s own alarm sound, which only plays when an alarm rings.",
             "Stops the ringing medication alarm.",
             "With active %@, total reaches heavy range (~%@)",
             "est. %@ active · heavy ≥ %@",
@@ -16046,6 +16066,10 @@ def fill(project_root: Path) -> None:
         "Next reminder",
         "%lld of %lld today",
         "%lld items",
+        # StopMedAlarmIntent, which Shared/ compiles into this target.
+        "Stop Alarm",
+        "Alarm ID",
+        "Stops the ringing medication alarm.",
     }
     widget_dict = {**T, **WT}
     n, added, missing = apply_translations(
@@ -16066,7 +16090,13 @@ def fill(project_root: Path) -> None:
     # The Live Activity target has its own catalog and, like the widget, reuses
     # Shared strings. A string new to this target goes in this set, or arrives
     # with a build's extraction (`--extract`), and this pass fills it.
-    ACTIVITY_NEW_KEYS: set[str] = set()
+    ACTIVITY_NEW_KEYS: set[str] = {
+        "Snoozed",
+        # StopMedAlarmIntent, which Shared/ compiles into this target.
+        "Stop Alarm",
+        "Alarm ID",
+        "Stops the ringing medication alarm.",
+    }
     n, added, missing = apply_translations(
         project_root / "PiruLiveActivityExtension/Localizable.xcstrings",
         {**T, **WT},

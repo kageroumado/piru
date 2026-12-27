@@ -11,5 +11,6 @@ struct PiruLiveActivityBundle: WidgetBundle {
 
     var body: some Widget {
         PiruLiveActivity()
+        MedAlarmLiveActivity()
     }
 }

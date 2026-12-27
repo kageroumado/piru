@@ -351,6 +351,7 @@ private let excludedSettingKeys: [String: String] = [
     "watchSync.generationOwners": "which journal the watch logs into on this device",
     "watchSync.resetGenerations": "which journal the watch logs into on this device",
     "medAlarmScheduledIDs": "device-local AlarmKit alarm IDs tracked for cancellation and resync",
+    "medAlarmScheduledSlots": "device-local: the med identifier and clock minutes each tracked AlarmKit alarm rings for",
     "medsRoutineFoldDone": "migration bookkeeping",
     "morningCheckInReminderHandled": "one-shot flag tracking whether the first-unscheduled-log morning check-in has been handled",
     "mutedInteractionPairs": "recurring My Meds interaction warning pairs silenced on this device",

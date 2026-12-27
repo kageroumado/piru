@@ -244,39 +244,6 @@ struct MedAlarmManagerTests {
     }
 
     @Test
-    func `Alarm Log action logs once idempotently for an open slot`() throws {
-        let container = try ModelContainer(
-            for: Schema(PiruSchema.models),
-            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
-        )
-        let context = container.mainContext
-        let med = DailyDoseItem(
-            substance: "Caffeine",
-            amount: 100,
-            unit: "mg",
-            route: .oral,
-            productName: "Caffeine",
-            reminderTimesMinutes: [480],
-            remind: true,
-            useAlarm: true,
-        )
-        context.insert(med)
-        try context.save()
-
-        let logged = MedAlarmActionHandler.logMed(syncID: med.syncID, slotMinutes: 480, in: context, now: .now)
-        #expect(logged)
-        let entries = try context.fetch(FetchDescriptor<DoseEntry>())
-        #expect(entries.count == 1)
-        #expect(entries.first?.medSlotMinutes == 480)
-        #expect(entries.first?.substance == "Caffeine")
-
-        // Second tap on the same alarm does not double-log.
-        let duplicate = MedAlarmActionHandler.logMed(syncID: med.syncID, slotMinutes: 480, in: context, now: .now)
-        #expect(!duplicate)
-        #expect(try context.fetchCount(FetchDescriptor<DoseEntry>()) == 1)
-    }
-
-    @Test
     func `Tracked alarm IDs round-trip in isolated UserDefaults`() throws {
         let suite = "piru.tests.medAlarm.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
@@ -288,5 +255,80 @@ struct MedAlarmManagerTests {
 
         MedAlarmManager.saveTrackedIDs([], for: Self.profileID, defaults: defaults)
         #expect(MedAlarmManager.trackedIDs(for: Self.profileID, defaults: defaults).isEmpty)
+    }
+
+    @Test
+    func `Tracked alarm slots round-trip in isolated UserDefaults`() throws {
+        let suite = "piru.tests.medAlarm.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { UserDefaults().removePersistentDomain(forName: suite) }
+
+        let slots = [
+            UUID(): MedAlarmManager.TrackedSlot(medSyncID: UUID(), occurrenceSlot: 480, titlePrivacy: []),
+            UUID(): MedAlarmManager.TrackedSlot(medSyncID: UUID(), occurrenceSlot: nil, titlePrivacy: [.hidesNames, .hidesDetails]),
+        ]
+        MedAlarmManager.saveTrackedSlots(slots, for: Self.profileID, defaults: defaults)
+        #expect(MedAlarmManager.trackedSlots(for: Self.profileID, defaults: defaults) == slots)
+
+        MedAlarmManager.saveTrackedSlots([:], for: Self.profileID, defaults: defaults)
+        #expect(MedAlarmManager.trackedSlots(for: Self.profileID, defaults: defaults).isEmpty)
+    }
+
+    @Test
+    func `A resync leaves a snoozed alarm alone until its slot is logged, skipped, or its med stops ringing`() {
+        let med = UUID()
+        let snoozed = UUID()
+        let identity = MedAlarmManager.MedIdentity(substance: "Caffeine", substanceUID: nil, route: .oral)
+        let slots = [snoozed: MedAlarmManager.TrackedSlot(medSyncID: med, occurrenceSlot: 480, titlePrivacy: [])]
+        var plan = MedAlarmManager.AlarmPlan(alarmMeds: [med: identity])
+        #expect(MedAlarmManager.heldAlarms(active: [snoozed], slots: slots, plan: plan) == [snoozed])
+
+        // An alarm that is only scheduled is re-registered like any other.
+        #expect(MedAlarmManager.heldAlarms(active: [], slots: slots, plan: plan).isEmpty)
+        // One with no recorded slot cannot be judged, so it is replaced.
+        #expect(MedAlarmManager.heldAlarms(active: [UUID()], slots: slots, plan: plan).isEmpty)
+
+        // Another time of the same med done today leaves this one owed.
+        plan.satisfiedSlots = [identity.slotKey(slotMinutes: 1200)]
+        #expect(MedAlarmManager.heldAlarms(active: [snoozed], slots: slots, plan: plan) == [snoozed])
+        plan.satisfiedSlots = [identity.slotKey(slotMinutes: 480)]
+        #expect(MedAlarmManager.heldAlarms(active: [snoozed], slots: slots, plan: plan).isEmpty)
+
+        plan = MedAlarmManager.AlarmPlan(alarmMeds: [:])
+        #expect(MedAlarmManager.heldAlarms(active: [snoozed], slots: slots, plan: plan).isEmpty)
+    }
+
+    @Test
+    func `A snoozed alarm titled before names were hidden is replaced on the next resync`() {
+        let med = UUID()
+        let snoozed = UUID()
+        let identity = MedAlarmManager.MedIdentity(substance: "Caffeine", substanceUID: nil, route: .oral)
+        let slots = [snoozed: MedAlarmManager.TrackedSlot(medSyncID: med, occurrenceSlot: 480, titlePrivacy: [])]
+        let plan = MedAlarmManager.AlarmPlan(alarmMeds: [med: identity], titlePrivacy: [.hidesNames])
+        #expect(MedAlarmManager.heldAlarms(active: [snoozed], slots: slots, plan: plan).isEmpty)
+
+        let item = DailyDoseItem(substance: "Caffeine", amount: 100, reminderTimesMinutes: [480], useAlarm: true)
+        let hidden = MedAlarmManager.planAlarms(items: [item], satisfiedSlots: [], hidesNames: true, hidesDetails: true)
+        #expect(hidden.titlePrivacy == [.hidesNames, .hidesDetails])
+        #expect(MedAlarmManager.planAlarms(items: [item], satisfiedSlots: []).titlePrivacy == [])
+    }
+
+    @Test
+    func `What is kept about a tracked alarm names no substance`() throws {
+        let suite = "piru.tests.medAlarm.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { UserDefaults().removePersistentDomain(forName: suite) }
+
+        let item = DailyDoseItem(substance: "Caffeine", amount: 100, reminderTimesMinutes: [480], useAlarm: true)
+        let plan = MedAlarmManager.planAlarms(items: [item], satisfiedSlots: [], profileID: Self.profileID)
+        let alarm = try #require(plan.alarms.first)
+        let slot = MedAlarmManager.TrackedSlot(
+            medSyncID: alarm.medSyncID, occurrenceSlot: alarm.occurrenceSlot, titlePrivacy: plan.titlePrivacy,
+        )
+        MedAlarmManager.saveTrackedSlots([alarm.id: slot], for: Self.profileID, defaults: defaults)
+
+        let stored = try #require(defaults.persistentDomain(forName: suite))
+        #expect(!"\(stored)".localizedCaseInsensitiveContains("caffeine"))
+        #expect(MedAlarmManager.trackedSlots(for: Self.profileID, defaults: defaults) == [alarm.id: slot])
     }
 }
