@@ -23,14 +23,9 @@ struct FeltPatternsView: View {
             Group {
                 if !model.isLoaded {
                     Section { ProgressView().frame(maxWidth: .infinity) }
-                } else if model.ratedDayCount == 0 {
-                    emptySection
+                } else if let step = model.nextStep {
+                    NextStepSection(step: step)
                 } else {
-                    headerSection
-                    countSection
-                    if model.notable.isEmpty, model.flat.isEmpty {
-                        notEnoughSection
-                    }
                     ForEach(model.notable) { SplitSection(split: $0, isNotable: true) }
                     ForEach(model.flat) { SplitSection(split: $0, isNotable: false) }
                     caveatSection
@@ -46,84 +41,75 @@ struct FeltPatternsView: View {
         }
     }
 
-    // MARK: - Sections
-
-    /// Tagged like Effect Estimates: the method is a comparison of one
-    /// person's own days, and the badge says so before the first number does.
-    private var headerSection: some View {
+    /// The method is a comparison of one person's own days; the badge and one
+    /// line say so under the results.
+    private var caveatSection: some View {
         Section {
-            HStack(alignment: .top, spacing: Spacing.md) {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("Compare your rated days")
-                        .sectionLabel()
-                    Text("Each comparison runs per substance over distinct rated days, grouping by one factor at a time and counting how often you rated the dose \"about right\" or more. These describe your entries; they don't show that a substance, dose, or timing caused a difference.")
-                        .captionSecondary()
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
+                Text("Your own days, with no control group. A difference is not a cause.")
+                    .captionSecondary()
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 ExperimentalTag()
             }
             .padding(.vertical, Spacing.xs)
         }
     }
+}
 
-    private var emptySection: some View {
+// MARK: - Before the first comparison
+
+/// What to do next, in digits, with the session to rate when there is one.
+private struct NextStepSection: View {
+    let step: FeltPatternsModel.NextStep
+    @Environment(\.appNavigator) private var navigator
+
+    var body: some View {
         Section {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                Text("Nothing rated yet")
+                Text(title)
                     .sectionLabel()
-                Text("Rate whether a dose worked as usual during a check-in. After a few ratings, compare results by dose, time of day, weekday, and prior caffeine.")
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(detail)
                     .captionSecondary()
                     .fixedSize(horizontal: false, vertical: true)
+                if let sessionID = step.sessionID {
+                    Button {
+                        navigator.present(.sessionNoteEditor(sessionID: sessionID, checkIn: true))
+                    } label: {
+                        Text("Rate Your Latest Session")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent)
+                    .padding(.top, Spacing.xs)
+                }
             }
             .padding(.vertical, Spacing.xs)
         }
     }
 
-    private var countSection: some View {
-        Section {
-            LabeledContent("Distinct rated days") {
-                Text("\(model.ratedDayCount)")
-                    .monospacedDigit()
-            }
-            LabeledContent("Substances") {
-                Text("\(model.substanceCount)")
-                    .monospacedDigit()
-            }
-            if let top = model.topSubstanceProgress {
-                LabeledContent("Most rated") {
-                    if model.notable.isEmpty, model.flat.isEmpty,
-                       top.ratedDays < FeltPatternsModel.minimumDaysPerSubstance {
-                        Text("\(top.ratedDays) / \(FeltPatternsModel.minimumDaysPerSubstance) rated days for \(top.substance)")
-                            .monospacedDigit()
-                            .foregroundStyle(Theme.secondaryLabel)
-                            .multilineTextAlignment(.trailing)
-                    } else {
-                        Text("\(top.ratedDays) rated days for \(top.substance)")
-                            .monospacedDigit()
-                            .foregroundStyle(Theme.secondaryLabel)
-                            .multilineTextAlignment(.trailing)
-                    }
-                }
-            }
+    private var title: String {
+        switch (step.substance, step.daysNeeded) {
+        case (nil, _):
+            String(localized: "Nothing to rate yet")
+        case let (substance?, 0):
+            String(localized: "Keep rating \(substance)")
+        case let (substance?, 1):
+            String(localized: "Rate 1 more day of \(substance)")
+        case let (substance?, days):
+            String(localized: "Rate \(days) more days of \(substance)")
         }
     }
 
-    private var notEnoughSection: some View {
-        Section {
-            Text("Not enough distinct rated days for one substance yet. Comparisons run per substance and need at least \(FeltPatternsModel.minimumPerSide) distinct rated days in each group (\(FeltPatternsModel.minimumDaysPerSubstance) total for the same substance). With fewer days, one bad week can skew the results.")
-                .captionSecondary()
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, Spacing.xs)
-        }
-    }
-
-    private var caveatSection: some View {
-        Section {
-            Text("These comparisons use only your own recorded days, with no control group. A difference does not establish a cause.")
-                .captionSecondary()
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, Spacing.xs)
+    private var detail: String {
+        switch (step.substance, step.daysNeeded) {
+        case (nil, _):
+            String(localized: "Medications and stimulants ask \"Did it work?\" in a session check-in.")
+        case (_, 0):
+            String(localized: "A comparison needs \(FeltPatternsModel.minimumPerSide) rated days on each side, by time, amount, weekday or caffeine.")
+        case (_, _):
+            String(localized: "Answer \"Did it work?\" in a session check-in, once a day.")
         }
     }
 }
