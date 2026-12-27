@@ -4,7 +4,7 @@ import Foundation
 /// paired with, and a paired person's, taken into the person filed for them.
 extension ProfileDirectory {
     /// What taking a paired person's card did.
-    enum CardOutcome: Equatable, Sendable {
+    nonisolated enum CardOutcome: Equatable, Sendable {
         /// The person shows the card's name, avatar or photo now.
         case taken
         /// The person showed it all already.
