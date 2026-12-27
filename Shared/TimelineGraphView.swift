@@ -15,16 +15,19 @@ struct TimelineGraphView: View, Equatable {
     /// session accessory and the full detail graph; off for the historical
     /// journal thumbnails, where it's an axis-less artifact.
     var showNowIndicator: Bool = true
-    /// Marks "now" with a white vertical line across the plot that the system
-    /// moves with the clock, in place of the canvas now-dots (compact graphs
-    /// only; see ``nowLine``).
+    /// Marks "now" with a vertical line across the plot that the system moves
+    /// with the clock, in place of the canvas now-dots (compact graphs only;
+    /// see ``nowLine``).
     ///
-    /// For the Live Activity. Its view is drawn only when the app pushes new
-    /// content or the content goes stale, so anything the canvas derives from
-    /// `currentTime` stays at the instant of the last push while the app is
-    /// suspended. `ProgressView(timerInterval:)` is advanced by the system's
+    /// For the Live Activity and the Live Timeline widget. A Live Activity is
+    /// drawn only when the app pushes new content or the content goes stale,
+    /// and a widget only as each timeline entry comes due, so anything the
+    /// canvas derives from `currentTime` stays at the instant of the last
+    /// render. `ProgressView(timerInterval:)` is advanced by the system's
     /// renderer between renders, so a line cut from it keeps moving without the app.
     var timeDrivenNow: Bool = false
+    /// The ``timeDrivenNow`` line's color and height.
+    var nowLineStyle = NowLineStyle()
     /// When set (case-insensitive substance name), that curve renders at full
     /// strength and every other curve is dimmed — drives the fullscreen legend's
     /// tap-to-isolate. Nil means the normal active/worn-off emphasis applies.
@@ -166,6 +169,7 @@ struct TimelineGraphView: View, Equatable {
               lhs.dayBounded == rhs.dayBounded,
               lhs.showNowIndicator == rhs.showNowIndicator,
               lhs.timeDrivenNow == rhs.timeDrivenNow,
+              lhs.nowLineStyle == rhs.nowLineStyle,
               lhs.highlighted == rhs.highlighted,
               lhs.presetSpanMinutes == rhs.presetSpanMinutes,
               lhs.markers == rhs.markers,
@@ -195,6 +199,7 @@ struct TimelineGraphView: View, Equatable {
         stackRedoses: Bool = false,
         showNowIndicator: Bool = true,
         timeDrivenNow: Bool = false,
+        nowLineStyle: NowLineStyle = NowLineStyle(),
         highlighted: String? = nil,
         presetSpanMinutes: Double? = nil,
         dayBounded: Bool = false,
@@ -214,6 +219,7 @@ struct TimelineGraphView: View, Equatable {
         self.stackRedoses = stackRedoses
         self.showNowIndicator = showNowIndicator
         self.timeDrivenNow = timeDrivenNow
+        self.nowLineStyle = nowLineStyle
         self.highlighted = highlighted
         self.presetSpanMinutes = presetSpanMinutes
         self.dayBounded = dayBounded
@@ -847,17 +853,17 @@ struct TimelineGraphView: View, Equatable {
         }
     }
 
-    /// The ``timeDrivenNow`` line: a white bar ``NowLine/width`` wide across the
-    /// compact plot, centered on the present.
+    /// The ``timeDrivenNow`` line: a bar ``NowLine/width`` wide across the
+    /// compact plot, centered on the present, in ``NowLineStyle/color``.
     ///
-    /// Between Live Activity renders only `ProgressView(timerInterval:)` moves,
+    /// Between two renders only `ProgressView(timerInterval:)` moves,
     /// so the bar is cut from three of them laid on the plot's axis: the fill up
     /// to now, minus the same fill shifted left by the bar's width, minus a
     /// mirrored countdown whose fill runs from now to the axis end (it erases
     /// the two tracks past now). What is left is a band at the moving edge.
     /// Only a ``NowLine/stripe`` through the middle of the track is kept and
-    /// stretched to the plot's height, because there the fills' rounded ends
-    /// are straight. A fixed mask cannot round a bar that moves, so its ends
+    /// stretched to ``NowLineStyle/reach``, because there the fills' rounded
+    /// ends are straight. A fixed mask cannot round a bar that moves, so its ends
     /// are dots cut the same way (``nowLineCap(_:)``).
     private var nowLine: some View {
         let axisStart = earliestDose
@@ -874,7 +880,7 @@ struct TimelineGraphView: View, Equatable {
         .fixedSize(horizontal: false, vertical: true)
         .frame(height: NowLine.stripe)
         .clipped()
-        .scaleEffect(x: 1, y: NowLine.stretch)
+        .scaleEffect(x: 1, y: nowLineStyle.reach / NowLine.stripe)
         .compositingGroup()
         return ZStack {
             // The bar stops half its width short of each end, where a cap rounds it off.
@@ -931,7 +937,7 @@ struct TimelineGraphView: View, Equatable {
     }
 
     /// The system draws a fill over its own dim track, which dims it; a second
-    /// copy added on top brings it back to full white.
+    /// copy added on top brings it back to full strength.
     private func brightened(_ shape: some View) -> some View {
         ZStack {
             shape
@@ -949,7 +955,7 @@ struct TimelineGraphView: View, Equatable {
             EmptyView()
         }
         .progressViewStyle(.linear)
-        .tint(.white)
+        .tint(nowLineStyle.color)
         .padding(.horizontal, GraphMetrics.compactInset)
     }
 
@@ -961,9 +967,6 @@ struct TimelineGraphView: View, Equatable {
         /// Height of the band kept from the middle of the system track. Well
         /// inside its ~4 pt thickness, the fills' rounded ends bow under 0.1 pt.
         static let stripe: CGFloat = 1
-        /// Vertical stretch of the stripe: taller than any compact plot, which
-        /// trims it to its own height.
-        static let stretch: CGFloat = 100
     }
 
     private var graphCanvas: some View {

@@ -110,6 +110,17 @@ nonisolated enum SessionGraphDefaults {
     static let everyoneDefault = true
 }
 
+/// How ``TimelineGraphView`` draws its time-driven now line
+/// (``TimelineGraphView/timeDrivenNow``).
+nonisolated struct NowLineStyle: Equatable {
+    /// The line's color. White is the Live Activity's, on its black card.
+    var color: Color = .white
+    /// How tall the line is drawn, in points; the plot trims it to its own
+    /// height. A plot taller than this is left with a line that stops short
+    /// of its caps.
+    var reach: CGFloat = 100
+}
+
 /// A session note placed on the graph's time axis. `shulgin` (0…4) feeds the
 /// Shulgin step lane; `kind` picks the glyph.
 struct NoteMarker: Hashable, Identifiable {
