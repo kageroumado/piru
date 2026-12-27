@@ -12012,6 +12012,7 @@ WATCH_T = {
             "Black Tea",
             "Green Tea",
             "Matcha",
+            "Tablet",
             "By Mass",
             "By Volume",
             "Concentration",
