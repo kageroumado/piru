@@ -42,6 +42,18 @@ enum SyncLinkedMirror {
         }
     }
 
+    /// Mints the owner's pairing identity when it has none and someone is paired under it: a
+    /// person added on a build that made the owner no identity, before this device showed an
+    /// invite, is otherwise reached by no link mailbox. Nothing while the decoy journal shows or
+    /// the files cannot be read.
+    static func mintOwnerIdentityIfPaired(directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared) {
+        let owner = directory.owner
+        guard !owner.isDecoy, directory.protectedData.isAvailable, identities.existingIdentity(for: owner.id) == nil,
+              !ownPeople(directory).isEmpty
+        else { return }
+        _ = try? identities.identity(for: owner.id)
+    }
+
     /// The people this device paired with under the owner's identity. A person filed from another
     /// device's pairing is paired as that pairing's identity, so they are none of these.
     private static func ownPeople(_ directory: ProfileDirectory) -> [PiruPerson] {

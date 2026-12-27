@@ -888,7 +888,10 @@ extension SyncCoordinator {
     /// device becomes their steward.
     func share(with person: UUID, scope: SyncShareScope) async throws {
         // Read before anything of the running sync is: a stop while this awaits is then seen.
-        let peers = await MainActor.run { SyncLinkedMirror.pairedPeers() }
+        let peers = await MainActor.run {
+            SyncLinkedMirror.mintOwnerIdentityIfPaired()
+            return SyncLinkedMirror.pairedPeers()
+        }
         guard let running, let relay = running.transport as? SyncRelayTransport else { throw LinkingError.notRunning }
         guard let peer = peers.first(where: { $0.person == person }) else { throw LinkingError.notPaired }
         guard let record = try running.members.record(for: running.engine.replica.journal) else { throw LinkingError.notRunning }
