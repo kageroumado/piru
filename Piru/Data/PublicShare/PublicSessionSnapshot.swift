@@ -33,9 +33,11 @@ nonisolated struct PublicSessionSnapshot: Codable, Equatable, Sendable {
     var lang: String
     var timeMode: PublishedShare.TimeMode
     /// When the first published dose was taken, in clock mode. `nil` in relative mode, where
-    /// the snapshot holds no date.
+    /// no dose carries a date of its own.
     var startEpoch: Int?
-    /// The hour the snapshot was sealed in, as the start of that UTC hour.
+    /// The hour the snapshot was sealed in, as the start of that UTC hour. Present in both modes:
+    /// the viewer says how fresh a link is and when a live one stops being polled, so a live
+    /// link in relative mode still places its doses within about an hour of the clock.
     var publishedHourEpoch: Int
     var isLive: Bool
     /// Whether the owner's device replaces the snapshot as the session changes.

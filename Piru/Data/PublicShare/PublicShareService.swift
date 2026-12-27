@@ -376,6 +376,8 @@ final class PublicShareService {
         }
         let key = PublicShareLink.newKey()
         let token = PublicShareLink.newManageToken()
+        // The decoy can have come up while the catalog loaded.
+        guard lens() == .real else { throw PublicShareFailure.notOffered }
         let created = try await Self.mapped {
             try await self.client(server).create(frame: prepared.frame, key: key, manageToken: token, lifetime: lifetime)
         }

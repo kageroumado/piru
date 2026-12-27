@@ -53,6 +53,7 @@ enum PublicSessionSnapshotBuilder {
     /// The snapshot of `session` under `options`, `nil` when no dose is left to publish.
     static func build(
         session: Session, options: Options, colors: [SubstanceColor], now: Date = .now,
+        relabeled: (String) -> Bool = { isRelabeled($0) },
     ) -> PublicSessionSnapshot? {
         let left = session.orderedDoses.filter { !options.includeBackgroundMeds && $0.isBackgroundMed }
         let entries = Array(
@@ -85,8 +86,8 @@ enum PublicSessionSnapshotBuilder {
             summary: options.includeNotes ? cut(session.note, hiding: hidden) : nil,
             doses: doses.map { row(for: $0, graph: graph, start: start) },
             lanes: lanes(of: doses, graph: graph, start: start),
-            eliminations: eliminations(of: entries, tintMap: tintMap, start: start, now: now),
-            classWarnings: classWarnings(of: doses, hiding: hidden, now: now),
+            eliminations: eliminations(of: entries, tintMap: tintMap, start: start, now: now, relabeled: relabeled),
+            classWarnings: classWarnings(of: doses, hiding: hidden, now: now, relabeled: relabeled),
             pkFindings: pkFindings(of: doses, hiding: hidden),
             notes: options.includeNotes
                 ? notes(of: session, start: start, includeHeartRate: options.includeHeartRate, hiding: hidden) : [],
@@ -232,10 +233,23 @@ enum PublicSessionSnapshotBuilder {
             ?? doses.first?.title ?? ""
     }
 
+    // MARK: Renamed substances
+
+    /// Whether the owner relabeled `substance`. A relabel hides a name, so the snapshot also
+    /// leaves out what would name it back: a half-life to the tenth of a minute, and a class
+    /// warning, which names the class. The curve and its timing still show, and the share sheet
+    /// says so.
+    @MainActor
+    static func isRelabeled(_ substance: String) -> Bool {
+        let canonical = SubstanceLibrary.lookup(substance)?.name ?? substance
+        return CustomSubstanceStore.shared.relabel(forCanonicalName: canonical) != nil
+    }
+
     // MARK: Clearance
 
     private static func eliminations(
         of entries: [DoseEntry], tintMap: [String: P3Color], start: Date, now: Date,
+        relabeled: (String) -> Bool,
     ) -> [PublicSessionSnapshot.Elimination] {
         SessionStateExport.eliminationPools(of: entries, onBoard: nil)
             .prefix(PublicSessionSnapshot.Limit.eliminations)
@@ -243,7 +257,11 @@ enum PublicSessionSnapshotBuilder {
                 guard let group = SessionStateExport.eliminationGroup(for: pool, now: now),
                       let substance = pool.entries.first?.substance
                 else { return nil }
-                return elimination(group, tint: SubstancePalette.tint(for: substance, tintMap: tintMap).roundedToEncoding, start: start)
+                var published = elimination(
+                    group, tint: SubstancePalette.tint(for: substance, tintMap: tintMap).roundedToEncoding, start: start,
+                )
+                if relabeled(substance) { published.halfLifeMin = nil }
+                return published
             }
     }
 
@@ -282,7 +300,7 @@ enum PublicSessionSnapshotBuilder {
     /// Class and override rules between the published substances. A pharmacokinetic or enzyme
     /// result is a measurement with no severity of its own and is never placed here.
     private static func classWarnings(
-        of doses: [PublishedDose], hiding hidden: PublicShareHiddenNames, now: Date,
+        of doses: [PublishedDose], hiding hidden: PublicShareHiddenNames, now: Date, relabeled: (String) -> Bool,
     ) -> [PublicSessionSnapshot.ClassWarning] {
         let entries = doses.map(\.entry)
         var titles: [String: String] = [:]
@@ -296,9 +314,9 @@ enum PublicSessionSnapshotBuilder {
             // Most severe first, then by name, so the same session lists them the same way.
             .sorted { ($1.severity, $0.substanceA, $0.substanceB) < ($0.severity, $1.substanceA, $1.substanceB) }
             .compactMap { result -> PublicSessionSnapshot.ClassWarning? in
-                guard let a = titles[result.substanceA.lowercased()], let b = titles[result.substanceB.lowercased()] else {
-                    return nil
-                }
+                guard let a = titles[result.substanceA.lowercased()], let b = titles[result.substanceB.lowercased()],
+                      !relabeled(result.substanceA), !relabeled(result.substanceB)
+                else { return nil }
                 let detail = SessionStateExport.cleanDescription(result.description)
                 guard !hidden.mentions(detail), seen.insert("\(a)\u{1F}\(b)\u{1F}\(detail)").inserted else { return nil }
                 return PublicSessionSnapshot.ClassWarning(severity: name(of: result.severity), a: a, b: b, detail: cut(detail) ?? "")

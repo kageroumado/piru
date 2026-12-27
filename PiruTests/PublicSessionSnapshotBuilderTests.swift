@@ -297,6 +297,31 @@ struct PublicSessionSnapshotBuilderTests {
     }
 
     @Test
+    func `A renamed substance takes no class warning and no half-life onto the link`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let container = try Self.container()
+        let now = Date.now
+        DemoData.seedCrowdedSession(context: container.mainContext, now: now)
+        try container.mainContext.save()
+        let journal = Journal(container: container, now: now)
+        let warehouse = try journal.session(titled: "Warehouse night")
+        let plain = try journal.snapshot(warehouse)
+        let warned = try #require(plain.classWarnings.first)
+        let entries = warehouse.orderedDoses
+        let renamed = Set(entries.filter { [warned.a, warned.b].contains(DoseTitle.resolve(for: $0)) }.map(\.substance))
+        #expect(!renamed.isEmpty)
+
+        let snapshot = try #require(PublicSessionSnapshotBuilder.build(
+            session: warehouse, options: .init(), colors: [], now: now, relabeled: { renamed.contains($0) },
+        ))
+        #expect(snapshot.classWarnings.allSatisfy { ![warned.a, warned.b].contains($0.a) && ![warned.a, warned.b].contains($0.b) })
+        for elimination in snapshot.eliminations where [warned.a, warned.b].contains(elimination.name) {
+            #expect(elimination.halfLifeMin == nil, "\(elimination.name)")
+        }
+        #expect(snapshot.eliminations.count == plain.eliminations.count)
+    }
+
+    @Test
     func `A measured interaction between two published substances carries no severity`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let container = try Self.container()
