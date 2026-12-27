@@ -341,7 +341,7 @@ struct WikidataSource {
         if set.contains("nitazene") || set.contains("mu-opioid-agonist") { return "Opioid" }
         if set.contains("kappa-opioid-agonist") { return "Dysdelic" }
         if set.contains("synthetic-cannabinoid") { return "Cannabinoid" }
-        if set.contains("GABAA-PAM") && set.contains("benzodiazepine") { return "Benzodiazepine" }
+        if set.contains("GABAA-PAM"), set.contains("benzodiazepine") { return "Benzodiazepine" }
         if set.contains("NMDA-antagonist") { return "Dissociative" }
         if set.contains("NBOMe") || set.contains("DOx") || set.contains("2C-x") || set.contains("5-HT2A-agonist") {
             return "Psychedelic"

@@ -96,19 +96,20 @@ pipeline/screenshots.py --device "Piru Duo Screenshots" --device-type iPhone-Duo
 
 ## Lint & format — pinned tool versions
 
-CI runs `swiftformat --lint .`, `swiftlint lint --quiet`, `ruff format --check .`, and `ruff check .` and fails the PR on any violation. **Match these versions locally before pushing** — a different SwiftFormat release enables different default rules, so a tree that is clean on one version is red on another (0.62 made `wrapIfStatementBodies` a default rule and produced 1,300+ phantom violations until it was disabled).
+CI runs `swiftformat --lint .`, `swiftlint lint --quiet`, `ruff format --check .`, `ruff check .`, the pipeline's code tests (`pipeline/run_tests.py`) and the app's test suite on Xcode 27.3, and fails the PR on any violation. It checks code only: the substance data and its citations are checked by `pipeline/check_data.py`, which `publish-db.sh` runs before a database ships. **Match these versions locally before pushing** — a different SwiftFormat release enables different default rules, so a tree that is clean on one version is red on another (0.62 made `wrapIfStatementBodies` a default rule and produced 1,300+ phantom violations until it was disabled).
 
 | Tool | Version | Where the pin lives |
 |---|---|---|
-| SwiftFormat | **0.63.0** | `.github/workflows/ci.yml` (`SWIFTFORMAT_VERSION`, release binary) |
+| SwiftFormat | **0.64.8** | `.github/workflows/ci.yml` (`SWIFTFORMAT_VERSION`, release binary) |
 | SwiftLint | **0.65.1** | `.github/workflows/ci.yml` (`SWIFTLINT_VERSION`, release binary) |
-| Ruff | **0.15.15** | `.github/workflows/ci.yml` + `.pre-commit-config.yaml` (`rev: v0.15.15`) |
-| Python | **3.13** | `.github/workflows/ci.yml` |
-| RDKit | **2026.3.4** | `.github/workflows/ci.yml` (hard dependency of the data checks) |
+| Ruff | **0.17.8** | `.github/workflows/ci.yml` + `.pre-commit-config.yaml` (`rev: v0.17.8`) |
+| Python | **3.15** | `.github/workflows/ci.yml` |
+| RDKit | **2026.9.3** | `.github/workflows/ci.yml` (the SMILES tests and every data check) |
+| Xcode | **27.3** | `XCODE_VERSION` in each workflow, on the `xcode-27` runner image |
 
 ```bash
 swiftformat --version && swiftlint --version && ruff --version   # compare against the table
-brew upgrade swiftformat swiftlint && pip install ruff==0.15.15   # bring local up to CI
+brew upgrade swiftformat swiftlint && pip install ruff==0.17.8 rdkit==2026.9.3   # bring local up to CI
 pre-commit install --hook-type pre-commit --hook-type pre-push     # once per clone; formats on commit, lints on push
 ```
 
@@ -148,6 +149,7 @@ pipeline/fetch-db.sh --force    # re-download regardless
 - **`manifest.json` beside it stays tracked.** It is small, and its `sqlite_sha256` is what the download is verified against — so a host serving a database this checkout does not expect is rejected rather than installed. The checksum comes from the tracked manifest, never from the server.
 - **It is served from the `db` release tag**, which holds both files. Only clones and CI read it.
 - **Run `pipeline/publish-db.sh` after every rebuild.** The manifest is committed and the database it describes is not, so a manifest pushed without its database fails every later fetch. The script refuses to publish a database the committed manifest does not describe, and verifies what the release serves afterwards.
+- **`publish-db.sh` publishes only after `pipeline/check_data.py` passes** (about five minutes): every citation, link, identity and dose gate plus the pipeline's data tests, against the built database and with the local papers cache. CI never runs these, so this is the one check between a rebuild and every clone. Run it on its own while working on data.
 - **Never put it in Git LFS.** `raw.githubusercontent.com` serves an LFS path as its 133-byte pointer, so an LFS-tracked DB would hand `fetch-db.sh` 133 bytes of pointer text instead of a database.
 
 ## Architecture

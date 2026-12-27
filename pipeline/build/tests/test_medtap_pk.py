@@ -51,6 +51,7 @@ class LabelTable(unittest.TestCase):
         self.assertEqual(fields["Protein Binding"], "99%")
 
 
+@unittest.skipUnless(_mod.DB.exists(), "piru-substances.sqlite not built")
 class IndependentCheck(unittest.TestCase):
     """The reference set the refusal rule cross-checks against. Expectations are
     computed from the database rather than written down, so a rebuild that
@@ -59,7 +60,7 @@ class IndependentCheck(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.reference = _mod.independent_half_lives()
-        cls.db = sqlite3.connect(_mod.DB)
+        cls.db = sqlite3.connect(f"file:{_mod.DB}?mode=ro", uri=True)
 
     @classmethod
     def tearDownClass(cls):

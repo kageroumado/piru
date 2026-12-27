@@ -9,6 +9,8 @@
 # can fetch yet, and pipeline/fetch-db.sh fails its checksum check until this runs.
 # Publish BEFORE pushing the manifest, so the host is never behind the repo.
 #
+# The database is published only after pipeline/check_data.py passes against it.
+#
 # USAGE
 #   pipeline/publish-db.sh
 #
@@ -48,6 +50,14 @@ if [ "$LOCAL_SHA" != "$MANIFEST_SHA" ]; then
     echo "       Re-run pipeline/build.sh so the manifest describes this database." >&2
     exit 1
 fi
+
+# CI never checks the data, so this is the only place a citation, identity or
+# dose rule stands between a rebuild and every clone.
+echo "==> Checking the database before it ships"
+python3 pipeline/check_data.py || {
+    echo "error: a data check failed; nothing was published" >&2
+    exit 1
+}
 
 echo "==> Uploading to the db release"
 gh release upload db "$DB" "$MANIFEST" --clobber

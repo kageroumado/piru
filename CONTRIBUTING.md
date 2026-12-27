@@ -70,7 +70,9 @@ Editing it by hand is silently clobbered on the next rebuild and it hides pipeli
 
 1. Edit the curated source under `data/curated/`.
 2. Rebuild the whole DB — it's offline and reproducible: `pipeline/build.sh fast`.
-3. Commit the rebuilt `piru-substances.sqlite` + `manifest.json` + snapshots together.
+3. Run `python3 pipeline/check_data.py`: the citation, link, identity and dose gates. CI does not run them.
+4. Commit `manifest.json` and the snapshots. The database itself is gitignored; the maintainer publishes it
+   with `pipeline/publish-db.sh`, which runs the same checks again first.
 
 The pre-commit hook runs `pipeline/build/validate_curated.py` over staged curated files.
 
@@ -86,18 +88,20 @@ For Japanese terminology and format conventions, see [JA_STYLE.md](localization/
 ## Style
 
 SwiftFormat (`.swiftformat`) and SwiftLint (`.swiftlint.yml`) for Swift; ruff (`ruff.toml`) for the Python
-pipeline. CI runs all three and fails the PR on any violation, so **use the same versions CI does** — each
+pipeline. CI runs all three, plus the pipeline's code tests and the app's test suite, and fails the PR on any violation, so **use the same versions CI does** — each
 SwiftFormat release turns on new default rules, and a tree that is clean on one version is red on the next:
 
 | Tool | Version |
 |---|---|
-| SwiftFormat | 0.63.0 |
+| SwiftFormat | 0.64.8 |
 | SwiftLint | 0.65.1 |
-| Ruff | 0.15.15 |
-| Python (pipeline) | 3.13 |
+| Ruff | 0.17.8 |
+| Python (pipeline) | 3.15 |
+| RDKit (pipeline tests) | 2026.9.3 |
+| Xcode | 27.3 |
 
 ```sh
-brew install swiftformat swiftlint && pip install ruff==0.15.15
+brew install swiftformat swiftlint && pip install ruff==0.17.8 rdkit==2026.9.3
 swiftformat --version && swiftlint --version && ruff --version
 pip install pre-commit && pre-commit install --hook-type pre-commit --hook-type pre-push
 ```
