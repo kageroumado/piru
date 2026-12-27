@@ -130,7 +130,7 @@ struct FeltPatternsTests {
     }
 
     @Test
-    func `Recompute counts distinct calendar days across substances and reports top substance progress`() async throws {
+    func `Recompute reports top substance progress and what is left before the first comparison`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let container = try ModelContainer(
             for: Schema(PiruSchema.models),
@@ -161,11 +161,59 @@ struct FeltPatternsTests {
         try context.save()
 
         let model = FeltPatternsModel()
-        model.recompute(sessions: [session0, session1], entries: [day0DoseA, day0DoseB, day1Dose], calendar: calendar)
+        model.recompute(
+            sessions: [session0, session1], entries: [day0DoseA, day0DoseB, day1Dose],
+            calendar: calendar, now: day1Dose.timestamp.addingTimeInterval(3_600),
+        )
         #expect(model.isLoaded)
-        #expect(model.ratedDayCount == 2)
-        #expect(model.substanceCount == 2)
+        #expect(model.substanceProgress.count == 2)
         #expect(model.topSubstanceProgress == FeltPatternsModel.SubstanceProgress(substance: "Methylphenidate", ratedDays: 2))
         #expect(model.splits.isEmpty)
+        let step = try #require(model.nextStep)
+        #expect(step.daysNeeded == FeltPatternsModel.minimumDaysPerSubstance - 2)
+        // Both days with Methylphenidate are rated: no session is offered.
+        #expect(step.sessionID == nil)
+    }
+
+    @Test
+    func `A rating counts for the substances the question asked about, not the latest dose`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        )
+        let context = ModelContext(container)
+        let base = Date(timeIntervalSince1970: 1_800_000_000)
+        // A psychedelic is asked how strong it is, never whether it worked.
+        let asked = DoseEntry(substance: "Methylphenidate", amount: 10, unit: "mg", timestamp: base)
+        let notAsked = DoseEntry(substance: "2C-B", amount: 15, unit: "mg", timestamp: base.addingTimeInterval(3_600))
+        let session = Session(startDate: base)
+        let note = SessionNote(timestamp: base.addingTimeInterval(7_200), worked: 0, session: session)
+        let unrated = DoseEntry(substance: "Methylphenidate", amount: 10, unit: "mg", timestamp: base.addingTimeInterval(86_400))
+        let laterSession = Session(startDate: unrated.timestamp)
+        context.insert(session)
+        context.insert(laterSession)
+        context.insert(asked)
+        context.insert(notAsked)
+        context.insert(unrated)
+        context.insert(note)
+        asked.session = session
+        notAsked.session = session
+        unrated.session = laterSession
+        try context.save()
+
+        let days = FeltPatternsModel.ratedDays(
+            sessions: [session, laterSession], entries: [asked, notAsked, unrated], calendar: calendar,
+        )
+        #expect(days.map(\.substance) == ["Methylphenidate"])
+
+        let model = FeltPatternsModel()
+        model.recompute(
+            sessions: [session, laterSession], entries: [asked, notAsked, unrated],
+            calendar: calendar, now: unrated.timestamp.addingTimeInterval(3_600),
+        )
+        let step = try #require(model.nextStep)
+        #expect(step.daysNeeded == FeltPatternsModel.minimumDaysPerSubstance - 1)
+        #expect(step.sessionID == laterSession.id)
     }
 }

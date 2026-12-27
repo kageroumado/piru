@@ -46,6 +46,13 @@ final class ReportsModel {
     private(set) var substancesInScope: [String] = []
     private(set) var entryCountInScope = 0
     private(set) var sessionSummaries: [SessionSummary] = []
+    /// Whether ``recompute(sessions:entries:)`` has run, so an empty list
+    /// before the first pass is never shown as "no sessions".
+    private(set) var hasComputed = false
+    /// Whether Latest has been given its starting selection, the newest
+    /// session, on its first pass. Set once, so clearing the selection by
+    /// hand sticks.
+    private var didSeedSelection = false
 
     struct SessionSummary: Identifiable, Equatable {
         let id: UUID
@@ -60,7 +67,12 @@ final class ReportsModel {
 
     func recompute(sessions: [Session], entries: [DoseEntry]) {
         rebuildSessionSummaries(sessions)
+        if mode == .latest, !didSeedSelection, let newest = sessionSummaries.first {
+            didSeedSelection = true
+            if selectedSessions.isEmpty { selectedSessions = [newest.id] }
+        }
         rebuildScope(sessions: sessions, entries: entries)
+        hasComputed = true
     }
 
     private func rebuildSessionSummaries(_ sessions: [Session]) {

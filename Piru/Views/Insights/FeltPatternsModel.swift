@@ -84,12 +84,24 @@ final class FeltPatternsModel {
         }
     }
 
+    /// What to do before the first comparison shows.
+    nonisolated struct NextStep: Equatable {
+        /// The substance to keep rating, as the screen names it; nil when
+        /// nothing logged is asked "Did it work?".
+        let substance: String?
+        /// Rated days it still needs before a comparison can form; 0 when it
+        /// has them but its days don't yet fall 5 and 5 on any one factor.
+        let daysNeeded: Int
+        /// The newest session from the last week with a dose of it and no
+        /// rating on that day, for the screen to open.
+        let sessionID: UUID?
+    }
+
     private(set) var splits: [Split] = []
-    /// Distinct calendar days with at least one "did it work?" rating across the log.
-    private(set) var ratedDayCount = 0
-    private(set) var substanceCount = 0
     /// Per-substance distinct rated-day counts, most-rated substance first.
     private(set) var substanceProgress: [SubstanceProgress] = []
+    /// Set while no comparison has formed.
+    private(set) var nextStep: NextStep?
     private(set) var isLoaded = false
 
     /// The substance closest to having enough distinct rated days for a comparison.
@@ -109,14 +121,56 @@ final class FeltPatternsModel {
         splits.filter { $0.gap < Self.notableGap }
     }
 
-    func recompute(sessions: [Session], entries: [DoseEntry], calendar: Calendar = .current) {
+    func recompute(
+        sessions: [Session], entries: [DoseEntry], calendar: Calendar = .current, now: Date = DebugClock.now,
+    ) {
         let days = Self.ratedDays(sessions: sessions, entries: entries, calendar: calendar)
-        ratedDayCount = Set(days.map(\.day)).count
         substanceProgress = Self.substanceProgress(from: days)
-        substanceCount = substanceProgress.count
         splits = Self.splits(from: days, calendar: calendar).sorted { $0.gap > $1.gap }
+        nextStep = splits.isEmpty
+            ? Self.nextStep(
+                sessions: sessions, days: days, top: topSubstanceProgress, calendar: calendar, now: now,
+            )
+            : nil
         isLoaded = true
     }
+
+    /// The substance closest to its first comparison (or, with nothing rated,
+    /// the newest one logged that is asked "Did it work?"), how many rated days
+    /// it still needs, and a recent unrated session of it.
+    static func nextStep(
+        sessions: [Session], days: [RatedDay], top: SubstanceProgress?, calendar: Calendar, now: Date,
+    ) -> NextStep {
+        let recent = sessions
+            .filter { now.timeIntervalSince($0.startDate) <= Self.rateWindow }
+            .sorted { $0.startDate > $1.startDate }
+
+        let target: String? = top?.substance ?? recent.lazy
+            .flatMap(\.orderedDoses)
+            .compactMap { SubstanceLibrary.lookup($0.substance) }
+            .first { CheckInLenses.lenses(for: $0.category).worked }?
+            .name
+        guard let target else { return NextStep(substance: nil, daysNeeded: minimumDaysPerSubstance, sessionID: nil) }
+
+        let key = target.lowercased()
+        let ratedDays = Set(days.filter { $0.substance.lowercased() == key }.map(\.day))
+        let boundaryHour = Calendar.sessionDayBoundaryHour
+        let unrated = recent.first { session in
+            session.orderedDoses.contains { dose in
+                SubstanceLibrary.lookup(dose.substance)?.name.lowercased() == key
+                    && !ratedDays.contains(calendar.journalDay(for: dose.timestamp, boundaryHour: boundaryHour))
+            }
+        }
+        return NextStep(
+            substance: SubstanceLibrary.lookup(target)?.displayTitle ?? target,
+            daysNeeded: max(0, minimumDaysPerSubstance - ratedDays.count),
+            sessionID: unrated?.id,
+        )
+    }
+
+    /// How far back a session can be and still be offered for rating: a week,
+    /// the span someone can still say whether a dose worked.
+    private nonisolated static let rateWindow: TimeInterval = 7 * 86_400
 
     /// Distinct rated-day count per substance, ordered highest count first
     /// (ties broken alphabetically).
@@ -131,24 +185,31 @@ final class FeltPatternsModel {
             }
     }
 
-    // MARK: - Joining notes to the dose that anchored them
+    // MARK: - Joining notes to the doses they rate
 
     /// One row per (day, substance) that carries a rating.
     ///
-    /// A note is attributed to the dose in its session that most recently
-    /// preceded it; a note with no dose before it in its session has nothing to
-    /// be a rating *of* and is skipped.
+    /// A note's "Did it work?" is asked of every substance in its session whose
+    /// class asks that question (``CheckInLenses``), and its one answer is the
+    /// answer for each of them: it counts for each one dosed before the note,
+    /// anchored to that substance's latest dose. When no dose before the note
+    /// asks it, the latest dose before the note takes the rating. A note with
+    /// no dose before it in its session has nothing to be a rating *of* and is
+    /// skipped.
     static func ratedDays(
         sessions: [Session], entries: [DoseEntry], calendar: Calendar,
     ) -> [RatedDay] {
         // A log names a few dozen substances over thousands of doses: each
         // name is resolved once.
-        var canonical: [String: String?] = [:]
+        var resolved: [String: Substance?] = [:]
+        func substance(_ logged: String) -> Substance? {
+            if let known = resolved[logged] { return known }
+            let found = SubstanceLibrary.lookup(logged)
+            resolved[logged] = found
+            return found
+        }
         func canonicalName(_ logged: String) -> String? {
-            if let known = canonical[logged] { return known }
-            let name = SubstanceLibrary.lookup(logged)?.name
-            canonical[logged] = name
-            return name
+            substance(logged)?.name
         }
         let caffeineTimes = entries
             .filter { canonicalName($0.substance)?.lowercased() == "caffeine" }
@@ -163,15 +224,25 @@ final class FeltPatternsModel {
             guard !doses.isEmpty else { continue }
             for note in session.orderedNotes {
                 guard let rating = note.worked else { continue }
-                guard let dose = doses.last(where: { $0.timestamp <= note.timestamp }) else { continue }
-                guard let substance = canonicalName(dose.substance) else { continue }
-                let day = calendar.journalDay(for: dose.timestamp, boundaryHour: boundaryHour)
-                let key = "\(day.timeIntervalSince1970)|\(substance.lowercased())"
-                if var bucket = buckets[key] {
-                    bucket.ratings.append(rating)
-                    buckets[key] = bucket
-                } else {
-                    buckets[key] = (day: day, dose: dose, ratings: [rating])
+                let before = doses.prefix { $0.timestamp <= note.timestamp }
+                guard let latest = before.last else { continue }
+                var asked: [String: DoseEntry] = [:]
+                for dose in before {
+                    guard let named = substance(dose.substance),
+                          CheckInLenses.lenses(for: named.category).worked else { continue }
+                    asked[named.name.lowercased()] = dose
+                }
+                let anchors = asked.isEmpty ? [latest] : Array(asked.values)
+                for dose in anchors {
+                    guard let name = canonicalName(dose.substance) else { continue }
+                    let day = calendar.journalDay(for: dose.timestamp, boundaryHour: boundaryHour)
+                    let key = "\(day.timeIntervalSince1970)|\(name.lowercased())"
+                    if var bucket = buckets[key] {
+                        bucket.ratings.append(rating)
+                        buckets[key] = bucket
+                    } else {
+                        buckets[key] = (day: day, dose: dose, ratings: [rating])
+                    }
                 }
             }
         }

@@ -115,7 +115,15 @@ struct DiaryReviewView: View {
                 .pickerStyle(.segmented)
                 if let review = model.review {
                     if review.rows.isEmpty {
-                        ContentUnavailableView("No Diary entries yet", systemImage: "book.closed", description: Text("Log a few days in the Diary to compare your periods side by side."))
+                        ContentUnavailableView {
+                            Label("No Diary entries yet", systemImage: "book.closed")
+                        } description: {
+                            Text("The Diary is one page a day: a few questions from 1 to 5 and a note. Fill in a few days to compare them here.")
+                        } actions: {
+                            Button("Open Diary") { navigator.open(.diary, home: .tools) }
+                                .buttonStyle(.borderedProminent)
+                                .tint(Theme.accent)
+                        }
                     } else {
                         if !compares { DiaryCompareOffer() }
                         ForEach(review.rows) { DiaryReviewRow(row: $0, now: review.now, before: compares ? review.before : []) }
