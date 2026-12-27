@@ -31,7 +31,6 @@ struct InYourBodyView: View {
     @State private var projections: [SteadyStateProjection] = []
     @State private var expandedSubstance: String?
     @State private var substanceProjections: [String: SteadyStateProjection] = [:]
-    @State private var hasInjectableHormone = false
 
     private let compactColumns = [
         GridItem(.flexible(), spacing: Spacing.xl),
@@ -51,14 +50,9 @@ struct InYourBodyView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xxl) {
+                // No Hormone Levels card here: the Insights landing shows it directly
+                // above the card that opens this screen.
                 chartSection
-                // Cross-link for the person who thinks of their serum hormone as
-                // "what's in me": the same card the Insights landing shows, pushing to
-                // the same Hormone Levels detail.
-                // Gated on an injectable ester being logged.
-                if hasInjectableHormone {
-                    HormoneLevelsInsightCard()
-                }
                 activeSection
                 if let caffeineBedtime {
                     let caffeineColor = activeSubstances.first {
@@ -88,7 +82,6 @@ struct InYourBodyView: View {
         }
         .task(id: refreshToken) {
             await SubstanceStore.shared.ensureAllLoaded()
-            hasInjectableHormone = HormoneLevelsLog.hasInjectableHormone(in: allEntries)
             let now = DebugClock.now
             await manager.refresh(entries: allEntries, colors: substanceColors, range: range, now: now)
             let colorMap = substanceColors.colorMap

@@ -171,6 +171,9 @@ private struct UsageTrendsChart: View {
     let perWeek: Bool
     @Binding var selectedDate: Date?
 
+    /// The visible length a pinch set; `nil` is the axis frame's opening slice.
+    @State private var zoom: TimeInterval?
+
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
 
     private func value(_ point: UsageTrendPoint) -> Double {
@@ -192,6 +195,7 @@ private struct UsageTrendsChart: View {
     }
 
     var body: some View {
+        let frame = axis.frame
         Chart {
             ForEach(series) { item in
                 ForEach(item.points) { point in
@@ -225,7 +229,7 @@ private struct UsageTrendsChart: View {
         .frame(height: 190)
         .chartXSelection(value: $selectedDate)
         .chartXScale(domain: axis.domain)
-        .chartXScrollWindow(fullLength: axis.length, window: usageChartWindowSeconds, initialX: axis.windowStart)
+        .chartTimeZoom($zoom, in: frame)
         .chartLegend(.hidden)
         .chartYAxis {
             AxisMarks(position: .leading) { _ in
@@ -239,7 +243,7 @@ private struct UsageTrendsChart: View {
             AxisMarks(preset: .aligned, values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
                     .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.dimmed))
-                AxisValueLabel(format: axis.tickFormat)
+                AxisValueLabel(format: axis.tickFormat(visible: frame.visibleLength(zoom)))
                     .font(.caption2)
             }
         }

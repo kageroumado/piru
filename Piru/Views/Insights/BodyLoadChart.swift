@@ -19,6 +19,9 @@ struct BodyLoadChart: View {
     /// its binding and reads nothing from it: the rule and the readout do.
     let scrub: BodyLoadScrub
 
+    /// The visible length a pinch set; `nil` is ``frame``'s opening slice.
+    @State private var zoom: TimeInterval?
+
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiate
 
     /// Below this share of its peak a curve runs along its lane's floor, so no
@@ -52,15 +55,10 @@ struct BodyLoadChart: View {
         let indices = ChartSeriesMarker.symbolIndices(
             dates: item.points.map(\.date),
             values: item.points.map(\.fraction),
-            window: min(usageChartWindowSeconds, span.length),
+            window: frame.opening,
             floor: Self.symbolFloor,
         )
         return indices.map { item.points[$0] }
-    }
-
-    private var span: (length: Double, windowStart: Date?) {
-        guard let first = dates.first, let last = dates.last, last > first else { return (1, nil) }
-        return (last.timeIntervalSince(first), last.addingTimeInterval(-usageChartWindowSeconds))
     }
 
     /// The sampled span, which the axis draws edge to edge.
@@ -69,8 +67,21 @@ struct BodyLoadChart: View {
         return first ... last
     }
 
+    /// The pinch zoom's range: the most recent quarter on opening, down to a dozen
+    /// samples and never under half a day.
+    private var frame: ChartTimeFrame {
+        let length = domain.upperBound.timeIntervalSince(domain.lowerBound)
+        let step = length / Double(max(dates.count - 1, 1))
+        return ChartTimeFrame(domain: domain, opening: usageChartWindowSeconds, minimum: max(12 * 3_600, step * 12))
+    }
+
+    /// How much of ``domain`` is on screen at the pinch's zoom.
+    private var visibleLength: TimeInterval {
+        frame.visibleLength(zoom)
+    }
+
     private var axisFormat: Date.FormatStyle {
-        ModeledChartWindow.axisFormat(for: domain)
+        ModeledChartWindow.axisFormat(for: domain, visible: visibleLength)
     }
 
     var body: some View {
@@ -114,7 +125,7 @@ struct BodyLoadChart: View {
         .frame(height: CGFloat(names.count) * Self.laneHeight + Self.axisHeight)
         .chartXSelection(value: scrub.selection)
         .chartXScale(domain: domain)
-        .chartXScrollWindow(fullLength: span.length, window: usageChartWindowSeconds, initialX: span.windowStart)
+        .chartTimeZoom($zoom, in: frame)
         .chartYScale(domain: 0 ... Double(max(names.count, 1)))
         .chartYAxis {
             // A floor line under each lane, and the lane's name at its middle. The
@@ -138,7 +149,7 @@ struct BodyLoadChart: View {
             }
         }
         .chartXAxis {
-            if let ticks = ModeledChartWindow.hourTicks(in: domain) {
+            if let ticks = ModeledChartWindow.hourTicks(in: domain, visible: visibleLength) {
                 AxisMarks(values: ticks) { value in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
                         .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.dimmed))
