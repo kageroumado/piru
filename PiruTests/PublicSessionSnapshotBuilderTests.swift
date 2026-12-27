@@ -352,6 +352,48 @@ struct PublicSessionSnapshotBuilderTests {
         }
     }
 
+    // MARK: Hidden names
+
+    @Test
+    func `A short hidden name is replaced only where it stands as a word`() {
+        let hidden = PublicShareHiddenNames(["MET", "THC", "Ketamine"])
+        #expect(hidden.redacted("The method held; MET, thc-free gummies and THCA") == "The method held; •••, •••-free gummies and THCA")
+        #expect(hidden.redacted("two ketamínes") == "two •••s")
+        #expect(!hidden.mentions("a method", nil))
+        #expect(hidden.mentions(nil, "some MET"))
+    }
+
+    @Test
+    func `The owner's text is published without the name of the medication left out`() async throws {
+        let journal = try await Self.tripJournal()
+        let tonight = try journal.session(titled: "Candyflip at home")
+        let thc = DoseEntry(substance: "THC", amount: 5, timestamp: tonight.startDate.addingTimeInterval(20 * 60), isBackgroundMed: true)
+        thc.session = tonight
+        journal.context.insert(thc)
+        let note = "THC first, then a method to breathe"
+        _ = SessionNoteService.add(to: tonight, timestamp: tonight.startDate.addingTimeInterval(30 * 60), text: note)
+        tonight.refreshDoseBounds()
+        try journal.context.save()
+
+        let left = try journal.snapshot(tonight, .init(includeNotes: true, title: .custom("THC and a walk")))
+        #expect(left.notes.contains { $0.text == "••• first, then a method to breathe" })
+        #expect(!left.notes.contains { $0.text == note })
+        #expect(left.title == "••• and a walk")
+        // Published with the medication, the name is the reader's to see.
+        let shown = try journal.snapshot(tonight, .init(includeNotes: true, includeBackgroundMeds: true))
+        #expect(shown.notes.contains { $0.text == note })
+    }
+
+    @Test
+    func `A relabel hides the catalog's names for the substance and never the owner's own word`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let dose = DoseEntry(substance: "THC", amount: 5, timestamp: .now)
+        let hidden = PublicShareHiddenNames.of(published: [(entry: dose, title: "my tea")], left: [], relabel: { _ in "my tea" })
+        #expect(hidden.names.contains { $0.caseInsensitiveCompare("THC") == .orderedSame })
+        #expect(!hidden.names.contains("my tea"))
+        #expect(hidden.redacted("THC again, with my tea and a method") == "••• again, with my tea and a method")
+    }
+
     // MARK: Digest
 
     @Test

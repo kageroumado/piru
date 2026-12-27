@@ -7,8 +7,9 @@ import SwiftData
 /// journal: no dose note, tag, place, injection site, time zone, record id, body weight or
 /// profile. A background medication the owner left out is dropped before anything is computed,
 /// so no curve, clearance or interaction can name it. Names are the titles the owner's own
-/// screen shows, relabels included, and a sentence that would name what a relabel hides is
-/// left out.
+/// screen shows, relabels included. A catalog sentence that would name what a relabel or the
+/// left-out medication hides is left out, and the owner's own text has each such name
+/// replaced (``PublicShareHiddenNames``).
 ///
 /// The substance catalog must be loaded first (`SubstanceStore.ensureAllLoaded()`).
 @MainActor
@@ -47,15 +48,13 @@ enum PublicSessionSnapshotBuilder {
 
     private enum Text {
         static let titleCharacters = 200
-        /// A catalog name shorter than this is not searched for in a sentence: it would match
-        /// inside other words.
-        static let minimumHiddenName = 4
     }
 
     /// The snapshot of `session` under `options`, `nil` when no dose is left to publish.
     static func build(
         session: Session, options: Options, colors: [SubstanceColor], now: Date = .now,
     ) -> PublicSessionSnapshot? {
+        let left = session.orderedDoses.filter { !options.includeBackgroundMeds && $0.isBackgroundMed }
         let entries = Array(
             session.orderedDoses
                 .filter { options.includeBackgroundMeds || !$0.isBackgroundMed }
@@ -72,7 +71,7 @@ enum PublicSessionSnapshotBuilder {
             )
         }
         let graph = Graph(doses: doses, start: start)
-        let hidden = hiddenNames(of: entries)
+        let hidden = PublicShareHiddenNames.of(published: doses.map { (entry: $0.entry, title: $0.title) }, left: left)
 
         return PublicSessionSnapshot(
             app: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
@@ -82,14 +81,15 @@ enum PublicSessionSnapshotBuilder {
             publishedHourEpoch: publishedHour(now),
             isLive: isLive,
             autoUpdate: options.autoUpdate && isLive,
-            title: title(of: session, options.title),
-            summary: options.includeNotes ? cut(session.note) : nil,
+            title: title(of: session, options.title, hiding: hidden),
+            summary: options.includeNotes ? cut(session.note, hiding: hidden) : nil,
             doses: doses.map { row(for: $0, graph: graph, start: start) },
             lanes: lanes(of: doses, graph: graph, start: start),
             eliminations: eliminations(of: entries, tintMap: tintMap, start: start, now: now),
             classWarnings: classWarnings(of: doses, hiding: hidden, now: now),
             pkFindings: pkFindings(of: doses, hiding: hidden),
-            notes: options.includeNotes ? notes(of: session, start: start, includeHeartRate: options.includeHeartRate) : [],
+            notes: options.includeNotes
+                ? notes(of: session, start: start, includeHeartRate: options.includeHeartRate, hiding: hidden) : [],
         )
     }
 
@@ -276,34 +276,10 @@ enum PublicSessionSnapshotBuilder {
 
     // MARK: Interactions
 
-    /// The catalog's names for each substance the owner relabeled: its canonical name, its
-    /// display title, the name it was logged under and its longer aliases. A sentence holding
-    /// one of them would undo the relabel.
-    private static func hiddenNames(of entries: [DoseEntry]) -> [String] {
-        var hidden: Set<String> = []
-        for entry in entries {
-            let substance = SubstanceLibrary.lookup(entry.substance)
-            let canonical = substance?.name ?? entry.substance
-            guard let relabel = CustomSubstanceStore.shared.relabel(forCanonicalName: canonical) else { continue }
-            let names = [canonical, entry.substance] + (substance.map { [$0.displayTitle] + $0.aliases } ?? [])
-            for name in names
-                where name.count >= Text.minimumHiddenName && name.caseInsensitiveCompare(relabel) != .orderedSame {
-                hidden.insert(name)
-            }
-        }
-        return hidden.sorted()
-    }
-
-    private static func mentions(_ hidden: [String], in texts: String?...) -> Bool {
-        texts.compactMap(\.self).contains { text in
-            hidden.contains { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
-        }
-    }
-
     /// Class and override rules between the published substances. A pharmacokinetic or enzyme
     /// result is a measurement with no severity of its own and is never placed here.
     private static func classWarnings(
-        of doses: [PublishedDose], hiding hidden: [String], now: Date,
+        of doses: [PublishedDose], hiding hidden: PublicShareHiddenNames, now: Date,
     ) -> [PublicSessionSnapshot.ClassWarning] {
         let entries = doses.map(\.entry)
         var titles: [String: String] = [:]
@@ -321,7 +297,7 @@ enum PublicSessionSnapshotBuilder {
                     return nil
                 }
                 let detail = SessionStateExport.cleanDescription(result.description)
-                guard !mentions(hidden, in: detail), seen.insert("\(a)\u{1F}\(b)\u{1F}\(detail)").inserted else { return nil }
+                guard !hidden.mentions(detail), seen.insert("\(a)\u{1F}\(b)\u{1F}\(detail)").inserted else { return nil }
                 return PublicSessionSnapshot.ClassWarning(severity: name(of: result.severity), a: a, b: b, detail: cut(detail) ?? "")
             }
         return Array(warnings.prefix(PublicSessionSnapshot.Limit.classWarnings))
@@ -337,8 +313,11 @@ enum PublicSessionSnapshotBuilder {
 
     /// Measured interactions whose source names another published substance. A row that names
     /// a class ("CYP3A4 inhibitors") connects nothing here: matching a class to a logged
-    /// substance would be a claim the source did not make.
-    private static func pkFindings(of doses: [PublishedDose], hiding hidden: [String]) -> [PublicSessionSnapshot.PKFinding] {
+    /// substance would be a claim the source did not make. Both sides are named by the titles
+    /// the owner's screen shows, never by the source's own wording.
+    private static func pkFindings(
+        of doses: [PublishedDose], hiding hidden: PublicShareHiddenNames,
+    ) -> [PublicSessionSnapshot.PKFinding] {
         var titles: [String: String] = [:]
         var owners: [(name: String, canonical: String)] = []
         for dose in doses {
@@ -354,21 +333,27 @@ enum PublicSessionSnapshotBuilder {
         for owner in owners {
             guard let subject = titles[owner.canonical] else { continue }
             for hit in SubstanceStore.shared.pkInteractions(forSubstanceName: owner.name) where !seen.contains(hit.id) {
-                let connects = hit.counterpartNames.contains { name in
-                    guard let resolved = SubstanceLibrary.lookup(name)?.name.lowercased() else { return false }
-                    return resolved != owner.canonical && titles[resolved] != nil
-                }
+                let counterpart = hit.counterpartNames
+                    .compactMap { SubstanceLibrary.lookup($0)?.name.lowercased() }
+                    .first { $0 != owner.canonical && titles[$0] != nil }
                 // The reader's row is the measured effect; a row without one says nothing to show.
-                guard connects, let effect = cut(hit.labeledEffect), seen.insert(hit.id).inserted else { continue }
+                guard let counterpartTitle = counterpart.flatMap({ titles[$0] }), let effect = cut(hit.labeledEffect),
+                      seen.insert(hit.id).inserted
+                else { continue }
                 let source = source(of: hit)
-                guard !mentions(hidden, in: hit.withSubstance, hit.mechanism, hit.labeledEffect, source?.label) else { continue }
+                guard !hidden.mentions(hit.mechanism, hit.labeledEffect, source?.label, source?.url.map(Self.readable))
+                else { continue }
                 findings.append(PublicSessionSnapshot.PKFinding(
-                    subject: subject, with: hit.withSubstance, mechanism: cut(hit.mechanism), effect: effect,
-                    source: source,
+                    subject: subject, with: counterpartTitle, mechanism: cut(hit.mechanism), effect: effect, source: source,
                 ))
             }
         }
         return Array(findings.prefix(PublicSessionSnapshot.Limit.pkFindings))
+    }
+
+    /// A link as text, its escapes undone, so a name it carries reads as the name.
+    private static func readable(_ url: String) -> String {
+        url.removingPercentEncoding ?? url
     }
 
     /// The row's citation: its identifier as the label, and a link only over https.
@@ -388,7 +373,9 @@ enum PublicSessionSnapshotBuilder {
 
     // MARK: Notes
 
-    private static func notes(of session: Session, start: Date, includeHeartRate: Bool) -> [PublicSessionSnapshot.Note] {
+    private static func notes(
+        of session: Session, start: Date, includeHeartRate: Bool, hiding hidden: PublicShareHiddenNames,
+    ) -> [PublicSessionSnapshot.Note] {
         let ontology = SubjectiveEffectOntology.shared
         let notes = session.orderedNotes
             .filter { $0.kind != .summary }
@@ -397,7 +384,7 @@ enum PublicSessionSnapshotBuilder {
                 let descriptors = note.descriptors.compactMap(ontology.concept(id:))
                     .prefix(PublicSessionSnapshot.Limit.descriptorsPerNote)
                     .map { PublicSessionSnapshot.Note.Descriptor(name: $0.localizedName, domain: $0.localizedDomain) }
-                let text = cut(note.text)
+                let text = cut(note.text, hiding: hidden)
                 let ratings = [note.shulgin, note.mood, note.energy, note.social, note.worked]
                 // A note that held only a heart rate has nothing left to show without it.
                 guard text != nil || heartRate != nil || !descriptors.isEmpty || ratings.contains(where: { $0 != nil }) else {
@@ -414,19 +401,22 @@ enum PublicSessionSnapshotBuilder {
 
     // MARK: Text and numbers
 
-    private static func title(of session: Session, _ title: Options.Title) -> String? {
+    private static func title(of session: Session, _ title: Options.Title, hiding hidden: PublicShareHiddenNames) -> String? {
         let text: String? = switch title {
         case .session: session.title
         case let .custom(custom): custom
         case .omitted: nil
         }
-        return cut(text, to: Text.titleCharacters)
+        return cut(text, to: Text.titleCharacters, hiding: hidden)
     }
 
-    /// `text` trimmed and cut to what a reader shows, `nil` when nothing is left.
-    private static func cut(_ text: String?, to limit: Int = PublicSessionSnapshot.Limit.textCharacters) -> String? {
+    /// `text` trimmed and cut to what a reader shows, `nil` when nothing is left. With `hidden`,
+    /// each hidden name in it is replaced first.
+    private static func cut(
+        _ text: String?, to limit: Int = PublicSessionSnapshot.Limit.textCharacters, hiding hidden: PublicShareHiddenNames? = nil,
+    ) -> String? {
         guard let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
-        return String(trimmed.prefix(limit))
+        return String((hidden?.redacted(trimmed) ?? trimmed).prefix(limit))
     }
 
     private static func seconds(from start: Date, to date: Date) -> Int {
