@@ -318,6 +318,10 @@ final class SessionDetailModel {
     /// modeled sessions) into `CalibrationSessionInput`s for Empirical Bayes MAP fitting. Keeps
     /// at most 8 recent sessions so fitting stays sub-15 ms.
     ///
+    /// A session screen passes the second before its own doses as `cutoffDate`: only notes and
+    /// sessions before it count. Effect Insights has no session open and passes `nil`, with the
+    /// doses of its week and lookback as the prior ones.
+    ///
     /// `priorDoses` is `priorEntries` through ``SessionResolveModel/resolvedMechanisticDoses(_:)``.
     /// The notes, sessions and doses are read here, on the main actor; the tolerance replay of
     /// each session's whole earlier history runs off it.
@@ -325,19 +329,21 @@ final class SessionDetailModel {
         priorEntries: [DoseEntry],
         priorDoses: [ResolvedMechanisticDose],
         notes: [SessionNote],
-        cutoffDate: Date,
+        cutoffDate: Date?,
         pharmacology: [String: PharmacologyParameters],
         context: CalibrationBuildContext,
     ) async -> [MechanisticSessionModel.CalibrationSessionInput] {
-        let validNotes = notes.filter {
-            $0.timestamp < cutoffDate && $0.kind != .summary && ($0.mood != nil || $0.energy != nil)
+        let validNotes = notes.filter { note in
+            if let cutoffDate, !(note.timestamp < cutoffDate) { return false }
+            return note.kind != .summary && (note.mood != nil || note.energy != nil)
         }
         guard context.useHealthKit || validNotes.count >= 2 else { return [] }
 
         // A bucket keeps its session; the doses are read for the sessions selected below.
         var bySession: [UUID: (id: UUID, startDate: Date, notes: [SessionNote], session: Session)] = [:]
         for note in validNotes {
-            guard let session = note.session, session.startDate < cutoffDate else { continue }
+            guard let session = note.session else { continue }
+            if let cutoffDate, !(session.startDate < cutoffDate) { continue }
             let id = session.id
             var bucket = bySession[id] ?? (id, session.startDate, [], session)
             bucket.notes.append(note)
@@ -346,7 +352,8 @@ final class SessionDetailModel {
 
         if context.useHealthKit {
             for entry in priorEntries {
-                guard let session = entry.session, session.startDate < cutoffDate else { continue }
+                guard let session = entry.session else { continue }
+                if let cutoffDate, !(session.startDate < cutoffDate) { continue }
                 let id = session.id
                 if bySession[id] == nil {
                     bySession[id] = (id, session.startDate, [], session)

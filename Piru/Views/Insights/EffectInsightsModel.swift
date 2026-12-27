@@ -92,8 +92,12 @@ final class EffectInsightsModel {
         }
 
         let lookbackStart = windowStart.addingTimeInterval(-90.0 * 86_400)
-        let relevant = entries.filter { $0.timestamp >= lookbackStart && $0.timestamp <= windowEnd }
-        let doseInputs = SessionResolveModel.computeMechanisticDoses(relevant, startDate: windowStart)
+        let relevant = entries.filter {
+            let timestamp = $0.timestamp
+            return timestamp >= lookbackStart && timestamp <= windowEnd
+        }
+        let resolved = SessionResolveModel.resolvedMechanisticDoses(relevant)
+        let doseInputs = resolved.map { $0.input(startDate: windowStart) }
 
         var pharmacology: [String: PharmacologyParameters] = [:]
         for d in doseInputs {
@@ -112,7 +116,7 @@ final class EffectInsightsModel {
             return
         }
 
-        let calibrationContext = CalibrationBuildContext(
+        let calibrationContext = SessionDetailModel.CalibrationBuildContext(
             bodyWeightKg: resolvedWeight,
             wakeClockHour: resolvedWake,
             habitualBedClockHour: resolvedBed,
@@ -120,9 +124,11 @@ final class EffectInsightsModel {
             healthKitObservations: healthKitObservations,
         )
         let calibrationInputs: [MechanisticSessionModel.CalibrationSessionInput] = if canPersonalize {
-            await Self.buildCalibrationInputs(
-                entries: relevant,
+            await SessionDetailModel.buildCalibrationSessions(
+                priorEntries: relevant,
+                priorDoses: resolved,
                 notes: notes,
+                cutoffDate: nil,
                 pharmacology: pharmacology,
                 context: calibrationContext,
             )
@@ -209,107 +215,5 @@ final class EffectInsightsModel {
         hasher.combine(useHealthKit)
         hasher.combine(healthKitObservations)
         return hasher.finalize()
-    }
-
-    private struct CalibrationBuildContext {
-        let bodyWeightKg: Double?
-        let wakeClockHour: Double
-        let habitualBedClockHour: Double
-        let useHealthKit: Bool
-        let healthKitObservations: [UUID: HealthKitCalibrationObservation]?
-    }
-
-    private static func buildCalibrationInputs(
-        entries: [DoseEntry],
-        notes: [SessionNote],
-        pharmacology: [String: PharmacologyParameters],
-        context: CalibrationBuildContext,
-    ) async -> [MechanisticSessionModel.CalibrationSessionInput] {
-        let validNotes = notes.filter { $0.kind != .summary && ($0.mood != nil || $0.energy != nil) }
-        guard context.useHealthKit || validNotes.count >= 2 else { return [] }
-
-        var bySession: [UUID: (id: UUID, startDate: Date, notes: [SessionNote], entries: [DoseEntry])] = [:]
-        for note in validNotes {
-            guard let session = note.session else { continue }
-            var bucket = bySession[session.id] ?? (session.id, session.startDate, [], session.orderedDoses)
-            bucket.notes.append(note)
-            bySession[session.id] = bucket
-        }
-
-        if context.useHealthKit {
-            for entry in entries {
-                guard let session = entry.session else { continue }
-                if bySession[session.id] == nil {
-                    bySession[session.id] = (session.id, session.startDate, [], session.orderedDoses)
-                }
-            }
-        }
-
-        guard !bySession.isEmpty else { return [] }
-
-        let withNotes = bySession.values.filter { !$0.notes.isEmpty }.sorted { $0.startDate > $1.startDate }
-        let withoutNotes = bySession.values.filter(\.notes.isEmpty).sorted { $0.startDate > $1.startDate }
-        let selected = Array((withNotes + withoutNotes).prefix(8)).sorted { $0.startDate < $1.startDate }
-
-        let prepared: [(
-            id: UUID,
-            startDate: Date,
-            doses: [MechanisticSessionModel.DoseInput],
-            checkIns: [MechanisticSessionModel.CheckInSnapshot],
-            windowHours: Double,
-        )] = selected.compactMap { bucket in
-            let sessionDoses = SessionResolveModel.computeMechanisticDoses(bucket.entries, startDate: bucket.startDate)
-            guard !MechanisticSessionModel.effectAgents(doses: sessionDoses, pharmacology: pharmacology).isEmpty else {
-                return nil
-            }
-            let checkIns = bucket.notes.map { note in
-                MechanisticSessionModel.CheckInSnapshot(
-                    sessionStartDate: bucket.startDate,
-                    timestamp: note.timestamp,
-                    moodRating: note.mood,
-                    energyRating: note.energy,
-                    heartRateBpm: note.heartRate,
-                    prompted: note.kind == .checkIn,
-                )
-            }
-            let lastHour = sessionDoses.map(\.hours).max() ?? 0.0
-            let windowHours = min(24.0, max(12.0, lastHour + 12.0))
-            return (bucket.id, bucket.startDate, sessionDoses, checkIns, windowHours)
-        }
-
-        guard !prepared.isEmpty else { return [] }
-
-        let hkMap: [UUID: HealthKitCalibrationObservation] = if let healthKitObservations = context.healthKitObservations {
-            healthKitObservations
-        } else if context.useHealthKit {
-            await HealthKitVitals.shared.calibrationObservations(
-                for: prepared.map { ($0.id, $0.startDate, $0.windowHours) },
-                wakeClockHour: context.wakeClockHour,
-                habitualBedClockHour: context.habitualBedClockHour,
-            )
-        } else {
-            [:]
-        }
-
-        return prepared.compactMap { item in
-            let obs = hkMap[item.id] ?? .empty
-            guard !item.checkIns.isEmpty || !obs.isEmpty else { return nil }
-            let earlier = entries.filter { $0.timestamp < item.startDate.addingTimeInterval(-1.0) }
-            let earlierInputs = SessionResolveModel.computeMechanisticDoses(earlier, startDate: item.startDate)
-            let earlierHist = MechanisticSessionModel.historicalDoses(from: earlierInputs, pharmacology: pharmacology)
-            let tol = EffectToleranceEngine.replayTolerance(
-                history: earlierHist,
-                evalAtHours: 0.0,
-                bodyWeightKg: context.bodyWeightKg,
-            ).tolerance
-            return MechanisticSessionModel.CalibrationSessionInput(
-                startDate: item.startDate,
-                doses: item.doses,
-                tolerance: tol,
-                checkIns: item.checkIns,
-                deltaHR: obs.deltaHR,
-                sleepOnsetClockContinuousHour: obs.sleepOnsetClockContinuousHour,
-            )
-        }
     }
 }

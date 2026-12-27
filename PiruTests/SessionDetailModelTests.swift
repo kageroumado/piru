@@ -343,79 +343,95 @@ struct SessionDetailModelTests {
         #expect(resolved[1].releaseInputs?.count == 2)
     }
 
-    @Test
-    func `Calibration sessions carry the tolerance replayed from the doses before each one`() async throws {
-        let container = try makeContainer()
-        let context = container.mainContext
-        let pharma = await pharmacologyMap(for: ["Amphetamine"])
-        let targetStart = Date(timeIntervalSince1970: 1_707_000_000)
-        let sessionDays = [12, 9, 6, 3]
+    /// A journal for the calibration builder: sessions 12, 9, 6 and 3 days before `targetStart`,
+    /// each with two modeled doses, a topical one the engine leaves out and two rated check-ins,
+    /// behind 18 days of a daily dose outside any session.
+    @MainActor
+    private struct CalibrationHistory {
+        static let sessionDays = [12, 9, 6, 3]
 
-        var priorEntries: [DoseEntry] = []
-        var priorNotes: [SessionNote] = []
+        /// Held for as long as the models are read: a `ModelContext` keeps its container weakly.
+        let container: ModelContainer
+        let targetStart: Date
+        /// Newest first, the order the dose log hands out.
+        var entries: [DoseEntry] = []
+        var notes: [SessionNote] = []
         var dosesBySessionStart: [Date: [DoseEntry]] = [:]
 
-        // Daily doses outside any session: the tolerance the earliest session starts with.
-        for day in 13 ... 30 {
-            let dose = DoseEntry(
-                substance: "Amphetamine",
-                amount: 40,
-                unit: "mg",
-                route: .oral,
-                timestamp: targetStart.addingTimeInterval(-Double(day) * 86_400),
-            )
-            context.insert(dose)
-            priorEntries.append(dose)
+        func sessionStart(daysBefore day: Int) -> Date {
+            targetStart.addingTimeInterval(-Double(day) * 86_400)
         }
-        for day in sessionDays {
-            let sStart = targetStart.addingTimeInterval(-Double(day) * 86_400)
-            let session = Session(startDate: sStart)
-            let first = DoseEntry(substance: "Amphetamine", amount: 20, unit: "mg", route: .oral, timestamp: sStart)
-            let second = DoseEntry(
-                substance: "amphetamine",
-                amount: 10,
-                unit: "mg",
-                route: .oral,
-                timestamp: sStart.addingTimeInterval(3 * 3_600),
-                meal: .full,
-            )
-            // A dose the engine leaves out, inside the session and its successors' histories.
-            let topical = DoseEntry(
-                substance: "Caffeine",
-                amount: 50,
-                unit: "mg",
-                route: .topical,
-                timestamp: sStart.addingTimeInterval(3_600),
-            )
-            context.insert(session)
-            for dose in [first, second, topical] {
-                dose.session = session
-                context.insert(dose)
-                priorEntries.append(dose)
-            }
-            dosesBySessionStart[sStart] = [first, topical, second]
-            for hours in [2.0, 5.0] {
-                let note = SessionNote(
-                    timestamp: sStart.addingTimeInterval(hours * 3_600),
-                    mood: 0,
-                    energy: -1,
-                    kind: .checkIn,
-                    session: session,
-                )
-                context.insert(note)
-                priorNotes.append(note)
-            }
-        }
-        try context.save()
-        // Newest first, the order the dose log hands out.
-        priorEntries.sort { $0.timestamp > $1.timestamp }
 
-        let sessions = await SessionDetailModel.buildCalibrationSessions(
-            priorEntries: priorEntries,
-            priorDoses: SessionResolveModel.resolvedMechanisticDoses(priorEntries),
-            notes: priorNotes,
-            cutoffDate: targetStart.addingTimeInterval(-1),
-            pharmacology: pharma,
+        init(before targetStart: Date, in container: ModelContainer) throws {
+            self.container = container
+            self.targetStart = targetStart
+            let context = container.mainContext
+            // The tolerance the earliest session starts with.
+            for day in 13 ... 30 {
+                let dose = DoseEntry(
+                    substance: "Amphetamine",
+                    amount: 40,
+                    unit: "mg",
+                    route: .oral,
+                    timestamp: sessionStart(daysBefore: day),
+                )
+                context.insert(dose)
+                entries.append(dose)
+            }
+            for day in Self.sessionDays {
+                let sStart = sessionStart(daysBefore: day)
+                let session = Session(startDate: sStart)
+                let first = DoseEntry(substance: "Amphetamine", amount: 20, unit: "mg", route: .oral, timestamp: sStart)
+                let second = DoseEntry(
+                    substance: "amphetamine",
+                    amount: 10,
+                    unit: "mg",
+                    route: .oral,
+                    timestamp: sStart.addingTimeInterval(3 * 3_600),
+                    meal: .full,
+                )
+                let topical = DoseEntry(
+                    substance: "Caffeine",
+                    amount: 50,
+                    unit: "mg",
+                    route: .topical,
+                    timestamp: sStart.addingTimeInterval(3_600),
+                )
+                context.insert(session)
+                for dose in [first, second, topical] {
+                    dose.session = session
+                    context.insert(dose)
+                    entries.append(dose)
+                }
+                dosesBySessionStart[sStart] = [first, topical, second]
+                for hours in [2.0, 5.0] {
+                    let note = SessionNote(
+                        timestamp: sStart.addingTimeInterval(hours * 3_600),
+                        mood: 0,
+                        energy: -1,
+                        kind: .checkIn,
+                        session: session,
+                    )
+                    context.insert(note)
+                    notes.append(note)
+                }
+            }
+            try context.save()
+            entries.sort { $0.timestamp > $1.timestamp }
+        }
+    }
+
+    private func calibrationSessions(
+        from history: CalibrationHistory,
+        cutoffDate: Date?,
+        pharmacology: [String: PharmacologyParameters],
+    ) async -> [MechanisticSessionModel.CalibrationSessionInput] {
+        await SessionDetailModel.buildCalibrationSessions(
+            priorEntries: history.entries,
+            priorDoses: SessionResolveModel.resolvedMechanisticDoses(history.entries),
+            notes: history.notes,
+            cutoffDate: cutoffDate,
+            pharmacology: pharmacology,
             context: SessionDetailModel.CalibrationBuildContext(
                 bodyWeightKg: 70,
                 wakeClockHour: 7,
@@ -424,26 +440,69 @@ struct SessionDetailModelTests {
                 healthKitObservations: nil,
             ),
         )
+    }
 
-        #expect(sessions.map(\.startDate) == sessionDays.map { targetStart.addingTimeInterval(-Double($0) * 86_400) })
+    /// Expects `sessions` to be the ones `days` before the target, each with its own doses and
+    /// check-ins and with the tolerance its history is defined to give: the entries logged more
+    /// than a second before it, resolved for its own start and replayed.
+    private func expectCalibrationSessions(
+        _ sessions: [MechanisticSessionModel.CalibrationSessionInput],
+        daysBefore days: [Int],
+        of history: CalibrationHistory,
+        pharmacology: [String: PharmacologyParameters],
+    ) {
+        #expect(sessions.map(\.startDate) == days.map { history.sessionStart(daysBefore: $0) })
         for session in sessions {
-            // Each session's history the way it is defined: the entries logged more than a
-            // second before it, resolved for its own start.
-            let earlier = priorEntries.filter { $0.timestamp < session.startDate.addingTimeInterval(-1.0) }
-            let history = MechanisticSessionModel.historicalDoses(
-                from: referenceDoseInputs(earlier, startDate: session.startDate),
-                pharmacology: pharma,
-            )
-            let expected = EffectToleranceEngine.replayTolerance(
-                history: history,
+            let earlier = history.entries.filter { $0.timestamp < session.startDate.addingTimeInterval(-1.0) }
+            let replayed = EffectToleranceEngine.replayTolerance(
+                history: MechanisticSessionModel.historicalDoses(
+                    from: referenceDoseInputs(earlier, startDate: session.startDate),
+                    pharmacology: pharmacology,
+                ),
                 evalAtHours: 0.0,
                 bodyWeightKg: 70,
             ).tolerance
-            #expect(session.tolerance == expected)
-            #expect(session.doses == referenceDoseInputs(dosesBySessionStart[session.startDate] ?? [], startDate: session.startDate))
+            #expect(session.tolerance == replayed)
+            #expect(session.doses == referenceDoseInputs(
+                history.dosesBySessionStart[session.startDate] ?? [],
+                startDate: session.startDate,
+            ))
             #expect(session.checkIns.map(\.timestamp) == [2.0, 5.0].map { session.startDate.addingTimeInterval($0 * 3_600) })
         }
         #expect((sessions.first?.tolerance.sDAT ?? 1) > 1.05)
+    }
+
+    @Test
+    func `Calibration sessions carry the tolerance replayed from the doses before each one`() async throws {
+        let pharma = await pharmacologyMap(for: ["Amphetamine"])
+        let targetStart = Date(timeIntervalSince1970: 1_707_000_000)
+        let history = try CalibrationHistory(before: targetStart, in: makeContainer())
+
+        let sessions = await calibrationSessions(
+            from: history,
+            cutoffDate: targetStart.addingTimeInterval(-1),
+            pharmacology: pharma,
+        )
+        expectCalibrationSessions(sessions, daysBefore: [12, 9, 6, 3], of: history, pharmacology: pharma)
+    }
+
+    @Test
+    func `Calibration sessions end at a cutoff, and a build without one keeps every rated session`() async throws {
+        let pharma = await pharmacologyMap(for: ["Amphetamine"])
+        let targetStart = Date(timeIntervalSince1970: 1_708_000_000)
+        let history = try CalibrationHistory(before: targetStart, in: makeContainer())
+
+        // A session opened between the second and third: the later two and their check-ins are its future.
+        let cut = await calibrationSessions(
+            from: history,
+            cutoffDate: targetStart.addingTimeInterval(-7.5 * 86_400),
+            pharmacology: pharma,
+        )
+        expectCalibrationSessions(cut, daysBefore: [12, 9], of: history, pharmacology: pharma)
+
+        // Effect Insights, with no session open.
+        let all = await calibrationSessions(from: history, cutoffDate: nil, pharmacology: pharma)
+        expectCalibrationSessions(all, daysBefore: [12, 9, 6, 3], of: history, pharmacology: pharma)
     }
 
     @Test
