@@ -12,7 +12,7 @@ import Foundation
 /// the development build never answers for the installed one.
 nonisolated enum AgentSocketAddress {
     /// The Info.plist key both the app and the helper read the group from:
-    /// `$(TeamIdentifierPrefix)piru`.
+    /// the team identifier, then `.piru`.
     static let groupInfoKey = "PiruAgentGroup"
     /// The Info.plist key that names the app's bundle identifier in the
     /// helper, whose own identifier is the app's with `.mcp` after it.
@@ -60,7 +60,8 @@ nonisolated enum AgentSocketAddress {
     /// The socket of the app with bundle identifier `bundleID`, in the
     /// container of `group`.
     static func resolve(group: String?, bundleID: String) -> Result<URL, Problem> {
-        guard let group, !group.isEmpty, !group.hasPrefix("$(") else { return .failure(.noGroup) }
+        // A group whose team prefix expanded to nothing (".piru") names no container of ours.
+        guard let group, !group.isEmpty, !group.hasPrefix("$("), !group.hasPrefix(".") else { return .failure(.noGroup) }
         guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else {
             return .failure(.noContainer(group: group))
         }

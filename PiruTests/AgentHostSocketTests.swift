@@ -51,6 +51,7 @@
             #expect(bytes == AgentSocketAddress.maxPathBytes + 1)
             #expect(AgentSocketAddress.resolve(group: nil, bundleID: "x") == .failure(.noGroup))
             #expect(AgentSocketAddress.resolve(group: "$(TeamIdentifierPrefix)piru", bundleID: "x") == .failure(.noGroup))
+            #expect(AgentSocketAddress.resolve(group: ".piru", bundleID: "x") == .failure(.noGroup))
             #expect(POSIXSocket.address("/tmp/a\u{0}b") == nil)
         }
 

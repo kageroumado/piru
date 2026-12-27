@@ -564,7 +564,7 @@
       "-enable-upcoming-feature",
       "ImmutableWeakCaptures",
     ],
-    "PIRU_AGENT_GROUP": "$(DEVELOPMENT_TEAM).piru",
+    "PIRU_AGENT_GROUP": "52K336H235.piru",
     "PIRU_APP_GROUP": "group.$(PIRU_BUNDLE_ID)",
     "PIRU_BUNDLE_ID": "glass.kagerou.piru",
     "SDKROOT": "iphoneos",
