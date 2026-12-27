@@ -257,6 +257,195 @@ struct SessionDetailModelTests {
         #expect(personal.individual.etaFocusBase < -0.1)
     }
 
+    // MARK: - Dose resolve & calibration history
+
+    /// `entries` as the effect engine takes them for a session at `startDate`, each field read
+    /// straight off its `DoseEntry`: what a dose resolved once and placed later has to equal.
+    private func referenceDoseInputs(
+        _ entries: [DoseEntry],
+        startDate: Date,
+    ) -> [MechanisticSessionModel.DoseInput] {
+        entries.compactMap { entry in
+            guard !entry.route.isLocalOnly, SubstanceLibrary.lookup(entry.substance) != nil else { return nil }
+            let release = entry.productRelease
+            guard !entry.namesUnmodeledForm || release != nil else { return nil }
+            guard case let .mass(dose)? = entry.quantity else { return nil }
+            return MechanisticSessionModel.DoseInput(
+                name: entry.substance,
+                isomer: entry.isomer,
+                dose: dose,
+                route: entry.route,
+                hours: entry.timestamp.timeIntervalSince(startDate) / 3_600,
+                productName: entry.productName,
+                releaseInputs: MechanisticSessionModel.releaseInputs(from: release, productName: entry.productName),
+                relativeBioavailability: release?.relativeBioavailability ?? 1,
+                mealLagHours: (entry.meal?.fedFraction ?? 0) * 0.9,
+                consumptionDurationHours: (entry.consumptionDurationMinutes ?? 0) / 60,
+            )
+        }
+    }
+
+    @Test
+    func `A dose resolved once gives the engine input for any session start`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let logged = Date(timeIntervalSince1970: 1_706_000_000)
+        let entries = [
+            DoseEntry(
+                substance: "Amphetamine",
+                amount: 0.02,
+                unit: "g",
+                route: .oral,
+                isomer: "D",
+                timestamp: logged,
+                endTime: logged.addingTimeInterval(45 * 60),
+                meal: .light,
+            ),
+            DoseEntry(
+                substance: "Methylphenidate",
+                amount: 36,
+                unit: "mg",
+                route: .oral,
+                releaseForm: "OROS",
+                productName: "Concerta",
+                timestamp: logged.addingTimeInterval(-26 * 3_600),
+                meal: .full,
+            ),
+            // Left out: a topical route, a volume, a name the library lacks, a release nobody authored.
+            DoseEntry(substance: "Caffeine", amount: 50, unit: "mg", route: .topical, timestamp: logged),
+            DoseEntry(substance: "3-MMC", amount: 80, unit: "mL", route: .oral, timestamp: logged),
+            DoseEntry(substance: "Not A Substance 9000", amount: 5, unit: "mg", route: .oral, timestamp: logged),
+            DoseEntry(substance: "Amphetamine", amount: 10, unit: "mg", route: .oral, releaseForm: "ER", timestamp: logged),
+            DoseEntry(
+                substance: "amphetamine",
+                amount: 15,
+                unit: "mg",
+                route: .insufflation,
+                timestamp: logged.addingTimeInterval(2 * 3_600),
+            ),
+        ]
+
+        let resolved = SessionResolveModel.resolvedMechanisticDoses(entries)
+        try #require(resolved.count == 3)
+        #expect(resolved.map(\.name) == ["Amphetamine", "Methylphenidate", "amphetamine"])
+        #expect(resolved.map(\.timestamp) == [entries[0].timestamp, entries[1].timestamp, entries[6].timestamp])
+
+        for start in [logged, logged.addingTimeInterval(40 * 3_600), logged.addingTimeInterval(-9.5 * 86_400)] {
+            let reference = referenceDoseInputs(entries, startDate: start)
+            #expect(resolved.map { $0.input(startDate: start) } == reference)
+            #expect(SessionResolveModel.computeMechanisticDoses(entries, startDate: start) == reference)
+        }
+
+        let later = resolved[0].input(startDate: logged.addingTimeInterval(40 * 3_600))
+        #expect(later.hours == -40)
+        #expect(later.isomer == "D")
+        #expect(later.mealLagHours == MealState.light.fedFraction * 0.9)
+        #expect(later.consumptionDurationHours == 0.75)
+        #expect(resolved[1].releaseInputs?.count == 2)
+    }
+
+    @Test
+    func `Calibration sessions carry the tolerance replayed from the doses before each one`() async throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let pharma = await pharmacologyMap(for: ["Amphetamine"])
+        let targetStart = Date(timeIntervalSince1970: 1_707_000_000)
+        let sessionDays = [12, 9, 6, 3]
+
+        var priorEntries: [DoseEntry] = []
+        var priorNotes: [SessionNote] = []
+        var dosesBySessionStart: [Date: [DoseEntry]] = [:]
+
+        // Daily doses outside any session: the tolerance the earliest session starts with.
+        for day in 13 ... 30 {
+            let dose = DoseEntry(
+                substance: "Amphetamine",
+                amount: 40,
+                unit: "mg",
+                route: .oral,
+                timestamp: targetStart.addingTimeInterval(-Double(day) * 86_400),
+            )
+            context.insert(dose)
+            priorEntries.append(dose)
+        }
+        for day in sessionDays {
+            let sStart = targetStart.addingTimeInterval(-Double(day) * 86_400)
+            let session = Session(startDate: sStart)
+            let first = DoseEntry(substance: "Amphetamine", amount: 20, unit: "mg", route: .oral, timestamp: sStart)
+            let second = DoseEntry(
+                substance: "amphetamine",
+                amount: 10,
+                unit: "mg",
+                route: .oral,
+                timestamp: sStart.addingTimeInterval(3 * 3_600),
+                meal: .full,
+            )
+            // A dose the engine leaves out, inside the session and its successors' histories.
+            let topical = DoseEntry(
+                substance: "Caffeine",
+                amount: 50,
+                unit: "mg",
+                route: .topical,
+                timestamp: sStart.addingTimeInterval(3_600),
+            )
+            context.insert(session)
+            for dose in [first, second, topical] {
+                dose.session = session
+                context.insert(dose)
+                priorEntries.append(dose)
+            }
+            dosesBySessionStart[sStart] = [first, topical, second]
+            for hours in [2.0, 5.0] {
+                let note = SessionNote(
+                    timestamp: sStart.addingTimeInterval(hours * 3_600),
+                    mood: 0,
+                    energy: -1,
+                    kind: .checkIn,
+                    session: session,
+                )
+                context.insert(note)
+                priorNotes.append(note)
+            }
+        }
+        try context.save()
+        // Newest first, the order the dose log hands out.
+        priorEntries.sort { $0.timestamp > $1.timestamp }
+
+        let sessions = await SessionDetailModel.buildCalibrationSessions(
+            priorEntries: priorEntries,
+            priorDoses: SessionResolveModel.resolvedMechanisticDoses(priorEntries),
+            notes: priorNotes,
+            cutoffDate: targetStart.addingTimeInterval(-1),
+            pharmacology: pharma,
+            context: SessionDetailModel.CalibrationBuildContext(
+                bodyWeightKg: 70,
+                wakeClockHour: 7,
+                habitualBedClockHour: 23,
+                useHealthKit: false,
+                healthKitObservations: nil,
+            ),
+        )
+
+        #expect(sessions.map(\.startDate) == sessionDays.map { targetStart.addingTimeInterval(-Double($0) * 86_400) })
+        for session in sessions {
+            // Each session's history the way it is defined: the entries logged more than a
+            // second before it, resolved for its own start.
+            let earlier = priorEntries.filter { $0.timestamp < session.startDate.addingTimeInterval(-1.0) }
+            let history = MechanisticSessionModel.historicalDoses(
+                from: referenceDoseInputs(earlier, startDate: session.startDate),
+                pharmacology: pharma,
+            )
+            let expected = EffectToleranceEngine.replayTolerance(
+                history: history,
+                evalAtHours: 0.0,
+                bodyWeightKg: 70,
+            ).tolerance
+            #expect(session.tolerance == expected)
+            #expect(session.doses == referenceDoseInputs(dosesBySessionStart[session.startDate] ?? [], startDate: session.startDate))
+            #expect(session.checkIns.map(\.timestamp) == [2.0, 5.0].map { session.startDate.addingTimeInterval($0 * 3_600) })
+        }
+        #expect((sessions.first?.tolerance.sDAT ?? 1) > 1.05)
+    }
+
     @Test
     func `EffectInsightsModel builds a 7-day rolling Mood/Focus/Body projection`() async throws {
         let now = Date(timeIntervalSince1970: 1_705_000_000)
