@@ -71,11 +71,13 @@
             private(set) var fetched: [String] = []
             /// Runs while the client's metadata is being fetched.
             var duringFetch: (AgentOAuthServer) -> Void = { _ in }
-            private(set) lazy var server = AgentOAuthServer(
+            // The fetch closure names the server, so its type is written out (redundantType would drop it).
+            // swiftformat:disable:next redundantType
+            private(set) lazy var server: AgentOAuthServer = AgentOAuthServer(
                 origin: AgentRemoteOAuthTests.origin, issuer: issuer,
                 metadata: { [unowned self] clientID in
                     fetched.append(clientID)
-                    duringFetch(server)
+                    duringFetch(self.server)
                     return document
                 },
                 raiseConsent: { [unowned self] in raised += 1 },
