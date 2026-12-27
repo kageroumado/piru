@@ -214,7 +214,12 @@ final class SyncCoordinator {
     /// Whether the owner turned sync on, in onboarding or in Your Devices. Off on a fresh
     /// install: until it is on, this device makes no mailbox and nothing reaches the relay.
     nonisolated static var isEnabled: Bool {
-        UserDefaults.standard.bool(forKey: enabledKey)
+        isEnabled(in: .standard)
+    }
+
+    /// ``isEnabled`` as `defaults` holds the switch.
+    nonisolated static func isEnabled(in defaults: UserDefaults) -> Bool {
+        defaults.bool(forKey: enabledKey)
     }
 
     /// Brings sync in line with the switch the UI just wrote: on starts it over the journal the last
