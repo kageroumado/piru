@@ -214,6 +214,9 @@ nonisolated struct SplitPaneGeometry: Equatable {
                     SplitPaneSpace(size: proxy.size, fold: SplitPaneSpace.fold(in: proxy))
                 } action: { space = $0 }
             #endif
+                .onChange(of: collapsed && (readingList ?? (split.record == nil)), initial: true) { _, listAlone in
+                    navigator.markPane(readingList: listAlone, in: tab)
+                }
                 .onChange(of: navigator.recordReopenings[tab]) {
                     guard collapsed else { return readingList = false }
                     // A collapsed split shows its detail only when the record changes, so

@@ -83,6 +83,8 @@ final class DoseLogService {
     /// Canonical single-dose log: insert, assign its session, save, fire harm-reduction notifications,
     /// then signal. For the entry-form path and the Watch receiver — callers that log exactly one dose.
     func log(_ entry: DoseEntry, in context: ModelContext, recentEntries: [DoseEntry] = []) {
+        let logging = Signposts.begin("logDose")
+        defer { logging.end() }
         context.insert(entry)
         SessionService.assignSession(for: entry, in: context)
         if !JournalEditor.of().isLinked {
@@ -128,6 +130,8 @@ final class DoseLogService {
         fromThisScreen: Bool = true,
     ) {
         guard !doses.isEmpty else { return }
+        let logging = Signposts.begin("logDose", "\(doses.count)")
+        defer { logging.end() }
         var colors = colors
         let linkedAuthor = SyncLinkedSharers.me(for: ProfileScope.currentID)
         // A linked journal's colors are the sharer's: a first-time substance mints no row there.

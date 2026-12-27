@@ -217,6 +217,7 @@ struct PiruApp: App {
             // Only an unlocked device brings the app forward, so this is also
             // where a missed availability notification is caught up on.
             if phase == .active { ProtectedData.shared.refresh() }
+            if phase != .inactive { AppNavigator.shared.markForeground(phase == .active) }
             if phase == .active, !AppIdentity.isLegacy, let container = profiles.openedActiveContainer {
                 AppLaunch.becameActive(container: container)
             }
