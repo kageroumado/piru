@@ -15,7 +15,6 @@ struct ReportsView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var model = ReportsModel()
-    @State private var showingSessionPicker = false
 
     private var scopeToken: Int {
         var hasher = Hasher()
@@ -47,9 +46,6 @@ struct ReportsView: View {
             await SubstanceStore.shared.ensureAllLoaded()
             model.recompute(sessions: sessions, entries: allEntries)
         }
-        .sheet(isPresented: $showingSessionPicker) {
-            SessionPickerSheet(model: model, sessions: model.sessionSummaries)
-        }
     }
 
     // MARK: - Mode Picker
@@ -70,40 +66,12 @@ struct ReportsView: View {
         VStack(spacing: 0) {
             switch model.mode {
             case .latest:
-                latestSummaryRow
+                ReportsSessionList(model: model)
             case .byDate:
                 dateRangeRows
             }
         }
         .themeCard()
-    }
-
-    private var latestSummaryRow: some View {
-        Button { showingSessionPicker = true } label: {
-            HStack {
-                Image(systemName: "calendar")
-                    .foregroundStyle(Theme.accent)
-                if model.selectedSessions.isEmpty {
-                    Text("Select sessions")
-                        .foregroundStyle(Theme.secondaryLabel)
-                } else {
-                    Text("\(model.selectedSessions.count) of \(model.sessionSummaries.count) sessions")
-                        .foregroundStyle(.primary)
-                    Text("· \(model.entryCountInScope) entries")
-                        .foregroundStyle(Theme.secondaryLabel)
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.secondaryLabel)
-            }
-            .font(.subheadline)
-            .padding(Spacing.xxl)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Select sessions"))
-        .accessibilityValue(Text("\(model.selectedSessions.count) selected"))
     }
 
     private var dateRangeRows: some View {
@@ -338,102 +306,121 @@ struct ReportsView: View {
     }
 }
 
-// MARK: - Session Picker Sheet
+// MARK: - Session List
 
-private struct SessionPickerSheet: View {
-    @Bindable var model: ReportsModel
-    let sessions: [ReportsModel.SessionSummary]
-    @Environment(\.dismiss) private var dismiss
+/// The recent sessions as selectable rows, inline on the Reports screen, with
+/// a count of what is selected and Select All.
+private struct ReportsSessionList: View {
+    let model: ReportsModel
 
     private static let dayFormat = Date.FormatStyle.dateTime
         .weekday(.abbreviated)
         .month(.abbreviated)
         .day()
 
+    private var allSelected: Bool {
+        !model.sessionSummaries.isEmpty && model.selectedSessions.count == model.sessionSummaries.count
+    }
+
     var body: some View {
-        NavigationStack {
-            List {
-                ForEach(sessions) { summary in
-                    Button { model.toggleSession(summary.id) } label: {
-                        HStack(spacing: Spacing.xl) {
-                            let selected = model.selectedSessions.contains(summary.id)
-                            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(selected ? Theme.accent : Theme.secondaryLabel)
-                                .imageScale(.large)
-                                .animation(.default, value: selected)
-                                .accessibilityHidden(true)
-
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack {
-                                    if let title = summary.title {
-                                        Text(title)
-                                            .sectionLabel()
-                                    }
-                                    Text(summary.startDate.formatted(Self.dayFormat))
-                                        .font(.subheadline.weight(summary.title == nil ? .semibold : .regular))
-                                        .foregroundStyle(summary.title == nil ? .primary : Theme.secondaryLabel)
-                                }
-
-                                HStack(spacing: Spacing.sm) {
-                                    Text(summary.timeLabel)
-                                        .captionSecondary()
-                                    Middot()
-                                        .captionSecondary()
-                                    Text(summary.substanceSummary)
-                                        .captionSecondary()
-                                        .lineLimit(1)
-                                }
-                            }
-
-                            Spacer()
-
-                            Text(
-                                summary.doseCount == 1
-                                    ? String(localized: "1 entry")
-                                    : String(localized: "\(summary.doseCount) entries"),
-                            )
-                            .captionSecondary()
-                            .monospacedDigit()
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(model.selectedSessions.contains(summary.id) ? .isSelected : [])
+        VStack(spacing: 0) {
+            if !model.sessionSummaries.isEmpty {
+                header
+                ForEach(model.sessionSummaries) { summary in
+                    Divider().padding(.leading, Spacing.xxl)
+                    row(summary)
                 }
-            }
-            .navigationTitle("Select Sessions")
-            .inlineNavigationTitle()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(.body.weight(.semibold))
-                    }
-                    .accessibilityLabel(Text("Close"))
+            } else if model.hasComputed {
+                HStack {
+                    Text("No sessions yet")
+                        .foregroundStyle(Theme.secondaryLabel)
+                    Spacer()
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        if model.selectedSessions.count == sessions.count {
-                            model.deselectAllSessions()
-                        } else {
-                            model.selectAllSessions()
-                        }
-                    } label: {
-                        Text(
-                            model.selectedSessions.count == sessions.count
-                                ? "Deselect All" : "Select All",
-                        )
-                        .font(.subheadline)
-                    }
-                }
+                .font(.subheadline)
+                .padding(Spacing.xxl)
             }
         }
-        #if os(Android)
-        .presentationDetents([.large])
-        #else
-        .presentationDetents([.medium, .large])
-        #endif
-        .presentationDragIndicator(.visible)
+    }
+
+    private var header: some View {
+        HStack {
+            if model.selectedSessions.isEmpty {
+                Text("Choose sessions to export")
+                    .foregroundStyle(Theme.secondaryLabel)
+            } else {
+                Text("\(model.selectedSessions.count) of \(model.sessionSummaries.count) sessions")
+                    .foregroundStyle(.primary)
+                Text("· \(model.entryCountInScope) entries")
+                    .foregroundStyle(Theme.secondaryLabel)
+            }
+            Spacer()
+            Button {
+                if allSelected {
+                    model.deselectAllSessions()
+                } else {
+                    model.selectAllSessions()
+                }
+            } label: {
+                Text(allSelected ? "Deselect All" : "Select All")
+                    .foregroundStyle(Theme.accent)
+            }
+            .buttonStyle(.plain)
+        }
+        .font(.subheadline)
+        .monospacedDigit()
+        .padding(.horizontal, Spacing.xxl)
+        .padding(.vertical, Spacing.lg)
+    }
+
+    private func row(_ summary: ReportsModel.SessionSummary) -> some View {
+        let selected = model.selectedSessions.contains(summary.id)
+        return Button { model.toggleSession(summary.id) } label: {
+            HStack(spacing: Spacing.xl) {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(selected ? Theme.accent : Theme.secondaryLabel)
+                    .imageScale(.large)
+                    .animation(.default, value: selected)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack {
+                        if let title = summary.title {
+                            Text(title)
+                                .sectionLabel()
+                        }
+                        Text(summary.startDate.formatted(Self.dayFormat))
+                            .font(.subheadline.weight(summary.title == nil ? .semibold : .regular))
+                            .foregroundStyle(summary.title == nil ? .primary : Theme.secondaryLabel)
+                    }
+
+                    HStack(spacing: Spacing.sm) {
+                        Text(summary.timeLabel)
+                            .captionSecondary()
+                        Middot()
+                            .captionSecondary()
+                        Text(summary.substanceSummary)
+                            .captionSecondary()
+                            .lineLimit(1)
+                    }
+                }
+
+                Spacer()
+
+                Text(
+                    summary.doseCount == 1
+                        ? String(localized: "1 entry")
+                        : String(localized: "\(summary.doseCount) entries"),
+                )
+                .captionSecondary()
+                .monospacedDigit()
+            }
+            .padding(.horizontal, Spacing.xxl)
+            .padding(.vertical, Spacing.md)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

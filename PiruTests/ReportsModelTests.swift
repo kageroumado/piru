@@ -95,6 +95,30 @@ struct ReportsModelTests {
     }
 
     @Test
+    func `Latest starts with the newest session selected, and a cleared selection stays cleared`() throws {
+        let context = try makeContext()
+        let t1 = Date(timeIntervalSince1970: 1_750_100_000)
+        let older = makeSession(in: context, substance: "Caffeine", at: t1)
+        let newest = makeSession(in: context, substance: "Modafinil", at: t1.addingTimeInterval(86_400))
+        try context.save()
+
+        let sessions = [newest, older]
+        let entries = sessions.flatMap(\.orderedDoses)
+        let model = ReportsModel()
+        model.recompute(sessions: sessions, entries: entries)
+        #expect(model.selectedSessions.isEmpty, "By Date selects nothing")
+
+        model.mode = .latest
+        model.recompute(sessions: sessions, entries: entries)
+        #expect(model.selectedSessions == [newest.id])
+        #expect(model.hasScope)
+
+        model.deselectAllSessions()
+        model.recompute(sessions: sessions, entries: entries)
+        #expect(model.selectedSessions.isEmpty)
+    }
+
+    @Test
     func `Markdown export is each scoped session's report in scope order, filtered by substance`() async throws {
         let context = try makeContext()
         let t1 = Date(timeIntervalSince1970: 1_750_100_000)
