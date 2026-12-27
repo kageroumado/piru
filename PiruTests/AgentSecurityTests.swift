@@ -21,7 +21,7 @@ struct AgentSecurityTests {
 
     /// The pair the interaction tests stand on, as the engine ranks it.
     /// The pair the interaction tests stand on, as the engine ranks it in
-    /// either order, and the sildenafil dose lasting the half hour they span.
+    /// either order, and a sildenafil dose lasting the hour they span.
     private func requireDangerousPair(_ bench: AgentTestBench) throws {
         let sildenafil = DoseEntry(substance: "Sildenafil", amount: 50, unit: "mg", route: .oral, timestamp: bench.now.addingTimeInterval(-900))
         let nitroglycerin = DoseEntry(
@@ -38,7 +38,7 @@ struct AgentSecurityTests {
         try #require(forward.contains { $0.severity == .dangerous }, "Sildenafil with nitroglycerin is no longer ranked dangerous")
         try #require(backward.contains { $0.severity == .dangerous }, "Nitroglycerin with sildenafil is no longer ranked dangerous")
         try #require(
-            !InteractionChecker.activeEntries(from: [sildenafil], at: bench.now.addingTimeInterval(1_800)).isEmpty,
+            !InteractionChecker.activeEntries(from: [sildenafil], at: bench.now.addingTimeInterval(2_700)).isEmpty,
             "Sildenafil is no longer active for an hour",
         )
     }
@@ -287,16 +287,68 @@ struct AgentSecurityTests {
     }
 
     @Test
-    func `When the lookback hides doses the check needs, every dose waits for the person`() async throws {
+    func `A grant with a lookback cannot clear a dose, so with the check on every dose waits for the person`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let bench = try AgentTestBench()
-        let token = try bench.writingGrant(.direct, requireDryRunCheck: true, lookbackDays: 1).token
+        let token = try bench.writingGrant(.direct, requireDryRunCheck: true, lookbackDays: 30).token
 
-        let current = try await bench.answer("piru_log_dose", Self.caffeine, token: token)
-        #expect(current["status"]?.stringValue == AgentWriteOutput.logged)
-        let backdated = try await bench.answer("piru_log_dose", at(bench.now.addingTimeInterval(-7_200), Self.caffeine), token: token)
-        #expect(backdated["status"]?.stringValue == AgentWriteOutput.pendingConfirmation)
-        #expect(backdated.redactions.contains("lookback"))
+        for arguments in [Self.caffeine, at(bench.now.addingTimeInterval(-7_200), Self.caffeine)] {
+            let answer = try await bench.answer("piru_log_dose", arguments, token: token)
+            #expect(answer["status"]?.stringValue == AgentWriteOutput.pendingConfirmation)
+            #expect(answer.redactions.contains("lookback"))
+        }
+        #expect(try bench.doseCount() == 0)
+
+        // Without a lookback, or without the check, the same dose is written.
+        let whole = try bench.writingGrant(.direct, requireDryRunCheck: true).token
+        #expect(try await bench.answer("piru_log_dose", Self.caffeine, token: whole)["status"]?.stringValue == AgentWriteOutput.logged)
+        let unchecked = try bench.writingGrant(.direct, lookbackDays: 30).token
+        #expect(try await bench.answer("piru_log_dose", Self.caffeine, token: unchecked)["status"]?.stringValue == AgentWriteOutput.logged)
+    }
+
+    @Test
+    func `A long-acting dose days old still counts against a dangerous partner`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let fluoxetine = bench.dose("Fluoxetine", 20, hoursAgo: 72)
+        try bench.save()
+        // The pair the test stands on: fluoxetine still active three days on,
+        // as the app's own check counts it, and ranked dangerous with an MAOI.
+        try #require(
+            !InteractionChecker.activeEntries(from: [fluoxetine], at: bench.now).isEmpty,
+            "Fluoxetine no longer counts as active three days after a dose",
+        )
+        let engine = InteractionChecker.checkBatch(
+            doses: [InteractionChecker.ProspectiveDose(substanceName: "Tranylcypromine", amount: 10, unit: "mg", route: .oral)],
+            against: [fluoxetine], policy: .explore, at: bench.now,
+        )
+        try #require(engine.contains { $0.severity == .dangerous }, "Tranylcypromine with fluoxetine is no longer ranked dangerous")
+
+        let tranylcypromine: [String: AgentJSON] = ["substance": .string("Tranylcypromine"), "amount": .integer(10), "unit": .string("mg")]
+        let token = try bench.writingGrant(.direct, requireDryRunCheck: true).token
+        #expect(await bench.refusal("piru_log_dose", tranylcypromine, token: token) == .dangerousInteractionBlocked)
+        #expect(try bench.doseCount() == 1)
+    }
+
+    @Test
+    func `A dose planned after now counts against its dangerous partner logged now`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        try requireDangerousPair(bench)
+        bench.dose("Nitroglycerin", 0.4, route: .sublingual, hoursAgo: -50.0 / 60)
+        try bench.save()
+
+        // A grant that reads what is active is refused.
+        let reading = try bench.writingGrant(.direct, requireDryRunCheck: true).token
+        #expect(await bench.refusal("piru_log_dose", Self.sildenafil, token: reading) == .dangerousInteractionBlocked)
+
+        // One that does not has the dose held, and the person is refused it.
+        let blind = try bench.writingGrant(.direct, scopes: [.reference], requireDryRunCheck: true).token
+        let held = try await bench.answer("piru_log_dose", Self.sildenafil, token: blind)
+        #expect(held["status"]?.stringValue == AgentWriteOutput.pendingConfirmation)
+        let proposal = try proposalID(held)
+        #expect(bench.enforcer.pendingActions.first { $0.id == proposal }?.interactions?.hasDangerousWarning == true)
+        #expect(await bench.enforcer.approve(proposal).error?.code == .dangerousInteractionBlocked)
         #expect(try bench.doseCount() == 1)
     }
 
