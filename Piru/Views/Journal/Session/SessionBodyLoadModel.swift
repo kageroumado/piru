@@ -100,6 +100,9 @@ struct SessionBodyLoadModel {
         now: Date = DebugClock.now,
         singleDoseEffectState: ActiveSubstanceState? = nil,
     ) -> SessionBodyLoadModel {
+        // The section rebuilds this on its own clock from the doses its screen
+        // handed it, so a dose deleted since is left out before anything reads it.
+        let entries = entries.filter { !$0.isGone }
         struct Group {
             var name: String
             var total = 0.0
