@@ -371,7 +371,9 @@ struct QuickLogCardList: View {
             badge: content.cachedMostRecent[card.id],
             stagedCounts: staged[card.id] ?? .empty,
             tray: tray,
-            onToggleFavorite: { withAnimation(.snappy) { toggleFavorite(card) } },
+            onToggleFavorite: FavoriteService.changes(in: modelContext)
+                ? { withAnimation(.snappy) { toggleFavorite(card) } }
+                : nil,
             onMoveChip: { group, chip, toFront in moveChip(group: group, chip: chip, toFront: toFront) },
             onRemoveChip: { group, chip in removeChip(group: group, chip: chip) },
             onRemoveCard: { withAnimation(.snappy) { removeCard(card) } },

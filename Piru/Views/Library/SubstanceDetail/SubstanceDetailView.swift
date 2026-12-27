@@ -353,13 +353,16 @@ struct SubstanceDetailView: View {
                 }
                 .accessibilityIdentifier("substanceDetail.recordEntry")
 
-                Button {
-                    toggleFavorite()
-                } label: {
-                    Label(
-                        isFavorite ? "Remove from Favorites" : "Add to Favorites",
-                        systemImage: isFavorite ? "star.slash" : "star",
-                    )
+                // A linked profile's favorites are the sharer's, which this device never changes.
+                if FavoriteService.changes(in: modelContext) {
+                    Button {
+                        toggleFavorite()
+                    } label: {
+                        Label(
+                            isFavorite ? "Remove from Favorites" : "Add to Favorites",
+                            systemImage: isFavorite ? "star.slash" : "star",
+                        )
+                    }
                 }
 
                 Button {

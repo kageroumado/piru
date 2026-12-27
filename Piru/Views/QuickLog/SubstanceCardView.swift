@@ -29,7 +29,8 @@ struct SubstanceCardView: View, Equatable {
     /// body.
     let stagedCounts: StagedChipCounts
     let tray: DoseTrayModel
-    let onToggleFavorite: () -> Void
+    /// `nil` hides the star: a linked profile's favorites are the sharer's.
+    let onToggleFavorite: (() -> Void)?
     let onMoveChip: (SubstanceGroup, DoseChip, Bool) -> Void
     let onRemoveChip: (SubstanceGroup, DoseChip) -> Void
     /// Remove the whole substance from the quick-log list.
@@ -44,6 +45,7 @@ struct SubstanceCardView: View, Equatable {
     static func == (lhs: SubstanceCardView, rhs: SubstanceCardView) -> Bool {
         lhs.card == rhs.card
             && lhs.isFavorite == rhs.isFavorite
+            && (lhs.onToggleFavorite == nil) == (rhs.onToggleFavorite == nil)
             && lhs.badge == rhs.badge
             && lhs.stagedCounts == rhs.stagedCounts
     }
@@ -111,16 +113,18 @@ struct SubstanceCardView: View, Equatable {
                 collapsedBadge(showsBadge: showsBadge)
             }
             Spacer()
-            Button(action: onToggleFavorite) {
-                Image(systemName: isFavorite ? "star.fill" : "star")
-                    .font(.body)
-                    .foregroundStyle(isFavorite ? Color.yellow : Theme.secondaryLabel)
-                    .contentTransition(.symbolEffect(.replace))
-                    .padding(.horizontal, Spacing.xs)
-                    .minimumHitTarget()
+            if let onToggleFavorite {
+                Button(action: onToggleFavorite) {
+                    Image(systemName: isFavorite ? "star.fill" : "star")
+                        .font(.body)
+                        .foregroundStyle(isFavorite ? Color.yellow : Theme.secondaryLabel)
+                        .contentTransition(.symbolEffect(.replace))
+                        .padding(.horizontal, Spacing.xs)
+                        .minimumHitTarget()
+                }
+                .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
+                .accessibilityInputLabels([Text("Favorite")])
             }
-            .accessibilityLabel(isFavorite ? "Remove from Favorites" : "Add to Favorites")
-            .accessibilityInputLabels([Text("Favorite")])
             // The card's own menu: a visible control that admits the card
             // is editable, so removing a substance never means
             // long-pressing each of its chips, and the per-chip actions

@@ -120,13 +120,16 @@ private struct SubstanceSearchResultsList: View {
                             )
                         }
                         .swipeActions(edge: .trailing) {
-                            let isFav = favoriteNames.contains(substance.name.lowercased())
-                            Button {
-                                FavoriteService.toggle(substance: substance.name, substanceUID: substance.substanceUID, in: modelContext)
-                            } label: {
-                                Label(isFav ? "Unfavorite" : "Favorite", systemImage: isFav ? "star.slash" : "star")
+                            // A linked profile's favorites are the sharer's, which this device never changes.
+                            if FavoriteService.changes(in: modelContext) {
+                                let isFav = favoriteNames.contains(substance.name.lowercased())
+                                Button {
+                                    FavoriteService.toggle(substance: substance.name, substanceUID: substance.substanceUID, in: modelContext)
+                                } label: {
+                                    Label(isFav ? "Unfavorite" : "Favorite", systemImage: isFav ? "star.slash" : "star")
+                                }
+                                .tint(.yellow)
                             }
-                            .tint(.yellow)
                         }
                         .listRowBackground(CardBackground())
                     }
@@ -473,13 +476,16 @@ struct SubstanceCategoryListView: View {
                     )
                 }
                 .swipeActions(edge: .trailing) {
-                    let isFav = favoriteNames.contains(substance.name.lowercased())
-                    Button {
-                        FavoriteService.toggle(substance: substance.name, substanceUID: substance.substanceUID, in: modelContext)
-                    } label: {
-                        Label(isFav ? "Unfavorite" : "Favorite", systemImage: isFav ? "star.slash" : "star")
+                    // A linked profile's favorites are the sharer's, which this device never changes.
+                    if FavoriteService.changes(in: modelContext) {
+                        let isFav = favoriteNames.contains(substance.name.lowercased())
+                        Button {
+                            FavoriteService.toggle(substance: substance.name, substanceUID: substance.substanceUID, in: modelContext)
+                        } label: {
+                            Label(isFav ? "Unfavorite" : "Favorite", systemImage: isFav ? "star.slash" : "star")
+                        }
+                        .tint(.yellow)
                     }
-                    .tint(.yellow)
                 }
             }
             .listRowBackground(CardBackground())
