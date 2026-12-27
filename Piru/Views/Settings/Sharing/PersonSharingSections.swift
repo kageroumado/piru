@@ -13,8 +13,8 @@ struct PersonSeesSection: View {
     @State private var choosing: Choice?
     /// Nothing was chosen for someone never shared with: nothing changes, and the check shows it.
     @State private var choseNothing = false
-    @State private var limits = ShareLimitStore.shared
-    @State private var together = AlwaysTogetherStore.shared
+    private let limits = ShareLimitStore.shared
+    private let together = AlwaysTogetherStore.shared
     /// Sharing Duration, chosen before anything is shared: the share made next takes it.
     @State private var pendingDuration = ShareDuration.untilOff
 

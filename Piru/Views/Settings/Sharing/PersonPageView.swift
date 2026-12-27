@@ -28,8 +28,8 @@ private struct PersonPageList: View {
     let person: PiruPerson
     @Environment(\.profileDirectory) private var directory
     @Environment(\.appNavigator) private var navigator
-    @State private var model = SyncPeopleModel.shared
-    @State private var devices = SyncDevicesModel.shared
+    private let model = SyncPeopleModel.shared
+    private let devices = SyncDevicesModel.shared
 
     var body: some View {
         let name = person.profile.name

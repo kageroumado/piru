@@ -12,7 +12,7 @@ struct WhatTheySeeView: View {
     let onDone: () -> Void
     @Environment(\.profileDirectory) private var directory
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
-    @State private var devices = SyncDevicesModel.shared
+    private let devices = SyncDevicesModel.shared
     @State private var invite = OwnInvite()
 
     var body: some View {
@@ -55,7 +55,7 @@ struct WhatTheySeeView: View {
 /// can't arrive until it is on again.
 struct SwitchOffCard: View {
     let name: String
-    @State private var devices = SyncDevicesModel.shared
+    private let devices = SyncDevicesModel.shared
 
     var body: some View {
         Section {
@@ -119,7 +119,7 @@ private struct ShareChoiceSection: View {
     let personID: UUID
     let name: String
     let onDone: () -> Void
-    @State private var model = SyncPeopleModel.shared
+    private let model = SyncPeopleModel.shared
     @State private var choosing: PersonSeesSection.Choice?
     @State private var duration = ShareDuration.untilOff
 

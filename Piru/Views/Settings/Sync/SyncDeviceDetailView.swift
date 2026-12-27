@@ -11,7 +11,7 @@ struct SyncDeviceDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
     @State private var removing = false
-    @State private var model = SyncDevicesModel.shared
+    private let model = SyncDevicesModel.shared
 
     private var shownName: String {
         displayName ?? member.displayName

@@ -5,8 +5,8 @@ import SwiftUI
 struct YourDevicesView: View {
     @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
     @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
-    @State private var model = SyncDevicesModel.shared
-    @State private var people = SyncPeopleModel.shared
+    private let model = SyncDevicesModel.shared
+    private let people = SyncPeopleModel.shared
     @State private var waitedFor: Double = 0
     @State private var turningOff = false
 
@@ -295,7 +295,7 @@ extension SyncMembershipRecord.Member {
 
 /// The Your Devices row of Devices & Backup, valued with how many devices hold the journal.
 struct YourDevicesLink: View {
-    @State private var model = SyncDevicesModel.shared
+    private let model = SyncDevicesModel.shared
 
     var body: some View {
         NavigationLink {

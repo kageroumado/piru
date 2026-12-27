@@ -18,7 +18,7 @@ struct AddSomeoneSections: View {
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
     @State private var mode = AddSomeoneMode.together
     @State private var invite = OwnInvite()
-    @State private var introductions = SyncIntroductionsModel.shared
+    private let introductions = SyncIntroductionsModel.shared
 
     var body: some View {
         if ShareNameSection.isNeeded(directory.invitingProfile) {
