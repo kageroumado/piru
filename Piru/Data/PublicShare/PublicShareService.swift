@@ -232,6 +232,11 @@ final class PublicShareService {
     @ObservationIgnored private let owed: PublicShareOwedRevocations
     @ObservationIgnored private let choice: @MainActor () -> SyncServerChoice?
     @ObservationIgnored private let settings: DeviceOnlyDefaults
+    /// Which journal is on screen. No request is made for a link while the decoy shows.
+    @ObservationIgnored private let lens: @MainActor () -> JournalLens
+    /// How many times auto-update was switched off, by row: a request that began before the
+    /// latest switch-off never switches it back on.
+    @ObservationIgnored private var stops: [UUID: Int] = [:]
     /// The rows with a request in flight.
     @ObservationIgnored private var busy: Set<UUID> = []
     @ObservationIgnored private var sweeping: Task<Void, Never>?
@@ -241,15 +246,18 @@ final class PublicShareService {
     /// - Parameters:
     ///   - choice: The relay this device syncs with, `nil` while its address is not known.
     ///   - settings: Where the share server named for a relay of the user's own is kept.
+    ///   - lens: Which journal is on screen.
     init(
         session: URLSession = SyncRelayTransport.sharedSession, owed: PublicShareOwedRevocations = .shared,
         choice: @escaping @MainActor () -> SyncServerChoice? = { SyncServerChoice.inUse },
         settings: DeviceOnlyDefaults = .shared,
+        lens: @escaping @MainActor () -> JournalLens = { ProfileDirectory.shared.lens },
     ) {
         self.session = session
         self.owed = owed
         self.choice = choice
         self.settings = settings
+        self.lens = lens
     }
 
     /// The share server new links go to, as this device knows it.
@@ -349,7 +357,7 @@ final class PublicShareService {
         lifetime: PublicShareClient.Lifetime = .unchanged, in context: ModelContext, now: Date = .now,
     ) async throws -> PublishedShare {
         let sessionID = session.id
-        guard ProfileDirectory.shared.lens == .real, JournalEditor.of().canEdit(sessionID), !JournalEditor.of().isLinked else {
+        guard lens() == .real, JournalEditor.of().canEdit(sessionID), !JournalEditor.of().isLinked else {
             throw PublicShareFailure.notOffered
         }
         let resolution = self.resolution
@@ -409,8 +417,39 @@ final class PublicShareService {
         _ share: PublishedShare, options: PublicSessionSnapshotBuilder.Options? = nil,
         lifetime: PublicShareClient.Lifetime = .unchanged, in context: ModelContext, now: Date = .now,
     ) async throws {
+        guard lens() == .real else { throw PublicShareFailure.notOffered }
+        let mark = followMark(share)
+        // Whether the link follows its session is the row's: only ``startAutoUpdate(_:in:now:)``
+        // switches it on.
+        var options = options ?? .init(share)
+        options.autoUpdate = share.autoUpdateWhileLive
         await SubstanceStore.shared.ensureAllLoaded()
-        try await upload(share, options: options ?? .init(share), lifetime: lifetime, always: true, in: context, now: now)
+        try await upload(share, options: options, lifetime: lifetime, always: true, mark: mark, in: context, now: now)
+    }
+
+    /// Makes the link follow its session from now on, and uploads the session as it is now. The
+    /// one call that switches auto-update on; a switch-off made while it runs still wins.
+    func startAutoUpdate(_ share: PublishedShare, in context: ModelContext, now: Date = .now) async throws {
+        guard lens() == .real else { throw PublicShareFailure.notOffered }
+        let mark = followMark(share, enables: true)
+        var options = PublicSessionSnapshotBuilder.Options(share)
+        options.autoUpdate = true
+        await SubstanceStore.shared.ensureAllLoaded()
+        try await upload(share, options: options, lifetime: .unchanged, always: true, mark: mark, in: context, now: now)
+    }
+
+    /// What a request knew of auto-update when it was asked for.
+    private struct FollowMark {
+        /// The row followed its session.
+        let following: Bool
+        /// ``stops`` for the row.
+        let stops: Int
+        /// The request is the one that switches auto-update on.
+        let enables: Bool
+    }
+
+    private func followMark(_ share: PublishedShare, enables: Bool = false) -> FollowMark {
+        FollowMark(following: share.autoUpdateWhileLive, stops: stops[share.id, default: 0], enables: enables)
     }
 
     private enum Upload {
@@ -424,8 +463,9 @@ final class PublicShareService {
     @discardableResult
     private func upload(
         _ share: PublishedShare, options: PublicSessionSnapshotBuilder.Options, lifetime: PublicShareClient.Lifetime,
-        always: Bool, in context: ModelContext, now: Date,
+        always: Bool, mark: FollowMark, in context: ModelContext, now: Date,
     ) async throws -> Upload {
+        guard lens() == .real else { throw PublicShareFailure.notOffered }
         guard share.state == .live, share.isWellFormed else { throw PublicShareFailure.linkGone }
         guard allowsRequests, let server = PublicShareServer(stored: share.host) else {
             throw PublicShareFailure.noServer(.unknown)
@@ -479,8 +519,10 @@ final class PublicShareService {
         // The row can have been revoked or deleted while the server was asked.
         guard let row = Self.row(rowID, in: context), row.state == .live else { return .sent }
         Self.write(options, to: row)
-        // Auto-update switched off while an automatic upload was in flight stays off.
-        row.autoUpdateWhileLive = autoUpdates && (always || row.autoUpdateWhileLive)
+        // A switch-off made while the request ran wins, whatever the request was; only the request
+        // that switches auto-update on may move it from off to on.
+        let stopped = stops[rowID, default: 0] != mark.stops || (mark.following && !row.autoUpdateWhileLive)
+        row.autoUpdateWhileLive = !stopped && autoUpdates && (mark.enables || row.autoUpdateWhileLive)
         row.updatedAt = now
         // The end is the server's to name. An update that names no lifetime leaves it as it was.
         if lifetime != .unchanged || receipt.expiresAt != nil {
@@ -495,6 +537,7 @@ final class PublicShareService {
     /// someone switching auto-update off expects nothing more to leave the device. The page keeps
     /// what it last showed, and its viewer stops checking for changes 19 hours after that upload.
     func stopAutoUpdate(_ share: PublishedShare, in context: ModelContext) throws {
+        stops[share.id, default: 0] += 1
         guard share.autoUpdateWhileLive else { return }
         share.autoUpdateWhileLive = false
         try save(context)
@@ -738,13 +781,18 @@ final class PublicShareService {
     /// one that sync is still filling in.
     func followLiveSessions(in context: ModelContext, afterLocalEdit: Bool, now: Date = .now) async -> LivePass {
         var pass = LivePass()
+        // A link in the decoy's store is left as it is: neither updated nor revoked, since either
+        // would send a request while the decoy shows.
+        guard lens() == .real else { return pass }
         let following = links(in: context).values.filter(\.autoUpdateWhileLive)
         guard !following.isEmpty, let server = resolution.server else { return pass }
         await SubstanceStore.shared.ensureAllLoaded()
         for share in following.sorted(by: { $0.createdAt < $1.createdAt }) where share.host == server.name {
             let rowID = share.id
             do {
-                try await upload(share, options: .init(share), lifetime: .unchanged, always: false, in: context, now: now)
+                try await upload(
+                    share, options: .init(share), lifetime: .unchanged, always: false, mark: followMark(share), in: context, now: now,
+                )
                 if Self.row(rowID, in: context)?.autoUpdateWhileLive == true { pass.isFollowing = true }
             } catch PublicShareFailure.nothingToPublish {
                 // The session lost every dose the link shows while the link promised to follow it.

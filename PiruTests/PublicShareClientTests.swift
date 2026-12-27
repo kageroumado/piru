@@ -12,21 +12,40 @@ private final nonisolated class ShareServerStub: Sendable {
 
     let host = "shares-\(UUID().uuidString.lowercased()).test"
     private let script: OSAllocatedUnfairLock<[String: [Answer]]>
+    /// Answers kept back until ``release()``.
+    private let held = OSAllocatedUnfairLock(initialState: [@Sendable () -> Void]())
 
     /// `answers` by `"<METHOD> <path>"`, where every share's path is `/api/s/{id}`. A request
-    /// whose list has run out gets the list's last answer again.
-    init(_ answers: [String: [Answer]]) {
+    /// whose list has run out gets the list's last answer again. A request whose key is in
+    /// `holding` arrives and is recorded at once, and is answered at ``release()``.
+    init(_ answers: [String: [Answer]], holding: Set<String> = []) {
         script = OSAllocatedUnfairLock(initialState: answers)
-        RelayStub.register(host: host) { [script] request in
+        RelayStub.register(host: host) { [script, held] request, answer in
             let path = request.target.hasPrefix("/api/s/") && !["/api/s/health", "/api/s/challenge"].contains(request.target)
                 ? "/api/s/{id}" : request.target
-            return script.withLock { script in
-                let key = "\(request.method) \(path)"
+            let key = "\(request.method) \(path)"
+            let reply = script.withLock { script -> Answer in
                 guard var list = script[key], let first = list.first else { return (599, Data(), [:]) }
                 if list.count > 1 { list.removeFirst() }
                 script[key] = list
                 return first
             }
+            if holding.contains(key) {
+                held.withLock { $0.append { answer(reply) } }
+            } else {
+                answer(reply)
+            }
+        }
+    }
+
+    /// Answers every request held so far.
+    func release() {
+        let answers = held.withLock { held in
+            defer { held.removeAll() }
+            return held
+        }
+        for answer in answers {
+            answer()
         }
     }
 
@@ -319,7 +338,7 @@ struct PublicShareServiceTests {
     }
 
     private static func service(_ owed: PublicShareOwedRevocations = .init(storage: InMemorySecretStorage())) -> PublicShareService {
-        PublicShareService(session: RelayStub.session(), owed: owed, choice: { .piru }, settings: settings())
+        PublicShareService(session: RelayStub.session(), owed: owed, choice: { .piru }, settings: settings(), lens: { .real })
     }
 
     @Test
@@ -355,12 +374,14 @@ struct PublicShareServiceTests {
 
     /// A service whose share server is `stub`'s, named for a relay of the user's own, so a pass
     /// over live sessions follows links held there.
-    private static func followingService(on stub: ShareServerStub) -> PublicShareService {
+    private static func followingService(
+        on stub: ShareServerStub, lens: @escaping @MainActor () -> JournalLens = { .real },
+    ) -> PublicShareService {
         let settings = settings()
         PublicShareHost.save(stub.server, settings: settings)
         return PublicShareService(
             session: RelayStub.session(), owed: .init(storage: InMemorySecretStorage()),
-            choice: { .own(RelayHost(canonicalizing: "relay.example.org")!) }, settings: settings,
+            choice: { .own(RelayHost(canonicalizing: "relay.example.org")!) }, settings: settings, lens: lens,
         )
     }
 
@@ -394,6 +415,86 @@ struct PublicShareServiceTests {
         #expect(share.contentDigest == nil)
     }
 
+    /// Starts `call`, waits for its PUT to reach `stub`, switches auto-update off, then lets the
+    /// server answer.
+    private static func stopWhileSending(
+        _ share: PublishedShare, on stub: ShareServerStub, service: PublicShareService, in context: ModelContext,
+        _ call: @escaping @MainActor () async throws -> Void,
+    ) async throws {
+        let sending = Task { try await call() }
+        try await eventually { stub.requests("PUT").count == 1 }
+        try service.stopAutoUpdate(share, in: context)
+        stub.release()
+        try await sending.value
+    }
+
+    @Test
+    func `Auto-update switched off during Update Link stays off`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]], holding: ["PUT /api/s/{id}"])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+        let service = Self.service()
+        try await Self.stopWhileSending(share, on: stub, service: service, in: context) {
+            try await service.update(share, in: context)
+        }
+        #expect(!share.autoUpdateWhileLive)
+        #expect(share.contentDigest != nil)
+    }
+
+    @Test
+    func `Auto-update switched off while it was being switched on stays off`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]], holding: ["PUT /api/s/{id}"])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let service = Self.service()
+        try await Self.stopWhileSending(share, on: stub, service: service, in: context) {
+            try await service.startAutoUpdate(share, in: context)
+        }
+        #expect(!share.autoUpdateWhileLive)
+    }
+
+    @Test
+    func `Only switching auto-update on makes a link follow its session`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let service = Self.service()
+        var options = PublicSessionSnapshotBuilder.Options(share)
+        options.autoUpdate = true
+        try await service.update(share, options: options, in: context)
+        #expect(!share.autoUpdateWhileLive)
+        try await service.startAutoUpdate(share, in: context)
+        #expect(share.autoUpdateWhileLive)
+        #expect(stub.requests("PUT").count == 2)
+    }
+
+    @Test
+    func `A link in the decoy's journal is neither updated nor deleted`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let fixture = try LensFixture()
+        _ = try fixture.directory.addDecoyProfile()
+        try fixture.show(.decoy)
+        let context = try #require(fixture.directory.openedActiveContainer?.mainContext)
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+        #expect(PublicShareAutoUpdater.shownJournal(in: fixture.directory) == nil)
+        let directory = fixture.directory
+        let service = Self.followingService(on: stub, lens: { directory.lens })
+        let pass = await service.followLiveSessions(in: context, afterLocalEdit: true, now: .now)
+        #expect(!pass.isFollowing)
+        await #expect(throws: PublicShareFailure.notOffered) { try await service.update(share, in: context) }
+        await #expect(throws: PublicShareFailure.notOffered) { try await service.startAutoUpdate(share, in: context) }
+        #expect(stub.requests.isEmpty)
+        #expect(share.state == .live)
+        #expect(share.autoUpdateWhileLive)
+    }
+
     @Test
     func `A device that does not know its relay sends nothing`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
@@ -401,7 +502,7 @@ struct PublicShareServiceTests {
         let context = container.mainContext
         let (_, share) = try Self.journal(on: stub, in: context, now: .now)
         let service = PublicShareService(
-            session: RelayStub.session(), owed: .init(storage: InMemorySecretStorage()), choice: { nil }, settings: Self.settings(),
+            session: RelayStub.session(), owed: .init(storage: InMemorySecretStorage()), choice: { nil }, settings: Self.settings(), lens: { .real },
         )
         await #expect(throws: PublicShareFailure.noServer(.unknown)) { try await service.update(share, in: context) }
         let revoked = await service.revoke(share, in: context)
@@ -490,7 +591,7 @@ struct PublicShareServiceTests {
         let settings = Self.settings()
         PublicShareHost.save(stub.server, settings: settings)
         let service = PublicShareService(
-            session: RelayStub.session(), owed: .init(storage: storage), choice: { nil }, settings: settings,
+            session: RelayStub.session(), owed: .init(storage: storage), choice: { nil }, settings: settings, lens: { .real },
         )
         let held = service.linksHeld(in: context)
         let shareID = share.shareID
@@ -521,7 +622,7 @@ struct PublicShareServiceTests {
         owed.add([entry])
         let settings = Self.settings()
         PublicShareHost.save(stub.server, settings: settings)
-        let service = PublicShareService(session: RelayStub.session(), owed: owed, choice: { nil }, settings: settings)
+        let service = PublicShareService(session: RelayStub.session(), owed: owed, choice: { nil }, settings: settings, lens: { .real })
         try Self.restore(backup, policy: service.restorePolicy(), in: context)
         #expect(try context.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
     }
@@ -554,7 +655,7 @@ struct PublicShareServiceTests {
         PublicShareHost.save(stub.server, settings: settings)
         // Requests leave only a device that knows its relay; a deletion is asked of the link's own server.
         let service = PublicShareService(
-            session: RelayStub.session(), owed: .init(storage: storage), choice: { .piru }, settings: settings,
+            session: RelayStub.session(), owed: .init(storage: storage), choice: { .piru }, settings: settings, lens: { .real },
         )
         try Self.restore([replaced, future, revoking], policy: service.restorePolicy(now: now), in: context)
 

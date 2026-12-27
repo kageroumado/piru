@@ -38,16 +38,15 @@ final class PublicShareAutoUpdater {
     /// - Parameter context: The journal to follow, `nil` while there is none to publish from.
     init(
         service: PublicShareService = .shared,
-        context: @escaping @MainActor () -> ModelContext? = PublicShareAutoUpdater.shownJournal,
+        context: @escaping @MainActor () -> ModelContext? = { PublicShareAutoUpdater.shownJournal() },
     ) {
         self.service = service
         self.context = context
     }
 
-    /// The journal on screen when it is one of this device's own.
-    static func shownJournal() -> ModelContext? {
-        let directory = ProfileDirectory.shared
-        guard !directory.showsLinkedProfile else { return nil }
+    /// The journal on screen when it is one of this device's own, and never the decoy's.
+    static func shownJournal(in directory: ProfileDirectory = .shared) -> ModelContext? {
+        guard directory.lens == .real, !directory.showsLinkedProfile else { return nil }
         return directory.openedActiveContainer?.mainContext
     }
 

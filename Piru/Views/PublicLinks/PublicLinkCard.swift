@@ -106,19 +106,20 @@ struct PublicLinkCard: View {
             .publicLinkButtonStyle(prominent: true)
         }
         PublicLinkCardButton(working == .update ? "Updating…" : "Update Link", icon: "arrow.clockwise") {
-            update(link, autoUpdate: nil)
+            update(link, enablingAutoUpdate: false)
         }
         .disabled(busy)
         if link.autoUpdateWhileLive || SessionStateExport.isLive(session.orderedDoses, now: .now) {
             Toggle("Auto-update while active", isOn: Binding(
                 get: { link.autoUpdateWhileLive },
                 set: { on in
-                    if on { update(link, autoUpdate: true) } else { stopAutoUpdate(link) }
+                    if on { update(link, enablingAutoUpdate: true) } else { stopAutoUpdate(link) }
                 },
             ))
             .font(.subheadline)
             .tint(Theme.accent)
-            .disabled(busy)
+            // Switching off sends nothing, so it stays open while a request runs.
+            .disabled(busy && !link.autoUpdateWhileLive)
         }
         Button(role: .destructive) {
             confirmingDelete = true
@@ -133,17 +134,21 @@ struct PublicLinkCard: View {
 
     // MARK: Actions
 
-    /// Uploads the session as it is now, with auto-update switched on when `autoUpdate` says so.
-    private func update(_ link: PublishedShare, autoUpdate: Bool?) {
+    /// Uploads the session as it is now; with `enablingAutoUpdate`, the link follows the session
+    /// from then on.
+    private func update(_ link: PublishedShare, enablingAutoUpdate: Bool) {
         guard working == nil else { return }
-        working = autoUpdate == nil ? .update : .autoUpdate
+        working = enablingAutoUpdate ? .autoUpdate : .update
         message = nil
-        var options = PublicSessionSnapshotBuilder.Options(link)
-        if let autoUpdate { options.autoUpdate = autoUpdate }
         Task(name: "Update public link") {
             defer { working = nil }
             do {
-                try await PublicShareService.shared.update(link, options: options, in: modelContext)
+                let service = PublicShareService.shared
+                if enablingAutoUpdate {
+                    try await service.startAutoUpdate(link, in: modelContext)
+                } else {
+                    try await service.update(link, in: modelContext)
+                }
             } catch {
                 message = PublicLinkProblem(error).map(Message.problem)
             }
@@ -152,7 +157,6 @@ struct PublicLinkCard: View {
 
     /// Stops the link following the session. Nothing is uploaded (``PublicShareService/stopAutoUpdate(_:in:)``).
     private func stopAutoUpdate(_ link: PublishedShare) {
-        guard working == nil else { return }
         message = nil
         do {
             try PublicShareService.shared.stopAutoUpdate(link, in: modelContext)
