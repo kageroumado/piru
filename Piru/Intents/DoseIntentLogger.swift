@@ -124,15 +124,7 @@ enum DoseIntentLogger {
         lock: AppLockStore = .shared,
     ) async throws -> [DoseEntry] {
         guard journalIsOpen(lock: lock) else { throw Failure.storeUnavailable }
-        let staged: [StagedDose]
-        if let combination = CustomSubstanceStore.combination(named: request.name, in: customs ?? CustomSubstanceStore.shared.all) {
-            staged = stage(request, as: combination)
-        } else if let named = await SubstanceLibrary.resolveNamed(request.name) {
-            staged = [stage(request, as: named)]
-        } else {
-            throw Failure.unknownSubstance(request.name)
-        }
-        guard !staged.isEmpty else { throw Failure.unknownSubstance(request.name) }
+        let staged = try await stagedDoses(for: request, customs: customs)
 
         let timestamp = request.time ?? .now
         let entries = staged.map { $0.makeEntry(timestamp: timestamp, tags: request.tags, meal: request.meal) }
@@ -165,6 +157,23 @@ enum DoseIntentLogger {
             fromThisScreen: false,
         )
         return entries
+    }
+
+    /// The rows the request stages, with nothing saved: one for a compound,
+    /// one per component for a combination product. What ``logAll(_:in:customs:lock:)``
+    /// commits, and what a preview of the same request reads. `customs` stands
+    /// in for the custom-substance store; the catalog must be loaded.
+    static func stagedDoses(for request: Request, customs: [CustomSubstanceEntry]? = nil) async throws -> [StagedDose] {
+        let staged: [StagedDose]
+        if let combination = CustomSubstanceStore.combination(named: request.name, in: customs ?? CustomSubstanceStore.shared.all) {
+            staged = stage(request, as: combination)
+        } else if let named = await SubstanceLibrary.resolveNamed(request.name) {
+            staged = [stage(request, as: named)]
+        } else {
+            throw Failure.unknownSubstance(request.name)
+        }
+        guard !staged.isEmpty else { throw Failure.unknownSubstance(request.name) }
+        return staged
     }
 
     /// A combination product as the tray stages it: one row per component,
