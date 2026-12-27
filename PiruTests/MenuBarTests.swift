@@ -280,12 +280,24 @@
             #expect(share.alphaValue == 0)
             #expect(share.ignoresMouseEvents)
             #expect(shield.isVisible)
+            // The shield is all that is left for VoiceOver.
+            let frame = try #require(journal.contentView?.superview)
+            let shareContent = try #require(share.contentView)
+            #expect(journal.isAccessibilityHidden())
+            #expect(frame.isHidden && frame.isAccessibilityHidden())
+            #expect(share.isAccessibilityHidden())
+            #expect(shareContent.isHidden && shareContent.isAccessibilityHidden())
+            #expect(!shield.isAccessibilityHidden())
 
             #expect(await lock.submit("111111") == .accepted)
             #expect(journal.childWindows?.contains(shield) != true)
             #expect(!shield.isVisible)
             #expect(share.alphaValue == 1)
             #expect(!share.ignoresMouseEvents)
+            #expect(!journal.isAccessibilityHidden())
+            #expect(!frame.isHidden && !frame.isAccessibilityHidden())
+            #expect(!share.isAccessibilityHidden())
+            #expect(!shareContent.isHidden && !shareContent.isAccessibilityHidden())
             withExtendedLifetime(shields) {}
         }
 
@@ -305,7 +317,35 @@
             shields.refresh()
             #expect(late.alphaValue == 0)
             #expect(late.ignoresMouseEvents)
+            #expect(late.isAccessibilityHidden())
+            #expect(late.contentView?.isHidden == true)
             #expect(journal.childWindows?.count == 2)
+        }
+
+        @Test
+        func `The unlock puts back what each window had, not a default`() async throws {
+            let fixture = try AppLockFixture()
+            let lock = fixture.launch()
+            try await lock.enable(passcode: "111111")
+            let journal = journalWindow()
+            let share = attached(to: journal)
+            defer { journal.close() }
+            let shareContent = try #require(share.contentView)
+            share.alphaValue = 0.5
+            share.ignoresMouseEvents = true
+            share.setAccessibilityHidden(true)
+            shareContent.setAccessibilityHidden(true)
+            let shields = LockShieldWindows(lock: lock) { [journal, share] }
+
+            lock.lock(manual: true)
+            shields.refresh()
+            #expect(share.alphaValue == 0)
+            #expect(await lock.submit("111111") == .accepted)
+            #expect(share.alphaValue == 0.5)
+            #expect(share.ignoresMouseEvents)
+            #expect(share.isAccessibilityHidden())
+            #expect(shareContent.isAccessibilityHidden())
+            #expect(!shareContent.isHidden)
         }
 
         @Test
@@ -321,6 +361,8 @@
             shields.refresh()
             #expect(journal.childWindows?.count == 1)
             #expect(share.alphaValue == 1)
+            #expect(!share.isAccessibilityHidden())
+            #expect(journal.contentView?.superview?.isHidden == false)
         }
     }
 #endif

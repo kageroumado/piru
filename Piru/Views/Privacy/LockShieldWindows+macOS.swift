@@ -9,7 +9,8 @@ import SwiftUI
 /// the lock screen drawn in the window's content (``View/privacyShield()``)
 /// sits under it, and the navigator's `dismissAll()` cannot reach it. While
 /// Piru is locked each of those windows is also made invisible and deaf to the
-/// pointer, and the panel holds the keyboard. Their SwiftUI state is left
+/// pointer, the panel holds the keyboard, and the panel is the only part of
+/// Piru's windows left in the accessibility tree. Their SwiftUI state is left
 /// alone: ending an AppKit sheet behind SwiftUI's back leaves its binding set,
 /// so a sheet open at the lock is there again, unchanged, at the unlock.
 @MainActor
@@ -19,7 +20,7 @@ final class LockShieldWindows {
     private let lock: AppLockStore
     private let windows: @MainActor () -> [NSWindow]
     private var shields: [ObjectIdentifier: ShieldPanel] = [:]
-    private var hidden: [ObjectIdentifier: HiddenWindow] = [:]
+    private var saved: [ObjectIdentifier: SavedWindow] = [:]
     private var observers: [any NSObjectProtocol] = []
 
     /// - Parameter windows: The windows to cover and hide; every window of the
@@ -56,9 +57,7 @@ final class LockShieldWindows {
         }
         // The sheet is not attached yet when this arrives; it is the turn after.
         observers.append(center.addObserver(forName: NSWindow.willBeginSheetNotification, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated {
-                Task(name: "Hide a sheet presented while locked") { @MainActor in self.refresh() }
-            }
+            Task(name: "Hide a sheet presented while locked") { @MainActor in self.refresh() }
         })
         observers.append(center.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { note in
             let closing = (note.object as? NSWindow).map(ObjectIdentifier.init)
@@ -84,6 +83,10 @@ final class LockShieldWindows {
         }
         for root in roots {
             cover(root)
+            // The whole frame, so the toolbar goes with the content: it is
+            // drawn in the title bar, outside the view the in-content shield
+            // hides from accessibility.
+            save(root, hiding: root.contentView?.superview ?? root.contentView)
         }
         for window in all where !(window is ShieldPanel) && window.isAttached {
             guard Self.isPiruWindow(window.root) else { continue }
@@ -113,12 +116,25 @@ final class LockShieldWindows {
     }
 
     private func hide(_ window: NSWindow) {
-        let id = ObjectIdentifier(window)
-        if hidden[id] == nil {
-            hidden[id] = HiddenWindow(window: window, alpha: window.alphaValue, ignoredMouse: window.ignoresMouseEvents)
-        }
+        save(window, hiding: window.contentView)
         window.alphaValue = 0
         window.ignoresMouseEvents = true
+    }
+
+    /// Takes `window` out of the accessibility tree, keeping what it had so the
+    /// unlock puts back exactly that. A hidden view leaves the tree with
+    /// everything under it; `accessibilityHidden` is set as well for clients
+    /// that read the attribute. `setAccessibilityElement(false)` would not do:
+    /// an ignored element hands its children up to its parent.
+    private func save(_ window: NSWindow, hiding view: NSView?) {
+        let id = ObjectIdentifier(window)
+        // A record whose window is gone may share the identifier of a new one.
+        if saved[id]?.window !== window {
+            saved[id] = SavedWindow(window: window, view: view)
+        }
+        window.setAccessibilityHidden(true)
+        view?.setAccessibilityHidden(true)
+        view?.isHidden = true
     }
 
     /// The keys go to the shield over the window that had them. The menu bar's
@@ -136,13 +152,11 @@ final class LockShieldWindows {
     }
 
     private func uncover() {
-        guard !shields.isEmpty || !hidden.isEmpty else { return }
-        for record in hidden.values {
-            guard let window = record.window else { continue }
-            window.alphaValue = record.alpha
-            window.ignoresMouseEvents = record.ignoredMouse
+        guard !shields.isEmpty || !saved.isEmpty else { return }
+        for record in saved.values {
+            record.restore()
         }
-        hidden = [:]
+        saved = [:]
         let keyOwner = shields.values.first(where: \.isKeyWindow)?.parent
         for shield in shields.values {
             shield.detach()
@@ -165,10 +179,37 @@ final class LockShieldWindows {
     }
 }
 
-private struct HiddenWindow {
+/// What a window and its hidden view were before the lock.
+private struct SavedWindow {
     weak var window: NSWindow?
+    weak var view: NSView?
     let alpha: CGFloat
     let ignoredMouse: Bool
+    let accessibilityHidden: Bool
+    let viewHidden: Bool
+    let viewAccessibilityHidden: Bool
+
+    init(window: NSWindow, view: NSView?) {
+        self.window = window
+        self.view = view
+        alpha = window.alphaValue
+        ignoredMouse = window.ignoresMouseEvents
+        accessibilityHidden = window.isAccessibilityHidden()
+        viewHidden = view?.isHidden ?? false
+        viewAccessibilityHidden = view?.isAccessibilityHidden() ?? false
+    }
+
+    func restore() {
+        if let window {
+            window.alphaValue = alpha
+            window.ignoresMouseEvents = ignoredMouse
+            window.setAccessibilityHidden(accessibilityHidden)
+        }
+        if let view {
+            view.isHidden = viewHidden
+            view.setAccessibilityHidden(viewAccessibilityHidden)
+        }
+    }
 }
 
 private extension NSWindow {
