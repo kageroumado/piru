@@ -324,7 +324,7 @@ final class SessionDetailModel {
 
     /// Group prior check-in notes (and, when Apple Health calibration is active, recent prior
     /// modeled sessions) into `CalibrationSessionInput`s for Empirical Bayes MAP fitting. Keeps
-    /// at most 8 recent sessions so fitting stays sub-15 ms.
+    /// at most 8 recent sessions, which bounds the fit.
     ///
     /// A session screen passes the second before its own doses as `cutoffDate`: only notes and
     /// sessions before it count. Effect Insights has no session open and passes `nil`, with the
