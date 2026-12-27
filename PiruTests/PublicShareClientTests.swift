@@ -511,8 +511,9 @@ struct PublicShareServiceTests {
         let storage = InMemorySecretStorage()
         let settings = Self.settings()
         PublicShareHost.save(stub.server, settings: settings)
+        // Requests leave only a device that knows its relay; a deletion is asked of the link's own server.
         let service = PublicShareService(
-            session: RelayStub.session(), owed: .init(storage: storage), choice: { nil }, settings: settings,
+            session: RelayStub.session(), owed: .init(storage: storage), choice: { .piru }, settings: settings,
         )
         try Self.restore([replaced, future, revoking], policy: service.restorePolicy(now: now), in: context)
 
@@ -533,10 +534,13 @@ struct PublicShareServiceTests {
         try context.save()
     }
 
+    /// What ``eventually(_:)`` throws when its condition never holds.
+    private struct TimedOut: Error {}
+
     private static func eventually(_ condition: () -> Bool) async throws {
         let end = ContinuousClock.now + .seconds(10)
         while !condition() {
-            guard ContinuousClock.now < end else { throw CancellationError() }
+            guard ContinuousClock.now < end else { throw TimedOut() }
             try await Task.sleep(for: .milliseconds(5))
         }
     }
