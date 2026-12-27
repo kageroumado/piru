@@ -190,11 +190,6 @@ final class SessionDetailModel {
             }
         }
 
-        let priorHistorical = MechanisticSessionModel.historicalDoses(
-            from: priorDoses,
-            pharmacology: combinedPharmacology,
-        )
-
         // Gather prior sessions with check-ins (and, when enabled, Apple Health HR/sleep) for EB-MAP calibration.
         let allNotes: [SessionNote] = if !canPersonalize {
             []
@@ -224,6 +219,9 @@ final class SessionDetailModel {
         } else {
             []
         }
+        // Converted off the main actor, and only after the last model read above: a dose deleted
+        // while the task is suspended traps when its route is read.
+        let priorHistorical = await Self.historicalDoses(from: priorDoses, pharmacology: combinedPharmacology)
         guard !Task.isCancelled else { return }
 
         var hasher = Hasher()
@@ -283,6 +281,16 @@ final class SessionDetailModel {
         guard !Task.isCancelled else { return }
         if let result { MechanisticModelCache.shared.insert(cacheKey, result) }
         mechanisticResult = result
+    }
+
+    /// ``MechanisticSessionModel/historicalDoses(from:pharmacology:)`` over a whole lookback of
+    /// doses, off the main actor.
+    @concurrent
+    private nonisolated static func historicalDoses(
+        from doses: [MechanisticSessionModel.DoseInput],
+        pharmacology: [String: PharmacologyParameters],
+    ) async -> [EffectToleranceEngine.HistoricalDose] {
+        MechanisticSessionModel.historicalDoses(from: doses, pharmacology: pharmacology)
     }
 
     private static func fetchRatedCheckIns(before cutoffDate: Date, in context: ModelContext) -> [SessionNote] {
