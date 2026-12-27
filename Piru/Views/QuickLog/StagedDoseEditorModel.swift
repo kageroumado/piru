@@ -456,6 +456,16 @@ final class StagedDoseEditorModel {
         item.drinkName = nil
     }
 
+    /// Drop the drink a dose was staged as, keeping its mass. The strength and
+    /// volume fields keep their text, so By Volume reopens on the same cup.
+    func dropDrink(item: inout StagedDose) {
+        item.volumeML = nil
+        item.abv = nil
+        item.drinkName = nil
+        item.emoji = nil
+        item.isDefaultByVolumeSeed = false
+    }
+
     // MARK: - Grapefruit
 
     func resolveGrapefruitSubstrate(substanceName: String) {
