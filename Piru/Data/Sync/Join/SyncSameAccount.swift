@@ -247,24 +247,16 @@ nonisolated enum SyncSameAccount {
     /// removed device still signed into the account finds no key that admits, until someone
     /// turns automatic joining on again (``resumeJoining(journal:in:by:now:storage:)``).
     ///
-    /// An Android device that joined by code has no iCloud Keychain and so never held the key:
-    /// after its removal joining goes on, with a fresh key, when it was on before. The platform
-    /// is the device's own word, so a device the key itself admitted pauses joining whatever
-    /// platform it named. The fresh key is signed only where `storage` can carry its private
-    /// half to the account: removed from an Android device, joining pauses until an Apple
-    /// device turns it on again.
+    /// Every removal pauses, whatever platform the device named. Never keep joining on for a
+    /// device by its platform: the platform is the device's own word, and a modified client
+    /// signed into the account that named itself Android would read the fresh key the moment
+    /// it was left. Turning joining back on is the owner's word that the device is signed out.
     static func remove(
         _ device: SyncDeviceID, journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity, now: Int64,
         storage: any SecretStorage = storage,
     ) throws {
-        let before = try members.record(for: journal)
         let record = try members.remove(device, journal: journal, by: identity, now: now)
         refresh(record, in: storage)
-        guard !(storage is NoSecretStorage), let before, admission(of: device, in: before) == nil,
-              let resolved = try? before.resolve(),
-              !resolved.admissionKeys.isEmpty, resolved.members[device]?.platform == platformOutsideTheAccount
-        else { return }
-        try resumeJoining(journal: journal, in: members, by: identity, now: now + 1, storage: storage)
     }
 
     /// Removes those of `devices` that are still active in the journal on `identity`'s
@@ -303,9 +295,6 @@ nonisolated enum SyncSameAccount {
         }
         return former
     }
-
-    /// The platform name (``SyncDeviceInfo/platform``) of devices that cannot hold the account's item.
-    static let platformOutsideTheAccount = "Android"
 
     /// Turn On Automatic Joining: names a fresh admission key on `identity`'s signature and
     /// leaves it, with the record, for the account's other devices. Checks Keychain availability
