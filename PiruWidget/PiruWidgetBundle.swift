@@ -12,6 +12,7 @@ struct PiruWidgetBundle: WidgetBundle {
     var body: some Widget {
         TodayMedsWidget()
         TodaySummaryWidget()
+        TimelineCurveWidget()
         RecentDoseWidget()
         InventoryWidget()
         NextDoseWidget()
