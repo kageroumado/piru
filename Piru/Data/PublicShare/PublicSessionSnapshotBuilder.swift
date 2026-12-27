@@ -236,9 +236,9 @@ enum PublicSessionSnapshotBuilder {
     // MARK: Renamed substances
 
     /// Whether the owner relabeled `substance`. A relabel hides a name, so the snapshot also
-    /// leaves out what would name it back: a half-life to the tenth of a minute, and a class
-    /// warning, which names the class. The curve and its timing still show, and the share sheet
-    /// says so.
+    /// leaves out what would name it back: its clearance curve, whose timing gives the
+    /// half-life, and a class warning, which names the class. Its effect curve and dose times
+    /// still show, and the share sheet says so.
     @MainActor
     static func isRelabeled(_ substance: String) -> Bool {
         let canonical = SubstanceLibrary.lookup(substance)?.name ?? substance
@@ -257,11 +257,9 @@ enum PublicSessionSnapshotBuilder {
                 guard let group = SessionStateExport.eliminationGroup(for: pool, now: now),
                       let substance = pool.entries.first?.substance
                 else { return nil }
-                var published = elimination(
-                    group, tint: SubstancePalette.tint(for: substance, tintMap: tintMap).roundedToEncoding, start: start,
-                )
-                if relabeled(substance) { published.halfLifeMin = nil }
-                return published
+                // A clearance curve gives the half-life back from its timing.
+                guard !relabeled(substance) else { return nil }
+                return elimination(group, tint: SubstancePalette.tint(for: substance, tintMap: tintMap).roundedToEncoding, start: start)
             }
     }
 

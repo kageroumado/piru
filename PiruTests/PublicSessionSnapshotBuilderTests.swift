@@ -297,7 +297,7 @@ struct PublicSessionSnapshotBuilderTests {
     }
 
     @Test
-    func `A renamed substance takes no class warning and no half-life onto the link`() async throws {
+    func `A renamed substance takes no class warning and no clearance curve onto the link`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let container = try Self.container()
         let now = Date.now
@@ -315,10 +315,8 @@ struct PublicSessionSnapshotBuilderTests {
             session: warehouse, options: .init(), colors: [], now: now, relabeled: { renamed.contains($0) },
         ))
         #expect(snapshot.classWarnings.allSatisfy { ![warned.a, warned.b].contains($0.a) && ![warned.a, warned.b].contains($0.b) })
-        for elimination in snapshot.eliminations where [warned.a, warned.b].contains(elimination.name) {
-            #expect(elimination.halfLifeMin == nil, "\(elimination.name)")
-        }
-        #expect(snapshot.eliminations.count == plain.eliminations.count)
+        #expect(snapshot.eliminations.allSatisfy { ![warned.a, warned.b].contains($0.name) })
+        #expect(snapshot.doses.count == plain.doses.count)
     }
 
     @Test

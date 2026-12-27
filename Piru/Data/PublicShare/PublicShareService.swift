@@ -347,6 +347,12 @@ final class PublicShareService {
         try await Self.mapped { try await self.client(server).health() }
     }
 
+    /// Whether `journal` is still the one on screen, the real one and the owner's own: a public
+    /// link is made and updated only from it.
+    private func shows(_ journal: UUID) -> Bool {
+        lens() == .real && ProfileScope.activeID == journal && !JournalEditor.of(journal).isLinked
+    }
+
     // MARK: Publishing
 
     /// Creates the session's link on the share server in use and records it. A link the session
@@ -357,12 +363,12 @@ final class PublicShareService {
         lifetime: PublicShareClient.Lifetime = .unchanged, in context: ModelContext, now: Date = .now,
     ) async throws -> PublishedShare {
         let sessionID = session.id
-        guard lens() == .real, JournalEditor.of().canEdit(sessionID), !JournalEditor.of().isLinked else {
-            throw PublicShareFailure.notOffered
-        }
+        let journal = ProfileScope.activeID
+        guard shows(journal), JournalEditor.of().canEdit(sessionID) else { throw PublicShareFailure.notOffered }
         let resolution = self.resolution
         guard case let .server(server) = resolution else { throw PublicShareFailure.noServer(resolution) }
         await SubstanceStore.shared.ensureAllLoaded()
+        guard shows(journal) else { throw PublicShareFailure.notOffered }
         guard let session = Self.session(sessionID, in: context),
               let snapshot = PublicSessionSnapshotBuilder.build(
                   session: session, options: options, colors: Self.colors(in: context), now: now,
@@ -376,8 +382,6 @@ final class PublicShareService {
         }
         let key = PublicShareLink.newKey()
         let token = PublicShareLink.newManageToken()
-        // The decoy can have come up while the catalog loaded.
-        guard lens() == .real else { throw PublicShareFailure.notOffered }
         let created = try await Self.mapped {
             try await self.client(server).create(frame: prepared.frame, key: key, manageToken: token, lifetime: lifetime)
         }
@@ -419,25 +423,31 @@ final class PublicShareService {
         _ share: PublishedShare, options: PublicSessionSnapshotBuilder.Options? = nil,
         lifetime: PublicShareClient.Lifetime = .unchanged, in context: ModelContext, now: Date = .now,
     ) async throws {
-        guard lens() == .real else { throw PublicShareFailure.notOffered }
+        let journal = ProfileScope.activeID
+        guard shows(journal) else { throw PublicShareFailure.notOffered }
         let mark = followMark(share)
         // Whether the link follows its session is the row's: only ``startAutoUpdate(_:in:now:)``
         // switches it on.
         var options = options ?? .init(share)
         options.autoUpdate = share.autoUpdateWhileLive
         await SubstanceStore.shared.ensureAllLoaded()
-        try await upload(share, options: options, lifetime: lifetime, always: true, mark: mark, in: context, now: now)
+        try await upload(
+            share, options: options, lifetime: lifetime, always: true, mark: mark, journal: journal, in: context, now: now,
+        )
     }
 
     /// Makes the link follow its session from now on, and uploads the session as it is now. The
     /// one call that switches auto-update on; a switch-off made while it runs still wins.
     func startAutoUpdate(_ share: PublishedShare, in context: ModelContext, now: Date = .now) async throws {
-        guard lens() == .real else { throw PublicShareFailure.notOffered }
+        let journal = ProfileScope.activeID
+        guard shows(journal) else { throw PublicShareFailure.notOffered }
         let mark = followMark(share, enables: true)
         var options = PublicSessionSnapshotBuilder.Options(share)
         options.autoUpdate = true
         await SubstanceStore.shared.ensureAllLoaded()
-        try await upload(share, options: options, lifetime: .unchanged, always: true, mark: mark, in: context, now: now)
+        try await upload(
+            share, options: options, lifetime: .unchanged, always: true, mark: mark, journal: journal, in: context, now: now,
+        )
     }
 
     /// What a request knew of auto-update when it was asked for.
@@ -465,9 +475,11 @@ final class PublicShareService {
     @discardableResult
     private func upload(
         _ share: PublishedShare, options: PublicSessionSnapshotBuilder.Options, lifetime: PublicShareClient.Lifetime,
-        always: Bool, mark: FollowMark, in context: ModelContext, now: Date,
+        always: Bool, mark: FollowMark, journal: UUID, in context: ModelContext, now: Date,
     ) async throws -> Upload {
-        guard lens() == .real else { throw PublicShareFailure.notOffered }
+        // Checked right before the snapshot is built: the awaits before it can have switched the
+        // journal on screen, and the builder reads the shown journal's relabels.
+        guard shows(journal) else { throw PublicShareFailure.notOffered }
         guard share.state == .live, share.isWellFormed else { throw PublicShareFailure.linkGone }
         guard allowsRequests, let server = PublicShareServer(stored: share.host) else {
             throw PublicShareFailure.noServer(.unknown)
@@ -788,7 +800,8 @@ final class PublicShareService {
         var pass = LivePass()
         // A link in the decoy's store is left as it is: neither updated nor revoked, since either
         // would send a request while the decoy shows.
-        guard lens() == .real else { return pass }
+        let journal = ProfileScope.activeID
+        guard shows(journal) else { return pass }
         let following = links(in: context).values.filter(\.autoUpdateWhileLive)
         guard !following.isEmpty, let server = resolution.server else { return pass }
         await SubstanceStore.shared.ensureAllLoaded()
@@ -796,7 +809,8 @@ final class PublicShareService {
             let rowID = share.id
             do {
                 try await upload(
-                    share, options: .init(share), lifetime: .unchanged, always: false, mark: followMark(share), in: context, now: now,
+                    share, options: .init(share), lifetime: .unchanged, always: false, mark: followMark(share),
+                    journal: journal, in: context, now: now,
                 )
                 if Self.row(rowID, in: context)?.autoUpdateWhileLive == true { pass.isFollowing = true }
             } catch PublicShareFailure.nothingToPublish {

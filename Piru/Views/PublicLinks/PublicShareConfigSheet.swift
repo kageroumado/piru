@@ -78,7 +78,7 @@ private struct PublicSharePreviewSection: View {
         } header: {
             Text("Names on the Link")
         } footer: {
-            Text("Names appear as they do in your journal, renamed ones included. A renamed substance still shows its curve and timing.")
+            Text("Names appear as they do in your journal, renamed ones included. A renamed substance still shows its effect curve and dose times.")
         }
         .listRowBackground(CardBackground())
     }
