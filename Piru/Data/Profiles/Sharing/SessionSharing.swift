@@ -466,8 +466,10 @@ enum ShareReceiver {
             identities: identities, acknowledgments: acknowledgments,
         )
         // The mailboxes shared with them are derived from the identity of the profile paired as,
-        // which someone who opened an invite link has not made an invite from yet.
-        if let pairedAs = person.pairedAs {
+        // which someone who opened an invite link has not made an invite from yet. A person filed
+        // from another owner device's pairing is paired as that pairing's identity, which names
+        // no profile here and is never minted on this device.
+        if let pairedAs = person.pairedAs, directory.profiles.contains(where: { $0.id == pairedAs }) {
             _ = try? identities.identity(for: pairedAs)
         }
         return person

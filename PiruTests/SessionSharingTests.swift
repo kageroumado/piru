@@ -77,6 +77,21 @@ struct SessionSharingTests {
     }
 
     @Test
+    func `Pairing again with someone filed from another device's pairing mints no identity for it`() throws {
+        let kiri = try Phone(ownerName: "Kiri"), bob = try Phone(ownerName: "Bob")
+        let code = try bob.code()
+        let adopted = UUID()
+        _ = try kiri.directory.savePerson(
+            personID: code.personID, name: code.name, avatar: code.avatar, publicKey: code.publicKey, pairedAs: adopted,
+        )
+
+        let person = try ShareReceiver.pair(with: code, directory: kiri.directory, identities: kiri.identities)
+
+        #expect(person.pairedAs == adopted)
+        #expect(kiri.identities.existingIdentity(for: adopted) == nil)
+    }
+
+    @Test
     func `A sealed share opens only for the people it names, and only intact`() throws {
         let sender = ShareIdentity.make()
         let bob = ShareIdentity.make()
