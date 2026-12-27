@@ -6,34 +6,25 @@ import SwiftUI
 /// replay, nightly Sleep Horizon drift, and optional check-in calibration.
 struct EffectInsightsView: View {
     @Environment(\.modelContext) private var modelContext
-    private var allEntries: [DoseEntry] {
-        DoseLogEntries.shared.entries(in: modelContext)
-    }
-    @Query(filter: #Predicate<SessionNote> { $0.mood != nil || $0.energy != nil })
-    private var checkInNotes: [SessionNote]
-
     @State private var model = EffectInsightsModel()
-    @State private var selectedLens: EffectLens = .mood
-    @State private var selectedDate: Date?
     @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
     private var showSessionVitals = false
 
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xxl) {
-                if allEntries.isEmpty {
+                if model.emptyLog {
                     emptyView(
                         "No Logged Entries",
                         "Log CNS substances to see 7-day rolling Mood, Focus, Body, and Sleep Horizon estimates.",
                     )
                 } else if !model.loaded {
-                    ProgressView().padding(.top, 60)
+                    EffectInsightsProgress(counts: model.dailyCounts)
+                    EffectInsightsFooter(personalization: nil)
                 } else if let snapshot = model.snapshot {
-                    EffectInsightsChartCard(
-                        snapshot: snapshot,
-                        selectedLens: $selectedLens,
-                        selectedDate: $selectedDate,
-                    )
+                    ForEach(EffectLens.mechanisticBase) { lens in
+                        EffectInsightsChartCard(snapshot: snapshot, lens: lens)
+                    }
                     EffectInsightsDailyCard(
                         days: snapshot.days,
                         moodBaseline: snapshot.moodBaseline,
@@ -54,8 +45,7 @@ struct EffectInsightsView: View {
         .task(id: refreshToken) {
             guard EffectInsightsEntitlement.isUnlocked(.multiDayEffects) else { return }
             await model.load(
-                entries: allEntries,
-                notes: checkInNotes,
+                context: modelContext,
                 useHealthKitCalibration: HealthKitVitals.shared.isOn(overlay: showSessionVitals),
             )
         }
@@ -64,7 +54,7 @@ struct EffectInsightsView: View {
     private var refreshToken: Int {
         var hasher = Hasher()
         hasher.combine(DoseLogService.shared.shownRevision)
-        hasher.combine(checkInNotes.count)
+        hasher.combine(Calendar.current.startOfDay(for: .now))
         hasher.combine(UserProfileStore.shared.weightKg)
         hasher.combine(UserProfileStore.shared.effectiveWakeMinutes)
         hasher.combine(UserProfileStore.shared.effectiveBedtimeMinutes)
@@ -78,28 +68,41 @@ struct EffectInsightsView: View {
     }
 }
 
+private struct EffectInsightsProgress: View {
+    let counts: [EffectInsightsModel.DailyCount]?
+
+    var body: some View {
+        UsageSectionCard(title: Text("Last 7 Days"), subtitle: "Logged entries") {
+            if let counts {
+                ForEach(counts, id: \.date) { day in
+                    HStack {
+                        Text(day.date, format: .dateTime.weekday(.abbreviated).day())
+                        Spacer()
+                        Text(day.count, format: .number).monospacedDigit()
+                    }
+                    .font(.subheadline)
+                }
+            }
+            ProgressView("Modeling effects…")
+                .frame(maxWidth: .infinity)
+        }
+    }
+}
+
 // MARK: - 7-day 3-axis chart card
 
 private struct EffectInsightsChartCard: View {
     let snapshot: EffectInsightsModel.Snapshot
-    @Binding var selectedLens: EffectLens
-    @Binding var selectedDate: Date?
+    let lens: EffectLens
+    @State private var selectedDate: Date?
 
     var body: some View {
-        UsageSectionCard(title: Text("Last 7 Days"), subtitle: "Rolling tolerance and carryover") {
+        UsageSectionCard(title: Text(lens.label)) {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                Picker("Axis", selection: $selectedLens) {
-                    ForEach(EffectLens.mechanisticBase) { lens in
-                        Text(lens.label).tag(lens)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: selectedLens) { selectedDate = nil }
-
                 EffectInsightsAxisChart(
                     points: snapshot.points,
-                    lens: selectedLens,
-                    baselineValue: baseline(for: selectedLens),
+                    lens: lens,
+                    baselineValue: baseline(for: lens),
                     domain: snapshot.windowStart ... snapshot.windowEnd,
                     selectedDate: $selectedDate,
                 )
@@ -107,8 +110,8 @@ private struct EffectInsightsChartCard: View {
                 if let selectedDate, let nearest = nearestPoint(to: selectedDate) {
                     EffectInsightsScrubBar(
                         point: nearest,
-                        lens: selectedLens,
-                        baselineValue: baseline(for: selectedLens),
+                        lens: lens,
+                        baselineValue: baseline(for: lens),
                     )
                 }
             }
@@ -309,7 +312,7 @@ private struct EffectInsightsDailyCard: View {
     let focusBaseline: Double
 
     var body: some View {
-        UsageSectionCard(title: Text("Daily Summary"), subtitle: "Peak states and Sleep Horizon shift") {
+        UsageSectionCard(title: Text("Daily Summary"), subtitle: "Estimated sleep onset vs. usual bedtime (hours)") {
             VStack(spacing: Spacing.md) {
                 ForEach(days) { row in
                     EffectInsightsDayRowView(
@@ -404,22 +407,18 @@ private struct EffectInsightsDayRowView: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
     private func sleepBadge(delay: Double, censored: Bool) -> some View {
-        if censored {
-            Text("06:00+")
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(.cautionAccent)
-        } else if delay >= 0.25 {
-            let formatted = DosePK.shortDuration(minutes: delay * 60)
-            Text("+\(formatted)")
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(delay >= 3.0 ? Color.cautionAccent : Color.primary)
-        } else {
-            Text("On time")
-                .font(.caption)
-                .foregroundStyle(Theme.secondaryLabel)
+        let hours = (delay * 10).rounded(censored ? .down : .toNearestOrAwayFromZero) / 10
+        let formatted = (hours == 0 ? 0 : hours).formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false)))
+        return Group {
+            if censored {
+                Text("≥\(formatted) h")
+            } else {
+                Text("\(formatted) h")
+            }
         }
+        .font(.caption.weight(.semibold).monospacedDigit())
+        .foregroundStyle(censored || delay >= 3 ? Color.cautionAccent : Color.primary)
     }
 }
 

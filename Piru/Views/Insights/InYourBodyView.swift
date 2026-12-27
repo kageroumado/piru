@@ -87,9 +87,10 @@ struct InYourBodyView: View {
             let colorMap = substanceColors.colorMap
             refreshActive(colorMap: colorMap)
             filter.setActiveNames(Set(activeSubstances.map(\.name)))
+            let dailyItems = (try? modelContext.fetch(FetchDescriptor<DailyDoseItem>())) ?? []
             let allProjections = SteadyStateProjectionBuilder.compute(
-                entries: allEntries, colorMap: colorMap, active: activeSubstances, now: now,
-            )
+                entries: allEntries, colorMap: colorMap, active: activeSubstances, dailyItems: dailyItems, now: now,
+            ).filter(\.isOngoing)
             projections = allProjections
             substanceProjections = Dictionary(uniqueKeysWithValues: allProjections.map { ($0.id, $0) })
             if let trail = manager.trail {
@@ -171,7 +172,13 @@ struct InYourBodyView: View {
 
                 VStack(spacing: Spacing.xl) {
                     ForEach(activeSubstances) { active in
-                        activeSubstanceCard(active, bloodAlcohol: bloodAlcohol[active.id])
+                        EstimatedActiveCard(
+                            active: active,
+                            bloodAlcohol: bloodAlcohol[active.id],
+                            projection: substanceProjections[active.name.lowercased()],
+                            expandedSubstance: $expandedSubstance,
+                            resolveEffect: { singleDoseEffectState(for: active) },
+                        )
                     }
                     if bloodAlcohol.values.contains(where: { $0.weight == nil }) {
                         AddWeightLink(drawsChevron: true)
@@ -182,142 +189,6 @@ struct InYourBodyView: View {
                 }
             }
         }
-    }
-
-    private static let maxDosesShown = 10
-
-    private func activeSubstanceCard(_ active: ActiveSubstance, bloodAlcohol: BloodAlcoholEstimate?) -> some View {
-        let isExpanded = expandedSubstance == active.name
-
-        return VStack(spacing: 0) {
-            Button {
-                withAnimation(.snappy(duration: 0.3)) {
-                    expandedSubstance = isExpanded ? nil : active.name
-                }
-            } label: {
-                HStack(spacing: Spacing.xl) {
-                    Circle()
-                        .fill(active.color)
-                        .frame(width: 10, height: 10)
-
-                    VStack(alignment: .leading, spacing: Spacing.xxs) {
-                        Text(active.displayName)
-                            .sectionLabel()
-                            .foregroundStyle(.primary)
-                        Text(activeSubtitle(active))
-                            .captionSecondary()
-                        if let bloodAlcohol {
-                            BloodAlcoholCaption(estimate: bloodAlcohol)
-                                .captionSecondary()
-                        }
-                    }
-
-                    Spacer()
-
-                    VStack(alignment: .trailing, spacing: Spacing.xxs) {
-                        // Blood alcohol follows the grams, or drops under them
-                        // when the line would wrap at the larger text sizes.
-                        ViewThatFits(in: .horizontal) {
-                            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                                remainingAmount(active)
-                                if let bloodAlcohol { bloodAlcoholFigure(bloodAlcohol) }
-                            }
-                            VStack(alignment: .trailing, spacing: Spacing.xxs) {
-                                remainingAmount(active)
-                                if let bloodAlcohol { bloodAlcoholFigure(bloodAlcohol) }
-                            }
-                        }
-                        Text("\(remainingPercent(active))% of \(active.totalDosed.doseFormatted) \(active.unit.unitDisplay(for: active.totalDosed)) left")
-                            .font(.caption2)
-                            .foregroundStyle(Theme.secondaryLabel)
-                    }
-
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Theme.secondaryLabel)
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        .accessibilityHidden(true)
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(active.color.opacity(0.15))
-                        .frame(height: 4)
-                    Capsule()
-                        .fill(active.color)
-                        .frame(width: geo.size.width * Double(remainingPercent(active)) / 100, height: 4)
-                }
-            }
-            .frame(height: 4)
-            .padding(.top, Spacing.lg)
-
-            if active.doses.count > 1 {
-                VStack(spacing: Spacing.xs) {
-                    ForEach(active.doses.prefix(Self.maxDosesShown)) { d in
-                        HStack {
-                            Text("\(d.amount.doseFormatted) \(active.unit.unitDisplay(for: d.amount))")
-                                .font(.caption2)
-                                .foregroundStyle(Theme.secondaryLabel)
-                            Spacer()
-                            Text(Self.doseTimestampText(d.timestamp))
-                                .font(.caption2)
-                                .foregroundStyle(Theme.secondaryLabel)
-                            if let remaining = d.remaining {
-                                Text("\(remaining.doseFormatted) \(active.unit.unitDisplay(for: remaining)) left")
-                                    .font(.caption2)
-                                    .foregroundStyle(active.color.legibleOpacity(Theme.Opacity.strong))
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                    if active.doses.count > Self.maxDosesShown {
-                        HStack {
-                            Text("+\(active.doses.count - Self.maxDosesShown) earlier")
-                                .font(.caption2)
-                                .foregroundStyle(Theme.secondaryLabel)
-                            Spacer()
-                        }
-                    }
-                }
-                .padding(.top, Spacing.md)
-            }
-
-            if isExpanded {
-                SubstanceEliminationCurve(
-                    active: active,
-                    projection: substanceProjections[active.name.lowercased()],
-                    effectState: singleDoseEffectState(for: active),
-                )
-                .padding(.top, 14)
-            }
-        }
-        .padding()
-        .themeCard()
-    }
-
-    /// "14.6 g", the amount still in the body.
-    private func remainingAmount(_ active: ActiveSubstance) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text(active.totalRemaining.doseFormatted)
-                .font(.system(.subheadline, design: .rounded, weight: .bold))
-                .foregroundStyle(active.color)
-            Text(active.unit.unitDisplay(for: active.totalRemaining))
-                .font(.caption2)
-                .foregroundStyle(Theme.secondaryLabel)
-        }
-        .fixedSize()
-    }
-
-    /// "(0.31 g/L)", kept on one line.
-    private func bloodAlcoholFigure(_ estimate: BloodAlcoholEstimate) -> some View {
-        Text(verbatim: "(\(estimate.formattedConcentration))")
-            .font(.caption2)
-            .foregroundStyle(Theme.secondaryLabel)
-            .fixedSize()
     }
 
     // MARK: - Steady state
@@ -372,11 +243,6 @@ struct InYourBodyView: View {
 
     // MARK: - Helpers
 
-    /// The share still in the body, as the label prints it and the bar fills.
-    private func remainingPercent(_ active: ActiveSubstance) -> Int {
-        Int(((1 - active.eliminatedFraction) * 100).rounded())
-    }
-
     /// Resolve a felt-effect overlay for an active substance backed by a single logged dose.
     private func singleDoseEffectState(for active: ActiveSubstance) -> ActiveSubstanceState? {
         guard active.doses.count == 1, let only = active.doses.first else { return nil }
@@ -388,26 +254,133 @@ struct InYourBodyView: View {
         let tint = SubstancePalette.tint(for: entry.substance, tintMap: substanceColors.tintMap)
         return ActiveSubstanceState.from(entry: entry, tint: tint)
     }
+}
 
-    /// How long ago the newest dose was, and until when the model keeps the
-    /// substance active: "2h ago · active until 11:40 PM".
-    private func activeSubtitle(_ active: ActiveSubstance) -> String {
-        let ago = timeAgoText(active.doses.first?.timestamp)
-        guard let until = active.activeUntil else { return ago }
-        let time = Self.activeUntilText(until)
-        return String(localized: "\(ago) · active until \(time)")
+private struct EstimatedActiveCard: View {
+    let active: ActiveSubstance
+    let bloodAlcohol: BloodAlcoholEstimate?
+    let projection: SteadyStateProjection?
+    @Binding var expandedSubstance: String?
+    let resolveEffect: () -> ActiveSubstanceState?
+    @State private var effectState: ActiveSubstanceState?
+
+    var body: some View {
+        let isExpanded = expandedSubstance == active.id
+        return VStack(spacing: 0) {
+            Button {
+                withAnimation(.snappy(duration: 0.3)) {
+                    expandedSubstance = isExpanded ? nil : active.id
+                }
+            } label: {
+                HStack(spacing: Spacing.xl) {
+                    Text(active.displayName)
+                        .sectionLabel()
+                        .foregroundStyle(.primary)
+                    Spacer(minLength: Spacing.xs)
+                    remainingAmount(active)
+
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Theme.secondaryLabel)
+                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                        .accessibilityHidden(true)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(active.color.opacity(0.15))
+                        .frame(height: 4)
+                    Capsule()
+                        .fill(active.color)
+                        .frame(width: geo.size.width * (1 - active.eliminatedFraction), height: 4)
+                }
+            }
+            .frame(height: 4)
+            .padding(.top, Spacing.lg)
+
+            if isExpanded {
+                if let bloodAlcohol {
+                    HStack {
+                        BloodAlcoholCaption(estimate: bloodAlcohol)
+                            .captionSecondary()
+                        Spacer()
+                        bloodAlcoholFigure(bloodAlcohol)
+                    }
+                    .padding(.top, Spacing.md)
+                }
+                EstimatedActiveDoses(active: active)
+                SubstanceEliminationCurve(
+                    active: active, projection: projection, effectState: effectState,
+                )
+                .padding(.top, Spacing.lg)
+                .task(id: DoseLogService.shared.shownRevision) {
+                    effectState = resolveEffect()
+                }
+            }
+        }
+        .padding()
+        .themeCard()
     }
 
-    /// A time today, a weekday and time within the week, a date beyond.
-    private static func activeUntilText(_ date: Date) -> String {
-        let now = DebugClock.now
-        if Calendar.current.isDate(date, inSameDayAs: now) {
-            return date.formatted(date: .omitted, time: .shortened)
+    /// "14.6 g", the amount still in the body.
+    private func remainingAmount(_ active: ActiveSubstance) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(active.totalRemaining.doseFormatted)
+                .font(.system(.subheadline, design: .rounded, weight: .bold))
+                .foregroundStyle(active.color)
+            Text(active.unit.unitDisplay(for: active.totalRemaining))
+                .font(.caption2)
+                .foregroundStyle(Theme.secondaryLabel)
         }
-        if date.timeIntervalSince(now) < 6 * 86_400 {
-            return date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        .fixedSize()
+    }
+
+    /// "(0.31 g/L)", kept on one line.
+    private func bloodAlcoholFigure(_ estimate: BloodAlcoholEstimate) -> some View {
+        Text(verbatim: "(\(estimate.formattedConcentration))")
+            .font(.caption2)
+            .foregroundStyle(Theme.secondaryLabel)
+            .fixedSize()
+    }
+}
+
+private struct EstimatedActiveDoses: View {
+    let active: ActiveSubstance
+    private static let maxDosesShown = 10
+
+    var body: some View {
+        VStack(spacing: Spacing.xs) {
+            ForEach(active.doses.prefix(Self.maxDosesShown)) { d in
+                HStack {
+                    Text("\(d.amount.doseFormatted) \(active.unit.unitDisplay(for: d.amount))")
+                        .font(.caption2)
+                        .foregroundStyle(Theme.secondaryLabel)
+                    Spacer()
+                    Text(Self.doseTimestampText(d.timestamp))
+                        .font(.caption2)
+                        .foregroundStyle(Theme.secondaryLabel)
+                    if let remaining = d.remaining {
+                        Text("\(remaining.doseFormatted) \(active.unit.unitDisplay(for: remaining)) left")
+                            .font(.caption2)
+                            .foregroundStyle(active.color.legibleOpacity(Theme.Opacity.strong))
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if active.doses.count > Self.maxDosesShown {
+                HStack {
+                    Text("+\(active.doses.count - Self.maxDosesShown) earlier")
+                        .font(.caption2)
+                        .foregroundStyle(Theme.secondaryLabel)
+                    Spacer()
+                }
+            }
         }
-        return date.formatted(.dateTime.month(.abbreviated).day())
+        .padding(.top, Spacing.md)
     }
 
     private static func doseTimestampText(_ date: Date) -> String {
@@ -415,17 +388,5 @@ struct InYourBodyView: View {
             return date.formatted(date: .omitted, time: .shortened)
         }
         return date.formatted(.dateTime.month(.abbreviated).day().hour().minute())
-    }
-
-    private func timeAgoText(_ date: Date?) -> String {
-        guard let date else { return "" }
-        let elapsed = DebugClock.now.timeIntervalSince(date)
-        if elapsed < 60 { return String(localized: "Just now") }
-        let minutes = Int(elapsed / 60)
-        if minutes < 60 { return String(localized: "\(minutes)m ago") }
-        let hours = minutes / 60
-        if hours < 24 { return String(localized: "\(hours)h ago") }
-        let days = hours / 24
-        return String(localized: "\(days)d ago")
     }
 }
