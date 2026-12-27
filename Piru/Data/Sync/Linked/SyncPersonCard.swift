@@ -4,6 +4,7 @@ import os
 #if !os(Android)
     import CoreGraphics
     import ImageIO
+    import Synchronization
 #endif
 
 /// The owner's profile card as a paired person sees it: the name the owner goes by, the avatar's
@@ -74,29 +75,69 @@ nonisolated struct SyncPersonCard: Codable, Hashable, Sendable {
             return .ignored
         #else
             guard photo.count <= maxBytes, let source = CGImageSourceCreateWithData(photo as CFData, nil),
-                  CGImageSourceGetCount(source) > 0,
-                  let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-                  let width = properties[kCGImagePropertyPixelWidth] as? Int,
-                  let height = properties[kCGImagePropertyPixelHeight] as? Int,
-                  width > 0, height > 0, max(width, height) <= maxSide,
+                  let longSide = longSide(of: source), longSide <= maxSide,
                   let image = ProfilePhotoImporter.thumbnail(of: photo, maxSide: ProfilePhotoImporter.savedSide)
             else { return .refused }
             let type = CGImageSourceGetType(source).map { $0 as String }
-            if max(width, height) <= ProfilePhotoImporter.savedSide, let fileExtension = type.flatMap({ Self.keptExtensions[$0] }) {
+            if longSide <= ProfilePhotoImporter.savedSide, let fileExtension = type.flatMap({ Self.keptExtensions[$0] }) {
                 return .file(photo, fileExtension: fileExtension)
             }
-            let side = min(image.width, image.height)
-            let crop = CGRect(x: (image.width - side) / 2, y: (image.height - side) / 2, width: side, height: side)
-            guard let encoded = await ProfilePhotoImporter.encode(ProfilePhotoSource(image: image, face: nil), crop: crop) else {
-                return .refused
-            }
+            guard let encoded = await square(image) else { return .refused }
             return .file(encoded.data, fileExtension: encoded.fileExtension)
+        #endif
+    }
+
+    // MARK: The sent photo
+
+    /// This card with a photo every device takes (``received(_:maxBytes:maxSide:)``): one over
+    /// ``maxPhotoBytes`` or ``maxPhotoSide`` (a file a backup made elsewhere brought) is cropped
+    /// square and re-encoded at ``ProfilePhotoImporter/savedSide``, as the importer saves a picked
+    /// photo, and one that cannot be read goes as none. The re-encode is kept for the launch, so
+    /// each pass sends the same bytes.
+    func fitted() async -> SyncPersonCard {
+        #if os(Android)
+            return self
+        #else
+            guard let photo else { return self }
+            if photo.count <= Self.maxPhotoBytes, let source = CGImageSourceCreateWithData(photo as CFData, nil),
+               let longSide = Self.longSide(of: source), longSide <= Self.maxPhotoSide {
+                return self
+            }
+            let key = Data(SHA256.hash(data: photo))
+            var fitted = Self.fittedPhotos.withLock { $0[key] }
+            if fitted == nil, let image = ProfilePhotoImporter.thumbnail(of: photo, maxSide: ProfilePhotoImporter.savedSide),
+               let encoded = await Self.square(image), encoded.data.count <= Self.maxPhotoBytes {
+                fitted = encoded.data
+                Self.fittedPhotos.withLock { $0 = [key: encoded.data] }
+            }
+            return SyncPersonCard(name: name, avatarKind: avatarKind, avatarText: avatarText, photo: fitted)
         #endif
     }
 
     #if !os(Android)
         /// The image types a photo within the saved size is kept in as it came, by UTI.
         private static let keptExtensions = ["public.heic": "heic", "public.jpeg": "jpg", "public.png": "png"]
+
+        /// The owner's photo re-encoded to fit (``fitted()``), by the SHA-256 of the file it came from.
+        private static let fittedPhotos = Mutex<[Data: Data]>([:])
+
+        /// The long side, in pixels, of the first image in `source`; `nil` when it holds none.
+        private static func longSide(of source: CGImageSource) -> Int? {
+            guard CGImageSourceGetCount(source) > 0,
+                  let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+                  let width = properties[kCGImagePropertyPixelWidth] as? Int,
+                  let height = properties[kCGImagePropertyPixelHeight] as? Int,
+                  width > 0, height > 0
+            else { return nil }
+            return max(width, height)
+        }
+
+        /// `image` cropped to its centered square and encoded at ``ProfilePhotoImporter/savedSide``.
+        private static func square(_ image: CGImage) async -> (data: Data, fileExtension: String)? {
+            let side = min(image.width, image.height)
+            let crop = CGRect(x: (image.width - side) / 2, y: (image.height - side) / 2, width: side, height: side)
+            return await ProfilePhotoImporter.encode(ProfilePhotoSource(image: image, face: nil), crop: crop)
+        }
     #endif
 }
 
@@ -120,8 +161,8 @@ nonisolated extension SyncMembershipStore {
 }
 
 extension SyncCoordinator {
-    /// Sends the owner's card (``ProfileDirectory/ownerCard()``) to each person this device paired
-    /// with whose last card differs, and forgets the digests of people no longer paired here, so
+    /// Sends the owner's card (``ProfileDirectory/ownerCard()``, its photo ``SyncPersonCard/fitted()``)
+    /// to each person this device paired with whose last card differs, and forgets the digests of people no longer paired here, so
     /// pairing with them again sends it again. A send that fails is tried again on the next pass.
     func sendPersonCards(_ running: Running, relay: SyncRelayTransport) async {
         let prepared = await MainActor.run { () -> (card: SyncPersonCard, peers: [SyncPairedPeer])? in
@@ -129,15 +170,16 @@ extension SyncCoordinator {
             return (card, pairings.compactMap(\.peer))
         }
         guard let prepared else { return }
+        let card = await prepared.card.fitted()
         let kept = running.members.cardsSent()
         let paired = Set(prepared.peers.map(\.person))
         var sent = kept.filter { paired.contains($0.key) }
-        for peer in prepared.card.owed(to: prepared.peers, sent: sent) {
+        for peer in card.owed(to: prepared.peers, sent: sent) {
             do {
                 guard let key = peer.publicKey, let mailbox = try peer.outboxMailbox() else { continue }
-                let blob = try SyncPersonLink.seal(.card(prepared.card), from: peer.identity, to: peer.person, key: key)
+                let blob = try SyncPersonLink.seal(.card(card), from: peer.identity, to: peer.person, key: key)
                 try await relay.send(blob: blob, toMailboxes: [mailbox])
-                sent[peer.person] = prepared.card.digest(to: peer.key)
+                sent[peer.person] = card.digest(to: peer.key)
             } catch {
                 log.error("Card not sent: \(String(describing: error), privacy: .public)")
             }

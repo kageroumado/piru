@@ -8,6 +8,12 @@ import UniformTypeIdentifiers
 
 /// A solid PNG of `width` × `height` pixels.
 private func png(width: Int, height: Int) throws -> Data {
+    try solid(width: width, height: height, as: .png)
+}
+
+/// A solid image of `width` × `height` pixels in `type`: a TIFF is stored uncompressed, 4 bytes a
+/// pixel.
+private func solid(width: Int, height: Int, as type: UTType) throws -> Data {
     let context = try #require(CGContext(
         data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
         space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue,
@@ -16,8 +22,9 @@ private func png(width: Int, height: Int) throws -> Data {
     context.fill(CGRect(x: 0, y: 0, width: width, height: height))
     let image = try #require(context.makeImage())
     let data = NSMutableData()
-    let destination = try #require(CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil))
-    CGImageDestinationAddImage(destination, image, nil)
+    let destination = try #require(CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil))
+    let uncompressed = [kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFCompression: 1]] as CFDictionary
+    CGImageDestinationAddImage(destination, image, type == .tiff ? uncompressed : nil)
     #expect(CGImageDestinationFinalize(destination))
     return data as Data
 }
@@ -182,6 +189,25 @@ struct SyncPersonCardTests {
             return
         }
         #expect(try longSide(data) == ProfilePhotoImporter.savedSide)
+    }
+
+    @Test
+    func `An owner's photo over the cap goes re-encoded at the saved size, and a small one as it is`() async throws {
+        let large = try solid(width: 600, height: 400, as: .tiff)
+        #expect(large.count > SyncPersonCard.maxPhotoBytes)
+        let pair = try Pair(samPhoto: large)
+        let card = try #require(pair.sam.ownerCard())
+        let fitted = await card.fitted()
+        let photo = try #require(fitted.photo)
+        #expect(photo.count <= SyncPersonCard.maxPhotoBytes)
+        #expect(try longSide(photo) == ProfilePhotoImporter.savedSide)
+        #expect(await card.fitted() == fitted)
+
+        #expect(try await pair.take(fitted) == .taken)
+        #expect(pair.samOnKiri?.profile.avatar.photo != nil)
+
+        let small = try SyncPersonCard(name: "Sam", avatarKind: .monogram, avatarText: "S", photo: png(width: 64, height: 64))
+        #expect(await small.fitted() == small)
     }
 
     @Test
