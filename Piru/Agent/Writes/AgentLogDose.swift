@@ -76,14 +76,19 @@ enum AgentLogDose {
         let visible = readable(in: call)
         let shown = report(preview, at: time, against: visible.entries + proposed)
         if blocksDanger, shown.hasDangerousWarning { throw dangerBlocked }
-        // A grant with a lookback cannot see every dose that may still be
-        // active (an SSRI or an MAOI lasts weeks), so the check cannot clear
-        // the dose, and a refusal would say an older dose exists: every dose
-        // then waits for the person, who sees them all.
+        // Two cases the agent's own view cannot settle wait for the person,
+        // who sees every dose:
+        // - A grant with a lookback cannot see every dose that may still be
+        //   active (an SSRI or an MAOI lasts weeks), so the check cannot
+        //   clear the dose; every dose it writes is held, whatever is logged.
+        // - A dose planned after now that makes this one dangerous. Agent
+        //   reads stop at now, so it is never refused or named; the dose is
+        //   held like any other. That a write was held is the one bit the
+        //   agent learns, with no substance or time in it, and it is accepted.
         return try await AgentWrites.conclude(
             .logDose(input), call: call, dryRun: input.dryRun ?? false, summary: "Log \(preview.summary)",
             doses: preview.rows, interactions: forPerson, shownInteractions: shown,
-            staysForApproval: blocksDanger && visible.truncated,
+            staysForApproval: blocksDanger && (visible.truncated || forPerson.hasDangerousWarning),
         )
     }
 
@@ -99,11 +104,17 @@ enum AgentLogDose {
         )
         try call.checkpoint()
         // Checked again against what is logged now, an approved proposal
-        // among it. A refusal on approval reaches the person alone; a direct
-        // write's agent holds the active scope and the check reads what it may.
+        // among it. A refusal on approval reaches the person alone. A direct
+        // write's agent holds the active scope and is refused on what it may
+        // read; a danger only a planned dose after now shows holds the write
+        // for the person instead, as `run` does.
         if call.grant.writePolicy?.requireDryRunCheck == true {
-            let logged = call.isApproval ? everyLogged(in: call) : readable(in: call).entries
-            if report(preview, at: time, against: logged).hasDangerousWarning { throw dangerBlocked }
+            if call.isApproval {
+                if report(preview, at: time, against: everyLogged(in: call)).hasDangerousWarning { throw dangerBlocked }
+            } else {
+                if report(preview, at: time, against: readable(in: call).entries).hasDangerousWarning { throw dangerBlocked }
+                if report(preview, at: time, against: everyLogged(in: call)).hasDangerousWarning { throw AgentWrites.HeldForPerson() }
+            }
         }
         let entries: [DoseEntry]
         do {
@@ -146,15 +157,13 @@ enum AgentLogDose {
         (try? call.context.fetch(FetchDescriptor<DoseEntry>())) ?? []
     }
 
-    /// The doses the grant may read for the check: every dose since its
-    /// lookback, planned ones after now included, and whether a lookback
-    /// left older doses out. The answer is marked redacted of the lookback
-    /// when it did.
+    /// The doses the grant may read for the check: every dose from its
+    /// lookback to now, as every agent read is bounded (``AgentCall/window(since:until:)``),
+    /// and whether a lookback left older doses out. The answer is marked
+    /// redacted of the lookback when it did.
     private static func readable(in call: AgentCall) -> (entries: [DoseEntry], truncated: Bool) {
         let window = call.window(since: nil, until: call.now)
-        guard let since = window.since else { return (everyLogged(in: call), false) }
-        let entries = (try? call.context.fetch(FetchDescriptor<DoseEntry>(predicate: #Predicate { $0.timestamp >= since }))) ?? []
-        return (entries, window.truncatedByPolicy)
+        return (call.entries(in: window), window.truncatedByPolicy)
     }
 
     /// The doses the grant's waiting proposals would log, as entries that

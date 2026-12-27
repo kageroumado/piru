@@ -331,24 +331,25 @@ struct AgentSecurityTests {
     }
 
     @Test
-    func `A dose planned after now counts against its dangerous partner logged now`() async throws {
+    func `A dose planned after now holds its dangerous partner for the person and is never named to the agent`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let bench = try AgentTestBench()
         try requireDangerousPair(bench)
         bench.dose("Nitroglycerin", 0.4, route: .sublingual, hoursAgo: -50.0 / 60)
         try bench.save()
 
-        // A grant that reads what is active is refused.
-        let reading = try bench.writingGrant(.direct, requireDryRunCheck: true).token
-        #expect(await bench.refusal("piru_log_dose", Self.sildenafil, token: reading) == .dangerousInteractionBlocked)
+        for scopes: Set<AgentScope> in [[.reference, .active], [.reference]] {
+            let token = try bench.writingGrant(.direct, scopes: scopes, requireDryRunCheck: true).token
+            let held = try await bench.answer("piru_log_dose", Self.sildenafil, token: token)
+            #expect(held["status"]?.stringValue == AgentWriteOutput.pendingConfirmation)
+            #expect(!held.text.localizedCaseInsensitiveContains("nitroglycerin"))
+            #expect(held["interactions"]?["worstSeverity"]?.stringValue != "dangerous")
 
-        // One that does not has the dose held, and the person is refused it.
-        let blind = try bench.writingGrant(.direct, scopes: [.reference], requireDryRunCheck: true).token
-        let held = try await bench.answer("piru_log_dose", Self.sildenafil, token: blind)
-        #expect(held["status"]?.stringValue == AgentWriteOutput.pendingConfirmation)
-        let proposal = try proposalID(held)
-        #expect(bench.enforcer.pendingActions.first { $0.id == proposal }?.interactions?.hasDangerousWarning == true)
-        #expect(await bench.enforcer.approve(proposal).error?.code == .dangerousInteractionBlocked)
+            // The person sees the danger beside the proposal and is refused it.
+            let proposal = try proposalID(held)
+            #expect(bench.enforcer.pendingActions.first { $0.id == proposal }?.interactions?.hasDangerousWarning == true)
+            #expect(await bench.enforcer.approve(proposal).error?.code == .dangerousInteractionBlocked)
+        }
         #expect(try bench.doseCount() == 1)
     }
 

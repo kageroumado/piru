@@ -92,6 +92,11 @@ enum AgentWrites {
         if checksQuota, call.writesUsed >= policy.maxWritesPerDay { throw quotaExceeded(policy.maxWritesPerDay) }
     }
 
+    /// Thrown by a direct write's commit that only the person may decide:
+    /// the write is held for approval, answering like any held write.
+    /// Never thrown on approval, and never reaches an agent.
+    nonisolated struct HeldForPerson: Error {}
+
     /// The refusal of a write past the grant's daily quota of `limit`.
     static func quotaExceeded(_ limit: Int) -> AgentError {
         AgentError(
@@ -124,18 +129,26 @@ enum AgentWrites {
             return AgentWriteOutput(status: AgentWriteOutput.dryRun, summary: summary, doses: doses, interactions: shownInteractions)
         }
         let mode = staysForApproval && call.grant.writeMode == .direct ? AgentWriteMode.stageAndConfirm : call.grant.writeMode
-        switch mode {
-        case .disabled:
-            throw AgentError.writeDenied(write.tool)
-        case .stageAndConfirm:
+        let held = { () throws -> AgentWriteOutput in
             guard let stage = call.stage else { throw AgentError.internalError }
             let action = stage(write, summary, interactions)
             return AgentWriteOutput(
                 status: AgentWriteOutput.pendingConfirmation, summary: summary, proposalId: action.id, expiresAt: action.expiresAt,
                 doses: doses, interactions: shownInteractions,
             )
+        }
+        switch mode {
+        case .disabled:
+            throw AgentError.writeDenied(write.tool)
+        case .stageAndConfirm:
+            return try held()
         case .direct:
-            let receipt = try await commit(write, call: call, proposedAt: call.now)
+            let receipt: AgentWriteReceipt
+            do {
+                receipt = try await commit(write, call: call, proposedAt: call.now)
+            } catch is HeldForPerson {
+                return try held()
+            }
             call.recordWrite(receipt.tool, entryIDs: receipt.entryIDs)
             return AgentWriteOutput(
                 status: AgentWriteOutput.logged, summary: receipt.summary, entryIds: receipt.entryIDs, doses: doses,
