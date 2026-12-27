@@ -124,7 +124,7 @@ enum AgentLogDose {
         }
         // Nor with a graver interaction than the person was shown. A grant
         // that refuses dangerous doses has already said so above.
-        if let shown, rank(report(preview, at: time, against: everyLogged(in: call))) > rank(shown.interactions) {
+        if let shown, raisesRisk(report(preview, at: time, against: everyLogged(in: call)), over: shown.interactions) {
             throw AgentError.proposalChanged
         }
         let entries: [DoseEntry]
@@ -138,9 +138,31 @@ enum AgentLogDose {
         return AgentWriteReceipt(tool: .logDose, entryIDs: entries.map(\.id), summary: "Logged \(preview.summary)")
     }
 
-    /// The worst severity a report holds, or -1 for none.
-    private static func rank(_ report: AgentInteractionReport?) -> Int {
-        report?.worstSeverity.flatMap(InteractionSeverity.init(bundledName:))?.rawValue ?? -1
+    /// Whether `current` holds a warning the person was not shown: a pair absent
+    /// from `shown`, one now ranked graver, or one that was marked unlikely to
+    /// matter and no longer is. Pairs are unordered; a pair that dropped out
+    /// raises nothing.
+    static func raisesRisk(_ current: AgentInteractionReport, over shown: AgentInteractionReport?) -> Bool {
+        var seen: [Set<String>: (rank: Int, low: Bool)] = [:]
+        for warning in shown?.classWarnings ?? [] {
+            let key = pair(warning)
+            let rank = rank(warning.severity)
+            if let held = seen[key], held.rank > rank || (held.rank == rank && !held.low) { continue }
+            seen[key] = (rank, warning.isLowRelevance)
+        }
+        return current.classWarnings.contains { warning in
+            guard let held = seen[pair(warning)] else { return true }
+            let rank = rank(warning.severity)
+            return rank > held.rank || (rank == held.rank && held.low && !warning.isLowRelevance)
+        }
+    }
+
+    private static func pair(_ warning: AgentInteractionReport.Warning) -> Set<String> {
+        [warning.substanceA.lowercased(), warning.substanceB.lowercased()]
+    }
+
+    private static func rank(_ severity: String) -> Int {
+        InteractionSeverity(bundledName: severity)?.rawValue ?? Int.max
     }
 
     private static let dangerBlocked = AgentError(
