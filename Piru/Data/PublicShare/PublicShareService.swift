@@ -52,6 +52,8 @@ nonisolated struct PublicSharePreview: Equatable, Sendable {
     /// Every substance name the link would show, in the order a reader meets them.
     let names: [String]
     let doseCount: Int
+    /// The session notes the link would show.
+    let noteCount: Int
     let isLive: Bool
     /// `nil` when the session fits a link.
     let tooLarge: PublicShareTooLarge?
@@ -273,6 +275,11 @@ final class PublicShareService {
         Self.newest(Self.rows(in: context).filter { $0.sessionID == sessionID && $0.state == .live && $0.isWellFormed })
     }
 
+    /// The link among one session's `rows`, as a screen's query holds them: the newest live one.
+    static func shownLink(among rows: [PublishedShare]) -> PublishedShare? {
+        newest(rows.filter { $0.state == .live && $0.isWellFormed })
+    }
+
     /// Every session's link, by session, for a screen that marks many sessions at once.
     func links(in context: ModelContext) -> [UUID: PublishedShare] {
         Dictionary(grouping: Self.rows(in: context).filter { $0.state == .live && $0.isWellFormed }, by: \.sessionID)
@@ -294,7 +301,8 @@ final class PublicShareService {
             tooLarge = nil
         }
         return PublicSharePreview(
-            names: snapshot.publishedNames, doseCount: snapshot.doses.count, isLive: snapshot.isLive, tooLarge: tooLarge,
+            names: snapshot.publishedNames, doseCount: snapshot.doses.count, noteCount: snapshot.notes.count,
+            isLive: snapshot.isLive, tooLarge: tooLarge,
         )
     }
 
