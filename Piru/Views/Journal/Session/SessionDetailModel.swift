@@ -174,8 +174,12 @@ final class SessionDetailModel {
         let cutoffDate = startDate.addingTimeInterval(minSessionHour * 3_600 - 1.0)
         let lookbackStart = startDate.addingTimeInterval(-90.0 * 86_400)
 
-        let priorEntries = allEntries.filter { $0.timestamp >= lookbackStart && $0.timestamp < cutoffDate }
-        let priorDoses = SessionResolveModel.computeMechanisticDoses(priorEntries, startDate: startDate)
+        let priorEntries = allEntries.filter {
+            let timestamp = $0.timestamp
+            return timestamp >= lookbackStart && timestamp < cutoffDate
+        }
+        let priorResolved = SessionResolveModel.resolvedMechanisticDoses(priorEntries)
+        let priorDoses = priorResolved.map { $0.input(startDate: startDate) }
         let preWindowDoses = priorDoses.filter { $0.hours >= -24.0 && $0.hours < 0.0 }
 
         var combinedPharmacology = pharmacology
@@ -185,11 +189,6 @@ final class SessionDetailModel {
                 combinedPharmacology[key] = SubstanceStore.shared.pharmacologyParameters(forSubstanceName: dose.name)
             }
         }
-
-        let priorHistorical = MechanisticSessionModel.historicalDoses(
-            from: priorDoses,
-            pharmacology: combinedPharmacology,
-        )
 
         // Gather prior sessions with check-ins (and, when enabled, Apple Health HR/sleep) for EB-MAP calibration.
         let allNotes: [SessionNote] = if !canPersonalize {
@@ -211,6 +210,7 @@ final class SessionDetailModel {
         let calibrationSessions: [MechanisticSessionModel.CalibrationSessionInput] = if canPersonalize {
             await Self.buildCalibrationSessions(
                 priorEntries: priorEntries,
+                priorDoses: priorResolved,
                 notes: allNotes,
                 cutoffDate: cutoffDate,
                 pharmacology: combinedPharmacology,
@@ -219,6 +219,9 @@ final class SessionDetailModel {
         } else {
             []
         }
+        // Converted off the main actor, and only after the last model read above: a dose deleted
+        // while the task is suspended traps when its route is read.
+        let priorHistorical = await Self.historicalDoses(from: priorDoses, pharmacology: combinedPharmacology)
         guard !Task.isCancelled else { return }
 
         var hasher = Hasher()
@@ -280,6 +283,16 @@ final class SessionDetailModel {
         mechanisticResult = result
     }
 
+    /// ``MechanisticSessionModel/historicalDoses(from:pharmacology:)`` over a whole lookback of
+    /// doses, off the main actor.
+    @concurrent
+    private nonisolated static func historicalDoses(
+        from doses: [MechanisticSessionModel.DoseInput],
+        pharmacology: [String: PharmacologyParameters],
+    ) async -> [EffectToleranceEngine.HistoricalDose] {
+        MechanisticSessionModel.historicalDoses(from: doses, pharmacology: pharmacology)
+    }
+
     private static func fetchRatedCheckIns(before cutoffDate: Date, in context: ModelContext) -> [SessionNote] {
         let lowerBound = cutoffDate.addingTimeInterval(-90.0 * 86_400)
         let descriptor = FetchDescriptor<SessionNote>(
@@ -291,7 +304,7 @@ final class SessionDetailModel {
         return (try? context.fetch(descriptor)) ?? []
     }
 
-    private struct CalibrationBuildContext {
+    struct CalibrationBuildContext {
         let bodyWeightKg: Double?
         let wakeClockHour: Double
         let habitualBedClockHour: Double
@@ -299,34 +312,59 @@ final class SessionDetailModel {
         let healthKitObservations: [UUID: HealthKitCalibrationObservation]?
     }
 
+    /// A prior session read out of its models: a calibration input short of the tolerance
+    /// its history had built by its start.
+    private nonisolated struct PreparedCalibrationSession: Sendable {
+        let id: UUID
+        let startDate: Date
+        let doses: [MechanisticSessionModel.DoseInput]
+        let checkIns: [MechanisticSessionModel.CheckInSnapshot]
+        let windowHours: Double
+    }
+
     /// Group prior check-in notes (and, when Apple Health calibration is active, recent prior
     /// modeled sessions) into `CalibrationSessionInput`s for Empirical Bayes MAP fitting. Keeps
     /// at most 8 recent sessions so fitting stays sub-15 ms.
-    private static func buildCalibrationSessions(
+    ///
+    /// A session screen passes the second before its own doses as `cutoffDate`: only notes and
+    /// sessions before it count. Effect Insights has no session open and passes `nil`, with the
+    /// doses of its week and lookback as the prior ones.
+    ///
+    /// `priorDoses` is `priorEntries` through ``SessionResolveModel/resolvedMechanisticDoses(_:)``.
+    /// The notes, sessions and doses are read here, on the main actor; the tolerance replay of
+    /// each session's whole earlier history runs off it.
+    static func buildCalibrationSessions(
         priorEntries: [DoseEntry],
+        priorDoses: [ResolvedMechanisticDose],
         notes: [SessionNote],
-        cutoffDate: Date,
+        cutoffDate: Date?,
         pharmacology: [String: PharmacologyParameters],
         context: CalibrationBuildContext,
     ) async -> [MechanisticSessionModel.CalibrationSessionInput] {
-        let validNotes = notes.filter {
-            $0.timestamp < cutoffDate && $0.kind != .summary && ($0.mood != nil || $0.energy != nil)
+        let validNotes = notes.filter { note in
+            if let cutoffDate, !(note.timestamp < cutoffDate) { return false }
+            return note.kind != .summary && (note.mood != nil || note.energy != nil)
         }
         guard context.useHealthKit || validNotes.count >= 2 else { return [] }
 
-        var bySession: [UUID: (id: UUID, startDate: Date, notes: [SessionNote], entries: [DoseEntry])] = [:]
+        // A bucket keeps its session; the doses are read for the sessions selected below.
+        var bySession: [UUID: (id: UUID, startDate: Date, notes: [SessionNote], session: Session)] = [:]
         for note in validNotes {
-            guard let session = note.session, session.startDate < cutoffDate else { continue }
-            var bucket = bySession[session.id] ?? (session.id, session.startDate, [], session.orderedDoses)
+            guard let session = note.session else { continue }
+            if let cutoffDate, !(session.startDate < cutoffDate) { continue }
+            let id = session.id
+            var bucket = bySession[id] ?? (id, session.startDate, [], session)
             bucket.notes.append(note)
-            bySession[session.id] = bucket
+            bySession[id] = bucket
         }
 
         if context.useHealthKit {
             for entry in priorEntries {
-                guard let session = entry.session, session.startDate < cutoffDate else { continue }
-                if bySession[session.id] == nil {
-                    bySession[session.id] = (session.id, session.startDate, [], session.orderedDoses)
+                guard let session = entry.session else { continue }
+                if let cutoffDate, !(session.startDate < cutoffDate) { continue }
+                let id = session.id
+                if bySession[id] == nil {
+                    bySession[id] = (id, session.startDate, [], session)
                 }
             }
         }
@@ -338,14 +376,11 @@ final class SessionDetailModel {
         let withoutNotes = bySession.values.filter(\.notes.isEmpty).sorted { $0.startDate > $1.startDate }
         let selected = Array((withNotes + withoutNotes).prefix(8)).sorted { $0.startDate < $1.startDate }
 
-        let prepared: [(
-            id: UUID,
-            startDate: Date,
-            doses: [MechanisticSessionModel.DoseInput],
-            checkIns: [MechanisticSessionModel.CheckInSnapshot],
-            windowHours: Double,
-        )] = selected.compactMap { bucket in
-            let sessionDoses = SessionResolveModel.computeMechanisticDoses(bucket.entries, startDate: bucket.startDate)
+        let prepared: [PreparedCalibrationSession] = selected.compactMap { bucket in
+            let sessionDoses = SessionResolveModel.computeMechanisticDoses(
+                bucket.session.orderedDoses,
+                startDate: bucket.startDate,
+            )
             guard !MechanisticSessionModel.effectAgents(doses: sessionDoses, pharmacology: pharmacology).isEmpty else {
                 return nil
             }
@@ -361,7 +396,13 @@ final class SessionDetailModel {
             }
             let lastHour = sessionDoses.map(\.hours).max() ?? 0.0
             let windowHours = min(24.0, max(12.0, lastHour + 12.0))
-            return (bucket.id, bucket.startDate, sessionDoses, checkIns, windowHours)
+            return PreparedCalibrationSession(
+                id: bucket.id,
+                startDate: bucket.startDate,
+                doses: sessionDoses,
+                checkIns: checkIns,
+                windowHours: windowHours,
+            )
         }
 
         guard !prepared.isEmpty else { return [] }
@@ -378,26 +419,52 @@ final class SessionDetailModel {
             [:]
         }
 
-        return prepared.compactMap { item in
-            let obs = hkMap[item.id] ?? .empty
-            guard !item.checkIns.isEmpty || !obs.isEmpty else { return nil }
-            let earlierEntries = priorEntries.filter { $0.timestamp < item.startDate.addingTimeInterval(-1.0) }
-            let earlierDoses = SessionResolveModel.computeMechanisticDoses(earlierEntries, startDate: item.startDate)
+        return await calibrationInputs(
+            prepared: prepared,
+            observations: hkMap,
+            priorDoses: priorDoses,
+            pharmacology: pharmacology,
+            bodyWeightKg: context.bodyWeightKg,
+        )
+    }
+
+    /// Each prepared session that has a check-in or an Apple Health observation, with the
+    /// tolerance replayed from the doses logged more than a second before it starts. Arithmetic
+    /// over values, run off the main actor. A canceled task stops between sessions; its caller
+    /// drops the build.
+    @concurrent
+    private nonisolated static func calibrationInputs(
+        prepared: [PreparedCalibrationSession],
+        observations: [UUID: HealthKitCalibrationObservation],
+        priorDoses: [ResolvedMechanisticDose],
+        pharmacology: [String: PharmacologyParameters],
+        bodyWeightKg: Double?,
+    ) async -> [MechanisticSessionModel.CalibrationSessionInput] {
+        var inputs: [MechanisticSessionModel.CalibrationSessionInput] = []
+        for item in prepared {
+            guard !Task.isCancelled else { break }
+            let obs = observations[item.id] ?? .empty
+            guard !item.checkIns.isEmpty || !obs.isEmpty else { continue }
+            let earlierCutoff = item.startDate.addingTimeInterval(-1.0)
+            let earlierDoses = priorDoses
+                .filter { $0.timestamp < earlierCutoff }
+                .map { $0.input(startDate: item.startDate) }
             let earlierHist = MechanisticSessionModel.historicalDoses(from: earlierDoses, pharmacology: pharmacology)
             let tol = EffectToleranceEngine.replayTolerance(
                 history: earlierHist,
                 evalAtHours: 0.0,
-                bodyWeightKg: context.bodyWeightKg,
+                bodyWeightKg: bodyWeightKg,
             ).tolerance
-            return MechanisticSessionModel.CalibrationSessionInput(
+            inputs.append(MechanisticSessionModel.CalibrationSessionInput(
                 startDate: item.startDate,
                 doses: item.doses,
                 tolerance: tol,
                 checkIns: item.checkIns,
                 deltaHR: obs.deltaHR,
                 sleepOnsetClockContinuousHour: obs.sleepOnsetClockContinuousHour,
-            )
+            ))
         }
+        return inputs
     }
 }
 
