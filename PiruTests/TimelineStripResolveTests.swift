@@ -93,4 +93,64 @@ struct TimelineStripResolveTests {
         #expect(resolved.items.count == 600)
         #expect(checks == 2)
     }
+
+    /// A resolve handed an earlier one keeps the doses nothing has moved
+    /// for. Its answer is the one a resolve from the models gives: after an
+    /// edit, a move in time, a deletion and a new dose, with the clock run on.
+    @Test
+    func `A resolve that keeps an earlier one's doses answers as one from the models`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        var entries = try doses(600, in: context)
+        let now = DebugClock.now
+        let first = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], now: now, shouldStop: { false },
+        ))
+        #expect(first.keptCount == 0)
+
+        entries[10].amount = 250
+        entries[20].timestamp = entries[20].timestamp.addingTimeInterval(-1_800)
+        entries[40].isBackgroundMed = true
+        context.delete(entries[30])
+        let added = DoseEntry(substance: "Caffeine", amount: 80, unit: "mg", timestamp: now.addingTimeInterval(-600))
+        context.insert(added)
+        try context.save()
+        entries.remove(at: 30)
+        entries.append(added)
+        let later = now.addingTimeInterval(3 * 3_600)
+
+        let kept = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], reusing: first, now: later, shouldStop: { false },
+        ))
+        let fresh = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], now: later, shouldStop: { false },
+        ))
+
+        #expect(kept.keptCount > 400)
+        #expect(kept.items == fresh.items)
+        #expect(kept.states == fresh.states)
+        #expect(kept.remainingFractions == fresh.remainingFractions)
+        #expect(kept.days == fresh.days)
+        #expect(kept.sessionIDs == fresh.sessionIDs)
+        #expect(kept.protecting == fresh.protecting)
+    }
+
+    @Test
+    func `A clock run back keeps nothing`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        let entries = try doses(100, in: context)
+        let now = DebugClock.now
+        let first = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], now: now, shouldStop: { false },
+        ))
+
+        let earlier = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], reusing: first, now: now.addingTimeInterval(-3_600), shouldStop: { false },
+        ))
+
+        #expect(earlier.keptCount == 0)
+    }
 }

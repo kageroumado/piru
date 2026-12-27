@@ -16,6 +16,9 @@ final class UnifiedTimelineModel {
     /// moves Now on the strip (body-load curves hold the live edge open a day
     /// ahead, effect curves a few hours), so the screens re-open at Now on it.
     private(set) var builtPreferences: String?
+    /// The last log's per-dose resolution: the next resolve keeps from it the
+    /// doses nothing has moved for (``TimelineStripBuilder/Memory``).
+    @ObservationIgnored private var lastResolved: TimelineStripBuilder.Resolved?
 
     /// Whether a build has run to the end. With `days` empty, it tells a log
     /// whose every entry is hidden from one still being laid out.
@@ -88,8 +91,9 @@ final class UnifiedTimelineModel {
         // chunks: one pass over a multi-year log is too long to hold the main
         // actor for.
         guard let resolved = await TimelineStripBuilder.resolve(
-            entries, colors: colors, colorMap: colorMap, sessions: sessions, shouldStop: logMoved,
+            entries, colors: colors, colorMap: colorMap, sessions: sessions, reusing: lastResolved, shouldStop: logMoved,
         ), !logMoved() else { return }
+        lastResolved = resolved
 
         // The builder's two steps and the first slices are each a stretch of
         // the main actor of their own: on a multi-year log the curve tables,

@@ -48,16 +48,6 @@ struct TimelineStripBuilder {
     /// substance's doses share so 500 mg and 1 g stack as 500 and 1 000. A dose
     /// with no amount, or in a unit that can't be read in that one, weighs nothing.
     private let pkDoseWeights: [PersistentIdentifier: Double]
-    /// An entry's session through `sessions`, the sessions materialized by one
-    /// fetch. `entry.session` hands back a fault, and reading its `id` fires a
-    /// one-row fetch — one per session per build (508 in a launch trace); the map
-    /// reads a live object instead, and an entry whose session is not in it falls
-    /// back to the relationship.
-    private static func session(of entry: DoseEntry, in sessions: [PersistentIdentifier: Session]) -> Session? {
-        guard let session = entry.session else { return nil }
-        return sessions[session.persistentModelID] ?? session
-    }
-
     /// One day of the strip: its groups (newest first) and its time range
     /// [bottomTime, topTime) on the strip.
     private struct Slice {
@@ -109,131 +99,6 @@ struct TimelineStripBuilder {
 
     var sliceCount: Int {
         slices.count
-    }
-
-    // MARK: Per-dose resolution
-
-    /// What the strip reads about each dose: its effect state, its share
-    /// still in the body, its bubble, its journal day and its session.
-    struct Resolved {
-        var states: [PersistentIdentifier: ActiveSubstanceState] = [:]
-        var remainingFractions: [PersistentIdentifier: Double] = [:]
-        var items: [PersistentIdentifier: TimelineDayLayout.CardItem] = [:]
-        var days: [PersistentIdentifier: Date] = [:]
-        /// Each dose's ``Session/id``, for a dose in a session.
-        var sessionIDs: [PersistentIdentifier: UUID] = [:]
-        /// Every session holding one of the doses, by id.
-        var sessions: [UUID: Session] = [:]
-        /// The doses that hold the axis open: every one but a background med.
-        var protecting: Set<PersistentIdentifier> = []
-    }
-
-    /// Doses resolved between yields: a slice of the main actor short enough
-    /// to keep a frame.
-    private static let resolveChunk = 250
-
-    /// ``Resolved`` for `entries` under `colors`, in chunks with a yield
-    /// between them, so a long log is resolved without holding the main
-    /// actor. `nil` when `shouldStop` answers true after a yield.
-    ///
-    /// `shouldStop` runs after every yield, before the next chunk reads a
-    /// model: a commit during the yield (a wipe, a restore) can delete the
-    /// doses still to be read, and the task is cancelled only once SwiftUI
-    /// next evaluates the view, which can be after this continuation runs.
-    static func resolve(
-        _ entries: [DoseEntry],
-        colors: [SubstanceColor],
-        colorMap: [String: Color],
-        sessions: [PersistentIdentifier: Session],
-        shouldStop: () -> Bool = { Task.isCancelled },
-    ) async -> Resolved? {
-        var resolver = Resolver(tintMap: colors.tintMap, colorMap: colorMap, sessionsByID: sessions)
-        var index = 0
-        while index < entries.count {
-            let end = min(index + resolveChunk, entries.count)
-            resolver.resolve(entries[index ..< end])
-            index = end
-            if index < entries.count {
-                await Task.yield()
-                if shouldStop() { return nil }
-            }
-        }
-        return resolver.resolved
-    }
-
-    /// Resolves doses one by one, each substance and each title once: a log
-    /// holds thousands of doses of a few dozen substances.
-    private struct Resolver {
-        let tintMap: [String: P3Color]
-        let colorMap: [String: Color]
-        let sessionsByID: [PersistentIdentifier: Session]
-        let now = DebugClock.now
-        let calendar = Calendar.current
-        let boundaryHour = Calendar.sessionDayBoundaryHour
-        var resolved = Resolved()
-        private var substances: [String: Substance?] = [:]
-        private var titles: [String: String] = [:]
-
-        init(tintMap: [String: P3Color], colorMap: [String: Color], sessionsByID: [PersistentIdentifier: Session]) {
-            self.tintMap = tintMap
-            self.colorMap = colorMap
-            self.sessionsByID = sessionsByID
-        }
-
-        mutating func resolve(_ entries: ArraySlice<DoseEntry>) {
-            // A dose deleted and saved keeps `isDeleted` false; its detached
-            // context is what marks it.
-            for entry in entries where !entry.isDeleted && entry.modelContext != nil {
-                let id = entry.persistentModelID
-                let substance = substance(named: entry.substance)
-                let tint = SubstancePalette.tint(for: entry.substance, tintMap: tintMap)
-                let state = ActiveSubstanceState.from(entry: entry, substance: substance, tint: tint)
-                if let state {
-                    resolved.states[id] = state
-                }
-                let fraction = TimelineStripBuilder.remainingFraction(of: entry, substance: substance, now: now)
-                if let fraction {
-                    resolved.remainingFractions[id] = fraction
-                }
-                // The bubble's phase progress reads the state while its effects run.
-                let running = state.map { $0.doseTimestamp.addingTimeInterval($0.totalMinutes * 60) > now } ?? false
-                resolved.items[id] = TimelineDayLayout.CardItem(
-                    entry: entry,
-                    displayName: title(of: entry),
-                    color: SubstancePalette.color(for: entry.substance, colorMap: colorMap),
-                    remainingFraction: fraction,
-                    state: running ? state : nil,
-                )
-                resolved.days[id] = calendar.journalDay(for: entry.timestamp, boundaryHour: boundaryHour)
-                if let session = TimelineStripBuilder.session(of: entry, in: sessionsByID) {
-                    resolved.sessionIDs[id] = session.id
-                    resolved.sessions[session.id] = session
-                }
-                if !entry.isBackgroundMed {
-                    resolved.protecting.insert(id)
-                }
-            }
-        }
-
-        private mutating func substance(named name: String) -> Substance? {
-            if let known = substances[name] { return known }
-            let substance = SubstanceLibrary.lookup(name)
-            substances[name] = substance
-            return substance
-        }
-
-        /// ``DoseTitle/resolve(for:)``, once per distinct set of the fields
-        /// it reads.
-        private mutating func title(of entry: DoseEntry) -> String {
-            let key = [
-                entry.substance, entry.productName ?? "", entry.namesAForm ? "1" : "0", entry.isomer ?? "",
-                entry.releaseForm ?? "", entry.saltForm ?? "", entry.displayNameSnapshot ?? "",
-            ].joined(separator: "\u{1F}")
-            if let known = titles[key] { return known }
-            let title = DoseTitle.resolve(for: entry)
-            titles[key] = title
-            return title
-        }
     }
 
     // MARK: Curve tables
@@ -1664,29 +1529,5 @@ struct TimelineStripBuilder {
         }
         flushBatch()
         return groups.reversed()
-    }
-
-    /// The fraction of `entry` still in the body at `now`, or `nil` when it
-    /// is cleared or not modeled. Reads the same ``DoseEntry/modeledKinetics(substance:)``
-    /// as ``ActiveSubstanceCalculator`` (supplements and unmodeled forms contribute
-    /// nothing; ≤3% counts as cleared) so the card badge and the In Your System
-    /// readout agree for independently cleared doses — depot doses included, on
-    /// their long depot half-life. Alcohol has a shared remainder, shown in the
-    /// aggregate body-load readout instead. `substance` is the catalog's
-    /// resolve of `entry.substance`.
-    static func remainingFraction(of entry: DoseEntry, substance: Substance?, now: Date) -> Double? {
-        // An unknown dose has no amount to eliminate; its bubble shows no
-        // remaining percentage.
-        guard !entry.isUnknownDose else { return nil }
-        guard let modeled = entry.modeledKinetics(substance: substance) else { return nil }
-        guard modeled.kinetics.zeroOrder == nil else { return nil }
-
-        let elapsed = now.timeIntervalSince(entry.timestamp) / 60
-        let horizon = modeled.kinetics.tailMinutes(halfLives: 6)
-        guard elapsed >= 0, elapsed < horizon else { return nil }
-
-        let uneliminated = modeled.kinetics.fractionRemaining(at: elapsed)
-        guard uneliminated > 0.03 else { return nil }
-        return modeled.kinetics.fractionInBody(at: elapsed)
     }
 }
