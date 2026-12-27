@@ -124,7 +124,7 @@ enum ShortcutsAgent {
     static func lookbackSentence(truncated: Bool, windowStart: Date?, now: Date) -> String? {
         guard truncated, let windowStart else { return nil }
         let days = max(1, Int((now.timeIntervalSince(windowStart) / 86_400).rounded()))
-        return String(localized: "Shortcuts may read only the last \(days) days.")
+        return String(inflecting: "Shortcuts may read only the last ^[\(days) day](inflect: true).")
     }
 
     /// The interaction warnings worth saying aloud: every one the rules do
@@ -133,17 +133,17 @@ enum ShortcutsAgent {
         report.classWarnings.filter { !$0.isLowRelevance || $0.severity == AgentInteractionReport.severityNames[2] }
     }
 
-    /// "2 interaction warnings with what is active; the strongest is Caution.",
+    /// "2 interaction warnings with what is active. Strongest: Caution.",
     /// or `nil` when nothing notable matched.
     static func warningSentence(_ report: AgentInteractionReport, against counterpart: Counterpart = .active) -> String? {
         let notable = notableWarnings(report)
         let other = counterpart.phrase
         if let strongest = notable.compactMap({ InteractionSeverity(bundledName: $0.severity) }).max() {
             let word = String(localized: strongest.label)
-            return String(localized: "\(notable.count) interaction warnings with \(other); the strongest is \(word).")
+            return String(inflecting: "^[\(notable.count) interaction warning](inflect: true) with \(other). Strongest: \(word).")
         }
         guard !report.pkFindings.isEmpty else { return nil }
-        return String(localized: "\(report.pkFindings.count) measured pharmacokinetic interactions with \(other).")
+        return String(inflecting: "^[\(report.pkFindings.count) measured pharmacokinetic interaction](inflect: true) with \(other).")
     }
 
     /// What an interaction check compared a dose with.

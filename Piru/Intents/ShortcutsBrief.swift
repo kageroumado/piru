@@ -138,7 +138,7 @@ enum ShortcutsBrief {
             return GetActiveStateIntent.dialog(active)
         case let .days(days):
             guard let insights else { return String(localized: "Your Piru brief is ready.") }
-            return String(localized: "Your Piru brief covers \(insights.doseCount) doses in the last \(days) days.")
+            return String(inflecting: "Your Piru brief covers ^[\(insights.doseCount) dose](inflect: true) in the last ^[\(days) day](inflect: true).")
         }
     }
 }

@@ -22,7 +22,7 @@ struct AgentMenuBarPending: View {
             if count > 0 {
                 Button(action: open) {
                     Label {
-                        Text("\(count) agent changes waiting for you")
+                        Text("^[\(count) agent change](inflect: true) waiting for approval")
                     } icon: {
                         Image(systemName: "tray.full")
                     }

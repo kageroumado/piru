@@ -31,7 +31,7 @@ struct AgentShortcutsView: View {
             .listRowBackground(CardBackground())
         }
         .themedPage()
-        .navigationTitle("Shortcuts")
+        .navigationTitle(Text(AgentShortcutsApp.name))
         .inlineNavigationTitle()
     }
 

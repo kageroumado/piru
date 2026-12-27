@@ -72,7 +72,7 @@ enum AgentPendingDescription {
             lines.append(String(localized: "Route: \(routeText)"))
 
             var timeText = stamp(dose.time)
-            if time == nil { timeText += ", " + String(localized: "when it was asked for") }
+            if time == nil { timeText += ", " + String(localized: "the moment the agent asked") }
             lines.append(String(localized: "Time: \(timeText)"))
 
             if let kept = dose.meal {
@@ -116,7 +116,7 @@ enum AgentPendingDescription {
         if kind == nil { kindText += ", " + String(localized: "Piru's default") }
         lines.append(String(localized: "Kind: \(kindText)"))
         var timeText = stamp(timestamp ?? askedAt)
-        if timestamp == nil { timeText += ", " + String(localized: "when it was asked for") }
+        if timestamp == nil { timeText += ", " + String(localized: "the moment the agent asked") }
         lines.append(String(localized: "Time: \(timeText)"))
         if let shulgin { lines.append(String(localized: "Shulgin rating: \(shulginText(shulgin))")) }
         if let mood { lines.append(String(localized: "Mood: \(signed(mood))")) }

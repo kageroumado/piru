@@ -38,7 +38,7 @@ struct AgentPendingActionsView: View {
             }
         }
         .themedPage()
-        .navigationTitle("Waiting for You")
+        .navigationTitle("Waiting for Approval")
         .inlineNavigationTitle()
         .agentRefusalAlert(model)
     }
@@ -106,7 +106,7 @@ private struct AgentPendingActionSummary: View {
                 Text(verbatim: line)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("From \(action.grantName), \(action.createdAt.formatted(.relative(presentation: .named)))")
+            Text("\(action.grantName) · \(action.createdAt.formatted(.relative(presentation: .named)))")
                 .captionSecondary()
         }
         .padding(.vertical, Spacing.xxs)

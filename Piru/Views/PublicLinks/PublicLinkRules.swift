@@ -147,7 +147,7 @@ nonisolated enum PublicLinkProblem: Equatable, Sendable {
         case .busy: "This link is already being updated."
         case .linkGone: "The link is gone from the server. It expired or was deleted on another device."
         case .unauthorized: "The server didn't accept this device's key for the link."
-        case .serverTakesLess: "The server takes smaller links than this session needs."
+        case .serverTakesLess: "This session is larger than the server accepts."
         case let .rateLimited(minutes?): "Too many links from this network. Try again in ^[\(minutes) minute](inflect: true)."
         case .rateLimited(nil): "Too many links from this network. Try again later."
         case let .serverBusy(minutes?): "The server is busy. Try again in ^[\(minutes) minute](inflect: true)."

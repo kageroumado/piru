@@ -24,7 +24,7 @@ struct GetAgentContextIntent: AppIntent {
     var includeNotes: Bool
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Get a Piru brief of \(\.$preset)") {
+        Summary("Get a Piru brief: \(\.$preset)") {
             \.$includeNotes
         }
     }

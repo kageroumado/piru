@@ -69,7 +69,7 @@ extension AgentScope {
     /// "Your history, up to 30 days back", or "Your whole history".
     static func historyDetail(lookbackDays: Int?) -> String {
         guard let days = lookbackDays else { return String(localized: "Your whole history.") }
-        return String(localized: "Your history, up to \(days) days back.")
+        return String(inflecting: "Your history, up to ^[\(days) day](inflect: true) back.")
     }
 
     /// "active now, history, notes", in the screens' order.
@@ -95,7 +95,7 @@ enum AgentLookback {
         switch days {
         case nil: String(localized: "All Time")
         case 365: String(localized: "1 Year")
-        case let days?: String(localized: "\(days) Days")
+        case let days?: String(inflecting: "^[\(days) Day](inflect: true)")
         }
     }
 }
@@ -144,4 +144,12 @@ extension AgentWriteTool {
         case .restockInventory: "shippingbox"
         }
     }
+}
+
+/// Apple's Shortcuts app, as AI & Agents names it: a section header, a page title and a caller in the activity log.
+enum AgentShortcutsApp {
+    /// Keyed apart from the bare "Shortcuts", which names the Mac toolbar's quick-log menu and is translated as that.
+    static let name = LocalizedStringResource(
+        "agents.shortcutsApp", defaultValue: "Shortcuts", comment: "AI & Agents: Apple's Shortcuts app, as a section header, a page title and a caller in the activity log",
+    )
 }

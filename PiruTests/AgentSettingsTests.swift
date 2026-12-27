@@ -326,7 +326,7 @@ struct AgentSettingsTests {
         #expect(text.contains(String(localized: dose.route.localizedName) + ", Piru's default"))
         #expect(text.contains("unit is Piru's default"))
         #expect(text.contains(dose.unit))
-        #expect(text.contains(AgentPendingDescription.stamp(action.createdAt) + ", when it was asked for"))
+        #expect(text.contains(AgentPendingDescription.stamp(action.createdAt) + ", the moment the agent asked"))
     }
 
     @Test

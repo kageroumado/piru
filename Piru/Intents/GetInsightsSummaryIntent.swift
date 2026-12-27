@@ -36,7 +36,7 @@ struct GetInsightsSummaryIntent: AppIntent {
             let now = read.meta?.generatedAt ?? .now
             let output = read.output
             var sentences = [
-                String(localized: "\(output.doseCount) doses on \(output.activeDays) days, \(output.uniqueSubstances) substances."),
+                String(inflecting: "^[\(output.doseCount) dose](inflect: true) on ^[\(output.activeDays) day](inflect: true), ^[\(output.uniqueSubstances) substance](inflect: true)."),
             ]
             if let cut = ShortcutsAgent.lookbackSentence(truncated: output.truncatedByPolicy, windowStart: output.windowStart, now: now) {
                 sentences.append(cut)

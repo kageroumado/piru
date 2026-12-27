@@ -137,7 +137,7 @@ private struct MenuBarSectionFooter: View {
     var body: some View {
         if needsApproval {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Piru opens at login once it is allowed in System Settings ▸ General ▸ Login Items.")
+                Text("Piru opens at login once it is allowed in System Settings ▸ General ▸ Login Items & Extensions.")
                 Button("Open Login Items") {
                     SMAppService.openSystemSettingsLoginItems()
                 }

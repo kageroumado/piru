@@ -33,7 +33,7 @@ struct AgentActivityLogView: View {
                 }
             } footer: {
                 if !entries.isEmpty {
-                    Text("The last \(AgentAuditLog.capacity) calls are kept, on this device alone.")
+                    Text("Piru keeps the last ^[\(AgentAuditLog.capacity) call](inflect: true), on this device alone.")
                 }
             }
             .listRowBackground(CardBackground())
@@ -74,7 +74,7 @@ private struct AgentActivityRow: View {
 /// How a log row names its caller and its outcome.
 enum AgentActivityText {
     static func caller(of entry: AgentAuditEntry) -> String {
-        if entry.grantID == AgentShortcutsPolicy.grantID { return String(localized: "Shortcuts") }
+        if entry.grantID == AgentShortcutsPolicy.grantID { return String(localized: AgentShortcutsApp.name) }
         return entry.grantName ?? String(localized: "Unknown token")
     }
 

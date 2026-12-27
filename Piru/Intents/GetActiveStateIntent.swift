@@ -42,7 +42,7 @@ struct GetActiveStateIntent: AppIntent {
     static func dialog(_ output: AgentActiveState.Output) -> String {
         guard output.isActive else { return String(localized: "Nothing logged is active right now.") }
         let names = ShortcutsAgentText.substanceNames(output.doses.map(\.dose))
-        var sentences = [String(localized: "\(output.doses.count) doses active: \(names).")]
+        var sentences = [String(inflecting: "^[\(output.doses.count) dose](inflect: true) active: \(names).")]
         if let warnings = ShortcutsAgent.warningSentence(output.interactions) { sentences.append(warnings) }
         return sentences.joined(separator: " ")
     }

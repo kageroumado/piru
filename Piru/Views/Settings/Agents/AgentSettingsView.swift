@@ -124,7 +124,7 @@ private struct AgentPendingSummarySection: View {
                             .monospacedDigit()
                             .foregroundStyle(Theme.accent)
                     } label: {
-                        Label("Waiting for You", systemImage: "tray.full")
+                        Label("Waiting for Approval", systemImage: "tray.full")
                     }
                 }
                 .accessibilityIdentifier("agents.pending")
@@ -246,7 +246,7 @@ private struct AgentShortcutsSummarySection: View {
                 }
             }
         } header: {
-            Text("Shortcuts")
+            Text(AgentShortcutsApp.name)
         } footer: {
             Text("Piru's Shortcuts actions, such as Get Piru Brief, read only what you allow here. Logging a dose from a shortcut is not affected.")
         }

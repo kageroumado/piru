@@ -110,7 +110,7 @@ struct PublicLinkCard: View {
         }
         .disabled(busy)
         if link.autoUpdateWhileLive || SessionStateExport.isLive(session.orderedDoses, now: .now) {
-            Toggle("Auto-update while active", isOn: Binding(
+            Toggle("Auto-Update While Active", isOn: Binding(
                 get: { link.autoUpdateWhileLive },
                 set: { on in
                     if on { update(link, enablingAutoUpdate: true) } else { stopAutoUpdate(link) }
@@ -184,7 +184,7 @@ struct PublicLinkExpiryText: View {
     var body: some View {
         switch expiry {
         case .whileViewed:
-            Text("Stays up while people view it — removed ^[\(PublicLinkExpiry.idleDays) day](inflect: true) after the last view")
+            Text("Removed ^[\(PublicLinkExpiry.idleDays) day](inflect: true) after the last view")
         case let .days(days):
             Text("Expires in ^[\(days) day](inflect: true)")
         case let .hours(hours):

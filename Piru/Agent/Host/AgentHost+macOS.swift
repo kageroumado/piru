@@ -289,7 +289,7 @@ enum AgentHostWording {
         case .noContainer:
             String(localized: "This build of Piru has no shared folder for agents. Reinstall Piru from its download.")
         case let .pathTooLong(bytes):
-            String(localized: "The socket path is \(bytes) bytes, longer than the 103 macOS allows.")
+            String(inflecting: "The socket path is ^[\(bytes) byte](inflect: true), longer than the 103 macOS allows.")
         case .socketInUse:
             String(localized: "Another copy of Piru is already answering agents. Quit it, then turn this on again.")
         case .socketOccupied:

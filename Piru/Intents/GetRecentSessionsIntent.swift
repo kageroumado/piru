@@ -73,8 +73,8 @@ struct GetRecentSessionsIntent: AppIntent {
             : ShortcutsAgentText.sessions(output, days: days, notes: includeNotes, format: format, now: now)
         var sentences = [
             output.sessions.isEmpty
-                ? String(localized: "No sessions in the last \(days) days.")
-                : String(localized: "\(output.sessions.count) sessions in the last \(days) days."),
+                ? String(inflecting: "No sessions in the last ^[\(days) day](inflect: true).")
+                : String(inflecting: "^[\(output.sessions.count) session](inflect: true) in the last ^[\(days) day](inflect: true)."),
         ]
         if let cut = ShortcutsAgent.lookbackSentence(truncated: output.truncatedByPolicy, windowStart: output.windowStart, now: now) {
             sentences.append(cut)
