@@ -55,7 +55,7 @@ struct DoseTitleInListsTests {
     @Test
     func `Usage gives a branded med its own row`() async {
         await SubstanceStore.shared.ensureAllLoaded()
-        let resolved = UsageAnalyticsModel.resolve(entries: [
+        let resolved = UsageJournalSnapshot.resolve(entries: [
             entry(releaseForm: "XR", productName: "Concerta", minutesAgo: 120),
             entry(productName: "Ritalin", minutesAgo: 60),
             entry(releaseForm: "XR", productName: "Concerta"),
