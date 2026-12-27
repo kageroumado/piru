@@ -959,4 +959,30 @@ struct SessionDetailModelTests {
         canceled.cancel()
         #expect(await canceled.value)
     }
+
+    @Test
+    func `A live pass that starts again with the inputs it built from returns at once`() async throws {
+        let pharma = await pharmacologyMap(for: ["Amphetamine"])
+        let start = Date(timeIntervalSince1970: 1_706_000_000)
+        let entry = DoseEntry(substance: "Amphetamine", amount: 20, unit: "mg", route: .oral, timestamp: start)
+        let doses = SessionResolveModel.computeMechanisticDoses([entry], startDate: start)
+
+        let model = SessionDetailModel()
+        func pass(signature: Int) async {
+            await model.computeMechanistic(
+                supported: true, doses: doses, pharmacology: pharma, startDate: start,
+                signature: signature, bodyWeightKg: 70,
+            )
+        }
+        await pass(signature: 701)
+        _ = try #require(model.mechanisticResult)
+
+        // A result cleared behind the model's back stays cleared: the second pass built nothing.
+        model.mechanisticResult = nil
+        await pass(signature: 701)
+        #expect(model.mechanisticResult == nil)
+
+        await pass(signature: 702)
+        #expect(model.mechanisticResult != nil)
+    }
 }

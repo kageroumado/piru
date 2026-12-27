@@ -34,6 +34,12 @@ final class SessionDetailModel {
     /// everyone: built once per read, not per body pass.
     var sharedTimeline: [SharedTimelinePerson] = []
 
+    /// The inputs of the last ``computeMechanistic`` pass that finished on the live journal. A
+    /// pass that starts with the same ones returns at once: the screen's task can start again
+    /// for a reason that leaves the answer as it is (the screen appearing again, a profile
+    /// value written with the value it held).
+    @ObservationIgnored private var builtMechanisticInputs: Int?
+
     /// Read the shared experience's other people, then again after every
     /// dose-log commit for as long as the screen is open.
     func followSharedExperience(_ experienceID: UUID?) async {
@@ -142,6 +148,7 @@ final class SessionDetailModel {
     ) async {
         guard supported else {
             mechanisticResult = nil
+            builtMechanisticInputs = nil
             return
         }
 
@@ -157,6 +164,21 @@ final class SessionDetailModel {
         let canUseHealthKit = canPersonalize
             && (useHealthKitCalibration || healthKitObservations != nil)
             && EffectInsightsEntitlement.isUnlocked(.healthKitCalibration)
+
+        // Only a pass over the live journal is remembered; one handed its history is a test's.
+        let passInputs: Int? = if historyEntries == nil, historyNotes == nil, healthKitObservations == nil {
+            Self.passInputs(
+                signature: signature,
+                startDate: startDate,
+                sleepProfile: sleepProfile,
+                weightKg: resolvedWeightKg,
+                canPersonalize: canPersonalize,
+                canUseHealthKit: canUseHealthKit,
+            )
+        } else {
+            nil
+        }
+        if let passInputs, passInputs == builtMechanisticInputs { return }
 
         // Gather prior journal entries strictly before this session (never today's ToleranceStore,
         // and never doses from the current session or future sessions).
@@ -241,6 +263,7 @@ final class SessionDetailModel {
 
         if let cached = MechanisticModelCache.shared.cached(cacheKey) {
             mechanisticResult = cached
+            builtMechanisticInputs = passInputs
             return
         }
 
@@ -295,6 +318,31 @@ final class SessionDetailModel {
         guard !Task.isCancelled else { return }
         if let result { MechanisticModelCache.shared.insert(cacheKey, result) }
         mechanisticResult = result
+        builtMechanisticInputs = passInputs
+    }
+
+    /// Everything a live pass reads: the session's doses and start, the profile values the model
+    /// takes, the entitlements, the journal's commits (which move with every dose and check-in
+    /// before the session) and the substance data the doses were resolved from.
+    private static func passInputs(
+        signature: Int,
+        startDate: Date,
+        sleepProfile: SleepHorizon.Profile,
+        weightKg: Double?,
+        canPersonalize: Bool,
+        canUseHealthKit: Bool,
+    ) -> Int {
+        var hasher = Hasher()
+        hasher.combine(signature)
+        hasher.combine(startDate)
+        hasher.combine(sleepProfile)
+        hasher.combine(weightKg)
+        hasher.combine(canPersonalize)
+        hasher.combine(canUseHealthKit)
+        hasher.combine(DoseLogService.shared.shownRevision)
+        hasher.combine(SubstanceStore.shared.dataSignature)
+        hasher.combine(CustomSubstanceStore.shared.revision)
+        return hasher.finalize()
     }
 
     /// ``MechanisticSessionModel/historicalDoses(from:pharmacology:)`` over a whole lookback of
