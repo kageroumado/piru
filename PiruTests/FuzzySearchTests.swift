@@ -261,6 +261,21 @@ struct FuzzySearchTests {
 
     @Test
     @MainActor
+    func `Quick Log's combination matches equal a fresh search for each query, repeated or returned to`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let content = QuickLogContentModel()
+        #expect(!content.combinationProductMatches(for: "Excedrin").isEmpty)
+
+        for query in ["Excedrin", "Excedrin", "exc", "Caffeine", "Excedrin", "", "zzqx", "exc"] {
+            let fresh = SubstanceStore.shared.searchCombinationProductMatches(query, limit: 3)
+            let kept = content.combinationProductMatches(for: query)
+            #expect(kept.map(\.product) == fresh.map(\.product), "products for '\(query)'")
+            #expect(kept.map(\.tier) == fresh.map(\.tier), "tiers for '\(query)'")
+        }
+    }
+
+    @Test
+    @MainActor
     func `All seven chemical hardening queries still resolve cleanly`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         for (query, expected) in [

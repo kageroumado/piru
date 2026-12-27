@@ -481,6 +481,36 @@ final class QuickLogContentModel {
         cachedLibraryResults = results
     }
 
+    /// How many bundled combination products a search offers the merger.
+    private static let combinationMatchLimit = 3
+
+    /// One answer of ``combinationProductMatches(for:)``, with the query and
+    /// the region it was searched for.
+    private struct CombinationSearch {
+        let query: String
+        let region: String?
+        let matches: [SubstanceStore.CombinationProductMatch]
+    }
+
+    /// The last combination search. Not observed: the dock's body fills it,
+    /// and a fill must leave that body valid.
+    @ObservationIgnored private var combinationSearch: CombinationSearch?
+
+    /// The bundled combination products matching the dock's query, searched
+    /// once per query and region: the dock's body asks on every pass, and a
+    /// search normalizes the name and every alias of every product.
+    func combinationProductMatches(for query: String) -> [SubstanceStore.CombinationProductMatch] {
+        let region = Locale.current.region?.identifier
+        if let last = combinationSearch, last.query == query, last.region == region {
+            return last.matches
+        }
+        let matches = SubstanceStore.shared.searchCombinationProductMatches(
+            query, countryCode: region, limit: Self.combinationMatchLimit,
+        )
+        combinationSearch = CombinationSearch(query: query, region: region, matches: matches)
+        return matches
+    }
+
     /// Filter library search matches against existing recents cards.
     ///
     /// Drops unfaceted canonical matches whose substance already has a plain
