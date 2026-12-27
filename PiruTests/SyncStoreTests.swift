@@ -152,7 +152,14 @@ struct SyncStoreTests {
         page.focus = 4
         page.note = "Quiet"
         let appointment = Appointment(date: day, who: "Dr. Example", questions: ["Afternoons?"], createdAt: day)
-        for model in [med, routine, occurrence, inventory, custom, lab, page, appointment, profile, prefs, color, favorite, chip, drink, unit] as [any PersistentModel] {
+        let published = PublishedShare(
+            sessionID: UUID(), shareID: "AAECAwQFBgcICQoL", host: "shares.example",
+            keyData: Data(repeating: 1, count: 32), manageTokenData: Data(repeating: 2, count: 32),
+            createdAt: day, updatedAt: day, expiresAt: day.addingTimeInterval(86400), timeMode: .clock,
+            includeNotes: true, includeBackgroundMeds: true, includeHeartRate: true, autoUpdateWhileLive: true,
+            titleMode: .custom, customTitle: "A night in", contentDigest: Data(repeating: 3, count: 32),
+        )
+        for model in [med, routine, occurrence, inventory, custom, lab, page, appointment, published, profile, prefs, color, favorite, chip, drink, unit] as [any PersistentModel] {
             contextA.insert(model)
         }
         try contextA.save()
@@ -182,6 +189,21 @@ struct SyncStoreTests {
         #expect(try DiaryPage.fetchAllForSync(in: contextB).first?.focus == 4)
         #expect(try DiaryPage.fetchAllForSync(in: contextB).first?.dayKey == "2026-09-14")
         #expect(try Appointment.fetchAllForSync(in: contextB).first?.questions == ["Afternoons?"])
+        let syncedShare = try #require(try PublishedShare.fetchAllForSync(in: contextB).first)
+        #expect(syncedShare.id == published.id)
+        #expect(syncedShare.sessionID == published.sessionID)
+        #expect(syncedShare.shareID == "AAECAwQFBgcICQoL")
+        #expect(syncedShare.host == "shares.example")
+        #expect(syncedShare.keyData == Data(repeating: 1, count: 32))
+        #expect(syncedShare.manageTokenData == Data(repeating: 2, count: 32))
+        #expect(syncedShare.state == .live)
+        #expect(syncedShare.expiresAt == day.addingTimeInterval(86400))
+        #expect(syncedShare.timeMode == .clock)
+        #expect(syncedShare.includeNotes && syncedShare.includeBackgroundMeds && syncedShare.includeHeartRate)
+        #expect(syncedShare.autoUpdateWhileLive)
+        #expect(syncedShare.titleMode == .custom)
+        #expect(syncedShare.customTitle == "A night in")
+        #expect(syncedShare.contentDigest == Data(repeating: 3, count: 32))
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.bodyWeightKg == 62.5)
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.aldh2Deficient == true)
         #expect(try UserProfileRecord.fetchAllForSync(in: contextB).first?.cyp2d6StatusRaw == "poor")

@@ -19,6 +19,7 @@ nonisolated struct SyncStore {
         LabMeasurement.self,
         DiaryPage.self,
         Appointment.self,
+        PublishedShare.self,
         UserProfileRecord.self,
         NotificationPreferences.self,
         SubstanceColor.self,

@@ -12,6 +12,7 @@ Shared/Models/InventoryItem.swift
 Shared/Models/LabMeasurement.swift
 Shared/Models/NotificationPreferences.swift
 Shared/Models/PiruSchema.swift
+Shared/Models/PublishedShare.swift
 Shared/Models/QuickLogDose.swift
 Shared/Models/RoutineOccurrence.swift
 Shared/Models/Session.swift

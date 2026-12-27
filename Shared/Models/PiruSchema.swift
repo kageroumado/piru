@@ -34,6 +34,7 @@ enum PiruSchema {
             LabMeasurement.self,
             DiaryPage.self,
             Appointment.self,
+            PublishedShare.self,
         ]
     }
 
