@@ -107,8 +107,12 @@ final class EffectInsightsModel {
             }
         }
 
-        let historical = MechanisticSessionModel.historicalDoses(from: doseInputs, pharmacology: pharmacology)
-        let inWindowCount = historical.count(where: { $0.hours >= -24.0 && $0.hours <= 168.0 })
+        // Whether there is anything to show takes the week's own doses; the whole lookback is
+        // converted for the engine with the simulation, off the main actor.
+        let inWindowCount = MechanisticSessionModel.historicalDoses(
+            from: doseInputs.filter { $0.hours >= -24.0 && $0.hours <= 168.0 },
+            pharmacology: pharmacology,
+        ).count
         guard inWindowCount > 0 else {
             snapshot = nil
             loaded = true
@@ -138,6 +142,7 @@ final class EffectInsightsModel {
         guard !Task.isCancelled else { return }
 
         let built = await Task.detached { () -> Snapshot in
+            let historical = MechanisticSessionModel.historicalDoses(from: doseInputs, pharmacology: pharmacology)
             let personal = canPersonalize
                 ? MechanisticSessionModel.fitPersonalization(
                     sessions: calibrationInputs,

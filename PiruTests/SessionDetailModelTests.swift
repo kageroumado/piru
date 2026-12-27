@@ -525,6 +525,54 @@ struct SessionDetailModelTests {
         #expect(snap.days.allSatisfy { $0.summary.bodyMax > 15 })
     }
 
+    @Test
+    func `Effect Insights counts the week's modeled doses as the whole converted history does`() async throws {
+        let now = Date(timeIntervalSince1970: 1_709_000_000)
+        let cal = Calendar.current
+        let todayStart = cal.startOfDay(for: now)
+        func logged(daysAgo: Int, hour: Double) -> Date {
+            cal.date(byAdding: .day, value: -daysAgo, to: todayStart)!.addingTimeInterval(hour * 3_600)
+        }
+        func amphetamine(_ amount: Double, daysAgo: Int, hour: Double) -> DoseEntry {
+            DoseEntry(
+                substance: "Amphetamine",
+                amount: amount,
+                unit: "mg",
+                route: .oral,
+                timestamp: logged(daysAgo: daysAgo, hour: hour),
+            )
+        }
+        let entries = [
+            amphetamine(30, daysAgo: 0, hour: 8),
+            amphetamine(30, daysAgo: 3, hour: 8),
+            // Left out of the model: a topical route and a name the library lacks.
+            DoseEntry(substance: "Caffeine", amount: 50, unit: "mg", route: .topical, timestamp: logged(daysAgo: 2, hour: 9)),
+            DoseEntry(
+                substance: "Not A Substance 9000",
+                amount: 5,
+                unit: "mg",
+                route: .oral,
+                timestamp: logged(daysAgo: 1, hour: 9),
+            ),
+            // The evening before the week, inside the 24 hours that carry into it.
+            amphetamine(20, daysAgo: 7, hour: 20),
+            // Lookback only.
+            amphetamine(40, daysAgo: 8, hour: 8),
+            amphetamine(40, daysAgo: 30, hour: 8),
+        ]
+
+        let model = EffectInsightsModel()
+        await model.load(entries: entries, notes: [], now: now, bodyWeightKg: 70)
+        let snap = try #require(model.snapshot)
+
+        let doseInputs = SessionResolveModel.computeMechanisticDoses(entries, startDate: snap.windowStart)
+        let pharma = await pharmacologyMap(for: doseInputs.map(\.name))
+        let wholeHistory = MechanisticSessionModel.historicalDoses(from: doseInputs, pharmacology: pharma)
+        #expect(wholeHistory.count == 5)
+        #expect(snap.modeledDoseCount == wholeHistory.count(where: { $0.hours >= -24.0 && $0.hours <= 168.0 }))
+        #expect(snap.modeledDoseCount == 3)
+    }
+
     // MARK: - User sleep schedule propagation & cache invalidation
 
     @Test
