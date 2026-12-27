@@ -120,8 +120,10 @@ enum PublicSessionSnapshotBuilder {
         let normalization: Double
 
         init(doses: [PublishedDose], start: Date) {
-            states = doses.compactMap(\.state)
-            groups = TimelineCurveModel.stackedGroups(of: states)
+            let states = doses.compactMap(\.state)
+            let groups = TimelineCurveModel.stackedGroups(of: states)
+            self.states = states
+            self.groups = groups
             var maxDose: [String: Double] = [:]
             for state in states {
                 let key = state.substanceName.lowercased()
