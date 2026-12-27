@@ -32,6 +32,9 @@ nonisolated enum AgentErrorCode: String, Codable, CaseIterable, Sendable {
     case unknownTool = "unknown_tool"
     /// What the call names (a session, a stock item, a resource) is not there.
     case notFound = "not_found"
+    /// A proposal would now commit something other than what the person was
+    /// shown, or carry a graver interaction: it was dropped, never committed.
+    case proposalChanged = "proposal_changed"
     case internalError = "internal_error"
 
     /// Whether the same call can succeed later with nothing changed by the agent.
@@ -40,7 +43,8 @@ nonisolated enum AgentErrorCode: String, Codable, CaseIterable, Sendable {
         case .journalLocked, .piruNotRunning, .rateLimited, .writeQuotaExceeded, .storeStale, .agentsPaused, .internalError:
             true
         case .unauthorized, .scopeDenied, .lookbackExceeded, .substanceUnknown, .unitIncompatible,
-             .writePolicyViolation, .dangerousInteractionBlocked, .invalidArguments, .unknownTool, .notFound:
+             .writePolicyViolation, .dangerousInteractionBlocked, .invalidArguments, .unknownTool, .notFound,
+             .proposalChanged:
             false
         }
     }
@@ -120,4 +124,9 @@ nonisolated struct AgentError: Error, Equatable, Sendable {
     }
 
     static let internalError = AgentError(code: .internalError, message: "Piru could not answer this call.")
+
+    static let proposalChanged = AgentError(
+        code: .proposalChanged,
+        message: "The proposal would now save something other than what the person was shown, so it was dropped. Propose it again.",
+    )
 }

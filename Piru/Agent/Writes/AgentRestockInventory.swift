@@ -46,11 +46,16 @@ enum AgentRestockInventory {
         try AgentWrites.check(.restockInventory, call: call, time: call.now, substances: [item.substance])
         return try await AgentWrites.conclude(
             .restockInventory(input), call: call, dryRun: input.dryRun ?? false, summary: summary(input, item: item, done: false),
+            resolvedItem: AgentResolvedItem(item: item),
         )
     }
 
-    static func commit(_ input: Input, call: AgentCall, context: ModelContext, proposedAt: Date) throws -> AgentWriteReceipt {
-        let item = try item(for: input, in: context)
+    /// `shown` is the item an approved proposal was shown with: the commit
+    /// restocks that item, and refuses when it is gone or no longer the same.
+    static func commit(
+        _ input: Input, call: AgentCall, context: ModelContext, proposedAt: Date, shown: AgentResolvedItem? = nil,
+    ) throws -> AgentWriteReceipt {
+        let item = try shown.map { try self.item(matching: $0, in: context) } ?? item(for: input, in: context)
         try AgentWrites.check(
             .restockInventory, call: call, time: proposedAt, substances: [item.substance], asOf: proposedAt, checksQuota: false,
         )
@@ -67,6 +72,14 @@ enum AgentRestockInventory {
             tool: .restockInventory, entryIDs: [item.id], summary: summary(input, item: item, done: true),
             newBalance: item.currentQuantity.agentValue, unit: item.unit,
         )
+    }
+
+    /// The item a proposal was shown with, while it is still that item.
+    private static func item(matching shown: AgentResolvedItem, in context: ModelContext) throws -> InventoryItem {
+        let id = shown.id
+        let found = try? context.fetch(FetchDescriptor<InventoryItem>(predicate: #Predicate { $0.id == id })).first
+        guard let found, AgentResolvedItem(item: found) == shown else { throw AgentError.proposalChanged }
+        return found
     }
 
     /// The one item of this journal's own stock that `input` names.

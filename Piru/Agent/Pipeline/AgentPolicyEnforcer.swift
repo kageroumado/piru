@@ -218,7 +218,8 @@ final class AgentPolicyEnforcer {
 
     /// Commit proposal `id`: the person said yes. Refused when the proposal
     /// expired, its grant no longer writes, it belongs to another lens or
-    /// journal than the one on screen, or Piru is locked.
+    /// journal than the one on screen, Piru is locked, or it would now save
+    /// something other than what was shown (``AgentError/proposalChanged``).
     @discardableResult
     func approve(_ id: UUID) async -> Result<AgentWriteReceipt, AgentError> {
         let now = environment.now()
@@ -252,7 +253,9 @@ final class AgentPolicyEnforcer {
             }
             let call = AgentCall(grant: grant, now: now, container: container, environment: environment, isApproval: true)
             try call.checkpoint()
-            let receipt = try await AgentWrites.commit(action.write, call: call, proposedAt: action.createdAt)
+            // The commit must save what the person was shown, or nothing: the
+            // proposal is already out of the waiting list either way.
+            let receipt = try await AgentWrites.commit(action.write, call: call, proposedAt: action.createdAt, shown: action.shown)
             stores.ledger.record(AgentWriteRecord(
                 id: UUID(), timestamp: now, grantID: grant.id, grantName: grant.name, tool: action.write.tool,
                 entryIDs: receipt.entryIDs, journalID: action.journalID,
@@ -383,9 +386,9 @@ final class AgentPolicyEnforcer {
             grant: grant, now: now, container: container, environment: environment,
             writesUsed: writesUsed, proposedDoses: writes ? pending.proposedDoses(of: grant.id, journalID: environment.journalID(), at: now) : [],
             requiresOpenJournal: writes || !grant.allowWhileLocked,
-            stage: { [pending, environment] write, summary, interactions, doses in
+            stage: { [pending, environment] write, summary, shown in
                 pending.stage(
-                    write, summary: summary, interactions: interactions, doses: doses, grant: grant, lens: stores.lens,
+                    write, summary: summary, shown: shown, grant: grant, lens: stores.lens,
                     journalID: environment.journalID(), at: now,
                 )
             },

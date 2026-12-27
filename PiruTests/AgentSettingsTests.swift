@@ -364,6 +364,10 @@ struct AgentSettingsTests {
             AgentRestockInventory.Input(itemName: "ZZITEM", deltaAmount: 30),
         )))
         #expect(bare.contains("Add: +30, in the item's own unit"))
+
+        var resolved = Self.pending(.restockInventory(AgentRestockInventory.Input(itemName: "zzitem", deltaAmount: 30)))
+        resolved.resolvedItem = AgentResolvedItem(id: UUID(), name: "ZZITEM", unit: "capsule")
+        #expect(AgentPendingDescription.lines(of: resolved) == ["Item: ZZITEM", "Add: +30 capsule"])
     }
 
     private static func pending(_ write: AgentProposedWrite) -> AgentPendingAction {

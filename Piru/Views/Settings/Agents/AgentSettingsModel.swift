@@ -127,6 +127,8 @@ extension AgentSettingsModel.Refusal {
             String(localized: "Piru doesn't know this substance.")
         case .unitIncompatible:
             String(localized: "The amount's unit doesn't fit this substance.")
+        case .proposalChanged:
+            String(localized: "This change would now save something different from what was shown. Ask the agent to propose it again.")
         default:
             String(localized: "Piru couldn't make this change.")
         }

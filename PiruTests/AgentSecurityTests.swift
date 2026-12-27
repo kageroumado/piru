@@ -113,6 +113,105 @@ struct AgentSecurityTests {
         #expect(try bench.doseCount(in: .decoy) == 0)
     }
 
+    // MARK: Approval commits what was shown
+
+    @Test
+    func `An approval that would now save other doses than were shown is dropped`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        bench.customs = [Self.caffeineTablet(mgPerPill: 100)]
+        let token = try bench.writingGrant(.stageAndConfirm).token
+        let pill: [String: AgentJSON] = ["substance": .string("ZZCaffTab"), "amount": .integer(1)]
+        let proposal = try await proposalID(bench.answer("piru_log_dose", pill, token: token))
+        let shown = try #require(bench.enforcer.pendingActions.first { $0.id == proposal }?.resolvedDoses.first)
+        #expect(shown.amount == 100)
+
+        // The person changes what one pill holds before saying yes.
+        bench.customs = [Self.caffeineTablet(mgPerPill: 200)]
+        let refused = await bench.enforcer.approve(proposal)
+        #expect(refused.error?.code == .proposalChanged)
+        #expect(refused.error?.retryable == false)
+        #expect(try bench.doseCount() == 0)
+        #expect(bench.enforcer.pendingActions.isEmpty)
+
+        // Proposed again, it shows and saves the new amount.
+        let again = try await proposalID(bench.answer("piru_log_dose", pill, token: token))
+        #expect(try await bench.enforcer.approve(again).get().tool == .logDose)
+        let logged = try bench.context.fetch(FetchDescriptor<DoseEntry>())
+        #expect(logged.map(\.amount) == [200])
+    }
+
+    @Test
+    func `An approval that now meets a graver interaction than was shown is dropped`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        try requireDangerousPair(bench)
+        // This grant lets dangerous doses through, so only the comparison with
+        // what was shown stands between the person and the pair.
+        let token = try bench.writingGrant(.stageAndConfirm).token
+        let proposal = try await proposalID(bench.answer("piru_log_dose", Self.nitroglycerin, token: token))
+        #expect(bench.enforcer.pendingActions.first?.interactions?.worstSeverity == nil)
+
+        bench.dose("Sildenafil", 50, hoursAgo: 0.1)
+        try bench.save()
+        #expect(await bench.enforcer.approve(proposal).error?.code == .proposalChanged)
+        #expect(try bench.doseCount() == 1)
+        #expect(bench.enforcer.pendingActions.isEmpty)
+
+        // Proposed with the danger in view, the same dose is the person's call.
+        let shown = try await proposalID(bench.answer("piru_log_dose", Self.nitroglycerin, token: token))
+        #expect(bench.enforcer.pendingActions.first?.interactions?.hasDangerousWarning == true)
+        #expect(try await bench.enforcer.approve(shown).get().tool == .logDose)
+        #expect(try bench.doseCount() == 2)
+    }
+
+    @Test
+    func `A restock waits on the item found when it was asked, and only that item`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let bottle = InventoryItem(substance: "Caffeine", productName: "ZZBottle", unit: "capsule")
+        bench.context.insert(bottle)
+        try bench.save()
+        let token = try bench.writingGrant(.stageAndConfirm, scopes: [.reference, .inventory]).token
+        let refill: [String: AgentJSON] = ["itemName": .string("Caffeine"), "deltaAmount": .integer(30)]
+
+        let first = try await proposalID(bench.answer("piru_restock_inventory", refill, token: token))
+        let action = try #require(bench.enforcer.pendingActions.first { $0.id == first })
+        #expect(action.resolvedItem == AgentResolvedItem(id: bottle.id, name: "ZZBottle", unit: "capsule"))
+        #expect(AgentPendingDescription.lines(of: action) == ["Item: ZZBottle (asked as “Caffeine”)", "Add: +30 capsule"])
+
+        // A second item by the same name would make the name ambiguous; the
+        // proposal still restocks the one it was shown with.
+        let twin = InventoryItem(substance: "Caffeine", productName: "ZZBottle", unit: "capsule")
+        bench.context.insert(twin)
+        try bench.save()
+        #expect(try await bench.enforcer.approve(first).get().entryIDs == [bottle.id])
+        #expect(bottle.manualEvents.count == 1)
+        #expect(twin.manualEvents.isEmpty)
+        bench.context.delete(twin)
+        try bench.save()
+
+        // Renamed, then removed: each proposal made before is refused.
+        let renamed = try await proposalID(bench.answer("piru_restock_inventory", refill, token: token))
+        bottle.productName = "ZZJar"
+        try bench.save()
+        #expect(await bench.enforcer.approve(renamed).error?.code == .proposalChanged)
+        bottle.productName = "ZZBottle"
+        try bench.save()
+        let removed = try await proposalID(bench.answer("piru_restock_inventory", refill, token: token))
+        bench.context.delete(bottle)
+        try bench.save()
+        #expect(await bench.enforcer.approve(removed).error?.code == .proposalChanged)
+        #expect(bench.enforcer.pendingActions.isEmpty)
+    }
+
+    private static func caffeineTablet(mgPerPill: Double) -> CustomSubstanceEntry {
+        CustomSubstanceEntry(
+            name: "ZZCaffTab", unit: "pill",
+            components: [CombinationComponent(substance: "Caffeine", amountPerUnit: mgPerPill, unit: "mg", route: .oral)],
+        )
+    }
+
     // MARK: Interactions
 
     @Test

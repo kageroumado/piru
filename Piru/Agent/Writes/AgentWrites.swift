@@ -119,13 +119,14 @@ enum AgentWrites {
 
     /// Finish a checked write: report it for a dry run, hold it for approval
     /// under stage-and-confirm, or commit it. `staysForApproval` holds it for
-    /// the person whatever the grant's mode. `resolvedDoses` is what a held
-    /// dose shows the person: the doses as they would be logged.
+    /// the person whatever the grant's mode. `resolvedDoses` and
+    /// `resolvedItem` are what a held write shows the person: the doses as
+    /// they would be logged, the item a restock adds to.
     static func conclude(
         _ write: AgentProposedWrite, call: AgentCall, dryRun: Bool, summary: String,
         doses: [AgentSimulateDose.DoseRow]? = nil, interactions: AgentInteractionReport? = nil,
         shownInteractions: AgentInteractionReport? = nil, staysForApproval: Bool = false,
-        resolvedDoses: [AgentResolvedDose]? = nil,
+        resolvedDoses: [AgentResolvedDose] = [], resolvedItem: AgentResolvedItem? = nil,
     ) async throws -> AgentWriteOutput {
         if dryRun {
             return AgentWriteOutput(status: AgentWriteOutput.dryRun, summary: summary, doses: doses, interactions: shownInteractions)
@@ -133,7 +134,7 @@ enum AgentWrites {
         let mode = staysForApproval && call.grant.writeMode == .direct ? AgentWriteMode.stageAndConfirm : call.grant.writeMode
         let held = { () throws -> AgentWriteOutput in
             guard let stage = call.stage else { throw AgentError.internalError }
-            let action = stage(write, summary, interactions, resolvedDoses)
+            let action = stage(write, summary, AgentProposalShown(doses: resolvedDoses, item: resolvedItem, interactions: interactions))
             return AgentWriteOutput(
                 status: AgentWriteOutput.pendingConfirmation, summary: summary, proposalId: action.id, expiresAt: action.expiresAt,
                 doses: doses, interactions: shownInteractions,
@@ -162,7 +163,11 @@ enum AgentWrites {
     /// Write `write` into the journal: a direct write, or a proposal the
     /// person approved. The grant's time window is measured from
     /// `proposedAt`, so waiting for approval never pushes a write out of it.
-    static func commit(_ write: AgentProposedWrite, call: AgentCall, proposedAt: Date) async throws -> AgentWriteReceipt {
+    /// An approved proposal passes what the person was `shown`, and is
+    /// refused (``AgentError/proposalChanged``) unless it commits exactly that.
+    static func commit(
+        _ write: AgentProposedWrite, call: AgentCall, proposedAt: Date, shown: AgentProposalShown? = nil,
+    ) async throws -> AgentWriteReceipt {
         // The write lands in the journal the call was checked against, or nowhere.
         guard DoseIntentLogger.journalIsOpen(lock: call.environment.lock),
               let container = call.environment.writeJournal(), container === call.container,
@@ -171,11 +176,11 @@ enum AgentWrites {
         let context = container.mainContext
         switch write {
         case let .logDose(input):
-            return try await AgentLogDose.commit(input, call: call, context: context, proposedAt: proposedAt)
+            return try await AgentLogDose.commit(input, call: call, context: context, proposedAt: proposedAt, shown: shown)
         case let .addSessionNote(input):
             return try AgentAddSessionNote.commit(input, call: call, context: context, proposedAt: proposedAt)
         case let .restockInventory(input):
-            return try AgentRestockInventory.commit(input, call: call, context: context, proposedAt: proposedAt)
+            return try AgentRestockInventory.commit(input, call: call, context: context, proposedAt: proposedAt, shown: shown?.item)
         }
     }
 

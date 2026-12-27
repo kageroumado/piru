@@ -25,7 +25,7 @@ enum AgentPendingDescription {
         switch action.write {
         case let .logDose(input): doseLines(input, resolved: action.resolvedDoses, askedAt: action.createdAt)
         case let .addSessionNote(input): noteLines(input, askedAt: action.createdAt)
-        case let .restockInventory(input): restockLines(input)
+        case let .restockInventory(input): restockLines(input, item: action.resolvedItem)
         }
     }
 
@@ -131,18 +131,24 @@ enum AgentPendingDescription {
 
     // MARK: Restock
 
-    private static func restockLines(_ input: AgentRestockInventory.Input) -> [String] {
+    /// The item is the one found when the agent asked, which is the one
+    /// Approve restocks; the name the agent used follows when it differs.
+    private static func restockLines(_ input: AgentRestockInventory.Input, item: AgentResolvedItem?) -> [String] {
         let itemName = input.itemName
         let deltaAmount = input.deltaAmount
         let unit = input.unit
 
+        var name = item?.name ?? itemName
+        if let item, item.name.caseInsensitiveCompare(itemName.trimmed) != .orderedSame {
+            name += " " + String(localized: "(asked as “\(itemName)”)")
+        }
         var amount = "+" + deltaAmount.doseFormatted
-        if let unit {
-            amount += " " + unit
+        if let shown = unit ?? item?.unit {
+            amount += " " + shown
         } else {
             amount += ", " + String(localized: "in the item's own unit")
         }
-        return [String(localized: "Item: \(itemName)"), String(localized: "Add: \(amount)")]
+        return [String(localized: "Item: \(name)"), String(localized: "Add: \(amount)")]
     }
 
     // MARK: Values

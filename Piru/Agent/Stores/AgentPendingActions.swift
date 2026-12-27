@@ -48,6 +48,30 @@ extension AgentResolvedDose {
     }
 }
 
+/// The stock item a proposed restock adds to, as it was found when the
+/// agent asked: the commit restocks this item and no other.
+nonisolated struct AgentResolvedItem: Equatable, Sendable {
+    let id: UUID
+    /// The item's product name, or its substance.
+    let name: String
+    let unit: String
+}
+
+extension AgentResolvedItem {
+    init(item: InventoryItem) {
+        self.init(id: item.id, name: item.productName?.agentNonEmpty ?? item.substance, unit: item.unit)
+    }
+}
+
+/// What the person is shown of a proposal, and so what its commit must
+/// match: the doses as staged, the item a restock adds to, and what the
+/// interaction rules said.
+nonisolated struct AgentProposalShown: Equatable, Sendable {
+    var doses: [AgentResolvedDose] = []
+    var item: AgentResolvedItem?
+    var interactions: AgentInteractionReport?
+}
+
 /// A write waiting for the person's yes. Nothing of it is in the journal.
 nonisolated struct AgentPendingAction: Identifiable, Equatable, Sendable {
     let id: UUID
@@ -68,6 +92,13 @@ nonisolated struct AgentPendingAction: Identifiable, Equatable, Sendable {
     /// The doses a proposed dose stages into, as they would be logged. Empty
     /// for any other write.
     var resolvedDoses: [AgentResolvedDose] = []
+    /// The item a proposed restock adds to.
+    var resolvedItem: AgentResolvedItem?
+
+    /// What the person approves when they approve this.
+    var shown: AgentProposalShown {
+        AgentProposalShown(doses: resolvedDoses, item: resolvedItem, interactions: interactions)
+    }
 }
 
 /// The writes waiting for approval. Held in memory alone: a proposal carries
@@ -105,14 +136,14 @@ final class AgentPendingActions {
     }
 
     func stage(
-        _ write: AgentProposedWrite, summary: String, interactions: AgentInteractionReport?, doses: [AgentResolvedDose]? = nil,
+        _ write: AgentProposedWrite, summary: String, shown: AgentProposalShown,
         grant: AgentGrant, lens: JournalLens, journalID: UUID, at now: Date,
     ) -> AgentPendingAction {
         actions.removeAll { $0.expiresAt <= now }
         let action = AgentPendingAction(
             id: UUID(), grantID: grant.id, grantName: grant.name, grantLens: lens, journalID: journalID,
             createdAt: now, expiresAt: now.addingTimeInterval(Self.timeToLive), write: write,
-            summary: summary, interactions: interactions, resolvedDoses: doses ?? [],
+            summary: summary, interactions: shown.interactions, resolvedDoses: shown.doses, resolvedItem: shown.item,
         )
         actions.append(action)
         return action

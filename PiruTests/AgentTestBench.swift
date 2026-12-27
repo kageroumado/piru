@@ -26,6 +26,8 @@ final class AgentTestBench {
     var writeJournal: ModelContainer?
     /// Runs while a call makes its journal ready, inside the await.
     var onPrepare: (@MainActor () -> Void)?
+    /// The person's custom substances and products, as the agent sees them.
+    var customs: [CustomSubstanceEntry] = []
     private(set) var prepareCount = 0
 
     private(set) lazy var enforcer = AgentPolicyEnforcer(environment: environment)
@@ -63,7 +65,7 @@ final class AgentTestBench {
         environment.writeJournal = { [unowned self] in writeJournal ?? shownContainer }
         environment.journalIsStandIn = { [unowned self] _ in isStandIn }
         environment.journalID = { [unowned self] in lens == .decoy ? decoyID : realID }
-        environment.customs = { [] }
+        environment.customs = { [unowned self] in customs }
         environment.weightKg = { _ in 70 }
         environment.profileLabel = { [unowned self] in lens == .decoy ? "Decoy" : "Me" }
         environment.prepare = { [unowned self] _ in

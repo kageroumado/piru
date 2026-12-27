@@ -93,6 +93,7 @@ enum AgentActivityText {
         case .writeQuotaExceeded: String(localized: "Refused: out of changes for today")
         case .writePolicyViolation: String(localized: "Refused: outside this agent's limits")
         case .dangerousInteractionBlocked: String(localized: "Refused: dangerous combination")
+        case .proposalChanged: String(localized: "Refused: changed since it was shown")
         default: String(localized: "Failed: \(code.rawValue)")
         }
     }

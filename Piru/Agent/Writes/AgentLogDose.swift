@@ -94,7 +94,9 @@ enum AgentLogDose {
         )
     }
 
-    static func commit(_ input: Input, call: AgentCall, context: ModelContext, proposedAt: Date) async throws -> AgentWriteReceipt {
+    static func commit(
+        _ input: Input, call: AgentCall, context: ModelContext, proposedAt: Date, shown: AgentProposalShown? = nil,
+    ) async throws -> AgentWriteReceipt {
         // A dose proposed for "now" is logged at the moment it was proposed.
         let request = try Self.request(from: input, now: proposedAt)
         let preview = try await AgentSimulateDose.preview(request, call: call)
@@ -105,6 +107,8 @@ enum AgentLogDose {
             .logDose, call: call, time: time, substances: preview.entries.map(\.substance), asOf: proposedAt, checksQuota: false,
         )
         try call.checkpoint()
+        // An approved proposal saves the doses the person was shown, or nothing.
+        if let shown, preview.entries.map(AgentResolvedDose.init(entry:)) != shown.doses { throw AgentError.proposalChanged }
         // Checked again against what is logged now, an approved proposal
         // among it. A refusal on approval reaches the person alone. A direct
         // write's agent holds the active scope and is refused on what it may
@@ -118,6 +122,11 @@ enum AgentLogDose {
                 if report(preview, at: time, against: everyLogged(in: call)).hasDangerousWarning { throw AgentWrites.HeldForPerson() }
             }
         }
+        // Nor with a graver interaction than the person was shown. A grant
+        // that refuses dangerous doses has already said so above.
+        if let shown, rank(report(preview, at: time, against: everyLogged(in: call))) > rank(shown.interactions) {
+            throw AgentError.proposalChanged
+        }
         let entries: [DoseEntry]
         do {
             entries = try DoseIntentLogger.insert(preview.staged, for: request, in: context, lock: call.environment.lock)
@@ -127,6 +136,11 @@ enum AgentLogDose {
             throw AgentError.unknownSubstance(input.substance)
         }
         return AgentWriteReceipt(tool: .logDose, entryIDs: entries.map(\.id), summary: "Logged \(preview.summary)")
+    }
+
+    /// The worst severity a report holds, or -1 for none.
+    private static func rank(_ report: AgentInteractionReport?) -> Int {
+        report?.worstSeverity.flatMap(InteractionSeverity.init(bundledName:))?.rawValue ?? -1
     }
 
     private static let dangerBlocked = AgentError(
