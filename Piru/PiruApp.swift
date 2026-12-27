@@ -98,6 +98,7 @@ struct PiruApp: App {
             // reads the journal without one.
             MacAppLock.install()
             Self.installMenuBar()
+            AgentMenuBarPending.install()
         #endif
 
         #if os(iOS)
