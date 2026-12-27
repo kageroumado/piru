@@ -10312,6 +10312,10 @@ T = {
         "本设备无法读取设备列表，因此当前没有同步。",
         "本裝置無法讀取裝置清單，因此目前沒有同步。",
     ),
+    "This device can't read its sync data, so nothing is syncing.": (
+        "本设备无法读取同步数据，因此当前没有同步。",
+        "本裝置無法讀取同步資料，因此目前沒有同步。",
+    ),
     "This device disconnects from your other devices. Your entries stay on this device. To reconnect, choose the same server on your other devices and connect with a code.": (
         "本设备将与你的其他设备断开连接，现有记录保留在本设备上。如需重新连接，请在其他设备上选择同一台服务器并用代码连接。",
         "本裝置將與你的其他裝置中斷連線，現有記錄保留在本裝置上。如要重新連線，請在其他裝置上選擇同一台伺服器並用代碼連線。",
@@ -14332,6 +14336,7 @@ def fill(project_root: Path) -> None:
         }
     )
     NEW_KEYS.add("^[%lld result](inflect: true)")
+    NEW_KEYS.add("This device can't read its sync data, so nothing is syncing.")
     NEW_KEYS.add("Bar: participant range; dot: mean.")
     NEW_KEYS.update(
         {

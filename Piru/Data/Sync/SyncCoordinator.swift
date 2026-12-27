@@ -238,6 +238,10 @@ final class SyncCoordinator {
     /// off until Remove This Device.
     private(set) var membershipUnreadable = false
 
+    /// The last start found a journal's replacement waiting on a reset that failed for a reason
+    /// the next start meets again, so sync is off until Start Over on This Device.
+    private(set) var replacementStuck = false
+
     /// Starts sync over `container`, the owner's real journal, or stops it when `eligible` is
     /// false or sync is off. Starting recovers whatever a crash interrupted, then runs a pass and catches up with
     /// the other devices.
@@ -409,6 +413,11 @@ final class SyncCoordinator {
         do {
             try Self.installStagedState(staged, replacing: stateDirectory)
             stagedKept = true
+            // The fresh state holds no ledger from before a replacement, so none is owed a reset.
+            if Self.pendingReplacement == .replace {
+                UserDefaults.standard.removeObject(forKey: Self.pendingKey)
+            }
+            replacementStuck = false
         } catch {
             // Peers already accepted the departure (with no removal notice owed) or the mailbox
             // was removed: record a local removal notice and turn sync off so this device is
@@ -575,30 +584,32 @@ final class SyncCoordinator {
                 ([members.joinedJournal, try? Self.linkedJournal()].compactMap(\.self))
                     + members.linkedJournals.map(\.journal),
             )
-            guard Self.resetStates(of: journals, in: stateDirectory, device: { try SyncIdentity.load().device }) else {
-                return false
-            }
+            let outcome = Self.resetStates(of: journals, in: stateDirectory) { try SyncIdentity.load().device }
+            replacementStuck = outcome == .failed
+            guard outcome == .done else { return false }
         }
+        replacementStuck = false
         UserDefaults.standard.removeObject(forKey: Self.pendingKey)
         return true
     }
 
     /// Resets the saved sync state of each of `journals` that has one, for a journal that was
-    /// replaced, and answers whether every reset ran. `false` leaves the replacement to the next
-    /// start: a suspended database refused a reset, this device's identity could not be read, or
-    /// a saved state would not take it. `device` is read only when there is a state to reset,
-    /// and a reset that ran is run again by the next call, to the same end.
+    /// replaced. Anything but ``ResetOutcome/done`` leaves the replacement to the next start:
+    /// `waits` when a suspended database refused a reset or the Keychain is locked, which pass on
+    /// their own, and `failed` when the identity could not be read or a saved state would not
+    /// take the reset. `device` is read only when there is a state to reset, and a reset that
+    /// ran is run again by the next call, to the same end.
     ///
     /// A file that is no database counts as reset. No engine can start on it, and a replacement
     /// that waited for it would keep sync stopped for good.
     nonisolated static func resetStates(
         of journals: Set<UUID>, in stateDirectory: URL, device: () throws -> SyncDeviceID,
-    ) -> Bool {
+    ) -> ResetOutcome {
         let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
         let saved = journals
             .map { (journal: $0, url: stateDirectory.appending(path: $0.uuidString).appending(path: "state.sqlite")) }
             .filter { FileManager.default.fileExists(atPath: $0.url.path) }
-        guard !saved.isEmpty else { return true }
+        guard !saved.isEmpty else { return .done }
         do {
             let device = try device()
             for state in saved {
@@ -608,15 +619,27 @@ final class SyncCoordinator {
                     log.error("A saved sync state is no database: the journal's replacement leaves it as it is")
                 }
             }
-            return true
+            return .done
         } catch where DatabaseSuspension.refused(error) {
             log.notice("The journal's replacement waits: its sync state is suspended")
+            return .waits
         } catch SecretStorageError.deviceLocked {
             log.notice("The journal's replacement waits: this device's identity is locked")
+            return .waits
         } catch {
             log.error("The journal's replacement waits: \(String(describing: error), privacy: .public)")
+            return .failed
         }
-        return false
+    }
+
+    /// How the resets a journal's replacement owes ended.
+    nonisolated enum ResetOutcome {
+        /// Every saved state was reset.
+        case done
+        /// A reset is held back by something that passes: a suspension, a locked Keychain.
+        case waits
+        /// A reset failed, and the next start would meet the same failure.
+        case failed
     }
 
     private func membership(_ members: SyncMembershipStore, journal: UUID, link: SyncMembership) throws -> SyncMembership {

@@ -58,6 +58,8 @@ final class SyncDevicesModel {
     private(set) var lastPass: Date?
     /// This device's membership record is there and cannot be read: sync is off until Remove This Device.
     private(set) var unreadable = false
+    /// A restored journal's sync state cannot be reset: sync is off until Start Over on This Device.
+    private(set) var restoreStuck = false
     /// Active devices of the account's journal besides this one: what turning the switch on joins.
     private(set) var accountDevices = 0
     /// A removal retired the journal's admission key and none is current, on a build that joins
@@ -229,6 +231,7 @@ final class SyncDevicesModel {
     func load() async {
         let coordinator = await SyncCoordinator.shared
         var unreadable = await coordinator.membershipUnreadable
+        let restoreStuck = await coordinator.replacementStuck
         let accountMerge = await coordinator.accountMerge
         let mergeUndo = SyncMergeUndoStore.current()
         let mergeUndoBlocked = await coordinator.mergeUndoBlocked()
@@ -253,6 +256,7 @@ final class SyncDevicesModel {
             joiningPaused = false
         }
         update(\.unreadable, to: unreadable)
+        update(\.restoreStuck, to: restoreStuck)
         update(\.accountMerge, to: accountMerge)
         if accountMerge == nil {
             update(\.accountMergeStillAsks, to: false)

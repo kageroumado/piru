@@ -4848,6 +4848,7 @@ JA: dict[str, str] = {
     "This class can block bladder signals. Not being able to pass urine at all is a reason to get help now rather than waiting for effects to end.": "この分類の物質は膀胱への信号を妨げることがあります。尿がまったく出ない場合は、効果が切れるのを待たずに今すぐ助けを求めてください。",
     "This day is saved.": "この日の記録は保存されています。",
     "This device can't read its device list, so nothing is syncing.": "このデバイスではデバイス一覧を読み取れないため、同期が行われません。",
+    "This device can't read its sync data, so nothing is syncing.": "このデバイスでは同期データを読み取れないため、同期が行われません。",
     "This device disconnects from your other devices. Your entries stay on this device. To reconnect, choose the same server on your other devices and connect with a code.": "このデバイスは他のデバイスとの接続を解除します。記録はこのデバイスに残ります。再接続するには、他のデバイスでも同じサーバーを選び、コードで接続してください。",
     "This device doesn't have the key for this backup yet. iCloud Keychain syncs it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.": "このデバイスにはまだこのバックアップ用のキーがありません。iCloudキーチェーンで他のデバイスから同期するか、「設定」▸「デバイスとバックアップ」▸「バックアップ」▸「バックアップキー」から入力してください。",
     "This device reverts to its pre-merge journal and disconnects from your other devices. Entries logged since the merge move to Saved Copies.": "このデバイスは統合前の記録に戻り、他のデバイスとの接続を解除します。統合以降に記録した分は「保存済みコピー」に移動します。",

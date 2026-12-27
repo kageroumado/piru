@@ -4905,6 +4905,7 @@ KO = {
     "This class can block bladder signals. Not being able to pass urine at all is a reason to get help now rather than waiting for effects to end.": "이 계열은 방광 신호를 차단할 수 있습니다. 소변이 전혀 나오지 않는다면 효과가 끝날 때까지 기다리지 말고 지금 도움을 받으세요.",
     "This day is saved.": "이 날의 기록이 저장되었습니다.",
     "This device can't read its device list, so nothing is syncing.": "이 기기가 기기 목록을 읽지 못해 동기화가 이루어지지 않습니다.",
+    "This device can't read its sync data, so nothing is syncing.": "이 기기가 동기화 데이터를 읽지 못해 동기화가 이루어지지 않습니다.",
     "This device disconnects from your other devices. Your entries stay on this device. To reconnect, choose the same server on your other devices and connect with a code.": "이 기기는 다른 기기와의 연결이 끊깁니다. 기록은 이 기기에 남습니다. 다시 연결하려면 다른 기기에서 같은 서버를 선택한 뒤 코드로 연결하세요.",
     "This device doesn't have the key for this backup yet. iCloud Keychain syncs it from your other devices, or you can enter it in Settings ▸ Devices & Backup ▸ Backup ▸ Backup Key.": "이 기기에는 아직 이 백업의 키가 없습니다. iCloud 키체인을 통해 다른 기기에서 동기화되거나, 설정 ▸ 기기 및 백업 ▸ 백업 ▸ 백업 키에서 직접 입력할 수 있습니다.",
     "This device reverts to its pre-merge journal and disconnects from your other devices. Entries logged since the merge move to Saved Copies.": "이 기기는 병합 전 저널로 되돌아가고 다른 기기와의 연결이 끊깁니다. 병합 이후 기록한 항목은 저장된 사본으로 옮겨집니다.",

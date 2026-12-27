@@ -319946,6 +319946,70 @@
         }
       }
     },
+    "This device can't read its sync data, so nothing is syncing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no puede leer sus datos de sincronización, así que no se sincroniza nada."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no puede leer sus datos de sincronización, así que no se sincroniza nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil ne peut pas lire ses données de synchronisation : rien ne se synchronise donc."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスでは同期データを読み取れないため、同期が行われません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기가 동기화 데이터를 읽지 못해 동기화가 이루어지지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não consegue ler seus dados de sincronização, então nada está sincronizando."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство не может прочитать свои данные синхронизации, поэтому синхронизация не идёт."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz kendi eşzamanlama verilerini okuyamıyor, bu yüzden hiçbir şey eşzamanlanmıyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本设备无法读取同步数据，因此当前没有同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本裝置無法讀取同步資料，因此目前沒有同步。"
+          }
+        }
+      }
+    },
     "This device disconnects from your other devices. Your entries stay on this device. To reconnect, choose the same server on your other devices and connect with a code." : {
       "localizations" : {
         "es" : {

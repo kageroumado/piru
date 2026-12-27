@@ -258,11 +258,11 @@ struct DatabaseLockingTests {
         }
         #expect(refusal.map { DatabaseSuspension.refused($0) } == true)
         #expect(!DatabaseSuspension.refused(CancellationError()))
-        #expect(!SyncCoordinator.resetStates(of: [journal], in: tempDir) { device })
+        #expect(SyncCoordinator.resetStates(of: [journal], in: tempDir) { device } == .waits)
 
         DatabaseSuspension.resume()
         #expect(try state.load(journal: journal, device: device) == replica)
-        #expect(SyncCoordinator.resetStates(of: [journal], in: tempDir) { device })
+        #expect(SyncCoordinator.resetStates(of: [journal], in: tempDir) { device } == .done)
         let reset = try state.load(journal: journal, device: device)
         #expect(reset.ledger.records.isEmpty)
         #expect(reset.awaitingCatchUp)

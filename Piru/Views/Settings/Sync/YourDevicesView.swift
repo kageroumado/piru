@@ -38,7 +38,9 @@ struct YourDevicesView: View {
                     SyncDevicesSection(model: model)
                 }
                 if model.unreadable {
-                    SyncUnreadableSection(model: model)
+                    SyncUnreadableSection(model: model, reason: "This device can't read its device list, so nothing is syncing.")
+                } else if model.restoreStuck {
+                    SyncUnreadableSection(model: model, reason: "This device can't read its sync data, so nothing is syncing.")
                 }
                 if isOn, model.joiningPaused {
                     SyncJoiningPausedSection(model: model)
@@ -178,16 +180,18 @@ struct SyncDeviceRow: View {
     }
 }
 
-/// This device cannot read its list of devices, so nothing is exchanged: what that means, and
-/// the way out, which starts a journal of this device's own from what is on it.
+/// This device cannot read its list of devices, or the sync state a restored journal has to
+/// reset, so nothing is exchanged: what that means, and the way out, which starts a journal of
+/// this device's own from what is on it.
 private struct SyncUnreadableSection: View {
     let model: SyncDevicesModel
+    let reason: LocalizedStringKey
     @State private var asking = false
 
     var body: some View {
         Section {
             Label {
-                Text("This device can't read its device list, so nothing is syncing.")
+                Text(reason)
             } icon: {
                 Image(systemName: "exclamationmark.triangle")
             }
