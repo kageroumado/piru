@@ -233,6 +233,29 @@ extension SyncCoordinator {
         UserDefaults.standard.set(true, forKey: Self.sameAccountAnnouncedKey)
     }
 
+    /// Removes this device's own earlier ids that are still active in its journal: a reinstall
+    /// or a reset left one there, listed in Your Devices and never acknowledging a batch. Waits
+    /// for the first catch-up, so the removal names the shares and stops of the old id that
+    /// this device's links record keeps, and keeps automatic joining as it was
+    /// (``SyncSameAccount/removeFormer(_:journal:in:by:now:storage:)``).
+    func removeFormerIDs(_ running: Running) {
+        guard !running.engine.replica.awaitingCatchUp else { return }
+        let former = SyncIdentity.formerDevices().filter { $0 != running.identity.device }
+        guard !former.isEmpty else { return }
+        do {
+            let removed = try SyncSameAccount.removeFormer(
+                former, journal: running.engine.replica.journal, in: running.members, by: running.identity,
+                now: HybridClock.millis(Date()),
+                storage: Self.joinsByAccount ? SyncSameAccount.storage : NoSecretStorage(),
+            )
+            if !removed.isEmpty {
+                log.notice("Removed \(removed.count, privacy: .public) earlier ids of this device from its journal")
+            }
+        } catch {
+            log.error("Earlier ids not removed: \(String(describing: error), privacy: .public)")
+        }
+    }
+
     /// How many devices the account's journal has besides this one: what the off state of
     /// Your Devices and onboarding's sync step say the switch joins.
     func accountDeviceCount() -> Int {

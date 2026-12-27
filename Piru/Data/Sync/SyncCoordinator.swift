@@ -758,6 +758,7 @@ final class SyncCoordinator {
             guard token == generation else { return }
             await foundForAccount(running)
             await announceSameAccountJoin(running)
+            removeFormerIDs(running)
             guard token == generation else { return }
             await shareMembership(running)
             guard token == generation else { return }

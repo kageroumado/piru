@@ -260,6 +260,43 @@ nonisolated enum SyncSameAccount {
         try resumeJoining(journal: journal, in: members, by: identity, now: now + 1, storage: storage)
     }
 
+    /// Removes those of `devices` that are still active in the journal on `identity`'s
+    /// signature: this device's own earlier ids (``SyncIdentity/formerDevices(in:)``), which a
+    /// reinstall or a reset left behind as a device that never acknowledges a batch. Automatic
+    /// joining stays as it was: a removal retires the journal's admission keys, so when one was
+    /// current a rekey names a fresh one and leaves it for the account's devices. While a key
+    /// is current and `storage` cannot carry a fresh one (no account Keychain, or another
+    /// journal's key holds the account's item), nothing is removed, since joining would pause.
+    /// Answers the ids removed. Throws ``ReadError/locked`` before signing anything while the
+    /// Keychain is locked.
+    @discardableResult
+    static func removeFormer(
+        _ devices: [SyncDeviceID], journal: UUID, in members: SyncMembershipStore, by identity: SyncIdentity,
+        now: Int64, storage: any SecretStorage = storage,
+    ) throws -> [SyncDeviceID] {
+        guard let before = try members.record(for: journal) else { return [] }
+        let resolved = try before.resolve()
+        let former = devices.filter { $0 != identity.device && resolved.isActive($0) }
+        guard !former.isEmpty, resolved.isActive(identity.device) else { return [] }
+        let joining = !resolved.admissionKeys.isEmpty
+        if joining {
+            guard !(storage is NoSecretStorage) else { return [] }
+            if let existing = try usable(in: storage), existing.account.journal != journal { return [] }
+        }
+        var at = now
+        var record = before
+        for device in former {
+            record = try members.remove(device, journal: journal, by: identity, now: at, owingNotice: false)
+            at += 1
+        }
+        if joining {
+            try resumeJoining(journal: journal, in: members, by: identity, now: at, storage: storage)
+        } else {
+            refresh(record, in: storage)
+        }
+        return former
+    }
+
     /// The platform name (``SyncDeviceInfo/platform``) of devices that cannot hold the account's item.
     static let platformOutsideTheAccount = "Android"
 
