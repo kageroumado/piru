@@ -24330,6 +24330,94 @@
         }
       }
     },
+    "^[%lld agent](inflect: true) waiting to sign in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld agente](inflect: true) esperando para iniciar sesión"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld agente](inflect: true) esperando para iniciar sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld agent](inflect: true) en attente de connexion"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインイン待ちのエージェント %lld件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인을 기다리는 에이전트 %lld개"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld agente](inflect: true) aguardando login"
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld агента ждут входа"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld агентов ждут входа"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld агент ждёт входа"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld агента ждут входа"
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş yapmayı bekleyen %lld ajan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个智能体待登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個代理程式待登入"
+          }
+        }
+      }
+    },
     "^[%lld color](inflect: true)" : {
       "localizations" : {
         "es" : {
@@ -26408,6 +26496,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 項用藥"
+          }
+        }
+      }
+    },
+    "^[%lld more agent](inflect: true) waiting to sign in after this one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld agente más](inflect: true) esperando para iniciar sesión después de este."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld agente más](inflect: true) esperando para iniciar sesión después de este."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld autre agent](inflect: true) en attente de connexion après celui-ci."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このあとに、サインイン待ちのエージェントがさらに%lld件あります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 에이전트 다음으로 에이전트 %lld개가 더 로그인을 기다리고 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois deste, há ^[%lld outro agente](inflect: true) aguardando login."
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld агента ждут входа после этого."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld агентов ждут входа после этого."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld агент ждёт входа после этого."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld агента ждут входа после этого."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra giriş yapmayı bekleyen %lld ajan daha var."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此后还有 %lld 个智能体等待登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此後還有 %lld 個代理程式等待登入。"
           }
         }
       }
@@ -50643,6 +50819,70 @@
         }
       }
     },
+    "Agent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agente"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Агент"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代理程式"
+          }
+        }
+      }
+    },
     "Agents" : {
       "localizations" : {
         "es" : {
@@ -57519,6 +57759,70 @@
         }
       }
     },
+    "An Agent Is Signing In" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente está iniciando sesión"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente está iniciando sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agent se connecte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントがサインインしようとしています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트가 로그인하는 중"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um agente está fazendo login"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Агент выполняет вход"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir ajan giriş yapıyor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有智能体正在登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有代理程式正在登入"
+          }
+        }
+      }
+    },
     "An agent only adds to your journal. It can't edit or delete anything in it." : {
       "localizations" : {
         "es" : {
@@ -57643,6 +57947,198 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "代理程式只能讀取你允許的內容，其權杖僅在這台 Mac 上有效。"
+          }
+        }
+      }
+    },
+    "An Agent Wants to Connect" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente quiere conectarse"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente quiere conectarse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agent veut se connecter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントが接続を求めています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결을 요청하는 에이전트"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um agente quer se conectar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Агент хочет подключиться"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir ajan bağlanmak istiyor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有智能体想要连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有代理程式想要連接"
+          }
+        }
+      }
+    },
+    "An agent's sign-in lasts ten minutes. Start it again from the agent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión de un agente dura diez minutos. Empiézalo de nuevo desde el agente."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión de un agente dura diez minutos. Empiézalo de nuevo desde el agente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion d’un agent dure dix minutes. Relance-la depuis l’agent."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントのサインインの有効時間は10分です。エージェントからもう一度始めてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트의 로그인은 10분 동안 유효합니다. 에이전트에서 다시 시작하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O login de um agente dura dez minutos. Comece de novo pelo agente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход агента действует десять минут. Начни его заново из агента."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir ajanın girişi on dakika sürer. Ajandan yeniden başlat."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能体的登录请求有效期为十分钟。请从智能体重新发起。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代理程式的登入請求有效期為十分鐘。請從代理程式重新發起。"
+          }
+        }
+      }
+    },
+    "An agent's sign-in page shows a code. Typing it here picks the sign-in you started; Piru shows nothing about one you didn't." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página de inicio de sesión de un agente muestra un código. Al escribirlo aquí eliges el inicio de sesión que empezaste tú; Piru no muestra nada de uno que no empezaste."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página de inicio de sesión de un agente muestra un código. Al escribirlo aquí eliges el inicio de sesión que empezaste tú; Piru no muestra nada de uno que no empezaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La page de connexion d’un agent affiche un code. Le saisir ici sélectionne la connexion que tu as lancée ; Piru ne montre rien d’une connexion que tu n’as pas lancée."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントのサインインページにコードが表示されます。ここに入力すると、自分が始めたサインインが選ばれます。自分が始めていないサインインについては、Piruは何も表示しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트의 로그인 페이지에 코드가 표시됩니다. 여기에 그 코드를 입력하면 내가 시작한 로그인이 선택되며, 내가 시작하지 않은 로그인에 대해서는 Piru가 아무것도 표시하지 않습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A página de login de um agente mostra um código. Digitá-lo aqui seleciona o login que você iniciou; o Piru não mostra nada sobre um login que você não iniciou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Страница входа агента показывает код. Ввод этого кода здесь выбирает вход, начатый тобой; о входе, который начат не тобой, Piru ничего не показывает."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir ajanın giriş sayfası bir kod gösterir. Kodu buraya yazmak, senin başlattığın girişi seçer; Piru, senin başlatmadığın bir giriş hakkında hiçbir şey göstermez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能体的登录页面会显示一个验证码。在此输入它，即可选中你发起的那次登录；对于不是你发起的登录，Piru 不会显示任何信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代理程式的登入頁面會顯示一組驗證碼。在此輸入它，即可選取你發起的那次登入；對於不是你發起的登入，Piru 不會顯示任何資訊。"
           }
         }
       }
@@ -59243,6 +59739,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回答"
+          }
+        }
+      }
+    },
+    "Answers Go To" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las respuestas van a"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las respuestas van a"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponses envoyées à"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "応答の送信先"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응답 전달 위치"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respostas vão para"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответы уходят на"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıtın gideceği yer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应答发往"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回應傳送至"
           }
         }
       }
@@ -62256,6 +62816,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "核准"
+          }
+        }
+      }
+    },
+    "Approve a Sign-In" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar un inicio de sesión"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar un inicio de sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver une connexion"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインを承認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 승인"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprovar um login"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одобрение входа"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girişi onayla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批准登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核准登入"
+          }
+        }
+      }
+    },
+    "Approve only if you started this sign-in yourself, just now, from %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apruébalo solo si empezaste tú este inicio de sesión, ahora mismo, desde %@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apruébalo solo si empezaste tú este inicio de sesión, ahora mismo, desde %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N’approuve que si tu as lancé cette connexion toi-même, à l’instant, depuis %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今まさに自分で%@からこのサインインを始めた場合にのみ承認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "방금 %@에서 직접 이 로그인을 시작했을 때만 승인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprove só se foi você quem iniciou este login, agora mesmo, a partir de %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одобряй, только если этот вход только что начат лично тобой с %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu girişi az önce %@ üzerinden kendin başlattıysan onayla."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在此登录是你自己刚刚从 %@ 发起的时，才批准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在此登入是你自己剛剛從 %@ 發起的時，才核准。"
           }
         }
       }
@@ -97586,6 +98274,70 @@
         }
       }
     },
+    "Connect %@?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Conectar %@?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Conectar %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter %@ ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を接続しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 연결할까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar %@?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить %@?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlansın mı: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要连接 %@ 吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要連接 %@ 嗎？"
+          }
+        }
+      }
+    },
     "Connect a Client" : {
       "localizations" : {
         "es" : {
@@ -97646,6 +98398,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連接用戶端"
+          }
+        }
+      }
+    },
+    "Connect an Agent…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar un agente…"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar un agente…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter un agent…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントを接続…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트 연결…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar um agente…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить агента…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan bağla…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接智能体…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接代理程式…"
           }
         }
       }
@@ -108095,6 +108911,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "小數點符號"
+          }
+        }
+      }
+    },
+    "Decline" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refuser"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拒否"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "거절"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recusar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отклонить"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reddet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拒绝"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拒絕"
           }
         }
       }
@@ -172167,6 +173047,70 @@
         }
       }
     },
+    "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Piru, en tu Mac, abre Configuración ▸ IA y agentes, elige Conectar un agente y vuelve a empezar el inicio de sesión."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Piru, en tu Mac, abre Ajustes ▸ IA y agentes, elige Conectar un agente y vuelve a empezar el inicio de sesión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Piru sur ton Mac, ouvre Réglages ▸ IA et agents, choisis Connecter un agent, puis relance la connexion."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MacのPiruで「設定」▸「AIとエージェント」を開き、「エージェントを接続」を選んでから、もう一度サインインを始めてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac의 Piru에서 설정 ▸ AI 및 에이전트를 열고 “에이전트 연결”을 선택한 다음 로그인을 다시 시작하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Piru no seu Mac, abra Ajustes ▸ IA e agentes, escolha Conectar um agente e comece o login de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Piru на своём Mac открой Настройки ▸ ИИ и агенты, нажми «Подключить агента», затем начни вход заново."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’indeki Piru’da Ayarlar ▸ Yapay zekâ ve ajanlar bölümünü aç, “Ajan bağla” düğmesini seç, sonra girişi yeniden başlat."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你 Mac 上的 Piru 中打开“设置 ▸ AI 与智能体”，选择“连接智能体”，然后重新发起登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你 Mac 上的 Piru 中開啟「設定 ▸ AI 與代理程式」，選擇「連接代理程式」，然後重新發起登入。"
+          }
+        }
+      }
+    },
     "In Piru, open Settings ▸ Devices & Backup" : {
       "localizations" : {
         "es" : {
@@ -177296,6 +178240,70 @@
         }
       }
     },
+    "It changes nothing in your journal. You can change what it reads, or remove it, in Settings ▸ AI & Agents." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cambia nada de tu diario. Puedes cambiar lo que lee, o quitarlo, en Configuración ▸ IA y agentes."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cambia nada de tu diario. Puedes cambiar lo que lee, o quitarlo, en Ajustes ▸ IA y agentes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ne modifie rien dans ton journal. Tu peux changer ce qu’il lit, ou le supprimer, dans Réglages ▸ IA et agents."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このエージェントは記録を一切変更しません。読み取る内容の変更や削除は、「設定」▸「AIとエージェント」で行えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 에이전트는 저널에서 아무것도 바꾸지 않습니다. 읽는 항목을 바꾸거나 에이전트를 제거하려면 설정 ▸ AI 및 에이전트로 가세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele não altera nada no seu diário. Você pode mudar o que ele lê, ou removê-lo, em Ajustes ▸ IA e agentes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Он ничего не меняет в твоём журнале. Изменить, что он читает, или удалить его можно в разделе Настройки ▸ ИИ и агенты."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlüğünde hiçbir şeyi değiştirmez. Neleri okuyacağını değiştirebilir ya da onu kaldırabilirsin: Ayarlar ▸ Yapay zekâ ve ajanlar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它不会更改你日记中的任何内容。你可以在“设置 ▸ AI 与智能体”中更改它可读取的内容，或将其移除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它不會變更你日記中的任何內容。你可以在「設定 ▸ AI 與代理程式」中變更它可讀取的內容，或將其移除。"
+          }
+        }
+      }
+    },
     "It is on GitHub, where Piru comes from, and installing it over this version keeps your journal." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -178151,6 +179159,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其活性代謝物 %@ 會活化 5-HT2B 受體，這是藥物引起心臟瓣膜損害（瓣膜病變）的機制。"
+          }
+        }
+      }
+    },
+    "Its answer goes to an app on the computer that started the sign-in. Approve only if you started it yourself, just now." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su respuesta va a una app de la computadora que empezó el inicio de sesión. Apruébalo solo si lo empezaste tú, ahora mismo."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su respuesta va a una app del ordenador que empezó el inicio de sesión. Apruébalo solo si lo empezaste tú, ahora mismo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa réponse va à une app sur l’ordinateur qui a lancé la connexion. N’approuve que si tu l’as lancée toi-même, à l’instant."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "応答は、サインインを始めたコンピュータ上のアプリに送られます。今まさに自分でサインインを始めた場合にのみ承認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응답은 로그인을 시작한 컴퓨터의 앱으로 전달됩니다. 방금 직접 시작한 로그인일 때만 승인하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A resposta vai para um app no computador que iniciou o login. Aprove só se foi você quem o iniciou, agora mesmo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответ уйдёт в приложение на компьютере, с которого начат вход. Одобряй, только если этот вход только что начат лично тобой."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıt, girişi başlatan bilgisayardaki bir uygulamaya gider. Yalnızca girişi az önce kendin başlattıysan onayla."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应答会发往发起此登录的那台电脑上的某个 App。只有在此登录是你自己刚刚发起的时，才批准。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回應會傳送至發起此登入的那台電腦上的某個 App。只有在此登入是你自己剛剛發起的時，才核准。"
           }
         }
       }
@@ -213441,6 +214513,70 @@
         }
       }
     },
+    "Names appear as they do in your journal, renamed ones included. A renamed substance still shows its effect curve and dose times." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los nombres aparecen como en tu diario, incluidos los que renombraste. Una sustancia renombrada sigue mostrando su curva de efecto y las horas de sus dosis."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los nombres aparecen como en tu diario, incluidos los que renombraste. Una sustancia renombrada sigue mostrando su curva de efecto y las horas de sus dosis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les noms apparaissent comme dans ton journal, y compris ceux que tu as renommés. Une substance renommée affiche toujours sa courbe d’effet et les heures de ses doses."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前は、変更したものも含め、記録での表示どおりに表示されます。名前を変更した物質でも、効果曲線と記録の時刻は表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름은 바꾼 이름을 포함해 저널에 보이는 그대로 표시됩니다. 이름을 바꾼 물질도 효과 곡선과 복용 시각은 그대로 표시됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os nomes aparecem como no seu diário, incluindo os renomeados. Uma substância renomeada continua mostrando a curva de efeito e os horários das doses."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Названия показываются так же, как в твоём журнале, включая переименованные. У переименованного вещества всё равно видны кривая эффекта и время доз."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adlar, yeniden adlandırdıkların dahil, günlüğündeki gibi görünür. Yeniden adlandırılan bir madde yine de etki eğrisini ve doz saatlerini gösterir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称与你日记中的显示一致，包括重命名过的名称。重命名的物质仍会显示其效应曲线和剂量时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名稱與你日記中的顯示一致，包括重新命名過的名稱。重新命名的物質仍會顯示其效應曲線和劑量時間。"
+          }
+        }
+      }
+    },
     "Names of Meds" : {
       "localizations" : {
         "es" : {
@@ -224112,6 +225248,70 @@
         }
       }
     },
+    "No Sign-In Waiting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún inicio de sesión en espera"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún inicio de sesión en espera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune connexion en attente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインイン待ちはありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기 중인 로그인 없음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum login pendente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет ожидающих входов"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekleyen giriş yok"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有等待中的登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有等待中的登入"
+          }
+        }
+      }
+    },
     "No Site" : {
       "localizations" : {
         "es" : {
@@ -227701,6 +228901,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暫不"
+          }
+        }
+      }
+    },
+    "Not Ready for a Sign-In" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está listo para un inicio de sesión"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está listo para un inicio de sesión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas prêt pour une connexion"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインを受け付けていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인을 받을 준비가 되지 않음"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está pronto para um login"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru не готов к входу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş için hazır değil"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未准备好接受登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未準備好接受登入"
           }
         }
       }
@@ -237581,6 +238845,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟注射濃度"
+          }
+        }
+      }
+    },
+    "Open it from Piru in the menu bar, then type the code its page shows." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ábrelo desde Piru en la barra de menús y escribe el código que muestra su página."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ábrelo desde Piru en la barra de menús y escribe el código que muestra su página."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la connexion depuis Piru dans la barre des menus, puis saisis le code affiché sur sa page."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーのPiruから開き、サインインページに表示されたコードを入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대의 Piru에서 로그인을 연 다음, 로그인 페이지에 표시된 코드를 입력하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o login pelo Piru na barra de menus e digite o código que a página dele mostra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открой его из Piru в строке меню, затем введи код со страницы входа."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girişi menü çubuğundaki Piru’dan aç, sonra giriş sayfasında görünen kodu yaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从菜单栏中的 Piru 打开此登录，然后输入登录页面显示的验证码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從選單列中的 Piru 開啟此登入，然後輸入登入頁面顯示的驗證碼。"
           }
         }
       }
@@ -253307,6 +254635,70 @@
         }
       }
     },
+    "Piru accepts a sign-in only in the five minutes after you choose Connect an Agent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru solo acepta un inicio de sesión en los cinco minutos posteriores a que elijas Conectar un agente."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru solo acepta un inicio de sesión en los cinco minutos posteriores a que elijas Conectar un agente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru n’accepte une connexion que dans les cinq minutes après que tu as choisi Connecter un agent."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruがサインインを受け付けるのは、「エージェントを接続」を選んでから5分間だけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru는 “에이전트 연결”을 선택한 뒤 5분 동안에만 로그인을 받습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru só aceita um login nos cinco minutos depois que você escolhe Conectar um agente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru принимает вход только в течение пяти минут после нажатия «Подключить агента»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru bir girişi yalnızca “Ajan bağla” düğmesini seçtikten sonraki beş dakika içinde kabul eder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在你选择“连接智能体”后的五分钟内，Piru 才会接受登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有在你選擇「連接代理程式」後的五分鐘內，Piru 才會接受登入。"
+          }
+        }
+      }
+    },
     "Piru answered many shortcuts in the last minute. Try again in a minute." : {
       "localizations" : {
         "es" : {
@@ -254072,6 +255464,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Piru 無法根據此捷徑提供的值作答。"
+          }
+        }
+      }
+    },
+    "Piru could not get this agent's details. Try again from the agent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no pudo obtener los datos de este agente. Inténtalo de nuevo desde el agente."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru no pudo obtener los datos de este agente. Inténtalo de nuevo desde el agente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru n’a pas pu obtenir les informations de cet agent. Réessaie depuis l’agent."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このエージェントの情報を取得できませんでした。エージェントからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru가 이 에이전트의 정보를 가져오지 못했습니다. 에이전트에서 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Piru não conseguiu obter os dados deste agente. Tente de novo pelo agente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru не смог получить сведения об этом агенте. Попробуй снова из агента."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru bu ajanın ayrıntılarını alamadı. Ajandan yeniden dene."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 无法获取此智能体的详细信息。请从智能体重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 無法取得此代理程式的詳細資訊。請從代理程式再試一次。"
           }
         }
       }
@@ -270461,6 +271917,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不開啟 Piru 即讀取你最近的場次及其劑量。"
+          }
+        }
+      }
+    },
+    "Ready for one sign-in until %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo para un inicio de sesión hasta %@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo para un inicio de sesión hasta %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt pour une connexion jusqu’à %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@まで1回のサインインを受け付け中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@까지 로그인 1회 대기 중"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pronto para um login até %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готов к одному входу до %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat %@ olana kadar tek bir girişe hazır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 前可接受一次登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 前可接受一次登入"
           }
         }
       }
@@ -309338,6 +310858,70 @@
         }
       }
     },
+    "Sign In an Agent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión de un agente"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión de un agente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion d’un agent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントのサインイン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트 로그인"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login de agente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход агента"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan girişi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让智能体登录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓代理程式登入"
+          }
+        }
+      }
+    },
     "Sign in to iCloud and turn on iCloud Drive to enable automatic encrypted backups." : {
       "localizations" : {
         "es" : {
@@ -309782,6 +311366,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "明顯脫靶作用"
+          }
+        }
+      }
+    },
+    "Signing In From" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión desde"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión desde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion depuis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインイン元"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 위치"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login a partir de"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход с"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş kaynağı"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录来源"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入來源"
           }
         }
       }
@@ -334977,6 +336625,94 @@
         }
       }
     },
+    "That code matches no sign-in. ^[%lld try](inflect: true) left." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese código no coincide con ningún inicio de sesión. ^[%lld intento restante](inflect: true)."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese código no coincide con ningún inicio de sesión. ^[%lld intento restante](inflect: true)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code ne correspond à aucune connexion. ^[%lld essai restant](inflect: true)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコードに一致するサインインはありません。残り%lld回入力できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 코드와 일치하는 로그인이 없습니다. 남은 시도 %lld회."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse código não corresponde a nenhum login. Você ainda tem ^[%lld tentativa](inflect: true)."
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Этот код не подходит ни к одному входу. Осталось %lld попытки."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Этот код не подходит ни к одному входу. Осталось %lld попыток."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Этот код не подходит ни к одному входу. Осталась %lld попытка."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Этот код не подходит ни к одному входу. Осталось %lld попытки."
+                }
+              }
+            }
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kod hiçbir girişle eşleşmiyor. Kalan deneme: %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此验证码没有匹配的登录。还剩 %lld 次机会。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此驗證碼沒有符合的登入。還剩 %lld 次機會。"
+          }
+        }
+      }
+    },
     "That didn't work. Check your connection and try again." : {
       "localizations" : {
         "es" : {
@@ -335614,6 +337350,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "該個人檔案已不存在。"
+          }
+        }
+      }
+    },
+    "That sign-in ended before you approved it. Start it again from the agent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese inicio de sesión terminó antes de que lo aprobaras. Empiézalo de nuevo desde el agente."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese inicio de sesión terminó antes de que lo aprobaras. Empiézalo de nuevo desde el agente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette connexion a pris fin avant que tu l’approuves. Relance-la depuis l’agent."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "承認する前にサインインが終了しました。エージェントからもう一度始めてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "승인하기 전에 로그인이 종료되었습니다. 에이전트에서 다시 시작하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse login terminou antes de você aprovar. Comece de novo pelo agente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот вход завершился до твоего одобрения. Начни его заново из агента."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu giriş, sen onaylamadan sona erdi. Ajandan yeniden başlat."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此登录在你批准前已结束。请从智能体重新发起。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此登入在你核准前已結束。請從代理程式重新發起。"
           }
         }
       }
@@ -354006,6 +355806,70 @@
         }
       }
     },
+    "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para dejar entrar a %@ (%@), escribe este código en Piru en tu Mac. Esta página avanzará sola cuando respondas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para dejar entrar a %@ (%@), escribe este código en Piru en tu Mac. Esta página avanzará sola cuando respondas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour laisser entrer %@ (%@), saisis ce code dans Piru sur ton Mac. Cette page avancera d’elle-même dès que tu auras répondu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）を接続するには、MacのPiruにこのコードを入力してください。入力すると、このページは自動的に次へ進みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@(%@)의 로그인을 허용하려면 Mac의 Piru에 이 코드를 입력하세요. 응답하면 이 페이지는 자동으로 넘어갑니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para deixar %@ (%@) entrar, digite este código no Piru no seu Mac. Esta página avança sozinha quando você responder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы впустить %@ (%@), введи этот код в Piru на своём Mac. Эта страница сама перейдёт дальше, как только ты ответишь."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@) adlı ajanın girmesine izin vermek için bu kodu Mac’indeki Piru’ya yaz. Yanıt verdiğinde bu sayfa kendiliğinden ilerler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要让 %@（%@）登录，请在你 Mac 上的 Piru 中输入此验证码。你作出回应后，此页面会自动继续。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要讓 %@（%@）登入，請在你 Mac 上的 Piru 中輸入此驗證碼。你回應後，此頁面會自動繼續。"
+          }
+        }
+      }
+    },
     "To let them see your journal, use Sharing." : {
       "localizations" : {
         "es" : {
@@ -355756,6 +357620,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登入次數過多"
+          }
+        }
+      }
+    },
+    "Too many wrong codes were typed in Piru. Try again in a few minutes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se escribieron demasiados códigos incorrectos en Piru. Inténtalo de nuevo en unos minutos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se escribieron demasiados códigos incorrectos en Piru. Inténtalo de nuevo en unos minutos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop de codes erronés ont été saisis dans Piru. Réessaie dans quelques minutes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruで間違ったコードが何度も入力されました。数分後にもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru에 잘못된 코드가 너무 많이 입력되었습니다. 몇 분 후에 다시 시도하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foram digitados códigos errados demais no Piru. Tente de novo daqui a alguns minutos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Piru введено слишком много неверных кодов. Попробуй снова через несколько минут."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru’ya çok fazla yanlış kod yazıldı. Birkaç dakika sonra yeniden dene."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 中输入错误验证码的次数过多。请几分钟后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Piru 中輸入錯誤驗證碼的次數過多。請幾分鐘後再試一次。"
+          }
+        }
+      }
+    },
+    "Too many wrong codes. Every waiting sign-in was declined; new ones can start in five minutes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados códigos incorrectos. Se rechazaron todos los inicios de sesión en espera; podrán empezar otros nuevos dentro de cinco minutos."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados códigos incorrectos. Se rechazaron todos los inicios de sesión en espera; podrán empezar otros nuevos dentro de cinco minutos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop de codes erronés. Toutes les connexions en attente ont été refusées ; de nouvelles pourront commencer dans cinq minutes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "間違ったコードの入力が多すぎます。待機中のサインインはすべて拒否されました。新しいサインインは5分後から始められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잘못된 코드를 너무 많이 입력했습니다. 대기 중인 모든 로그인이 거절되었으며, 새 로그인은 5분 후에 시작할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Códigos errados demais. Todos os logins pendentes foram recusados; novos só podem começar daqui a cinco minutos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком много неверных кодов. Все ожидающие входы отклонены; новые можно начать через пять минут."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok fazla yanlış kod. Bekleyen tüm girişler reddedildi; yeni girişler beş dakika sonra başlayabilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "错误的验证码过多。所有等待中的登录均已被拒绝；五分钟后才能发起新的登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "錯誤的驗證碼過多。所有等待中的登入均已遭拒；五分鐘後才能發起新的登入。"
           }
         }
       }
@@ -360244,6 +362236,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "兩翼各一架戰機。"
+          }
+        }
+      }
+    },
+    "Type the Code Your Browser Shows" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe el código que muestra tu navegador"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe el código que muestra tu navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisir le code affiché par ton navigateur"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウザに表示されたコードを入力"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브라우저에 표시된 코드 입력"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite o código que o navegador mostra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введи код из браузера"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcında görünen kodu yaz"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入浏览器显示的验证码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入瀏覽器顯示的驗證碼"
           }
         }
       }
