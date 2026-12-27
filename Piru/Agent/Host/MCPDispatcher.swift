@@ -147,7 +147,7 @@ final class MCPDispatcher {
         return nil
     }
 
-    static func unsupportedVersion(_ id: MCPRequestID, requested: String) -> MCPReply {
+    nonisolated static func unsupportedVersion(_ id: MCPRequestID?, requested: String) -> MCPReply {
         .error(
             id, code: MCPErrorCode.unsupportedProtocolVersion,
             message: "Unsupported protocol version: Piru speaks MCP \(MCPProtocol.supportedVersions.joined(separator: ", ")).",

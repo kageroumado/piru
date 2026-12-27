@@ -198,7 +198,7 @@ struct AgentHostCodecTests {
         #expect(result["capabilities"]?["tools"] == .object([:]))
         #expect(result["capabilities"]?["resources"] == .object([:]))
         #expect(result["cacheScope"] == .string("public"))
-        #expect(result["ttlMs"]?.intValue ?? -1 >= 0)
+        #expect((result["ttlMs"]?.intValue ?? -1) >= 0)
         #expect(result["_meta"]?[MCPProtocol.serverInfoKey]?["name"] == .string("piru"))
         #expect(answer.message?["id"] == .integer(1))
     }
@@ -212,7 +212,7 @@ struct AgentHostCodecTests {
 
     @Test
     func `tools/list carries each tool's schemas and hints, private and with a TTL`() async throws {
-        let answer = try await reply(MCPFixtures.request("tools/list", id: .string("list")))
+        let answer = try await reply(MCPFixtures.request(id: .string("list"), "tools/list"))
         let result = try #require(answer.message?["result"])
         let tools = try #require(result["tools"]?.arrayValue)
         #expect(tools.count == 2)
@@ -223,7 +223,7 @@ struct AgentHostCodecTests {
         #expect(echo["outputSchema"]?["type"] == .string("object"))
         #expect(echo["annotations"]?["openWorldHint"] == .bool(false))
         #expect(result["cacheScope"] == .string("private"))
-        #expect(result["ttlMs"]?.intValue ?? -1 >= 0)
+        #expect((result["ttlMs"]?.intValue ?? -1) >= 0)
         #expect(answer.message?["id"] == .string("list"))
     }
 
