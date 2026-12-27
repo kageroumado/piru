@@ -153,10 +153,10 @@ nonisolated enum AgentAuthorization {
     /// token must be for: a request for any other is refused.
     static func read(_ parameters: [String: String], resource: String) -> Result<AgentAuthorizationRequest, Refusal> {
         guard let clientID = parameters["client_id"], AgentClientID.isValid(clientID) else {
-            return .failure(.page("The sign-in names no valid client: its client_id must be the https URL of its metadata document."))
+            return .failure(.page(String(localized: "The sign-in names no valid client: its client_id must be the https URL of its metadata document.")))
         }
         guard let redirectURI = parameters["redirect_uri"], AgentRedirectURI.isValid(redirectURI) else {
-            return .failure(.page("The sign-in names no valid redirect_uri: it must be an https address, or a loopback one."))
+            return .failure(.page(String(localized: "The sign-in names no valid redirect_uri: it must be an https address, or a loopback one.")))
         }
         let state = parameters["state"]
         let refuse = { (error: AgentOAuthError) in
