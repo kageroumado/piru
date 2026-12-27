@@ -837,12 +837,13 @@ struct TimelineStripDayContent: View {
         }
     }
 
-    /// Consumption-window bars along the vertical axis for doses taken over
+    /// Consumption-window bars on the vertical axis for doses taken over
     /// time: a rounded pill spanning `[endY, y]` with a small end-cap dot at
     /// `endY`, while the start ``doseDots`` circle anchors the bottom edge.
+    /// Bar, cap and start dot share the axis as their center line.
     private func drawConsumptionSpans(in context: inout GraphicsContext, axisX: CGFloat, visibleY: ClosedRange<CGFloat>) {
         let barWidth: CGFloat = 3.5
-        let barX = axisX + 1.5
+        let barX = axisX - barWidth / 2
         let capRadius: CGFloat = 2.5
         for dot in day.doseDots {
             guard let endY = dot.endY, dot.y - endY >= 2 else { continue }
