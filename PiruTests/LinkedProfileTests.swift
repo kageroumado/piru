@@ -7,7 +7,7 @@ import Testing
 /// A linked profile: the profile of someone who shares their journal with the owner, on screen in
 /// place of the owner's. The choice lives in this process alone, sync keeps running over the
 /// owner's store, and only the rows the owner authored can change.
-@Suite("Profiles — a linked profile on screen", .serialized, .ownLinkedProfile)
+@Suite("Profiles — a linked profile on screen", .serialized, .ownLinkedProfile, .ownLinkedSharers)
 @MainActor
 struct LinkedProfileTests {
     private struct Fixture {
@@ -18,7 +18,8 @@ struct LinkedProfileTests {
     }
 
     /// A directory with one paired person whose journal is shared with the owner. Every test
-    /// clears the shared state it sets with ``tearDown()``.
+    /// clears the linked profile it shows with ``tearDown()``; the link goes with the test's own
+    /// defaults (``OwnLinkedSharersTrait``).
     private func makeFixture() throws -> Fixture {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("linked-profile-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -43,7 +44,6 @@ struct LinkedProfileTests {
 
     private func tearDown() {
         ProfileScope.linkedProfile = nil
-        SyncLinkedSharers.record([])
     }
 
     @Test
@@ -1022,4 +1022,29 @@ struct OwnLinkedProfileTrait: SuiteTrait, TestTrait, TestScoping {
 
 extension Trait where Self == OwnLinkedProfileTrait {
     static var ownLinkedProfile: Self { Self() }
+}
+
+/// Runs each test with a defaults suite of its own for the linked sharers
+/// (``SyncLinkedSharers/storage``), so a link one test installs is never one a test running beside
+/// it reads.
+struct OwnLinkedSharersTrait: SuiteTrait, TestTrait, TestScoping {
+    let isRecursive = true
+
+    func provideScope(
+        for _: Test, testCase _: Test.Case?, performing function: @concurrent @Sendable () async throws -> Void,
+    ) async throws {
+        let suite = "piru.tests.linked-sharers.\(UUID().uuidString)"
+        guard let defaults = UserDefaults(suiteName: suite) else {
+            Issue.record("No defaults suite for the linked sharers")
+            return
+        }
+        defer { defaults.removePersistentDomain(forName: suite) }
+        try await SyncLinkedSharers.$storage.withValue(SyncLinkedSharers.Storage(defaults)) {
+            try await function()
+        }
+    }
+}
+
+extension Trait where Self == OwnLinkedSharersTrait {
+    static var ownLinkedSharers: Self { Self() }
 }
