@@ -1,11 +1,11 @@
 import SwiftUI
 import Testing
+@testable import Piru
 #if canImport(UIKit)
     import UIKit
 #else
     import AppKit
 #endif
-@testable import Piru
 
 #if canImport(UIKit)
     private typealias PlatformFont = UIFont

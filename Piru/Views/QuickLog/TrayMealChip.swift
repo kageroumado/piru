@@ -72,9 +72,11 @@ enum TrayMealConsequence {
         }
         let shift = MealOnsetDelay.formatted(longest)
         let count = delayed.count
-        return [TrayMealLine(text: meal == .full
+        return [TrayMealLine(
+            text: meal == .full
                 ? Text("A meal delays ^[\(count) dose](inflect: true) by up to ~\(shift)")
-                : Text("A snack delays ^[\(count) dose](inflect: true) by up to ~\(shift)"))]
+                : Text("A snack delays ^[\(count) dose](inflect: true) by up to ~\(shift)"),
+        )]
     }
 
     /// An estimated shift carries a dotted underline instead of a worded

@@ -1,11 +1,11 @@
 import BackgroundTasks
 import SwiftData
 import SwiftUI
+import UserNotifications
+import WidgetKit
 #if canImport(UIKit)
     import UIKit
 #endif
-import UserNotifications
-import WidgetKit
 
 // A UIKit background-execution assertion that ends itself exactly once —
 // explicitly via ``end()`` when the protected work finishes, or from the

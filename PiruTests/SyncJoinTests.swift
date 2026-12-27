@@ -401,7 +401,7 @@ struct SyncJoinExchangeTests {
     }
 
     @Test
-    func `An exchange nobody answers expires and spends the slot`() async throws {
+    func `An exchange nobody answers expires and spends the slot`() async {
         let slots = FakeSlots()
         let host = JoinDevice("Mac")
         let code = SyncJoinCode.random()
@@ -1038,7 +1038,7 @@ struct SyncJoinScanTests {
     }
 
     @Test
-    func `A wrong secret fails the proof and spends the slot`() async throws {
+    func `A wrong secret fails the proof and spends the slot`() async {
         let slots = FakeSlots()
         let code = SyncJoinCode.random()
         let hostSide = Task { try await host.hosting(code, in: slots, secret: secret) }
@@ -1063,7 +1063,7 @@ struct SyncJoinScanTests {
     }
 
     @Test
-    func `A man in the middle who swaps keys cannot make either side's proof`() async throws {
+    func `A man in the middle who swaps keys cannot make either side's proof`() async {
         let slots = FakeSlots()
         let mallory = JoinDevice("Mac"), mallory2 = JoinDevice("Pixel")
         // The relay sends each side to its own slot, where the attacker, who never saw the QR
@@ -1592,7 +1592,7 @@ struct SyncJoinHoldingsTests {
     }
 
     @Test
-    func `A new device that never gets the old device's holdings confirms nothing and spends the slot`() async throws {
+    func `A new device that never gets the old device's holdings confirms nothing and spends the slot`() async {
         let slots = FakeSlots()
         let code = SyncJoinCode.random()
         let hostSide = Task { try await host.hosting(code, in: slots, journal: journal, holdings: onHost) }

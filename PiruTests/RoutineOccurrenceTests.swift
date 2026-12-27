@@ -1,11 +1,11 @@
 import Foundation
 import SwiftData
 import Testing
+@testable import Piru
 
 /// Noon today: inside the current journal day for any Day Starts At hour before noon, so the
 /// suite never depends on the hour CI happens to run at.
 private let suiteNow = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: .now)!
-@testable import Piru
 
 /// The occurrence test matrix, re-keyed by the Meds redesign:
 /// per-slot materialization, the

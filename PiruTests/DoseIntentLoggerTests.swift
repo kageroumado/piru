@@ -141,7 +141,7 @@ struct DoseIntentLoggerTests {
     }
 
     @Test
-    func `A name nobody knows is refused`() async throws {
+    func `A name nobody knows is refused`() async {
         await SubstanceStore.shared.ensureAllLoaded()
         await #expect(throws: DoseIntentLogger.Failure.self) {
             _ = try await DoseIntentLogger.log(DoseIntentLogger.Request(name: "ZZNoSuchSubstance", amount: 1), in: container.mainContext)

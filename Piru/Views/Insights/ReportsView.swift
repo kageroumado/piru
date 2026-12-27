@@ -387,11 +387,13 @@ private struct SessionPickerSheet: View {
 
                             Spacer()
 
-                            Text(summary.doseCount == 1
-                                ? String(localized: "1 entry")
-                                : String(localized: "\(summary.doseCount) entries"))
-                                .captionSecondary()
-                                .monospacedDigit()
+                            Text(
+                                summary.doseCount == 1
+                                    ? String(localized: "1 entry")
+                                    : String(localized: "\(summary.doseCount) entries"),
+                            )
+                            .captionSecondary()
+                            .monospacedDigit()
                         }
                         .contentShape(Rectangle())
                     }
@@ -417,9 +419,11 @@ private struct SessionPickerSheet: View {
                             model.selectAllSessions()
                         }
                     } label: {
-                        Text(model.selectedSessions.count == sessions.count
-                            ? "Deselect All" : "Select All")
-                            .font(.subheadline)
+                        Text(
+                            model.selectedSessions.count == sessions.count
+                                ? "Deselect All" : "Select All",
+                        )
+                        .font(.subheadline)
                     }
                 }
             }

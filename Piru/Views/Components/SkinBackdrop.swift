@@ -883,12 +883,13 @@ private enum GlyphAtlas {
         var images: [Image] = []
         for glyph in decor.glyphs {
             for size in SceneRenderer.glyphSizes {
-                let renderer = ImageRenderer(content:
-                    Text(verbatim: glyph.symbol)
+                let renderer = ImageRenderer(
+                    content: Text(verbatim: glyph.symbol)
                         .font(.system(size: size))
                         .foregroundStyle(glyph.color)
                         .padding(4)
-                        .environment(\.colorScheme, dark ? .dark : .light))
+                        .environment(\.colorScheme, dark ? .dark : .light),
+                )
                 renderer.scale = scale
                 renderer.isOpaque = false
                 if let cg = renderer.cgImage {
@@ -922,10 +923,11 @@ enum GardenAtlas {
             let cells = GlyphGarden.cells(of: source)
             let size = GlyphGarden.pictureSize(of: source)
             for second in [false, true] {
-                let renderer = ImageRenderer(content:
-                    GardenPicture(cells: cells, second: second, inks: tokens.inks, glows: dark)
+                let renderer = ImageRenderer(
+                    content: GardenPicture(cells: cells, second: second, inks: tokens.inks, glows: dark)
                         .frame(width: size.width, height: size.height)
-                        .environment(\.colorScheme, dark ? .dark : .light))
+                        .environment(\.colorScheme, dark ? .dark : .light),
+                )
                 renderer.scale = scale
                 renderer.isOpaque = false
                 if let cg = renderer.cgImage {
@@ -1040,12 +1042,13 @@ private enum WheelAtlas {
         if let cached = cache[key] { return cached }
         var images: [Image] = []
         for (symbol, size) in signs.map({ ($0, 15.0) }) + planets.map({ ($0, 17.0) }) {
-            let renderer = ImageRenderer(content:
-                Text(verbatim: symbol)
+            let renderer = ImageRenderer(
+                content: Text(verbatim: symbol)
                     .font(.system(size: size, design: .serif))
                     .foregroundStyle(e.ink)
                     .padding(3)
-                    .environment(\.colorScheme, dark ? .dark : .light))
+                    .environment(\.colorScheme, dark ? .dark : .light),
+            )
             renderer.scale = scale
             renderer.isOpaque = false
             if let cg = renderer.cgImage {

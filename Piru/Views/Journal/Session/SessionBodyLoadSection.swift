@@ -141,11 +141,13 @@ struct BodyLoadRowLabel: View {
             .font(.subheadline)
             .foregroundStyle(Theme.secondaryLabel)
         case let .cleared(hasActiveMetabolite):
-            Text(hasActiveMetabolite
-                ? "Below model threshold · active metabolite may persist"
-                : "Below model threshold")
-                .font(.subheadline)
-                .foregroundStyle(Theme.secondaryLabel)
+            Text(
+                hasActiveMetabolite
+                    ? "Below model threshold · active metabolite may persist"
+                    : "Below model threshold",
+            )
+            .font(.subheadline)
+            .foregroundStyle(Theme.secondaryLabel)
         case .unmodeled:
             Text("No half-life data")
                 .font(.subheadline)

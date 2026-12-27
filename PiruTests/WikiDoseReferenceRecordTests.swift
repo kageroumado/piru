@@ -95,7 +95,7 @@ struct WikiDoseReferenceRecordTests {
     }
 
     @Test
-    func `unknown contracts and states fail closed`() throws {
+    func `unknown contracts and states fail closed`() {
         var object = WikiDoseReferenceFixtures.model()
         object["schemaVersion"] = "drug-community-dose-bands/999"
         #expect(throws: DecodingError.self) { try WikiDoseReferenceFixtures.record(object) }

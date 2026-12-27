@@ -310,11 +310,13 @@ private struct UsageTrendsReadout: View {
                     Text(style.name(row.index))
                         .font(.caption2)
                     Spacer(minLength: 8)
-                    Text(perWeek
-                        ? "\(row.value.formatted(.number.precision(.fractionLength(0 ... 1))))/wk"
-                        : "\(row.value.formatted(.number.precision(.fractionLength(0 ... 1))))/day")
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(Theme.secondaryLabel)
+                    Text(
+                        perWeek
+                            ? "\(row.value.formatted(.number.precision(.fractionLength(0 ... 1))))/wk"
+                            : "\(row.value.formatted(.number.precision(.fractionLength(0 ... 1))))/day",
+                    )
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(Theme.secondaryLabel)
                 }
             }
             if rows.isEmpty {

@@ -78,7 +78,7 @@ struct TimelineWindowEvaluatorTests {
         }
 
         // The window peak is the max sample, feeding the shared y-scale.
-        #expect(abs(plot.peakValue - values.max()!) < 1e-12)
+        #expect(try abs(plot.peakValue - #require(values.max())) < 1e-12)
     }
 
     @Test

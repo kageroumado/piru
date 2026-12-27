@@ -674,10 +674,12 @@ private struct DrinkPresetMenu: View {
             let showsSelection = isMassPerVolume && !currentName.isEmpty
             HStack(spacing: 5) {
                 if showsSelection, !currentEmoji.isEmpty { Text(currentEmoji) }
-                Text(showsSelection
-                    ? currentName
-                    : (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Drinks")))
-                    .lineLimit(1)
+                Text(
+                    showsSelection
+                        ? currentName
+                        : (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Drinks")),
+                )
+                .lineLimit(1)
                 Image(systemName: "chevron.down")
                     .font(.caption2.weight(.semibold))
                     .accessibilityHidden(true)

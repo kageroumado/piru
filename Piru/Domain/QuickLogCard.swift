@@ -221,9 +221,11 @@ struct DoseChip: Identifiable, Equatable {
         if let abv {
             // Alcohol (canonical "g") logs %ABV; a mass-per-volume ester logs a
             // concentration in <unit>/mL.
-            parts.append(unit == "g"
-                ? "\(ByVolumeDosing.formatTrimmed(abv))%"
-                : "\(ByVolumeDosing.formatTrimmed(abv)) \(unit)/mL")
+            parts.append(
+                unit == "g"
+                    ? "\(ByVolumeDosing.formatTrimmed(abv))%"
+                    : "\(ByVolumeDosing.formatTrimmed(abv)) \(unit)/mL",
+            )
         }
         parts.append("\(formattedAmount) \(unit)")
         return parts.joined(separator: " · ")

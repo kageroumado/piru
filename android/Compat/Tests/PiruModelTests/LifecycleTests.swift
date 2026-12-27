@@ -182,7 +182,7 @@ struct LifecycleTests {
     }
 
     @Test
-    func `Opening a store read-only does not create or change it`() throws {
+    func `Opening a store read-only does not create or change it`() {
         #expect(throws: (any Error).self) { _ = try store.container(allowsSave: false) }
         #expect(!FileManager.default.fileExists(atPath: store.url.path))
     }

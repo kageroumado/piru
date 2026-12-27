@@ -222,7 +222,7 @@ nonisolated extension SceneRenderer {
         let hour = f * 24
         let dawn = max(0, min(1, (hour - 5) / 2)), dusk = max(0, min(1, (hour - 17) / 3))
         let dayness: Double = if hour < 5 { 0 } else if hour < 7 { dawn } else if hour < 17 { 1 } else if hour < 20 { 1 - dusk } else { 0 }
-        let sunset: Double = if hour >= 5 && hour < 7 { sin(dawn * .pi) } else if hour >= 17 && hour < 20 { sin(dusk * .pi) } else { 0 }
+        let sunset: Double = if hour >= 5, hour < 7 { sin(dawn * .pi) } else if hour >= 17, hour < 20 { sin(dusk * .pi) } else { 0 }
         // Dark keeps a night family, because its copy is pale. Light runs the
         // whole day: each of its sky tokens is pale enough to carry dark copy.
         let mode = dark ? min(dayness, 0.25) : dayness

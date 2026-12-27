@@ -253,9 +253,11 @@ struct LabelScannerView: View {
                 systemImage: "camera.fill",
             )
         } description: {
-            Text(cameraStatus == .denied
-                ? "Enable camera access in Settings to scan medication labels."
-                : "Label scanning isn't available on this device.")
+            Text(
+                cameraStatus == .denied
+                    ? "Enable camera access in Settings to scan medication labels."
+                    : "Label scanning isn't available on this device.",
+            )
         } actions: {
             if cameraStatus == .denied, let url = URL(string: UIApplication.openSettingsURLString) {
                 Button("Open Settings") { UIApplication.shared.open(url) }

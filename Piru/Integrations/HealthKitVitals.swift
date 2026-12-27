@@ -313,9 +313,9 @@ final class HealthKitVitals {
                 let out: [BloodPressureReading] = (correlations ?? []).compactMap { correlation in
                     guard
                         let sys = (correlation.objects(for: systolicType).first as? HKQuantitySample)?
-                        .quantity.doubleValue(for: mmHg),
+                            .quantity.doubleValue(for: mmHg),
                         let dia = (correlation.objects(for: diastolicType).first as? HKQuantitySample)?
-                        .quantity.doubleValue(for: mmHg)
+                            .quantity.doubleValue(for: mmHg)
                     else { return nil }
                     return BloodPressureReading(date: correlation.startDate, systolic: sys, diastolic: dia)
                 }

@@ -299,9 +299,9 @@
 
         private static let diaryScreens: [Screen] = {
             #if os(Android)
-                return []
+                []
             #else
-                return [
+                [
                     Screen(name: "wardrobe") { stage in
                         WardrobeShelf.staged = nil
                         OutfitStore.shared.outfit = .first

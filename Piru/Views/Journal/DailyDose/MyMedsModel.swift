@@ -257,14 +257,14 @@ final class MyMedsInfoModel {
             // to the salt-less supply. An item of this profile's own comes
             // before one another profile shares with it.
             guard let stock = InventoryService.stock(
-                substance: item.substance, saltForm: item.saltForm,
-                isomer: item.isomer, productName: item.productName, among: stockItems,
-            ) ?? InventoryService.stock(
+                      substance: item.substance, saltForm: item.saltForm,
+                      isomer: item.isomer, productName: item.productName, among: stockItems,
+                  ) ?? InventoryService.stock(
                 substance: item.substance, saltForm: item.saltForm,
                 isomer: item.isomer, productName: item.productName, among: SharedInventory.shared.sharedIn.map(\.item),
             ),
-                seen.insert(stock.id).inserted,
-                let runOut = InventoryMath.runOut(for: stock, in: context)
+                  seen.insert(stock.id).inserted,
+                  let runOut = InventoryMath.runOut(for: stock, in: context)
             else { continue }
             let name = item.productName ?? CustomSubstanceStore.shared.displayName(for: item.substance)
             projections.append(MyMedsInfo.SupplyProjection(name: name, daysLeft: runOut.daysLeft, itemID: stock.id))

@@ -212,9 +212,11 @@ struct ToleranceCurvesChart: View {
                         series: .value("Mechanism", "\(String(reflecting: item.id))-decay"),
                     )
                     .foregroundStyle(item.color.opacity(item.isProjected ? Theme.Opacity.dimmed : 1))
-                    .lineStyle(item.isProjected
-                        ? StrokeStyle(lineWidth: 1, lineCap: .round, dash: [4, 3])
-                        : StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .lineStyle(
+                        item.isProjected
+                            ? StrokeStyle(lineWidth: 1, lineCap: .round, dash: [4, 3])
+                            : StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round),
+                    )
                     .interpolationMethod(.monotone)
                 }
                 // The projection following the My Meds schedule — the main solid line when present.

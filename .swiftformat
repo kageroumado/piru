@@ -26,7 +26,9 @@
 # A single-line body is the house style wherever the body is one expression.
 # docComments is off: from 0.63.1 it rewrites `///` on nested local functions to `//`, and
 # which comment marker a helper inside a function body carries is the author's call.
---disable docComments,wrapMultilineStatementBraces,wrapMultilineConditionalAssignment,blankLinesBetweenScopes,redundantInternal,redundantSelf,wrapIfStatementBodies,wrapIfExpressionBodies,wrapLoopBodies,wrapPropertyBodies,wrapFunctionBodies
+# contentBuilder, extensionAttributes, nestedIf, redundantEnumerated and repeatedGuard became
+# default rules in 0.64; the tree never opted into them.
+--disable contentBuilder,extensionAttributes,nestedIf,redundantEnumerated,repeatedGuard,docComments,wrapMultilineStatementBraces,wrapMultilineConditionalAssignment,blankLinesBetweenScopes,redundantInternal,redundantSelf,wrapIfStatementBodies,wrapIfExpressionBodies,wrapLoopBodies,wrapPropertyBodies,wrapFunctionBodies
 
 # Header stripping
 --header strip

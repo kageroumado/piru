@@ -44,7 +44,7 @@ struct BodyLevelsSamplerTests {
         for i in 1 ..< tail.count {
             #expect(tail[i] <= tail[i - 1] + 1e-9)
         }
-        #expect(try #require(tail.last) < tail.first!)
+        #expect(try #require(tail.last) < #require(tail.first))
     }
 
     @Test
