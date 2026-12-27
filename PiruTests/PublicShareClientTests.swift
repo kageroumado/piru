@@ -353,6 +353,47 @@ struct PublicShareServiceTests {
         #expect(snapshot.doses.count == 1)
     }
 
+    /// A service whose share server is `stub`'s, named for a relay of the user's own, so a pass
+    /// over live sessions follows links held there.
+    private static func followingService(on stub: ShareServerStub) -> PublicShareService {
+        let settings = settings()
+        PublicShareHost.save(stub.server, settings: settings)
+        return PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: InMemorySecretStorage()),
+            choice: { .own(RelayHost(canonicalizing: "relay.example.org")!) }, settings: settings,
+        )
+    }
+
+    @Test
+    func `A pass uploads a link that follows its session`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let (_, share) = try Self.journal(on: stub, in: context, now: now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+        _ = await Self.followingService(on: stub).followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        #expect(stub.requests("PUT").count == 1)
+    }
+
+    @Test
+    func `Switching auto-update off sends nothing, then or on the next pass`() async throws {
+        let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let (_, share) = try Self.journal(on: stub, in: context, now: now)
+        share.autoUpdateWhileLive = true
+        try context.save()
+        let service = Self.followingService(on: stub)
+        try service.stopAutoUpdate(share, in: context)
+        #expect(!share.autoUpdateWhileLive)
+        _ = await service.followLiveSessions(in: context, afterLocalEdit: true, now: now)
+        #expect(stub.requests.isEmpty)
+        #expect(share.contentDigest == nil)
+    }
+
     @Test
     func `A device that does not know its relay sends nothing`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])

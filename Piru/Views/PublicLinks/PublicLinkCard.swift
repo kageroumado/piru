@@ -112,7 +112,9 @@ struct PublicLinkCard: View {
         if link.autoUpdateWhileLive || SessionStateExport.isLive(session.orderedDoses, now: .now) {
             Toggle("Auto-update while active", isOn: Binding(
                 get: { link.autoUpdateWhileLive },
-                set: { update(link, autoUpdate: $0) },
+                set: { on in
+                    if on { update(link, autoUpdate: true) } else { stopAutoUpdate(link) }
+                },
             ))
             .font(.subheadline)
             .tint(Theme.accent)
@@ -131,7 +133,7 @@ struct PublicLinkCard: View {
 
     // MARK: Actions
 
-    /// Uploads the session as it is now, with auto-update switched to `autoUpdate` when given.
+    /// Uploads the session as it is now, with auto-update switched on when `autoUpdate` says so.
     private func update(_ link: PublishedShare, autoUpdate: Bool?) {
         guard working == nil else { return }
         working = autoUpdate == nil ? .update : .autoUpdate
@@ -145,6 +147,17 @@ struct PublicLinkCard: View {
             } catch {
                 message = PublicLinkProblem(error).map(Message.problem)
             }
+        }
+    }
+
+    /// Stops the link following the session. Nothing is uploaded (``PublicShareService/stopAutoUpdate(_:in:)``).
+    private func stopAutoUpdate(_ link: PublishedShare) {
+        guard working == nil else { return }
+        message = nil
+        do {
+            try PublicShareService.shared.stopAutoUpdate(link, in: modelContext)
+        } catch {
+            message = PublicLinkProblem(error).map(Message.problem)
         }
     }
 

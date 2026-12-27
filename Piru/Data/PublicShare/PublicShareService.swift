@@ -265,9 +265,11 @@ final class PublicShareService {
     // MARK: Reading
 
     /// Whether a public link is offered for session `id`: the journal on screen is this
-    /// device's own and the session may be changed here.
+    /// device's own, the real one, and the session may be changed here.
+    /// The decoy journal is never offered one: its link would go to the real share server, chosen
+    /// by the real relay.
     static func isOffered(for id: UUID, directory: ProfileDirectory = .shared) -> Bool {
-        !directory.showsLinkedProfile && directory.canEditShown(id)
+        directory.lens == .real && !directory.showsLinkedProfile && directory.canEditShown(id)
     }
 
     /// The session's link: its newest live row.
@@ -347,7 +349,9 @@ final class PublicShareService {
         lifetime: PublicShareClient.Lifetime = .unchanged, in context: ModelContext, now: Date = .now,
     ) async throws -> PublishedShare {
         let sessionID = session.id
-        guard JournalEditor.of().canEdit(sessionID), !JournalEditor.of().isLinked else { throw PublicShareFailure.notOffered }
+        guard ProfileDirectory.shared.lens == .real, JournalEditor.of().canEdit(sessionID), !JournalEditor.of().isLinked else {
+            throw PublicShareFailure.notOffered
+        }
         let resolution = self.resolution
         guard case let .server(server) = resolution else { throw PublicShareFailure.noServer(resolution) }
         await SubstanceStore.shared.ensureAllLoaded()
@@ -438,6 +442,9 @@ final class PublicShareService {
             throw PublicShareFailure.tooLarge(Self.detail(detail, session: session, options: options, in: context, now: now))
         }
         let autoUpdates = options.autoUpdate && snapshot.isLive
+        // An automatic upload goes only while the row still follows its session: one switched
+        // off since the pass began sends nothing, not even a last snapshot.
+        guard always || share.autoUpdateWhileLive else { return .unchanged }
         if !always, prepared.digest == share.contentDigest {
             if share.autoUpdateWhileLive != autoUpdates {
                 share.autoUpdateWhileLive = autoUpdates
@@ -472,7 +479,8 @@ final class PublicShareService {
         // The row can have been revoked or deleted while the server was asked.
         guard let row = Self.row(rowID, in: context), row.state == .live else { return .sent }
         Self.write(options, to: row)
-        row.autoUpdateWhileLive = autoUpdates
+        // Auto-update switched off while an automatic upload was in flight stays off.
+        row.autoUpdateWhileLive = autoUpdates && (always || row.autoUpdateWhileLive)
         row.updatedAt = now
         // The end is the server's to name. An update that names no lifetime leaves it as it was.
         if lifetime != .unchanged || receipt.expiresAt != nil {
@@ -481,6 +489,15 @@ final class PublicShareService {
         row.contentDigest = prepared.digest
         try save(context)
         return .sent
+    }
+
+    /// Stops the link following its session, on this device's word alone. Never upload here:
+    /// someone switching auto-update off expects nothing more to leave the device. The page keeps
+    /// what it last showed, and its viewer stops checking for changes 19 hours after that upload.
+    func stopAutoUpdate(_ share: PublishedShare, in context: ModelContext) throws {
+        guard share.autoUpdateWhileLive else { return }
+        share.autoUpdateWhileLive = false
+        try save(context)
     }
 
     // MARK: Revoking
