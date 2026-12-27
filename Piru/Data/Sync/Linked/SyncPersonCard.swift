@@ -133,8 +133,9 @@ nonisolated struct SyncPersonCard: Codable, Hashable, Sendable {
     /// This card with a photo every device takes (``received(_:maxBytes:maxSide:)``): one over
     /// ``maxPhotoBytes`` or ``maxPhotoSide`` (a file a backup made elsewhere brought) is cropped
     /// square and re-encoded at ``ProfilePhotoImporter/savedSide``, as the importer saves a picked
-    /// photo, and one that cannot be read goes as none. The re-encode is kept for the launch, so
-    /// each pass sends the same bytes.
+    /// photo, and one that cannot be read goes as none. The re-encode is kept on disk under the
+    /// hash of the file it came from, so every pass and every launch sends the same bytes: an
+    /// encoder that answered differently would change the card and send it to everyone again.
     func fitted() async -> SyncPersonCard {
         #if os(Android)
             return self
@@ -145,11 +146,18 @@ nonisolated struct SyncPersonCard: Codable, Hashable, Sendable {
                 return self
             }
             let key = Data(SHA256.hash(data: photo))
-            var fitted = Self.fittedPhotos.withLock { $0[key] }
+            let file = Self.fittedFolder.appending(path: key.map { String(format: "%02x", $0) }.joined())
+            var fitted = Self.fittedPhotos.withLock { $0[key] } ?? (try? Data(contentsOf: file))
             if fitted == nil, let image = ProfilePhotoImporter.thumbnail(of: photo, maxSide: ProfilePhotoImporter.savedSide),
                let encoded = await Self.square(image), encoded.data.count <= Self.maxPhotoBytes {
                 fitted = encoded.data
-                Self.fittedPhotos.withLock { $0 = [key: encoded.data] }
+                // One owner photo at a time: a new one replaces the folder's last.
+                try? FileManager.default.removeItem(at: Self.fittedFolder)
+                try? FileManager.default.createDirectory(at: Self.fittedFolder, withIntermediateDirectories: true)
+                try? encoded.data.write(to: file, options: .atomic)
+            }
+            if let fitted {
+                Self.fittedPhotos.withLock { $0 = [key: fitted] }
             }
             return SyncPersonCard(name: name, avatarKind: avatarKind, avatarText: avatarText, photo: fitted)
         #endif
@@ -161,6 +169,11 @@ nonisolated struct SyncPersonCard: Codable, Hashable, Sendable {
 
         /// The owner's photo re-encoded to fit (``fitted()``), by the SHA-256 of the file it came from.
         private static let fittedPhotos = Mutex<[Data: Data]>([:])
+
+        /// Where ``fitted()`` keeps the re-encode between launches.
+        private static var fittedFolder: URL {
+            URL.cachesDirectory.appending(path: "Fitted Card Photo", directoryHint: .isDirectory)
+        }
 
         /// The long side, in pixels, of the first image in `source`; `nil` when it holds none.
         private static func longSide(of source: CGImageSource) -> Int? {
