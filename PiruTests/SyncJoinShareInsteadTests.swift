@@ -142,8 +142,13 @@ struct SyncJoinShareExchangeTests {
             mine: host.keys.agreementKey, theirs: guest.party.agreementKey, oldNonce: nonces.old, newNonce: nonces.new, secret: nil,
         ))
         let sealed = try sealing.seal(opened, .fromNew)
-        #expect(SyncJoinHoldingsSeal.lengths.contains(sealed.count))
+        #expect(sealed.count == SyncJoinHoldingsSeal.paddedLength)
         #expect(opening.open(sealed, .fromNew)?.holdings.sharing?.pairingCode?.personID == long.personID)
+        // The fewest holdings are padded to the same box: its length tells the relay nothing.
+        let fewest = SyncJoinOpenedHoldings(holdings: .empty, seed: Data(repeating: 7, count: 32))
+        let small = try sealing.seal(fewest, .fromNew)
+        #expect(small.count == SyncJoinHoldingsSeal.paddedLength)
+        #expect(opening.open(small, .fromNew) == fewest)
     }
 
     @Test

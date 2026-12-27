@@ -332,7 +332,9 @@ nonisolated struct SyncJoinOpenedHoldings: Hashable, Codable, Sendable {
 /// salt: old nonce ‖ new nonce, info: context ‖ direction, 32 bytes)`, where `secret` is the
 /// scanned QR code's and a typed code has none, and direction is `old` or `new` for the device
 /// that seals. The box is ChaChaPoly's nonce ‖ ciphertext ‖ tag over the sorted-key JSON of a
-/// ``SyncJoinOpenedHoldings``.
+/// ``SyncJoinOpenedHoldings``, with a `pad` of spaces that brings every box this build seals to
+/// ``paddedLength``: its length tells the relay neither the names' lengths nor the counts' digits.
+/// A reader ignores `pad`, and takes a shorter box from a build that sends none.
 ///
 /// A relay that swaps an agreement key shares a key with each side of a typed code and reads
 /// what they seal; the check words then differ. With a scanned code it lacks the secret and
@@ -347,6 +349,11 @@ nonisolated struct SyncJoinHoldingsSeal {
     /// From ChaChaPoly's nonce and tag around no plaintext to the most a sealed
     /// ``SyncJoinOpenedHoldings`` takes.
     static let lengths = 28 ... 1280
+    /// The length of every box this build seals: the most a reader takes, which the longest
+    /// holdings a device sends fit with room to spare.
+    static let paddedLength = lengths.upperBound
+    /// ChaChaPoly's nonce and tag around the plaintext.
+    private static let boxOverhead = 28
     private static let context = Data("glass.kagerou.piru.sync.join.holdings.seal.v1\n".utf8)
 
     private let material: SymmetricKey
@@ -368,7 +375,28 @@ nonisolated struct SyncJoinHoldingsSeal {
     func seal(_ opened: SyncJoinOpenedHoldings, _ direction: Direction) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        return try ChaChaPoly.seal(encoder.encode(opened), using: key(direction)).combined
+        let bare = try encoder.encode(Padded(opened: opened, pad: ""))
+        // A space is one byte in JSON, so the pad fills exactly the room left.
+        let room = Self.paddedLength - Self.boxOverhead - bare.count
+        let plain = room > 0 ? try encoder.encode(Padded(opened: opened, pad: String(repeating: " ", count: room))) : bare
+        return try ChaChaPoly.seal(plain, using: key(direction)).combined
+    }
+
+    /// The holdings with their `pad`, encoded into the one JSON object.
+    private struct Padded: Encodable {
+        let opened: SyncJoinOpenedHoldings
+        let pad: String
+
+        private enum CodingKeys: String, CodingKey {
+            case pad
+        }
+
+        func encode(to encoder: any Encoder) throws {
+            try opened.encode(to: encoder)
+            // A second keyed container at the same path writes into the same object.
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(pad, forKey: .pad)
+        }
     }
 
     /// What the other device sealed, or `nil` for a box this key does not open or that holds
