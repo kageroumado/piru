@@ -574,6 +574,38 @@ struct SyncJoinSharePairingTests {
     }
 
     @Test
+    func `An owner this device would refuse to save is refused before the other device hears anything`() async throws {
+        // The other journal's owner is a second profile on this device: its code is this device's own.
+        let profile = try directory.addProfile(name: "Sam")
+        let other = try ShareDevice("Sam's iPad", code: PairingCode(identity: identities.identity(for: profile.id), profile: profile))
+        async let hostSide = other.hosting(code, in: slots)
+        let mine = try await guest.joining(code, in: slots)
+        let hostSeen = try await hostSide
+        let theirs = try #require(SyncJoinShare(
+            hostSeen, isHost: true, agreementKey: other.keys.agreementKey, secret: nil, slot: code.slot,
+            rendezvous: other.rendezvous(slots),
+        ))
+        let share = try #require(SyncJoinShare(
+            mine, isHost: false, agreementKey: guest.keys.agreementKey, secret: nil, slot: code.slot,
+            rendezvous: guest.rendezvous(slots),
+        ))
+        let flow = SyncJoinShareFlow(
+            share, people: SyncJoinPeople(directory: directory, identities: identities), until: .now + .seconds(10),
+        )
+        flow.confirmWords()
+
+        #expect(await flow.pair() == .failed)
+        #expect(try await sent() == 0)
+
+        try await theirs.send()
+        #expect(await flow.theirRequest())
+        #expect(await flow.pair() == .failed)
+        // Their own request is all the slot holds: no acceptance went out.
+        #expect(try await sent() == 1)
+        #expect(directory.people.isEmpty)
+    }
+
+    @Test
     func `Someone paired before goes through unasked and stays paired when they decline`() async throws {
         let before = try ShareReceiver.pair(with: host.code, directory: directory, identities: identities)
         let (flow, theirs) = try await exchanged()

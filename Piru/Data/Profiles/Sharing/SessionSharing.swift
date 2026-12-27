@@ -473,16 +473,46 @@ enum ShareReceiver {
         return person
     }
 
+    /// Throws what ``pair(with:replacingKey:scanned:localName:directory:identities:acknowledgments:)``
+    /// refuses, and writes nothing: a code one of this device's profiles shows, or a person
+    /// ``ProfileDirectory/checkPerson(personID:name:publicKey:replacingKey:)`` refuses to save.
+    static func checkPairing(
+        with code: PairingCode, replacingKey: Bool = false, scanned: Bool = false,
+        directory: ProfileDirectory = .shared, identities: ShareIdentityStore = .shared,
+    ) throws {
+        let own = directory.profiles.contains { identities.existingIdentity(for: $0.id)?.personID == code.personID }
+        guard !own else { throw SessionSharingError.ownCode }
+        if let existing = directory.person(id: code.personID), existing.publicKey == code.publicKey {
+            let shownTo = shownProfile(code, scanned: scanned, directory: directory, identities: identities)
+            guard shownTo != nil, shownTo != existing.pairedAs else { return }
+            return try directory.checkPerson(personID: existing.id, name: existing.theirName, publicKey: existing.publicKey)
+        }
+        let known = directory.person(id: code.personID)
+        try directory.checkPerson(
+            personID: code.personID, name: known?.theirName ?? code.name, publicKey: code.publicKey,
+            replacingKey: replacingKey,
+        )
+    }
+
+    /// The profile a scanned code says it was shown back to, when it is one of this device's.
+    private static func shownProfile(
+        _ code: PairingCode, scanned: Bool, directory: ProfileDirectory, identities: ShareIdentityStore,
+    ) -> UUID? {
+        guard scanned else { return nil }
+        return code.shownTo.flatMap { id in
+            directory.profiles.first { identities.existingIdentity(for: $0.id)?.personID == id }?.id
+        }
+    }
+
     /// Files the person `code` names, or the one already filed for it.
     private static func file(
         _ code: PairingCode, replacingKey: Bool, scanned: Bool, localName: String?,
         directory: ProfileDirectory, identities: ShareIdentityStore, acknowledgments: SyncPairingAcknowledgments,
     ) throws -> PiruPerson {
-        let own = directory.profiles.contains { identities.existingIdentity(for: $0.id)?.personID == code.personID }
-        guard !own else { throw SessionSharingError.ownCode }
-        let shownTo = scanned ? code.shownTo.flatMap { id in
-            directory.profiles.first { identities.existingIdentity(for: $0.id)?.personID == id }?.id
-        } : nil
+        try checkPairing(
+            with: code, replacingKey: replacingKey, scanned: scanned, directory: directory, identities: identities,
+        )
+        let shownTo = shownProfile(code, scanned: scanned, directory: directory, identities: identities)
         if let existing = directory.person(id: code.personID), existing.publicKey == code.publicKey {
             guard let shownTo, shownTo != existing.pairedAs else { return existing }
             return try directory.savePerson(
