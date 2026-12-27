@@ -3,9 +3,11 @@ import SwiftData
 import SwiftUI
 
 /// Insights → Receptor Load. The historic
-/// counterpart to the "now"-only Tolerance tool: one line per mechanism class
-/// tracing how hard the receptors have been driven across the range, so drug
-/// holidays read as troughs and sustained heavy use as a high plateau.
+/// counterpart to the "now"-only Tolerance tool: one card per mechanism class,
+/// laid out like the Tolerance tool's, each tracing how hard that class's
+/// receptors have been driven across the range, so drug holidays read as
+/// troughs and sustained heavy use as a high plateau. Every card shares the
+/// range's time axis and the 0–100% value axis.
 ///
 /// The value is `ToleranceStore.loadTrail`'s relative load — each point measured
 /// against the drive peak of its own surrounding weeks — so it reads as
@@ -23,24 +25,45 @@ struct ReceptorLoadView: View {
     @State private var range: UsageTimeRange = .sevenDays
     @State private var series: [ReceptorLoadSeries] = []
     @State private var loaded = false
-    @State private var hidden: Set<String> = []
-    @State private var selectedDate: Date?
-    /// The span the chart draws, ending now: the selected range, or from the first dose when the
+    /// The span the charts draw, ending now: the selected range, or from the first dose when the
     /// log is younger than the range.
     @State private var window = ModeledChartWindow(range: .sevenDays, firstDose: nil, now: .now)
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Spacing.xxl) {
+            VStack(alignment: .leading, spacing: Spacing.xxl) {
                 if allEntries.isEmpty {
                     empty(
                         "No Logged Entries",
                         "Add entries to see modeled receptor load.",
                     )
                 } else if !loaded {
-                    ProgressView().padding(.top, 60)
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 60)
+                } else if series.isEmpty {
+                    // The card keeps its range title, so the reader sees which span was searched.
+                    UsageSectionCard(title: Text(range.windowName)) {
+                        ContentUnavailableView(
+                            "Nothing to Model",
+                            systemImage: "chart.xyaxis.line",
+                            description: Text("None of your logged substances in this range act on a modeled mechanism."),
+                        )
+                    }
                 } else {
-                    chartCard
+                    VStack(alignment: .leading, spacing: Spacing.xl) {
+                        // The heading names the span, the one thing the toolbar menu changes.
+                        VStack(alignment: .leading, spacing: Spacing.xs) {
+                            Text(range.windowName)
+                                .sectionHeader()
+                            Text("Modeled load relative to your recent peak")
+                                .captionSecondary()
+                        }
+                        .padding(.leading, Spacing.xs)
+                        ForEach(series) { item in
+                            ReceptorLoadCard(series: item, window: window)
+                        }
+                    }
                 }
             }
             .padding()
@@ -94,78 +117,24 @@ struct ReceptorLoadView: View {
             }
             built.append(ReceptorLoadSeries(
                 id: receptorClass.rawValue,
-                name: String(localized: receptorClass.casualName),
+                name: receptorClass.casualName,
                 color: receptorClass.familyColor,
                 peak: peak,
                 points: points,
             ))
         }
-        // Highest peak first; the class order breaks ties so the legend holds still between loads.
+        // Highest peak first; the class order breaks ties so the cards hold still between loads.
         series = built.sorted { $0.peak != $1.peak ? $0.peak > $1.peak : $0.id < $1.id }
         self.window = window
         loaded = true
     }
 
-    // MARK: - Chart
-
-    private var chartCard: some View {
-        // The title names the span, the one thing the toolbar menu changes.
-        UsageSectionCard(title: Text(range.windowName), subtitle: "Modeled load relative to your recent peak") {
-            if series.isEmpty {
-                // The card keeps its range title, so the reader sees which span was searched.
-                ContentUnavailableView(
-                    "Nothing to Model",
-                    systemImage: "chart.xyaxis.line",
-                    description: Text("None of your logged substances in this range act on a modeled mechanism."),
-                )
-            } else {
-                let visible = series.filter { !hidden.contains($0.id) }
-                let shown = visible.isEmpty ? series : visible
-                ReceptorLoadChart(series: shown, selectedDate: $selectedDate, window: window)
-                if let selectedDate {
-                    ReceptorLoadReadout(series: shown, date: selectedDate, step: window.receptorLoadStep)
-                }
-                legend
-            }
-        }
-        #if DEBUG
-        .task { selectedDate = ScreenshotTour.takeStagedSelection(.receptorLoad) ?? selectedDate }
-        #endif
-    }
-
-    private var legend: some View {
-        FlowLayout(spacing: Spacing.md) {
-            ForEach(series) { item in
-                let isHidden = hidden.contains(item.id)
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        if isHidden { hidden.remove(item.id) } else { hidden.insert(item.id) }
-                    }
-                } label: {
-                    HStack(spacing: Spacing.xs) {
-                        LegendDot(color: item.color)
-                            .opacity(isHidden ? 0.3 : 1)
-                        Text(item.name)
-                            .font(.caption2)
-                            .foregroundStyle(isHidden ? Theme.secondaryLabel : .primary)
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(item.name))
-                .accessibilityValue(isHidden ? Text("Hidden") : Text("Shown"))
-                .accessibilityHint(Text("Toggles this mechanism's line"))
-                .accessibilityAddTraits(isHidden ? [] : [.isSelected])
-            }
-        }
-    }
-
     // MARK: - Chrome
 
-    /// The Usage screen's filter menu, holding only the time range here: the
-    /// legend below the chart already shows and hides each mechanism.
+    /// The Usage screen's filter menu, holding only the time range here: each
+    /// mechanism has its own card.
     private var rangeMenu: some View {
         InsightsFilterMenu(range: $range, selectedCount: 0, offersSubstances: false, showSubstances: {})
-            .onChange(of: range) { selectedDate = nil }
     }
 
     private func empty(_ title: LocalizedStringKey, _ description: LocalizedStringKey) -> some View {
@@ -184,32 +153,75 @@ struct ReceptorLoadSeries: Identifiable {
     }
 
     let id: String
-    let name: String
+    let name: LocalizedStringResource
     let color: Color
     let peak: Double
     let points: [Point]
+
+    /// The load at the newest sample, which is now.
+    var current: Double {
+        points.last?.load ?? 0
+    }
+}
+
+// MARK: - Card
+
+/// One mechanism's card, in the Tolerance tool's pattern: the family dot and
+/// name with the load now beside it, the chart, and the readout while a point
+/// is picked.
+private struct ReceptorLoadCard: View {
+    let series: ReceptorLoadSeries
+    let window: ModeledChartWindow
+
+    @State private var selectedDate: Date?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xl) {
+            ToleranceCardHeader(color: series.color, name: series.name, level: series.current)
+            ReceptorLoadChart(series: series, selectedDate: $selectedDate, window: window)
+            if let selectedDate {
+                ReceptorLoadReadout(series: series, date: selectedDate, step: window.receptorLoadStep)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .themeCard()
+        .onChange(of: window) { selectedDate = nil }
+        #if DEBUG
+            .task { selectedDate = ScreenshotTour.takeStagedSelection(.receptorLoad) ?? selectedDate }
+        #endif
+    }
 }
 
 // MARK: - Chart view
 
 private struct ReceptorLoadChart: View {
-    let series: [ReceptorLoadSeries]
+    let series: ReceptorLoadSeries
     @Binding var selectedDate: Date?
     let window: ModeledChartWindow
 
+    /// The visible length a pinch set; `nil` is the whole window.
+    @State private var zoom: TimeInterval?
+
+    /// The pinch zoom's range: the whole window on opening, down to a dozen
+    /// samples and never under six hours.
+    private var frame: ChartTimeFrame {
+        ChartTimeFrame(domain: window.span, minimum: max(6 * 3_600, window.receptorLoadStep * 12))
+    }
+
     var body: some View {
+        let frame = self.frame
+        let visible = frame.visibleLength(zoom)
+        let axisFormat = window.axisFormat(visible: visible)
         Chart {
-            ForEach(series) { item in
-                ForEach(item.points) { point in
-                    LineMark(
-                        x: .value("Date", point.date),
-                        y: .value("Load", point.load),
-                        series: .value("Mechanism", item.id),
-                    )
-                    .foregroundStyle(item.color)
-                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.monotone)
-                }
+            ForEach(series.points) { point in
+                LineMark(
+                    x: .value("Date", point.date),
+                    y: .value("Load", point.load),
+                )
+                .foregroundStyle(series.color)
+                .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                .interpolationMethod(.monotone)
             }
             if let selectedDate {
                 RuleMark(x: .value("Selected", selectedDate))
@@ -217,9 +229,10 @@ private struct ReceptorLoadChart: View {
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
             }
         }
-        .frame(height: 200)
+        .frame(height: 120)
         .chartXSelection(value: $selectedDate)
         .chartXScale(domain: window.span)
+        .chartTimeZoom($zoom, in: frame)
         .chartYScale(domain: 0 ... 1)
         .chartYAxis {
             AxisMarks(position: .leading, values: [0, 0.5, 1]) { value in
@@ -234,13 +247,13 @@ private struct ReceptorLoadChart: View {
             }
         }
         .chartXAxis {
-            if let ticks = window.axisTicks {
+            if let ticks = window.axisTicks(visible: visible) {
                 AxisMarks(values: ticks) { value in
                     AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
                         .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.dimmed))
                     AxisValueLabel {
                         if let date = value.as(Date.self) {
-                            Text(verbatim: date.formatted(window.axisFormat)).font(.caption2)
+                            Text(verbatim: date.formatted(axisFormat)).font(.caption2)
                         }
                     }
                 }
@@ -250,7 +263,7 @@ private struct ReceptorLoadChart: View {
                         .foregroundStyle(Theme.secondaryLabel.opacity(Theme.Opacity.dimmed))
                     AxisValueLabel {
                         if let date = value.as(Date.self) {
-                            Text(verbatim: date.formatted(window.axisFormat)).font(.caption2)
+                            Text(verbatim: date.formatted(axisFormat)).font(.caption2)
                         }
                     }
                 }
@@ -260,37 +273,29 @@ private struct ReceptorLoadChart: View {
     }
 
     private var summary: String {
-        guard !series.isEmpty else { return String(localized: "No data") }
-        let parts = series.prefix(4).map { item -> String in
-            let current = item.points.last?.load ?? 0
-            let pct = current.formatted(.percent.precision(.fractionLength(0)))
-            return String(localized: "\(item.name) now at \(pct)")
-        }
-        return parts.joined(separator: ", ")
+        let name = String(localized: series.name)
+        let pct = series.current.formatted(.percent.precision(.fractionLength(0)))
+        return String(localized: "\(name) now at \(pct)")
     }
 }
 
 // MARK: - Scrub readout
 
 private struct ReceptorLoadReadout: View {
-    let series: [ReceptorLoadSeries]
+    let series: ReceptorLoadSeries
     let date: Date
     /// The trails' sample spacing: a sample further than this from `date` belongs to another time.
     let step: TimeInterval
 
     var body: some View {
-        let rows = series.compactMap { item -> (series: ReceptorLoadSeries, load: Double)? in
-            guard let point = nearestPoint(in: item) else { return nil }
-            return (item, point.load)
-        }
-        .filter { $0.load > 0.005 }
-        .sorted { $0.load > $1.load }
+        let load = nearestPoint(in: series)?.load ?? 0
+        let rows: [(series: ReceptorLoadSeries, load: Double)] = load > 0.005 ? [(series, load)] : []
 
         ChartScrubReadout(
             title: date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour()),
             items: rows, id: \.series.id,
             emptyText: Text("No modeled receptor load at this time"),
-            name: { $0.series.name },
+            name: { String(localized: $0.series.name) },
             value: { Text($0.load.formatted(.percent.precision(.fractionLength(0)))) },
         ) { row in
             Circle()
