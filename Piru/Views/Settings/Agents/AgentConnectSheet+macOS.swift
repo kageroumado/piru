@@ -51,7 +51,7 @@ struct AgentMenuBarConnect: View {
                 AgentConnectPresenter.open()
             } label: {
                 Label {
-                    Text("\(count) agent sign-ins waiting for you")
+                    Text("^[\(count) agent](inflect: true) waiting to sign in")
                 } icon: {
                     Image(systemName: "person.badge.key")
                 }
@@ -127,7 +127,14 @@ private struct AgentCodeEntry: View {
     let decline: () -> Void
 
     @State private var code = ""
-    @State private var feedback: LocalizedStringResource?
+    @State private var feedback: CodeFeedback?
+
+    /// What the last whole code got. Drawn by `Text` itself, which applies
+    /// the count's inflection; a `LocalizedStringResource` would show the markup.
+    private enum CodeFeedback {
+        case wrong(attemptsLeft: Int)
+        case locked
+    }
 
     var body: some View {
         NavigationStack {
@@ -140,9 +147,14 @@ private struct AgentCodeEntry: View {
                 } header: {
                     Text("Type the Code Your Browser Shows")
                 } footer: {
-                    if let message = feedback ?? notice {
-                        Text(message)
-                    } else {
+                    switch (feedback, notice) {
+                    case let (.wrong(attemptsLeft), _):
+                        Text("That code matches no sign-in. ^[\(attemptsLeft) try](inflect: true) left.")
+                    case (.locked, _):
+                        Text("Too many wrong codes. Every waiting sign-in was declined; new ones can start in five minutes.")
+                    case let (nil, notice?):
+                        Text(notice)
+                    case (nil, nil):
                         Text("An agent's sign-in page shows a code. Typing it here picks the sign-in you started; Piru shows nothing about one you didn't.")
                     }
                 }
@@ -169,9 +181,9 @@ private struct AgentCodeEntry: View {
         case let .matched(consent):
             picked(consent)
         case let .wrong(attemptsLeft):
-            feedback = "That code matches no sign-in. \(attemptsLeft) tries left."
+            feedback = .wrong(attemptsLeft: attemptsLeft)
         case .locked:
-            feedback = "Too many wrong codes. Every waiting sign-in was declined; new ones can start in five minutes."
+            feedback = .locked
         }
     }
 }
@@ -201,7 +213,7 @@ private struct AgentConnectForm: View {
             Form {
                 Section {
                     LabeledContent("Agent", value: consent.clientName)
-                    LabeledContent("From", value: consent.clientHost)
+                    LabeledContent("Signing In From", value: consent.clientHost)
                     LabeledContent("Answers Go To", value: consent.redirectHost)
                 } header: {
                     Text("An Agent Wants to Connect")
@@ -235,7 +247,7 @@ private struct AgentConnectForm: View {
                 }
 
                 if remaining > 0 {
-                    Text("\(remaining) more sign-ins waiting after this one.")
+                    Text("^[\(remaining) more agent](inflect: true) waiting to sign in after this one.")
                         .foregroundStyle(.secondary)
                 }
             }
