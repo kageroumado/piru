@@ -14,24 +14,59 @@ nonisolated struct AgentHTTPLimits: Sendable {
     static let standard = AgentHTTPLimits()
 }
 
+/// What one listener answers: the checks on a request's head, made on the
+/// listener's queue before the body is read, and the answer to a request
+/// whose head passed.
+nonisolated struct AgentHTTPSite: Sendable {
+    nonisolated enum Admission: Equatable, Sendable {
+        /// Read a body of at most this many bytes, then answer.
+        case read(maxBodyBytes: Int)
+        case refused(HTTPResponse)
+    }
+
+    let admit: @Sendable (HTTPRequestHead) -> Admission
+    let respond: @Sendable (HTTPRequestHead, Data) async -> HTTPResponse
+
+    /// MCP on 127.0.0.1:`port`, for a token made in Settings: the head is
+    /// checked before the body is read, and the token before the body is parsed.
+    static func local(port: UInt16, handler: AgentTransportHandler) -> AgentHTTPSite {
+        AgentHTTPSite(
+            admit: { head in
+                switch MCPHTTP.checkHead(head, port: port) {
+                case .accepted: .read(maxBodyBytes: MCPProtocol.maxMessageBytes)
+                case let .refused(response): .refused(response)
+                }
+            },
+            respond: { head, body in
+                guard let token = MCPHTTP.bearer(head.value("authorization")) else {
+                    return MCPHTTP.unauthorized(.unauthorized)
+                }
+                return await MCPHTTP.answer(body, head: head, caller: .token(token), handler: handler) { refusal in
+                    MCPHTTP.unauthorized(refusal)
+                }
+            },
+        )
+    }
+}
+
 nonisolated enum AgentHTTPError: Error, Equatable, Sendable {
     case invalidPort(UInt16)
     /// Another process holds the port.
     case unavailable(port: UInt16, reason: String)
 }
 
-/// MCP's Streamable HTTP transport, on 127.0.0.1 only: one JSON-RPC message
-/// per POST to `/mcp`, answered by one JSON body. No session, no stream, no
-/// GET. Off unless the person turns it on, for clients that speak no stdio.
+/// An HTTP/1.1 listener on 127.0.0.1 only, answering what its
+/// ``AgentHTTPSite`` answers: MCP's Streamable HTTP transport for clients
+/// on this Mac (one JSON-RPC message per POST to `/mcp`, answered by one
+/// JSON body, no session, stream or GET), or remote mode behind the
+/// person's tunnel. Off unless the person turns it on.
 ///
-/// Every request carries `Authorization: Bearer`, a Host naming this
-/// loopback port, and no Origin; the head is checked before the body is
-/// read, and the token before the body is parsed. Connections are read on
-/// the listener's own queue, which is also the actor's executor; only the
-/// token check and the request go to the main actor.
+/// The site checks each head before its body is read. Connections are read
+/// on the listener's own queue, which is also the actor's executor; only
+/// the answer goes to the main actor.
 actor AgentHTTPServer {
     nonisolated let port: UInt16
-    private let handler: AgentTransportHandler
+    private let site: AgentHTTPSite
     private let limits: AgentHTTPLimits
     private let queue = DispatchSerialQueue(label: "glass.kagerou.piru.agent-http")
 
@@ -48,10 +83,15 @@ actor AgentHTTPServer {
         static let readChunk = 65_536
     }
 
-    init(port: UInt16, handler: AgentTransportHandler, limits: AgentHTTPLimits = .standard) {
+    init(port: UInt16, site: AgentHTTPSite, limits: AgentHTTPLimits = .standard) {
         self.port = port
-        self.handler = handler
+        self.site = site
         self.limits = limits
+    }
+
+    /// MCP for clients on this Mac.
+    init(port: UInt16, handler: AgentTransportHandler, limits: AgentHTTPLimits = .standard) {
+        self.init(port: port, site: .local(port: port, handler: handler), limits: limits)
     }
 
     var isListening: Bool {
@@ -118,7 +158,7 @@ actor AgentHTTPServer {
     private final nonisolated class Connection {
         enum Phase {
             case head
-            case body(HTTPRequestHead, token: String)
+            case body(HTTPRequestHead)
             case answering
             case closing
         }
@@ -221,16 +261,20 @@ actor AgentHTTPServer {
                     return
                 case let .head(head):
                     connection.buffer.removeFirst(head.length)
-                    switch MCPHTTP.checkHead(head, port: port) {
+                    switch site.admit(head) {
                     case let .refused(response):
                         send(response.closing(), on: connection)
                         return
-                    case let .accepted(token):
-                        connection.phase = .body(head, token: token)
+                    case let .read(maxBodyBytes):
+                        guard head.bodyLength <= maxBodyBytes else {
+                            send(.failure(413, "The body is larger than this endpoint takes."), on: connection)
+                            return
+                        }
+                        connection.phase = .body(head)
                         connection.sentContinue = false
                     }
                 }
-            case let .body(head, token):
+            case let .body(head):
                 guard connection.buffer.count >= head.bodyLength else {
                     if connection.ended {
                         close(connection)
@@ -246,26 +290,17 @@ actor AgentHTTPServer {
                 let body = Data(connection.buffer.prefix(head.bodyLength))
                 connection.buffer.removeFirst(head.bodyLength)
                 connection.phase = .answering
-                answer(body, head: head, token: token, on: connection)
+                answer(body, head: head, on: connection)
                 return
             }
         }
     }
 
-    private func answer(_ body: Data, head: HTTPRequestHead, token: String, on connection: Connection) {
+    private func answer(_ body: Data, head: HTTPRequestHead, on connection: Connection) {
         let id = connection.id
-        let handler = handler
+        let site = site
         Task(name: "Agent HTTP request") {
-            let response: HTTPResponse = if let refusal = await handler.authenticate(token) {
-                MCPHTTP.unauthorized(refusal)
-            } else {
-                switch MCPHTTP.route(body, head: head) {
-                case let .respond(refused):
-                    refused
-                case let .dispatch(request):
-                    await .json(handler.handle(request, .token(token)))
-                }
-            }
+            let response = await site.respond(head, body)
             self.answered(id, response: response, head: head)
         }
     }
@@ -307,6 +342,24 @@ actor AgentHTTPServer {
         connections.removeValue(forKey: connection.id)
         connection.phase = .closing
         connection.link.cancel()
+    }
+}
+
+extension MCPHTTP {
+    /// The answer to an MCP POST whose head passed: the token is checked
+    /// first, then the body is parsed and dispatched as `caller`. A refused
+    /// token is answered by `unauthorized`. On the main actor, where the
+    /// handler's two closures run.
+    @MainActor
+    static func answer(
+        _ body: Data, head: HTTPRequestHead, caller: AgentCaller, handler: AgentTransportHandler,
+        unauthorized: @Sendable (AgentError) -> HTTPResponse,
+    ) async -> HTTPResponse {
+        if let refusal = handler.authenticate(caller) { return unauthorized(refusal) }
+        switch route(body, head: head) {
+        case let .respond(refused): return refused
+        case let .dispatch(request): return await .json(handler.handle(request, caller))
+        }
     }
 }
 

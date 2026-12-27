@@ -93,6 +93,7 @@ nonisolated struct HTTPResponse: Equatable, Sendable {
         switch status {
         case 200: "OK"
         case 202: "Accepted"
+        case 302: "Found"
         case 400: "Bad Request"
         case 401: "Unauthorized"
         case 403: "Forbidden"
@@ -104,6 +105,7 @@ nonisolated struct HTTPResponse: Equatable, Sendable {
         case 413: "Content Too Large"
         case 415: "Unsupported Media Type"
         case 417: "Expectation Failed"
+        case 429: "Too Many Requests"
         case 431: "Request Header Fields Too Large"
         case 500: "Internal Server Error"
         case 501: "Not Implemented"
@@ -282,6 +284,16 @@ nonisolated enum MCPHTTP {
         guard head.value("origin") == nil else {
             return .refused(.failure(403, "Piru answers no request made from a web page."))
         }
+        return checkRequest(head, challenge: localChallenge)
+    }
+
+    /// The challenge of a 401 on this Mac, where a token comes from Settings.
+    static let localChallenge = "Bearer realm=\"piru\""
+
+    /// The checks on an MCP request's head past its Host and Origin: the
+    /// target, the method, the bearer token, and the media types. A missing
+    /// token is answered with `challenge`.
+    static func checkRequest(_ head: HTTPRequestHead, challenge: String) -> HeadCheck {
         guard head.target == path else { return .refused(.failure(404, "Piru answers MCP at \(path).")) }
         guard head.method == "POST" else {
             var response = HTTPResponse.failure(405, "Piru takes one JSON-RPC message per POST, and keeps no session or stream.")
@@ -289,7 +301,7 @@ nonisolated enum MCPHTTP {
             return .refused(response)
         }
         guard let token = bearer(head.value("authorization")) else {
-            return .refused(unauthorized(.unauthorized))
+            return .refused(unauthorized(.unauthorized, challenge: challenge))
         }
         guard let type = head.value("content-type"), mediaType(type) == "application/json",
               charset(type).map({ $0 == "utf-8" }) ?? true
@@ -309,9 +321,9 @@ nonisolated enum MCPHTTP {
     }
 
     /// The 401 for a token Piru refused, with the refusal as its body.
-    static func unauthorized(_ error: AgentError) -> HTTPResponse {
+    static func unauthorized(_ error: AgentError, challenge: String = localChallenge) -> HTTPResponse {
         var response = HTTPResponse.json(.refusal(nil, error), status: 401)
-        response.headers.append(("WWW-Authenticate", "Bearer realm=\"piru\""))
+        response.headers.append(("WWW-Authenticate", challenge))
         return response
     }
 
