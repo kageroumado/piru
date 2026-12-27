@@ -138,8 +138,9 @@ nonisolated enum PublicShareWire {
     /// ``offlineLinkMaxLength``. Nothing in it is sealed: whoever has the link has the snapshot,
     /// and opening it asks no server for data.
     static func offlineLink(json: Data, base: URL) throws -> URL? {
+        let deflated = try deflate(json)
         let text = PublicShareLink.origin(of: base) + Layout.sharePath + "#" + Layout.offlinePrefix
-            + PublicShareBase64.encode(deflate(json))
+            + PublicShareBase64.encode(deflated)
         guard text.count <= offlineLinkMaxLength else { return nil }
         return URL(string: text)
     }
