@@ -1224,7 +1224,7 @@ struct TimelineStripBuilder {
         grid.append((t: slice.topTime, y: localY(slice.topTime)))
         grid.sort { $0.y < $1.y }
 
-        var result: [TimelineDayLayout.CurveSeries] = if pkCurves {
+        let result: [TimelineDayLayout.CurveSeries] = if pkCurves {
             pkSeries(slice: slice, grid: grid)
         } else {
             effectSeries(slice: slice, grid: grid)
