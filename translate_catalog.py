@@ -12855,6 +12855,85 @@ T = {
         "連接埠 %@ 已被另一個 App 佔用。請選擇其他連接埠。",
     ),
     "Agents could not start: %@": ("智能体服务无法启动：%@", "代理程式服務無法啟動：%@"),
+    "Logged entries": ("已记录的条目", "已記錄的條目"),
+    "Modeling effects…": ("正在建模效应…", "正在建模效應…"),
+    "Estimated sleep onset vs. usual bedtime (hours)": (
+        "预计入睡时间与平时就寝时间之差（小时）",
+        "預計入睡時間與平時就寢時間之差（小時）",
+    ),
+    "≥%@ h": ("≥%@ 小时", "≥%@ 小時"),
+    # ws2: remote mode on the Mac (the tunnel settings, sign-in pages, a remote agent's footer)
+    "Let Agents Elsewhere Sign In": ("允许其他电脑上的智能体登录", "允許其他電腦上的代理程式登入"),
+    "Agents reach Piru through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.": (
+        "智能体通过你运行的 https 隧道连接 Piru，例如 Cloudflare Tunnel 或 Tailscale Funnel。每次登录都要等你在 Piru 中同意。",
+        "代理程式透過你執行的 https 通道連接 Piru，例如 Cloudflare Tunnel 或 Tailscale Funnel。每次登入都要等你在 Piru 中同意。",
+    ),
+    "Tunnel Address": ("隧道地址", "通道位址"),
+    "Local Port": ("本地端口", "本機連接埠"),
+    "Server Address": ("服务器地址", "伺服器位址"),
+    "Point the tunnel at http://127.0.0.1:%@. Piru answers only requests made to the tunnel's address.": (
+        "将隧道指向 http://127.0.0.1:%@。Piru 只应答发往隧道地址的请求。",
+        "將通道指向 http://127.0.0.1:%@。Piru 只回應傳送到通道位址的請求。",
+    ),
+    "Answering at %@": ("正在通过 %@ 应答", "正在透過 %@ 回應"),
+    "Waiting for the tunnel's address": ("正在等待隧道地址", "正在等待通道位址"),
+    "The address starts with https://.": ("地址须以 https:// 开头。", "位址須以 https:// 開頭。"),
+    "That is not a web address.": ("这不是网址。", "這不是網址。"),
+    "Give the address alone, without a path such as /mcp.": (
+        "只填写地址本身，不要带 /mcp 等路径。",
+        "只填寫位址本身，不要加上 /mcp 等路徑。",
+    ),
+    "The address is the tunnel's public name, not this Mac's or an IP address.": (
+        "地址应为隧道的公开名称，而不是这台 Mac 的名称或 IP 地址。",
+        "位址應為通道的公開名稱，而不是這台 Mac 的名稱或 IP 位址。",
+    ),
+    "Signed in from %@. Remove it to sign it out; it can sign in again only when you approve it in Piru.": (
+        "从 %@ 登录。移除此智能体即可将其登出；之后只有在你于 Piru 中批准后，它才能再次登录。",
+        "從 %@ 登入。移除此代理程式即可將其登出；之後只有在你於 Piru 中核准後，它才能再次登入。",
+    ),
+    "Signed In": ("已登录", "已登入"),
+    "You can close this tab.": ("你可以关闭此标签页。", "你可以關閉此分頁。"),
+    "Sign-In Ended": ("登录已结束", "登入已結束"),
+    "This sign-in is over. Start again from your agent.": (
+        "此次登录已结束。请从你的智能体重新开始。",
+        "此次登入已結束。請從你的代理程式重新開始。",
+    ),
+    "Wrong Browser": ("浏览器不匹配", "瀏覽器不符"),
+    "Open this page in the browser that started the sign-in.": (
+        "请在发起此次登录的浏览器中打开此页面。",
+        "請在發起此次登入的瀏覽器中開啟此頁面。",
+    ),
+    "Too Many Sign-Ins": ("登录次数过多", "登入次數過多"),
+    "Piru is refusing sign-ins for a minute. Try again shortly.": (
+        "Piru 在接下来一分钟内会拒绝登录。请稍后重试。",
+        "Piru 在接下來一分鐘內會拒絕登入。請稍後再試一次。",
+    ),
+    "Sign-In Refused": ("登录被拒绝", "登入遭拒"),
+    "The sign-in request is malformed.": ("登录请求格式错误。", "登入請求格式錯誤。"),
+    "The sign-in names no valid client: its client_id must be the https URL of its metadata document.": (
+        "登录请求未指定有效的客户端：其 client_id 必须是其元数据文档的 https URL。",
+        "登入請求未指定有效的用戶端：其 client_id 必須是其中繼資料文件的 https URL。",
+    ),
+    "The sign-in names no valid redirect_uri: it must be an https address, or a loopback one.": (
+        "登录请求未指定有效的 redirect_uri：它必须是 https 地址或环回地址。",
+        "登入請求未指定有效的 redirect_uri：它必須是 https 位址或回送位址。",
+    ),
+    "The client's metadata does not list this redirect_uri.": (
+        "客户端的元数据未列出此 redirect_uri。",
+        "用戶端的中繼資料未列出此 redirect_uri。",
+    ),
+    "Piru is checking other sign-ins. Try again in a moment.": (
+        "Piru 正在检查其他登录请求。请稍后重试。",
+        "Piru 正在檢查其他登入請求。請稍後再試一次。",
+    ),
+    "%@ took too long to send its metadata.": (
+        "%@ 发送元数据的时间过长。",
+        "%@ 傳送中繼資料的時間過長。",
+    ),
+    "Piru could not read a valid metadata document from %@.": (
+        "Piru 无法从 %@ 读取有效的元数据文档。",
+        "Piru 無法從 %@ 讀取有效的中繼資料文件。",
+    ),
 }
 
 # Widget translations
@@ -17374,6 +17453,35 @@ def fill(project_root: Path) -> None:
             "A file that is not Piru's sits where the socket goes. Piru leaves it alone; remove it to continue.",
             "Port %@ is in use by another app. Choose another port.",
             "Agents could not start: %@",
+            "Let Agents Elsewhere Sign In",
+            "Agents reach Piru through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.",
+            "Tunnel Address",
+            "Local Port",
+            "Server Address",
+            "Point the tunnel at http://127.0.0.1:%@. Piru answers only requests made to the tunnel's address.",
+            "Answering at %@",
+            "Waiting for the tunnel's address",
+            "The address starts with https://.",
+            "That is not a web address.",
+            "Give the address alone, without a path such as /mcp.",
+            "The address is the tunnel's public name, not this Mac's or an IP address.",
+            "Signed in from %@. Remove it to sign it out; it can sign in again only when you approve it in Piru.",
+            "Signed In",
+            "You can close this tab.",
+            "Sign-In Ended",
+            "This sign-in is over. Start again from your agent.",
+            "Wrong Browser",
+            "Open this page in the browser that started the sign-in.",
+            "Too Many Sign-Ins",
+            "Piru is refusing sign-ins for a minute. Try again shortly.",
+            "Sign-In Refused",
+            "The sign-in request is malformed.",
+            "The sign-in names no valid client: its client_id must be the https URL of its metadata document.",
+            "The sign-in names no valid redirect_uri: it must be an https address, or a loopback one.",
+            "The client's metadata does not list this redirect_uri.",
+            "Piru is checking other sign-ins. Try again in a moment.",
+            "%@ took too long to send its metadata.",
+            "Piru could not read a valid metadata document from %@.",
         }
     )
     print("--- Piru main app catalog ---")
