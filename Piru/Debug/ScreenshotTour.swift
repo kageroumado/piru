@@ -112,12 +112,12 @@
             },
             Screen(name: "timeline") { stage in
                 stage.grouping(.timeline)
-                stage.push(.timeline, in: .journal)
+                await stage.push(.timeline, in: .journal)
             },
             Screen(name: "session") { stage in
                 guard let id = stage.sessionID(titled: "Lake evening") else { return }
                 Self.prepareMechanisticWait()
-                stage.push(.session(id: id), in: .journal)
+                await stage.push(.session(id: id), in: .journal)
                 await stage.waitForMechanistic()
             },
             Screen(name: "entry") { stage in
@@ -150,54 +150,54 @@
                 await stage.search("ket")
             },
             Screen(name: "substance-mdma") { stage in
-                stage.push(.substance(name: "MDMA"), in: .tools)
+                await stage.push(.substance(name: "MDMA"), in: .tools)
             },
             Screen(name: "substance-mdma-pharmacology") { stage in
-                stage.push(.substanceData(name: "MDMA", section: .pharmacology), in: .tools)
+                await stage.push(.substanceData(name: "MDMA", section: .pharmacology), in: .tools)
             },
             Screen(name: "substance-ketamine") { stage in
-                stage.push(.substance(name: "Ketamine"), in: .tools)
+                await stage.push(.substance(name: "Ketamine"), in: .tools)
             },
             Screen(name: "substance-ketamine-chemistry") { stage in
-                stage.push(.substanceData(name: "Ketamine", section: .chemistry), in: .tools)
+                await stage.push(.substanceData(name: "Ketamine", section: .chemistry), in: .tools)
             },
             Screen(name: "substance-methylphenidate") { stage in
-                stage.push(.substance(name: "Methylphenidate"), in: .tools)
+                await stage.push(.substance(name: "Methylphenidate"), in: .tools)
             },
             Screen(name: "tools") { stage in
                 stage.tab(.tools)
             },
             Screen(name: "my-meds") { stage in
-                stage.push(.myMeds, in: .tools)
+                await stage.push(.myMeds, in: .tools)
             },
             Screen(name: "inventory") { stage in
-                stage.push(.tool(.inventory), in: .tools)
+                await stage.push(.tool(.inventory), in: .tools)
             },
             Screen(name: "interactions") { stage in
                 Self.stagedInteraction = ["Alcohol", "Lorazepam"]
-                stage.push(.tool(.interactions), in: .tools)
+                await stage.push(.tool(.interactions), in: .tools)
             },
             Screen(name: "half-life") { stage in
                 stage.calculator("Caffeine")
-                stage.push(.tool(.calculator), in: .tools)
+                await stage.push(.tool(.calculator), in: .tools)
             },
             Screen(name: "insights") { stage in
                 stage.tab(.insights)
             },
             Screen(name: "stats") { stage in
-                stage.push(.insight(.usage), in: .insights)
+                await stage.push(.insight(.usage), in: .insights)
             },
             Screen(name: "adherence") { stage in
-                stage.push(.insight(.adherence), in: .insights)
+                await stage.push(.insight(.adherence), in: .insights)
             },
             Screen(name: "modeled-levels") { stage in
-                stage.push(.insightGroup(.inYourBody), in: .insights)
+                await stage.push(.insightGroup(.inYourBody), in: .insights)
             },
             Screen(name: "tolerance") { stage in
-                stage.push(.insight(.tolerance), in: .insights)
+                await stage.push(.insight(.tolerance), in: .insights)
             },
             Screen(name: "receptor-load") { stage in
-                stage.push(.insight(.receptorLoad), in: .insights)
+                await stage.push(.insight(.receptorLoad), in: .insights)
             },
             Screen(name: "skins") { stage in
                 stage.tab(.journal)
@@ -241,7 +241,7 @@
             // Empty under the default `week` persona; capture it with
             // `pipeline/screenshots.py --persona transfemHRT` to see the curves.
             Screen(name: "hormone-levels") { stage in
-                stage.push(.insight(.hormoneLevels), in: .insights)
+                await stage.push(.insight(.hormoneLevels), in: .insights)
             },
             Screen(name: "profiles") { stage in
                 stage.tab(.journal)
@@ -251,23 +251,23 @@
             // shared: `pipeline/screenshots.py --persona sharedNight`.
             Screen(name: "shared-session", persona: "sharedNight") { stage in
                 guard let id = stage.sessionID(titled: "Kitchen disco") else { return }
-                stage.push(.session(id: id), in: .journal)
+                await stage.push(.session(id: id), in: .journal)
             },
             Screen(name: "shared-peek", persona: "sharedNight") { stage in
                 guard let session = stage.session(titled: "Kitchen disco"),
                       let experience = session.sharedExperienceID,
                       let other = ProfileDirectory.shared.profiles.first(where: { !$0.isOwner })
                 else { return }
-                stage.push(.session(id: session.id), in: .journal)
+                await stage.push(.session(id: session.id), in: .journal)
                 stage.present(.sharedSessionPeek(experienceID: experience, profileID: other.id))
             },
             Screen(name: "add-people", persona: "sharedNight") { stage in
                 guard let id = stage.sessionID(titled: "Kitchen disco") else { return }
-                stage.push(.session(id: id), in: .journal)
+                await stage.push(.session(id: id), in: .journal)
                 stage.present(.addPeople(sessionID: id))
             },
             Screen(name: "dose-sources-mdma") { stage in
-                stage.push(.substance(name: "MDMA"), in: .tools)
+                await stage.push(.substance(name: "MDMA"), in: .tools)
                 stage.present(.doseSources(substance: "MDMA", route: .oral))
             },
             // The session the newest stimulant dose belongs to: a morning of meds,
@@ -278,14 +278,14 @@
                     ?? stage.newestEntry(of: "Caffeine"))?.session?.id
                 else { return }
                 Self.prepareMechanisticWait()
-                stage.push(.session(id: id), in: .journal)
+                await stage.push(.session(id: id), in: .journal)
                 await stage.waitForMechanistic()
             },
             // Tools ▸ Identify a Box with the Concerta fixture resolved: the
             // store listing's box-scan image.
             Screen(name: "identify-box") { stage in
                 ScanFixtures.tourFixture = "concerta"
-                stage.push(.tool(.identify), in: .tools)
+                await stage.push(.tool(.identify), in: .tools)
             },
             // The shared night with Show Everyone on Graph on: Alice's and Bob's
             // curves beside the owner's, and the chips that switch each person.
@@ -293,7 +293,7 @@
             Screen(name: "shared-everyone", persona: "sharedNight") { stage in
                 guard let id = stage.sessionID(titled: "Kitchen disco") else { return }
                 stage.setShared(SessionGraphDefaults.everyoneKey, true)
-                stage.push(.session(id: id), in: .journal)
+                await stage.push(.session(id: id), in: .journal)
             },
         ]
 
@@ -305,28 +305,28 @@
                     Screen(name: "wardrobe") { stage in
                         WardrobeShelf.staged = nil
                         OutfitStore.shared.outfit = .first
-                        stage.push(.wardrobe, in: .tools)
+                        await stage.push(.wardrobe, in: .tools)
                     },
                     // One shelf open, with the colors and styles of a worn piece.
                     Screen(name: "wardrobe-colors") { stage in
                         WardrobeShelf.staged = .head
                         OutfitStore.shared.outfit = Outfit(pieces: ["cap", "shades", "stethoscope", "cattail"], choices: ["cap": .init(color: "Lilac")])
-                        stage.push(.wardrobe, in: .tools)
+                        await stage.push(.wardrobe, in: .tools)
                     },
                     Screen(name: "diary") { stage in
                         OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "catears", "cattail"])
-                        stage.push(.diary, in: .tools)
+                        await stage.push(.diary, in: .tools)
                     },
                     Screen(name: "diary-review") { stage in
-                        stage.push(.diaryReview, in: .insights)
+                        await stage.push(.diaryReview, in: .insights)
                     },
                     Screen(name: "appointment") { stage in
-                        stage.push(.appointment, in: .insights)
+                        await stage.push(.appointment, in: .insights)
                     },
                     Screen(name: "focus") { stage in
                         OutfitStore.shared.outfit = Outfit(pieces: ["glasses", "beret"])
                         OutfitStore.shared.outfit.scenery = MascotScenery.library.rawValue
-                        stage.push(.focus, in: .tools)
+                        await stage.push(.focus, in: .tools)
                     },
                     Screen(name: "share-piru") { stage in
                         OutfitStore.shared.outfit = Outfit(pieces: ["ribbon", "bunny", "fairy", "bowtie"])
@@ -354,60 +354,60 @@
             // Tools
             Screen(name: "steady-state") { stage in
                 stage.calculator("Sertraline")
-                stage.push(.tool(.steadyState), in: .tools)
+                await stage.push(.tool(.steadyState), in: .tools)
             },
             Screen(name: "injection-levels") { stage in
-                stage.push(.tool(.injectionLevels), in: .tools)
+                await stage.push(.tool(.injectionLevels), in: .tools)
             },
             Screen(name: "solution-math") { stage in
-                stage.push(.tool(.volumetric), in: .tools)
+                await stage.push(.tool(.volumetric), in: .tools)
             },
             Screen(name: "recovery-guide") { stage in
-                stage.push(.tool(.recovery), in: .tools)
+                await stage.push(.tool(.recovery), in: .tools)
             },
             Screen(name: "pharma-search") { stage in
-                stage.push(.tool(.pharma), in: .tools)
+                await stage.push(.tool(.pharma), in: .tools)
             },
             Screen(name: "receptor-search") { stage in
                 Self.stagedReceptorTarget = "5-HT2A"
-                stage.push(.tool(.receptorSearch), in: .tools)
+                await stage.push(.tool(.receptorSearch), in: .tools)
             },
             Screen(name: "ceiling-effect") { stage in
-                stage.push(.tool(.ceiling), in: .tools)
+                await stage.push(.tool(.ceiling), in: .tools)
             },
             Screen(name: "benzo-equivalence") { stage in
-                stage.push(.tool(.benzoEquivalence), in: .tools)
+                await stage.push(.tool(.benzoEquivalence), in: .tools)
             },
             Screen(name: "opioid-equivalence") { stage in
-                stage.push(.tool(.opioidEquivalence), in: .tools)
+                await stage.push(.tool(.opioidEquivalence), in: .tools)
             },
             Screen(name: "tolerance-info") { stage in
-                stage.push(.tool(.toleranceInfo), in: .tools)
+                await stage.push(.tool(.toleranceInfo), in: .tools)
             },
             Screen(name: "drug-classes") { stage in
-                stage.push(.tool(.drugClasses), in: .tools)
+                await stage.push(.tool(.drugClasses), in: .tools)
             },
             Screen(name: "drug-class-detail") { stage in
-                stage.push(.drugClass(slug: "amphetamine-monoamine-releasers"), in: .tools)
+                await stage.push(.drugClass(slug: "amphetamine-monoamine-releasers"), in: .tools)
             },
             Screen(name: "effect-glossary") { stage in
-                stage.push(.tool(.effects), in: .tools)
+                await stage.push(.tool(.effects), in: .tools)
             },
             Screen(name: "data-storage") { stage in
-                stage.push(.dataStorage, in: .tools)
+                await stage.push(.dataStorage, in: .tools)
             },
             // Insights
             Screen(name: "patterns") { stage in
-                stage.push(.insight(.patterns), in: .insights)
+                await stage.push(.insight(.patterns), in: .insights)
             },
             Screen(name: "felt-patterns") { stage in
-                stage.push(.insight(.feltPatterns), in: .insights)
+                await stage.push(.insight(.feltPatterns), in: .insights)
             },
             Screen(name: "reports") { stage in
-                stage.push(.insight(.reports), in: .insights)
+                await stage.push(.insight(.reports), in: .insights)
             },
             Screen(name: "tolerance-receptors") { stage in
-                stage.push(.insightGroup(.toleranceReceptors), in: .insights)
+                await stage.push(.insightGroup(.toleranceReceptors), in: .insights)
             },
             // Library & substance detail
             Screen(name: "library-medical") { stage in
@@ -415,19 +415,19 @@
                 stage.library()
             },
             Screen(name: "library-category") { stage in
-                stage.push(.libraryCategory(.stimulant), in: .tools)
+                await stage.push(.libraryCategory(.stimulant), in: .tools)
             },
             Screen(name: "substance-mdma-sources") { stage in
-                stage.push(.substanceData(name: "MDMA", section: .sources), in: .tools)
+                await stage.push(.substanceData(name: "MDMA", section: .sources), in: .tools)
             },
             Screen(name: "library-custom") { stage in
-                stage.push(.libraryCustom, in: .tools)
+                await stage.push(.libraryCustom, in: .tools)
             },
             Screen(name: "library-units") { stage in
-                stage.push(.libraryUnits, in: .tools)
+                await stage.push(.libraryUnits, in: .tools)
             },
             Screen(name: "library-colors") { stage in
-                stage.push(.libraryColors, in: .tools)
+                await stage.push(.libraryColors, in: .tools)
             },
             // Inventory, session & utility sheets
             Screen(name: "inventory-detail") { stage in
@@ -435,7 +435,7 @@
                     ?? stage.inventoryItem(of: "Lisdexamfetamine")
                     ?? stage.inventoryItem(of: "Estradiol")
                 else { return }
-                stage.push(.inventoryItem(id: item.id), in: .tools)
+                await stage.push(.inventoryItem(id: item.id), in: .tools)
             },
             Screen(name: "help") { stage in
                 stage.tab(.journal)
@@ -446,18 +446,18 @@
                 stage.present(.sourcePriority)
             },
             Screen(name: "personalize-substance") { stage in
-                stage.push(.substance(name: "Methylphenidate"), in: .tools)
+                await stage.push(.substance(name: "Methylphenidate"), in: .tools)
                 await stage.settleSheet()
                 stage.present(.personalizeSubstance(name: "Methylphenidate"))
             },
             Screen(name: "session-note-editor") { stage in
                 guard let id = stage.sessionID(titled: "Lake evening") else { return }
-                stage.push(.session(id: id), in: .journal)
+                await stage.push(.session(id: id), in: .journal)
                 stage.present(.sessionNoteEditor(sessionID: id))
             },
             Screen(name: "share-session") { stage in
                 guard let id = stage.sessionID(titled: "Lake evening") else { return }
-                stage.push(.session(id: id), in: .journal)
+                await stage.push(.session(id: id), in: .journal)
                 stage.present(.shareSession(sessionID: id))
             },
             Screen(name: "pairing") { stage in
@@ -589,7 +589,7 @@
             },
             chart("chart-session", pages: 4, state: "the session with the most doses") { stage in
                 guard let id = stage.busiestSession()?.id else { return }
-                stage.push(.session(id: id), in: .journal)
+                await stage.push(.session(id: id), in: .journal)
             },
             chart("chart-entry", pages: 2, state: "the newest entry's detail sheet") { stage in
                 guard let entry = stage.newestEntry() else { return }
@@ -600,86 +600,86 @@
                 stage.tab(.insights)
             },
             chart("chart-stats-7d", state: "Usage, range 7D, Common doses, all substances") { stage in
-                stage.usage(range: .sevenDays)
+                await stage.usage(range: .sevenDays)
             },
             chart("chart-stats-30d", pages: 12, state: "Usage, range 30D, Common doses, all substances") { stage in
-                stage.usage(range: .thirtyDays)
+                await stage.usage(range: .thirtyDays)
             },
             chart("chart-stats-90d", state: "Usage, range 90D, Common doses, all substances") { stage in
-                stage.usage(range: .ninetyDays)
+                await stage.usage(range: .ninetyDays)
             },
             chart("chart-stats-1y", state: "Usage, range 1Y, Common doses, all substances") { stage in
-                stage.usage(range: .oneYear)
+                await stage.usage(range: .oneYear)
             },
             chart("chart-stats-all", pages: 14, state: "Usage, range All, Common doses, all substances") { stage in
-                stage.usage(range: .all)
+                await stage.usage(range: .all)
             },
             chart("chart-stats-sections", state: "Usage, range 30D, Edit Sections open") { stage in
-                stage.usage(range: .thirtyDays, editsSections: true)
+                await stage.usage(range: .thirtyDays, editsSections: true)
             },
             chart("chart-stats-entries", pages: 3, state: "Usage, range 30D, Measure Entries, all substances") { stage in
-                stage.usage(range: .thirtyDays, metric: .entries)
+                await stage.usage(range: .thirtyDays, metric: .entries)
             },
             chart(
                 "chart-stats-filtered", pages: 3,
                 state: "Usage, range 30D, Common doses, substance filter set to the two most-logged substances of the last 30 days",
             ) { stage in
-                stage.usage(range: .thirtyDays, substances: Set(stage.mostLoggedSubstances(2, days: 30)))
+                await stage.usage(range: .thirtyDays, substances: Set(stage.mostLoggedSubstances(2, days: 30)))
             },
             chart("chart-stats-trend-selected", pages: 2, state: "Usage, range 30D, the day ten days ago selected on Substance trends") { stage in
                 stage.select(.usageTrends, at: Calendar.current.startOfDay(for: DebugClock.now.addingTimeInterval(-10 * 86_400)))
-                stage.usage(range: .thirtyDays)
+                await stage.usage(range: .thirtyDays)
             },
             chart("chart-modeled-levels", pages: 4, state: "In Your Body, range 30D, all substances") { stage in
-                stage.push(.insightGroup(.inYourBody), in: .insights)
+                await stage.push(.insightGroup(.inYourBody), in: .insights)
             },
             chart("chart-modeled-levels-selected", state: "In Your Body, range 30D, the point one day ago selected") { stage in
                 stage.select(.modeledLevels, at: DebugClock.now.addingTimeInterval(-86_400))
-                stage.push(.insightGroup(.inYourBody), in: .insights)
+                await stage.push(.insightGroup(.inYourBody), in: .insights)
             },
             chart("chart-tolerance", pages: 4, state: "Modeled Tolerance, Show By mechanism, Detail Level Curious") { stage in
-                stage.push(.insight(.tolerance), in: .insights)
+                await stage.push(.insight(.tolerance), in: .insights)
             },
             chart("chart-tolerance-substance", pages: 3, state: "Modeled Tolerance, Show By substance, Detail Level Curious") { stage in
                 stage.toleranceMode(.perSubstance)
-                stage.push(.insight(.tolerance), in: .insights)
+                await stage.push(.insight(.tolerance), in: .insights)
             },
             chart("chart-tolerance-casual", pages: 3, state: "Modeled Tolerance, Show By mechanism, Detail Level Casual") { stage in
                 stage.disclosure(.casual)
-                stage.push(.insight(.tolerance), in: .insights)
+                await stage.push(.insight(.tolerance), in: .insights)
             },
             chart("chart-receptor-load", pages: 2, state: "Receptor Load, range 7D") { stage in
-                stage.push(.insight(.receptorLoad), in: .insights)
+                await stage.push(.insight(.receptorLoad), in: .insights)
             },
             chart("chart-receptor-load-selected", state: "Receptor Load, range 7D, the point one day ago selected") { stage in
                 stage.select(.receptorLoad, at: DebugClock.now.addingTimeInterval(-86_400))
-                stage.push(.insight(.receptorLoad), in: .insights)
+                await stage.push(.insight(.receptorLoad), in: .insights)
             },
             chart("chart-hormone-levels", pages: 3, state: "Hormone Levels, its default range") { stage in
-                stage.push(.insight(.hormoneLevels), in: .insights)
+                await stage.push(.insight(.hormoneLevels), in: .insights)
             },
             chart("chart-patterns", pages: 3, state: "Patterns, range 90D") { stage in
-                stage.push(.insight(.patterns), in: .insights)
+                await stage.push(.insight(.patterns), in: .insights)
             },
             chart("chart-adherence", pages: 2, state: "Adherence, this month") { stage in
-                stage.push(.insight(.adherence), in: .insights)
+                await stage.push(.insight(.adherence), in: .insights)
             },
             chart("chart-substance-estradiol", persona: "transfemHRT", pages: 3, state: "Estradiol page: History and Depot levels") { stage in
-                stage.push(.substance(name: "Estradiol"), in: .tools)
+                await stage.push(.substance(name: "Estradiol"), in: .tools)
             },
             chart("chart-half-life", .chartsStatic, pages: 2, state: "Half-life calculator, Caffeine, its default dose and route, taken now") { stage in
                 stage.calculator("Caffeine")
-                stage.push(.tool(.calculator), in: .tools)
+                await stage.push(.tool(.calculator), in: .tools)
             },
             chart("chart-steady-state", .chartsStatic, pages: 2, state: "Steady State, Sertraline, its default dose every 24 h") { stage in
                 stage.calculator("Sertraline")
-                stage.push(.tool(.steadyState), in: .tools)
+                await stage.push(.tool(.steadyState), in: .tools)
             },
             chart("chart-injection-levels", .chartsStatic, pages: 3, state: "Injection Levels, its default hormone, ester and source") { stage in
-                stage.push(.tool(.injectionLevels), in: .tools)
+                await stage.push(.tool(.injectionLevels), in: .tools)
             },
             chart("chart-ceiling", .chartsStatic, pages: 4, state: "Ceiling Effect tool") { stage in
-                stage.push(.tool(.ceiling), in: .tools)
+                await stage.push(.tool(.ceiling), in: .tools)
             },
             chart("chart-interaction-timeline", .chartsStatic, pages: 2, state: "Interaction timeline, Alcohol + Lorazepam, both at their default times") { stage in
                 stage.hostInteractionTimeline("Alcohol", "Lorazepam")
@@ -688,32 +688,32 @@
                 stage.hostInteractionTimeline("Codeine", "Diazepam")
             },
             chart("chart-substance-mdma", .chartsStatic, pages: 3, state: "MDMA page, its default route and tier") { stage in
-                stage.push(.substance(name: "MDMA"), in: .tools)
+                await stage.push(.substance(name: "MDMA"), in: .tools)
             },
             chart("chart-substance-mdma-tier", .chartsStatic, pages: 2, state: "MDMA page, the fourth dose tier tapped") { stage in
                 stage.doseTier(3)
-                stage.push(.substance(name: "MDMA"), in: .tools)
+                await stage.push(.substance(name: "MDMA"), in: .tools)
             },
             chart("chart-substance-codeine", .chartsStatic, pages: 5, state: "Codeine page (its Also active section charts metabolizer variation)") { stage in
-                stage.push(.substance(name: "Codeine"), in: .tools)
+                await stage.push(.substance(name: "Codeine"), in: .tools)
             },
             chart("chart-pharmacology-mdma", .chartsStatic, pages: 3, state: "MDMA Pharmacology section") { stage in
-                stage.push(.substanceData(name: "MDMA", section: .pharmacology), in: .tools)
+                await stage.push(.substanceData(name: "MDMA", section: .pharmacology), in: .tools)
             },
             chart("chart-pharmacology-ketamine", .chartsStatic, pages: 2, state: "Ketamine Pharmacology section") { stage in
-                stage.push(.substanceData(name: "Ketamine", section: .pharmacology), in: .tools)
+                await stage.push(.substanceData(name: "Ketamine", section: .pharmacology), in: .tools)
             },
             chart("chart-tolerance-substance-casual", pages: 3, state: "Modeled Tolerance, Show By substance, Detail Level Casual") { stage in
                 stage.disclosure(.casual)
                 stage.toleranceMode(.perSubstance)
-                stage.push(.insight(.tolerance), in: .insights)
+                await stage.push(.insight(.tolerance), in: .insights)
             },
             chart("chart-tolerance-selected", state: "Modeled Tolerance, the point two days ahead selected") { stage in
                 stage.select(.tolerance, at: DebugClock.now.addingTimeInterval(2 * 86_400))
-                stage.push(.insight(.tolerance), in: .insights)
+                await stage.push(.insight(.tolerance), in: .insights)
             },
             chart("chart-timeline", pages: 6, state: "the vertical timeline pushed from the Journal, opened at Now") { stage in
-                stage.push(.timeline, in: .journal)
+                await stage.push(.timeline, in: .journal)
             },
         ].flatMap(\.self)
 
@@ -721,14 +721,14 @@
         /// stable across runs.
         private static let storeScreens: [Screen] = [
             Screen(name: "store-peptide-bpc157") { stage in
-                stage.push(.substance(name: "BPC-157"), in: .tools)
+                await stage.push(.substance(name: "BPC-157"), in: .tools)
             },
             Screen(name: "store-substance-vyvanse") { stage in
-                stage.push(.substance(name: "Lisdexamfetamine"), in: .tools)
+                await stage.push(.substance(name: "Lisdexamfetamine"), in: .tools)
             },
             Screen(name: "store-interactions-rx") { stage in
                 Self.stagedInteraction = ["Sertraline", "Tramadol"]
-                stage.push(.tool(.interactions), in: .tools)
+                await stage.push(.tool(.interactions), in: .tools)
             },
         ]
 
@@ -737,7 +737,7 @@
         private static let recentScreens: [Screen] = [
             // Effect Engine v3.2 (7-Day Effects insight + per-session Effect Estimates & Sleep Horizon)
             Screen(name: "effect-insights") { stage in
-                stage.push(.insight(.effectInsights), in: .insights)
+                await stage.push(.insight(.effectInsights), in: .insights)
                 await stage.waitWhileLoading()
             },
             Screen(name: "effect-estimates") { stage in
@@ -748,29 +748,29 @@
                 else { return }
                 Self.stagedOpenEffectEstimates = true
                 Self.prepareMechanisticWait()
-                stage.push(.session(id: id), in: .journal)
+                await stage.push(.session(id: id), in: .journal)
                 await stage.waitForMechanistic()
                 try? await Task.sleep(for: .milliseconds(600))
             },
             // Travel Tool (Medication Abroad)
             Screen(name: "medication-abroad") { stage in
                 Self.stagedTravelSubstance = "Methylphenidate"
-                stage.push(.tool(.medicationAbroad), in: .tools)
+                await stage.push(.tool(.medicationAbroad), in: .tools)
             },
             // Substance pages showcasing Caffeine Bedtime, GLP-1/Peptide, Prodrug Conversion, Nervewing
             Screen(name: "substance-caffeine") { stage in
-                stage.push(.substance(name: "Caffeine"), in: .tools)
+                await stage.push(.substance(name: "Caffeine"), in: .tools)
             },
             Screen(name: "substance-semaglutide") { stage in
-                stage.push(.substance(name: "Semaglutide"), in: .tools)
+                await stage.push(.substance(name: "Semaglutide"), in: .tools)
             },
             Screen(name: "substance-codeine-prodrug") { stage in
-                stage.push(.substance(name: "Codeine"), in: .tools)
+                await stage.push(.substance(name: "Codeine"), in: .tools)
                 await stage.waitWhileLoading()
                 await stage.scroll(pages: 1)
             },
             Screen(name: "substance-nervewing") { stage in
-                stage.push(.substance(name: "1cP-LSD"), in: .tools)
+                await stage.push(.substance(name: "1cP-LSD"), in: .tools)
             },
             // Reconstitution calculator, Custom Substance form (multi-route + interaction classes),
             // Med form (daily windows + shifting intervals + topical), and multi-strength Inventory add
@@ -790,16 +790,16 @@
             // Library & Session coverage
             Screen(name: "library-medical-category") { stage in
                 stage.libraryMode(.medical)
-                stage.push(.libraryMedicalCategory("ADHD & CNS Stimulant"), in: .tools)
+                await stage.push(.libraryMedicalCategory("ADHD & CNS Stimulant"), in: .tools)
             },
             Screen(name: "library-favorites") { stage in
-                stage.push(.libraryFavorites, in: .tools)
+                await stage.push(.libraryFavorites, in: .tools)
             },
             Screen(name: "checkin-schedule") { stage in
                 guard let id = stage.sessionID(titled: "Lake evening")
                     ?? stage.busiestSession()?.id
                 else { return }
-                stage.push(.session(id: id), in: .journal)
+                await stage.push(.session(id: id), in: .journal)
                 await stage.settleSheet()
                 stage.present(.checkInSchedule(sessionID: id))
             },
@@ -979,7 +979,11 @@
 
             // No onboarding cover, no launch sheet on top of a capture.
             UserDefaults.standard.set(true, forKey: OnboardingState.completedKey)
+            if let host {
+                print("ScreenshotTour: posting each request to \(host.absoluteString)")
+            }
             try? await Task.sleep(for: .seconds(1.5))
+            print("ScreenshotTour: waiting for the substance catalog")
             await SubstanceStore.shared.ensureAllLoaded()
             await waitForOwnership()
 
@@ -1027,7 +1031,7 @@
                 await screen.stage(stage)
                 try? await Task.sleep(for: .seconds(settle))
                 let request = Request(file: file, screen: screen.name, state: screen.state, skin: skin.rawValue, index: index, total: total)
-                print("ScreenshotTour: [\(index)/\(total)] \(file)")
+                print("ScreenshotTour: [\(index)/\(total)] \(file), waiting for the host's capture")
                 switch await handshake(request, in: tourDirectory, host: host) {
                 case .captured: report.captured.append(file)
                 case .timedOut: report.failed.append(file)
@@ -1118,8 +1122,12 @@
         /// is async; a paid skin worn before it lands is refused.
         private static func waitForOwnership() async {
             guard ProcessInfo.processInfo.arguments.contains("-piruOwnEverything") else { return }
+            print("ScreenshotTour: waiting for -piruOwnEverything")
             for _ in 0 ..< 100 where !SkinShop.shared.ownsEverything {
                 try? await Task.sleep(for: .milliseconds(100))
+            }
+            if !SkinShop.shared.ownsEverything {
+                print("ScreenshotTour: -piruOwnEverything did not land in 10 s; paid skins will be skipped")
             }
         }
 
@@ -1297,7 +1305,10 @@
             private static func sizeWindow() {
                 let raw = argument(after: "-piruScreenshotWindow") ?? "1280x820"
                 let parts = raw.split(separator: "x").compactMap { Double($0) }
-                guard parts.count == 2, let window = NSApp.windows.first(where: { $0.isVisible }) else { return }
+                guard parts.count == 2, let window = NSApp.windows.first(where: { $0.isVisible }) else {
+                    print("ScreenshotTour: no visible window to size to \(raw) (\(NSApp.windows.count) windows)")
+                    return
+                }
                 window.setContentSize(NSSize(width: parts[0], height: parts[1]))
                 window.center()
             }
@@ -1458,12 +1469,12 @@
             func usage(
                 range: UsageTimeRange, metric: UsageRankMetric = .commonDoses, substances: Set<String> = [],
                 editsSections: Bool = false,
-            ) {
+            ) async {
                 ScreenshotTour.stagedChart.usageRange = range
                 ScreenshotTour.stagedChart.usageMetric = metric
                 ScreenshotTour.stagedChart.usageSubstances = substances
                 ScreenshotTour.stagedChart.usageEditsSections = editsSections
-                push(.insight(.usage), in: .insights)
+                await push(.insight(.usage), in: .insights)
             }
 
             func select(_ chart: ChartSelection, at date: Date) {
@@ -1594,6 +1605,19 @@
                     Self.hosted = host
                 }
 
+                /// Whether a navigation controller in the key window is mid-transition.
+                private static func hasNavigationTransition() -> Bool {
+                    let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+                        .flatMap(\.windows).first(where: \.isKeyWindow)
+                    func transitioning(_ controller: UIViewController) -> Bool {
+                        if let navigation = controller as? UINavigationController, navigation.transitionCoordinator != nil {
+                            return true
+                        }
+                        return controller.children.contains(where: transitioning)
+                    }
+                    return window?.rootViewController.map(transitioning) ?? false
+                }
+
                 private static func hasPresentedController() -> Bool {
                     let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
                         .flatMap(\.windows).first(where: \.isKeyWindow)
@@ -1643,9 +1667,26 @@
                 navigator.select(tab)
             }
 
-            func push(_ route: PushRoute, in tab: TabID) {
+            /// Opens `route` on `tab`'s root, once the tab shows and its stack
+            /// has finished popping: a stack that goes straight from one pushed
+            /// screen to another, or takes a push while a pop still animates,
+            /// comes up without its navigation bar (no title, the content 52 pt
+            /// higher).
+            func push(_ route: PushRoute, in tab: TabID) async {
                 navigator.select(tab)
+                navigator.setPath([], in: tab)
+                await settleNavigation()
                 navigator.setPath([route], in: tab)
+            }
+
+            /// Waits until no navigation stack is animating a push or pop.
+            private func settleNavigation() async {
+                try? await Task.sleep(for: .milliseconds(150))
+                #if canImport(UIKit)
+                    for _ in 0 ..< 30 where Self.hasNavigationTransition() {
+                        try? await Task.sleep(for: .milliseconds(50))
+                    }
+                #endif
             }
 
             /// The Library, in its own tab or pushed in Tools.
