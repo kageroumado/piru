@@ -1582,6 +1582,36 @@ struct SyncJoinHoldingsTests {
     }
 
     @Test
+    func `Two devices of this build mark the join as one the new device confirms`() throws {
+        let seen = try confirmations(exchange(host: hostMachine(), guest: guestMachine()))
+        #expect(seen.host.guestConfirms)
+        #expect(seen.guest.guestConfirms)
+    }
+
+    /// Holdings sealed with no `confirms`, as builds before "confirmed" seal them.
+    @Test
+    func `An earlier build on either side leaves the join to the old device's yes alone`() throws {
+        let olderGuest = SyncJoinOpenedHoldings(holdings: onGuest, seed: JoinDevice.seed)
+        let fromOlderGuest = try confirmations(exchange(
+            host: hostMachine(), guest: guestMachine(),
+            relay: SlotRelay(reveal: { body in
+                guard case let .reveal(party, nonce, proof, _) = SyncJoinMessage.decode(body) else { throw SyncJoinFailure.malformed }
+                return try SyncJoinMessage.reveal(
+                    party, nonce: nonce, proof: proof, holdings: guestSeal().seal(olderGuest, .fromNew),
+                ).encoded
+            }),
+        ))
+        #expect(!fromOlderGuest.host.guestConfirms)
+
+        let olderHost = SyncJoinOpenedHoldings(holdings: onHost, seed: hostSeed)
+        let fromOlderHost = try confirmations(exchange(
+            host: hostMachine(), guest: guestMachine(),
+            relay: SlotRelay(holdings: { _ in try SyncJoinMessage.holdings(hostSeal().seal(olderHost, .fromOld)).encoded }),
+        ))
+        #expect(!fromOlderHost.guest.guestConfirms)
+    }
+
+    @Test
     func `A commit a relay rewrites in the offer fails on the new device once the holdings arrive`() throws {
         let steps = try exchange(host: hostMachine(), guest: guestMachine(), relay: SlotRelay(offer: recommitting))
         #expect(steps.guest == .fail(.commitMismatch))

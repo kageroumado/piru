@@ -400,6 +400,9 @@ final class SyncAddDeviceModel {
         /// The words matched, or the scan proved itself, and the new device holds entries: the
         /// person says whether both journals are theirs, with both sides' holdings to read.
         case confirmingMerge(SyncJoinConfirmation)
+        /// The person here said yes, and this device waits for the new device's person to say yes
+        /// too (``SyncJoinConfirmation/guestConfirms``) before it admits the new device.
+        case awaitingGuest(SyncJoinConfirmation)
         case adding
         case added(name: String)
         /// The new device's owner asks to share journals in place of joining: the person
@@ -431,6 +434,10 @@ final class SyncAddDeviceModel {
     private var context: SyncCoordinator.JoinContext?
     private var link: SyncJoinLink?
     private var code: SyncJoinCode?
+    /// When the code shown ends.
+    private var deadline = ContinuousClock.now
+    /// What opens the new device's "confirmed" for the exchange on screen.
+    private var confirmSeal: SyncJoinShareSeal?
     /// ``start()`` is under way, until it shows a code or stops.
     private var isStarting = false
     /// ``start()`` turned sync on to show a code. The switch goes back off when nothing comes
@@ -478,11 +485,16 @@ final class SyncAddDeviceModel {
         code = invite.code
         phase = .showing(invite, expires: Date().addingTimeInterval(600))
         let deadline = ContinuousClock.now + SyncJoinCode.lifetime
+        self.deadline = deadline
         exchange = Task(name: "Add a device") {
             do {
                 let confirmation = try await SyncJoinExchange.host(
                     code: invite.code, secret: invite.secret, me: me, agreementKey: context.identity.agreementKey,
                     journal: context.journal, holdings: holdings, rendezvous: link.rendezvous, until: deadline,
+                )
+                confirmSeal = SyncJoinShareSeal(
+                    confirmation, isHost: true, mine: context.identity.agreementKey,
+                    secret: confirmation.scanned ? invite.secret : nil,
                 )
                 // A scan that proved itself has no words to compare, so a merge is the one question.
                 watch(SyncJoinShare(
@@ -545,6 +557,10 @@ final class SyncAddDeviceModel {
         }
         guard !isSharing else { return }
         exchange?.cancel()
+        if confirmation.guestConfirms {
+            phase = .awaitingGuest(confirmation)
+            guard await guestConfirmed(confirmation, slot: code.slot, rendezvous: link.rendezvous) else { return }
+        }
         phase = .adding
         // The new device's owner may have asked to share while this question was on screen:
         // one more read, so a device whose owner asked for a share is not admitted.
@@ -595,6 +611,53 @@ final class SyncAddDeviceModel {
             try? await link.rendezvous.spend(code.slot)
             end(.stopped(.admitting(error, guest: confirmation.guest.name)))
             await SyncDevicesModel.shared.load()
+        }
+    }
+
+    /// Waits in ``Phase/awaitingGuest(_:)`` for the new device's person to say yes too. `true`
+    /// once they did; otherwise the join has ended, in the phase that says how: Cancel, the new
+    /// device's "share instead", its no (which spends the code), the code ending, or no connection.
+    private func guestConfirmed(
+        _ confirmation: SyncJoinConfirmation, slot: String, rendezvous: any SyncJoinRendezvous,
+    ) async -> Bool {
+        guard let confirmSeal else {
+            end(.stopped(.failed))
+            try? await rendezvous.spend(slot)
+            return false
+        }
+        let answer: SyncJoinGuestAnswer
+        do {
+            answer = try await SyncJoinExchange.awaitConfirmation(
+                confirmSeal, from: confirmation.guest, slot: slot, rendezvous: rendezvous, until: deadline,
+            )
+        } catch {
+            // Closed meanwhile: cancel() set the phase and spent the code.
+            guard case .awaitingGuest = phase else { return false }
+            switch error {
+            case SyncJoinFailure.expired:
+                end(.stopped(.expired))
+            case _ where SyncJoinProblem.failure(error) == .connection:
+                end(.stopped(.connection))
+            default:
+                // The slot ended under the wait: the new device's person said no, or it stopped.
+                end(.declined)
+            }
+            try? await rendezvous.spend(slot)
+            return false
+        }
+        guard case .awaitingGuest = phase else { return false }
+        switch answer {
+        case .confirmed:
+            return true
+        case .sharesInstead:
+            // The request is still in the slot: this read hands it to the share's flow.
+            if let sharing, await sharing.theirRequestArrived(), case .awaitingGuest = phase {
+                phase = .asksToShare(name: sharing.share.name)
+            } else if case .awaitingGuest = phase {
+                end(.declined)
+                try? await rendezvous.spend(slot)
+            }
+            return false
         }
     }
 
@@ -943,6 +1006,8 @@ final class SyncJoinModel {
     private var deadline = ContinuousClock.now
     private var setup: SyncJoinSetup?
     private var activeCode: SyncJoinCode?
+    /// What seals this device's "confirmed" for the exchange on screen.
+    private var confirmSeal: SyncJoinShareSeal?
     /// This device holds entries, by the caller's count or its own holdings: joining merges them.
     private var merges = false
     private let makeSetup: () async -> SyncJoinSetup?
@@ -1001,6 +1066,7 @@ final class SyncJoinModel {
         invalidCode = false
         merges = hasEntries
         sharing = nil
+        confirmSeal = nil
         phase = .connecting
         deadline = ContinuousClock.now + SyncJoinCode.lifetime
         task = Task(name: "Join with a code") { await exchange(invite, asksFirst: asksFirst) }
@@ -1088,6 +1154,9 @@ final class SyncJoinModel {
             let confirmation = try await SyncJoinExchange.guest(
                 code: invite.code, machine: machine, rendezvous: setup.link.rendezvous, until: deadline,
             )
+            confirmSeal = SyncJoinShareSeal(
+                confirmation, isHost: false, mine: setup.agreementKey, secret: confirmation.scanned ? invite.secret : nil,
+            )
             watch(SyncJoinShare(
                 confirmation, isHost: false, agreementKey: setup.agreementKey, secret: invite.secret,
                 slot: invite.code.slot, rendezvous: setup.link.rendezvous,
@@ -1117,6 +1186,17 @@ final class SyncJoinModel {
 
     private func accept(_ confirmation: SyncJoinConfirmation, setup: SyncJoinSetup) async {
         do {
+            if confirmation.guestConfirms {
+                guard let confirmSeal, let slot = activeCode?.slot else { throw SyncJoinFailure.malformed }
+                do {
+                    try await SyncJoinExchange.confirm(confirmSeal, slot: slot, rendezvous: setup.link.rendezvous)
+                } catch SyncRelayError.refused(status: 409) {
+                    // The old device ended the join before this yes reached it.
+                    guard case .joining = phase else { return }
+                    activeCode = nil
+                    return phase = .declined
+                }
+            }
             let verified = try await welcome(for: confirmation, from: setup.link.inbox)
             try Task.checkCancellation()
             installing = true

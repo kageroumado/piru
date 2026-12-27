@@ -35,6 +35,8 @@ struct SyncAddDeviceView: View {
                 }
             case let .confirming(confirmation):
                 SyncHostConfirmSection(confirmation: confirmation, model: model)
+            case let .awaitingGuest(confirmation):
+                SyncHostWaitingSection(name: confirmation.guest.name)
             case let .confirmingMerge(confirmation):
                 if let question = model.shareQuestion {
                     SyncShareQuestionSection(question: question, share: model)
@@ -168,6 +170,18 @@ private struct SyncHostConfirmSection: View {
                 decline: { Task(name: "Decline the device") { await model.decline() } },
             )
         }
+    }
+}
+
+/// This device said yes, and the new device's person has yet to: it is admitted once they do.
+private struct SyncHostWaitingSection: View {
+    let name: String
+
+    var body: some View {
+        Section {
+            Label { Text("Waiting for \(name) to confirm…") } icon: { ProgressView() }
+        }
+        .listRowBackground(CardBackground())
     }
 }
 

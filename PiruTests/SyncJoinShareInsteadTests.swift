@@ -98,6 +98,47 @@ struct SyncJoinShareExchangeTests {
     }
 
     @Test
+    func `The old device waits for the new device's "confirmed", and passes over a box that is not it`() async throws {
+        let seen = try await confirmed()
+        #expect(seen.host.guestConfirms && seen.guest.guestConfirms)
+        let mine = try host.seal(seen.host, isHost: true)
+        let theirs = try guest.seal(seen.guest, isHost: false)
+        let fromGuest = guest.rendezvous(slots)
+        // The old device's own direction, and a "share instead" box where "confirmed" belongs.
+        try await fromGuest.post(SyncJoinMessage.confirmed(mine.sealedConfirmation()).encoded, to: code.slot)
+        try await fromGuest.post(SyncJoinMessage.confirmed(theirs.sealed()).encoded, to: code.slot)
+        await #expect(throws: SyncJoinFailure.expired) {
+            try await SyncJoinExchange.awaitConfirmation(
+                mine, from: seen.host.guest, slot: code.slot, rendezvous: host.rendezvous(slots), until: .now + .milliseconds(100),
+            )
+        }
+
+        try await SyncJoinExchange.confirm(theirs, slot: code.slot, rendezvous: fromGuest)
+        let answer = try await SyncJoinExchange.awaitConfirmation(
+            mine, from: seen.host.guest, slot: code.slot, rendezvous: host.rendezvous(slots), until: .now + .seconds(10),
+        )
+        #expect(answer == .confirmed)
+    }
+
+    @Test
+    func `The new device's "share instead" ends the wait for its "confirmed", and its no ends it with the slot`() async throws {
+        let seen = try await confirmed()
+        let mine = try host.seal(seen.host, isHost: true)
+        try await SyncJoinExchange.shareInstead(guest.seal(seen.guest, isHost: false), slot: code.slot, rendezvous: guest.rendezvous(slots))
+        let answer = try await SyncJoinExchange.awaitConfirmation(
+            mine, from: seen.host.guest, slot: code.slot, rendezvous: host.rendezvous(slots), until: .now + .seconds(10),
+        )
+        #expect(answer == .sharesInstead)
+
+        try await guest.rendezvous(slots).spend(code.slot)
+        await #expect(throws: (any Error).self) {
+            try await SyncJoinExchange.awaitConfirmation(
+                mine, from: seen.host.guest, slot: code.slot, rendezvous: host.rendezvous(slots), until: .now + .seconds(10),
+            )
+        }
+    }
+
+    @Test
     func `Each side reads the other owner's pairing code from the holdings it confirmed`() async throws {
         let seen = try await confirmed()
         #expect(seen.host == seen.guest)

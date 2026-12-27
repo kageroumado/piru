@@ -309,6 +309,17 @@ nonisolated struct SyncJoinHoldings: Hashable, Codable, Sendable {
 nonisolated struct SyncJoinOpenedHoldings: Hashable, Codable, Sendable {
     let holdings: SyncJoinHoldings
     let seed: Data
+    /// The sealing device knows ``SyncJoinMessage/confirmed(_:)``: a new device posts it once its
+    /// person says yes, and an old device admits it only after reading it. `nil` from a build
+    /// before it, which a device keeps to the join without it. The transcript leaves it out, so
+    /// only the seal protects it.
+    let confirms: Bool?
+
+    init(holdings: SyncJoinHoldings, seed: Data, confirms: Bool? = nil) {
+        self.holdings = holdings
+        self.seed = seed
+        self.confirms = confirms
+    }
 
     var isWellFormed: Bool {
         holdings.isWellFormed && seed.count == SyncJoinMessage.nonceLength
@@ -433,6 +444,9 @@ nonisolated struct SyncJoinHoldingsSeal {
 /// The device that reads one answers with a second box (``SyncJoinShareAnswer``), sealed the same
 /// way under its own context over the transcript and one byte for the answer, so the device that
 /// asked learns whether the other owner paired back.
+///
+/// The same keys seal the new device's "confirmed" (``SyncJoinMessage/confirmed(_:)``), under a
+/// third context over the transcript.
 nonisolated struct SyncJoinShareSeal {
     /// ChaChaPoly's nonce and tag around the 32-byte transcript.
     static let length = 60
@@ -440,6 +454,7 @@ nonisolated struct SyncJoinShareSeal {
     static let answerLength = 61
     private static let context = Data("glass.kagerou.piru.sync.join.share.v1\n".utf8)
     private static let answerContext = Data("glass.kagerou.piru.sync.join.share.answer.v1\n".utf8)
+    private static let confirmedContext = Data("glass.kagerou.piru.sync.join.confirmed.v1\n".utf8)
 
     private let material: SymmetricKey
     private let transcript: Data
@@ -489,6 +504,19 @@ nonisolated struct SyncJoinShareSeal {
         return SyncJoinShareAnswer(rawValue: byte)
     }
 
+    /// The new device's "confirmed", as the box it posts.
+    func sealedConfirmation() throws -> Data {
+        try ChaChaPoly.seal(transcript, using: key(mine, Self.confirmedContext)).combined
+    }
+
+    /// Whether `sealed` is the other device's "confirmed" for this exchange.
+    func opensConfirmation(_ sealed: Data) -> Bool {
+        guard sealed.count == Self.length, let box = try? ChaChaPoly.SealedBox(combined: sealed),
+              let plain = try? ChaChaPoly.open(box, using: key(theirs, Self.confirmedContext))
+        else { return false }
+        return plain == transcript
+    }
+
     private var theirs: SyncJoinHoldingsSeal.Direction {
         mine == .fromOld ? .fromNew : .fromOld
     }
@@ -531,6 +559,10 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
     /// The device that read the other's "share instead": its owner's answer
     /// (``SyncJoinShareSeal/sealed(_:)``).
     case shareAnswer(Data)
+    /// After the four above, the new device, once its person said yes: the old device may admit
+    /// it (``SyncJoinShareSeal/sealedConfirmation()``). Sent only when both devices' holdings
+    /// say they know it (``SyncJoinOpenedHoldings/confirms``); an earlier build passes over it.
+    case confirmed(Data)
 
     static let nonceLength = 32
     /// How many messages the exchange takes before both devices confirm.
@@ -575,6 +607,8 @@ nonisolated enum SyncJoinMessage: Hashable, Codable, Sendable {
             return sealed.count == SyncJoinShareSeal.length ? message : nil
         case let .shareAnswer(sealed):
             return sealed.count == SyncJoinShareSeal.answerLength ? message : nil
+        case let .confirmed(sealed):
+            return sealed.count == SyncJoinShareSeal.length ? message : nil
         }
     }
 }
