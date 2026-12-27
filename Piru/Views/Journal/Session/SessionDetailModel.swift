@@ -226,6 +226,10 @@ final class SessionDetailModel {
 
         var hasher = Hasher()
         hasher.combine(signature)
+        // The doses' pharmacology was resolved from these: a source reorder, a database update
+        // or a custom-substance edit moves a dose's parameters without moving the session.
+        hasher.combine(SubstanceStore.shared.dataSignature)
+        hasher.combine(CustomSubstanceStore.shared.revision)
         hasher.combine(startDate)
         hasher.combine(sleepProfile)
         hasher.combine(resolvedWeightKg)
