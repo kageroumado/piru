@@ -71,6 +71,7 @@ enum AgentLogDose {
             return try await AgentWrites.conclude(
                 .logDose(input), call: call, dryRun: input.dryRun ?? false, summary: "Log \(preview.summary)",
                 doses: preview.rows, interactions: forPerson, staysForApproval: blocksDanger,
+                resolvedDoses: preview.entries.map(AgentResolvedDose.init(entry:)),
             )
         }
         let visible = readable(in: call)
@@ -89,6 +90,7 @@ enum AgentLogDose {
             .logDose(input), call: call, dryRun: input.dryRun ?? false, summary: "Log \(preview.summary)",
             doses: preview.rows, interactions: forPerson, shownInteractions: shown,
             staysForApproval: blocksDanger && (visible.truncated || forPerson.hasDangerousWarning),
+            resolvedDoses: preview.entries.map(AgentResolvedDose.init(entry:)),
         )
     }
 

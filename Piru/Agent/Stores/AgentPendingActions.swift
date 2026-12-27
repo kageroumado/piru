@@ -23,6 +23,31 @@ nonisolated struct AgentProposedDose: Equatable, Sendable {
     let proposedAt: Date
 }
 
+/// A dose as a proposal would log it: the substance, unit and route staging
+/// chose, the time, and the meal an oral dose keeps. What the person approves.
+nonisolated struct AgentResolvedDose: Equatable, Sendable {
+    let substance: String
+    let productName: String?
+    let saltForm: String?
+    /// `nil` for a dose logged with its amount unknown.
+    let amount: Double?
+    let unit: String
+    let route: RouteOfAdministration
+    let time: Date
+    let meal: MealState?
+}
+
+extension AgentResolvedDose {
+    /// The dose `entry` would commit, read from an entry staged for a proposal.
+    init(entry: DoseEntry) {
+        self.init(
+            substance: entry.substance, productName: entry.productName, saltForm: entry.saltForm,
+            amount: entry.isUnknownDose ? nil : entry.amount, unit: entry.unit, route: entry.route,
+            time: entry.timestamp, meal: entry.route == .oral ? entry.meal : nil,
+        )
+    }
+}
+
 /// A write waiting for the person's yes. Nothing of it is in the journal.
 nonisolated struct AgentPendingAction: Identifiable, Equatable, Sendable {
     let id: UUID
@@ -40,6 +65,9 @@ nonisolated struct AgentPendingAction: Identifiable, Equatable, Sendable {
     let summary: String
     /// What the interaction engine said of a proposed dose when it was staged.
     let interactions: AgentInteractionReport?
+    /// The doses a proposed dose stages into, as they would be logged. Empty
+    /// for any other write.
+    var resolvedDoses: [AgentResolvedDose] = []
 }
 
 /// The writes waiting for approval. Held in memory alone: a proposal carries
@@ -77,14 +105,14 @@ final class AgentPendingActions {
     }
 
     func stage(
-        _ write: AgentProposedWrite, summary: String, interactions: AgentInteractionReport?,
+        _ write: AgentProposedWrite, summary: String, interactions: AgentInteractionReport?, doses: [AgentResolvedDose]? = nil,
         grant: AgentGrant, lens: JournalLens, journalID: UUID, at now: Date,
     ) -> AgentPendingAction {
         actions.removeAll { $0.expiresAt <= now }
         let action = AgentPendingAction(
             id: UUID(), grantID: grant.id, grantName: grant.name, grantLens: lens, journalID: journalID,
             createdAt: now, expiresAt: now.addingTimeInterval(Self.timeToLive), write: write,
-            summary: summary, interactions: interactions,
+            summary: summary, interactions: interactions, resolvedDoses: doses ?? [],
         )
         actions.append(action)
         return action

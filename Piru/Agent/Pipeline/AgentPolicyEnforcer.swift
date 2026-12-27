@@ -383,9 +383,9 @@ final class AgentPolicyEnforcer {
             grant: grant, now: now, container: container, environment: environment,
             writesUsed: writesUsed, proposedDoses: writes ? pending.proposedDoses(of: grant.id, journalID: environment.journalID(), at: now) : [],
             requiresOpenJournal: writes || !grant.allowWhileLocked,
-            stage: { [pending, environment] write, summary, interactions in
+            stage: { [pending, environment] write, summary, interactions, doses in
                 pending.stage(
-                    write, summary: summary, interactions: interactions, grant: grant, lens: stores.lens,
+                    write, summary: summary, interactions: interactions, doses: doses, grant: grant, lens: stores.lens,
                     journalID: environment.journalID(), at: now,
                 )
             },

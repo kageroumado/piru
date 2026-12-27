@@ -119,11 +119,13 @@ enum AgentWrites {
 
     /// Finish a checked write: report it for a dry run, hold it for approval
     /// under stage-and-confirm, or commit it. `staysForApproval` holds it for
-    /// the person whatever the grant's mode.
+    /// the person whatever the grant's mode. `resolvedDoses` is what a held
+    /// dose shows the person: the doses as they would be logged.
     static func conclude(
         _ write: AgentProposedWrite, call: AgentCall, dryRun: Bool, summary: String,
         doses: [AgentSimulateDose.DoseRow]? = nil, interactions: AgentInteractionReport? = nil,
         shownInteractions: AgentInteractionReport? = nil, staysForApproval: Bool = false,
+        resolvedDoses: [AgentResolvedDose]? = nil,
     ) async throws -> AgentWriteOutput {
         if dryRun {
             return AgentWriteOutput(status: AgentWriteOutput.dryRun, summary: summary, doses: doses, interactions: shownInteractions)
@@ -131,7 +133,7 @@ enum AgentWrites {
         let mode = staysForApproval && call.grant.writeMode == .direct ? AgentWriteMode.stageAndConfirm : call.grant.writeMode
         let held = { () throws -> AgentWriteOutput in
             guard let stage = call.stage else { throw AgentError.internalError }
-            let action = stage(write, summary, interactions)
+            let action = stage(write, summary, interactions, resolvedDoses)
             return AgentWriteOutput(
                 status: AgentWriteOutput.pendingConfirmation, summary: summary, proposalId: action.id, expiresAt: action.expiresAt,
                 doses: doses, interactions: shownInteractions,

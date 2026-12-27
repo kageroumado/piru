@@ -27,7 +27,7 @@ final class AgentCall {
     let isApproval: Bool
     /// Holds a write for the person's yes and answers with the proposal.
     /// `nil` where nothing may be staged: a read, or an approval being committed.
-    let stage: (@MainActor (AgentProposedWrite, String, AgentInteractionReport?) -> AgentPendingAction)?
+    let stage: (@MainActor (AgentProposedWrite, String, AgentInteractionReport?, [AgentResolvedDose]?) -> AgentPendingAction)?
 
     /// Whether the call may only go on while Piru is unlocked: every write,
     /// and every read of a grant that does not answer while locked.
@@ -36,7 +36,7 @@ final class AgentCall {
     init(
         grant: AgentGrant, now: Date, container: ModelContainer, environment: AgentEnvironment,
         writesUsed: Int = 0, proposedDoses: [AgentProposedDose] = [], isApproval: Bool = false, requiresOpenJournal: Bool = true,
-        stage: (@MainActor (AgentProposedWrite, String, AgentInteractionReport?) -> AgentPendingAction)? = nil,
+        stage: (@MainActor (AgentProposedWrite, String, AgentInteractionReport?, [AgentResolvedDose]?) -> AgentPendingAction)? = nil,
     ) {
         self.grant = grant
         self.now = now

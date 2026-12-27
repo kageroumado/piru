@@ -243,4 +243,112 @@ struct AgentSettingsTests {
         #expect(bench.enforcer.pendingActions.isEmpty)
         #expect(editor.revealedToken == nil)
     }
+
+    // MARK: What Approve commits
+
+    @Test
+    func `Each description lists every member of its write's input`() {
+        let members = { (input: Any) in Set(Mirror(reflecting: input).children.compactMap(\.label)) }
+        let dryRun = AgentPendingDescription.unshownField
+        #expect(members(AgentLogDose.Input(substance: "x")) == AgentPendingDescription.logDoseFields.union([dryRun]))
+        #expect(members(AgentAddSessionNote.Input()) == AgentPendingDescription.sessionNoteFields.union([dryRun]))
+        #expect(members(AgentRestockInventory.Input(itemName: "x", deltaAmount: 1)) == AgentPendingDescription.restockFields.union([dryRun]))
+    }
+
+    @Test
+    func `A waiting dose shows every field the agent set, as staging resolved it`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let token = try bench.writingGrant(.stageAndConfirm).token
+        let time = bench.now.addingTimeInterval(-3_600)
+        let arguments: [String: AgentJSON] = [
+            "substance": .string("Caffeine"), "amount": .integer(100), "unit": .string("mg"), "route": .string("oral"),
+            "time": .string(time.formatted(.iso8601)), "meal": .string("light"), "notes": .string("ZZNOTE"),
+            "tags": .array([.string("zzmorning")]),
+        ]
+        #expect(await bench.refusal("piru_log_dose", arguments, token: token) == nil)
+        let action = try #require(bench.enforcer.pendingActions.first)
+        let dose = try #require(action.resolvedDoses.first)
+        guard case let .logDose(input) = action.write else {
+            Issue.record("A dose was staged as another write")
+            return
+        }
+
+        let amount = try #require(input.amount)
+        let unit = try #require(input.unit)
+        let loggedAt = try #require(input.time)
+        let text = AgentPendingDescription.lines(of: action).joined(separator: "\n")
+        #expect(text.localizedCaseInsensitiveContains(input.substance))
+        #expect(text.contains(dose.substance))
+        #expect(text.contains(amount.doseFormatted))
+        #expect(text.contains(unit))
+        #expect(text.contains(String(localized: RouteOfAdministration.oral.localizedName)))
+        #expect(text.contains(AgentPendingDescription.stamp(loggedAt)))
+        #expect(text.contains(MealState.light.label))
+        #expect(text.contains("ZZNOTE"))
+        #expect(text.contains("#zzmorning"))
+        #expect(dose.route == .oral)
+        #expect(dose.meal == .light)
+        #expect(!text.contains("Piru's default"))
+    }
+
+    @Test
+    func `A waiting dose marks what Piru filled in`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let token = try bench.writingGrant(.stageAndConfirm).token
+        #expect(await bench.refusal("piru_log_dose", ["substance": .string("Caffeine"), "amount": .integer(100)], token: token) == nil)
+        let action = try #require(bench.enforcer.pendingActions.first)
+        let dose = try #require(action.resolvedDoses.first)
+
+        let text = AgentPendingDescription.lines(of: action).joined(separator: "\n")
+        #expect(text.contains(String(localized: dose.route.localizedName) + ", Piru's default"))
+        #expect(text.contains("unit is Piru's default"))
+        #expect(text.contains(dose.unit))
+        #expect(text.contains(AgentPendingDescription.stamp(action.createdAt) + ", when it was asked for"))
+    }
+
+    @Test
+    func `A waiting note shows every field the agent set`() {
+        let input = AgentAddSessionNote.Input(
+            text: "ZZTEXT", kind: SessionNote.Kind.checkIn.rawValue, timestamp: Date(timeIntervalSince1970: 1_800_000_000),
+            shulgin: 3, mood: -2, energy: 1, social: 2, worked: 0, descriptors: ["zz-effect"], dryRun: false,
+        )
+        let action = Self.pending(.addSessionNote(input))
+        let lines = AgentPendingDescription.lines(of: action)
+        let text = lines.joined(separator: "\n")
+        #expect(text.contains("ZZTEXT"))
+        #expect(lines.contains("Kind: Check-in"))
+        #expect(text.contains(AgentPendingDescription.stamp(Date(timeIntervalSince1970: 1_800_000_000))))
+        #expect(lines.contains("Shulgin rating: +++"))
+        #expect(lines.contains("Mood: -2"))
+        #expect(lines.contains("Energy: +1"))
+        #expect(lines.contains("Social: +2"))
+        #expect(lines.contains("Worked: About right"))
+        #expect(text.contains(AgentPendingDescription.effectName("zz-effect")))
+        #expect(!text.contains("Piru's default"))
+
+        let bare = AgentPendingDescription.lines(of: Self.pending(.addSessionNote(AgentAddSessionNote.Input(mood: 0))))
+        #expect(bare.contains("Kind: Observation, Piru's default"))
+        #expect(bare.contains("Mood: 0"))
+    }
+
+    @Test
+    func `A waiting restock shows its item, amount and unit`() {
+        let lines = AgentPendingDescription.lines(of: Self.pending(.restockInventory(
+            AgentRestockInventory.Input(itemName: "ZZITEM", deltaAmount: 30, unit: "capsule"),
+        )))
+        #expect(lines == ["Item: ZZITEM", "Add: +30 capsule"])
+        let bare = AgentPendingDescription.lines(of: Self.pending(.restockInventory(
+            AgentRestockInventory.Input(itemName: "ZZITEM", deltaAmount: 30),
+        )))
+        #expect(bare.contains("Add: +30, in the item's own unit"))
+    }
+
+    private static func pending(_ write: AgentProposedWrite) -> AgentPendingAction {
+        AgentPendingAction(
+            id: UUID(), grantID: UUID(), grantName: "Agent", grantLens: .real, journalID: UUID(), createdAt: .now,
+            expiresAt: .now.addingTimeInterval(900), write: write, summary: "", interactions: nil,
+        )
+    }
 }

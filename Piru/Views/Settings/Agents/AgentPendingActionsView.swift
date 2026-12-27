@@ -102,7 +102,7 @@ private struct AgentPendingActionSummary: View {
             } icon: {
                 Image(systemName: action.write.tool.systemImage)
             }
-            ForEach(AgentPendingDescription.lines(of: action.write), id: \.self) { line in
+            ForEach(AgentPendingDescription.lines(of: action), id: \.self) { line in
                 Text(verbatim: line)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -169,37 +169,6 @@ private struct AgentPendingWarningRow: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// A waiting change, said from what the agent sent: the lines its row shows.
-/// Every value is the agent's own text, shown as it is.
-enum AgentPendingDescription {
-    static func lines(of write: AgentProposedWrite) -> [String] {
-        switch write {
-        case let .logDose(input):
-            var dose = [input.substance]
-            if let amount = input.amount {
-                dose.append([amount.doseFormatted, input.unit].compactMap(\.self).joined(separator: " "))
-            }
-            if let route = input.route { dose.append(route) }
-            let when = input.time.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? String(localized: "Now")
-            var lines = [dose.joined(separator: ", "), when]
-            if let notes = input.notes, !notes.isEmpty { lines.append(notes) }
-            if let tags = input.tags, !tags.isEmpty { lines.append(tags.map { "#" + $0 }.joined(separator: " ")) }
-            return lines
-        case let .addSessionNote(input):
-            var lines: [String] = []
-            if let text = input.text, !text.isEmpty { lines.append(text) }
-            if let descriptors = input.descriptors, !descriptors.isEmpty {
-                lines.append(descriptors.formatted(.list(type: .and)))
-            }
-            if let time = input.timestamp { lines.append(time.formatted(date: .abbreviated, time: .shortened)) }
-            return lines
-        case let .restockInventory(input):
-            let amount = ["+" + input.deltaAmount.doseFormatted, input.unit].compactMap(\.self).joined(separator: " ")
-            return [input.itemName + ", " + amount]
-        }
     }
 }
 
