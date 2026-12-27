@@ -48,6 +48,15 @@ enum StoreBinding {
             type.bindStore(container)
         }
     }
+
+    /// The store a type that holds the owner's own settings or definitions binds to: the
+    /// owner's while a linked profile shows, since the sharer's mirror holds only their doses,
+    /// sessions and notes, and a row written there would never leave this device. `container`
+    /// otherwise.
+    static func ownersWhileLinked(_ container: ModelContainer, directory: ProfileDirectory = .shared) -> ModelContainer {
+        guard directory.showsLinkedProfile else { return container }
+        return directory.syncContainer ?? container
+    }
 }
 
 // MARK: - Conformances
@@ -77,14 +86,18 @@ extension BodyLevelsManager: StoreBound {
 }
 
 extension CustomSubstanceStore: StoreBound {
+    /// The custom substances, relabels and overrides are the owner's while a linked profile
+    /// shows (``StoreBinding/ownersWhileLinked(_:directory:)``): what the sharer's doses and
+    /// the Shortcuts catalog are titled by, and where one created from quick log goes.
     static func bindStore(_ container: ModelContainer) {
-        shared.configure(container: container)
+        shared.configure(container: StoreBinding.ownersWhileLinked(container))
     }
 }
 
 extension CustomUnitStore: StoreBound {
+    /// The owner's, as the custom substances are (``StoreBinding/ownersWhileLinked(_:directory:)``).
     static func bindStore(_ container: ModelContainer) {
-        shared.configure(container: container)
+        shared.configure(container: StoreBinding.ownersWhileLinked(container))
     }
 }
 
@@ -93,9 +106,7 @@ extension NotificationPreferencesStore: StoreBound {
     /// preferences that gate them: the owner's store stays bound, and the sharer's mirror is
     /// neither seeded nor read.
     static func bindStore(_ container: ModelContainer) {
-        let directory = ProfileDirectory.shared
-        let owner = directory.showsLinkedProfile ? directory.syncContainer : nil
-        shared.configure(container: owner ?? container)
+        shared.configure(container: StoreBinding.ownersWhileLinked(container))
     }
 }
 
