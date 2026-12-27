@@ -823,8 +823,6 @@ struct TimelineStripBuilder {
             statesChangedFrom = min(statesChangedFrom, previous.statesByTime[sameStates].doseTimestamp)
         }
         let longestWindow = max(longestWindowSeconds, previous.longestWindowSeconds)
-        let sameSeriesOrder = statesBySubstance.keys.filter { previous.statesBySubstance[$0] != nil }
-            == previous.statesBySubstance.keys.filter { statesBySubstance[$0] != nil }
         let sameNotes = notes == previous.notes
         let sameHeartRate = heartRate == previous.heartRate
 
@@ -862,18 +860,8 @@ struct TimelineStripBuilder {
             else { return nil }
             guard sameNotes || sliceNotes(in: slice) == previous.sliceNotes(in: old) else { return nil }
             guard sameHeartRate || sliceHeartRate(in: slice) == previous.sliceHeartRate(in: old) else { return nil }
-            guard sameSeriesOrder || !Self.hasCurvesOfEqualArea(layout.series) else { return nil }
             return layout
         }
-    }
-
-    /// Whether two of a slice's curves cover the same area. `series` is in
-    /// ``curveSeries(slice:localY:)``'s order, widest first, which leaves
-    /// such a pair in the order their substances iterate in.
-    private static func hasCurvesOfEqualArea(_ series: [TimelineDayLayout.CurveSeries]) -> Bool {
-        guard series.count > 1 else { return false }
-        let areas = series.map { $0.points.reduce(0) { $0 + $1.v } }
-        return zip(areas, areas.dropFirst()).contains { $0 == $1 }
     }
 
     /// The earliest dose time at which a curve differs from `previous`'s:
@@ -1243,16 +1231,17 @@ struct TimelineStripBuilder {
         }
 
         // Widest fills draw first so a slim spike is never buried under a
-        // broad neighbor.
-        result.sort { a, b in
-            a.points.reduce(0) { $0 + $1.v } > b.points.reduce(0) { $0 + $1.v }
-        }
-        return result
+        // broad neighbor. Curves of equal area keep the order of their
+        // substances' keys, so every build of the same entries draws alike.
+        let areas = result.map { $0.points.reduce(0) { $0 + $1.v } }
+        return result.indices
+            .sorted { areas[$0] == areas[$1] ? $0 < $1 : areas[$0] > areas[$1] }
+            .map { result[$0] }
     }
 
     private mutating func effectSeries(slice: Slice, grid: [(t: Date, y: CGFloat)]) -> [TimelineDayLayout.CurveSeries] {
         var result: [TimelineDayLayout.CurveSeries] = []
-        for (key, states) in statesBySubstance {
+        for (key, states) in statesBySubstance.sorted(by: { $0.key < $1.key }) {
             if let curve = zeroOrderDisplayCurvesBySubstance[key], let first = states.first {
                 let values = grid.map { curve.value(at: $0.t) }
                 guard (values.max() ?? 0) > Self.minimumVisibleIntensity else { continue }
@@ -1323,7 +1312,7 @@ struct TimelineStripBuilder {
     /// long as they honestly persist — that's what this mode is for.
     private mutating func pkSeries(slice: Slice, grid: [(t: Date, y: CGFloat)]) -> [TimelineDayLayout.CurveSeries] {
         var result: [TimelineDayLayout.CurveSeries] = []
-        for (key, substanceEntries) in entriesBySubstance {
+        for (key, substanceEntries) in entriesBySubstance.sorted(by: { $0.key < $1.key }) {
             guard let name = substanceEntries.first?.substance,
                   let pk = cachedPKConstants(key: key, name: name) else { continue }
 

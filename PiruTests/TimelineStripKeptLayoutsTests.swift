@@ -361,11 +361,10 @@ struct TimelineStripKeptLayoutsTests {
         }
     }
 
-    /// The equal-area guard: two curves of equal area in one slice are drawn
-    /// in the order their substances iterate in, which differs from one
-    /// build to the next. A dose taken twice with one of the two retitled is
-    /// such a pair; several rebuilds after a change elsewhere let the order
-    /// change under a slice that would otherwise be kept.
+    /// Two curves of equal area in one slice are drawn in one order in every
+    /// build. A dose taken twice with one of the two retitled is such a pair;
+    /// a dictionary's iteration order differs from one build to the next, so
+    /// several rebuilds after a change elsewhere catch an order taken from it.
     @Test
     func `Two curves of equal area in a kept day`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
