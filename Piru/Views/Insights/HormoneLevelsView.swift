@@ -12,7 +12,6 @@ import SwiftUI
 /// level; it never suggests a dose or a target — reference lines are the user's own.
 struct HormoneLevelsView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: \DoseEntry.timestamp) private var doseEntries: [DoseEntry]
     @Query(sort: \LabMeasurement.date) private var labs: [LabMeasurement]
 
     @State private var model = HormoneLevelsModel()
@@ -93,10 +92,7 @@ struct HormoneLevelsView: View {
             model.personalMultiplier = storedMultiplier
             model.autoCalibrateFromLabs = storedAutoCalibrate
             model.fitRates = storedFitRates
-            let logged = computeLoggedAnalytes()
-            loggedAnalytes = logged
-            if logged.count == 1, let only = logged.first { model.analyte = only }
-            syncAndRefresh()
+            syncAndRefresh(openingOnLoneAnalyte: true)
         }
         .onChange(of: model.recomputeKey) { model.refresh() }
         .onChange(of: model.analyte) { syncAndRefresh() }
@@ -137,17 +133,6 @@ struct HormoneLevelsView: View {
 
     // MARK: - Sync
 
-    private func computeLoggedAnalytes() -> [Analyte] {
-        Analyte.allCases.filter { analyte in
-            guard SubstanceStore.shared.analytesWithEsterData().contains(analyte.key) else { return false }
-            let grouped = HormoneLevelsLog.grouped(
-                from: doseEntries, analyte: analyte,
-                volumeConcentrationMgPerML: concentration(for: analyte),
-            )
-            return grouped.hasModelableInjections || grouped.volumeLoggedCount > 0 || !grouped.catalogOnlyMarkers.isEmpty
-        }
-    }
-
     private var analyteLabs: [LabMeasurement] {
         labs.filter { $0.analyteKey == model.analyte.key }
     }
@@ -172,12 +157,18 @@ struct HormoneLevelsView: View {
         return stored > 0 ? stored : nil
     }
 
-    private func syncAndRefresh() {
-        loggedAnalytes = computeLoggedAnalytes()
-        let grouped = HormoneLevelsLog.grouped(
-            from: doseEntries, analyte: model.analyte,
-            volumeConcentrationMgPerML: concentration(for: model.analyte),
-        )
+    /// Reads the dose log once for every analyte: which of them have anything
+    /// logged (the rows to show), and the active one's grouping for the curve.
+    /// `openingOnLoneAnalyte` first switches to the analyte the log holds when it
+    /// holds only one.
+    private func syncAndRefresh(openingOnLoneAnalyte: Bool = false) {
+        let groups = HormoneLevelsLog.groupedByAnalyte(from: DoseLogEntries.shared.entries(in: modelContext)) { concentration(for: $0) }
+        let logged = groups
+            .filter { $0.grouped.hasModelableInjections || $0.grouped.volumeLoggedCount > 0 || !$0.grouped.catalogOnlyMarkers.isEmpty }
+            .map(\.analyte)
+        loggedAnalytes = logged
+        if openingOnLoneAnalyte, logged.count == 1, let only = logged.first { model.analyte = only }
+        let grouped = groups.first { $0.analyte == model.analyte }?.grouped ?? .init()
         let measurements = analyteLabs
             .filter { !$0.excludedFromCalibration }
             .map { DepotCalibration.Measurement(date: $0.date, value: $0.value) }

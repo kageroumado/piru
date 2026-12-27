@@ -23,6 +23,9 @@ final class InsightsModel {
     private(set) var usage: UsageWindowCount?
     private(set) var active: [ActiveSubstance] = []
     private(set) var monthCells: [DayAdherence?] = []
+    /// Whether the log holds an injectable hormone, which the Hormone Levels
+    /// card waits on.
+    private(set) var hasInjectableHormone = false
 
     private var calendar: Calendar { .current }
 
@@ -36,6 +39,19 @@ final class InsightsModel {
     /// has not changed.
     @ObservationIgnored private var activeComputedAt: Date = .distantPast
     private static let activeStaleAfter: TimeInterval = 60
+    /// The dose-log revision ``hasInjectableHormone`` was read at. The view's
+    /// task fires on re-appearance too, and the answer moves only with the log.
+    @ObservationIgnored private var hormoneRevision: Int?
+
+    /// Scans `entries`, the whole log, for an injectable hormone, once per
+    /// dose-log revision.
+    func refreshHasInjectableHormone(entries: [DoseEntry]) {
+        let revision = DoseLogService.shared.revision
+        guard hormoneRevision != revision else { return }
+        hormoneRevision = revision
+        let found = HormoneLevelsLog.hasInjectableHormone(in: entries)
+        if found != hasInjectableHormone { hasInjectableHormone = found }
+    }
 
     func changeToken(
         substanceColors: [SubstanceColor],
@@ -72,15 +88,9 @@ final class InsightsModel {
         }
         await SubstanceStore.shared.ensureAllLoaded()
         let cal = calendar
-        // Journal days, each dose on the clock of the zone it was logged in.
         let boundaryHour = Calendar.sessionDayBoundaryHour
-        var entriesByDay: [Date: [DoseEntry]] = [:]
-        for entry in entries {
-            entriesByDay[entry.journalDay(in: cal, boundaryHour: boundaryHour), default: []].append(entry)
-        }
-
         let cells = computeMonthCells(
-            cal: cal, entriesByDay: entriesByDay, dailyItems: dailyItems,
+            cal: cal, entries: entries, dailyItems: dailyItems, boundaryHour: boundaryHour,
             scheduleOpens: AdherenceCalculator.scheduleOpens(for: dailyItems, entries: entries, boundaryHour: boundaryHour),
         )
         monthCells = cells
@@ -95,13 +105,27 @@ final class InsightsModel {
         computedToken = token
     }
 
+    /// How far before a month's first midnight a dose of that month can lie. A
+    /// dose's journal day is a date on the clock of the zone it was logged in,
+    /// and no two zones' clocks are more than 26 hours apart.
+    private static let zoneSpread: TimeInterval = 2 * 86_400
+
     private func computeMonthCells(
-        cal: Calendar, entriesByDay: [Date: [DoseEntry]], dailyItems: [DailyDoseItem],
+        cal: Calendar, entries: [DoseEntry], dailyItems: [DailyDoseItem], boundaryHour: Int,
         scheduleOpens: [ObjectIdentifier: Date],
     ) -> [DayAdherence?] {
         guard !dailyItems.isEmpty,
               let start = cal.date(from: cal.dateComponents([.year, .month], from: cal.journalDay(for: .now))),
               let range = cal.range(of: .day, in: .month, for: start) else { return [] }
+
+        // Journal days, each dose on the clock of the zone it was logged in. Only
+        // the doses that can fall in this month are placed on one: the day costs a
+        // calendar computation per dose, and the cells read this month alone.
+        let earliest = start.addingTimeInterval(-Self.zoneSpread)
+        var entriesByDay: [Date: [DoseEntry]] = [:]
+        for entry in entries where entry.timestamp >= earliest {
+            entriesByDay[entry.journalDay(in: cal, boundaryHour: boundaryHour), default: []].append(entry)
+        }
 
         let firstWeekday = cal.component(.weekday, from: start) - cal.firstWeekday
         let leadingBlanks = (firstWeekday + 7) % 7
@@ -159,9 +183,6 @@ struct InsightsView: View {
     }
 
     @State private var model = InsightsModel()
-    /// Whether the log holds an injectable hormone, read in `.task` rather
-    /// than `body`: it scans the whole log.
-    @State private var hasInjectableHormone = false
 
     private let calendarColumns = Array(repeating: GridItem(.flexible(), spacing: 3), count: 7)
     private let compactColumns = [
@@ -180,7 +201,7 @@ struct InsightsView: View {
                     .accessibilityIdentifier("insights.usage")
                 adherenceCard
                     .accessibilityIdentifier("insights.adherence")
-                if hasInjectableHormone {
+                if model.hasInjectableHormone {
                     HormoneLevelsInsightCard()
                         .accessibilityIdentifier("insights.hormoneLevels")
                 }
@@ -262,8 +283,9 @@ struct InsightsView: View {
                 leavingOut: leftOutOfUsage,
             )
         }
+        // In a task rather than `body`: it scans the whole log.
         .task(id: DoseLogService.shared.revision) {
-            hasInjectableHormone = HormoneLevelsLog.hasInjectableHormone(in: allEntries)
+            model.refreshHasInjectableHormone(entries: allEntries)
         }
     }
 
