@@ -193,12 +193,19 @@ struct JournalModelTests {
     func `A new Journal takes over the last derive of its store while it is current`() async throws {
         let context = try makeContext()
         let entries = try makeEntries(context)
+        let fixed = surroundings()
+        let customs = CustomSubstanceStore.shared.revision
         let first = JournalModel()
+        first.readSurroundings = { fixed }
         await first.rebuildDerived(entries: entries, colors: [])
         first.markDerived(logRevision: 7)
         first.handOver(in: context)
+        // A suite beside this one edited a custom substance during the
+        // derive: what it resolved stands under no overlay, and is left.
+        guard CustomSubstanceStore.shared.revision == customs else { return }
 
         let current = JournalModel()
+        current.readSurroundings = { fixed }
         #expect(current.takeOver(in: context, revision: 7, colors: []))
         #expect(current.isDerived(atLogRevision: 7))
         regroup(current, entries, signature: 1)
@@ -233,7 +240,10 @@ struct JournalModelTests {
     /// What a derive reads beside the dose log and the colors. A suite that
     /// moves one of these while a test here runs resolves every dose again.
     private var sharedInputs: String {
-        "\(CustomSubstanceStore.shared.revision)|\(UserProfileStore.shared.effectiveWeightKg)|\(SubstanceStore.shared.dataSignature)"
+        [
+            "\(CustomSubstanceStore.shared.revision)", "\(UserProfileStore.shared.effectiveWeightKg)",
+            SubstanceStore.shared.dataSignature, "\(CustomUnitStore.shared.signature)",
+        ].joined(separator: "|")
     }
 
     /// A dose depends on the colors through its own tint: a color given to
@@ -264,23 +274,109 @@ struct JournalModelTests {
         #expect(entries.allSatisfy { model.derived[$0.persistentModelID]?.marker?.tint == tint })
     }
 
-    /// A dose's end time is outside its fingerprint, and resolving every dose
-    /// after a recolor read it again: the derive after a recolor resolves the
-    /// dose whose end time moved.
+    /// Surroundings that stay put, for a model whose derives are counted: a
+    /// suite beside this one can move the shared stores between two derives.
+    private func surroundings(weightKg: Double = 70) -> JournalModel.Surroundings {
+        JournalModel.Surroundings(weightKg: weightKg, databaseSignature: "test", region: "US", customUnits: 0)
+    }
+
+    /// A dose taken over a while ends at its end time, and one logged without
+    /// an amount prints its level: each is resolved again when only that moved.
     @Test
-    func `A recolor resolves again a dose whose end time moved`() async throws {
+    func `A dose whose end time or level moved is resolved again`() async throws {
         let context = try makeContext()
         let entries = try makeEntries(context)
         let model = JournalModel()
+        let fixed = surroundings()
+        model.readSurroundings = { fixed }
         await model.rebuildDerived(entries: entries, colors: [])
-        entries[0].endTime = entries[0].timestamp.addingTimeInterval(1_800)
+        #expect(model.lastResolvedCount == entries.count)
 
-        var published = 0
-        let elsewhere = SubstanceColor(
-            substance: "ZZAnotherSubstanceNotInLibrary", tint: P3Color(red: 0.2, green: 0.4, blue: 0.6), usesDefault: false,
-        )
-        await model.rebuildDerived(entries: entries, colors: [elsewhere]) { published += 1 }
-        #expect(published == 1)
+        let customs = CustomSubstanceStore.shared.revision
+        entries[0].endTime = entries[0].timestamp.addingTimeInterval(1_800)
+        await model.rebuildDerived(entries: entries, colors: [])
+        if CustomSubstanceStore.shared.revision == customs {
+            #expect(model.lastResolvedCount == 1)
+        }
+
+        entries[1].isUnknownDose = true
+        await model.rebuildDerived(entries: entries, colors: [])
+        if CustomSubstanceStore.shared.revision == customs {
+            #expect(model.lastResolvedCount == 1)
+        }
+
+        entries[1].relativeAmountRaw = 2
+        await model.rebuildDerived(entries: entries, colors: [])
+        if CustomSubstanceStore.shared.revision == customs {
+            #expect(model.lastResolvedCount == 1)
+        }
+
+        await model.rebuildDerived(entries: entries, colors: [])
+        if CustomSubstanceStore.shared.revision == customs {
+            #expect(model.lastResolvedCount == 0)
+        }
+    }
+
+    /// No fingerprint records the body weight, the database, Library Mode,
+    /// the region or the custom units: a derive under others resolves every
+    /// dose, with or without a recolor.
+    @Test
+    func `A derive under other surroundings resolves every dose`() async throws {
+        let context = try makeContext()
+        let entries = try makeEntries(context)
+        let model = JournalModel()
+        var current = surroundings()
+        model.readSurroundings = { current }
+        await model.rebuildDerived(entries: entries, colors: [])
+
+        let customs = CustomSubstanceStore.shared.revision
+        await model.rebuildDerived(entries: entries, colors: [])
+        if CustomSubstanceStore.shared.revision == customs {
+            #expect(model.lastResolvedCount == 0)
+        }
+
+        current = surroundings(weightKg: 82)
+        await model.rebuildDerived(entries: entries, colors: [])
+        #expect(model.lastResolvedCount == entries.count)
+
+        await model.rebuildDerived(entries: entries, colors: [])
+        if CustomSubstanceStore.shared.revision == customs {
+            #expect(model.lastResolvedCount == 0)
+        }
+    }
+
+    /// A Journal that took over knows what its states were resolved under:
+    /// its first derive resolves the dose that moved and keeps the rest, and
+    /// a state resolved under other surroundings is left.
+    @Test
+    func `A Journal that took over resolves only the dose that moved`() async throws {
+        let context = try makeContext()
+        let entries = try makeEntries(context)
+        var current = surroundings()
+        let customs = CustomSubstanceStore.shared.revision
+        let first = JournalModel()
+        first.readSurroundings = { current }
+        await first.rebuildDerived(entries: entries, colors: [])
+        first.markDerived(logRevision: 3)
+        first.handOver(in: context)
+        guard CustomSubstanceStore.shared.revision == customs else { return }
+
+        let next = JournalModel()
+        next.readSurroundings = { current }
+        #expect(next.takeOver(in: context, revision: 3, colors: []))
+        entries[0].amount = 150
+        await next.rebuildDerived(entries: entries, colors: [])
+        if CustomSubstanceStore.shared.revision == customs {
+            #expect(next.lastResolvedCount == 1)
+        }
+
+        first.handOver(in: context)
+        current = surroundings(weightKg: 82)
+        let elsewhere = JournalModel()
+        elsewhere.readSurroundings = { current }
+        #expect(!elsewhere.takeOver(in: context, revision: 3, colors: []))
+        #expect(elsewhere.derived.isEmpty)
+        JournalModel.dropHandover()
     }
 
     /// kageroumado/piru#23: with the day starting at 4 AM, a session begun at
@@ -547,7 +643,10 @@ struct JournalModelTests {
         let dex = try #require(entries.first { $0.isomer == "D" })
         let dexTitle = DoseTitle.resolve(for: dex)
 
+        let fixed = surroundings()
+        let customs = CustomSubstanceStore.shared.revision
         let model = JournalModel()
+        model.readSurroundings = { fixed }
         model.refreshColorMap([])
         await model.rebuildDerived(entries: entries, colors: [])
 
@@ -576,8 +675,11 @@ struct JournalModelTests {
         model.markDerived(logRevision: 9)
         model.handOver(in: context)
         let pushed = JournalModel()
-        #expect(pushed.takeOver(in: context, revision: 9, colors: []))
-        #expect(pushed.substances == model.substances)
+        pushed.readSurroundings = { fixed }
+        if CustomSubstanceStore.shared.revision == customs {
+            #expect(pushed.takeOver(in: context, revision: 9, colors: []))
+            #expect(pushed.substances == model.substances)
+        }
         JournalModel.dropHandover()
     }
 

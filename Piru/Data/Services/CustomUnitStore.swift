@@ -23,6 +23,10 @@ final class CustomUnitStore {
     /// The façade's per-resolution lookup, so it must stay a cheap dictionary hit.
     private var aliasCache: [String: [UnitAlias]] = [:]
 
+    /// A hash of every preset, the same in every process that holds the same
+    /// ones. What was resolved from a dose logged in a custom unit keys on it.
+    @ObservationIgnored private(set) var signature = StableHasher().finalize()
+
     /// The SwiftData context. `nil` until ``configure(container:)`` binds it —
     /// reads return empty, writes no-op.
     private var context: ModelContext?
@@ -149,6 +153,7 @@ final class CustomUnitStore {
         guard let context else {
             all = []
             aliasCache = [:]
+            signature = StableHasher().finalize()
             return
         }
         let fetched = (try? context.fetch(FetchDescriptor<CustomUnitPreset>())) ?? []
@@ -164,5 +169,13 @@ final class CustomUnitStore {
             )
         }
         aliasCache = cache
+        var hasher = StableHasher()
+        for preset in all {
+            hasher.combine(preset.substanceName)
+            hasher.combine(preset.label)
+            hasher.combine(preset.amountPerUnit)
+            hasher.combine(preset.unit)
+        }
+        signature = hasher.finalize()
     }
 }
