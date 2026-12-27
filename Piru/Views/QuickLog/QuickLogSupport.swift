@@ -173,9 +173,6 @@ struct QuickLogCardList: View {
     @Query private var quickLogDoses: [QuickLogDose]
     @Query(sort: [SortDescriptor(\FavoriteSubstance.sortOrder), SortDescriptor(\FavoriteSubstance.createdAt, order: .reverse)]) private var favorites: [FavoriteSubstance]
 
-    /// Folds the Routines & Prescriptions section down to its header — for
-    /// people who don't use the feature. Persisted across launches.
-    @AppStorage("quickLogRoutinesCollapsed") private var routinesCollapsed = false
     /// The combination products, each listed as a card of its own.
     @State private var customSubstanceStore = CustomSubstanceStore.shared
 
@@ -216,9 +213,9 @@ struct QuickLogCardList: View {
     @ViewBuilder
     private func scrollContentInner(staged: [String: StagedChipCounts]) -> some View {
         // Meds are always surfaced (discoverability) — with none defined
-        // the section is just the Add a Med pill, and the whole thing is
-        // collapsible for people who don't use it. "What should I take
-        // now?" is answered on the pills themselves (a due pill wears the
+        // the row is just the Add a Med pill. They lead the sheet under no
+        // header and never fold: the pills say what they are. "What should I
+        // take now?" is answered on the pills themselves (a due pill wears the
         // slot time and a check circle), never as a second list of the same
         // meds above them.
         //
@@ -248,9 +245,14 @@ struct QuickLogCardList: View {
             #endif
         }
 
-        // One run of substance cards under no header: favorites first in their
+        // One run of substance cards under one header: favorites first in their
         // saved order, recents behind, the star telling them apart.
         if !content.cachedCards.isEmpty || !content.cachedFavoriteLibrarySubstances.isEmpty || !products.isEmpty {
+            Text("Recents")
+                .sectionHeader()
+                .foregroundStyle(Theme.secondaryLabel)
+                .padding(.top, Spacing.md)
+                .accessibilityAddTraits(.isHeader)
             // A combination product is one card of its own, whatever its
             // components' cards show: it is what the user takes.
             ForEach(products) { product in
@@ -279,48 +281,15 @@ struct QuickLogCardList: View {
 
     // MARK: - Daily routine
 
-    @ViewBuilder
     private func dailySection() -> some View {
-        // The collapse toggle is the whole header row — chevron included.
-        Button {
-            withAnimation(.snappy) { routinesCollapsed.toggle() }
-        } label: {
-            HStack(spacing: Spacing.sm) {
-                medsTitle
-                    .sectionHeader()
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .rotationEffect(.degrees(routinesCollapsed ? 0 : 90))
-                Spacer()
+        FlowLayout(spacing: Spacing.md) {
+            ForEach(content.cachedDailyGroups) { group in
+                routinePill(group)
             }
-            .foregroundStyle(Theme.secondaryLabel)
-            .padding(.top, Spacing.md)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(medsTitle)
-        .accessibilityValue(routinesCollapsed ? Text("Collapsed") : Text("Expanded"))
-
-        if !routinesCollapsed {
-            FlowLayout(spacing: Spacing.md) {
-                ForEach(content.cachedDailyGroups) { group in
-                    routinePill(group)
-                }
-                // My Meds is the owner's to manage, in their own journal.
-                if !directory.showsLinkedProfile {
-                    manageMedsPill
-                }
+            // My Meds is the owner's to manage, in their own journal.
+            if !directory.showsLinkedProfile {
+                manageMedsPill
             }
-        }
-    }
-
-    /// "My Meds", or in a linked profile whose they are: "Elysia's Meds". The person is read only
-    /// while a linked profile shows, so the owner's own log never follows the people list.
-    private var medsTitle: Text {
-        if directory.showsLinkedProfile, let name = directory.activeLinkedPerson?.profile.name {
-            Text("\(name)'s Meds")
-        } else {
-            Text("My Meds")
         }
     }
 

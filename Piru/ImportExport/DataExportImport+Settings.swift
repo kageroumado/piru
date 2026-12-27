@@ -112,7 +112,6 @@ enum ExportedSettings {
         .init(key: TabLayoutStore.layoutKey, domain: .standard, kind: .strings),
         .init(key: TabLayoutStore.namesKey, domain: .standard, kind: .data),
         .init(key: "quickLogSuppressedRecents", domain: .standard, kind: .strings),
-        .init(key: "quickLogRoutinesCollapsed", domain: .standard, kind: .bool),
         .init(key: "alcoholEditorByDrink", domain: .standard, kind: .bool),
         .init(key: "caffeineEditorByVolume", domain: .standard, kind: .bool),
         .init(key: "esterEditorByVolume", domain: .standard, kind: .bool),
