@@ -208,7 +208,7 @@
         @Test
         func `The version header must match _meta`() throws {
             var meta = try #require(MCPFixtures.meta.objectValue)
-            meta[MCPProtocol.versionKey] = .string("2099-01-01")
+            meta[MCPProtocol.versionMember] = .string("2099-01-01")
             let body = MCPFixtures.line(MCPFixtures.request("tools/list", meta: .object(meta)))
             let routed = try MCPHTTP.route(body, head: head(["Mcp-Method": "tools/list"]))
             #expect(code(routed)?.code == MCPErrorCode.headerMismatch)

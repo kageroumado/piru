@@ -162,14 +162,14 @@ struct AgentHostCodecTests {
         var noMeta = try await reply(MCPFixtures.request("tools/list", meta: nil))
         #expect(errorCode(noMeta) == MCPErrorCode.invalidParams)
         #expect(noMeta.status == .badRequest)
-        noMeta = try await reply(MCPFixtures.request("tools/list", meta: .object([MCPProtocol.versionKey: .string(MCPProtocol.version)])))
+        noMeta = try await reply(MCPFixtures.request("tools/list", meta: .object([MCPProtocol.versionMember: .string(MCPProtocol.version)])))
         #expect(errorCode(noMeta) == MCPErrorCode.invalidParams)
         #expect(backend.calls.isEmpty)
     }
 
     @Test
     func `An unsupported version is -32022 with the supported list and the requested version`() async throws {
-        let meta: AgentJSON = .object([MCPProtocol.versionKey: .string("2025-11-25"), MCPProtocol.capabilitiesKey: .object([:])])
+        let meta: AgentJSON = .object([MCPProtocol.versionMember: .string("2025-11-25"), MCPProtocol.capabilitiesMember: .object([:])])
         let answer = try await reply(MCPFixtures.request("tools/call", ["name": .string("piru_echo")], meta: meta))
         #expect(errorCode(answer) == MCPErrorCode.unsupportedProtocolVersion)
         #expect(answer.message?["error"]?["data"]?["supported"] == .array([.string("2026-07-28")]))
@@ -199,7 +199,7 @@ struct AgentHostCodecTests {
         #expect(result["capabilities"]?["resources"] == .object([:]))
         #expect(result["cacheScope"] == .string("public"))
         #expect((result["ttlMs"]?.intValue ?? -1) >= 0)
-        #expect(result["_meta"]?[MCPProtocol.serverInfoKey]?["name"] == .string("piru"))
+        #expect(result["_meta"]?[MCPProtocol.serverInfoMember]?["name"] == .string("piru"))
         #expect(answer.message?["id"] == .integer(1))
     }
 

@@ -13,10 +13,10 @@ import Foundation
 nonisolated enum AgentSocketAddress {
     /// The Info.plist key both the app and the helper read the group from:
     /// the team identifier, then `.piru`.
-    static let groupInfoKey = "PiruAgentGroup"
+    static let groupInfoEntry = "PiruAgentGroup"
     /// The Info.plist key that names the app's bundle identifier in the
     /// helper, whose own identifier is the app's with `.mcp` after it.
-    static let bundleInfoKey = "PiruBundleID"
+    static let bundleInfoEntry = "PiruBundleID"
     static let fileExtension = "sock"
     /// `sockaddr_un.sun_path` holds 104 bytes, its terminating NUL among them.
     static let maxPathBytes = 103
@@ -36,7 +36,7 @@ nonisolated enum AgentSocketAddress {
         var description: String {
             switch self {
             case .noGroup:
-                "This build of Piru names no agent group (\(AgentSocketAddress.groupInfoKey) is missing from its Info.plist)."
+                "This build of Piru names no agent group (\(AgentSocketAddress.groupInfoEntry) is missing from its Info.plist)."
             case let .noContainer(group):
                 "macOS gave no container for the group \(group); the build may lack its application-groups entitlement."
             case let .tooLong(path, bytes):
@@ -70,7 +70,7 @@ nonisolated enum AgentSocketAddress {
 
     /// The group named in `bundle`'s Info.plist.
     static func group(in bundle: Bundle = .main) -> String? {
-        bundle.object(forInfoDictionaryKey: groupInfoKey) as? String
+        bundle.object(forInfoDictionaryKey: groupInfoEntry) as? String
     }
 }
 

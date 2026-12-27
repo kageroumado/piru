@@ -145,7 +145,7 @@ private struct Options {
 private enum Socket {
     /// The socket of the Piru this helper came inside.
     static func path() -> Result<String, AgentSocketAddress.Problem> {
-        let bundleID = Bundle.main.object(forInfoDictionaryKey: AgentSocketAddress.bundleInfoKey) as? String ?? ""
+        let bundleID = Bundle.main.object(forInfoDictionaryKey: AgentSocketAddress.bundleInfoEntry) as? String ?? ""
         return AgentSocketAddress.resolve(group: AgentSocketAddress.group(), bundleID: bundleID).map { $0.path(percentEncoded: false) }
     }
 

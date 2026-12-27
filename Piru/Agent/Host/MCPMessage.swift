@@ -7,9 +7,9 @@ nonisolated enum MCPProtocol {
     static let version = "2026-07-28"
     static let supportedVersions = [version]
 
-    static let versionKey = "io.modelcontextprotocol/protocolVersion"
-    static let capabilitiesKey = "io.modelcontextprotocol/clientCapabilities"
-    static let serverInfoKey = "io.modelcontextprotocol/serverInfo"
+    static let versionMember = "io.modelcontextprotocol/protocolVersion"
+    static let capabilitiesMember = "io.modelcontextprotocol/clientCapabilities"
+    static let serverInfoMember = "io.modelcontextprotocol/serverInfo"
 
     /// The largest message either transport takes, in bytes of UTF-8.
     static let maxMessageBytes = 1 << 20
@@ -73,7 +73,7 @@ nonisolated struct MCPRequest: Equatable, Sendable {
 
     /// The protocol version the request declares, when it declares one.
     var protocolVersion: String? {
-        meta?[MCPProtocol.versionKey]?.stringValue
+        meta?[MCPProtocol.versionMember]?.stringValue
     }
 
     /// What the `Mcp-Name` header mirrors for this method: `params.name` for

@@ -78,8 +78,8 @@ final class AgentHostStubBackend: AgentHostBackend {
 /// Request bodies as a client writes them.
 enum MCPFixtures {
     static let meta: AgentJSON = .object([
-        MCPProtocol.versionKey: .string(MCPProtocol.version),
-        MCPProtocol.capabilitiesKey: .object([:]),
+        MCPProtocol.versionMember: .string(MCPProtocol.version),
+        MCPProtocol.capabilitiesMember: .object([:]),
         "io.modelcontextprotocol/clientInfo": .object(["name": .string("test"), "version": .string("1")]),
     ])
 

@@ -129,19 +129,19 @@ final class MCPDispatcher {
         if request.method == MCPMethod.legacyInitialize {
             return unsupportedVersion(request.id, requested: request.params["protocolVersion"]?.stringValue ?? "")
         }
-        guard let meta = request.meta, let version = meta[MCPProtocol.versionKey]?.stringValue else {
+        guard let meta = request.meta, let version = meta[MCPProtocol.versionMember]?.stringValue else {
             return .error(
                 request.id, code: MCPErrorCode.invalidParams,
-                message: "Every request carries params._meta with \"\(MCPProtocol.versionKey)\" and \"\(MCPProtocol.capabilitiesKey)\".",
+                message: "Every request carries params._meta with \"\(MCPProtocol.versionMember)\" and \"\(MCPProtocol.capabilitiesMember)\".",
             )
         }
         guard MCPProtocol.supportedVersions.contains(version) else {
             return unsupportedVersion(request.id, requested: version)
         }
-        guard meta[MCPProtocol.capabilitiesKey]?.objectValue != nil else {
+        guard meta[MCPProtocol.capabilitiesMember]?.objectValue != nil else {
             return .error(
                 request.id, code: MCPErrorCode.invalidParams,
-                message: "params._meta[\"\(MCPProtocol.capabilitiesKey)\"] must be an object.",
+                message: "params._meta[\"\(MCPProtocol.capabilitiesMember)\"] must be an object.",
             )
         }
         return nil
@@ -220,7 +220,7 @@ final class MCPDispatcher {
     ) -> MCPReply {
         var members = members
         members["resultType"] = .string("complete")
-        members["_meta"] = .object([MCPProtocol.serverInfoKey: serverInfo.json])
+        members["_meta"] = .object([MCPProtocol.serverInfoMember: serverInfo.json])
         if let ttlMs { members["ttlMs"] = .integer(ttlMs) }
         if let scope { members["cacheScope"] = .string(scope) }
         return .result(id, members)
