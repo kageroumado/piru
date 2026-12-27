@@ -361,6 +361,43 @@ struct PublicSessionSnapshotBuilderTests {
         #expect(hidden.redacted("two ketamínes") == "two •••s")
         #expect(!hidden.mentions("a method", nil))
         #expect(hidden.mentions(nil, "some MET"))
+        // A digit beside a name that ends in a letter starts no word of its own.
+        #expect(hidden.redacted("THC2 and 2THC") == "•••2 and 2•••")
+    }
+
+    @Test
+    func `A short hidden name is found in Chinese, Japanese and Korean text`() {
+        let hidden = PublicShareHiddenNames(["THC", "MET"])
+        #expect(hidden.redacted("我昨天吃了THC") == "我昨天吃了•••")
+        #expect(hidden.redacted("THCを少し") == "•••を少し")
+        #expect(hidden.redacted("어제THC를 먹었다") == "어제•••를 먹었다")
+        #expect(hidden.redacted("ＴＨＣを") == "•••を")
+        #expect(hidden.redacted("METで眠れた、methodではない") == "•••で眠れた、methodではない")
+        #expect(hidden.mentions("服用了THC。"))
+    }
+
+    @Test
+    func `A name in another script is a word boundary, and one in the same script continues it`() {
+        let hidden = PublicShareHiddenNames(["ЛСД", "THC"])
+        #expect(hidden.redacted("ЛСДшка") == "ЛСДшка")
+        #expect(hidden.redacted("ЛСДx and THCд") == "•••x and •••д")
+    }
+
+    @Test
+    func `A hidden name written in Chinese, Japanese or Korean is replaced wherever it stands, however short`() {
+        let hidden = PublicShareHiddenNames(["氯胺酮", "ケタミン", "대마", "酒"])
+        #expect(hidden.redacted("昨晚用了氯胺酮之后") == "昨晚用了•••之后")
+        #expect(hidden.redacted("ケタミンを飲んだ") == "•••を飲んだ")
+        #expect(hidden.redacted("대마를 피웠다") == "•••를 피웠다")
+        #expect(hidden.redacted("喝酒了") == "喝•••了")
+        #expect(hidden.redacted("酒and THC") == "•••and THC")
+    }
+
+    @Test
+    func `A short name that starts or ends with a digit is held apart only by a digit`() {
+        let hidden = PublicShareHiddenNames(["2CB", "5F"])
+        #expect(hidden.redacted("12CB and x2CB, 2CB.") == "12CB and x•••, •••.")
+        #expect(hidden.redacted("15F and 5Fs, 5F55, 5F-ADB") == "15F and 5Fs, •••55, •••-ADB")
     }
 
     @Test
