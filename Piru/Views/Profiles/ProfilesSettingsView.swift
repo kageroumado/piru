@@ -160,11 +160,12 @@ private struct ProfileRow: View {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: profile.name)
                 if profile.isOwner {
+                    // Named as the section header and Your Devices name this device.
                     if HealthKitVitals.shared.isOn(overlay: showSessionVitals) {
-                        Text("This device · Apple Health")
+                        Text("\(Text(ThisDevice.title)) · Apple Health")
                             .captionSecondary()
                     } else {
-                        Text("This device")
+                        Text(ThisDevice.title)
                             .captionSecondary()
                     }
                 }

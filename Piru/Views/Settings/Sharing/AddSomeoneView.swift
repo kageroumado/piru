@@ -18,10 +18,10 @@ struct AddSomeoneSections: View {
     @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
     @State private var mode = AddSomeoneMode.together
     @State private var invite = OwnInvite()
-    @State private var introductions = SyncIntroductionsModel.shared
+    private let introductions = SyncIntroductionsModel.shared
 
     var body: some View {
-        if ShareNameSection.isNeeded(directory.activeProfile) {
+        if ShareNameSection.isNeeded(directory.invitingProfile) {
             ShareNameSection()
         } else {
             Section {
@@ -56,10 +56,13 @@ struct AddSomeoneSections: View {
                 AddTogetherSections(
                     code: invite.code, codeFailed: invite.isUnavailable, intake: intake,
                     // Adding someone turns the switch on; the screen says so while it is off.
-                    turnsSwitchOn: directory.showsSyncedOwnerJournal && !syncOn,
+                    turnsSwitchOn: shownTo == nil && directory.showsSyncedOwnerJournal && !syncOn,
+                    takesTheirs: shownTo == nil,
                 )
             case .apart:
-                AddApartSections(code: invite.code, codeFailed: invite.isUnavailable, intake: intake)
+                AddApartSections(
+                    code: invite.code, codeFailed: invite.isUnavailable, intake: intake, takesTheirs: shownTo == nil,
+                )
             }
         }
     }
@@ -86,6 +89,8 @@ private struct AddTogetherSections: View {
     let codeFailed: Bool
     let intake: InviteIntake
     let turnsSwitchOn: Bool
+    /// The screen takes their invite too; shown back to someone added already, it only shows this side's.
+    let takesTheirs: Bool
     @Environment(\.profileDirectory) private var directory
 
     var body: some View {
@@ -101,9 +106,9 @@ private struct AddTogetherSections: View {
                     ProgressView()
                 }
                 HStack(spacing: Spacing.md) {
-                    ProfileAvatarView(directory.activeProfile, diameter: 28)
+                    ProfileAvatarView(directory.invitingProfile, diameter: 28)
                         .accessibilityHidden(true)
-                    Text("\(directory.activeProfile.name)'s invite")
+                    Text("\(directory.invitingProfile.name)'s invite")
                         .font(.headline)
                 }
             }
@@ -111,11 +116,16 @@ private struct AddTogetherSections: View {
             .padding(.vertical, Spacing.lg)
         } footer: {
             VStack(spacing: Spacing.sm) {
-                #if os(macOS)
-                    Text("They scan your invite. Nothing is shared until you choose what to share.")
-                #else
-                    Text("One of you scans the other's invite. Nothing is shared until you choose what to share.")
-                #endif
+                if !takesTheirs {
+                    // Shown back to someone added already, whom something may be shared with.
+                    Text("They scan your invite.")
+                } else {
+                    #if os(macOS)
+                        Text("They scan your invite. Nothing is shared until you choose what to share.")
+                    #else
+                        Text("One of you scans the other's invite. Nothing is shared until you choose what to share.")
+                    #endif
+                }
                 if turnsSwitchOn {
                     SwitchTurnsOnLine()
                 }
@@ -125,7 +135,9 @@ private struct AddTogetherSections: View {
         }
         .listRowBackground(CardBackground())
         #if os(iOS) || os(Android)
-            ScanInviteSection(intake: intake)
+            if takesTheirs {
+                ScanInviteSection(intake: intake)
+            }
         #endif
     }
 }
@@ -163,6 +175,8 @@ private struct AddApartSections: View {
     let code: PairingCode?
     let codeFailed: Bool
     let intake: InviteIntake
+    /// The screen takes their invite too; shown back to someone added already, it only sends this side's.
+    let takesTheirs: Bool
 
     var body: some View {
         Section {
@@ -177,6 +191,17 @@ private struct AddApartSections: View {
             Text("Yours")
         }
         .listRowBackground(CardBackground())
+        if takesTheirs {
+            TakeTheirsSection(intake: intake)
+        }
+    }
+}
+
+/// Theirs: Paste Their Invite and a photo of it.
+private struct TakeTheirsSection: View {
+    let intake: InviteIntake
+
+    var body: some View {
         Section {
             #if os(iOS)
                 // The system's paste control reads the pasteboard without asking first.
@@ -227,7 +252,7 @@ private struct AddApartSections: View {
                 }
                 .listRowBackground(Color.clear)
                 AddSomeoneSections(intake: intake)
-                if !ShareNameSection.isNeeded(directory.activeProfile) {
+                if !ShareNameSection.isNeeded(directory.invitingProfile) {
                     YourNameSection()
                 }
                 if directory.showsSyncedOwnerJournal {
@@ -254,9 +279,10 @@ private struct AddApartSections: View {
     }
 #endif
 
-/// The add screen as a sheet: from + in Profiles (Sharing on Android), and wherever an invite
-/// is shown back (``SheetRoute/pairing(shownTo:)``). Once an invite is taken, the step it leads to
-/// takes the sheet's place, and finishing it closes the sheet.
+/// The add screen as a sheet: from + in Profiles (Sharing on Android), and, titled Your Invite
+/// with nothing to take theirs, wherever an invite is shown back to someone added already
+/// (``SheetRoute/pairing(shownTo:)``). Once an invite is taken, the step it leads to takes the
+/// sheet's place, and finishing it closes the sheet.
 struct AddSomeoneSheet: View {
     var shownTo: UUID?
     @State private var intake = InviteIntake()
@@ -270,7 +296,7 @@ struct AddSomeoneSheet: View {
                 List {
                     AddSomeoneSections(intake: intake, shownTo: shownTo)
                 }
-                .navigationTitle("Add Someone")
+                .navigationTitle(shownTo == nil ? "Add Someone" : "Your Invite")
             }
         }
         .themedPage()

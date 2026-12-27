@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Where this device's journal goes: this device alone, or a line from it to the owner's other
-/// devices, to the people under Sharing, or to both. Under it the switch, then the same thing in
+/// devices, to the people it is shared with or comes from, or to both. Under it the switch, then the same thing in
 /// one sentence.
 struct SyncWireCard: View {
     let isOn: Bool
@@ -116,7 +116,7 @@ private struct SyncWireDiagram: View {
                             }
                         }
                         if !people.isEmpty {
-                            SyncWireGroup(label: "Sharing") {
+                            SyncWireGroup(label: "People") {
                                 ForEach(people.prefix(Metrics.shown)) { person in
                                     ProfileAvatarView(person.profile, diameter: Metrics.chip)
                                 }

@@ -54,7 +54,8 @@ private struct ConfirmAddView: View {
 
 /// "You already have a Sam": an invite whose name or picture looks like someone added already
 /// comes from a different phone. It is added only under a name of the owner's choosing, which
-/// tells the two apart in every list.
+/// tells the two apart in every list. Return in the field adds, and scrolling puts the keyboard
+/// away, so Add stays in reach where the keyboard covers it (an iPhone Duo open in landscape).
 private struct SameNameView: View {
     let code: PairingCode
     let existing: PiruPerson
@@ -74,8 +75,12 @@ private struct SameNameView: View {
                 detail: Text("This invite comes from a different phone. Add it only if this \(code.name) gave it to you."),
             )
             Section {
-                TextField("Name", text: $name, prompt: Text("Name for this person"))
-                    .wordsAutocapitalize()
+                TextField(text: $name, prompt: Text("Name for this person")) {
+                    Text(NameOnThisDevice.label)
+                }
+                .wordsAutocapitalize()
+                .submitLabel(.done)
+                .onSubmit { add(cleaned, isTaken: isTaken) }
             } header: {
                 Text(NameOnThisDevice.header)
             } footer: {
@@ -104,15 +109,22 @@ private struct SameNameView: View {
             Section {
                 VStack(spacing: Spacing.md) {
                     GlassPillButton(title: cleaned.isEmpty ? "Add" : "Add as \(cleaned)") {
-                        Task(name: "Add a look-alike") {
-                            await intake.addLookalike(code, scanned: scanned, as: cleaned)
-                        }
+                        add(cleaned, isTaken: isTaken)
                     }
                     .disabled(cleaned.isEmpty || isTaken || intake.isAdding)
                     GlassPillButton(title: "Don't Add", prominence: .neutral) { intake.dontAdd() }
                 }
             }
             .listRowBackground(Color.clear)
+        }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    /// Adds them under `cleaned`, when it is a name that sets them apart.
+    private func add(_ cleaned: String, isTaken: Bool) {
+        guard !cleaned.isEmpty, !isTaken, !intake.isAdding else { return }
+        Task(name: "Add a look-alike") {
+            await intake.addLookalike(code, scanned: scanned, as: cleaned)
         }
     }
 }

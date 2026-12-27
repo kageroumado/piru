@@ -55,9 +55,9 @@ import SwiftUI
     /// One row per person added on this device, each opening their page.
     private struct SharingPeopleList: View {
         @Environment(\.profileDirectory) private var directory
-        @State private var model = SyncPeopleModel.shared
-        @State private var devices = SyncDevicesModel.shared
-        @State private var introductions = SyncIntroductionsModel.shared
+        private let model = SyncPeopleModel.shared
+        private let devices = SyncDevicesModel.shared
+        private let introductions = SyncIntroductionsModel.shared
 
         var body: some View {
             let people = directory.people

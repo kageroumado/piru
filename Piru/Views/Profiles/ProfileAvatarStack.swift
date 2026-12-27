@@ -58,21 +58,18 @@ private struct SharedSessionIndexRefresh: ViewModifier {
     @Environment(\.modelContext) private var modelContext
 
     func body(content: Content) -> some View {
-        content.task(id: TaskKey(
+        let key = TaskKey(
             revision: DoseLogService.shared.revision,
             active: directory.activeProfileID,
-            profiles: directory.everyone.map(\.id),
-        )) {
+            everyone: directory.everyoneRevision,
+        )
+        content.task(id: key) {
             TogetherQuestion.Current.shared.refresh(in: modelContext, directory: directory)
             await SharedExperienceStore.shared.refreshIndex()
         }
         // Apart from the marks above, which never wait on it: what it marks moves the revision,
         // and they re-read then.
-        .task(id: TaskKey(
-            revision: DoseLogService.shared.revision,
-            active: directory.activeProfileID,
-            profiles: directory.everyone.map(\.id),
-        )) {
+        .task(id: key) {
             await AlwaysTogether.sweep(directory: directory)
         }
         .task(id: directory.activeProfileID) {
@@ -87,6 +84,7 @@ private struct SharedSessionIndexRefresh: ViewModifier {
     private struct TaskKey: Hashable {
         let revision: Int
         let active: UUID
-        let profiles: [UUID]
+        /// ``ProfileDirectory/everyoneRevision``: who the index spans, read as one number.
+        let everyone: Int
     }
 }

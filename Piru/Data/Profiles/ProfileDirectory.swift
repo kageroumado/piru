@@ -40,11 +40,21 @@ final class ProfileDirectory {
     }
 
     /// Every profile on the device whatever the lens, the owner first.
-    private var registry: [PiruProfile]
+    private var registry: [PiruProfile] {
+        didSet { if registry != oldValue { everyoneRevision &+= 1 } }
+    }
     /// Everyone paired with, whatever the lens.
-    private var pairedPeople: [PiruPerson]
+    private var pairedPeople: [PiruPerson] {
+        didSet { if pairedPeople != oldValue { everyoneRevision &+= 1 } }
+    }
     /// Which journal shows. Changed by ``setLens(_:)`` alone.
-    private(set) var lens: JournalLens
+    private(set) var lens: JournalLens {
+        didSet { if lens != oldValue { everyoneRevision &+= 1 } }
+    }
+    /// Moves whenever a profile or a paired person changes, or the lens does: work keyed on
+    /// who is in ``everyone`` keys on this rather than on the lists, which subscribes a view to
+    /// every name and photo in them.
+    private(set) var everyoneRevision = 0
     /// Moves when the active profile's store is opened again in place
     /// (``reopenAfterUnlock()``), so the root rebuilds on it.
     private(set) var storeEpoch = 0

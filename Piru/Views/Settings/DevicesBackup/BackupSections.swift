@@ -16,6 +16,7 @@ struct BackupSections: View {
     @State private var lockedBackup: BackupFileImport.LockedBackup?
     @State private var keyFlow = BackupKeyFlow()
     @State private var decoy = DecoyJournal.shared
+    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
 
     var body: some View {
         let encryptedOn = iCloud.isOn || backups.backupFolderName != nil || backups.server.server != nil
@@ -26,7 +27,7 @@ struct BackupSections: View {
         let keyOpens = showsKey && backups.pendingRestore == nil
         List {
             BackupStatusSection(
-                summary: BackupSummary.current(backups),
+                summary: BackupSummary.current(backups, syncOn: syncOn),
                 status: backups.status,
                 isSending: backups.server.isSending,
                 copyFailures: [backups.folderFailure, backups.server.failure].compactMap(\.self),
@@ -97,9 +98,10 @@ final class ICloudBackupModel {
     private(set) var existingBackupFound = false
     var mergeFailure: String?
 
-    /// The switch, read from ``BackupManager``, which keeps it observed.
+    /// The switch, kept by ``BackupManager``, which keeps it observed.
     var isOn: Bool {
-        BackupManager.shared.autoICloudEnabled
+        get { BackupManager.shared.autoICloudEnabled }
+        set { BackupManager.shared.autoICloudEnabled = newValue }
     }
 
     var isAvailable: Bool {
@@ -116,11 +118,6 @@ final class ICloudBackupModel {
         guard isAvailable else { return }
         backupExists = await BackupManager.iCloudBackupExists()
         existingBackupFound = !isOn && backupExists
-    }
-
-    func setOn(_ on: Bool, context: ModelContext) {
-        BackupManager.shared.autoICloudEnabled = on
-        if on { Task { await BackupManager.shared.runAutomaticBackup(context: context) } }
     }
 
     func remove() async {
@@ -190,13 +187,15 @@ private struct DeviceBackupRow: View {
     }
 }
 
+/// The iCloud Drive switch. Turned on, by hand or by a merge of the backup found there, it backs
+/// up at once.
 private struct ICloudBackupToggle: View {
-    let model: ICloudBackupModel
+    @Bindable var model: ICloudBackupModel
 
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {
-        Toggle(isOn: Binding(get: { model.isOn }, set: { model.setOn($0, context: modelContext) })) {
+        Toggle(isOn: $model.isOn) {
             Label {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Encrypted in iCloud Drive")
@@ -212,6 +211,13 @@ private struct ICloudBackupToggle: View {
         }
         .tint(Theme.accent)
         .disabled(!model.isAvailable || model.existingBackupFound)
+        .onChange(of: model.isOn) { _, on in
+            if on {
+                Task(name: "Back up after turning on iCloud Drive") {
+                    await BackupManager.shared.runAutomaticBackup(context: modelContext)
+                }
+            }
+        }
     }
 }
 
