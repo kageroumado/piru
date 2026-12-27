@@ -291,8 +291,8 @@ final class AgentPolicyEnforcer {
         static let resourceLabelPrefix = "resource:"
         static let approvalLabel = "approve"
         static let rejectionLabel = "reject"
-        /// The log key of calls that named no grant.
-        static let anonymousKey = "anonymous"
+        /// The throttle key of logged refusals that named no grant.
+        static let anonymousCaller = "anonymous"
     }
 
     /// A caller that passed authentication, the pause switch, the lock and
@@ -424,7 +424,7 @@ final class AgentPolicyEnforcer {
             generatedAt: call.now, dataFreshnessSec: 0, profileLabel: environment.profileLabel(),
             modelDisclaimer: AgentMeta.disclaimer, redactionsApplied: call.redactions.sorted(),
         )
-        members[AgentTool.metaKey] = (try? AgentJSON.encoding(meta)) ?? .null
+        members[AgentTool.metaMember] = (try? AgentJSON.encoding(meta)) ?? .null
         return .object(members)
     }
 
@@ -459,7 +459,7 @@ final class AgentPolicyEnforcer {
         // each take one row a minute.
         switch AgentErrorCode(rawValue: outcome) {
         case .unauthorized, .rateLimited, .journalLocked, .agentsPaused:
-            let who = trace.grantID?.uuidString ?? Constants.anonymousKey
+            let who = trace.grantID?.uuidString ?? Constants.anonymousCaller
             stores.audit.recordThrottled(entry, key: who + ":" + outcome)
         default:
             stores.audit.record(entry)

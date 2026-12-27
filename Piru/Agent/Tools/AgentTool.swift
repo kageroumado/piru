@@ -47,7 +47,7 @@ struct AgentTool {
         self.title = title
         self.description = description
         self.input = .object(input)
-        self.output = .object(output + [.required(AgentTool.metaKey, AgentMeta.schema)])
+        self.output = .object(output + [.required(AgentTool.metaMember, AgentMeta.schema)])
         annotations = writeTool == nil ? .reading : .appending
         requiredScopes = scopes
         self.writeTool = writeTool
@@ -62,12 +62,12 @@ struct AgentTool {
         }
     }
 
-    static let metaKey = "_meta"
+    /// The member of every tool result that carries its ``AgentMeta``.
+    static let metaMember = "_meta"
 
     /// Whether `grant` may call the tool at all.
     func isAllowed(by grant: AgentGrant) -> Bool {
-        if let writeTool { return grant.allowsWrite(writeTool) }
-        return requiredScopes.isSubset(of: grant.scopes)
+        refusal(for: grant) == nil
     }
 
     /// Why `grant` may not call the tool, or `nil` when it may.

@@ -210,7 +210,7 @@ extension AgentJSON {
 
     /// What `_meta.redactionsApplied` lists.
     var redactions: [String] {
-        self[AgentTool.metaKey]?["redactionsApplied"]?.items.compactMap(\.stringValue) ?? []
+        self[AgentTool.metaMember]?["redactionsApplied"]?.items.compactMap(\.stringValue) ?? []
     }
 
     /// The refusal's code, for a failed call's structured content.

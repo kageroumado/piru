@@ -402,7 +402,7 @@ struct AgentPolicyAdversaryTests {
         }
         let search = try await bench.answer("piru_search_entries", [:], token: token)
         #expect(search["entries"]?.items.count == 1)
-        #expect(search[AgentTool.metaKey]?["profileLabel"]?.stringValue == "Decoy")
+        #expect(search[AgentTool.metaMember]?["profileLabel"]?.stringValue == "Decoy")
 
         // A write lands in the decoy, and the real journal is as it was.
         let writer = try bench.writingGrant(.direct).token

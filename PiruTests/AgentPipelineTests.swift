@@ -203,7 +203,7 @@ struct AgentPipelineTests {
                 #expect(schema["type"]?.stringValue == "object", "\(tool.name)")
                 #expect(schema["additionalProperties"]?.boolValue == false, "\(tool.name)")
             }
-            #expect(descriptor.outputSchema["properties"]?[AgentTool.metaKey] != nil, "\(tool.name)")
+            #expect(descriptor.outputSchema["properties"]?[AgentTool.metaMember] != nil, "\(tool.name)")
             #expect(descriptor.annotations.openWorldHint == false, "\(tool.name)")
         }
     }

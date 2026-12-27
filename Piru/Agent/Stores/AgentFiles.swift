@@ -24,19 +24,6 @@ nonisolated enum AgentFiles {
         root(in: container).appendingPathComponent(owner.uuidString, isDirectory: true)
     }
 
-    /// The folder of `lens`, or `nil` when that lens has no journal on this
-    /// device. Read from the registry on disk, so it answers for the lens that
-    /// is hidden as well as the one that shows.
-    static func folder(for lens: JournalLens, in container: URL = ProfileRegistry.containerURL) -> URL? {
-        switch lens {
-        case .real:
-            return folder(forOwner: ProfileRegistry.ownerID(in: container), in: container)
-        case .decoy:
-            guard let decoy = ProfileRegistry.loadAll(from: container).first(where: \.isDecoy) else { return nil }
-            return folder(forOwner: decoy.id, in: container)
-        }
-    }
-
     /// Delete what the agent stores kept for the lens owned by `owner`: the
     /// journal it belonged to is gone.
     static func forget(owner: UUID, in container: URL = ProfileRegistry.containerURL) {

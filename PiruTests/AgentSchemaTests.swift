@@ -181,7 +181,7 @@ struct AgentSchemaTests {
                 #expect(schema["type"]?.stringValue == "object")
                 #expect(schema["additionalProperties"] == .bool(false))
             }
-            #expect(tool.output.jsonSchema["required"]?.items.contains(.string(AgentTool.metaKey)) == true)
+            #expect(tool.output.jsonSchema["required"]?.items.contains(.string(AgentTool.metaMember)) == true)
             #expect(!tool.annotations.openWorldHint)
             #expect(!tool.annotations.destructiveHint)
             #expect(tool.annotations.readOnlyHint == (tool.writeTool == nil))

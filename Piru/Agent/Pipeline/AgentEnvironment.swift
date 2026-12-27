@@ -9,8 +9,19 @@ struct AgentEnvironment {
     var now: @MainActor () -> Date = { DebugClock.now }
     /// The journal lens that shows.
     var lens: @MainActor () -> JournalLens = { PrivacySettings.lens() }
-    /// Where a lens keeps its agent files, or `nil` when the lens has no journal.
-    var folder: @MainActor (JournalLens) -> URL? = { AgentFiles.folder(for: $0) }
+    /// Where a lens keeps its agent files, or `nil` when the lens has no
+    /// journal in reach. The real journal's folder is the owner's, whatever
+    /// shows; the decoy's is found only while the decoy shows, since the
+    /// directory names only the journal on screen.
+    var folder: @MainActor (JournalLens) -> URL? = { lens in
+        switch lens {
+        case .real:
+            return AgentFiles.folder(forOwner: ProfileRegistry.ownerID())
+        case .decoy:
+            let directory = ProfileDirectory.shared
+            return directory.lens == .decoy ? AgentFiles.folder(forOwner: directory.owner.id) : nil
+        }
+    }
     /// Whether this device's files can be read yet. Before the first unlock
     /// after a restart they cannot, and no grant can be checked.
     var filesAreReadable: @MainActor () -> Bool = { ProfileDirectory.shared.protectedData.isAvailable }

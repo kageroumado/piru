@@ -325,7 +325,7 @@ struct AgentSecurityTests {
         #expect(store.shortcuts.isEnabled)
         #expect(store.grants.isEmpty)
 
-        store.create(AgentGrantDraft(name: "Agent", scopes: [.reference]))
+        _ = store.create(AgentGrantDraft(name: "Agent", scopes: [.reference]))
         #expect(FileManager.default.fileExists(atPath: file.path))
     }
 
@@ -365,8 +365,8 @@ struct AgentSecurityTests {
         let bench = try AgentTestBench()
         let file = try grantsFile(bench)
         let written = AgentGrantStore(folder: bench.folder(for: .real))
-        let kept = written.create(AgentGrantDraft(name: "Kept", scopes: [.reference]))
-        let broken = written.create(AgentGrantDraft(name: "Broken", scopes: [.reference]))
+        let kept = written.create(AgentGrantDraft(name: "Kept", scopes: [.history]))
+        let broken = written.create(AgentGrantDraft(name: "Broken", scopes: [.history]))
 
         var json = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         var grants = try #require(json["grants"] as? [[String: Any]])
