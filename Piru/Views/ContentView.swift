@@ -82,6 +82,20 @@ struct ContentView: View {
                     SyncIntroductionsModel.shared.arrived(asks: true)
                 }
             }
+            // The Active Now card, the dock and the Live Activity read each
+            // dose's title from the session's snapshot, which these settings
+            // name again.
+            .onChange(of: titleSettings) {
+                Task(name: "Retitle the active doses") {
+                    await SubstanceStore.shared.ensureAllLoaded()
+                    ActiveSessionManager.shared.retitle(in: ProfileDirectory.shared.activeContainer.mainContext)
+                }
+            }
+    }
+
+    /// What a dose's title is resolved under beside the dose itself.
+    private var titleSettings: String {
+        "\(englishSubstanceNames)|\(language.localization)|\(UserProfileStore.shared.libraryMode.rawValue)"
     }
 
     /// The tab bar: floating at the top on iPad, at the bottom on iPhone, in the
