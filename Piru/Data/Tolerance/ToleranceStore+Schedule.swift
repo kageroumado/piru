@@ -46,7 +46,7 @@ extension ToleranceStore {
     static func scheduledMed(
         from item: DailyDoseItem, startDate: Date? = nil, takenTodaySlots: Set<Int> = [],
     ) -> ScheduledMedSnapshot? {
-        let aliases = CustomUnitStore.current.mergedAliases(for: SubstanceLibrary.lookup(item.substance), named: item.substance)
+        let aliases = CustomUnitStore.shared.mergedAliases(for: SubstanceLibrary.lookup(item.substance), named: item.substance)
         guard !item.isAsNeeded,
               let milligrams = replayMilligrams(DoseQuantity(item.amount, unit: item.unit, aliases: aliases), for: item.substance)
         else { return nil }
@@ -75,7 +75,7 @@ extension ToleranceStore {
         let opens = AdherenceCalculator.scheduleOpens(
             for: scheduled, entries: entries, now: now, calendar: calendar, boundaryHour: boundaryHour,
         )
-        let products = CustomSubstanceStore.current.productMeds
+        let products = CustomSubstanceStore.shared.productMeds
         let today = calendar.journalDay(for: now, boundaryHour: boundaryHour)
         // Every dose of today's journal day lies inside the day's fetch window whatever zone it was
         // logged in, so a dose before the window is passed over on its timestamp alone.

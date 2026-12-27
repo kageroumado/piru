@@ -22,18 +22,10 @@ final class AgentTestBench {
     var lens = JournalLens.real
     var isStandIn = false
     var filesAreReadable = true
-    /// The custom stores an agent call reads in place of the shared ones, as
-    /// the app binds the owner's while a linked profile shows.
-    var customStores: (substances: CustomSubstanceStore, units: CustomUnitStore)?
     /// The journal a write lands in, when it is not the one that shows.
     var writeJournal: ModelContainer?
     /// Runs while a call makes its journal ready, inside the await.
     var onPrepare: (@MainActor () -> Void)?
-    /// Whether a custom scope was bound at each resolution of the write
-    /// journal, which in the app may leave a linked profile.
-    private(set) var writeJournalScopes: [Bool] = []
-    /// Runs at each resolution of the write journal.
-    var onWriteJournal: (@MainActor () -> Void)?
     private(set) var prepareCount = 0
 
     private(set) lazy var enforcer = AgentPolicyEnforcer(environment: environment)
@@ -68,15 +60,10 @@ final class AgentTestBench {
         environment.filesAreReadable = { [unowned self] in filesAreReadable }
         environment.lock = lock
         environment.readJournal = { [unowned self] in shownContainer }
-        environment.writeJournal = { [unowned self] in
-            writeJournalScopes.append(CustomsScope.isBound)
-            onWriteJournal?()
-            return writeJournal ?? shownContainer
-        }
+        environment.writeJournal = { [unowned self] in writeJournal ?? shownContainer }
         environment.journalIsStandIn = { [unowned self] _ in isStandIn }
         environment.journalID = { [unowned self] in lens == .decoy ? decoyID : realID }
         environment.customs = { [] }
-        environment.customStores = { [unowned self] in customStores }
         environment.weightKg = { _ in 70 }
         environment.profileLabel = { [unowned self] in lens == .decoy ? "Decoy" : "Me" }
         environment.prepare = { [unowned self] _ in

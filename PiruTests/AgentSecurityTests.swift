@@ -19,7 +19,6 @@ struct AgentSecurityTests {
         try #require(answer["proposalId"]?.stringValue.flatMap(UUID.init(uuidString:)))
     }
 
-    /// The pair the interaction tests stand on, as the engine ranks it.
     /// The pair the interaction tests stand on, as the engine ranks it in
     /// either order, and a sildenafil dose lasting the hour they span.
     private func requireDangerousPair(_ bench: AgentTestBench) throws {
@@ -47,66 +46,6 @@ struct AgentSecurityTests {
         var arguments = arguments
         arguments["time"] = .string(date.formatted(.iso8601))
         return arguments
-    }
-
-    // MARK: Linked profile
-
-    @Test
-    func `While a linked profile shows, an agent reads the owner's custom substances and never the sharer's`() async throws {
-        await SubstanceStore.shared.ensureAllLoaded()
-        let bench = try AgentTestBench()
-        let sharerJournal = try AgentTestBench.makeContainer()
-        let owner = CustomSubstanceStore.forTesting(context: bench.context)
-        owner.add(CustomSubstanceEntry(name: "ZZOwnerOnlyBlend"))
-        let sharer = CustomSubstanceStore.forTesting(context: sharerJournal.mainContext)
-        sharer.add(CustomSubstanceEntry(name: "ZZSharerOnlyBlend"))
-        bench.customStores = (owner, CustomUnitStore.forTesting(context: bench.context))
-        let token = try bench.grant([.reference]).token
-
-        // The screen shows the sharer: outside a call, Piru reads their customs.
-        try await CustomsScope.reading(substances: sharer, units: CustomUnitStore.forTesting(context: sharerJournal.mainContext)) {
-            #expect(SubstanceLibrary.lookup("ZZSharerOnlyBlend") != nil)
-            #expect(SubstanceLibrary.lookup("ZZOwnerOnlyBlend") == nil)
-
-            #expect(await bench.refusal("piru_lookup_substance", ["query": .string("ZZSharerOnlyBlend")], token: token) == .substanceUnknown)
-            let found = try await bench.answer("piru_lookup_substance", ["query": .string("ZZOwnerOnlyBlend")], token: token)
-            #expect(found["name"]?.stringValue == "ZZOwnerOnlyBlend")
-
-            // The call's binding ends with the call.
-            #expect(SubstanceLibrary.lookup("ZZSharerOnlyBlend") != nil)
-        }
-    }
-
-    @Test
-    func `A bound scope changes what reads take and never the stores lifecycle code binds`() async throws {
-        let onScreen = CustomSubstanceStore.shared
-        let onScreenUnits = CustomUnitStore.shared
-        let journal = try AgentTestBench.makeContainer()
-        let owner = CustomSubstanceStore.forTesting(context: journal.mainContext)
-        let ownerUnits = CustomUnitStore.forTesting(context: journal.mainContext)
-        try await CustomsScope.reading(substances: owner, units: ownerUnits) {
-            #expect(CustomSubstanceStore.shared === onScreen)
-            #expect(CustomUnitStore.shared === onScreenUnits)
-            #expect(CustomSubstanceStore.current === owner)
-            #expect(CustomUnitStore.current === ownerUnits)
-        }
-        #expect(CustomSubstanceStore.current === onScreen)
-        #expect(CustomUnitStore.current === onScreenUnits)
-    }
-
-    @Test
-    func `A direct write leaves a linked profile before its call binds the owner's customs`() async throws {
-        await SubstanceStore.shared.ensureAllLoaded()
-        let bench = try AgentTestBench()
-        bench.customStores = (CustomSubstanceStore.forTesting(context: bench.context), CustomUnitStore.forTesting(context: bench.context))
-        // Leaving the linked profile rebinds the screen to the owner's journal:
-        // there is then nothing left to bind.
-        bench.onWriteJournal = { [unowned bench] in bench.customStores = nil }
-        let token = try bench.writingGrant(.direct).token
-
-        #expect(await bench.refusal("piru_log_dose", Self.caffeine, token: token) == nil)
-        #expect(bench.writeJournalScopes.first == false)
-        #expect(try bench.doseCount() == 1)
     }
 
     // MARK: Quota

@@ -19,7 +19,7 @@ extension StagedDose {
         // A colloquial or user-defined unit ("drink", "capsule") commits as the
         // mass it stands for, and an estimate's spread is in the same unit, so
         // both take the same factor.
-        let alias = CustomUnitStore.current
+        let alias = CustomUnitStore.shared
             .mergedAliases(for: librarySubstance, named: substanceName)
             .first { $0.label.caseInsensitiveCompare(unit) == .orderedSame }
         let factor = alias?.amountPerUnit ?? 1

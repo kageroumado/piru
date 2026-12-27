@@ -293,14 +293,14 @@ struct StagedDose: Identifiable, Equatable {
     /// named "Methylphenidate". Mirrors ``DoseTitle``'s precedence, minus the
     /// facets a staged dose can't have yet resolved.
     var displayTitle: String {
-        if let relabel = CustomSubstanceStore.current.relabel(forCanonicalName: substanceName) { return relabel }
+        if let relabel = CustomSubstanceStore.shared.relabel(forCanonicalName: substanceName) { return relabel }
         let base: String = if let productName, !productName.isEmpty {
             DoseTitle.productTitle(productName, releaseForm: releaseForm)
         } else if let isomer, let librarySubstance,
                   let named = librarySubstance.isomerOptions(for: route).first(where: { $0.code == isomer })?.displayName {
             named
         } else {
-            CustomSubstanceStore.current.displayName(for: substanceName)
+            CustomSubstanceStore.shared.displayName(for: substanceName)
         }
         // Fold an injectable ester into the name — "Estradiol Valerate" — matching
         // ``DoseTitle/resolve(for:)`` so the tray and the journal row agree.

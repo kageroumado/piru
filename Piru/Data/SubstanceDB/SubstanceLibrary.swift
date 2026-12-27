@@ -46,8 +46,8 @@ enum SubstanceLibrary {
     }
 
     static func overlayAll(_ substances: [Substance]) -> [Substance] {
-        let customs = CustomSubstanceStore.current
-        let units = CustomUnitStore.current
+        let customs = CustomSubstanceStore.shared
+        let units = CustomUnitStore.shared
         guard !customs.all.isEmpty || !units.all.isEmpty else { return substances }
         return substances.map { substance in
             let overridden = customs.first(whereName: substance.name).map { substance.applyingOverride(from: $0) } ?? substance
@@ -315,7 +315,7 @@ enum SubstanceLibrary {
             } else {
                 id = -Int64(offset + 1)
                 var substance = entry.asSubstance
-                substance.customUnitAliases = CustomUnitStore.current.aliases(forSubstanceNamed: substance.name)
+                substance.customUnitAliases = CustomUnitStore.shared.aliases(forSubstanceNamed: substance.name)
                 keys.substances[id] = substance
             }
             for name in [entry.name, entry.displayName ?? ""] {
@@ -341,8 +341,8 @@ enum SubstanceLibrary {
     /// (``personalSearchKeys(for:)``), so "joi" finds the THC relabeled "joint"
     /// and "tinct" finds a custom tincture.
     static func overlaySearch(_ matches: [SubstanceMatch], query: String, medicalOnly: Bool = false) -> [SubstanceMatch] {
-        let customs = CustomSubstanceStore.current
-        let units = CustomUnitStore.current
+        let customs = CustomSubstanceStore.shared
+        let units = CustomUnitStore.shared
         var out = matches.map { match in
             let overridden = customs.first(whereName: match.substance.name)
                 .map { match.substance.applyingOverride(from: $0) } ?? match.substance
@@ -375,7 +375,7 @@ enum SubstanceLibrary {
     /// than the one the catalog resolved to ("Methylphenidate").
     static func searchMatches(_ query: String, limit: Int = 50, mode: LibraryMode? = nil) -> [SubstanceMatch] {
         let medicalOnly = (mode ?? UserProfileStore.shared.libraryMode) == .medical
-        let personal = personalSearchKeys(for: CustomSubstanceStore.current.all)
+        let personal = personalSearchKeys(for: CustomSubstanceStore.shared.all)
         return overlaySearch(
             SubstanceStore.shared.searchMatches(query, limit: limit, personal: personal, medicalOnly: medicalOnly),
             query: query,
@@ -391,7 +391,7 @@ enum SubstanceLibrary {
         // the batch projection.
         await SubstanceStore.shared.ensureAllLoaded()
         let medicalOnly = (mode ?? UserProfileStore.shared.libraryMode) == .medical
-        let personal = personalSearchKeys(for: CustomSubstanceStore.current.all)
+        let personal = personalSearchKeys(for: CustomSubstanceStore.shared.all)
         return await overlaySearch(
             SubstanceStore.shared.searchMatchesAsync(query, limit: limit, personal: personal, medicalOnly: medicalOnly),
             query: query,
@@ -409,12 +409,12 @@ enum SubstanceLibrary {
         // Fold the user's own units ("1 capsule = 30 mg") onto whichever record
         // resolved — every substance passes through here, so this is the one place
         // custom units reach the unit picker and the log-time unit→mass conversion.
-        result.customUnitAliases = CustomUnitStore.current.aliases(forSubstanceNamed: result.name)
+        result.customUnitAliases = CustomUnitStore.shared.aliases(forSubstanceNamed: result.name)
         return result
     }
 
     private static func resolveCustomOverride(library: Substance?, query: String) -> Substance? {
-        let customs = CustomSubstanceStore.current
+        let customs = CustomSubstanceStore.shared
 
         if let library {
             let custom = customs.first(whereName: library.name)

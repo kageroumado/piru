@@ -153,7 +153,7 @@ extension DailyDoseItem {
     /// One dose of this med as the user counts it: "2 pills" or "5 mL" for a
     /// med saved as a combination product, "20 mg" for anything else.
     @MainActor var doseLabel: String {
-        if let product = CustomSubstanceStore.current.combination(named: substance) {
+        if let product = CustomSubstanceStore.shared.combination(named: substance) {
             return product.quantityLabel(amount)
         }
         return "\(amount.doseFormatted) \(unit)"

@@ -146,7 +146,7 @@ extension BodyLevelsManager {
                     index = meta.count
                     seriesIndex[key] = index
                     meta.append(SeriesMeta(
-                        displayName: CustomSubstanceStore.current.displayName(for: name, fallback: substance?.displayTitle),
+                        displayName: CustomSubstanceStore.shared.displayName(for: name, fallback: substance?.displayTitle),
                         canonicalName: name,
                         color: SubstancePalette.color(for: name, colorMap: colorMap),
                         unit: entry.unit,

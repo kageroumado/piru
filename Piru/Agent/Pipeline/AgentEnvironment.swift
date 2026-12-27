@@ -30,13 +30,7 @@ struct AgentEnvironment {
         return directory.showsLinkedProfile ? directory.owner.id : directory.activeProfileID
     }
     /// The custom substances of the journal being read.
-    var customs: @MainActor () -> [CustomSubstanceEntry] = { DoseIntentLogger.readableCustoms() }
-    /// The custom-substance and custom-unit stores a call binds for its whole
-    /// length (``CustomsScope``) when the screen's are not the read journal's:
-    /// the owner's while a linked profile shows. `nil` keeps the screen's.
-    var customStores: @MainActor () -> (substances: CustomSubstanceStore, units: CustomUnitStore)? = {
-        DoseIntentLogger.readableCustomStores()
-    }
+    var customs: @MainActor () -> [CustomSubstanceEntry] = { CustomSubstanceStore.shared.all }
     /// The body weight the models run on for `container`'s journal.
     var weightKg: @MainActor (ModelContainer) -> Double = { AgentEnvironment.weightKg(in: $0) }
     /// The name of the profile a call is answered from.

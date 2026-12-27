@@ -154,20 +154,9 @@ final class AgentPolicyEnforcer {
             // first await: two calls of one grant cannot both take the last write.
             let writesUsed = try writes ? reserveWrite(for: admitted, at: trace.now) : 0
             defer { if writes { releaseWrite(of: admitted.grant.id) } }
-            // A write that will land leaves a linked profile for the owner's
-            // journal now, before the call binds its customs: the switch
-            // rebinds the screen's stores and starts tasks of its own, and
-            // none of that belongs inside this call's scope.
-            if writes, admitted.grant.writeMode == .direct, arguments["dryRun"]?.boolValue != true {
-                _ = environment.writeJournal()
-            }
-            let now = trace.now
-            let (payload, call) = try await bindingReadableCustoms { () -> (AgentJSON, AgentCall) in
-                let call = try await open(admitted, at: now, writes: writes, writesUsed: writesUsed)
-                let payload = try await tool.run(call, arguments)
-                if !writes { try call.checkpoint() }
-                return (payload, call)
-            }
+            let call = try await open(admitted, at: trace.now, writes: writes, writesUsed: writesUsed)
+            let payload = try await tool.run(call, arguments)
+            if !writes { try call.checkpoint() }
             if let written = call.written {
                 admitted.stores.ledger.record(AgentWriteRecord(
                     id: UUID(), timestamp: trace.now, grantID: admitted.grant.id, grantName: admitted.grant.name,
@@ -205,13 +194,9 @@ final class AgentPolicyEnforcer {
             case let .grant(build):
                 result = .success(build(admitted.grant, trace.now, registry))
             case let .journal(read):
-                let now = trace.now
-                let (content, call) = try await bindingReadableCustoms { () -> (AgentResourceContent, AgentCall) in
-                    let call = try await open(admitted, at: now)
-                    let content = try await read(call)
-                    try call.checkpoint()
-                    return (content, call)
-                }
+                let call = try await open(admitted, at: trace.now)
+                let content = try await read(call)
+                try call.checkpoint()
                 result = .success(withMeta(content, for: call))
             }
         } catch let error as AgentError {
@@ -259,17 +244,15 @@ final class AgentPolicyEnforcer {
             guard let container = environment.writeJournal(), !environment.journalIsStandIn(container) else {
                 throw AgentError.journalLocked
             }
-            let receipt = try await bindingReadableCustoms { () -> AgentWriteReceipt in
-                await environment.prepare(container)
-                // The screen can change across the wait: another lens, another
-                // journal, the lock.
-                guard action.grantLens == environment.lens(), action.journalID == environment.journalID() else {
-                    throw AgentError.notFound("That proposal is gone.")
-                }
-                let call = AgentCall(grant: grant, now: now, container: container, environment: environment, isApproval: true)
-                try call.checkpoint()
-                return try await AgentWrites.commit(action.write, call: call, proposedAt: action.createdAt)
+            await environment.prepare(container)
+            // The screen can change across the wait: another lens, another
+            // journal, the lock.
+            guard action.grantLens == environment.lens(), action.journalID == environment.journalID() else {
+                throw AgentError.notFound("That proposal is gone.")
             }
+            let call = AgentCall(grant: grant, now: now, container: container, environment: environment, isApproval: true)
+            try call.checkpoint()
+            let receipt = try await AgentWrites.commit(action.write, call: call, proposedAt: action.createdAt)
             stores.ledger.record(AgentWriteRecord(
                 id: UUID(), timestamp: now, grantID: grant.id, grantName: grant.name, tool: action.write.tool,
                 entryIDs: receipt.entryIDs, journalID: action.journalID,
@@ -433,14 +416,6 @@ final class AgentPolicyEnforcer {
     private func releaseWrite(of id: UUID) {
         let left = (writesInFlight[id] ?? 1) - 1
         writesInFlight[id] = left > 0 ? left : nil
-    }
-
-    /// Run `operation` reading the custom substances and units of the journal
-    /// the call reads (``CustomsScope``): the owner's while a linked profile
-    /// shows, whose relabels and units are the sharer's on screen.
-    private func bindingReadableCustoms<Result>(_ operation: () async throws -> Result) async throws -> Result {
-        guard let stores = environment.customStores() else { return try await operation() }
-        return try await CustomsScope.reading(substances: stores.substances, units: stores.units, operation)
     }
 
     private func withMeta(_ payload: AgentJSON, for call: AgentCall) -> AgentJSON {

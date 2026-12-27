@@ -40,6 +40,6 @@ struct DailyMedSnapshot: Equatable {
 
     /// The name a med row, pill or the dock label titles this med by.
     var displayName: String {
-        productName ?? CustomSubstanceStore.current.displayName(for: substance)
+        productName ?? CustomSubstanceStore.shared.displayName(for: substance)
     }
 }
