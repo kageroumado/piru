@@ -9,7 +9,9 @@ import WidgetKit
 enum SyncMergeAnnouncement {
     /// How many times ``announce(_:container:)`` has moved `DoseLogService.revision` for a merge
     /// from elsewhere. The dose-change watch weighs it against the revision
-    /// (``SyncLocalChangeGate``), so a remote merge is not bounced back into a pass 2 s later.
+    /// (``SyncLocalChangeGate``), so a remote merge is not bounced back into a pass 2 s later;
+    /// ``PublicShareAutoUpdater`` weighs it the same way, so a link is uploaded by the device
+    /// where the edit was made.
     private(set) static var count = 0
 
     /// Merges larger than this take the whole-journal passes: one fetch by id is no cheaper.

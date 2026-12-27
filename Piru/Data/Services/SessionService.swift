@@ -225,6 +225,8 @@ enum SessionService {
             target.checkInFollowsDoses = source.checkInFollowsDoses
         }
         endCheckIns(of: source)
+        // The source's public link showed a session that no longer exists. The target keeps its own.
+        PublicShareService.shared.sessionRemoved(source.id, in: context)
         context.delete(source)
         target.refreshDoseBounds()
         if target.checkInIntervalMinutes != nil {
@@ -291,6 +293,7 @@ enum SessionService {
         if let source {
             if (source.doses ?? []).isEmpty {
                 endCheckIns(of: source)
+                PublicShareService.shared.sessionRemoved(source.id, in: context)
                 context.delete(source)
             } else {
                 source.refreshDoseBounds()

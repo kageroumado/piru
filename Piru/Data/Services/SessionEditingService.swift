@@ -75,6 +75,11 @@ final class SessionEditingService {
         if let session, session.isEditableHere {
             session.refreshDoseBounds()
             Self.settleCheckIns(of: session)
+            // Nothing in the journal shows a session with no dose, so its public link could be
+            // deleted from nowhere.
+            if session.orderedDoses.isEmpty {
+                PublicShareService.shared.sessionRemoved(session.id, in: context)
+            }
         }
 
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []

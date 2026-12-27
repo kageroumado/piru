@@ -41,6 +41,8 @@ enum AllDataDeletion {
             SyncCoordinator.journalWillBeReplaced(.deleteEverything)
         }
         DoseLogService.shared.cancelPendingBookkeeping()
+        // The journal's public links lose their rows with it: each is owed a deletion from here on.
+        PublicShareService.shared.journalWillBeDeleted(in: context)
         try DataExportImport.deleteAll(context: context)
     }
 
