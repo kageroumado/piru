@@ -1,5 +1,5 @@
 // The name this device goes by, for the device lists sync shows (SyncDeviceInfo.name): the name
-// the user gave it, else its model. Read through Skip/AndroidPlatform.kt.
+// the user gave it, else its maker and model. Read through Skip/AndroidPlatform.kt.
 
 import Foundation
 import SkipBridge
