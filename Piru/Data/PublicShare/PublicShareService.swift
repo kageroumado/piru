@@ -716,7 +716,7 @@ final class PublicShareService {
             try? context.save()
         }
         if changed { revision += 1 }
-        guard allowsRequests else { return }
+        guard lens() == .real, allowsRequests else { return }
         let pending = Self.rows(in: context).filter { $0.state == .revoking && $0.isWellFormed }.map { ($0.id, $0.owed) }
         for (rowID, entry) in pending {
             guard busy.insert(rowID).inserted else { continue }
@@ -736,7 +736,7 @@ final class PublicShareService {
             let missed = owed.add(unrecorded)
             unrecorded.removeAll { !missed.contains($0) }
         }
-        guard allowsRequests else { return }
+        guard lens() == .real, allowsRequests else { return }
         for entry in owed.entries() {
             if await delete(entry) { owed.settle(entry) }
         }
@@ -746,8 +746,11 @@ final class PublicShareService {
     }
 
     /// Asks the entry's server to delete its share. `true` once the server answers that it is
-    /// gone, by this request or before it.
+    /// gone, by this request or before it. While the decoy shows nothing is asked: a request to
+    /// a share server would tell whoever watches the network that the real journal has links.
+    /// The deletion stays owed and goes out once the real journal is back.
     private func delete(_ entry: PublicShareOwedRevocations.Entry) async -> Bool {
+        guard lens() == .real else { return false }
         guard let server = PublicShareServer(stored: entry.host) else { return false }
         do {
             try await client(server).delete(id: entry.shareID, manageToken: entry.manageToken)

@@ -496,6 +496,35 @@ struct PublicShareServiceTests {
     }
 
     @Test
+    func `A deletion asked for in the real journal waits while the decoy shows`() async throws {
+        let stub = ShareServerStub(["DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let shown = LensBox(.decoy)
+        let service = PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: InMemorySecretStorage()), choice: { .piru }, settings: Self.settings(),
+            lens: { shown.lens },
+        )
+        let revoked = await service.revoke(share, in: context)
+        #expect(!revoked)
+        await service.sweep(in: context)
+        #expect(stub.requests.isEmpty)
+        #expect(share.state == .revoking)
+
+        shown.lens = .real
+        await service.sweep(in: context)
+        #expect(stub.requests("DELETE").count == 1)
+        #expect(try context.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
+    }
+
+    /// The lens a test service reads, changed between calls.
+    private final class LensBox {
+        var lens: JournalLens
+        init(_ lens: JournalLens) { self.lens = lens }
+    }
+
+    @Test
     func `A device that does not know its relay sends nothing`() async throws {
         let stub = ShareServerStub(["PUT /api/s/{id}": [(200, Data(), [:])], "DELETE /api/s/{id}": [(204, Data(), [:])]])
         let container = try Self.container()
