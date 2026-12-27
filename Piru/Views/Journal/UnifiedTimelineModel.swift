@@ -151,6 +151,8 @@ final class UnifiedTimelineModel {
         var kept: [TimelineDayLayout?] = []
         if let lastBuild, lastBuild.preferences == preferences {
             kept = builder.layouts(keptFrom: lastBuild.builder, layouts: lastBuild.layouts)
+            await Task.yield()
+            guard !logMoved() else { return }
         }
         var built: [TimelineDayLayout] = []
         built.reserveCapacity(builder.sliceCount)

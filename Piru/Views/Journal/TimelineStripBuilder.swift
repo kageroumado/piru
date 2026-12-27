@@ -777,7 +777,10 @@ struct TimelineStripBuilder {
     /// - every curve that can reach it: each substance's states dosed up to
     ///   the slice's newest moment, with their weights, drawn ends and
     ///   colors, and for the milestones every state dosed up to one effect
-    ///   window later.
+    ///   window later;
+    /// - the order its curves are drawn in: widest first, and two of equal
+    ///   area in the order their substances iterate in, so a slice holding
+    ///   such a pair is kept only while that order is the same in both.
     ///
     /// Body-load mode keeps nothing: its curves are scaled to each
     /// substance's peak over the whole log.
@@ -820,6 +823,8 @@ struct TimelineStripBuilder {
             statesChangedFrom = min(statesChangedFrom, previous.statesByTime[sameStates].doseTimestamp)
         }
         let longestWindow = max(longestWindowSeconds, previous.longestWindowSeconds)
+        let sameSeriesOrder = statesBySubstance.keys.filter { previous.statesBySubstance[$0] != nil }
+            == previous.statesBySubstance.keys.filter { statesBySubstance[$0] != nil }
         let sameNotes = notes == previous.notes
         let sameHeartRate = heartRate == previous.heartRate
 
@@ -857,8 +862,18 @@ struct TimelineStripBuilder {
             else { return nil }
             guard sameNotes || sliceNotes(in: slice) == previous.sliceNotes(in: old) else { return nil }
             guard sameHeartRate || sliceHeartRate(in: slice) == previous.sliceHeartRate(in: old) else { return nil }
+            guard sameSeriesOrder || !Self.hasCurvesOfEqualArea(layout.series) else { return nil }
             return layout
         }
+    }
+
+    /// Whether two of a slice's curves cover the same area. `series` is in
+    /// ``curveSeries(slice:localY:)``'s order, widest first, which leaves
+    /// such a pair in the order their substances iterate in.
+    private static func hasCurvesOfEqualArea(_ series: [TimelineDayLayout.CurveSeries]) -> Bool {
+        guard series.count > 1 else { return false }
+        let areas = series.map { $0.points.reduce(0) { $0 + $1.v } }
+        return zip(areas, areas.dropFirst()).contains { $0 == $1 }
     }
 
     /// The earliest dose time at which a curve differs from `previous`'s:
