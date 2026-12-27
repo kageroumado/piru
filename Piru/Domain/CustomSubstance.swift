@@ -495,9 +495,11 @@ final class CustomSubstanceStore {
 
     /// Whether this store may write its mirrors. The App Group belongs to the
     /// owner's journal, which the widgets, the Live Activity and the watch
-    /// always read: while a linked profile shows (``ProfileScope/linkedProfile``)
-    /// the store holds the sharer's entries, and the App Group keeps the
-    /// owner's until the owner's journal is bound again and republishes them.
+    /// always read. While a linked profile shows (``ProfileScope/linkedProfile``)
+    /// the store holds the owner's entries
+    /// (``StoreBinding/ownersWhileLinked(_:directory:)``), or the sharer's mirror
+    /// when the owner's store cannot be opened, so the App Group is left as it
+    /// is until the owner's journal is bound again and republishes them.
     private var publishesMirror: Bool {
         !mirrorsToAppGroup || ProfileScope.linkedProfile == nil
     }

@@ -985,6 +985,7 @@ final class SyncCoordinator {
                 if changes.types.contains(InventoryItem.syncType) || changes.types.contains(DoseEntry.syncType) {
                     InventoryService.recomputeAll(in: context)
                 }
+                Self.refreshOwnersStores(for: changes.types, container: container)
                 // The rest moves what is on screen and what the device does for the owner: the
                 // stores the screens read, the live session, the reminders. While a linked
                 // profile shows, those are bound to its mirror, and the owner's are brought up to
@@ -997,21 +998,28 @@ final class SyncCoordinator {
         }
     }
 
-    /// Brings the stores, the live session and the reminders in step with a merge into the
-    /// owner's journal, which `container` holds and the screen shows.
+    /// Brings the stores that hold the owner's definitions and settings whichever profile
+    /// shows (``StoreBinding/ownersWhileLinked(_:directory:)``) in step with a merge into the
+    /// owner's journal, which `container` holds.
     @MainActor
-    private static func refreshOwnerSurfaces(for types: Set<String>, container: ModelContainer) {
+    private static func refreshOwnersStores(for types: Set<String>, container: ModelContainer) {
         if types.contains(CustomSubstanceRecord.syncType) {
             CustomSubstanceStore.shared.configure(container: container)
         }
         if types.contains(CustomUnitPreset.syncType) {
             CustomUnitStore.shared.configure(container: container)
         }
-        if types.contains(UserProfileRecord.syncType) {
-            UserProfileStore.bindStore(container)
-        }
         if types.contains(NotificationPreferences.syncType) {
             NotificationPreferencesStore.shared.configure(container: container)
+        }
+    }
+
+    /// Brings the stores, the live session and the reminders in step with a merge into the
+    /// owner's journal, which `container` holds and the screen shows.
+    @MainActor
+    private static func refreshOwnerSurfaces(for types: Set<String>, container: ModelContainer) {
+        if types.contains(UserProfileRecord.syncType) {
+            UserProfileStore.bindStore(container)
         }
         if types.contains(DoseEntry.syncType) || types.contains(Session.syncType) || types.contains(SubstanceColor.syncType) {
             ActiveSessionManager.shared.recoverSession(container: container)
