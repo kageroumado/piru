@@ -5639,4 +5639,13 @@ TR: dict[str, str] = {
     "This removes the appointment from your Diary.": "Bu işlem randevuyu günlüğünüzden siler.",
     "Unmutes warnings for %@ and %@": "%1$@ ve %2$@ uyarılarının sesini açar",
     # QA Waves 1-3
+    "Your Invite": "Davetin",
+    "They scan your invite.": "Karşı taraf davetini tarar.",
+    "person.name": "Ad",
+    "%@'s Meds": "İlaçlar: %@",
+    "%@ · Apple Health": "%@ · Sağlık",
+    "New devices join another journal": "Yeni cihazlar başka bir günlüğe katılır",
+    "Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.": "Apple Hesabındaki cihazlar, başka bir cihazında tutulan bir günlüğe otomatik olarak eklenir. Bu günlüğe cihaz eklemek için Kodla bağlan'ı kullan.",
+    "%@ typed the code.": "Kod %@ üzerinde girildi.",
+    "Waiting for %@ to confirm…": "%@ onayı bekleniyor…",
 }

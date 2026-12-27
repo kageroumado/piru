@@ -5684,4 +5684,13 @@ KO = {
     "This removes the appointment from your Diary.": "일기에서 이 진료를 삭제합니다.",
     "Unmutes warnings for %@ and %@": "%1$@ 및 %2$@ 경고 다시 켜기",
     # QA Waves 1-3
+    "Your Invite": "내 초대",
+    "They scan your invite.": "상대가 내 초대를 스캔하면 됩니다.",
+    "person.name": "이름",
+    "%@'s Meds": "%@님의 약",
+    "%@ · Apple Health": "%@ · Apple 건강",
+    "New devices join another journal": "새 기기는 다른 저널에 합류합니다",
+    "Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.": "Apple 계정의 기기는 다른 기기에 있는 저널에 자동으로 추가됩니다. 이 저널에 기기를 추가하려면 코드로 연결을 사용하세요.",
+    "%@ typed the code.": "%@에서 코드를 입력했습니다.",
+    "Waiting for %@ to confirm…": "%@의 확인을 기다리는 중…",
 }

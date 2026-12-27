@@ -5627,4 +5627,13 @@ JA: dict[str, str] = {
     "This removes the appointment from your Diary.": "日記からこの診察予定を削除します。",
     "Unmutes warnings for %@ and %@": "%1$@と%2$@の警告のミュートを解除",
     # QA Waves 1-3
+    "Your Invite": "自分の招待",
+    "They scan your invite.": "相手があなたの招待をスキャンします。",
+    "person.name": "名前",
+    "%@'s Meds": "%@の薬",
+    "%@ · Apple Health": "%@ · ヘルスケア",
+    "New devices join another journal": "新しいデバイスは別の記録に参加します",
+    "Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.": "Appleアカウントのデバイスは、別のデバイスにある記録に自動で追加されます。この記録にデバイスを追加するには「コードで接続」を使ってください。",
+    "%@ typed the code.": "%@ でコードが入力されました。",
+    "Waiting for %@ to confirm…": "%@ の確認待ち…",
 }

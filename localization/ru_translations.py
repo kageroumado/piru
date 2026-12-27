@@ -5617,6 +5617,15 @@ RU = {
     "This removes the appointment and its ^[%lld saved question](inflect: true).": "Запись к врачу и сохранённые вопросы (%lld) будут удалены.",
     "This removes the appointment from your Diary.": "Запись к врачу будет удалена из дневника.",
     "Unmutes warnings for %@ and %@": "Снова показывать предупреждения для %1$@ и %2$@",
+    "Your Invite": "Твоё приглашение",
+    "They scan your invite.": "Другой человек сканирует твоё приглашение.",
+    "person.name": "Имя",
+    "%@'s Meds": "Препараты: %@",
+    "%@ · Apple Health": "%@ · Apple Health",
+    "New devices join another journal": "Новые устройства присоединяются к другому журналу",
+    "Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.": "Устройства с твоей учётной записью Apple автоматически добавляются в журнал на другом твоём устройстве. Чтобы добавить устройство в этот журнал, используй «Подключить по коду».",
+    "%@ typed the code.": "Код введён на устройстве «%@».",
+    "Waiting for %@ to confirm…": "Ждём подтверждения от %@…",
 }
 
 

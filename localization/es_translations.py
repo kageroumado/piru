@@ -5684,6 +5684,15 @@ ES = {
     "This removes the appointment and its ^[%lld saved question](inflect: true).": "Esto elimina la cita y sus %lld preguntas guardadas.",
     "This removes the appointment from your Diary.": "Esto elimina la cita de tu diario.",
     "Unmutes warnings for %@ and %@": "Reactiva los avisos para %1$@ y %2$@",
+    "Your Invite": "Tu invitación",
+    "They scan your invite.": "Esa persona escanea tu invitación.",
+    "person.name": "Nombre",
+    "%@'s Meds": "Medicamentos de %@",
+    "%@ · Apple Health": "%@ · Salud",
+    "New devices join another journal": "Los dispositivos nuevos se unen a otro diario",
+    "Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.": "Los dispositivos de tu cuenta de Apple se añaden automáticamente a un diario que está en otro de tus dispositivos. Para añadir uno a este diario, usa Conectar con un código.",
+    "%@ typed the code.": "El código se escribió en %@.",
+    "Waiting for %@ to confirm…": "Esperando la confirmación de %@…",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

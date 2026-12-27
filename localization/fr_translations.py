@@ -5645,4 +5645,13 @@ FR: dict[str, str] = {
     "This removes the appointment from your Diary.": "Cela supprime le rendez-vous de votre journal.",
     "Unmutes warnings for %@ and %@": "Réactive les alertes pour %1$@ et %2$@",
     # QA Waves 1-3
+    "Your Invite": "Ton invitation",
+    "They scan your invite.": "L'autre personne scanne ton invitation.",
+    "person.name": "Nom",
+    "%@'s Meds": "Médicaments de %@",
+    "%@ · Apple Health": "%@ · Santé",
+    "New devices join another journal": "Les nouveaux appareils rejoignent un autre journal",
+    "Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.": "Les appareils de ton compte Apple sont ajoutés automatiquement à un journal gardé sur un autre de tes appareils. Pour en ajouter un à ce journal, utilise Connecter avec un code.",
+    "%@ typed the code.": "Le code a été saisi sur %@.",
+    "Waiting for %@ to confirm…": "En attente de la confirmation de %@…",
 }

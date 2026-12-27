@@ -11943,6 +11943,18 @@ T = {
         "取消靜音 %1$@ 與 %2$@ 的警告",
     ),
     # QA Waves 1-3
+    "Your Invite": ("我的邀请", "我的邀請"),
+    "They scan your invite.": ("对方扫描你的邀请即可。", "對方掃描你的邀請即可。"),
+    "person.name": ("名字", "名字"),
+    "%@'s Meds": ("%@ 的用药", "%@ 的用藥"),
+    "%@ · Apple Health": ("%@ · Apple 健康", "%@ · Apple 健康"),
+    "New devices join another journal": ("新设备会加入另一本日记", "新裝置會加入另一本日記"),
+    "Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.": (
+        "你 Apple 账户里的设备会自动加入你另一台设备上的日记。要把设备添加到这本日记，请使用“用代码连接”。",
+        "你 Apple 帳號裡的裝置會自動加入你另一台裝置上的日記。要把裝置加入這本日記，請使用「用代碼連線」。",
+    ),
+    "%@ typed the code.": ("已在 %@ 上输入代码。", "已在 %@ 上輸入代碼。"),
+    "Waiting for %@ to confirm…": ("正在等待 %@ 确认…", "正在等待 %@ 確認…"),
 }
 
 # Widget translations
@@ -14462,6 +14474,19 @@ def fill(project_root: Path) -> None:
     NEW_KEYS.update(
         {
             "Stock of",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Your Invite",
+            "They scan your invite.",
+            "person.name",
+            "%@'s Meds",
+            "%@ · Apple Health",
+            "New devices join another journal",
+            "Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.",
+            "%@ typed the code.",
+            "Waiting for %@ to confirm…",
         }
     )
     NEW_KEYS.update({"h", "modeled at %@"})
