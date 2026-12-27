@@ -32,6 +32,7 @@
     "lookup": { "warn": 20000, "fail": 200000 },
     "sql.piru-substances": { "warn": 300, "fail": 3000 },
     "sql.piru-substances-batch": { "warn": 300, "fail": 3000 },
+    "sql.piru-substances-brands": { "warn": 10, "fail": 100 },
     "sql.piru-user-prefs": { "warn": 100, "fail": 1000 }
   },
   "data": {
@@ -80,7 +81,7 @@
   },
   "ci": {
     "_doc": "The CI gate reads only machine-speed-independent counts; wall-clock numbers are reported, never gated.",
-    "gate_counters": ["resolveFull", "lookup.batchMiss", "sql.piru-substances", "sql.piru-substances-batch", "sql.piru-user-prefs"],
+    "gate_counters": ["resolveFull", "lookup.batchMiss", "sql.piru-substances", "sql.piru-substances-batch", "sql.piru-substances-brands", "sql.piru-user-prefs"],
     "hang_ms": 2000
   }
 }
