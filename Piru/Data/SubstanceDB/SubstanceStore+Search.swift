@@ -59,6 +59,28 @@ nonisolated struct PersonalSearchKeys: Sendable {
     static let empty = PersonalSearchKeys()
 }
 
+/// A typed query matched against the names a list already holds (logged doses,
+/// the substances of a filter), by the rule catalog search uses for a name: a
+/// case-insensitive substring, or the query with its punctuation dropped
+/// against one word of the name, so "2cb" finds "2C-B" and "4acodmt" finds
+/// "4-AcO-DMT".
+nonisolated struct SubstanceNameQuery: Sendable {
+    private let typed: String
+    private let key: String
+    private let compact: String
+
+    init(_ text: String) {
+        typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        key = SubstanceStore.searchKey(text)
+        compact = SubstanceStore.compactSearchKey(text)
+    }
+
+    func matches(_ name: String) -> Bool {
+        name.localizedCaseInsensitiveContains(typed)
+            || SubstanceStore.compactWordContains(compact, in: SubstanceStore.searchKey(name), rawQuery: key)
+    }
+}
+
 extension SubstanceStore {
     // MARK: - Search
 
