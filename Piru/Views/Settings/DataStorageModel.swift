@@ -315,8 +315,14 @@ final class DataStorageModel {
         recoverable = []
         let cleanupErrors = await AllDataDeletion.resetEverythingElse(context: context)
         await loadRecoverable()
+        let unrevoked = PublicShareService.shared.unrevokedLinkCount
         if !cleanupErrors.isEmpty {
             notice = Notice(title: String(localized: "Delete Failed"), message: cleanupErrors.joined(separator: "\n"))
+        } else if unrevoked > 0 {
+            notice = Notice(
+                title: String(localized: "Public Links Still Up"),
+                message: String(inflecting: "^[\(unrevoked) public web link](inflect: true) couldn't be deleted from the server yet. Piru keeps asking while it stays open."),
+            )
         }
     }
 }
