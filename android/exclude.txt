@@ -50,6 +50,9 @@ Piru/Intents/*
 # The agent interface: built on the Shortcuts actions' logger above, and its transports
 # (App Intents, the Mac app's MCP server) are Apple's.
 Piru/Agent/*
+# Settings ▸ AI & Agents and the waiting-changes sheet, all over the agent interface above.
+# Settings lists no such screen on Android, and the sheet route draws nothing there.
+Piru/Views/Settings/Agents/*
 
 # The folder copy holds a security-scoped bookmark, which Android has no form of; Android backs
 # up to a folder through its own grant (Android/Backup/FolderBackup+Android.swift).

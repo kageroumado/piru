@@ -207,6 +207,10 @@ private struct ScreensSection: View {
             SettingsScreenLink(screen: .timeline)
             SettingsScreenLink(screen: .privacy)
                 .ownRecordsOnly()
+            // Agents and the Shortcuts actions are Apple's transports.
+            #if !os(Android)
+                SettingsScreenLink(screen: .agents)
+            #endif
             SettingsScreenLink(screen: .devicesBackup)
                 .ownRecordsOnly()
             SettingsScreenLink(screen: .tabs)
@@ -227,6 +231,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
     case journal
     case timeline
     case privacy
+    case agents
     case devicesBackup
     case tabs
     case yourBody
@@ -242,6 +247,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .journal: "Journal"
         case .timeline: "Timeline"
         case .privacy: "Privacy"
+        case .agents: "AI & Agents"
         case .devicesBackup: "Devices & Backup"
         case .tabs: "Tabs"
         case .yourBody: "Your Body"
@@ -259,6 +265,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .journal: "book"
         case .timeline: "timeline.selection"
         case .privacy: "hand.raised"
+        case .agents: "point.3.connected.trianglepath.dotted"
         case .devicesBackup: "laptopcomputer.and.iphone"
         case .tabs: "dock.rectangle"
         case .yourBody: "scalemass"
@@ -276,6 +283,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .journal: "settings.row.journal"
         case .timeline: "settings.row.timeline"
         case .privacy: "settings.row.privacy"
+        case .agents: "settings.row.agents"
         case .devicesBackup: "settings.row.backup"
         case .tabs: "settings.row.tabs"
         case .yourBody: "settings.row.yourBody"
@@ -312,6 +320,12 @@ private struct SettingsScreenView: View {
         case .journal: JournalSettingsView()
         case .timeline: TimelineSettingsView()
         case .privacy: PrivacySettingsView()
+        case .agents:
+            #if os(Android)
+                EmptyView()
+            #else
+                AgentSettingsView()
+            #endif
         case .devicesBackup: DataStorageView()
         case .tabs: TabsSettingsView()
         case .yourBody: YourBodyView()
@@ -367,10 +381,12 @@ private struct SettingsSearchResultsSection: View {
             let showsLanguage = false
             let showsSkins = false
             let usesSharing = true
+            let showsAgents = false
         #else
             let showsLanguage = true
             let showsSkins = true
             let usesSharing = false
+            let showsAgents = true
         #endif
         #if os(macOS)
             let showsMenuBar = true
@@ -382,6 +398,7 @@ private struct SettingsSearchResultsSection: View {
             showsEnglishSubstanceNames: LocalizedSubstanceName.isAvailable,
             showsSkins: showsSkins,
             showsMenuBar: showsMenuBar,
+            showsAgents: showsAgents,
             usesSharingInsteadOfProfiles: usesSharing,
             showsOwnRecords: !directory.showsLinkedProfile,
         )

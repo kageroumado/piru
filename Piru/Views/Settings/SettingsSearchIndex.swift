@@ -38,6 +38,7 @@ nonisolated enum SettingsSearchIndex {
         showsEnglishSubstanceNames: Bool = true,
         showsSkins: Bool = true,
         showsMenuBar: Bool = false,
+        showsAgents: Bool = false,
         usesSharingInsteadOfProfiles: Bool = false,
         showsOwnRecords: Bool = true,
     ) -> [SettingsSearchEntry] {
@@ -256,6 +257,21 @@ nonisolated enum SettingsSearchIndex {
                 ownRecordsOnly: false,
             ),
         ])
+
+        if showsAgents {
+            list.append(.init(
+                target: .screen(.agents),
+                baseTitle: "AI & Agents",
+                title: "AI & Agents",
+                subtitle: "What agents and Shortcuts may read, changes waiting for you, and activity",
+                systemImage: "point.3.connected.trianglepath.dotted",
+                keywords: [
+                    "ai", "agents", "agent", "mcp", "claude", "chatgpt", "llm", "assistant", "token", "shortcuts",
+                    "automation", "pause", "approve", "activity", "log", "access",
+                ],
+                ownRecordsOnly: false,
+            ))
+        }
 
         return showsOwnRecords ? list : list.filter { !$0.ownRecordsOnly }
     }
