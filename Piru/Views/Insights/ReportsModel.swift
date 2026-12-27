@@ -394,12 +394,24 @@ final class ReportsModel {
         #endif
     }
 
+    /// The scoped sessions as one Markdown document, each session built in its
+    /// own turn of the main actor: between two of them the tapped card draws
+    /// its spinner and the screen answers touches. The scope, the substance
+    /// filter and the clock are read before the first suspension, so the
+    /// document is the one the tap asked for whatever changes while it builds.
     func exportMarkdown(sessions: [Session], colors: [SubstanceColor]) async -> String {
+        let scoped = scopedSessions(from: sessions)
+        let filter = substanceFilter
+        let now = Date.now
         var parts: [String] = []
-        for session in scopedSessions(from: sessions) {
-            let entries = session.orderedDoses.filter { isSubstanceIncluded($0.substance) }
+        for session in scoped {
+            await Task.yield()
+            // A commit during the yield (a wipe, a restore, a sync pass) can
+            // delete a session still to be read.
+            guard !session.isGone else { continue }
+            let entries = session.orderedDoses.filter { filter.isEmpty || filter.contains($0.substance) }
             guard !entries.isEmpty else { continue }
-            if let export = SessionStateExport.build(from: entries, colors: colors, notes: session.orderedNotes) {
+            if let export = SessionStateExport.build(from: entries, colors: colors, notes: session.orderedNotes, now: now) {
                 parts.append(export.markdown())
             }
         }

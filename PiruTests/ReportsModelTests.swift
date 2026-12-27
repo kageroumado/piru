@@ -95,6 +95,44 @@ struct ReportsModelTests {
     }
 
     @Test
+    func `Markdown export is each scoped session's report in scope order, filtered by substance`() async throws {
+        let context = try makeContext()
+        let t1 = Date(timeIntervalSince1970: 1_750_100_000)
+
+        let first = makeSession(in: context, substance: "Caffeine", at: t1, noteText: "Awake")
+        let second = makeSession(in: context, substance: "Modafinil", at: t1.addingTimeInterval(86_400))
+        let third = makeSession(in: context, substance: "L-Theanine", at: t1.addingTimeInterval(2 * 86_400))
+        let extra = DoseEntry(substance: "Caffeine", amount: 50, timestamp: t1.addingTimeInterval(2 * 86_400 + 600))
+        extra.session = third
+        context.insert(extra)
+        try context.save()
+
+        let sessions = [third, second, first]
+        let model = ReportsModel()
+        model.mode = .latest
+        model.toggleSession(first.id)
+        model.toggleSession(third.id)
+        model.recompute(sessions: sessions, entries: sessions.flatMap(\.orderedDoses))
+        model.toggleSubstance("L-Theanine")
+        #expect(model.substanceFilter == ["Caffeine"])
+
+        // Each scoped session's own report, in scope order.
+        let reports = [third, first].compactMap { session in
+            SessionStateExport.build(
+                from: session.orderedDoses.filter { model.isSubstanceIncluded($0.substance) },
+                colors: [], notes: session.orderedNotes,
+            )?.markdown()
+        }
+        #expect(reports.count == 2)
+
+        let markdown = await model.exportMarkdown(sessions: sessions, colors: [])
+        #expect(markdown == reports.joined(separator: "\n\n---\n\n"))
+        #expect(markdown.contains("Awake"))
+        #expect(!markdown.contains("Modafinil"))
+        #expect(!markdown.contains("L-Theanine"))
+    }
+
+    @Test
     func `By Date scopes a session by any live dose in range, wherever it lies among the session's doses`() throws {
         let context = try makeContext()
         let cal = Calendar.current
