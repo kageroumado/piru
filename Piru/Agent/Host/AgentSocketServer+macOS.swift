@@ -20,17 +20,6 @@ nonisolated struct AgentSocketLimits: Sendable {
     static let standard = AgentSocketLimits()
 }
 
-nonisolated enum AgentSocketError: Error, Equatable, Sendable {
-    case address(AgentSocketAddress.Problem)
-    /// Another process answers at the path: a second copy of this build.
-    case inUse(path: String)
-    /// Something that is not a socket sits at the path. It is left alone.
-    case occupied(path: String)
-    /// The folder is not a directory of this user's.
-    case unsafeDirectory(path: String)
-    case system(call: String, code: Int32)
-}
-
 /// The Unix socket agents reach Piru for Mac through: newline-delimited
 /// JSON-RPC, the framing of MCP's stdio transport over a stream socket.
 ///
@@ -59,11 +48,17 @@ actor AgentSocketServer {
     private var listener: DispatchSourceRead?
     private var listenFD: Int32 = -1
     /// The device and inode of the socket file this server made, so a stop
-    /// removes that file and never one another process put there since.
-    private var boundFile: (device: dev_t, inode: ino_t)?
+    /// removes that file and never one another process put there since. Held
+    /// in a lock so ``removeSocketFile()`` can run while the app terminates.
+    private nonisolated let boundFile = Mutex<BoundFile?>(nil)
     private var connections: [Int: Connection] = [:]
     private var nextConnectionID = 0
     private var clientsSequence = 0
+
+    private nonisolated struct BoundFile: Sendable {
+        let device: dev_t
+        let inode: ino_t
+    }
 
     private enum Constants {
         static let backlog: Int32 = 16
@@ -118,7 +113,7 @@ actor AgentSocketServer {
             unlink(path)
             throw AgentSocketError.system(call: "listen", code: code)
         }
-        boundFile = (info.st_dev, info.st_ino)
+        boundFile.withLock { $0 = BoundFile(device: info.st_dev, inode: info.st_ino) }
         let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: queue)
         source.setEventHandler { [weak self] in
             self?.assumeIsolated { $0.acceptPending() }
@@ -138,13 +133,21 @@ actor AgentSocketServer {
         listener?.cancel()
         listener = nil
         listenFD = -1
-        if let boundFile {
+        removeSocketFile()
+    }
+
+    /// Remove the socket file this server made, if it is still the one at
+    /// the path. Callable from any thread: the app calls it as it terminates,
+    /// when there is no time to await ``stop()``.
+    nonisolated func removeSocketFile() {
+        boundFile.withLock { bound in
+            guard let file = bound else { return }
             var info = stat()
-            if lstat(path, &info) == 0, info.st_dev == boundFile.device, info.st_ino == boundFile.inode {
+            if lstat(path, &info) == 0, info.st_dev == file.device, info.st_ino == file.inode {
                 unlink(path)
             }
+            bound = nil
         }
-        boundFile = nil
     }
 
     /// The socket's folder exists, is this user's directory, and is 0700.
@@ -521,56 +524,5 @@ actor AgentSocketServer {
     private func reportClients() {
         clientsSequence += 1
         onClientsChanged(clientsSequence, connections.values.count { $0.phase == .open })
-    }
-}
-
-/// The few socket calls both ends make, with Swift's types around them.
-nonisolated enum POSIXSocket {
-    /// `path` as a Unix socket address, or `nil` when it does not fit.
-    static func address(_ path: String) -> sockaddr_un? {
-        var address = sockaddr_un()
-        let bytes = Array(path.utf8)
-        let capacity = MemoryLayout.size(ofValue: address.sun_path)
-        guard !bytes.isEmpty, bytes.count < capacity, !bytes.contains(0) else { return nil }
-        address.sun_family = sa_family_t(AF_UNIX)
-        address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
-        withUnsafeMutableBytes(of: &address.sun_path) { raw in
-            raw.copyBytes(from: bytes)
-            raw[bytes.count] = 0
-        }
-        return address
-    }
-
-    /// Close on exec, never block, and never raise SIGPIPE on a write to a
-    /// peer that left: the write fails with EPIPE instead.
-    static func configure(_ fd: Int32) throws {
-        var one: Int32 = 1
-        let flags = fcntl(fd, F_GETFL)
-        guard flags >= 0, fcntl(fd, F_SETFL, flags | O_NONBLOCK) == 0, fcntl(fd, F_SETFD, FD_CLOEXEC) == 0,
-              setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, socklen_t(MemoryLayout<Int32>.size)) == 0
-        else { throw AgentSocketError.system(call: "fcntl", code: errno) }
-    }
-
-    /// Whether the process at the other end runs as this user.
-    static func peerIsThisUser(_ fd: Int32) -> Bool {
-        var uid: uid_t = 0
-        var gid: gid_t = 0
-        return getpeereid(fd, &uid, &gid) == 0 && uid == getuid()
-    }
-
-    /// Whether something accepts connections at `path` now.
-    static func answers(at path: String) -> Bool {
-        guard var address = address(path) else { return false }
-        let fd = socket(AF_UNIX, SOCK_STREAM, 0)
-        guard fd >= 0 else { return false }
-        defer { Darwin.close(fd) }
-        var one: Int32 = 1
-        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, socklen_t(MemoryLayout<Int32>.size))
-        let connected = withUnsafePointer(to: &address) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
-            }
-        }
-        return connected == 0
     }
 }

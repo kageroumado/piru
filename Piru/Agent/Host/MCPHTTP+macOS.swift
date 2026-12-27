@@ -264,7 +264,7 @@ nonisolated enum HTTPHeadParser {
 
 /// What Piru checks of an MCP POST, in the order it checks them.
 nonisolated enum MCPHTTP {
-    static let path = "/mcp"
+    static let path = MCPHTTPPath.value
     static let versionHeader = "mcp-protocol-version"
     static let methodHeader = "mcp-method"
     static let nameHeader = "mcp-name"
