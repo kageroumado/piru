@@ -287,11 +287,32 @@ def stage_template(tree: Path):
     )
 
 
+def project_file() -> dict:
+    """Piru.xcodeproj/project.xcproj as a dictionary. The file is JSON with a comma after the
+    last element of each array and object, which the json module refuses."""
+    text = (REPO / "Piru.xcodeproj/project.xcproj").read_text()
+    # A string is matched whole and kept; a comma that only whitespace separates from a
+    # closing bracket is dropped.
+    plain = re.sub(r'("(?:[^"\\]|\\.)*")|,(\s*[\]}])', lambda m: m.group(1) or m.group(2), text)
+    return json.loads(plain)
+
+
+def app_build_settings() -> dict[str, str]:
+    """The app target's unconditional single-valued build settings, then the project's for
+    the ones the target leaves alone."""
+    project = project_file()
+    target = next(t for t in project["targets"] if t["name"] == "Piru")
+    settings: dict[str, str] = {}
+    for scope in (target["build-settings"], project["build-settings"]):
+        for key, value in scope.items():
+            if isinstance(value, str) and re.fullmatch(r"[A-Z][A-Z0-9_]*", key):
+                settings.setdefault(key, value)
+    return settings
+
+
 def project_versions():
-    pbxproj = (REPO / "Piru.xcodeproj/project.pbxproj").read_text()
-    marketing = re.search(r"MARKETING_VERSION = ([\d.]+);", pbxproj).group(1)
-    build = re.search(r"CURRENT_PROJECT_VERSION = (\d+);", pbxproj).group(1)
-    return marketing, build
+    settings = app_build_settings()
+    return settings["MARKETING_VERSION"], settings["CURRENT_PROJECT_VERSION"]
 
 
 def stage_resources(tree: Path):
@@ -464,13 +485,7 @@ def stage_materials(catalog: Path):
 def build_settings() -> dict[str, str]:
     """The app target's plain build settings (first definition wins), plus the ones Xcode
     derives that Piru/Info.plist reads."""
-    pbxproj = (REPO / "Piru.xcodeproj/project.pbxproj").read_text()
-    settings: dict[str, str] = {}
-    for key, value in re.findall(r"(?m)^\s*([A-Z][A-Z0-9_]*) = \"?([^\";\n]*)\"?;", pbxproj):
-        settings.setdefault(key, value)
-    marketing, build = project_versions()
-    settings["MARKETING_VERSION"] = marketing
-    settings["CURRENT_PROJECT_VERSION"] = build
+    settings = app_build_settings()
     settings["PRODUCT_BUNDLE_IDENTIFIER"] = settings["PIRU_BUNDLE_ID"]
     return settings
 
