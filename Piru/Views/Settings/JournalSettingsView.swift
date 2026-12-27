@@ -1,16 +1,12 @@
 import SwiftUI
 
-/// Day-grouping, timeline and adherence-calendar preferences.
+/// Day-grouping, hidden-class and adherence-calendar preferences. The
+/// timeline's own options are Settings ▸ Timeline (``TimelineSettingsView``).
 struct JournalSettingsView: View {
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
-    @AppStorage(LaneModeDefaults.enabledKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var stackedLanesEnabled = LaneModeDefaults.enabledDefault
-    @AppStorage(LaneModeDefaults.thresholdKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var laneModeThreshold = LaneModeDefaults.thresholdDefault
     @AppStorage(Calendar.dayBoundaryHourKey, store: UserDefaults(suiteName: AppIdentity.appGroup)) private var dayBoundaryHour = 4
     @AppStorage(AdherenceCalculator.splitsDayKey) private var adherenceSplitsDay = true
-    @AppStorage(SessionGraphDefaults.enlargedKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite)) private var sessionGraphEnlarged = SessionGraphDefaults.enlargedDefault
     @AppStorage(JournalVisibility.hidesSupplementsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesSupplements = false
     @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
-    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
 
     var body: some View {
         List {
@@ -38,70 +34,6 @@ struct JournalSettingsView: View {
                             caption: Text("Customize quick offsets and over-time durations in the log time menu."),
                         )
                     }
-                }
-
-                Section {
-                    Toggle(isOn: $stackRedoses) {
-                        CaptionedRowLabel(
-                            title: "Combine Repeated Entries",
-                            systemImage: "chart.line.uptrend.xyaxis",
-                            caption: Text("Merges repeated doses of the same substance into one curve."),
-                        )
-                    }
-                    .tint(Theme.accent)
-
-                    Toggle(isOn: $stackedLanesEnabled) {
-                        CaptionedRowLabel(
-                            title: "Stack Busy Sessions",
-                            systemImage: "square.stack.3d.up",
-                            caption: Text("Places overlapping curves into one lane per substance."),
-                        )
-                    }
-                    .tint(Theme.accent)
-
-                    if stackedLanesEnabled {
-                        Stepper(value: $laneModeThreshold, in: LaneModeDefaults.thresholdRange) {
-                            HStack {
-                                CaptionedRowLabel(
-                                    title: "Split At",
-                                    systemImage: "square.split.1x2",
-                                    caption: Text("Minimum substances before curves split into lanes."),
-                                )
-                                Spacer()
-                                Text(laneModeThreshold, format: .number)
-                                    .foregroundStyle(Theme.secondaryLabel)
-                            }
-                        }
-                    }
-
-                    Toggle(isOn: $sessionGraphEnlarged) {
-                        CaptionedRowLabel(
-                            title: "Expand Session Graph",
-                            systemImage: "arrow.up.backward.and.arrow.down.forward",
-                            caption: Text("Opens session graphs at full height. When off, expand them from the graph menu."),
-                        )
-                    }
-                    .tint(Theme.accent)
-
-                    NavigationLink {
-                        HiddenTimelineSubstancesView()
-                    } label: {
-                        HStack {
-                            CaptionedRowLabel(
-                                title: "Hide From Timelines",
-                                systemImage: "eye.slash",
-                                caption: Text("Keeps chosen substances off timeline curves while leaving their entries in the Journal."),
-                            )
-                            let hiddenCount = TimelineVisibility.decode(hiddenTimelineRaw).count
-                            if hiddenCount > 0 {
-                                Spacer()
-                                Text(hiddenCount, format: .number)
-                                    .foregroundStyle(Theme.secondaryLabel)
-                            }
-                        }
-                    }
-                } header: {
-                    Text("Timeline")
                 }
 
                 Section {

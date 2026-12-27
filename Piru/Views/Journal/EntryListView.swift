@@ -295,11 +295,8 @@ struct EntryListView: View {
                     ) {
                         if grouping == .timeline {
                             TimelineOptionsMenuContent(
-                                zoom: prefs.$zoom,
                                 compressGaps: prefs.$compressGaps,
-                                pkCurves: prefs.$pkCurves,
-                                curveScale: prefs.$curveScale,
-                                showsAxis: prefs.$showsAxis,
+                                showsAxis: prefs.showsAxis,
                                 bubbleStyle: prefs.$bubbleStyle,
                             )
                         }

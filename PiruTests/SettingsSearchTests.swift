@@ -40,7 +40,7 @@ struct SettingsSearchTests {
     }
 
     @Test
-    func `1.20 setting keywords resolve to Your Body, Notifications, Journal, and Devices & Backup`() {
+    func `1.20 setting keywords resolve to Your Body, Notifications, Journal, Timeline, and Devices & Backup`() {
         let expectations: [(query: String, target: SettingsSearchTarget)] = [
             // Your Body (sleep schedule & horizon)
             ("bedtime", .screen(.yourBody)),
@@ -54,10 +54,12 @@ struct SettingsSearchTests {
             ("alarms", .screen(.notifications)),
             ("alarmkit", .screen(.notifications)),
             ("ring", .screen(.notifications)),
-            // Journal (hidden timelines, curves, milder active interactions, over time)
+            // Journal (hidden classes, milder active interactions, over time)
             ("hide", .screen(.journal)),
-            ("hide from timelines", .screen(.journal)),
-            ("curves", .screen(.journal)),
+            // Timeline (hidden timelines, curves, zoom)
+            ("hide from timelines", .screen(.timeline)),
+            ("curves", .screen(.timeline)),
+            ("zoom", .screen(.timeline)),
             ("milder", .screen(.journal)),
             ("active interactions", .screen(.journal)),
             ("over time", .screen(.journal)),

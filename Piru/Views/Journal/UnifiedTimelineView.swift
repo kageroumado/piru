@@ -94,11 +94,8 @@ struct UnifiedTimelineView: View {
                         onShowSubstances: { showingSubstances = true },
                     ) {
                         TimelineOptionsMenuContent(
-                            zoom: $zoom,
                             compressGaps: $compressGaps,
-                            pkCurves: $pkCurves,
-                            curveScale: $curveScale,
-                            showsAxis: $showsAxis,
+                            showsAxis: showsAxis,
                             bubbleStyle: $bubbleStyle,
                         )
                     }

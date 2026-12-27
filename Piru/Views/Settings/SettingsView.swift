@@ -197,6 +197,7 @@ private struct ScreensSection: View {
                 .ownRecordsOnly()
             }
             SettingsScreenLink(screen: .journal)
+            SettingsScreenLink(screen: .timeline)
             SettingsScreenLink(screen: .privacy)
                 .ownRecordsOnly()
             SettingsScreenLink(screen: .devicesBackup)
@@ -217,6 +218,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
     case notifications
     case mutedInteractions
     case journal
+    case timeline
     case privacy
     case devicesBackup
     case tabs
@@ -231,6 +233,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .notifications: "Notifications"
         case .mutedInteractions: "Muted Interaction Warnings"
         case .journal: "Journal"
+        case .timeline: "Timeline"
         case .privacy: "Privacy"
         case .devicesBackup: "Devices & Backup"
         case .tabs: "Tabs"
@@ -247,6 +250,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .notifications: "bell.badge"
         case .mutedInteractions: "bell.slash"
         case .journal: "book"
+        case .timeline: "timeline.selection"
         case .privacy: "hand.raised"
         case .devicesBackup: "laptopcomputer.and.iphone"
         case .tabs: "dock.rectangle"
@@ -263,6 +267,7 @@ nonisolated enum SettingsScreen: Hashable, Sendable {
         case .notifications: "settings.row.notifications"
         case .mutedInteractions: "settings.row.mutedWarnings"
         case .journal: "settings.row.journal"
+        case .timeline: "settings.row.timeline"
         case .privacy: "settings.row.privacy"
         case .devicesBackup: "settings.row.backup"
         case .tabs: "settings.row.tabs"
@@ -298,6 +303,7 @@ private struct SettingsScreenView: View {
         case .notifications: NotificationSettingsView()
         case .mutedInteractions: MutedInteractionsSettingsView()
         case .journal: JournalSettingsView()
+        case .timeline: TimelineSettingsView()
         case .privacy: PrivacySettingsView()
         case .devicesBackup: DataStorageView()
         case .tabs: TabsSettingsView()

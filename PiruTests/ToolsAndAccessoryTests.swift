@@ -110,7 +110,7 @@ struct ToolsAndAccessoryTests {
     func `Settings root screens expose unique stable accessibility identifiers`() {
         let screens: [SettingsScreen] = [
             .sharing, .profiles, .notifications, .mutedInteractions,
-            .journal, .privacy, .devicesBackup, .tabs,
+            .journal, .timeline, .privacy, .devicesBackup, .tabs,
             .yourBody, .sourcePriority, .about,
         ]
         let identifiers = screens.map(\.accessibilityIdentifier)
