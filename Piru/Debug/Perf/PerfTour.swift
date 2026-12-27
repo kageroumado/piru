@@ -145,7 +145,14 @@
             // step on a network whose resolver was down.
             report.device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
             report.system = ProcessInfo.processInfo.operatingSystemVersionString
-            report.configuration = _isDebugAssertConfiguration() ? "debug-assert" : "optimized"
+            // debug-assert when asserts are compiled in (the -Onone test build), optimized when
+            // they are out (the perf build's -O, pipeline/perf/ios.py). Written through assert's
+            // autoclosure, which runs on exactly that condition: a plain
+            // `_isDebugAssertConfiguration()` ternary folds per build, so the compiler reads
+            // whichever branch this build drops as dead code and warns.
+            var buildConfig = "optimized"
+            assert({ buildConfig = "debug-assert"; return true }())
+            report.configuration = buildConfig
             await SubstanceStore.shared.ensureAllLoaded()
             let warm = Date.now
             PerfProbe.signposter.emitEvent("catalogWarm")
