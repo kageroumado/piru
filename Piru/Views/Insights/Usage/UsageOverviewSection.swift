@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Four overview figures in one card — how many entries, how many distinct
 /// substances, the daily average, and the share of placed doses at common or above.
-/// The figures spread across the card's width, each right-aligned so its number sits
-/// flush over its label.
+/// The figures share the card's width in equal columns, each number centered over
+/// its label, the numbers on one baseline.
 /// The window is named once above the card, since the range itself lives in the
 /// toolbar menu.
 struct UsageOverviewSection: View {
@@ -15,16 +15,13 @@ struct UsageOverviewSection: View {
             Text(range.windowName)
                 .sectionHeader()
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     entries
-                    Spacer(minLength: Spacing.lg)
                     substances
-                    Spacer(minLength: Spacing.lg)
                     perDay
-                    Spacer(minLength: Spacing.lg)
                     intensity
                 }
-                Grid(alignment: .trailing, horizontalSpacing: Spacing.xl, verticalSpacing: Spacing.lg) {
+                Grid(horizontalSpacing: Spacing.xl, verticalSpacing: Spacing.lg) {
                     GridRow { entries; substances }
                     GridRow { perDay; intensity }
                 }
@@ -89,22 +86,25 @@ struct UsageOverviewSection: View {
 }
 
 /// One figure in the overview card: the number, its unit under it, both
-/// right-aligned.
+/// centered in an equal share of the row.
 private struct UsageFigure: View {
     let value: String
     let label: LocalizedStringKey
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: Spacing.xxs) {
+        VStack(spacing: Spacing.xxs) {
             Text(value)
                 .font(.piru(.title2, design: .rounded, weight: .semibold))
+                .monospacedDigit()
                 .lineLimit(1)
             Text(label)
                 .font(.caption)
                 .foregroundStyle(Theme.secondaryLabel)
+                .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
     }
