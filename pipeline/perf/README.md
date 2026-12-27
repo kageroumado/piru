@@ -191,6 +191,110 @@ connection) at their fail levels, and any main-thread stall over 2 s. Every
 other finding is reported as `info`. The report and `steps.json` are uploaded
 as an artifact.
 
+## The Release build on an iPhone (`phone.py`)
+
+`run.py` measures a Debug configuration over a seeded store on the simulator.
+`phone.py` records the build that ships, on a phone, with the journal already on
+it and a person walking the app:
+
+```bash
+pipeline/perf/phone.py build                         # Release, signed for development, installed
+pipeline/perf/phone.py record journal                # launch and walk the app; Ctrl-C ends it
+pipeline/perf/phone.py record launch-1 --profile launch
+pipeline/perf/phone.py record resume --attach        # the app as it is already running
+pipeline/perf/phone.py record tabs --profile swiftui --attach   # 5 s of view updates
+pipeline/perf/phone.py report journal                # <root>/<date>-phone/journal.md
+pipeline/perf/phone.py profiles
+```
+
+- **The build** is the `Release` configuration signed for development, which
+  is what Xcode's Profile action makes: optimized, no DEBUG code, and
+  `get-task-allow`, so a recorder can launch and attach to it. It has the
+  shipping bundle identifier, so it installs over the app on the phone and
+  opens that app's journal. Its version is the checkout's; installing a
+  TestFlight or App Store build afterwards puts the store's back.
+- **Marks.** Release has no harness in it, so the app marks Points of Interest
+  itself (`Piru/Utilities/Signposts.swift`): `openStore` and `finishLaunching`
+  intervals with `catalogWarm` and `storePassesDone` inside them, a `logDose`
+  interval for each write to the dose log, and a `screen` event each time
+  another screen comes to the front (`journal`, `tools > tool.interactions`,
+  `sheet quickLog`, `background`). They are on only while a tool records. A
+  route is marked by its case, and by what it carries only when that is a tool
+  or an insight, so no substance or record is named in a trace. A tab narrowed
+  to one pane marks its list again when the person goes back to it.
+- **The report** cuts the recording by those `screen` events: for each stay,
+  how long the main thread worked, its stalls and hitches, and the app's own
+  functions under it. Above that it has the launch phases, every stall from
+  33 ms up with its stack (`xctrace triage`), and the main thread split into
+  working time and time asleep in the run loop. A SwiftUI recording adds a
+  table of the app's view bodies: how often each ran again, was skipped, or
+  was made.
+- **Three sounds**, for someone who is looking at the phone: a tick three
+  seconds ahead, a ping to start, a chime when the recording has ended. A
+  locked phone launches nothing: `record` waits for it to be unlocked.
+
+| Profile | Limit | What it records | For |
+|---|---|---|---|
+| `walk` (default) | 10 min | Time Profiler with waiting threads, Hangs, Hitches | walking through the app |
+| `launch` | 20 s | App Launch: phases, dyld, file reads, thread states | launches |
+| `swiftui` | 5 s | every view update and what caused it | one action: a scroll, a tab switch |
+| `tasks` | 2 min | Swift tasks and actors | what waited on what |
+| `data` | 10 min | SwiftData fetches, saves, faults | logging, import, export |
+| `system` | 30 s | scheduling | what blocked or preempted the main thread |
+| `power` | 10 min | energy by subsystem | a screen left alone, animated skins |
+| `memory` | 10 min | allocations | growth over a long walk |
+
+**Keep a SwiftUI recording to one action.** Instruments works through every
+update's causes after the recording ends, on one core, and the work grows much
+faster than the recording does: 5 s of scrolling saves in two minutes, 8 s of
+logging a dose in three, and 25 s of a launch had not saved after 20.
+`record` ends a recorder that is still saving after five minutes and says so.
+Walk the app under `walk`, read which screen kept the main thread busy, and
+put that one action under `swiftui`.
+
+**Reading a stall.** `xctrace triage` folds system frames into the app frame
+above them, so a stall whose stack ends at `App.main()` was spent inside the
+system: the report prints, under each stall, the `xctrace show` command that
+gives its whole stack. Take stall lengths from a `walk` recording; under
+`swiftui` they include the instrument's own cost. A phone with an assistive
+feature or UI Automation switched on loads the accessibility runtime into the
+app, and its work is in the recording too: each string drawn into a graphics
+context queues a main-thread block (`AXUIContextDrawingAnnotation`).
+
+**Launched or attached.** `record` launches the app unless `--attach` is given,
+ending the running one first, so a launch recording starts from no process. A
+recorder ends the app it launched when it stops; `--attach` opens the app
+again when it finds none. A SwiftUI recording that attached names only the
+views made after it attached, and the report reads the others' names out of
+the update's own description. An attached recording has no `screen` mark
+until the screen changes.
+
+### What to record
+
+One recording per line; the name is the trace's. Do nothing on the phone
+between the command and the ping.
+
+| Recording | Profile | On the phone |
+|---|---|---|
+| `launch-1` … `launch-3` | `launch` | Nothing: the app launches and sits. The first launch after `build` or an import pays the passes the next ones skip, so three. |
+| `launch-reboot` | `launch` | The same, as the first launch after restarting the phone and unlocking it. |
+| `journal` | `walk --limit 60s` | Scroll to the bottom of each grouping (Days, Grouped, Timeline) and back; open an entry, a session; return. |
+| `logging` | `walk --attach --limit 60s` | Quick log one dose with a search, then another; redose; edit an amount; delete one. |
+| `insights` | `walk --attach --limit 90s` | Open each insight; on each, every range from 7D to All. |
+| `tools` | `walk --attach --limit 90s` | Interactions with a pair, Half-Life, Steady State, the Pharmacology Table, Receptor Search, Inventory, Injection Levels. |
+| `library` | `walk --attach --limit 60s` | Search three substances letter by letter; open each page and scroll it to the end; a Library category. |
+| `resume` | `walk --attach --limit 45s` | Home, wait, back into the app; another app and back; Settings, Skins, the Diary. |
+| `idle` | `walk --attach --limit 60s` | Leave each main screen alone for 15 s, hands off. A still screen that keeps the main thread busy is redrawing for nothing. |
+| `scroll`, `tabs`, `quicklog` | `swiftui --attach` | One action each: scroll the Journal; switch tabs; open quick log, search, log (`--limit 8s`). |
+| `data` | `data --attach` | Export the journal; make a backup; import a file into a profile made for it. |
+| `tasks` | `tasks --attach` | The same writes as `logging`, to read what the main actor waited on. |
+| `skins` | `power --attach` | An animated skin on the Journal for a minute, then the plain one. |
+
+A generated journal (`run.py --fixture stress --flows export-import --no-trace`
+leaves `app/export.json` in the run's folder) goes into a second profile made
+for it, which never syncs, and is deleted with that profile afterwards. Its
+dates are laid out from the day it was generated, so generate it on the day.
+
 ## Android
 
 The Android app compiles the Swift source in its release configuration, which
