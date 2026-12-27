@@ -204,4 +204,17 @@ struct DoseLogEntriesTests {
             #expect(service.revision(for: shown.mainContext) == service.shownRevision)
         }
     }
+
+    @Test
+    func `A widget's commit moves the journal on screen once, when the app comes back`() {
+        let service = DoseLogService.shared
+        let defaults = UserDefaults(suiteName: AppIdentity.appGroup)
+        service.announceOutsideWrites()
+        let before = service.shownRevision
+        OutsideDoseWrites.record(in: defaults)
+        service.announceOutsideWrites()
+        #expect(service.shownRevision == before + 1)
+        service.announceOutsideWrites()
+        #expect(service.shownRevision == before + 1)
+    }
 }

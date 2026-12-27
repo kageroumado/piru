@@ -419,3 +419,18 @@ nonisolated enum ProfileScope {
         return "\(current.name) · \(title)"
     }
 }
+
+/// Commits made to the active profile's store from outside the app, such as a widget's Take
+/// button, counted in the App Group's defaults. The app tells its screens about them when it
+/// comes back, since a commit in another process moves none of its own counters.
+nonisolated enum OutsideDoseWrites {
+    private static let key = "outsideDoseWrites"
+
+    static func count(in defaults: UserDefaults?) -> Int {
+        defaults?.integer(forKey: key) ?? 0
+    }
+
+    static func record(in defaults: UserDefaults?) {
+        defaults?.set(count(in: defaults) + 1, forKey: key)
+    }
+}

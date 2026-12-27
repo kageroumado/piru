@@ -128,6 +128,7 @@ enum MedIntentLogger {
 
         guard loggedAny else { return }
         try? context.save()
+        OutsideDoseWrites.record(in: UserDefaults(suiteName: WidgetStoreAccess.appGroupID))
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

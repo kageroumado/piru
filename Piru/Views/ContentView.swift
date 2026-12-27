@@ -74,6 +74,7 @@ struct ContentView: View {
         #endif
             .onChange(of: scenePhase) {
                 if scenePhase == .active {
+                    DoseLogService.shared.announceOutsideWrites()
                     ActiveSessionManager.shared.refresh()
                     // The foreground tick died with the suspension; the Lock
                     // Screen widget gets a current push and a re-armed tick.

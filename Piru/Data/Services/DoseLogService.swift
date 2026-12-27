@@ -38,6 +38,11 @@ final class DoseLogService {
     /// their key, read this one.
     private(set) var shownRevision = 0
 
+    /// ``OutsideDoseWrites`` as of the last time the app announced them.
+    @ObservationIgnored private var outsideWritesSeen = OutsideDoseWrites.count(
+        in: UserDefaults(suiteName: AppIdentity.appGroup),
+    )
+
     /// The revision that moves with the commits to `context`'s store: ``shownRevision`` for the
     /// journal on screen, ``revision`` for any other store.
     func revision(for context: ModelContext) -> Int {
@@ -227,6 +232,15 @@ final class DoseLogService {
         ProfileScope.$pinned.withValue(profileID) {
             changed()
         }
+    }
+
+    /// Announces the commits another process (a widget's Take button) made to the journal on
+    /// screen since the last call, as one change.
+    func announceOutsideWrites() {
+        let count = OutsideDoseWrites.count(in: UserDefaults(suiteName: AppIdentity.appGroup))
+        guard count != outsideWritesSeen else { return }
+        outsideWritesSeen = count
+        changed()
     }
 
     /// The active profile changed: everything memoized on ``revision`` is about
