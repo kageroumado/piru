@@ -127,6 +127,9 @@ struct SyncJoinPeople {
     var prompt: @MainActor (PairingCode) -> ShareReceiver.Prompt
     /// Whether someone paired here already shows under a name that reads as `name`.
     var isNameTaken: @MainActor (String) -> Bool
+    /// Throws what ``pair`` would refuse for the same code, and saves nothing: this device's own
+    /// code, a name that cleans to nothing, someone paired in the other journal.
+    var check: @MainActor (PairingCode, _ replacingKey: Bool) throws -> Void
     /// Saves the code's person the way a code scanned in person is saved, under `localName`
     /// when the person gave one. `replacingKey` after the person said to replace a paired
     /// person's key.
@@ -139,6 +142,11 @@ struct SyncJoinPeople {
     ) {
         prompt = { ShareReceiver.prompt(for: $0, directory: directory()) }
         isNameTaken = { directory().isPersonNameTaken($0) }
+        check = { code, replacingKey in
+            try ShareReceiver.checkPairing(
+                with: code, replacingKey: replacingKey, scanned: true, directory: directory(), identities: identities(),
+            )
+        }
         pair = { code, replacingKey, localName in
             try ShareReceiver.pair(
                 with: code, replacingKey: replacingKey, scanned: true, localName: localName,
@@ -275,6 +283,9 @@ final class SyncJoinShareFlow {
         isPairing = true
         defer { isPairing = false }
         do {
+            // Whatever would refuse the save refuses it before the other device hears a yes, so
+            // neither side is left holding an owner who has not paired back.
+            try people.check(code, terms.replacingKey)
             guard theyAsked else {
                 try await share.send()
                 hasAsked = true
@@ -282,8 +293,8 @@ final class SyncJoinShareFlow {
                 return .asked(name: terms.localName ?? code.name)
             }
             // Told first: an acceptance that does not go out saves no one here, so this device
-            // never holds a person whose device still waits for an answer. A save that fails
-            // after it leaves their device holding this owner, who has not paired back.
+            // never holds a person whose device still waits for an answer. Only a save that
+            // fails writing after the check passed leaves their device holding this owner.
             try await share.reply(.accepted)
             let person = try people.pair(code, terms.replacingKey, terms.localName)
             isPaired = true

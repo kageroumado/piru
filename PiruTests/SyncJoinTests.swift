@@ -719,6 +719,45 @@ struct SyncJoinMachineTests {
     }
 }
 
+/// A relay this device cannot reach: every request fails as `error` does.
+private struct UnreachableRendezvous: SyncJoinRendezvous {
+    let error: SyncRelayError
+
+    func post(_: Data, to _: String) async throws {
+        throw error
+    }
+
+    func messages(in _: String, after _: Int, wait _: Int) async throws -> [SyncJoinSlotMessage] {
+        throw error
+    }
+
+    func spend(_: String) async throws {
+        throw error
+    }
+}
+
+/// Holds a join's setup until the test opens it.
+@MainActor
+private final class SetupGate {
+    private var waiter: CheckedContinuation<Void, Never>?
+    private var isOpen = false
+
+    var isWaiting: Bool {
+        waiter != nil
+    }
+
+    func wait() async {
+        guard !isOpen else { return }
+        await withCheckedContinuation { waiter = $0 }
+    }
+
+    func open() {
+        isOpen = true
+        waiter?.resume()
+        waiter = nil
+    }
+}
+
 /// Welcomes held by device, as the relay's mailboxes would.
 private actor FakeMail: SyncJoinWelcomeDelivery, SyncJoinWelcomeInbox {
     private(set) var held: [SyncDeviceID: SignedSyncJoinWelcome] = [:]
@@ -973,6 +1012,60 @@ struct SyncJoinGuestFlowTests {
         try await hostSide
         try await until { join.phase == .joined }
         #expect(installs.journals == [journal])
+    }
+
+    @Test
+    func `A merge whose copy cannot be set aside stops saying so, on either device`() async throws {
+        let link = SyncJoinLink(rendezvous: FakeRendezvous(slots: slots, mailbox: guest.mailbox), delivery: mail, inbox: mail)
+        let join = SyncJoinModel { [guest] in
+            SyncJoinSetup(link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: .empty) { _, _ in
+                throw SyncJoinLocalData.CopyFailed()
+            }
+        }
+        defer { join.cancel() }
+        async let hostSide: Void = hostAdmits(journal: UUID())
+        join.join(code.text)
+        try await until { isConfirming(join) }
+        join.match()
+        try await hostSide
+        try await until { join.phase == .stopped(.noCopy) }
+        #expect(SyncJoinProblem.admitting(SyncJoinLocalData.CopyFailed(), guest: "Pixel") == .noCopy)
+    }
+
+    @Test
+    func `A join that cannot reach the server says to check the connection, and the code is not blamed`() async throws {
+        let offline = SyncJoinLink(
+            rendezvous: UnreachableRendezvous(error: .network(code: URLError.notConnectedToInternet.rawValue)),
+            delivery: mail, inbox: mail,
+        )
+        let join = SyncJoinModel {
+            SyncJoinSetup(link: offline, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: .empty) { _, _ in }
+        }
+        defer { join.cancel() }
+        join.join(code.text)
+        try await until { join.phase == .stopped(.connection) }
+        #expect(SyncJoinProblem.admitting(SyncRelayError.network(code: -1003), guest: "Pixel") == .connection)
+        #expect(SyncJoinProblem.failure(SyncRelayError.refused(status: 500)) == .failed)
+    }
+
+    @Test
+    func `A join cancelled while its setup is made posts nothing, so no slot opens`() async throws {
+        let installs = Installs()
+        let gate = SetupGate()
+        let link = SyncJoinLink(rendezvous: FakeRendezvous(slots: slots, mailbox: guest.mailbox), delivery: mail, inbox: mail)
+        let join = SyncJoinModel {
+            await gate.wait()
+            installs.setups += 1
+            return SyncJoinSetup(link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: .empty) { _, _ in }
+        }
+        join.join(code.text)
+        try await until { gate.isWaiting }
+        join.cancel()
+        gate.open()
+        try await until { installs.setups == 1 }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(try await slots.messages(in: code.slot, after: 0).isEmpty)
+        #expect(join.phase == .connecting)
     }
 
     @Test
@@ -1504,6 +1597,36 @@ struct SyncJoinHoldingsTests {
         let sealed = try guestSeal().seal(opened, .fromNew)
         #expect(SyncJoinHoldingsSeal.lengths.contains(sealed.count))
         #expect(try hostSeal().open(sealed, .fromNew) == opened)
+    }
+
+    @Test
+    func `Two devices of this build mark the join as one the new device confirms`() throws {
+        let seen = try confirmations(exchange(host: hostMachine(), guest: guestMachine()))
+        #expect(seen.host.guestConfirms)
+        #expect(seen.guest.guestConfirms)
+    }
+
+    /// Holdings sealed with no `confirms`, as builds before "confirmed" seal them.
+    @Test
+    func `An earlier build on either side leaves the join to the old device's yes alone`() throws {
+        let olderGuest = SyncJoinOpenedHoldings(holdings: onGuest, seed: JoinDevice.seed)
+        let fromOlderGuest = try confirmations(exchange(
+            host: hostMachine(), guest: guestMachine(),
+            relay: SlotRelay(reveal: { body in
+                guard case let .reveal(party, nonce, proof, _) = SyncJoinMessage.decode(body) else { throw SyncJoinFailure.malformed }
+                return try SyncJoinMessage.reveal(
+                    party, nonce: nonce, proof: proof, holdings: guestSeal().seal(olderGuest, .fromNew),
+                ).encoded
+            }),
+        ))
+        #expect(!fromOlderGuest.host.guestConfirms)
+
+        let olderHost = SyncJoinOpenedHoldings(holdings: onHost, seed: hostSeed)
+        let fromOlderHost = try confirmations(exchange(
+            host: hostMachine(), guest: guestMachine(),
+            relay: SlotRelay(holdings: { _ in try SyncJoinMessage.holdings(hostSeal().seal(olderHost, .fromOld)).encoded }),
+        ))
+        #expect(!fromOlderHost.guest.guestConfirms)
     }
 
     @Test

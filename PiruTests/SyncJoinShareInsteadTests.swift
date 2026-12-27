@@ -98,6 +98,47 @@ struct SyncJoinShareExchangeTests {
     }
 
     @Test
+    func `The old device waits for the new device's "confirmed", and passes over a box that is not it`() async throws {
+        let seen = try await confirmed()
+        #expect(seen.host.guestConfirms && seen.guest.guestConfirms)
+        let mine = try host.seal(seen.host, isHost: true)
+        let theirs = try guest.seal(seen.guest, isHost: false)
+        let fromGuest = guest.rendezvous(slots)
+        // The old device's own direction, and a "share instead" box where "confirmed" belongs.
+        try await fromGuest.post(SyncJoinMessage.confirmed(mine.sealedConfirmation()).encoded, to: code.slot)
+        try await fromGuest.post(SyncJoinMessage.confirmed(theirs.sealed()).encoded, to: code.slot)
+        await #expect(throws: SyncJoinFailure.expired) {
+            try await SyncJoinExchange.awaitConfirmation(
+                mine, from: seen.host.guest, slot: code.slot, rendezvous: host.rendezvous(slots), until: .now + .milliseconds(100),
+            )
+        }
+
+        try await SyncJoinExchange.confirm(theirs, slot: code.slot, rendezvous: fromGuest)
+        let answer = try await SyncJoinExchange.awaitConfirmation(
+            mine, from: seen.host.guest, slot: code.slot, rendezvous: host.rendezvous(slots), until: .now + .seconds(10),
+        )
+        #expect(answer == .confirmed)
+    }
+
+    @Test
+    func `The new device's "share instead" ends the wait for its "confirmed", and its no ends it with the slot`() async throws {
+        let seen = try await confirmed()
+        let mine = try host.seal(seen.host, isHost: true)
+        try await SyncJoinExchange.shareInstead(guest.seal(seen.guest, isHost: false), slot: code.slot, rendezvous: guest.rendezvous(slots))
+        let answer = try await SyncJoinExchange.awaitConfirmation(
+            mine, from: seen.host.guest, slot: code.slot, rendezvous: host.rendezvous(slots), until: .now + .seconds(10),
+        )
+        #expect(answer == .sharesInstead)
+
+        try await guest.rendezvous(slots).spend(code.slot)
+        await #expect(throws: (any Error).self) {
+            try await SyncJoinExchange.awaitConfirmation(
+                mine, from: seen.host.guest, slot: code.slot, rendezvous: host.rendezvous(slots), until: .now + .seconds(10),
+            )
+        }
+    }
+
+    @Test
     func `Each side reads the other owner's pairing code from the holdings it confirmed`() async throws {
         let seen = try await confirmed()
         #expect(seen.host == seen.guest)
@@ -142,8 +183,13 @@ struct SyncJoinShareExchangeTests {
             mine: host.keys.agreementKey, theirs: guest.party.agreementKey, oldNonce: nonces.old, newNonce: nonces.new, secret: nil,
         ))
         let sealed = try sealing.seal(opened, .fromNew)
-        #expect(SyncJoinHoldingsSeal.lengths.contains(sealed.count))
+        #expect(sealed.count == SyncJoinHoldingsSeal.paddedLength)
         #expect(opening.open(sealed, .fromNew)?.holdings.sharing?.pairingCode?.personID == long.personID)
+        // The fewest holdings are padded to the same box: its length tells the relay nothing.
+        let fewest = SyncJoinOpenedHoldings(holdings: .empty, seed: Data(repeating: 7, count: 32))
+        let small = try sealing.seal(fewest, .fromNew)
+        #expect(small.count == SyncJoinHoldingsSeal.paddedLength)
+        #expect(opening.open(small, .fromNew) == fewest)
     }
 
     @Test
@@ -565,6 +611,38 @@ struct SyncJoinSharePairingTests {
         #expect(await flow.theirRequest())
         await theirs.spend()
         #expect(await flow.pair() == .failed)
+        #expect(directory.people.isEmpty)
+    }
+
+    @Test
+    func `An owner this device would refuse to save is refused before the other device hears anything`() async throws {
+        // The other journal's owner is a second profile on this device: its code is this device's own.
+        let profile = try directory.addProfile(name: "Sam")
+        let other = try ShareDevice("Sam's iPad", code: PairingCode(identity: identities.identity(for: profile.id), profile: profile))
+        async let hostSide = other.hosting(code, in: slots)
+        let mine = try await guest.joining(code, in: slots)
+        let hostSeen = try await hostSide
+        let theirs = try #require(SyncJoinShare(
+            hostSeen, isHost: true, agreementKey: other.keys.agreementKey, secret: nil, slot: code.slot,
+            rendezvous: other.rendezvous(slots),
+        ))
+        let share = try #require(SyncJoinShare(
+            mine, isHost: false, agreementKey: guest.keys.agreementKey, secret: nil, slot: code.slot,
+            rendezvous: guest.rendezvous(slots),
+        ))
+        let flow = SyncJoinShareFlow(
+            share, people: SyncJoinPeople(directory: directory, identities: identities), until: .now + .seconds(10),
+        )
+        flow.confirmWords()
+
+        #expect(await flow.pair() == .failed)
+        #expect(try await sent() == 0)
+
+        try await theirs.send()
+        #expect(await flow.theirRequest())
+        #expect(await flow.pair() == .failed)
+        // Their own request is all the slot holds: no acceptance went out.
+        #expect(try await sent() == 1)
         #expect(directory.people.isEmpty)
     }
 

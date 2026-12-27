@@ -35,6 +35,8 @@ struct SyncAddDeviceView: View {
                 }
             case let .confirming(confirmation):
                 SyncHostConfirmSection(confirmation: confirmation, model: model)
+            case let .awaitingGuest(confirmation):
+                SyncHostWaitingSection(name: confirmation.guest.name)
             case let .confirmingMerge(confirmation):
                 if let question = model.shareQuestion {
                     SyncShareQuestionSection(question: question, share: model)
@@ -157,14 +159,29 @@ private struct SyncHostConfirmSection: View {
                 decline: { Task(name: "Decline the device") { await model.decline() } },
             )
         } else {
+            // Every code this device shows has a QR code, so a reveal without its proof means the
+            // code was typed: a person whose other device scanned it can tell something is wrong.
             SyncConfirmSection(
                 title: "Add \(confirmation.guest.name) to your devices?", words: confirmation.words,
                 instruction: "Check that \(confirmation.guest.name) shows these three words. It receives your journal and can edit it.",
+                note: "\(confirmation.guest.name) typed the code.",
                 confirmTitle: "Add \(confirmation.guest.name)", declineTitle: "The Words Don't Match",
                 confirm: { Task(name: "Add the device") { await model.match() } },
                 decline: { Task(name: "Decline the device") { await model.decline() } },
             )
         }
+    }
+}
+
+/// This device said yes, and the new device's person has yet to: it is admitted once they do.
+private struct SyncHostWaitingSection: View {
+    let name: String
+
+    var body: some View {
+        Section {
+            Label { Text("Waiting for \(name) to confirm…") } icon: { ProgressView() }
+        }
+        .listRowBackground(CardBackground())
     }
 }
 
@@ -281,6 +298,7 @@ extension SyncJoinProblem {
         case .invalidCode: "A code is a number and three words, like 4 orange tiger lemon."
         case .expired: "The code expired. Start again with a new code."
         case .failed: "The code didn't work. Start again with a new code."
+        case .connection: "That didn't work. Check your connection and try again."
         case .notAdmitted: "The other device's response couldn't be verified. Start again with a new code."
         case .noCopy: "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again."
         case .accountQuestion: "First choose whether to merge this device's journal with the one on your Apple Account."
