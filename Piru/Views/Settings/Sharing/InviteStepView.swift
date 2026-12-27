@@ -74,8 +74,10 @@ private struct SameNameView: View {
                 detail: Text("This invite comes from a different phone. Add it only if this \(code.name) gave it to you."),
             )
             Section {
-                TextField("Name", text: $name, prompt: Text("Name for this person"))
-                    .wordsAutocapitalize()
+                TextField(text: $name, prompt: Text("Name for this person")) {
+                    Text(NameOnThisDevice.label)
+                }
+                .wordsAutocapitalize()
             } header: {
                 Text(NameOnThisDevice.header)
             } footer: {

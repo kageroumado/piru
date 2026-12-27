@@ -123,8 +123,15 @@ final class OwnInvite {
     }
 }
 
-/// "Name on This iPhone": the header over the name a person is shown under on this device.
+/// "Name on This iPhone": the header over the name a person is shown under on this device, and
+/// the label of the field that holds it.
 enum NameOnThisDevice {
+    /// "Name" as what a person is called: a key of its own, since the catalog's "Name" is an
+    /// item's, and languages word the two apart (Russian "Имя", not "Название").
+    static let label = LocalizedStringResource(
+        "person.name", defaultValue: "Name", comment: "Sharing: the label of a person's name, what they are called on this device",
+    )
+
     static var header: LocalizedStringKey {
         switch ThisDevice.kind {
         case .iPhone: "Name on This iPhone"

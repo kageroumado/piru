@@ -97,14 +97,16 @@ private struct PersonNameSection: View {
     var body: some View {
         Section {
             LabeledContent {
-                TextField("Name", text: $name, prompt: Text(verbatim: person.theirName))
-                    .multilineTextAlignment(.trailing)
-                    .wordsAutocapitalize()
-                    .submitLabel(.done)
-                    .focused($focused)
-                    .onSubmit(save)
+                TextField(text: $name, prompt: Text(verbatim: person.theirName)) {
+                    Text(NameOnThisDevice.label)
+                }
+                .multilineTextAlignment(.trailing)
+                .wordsAutocapitalize()
+                .submitLabel(.done)
+                .focused($focused)
+                .onSubmit(save)
             } label: {
-                Text("Name")
+                Text(NameOnThisDevice.label)
             }
         }
         .listRowBackground(CardBackground())
