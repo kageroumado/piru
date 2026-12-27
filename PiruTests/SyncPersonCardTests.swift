@@ -216,10 +216,13 @@ struct SyncPersonCardTests {
 
         let theirs = SyncPersonCard(name: "Kiri", avatarKind: .emoji, avatarText: "🐱", photo: nil).hearing(Data([7]))
         var exchange = SyncCardExchange()
-        #expect(!exchange.heard(theirs, taken: false, at: 1))
+        let untaken = exchange.heard(theirs, taken: false, at: 1)
+        #expect(!untaken)
         #expect(card.owed(to: [peer], sent: sent, exchanges: [kiri.personID: exchange]).isEmpty)
-        #expect(exchange.heard(theirs, taken: true, at: 2))
-        #expect(!exchange.heard(theirs, taken: true, at: 3))
+        let taken = exchange.heard(theirs, taken: true, at: 2)
+        #expect(taken)
+        let takenAgain = exchange.heard(theirs, taken: true, at: 3)
+        #expect(!takenAgain)
         #expect(theirs.content == theirs.hearing(Data()).content)
 
         let owed = card.owed(to: [peer], sent: sent, exchanges: [kiri.personID: exchange])
