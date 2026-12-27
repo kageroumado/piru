@@ -286,7 +286,7 @@ struct QuickLogCardList: View {
             withAnimation(.snappy) { routinesCollapsed.toggle() }
         } label: {
             HStack(spacing: Spacing.sm) {
-                Text("My Meds")
+                medsTitle
                     .sectionHeader()
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
@@ -298,7 +298,7 @@ struct QuickLogCardList: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("My Meds")
+        .accessibilityLabel(medsTitle)
         .accessibilityValue(routinesCollapsed ? Text("Collapsed") : Text("Expanded"))
 
         if !routinesCollapsed {
@@ -311,6 +311,16 @@ struct QuickLogCardList: View {
                     manageMedsPill
                 }
             }
+        }
+    }
+
+    /// "My Meds", or in a linked profile whose they are: "Elysia's Meds". The person is read only
+    /// while a linked profile shows, so the owner's own log never follows the people list.
+    private var medsTitle: Text {
+        if directory.showsLinkedProfile, let name = directory.activeLinkedPerson?.profile.name {
+            Text("\(name)'s Meds")
+        } else {
+            Text("My Meds")
         }
     }
 
