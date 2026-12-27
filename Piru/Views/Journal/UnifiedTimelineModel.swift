@@ -75,15 +75,19 @@ final class UnifiedTimelineModel {
             Task.isCancelled || DoseLogService.shared.shownRevision != logRevision
         }
         let now = DebugClock.now
-        let cacheKey = TimelineStripCache.key(
-            storeGeneration: DoseLogService.storeGeneration,
-            entryCount: entries.count,
-            newestTimestamp: entries.map(\.timestamp).max(),
-            preferences: preferences,
-            now: now,
-        )
+        let entryCount = entries.count
+        let newestTimestamp = entries.map(\.timestamp).max()
         await SubstanceStore.shared.ensureAllLoaded()
         guard !logMoved() else { return }
+        // Read with the store loaded, as the resolve below reads it.
+        let cacheKey = TimelineStripCache.key(
+            storeGeneration: DoseLogService.storeGeneration,
+            entryCount: entryCount,
+            newestTimestamp: newestTimestamp,
+            preferences: preferences,
+            inputs: .current,
+            now: now,
+        )
         let entries = JournalVisibility.visible(entries, hiding: hiddenCategories)
         let sessions = Self.sessionsByID(of: entries)
 
@@ -203,6 +207,7 @@ final class UnifiedTimelineModel {
             entryCount: identity.entryCount,
             newestTimestamp: identity.newestTimestamp,
             preferences: preferences,
+            inputs: .current,
             now: now,
         )
         guard let cached = await TimelineStripCache.load(matching: cacheKey, now: now), !Task.isCancelled else { return false }

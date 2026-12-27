@@ -10,25 +10,52 @@ import Synchronization
 /// Validity is the whole key: the persistent store generation
 /// (``DoseLogService/storeGeneration``), the entry count and newest timestamp
 /// (catches writes from the widget, which cannot bump the generation), the
-/// display preferences the slices were laid out for, the calendar day (the
-/// newest slice's "today"/"Now" geometry), and the app build. A hit is also
+/// display preferences the slices were laid out for, what the titles and
+/// curves were resolved under (``Inputs``), the calendar day (the newest
+/// slice's "today"/"Now" geometry), and the app build. A hit is also
 /// age-limited, because remaining fractions and phase states decay with the
 /// clock; past ``maxAge`` the strip is rebuilt as before.
 nonisolated enum TimelineStripCache {
     nonisolated struct Key: Codable, Equatable, Sendable {
         /// Bumped when the encoded layout changes shape, so a file from an
         /// older build misses instead of half-decoding.
-        var format = 9
+        var format = 10
         let storeGeneration: Int
         let entryCount: Int
         let newestTimestamp: Date?
         let preferences: String
+        let inputs: Inputs
         let day: Date
         let appBuild: String
         /// The day and hour labels are text in the app's language and clock.
         var locale = AppLanguageRuntime.locale.identifier
         /// Whose store the strip was built from; generations count per profile.
         var profileID = ProfileScope.currentID
+    }
+
+    /// What a slice's titles, curves and dose intensities read beside the
+    /// log: the body weight, the substance database (its file, source order,
+    /// languages and Library Mode), the region a title is spelled for, the
+    /// custom units and the custom-substance overlay. The same set
+    /// ``JournalDeriveCache`` keys on.
+    nonisolated struct Inputs: Codable, Equatable, Sendable {
+        let weightKg: Double
+        let databaseSignature: String
+        let region: String
+        let customUnits: Int
+        let customSubstances: Int
+
+        @MainActor
+        static var current: Inputs {
+            let surroundings = JournalModel.Surroundings.current
+            return Inputs(
+                weightKg: surroundings.weightKg,
+                databaseSignature: surroundings.databaseSignature,
+                region: surroundings.region,
+                customUnits: surroundings.customUnits,
+                customSubstances: LaunchCacheInputs.customSubstanceSignature,
+            )
+        }
     }
 
     private nonisolated struct Payload: Codable {
@@ -42,12 +69,13 @@ nonisolated enum TimelineStripCache {
     /// shows them at.
     static let maxAge: TimeInterval = 30 * 60
 
-    static func key(storeGeneration: Int, entryCount: Int, newestTimestamp: Date?, preferences: String, now: Date) -> Key {
+    static func key(storeGeneration: Int, entryCount: Int, newestTimestamp: Date?, preferences: String, inputs: Inputs, now: Date) -> Key {
         Key(
             storeGeneration: storeGeneration,
             entryCount: entryCount,
             newestTimestamp: newestTimestamp,
             preferences: preferences,
+            inputs: inputs,
             // A pinned present keys by its exact time: a strip built for one
             // stubbed "now" is wrong for any other. The journal day's start
             // instant also changes with the Day Starts At hour.
