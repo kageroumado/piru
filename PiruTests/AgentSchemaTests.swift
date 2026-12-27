@@ -67,6 +67,10 @@ struct AgentSchemaTests {
             ("piru_get_usage_insights", ["range": .string("7d"), "substance": .string("Caffeine")]),
             ("piru_simulate_dose", ["substance": .string("Alprazolam"), "amount": .number(0.25), "unit": .string("mg")]),
             ("piru_simulate_dose", ["substance": .string("Caffeine")]),
+            (
+                "piru_simulate_dose",
+                ["substance": .string("Alprazolam"), "withSubstances": .array([.string("Morphine")]), "againstActiveSession": .bool(false)],
+            ),
             ("piru_lookup_substance", ["query": .string("MDMA"), "includeDeepPharmacology": .bool(true)]),
             ("piru_lookup_substance", ["query": .string("Caffeine")]),
             ("piru_get_inventory_and_schedule", ["includeEmpty": .bool(true), "dueWindowHours": .integer(24)]),

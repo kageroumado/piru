@@ -11,6 +11,8 @@ enum AgentSimulateDose {
         static let amount = 0.000_001 ... 1_000_000.0
         /// How far from now a simulated dose may be placed.
         static let timeReach: TimeInterval = 7 * 86_400
+        /// How many substances a dose may be checked alongside.
+        static let withSubstances = 10
     }
 
     nonisolated struct Input: Codable, Equatable, Sendable {
@@ -20,6 +22,7 @@ enum AgentSimulateDose {
         var route: String?
         var atTime: Date?
         var againstActiveSession: Bool?
+        var withSubstances: [String]?
         var includeTolerance: Bool?
     }
 
@@ -90,9 +93,10 @@ enum AgentSimulateDose {
         title: "Simulate a dose",
         description: """
         What the models say about a dose without logging it: the substance it resolves to, its dose tier, \
-        the modeled phase times, the interactions with what is active (needs the active scope), and the \
-        tolerance state of the receptor classes it acts on (needs the tolerance scope). Model estimates \
-        from catalog data and the journal; it describes, it does not advise taking anything.
+        the modeled phase times, the interactions with what is active (needs the active scope) and with \
+        substances named as taken alongside it, and the tolerance state of the receptor classes it acts on \
+        (needs the tolerance scope). Model estimates from catalog data and the journal; it describes, it \
+        does not advise taking anything.
         """,
         scopes: [.reference],
         input: [
@@ -101,12 +105,24 @@ enum AgentSimulateDose {
             .optional("unit", .text(Limits.unitLength), "Default: the route's unit."),
             .optional("route", AgentCall.routeSchema, "Default: the substance's usual route."),
             .optional("atTime", .dateTime, "Default now. Within seven days of now."),
-            .optional("againstActiveSession", .boolean, "Check against the doses active at that time. Default true with the active scope."),
+            .optional(
+                "againstActiveSession", .boolean,
+                "Check against the doses active at that time. Default true with the active scope. False checks against withSubstances alone.",
+            ),
+            .optional(
+                "withSubstances", .list(.text(Limits.nameLength), max: Limits.withSubstances),
+                "Substances or products taken at the same time as this dose, by any name the catalog knows. The dose is "
+                    + "checked against each, as well as or instead of what is active; their interactions with each other "
+                    + "are left out. Needs only the reference scope.",
+            ),
             .optional("includeTolerance", .boolean, "Include the tolerance state. Default true with the tolerance scope."),
         ],
         output: [
             .required("doses", .list(doseRowSchema), "One row, or one per component of a combination product."),
-            .optional("interactions", AgentInteractionReport.schema),
+            .optional(
+                "interactions", AgentInteractionReport.schema,
+                "With what is active and with withSubstances. Absent when the dose was checked against neither.",
+            ),
             .optional("tolerance", .list(.object([
                 .required("receptorClass", .anyString),
                 .required("shiftFactor", .anyNumber),
@@ -133,14 +149,18 @@ enum AgentSimulateDose {
             name: input.substance, amount: input.amount, unit: input.unit, route: AgentCall.route(named: input.route), time: time,
         )
         let preview = try await preview(request, call: call)
+        let companions = try await companions(input.withSubstances, call: call)
         try call.checkpoint()
         var truncated = false
 
         var interactions: AgentInteractionReport?
-        if againstActive {
-            let active = AgentActiveState.activeEntries(for: call, at: time)
-            interactions = .adding(preview.prospective, to: active, at: time)
-            truncated = truncated || call.redactions.contains(.lookback)
+        if againstActive || !companions.isEmpty {
+            var active: [DoseEntry] = []
+            if againstActive {
+                active = AgentActiveState.activeEntries(for: call, at: time)
+                truncated = truncated || call.redactions.contains(.lookback)
+            }
+            interactions = .adding(preview.prospective, to: active, alongside: companions, at: time)
         }
         var tolerance: [ToleranceRow]?
         if includeTolerance {
@@ -204,6 +224,29 @@ enum AgentSimulateDose {
     }
 
     private static let english = Locale(identifier: "en_US_POSIX")
+
+    /// The substances `names` stage as, each a dose of unknown amount on its
+    /// usual route; a combination product gives one per component. Refused
+    /// for a name the catalog does not know. The catalog must be loaded.
+    static func companions(_ names: [String]?, call: AgentCall) async throws -> [InteractionChecker.ProspectiveDose] {
+        guard let names, !names.isEmpty else { return [] }
+        guard names.count <= Limits.withSubstances else {
+            throw AgentError.invalid("arguments.withSubstances names at most \(Limits.withSubstances) substances.")
+        }
+        var doses: [InteractionChecker.ProspectiveDose] = []
+        for name in names {
+            let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { throw AgentError.invalid("arguments.withSubstances holds an empty name.") }
+            let staged: [StagedDose]
+            do {
+                staged = try await DoseIntentLogger.stagedDoses(for: .init(name: trimmed), customs: call.environment.customs())
+            } catch {
+                throw AgentError.unknownSubstance(trimmed)
+            }
+            doses += staged.map { InteractionChecker.ProspectiveDose(substanceName: $0.substanceName, route: $0.route) }
+        }
+        return doses
+    }
 
     private static func row(_ entry: DoseEntry, state: SessionStateExport.SubstanceState?) -> DoseRow {
         let substance = SubstanceLibrary.lookup(entry.substance)

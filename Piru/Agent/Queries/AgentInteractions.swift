@@ -84,16 +84,43 @@ extension AgentInteractionReport {
         return report(results, findings, names: names)
     }
 
-    /// The interactions of `doses`, not yet logged, with `active` and with
-    /// each other at `time`.
+    /// The interactions of `doses`, not yet logged, with `active`, with
+    /// `companions` (substances taken alongside them at `time`), and with
+    /// each other.
+    ///
+    /// The companions join the batch, and only pairs that hold one of `doses`
+    /// are kept, so the companions' interactions with each other and with
+    /// what is active stay out of the report.
     @MainActor
     static func adding(
-        _ doses: [InteractionChecker.ProspectiveDose], to active: [DoseEntry], at time: Date,
+        _ doses: [InteractionChecker.ProspectiveDose],
+        to active: [DoseEntry],
+        alongside companions: [InteractionChecker.ProspectiveDose] = [],
+        at time: Date,
     ) -> AgentInteractionReport {
-        let results = InteractionChecker.checkBatch(doses: doses, against: active, policy: .explore, at: time)
         let names = doses.map(\.substanceName)
-        let findings = names.flatMap { InteractionChecker.pharmacokineticInteractions($0, against: active) }
-        return report(results, findings, names: Array(Set(names + active.map(\.substance))).sorted())
+        var results = InteractionChecker.checkBatch(doses: doses + companions, against: active, policy: .explore, at: time)
+        var against = active
+        if !companions.isEmpty {
+            let proposed = Set(names.map(canonical))
+            results = results.filter { proposed.contains(canonical($0.substanceA)) || proposed.contains(canonical($0.substanceB)) }
+            // The pharmacokinetic table pairs names, so a companion stands in as
+            // a dose that belongs to no journal.
+            against += companions.map { companion in
+                DoseEntry(substance: companion.substanceName, amount: 0, route: companion.route ?? .oral, timestamp: time, isUnknownDose: true)
+            }
+        }
+        let findings = names.flatMap { InteractionChecker.pharmacokineticInteractions($0, against: against) }
+        let covered = names + companions.map(\.substanceName) + active.map(\.substance)
+        return report(results, findings, names: Array(Set(covered)).sorted())
+    }
+
+    /// A name as the catalog spells it, lowercased, or the name itself when
+    /// the catalog does not carry it: the checker reports an enzyme finding
+    /// under the modulator's curated name.
+    @MainActor
+    private static func canonical(_ name: String) -> String {
+        (SubstanceLibrary.lookup(name)?.name ?? name).lowercased()
     }
 
     @MainActor
