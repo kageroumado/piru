@@ -5,7 +5,12 @@ import SwiftData
 /// Who is calling: an agent holding a token, or one of Piru's own Shortcuts
 /// actions, which run under the Shortcuts policy of the lens that shows.
 nonisolated enum AgentCaller: Equatable, Sendable {
+    /// A token presented on this Mac: the socket or the loopback HTTP port.
     case token(String)
+    /// An OAuth access token presented at `resource`, the public MCP endpoint
+    /// remote mode answers at. Only a remote grant bound to that endpoint,
+    /// with its access token unexpired, is admitted.
+    case remote(String, resource: String)
     case shortcuts
 }
 
@@ -338,7 +343,7 @@ final class AgentPolicyEnforcer {
             trace.grantID = grant.id
             trace.grantName = grant.name
             guard shown.grants.shortcuts.isEnabled else { throw AgentError.shortcutsOff }
-        case let .token(token):
+        case let .token(token), let .remote(token, _):
             trace.stores = self.stores(for: showing)
             guard AgentToken.isWellFormed(token) else { throw AgentError.unauthorized }
             let hash = AgentToken.hash(token)
@@ -347,7 +352,7 @@ final class AgentPolicyEnforcer {
             // in reach is searched, so the time taken does not say which matched.
             var match: (AgentGrant, AgentLensStores)?
             var unreadable = false
-            for lens in showing == .decoy ? [JournalLens.real, .decoy] : [.real] {
+            for lens in lensesInReach {
                 guard let candidate = self.stores(for: lens) else { continue }
                 unreadable = unreadable || candidate.grants.isUnreadable
                 guard let found = candidate.grants.grant(matching: hash) else { continue }
@@ -362,15 +367,42 @@ final class AgentPolicyEnforcer {
             trace.stores = stores
             trace.grantID = grant.id
             trace.grantName = grant.name
-            guard grant.isLive(at: trace.now) else { throw AgentError.unauthorized }
+            guard grant.isLive(at: trace.now), Self.audienceMatches(grant, caller: caller, at: trace.now) else {
+                throw AgentError.unauthorized
+            }
             if stores.grants.isPaused { throw AgentError.paused }
         }
         let isOpen = DoseIntentLogger.journalIsOpen(lock: environment.lock)
         guard forCall else { return Admitted(grant: grant, stores: stores, journalIsOpen: isOpen) }
         if !isOpen, !grant.allowWhileLocked, !passingLock { throw AgentError.journalLocked }
         guard limiter.admit(grant.id, at: trace.now) else { throw AgentError.rateLimited }
-        if case .token = caller { stores.grants.markUsed(grant.id, at: trace.now) }
+        if caller != .shortcuts { stores.grants.markUsed(grant.id, at: trace.now) }
         return Admitted(grant: grant, stores: stores, journalIsOpen: isOpen)
+    }
+
+    /// The lenses whose grants a token may name: the real journal's always,
+    /// the decoy's while the decoy shows.
+    var lensesInReach: [JournalLens] {
+        environment.lens() == .decoy ? [.real, .decoy] : [.real]
+    }
+
+    /// Whether `grant` answers where `caller` presented its token. A token of
+    /// a grant made in Settings works only on this Mac; a remote grant's
+    /// access token works only at the endpoint it was issued for, and only
+    /// until it expires.
+    nonisolated static func audienceMatches(_ grant: AgentGrant, caller: AgentCaller, at now: Date) -> Bool {
+        switch caller {
+        case .shortcuts:
+            true
+        case .token:
+            grant.remote == nil
+        case let .remote(_, resource):
+            if let remote = grant.remote {
+                remote.client.resource == resource && remote.accessExpiresAt > now
+            } else {
+                false
+            }
+        }
     }
 
     /// Resolve the journal the call is answered from and make it ready.

@@ -289,6 +289,82 @@ final class AgentGrantStore {
         save()
     }
 
+    // MARK: Remote grants
+
+    /// Make a grant for a remote agent the person approved on the consent
+    /// sheet. It authenticates nothing until ``issueRemoteTokens(of:now:)``.
+    func createRemote(_ draft: AgentGrantDraft, client: AgentRemoteClient, now: Date = .now) -> AgentGrant {
+        let draft = draft.normalized
+        let token = AgentToken.mint()
+        let grant = AgentGrant(
+            id: UUID(), name: draft.name, tokenPrefix: AgentToken.visiblePrefix(of: token), tokenHash: AgentToken.hash(token),
+            scopes: draft.scopes, maxLookbackDays: draft.maxLookbackDays, writeMode: draft.writeMode,
+            writePolicy: draft.writePolicy, allowWhileLocked: draft.allowWhileLocked, expiresAt: draft.expiresAt,
+            createdAt: now, lastUsedAt: nil, revokedAt: nil, remote: .unissued(client, now: now),
+        )
+        grants.append(grant)
+        save()
+        return grant
+    }
+
+    /// New access and refresh tokens for remote grant `id`, replacing any it
+    /// had. `nil` when it is not a live remote grant.
+    func issueRemoteTokens(of id: UUID, now: Date = .now) -> AgentRemoteTokens? {
+        guard let index = grants.firstIndex(where: { $0.id == id }), grants[index].isLive(at: now),
+              let binding = grants[index].remote
+        else { return nil }
+        let tokens = replaceRemoteTokens(at: index, binding: binding, previous: nil, now: now)
+        save()
+        return tokens
+    }
+
+    /// Exchange refresh token `token` of `clientID` at `resource` for new
+    /// tokens. Every remote grant is compared over the whole digest, current
+    /// and replaced token alike, so the time taken says nothing about a match.
+    func refreshRemote(_ token: String, clientID: String, resource: String, now: Date = .now) -> AgentRemoteRefresh {
+        guard token.hasPrefix(AgentRemoteBinding.refreshScheme), token.utf8.count <= AgentToken.maximumLength else {
+            return .refused
+        }
+        let hash = AgentToken.hash(token)
+        var current: Int?
+        var replayed: Int?
+        for index in grants.indices {
+            guard let binding = grants[index].remote else { continue }
+            if AgentToken.constantTimeEquals(binding.refreshTokenHash, hash) { current = index }
+            if let previous = binding.previousRefreshTokenHash, AgentToken.constantTimeEquals(previous, hash) {
+                replayed = index
+            }
+        }
+        if let replayed {
+            let id = grants[replayed].id
+            revoke(id, now: now)
+            return .replayed(grantID: id)
+        }
+        guard let index = current, let binding = grants[index].remote, grants[index].isLive(at: now),
+              binding.refreshExpiresAt > now, binding.client.clientID == clientID, binding.client.resource == resource
+        else { return .refused }
+        let tokens = replaceRemoteTokens(at: index, binding: binding, previous: binding.refreshTokenHash, now: now)
+        save()
+        return .issued(tokens)
+    }
+
+    private func replaceRemoteTokens(at index: Int, binding: AgentRemoteBinding, previous: Data?, now: Date) -> AgentRemoteTokens {
+        let access = AgentToken.mint()
+        let refresh = AgentToken.mint(scheme: AgentRemoteBinding.refreshScheme)
+        var binding = binding
+        binding.accessExpiresAt = now.addingTimeInterval(AgentRemoteBinding.Lifetime.access)
+        binding.refreshTokenHash = AgentToken.hash(refresh)
+        binding.previousRefreshTokenHash = previous
+        binding.refreshExpiresAt = now.addingTimeInterval(AgentRemoteBinding.Lifetime.refresh)
+        grants[index].tokenPrefix = AgentToken.visiblePrefix(of: access)
+        grants[index].tokenHash = AgentToken.hash(access)
+        grants[index].remote = binding
+        return AgentRemoteTokens(
+            accessToken: access, refreshToken: refresh, expiresIn: Int(AgentRemoteBinding.Lifetime.access),
+            scopes: grants[index].scopes, grantID: grants[index].id,
+        )
+    }
+
     /// Write the file whole. Never while it could not be read: what is in
     /// memory then is not what the file holds.
     private func save() {

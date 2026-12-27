@@ -341,7 +341,8 @@ struct AgentHostCodecTests {
         #expect(names.contains("piru_lookup_substance"))
         #expect(!names.contains("piru_get_recent_sessions"))
         #expect(!names.contains("piru_log_dose"))
-        #expect(bench.enforcer.refusal(forToken: token) == nil)
-        #expect(bench.enforcer.refusal(forToken: "piru_ag_not-a-grant")?.code == .unauthorized)
+        #expect(bench.enforcer.refusal(for: .token(token)) == nil)
+        #expect(bench.enforcer.refusal(for: .token("piru_ag_not-a-grant"))?.code == .unauthorized)
+        #expect(bench.enforcer.refusal(for: .remote(token, resource: "https://piru.example.org/mcp"))?.code == .unauthorized)
     }
 }

@@ -6,10 +6,11 @@ import Foundation
 /// behind this line: the host never reads a journal.
 @MainActor
 protocol AgentHostBackend: AnyObject {
-    /// `nil` when `token` names a live grant here, or when that cannot be
-    /// known yet (Piru paused, its files unreadable): the call itself then
-    /// answers with the reason. `.unauthorized` otherwise.
-    func refusal(forToken token: String) -> AgentError?
+    /// `nil` when `caller`'s token names a live grant that answers where it
+    /// was presented, or when that cannot be known yet (Piru paused, its
+    /// files unreadable): the call itself then answers with the reason.
+    /// `.unauthorized` otherwise.
+    func refusal(for caller: AgentCaller) -> AgentError?
     func tools(for caller: AgentCaller) -> Result<[AgentToolDescriptor], AgentError>
     func resources(for caller: AgentCaller) -> Result<[AgentResourceDescriptor], AgentError>
     func call(_ name: String, arguments: AgentJSON, caller: AgentCaller) async -> AgentToolResult
@@ -20,8 +21,8 @@ extension AgentPolicyEnforcer: AgentHostBackend {
     /// A listing is admitted the way every call is, and counts against
     /// nothing and is logged nowhere: it is the cheapest way to ask whether a
     /// token names a grant.
-    func refusal(forToken token: String) -> AgentError? {
-        if case let .failure(error) = tools(for: .token(token)), error.code == .unauthorized { return error }
+    func refusal(for caller: AgentCaller) -> AgentError? {
+        if case let .failure(error) = tools(for: caller), error.code == .unauthorized { return error }
         return nil
     }
 }

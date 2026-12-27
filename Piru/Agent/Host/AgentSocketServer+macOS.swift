@@ -367,7 +367,7 @@ actor AgentSocketServer {
         let id = connection.id
         let handler = handler
         Task(name: "Agent socket token") {
-            let refusal = await handler.authenticate(token)
+            let refusal = await handler.authenticate(.token(token))
             self.tokenChecked(id, token: token, refusal: refusal)
         }
     }

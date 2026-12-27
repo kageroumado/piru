@@ -7,6 +7,9 @@ import Foundation
 @MainActor
 final class AgentHostStubBackend: AgentHostBackend {
     static let goodToken = "piru_ag_good-token-for-the-host-tests"
+    /// The access token a remote grant holds, good only at ``remoteResource``.
+    static let remoteToken = "piru_ag_remote-token-for-the-host-tests"
+    static let remoteResource = "https://piru.example.org/mcp"
 
     var calls: [(name: String, arguments: AgentJSON)] = []
     var reads: [String] = []
@@ -14,8 +17,12 @@ final class AgentHostStubBackend: AgentHostBackend {
     var gate: (@MainActor () async -> Void)?
     var listRefusal: AgentError?
 
-    func refusal(forToken token: String) -> AgentError? {
-        token == Self.goodToken ? nil : .unauthorized
+    func refusal(for caller: AgentCaller) -> AgentError? {
+        switch caller {
+        case let .token(token): token == Self.goodToken ? nil : .unauthorized
+        case let .remote(token, resource): token == Self.remoteToken && resource == Self.remoteResource ? nil : .unauthorized
+        case .shortcuts: .unauthorized
+        }
     }
 
     func tools(for caller: AgentCaller) -> Result<[AgentToolDescriptor], AgentError> {
@@ -67,11 +74,6 @@ final class AgentHostStubBackend: AgentHostBackend {
         case "piru://brief/current": return .failure(.scopeDenied(.active))
         default: return .failure(.notFound("There is no resource at that address."))
         }
-    }
-
-    private func refusal(for caller: AgentCaller) -> AgentError? {
-        guard case let .token(token) = caller else { return .unauthorized }
-        return refusal(forToken: token)
     }
 }
 

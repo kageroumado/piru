@@ -26,6 +26,9 @@ nonisolated struct AgentGrant: Codable, Identifiable, Equatable, Sendable {
     var createdAt: Date
     var lastUsedAt: Date?
     var revokedAt: Date?
+    /// Set on a grant a remote agent signed in for over OAuth: its token is
+    /// then a short-lived access token that answers only at that endpoint.
+    var remote: AgentRemoteBinding? = nil
 
     static let lookbackDaysRange = 1 ... 3_650
     static let maximumNameLength = 60
@@ -99,8 +102,8 @@ nonisolated enum AgentToken {
     /// characters, with room to spare.
     static let maximumLength = 128
 
-    /// A new token from the system's random source.
-    static func mint() -> String {
+    /// A new token from the system's random source, after `scheme`.
+    static func mint(scheme: String = scheme) -> String {
         var bytes = [UInt8](repeating: 0, count: secretByteCount)
         let status = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
         if status != errSecSuccess {
