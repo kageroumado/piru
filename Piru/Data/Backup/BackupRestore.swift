@@ -143,7 +143,11 @@ enum BackupRestore {
             if directory.lens == .real, ProfileScope.currentID == directory.owner.id {
                 SyncCoordinator.journalWillBeReplaced(.replace)
             }
+            let links = PublicShareService.shared.linksHeld(in: context)
             try DataExportImport.deleteAll(context: context)
+            // A public link the backup does not hold lost its row to the wipe: it is owed a
+            // deletion, whether or not the import below succeeds.
+            defer { PublicShareService.shared.journalReplaced(holding: links, in: context) }
             // The custom-substance cache still lists the deleted rows until it
             // reloads, and the importer skips any custom it already lists.
             customStore.resetAfterDeletion()

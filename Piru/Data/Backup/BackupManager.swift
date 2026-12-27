@@ -281,7 +281,7 @@ final class BackupManager {
             let epoch = await Self.files.epoch
             // The revision leaves out the export's own time, so a journal
             // that has not changed matches the copy and is not sealed again.
-            let snapshot = try await DataExportImport.captureBackupSnapshot(context: context, directory: directory)
+            let snapshot = try await DataExportImport.captureBackupSnapshot(context: context, directory: directory, forSealedBackup: true)
             let hash = snapshot.revision
             // A device restore under Nothing with Keep Settings brings back
             // the settings and no journal, while iCloud Drive, the backup
@@ -558,7 +558,7 @@ final class BackupManager {
         }
         // The journal is read from what is saved.
         context.saveOrLog("backup for a shortcut")
-        let snapshot = try await DataExportImport.captureBackupSnapshot(context: context, directory: directory)
+        let snapshot = try await DataExportImport.captureBackupSnapshot(context: context, directory: directory, forSealedBackup: true)
         // As for iCloud Drive: a device with no key yet never makes one while
         // a backup sealed with the key on its way exists.
         return try await Self.seal(snapshot, sealer: sealer, checkingICloud: true)
@@ -649,7 +649,7 @@ final class BackupManager {
     func exportEncrypted(context: ModelContext, passphrase: String) async throws -> URL {
         // The journal is read from what is saved.
         context.saveOrLog("encrypted export")
-        let file = try await DataExportImport.captureBackupFile(context: context)
+        let file = try await DataExportImport.captureBackupFile(context: context, forSealedBackup: true)
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent(DataExportImport.exportFilename)
             .appendingPathExtension(Self.fileExtension)

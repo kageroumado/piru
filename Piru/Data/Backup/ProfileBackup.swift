@@ -28,34 +28,46 @@ extension DataExportImport {
     /// owner is alone, and otherwise the owner's journal at the top level with
     /// every other profile's in ``PiruFile/profiles``. `context` is the open
     /// journal's, read in place; the others are read through their own stores.
+    ///
+    /// `forSealedBackup` adds each journal's public links
+    /// (``PiruFile/publishedShares``). Pass `true` only for bytes that are sealed before they
+    /// leave this function's caller: a link's row holds the key that opens it.
     @MainActor
-    static func exportBackupJSON(context: ModelContext, directory: ProfileDirectory = .shared) throws -> Data {
-        try encodeJSON(makeBackupFile(context: context, directory: directory))
+    static func exportBackupJSON(
+        context: ModelContext, directory: ProfileDirectory = .shared, forSealedBackup: Bool = false,
+    ) throws -> Data {
+        try encodeJSON(makeBackupFile(context: context, directory: directory, forSealedBackup: forSealedBackup))
     }
 
-    /// The file ``exportBackupJSON(context:directory:)`` encodes, read on the
+    /// The file ``exportBackupJSON(context:directory:forSealedBackup:)`` encodes, read on the
     /// main actor.
     @MainActor
-    static func makeBackupFile(context: ModelContext, directory: ProfileDirectory = .shared) throws -> PiruFile {
+    static func makeBackupFile(
+        context: ModelContext, directory: ProfileDirectory = .shared, forSealedBackup: Bool = false,
+    ) throws -> PiruFile {
         let sources = try backupSources(context: context, directory: directory)
-        return try backupFile(from: sources) { journal in
+        return try backupFile(from: sources, forSealedBackup: forSealedBackup) { journal in
             journal.profileID == directory.activeProfileID ? context : journal.container.mainContext
         }
     }
 
-    /// The file ``makeBackupFile(context:directory:)`` builds, read on
+    /// The file ``makeBackupFile(context:directory:forSealedBackup:)`` builds, read on
     /// ``DatabaseActor`` through fresh contexts. Those read what is saved, so
     /// the caller saves `context` first.
     @MainActor
-    static func captureBackupFile(context: ModelContext, directory: ProfileDirectory = .shared) async throws -> PiruFile {
-        try await gatherBackupFile(backupSources(context: context, directory: directory))
+    static func captureBackupFile(
+        context: ModelContext, directory: ProfileDirectory = .shared, forSealedBackup: Bool = false,
+    ) async throws -> PiruFile {
+        try await gatherBackupFile(backupSources(context: context, directory: directory), forSealedBackup: forSealedBackup)
     }
 
-    /// ``captureBackupFile(context:directory:)`` with its revision, which is
+    /// ``captureBackupFile(context:directory:forSealedBackup:)`` with its revision, which is
     /// hashed off the main actor too.
     @MainActor
-    static func captureBackupSnapshot(context: ModelContext, directory: ProfileDirectory = .shared) async throws -> BackupSnapshot {
-        let file = try await captureBackupFile(context: context, directory: directory)
+    static func captureBackupSnapshot(
+        context: ModelContext, directory: ProfileDirectory = .shared, forSealedBackup: Bool = false,
+    ) async throws -> BackupSnapshot {
+        let file = try await captureBackupFile(context: context, directory: directory, forSealedBackup: forSealedBackup)
         return try await offMain { try BackupSnapshot(file: file) }
     }
 
@@ -92,19 +104,28 @@ extension DataExportImport {
     }
 
     @DatabaseActor
-    private static func gatherBackupFile(_ sources: BackupSources) throws -> PiruFile {
-        try backupFile(from: sources) { ModelContext($0.container) }
+    private static func gatherBackupFile(_ sources: BackupSources, forSealedBackup: Bool) throws -> PiruFile {
+        try backupFile(from: sources, forSealedBackup: forSealedBackup) { ModelContext($0.container) }
     }
 
     /// The backup's file from `sources`, each journal read through the
-    /// context `context` gives for it.
+    /// context `context` gives for it. `forSealedBackup` adds each journal's
+    /// public links (``PiruFile/publishedShares``): only for bytes sealed
+    /// before they leave the caller, since a link's row holds the key that
+    /// opens it.
     private nonisolated static func backupFile(
-        from sources: BackupSources, context: (BackupSources.Journal) -> ModelContext,
+        from sources: BackupSources, forSealedBackup: Bool, context: (BackupSources.Journal) -> ModelContext,
     ) throws -> PiruFile {
-        var file = try makePiruFile(context: context(sources.owner), stores: sources.owner.stores)
+        func journalFile(_ journal: BackupSources.Journal) throws -> PiruFile {
+            let journalContext = context(journal)
+            var file = try makePiruFile(context: journalContext, stores: journal.stores)
+            if forSealedBackup { file.publishedShares = try publishedShareRecords(in: journalContext) }
+            return file
+        }
+        var file = try journalFile(sources.owner)
         guard let profiles = sources.profiles else { return file }
         let journals = try sources.others.map { journal in
-            var other = try makePiruFile(context: context(journal), stores: journal.stores)
+            var other = try journalFile(journal)
             // App preferences travel once, with the top level.
             other.settings = nil
             return PiruProfileJournal(profileID: journal.profileID, file: other)

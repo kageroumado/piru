@@ -361,7 +361,7 @@ final class ProfileDirectory {
     }
 
     /// The store files of the user's own journals, whatever shows: the
-    /// journals Piru's own backup carries (``DataExportImport/makeBackupFile(context:directory:)``),
+    /// journals Piru's own backup carries (``DataExportImport/makeBackupFile(context:directory:forSealedBackup:)``),
     /// so they leave device backups when that backup can restore them
     /// (``DeviceBackupExclusion``).
     ///

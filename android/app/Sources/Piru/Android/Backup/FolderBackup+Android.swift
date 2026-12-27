@@ -240,9 +240,11 @@ final class FolderBackupManager {
     private static func capture(container: ModelContainer) async throws -> BackupSnapshot {
         let directory = ProfileDirectory.shared
         guard directory.hasMultipleProfiles || directory.owner.avatar.photo != nil else {
-            return try await DataExportImport.captureBackup(container: container)
+            return try await DataExportImport.captureBackup(container: container, forSealedBackup: true)
         }
-        return try BackupSnapshot(file: DataExportImport.makeBackupFile(context: container.mainContext, directory: directory))
+        return try BackupSnapshot(
+            file: DataExportImport.makeBackupFile(context: container.mainContext, directory: directory, forSealedBackup: true),
+        )
     }
 
     private nonisolated static func seal(_ snapshot: BackupSnapshot, passphrase: String) async throws -> Data {

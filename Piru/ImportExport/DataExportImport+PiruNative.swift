@@ -122,6 +122,10 @@ nonisolated struct PiruFile: Codable, Sendable {
     /// (so a build without profiles restores the owner's). See
     /// ``PiruProfilesSection``.
     var profiles: PiruProfilesSection?
+    /// The journal's public links, in a sealed backup alone
+    /// (``DataExportImport/publishedShareRecords(in:)``). Each holds the key that opens its link
+    /// and the token that manages it, so no file written in the clear carries the section.
+    var publishedShares: [PiruPublishedShareData]?
 }
 
 extension PiruFile {
@@ -152,6 +156,7 @@ extension PiruFile {
         notificationPreferences = try c.decodeIfPresent(PiruNotificationPreferencesData.self, forKey: .notificationPreferences)
         settings = try c.decodeIfPresent(PiruSettingsData.self, forKey: .settings)
         profiles = try c.decodeIfPresent(PiruProfilesSection.self, forKey: .profiles)
+        publishedShares = try c.decodeIfPresent([PiruPublishedShareData].self, forKey: .publishedShares)
     }
 }
 
