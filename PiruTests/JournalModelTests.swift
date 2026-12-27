@@ -230,6 +230,59 @@ struct JournalModelTests {
         #expect(afterDeletion.derived.isEmpty)
     }
 
+    /// What a derive reads beside the dose log and the colors. A suite that
+    /// moves one of these while a test here runs resolves every dose again.
+    private var sharedInputs: String {
+        "\(CustomSubstanceStore.shared.revision)|\(UserProfileStore.shared.effectiveWeightKg)|\(SubstanceStore.shared.dataSignature)"
+    }
+
+    /// A dose depends on the colors through its own tint: a color given to
+    /// another substance resolves nothing again, and a new color for its own
+    /// substance resolves it under that color.
+    @Test
+    func `A recolor resolves again only the doses whose tint moved`() async throws {
+        let context = try makeContext()
+        let entries = try makeEntries(context)
+        let inputs = sharedInputs
+        let model = JournalModel()
+        await model.rebuildDerived(entries: entries, colors: [])
+
+        var published = 0
+        let elsewhere = SubstanceColor(
+            substance: "ZZAnotherSubstanceNotInLibrary", tint: P3Color(red: 0.2, green: 0.4, blue: 0.6), usesDefault: false,
+        )
+        await model.rebuildDerived(entries: entries, colors: [elsewhere]) { published += 1 }
+        if sharedInputs == inputs {
+            #expect(published == 0)
+        }
+
+        published = 0
+        let own = SubstanceColor(substance: substanceName, tint: P3Color(red: 0.6, green: 0.2, blue: 0.4), usesDefault: false)
+        let tint = own.tint
+        await model.rebuildDerived(entries: entries, colors: [elsewhere, own]) { published += 1 }
+        #expect(published == 1)
+        #expect(entries.allSatisfy { model.derived[$0.persistentModelID]?.marker?.tint == tint })
+    }
+
+    /// A dose's end time is outside its fingerprint, and resolving every dose
+    /// after a recolor read it again: the derive after a recolor resolves the
+    /// dose whose end time moved.
+    @Test
+    func `A recolor resolves again a dose whose end time moved`() async throws {
+        let context = try makeContext()
+        let entries = try makeEntries(context)
+        let model = JournalModel()
+        await model.rebuildDerived(entries: entries, colors: [])
+        entries[0].endTime = entries[0].timestamp.addingTimeInterval(1_800)
+
+        var published = 0
+        let elsewhere = SubstanceColor(
+            substance: "ZZAnotherSubstanceNotInLibrary", tint: P3Color(red: 0.2, green: 0.4, blue: 0.6), usesDefault: false,
+        )
+        await model.rebuildDerived(entries: entries, colors: [elsewhere]) { published += 1 }
+        #expect(published == 1)
+    }
+
     /// kageroumado/piru#23: with the day starting at 4 AM, a session begun at
     /// 02:30 goes under the evening before, and an hour of 0 keeps calendar days.
     @Test
