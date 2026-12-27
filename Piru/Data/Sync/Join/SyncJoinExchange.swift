@@ -525,6 +525,17 @@ nonisolated enum SyncJoinExchange {
         }
     }
 
+    /// One read of the slot, with no wait: whether `own` posted a "confirmed" in it. Only this
+    /// device posts from its mailbox, so one there is the post whose answer was lost.
+    static func holdsOwnConfirmation(
+        from own: SyncJoinParty, slot: String, rendezvous: some SyncJoinRendezvous,
+    ) async throws -> Bool {
+        try await rendezvous.messages(in: slot, after: SyncJoinMessage.exchangeLength, wait: 0).contains { message in
+            guard message.from == own.mailbox, case .confirmed = SyncJoinMessage.decode(message.body) else { return false }
+            return true
+        }
+    }
+
     /// Posts the new device's "confirmed": its person said yes. The slot stays open for the old
     /// device to read it.
     static func confirm(_ seal: SyncJoinShareSeal, slot: String, rendezvous: some SyncJoinRendezvous) async throws {

@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Synchronization
 
 /// What the old device sends the new one after "They Match": the membership record with the new
 /// device admitted, the journal, and its owner, bound to the exchange by its transcript. A device
@@ -115,6 +116,11 @@ nonisolated protocol SyncJoinWelcomeDelivery: Sendable {
 }
 
 nonisolated enum SyncJoinAdmission {
+    /// Admissions saved to the record whose welcome is still on its way to the new device.
+    /// Membership goes to the other devices only while none is, so an admission that a failed
+    /// delivery takes back never leaves this device.
+    static let inFlight = Mutex(0)
+
     /// The welcome for `guest`, which admitted itself with the account's admission key in the
     /// statement `admission` that `record` holds. `identity` must be an active member.
     static func welcome(

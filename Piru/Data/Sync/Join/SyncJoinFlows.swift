@@ -44,10 +44,9 @@ nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
 /// Whether `error` ended a join's task that was cancelled, by Close, by the sheet switching from
 /// showing a code to taking one, or by the join moving on: nothing failed, and the phase is
 /// already the one the cancel set. A request the cancel cuts off throws `URLError.cancelled`,
-/// which the relay transport passes on as a network error.
+/// and the task is cancelled by then; the same error from a task nobody cancelled is a failure.
 private func isCancellation(_ error: any Error) -> Bool {
     Task.isCancelled || error is CancellationError
-        || error as? SyncRelayError == .network(code: URLError.cancelled.rawValue)
 }
 
 /// The devices of the journal this device syncs, for Your Devices, with turning sync on and
@@ -593,6 +592,8 @@ final class SyncAddDeviceModel {
             let welcome = try SyncJoinAdmission.admit(
                 confirmation, into: &record, identity: context.identity, now: HybridClock.millis(Date()),
             )
+            SyncJoinAdmission.inFlight.withLock { $0 += 1 }
+            defer { SyncJoinAdmission.inFlight.withLock { $0 -= 1 } }
             try context.members.save(record)
             do {
                 try await link.delivery.deliver(welcome, to: confirmation.guest)
@@ -1009,6 +1010,8 @@ final class SyncJoinModel {
     private var sharing: SyncJoinShareFlow?
     /// The welcome is being installed, which nothing interrupts.
     private var installing = false
+    /// This device's yes is on its way to the old device, or there.
+    private var confirmSent = false
     /// The exchange with the other device, which ends with the confirmation to show, then the
     /// wait for its "share instead".
     private var task: Task<Void, Never>?
@@ -1118,7 +1121,7 @@ final class SyncJoinModel {
         case .confirming, .confirmingMerge, .joining: break
         default: return
         }
-        guard !installing, !isSharing else { return }
+        guard !installing, !confirmSent, !isSharing else { return }
         spendActiveSlot()
         cancel()
         phase = .declined
@@ -1126,9 +1129,10 @@ final class SyncJoinModel {
 
     /// Cancel, or the sheet closing: ends the join and spends the code unless it is done. With
     /// the other device's "share instead" unanswered, it declines it. A welcome being installed,
-    /// an answer on its way out and this device's own "share instead" all go on to their end.
+    /// an answer on its way out, this device's yes once it is sent, and this device's own "share
+    /// instead" all go on to their end.
     func cancel() {
-        guard !installing, !isSharing else { return }
+        guard !installing, !confirmSent, !isSharing else { return }
         if case .asksToShare = phase, let sharing {
             // The slot stays open for the other device to read the answer.
             activeCode = nil
@@ -1199,6 +1203,9 @@ final class SyncJoinModel {
         do {
             if confirmation.guestConfirms {
                 guard let confirmSeal, let slot = activeCode?.slot else { throw SyncJoinFailure.malformed }
+                // The old device admits this one once it reads the yes, so from here on the join
+                // goes to its end: Close leaves it running, as it does an install.
+                confirmSent = true
                 do {
                     try await SyncJoinExchange.confirm(confirmSeal, slot: slot, rendezvous: setup.link.rendezvous)
                 } catch SyncRelayError.refused(status: 409) {
@@ -1206,6 +1213,16 @@ final class SyncJoinModel {
                     guard case .joining = phase else { return }
                     activeCode = nil
                     return phase = .declined
+                } catch {
+                    // A post whose answer was lost may have arrived, and one is never repeated:
+                    // the slot says whether the old device can read it.
+                    let arrived = try? await SyncJoinExchange.holdsOwnConfirmation(
+                        from: confirmation.guest, slot: slot, rendezvous: setup.link.rendezvous,
+                    )
+                    guard arrived == true else {
+                        confirmSent = false
+                        throw error
+                    }
                 }
             }
             let verified = try await welcome(for: confirmation, from: setup.link.inbox)
