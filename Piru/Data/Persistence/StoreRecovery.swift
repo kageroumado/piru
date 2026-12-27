@@ -1,4 +1,5 @@
 import Foundation
+import GRDB
 import Observation
 import os
 import SwiftData
@@ -405,34 +406,52 @@ nonisolated enum StoreRecovery {
         Logger.storeRecovery.notice("Snapshot taken before \(reason, privacy: .public)")
     }
 
-    /// Copies the owner's store and its siblings to a timestamped sidecar as
-    /// ``snapshotStore(reason:at:)`` does, for a caller that must not go on without the copy:
-    /// throws when a file cannot be copied or there is no store, after taking away what it copied.
-    /// Answers the copy of the store file itself.
+    /// Copies the owner's store to a timestamped sidecar, leaving the store in place, for a
+    /// caller that must not go on without the copy: throws when the copy cannot be made or there
+    /// is no store, after taking away what it wrote. Answers the copy.
+    ///
+    /// The copy is SQLite's online backup of one read transaction (``backUpDatabase(at:to:)``),
+    /// so sync and the views may write while it is taken: a file copy of a live WAL store can
+    /// pair the database file with a `-wal` from another moment.
     @discardableResult
     static func setAside(reason: String, at store: URL = ownerStoreURL()) throws -> URL {
         let fm = FileManager.default
-        let dir = store.deletingLastPathComponent()
-        let base = store.lastPathComponent
         let stamp = Int(Date().timeIntervalSince1970)
-        var copied: [URL] = []
+        let copy = store.deletingLastPathComponent().appendingPathComponent("\(store.lastPathComponent).\(reason)-\(stamp)")
         do {
-            for suffix in storeSuffixes {
-                let src = dir.appendingPathComponent(base + suffix)
-                guard fm.fileExists(atPath: src.path) else { continue }
-                let dst = dir.appendingPathComponent("\(base).\(reason)-\(stamp)\(suffix)")
-                try fm.copyItem(at: src, to: dst)
-                copied.append(dst)
-            }
-            guard !copied.isEmpty else { throw CocoaError(.fileNoSuchFile) }
+            guard fm.fileExists(atPath: store.path) else { throw CocoaError(.fileNoSuchFile) }
+            try backUpDatabase(at: store, to: copy)
         } catch {
-            for url in copied {
-                try? fm.removeItem(at: url)
+            for suffix in storeSuffixes {
+                try? fm.removeItem(at: URL(fileURLWithPath: copy.path + suffix))
             }
             throw error
         }
         Logger.storeRecovery.notice("Copy set aside before \(reason, privacy: .public)")
-        return dir.appendingPathComponent("\(base).\(reason)-\(stamp)")
+        return copy
+    }
+
+    /// Writes a consistent copy of the SQLite database at `source` to `destination`, a path
+    /// with no database yet, with SQLite's online backup: every page as one read transaction
+    /// sees it, the WAL folded in, whatever other connections write meanwhile. The source is
+    /// opened read-only where it can be, as ``StoreHealth`` opens it; both connections let go of
+    /// their locks when the app is suspended (``DatabaseSuspension``).
+    nonisolated static func backUpDatabase(at source: URL, to destination: URL) throws {
+        var config = Configuration()
+        config.label = "piru-setaside"
+        config.observesSuspensionNotifications = true
+        config.busyMode = .timeout(5)
+        var readOnly = config
+        readOnly.readonly = true
+        let reader: DatabaseQueue
+        do {
+            reader = try DatabaseQueue(path: source.path, configuration: readOnly)
+        } catch {
+            reader = try DatabaseQueue(path: source.path, configuration: config)
+        }
+        let writer = try DatabaseQueue(path: destination.path, configuration: config)
+        DatabaseSuspension.adoptCurrentState()
+        try reader.backup(to: writer)
     }
 
     // MARK: - Helpers

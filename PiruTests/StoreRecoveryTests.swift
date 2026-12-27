@@ -214,6 +214,24 @@ struct StoreRecoveryTests {
     }
 
     @Test
+    func `The copy before a merge holds what the open store saved, its WAL included`() throws {
+        let url = tmpStoreURL()
+        try seedStore(at: url, entries: 1)
+        let container = try ModelContainer(
+            for: Schema(PiruSchema.models), configurations: ModelConfiguration(url: url, cloudKitDatabase: .none),
+        )
+        let context = ModelContext(container)
+        context.insert(DoseEntry(substance: "Caffeine", amount: 80))
+        try context.save()
+
+        let copy = try withExtendedLifetime(container) {
+            try StoreRecovery.setAside(reason: StoreRecovery.mergeReason, at: url)
+        }
+
+        #expect(StoreRecovery.userDataCount(at: copy) == 2)
+    }
+
+    @Test
     func `Undoing a merge puts the copy back and keeps the merged journal as a saved copy`() throws {
         let url = tmpStoreURL()
         let dir = url.deletingLastPathComponent()
