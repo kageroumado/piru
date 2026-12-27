@@ -382,6 +382,29 @@ final class ActiveSessionManager {
         }
     }
 
+    /// Make each tracked dose's snapshot again from its `DoseEntry` in
+    /// `context`, keeping its duration and color, so its title follows a
+    /// setting it was resolved under: Library Mode (a name or its local
+    /// brand), English Substance Names and the app's language. A snapshot
+    /// recovered from a Live Activity names no entry and keeps its title.
+    func retitle(in context: ModelContext) {
+        let ids = activeEntries.compactMap(\.snapshot.id)
+        guard !ids.isEmpty else { return }
+        let descriptor = FetchDescriptor<DoseEntry>(predicate: #Predicate { ids.contains($0.id) })
+        guard let fetched = try? context.fetch(descriptor) else { return }
+        let entries = Dictionary(fetched.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var changed = false
+        let retitled = activeEntries.map { item in
+            guard let id = item.snapshot.id, let entry = entries[id] else { return item }
+            let snapshot = DoseSnapshot(entry: entry)
+            if snapshot.title != item.snapshot.title { changed = true }
+            return (snapshot: snapshot, duration: item.duration, tint: item.tint)
+        }
+        guard changed else { return }
+        activeEntries = retitled
+        LiveActivityManager.shared.sessionDidChange()
+    }
+
     /// Clear all tracked entries (e.g. when user explicitly ends session).
     func clearSession() {
         activeEntries.removeAll()

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SwiftUI
 import Testing
 @testable import Piru
 
@@ -42,16 +43,37 @@ struct TimelineStripKeptLayoutsTests {
         return entries
     }
 
-    private func builder(_ entries: [DoseEntry], now: Date) throws -> TimelineStripBuilder {
+    private func builder(
+        _ entries: [DoseEntry],
+        now: Date,
+        colorMap: [String: Color] = [:],
+        curveScale: TimelineCurveScale = .doseStrength,
+        heartRate: [HeartRateSample] = [],
+        resolved: TimelineStripBuilder.Resolved? = nil,
+    ) throws -> TimelineStripBuilder {
         try #require(TimelineStripBuilder(
             entries: entries.sorted { $0.timestamp > $1.timestamp },
             colors: [],
-            colorMap: [:],
+            colorMap: colorMap,
             zoom: 1,
             compressGaps: true,
             style: TimelineDayLayout.Style(showsAxis: true, bubbleStyle: .full, pkMode: false),
+            curveScale: curveScale,
+            heartRate: heartRate,
+            resolved: resolved,
             now: now,
         ))
+    }
+
+    /// The journal day `daysAgo` before `now`'s, as its slice is dated.
+    private func day(_ daysAgo: Int, before now: Date) -> Date {
+        Calendar.current.startOfDay(for: time(daysAgo: daysAgo, before: now))
+    }
+
+    /// The seeded caffeine dose of the day `daysAgo` before `now`'s.
+    private func caffeine(daysAgo: Int, in entries: [DoseEntry], before now: Date) throws -> DoseEntry {
+        let timestamp = time(daysAgo: daysAgo, before: now)
+        return try #require(entries.first { $0.timestamp == timestamp && $0.substance == "Caffeine" })
     }
 
     /// The shared stores every slice is laid out from. Another suite in
@@ -71,7 +93,15 @@ struct TimelineStripKeptLayoutsTests {
     private func strip(
         _ entries: [DoseEntry], now: Date, keepingFrom last: (builder: TimelineStripBuilder, layouts: [TimelineDayLayout]),
     ) throws -> (builder: TimelineStripBuilder, layouts: [TimelineDayLayout], keptCount: Int) {
-        var next = try builder(entries, now: now)
+        try strip(builder(entries, now: now), keepingFrom: last)
+    }
+
+    /// The strip `next` lays out, keeping what `last` allows, with how many
+    /// slices it kept.
+    private func strip(
+        _ next: TimelineStripBuilder, keepingFrom last: (builder: TimelineStripBuilder, layouts: [TimelineDayLayout]),
+    ) -> (builder: TimelineStripBuilder, layouts: [TimelineDayLayout], keptCount: Int) {
+        var next = next
         let kept = next.layouts(
             keptFrom: last.builder,
             layouts: Dictionary(last.layouts.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first }),
@@ -85,6 +115,28 @@ struct TimelineStripKeptLayoutsTests {
             }
         }
         return (next, built, kept.count { $0 != nil })
+    }
+
+    /// Builds the strip with `make`, applies `change`, and builds it again
+    /// keeping what the first build allows: the result has to be the strip a
+    /// build of every slice makes. `change` has to alter the slice dated
+    /// `watched`, and each case is built so that only the guard under test
+    /// turns that slice away, which fails the case when the guard is gone.
+    private func expectKeptMatchesFull(
+        _ label: Comment,
+        watched: Date,
+        make: () async throws -> TimelineStripBuilder,
+        change: () throws -> Void,
+    ) async throws {
+        let first = try await make()
+        let before = layouts(first)
+        try change()
+        let next = try await strip(make(), keepingFrom: (first, before))
+        let full = try await layouts(make())
+        #expect(next.layouts == full, label)
+        let old = before.first { $0.date == watched }
+        let new = full.first { $0.date == watched }
+        #expect(old != nil && new != nil && old != new, label)
     }
 
     @Test
@@ -195,5 +247,161 @@ struct TimelineStripKeptLayoutsTests {
         )
 
         #expect(kept.allSatisfy { $0 == nil })
+    }
+
+    @Test
+    func `A note added in a middle day's session`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        let now = DebugClock.now
+        let entries = try seed(in: context, now: now)
+        // Day 30 holds caffeine and amphetamine: one session for both.
+        let session = Session(startDate: time(daysAgo: 30, before: now))
+        context.insert(session)
+        for entry in entries where Calendar.current.isDate(entry.timestamp, inSameDayAs: time(daysAgo: 30, before: now)) {
+            entry.session = session
+        }
+        try context.save()
+
+        try await expectKeptMatchesFull("a note", watched: day(30, before: now)) {
+            try builder(entries, now: now)
+        } change: {
+            context.insert(SessionNote(timestamp: time(daysAgo: 30, minutes: 90, before: now), text: "Calmer now", session: session))
+            try context.save()
+        }
+    }
+
+    @Test
+    func `Heart-rate samples arriving for a middle day`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        let now = DebugClock.now
+        let entries = try seed(in: context, now: now)
+        var heartRate: [HeartRateSample] = []
+
+        try await expectKeptMatchesFull("heart rate", watched: day(30, before: now)) {
+            try builder(entries, now: now, heartRate: heartRate)
+        } change: {
+            heartRate = (0 ..< 12).map { step in
+                HeartRateSample(date: time(daysAgo: 30, minutes: Double(step) * 15, before: now), bpm: 72 + Double(step) * 2)
+            }
+        }
+    }
+
+    /// The curve-color compare: an amphetamine dose at 02:00 belongs to the
+    /// journal day before, so the newer day draws its curve beside caffeine
+    /// bubbles only, and a recolor changes nothing else there.
+    @Test
+    func `A recolor of a curve that crosses into a day without its bubble`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        let now = DebugClock.now
+        var entries = try seed(in: context, now: now)
+        let crossing = DoseEntry(substance: "Amphetamine", amount: 10, unit: "mg", timestamp: time(daysAgo: 22, minutes: -420, before: now))
+        context.insert(crossing)
+        entries.append(crossing)
+        try context.save()
+        var colorMap: [String: Color] = [:]
+
+        try await expectKeptMatchesFull("a recolor", watched: day(22, before: now)) {
+            try builder(entries, now: now, colorMap: colorMap)
+        } change: {
+            colorMap = ["amphetamine": .orange]
+        }
+    }
+
+    /// The weights compare at a scale other than dose strength: under All
+    /// Time every caffeine curve is scaled to the strongest one, so raising
+    /// a middle day's dose lowers the curves of the days below it.
+    @Test
+    func `A middle day's dose raised under the All Time scale`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        let now = DebugClock.now
+        let entries = try seed(in: context, now: now)
+
+        try await expectKeptMatchesFull("relative weights", watched: day(45, before: now)) {
+            try builder(entries, now: now, curveScale: .allTime)
+        } change: {
+            try caffeine(daysAgo: 30, in: entries, before: now).amount = 400
+            try context.save()
+        }
+    }
+
+    /// The milestone window: a dose at 02:00 marks its come-up in its own
+    /// journal day while it runs alone. A dose turning up at 04:45, in the
+    /// newer day, overlaps it and takes those marks away, though nothing
+    /// before the day's top changed. The 04:45 dose starts as a substance with
+    /// no curve and is renamed to amphetamine, so the map has a breakpoint
+    /// there in both builds.
+    @Test
+    func `A dose in the newer day overlapping one that crosses the day boundary`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        let now = DebugClock.now
+        var entries = try seed(in: context, now: now)
+        let early = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", timestamp: time(daysAgo: 25, minutes: -420, before: now))
+        let later = DoseEntry(substance: "Zz Test Compound", amount: 10, unit: "mg", timestamp: time(daysAgo: 25, minutes: -255, before: now))
+        for entry in [early, later] {
+            context.insert(entry)
+            entries.append(entry)
+        }
+        try context.save()
+
+        try await expectKeptMatchesFull("a milestone window", watched: day(26, before: now)) {
+            try builder(entries, now: now)
+        } change: {
+            later.substance = "Amphetamine"
+            try context.save()
+        }
+    }
+
+    /// The equal-area guard: two curves of equal area in one slice are drawn
+    /// in the order their substances iterate in, which differs from one
+    /// build to the next. A dose taken twice with one of the two retitled is
+    /// such a pair; several rebuilds after a change elsewhere let the order
+    /// change under a slice that would otherwise be kept.
+    @Test
+    func `Two curves of equal area in a kept day`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        let now = DebugClock.now
+        var entries = try seed(in: context, now: now)
+        let twin = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", timestamp: time(daysAgo: 20, before: now))
+        context.insert(twin)
+        entries.append(twin)
+        try context.save()
+
+        func make() async throws -> TimelineStripBuilder {
+            var resolved = try #require(await TimelineStripBuilder.resolve(
+                entries.sorted { $0.timestamp > $1.timestamp }, colors: [], colorMap: [:], sessions: [:], now: now,
+            ))
+            let id = twin.persistentModelID
+            resolved.states[id] = resolved.states[id]?.titled("Caffeine Twin")
+            return try builder(entries, now: now, resolved: resolved)
+        }
+
+        let first = try await make()
+        var last = (builder: first, layouts: layouts(first))
+        let watched = try #require(last.layouts.first { $0.date == day(20, before: now) })
+        let areas = watched.series.map { $0.points.reduce(0) { $0 + $1.v } }
+        #expect(zip(areas, areas.dropFirst()).contains { $0 == $1 }, "the twin draws a curve of the same area")
+
+        for round in 1 ... 6 {
+            let dose = DoseEntry(substance: "Caffeine", amount: 50, unit: "mg", timestamp: now.addingTimeInterval(-Double(round) * 240))
+            context.insert(dose)
+            entries.append(dose)
+            try context.save()
+            let next = try await strip(make(), keepingFrom: last)
+            let full = try await layouts(make())
+            #expect(next.layouts == full, "round \(round)")
+            last = (next.builder, next.layouts)
+        }
     }
 }

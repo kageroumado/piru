@@ -6,6 +6,9 @@ import TipKit
 /// user is somewhere they'd matter. Gated on `onboardingComplete` so they never fire behind the
 /// onboarding cover.
 enum OnboardingTips {
+    /// Whether ``configure()`` has run. A tip parameter is written only after it.
+    private(set) static var isConfigured = false
+
     /// Configure the TipKit datastore once at launch, then seed the onboarding-complete parameter
     /// from persisted state so returning users (who won't re-run onboarding) still become eligible.
     static func configure() {
@@ -13,6 +16,7 @@ enum OnboardingTips {
             .displayFrequency(.immediate),
             .datastoreLocation(.applicationDefault),
         ])
+        isConfigured = true
         if UserDefaults.standard.bool(forKey: OnboardingState.completedKey) {
             markOnboardingComplete()
         }
@@ -35,6 +39,13 @@ enum OnboardingTips {
     /// dose" tip retires once true, and the "where your data lives" tip becomes eligible.
     static func updateEngagement(hasLoggedDose: Bool) {
         LogDoseTip.hasLoggedFirstDose = hasLoggedDose
+    }
+
+    /// Record that the journal on screen holds a dose, however it got there. Only ever raises the
+    /// flag: the launch read (``updateEngagement(hasLoggedDose:)``) is what lowers it.
+    static func journalHasDose() {
+        guard isConfigured, !LogDoseTip.hasLoggedFirstDose else { return }
+        LogDoseTip.hasLoggedFirstDose = true
     }
 
     /// Retire the "log a dose" tip the moment the button is tapped — the point has been made,

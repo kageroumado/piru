@@ -339,4 +339,34 @@ struct ActiveSessionRecoveryTests {
         #expect(ActiveSessionManager.shared.activeSubstanceStates.isEmpty)
         ActiveSessionManager.shared.clearSession()
     }
+
+    @Test
+    func `A retitle names each tracked dose from its entry again`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        ActiveSessionManager.shared.clearSession()
+        defer { ActiveSessionManager.shared.clearSession() }
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let entry = DoseEntry(
+            substance: "Caffeine", amount: 100, unit: "mg", route: .oral,
+            timestamp: Date.now.addingTimeInterval(-30 * 60),
+        )
+        context.insert(entry)
+        try context.save()
+        ActiveSessionManager.shared.restartFromEntries([entry], allColors: [])
+        let before = try #require(ActiveSessionManager.shared.activeEntries.first)
+        #expect(before.snapshot.title != "No-Doz")
+
+        // A setting the title reads, stood in for by the entry's own product
+        // name: the snapshot is made again from the entry.
+        entry.productName = "No-Doz"
+        try context.save()
+        ActiveSessionManager.shared.retitle(in: context)
+
+        let after = try #require(ActiveSessionManager.shared.activeEntries.first)
+        #expect(after.snapshot.title == "No-Doz")
+        #expect(after.snapshot.id == entry.id)
+        #expect(after.tint == before.tint)
+        #expect(after.duration?.estimatedTotalMinutes == before.duration?.estimatedTotalMinutes)
+    }
 }

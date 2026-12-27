@@ -107,6 +107,34 @@ struct ZeroOrderPKTests {
     }
 
     @Test
+    func `The graph's derived model draws a drink group from its course resolved once`() throws {
+        let first = alcohol(grams: 14)
+        let second = alcohol(grams: 28)
+        let group = [first, second]
+        let derived = TimelineCurveModel.computeDerived(
+            substances: group, markers: [], stackRedoses: true, dayBounded: false, currentTime: first.doseTimestamp,
+        )
+        try #require(derived.stackedGroups.count == 1)
+        let course = try #require(derived.stackedCourses.first ?? nil)
+        #expect(course == TimelineCurveModel.zeroOrderCourse(for: derived.stackedGroups[0]))
+
+        // The group drawn from its held course is the group drawn from a fresh one.
+        let earliest = derived.earliestDose
+        let held = TimelineCurveModel.stackedGroupRange(derived.stackedGroups[0], course: course, earliestDose: earliest)
+        let fresh = TimelineCurveModel.stackedGroupRange(derived.stackedGroups[0], earliestDose: earliest)
+        #expect(held == fresh)
+        for minutes in stride(from: 0.0, through: held.end, by: 30) {
+            #expect(
+                TimelineCurveModel.stackedIntensity(atGlobalMinutes: minutes, group: derived.stackedGroups[0], course: course, earliestDose: earliest)
+                    == TimelineCurveModel.stackedIntensity(atGlobalMinutes: minutes, group: derived.stackedGroups[0], earliestDose: earliest),
+            )
+        }
+        #expect(derived.stackedAmplitudeFactors.first == TimelineCurveModel.stackedAmplitudeFactor(
+            derived.stackedGroups[0], earliestDose: earliest, yNorm: derived.yNormalization,
+        ))
+    }
+
+    @Test
     func `Alcohol state magnitudes stay proportional below the visibility floor and above heavy`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         func state(_ grams: Double) throws -> ActiveSubstanceState {
