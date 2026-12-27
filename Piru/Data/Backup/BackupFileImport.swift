@@ -189,22 +189,33 @@ enum BackupFileImport {
         )
     }
 
+    /// A locked backup's payload, and whether a key this device holds sealed
+    /// it (``BackupCrypto/opensWithOwnKey(_:)``): only then does a restore take
+    /// the public links it carries.
+    nonisolated struct Unlocked: Sendable {
+        let plaintext: Data
+        let sealedWithOwnKey: Bool
+    }
+
     /// Decrypts a locked backup off the main actor, returning the plaintext
-    /// payload for ``BackupRestore/apply(plaintext:strategy:context:directory:choices:fromSealedBackup:)``. Throws
-    /// ``BackupCrypto/BackupError/decryptionFailed`` for a wrong passphrase.
-    static func unlock(_ backup: LockedBackup, passphrase: String?) async throws -> Data {
-        try await BackupCrypto.decryptOffMain(backup.envelope, passphrase: passphrase)
+    /// payload for ``BackupRestore/apply(plaintext:strategy:context:directory:choices:sealedWithOwnKey:)``.
+    /// Throws ``BackupCrypto/BackupError/decryptionFailed`` for a wrong passphrase.
+    static func unlock(_ backup: LockedBackup, passphrase: String?) async throws -> Unlocked {
+        let opened = try await BackupCrypto.openOffMain(backup.envelope, passphrase: passphrase)
+        return Unlocked(plaintext: opened.plaintext, sealedWithOwnKey: opened.sealedWithOwnKey)
     }
 
     /// Opens a locked backup sealed with a device key using the key another
     /// device showed, typed as `keyText`; this device's own key stays as it
     /// is. Throws ``BackupManager/ManagerError/notABackupKey`` for text that
     /// spells no key and ``BackupManager/ManagerError/keyDoesNotOpenBackup``
-    /// for a key that didn't seal this backup.
-    static func unlock(_ backup: LockedBackup, keyText: String) async throws -> Data {
+    /// for a key that didn't seal this backup. A typed key is never this
+    /// device's own, so the payload restores no public link.
+    static func unlock(_ backup: LockedBackup, keyText: String) async throws -> Unlocked {
         guard let key = BackupCrypto.parseKeyText(keyText) else { throw BackupManager.ManagerError.notABackupKey }
         do {
-            return try await BackupCrypto.decryptOffMain(backup.envelope, deviceKey: key)
+            let plaintext = try await BackupCrypto.decryptOffMain(backup.envelope, deviceKey: key)
+            return Unlocked(plaintext: plaintext, sealedWithOwnKey: false)
         } catch BackupCrypto.BackupError.decryptionFailed {
             throw BackupManager.ManagerError.keyDoesNotOpenBackup
         }

@@ -263,8 +263,8 @@ private struct ServerBackupQuestions: ViewModifier {
             } message: { _ in
                 Text("Backing up here replaces the existing backup. Merge first to keep entries that are only in the backup. If another device backs up here, use a separate folder or account for this device.")
             }
-            .backupPassphraseAlert(for: $lockedBackup) { plaintext in
-                Task(name: "Merge the server's backup") { await merge(plaintext) }
+            .backupPassphraseAlert(for: $lockedBackup) { unlocked in
+                Task(name: "Merge the server's backup") { await merge(unlocked) }
             }
             .onChange(of: setup.ready?.server) { _, server in
                 guard server != nil, let found = setup.ready else { return }
@@ -304,12 +304,13 @@ private struct ServerBackupQuestions: ViewModifier {
     }
 
     /// The server's backup joins the journal before this device's copy replaces it.
-    private func merge(_ plaintext: Data) async {
+    private func merge(_ unlocked: BackupFileImport.Unlocked) async {
         guard let found = merging else { return }
         merging = nil
         do {
             guard try await BackupRestore.restore(
-                plaintext: plaintext, strategy: .merge, context: modelContext, fromSealedBackup: true,
+                plaintext: unlocked.plaintext, strategy: .merge, context: modelContext,
+                sealedWithOwnKey: unlocked.sealedWithOwnKey,
             ) else { return }
             DataExportImport.refreshLiveStores(container: modelContext.container)
             setup.settle(found)
@@ -367,8 +368,8 @@ private struct ConnectedServerSection: View {
             .disabled(isOpening)
             // On one row, never on the section: a presentation on a `Section` is made once per
             // row, and the copies collide.
-            .backupPassphraseAlert(for: $lockedBackup) { plaintext in
-                restore.prepareRestore(plaintext: plaintext)
+            .backupPassphraseAlert(for: $lockedBackup) { unlocked in
+                restore.prepareRestore(unlocked)
                 showingStrategyDialog = true
             }
             .restoreStrategyDialog(isPresented: $showingStrategyDialog, model: restore)

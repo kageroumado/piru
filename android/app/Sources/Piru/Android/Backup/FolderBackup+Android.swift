@@ -412,7 +412,7 @@ struct FolderBackupSection: View {
     /// backup key, until the key that device shows opens it.
     @State private var keySealedBackup: BackupFileImport.LockedBackup?
     /// The payload that key opened, merged once the key sheet has closed.
-    @State private var openedWithKey: Data?
+    @State private var openedWithKey: BackupFileImport.Unlocked?
     @State private var notice: String?
 
     var body: some View {
@@ -548,8 +548,10 @@ struct FolderBackupSection: View {
         let passphrase = unlockPassphrase
         Task {
             do {
-                let plaintext = try await Task.detached { try BackupCrypto.decrypt(envelope, passphrase: passphrase) }.value
-                try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: modelContext, fromSealedBackup: true)
+                let (plaintext, ownKey) = try await Task.detached {
+                    try (BackupCrypto.decrypt(envelope, passphrase: passphrase), BackupCrypto.opensWithOwnKey(envelope))
+                }.value
+                try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: modelContext, sealedWithOwnKey: ownKey)
                 DataExportImport.refreshLiveStores(container: modelContext.container)
                 foundBackup = nil
                 pendingFolder = nil
@@ -572,10 +574,10 @@ struct FolderBackupSection: View {
     /// overwrite it with one sealed by this phone's passphrase.
     private func mergeOpenedWithKey() {
         defer { abandonPendingFolder() }
-        guard let plaintext = openedWithKey else { return }
+        guard let plaintext = openedWithKey?.plaintext else { return }
         openedWithKey = nil
         do {
-            try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: modelContext, fromSealedBackup: true)
+            try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: modelContext)
             DataExportImport.refreshLiveStores(container: modelContext.container)
             notice = String(localized: "The backup was merged with your journal.")
         } catch {

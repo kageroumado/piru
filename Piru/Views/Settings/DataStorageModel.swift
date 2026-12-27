@@ -49,9 +49,10 @@ final class DataStorageModel {
     /// The decrypted payload the merge-or-replace choice will restore, filled
     /// by whichever route the user took.
     private var pendingRestore: Data?
-    /// Whether ``pendingRestore`` came out of ``BackupCrypto``: only then does
-    /// the restore take the public links it carries.
-    private var pendingRestoreIsSealed = false
+    /// Whether a key this device holds sealed ``pendingRestore``
+    /// (``BackupCrypto/opensWithOwnKey(_:)``): only then does the restore
+    /// take the public links it carries.
+    private var pendingRestoreSealedWithOwnKey = false
 
     /// True while the latest iCloud backup downloads and opens for a restore.
     private(set) var isOpeningICloudBackup = false
@@ -145,7 +146,7 @@ final class DataStorageModel {
             return .overridesLibrary(overrides)
         case let .asksStrategy(data):
             pendingRestore = data
-            pendingRestoreIsSealed = false
+            pendingRestoreSealedWithOwnKey = false
             return .asksStrategy
         case let .needsPeople(pending):
             PsyLogImportRequest.present(pending) { [weak self] outcome in
@@ -197,11 +198,10 @@ final class DataStorageModel {
 
     // MARK: - Restore
 
-    /// Holds an unlocked backup's payload for the merge-or-replace choice:
-    /// `plaintext` is what ``BackupCrypto`` opened.
-    func prepareRestore(plaintext: Data) {
-        pendingRestore = plaintext
-        pendingRestoreIsSealed = true
+    /// Holds an unlocked backup's payload for the merge-or-replace choice.
+    func prepareRestore(_ unlocked: BackupFileImport.Unlocked) {
+        pendingRestore = unlocked.plaintext
+        pendingRestoreSealedWithOwnKey = unlocked.sealedWithOwnKey
     }
 
     /// Downloads and opens the latest automatic iCloud backup for the
@@ -219,8 +219,8 @@ final class DataStorageModel {
         }
         do {
             let opened = BackupFileImport.LockedBackup(envelope: envelope, needsPassphrase: false)
-            pendingRestore = try await BackupFileImport.unlock(opened, passphrase: nil)
-            pendingRestoreIsSealed = true
+            let unlocked = try await BackupFileImport.unlock(opened, passphrase: nil)
+            prepareRestore(unlocked)
             return .ready
         } catch BackupCrypto.BackupError.deviceKeyUnavailable {
             return .locked(BackupFileImport.LockedBackup(envelope: envelope, needsPassphrase: false))
@@ -242,12 +242,12 @@ final class DataStorageModel {
     /// off on this device first.
     func executeRestore(_ strategy: BackupRestore.Strategy, context: ModelContext, turningSyncOff: Bool = false) async {
         guard let pending = pendingRestore else { return }
-        let isSealed = pendingRestoreIsSealed
+        let ownKey = pendingRestoreSealedWithOwnKey
         clearPending()
         do {
             guard let summary = try await BackupRestore.restoreWithSummary(
                 plaintext: pending, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
-                fromSealedBackup: isSealed,
+                sealedWithOwnKey: ownKey,
             ) else { return }
             if turningSyncOff {
                 await SyncDevicesModel.shared.load()
@@ -265,7 +265,7 @@ final class DataStorageModel {
 
     func clearPending() {
         pendingRestore = nil
-        pendingRestoreIsSealed = false
+        pendingRestoreSealedWithOwnKey = false
     }
 
     // MARK: - Saved copies

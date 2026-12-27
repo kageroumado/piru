@@ -31,9 +31,9 @@ struct OnboardingView: View {
         .environment(flow)
         .tint(Theme.accent)
         .sheetStackPresenter(flow.sheets)
-        .backupPassphraseAlert(for: $arrival.lockedBackup) { plaintext in
+        .backupPassphraseAlert(for: $arrival.lockedBackup) { unlocked in
             Task(name: "Restore a backup opened with a typed key") {
-                await arrival.unlocked(plaintext, in: modelContext)
+                await arrival.unlocked(unlocked, in: modelContext)
             }
         }
         .libraryOverridesAlert(for: $arrival.libraryOverrides) { agreed in

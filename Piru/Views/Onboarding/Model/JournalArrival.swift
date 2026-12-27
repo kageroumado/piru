@@ -70,7 +70,7 @@ final class JournalArrival {
         case let .locked(backup): lockedBackup = backup
         case let .overridesLibrary(overrides): libraryOverrides = overrides
         // Merges: a new journal has nothing to replace.
-        case let .asksStrategy(plaintext): await merge(plaintext, in: context, fromSealedBackup: false)
+        case let .asksStrategy(plaintext): await merge(plaintext, in: context, sealedWithOwnKey: false)
         case let .needsPeople(pending):
             PsyLogImportRequest.present(pending, navigator: sheets) { outcome in
                 switch outcome {
@@ -124,15 +124,16 @@ final class JournalArrival {
 
     // MARK: Unlocked
 
-    func unlocked(_ plaintext: Data, in context: ModelContext) async {
-        await work { await self.merge(plaintext, in: context, fromSealedBackup: true) }
+    func unlocked(_ unlocked: BackupFileImport.Unlocked, in context: ModelContext) async {
+        await work { await self.merge(unlocked.plaintext, in: context, sealedWithOwnKey: unlocked.sealedWithOwnKey) }
     }
 
-    /// `fromSealedBackup` says `plaintext` came out of ``BackupCrypto``.
-    private func merge(_ plaintext: Data, in context: ModelContext, fromSealedBackup: Bool) async {
+    /// `sealedWithOwnKey` says a key this device holds sealed `plaintext`
+    /// (``BackupCrypto/opensWithOwnKey(_:)``).
+    private func merge(_ plaintext: Data, in context: ModelContext, sealedWithOwnKey: Bool) async {
         do {
             guard let summary = try await BackupRestore.restoreWithSummary(
-                plaintext: plaintext, strategy: .merge, context: context, fromSealedBackup: fromSealedBackup,
+                plaintext: plaintext, strategy: .merge, context: context, sealedWithOwnKey: sealedWithOwnKey,
             ) else { return }
             DataExportImport.refreshLiveStores(container: context.container)
             lastSummary = summary

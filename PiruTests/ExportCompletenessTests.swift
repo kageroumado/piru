@@ -227,12 +227,8 @@ private enum Fields {
 private enum ExportCoverage {
     static let excludedEntities: [String: String] = [
         "ToleranceState": "a cache of the dose-log replay; ToleranceStore rebuilds it from the restored doses",
-<<<<<<< HEAD
         "DoseRoutine": "no longer read: each med carries its own reminder times and Quiet tier",
-=======
-        "DoseRoutine": "folded into DailyDoseItem reminder fields by MedsMigrator and no longer read",
         "PublishedShare": "holds a public link's key and manage token, so it travels in a sealed backup alone (PiruFile.publishedShares) and in no file written in the clear; PublicShareBackupTests carries every field through one",
->>>>>>> 0e525697a (Backup: a sealed backup carries the journal's public links)
     ]
 
     static let derivedFields: [String: [String: String]] = [

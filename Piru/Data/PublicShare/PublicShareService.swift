@@ -147,8 +147,8 @@ nonisolated struct PublicShareHeldLinks: Sendable {
     let revoking: Set<String>
 }
 
-/// Which public links a restore takes from a sealed backup. Bytes that did not come out of
-/// ``BackupCrypto`` have no policy and restore no link.
+/// Which public links a restore takes from a backup sealed with a key this device holds
+/// (``BackupCrypto/opensWithOwnKey(_:)``). Any other bytes have no policy and restore no link.
 nonisolated struct PublicShareRestorePolicy: Sendable {
     /// The servers a restored link may name: Piru's and the one this device has named. A link
     /// on any other server is skipped, so a backup cannot point the owner's sessions at a
@@ -156,7 +156,8 @@ nonisolated struct PublicShareRestorePolicy: Sendable {
     let hosts: Set<String>
     /// The share ids whose deletion is owed. Never restored.
     let owed: Set<String>
-    /// The latest a restored row was made or changed.
+    /// The latest a restored row was made: one made after it is skipped, and one changed after
+    /// it is restored as changed now.
     let now: Date
 }
 
@@ -564,8 +565,9 @@ final class PublicShareService {
         sweepSoon(in: nil)
     }
 
-    /// What a restore from a sealed backup may take: links on Piru's share server or the one
-    /// this device has named, whose deletion is not owed, made by `now` at the latest.
+    /// What a restore from a backup sealed with this device's own key may take: links on Piru's
+    /// share server or the one this device has named, whose deletion is not owed, made by `now`
+    /// at the latest.
     func restorePolicy(now: Date = .now) -> PublicShareRestorePolicy {
         var hosts: Set<String> = [PublicShareServer.piru.name]
         if let named = PublicShareHost.named(settings: settings) { hosts.insert(named.name) }

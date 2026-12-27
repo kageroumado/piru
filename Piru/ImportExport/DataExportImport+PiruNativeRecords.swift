@@ -347,8 +347,8 @@ extension DataExportImport {
     /// on this device.
     ///
     /// The public links (``PiruFile/publishedShares``) are taken only under
-    /// `links`: a sealed backup's restore passes it, and any other file has
-    /// the section dropped, whatever it holds.
+    /// `links`: the restore of a backup sealed with this device's own key
+    /// passes it, and any other file has the section dropped, whatever it holds.
     @MainActor
     static func importNativeRecords(_ file: PiruFile, context: ModelContext, links: PublicShareRestorePolicy? = nil) throws {
         try importLabMeasurements(file.labMeasurements ?? [], context: context)
@@ -361,7 +361,7 @@ extension DataExportImport {
         if let links {
             try importPublishedShares(file.publishedShares ?? [], policy: links, context: context)
         } else if let dropped = file.publishedShares, !dropped.isEmpty {
-            PublicShareLog.logger.notice("A file that is no sealed backup carried \(dropped.count, privacy: .public) public links; none were taken")
+            PublicShareLog.logger.notice("A file not sealed with this device's key carried \(dropped.count, privacy: .public) public links; none were taken")
         }
 
         if let profile = file.profile {
@@ -437,12 +437,13 @@ extension DataExportImport {
         }
     }
 
-    /// Takes the links a sealed backup carries, as `policy` admits them: a row is taken only
-    /// when its link parts have a link's shapes, its state and choices read, its server is one
-    /// `policy` names and its deletion is not owed. One the journal already holds, by row or by
-    /// link, is left as it is. A restored row was made and changed by `policy.now` at the
-    /// latest, so it never outranks a link made since. A restored link never follows its
-    /// session by itself: a file decides nothing that uploads without the owner asking.
+    /// Takes the links a backup sealed with this device's own key carries, as `policy` admits
+    /// them: a row is taken only when its link parts have a link's shapes, its state and
+    /// choices read, its server is one `policy` names, its deletion is not owed and it was made
+    /// by `policy.now`, so it never outranks a link made since. One the journal already holds,
+    /// by row or by link, is left as it is, and so is a live row for a session that already
+    /// has a live link. A restored link never follows its session by itself: a file decides
+    /// nothing that uploads without the owner asking.
     @MainActor
     private static func importPublishedShares(
         _ list: [PiruPublishedShareData], policy: PublicShareRestorePolicy, context: ModelContext,
@@ -451,13 +452,15 @@ extension DataExportImport {
         let held = try context.fetch(FetchDescriptor<PublishedShare>())
         var ids = Set(held.map(\.id))
         var links = Set(held.map(\.shareID))
+        let liveSessions = Set(held.filter { $0.state == .live }.map(\.sessionID))
         var foreign = 0
         for data in list {
             guard PublicShareLink.isWellFormed(shareID: data.shareID, key: data.key, manageToken: data.manageToken, host: data.host),
                   let state = PublishedShare.State(rawValue: data.state),
                   let timeMode = PublishedShare.TimeMode(rawValue: data.timeMode),
                   let titleMode = PublishedShare.TitleMode(rawValue: data.titleMode),
-                  !ids.contains(data.id), !links.contains(data.shareID), !policy.owed.contains(data.shareID)
+                  !ids.contains(data.id), !links.contains(data.shareID), !policy.owed.contains(data.shareID),
+                  Date(ms: data.createdAt) <= policy.now, state != .live || !liveSessions.contains(data.sessionID)
             else { continue }
             guard policy.hosts.contains(data.host) else {
                 foreign += 1
@@ -467,7 +470,7 @@ extension DataExportImport {
             links.insert(data.shareID)
             context.insert(PublishedShare(
                 id: data.id, sessionID: data.sessionID, shareID: data.shareID, host: data.host, keyData: data.key,
-                manageTokenData: data.manageToken, state: state, createdAt: min(Date(ms: data.createdAt), policy.now),
+                manageTokenData: data.manageToken, state: state, createdAt: Date(ms: data.createdAt),
                 updatedAt: min(Date(ms: data.updatedAt), policy.now), expiresAt: data.expiresAt.map { Date(ms: $0) },
                 timeMode: timeMode,
                 includeNotes: data.includeNotes, includeBackgroundMeds: data.includeBackgroundMeds,

@@ -626,10 +626,10 @@ final class BackupManager {
         guard pendingRestore != nil || StoreRecovery.launchUserDataCount(at: ownerStore) == 0 else { return }
         do {
             let envelope = try await BackupCopyIO.readBounded(url)
-            let plaintext = try await BackupCrypto.decryptOffMain(envelope, passphrase: passphrase)
+            let (plaintext, ownKey) = try await BackupCrypto.openOffMain(envelope, passphrase: passphrase)
             try BackupRestore.apply(
                 plaintext: plaintext, strategy: .merge, context: container.mainContext, directory: directory,
-                fromSealedBackup: true,
+                sealedWithOwnKey: ownKey,
             )
             pendingRestore = nil
             Logger.backupManager.notice("Journal restored from the sealed backup after a device restore.")
@@ -678,9 +678,9 @@ final class BackupManager {
         // Decrypt off the main actor — passphrase restores run PBKDF2. Crucially
         // this happens *before* any destructive store mutation, so a wrong
         // passphrase or unavailable device key can never wipe data.
-        let plaintext = try await BackupCrypto.decryptOffMain(data, passphrase: passphrase)
+        let (plaintext, ownKey) = try await BackupCrypto.openOffMain(data, passphrase: passphrase)
         return try await BackupRestore.restore(
-            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff, fromSealedBackup: true,
+            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff, sealedWithOwnKey: ownKey,
         )
     }
 
@@ -690,9 +690,9 @@ final class BackupManager {
         passphrase: String?, strategy: BackupRestore.Strategy, context: ModelContext, turningSyncOff: Bool = false,
     ) async throws -> ImportSummary? {
         let data = try await iCloudBackupEnvelope()
-        let plaintext = try await BackupCrypto.decryptOffMain(data, passphrase: passphrase)
+        let (plaintext, ownKey) = try await BackupCrypto.openOffMain(data, passphrase: passphrase)
         return try await BackupRestore.restoreWithSummary(
-            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff, fromSealedBackup: true,
+            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff, sealedWithOwnKey: ownKey,
         )
     }
 

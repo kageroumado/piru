@@ -305,8 +305,8 @@ enum DataExportImport {
     /// owner's doses import. Each store written into is finished and committed
     /// under its own profile's scope.
     ///
-    /// A Piru file's public links are taken only under `links`, which a sealed
-    /// backup's restore alone passes (``importNativeRecords(_:context:links:)``).
+    /// A Piru file's public links are taken only under `links`, which only the
+    /// restore of a backup sealed with this device's own key passes (``importNativeRecords(_:context:links:)``).
     @MainActor
     @discardableResult
     static func importJSON(

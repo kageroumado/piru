@@ -394,6 +394,39 @@ nonisolated enum BackupCrypto {
         return try open(env.sealed, using: SymmetricKey(data: key), aad: aad)
     }
 
+    /// Whether a key this device holds opens `envelopeData`: the device key,
+    /// which iCloud Keychain carries between the owner's own devices, for a
+    /// device-key backup; the automatic passphrase's derived key kept here for
+    /// a passphrase backup. A backup that opens only with a typed passphrase
+    /// or a typed key answers `false`: anyone who knows that passphrase or key
+    /// could have sealed it. The backup is opened to answer, so a yes is
+    /// certain; it costs one AES-GCM open and no key derivation.
+    static func opensWithOwnKey(_ envelopeData: Data) -> Bool {
+        opensWithOwnKey(envelopeData, storedKey: loadPassphraseKey(), deviceKey: try? readDeviceKey())
+    }
+
+    /// ``opensWithOwnKey(_:)`` with this device's keys passed in; `deviceKey` is read only
+    /// for a device-key backup.
+    static func opensWithOwnKey(
+        _ envelopeData: Data, storedKey: StoredPassphraseKey?, deviceKey: @autoclosure () -> SymmetricKey?,
+    ) -> Bool {
+        guard let env = try? inspect(envelopeData) else { return false }
+        let key: SymmetricKey
+        let aad: Data
+        switch env.kind {
+        case .deviceKey:
+            guard let loaded = deviceKey(), env.keyID.map({ $0 == keyID(of: loaded) }) ?? true else { return false }
+            key = loaded
+            aad = headerAAD(format: env.format, kind: .deviceKey, kdf: nil, keyID: env.keyID)
+        case .passphrase:
+            guard let kdf = env.kdf, let stored = storedKey, stored.salt == kdf.salt, stored.rounds == kdf.rounds
+            else { return false }
+            key = SymmetricKey(data: stored.key)
+            aad = headerAAD(format: env.format, kind: .passphrase, kdf: kdf, keyID: nil)
+        }
+        return (try? open(env.sealed, using: key, aad: aad)) != nil
+    }
+
     // MARK: - Decrypt
 
     /// Decrypt a backup envelope. For ``Envelope/Kind/passphrase`` files a
@@ -408,6 +441,16 @@ nonisolated enum BackupCrypto {
     @concurrent
     static func decryptOffMain(_ envelopeData: Data, passphrase: String?) async throws -> Data {
         try decrypt(envelopeData, passphrase: passphrase)
+    }
+
+    /// ``decrypt(_:passphrase:)`` off the caller's actor, with whether a key
+    /// this device holds sealed the envelope (``opensWithOwnKey(_:)``): only
+    /// then does a restore take the public links it carries.
+    @concurrent
+    static func openOffMain(
+        _ envelopeData: Data, passphrase: String?,
+    ) async throws -> (plaintext: Data, sealedWithOwnKey: Bool) {
+        try (decrypt(envelopeData, passphrase: passphrase), opensWithOwnKey(envelopeData))
     }
 
     /// ``decrypt(_:deviceKey:)`` off the caller's actor.
