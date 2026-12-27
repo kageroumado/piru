@@ -2,7 +2,9 @@ import SwiftUI
 
 /// A half-width card that pushes a route: tinted icon, a title and a subtitle of
 /// at most two lines each, in a compact `themeCard`. The Tools and Insights tabs
-/// and In Your Body lay these out in a two-column grid.
+/// and In Your Body lay these out in a two-column grid, so the subtitle always
+/// takes two lines' height and a one-line subtitle leaves its card the size of
+/// its neighbors.
 struct CompactRouteCard: View {
     let icon: String
     let tint: Color
@@ -37,7 +39,7 @@ struct CompactRouteCard: View {
                 subtitle
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryLabel)
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)

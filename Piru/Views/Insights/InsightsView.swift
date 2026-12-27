@@ -185,9 +185,11 @@ struct InsightsView: View {
     @State private var model = InsightsModel()
 
     private let calendarColumns = Array(repeating: GridItem(.flexible(), spacing: 3), count: 7)
+    /// Top-aligned, so a card whose title wraps at a large text size never
+    /// shifts its neighbor down the row.
     private let compactColumns = [
-        GridItem(.flexible(), spacing: Spacing.xl),
-        GridItem(.flexible(), spacing: Spacing.xl),
+        GridItem(.flexible(), spacing: Spacing.xl, alignment: .top),
+        GridItem(.flexible(), spacing: Spacing.xl, alignment: .top),
     ]
 
     private var hasRatedNotes: Bool {
