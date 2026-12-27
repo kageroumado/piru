@@ -46,7 +46,7 @@ struct YourDevicesView: View {
                     SyncJoiningPausedSection(model: model)
                 }
                 if model.accountMerge == nil {
-                    SyncConnectSection(isOn: isOn)
+                    SyncConnectSection()
                 }
             }
         }
@@ -240,10 +240,9 @@ private struct SyncJoiningPausedSection: View {
     }
 }
 
-/// Connect with a Code, and while nothing is sent, the add screen for someone who came here to
-/// show their journal to another person.
+/// Connect with a Code, and the add screen for someone who came here to show their journal to
+/// another person.
 private struct SyncConnectSection: View {
-    let isOn: Bool
     @Environment(\.appNavigator) private var navigator
 
     var body: some View {
@@ -269,16 +268,14 @@ private struct SyncConnectSection: View {
             }
         }
         .listRowBackground(CardBackground())
-        if !isOn {
-            Section {
-                Button {
-                    navigator.present(.pairing())
-                } label: {
-                    Label("Share with Someone Else", systemImage: "person.2")
-                }
+        Section {
+            Button {
+                navigator.present(.pairing())
+            } label: {
+                Label("Share with Someone Else", systemImage: "person.2")
             }
-            .listRowBackground(CardBackground())
         }
+        .listRowBackground(CardBackground())
     }
 }
 
