@@ -71,7 +71,7 @@ enum DoseTitle {
         //    variant ahead of the relabel the overlay injects into `displayName`,
         //    so the order is enforced here, for dose titles only; the library and
         //    inventory keep `displayTitle`'s order.
-        if let relabel = CustomSubstanceStore.shared.relabel(forCanonicalName: canonical) {
+        if let relabel = CustomSubstanceStore.current.relabel(forCanonicalName: canonical) {
             return relabel
         }
 
@@ -128,7 +128,7 @@ enum DoseTitle {
     ) -> String? {
         let substance = SubstanceLibrary.lookup(name)
         let canonical = substance?.name ?? name
-        if CustomSubstanceStore.shared.relabel(forCanonicalName: canonical) != nil {
+        if CustomSubstanceStore.current.relabel(forCanonicalName: canonical) != nil {
             return nil
         }
         let displayedKey = Substance.aliasKey(displayedTitle)
@@ -196,7 +196,7 @@ extension DoseEntry {
     @MainActor
     static func medication(_ item: DailyDoseItem, at timestamp: Date, slotMinutes: Int? = nil) -> DoseEntry {
         let substance = SubstanceLibrary.lookup(item.substance)
-        let alias = CustomUnitStore.shared
+        let alias = CustomUnitStore.current
             .mergedAliases(for: substance, named: item.substance)
             .first { $0.label.caseInsensitiveCompare(item.unit) == .orderedSame }
         let entry = DoseEntry(
@@ -225,7 +225,7 @@ extension DoseEntry {
     ) -> [DoseEntry] {
         let combination: CustomSubstanceEntry? = if let customs {
             CustomSubstanceStore.combination(named: item.substance, in: customs)
-        } else if let live = CustomSubstanceStore.shared.combination(named: item.substance) {
+        } else if let live = CustomSubstanceStore.current.combination(named: item.substance) {
             live
         } else if let ctx = item.modelContext,
                   let records = try? ctx.fetch(FetchDescriptor<CustomSubstanceRecord>()) {

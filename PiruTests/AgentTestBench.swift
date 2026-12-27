@@ -29,6 +29,11 @@ final class AgentTestBench {
     var writeJournal: ModelContainer?
     /// Runs while a call makes its journal ready, inside the await.
     var onPrepare: (@MainActor () -> Void)?
+    /// Whether a custom scope was bound at each resolution of the write
+    /// journal, which in the app may leave a linked profile.
+    private(set) var writeJournalScopes: [Bool] = []
+    /// Runs at each resolution of the write journal.
+    var onWriteJournal: (@MainActor () -> Void)?
     private(set) var prepareCount = 0
 
     private(set) lazy var enforcer = AgentPolicyEnforcer(environment: environment)
@@ -63,7 +68,11 @@ final class AgentTestBench {
         environment.filesAreReadable = { [unowned self] in filesAreReadable }
         environment.lock = lock
         environment.readJournal = { [unowned self] in shownContainer }
-        environment.writeJournal = { [unowned self] in writeJournal ?? shownContainer }
+        environment.writeJournal = { [unowned self] in
+            writeJournalScopes.append(CustomsScope.isBound)
+            onWriteJournal?()
+            return writeJournal ?? shownContainer
+        }
         environment.journalIsStandIn = { [unowned self] _ in isStandIn }
         environment.journalID = { [unowned self] in lens == .decoy ? decoyID : realID }
         environment.customs = { [] }
@@ -139,8 +148,9 @@ final class AgentTestBench {
         allowedSubstances: [String]? = nil,
         maxBackdateHours: Int = 24,
         requireDryRunCheck: Bool = false,
+        lookbackDays: Int? = nil,
     ) throws -> (grant: AgentGrant, token: String) {
-        try grant(scopes, writeMode: mode, policy: AgentWritePolicy(
+        try grant(scopes, lookbackDays: lookbackDays, writeMode: mode, policy: AgentWritePolicy(
             allowedTools: Set(AgentWriteTool.allCases), maxWritesPerDay: maxWritesPerDay, allowedSubstances: allowedSubstances,
             maxBackdateHours: maxBackdateHours, requireDryRunCheck: requireDryRunCheck,
         ))

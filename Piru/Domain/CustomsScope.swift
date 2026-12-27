@@ -7,8 +7,11 @@ import Foundation
 /// ``CustomUnitStore/shared`` hold the sharer's relabels, overrides and units.
 /// Work done for this device's owner away from the screen (an agent's call, a
 /// shortcut's query) binds the owner's stores here for its whole length, and
-/// every overlay-aware read in that task and the tasks it starts takes them:
+/// every overlay read in that task and the tasks it starts takes them through
+/// ``CustomSubstanceStore/current`` and ``CustomUnitStore/current``:
 /// ``SubstanceLibrary``, ``DoseTitle``, staging and the interaction classes.
+/// The `shared` stores stay the screen's whatever is bound, so binding,
+/// reloading and switching profiles inside a bound task still act on them.
 nonisolated enum CustomsScope {
     /// The custom substances the task reads, or `nil` for the screen's.
     @TaskLocal static var substances: CustomSubstanceStore?

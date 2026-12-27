@@ -180,7 +180,9 @@ struct AgentPipelineTests {
         // The scopes that widen an answer open no tool of their own.
         #expect(try listed([.notes, .vitals, .locations]).isEmpty)
         #expect(try listed([], .stageAndConfirm, [.logDose]) == ["piru_log_dose"])
-        #expect(try listed([], .direct, [.addSessionNote, .restockInventory]) == ["piru_add_session_note", "piru_restock_inventory"])
+        #expect(try listed([], .direct, [.addSessionNote, .restockInventory]) == ["piru_add_session_note"])
+        // A refill tells what is kept, so it needs the inventory scope as well.
+        #expect(try listed([.inventory], .direct, [.restockInventory]) == ["piru_get_inventory_and_schedule", "piru_restock_inventory"])
         #expect(try listed([], .disabled, Set(AgentWriteTool.allCases)).isEmpty)
         #expect(try listed(Set(AgentScope.allCases), .direct, Set(AgentWriteTool.allCases)) == all)
 

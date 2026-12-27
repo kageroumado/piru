@@ -167,6 +167,8 @@ enum AgentSimulateDose {
 
     /// A request staged as the quick-log tray would stage it, with nothing saved.
     struct Preview {
+        /// The rows the request stages, as ``DoseIntentLogger/insert(_:for:in:lock:)`` saves them.
+        let staged: [StagedDose]
         /// The entries the request would commit. They belong to no context.
         let entries: [DoseEntry]
         let rows: [DoseRow]
@@ -198,7 +200,7 @@ enum AgentSimulateDose {
             let amount = row.amount.map { "\($0.formatted(.number.grouping(.never).locale(Self.english))) \(row.unit) " } ?? "an unknown amount of "
             return "\(amount)\(row.productName ?? row.substance) (\(row.route))"
         }.joined(separator: ", ")
-        return Preview(entries: entries, rows: rows, prospective: prospective, summary: "\(described) at \(AgentWrites.stamp(time))")
+        return Preview(staged: staged, entries: entries, rows: rows, prospective: prospective, summary: "\(described) at \(AgentWrites.stamp(time))")
     }
 
     private static let english = Locale(identifier: "en_US_POSIX")

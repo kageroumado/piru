@@ -76,7 +76,7 @@ final class MutedInteractionPairsStore {
         if warmed, let substance = SubstanceLibrary.lookup(name) {
             return substance.displayTitle
         }
-        return CustomSubstanceStore.shared.first(whereName: name)?.resolvedDisplayName ?? name
+        return CustomSubstanceStore.current.first(whereName: name)?.resolvedDisplayName ?? name
     }
 
     func isMuted(_ a: String, _ b: String) -> Bool {

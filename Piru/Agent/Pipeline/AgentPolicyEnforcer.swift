@@ -154,6 +154,13 @@ final class AgentPolicyEnforcer {
             // first await: two calls of one grant cannot both take the last write.
             let writesUsed = try writes ? reserveWrite(for: admitted, at: trace.now) : 0
             defer { if writes { releaseWrite(of: admitted.grant.id) } }
+            // A write that will land leaves a linked profile for the owner's
+            // journal now, before the call binds its customs: the switch
+            // rebinds the screen's stores and starts tasks of its own, and
+            // none of that belongs inside this call's scope.
+            if writes, admitted.grant.writeMode == .direct, arguments["dryRun"]?.boolValue != true {
+                _ = environment.writeJournal()
+            }
             let now = trace.now
             let (payload, call) = try await bindingReadableCustoms { () -> (AgentJSON, AgentCall) in
                 let call = try await open(admitted, at: now, writes: writes, writesUsed: writesUsed)

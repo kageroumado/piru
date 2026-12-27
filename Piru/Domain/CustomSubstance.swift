@@ -270,7 +270,7 @@ struct CustomSubstanceEntry: Codable, Identifiable, Hashable {
     @MainActor var componentsSummary: String? {
         guard let components, !components.isEmpty else { return nil }
         return components
-            .map { "\($0.amountPerUnit.doseFormatted) \($0.unit) \(CustomSubstanceStore.shared.displayName(for: $0.substance))" }
+            .map { "\($0.amountPerUnit.doseFormatted) \($0.unit) \(CustomSubstanceStore.current.displayName(for: $0.substance))" }
             .joined(separator: " · ")
     }
 
@@ -446,13 +446,16 @@ extension Substance {
 /// targets can apply personal display names without reading the store.
 @Observable @MainActor
 final class CustomSubstanceStore {
-    /// The store every read goes to: the one a task bound in ``CustomsScope``,
-    /// else the one bound to the journal on screen.
-    static var shared: CustomSubstanceStore {
-        CustomsScope.substances ?? onScreen
-    }
+    /// The store bound to the journal on screen. Lifecycle code (binding,
+    /// reloading, resetting) and the screen's own views use it.
+    static let shared = CustomSubstanceStore()
 
-    private static let onScreen = CustomSubstanceStore()
+    /// The store an overlay read takes: the one the task bound in
+    /// ``CustomsScope``, else ``shared``. Code that may run for an agent or a
+    /// Shortcuts query reads through this, never through ``shared``.
+    static var current: CustomSubstanceStore {
+        CustomsScope.substances ?? shared
+    }
 
     private static let appGroupID = AppIdentity.appGroup
 

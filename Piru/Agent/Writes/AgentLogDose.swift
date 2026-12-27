@@ -60,8 +60,9 @@ enum AgentLogDose {
         // two proposals is checked as the pair it is.
         let proposed = await proposedEntries(of: call)
         try call.checkpoint()
-        // What the person sees beside a proposal: every dose active at its time.
-        let forPerson = report(preview, at: time, against: everyLogged(around: time, call: call) + proposed)
+        // What the person sees beside a proposal: every dose whose action
+        // overlaps this one's, whatever the grant's lookback.
+        let forPerson = report(preview, at: time, against: everyLogged(near: time, call: call) + proposed)
         guard call.has(.active) else {
             // Without the active scope nothing in the answer may tell what is
             // active: no interaction section, and no refusal for danger. A
@@ -72,11 +73,16 @@ enum AgentLogDose {
                 doses: preview.rows, interactions: forPerson, staysForApproval: blocksDanger,
             )
         }
-        let shown = report(preview, at: time, against: AgentActiveState.activeEntries(for: call, at: time) + proposed)
+        let visible = readable(near: time, call: call)
+        let shown = report(preview, at: time, against: visible.entries + proposed)
         if blocksDanger, shown.hasDangerousWarning { throw dangerBlocked }
+        // When the lookback hides part of the doses that could interact, the
+        // check cannot clear the dose, and a refusal would say an older dose
+        // exists: every dose then waits for the person, who sees them all.
         return try await AgentWrites.conclude(
             .logDose(input), call: call, dryRun: input.dryRun ?? false, summary: "Log \(preview.summary)",
             doses: preview.rows, interactions: forPerson, shownInteractions: shown,
+            staysForApproval: blocksDanger && visible.truncated,
         )
     }
 
@@ -85,23 +91,22 @@ enum AgentLogDose {
         let request = try Self.request(from: input, now: proposedAt)
         let preview = try await AgentSimulateDose.preview(request, call: call)
         let time = request.time ?? proposedAt
+        // From here to the insert nothing awaits: the check below sees the
+        // journal exactly as the dose lands in it.
         try AgentWrites.check(
             .logDose, call: call, time: time, substances: preview.entries.map(\.substance), asOf: proposedAt, checksQuota: false,
         )
         try call.checkpoint()
-        // Checked again as the dose lands, against what is active now: a dose
-        // logged since the proposal, an approved proposal among them. A
-        // refusal on approval reaches the person alone; on a direct write the
-        // agent holds the active scope, and the check reads what it may.
+        // Checked again against what is logged now, an approved proposal
+        // among it. A refusal on approval reaches the person alone; a direct
+        // write's agent holds the active scope and the check reads what it may.
         if call.grant.writePolicy?.requireDryRunCheck == true {
-            let active = call.isApproval ? everyLogged(around: time, call: call) : AgentActiveState.activeEntries(for: call, at: time)
-            if report(preview, at: time, against: active).hasDangerousWarning { throw dangerBlocked }
+            let logged = call.isApproval ? everyLogged(near: time, call: call) : readable(near: time, call: call).entries
+            if report(preview, at: time, against: logged).hasDangerousWarning { throw dangerBlocked }
         }
         let entries: [DoseEntry]
         do {
-            entries = try await DoseIntentLogger.logAll(
-                request, in: context, customs: call.environment.customs(), lock: call.environment.lock,
-            )
+            entries = try DoseIntentLogger.insert(preview.staged, for: request, in: context, lock: call.environment.lock)
         } catch DoseIntentLogger.Failure.storeUnavailable {
             throw AgentError.journalLocked
         } catch {
@@ -115,22 +120,40 @@ enum AgentLogDose {
         message: "The interaction rules rank this dose dangerous with what is active, and this grant does not write such a dose. The person can log it in Piru.",
     )
 
-    /// The interaction report of `preview` at `time` against those of
-    /// `entries` active then.
+    /// The interaction report of `preview`, taken at `time`, against those of
+    /// `entries` whose action overlaps it, whichever came first: one taken
+    /// before and still active at `time`, or one taken after while this dose
+    /// is still active. The engine's explore policy ranks a pair by its rule
+    /// and reads no timing, so the overlap decides and one evaluation serves.
     private static func report(
         _ preview: AgentSimulateDose.Preview, at time: Date, against entries: [DoseEntry],
     ) -> AgentInteractionReport {
-        AgentInteractionReport.adding(preview.prospective, to: InteractionChecker.activeEntries(from: entries, at: time), at: time)
+        let before = InteractionChecker.activeEntries(from: entries.filter { $0.timestamp <= time }, at: time)
+        let after = entries.filter { entry in
+            entry.timestamp > time && !InteractionChecker.activeEntries(from: preview.entries, at: entry.timestamp).isEmpty
+        }
+        return AgentInteractionReport.adding(preview.prospective, to: before + after, at: time)
     }
 
-    /// The doses logged within a dose's reach of `time`, whatever the grant's
-    /// lookback: what the person is shown or refused on, never the agent.
-    private static func everyLogged(around time: Date, call: AgentCall) -> [DoseEntry] {
-        let reach = time.addingTimeInterval(-Substance.maxAcuteTimelineMinutes * 60)
-        let until = min(time, call.now)
+    /// How far from a dose another can be and still overlap it.
+    private static let reach = Substance.maxAcuteTimelineMinutes * 60
+
+    /// Every dose logged within reach of `time` on either side, up to the
+    /// call's now at least, whatever the grant's lookback: what the person is
+    /// shown or refused on, never the agent.
+    private static func everyLogged(near time: Date, call: AgentCall) -> [DoseEntry] {
+        let since = time.addingTimeInterval(-reach)
+        let until = max(call.now, time.addingTimeInterval(reach))
         return (try? call.context.fetch(FetchDescriptor<DoseEntry>(
-            predicate: #Predicate { $0.timestamp >= reach && $0.timestamp <= until },
+            predicate: #Predicate { $0.timestamp >= since && $0.timestamp <= until },
         ))) ?? []
+    }
+
+    /// The doses within reach of `time` that the grant may read, up to now,
+    /// and whether its lookback cut the reach short.
+    private static func readable(near time: Date, call: AgentCall) -> (entries: [DoseEntry], truncated: Bool) {
+        let window = call.window(since: time.addingTimeInterval(-reach), until: call.now)
+        return (call.entries(in: window), window.truncatedByPolicy)
     }
 
     /// The doses the grant's waiting proposals would log, as entries that

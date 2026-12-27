@@ -26,7 +26,10 @@ enum AgentRestockInventory {
         the refill is written at once or held until the person approves it in Piru. It only adds: stock is \
         never lowered or removed.
         """,
-        scopes: [],
+        // A refill answers with what is kept (the item's name, unit and new
+        // balance), and whether a name matched at all says as much: the tool
+        // is for a grant that reads the inventory.
+        scopes: [.inventory],
         writes: .restockInventory,
         input: [
             .required("itemName", .text(Limits.nameLength), "The item's product or substance name."),
@@ -39,19 +42,18 @@ enum AgentRestockInventory {
     )
 
     static func run(_ call: AgentCall, _ input: Input) async throws -> AgentWriteOutput {
-        // The grant's tool, time and quota rules are checked before the stock
-        // is looked at, so a refusal of them says nothing about what is kept.
-        try AgentWrites.check(.restockInventory, call: call, time: call.now)
-        let item = try item(for: input, call: call, context: call.context, at: call.now)
+        let item = try item(for: input, in: call.context)
+        try AgentWrites.check(.restockInventory, call: call, time: call.now, substances: [item.substance])
         return try await AgentWrites.conclude(
-            .restockInventory(input), call: call, dryRun: input.dryRun ?? false,
-            summary: summary(input, item: item, done: false, call: call),
+            .restockInventory(input), call: call, dryRun: input.dryRun ?? false, summary: summary(input, item: item, done: false),
         )
     }
 
     static func commit(_ input: Input, call: AgentCall, context: ModelContext, proposedAt: Date) throws -> AgentWriteReceipt {
-        try AgentWrites.check(.restockInventory, call: call, time: proposedAt, asOf: proposedAt, checksQuota: false)
-        let item = try item(for: input, call: call, context: context, at: proposedAt)
+        let item = try item(for: input, in: context)
+        try AgentWrites.check(
+            .restockInventory, call: call, time: proposedAt, substances: [item.substance], asOf: proposedAt, checksQuota: false,
+        )
         do {
             _ = try InventoryRestocker.restock(
                 ids: [item.id], amount: input.deltaAmount, marksFull: false, in: context, lock: call.environment.lock,
@@ -59,37 +61,12 @@ enum AgentRestockInventory {
         } catch DoseIntentLogger.Failure.storeUnavailable {
             throw AgentError.journalLocked
         } catch {
-            throw call.has(.inventory) ? AgentError.notFound("That item is no longer tracked.") : unmatched
+            throw AgentError.notFound("That item is no longer tracked.")
         }
-        let discloses = call.has(.inventory)
         return AgentWriteReceipt(
-            tool: .restockInventory, entryIDs: [item.id], summary: summary(input, item: item, done: true, call: call),
-            newBalance: discloses ? item.currentQuantity.agentValue : nil, unit: discloses ? item.unit : nil,
-            showsEntryIDs: discloses,
+            tool: .restockInventory, entryIDs: [item.id], summary: summary(input, item: item, done: true),
+            newBalance: item.currentQuantity.agentValue, unit: item.unit,
         )
-    }
-
-    /// Every way a name can fail to pick out one item a grant without the
-    /// inventory scope may restock: none, several, another unit, or a
-    /// substance the grant may not write. One answer for all, so the refusal
-    /// tells nothing of what is kept.
-    private static let unmatched = AgentError.notFound(
-        "No single tracked item this grant may restock has that name and unit.",
-    )
-
-    /// The one item of this journal's own stock that `input` names, under
-    /// the grant's substance allowlist. A grant without the inventory scope
-    /// gets ``unmatched`` for every failure.
-    private static func item(for input: Input, call: AgentCall, context: ModelContext, at time: Date) throws -> InventoryItem {
-        do {
-            let item = try item(for: input, in: context)
-            try AgentWrites.check(
-                .restockInventory, call: call, time: time, substances: [item.substance], asOf: time, checksQuota: false,
-            )
-            return item
-        } catch let error as AgentError where !call.has(.inventory) {
-            throw error.code == .journalLocked ? error : unmatched
-        }
     }
 
     /// The one item of this journal's own stock that `input` names.
@@ -112,17 +89,9 @@ enum AgentRestockInventory {
         return item
     }
 
-    /// One line saying what is, or was, added. With the inventory scope it
-    /// names the item as stored and its unit; without it, only what the
-    /// agent wrote.
-    private static func summary(_ input: Input, item: InventoryItem, done: Bool, call: AgentCall) -> String {
-        let amount = input.deltaAmount.formatted(.number.grouping(.never).locale(Locale(identifier: "en_US_POSIX")))
-        let verb = done ? "Added" : "Add"
-        guard call.has(.inventory) else {
-            let unit = input.unit?.trimmingCharacters(in: .whitespaces).agentNonEmpty.map { " \($0)" } ?? ""
-            return "\(verb) \(amount)\(unit) to \(input.itemName.trimmingCharacters(in: .whitespacesAndNewlines))"
-        }
+    private static func summary(_ input: Input, item: InventoryItem, done: Bool) -> String {
         let name = item.productName?.agentNonEmpty ?? item.substance
-        return "\(verb) \(amount) \(item.unit) to \(name)"
+        let amount = input.deltaAmount.formatted(.number.grouping(.never).locale(Locale(identifier: "en_US_POSIX")))
+        return "\(done ? "Added" : "Add") \(amount) \(item.unit) to \(name)"
     }
 }

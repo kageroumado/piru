@@ -10,8 +10,6 @@ nonisolated struct AgentWriteReceipt: Equatable, Sendable {
     /// The stock on hand after a restock.
     var newBalance: Double?
     var unit: String?
-    /// Whether the agent is told ``entryIDs``. The ledger keeps them either way.
-    var showsEntryIDs = true
 }
 
 /// What every write tool returns.
@@ -140,8 +138,7 @@ enum AgentWrites {
             let receipt = try await commit(write, call: call, proposedAt: call.now)
             call.recordWrite(receipt.tool, entryIDs: receipt.entryIDs)
             return AgentWriteOutput(
-                status: AgentWriteOutput.logged, summary: receipt.summary, entryIds: receipt.showsEntryIDs ? receipt.entryIDs : nil,
-                doses: doses,
+                status: AgentWriteOutput.logged, summary: receipt.summary, entryIds: receipt.entryIDs, doses: doses,
                 interactions: shownInteractions, newBalance: receipt.newBalance, unit: receipt.unit,
             )
         }

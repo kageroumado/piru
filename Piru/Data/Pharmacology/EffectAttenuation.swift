@@ -95,7 +95,7 @@ nonisolated struct EffectAttenuationResult: Identifiable {
 
     @MainActor
     private static func displayTitle(for name: String) -> String {
-        CustomSubstanceStore.shared.displayName(
+        CustomSubstanceStore.current.displayName(
             for: name,
             fallback: SubstanceLibrary.lookup(name)?.displayTitle ?? name,
         )

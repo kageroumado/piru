@@ -158,7 +158,16 @@ enum DoseIntentLogger {
     ) async throws -> [DoseEntry] {
         guard journalIsOpen(lock: lock) else { throw Failure.storeUnavailable }
         let staged = try await stagedDoses(for: request, customs: customs)
+        return try insert(staged, for: request, in: context, lock: lock)
+    }
 
+    /// Save `staged`, the rows ``stagedDoses(for:customs:)`` made of `request`,
+    /// into `context`. Synchronous, so a check run just before it sees the
+    /// journal the rows land in. Nothing is saved while Piru is locked.
+    static func insert(
+        _ staged: [StagedDose], for request: Request, in context: ModelContext, lock: AppLockStore = .shared,
+    ) throws -> [DoseEntry] {
+        guard journalIsOpen(lock: lock) else { throw Failure.storeUnavailable }
         let timestamp = request.time ?? .now
         let entries = staged.map { $0.makeEntry(timestamp: timestamp, tags: request.tags, meal: request.meal) }
 
@@ -198,7 +207,7 @@ enum DoseIntentLogger {
     /// in for the custom-substance store; the catalog must be loaded.
     static func stagedDoses(for request: Request, customs: [CustomSubstanceEntry]? = nil) async throws -> [StagedDose] {
         let staged: [StagedDose]
-        if let combination = CustomSubstanceStore.combination(named: request.name, in: customs ?? CustomSubstanceStore.shared.all) {
+        if let combination = CustomSubstanceStore.combination(named: request.name, in: customs ?? CustomSubstanceStore.current.all) {
             staged = stage(request, as: combination)
         } else if let named = await SubstanceLibrary.resolveNamed(request.name) {
             staged = [stage(request, as: named)]

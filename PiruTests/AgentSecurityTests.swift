@@ -20,13 +20,33 @@ struct AgentSecurityTests {
     }
 
     /// The pair the interaction tests stand on, as the engine ranks it.
+    /// The pair the interaction tests stand on, as the engine ranks it in
+    /// either order, and the sildenafil dose lasting the half hour they span.
     private func requireDangerousPair(_ bench: AgentTestBench) throws {
-        let active = DoseEntry(substance: "Sildenafil", amount: 50, unit: "mg", route: .oral, timestamp: bench.now.addingTimeInterval(-900))
-        let engine = InteractionChecker.checkBatch(
-            doses: [InteractionChecker.ProspectiveDose(substanceName: "Nitroglycerin", amount: 0.4, unit: "mg", route: .sublingual)],
-            against: [active], policy: .explore, at: bench.now,
+        let sildenafil = DoseEntry(substance: "Sildenafil", amount: 50, unit: "mg", route: .oral, timestamp: bench.now.addingTimeInterval(-900))
+        let nitroglycerin = DoseEntry(
+            substance: "Nitroglycerin", amount: 0.4, unit: "mg", route: .sublingual, timestamp: bench.now.addingTimeInterval(-900),
         )
-        try #require(engine.contains { $0.severity == .dangerous }, "Sildenafil with nitroglycerin is no longer ranked dangerous")
+        let forward = InteractionChecker.checkBatch(
+            doses: [InteractionChecker.ProspectiveDose(substanceName: "Nitroglycerin", amount: 0.4, unit: "mg", route: .sublingual)],
+            against: [sildenafil], policy: .explore, at: bench.now,
+        )
+        let backward = InteractionChecker.checkBatch(
+            doses: [InteractionChecker.ProspectiveDose(substanceName: "Sildenafil", amount: 50, unit: "mg", route: .oral)],
+            against: [nitroglycerin], policy: .explore, at: bench.now,
+        )
+        try #require(forward.contains { $0.severity == .dangerous }, "Sildenafil with nitroglycerin is no longer ranked dangerous")
+        try #require(backward.contains { $0.severity == .dangerous }, "Nitroglycerin with sildenafil is no longer ranked dangerous")
+        try #require(
+            !InteractionChecker.activeEntries(from: [sildenafil], at: bench.now.addingTimeInterval(1_800)).isEmpty,
+            "Sildenafil is no longer active for an hour",
+        )
+    }
+
+    private func at(_ date: Date, _ arguments: [String: AgentJSON]) -> [String: AgentJSON] {
+        var arguments = arguments
+        arguments["time"] = .string(date.formatted(.iso8601))
+        return arguments
     }
 
     // MARK: Linked profile
@@ -55,6 +75,38 @@ struct AgentSecurityTests {
             // The call's binding ends with the call.
             #expect(SubstanceLibrary.lookup("ZZSharerOnlyBlend") != nil)
         }
+    }
+
+    @Test
+    func `A bound scope changes what reads take and never the stores lifecycle code binds`() async throws {
+        let onScreen = CustomSubstanceStore.shared
+        let onScreenUnits = CustomUnitStore.shared
+        let journal = try AgentTestBench.makeContainer()
+        let owner = CustomSubstanceStore.forTesting(context: journal.mainContext)
+        let ownerUnits = CustomUnitStore.forTesting(context: journal.mainContext)
+        try await CustomsScope.reading(substances: owner, units: ownerUnits) {
+            #expect(CustomSubstanceStore.shared === onScreen)
+            #expect(CustomUnitStore.shared === onScreenUnits)
+            #expect(CustomSubstanceStore.current === owner)
+            #expect(CustomUnitStore.current === ownerUnits)
+        }
+        #expect(CustomSubstanceStore.current === onScreen)
+        #expect(CustomUnitStore.current === onScreenUnits)
+    }
+
+    @Test
+    func `A direct write leaves a linked profile before its call binds the owner's customs`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        bench.customStores = (CustomSubstanceStore.forTesting(context: bench.context), CustomUnitStore.forTesting(context: bench.context))
+        // Leaving the linked profile rebinds the screen to the owner's journal:
+        // there is then nothing left to bind.
+        bench.onWriteJournal = { [unowned bench] in bench.customStores = nil }
+        let token = try bench.writingGrant(.direct).token
+
+        #expect(await bench.refusal("piru_log_dose", Self.caffeine, token: token) == nil)
+        #expect(bench.writeJournalScopes.first == false)
+        #expect(try bench.doseCount() == 1)
     }
 
     // MARK: Quota
@@ -103,7 +155,7 @@ struct AgentSecurityTests {
         let token = try bench.writingGrant(.stageAndConfirm).token
         let proposal = try await proposalID(bench.answer("piru_log_dose", Self.caffeine, token: token))
 
-        bench.onPrepare = { bench.lens = .decoy }
+        bench.onPrepare = { [unowned bench] in bench.lens = .decoy }
         let result = await bench.enforcer.approve(proposal)
         #expect(result.error?.code == .notFound)
         #expect(try bench.doseCount() == 0)
@@ -188,58 +240,79 @@ struct AgentSecurityTests {
         #expect(try bench.doseCount() == 1)
     }
 
-    // MARK: Restock
-
     @Test
-    func `Without the inventory scope a restock tells nothing about the stock`() async throws {
+    func `A backdated dose is checked against a dose taken after it that it overlaps`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let bench = try AgentTestBench()
-        let start = bench.now.addingTimeInterval(-86_400)
-        for name in ["ZZAgentStockOne", "ZZAgentStockTwin", "ZZAgentStockTwin"] {
-            let item = InventoryItem(
-                substance: name, unit: "tabs", trackingStart: start, lowStockThreshold: nil,
-                manualEvents: [ManualEvent(kind: .initial, amount: 30, date: start)],
-            )
-            bench.context.insert(item)
-            InventoryService.recompute(item, in: bench.context, notify: false)
-        }
+        try requireDangerousPair(bench)
+        bench.dose("Nitroglycerin", 0.4, route: .sublingual, hoursAgo: 0.1)
         try bench.save()
-        let token = try bench.writingGrant(.direct, scopes: [.reference]).token
+        let token = try bench.writingGrant(.direct, requireDryRunCheck: true).token
 
-        let answer = try await bench.answer(
-            "piru_restock_inventory", ["itemName": .string("zzagentstockone"), "deltaAmount": .integer(10)], token: token,
-        )
-        #expect(answer["status"]?.stringValue == AgentWriteOutput.logged)
-        #expect(answer["newBalance"] == nil)
-        #expect(answer["unit"] == nil)
-        #expect(answer["entryIds"] == nil)
-        #expect(!answer.text.contains("ZZAgentStockOne"))
-        #expect(!answer.text.contains("tabs"))
-
-        let missing = await bench.call(
-            "piru_restock_inventory", ["itemName": .string("ZZNoSuchStock"), "deltaAmount": .integer(5)], token: token,
-        ).error
-        let ambiguous = await bench.call(
-            "piru_restock_inventory", ["itemName": .string("ZZAgentStockTwin"), "deltaAmount": .integer(5)], token: token,
-        ).error
-        let otherUnit = await bench.call(
-            "piru_restock_inventory",
-            ["itemName": .string("ZZAgentStockOne"), "deltaAmount": .integer(5), "unit": .string("mg")], token: token,
-        ).error
-        #expect(missing?.code == .notFound)
-        #expect(missing == ambiguous)
-        #expect(missing == otherUnit)
+        let backdated = at(bench.now.addingTimeInterval(-1_800), Self.sildenafil)
+        #expect(await bench.refusal("piru_log_dose", backdated, token: token) == .dangerousInteractionBlocked)
+        #expect(try bench.doseCount() == 1)
     }
 
     @Test
-    func `A restock refused by the grant's rules says so before it looks for the item`() async throws {
+    func `An approval weighs what was logged after the proposal, on a clock that moved on`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let bench = try AgentTestBench()
-        let token = try bench.writingGrant(.direct, scopes: [.reference], maxWritesPerDay: 1).token
-        #expect(await bench.refusal("piru_log_dose", Self.caffeine, token: token) == nil)
-        #expect(await bench.refusal(
-            "piru_restock_inventory", ["itemName": .string("ZZNoSuchStock"), "deltaAmount": .integer(5)], token: token,
-        ) == .writeQuotaExceeded)
+        try requireDangerousPair(bench)
+        let token = try bench.writingGrant(.stageAndConfirm, requireDryRunCheck: true).token
+        let proposal = try await proposalID(bench.answer("piru_log_dose", Self.sildenafil, token: token))
+
+        bench.now += 600
+        bench.dose("Nitroglycerin", 0.4, route: .sublingual, hoursAgo: 0)
+        try bench.save()
+        #expect(await bench.enforcer.approve(proposal).error?.code == .dangerousInteractionBlocked)
+        #expect(try bench.doseCount() == 1)
+    }
+
+    @Test
+    func `Two proposals approved in reverse order are still checked as a pair`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        try requireDangerousPair(bench)
+        // Held for the person whatever the rules say: the grant reads nothing active.
+        let token = try bench.writingGrant(.direct, scopes: [.reference], requireDryRunCheck: true).token
+        let earlier = try await proposalID(bench.answer(
+            "piru_log_dose", at(bench.now.addingTimeInterval(-1_800), Self.sildenafil), token: token,
+        ))
+        let later = try await proposalID(bench.answer("piru_log_dose", Self.nitroglycerin, token: token))
+
+        #expect(try await bench.enforcer.approve(later).get().tool == .logDose)
+        #expect(await bench.enforcer.approve(earlier).error?.code == .dangerousInteractionBlocked)
+        #expect(try bench.doseCount() == 1)
+    }
+
+    @Test
+    func `When the lookback hides doses the check needs, every dose waits for the person`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let token = try bench.writingGrant(.direct, requireDryRunCheck: true, lookbackDays: 1).token
+
+        let current = try await bench.answer("piru_log_dose", Self.caffeine, token: token)
+        #expect(current["status"]?.stringValue == AgentWriteOutput.logged)
+        let backdated = try await bench.answer("piru_log_dose", at(bench.now.addingTimeInterval(-7_200), Self.caffeine), token: token)
+        #expect(backdated["status"]?.stringValue == AgentWriteOutput.pendingConfirmation)
+        #expect(backdated.redactions.contains("lookback"))
+        #expect(try bench.doseCount() == 1)
+    }
+
+    // MARK: Restock
+
+    @Test
+    func `A restock needs the inventory scope and is refused before any item is looked at`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let token = try bench.writingGrant(.direct, scopes: [.reference]).token
+        #expect(try !bench.enforcer.tools(for: .token(token)).get().map(\.name).contains("piru_restock_inventory"))
+        for name in ["ZZNoSuchStock", "Caffeine"] {
+            #expect(await bench.refusal(
+                "piru_restock_inventory", ["itemName": .string(name), "deltaAmount": .integer(5)], token: token,
+            ) == .scopeDenied)
+        }
     }
 
     // MARK: Grants file

@@ -13,13 +13,16 @@ import SwiftData
 /// fresh, and `all` is `@Observable` so the management UI updates in place.
 @Observable @MainActor
 final class CustomUnitStore {
-    /// The store every read goes to: the one a task bound in ``CustomsScope``,
-    /// else the one bound to the journal on screen.
-    static var shared: CustomUnitStore {
-        CustomsScope.units ?? onScreen
-    }
+    /// The store bound to the journal on screen. Lifecycle code (binding,
+    /// reloading) and the screen's own views use it.
+    static let shared = CustomUnitStore()
 
-    private static let onScreen = CustomUnitStore()
+    /// The store an overlay read takes: the one the task bound in
+    /// ``CustomsScope``, else ``shared``. Code that may run for an agent or a
+    /// Shortcuts query reads through this, never through ``shared``.
+    static var current: CustomUnitStore {
+        CustomsScope.units ?? shared
+    }
 
     /// Every preset, sorted by substance then the user's order — the projection
     /// the management screen renders.
