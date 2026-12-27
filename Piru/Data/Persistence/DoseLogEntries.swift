@@ -10,12 +10,14 @@ import SwiftData
 /// already handed out, so a commit costs one identifier fetch however many
 /// screens read it.
 ///
-/// What it returns is current for a (context, ``DoseLogService/revision``)
-/// pair. Every path that adds, removes, edits or imports doses bumps the
-/// revision, deleting the journal bumps it, and a profile switch both bumps
-/// it and brings another context. Reading the revision here subscribes the
-/// calling view to it, so a body that reads ``entries(in:)`` re-evaluates on
-/// the next commit.
+/// What it returns is current for a (context, ``DoseLogService/revision(for:)``)
+/// pair: ``DoseLogService/shownRevision`` for the journal on screen, so a
+/// commit to another journal (a sharer's arriving, a dose logged for someone
+/// else) re-reads nothing. Every path that adds, removes, edits or imports
+/// doses bumps the revision, deleting the journal bumps it, and a profile
+/// switch both bumps it and brings another context. Reading the revision here
+/// subscribes the calling view to it, so a body that reads ``entries(in:)``
+/// re-evaluates on the next commit to its store.
 ///
 /// An edit or a delete bumps the revision before autosave writes it, so each
 /// read also applies what the context still holds unsaved: a deleted dose is
@@ -46,7 +48,7 @@ final class DoseLogEntries {
 
     /// Every dose in `context`'s store, newest first.
     func entries(in context: ModelContext) -> [DoseEntry] {
-        let revision = DoseLogService.shared.revision
+        let revision = DoseLogService.shared.revision(for: context)
         if self.context === context, self.revision == revision {
             return entries
         }

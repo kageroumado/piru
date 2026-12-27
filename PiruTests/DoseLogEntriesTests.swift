@@ -193,4 +193,15 @@ struct DoseLogEntriesTests {
         try DataExportImport.deleteAll(context: context)
         #expect(log.entries(in: context).isEmpty)
     }
+
+    @Test
+    func `A store not on screen keys on every journal's commits, the one on screen on its own`() throws {
+        let (context, container) = try makeStore()
+        defer { withExtendedLifetime(container) {} }
+        let service = DoseLogService.shared
+        #expect(service.revision(for: context) == service.revision)
+        if let shown = ProfileDirectory.shared.openedActiveContainer {
+            #expect(service.revision(for: shown.mainContext) == service.shownRevision)
+        }
+    }
 }

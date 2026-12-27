@@ -38,6 +38,12 @@ final class DoseLogService {
     /// their key, read this one.
     private(set) var shownRevision = 0
 
+    /// The revision that moves with the commits to `context`'s store: ``shownRevision`` for the
+    /// journal on screen, ``revision`` for any other store.
+    func revision(for context: ModelContext) -> Int {
+        context.container === ProfileDirectory.shared.openedActiveContainer ? shownRevision : revision
+    }
+
     /// Counts the batches logged from this device's own screens, the moments a rating may be asked.
     /// Doses from the Watch and from Shortcuts arrive with nobody looking at the phone and are left out.
     private(set) var dosesLogged = 0
