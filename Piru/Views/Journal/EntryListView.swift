@@ -275,11 +275,10 @@ struct EntryListView: View {
         .appNavigationBar("Journal", enabled: !isSearchSurface, showsOverflow: false)
         .journalProfileSubtitle(enabled: !isSearchSurface)
         .toolbar {
-            // One glass group: the funnel menu shapes what the list shows (the
-            // Timeline's display options, then the filters), the profile avatar
-            // sits as its own circular trailing control, and the ellipsis
-            // holds everything else (grouping thumbnails, Jump to Date,
-            // Settings, Help).
+            // The profile avatar in its own glass circle, then one glass group:
+            // the funnel menu shapes what the list shows (the filters, a few
+            // display toggles in Timeline), and the ellipsis holds everything
+            // else (grouping thumbnails, Jump to Date, Settings, Help).
             if !isSearchSurface {
                 #if !os(Android)
                     DiaryToolbarItem()
@@ -287,6 +286,7 @@ struct EntryListView: View {
                         .staysBesideTitle()
                     #endif
                 #endif
+                ProfileToolbarItem()
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalFilterMenu(
                         model: model,
@@ -310,7 +310,6 @@ struct EntryListView: View {
                 #if os(iOS)
                 .fitsVerticalBar()
                 #endif
-                ProfileToolbarItem(leadingGap: true)
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalOptionsButton(grouping: $chosenGrouping, groupKey: $groupKey) { showingCalendar = true }
                 }
