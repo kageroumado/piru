@@ -48,19 +48,9 @@ struct TimelineStripBuilder {
     /// substance's doses share so 500 mg and 1 g stack as 500 and 1 000. A dose
     /// with no amount, or in a unit that can't be read in that one, weighs nothing.
     private let pkDoseWeights: [PersistentIdentifier: Double]
-    /// An entry's session through `sessions`, the sessions materialized by one
-    /// fetch. `entry.session` hands back a fault, and reading its `id` fires a
-    /// one-row fetch — one per session per build (508 in a launch trace); the map
-    /// reads a live object instead, and an entry whose session is not in it falls
-    /// back to the relationship.
-    private static func session(of entry: DoseEntry, in sessions: [PersistentIdentifier: Session]) -> Session? {
-        guard let session = entry.session else { return nil }
-        return sessions[session.persistentModelID] ?? session
-    }
-
     /// One day of the strip: its groups (newest first) and its time range
     /// [bottomTime, topTime) on the strip.
-    private struct Slice {
+    private struct Slice: Equatable {
         let date: Date
         let isToday: Bool
         let topTime: Date
@@ -79,7 +69,7 @@ struct TimelineStripBuilder {
     private let notes: [Note]
 
     /// One session note, flattened for layout.
-    private struct Note {
+    fileprivate struct Note: Equatable {
         let id: UUID
         let sessionID: UUID
         let kind: SessionNote.Kind
@@ -94,7 +84,22 @@ struct TimelineStripBuilder {
     /// Per-day slices, newest first.
     private let slices: [Slice]
     private let map: TimelineTimeMap
-    private let now = DebugClock.now
+    /// Each curve's color, by its states' canonical name.
+    private let curveColors: [String: Color]
+    private let now: Date
+    private let surroundings: Surroundings
+
+    /// What a slice's layout reads besides the builder's own tables.
+    private struct Surroundings: Equatable {
+        /// The custom-substance overlay's revision and the substance
+        /// database's signature (curve labels, which substances affect
+        /// sleep), and the hour ruler's label for midnight and for noon UTC
+        /// (its clock format).
+        let settings: String
+        /// The hour ruler is cut in this calendar and its time zone.
+        let calendar: Calendar
+        let locale: Locale
+    }
 
     /// PK mode: per-substance all-time peak concentration — the
     /// normalization scale that keeps a substance's curve continuous across
@@ -111,129 +116,36 @@ struct TimelineStripBuilder {
         slices.count
     }
 
-    // MARK: Per-dose resolution
+    // MARK: Curve tables
 
-    /// What the strip reads about each dose: its effect state, its share
-    /// still in the body, its bubble, its journal day and its session.
-    struct Resolved {
-        var states: [PersistentIdentifier: ActiveSubstanceState] = [:]
-        var remainingFractions: [PersistentIdentifier: Double] = [:]
-        var items: [PersistentIdentifier: TimelineDayLayout.CardItem] = [:]
-        var days: [PersistentIdentifier: Date] = [:]
-        /// Each dose's ``Session/id``, for a dose in a session.
-        var sessionIDs: [PersistentIdentifier: UUID] = [:]
-        /// Every session holding one of the doses, by id.
-        var sessions: [UUID: Session] = [:]
-        /// The doses that hold the axis open: every one but a background med.
-        var protecting: Set<PersistentIdentifier> = []
-    }
-
-    /// Doses resolved between yields: a slice of the main actor short enough
-    /// to keep a frame.
-    private static let resolveChunk = 250
-
-    /// ``Resolved`` for `entries` under `colors`, in chunks with a yield
-    /// between them, so a long log is resolved without holding the main
-    /// actor. `nil` when `shouldStop` answers true after a yield.
-    ///
-    /// `shouldStop` runs after every yield, before the next chunk reads a
-    /// model: a commit during the yield (a wipe, a restore) can delete the
-    /// doses still to be read, and the task is cancelled only once SwiftUI
-    /// next evaluates the view, which can be after this continuation runs.
-    static func resolve(
-        _ entries: [DoseEntry],
-        colors: [SubstanceColor],
-        colorMap: [String: Color],
-        sessions: [PersistentIdentifier: Session],
-        shouldStop: () -> Bool = { Task.isCancelled },
-    ) async -> Resolved? {
-        var resolver = Resolver(tintMap: colors.tintMap, colorMap: colorMap, sessionsByID: sessions)
-        var index = 0
-        while index < entries.count {
-            let end = min(index + resolveChunk, entries.count)
-            resolver.resolve(entries[index ..< end])
-            index = end
-            if index < entries.count {
-                await Task.yield()
-                if shouldStop() { return nil }
-            }
-        }
-        return resolver.resolved
-    }
-
-    /// Resolves doses one by one, each substance and each title once: a log
-    /// holds thousands of doses of a few dozen substances.
-    private struct Resolver {
-        let tintMap: [String: P3Color]
-        let colorMap: [String: Color]
-        let sessionsByID: [PersistentIdentifier: Session]
-        let now = DebugClock.now
-        let calendar = Calendar.current
-        let boundaryHour = Calendar.sessionDayBoundaryHour
-        var resolved = Resolved()
-        private var substances: [String: Substance?] = [:]
-        private var titles: [String: String] = [:]
-
-        init(tintMap: [String: P3Color], colorMap: [String: Color], sessionsByID: [PersistentIdentifier: Session]) {
-            self.tintMap = tintMap
-            self.colorMap = colorMap
-            self.sessionsByID = sessionsByID
-        }
-
-        mutating func resolve(_ entries: ArraySlice<DoseEntry>) {
-            // A dose deleted and saved keeps `isDeleted` false; its detached
-            // context is what marks it.
-            for entry in entries where !entry.isDeleted && entry.modelContext != nil {
-                let id = entry.persistentModelID
-                let substance = substance(named: entry.substance)
-                let tint = SubstancePalette.tint(for: entry.substance, tintMap: tintMap)
-                let state = ActiveSubstanceState.from(entry: entry, substance: substance, tint: tint)
-                if let state {
-                    resolved.states[id] = state
-                }
-                let fraction = TimelineStripBuilder.remainingFraction(of: entry, substance: substance, now: now)
-                if let fraction {
-                    resolved.remainingFractions[id] = fraction
-                }
-                // The bubble's phase progress reads the state while its effects run.
-                let running = state.map { $0.doseTimestamp.addingTimeInterval($0.totalMinutes * 60) > now } ?? false
-                resolved.items[id] = TimelineDayLayout.CardItem(
-                    entry: entry,
-                    displayName: title(of: entry),
-                    color: SubstancePalette.color(for: entry.substance, colorMap: colorMap),
-                    remainingFraction: fraction,
-                    state: running ? state : nil,
-                )
-                resolved.days[id] = calendar.journalDay(for: entry.timestamp, boundaryHour: boundaryHour)
-                if let session = TimelineStripBuilder.session(of: entry, in: sessionsByID) {
-                    resolved.sessionIDs[id] = session.id
-                    resolved.sessions[session.id] = session
-                }
-                if !entry.isBackgroundMed {
-                    resolved.protecting.insert(id)
-                }
-            }
-        }
-
-        private mutating func substance(named name: String) -> Substance? {
-            if let known = substances[name] { return known }
-            let substance = SubstanceLibrary.lookup(name)
-            substances[name] = substance
-            return substance
-        }
-
-        /// ``DoseTitle/resolve(for:)``, once per distinct set of the fields
-        /// it reads.
-        private mutating func title(of entry: DoseEntry) -> String {
-            let key = [
-                entry.substance, entry.productName ?? "", entry.namesAForm ? "1" : "0", entry.isomer ?? "",
-                entry.releaseForm ?? "", entry.saltForm ?? "", entry.displayNameSnapshot ?? "",
-            ].joined(separator: "\u{1F}")
-            if let known = titles[key] { return known }
-            let title = DoseTitle.resolve(for: entry)
-            titles[key] = title
-            return title
-        }
+    /// The log's curve tables: what every slice's curves, milestones and
+    /// compression read, with the doses they were made from. ``curves(entries:colors:colorMap:style:curveScale:sessions:resolved:hiddenCurveSubstances:)``
+    /// makes them in one step of the main actor and ``init(curves:colorMap:zoom:compressGaps:heartRate:)``
+    /// cuts the slices and the time map from them in another, so a caller
+    /// building a long log can yield between the two.
+    struct Curves {
+        /// The doses with a finite timestamp, in the caller's order.
+        fileprivate let entries: [DoseEntry]
+        fileprivate let resolved: Resolved
+        fileprivate let style: TimelineDayLayout.Style
+        fileprivate let statesBySubstance: [String: [ActiveSubstanceState]]
+        fileprivate let zeroOrderDisplayCurvesBySubstance: [String: ZeroOrderDisplayCurve]
+        fileprivate let statesByTime: [ActiveSubstanceState]
+        fileprivate let longestWindowSeconds: TimeInterval
+        fileprivate let relativeWeightsBySubstance: [String: [Double]]
+        fileprivate let effectWeightsBySubstance: [String: [Double]]
+        fileprivate let curveEndsBySubstance: [String: [Double]]
+        /// The states whose spans may hold the axis open.
+        fileprivate let protectingStates: [ActiveSubstanceState]
+        /// The doses body-load mode draws: every dose but those of a substance
+        /// hidden from timelines.
+        fileprivate let pkEntries: [DoseEntry]
+        fileprivate let entriesBySubstance: [String: [DoseEntry]]
+        fileprivate let pkDoseWeights: [PersistentIdentifier: Double]
+        fileprivate let notes: [Note]
+        /// The latest moment any dose reaches: its time, or the end of its
+        /// consumption span.
+        fileprivate let newestDose: Date
     }
 
     init?(
@@ -248,19 +160,56 @@ struct TimelineStripBuilder {
         sessions: [PersistentIdentifier: Session] = [:],
         resolved: Resolved? = nil,
         hiddenCurveSubstances: Set<String> = [],
+        now: Date = DebugClock.now,
     ) {
-        // A dose with a non-finite timestamp has no place on any axis.
-        let entries = entries.filter(\.timestamp.timeIntervalSinceReferenceDate.isFinite)
-        guard !entries.isEmpty else { return nil }
-        self.colorMap = colorMap
-        self.style = style
-        self.heartRate = heartRate.sorted { $0.date < $1.date }
+        guard let curves = Self.curves(
+            entries: entries,
+            colors: colors,
+            colorMap: colorMap,
+            style: style,
+            curveScale: curveScale,
+            sessions: sessions,
+            resolved: resolved,
+            hiddenCurveSubstances: hiddenCurveSubstances,
+            now: now,
+        ) else { return nil }
+        self.init(curves: curves, colorMap: colorMap, zoom: zoom, compressGaps: compressGaps, heartRate: heartRate, now: now)
+    }
+
+    /// The curve tables for `entries`; `nil` when no dose has a finite
+    /// timestamp. `resolved` is the doses' per-dose resolution when the
+    /// caller already holds it; without one the doses are resolved at `now`.
+    static func curves(
+        entries: [DoseEntry],
+        colors: [SubstanceColor],
+        colorMap: [String: Color],
+        style: TimelineDayLayout.Style,
+        curveScale: TimelineCurveScale = .doseStrength,
+        sessions: [PersistentIdentifier: Session] = [:],
+        resolved: Resolved? = nil,
+        hiddenCurveSubstances: Set<String> = [],
+        now: Date = DebugClock.now,
+    ) -> Curves? {
+        // A dose with a non-finite timestamp has no place on any axis. The
+        // same pass finds the latest moment a dose reaches, reading each
+        // dose's time once.
+        var finite: [DoseEntry] = []
+        finite.reserveCapacity(entries.count)
+        var newest: Date?
+        for entry in entries {
+            let timestamp = entry.timestamp
+            guard timestamp.timeIntervalSinceReferenceDate.isFinite else { continue }
+            finite.append(entry)
+            let reach = max(timestamp, entry.endTime ?? timestamp)
+            newest = newest.map { max($0, reach) } ?? reach
+        }
+        let entries = finite
+        guard let newestDose = newest else { return nil }
         let resolved = resolved ?? {
-            var resolver = Resolver(tintMap: colors.tintMap, colorMap: colorMap, sessionsByID: sessions)
+            var resolver = Resolver(tintMap: colors.tintMap, colorMap: colorMap, sessionsByID: sessions, now: now)
             resolver.resolve(entries[...])
             return resolver.resolved
         }()
-        remainingFractions = resolved.remainingFractions
 
         // Memoize hidden-curve checks per distinct substance name so large logs
         // pay at most one catalog lookup per unique substance.
@@ -288,7 +237,7 @@ struct TimelineStripBuilder {
             // Depot doses get no effect state (ActiveSubstanceState.from returns nil
             // for them centrally) — no acute curve or phase, just the dose bubble.
             guard let state = statesByEntry[entry.persistentModelID] else { continue }
-            if hidesCurve(entry.substance) { continue }
+            if !hiddenCurveSubstances.isEmpty, hidesCurve(entry.substance) { continue }
             states.append(state)
             if resolved.protecting.contains(entry.persistentModelID) {
                 protectingStates.append(state)
@@ -296,10 +245,7 @@ struct TimelineStripBuilder {
         }
         let grouped = Dictionary(grouping: states) { Self.seriesKey(for: $0) }
             .mapValues { $0.sorted { $0.doseTimestamp < $1.doseTimestamp } }
-        statesBySubstance = grouped
         let zeroOrderCourses = grouped.compactMapValues { TimelineCurveModel.zeroOrderCourse(for: $0) }
-        statesByTime = states.sorted { $0.doseTimestamp < $1.doseTimestamp }
-        longestWindowSeconds = states.map { Self.milestoneWindow($0).duration }.max() ?? 0
         let relative: [String: [Double]] = if let lookback = curveScale.lookback, !style.pkMode {
             grouped.compactMapValues { substanceStates in
                 substanceStates.allSatisfy(\.isShapeOnly) ? nil : Self.relativeWeights(states: substanceStates, lookback: lookback)
@@ -307,7 +253,6 @@ struct TimelineStripBuilder {
         } else {
             [:]
         }
-        relativeWeightsBySubstance = relative
         let curveEnds = Dictionary(uniqueKeysWithValues: grouped.map { key, states in
             var ends = states.map(Self.drawMinutes(for:))
             if let end = zeroOrderCourses[key]?.circulationEnd, let last = states.last {
@@ -322,8 +267,7 @@ struct TimelineStripBuilder {
             let divisors = Self.stackDivisors(states: substanceStates, weights: base, ends: ends)
             return (key, zip(base, divisors).map { $0 / $1 })
         })
-        effectWeightsBySubstance = effectWeights
-        zeroOrderDisplayCurvesBySubstance = Dictionary(uniqueKeysWithValues: zeroOrderCourses.map { key, course in
+        let zeroOrderDisplayCurves = Dictionary(uniqueKeysWithValues: zeroOrderCourses.map { key, course in
             let weights = effectWeights[key] ?? grouped[key, default: []].map(\.doseMagnitude)
             return (key, ZeroOrderDisplayCurve(course: course, weights: weights))
         })
@@ -335,7 +279,6 @@ struct TimelineStripBuilder {
                 Self.visibleDrawMinutes(for: substanceStates[i], weight: weights[i], drawEnd: ends[i])
             })
         })
-        curveEndsBySubstance = drawnEnds
         // Body-load mode's input; effect mode never reads it.
         let pkEntries = hiddenCurveSubstances.isEmpty ? entries : entries.filter { !hidesCurve($0.substance) }
         var bySubstance: [String: [DoseEntry]] = [:]
@@ -345,7 +288,6 @@ struct TimelineStripBuilder {
                 bySubstance[k]?.sort { $0.timestamp < $1.timestamp }
             }
         }
-        entriesBySubstance = bySubstance
         var weights: [PersistentIdentifier: Double] = [:]
         if style.pkMode {
             for substanceEntries in bySubstance.values {
@@ -356,9 +298,8 @@ struct TimelineStripBuilder {
                 }
             }
         }
-        pkDoseWeights = weights
 
-        notes = resolved.sessions.values
+        let notes = resolved.sessions.values
             .flatMap { session in
                 (session.notes ?? [])
                     .filter { $0.kind != .summary }
@@ -374,9 +315,74 @@ struct TimelineStripBuilder {
             }
             .sorted { $0.timestamp < $1.timestamp }
 
+        return Curves(
+            entries: entries,
+            resolved: resolved,
+            style: style,
+            statesBySubstance: grouped,
+            zeroOrderDisplayCurvesBySubstance: zeroOrderDisplayCurves,
+            statesByTime: states.sorted { $0.doseTimestamp < $1.doseTimestamp },
+            longestWindowSeconds: states.map { Self.milestoneWindow($0).duration }.max() ?? 0,
+            relativeWeightsBySubstance: relative,
+            effectWeightsBySubstance: effectWeights,
+            curveEndsBySubstance: drawnEnds,
+            protectingStates: protectingStates,
+            pkEntries: pkEntries,
+            entriesBySubstance: bySubstance,
+            pkDoseWeights: weights,
+            notes: notes,
+            newestDose: newestDose,
+        )
+    }
+
+    /// The strip for `curves` at `now`: its day slices and the time map
+    /// they share. `nil` when no dose has a journal day.
+    init?(
+        curves: Curves,
+        colorMap: [String: Color],
+        zoom: Double,
+        compressGaps: Bool,
+        heartRate: [HeartRateSample] = [],
+        now: Date = DebugClock.now,
+    ) {
+        self.now = now
+        self.colorMap = colorMap
+        let style = curves.style
+        self.style = style
+        self.heartRate = heartRate.sorted { $0.date < $1.date }
+        remainingFractions = curves.resolved.remainingFractions
+        statesBySubstance = curves.statesBySubstance
+        zeroOrderDisplayCurvesBySubstance = curves.zeroOrderDisplayCurvesBySubstance
+        statesByTime = curves.statesByTime
+        longestWindowSeconds = curves.longestWindowSeconds
+        relativeWeightsBySubstance = curves.relativeWeightsBySubstance
+        effectWeightsBySubstance = curves.effectWeightsBySubstance
+        curveEndsBySubstance = curves.curveEndsBySubstance
+        entriesBySubstance = curves.entriesBySubstance
+        pkDoseWeights = curves.pkDoseWeights
+        notes = curves.notes
+        var curveColors: [String: Color] = [:]
+        for state in curves.statesByTime where curveColors[state.canonicalName] == nil {
+            curveColors[state.canonicalName] = SubstancePalette.color(for: state.canonicalName, colorMap: colorMap)
+        }
+        self.curveColors = curveColors
+        let entries = curves.entries
+        let resolved = curves.resolved
+        let pkEntries = curves.pkEntries
+
         // Slices are journal days (`Calendar.journalDay`): keyed by the date a
         // day is named after, spanning from its Day Starts At hour to the next.
         let calendar = Calendar.current
+        surroundings = Surroundings(
+            settings: [
+                "\(CustomSubstanceStore.shared.revision)",
+                SubstanceStore.shared.dataSignature,
+                TimelineHourMark.label(for: Date(timeIntervalSinceReferenceDate: 0)),
+                TimelineHourMark.label(for: Date(timeIntervalSinceReferenceDate: 12 * 3_600)),
+            ].joined(separator: "\u{1F}"),
+            calendar: calendar,
+            locale: .current,
+        )
         let boundaryHour = Calendar.sessionDayBoundaryHour
         let byDay = Dictionary(grouping: entries) {
             resolved.days[$0.persistentModelID] ?? calendar.journalDay(for: $0.timestamp, boundaryHour: boundaryHour)
@@ -398,15 +404,15 @@ struct TimelineStripBuilder {
         let currentTime = now
         let modeledCurves: [DateInterval] = style.pkMode
             ? TimelineActivity.pkActivityIntervals(entries: pkEntries)
-            : grouped.flatMap { key, substanceStates in
-                zip(substanceStates, drawnEnds[key] ?? []).map { state, end in
+            : curves.statesBySubstance.flatMap { key, substanceStates in
+                zip(substanceStates, curves.curveEndsBySubstance[key] ?? []).map { state, end in
                     DateInterval(start: state.doseTimestamp, duration: max(0, end * 60))
                 }
             }
         let globalEnd = Self.stripEnd(
             now: currentTime,
             modeledCurves: modeledCurves,
-            newestDose: entries.map { max($0.timestamp, $0.endTime ?? $0.timestamp) }.max()!,
+            newestDose: curves.newestDose,
         )
         // Hours past today's end belong to tomorrow's slice, so they sit under
         // its own tag rather than above Now under "Today".
@@ -420,7 +426,7 @@ struct TimelineStripBuilder {
         let activeIntervals = TimelineActivity.protectingIntervals(
             style.pkMode
                 ? TimelineActivity.pkActiveSpans(entries: pkEntries.filter { !$0.isBackgroundMed })
-                : TimelineActivity.activeSpans(states: protectingStates),
+                : TimelineActivity.activeSpans(states: curves.protectingStates),
         )
         let activeByDay: [Date: Date] = Dictionary(
             activeIntervals.map { (calendar.journalDay(for: $0.start, boundaryHour: boundaryHour), $0.end) },
@@ -540,24 +546,24 @@ struct TimelineStripBuilder {
     /// Clear space a session envelope keeps above the slice's bottom edge.
     private static let sliceBottomMargin: CGFloat = 12
 
-    private func globalY(_ t: Date) -> CGFloat {
-        map.reversedY(t)
-    }
-
     // MARK: Slice layout
 
     mutating func layout(sliceAt index: Int) -> TimelineDayLayout {
         let slice = slices[index]
         let breakAbove: CGFloat = slice.breakAbove ? TimelineTimeMap.breakHeight : 0
         // The slice owns the break above it: its rendered top is the break's
-        // top, and the day tag sits below the break.
-        let sliceTopY = globalY(slice.topTime) - breakAbove
-        let mapHeight = globalY(slice.bottomTime) - sliceTopY
+        // top, and the day tag sits below the break. Positions are measured
+        // down from that top in the map's own direction, up from the oldest
+        // moment, so a slice reads the map only as far as its newest moment
+        // and lays out the same whatever is logged after it
+        // (``layouts(keptFrom:layouts:)``).
+        let sliceTop = map.forwardY(slice.topTime) + breakAbove
+        let mapHeight = sliceTop - map.forwardY(slice.bottomTime)
         // Captures the map, not `self` — `curveSeries` below mutates self and
         // takes this closure at the same time.
         let map = map
         let localY: (Date) -> CGFloat = { t in
-            map.reversedY(t) - sliceTopY
+            sliceTop - map.forwardY(t)
         }
 
         var groups = slice.groups
@@ -686,8 +692,7 @@ struct TimelineStripBuilder {
         let series = style.showsAxis ? curveSeries(slice: slice, localY: localY) : []
 
         let capsuleYs = groups.filter(\.showsTimeLabel).map(\.labelY) + [nowY].compactMap(\.self)
-        let noteMarks = notes
-            .filter { $0.timestamp >= slice.bottomTime && $0.timestamp < slice.topTime }
+        let noteMarks = sliceNotes(in: slice)
             .map { note in
                 let y = localY(note.timestamp)
                 let frame = TimelineGutterLabels.Frame(center: y, height: TimelineNoteLane.glyphSize)
@@ -751,6 +756,178 @@ struct TimelineStripBuilder {
             mapHeight: mapHeight,
             totalHeight: totalHeight,
         )
+    }
+
+    // MARK: Layouts kept across builds
+
+    /// Per slice, the layout `previous` gave it where ``layout(sliceAt:)``
+    /// would build an equal one here, and `nil` where the slice has to be
+    /// laid out. `layouts` are `previous`'s, by ``TimelineDayLayout/date``.
+    ///
+    /// A layout is kept when everything it was laid out from is equal in
+    /// both builders:
+    /// - the display style and the ``Surroundings``, for every slice;
+    /// - the slice itself: its day, its bounds and breaks, and its groups
+    ///   with each bubble's color, phase and share in the body;
+    /// - its place: neither builder's newest slice, with Now outside it in
+    ///   both;
+    /// - the time map from the oldest moment up past the slice's newest
+    ///   moment and every compressed run reaching into it, and those runs;
+    /// - its session notes and its heart-rate samples;
+    /// - every curve that can reach it: each substance's states dosed up to
+    ///   the slice's newest moment, with their weights, drawn ends and
+    ///   colors, and for the milestones every state dosed up to one effect
+    ///   window later;
+    /// - the order its curves are drawn in: widest first, and two of equal
+    ///   area in the order their substances iterate in, so a slice holding
+    ///   such a pair is kept only while that order is the same in both.
+    ///
+    /// Body-load mode keeps nothing: its curves are scaled to each
+    /// substance's peak over the whole log.
+    func layouts(keptFrom previous: TimelineStripBuilder, layouts: [Date: TimelineDayLayout]) -> [TimelineDayLayout?] {
+        let none = [TimelineDayLayout?](repeating: nil, count: slices.count)
+        guard !style.pkMode, style == previous.style, surroundings == previous.surroundings else { return none }
+
+        // The map's breakpoints with their heights, equal in both from the
+        // oldest moment up to this count.
+        let times = map.times
+        let ys = map.ys
+        let oldTimes = previous.map.times
+        let oldYs = previous.map.ys
+        guard ys.count == times.count, oldYs.count == oldTimes.count else { return none }
+        var sameBreakpoints = 0
+        let sharedBreakpoints = min(times.count, oldTimes.count)
+        while sameBreakpoints < sharedBreakpoints,
+              times[sameBreakpoints] == oldTimes[sameBreakpoints], ys[sameBreakpoints] == oldYs[sameBreakpoints] {
+            sameBreakpoints += 1
+        }
+        let sameMap = sameBreakpoints == times.count && sameBreakpoints == oldTimes.count
+        // Both maps place every moment up to `t` alike once a breakpoint
+        // they share lies past it: a moment is placed between the two
+        // breakpoints around it.
+        func placedAlike(upTo t: Date) -> Bool {
+            sameMap || (sameBreakpoints > 0 && times[sameBreakpoints - 1] > t)
+        }
+
+        let curvesChangedFrom = curvesChanged(since: previous)
+        var sameStates = 0
+        let sharedStates = min(statesByTime.count, previous.statesByTime.count)
+        while sameStates < sharedStates, statesByTime[sameStates] == previous.statesByTime[sameStates] {
+            sameStates += 1
+        }
+        var statesChangedFrom = Date.distantFuture
+        if sameStates < statesByTime.count {
+            statesChangedFrom = min(statesChangedFrom, statesByTime[sameStates].doseTimestamp)
+        }
+        if sameStates < previous.statesByTime.count {
+            statesChangedFrom = min(statesChangedFrom, previous.statesByTime[sameStates].doseTimestamp)
+        }
+        let longestWindow = max(longestWindowSeconds, previous.longestWindowSeconds)
+        let sameSeriesOrder = statesBySubstance.keys.filter { previous.statesBySubstance[$0] != nil }
+            == previous.statesBySubstance.keys.filter { statesBySubstance[$0] != nil }
+        let sameNotes = notes == previous.notes
+        let sameHeartRate = heartRate == previous.heartRate
+
+        let previousIndex = Dictionary(
+            previous.slices.enumerated().map { ($0.element.date, $0.offset) },
+            uniquingKeysWith: { first, _ in first },
+        )
+        return slices.indices.map { index -> TimelineDayLayout? in
+            let slice = slices[index]
+            guard index > 0, let oldIndex = previousIndex[slice.date], oldIndex > 0 else { return nil }
+            let old = previous.slices[oldIndex]
+            guard old == slice, let layout = layouts[slice.date] else { return nil }
+            guard !(now >= slice.bottomTime && now <= slice.topTime),
+                  !(previous.now >= slice.bottomTime && previous.now <= slice.topTime)
+            else { return nil }
+
+            // The newest moment the layout places: the slice's top, a dose
+            // or its group's anchor, or the end of a compressed run.
+            let runs = compressedRuns(slice: slice)
+            guard Array(runs) == Array(previous.compressedRuns(slice: old)) else { return nil }
+            var newest = slice.topTime
+            for run in runs {
+                newest = max(newest, run.end)
+            }
+            for group in slice.groups {
+                newest = max(newest, group.representativeTime)
+                for item in group.items {
+                    newest = max(newest, item.timestamp)
+                }
+            }
+            guard placedAlike(upTo: newest) else { return nil }
+
+            guard curvesChangedFrom > slice.topTime,
+                  statesChangedFrom > slice.topTime.addingTimeInterval(longestWindow)
+            else { return nil }
+            guard sameNotes || sliceNotes(in: slice) == previous.sliceNotes(in: old) else { return nil }
+            guard sameHeartRate || sliceHeartRate(in: slice) == previous.sliceHeartRate(in: old) else { return nil }
+            guard sameSeriesOrder || !Self.hasCurvesOfEqualArea(layout.series) else { return nil }
+            return layout
+        }
+    }
+
+    /// Whether two of a slice's curves cover the same area. `series` is in
+    /// ``curveSeries(slice:localY:)``'s order, widest first, which leaves
+    /// such a pair in the order their substances iterate in.
+    private static func hasCurvesOfEqualArea(_ series: [TimelineDayLayout.CurveSeries]) -> Bool {
+        guard series.count > 1 else { return false }
+        let areas = series.map { $0.points.reduce(0) { $0 + $1.v } }
+        return zip(areas, areas.dropFirst()).contains { $0 == $1 }
+    }
+
+    /// The earliest dose time at which a curve differs from `previous`'s:
+    /// before it, every substance has the same states with the same weights,
+    /// drawn ends and colors in both. `.distantFuture` when none differs.
+    /// `.distantPast` when a zero-order course differs, since it draws from
+    /// one clearance pool over the whole log, and when a substance gains or
+    /// loses its relative scale.
+    private func curvesChanged(since previous: TimelineStripBuilder) -> Date {
+        var changedFrom = Date.distantFuture
+        for key in Set(statesBySubstance.keys).union(previous.statesBySubstance.keys) {
+            let states = statesBySubstance[key] ?? []
+            let old = previous.statesBySubstance[key] ?? []
+            let weights = effectWeightsBySubstance[key] ?? []
+            let oldWeights = previous.effectWeightsBySubstance[key] ?? []
+            let ends = curveEndsBySubstance[key] ?? []
+            let oldEnds = previous.curveEndsBySubstance[key] ?? []
+            guard weights.count == states.count, ends.count == states.count,
+                  oldWeights.count == old.count, oldEnds.count == old.count,
+                  (relativeWeightsBySubstance[key] == nil) == (previous.relativeWeightsBySubstance[key] == nil)
+            else { return .distantPast }
+            var same = 0
+            let shared = min(states.count, old.count)
+            while same < shared, states[same] == old[same], weights[same] == oldWeights[same], ends[same] == oldEnds[same],
+                  curveColor(of: states[same]) == previous.curveColor(of: old[same]) {
+                same += 1
+            }
+            if same == states.count, same == old.count { continue }
+            if zeroOrderDisplayCurvesBySubstance[key] != nil || previous.zeroOrderDisplayCurvesBySubstance[key] != nil {
+                return .distantPast
+            }
+            // Each substance's states ascend by dose time, so every state
+            // past the shared run is dosed at or after these two.
+            if same < states.count {
+                changedFrom = min(changedFrom, states[same].doseTimestamp)
+            }
+            if same < old.count {
+                changedFrom = min(changedFrom, old[same].doseTimestamp)
+            }
+        }
+        return changedFrom
+    }
+
+    /// The notes ``layout(sliceAt:)`` marks in `slice`.
+    private func sliceNotes(in slice: Slice) -> [Note] {
+        notes.filter { $0.timestamp >= slice.bottomTime && $0.timestamp < slice.topTime }
+    }
+
+    /// The samples ``heartRatePoints(samples:from:to:localY:)`` reads for
+    /// `slice`.
+    private func sliceHeartRate(in slice: Slice) -> ArraySlice<HeartRateSample> {
+        let lower = Self.firstIndex(in: heartRate) { $0.date >= slice.bottomTime }
+        let upper = Self.firstIndex(in: heartRate) { $0.date >= slice.topTime }
+        return lower < upper ? heartRate[lower ..< upper] : []
     }
 
     /// The compressed runs overlapping `slice`, found by binary search: the
@@ -1080,7 +1257,7 @@ struct TimelineStripBuilder {
                 let values = grid.map { curve.value(at: $0.t) }
                 guard (values.max() ?? 0) > Self.minimumVisibleIntensity else { continue }
                 result.append(TimelineDayLayout.CurveSeries(
-                    color: SubstancePalette.color(for: first.canonicalName, colorMap: colorMap),
+                    color: curveColor(of: first),
                     points: Self.trimmed(zip(grid, values).map { TimelineDayLayout.CurvePoint(y: $0.y, v: min($1, 1)) }),
                     isUnscaled: relativeWeightsBySubstance[key] == nil && states.allSatisfy(\.doseIsUnscaled),
                     label: first.displayLabel(),
@@ -1120,7 +1297,7 @@ struct TimelineStripBuilder {
             let isShapeOnly = relevant.allSatisfy(\.isShapeOnly)
             let isUnscaled = isShapeOnly || (relativeWeightsBySubstance[key] == nil && relevant.allSatisfy(\.doseIsUnscaled))
 
-            let color = SubstancePalette.color(for: relevant[0].canonicalName, colorMap: colorMap)
+            let color = curveColor(of: relevant[0])
             // The weights already bring every stack within the lane; the clamp
             // only absorbs the residue of sampling the stack at its crests.
             let points = Self.trimmed(zip(grid, zip(values, phases)).map {
@@ -1134,6 +1311,11 @@ struct TimelineStripBuilder {
             ))
         }
         return result
+    }
+
+    /// The palette's color for `state`'s substance, resolved once per build.
+    private func curveColor(of state: ActiveSubstanceState) -> Color {
+        curveColors[state.canonicalName] ?? SubstancePalette.color(for: state.canonicalName, colorMap: colorMap)
     }
 
     /// Body-load mode: half-life decay per substance, normalized to the
@@ -1558,29 +1740,5 @@ struct TimelineStripBuilder {
         }
         flushBatch()
         return groups.reversed()
-    }
-
-    /// The fraction of `entry` still in the body at `now`, or `nil` when it
-    /// is cleared or not modeled. Reads the same ``DoseEntry/modeledKinetics(substance:)``
-    /// as ``ActiveSubstanceCalculator`` (supplements and unmodeled forms contribute
-    /// nothing; ≤3% counts as cleared) so the card badge and the In Your System
-    /// readout agree for independently cleared doses — depot doses included, on
-    /// their long depot half-life. Alcohol has a shared remainder, shown in the
-    /// aggregate body-load readout instead. `substance` is the catalog's
-    /// resolve of `entry.substance`.
-    static func remainingFraction(of entry: DoseEntry, substance: Substance?, now: Date) -> Double? {
-        // An unknown dose has no amount to eliminate; its bubble shows no
-        // remaining percentage.
-        guard !entry.isUnknownDose else { return nil }
-        guard let modeled = entry.modeledKinetics(substance: substance) else { return nil }
-        guard modeled.kinetics.zeroOrder == nil else { return nil }
-
-        let elapsed = now.timeIntervalSince(entry.timestamp) / 60
-        let horizon = modeled.kinetics.tailMinutes(halfLives: 6)
-        guard elapsed >= 0, elapsed < horizon else { return nil }
-
-        let uneliminated = modeled.kinetics.fractionRemaining(at: elapsed)
-        guard uneliminated > 0.03 else { return nil }
-        return modeled.kinetics.fractionInBody(at: elapsed)
     }
 }

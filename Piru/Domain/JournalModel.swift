@@ -110,6 +110,37 @@ final class JournalModel {
         }
     }
 
+    /// What a resolution reads beside the dose, the colors and the custom
+    /// substances: the body weight, the substance database, and the region
+    /// titles are spelled for.
+    private struct Surroundings: Equatable {
+        let weightKg: Double
+        let databaseSignature: String
+        let region: String
+
+        static var current: Surroundings {
+            Surroundings(
+                weightKg: UserProfileStore.shared.effectiveWeightKg,
+                databaseSignature: LaunchCacheInputs.databaseSignature,
+                region: LaunchCacheInputs.region,
+            )
+        }
+    }
+
+    /// The fields of a dose ``resolveEntry(_:tintMap:)`` reads beside the
+    /// ones in its ``fingerprint(_:)``.
+    private struct Unprinted: Equatable {
+        let endTime: Date?
+        let isUnknownDose: Bool
+        let substanceUID: String?
+
+        init(_ entry: DoseEntry) {
+            endTime = entry.endTime
+            isUnknownDose = entry.isUnknownDose
+            substanceUID = entry.substanceUID
+        }
+    }
+
     /// The last finished derive and the store it read. A Journal made after it
     /// (the Search tab's, or every Journal once a chosen skin re-creates the
     /// app's root) starts from this instead of resolving the whole log again.
@@ -249,9 +280,20 @@ final class JournalModel {
     /// resolves *one* entry, not the whole table. See ``rebuildDerived``.
     private var fingerprints: [PersistentIdentifier: Int] = [:]
     /// Signature of the color assignments the `derived` states were resolved
-    /// under. A recolor changes every entry's `tint`, so it forces a full
-    /// re-resolve (rare — only when the user assigns a substance color).
+    /// under. Under another signature each dose's tint is checked against the
+    /// one it resolved to, and the doses whose tint moved are resolved again.
     private var lastColorSignature: Int?
+    /// The ``Surroundings`` every state in `derived` was resolved under.
+    /// `nil` when they were resolved under more than one, or were read from
+    /// the launch cache, whose rows carry none. A derive that resolves every
+    /// dose is where a state resolved under others is resolved again, so the
+    /// derive after a recolor reads the diff only under the ones that still
+    /// hold.
+    private var resolvedUnder: Surroundings?
+    /// Per dose resolved in this process, its ``Unprinted`` fields as they
+    /// stood then. The derive after a recolor keeps a dose only while they
+    /// stand, since resolving every dose read them again.
+    private var unprinted: [PersistentIdentifier: Unprinted] = [:]
     /// `CustomSubstanceStore.shared.revision` from the last derive pass, so
     /// relabels and custom-substance edits invalidate cached titles and rows
     /// without mixing process-local revisions into persisted fingerprints.
@@ -382,6 +424,7 @@ final class JournalModel {
         fingerprints = seededFingerprints
         lastColorSignature = colorSignature
         lastCustomRevision = CustomSubstanceStore.shared.revision
+        resolvedUnder = nil
         derivedRevision += 1
         rebuildFacets(entries: entries)
         return true
@@ -415,8 +458,11 @@ final class JournalModel {
     /// re-resolves only the entries that are new or whose fingerprint changed and
     /// drops the ones that disappeared, reusing the cached `EntryDerived` for the
     /// rest. So logging one dose into a five-year history does one expensive
-    /// resolve, not thousands. A color change is the one fast-path exception:
-    /// it alters every state's `tint`, so it re-resolves the whole set (rare).
+    /// resolve, not thousands. A color change re-resolves the doses whose tint
+    /// it moved: a dose depends on the colors through its tint alone, and what
+    /// it resolved to carries the tint it was resolved with. It also
+    /// re-resolves a dose whose ``Unprinted`` fields moved, and the whole set
+    /// when ``resolvedUnder`` no longer holds, as a custom-substance edit does.
     /// - Parameter onPrefixReady: Invoked once the newest-first prefix (the
     ///   visible Day window) has been resolved and published, so the caller can
     ///   regroup and paint the cards before the tail finishes. Not called when a
@@ -452,14 +498,30 @@ final class JournalModel {
         let colorsChanged = colorSignature != lastColorSignature
         let customRevision = CustomSubstanceStore.shared.revision
         let customsChanged = customRevision != lastCustomRevision
-        let invalidateAll = colorsChanged || customsChanged
+        let surroundings = Surroundings.current
+        // A custom-substance edit can move any dose's category, title or
+        // state. A recolor reaches a dose through its tint alone, and
+        // resolves every dose all the same when one of them was resolved
+        // under another weight, database or region.
+        let invalidateAll = customsChanged || (colorsChanged && resolvedUnder != surroundings)
         let tintMap = Array(colors).tintMap
+        /// Each logged name's tint under `colors`.
+        var tints: [String: P3Color] = [:]
+        /// Whether `known`, resolved under the last colors, carries the tint
+        /// `entry` has under these.
+        func keepsTint(_ known: EntryDerived, of entry: DoseEntry) -> Bool {
+            let name = entry.substance
+            let tint = tints[name] ?? SubstancePalette.tint(for: name, tintMap: tintMap)
+            tints[name] = tint
+            return (known.state?.tint ?? known.marker?.tint) == tint
+        }
 
         if customsChanged {
             self.rows.removeAll()
         }
         var newDerived: [PersistentIdentifier: EntryDerived] = invalidateAll ? [:] : derived
         newDerived.reserveCapacity(entries.count)
+        var newUnprinted = invalidateAll ? [:] : unprinted
         var newFingerprints: [PersistentIdentifier: Int] = [:]
         newFingerprints.reserveCapacity(entries.count)
         var resolvedCount = 0
@@ -471,12 +533,26 @@ final class JournalModel {
                 let id = entry.persistentModelID
                 let fp = Self.fingerprint(entry)
                 newFingerprints[id] = fp
-                if !invalidateAll, fingerprints[id] == fp, newDerived[id] != nil {
+                if !invalidateAll, fingerprints[id] == fp, let known = newDerived[id],
+                   !colorsChanged || (keepsTint(known, of: entry) && newUnprinted[id] == Unprinted(entry)) {
                     continue
                 }
                 newDerived[id] = resolveEntry(entry, tintMap: tintMap)
+                newUnprinted[id] = Unprinted(entry)
                 resolvedCount += 1
             }
+        }
+
+        /// Writes what this derive resolved to the launch cache, under its key.
+        func saveLaunchCache() {
+            var cacheRows: [UUID: JournalDeriveCache.Row] = [:]
+            cacheRows.reserveCapacity(entries.count)
+            for entry in entries {
+                let id = entry.persistentModelID
+                guard let fingerprint = newFingerprints[id], let derived = newDerived[id] else { continue }
+                cacheRows[entry.id] = JournalDeriveCache.Row(fingerprint: fingerprint, derived: derived)
+            }
+            JournalDeriveCache.save(cacheRows, key: cacheKey)
         }
 
         // Partition into the entries the visible window's cards need (resolved
@@ -494,8 +570,8 @@ final class JournalModel {
         // their graphs synchronously. Under an active search/tag/category filter
         // the painted window may be older sessions whose entries fall in the
         // yielding tail — those cards briefly show markers until phase 2 lands.
-        // Acceptable: it only bites on a cold derive or color change *while a
-        // filter is active* (a re-derive with unchanged colors seeds `newDerived`
+        // Acceptable: it only bites on a derive that resolves every dose
+        // *while a filter is active* (any other seeds `newDerived`
         // from the already-resolved `derived`, so nothing flashes), and the tail
         // always converges. Matching the filter here would couple the model to
         // the view's filter predicate for a one-frame cosmetic win.
@@ -512,14 +588,18 @@ final class JournalModel {
         }
 
         // Phase 1 — the visible window, resolved synchronously. Publish it so the
-        // Day cards paint immediately. When colors didn't change, `newDerived`
-        // still carries the previous tail entries (outside the window), so the
-        // list never shows holes while phase 2 catches up.
+        // Day cards paint immediately. Unless this derive resolves every dose,
+        // `newDerived` still carries the previous tail entries (outside the
+        // window), so the list never shows holes while phase 2 catches up.
         resolve(prefixEntries[...])
         let prefixChanged = invalidateAll || resolvedCount > 0
         let prefixResolved = resolvedCount
         if prefixChanged {
+            if resolvedUnder != surroundings {
+                resolvedUnder = nil
+            }
             derived = newDerived
+            unprinted = newUnprinted
             // The prefix's fingerprints go out with its states: the regroup
             // below reads Grouped rows through them, and an edited dose whose
             // old fingerprint still stood would keep its old row. The tail's
@@ -532,6 +612,8 @@ final class JournalModel {
             onPrefixReady()
         }
 
+        // Whether every dose the tail resolved was resolved under `surroundings`.
+        var surroundingsHeld = true
         // Phase 2 — the tail, in yielding chunks so a long history never hogs a
         // frame. Bail at each checkpoint if a newer derive superseded us.
         if !tailEntries.isEmpty {
@@ -539,7 +621,11 @@ final class JournalModel {
             let chunkSize = 200
             while index < tailEntries.count {
                 let end = min(index + chunkSize, tailEntries.count)
+                let resolvedBefore = resolvedCount
                 resolve(tailEntries[index ..< end])
+                if resolvedCount > resolvedBefore, Surroundings.current != surroundings {
+                    surroundingsHeld = false
+                }
                 index = end
                 await Task.yield()
                 guard gen == deriveGeneration else { return }
@@ -551,17 +637,32 @@ final class JournalModel {
         let removed = newDerived.keys.filter { newFingerprints[$0] == nil }
         for id in removed {
             newDerived[id] = nil
+            newUnprinted[id] = nil
         }
         // A deleted dose's row goes with it.
         self.rows = self.rows.filter { newFingerprints[$0.key] != nil }
 
         // Nothing actually changed — bail before touching published state so a
-        // no-op trigger doesn't invalidate the views downstream.
+        // no-op trigger doesn't invalidate the views downstream. A recolor that
+        // moved no dose's tint still re-keys the launch cache, which is read
+        // back under the colors' signature.
         if !invalidateAll, resolvedCount == 0, removed.isEmpty {
+            if colorsChanged {
+                lastColorSignature = colorSignature
+                saveLaunchCache()
+            }
             return
         }
 
+        if !surroundingsHeld {
+            resolvedUnder = nil
+        } else if invalidateAll {
+            resolvedUnder = surroundings
+        } else if resolvedCount > 0, resolvedUnder != surroundings {
+            resolvedUnder = nil
+        }
         derived = newDerived
+        unprinted = newUnprinted
         fingerprints = newFingerprints
         lastColorSignature = colorSignature
         lastCustomRevision = customRevision
@@ -577,15 +678,7 @@ final class JournalModel {
             derivedRevision += 1
         }
         rebuildFacets(entries: entries)
-
-        var cacheRows: [UUID: JournalDeriveCache.Row] = [:]
-        cacheRows.reserveCapacity(entries.count)
-        for entry in entries {
-            let id = entry.persistentModelID
-            guard let fingerprint = newFingerprints[id], let derived = newDerived[id] else { continue }
-            cacheRows[entry.id] = JournalDeriveCache.Row(fingerprint: fingerprint, derived: derived)
-        }
-        JournalDeriveCache.save(cacheRows, key: cacheKey)
+        saveLaunchCache()
     }
 
     /// Recompute the substance, category, tag, and route facets from the
