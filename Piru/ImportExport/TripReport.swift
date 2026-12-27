@@ -93,7 +93,8 @@ struct TripReport {
     /// with content (the summary alone is the session's, not a report's).
     @MainActor
     static func hasNotes(_ session: Session) -> Bool {
-        (session.notes ?? []).contains { $0.kind != .summary && $0.hasContent }
+        guard !session.isGone else { return false }
+        return (session.notes ?? []).contains { !$0.isGone && $0.kind != .summary && $0.hasContent }
     }
 
     @MainActor

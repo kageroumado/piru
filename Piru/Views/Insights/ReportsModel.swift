@@ -204,16 +204,18 @@ final class ReportsModel {
     }
 
     /// The sessions belonging to the active scope (`.latest` selection or
-    /// `.byDate` range).
+    /// `.byDate` range). A session deleted while Reports holds it (from
+    /// another screen, or by sync) is left out before any of it is read.
     func scopedSessions(from sessions: [Session]) -> [Session] {
+        let live = sessions.filter { !$0.isGone }
         switch mode {
         case .latest:
-            return sessions.filter { selectedSessions.contains($0.id) }
+            return live.filter { selectedSessions.contains($0.id) }
         case .byDate:
             let bounds = byDateBounds
             // Never `orderedDoses` here: whether a live dose falls in the range
             // needs no order, and its sort reads every timestamp several times.
-            return sessions.filter { session in
+            return live.filter { session in
                 (session.doses ?? []).contains { dose in
                     guard !dose.isGone else { return false }
                     let timestamp = dose.timestamp
