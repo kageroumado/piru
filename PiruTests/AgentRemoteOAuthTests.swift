@@ -1,6 +1,7 @@
 #if os(macOS)
     import Foundation
     import Testing
+    import UserNotifications
     @testable import Piru
 
     /// Remote mode's authorization server and site, each step and each refusal,
