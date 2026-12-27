@@ -130,14 +130,14 @@ struct MechanismOfAction: Codable {
     var summaryLanguage: String?
 
     var displaySummary: String {
-        localizedMechanismText(summary)
+        Self.localized(summary)
     }
 
     var displayDescription: String {
-        localizedMechanismText(description)
+        Self.localized(description)
     }
 
-    private func localizedMechanismText(_ text: String) -> String {
+    nonisolated static func localized(_ text: String) -> String {
         guard ContentLanguage.current == .ja || ContentLanguage.current == .ko, !text.isEmpty else { return text }
         // The complete resolved source text is the key, so an edited
         // or differently sourced claim falls back to its own wording.

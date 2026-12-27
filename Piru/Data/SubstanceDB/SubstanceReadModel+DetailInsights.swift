@@ -1048,11 +1048,17 @@ extension SubstanceReadModel {
         return "Additive effects"
     }
 
-    private static func firstSentence(_ text: String) -> String {
+    /// A period inside a number ("0.4 mg/L") does not end the sentence.
+    static func firstSentence(_ text: String) -> String {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return "" }
-        if let dot = trimmed.firstIndex(of: ".") {
-            let s = String(trimmed[...dot])
+        let end = trimmed.indices.first { index in
+            guard trimmed[index] == "." else { return false }
+            let next = trimmed.index(after: index)
+            return next == trimmed.endIndex || trimmed[next].isWhitespace
+        }
+        if let end {
+            let s = String(trimmed[...end])
             if s.count >= 25 { return s }
         }
         return trimmed

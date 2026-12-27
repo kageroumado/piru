@@ -779,7 +779,7 @@ JA_MOA = {
     "メラトニン受容体作動薬・5-HT2C受容体拮抗薬",
     # Agomelatine / アゴメラチン
     "Agonizes melatonin MT1 and MT2 receptors, resynchronizing circadian rhythms and improving sleep architecture. Simultaneously antagonizes serotonin 5-HT2C receptors, which disinhibits norepinephrine and dopamine release in the prefrontal cortex. This dual mechanism provides antidepressant effects without the sexual dysfunction, weight gain, or discontinuation syndrome associated with serotonin reuptake inhibitors.":
-    "メラトニンMT1およびMT2受容体に作動薬として作用し、概日リズムを再同調させ、睡眠構築を改善します。同時にセロトニン5-HT2C受容体を拮抗し、前頭前野でのノルアドレナリンとドパミンの放出を脱抑制します。この二重の機序により、セロトニン再取り込み阻害薬に伴う性機能障害、体重増加、中止後症候群を生じることなく、抗うつ作用をもたらします。",
+    "メラトニンMT1およびMT2受容体に作動薬として作用し、概日リズムを再同調させ、睡眠構築を改善します。同時にセロトニン5-HT2C受容体に拮抗し、前頭前野でのノルアドレナリンとドパミンの放出を脱抑制します。この二重の機序により、セロトニン再取り込み阻害薬に伴う性機能障害、体重増加、中止後症候群を生じることなく、抗うつ作用をもたらします。",
     # Levonorgestrel / レボノルゲストレル、Norgestimate / ノルゲスチマート
     "Progestin that suppresses ovulation, thickens cervical mucus and alters the endometrium.":
     "排卵を抑制し、子宮頸管粘液の粘度を高め、子宮内膜を変化させるプロゲスチンです。",
@@ -827,7 +827,7 @@ JA_MOA = {
     "セロトニン前駆体",
     # 5-Hydroxytryptophan / 5-ヒドロキシトリプトファン
     "The immediate biosynthetic precursor to serotonin (5-HT). Crosses the blood-brain barrier and is converted to serotonin by aromatic L-amino acid decarboxylase (AADC), bypassing the rate-limiting tryptophan hydroxylase step that gates serotonin synthesis from tryptophan. Increases central serotonin synthesis. Should not be combined with serotonergic agents due to serotonin syndrome risk.":
-    "セロトニン（5-HT）生合成の直接の前駆体です。血液脳関門を通過し、芳香族L-アミノ酸脱炭酸酵素（AADC）によってセロトニンに変換されます。これにより、トリプトファンからのセロトニン合成を制限しているトリプトファン水酸化酵素の律速段階を迂回します。中枢でのセロトニン合成を増加させます。セロトニン症候群のリスクがあるため、セロトニン作動薬と併用すべきではありません。",
+    "セロトニン（5-HT）生合成の直接の前駆体です。血液脳関門を通過し、芳香族L-アミノ酸脱炭酸酵素（AADC）によってセロトニンに変換されます。これにより、トリプトファンからのセロトニン合成を制限しているトリプトファン水酸化酵素の律速段階を迂回します。中枢でのセロトニン合成を増加させます。セロトニン症候群のリスクがあるため、セロトニン作用薬と併用すべきではありません。",
     # Yohimbine / ヨヒンビン
     "Yohimbine mainly blocks alpha-2 adrenergic receptors, raising norepinephrine release by removing the presynaptic autoreceptor brake on it. Blockade of alpha-2 adrenergic receptors raises blood pressure, releases insulin, and lowers blood glucose levels. Yohimbine also blocks alpha-1 adrenergic receptors, albeit with lower affinity. It also weakly inhibits monoamine oxidase.\n\nAt higher concentrations, yohimbine acts as an antagonist at dopamine D2 and D3 receptors, serotonin 5-HT1A, 5-HT1B, and 5-HT2A receptors, and as a partial agonist at 5-HT1A receptors.":
     "ヨヒンビンは主にα2アドレナリン受容体を遮断し、シナプス前自己受容体によるノルアドレナリン放出の抑制を取り除くことで、その放出を増加させます。α2アドレナリン受容体の遮断は、血圧を上昇させ、インスリンを放出させ、血糖値を低下させます。また、親和性はより低いものの、α1アドレナリン受容体も遮断します。モノアミン酸化酵素も弱く阻害します。\n\nより高い濃度では、ドパミンD2およびD3受容体、セロトニン5-HT1A、5-HT1B、5-HT2A受容体の拮抗薬として、また5-HT1A受容体の部分作動薬として作用します。",
@@ -1262,7 +1262,7 @@ JA_MOA = {
     "気道のβ2アドレナリン受容体を活性化し、気道平滑筋を弛緩させます。",
     # Insulin aspart
     "The primary activity of Fiasp is the regulation of glucose metabolism. Insulins, including insulin aspart, the active ingredient in Fiasp, exert their specific action through binding to insulin receptors. Receptor-bound insulin lowers blood glucose by facilitating cellular uptake of glucose into skeletal muscle and adipose tissue and by inhibiting the output of glucose from the liver. Insulin inhibits lipolysis in the adipocyte, inhibits proteolysis, and enhances protein synthesis.":
-    "Fiaspの主な作用は、グルコース代謝の調節です。Fiaspの有効成分であるインスリン アスパルトを含むインスリンは、インスリン受容体に結合することで特異的な作用を発揮します。受容体に結合したインスリンは、骨格筋と脂肪組織の細胞へのグルコースの取り込みを促進し、肝臓からのグルコースの放出を抑制することで、血糖値を低下させます。また、脂肪細胞での脂肪分解とタンパク質分解を抑制し、タンパク質合成を促進します。",
+    "Fiaspの主な作用は、グルコース代謝の調節です。Fiaspの有効成分であるインスリン アスパルトを含むインスリンは、インスリン受容体に結合することで特異的な作用を発揮します。受容体に結合したインスリンは、骨格筋と脂肪組織の細胞へのグルコースの取り込みを促進し、肝臓からのグルコースの放出を抑制することで、血糖値を低下させます。また、脂肪細胞での脂肪分解を抑制するほか、タンパク質分解を抑制し、タンパク質合成を促進します。",
     # Budesonide-Formoterol
     "Budesonide activates glucocorticoid receptors, reducing airway inflammation, and formoterol activates beta-2 adrenergic receptors, relaxing airway smooth muscle.":
     "ブデソニドは糖質コルチコイド受容体を活性化して気道の炎症を抑制し、ホルモテロールはβ2アドレナリン受容体を活性化して気道平滑筋を弛緩させます。",
@@ -1499,7 +1499,7 @@ JA_MOA = {
     "デザイナードラッグのイミダゾベンゾジアゼピンで、ロプラゾラムのフッ素化類似体です（別の化合物であるフルアルプラゾラムではありません）。新規精神作用物質（NPS）に関する文献では非常に高力価と記載されていますが、KiやEC50の公表値はありません。ヒトでの検証された用量データもありません。ロプラゾラムの半減期を、この化合物にそのまま当てはめることはできません。",
     # DMNPC
     "Piperidine-based stimulant synthesized from arecoline. The 3S,4S enantiomer is most active; the 3R,4S enantiomer has the highest SERT selectivity. Acts by monoamine reuptake inhibition with no releasing-agent activity and no opioid receptor activity. No human pharmacological data. Significant serotonin syndrome risk in combination with MAOIs or other serotonergic agents.":
-    "アレコリンから合成される、ピペリジン系の中枢神経刺激薬です。3S,4S体が最も活性が高く、3R,4S体はSERT選択性が最も高いとされています。モノアミン再取り込み阻害によって作用し、放出薬としての活性やオピオイド受容体への活性はありません。ヒトでの薬理学的データはありません。MAOIや他のセロトニン作動薬との併用では、セロトニン症候群の重大なリスクがあります。",
+    "アレコリンから合成される、ピペリジン系の中枢神経刺激薬です。3S,4S体が最も活性が高く、3R,4S体はSERT選択性が最も高いとされています。モノアミン再取り込み阻害によって作用し、放出薬としての活性やオピオイド受容体への活性はありません。ヒトでの薬理学的データはありません。MAOIや他のセロトニン作用薬との併用では、セロトニン症候群の重大なリスクがあります。",
     # Tropacocaine
     "Sodium channel blocker (local anesthesia) + weaker DAT inhibitor than cocaine; tropane alkaloid naturally occurring in some Erythroxylum species.":
     "ナトリウムチャネル遮断薬（局所麻酔作用）であり、コカインより弱いDAT阻害薬でもあります。一部のコカノキ属（Erythroxylum）植物に天然に含まれるトロパンアルカロイドです。",
@@ -1562,7 +1562,7 @@ JA_MOA = {
     "腎デヒドロペプチダーゼ阻害薬で、腎臓でのイミペネムの代謝を抑えます。",
     # Rolicyclidine
     "PCPy is an NMDA receptor antagonist. NMDA receptors allow electrical signals to pass between neurons in the brain and spinal cord; for a signal to pass, the receptor must remain open. Dissociatives act by blocking NMDA receptors and forcing them closed. This disconnection of neurons results in loss of sensation, difficulty moving, and ultimately a state nearly equivalent to the well-known K-hole.\n\nPCPy likely shares biochemical properties with PCP, including antagonism at NMDA receptors and PCP2 glutamate receptors, activity as a sigma-1 receptor agonist, and modulation of the serotonin transporter; the latter may account for some of its pupil-dilating effects.\n\nIn animals, PCPy induces ataxia at a potency roughly equivalent to that of PCP.":
-    "PCPyはNMDA受容体拮抗薬です。NMDA受容体は、脳と脊髄のニューロン間で電気信号が伝わるようにしており、信号が通過するには受容体が開いたままでいる必要があります。解離性物質は、NMDA受容体を遮断して強制的に閉じることで作用します。このニューロン間の切断によって、感覚の喪失、動きにくさが生じ、最終的にはよく知られたKホールにほぼ等しい状態に至ります。\n\nPCPyは、NMDA受容体およびPCP2グルタミン酸受容体での拮抗作用、σ1受容体作動薬としての活性、セロトニントランスポーターの調節など、PCPと生化学的性質を共有している可能性が高いです。このうち最後の作用が、散瞳作用の一部を説明する可能性があります。\n\n動物では、PCPyはPCPとほぼ同等の効力で運動失調を引き起こします。",
+    "PCPyはNMDA受容体拮抗薬です。NMDA受容体は、脳と脊髄のニューロン間で電気信号が伝わるようにしており、信号が通過するには受容体が開いたままでいる必要があります。解離性物質は、NMDA受容体を遮断して強制的に閉じることで作用します。こうしてニューロン間のつながりが断たれることで、感覚の喪失、動きにくさが生じ、最終的にはよく知られたKホールにほぼ等しい状態に至ります。\n\nPCPyは、NMDA受容体およびPCP2グルタミン酸受容体での拮抗作用、σ1受容体作動薬としての活性、セロトニントランスポーターの調節など、PCPと生化学的性質を共有している可能性が高いです。このうち最後の作用が、散瞳作用の一部を説明する可能性があります。\n\n動物では、PCPyはPCPとほぼ同等の効力で運動失調を引き起こします。",
     # 2C-EF
     "The psychedelic effects of 2C-EF are believed to stem from its activity as a partial agonist at 5-HT receptors. The precise role of these interactions, and how they give rise to the psychedelic experience, remains an active area of scientific investigation.":
     "2C-EFのサイケデリック作用は、5-HT受容体での部分作動薬としての活性に由来すると考えられています。これらの相互作用の正確な役割や、それがどのようにサイケデリック体験を生じさせるのかについては、現在も科学的研究が活発に続けられています。",
@@ -1787,7 +1787,7 @@ JA_MOA = {
     "カテキン系ポリフェノール混合物（EGCG）・カフェイン（カフェイン除去品を除く）",
     # Green Tea Extract / 緑茶
     "Its pharmacology is that of its constituents: catechins, chiefly epigallocatechin gallate (EGCG), and, unless decaffeinated, caffeine. Little EGCG reaches the blood, with a half-life of a few hours; fasting gave over 3.5-fold the peak free EGCG of a dose taken with food. EGCG inhibits COMT in liver extracts, but a high single dose did not inhibit it in 24 volunteers' red cells. Green tea and EGCG-rich extract sharply lower some drugs' blood levels, possibly by blocking the gut transporter OATP1A2. An extract with caffeine raised daily energy use 4% in a one-day chamber study where the same caffeine alone did not; over 12 weeks one changed neither resting energy use nor body composition.":
-    "薬理作用は含有成分によるもので、主にエピガロカテキンガレート（EGCG）をはじめとするカテキン類と、カフェイン除去品でなければカフェインが関わります。血中に到達するEGCGは少量で、半減期は数時間です。空腹時に摂取すると、遊離型EGCGの最高濃度は食事と一緒に摂取した場合の3.5倍を超えました。EGCGは肝抽出物中のCOMTを阻害しますが、24人のボランティアの赤血球では、高用量を1回摂取しても阻害しませんでした。緑茶とEGCGを豊富に含む抽出物は、一部の薬の血中濃度を大きく低下させます。これは、腸管のトランスポーターOATP1A2の阻害による可能性があります。1日間の代謝チャンバー試験では、カフェインを含む抽出物は1日のエネルギー消費量を4%増加させましたが、同量のカフェイン単独では増加しませんでした。12週間の試験では、カフェインを含む抽出物の一つは安静時エネルギー消費量も体組成も変化させませんでした。",
+    "薬理作用は含有成分によるもので、エピガロカテキンガレート（EGCG）を主とするカテキン類と、カフェイン除去品でなければカフェインが関わります。血中に到達するEGCGは少量で、半減期は数時間です。空腹時に摂取すると、遊離型EGCGの最高濃度は食事と一緒に摂取した場合の3.5倍を超えました。EGCGは肝抽出物中のCOMTを阻害しますが、24人のボランティアの赤血球では、高用量を1回摂取しても阻害しませんでした。緑茶とEGCGを豊富に含む抽出物は、一部の薬の血中濃度を大きく低下させます。これは、腸管のトランスポーターOATP1A2の阻害による可能性があります。1日間の代謝チャンバー試験では、カフェインを含む抽出物は1日のエネルギー消費量を4%増加させましたが、同量のカフェイン単独では増加しませんでした。12週間の試験では、カフェインを含む抽出物の一つは安静時エネルギー消費量も体組成も変化させませんでした。",
     # Humanin
     "Mitochondrial-derived peptide; cytoprotective and anti-apoptotic.":
     "ミトコンドリア由来ペプチドで、細胞保護作用と抗アポトーシス作用を持ちます。",
@@ -1823,7 +1823,7 @@ JA_MOA = {
     "一酸化窒素合成酵素の基質・尿素回路のアミノ酸",
     # L-Arginine / L－アルギニン
     "L-arginine is the amino acid that nitric oxide synthase converts into nitric oxide and citrulline. Taken by mouth, much of it is broken down by arginase in the gut wall and liver before it reaches the circulation. Its normal plasma level is already about 25 times the Michaelis constant of purified endothelial nitric oxide synthase; that supplements have still improved vascular function in some patients, the \"L-arginine paradox\", may be explained by raised ADMA, the body's own inhibitor of the enzyme. In healthy men, 6 g of the hydrochloride by mouth did not significantly change blood pressure or urinary nitrate, while 30 g by vein lowered blood pressure in step with plasma arginine.":
-    "L-アルギニンは、一酸化窒素合成酵素によって一酸化窒素とシトルリンに変換されるアミノ酸です。経口で摂取すると、その多くは循環血中に到達する前に、腸壁と肝臓のアルギナーゼによって分解されます。通常の血漿中濃度は、すでに精製された内皮型一酸化窒素合成酵素のミカエリス定数の約25倍あります。それでもサプリメントによって一部の患者の血管機能が改善したことは「L-アルギニンパラドックス」と呼ばれ、この酵素に対する体内の阻害物質であるADMAの上昇によって説明できる可能性があります。健康な男性では、塩酸塩6 gの経口摂取で血圧や尿中硝酸塩に有意な変化はみられませんでしたが、30 gの静脈内投与では、血漿アルギニンの上昇に応じて血圧が低下しました。",
+    "L-アルギニンは、一酸化窒素合成酵素によって一酸化窒素とシトルリンに変換されるアミノ酸です。経口で摂取すると、その多くは循環血中に到達する前に、腸壁と肝臓のアルギナーゼによって分解されます。通常の血漿中濃度の時点で、精製された内皮型一酸化窒素合成酵素のミカエリス定数の約25倍に達しています。それでもサプリメントによって一部の患者の血管機能が改善したことは「L-アルギニンパラドックス」と呼ばれ、この酵素に対する体内の阻害物質であるADMAの上昇によって説明できる可能性があります。健康な男性では、塩酸塩6 gの経口摂取で血圧や尿中硝酸塩に有意な変化はみられませんでしたが、30 gの静脈内投与では、血漿アルギニンの上昇に応じて血圧が低下しました。",
     # L-Citrulline / シトルリン
     "Arginine Precursor; Nitric Oxide Cycle Intermediate":
     "アルギニン前駆体・一酸化窒素回路の中間体",
@@ -1847,7 +1847,7 @@ JA_MOA = {
     "MMDAは、主要なモノアミン神経伝達物質であるセロトニン、ドパミン、ノルアドレナリンの放出薬および再取り込み阻害薬として作用する可能性が高いです。\n\n5-HT2A受容体作動薬として作用することも提唱されています。ただし、サイケデリック作用や幻覚作用をもたらす正確な機序は、まだ完全には解明されていません。\n\nアレクサンダー・シュルギンは、ミリスチシンの作用の一部はMMDAによるものだと述べています。",
     # MXPr / メトキシプロパミン
     "Very little is known about the pharmacology of this substance. As an arylcyclohexylamine, however, it can reasonably be assumed to act as an NMDA receptor antagonist. NMDA receptors allow electrical signals to pass between neurons in the brain and spinal cord; for a signal to pass, the receptor must remain open. Dissociatives act by blocking NMDA receptors and forcing them closed. This disconnection of neurons results in loss of sensation, difficulty moving, and ultimately an experience analogous to the well-known \"K-hole.\"":
-    "この物質の薬理については、ほとんどわかっていません。ただし、アリールシクロヘキシルアミン系であることから、NMDA受容体拮抗薬として作用すると考えるのが妥当です。NMDA受容体は、脳と脊髄のニューロン間で電気信号が伝わるようにしており、信号が通過するには受容体が開いたままでいる必要があります。解離性物質は、NMDA受容体を遮断して強制的に閉じることで作用します。このニューロン間の切断によって、感覚の喪失、動きにくさが生じ、最終的にはよく知られた「Kホール」に似た体験に至ります。",
+    "この物質の薬理については、ほとんどわかっていません。ただし、アリールシクロヘキシルアミン系であることから、NMDA受容体拮抗薬として作用すると考えるのが妥当です。NMDA受容体は、脳と脊髄のニューロン間で電気信号が伝わるようにしており、信号が通過するには受容体が開いたままでいる必要があります。解離性物質は、NMDA受容体を遮断して強制的に閉じることで作用します。こうしてニューロン間のつながりが断たれることで、感覚の喪失、動きにくさが生じ、最終的にはよく知られた「Kホール」に似た体験に至ります。",
     # Methoxyflurane
     "Volatile Halogenated Ether Analgesic & General Anesthetic; GABA-A / Glycine Positive Allosteric Modulator":
     "揮発性ハロゲン化エーテル系鎮痛薬・全身麻酔薬、GABA-A／グリシン受容体陽性アロステリック調節薬",

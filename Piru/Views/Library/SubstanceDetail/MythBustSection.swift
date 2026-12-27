@@ -79,14 +79,14 @@ private struct MythBustRow: View {
                 .foregroundStyle(Color.infoText)
                 .frame(width: Self.markerWidth - 8, alignment: .leading)
                 .accessibilityHidden(true)
-            Text(myth.claim)
+            Text(verbatim: SafetyProse.localized(myth.claim))
                 .sectionLabel()
                 .foregroundStyle(Color.primary)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 // Prefix so VoiceOver never reads the claim as an endorsed
                 // fact before reaching the correction (the ✕ is silent).
-                .accessibilityLabel(Text("Myth: \(myth.claim)"))
+                .accessibilityLabel(Text("Myth: \(SafetyProse.localized(myth.claim))"))
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
@@ -103,7 +103,7 @@ private struct MythBustRow: View {
 
     /// The correction with its Markdown emphasis (`**bold**`) rendered.
     private var correction: AttributedString {
-        AttributedString(markdownOrPlain: myth.correction)
+        AttributedString(markdownOrPlain: SafetyProse.localized(myth.correction))
     }
 }
 
@@ -113,11 +113,11 @@ private struct PullQuoteView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("“\(quote.text)”")
+            Text("“\(SafetyProse.localized(quote.text))”")
                 .font(.callout.italic())
                 .foregroundStyle(Theme.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("\(quote.attribution)")
+            Text("\(SafetyProse.localized(quote.attribution))")
                 .captionSecondary()
         }
         .padding(.leading, Spacing.lg)
@@ -146,7 +146,7 @@ private struct MythCitationChip: View {
     }
 
     private var label: String {
-        citation.note ?? citation.citation.label
+        citation.note.map(SafetyProse.localized) ?? citation.citation.label
     }
 
     private func chip(linked: Bool) -> some View {

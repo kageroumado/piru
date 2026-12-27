@@ -305,6 +305,7 @@ def stage_resources(tree: Path):
         REPO / "Piru/Localizable.xcstrings",
         REPO / "Piru/MechanismOfAction.xcstrings",
         REPO / "Piru/SubstanceOverview.xcstrings",
+        REPO / "Piru/SubstanceSafety.xcstrings",
         *sorted((REPO / "Piru/Fonts").glob("*")),
     ]:
         shutil.copy2(source, resources / source.name)

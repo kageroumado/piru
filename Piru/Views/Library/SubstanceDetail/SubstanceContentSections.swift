@@ -16,7 +16,7 @@ struct OverviewSection: View {
     @State private var overviewExpanded = false
 
     /// Overview collapses to `collapsedLines` lines with a "Read more" when the
-    /// prose exceeds `collapsedThreshold` characters (≈ that many lines), so
+    /// prose exceeds `collapsedThreshold` Latin characters (≈ that many lines), so
     /// short blurbs show in full with no toggle.
     private let collapsedLines = 5
     private let collapsedThreshold = 320
@@ -26,7 +26,7 @@ struct OverviewSection: View {
             // Unlike the other folded blocks, the Overview reads better as a few
             // lines of prose with an inline "Read more" than as a closed
             // disclosure — you see what the substance *is* without a tap.
-            let isLong = overview.displayText.count > collapsedThreshold
+            let isLong = ProseLength.exceeds(collapsedThreshold, overview.displayText)
             Section {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     Text("Overview")
