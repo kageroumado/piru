@@ -709,7 +709,7 @@ extension SyncCoordinator {
             passAgain = true
             return true
         case let .card(card):
-            return await takeCard(card, from: peer)
+            return await takeCard(card, from: peer, members: running.members)
         case .hello:
             // They added the owner again: their device has no card of the owner's.
             sendCardsAgain(to: [peer.person], members: running.members)
