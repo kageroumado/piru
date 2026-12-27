@@ -11,6 +11,8 @@ nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
     case expired
     /// The exchange failed: a wrong code, a third device, a message out of order.
     case failed
+    /// A request to the server got no answer: this device or the server is offline.
+    case connection
     /// The welcome arrived but did not check out against the confirmed words.
     case notAdmitted
     /// The new device was removed from this journal before, and still has the identity it had
@@ -28,7 +30,14 @@ nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
     /// What stopped the old device admitting the new one.
     static func admitting(_ error: any Error, guest: String) -> Self {
         if error is SyncJoinLocalData.CopyFailed { return .noCopy }
-        return error as? SyncMembershipRecord.SignError == .deviceTaken ? .removedBefore(name: guest) : .failed
+        return error as? SyncMembershipRecord.SignError == .deviceTaken ? .removedBefore(name: guest) : failure(error)
+    }
+
+    /// What stopped a join that `error` ended, past the problems each side names itself: a
+    /// request that got no answer is the connection, and anything else the code.
+    static func failure(_ error: any Error) -> Self {
+        if let relay = error as? SyncRelayError, case .network = relay { return .connection }
+        return .failed
     }
 }
 
@@ -490,7 +499,7 @@ final class SyncAddDeviceModel {
                 end(.declined)
             } catch {
                 log.error("Join stopped: \(String(describing: error), privacy: .public)")
-                end(.stopped(.failed))
+                end(.stopped(.failure(error)))
             }
         }
     }
@@ -1254,7 +1263,7 @@ final class SyncJoinModel {
             phase = .stopped(.noCopy)
         default:
             log.error("Join stopped: \(String(describing: error), privacy: .public)")
-            phase = .stopped(.failed)
+            phase = .stopped(.failure(error))
         }
     }
 

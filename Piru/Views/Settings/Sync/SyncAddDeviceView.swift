@@ -281,6 +281,7 @@ extension SyncJoinProblem {
         case .invalidCode: "A code is a number and three words, like 4 orange tiger lemon."
         case .expired: "The code expired. Start again with a new code."
         case .failed: "The code didn't work. Start again with a new code."
+        case .connection: "That didn't work. Check your connection and try again."
         case .notAdmitted: "The other device's response couldn't be verified. Start again with a new code."
         case .noCopy: "Piru couldn't save a copy of this device's journal first, so nothing was merged. Free up storage and try again."
         case .accountQuestion: "First choose whether to merge this device's journal with the one on your Apple Account."

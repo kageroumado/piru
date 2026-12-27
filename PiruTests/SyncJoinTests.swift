@@ -719,6 +719,23 @@ struct SyncJoinMachineTests {
     }
 }
 
+/// A relay this device cannot reach: every request fails as `error` does.
+private struct UnreachableRendezvous: SyncJoinRendezvous {
+    let error: SyncRelayError
+
+    func post(_: Data, to _: String) async throws {
+        throw error
+    }
+
+    func messages(in _: String, after _: Int, wait _: Int) async throws -> [SyncJoinSlotMessage] {
+        throw error
+    }
+
+    func spend(_: String) async throws {
+        throw error
+    }
+}
+
 /// Welcomes held by device, as the relay's mailboxes would.
 private actor FakeMail: SyncJoinWelcomeDelivery, SyncJoinWelcomeInbox {
     private(set) var held: [SyncDeviceID: SignedSyncJoinWelcome] = [:]
@@ -973,6 +990,22 @@ struct SyncJoinGuestFlowTests {
         try await hostSide
         try await until { join.phase == .joined }
         #expect(installs.journals == [journal])
+    }
+
+    @Test
+    func `A join that cannot reach the server says to check the connection, and the code is not blamed`() async throws {
+        let offline = SyncJoinLink(
+            rendezvous: UnreachableRendezvous(error: .network(code: URLError.notConnectedToInternet.rawValue)),
+            delivery: mail, inbox: mail,
+        )
+        let join = SyncJoinModel {
+            SyncJoinSetup(link: offline, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: .empty) { _, _ in }
+        }
+        defer { join.cancel() }
+        join.join(code.text)
+        try await until { join.phase == .stopped(.connection) }
+        #expect(SyncJoinProblem.admitting(SyncRelayError.network(code: -1003), guest: "Pixel") == .connection)
+        #expect(SyncJoinProblem.failure(SyncRelayError.refused(status: 500)) == .failed)
     }
 
     @Test
