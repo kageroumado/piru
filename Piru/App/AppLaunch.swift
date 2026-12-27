@@ -94,6 +94,19 @@ enum AppLaunch {
         for pass in openPasses(linkedProfile: directory.activeLinkedPerson != nil) {
             await run(pass, container: container)
         }
+        followPublicLinks()
+    }
+
+    /// Whether the journal's public links are followed: set once a journal has had its passes.
+    /// Coming forward before then leaves them to the launch, so no link is read from a store
+    /// still being migrated.
+    private static var followsPublicLinks = false
+
+    /// Brings the links that follow a live session up to date and asks again for the link
+    /// deletions a server has not confirmed (``PublicShareAutoUpdater/follow()``).
+    private static func followPublicLinks() {
+        followsPublicLinks = true
+        PublicShareAutoUpdater.shared.follow()
     }
 
     /// What runs over a store as it opens, in order. Each pass is run by
@@ -239,6 +252,7 @@ enum AppLaunch {
         // A share whose end passed while Piru was closed: the sweep from coming forward ran
         // before sync could read it, so sweep again now that it can.
         ShareLimitSweeper.refresh()
+        followPublicLinks()
 
         // Roll the routine follow-up horizon forward (they're materialized as
         // one-shots over a few days) and drop today's re-asks for routines
@@ -451,6 +465,7 @@ enum AppLaunch {
         FriendCheckInScheduler.follow()
         // Shares set to end by themselves whose time passed while away end now.
         ShareLimitSweeper.refresh()
+        if followsPublicLinks { followPublicLinks() }
         // Same horizon-roll as launch: doses logged from other surfaces while
         // away may have satisfied a routine. The sync resolves med names, so it
         // waits for the substance cache — a fast relaunch can reach here before
