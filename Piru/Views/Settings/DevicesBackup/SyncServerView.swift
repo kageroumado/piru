@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Devices & Backup ▸ Server: the server that passes the journal between the owner's devices
-/// and to the people they share with. Piru's, or one the owner runs.
+/// and to the people they share with, Piru's or one the owner runs, and the share server that
+/// goes with it for public web links (``ShareServerSection``).
 ///
 /// The server changes only from a clean start (``SyncCoordinator/serverChangeBlock()``), so a
 /// journal is never half on one server and half on another; while something stands in the way
@@ -18,6 +19,7 @@ struct SyncServerView: View {
             if model.picksOwn {
                 SyncServerAddressSection(model: model)
             }
+            ShareServerSection(kept: model.kept)
         }
         .themedPage()
         .navigationTitle("Server")
