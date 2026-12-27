@@ -19,6 +19,7 @@ struct PatternsView: View {
     @State private var range: UsageTimeRange = .ninetyDays
     @State private var report: JournalSummary?
     @State private var loaded = false
+    @State private var resolution = PatternsResolution()
 
     var body: some View {
         ScrollView {
@@ -72,18 +73,20 @@ struct PatternsView: View {
 
     private func load() async {
         let now = Date.now
-        let journalStart = allEntries.map(\.timestamp).min()
+        // Resolve on the main actor (equivalence / ladder lookups), then run the
+        // aggregation — the overlap pass is a per-hour body-load sample — off main.
+        // The resolved doses are the same for every range, so a change of range
+        // reads the ones already held.
+        let resolved = resolution.doses(in: modelContext, end: now)
+        let journalStart = resolved.earliest
         let start: Date = if let days = range.days {
             now.addingTimeInterval(-Double(days) * 86_400)
         } else {
             journalStart ?? now.addingTimeInterval(-90 * 86_400)
         }
-        // Resolve on the main actor (equivalence / ladder lookups), then run the
-        // aggregation — the overlap pass is a per-hour body-load sample — off main.
-        let (substances, doses) = SummaryStatsResolver.resolve(
-            entries: allEntries, tintMap: substanceColors.tintMap, start: start, end: now,
-        )
-        report = await Task.detached {
+        let substances = SummaryStatsResolver.substances(of: resolved, tintMap: substanceColors.tintMap)
+        let doses = resolved.doses
+        report = await Task.detached(name: "Patterns report") {
             SummaryStats.report(
                 substances: substances, doses: doses, start: start, end: now,
                 journalStart: journalStart, calendar: .current,
@@ -110,6 +113,30 @@ struct PatternsView: View {
             .foregroundStyle(Theme.secondaryLabel)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Spacing.xs)
+    }
+}
+
+// MARK: - Resolved doses
+
+/// The dose log resolved for the report, with the store and log revision it was read
+/// from. A load takes the held doses while they still answer for its end date
+/// (``SummaryStatsResolver/ResolvedDoses/holds(at:)``) and resolves the log otherwise.
+@MainActor
+private final class PatternsResolution {
+    private weak var context: ModelContext?
+    private var revision = 0
+    private var held: SummaryStatsResolver.ResolvedDoses?
+
+    func doses(in context: ModelContext, end: Date) -> SummaryStatsResolver.ResolvedDoses {
+        let revision = DoseLogService.shared.revision
+        if let held, self.context === context, self.revision == revision, held.holds(at: end) {
+            return held
+        }
+        let resolved = SummaryStatsResolver.resolveDoses(entries: DoseLogEntries.shared.entries(in: context), end: end)
+        self.context = context
+        self.revision = revision
+        held = resolved
+        return resolved
     }
 }
 
