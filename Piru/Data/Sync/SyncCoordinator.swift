@@ -41,6 +41,10 @@ final class SyncCoordinator {
         let container: ModelContainer
         let eligible: Bool
         let stateDirectory: URL
+        /// Whether the owner's sync records in `stateDirectory` can be read and written now, sync
+        /// running or not: the real journal's lens, unsealed. A local profile on screen keeps
+        /// them so, which is what lets sharing be stopped and left from there.
+        let keepsRecords: Bool
     }
 
     var running: Running?
@@ -244,9 +248,11 @@ final class SyncCoordinator {
 
     /// Starts sync over `container`, the owner's real journal, or stops it when `eligible` is
     /// false or sync is off. Starting recovers whatever a crash interrupted, then runs a pass and catches up with
-    /// the other devices.
-    func start(container: ModelContainer, eligible: Bool, stateDirectory: URL) async {
-        lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory)
+    /// the other devices. `keepsRecords` (``StartRequest/keepsRecords``) defaults to `eligible`.
+    func start(container: ModelContainer, eligible: Bool, stateDirectory: URL, keepsRecords: Bool? = nil) async {
+        lastStart = StartRequest(
+            container: container, eligible: eligible, stateDirectory: stateDirectory, keepsRecords: keepsRecords ?? eligible,
+        )
         guard eligible, Self.isEnabled, !awaitsRelaunch else {
             stop()
             // With sync off, someone may still have taken an invite the owner showed. Launch
@@ -281,7 +287,10 @@ final class SyncCoordinator {
     /// (the Keychain locked, the folder unreadable). Retries push registration when needed.
     func resume() async {
         if running == nil, let lastStart {
-            await start(container: lastStart.container, eligible: lastStart.eligible, stateDirectory: lastStart.stateDirectory)
+            await start(
+                container: lastStart.container, eligible: lastStart.eligible, stateDirectory: lastStart.stateDirectory,
+                keepsRecords: lastStart.keepsRecords,
+            )
         } else {
             if watchers.isEmpty { watch() }
             listen()
