@@ -4292,6 +4292,12 @@
             "value" : "%1$@ %2$lld"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12330,6 +12336,12 @@
             "value" : "Detalles de %1$@, %2$@"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalles de %1$@, %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18739,6 +18751,12 @@
             "value" : "%1$lld de %2$lld tomadas · %3$lld omitidas"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld tomadas · %3$lld omitidas"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18798,6 +18816,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld tomadas, %3$lld omitidas"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld de %2$lld tomadas, %3$lld omitidas"
@@ -28725,6 +28749,12 @@
     "1 med due" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 toma pendiente"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 toma pendiente"
@@ -39843,6 +39873,12 @@
             "value" : "Añadir registro"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir registro"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40984,6 +41020,12 @@
     "Add question" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir pregunta"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir pregunta"
@@ -47713,6 +47755,12 @@
             "value" : "Las alarmas no están disponibles en este dispositivo. Piru enviará una notificación normal a las %@ si aún no se ha registrado."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alarmas no están disponibles en este dispositivo. Piru enviará una notificación normal a las %@ si aún no se ha registrado."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47766,6 +47814,12 @@
     "Alarms aren't available on this device. Piru will send a regular notification instead." : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alarmas no están disponibles en este dispositivo. Piru enviará una notificación normal en su lugar."
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las alarmas no están disponibles en este dispositivo. Piru enviará una notificación normal en su lugar."
@@ -93365,6 +93419,12 @@
             "value" : "Cantidad × dosis"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantidad × dosis"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -102272,6 +102332,12 @@
             "value" : "¿Eliminar esta cita?"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar esta cita?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -104187,6 +104253,12 @@
             "value" : "Nota del diario"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota del diario"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -105587,6 +105659,12 @@
     "Display as" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar como"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar como"
@@ -113859,6 +113937,12 @@
     "e.g. mg, mL, µg" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "p. ej., mg, mL, µg"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "p. ej., mg, mL, µg"
@@ -171119,6 +171203,12 @@
             "value" : "Última cita con"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última cita con"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -176301,6 +176391,12 @@
     "Lists under Supplements, hides from timeline graphs, and groups reminders by time of day." : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se agrupa en Suplementos, se oculta de las gráficas de la línea de tiempo y agrupa los recordatorios por franja horaria."
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se agrupa en Suplementos, se oculta de las gráficas de la línea de tiempo y agrupa los recordatorios por franja horaria."
@@ -184797,6 +184893,12 @@
     "Measured by volume or weight: enter concentration per unit, then log how much you took." : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se mide por volumen o peso: indica la concentración por unidad y luego registra cuánto tomaste."
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se mide por volumen o peso: indica la concentración por unidad y luego registra cuánto tomaste."
@@ -198043,6 +198145,12 @@
     "Muted Warnings" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos silenciados"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avisos silenciados"
@@ -224469,6 +224577,12 @@
             "value" : "Niveles de dosis opcionales, en la unidad elegida."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveles de dosis opcionales, en la unidad elegida."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -225355,6 +225469,12 @@
     "Original name: %@" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre original: %@"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre original: %@"
@@ -232479,6 +232599,12 @@
             "value" : "Pico de %1$@ (%2$lld%%) aprox. %3$@ tras la primera dosis"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pico de %1$@ (%2$lld%%) aprox. %3$@ tras la primera dosis"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -232538,6 +232664,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pico de %1$@ aprox. %2$@ tras la primera dosis"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pico de %1$@ aprox. %2$@ tras la primera dosis"
@@ -244289,6 +244421,12 @@
             "value" : "Nombre del producto"
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del producto"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -244406,6 +244544,12 @@
     "Product name (e.g. Oral solution)" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del producto (p. ej., Solución oral)"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre del producto (p. ej., Solución oral)"
@@ -257314,6 +257458,12 @@
             "value" : "Recuerda en silencio a las %@ solo si aún no se ha registrado."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuerda en silencio a las %@ solo si aún no se ha registrado."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257367,6 +257517,12 @@
     "Reminds quietly without an alarm." : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuerda en silencio, sin alarma."
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuerda en silencio, sin alarma."
@@ -262613,6 +262769,12 @@
     "Restock %@" : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reponer %@"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reponer %@"
@@ -282226,6 +282388,12 @@
             "value" : "Comparte un recordatorio agrupado por franja horaria con tus otros medicamentos discretos."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte un recordatorio agrupado por franja horaria con tus otros medicamentos discretos."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -301039,6 +301207,12 @@
             "value" : "La concentración es por %@ y al registrar se pedirá el peso tomado."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La concentración es por %@ y al registrar se pedirá el peso tomado."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -301092,6 +301266,12 @@
     "Strength is per mL, and logging asks for the volume you took." : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La concentración es por mL y al registrar se pedirá el volumen tomado."
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La concentración es por mL y al registrar se pedirá el volumen tomado."
@@ -322528,6 +322708,12 @@
             "value" : "Esto elimina la cita y sus %lld preguntas guardadas."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto elimina la cita y sus %lld preguntas guardadas."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -322581,6 +322767,12 @@
     "This removes the appointment from your Diary." : {
       "localizations" : {
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto elimina la cita de tu diario."
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esto elimina la cita de tu diario."
@@ -334842,6 +335034,12 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactiva los avisos para %1$@ y %2$@"
+          }
+        },
+        "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reactiva los avisos para %1$@ y %2$@"
