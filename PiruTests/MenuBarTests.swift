@@ -1,4 +1,5 @@
 #if os(macOS)
+    import AppKit
     import Foundation
     import ServiceManagement
     import Testing
@@ -236,6 +237,90 @@
             navigator.present(.settings)
             #expect(lock.isLocked)
             #expect(navigator.sheetStack.isEmpty)
+        }
+    }
+
+    @Suite("Mac lock screen windows")
+    @MainActor
+    struct LockShieldWindowsTests {
+        /// A titled window, transparent and moved off every screen once it is
+        /// ordered in, so a run shows nothing.
+        private func journalWindow() -> NSWindow {
+            let window = NSWindow(contentRect: Self.offscreen, styleMask: [.titled, .closable], backing: .buffered, defer: true)
+            window.isReleasedWhenClosed = false
+            window.alphaValue = 0
+            window.orderBack(nil)
+            window.setFrame(Self.offscreen, display: false)
+            return window
+        }
+
+        /// A window hanging off `parent`, as a view's sheet or popover does.
+        private func attached(to parent: NSWindow) -> NSWindow {
+            let window = NSWindow(contentRect: Self.offscreen, styleMask: [.borderless], backing: .buffered, defer: true)
+            window.isReleasedWhenClosed = false
+            parent.addChildWindow(window, ordered: .above)
+            return window
+        }
+
+        private static let offscreen = NSRect(x: -20000, y: -20000, width: 480, height: 360)
+
+        @Test
+        func `A lock covers the window above what hangs off it, and the unlock gives it back`() async throws {
+            let fixture = try AppLockFixture()
+            let lock = fixture.launch()
+            try await lock.enable(passcode: "111111")
+            let journal = journalWindow()
+            let share = attached(to: journal)
+            defer { journal.close() }
+            let shields = LockShieldWindows(lock: lock) { [journal, share] }
+
+            lock.lock(manual: true)
+            let shield = try #require(journal.childWindows?.first { $0 !== share })
+            #expect(shield.frame == journal.frame)
+            #expect(share.alphaValue == 0)
+            #expect(share.ignoresMouseEvents)
+            #expect(shield.isVisible)
+
+            #expect(await lock.submit("111111") == .accepted)
+            #expect(journal.childWindows?.contains(shield) != true)
+            #expect(!shield.isVisible)
+            #expect(share.alphaValue == 1)
+            #expect(!share.ignoresMouseEvents)
+            withExtendedLifetime(shields) {}
+        }
+
+        @Test
+        func `A sheet that opens while locked is hidden, and the shield stays over it`() async throws {
+            let fixture = try AppLockFixture()
+            let lock = fixture.launch()
+            try await lock.enable(passcode: "111111")
+            let journal = journalWindow()
+            defer { journal.close() }
+            var windows = [journal]
+            let shields = LockShieldWindows(lock: lock) { windows }
+
+            lock.lock(manual: true)
+            let late = attached(to: journal)
+            windows.append(late)
+            shields.refresh()
+            #expect(late.alphaValue == 0)
+            #expect(late.ignoresMouseEvents)
+            #expect(journal.childWindows?.count == 2)
+        }
+
+        @Test
+        func `Nothing is covered while Piru is unlocked`() async throws {
+            let fixture = try AppLockFixture()
+            let lock = fixture.launch()
+            try await lock.enable(passcode: "111111")
+            let journal = journalWindow()
+            let share = attached(to: journal)
+            defer { journal.close() }
+            let shields = LockShieldWindows(lock: lock) { [journal, share] }
+
+            shields.refresh()
+            #expect(journal.childWindows?.count == 1)
+            #expect(share.alphaValue == 1)
         }
     }
 #endif

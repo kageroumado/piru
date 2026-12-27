@@ -30,7 +30,9 @@ struct PrivacyShield: View {
         ///
         /// iOS covers the whole scene from a window of its own instead
         /// (``PrivacyShieldWindows``): a sheet is presented above everything
-        /// in this tree.
+        /// in this tree. A Mac draws this one and also covers each window from
+        /// a panel of its own (``LockShieldWindows``), above the sheets and
+        /// popovers its views present.
         func privacyShield() -> some View {
             modifier(PrivacyShieldModifier())
         }
@@ -87,7 +89,9 @@ struct PrivacyShield: View {
 
 #if os(macOS)
     /// App Lock for the whole Mac process, with or without a window: Lock
-    /// After counts from Piru going to the back, and a lock closes every sheet.
+    /// After counts from Piru going to the back, a lock closes every sheet the
+    /// navigator holds, and every window is covered above the ones its views
+    /// hold.
     /// The menu bar item reads the journal with every window closed, so
     /// neither may hang off a window.
     enum MacAppLock {
@@ -105,6 +109,7 @@ struct PrivacyShield: View {
                 },
             ]
             shutSheets(of: AppNavigator.shared, behind: AppLockStore.shared)
+            LockShieldWindows.shared.install()
         }
 
         /// Close `navigator`'s sheets when `lock` locks, and present nothing
