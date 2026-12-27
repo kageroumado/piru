@@ -513,7 +513,7 @@ final class SyncCoordinator {
     /// the engine and installs it, all before anything awaits.
     func makeEngine(container: ModelContainer, stateDirectory: URL) -> SyncEngine? {
         do {
-            applyPendingReplacement(stateDirectory: stateDirectory)
+            guard applyPendingReplacement(stateDirectory: stateDirectory) else { return nil }
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
             // The journal keeps the server it first ran on; with the address lost, nothing runs.
             guard Self.folder != nil || Self.relayOverride != nil || SyncServerChoice.bind(to: members) != nil else { return nil }
@@ -552,8 +552,13 @@ final class SyncCoordinator {
     ///   journal's ledger/outbox/inbox/tracker (keeping `clock` and `sentSequence` monotonic and
     ///   setting `awaitingCatchUp = true`) so the device catches up cleanly with its existing peers
     ///   without forking or creating a duplicate device.
-    func applyPendingReplacement(stateDirectory: URL) {
-        guard let replacement = Self.pendingReplacement else { return }
+    ///
+    /// Answers `false` when a suspended database refused a journal's reset. The replacement
+    /// stays pending, which keeps every pass from running, and the next start carries it out:
+    /// an engine started on a ledger the replacement never reset would merge the journal that
+    /// was replaced into the one that replaced it.
+    func applyPendingReplacement(stateDirectory: URL) -> Bool {
+        guard let replacement = Self.pendingReplacement else { return true }
         switch replacement {
         case .deleteEverything:
             try? FileManager.default.removeItem(at: stateDirectory)
@@ -574,13 +579,19 @@ final class SyncCoordinator {
                 for journal in journals {
                     let url = stateDirectory.appending(path: journal.uuidString).appending(path: "state.sqlite")
                     guard FileManager.default.fileExists(atPath: url.path) else { continue }
-                    if let state = try? SyncStateStore(url: url) {
-                        try? state.resetLedgerForReplace(journal: journal, device: identity.device)
+                    do {
+                        try SyncStateStore(url: url).resetLedgerForReplace(journal: journal, device: identity.device)
+                    } catch where DatabaseSuspension.refused(error) {
+                        log.notice("The journal's replacement waits: its sync state is suspended")
+                        return false
+                    } catch {
+                        log.error("Sync state not reset for the replacement: \(String(describing: error), privacy: .public)")
                     }
                 }
             }
         }
         UserDefaults.standard.removeObject(forKey: Self.pendingKey)
+        return true
     }
 
     private func membership(_ members: SyncMembershipStore, journal: UUID, link: SyncMembership) throws -> SyncMembership {

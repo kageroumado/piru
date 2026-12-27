@@ -237,6 +237,36 @@ struct DatabaseLockingTests {
         #expect(DatabaseSuspension.isSuspended)
     }
 
+    /// A journal replacement whose reset a suspended database refused stays pending: the
+    /// refusal has to read as one, and the reset has to work once the databases are back.
+    @Test
+    func `A suspended sync state refuses the replacement's reset as a suspension, and takes it once resumed`() throws {
+        let tempDir = try makeTempDir(named: "piru-sync-reset")
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let state = try SyncStateStore(url: tempDir.appendingPathComponent("state.sqlite"))
+        let journal = UUID(), device = SyncDeviceID(), owner = UUID()
+        var membership = SyncMembership(owner: owner)
+        membership.devices[device] = .init(person: owner, signingKey: Data(), agreementKey: Data())
+        var replica = SyncReplica(journal: journal, device: device)
+        _ = replica.capture([SyncRecordKey(type: "dose", id: UUID()): ["amount": .double(1)]], membership: membership, now: 1)
+        try state.commit(&replica)
+
+        DatabaseSuspension.suspend()
+        defer { DatabaseSuspension.resume() }
+        let refusal = #expect(throws: DatabaseError.self) {
+            try state.resetLedgerForReplace(journal: journal, device: device)
+        }
+        #expect(refusal.map { DatabaseSuspension.refused($0) } == true)
+        #expect(!DatabaseSuspension.refused(CancellationError()))
+
+        DatabaseSuspension.resume()
+        #expect(try state.load(journal: journal, device: device) == replica)
+        try state.resetLedgerForReplace(journal: journal, device: device)
+        let reset = try state.load(journal: journal, device: device)
+        #expect(reset.ledger.records.isEmpty)
+        #expect(reset.awaitingCatchUp)
+    }
+
     /// A load inside a write transaction keeps the file's write lock for as long as the ledger
     /// takes to decode, and iOS kills a process it suspends in that stretch: the load only reads.
     @Test

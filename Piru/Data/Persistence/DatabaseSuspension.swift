@@ -170,6 +170,12 @@ nonisolated enum DatabaseSuspension {
         }
     }
 
+    /// Whether `error` is a suspended connection refusing a statement or stopping one.
+    static func refused(_ error: any Error) -> Bool {
+        guard let error = error as? DatabaseError else { return false }
+        return error.resultCode == .SQLITE_ABORT || error.resultCode == .SQLITE_INTERRUPT
+    }
+
     /// One piece of background work's claim on resumed databases. It ends once: with the work,
     /// or when the time the process is sure to run for it is up before that.
     final nonisolated class Hold: Sendable {
