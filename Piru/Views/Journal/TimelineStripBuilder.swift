@@ -84,6 +84,8 @@ struct TimelineStripBuilder {
     /// Per-day slices, newest first.
     private let slices: [Slice]
     private let map: TimelineTimeMap
+    /// Each curve's color, by its states' canonical name.
+    private let curveColors: [String: Color]
     private let now: Date
     private let surroundings: Surroundings
 
@@ -359,6 +361,11 @@ struct TimelineStripBuilder {
         entriesBySubstance = curves.entriesBySubstance
         pkDoseWeights = curves.pkDoseWeights
         notes = curves.notes
+        var curveColors: [String: Color] = [:]
+        for state in curves.statesByTime where curveColors[state.canonicalName] == nil {
+            curveColors[state.canonicalName] = SubstancePalette.color(for: state.canonicalName, colorMap: colorMap)
+        }
+        self.curveColors = curveColors
         let entries = curves.entries
         let resolved = curves.resolved
         let pkEntries = curves.pkEntries
@@ -759,26 +766,24 @@ struct TimelineStripBuilder {
     ///
     /// A layout is kept when everything it was laid out from is equal in
     /// both builders:
-    /// - the display style, the colors and the ``Surroundings``, for every
-    ///   slice;
+    /// - the display style and the ``Surroundings``, for every slice;
     /// - the slice itself: its day, its bounds and breaks, and its groups
-    ///   with each bubble's phase and share in the body;
+    ///   with each bubble's color, phase and share in the body;
     /// - its place: neither builder's newest slice, with Now outside it in
     ///   both;
     /// - the time map from the oldest moment up past the slice's newest
     ///   moment and every compressed run reaching into it, and those runs;
     /// - its session notes and its heart-rate samples;
     /// - every curve that can reach it: each substance's states dosed up to
-    ///   the slice's newest moment, with their weights and drawn ends, and
-    ///   for the milestones every state dosed up to one effect window later.
+    ///   the slice's newest moment, with their weights, drawn ends and
+    ///   colors, and for the milestones every state dosed up to one effect
+    ///   window later.
     ///
     /// Body-load mode keeps nothing: its curves are scaled to each
     /// substance's peak over the whole log.
     func layouts(keptFrom previous: TimelineStripBuilder, layouts: [Date: TimelineDayLayout]) -> [TimelineDayLayout?] {
         let none = [TimelineDayLayout?](repeating: nil, count: slices.count)
-        guard !style.pkMode, style == previous.style, colorMap == previous.colorMap,
-              surroundings == previous.surroundings
-        else { return none }
+        guard !style.pkMode, style == previous.style, surroundings == previous.surroundings else { return none }
 
         // The map's breakpoints with their heights, equal in both from the
         // oldest moment up to this count.
@@ -857,8 +862,8 @@ struct TimelineStripBuilder {
     }
 
     /// The earliest dose time at which a curve differs from `previous`'s:
-    /// before it, every substance has the same states with the same weights
-    /// and drawn ends in both. `.distantFuture` when none differs.
+    /// before it, every substance has the same states with the same weights,
+    /// drawn ends and colors in both. `.distantFuture` when none differs.
     /// `.distantPast` when a zero-order course differs, since it draws from
     /// one clearance pool over the whole log, and when a substance gains or
     /// loses its relative scale.
@@ -877,7 +882,8 @@ struct TimelineStripBuilder {
             else { return .distantPast }
             var same = 0
             let shared = min(states.count, old.count)
-            while same < shared, states[same] == old[same], weights[same] == oldWeights[same], ends[same] == oldEnds[same] {
+            while same < shared, states[same] == old[same], weights[same] == oldWeights[same], ends[same] == oldEnds[same],
+                  curveColor(of: states[same]) == previous.curveColor(of: old[same]) {
                 same += 1
             }
             if same == states.count, same == old.count { continue }
@@ -1236,7 +1242,7 @@ struct TimelineStripBuilder {
                 let values = grid.map { curve.value(at: $0.t) }
                 guard (values.max() ?? 0) > Self.minimumVisibleIntensity else { continue }
                 result.append(TimelineDayLayout.CurveSeries(
-                    color: SubstancePalette.color(for: first.canonicalName, colorMap: colorMap),
+                    color: curveColor(of: first),
                     points: Self.trimmed(zip(grid, values).map { TimelineDayLayout.CurvePoint(y: $0.y, v: min($1, 1)) }),
                     isUnscaled: relativeWeightsBySubstance[key] == nil && states.allSatisfy(\.doseIsUnscaled),
                     label: first.displayLabel(),
@@ -1276,7 +1282,7 @@ struct TimelineStripBuilder {
             let isShapeOnly = relevant.allSatisfy(\.isShapeOnly)
             let isUnscaled = isShapeOnly || (relativeWeightsBySubstance[key] == nil && relevant.allSatisfy(\.doseIsUnscaled))
 
-            let color = SubstancePalette.color(for: relevant[0].canonicalName, colorMap: colorMap)
+            let color = curveColor(of: relevant[0])
             // The weights already bring every stack within the lane; the clamp
             // only absorbs the residue of sampling the stack at its crests.
             let points = Self.trimmed(zip(grid, zip(values, phases)).map {
@@ -1290,6 +1296,11 @@ struct TimelineStripBuilder {
             ))
         }
         return result
+    }
+
+    /// The palette's color for `state`'s substance, resolved once per build.
+    private func curveColor(of state: ActiveSubstanceState) -> Color {
+        curveColors[state.canonicalName] ?? SubstancePalette.color(for: state.canonicalName, colorMap: colorMap)
     }
 
     /// Body-load mode: half-life decay per substance, normalized to the

@@ -39,7 +39,7 @@ extension TimelineStripBuilder {
     /// - ``inputs`` are equal: everything the results read besides the dose.
     /// - The dose holds every field the results read: the ones its bubble
     ///   keeps (``Resolver/holds(_:fieldsOf:)``) and its ``Source``.
-    /// - Its substance's custom units are equal.
+    /// - Its name's ``NameInputs`` are equal: its custom units and its colors.
     /// - The dose is settled and the clock has not run back: its effects had
     ///   ended and its share in the body had run out, and both stay so at
     ///   every later clock.
@@ -49,8 +49,8 @@ extension TimelineStripBuilder {
         var inputs: Inputs?
         /// The clock the results were resolved at.
         var now = Date.distantFuture
-        /// Each logged name's custom units.
-        var customUnits: [String: [UnitAlias]] = [:]
+        /// By the name each dose was logged under.
+        var names: [String: NameInputs] = [:]
         var sources: [PersistentIdentifier: Source] = [:]
         var settled: Set<PersistentIdentifier> = []
     }
@@ -63,8 +63,16 @@ extension TimelineStripBuilder {
         let settings: String
         /// Journal days are cut in this calendar and its time zone.
         let calendar: Calendar
-        let tintMap: [String: P3Color]
-        let colorMap: [String: Color]
+    }
+
+    /// What a dose's results read through the name it was logged under,
+    /// besides the catalog: the substance's custom units, and its tint and
+    /// color as the palette resolves them, from a color row or from the
+    /// catalog's default.
+    fileprivate struct NameInputs: Equatable {
+        let customUnits: [UnitAlias]
+        let tint: P3Color
+        let color: Color
     }
 
     /// The fields of a dose its results read beyond the ones its bubble
@@ -146,11 +154,10 @@ extension TimelineStripBuilder {
         /// clock has not run back; `nil` resolves every dose from its model.
         private let previous: Resolved?
         var resolved = Resolved()
-        private var substances: [String: Substance?] = [:]
+        /// Per logged name: its substance, its ``NameInputs``, and whether
+        /// those are the ones `previous` was resolved with.
+        private var names: [String: (substance: Substance?, inputs: NameInputs, stand: Bool)] = [:]
         private var titles: [String: String] = [:]
-        /// Per logged name, whether its custom units are the ones `previous`
-        /// was resolved with.
-        private var unitsStanding: [String: Bool] = [:]
 
         init(
             tintMap: [String: P3Color],
@@ -170,8 +177,6 @@ extension TimelineStripBuilder {
                     "\(boundaryHour)",
                 ].joined(separator: "\u{1F}"),
                 calendar: calendar,
-                tintMap: tintMap,
-                colorMap: colorMap,
             )
             self.tintMap = tintMap
             self.colorMap = colorMap
@@ -200,7 +205,7 @@ extension TimelineStripBuilder {
                 }
                 let source = Source(entry)
                 resolved.memory.sources[id] = source
-                if let previous, let kept, previous.memory.sources[id] == source, unitsStand(for: kept.item.substance) {
+                if let previous, let kept, previous.memory.sources[id] == source, named(kept.item.substance).stand {
                     // A settled dose has no share left in the body and no
                     // running state on its bubble, so only these three carry over.
                     if let state = previous.states[id] {
@@ -212,9 +217,9 @@ extension TimelineStripBuilder {
                     resolved.keptCount += 1
                 } else {
                     let name = entry.substance
-                    let substance = substance(named: name)
-                    let tint = SubstancePalette.tint(for: name, tintMap: tintMap)
-                    let state = ActiveSubstanceState.from(entry: entry, substance: substance, tint: tint)
+                    let known = named(name)
+                    let substance = known.substance
+                    let state = ActiveSubstanceState.from(entry: entry, substance: substance, tint: known.inputs.tint)
                     if let state {
                         resolved.states[id] = state
                     }
@@ -227,7 +232,7 @@ extension TimelineStripBuilder {
                     let item = TimelineDayLayout.CardItem(
                         entry: entry,
                         displayName: title(of: entry, named: name, source: source),
-                        color: SubstancePalette.color(for: name, colorMap: colorMap),
+                        color: known.inputs.color,
                         remainingFraction: share.fraction,
                         state: running ? state : nil,
                     )
@@ -247,20 +252,18 @@ extension TimelineStripBuilder {
             }
         }
 
-        private mutating func substance(named name: String) -> Substance? {
-            if let known = substances[name] { return known }
+        private mutating func named(_ name: String) -> (substance: Substance?, inputs: NameInputs, stand: Bool) {
+            if let known = names[name] { return known }
             let substance = SubstanceLibrary.lookup(name)
-            substances[name] = substance
-            resolved.memory.customUnits[name] = substance?.customUnitAliases ?? []
-            return substance
-        }
-
-        private mutating func unitsStand(for name: String) -> Bool {
-            if let known = unitsStanding[name] { return known }
-            let units = substance(named: name)?.customUnitAliases ?? []
-            let stand = previous?.memory.customUnits[name] == units
-            unitsStanding[name] = stand
-            return stand
+            let inputs = NameInputs(
+                customUnits: substance?.customUnitAliases ?? [],
+                tint: SubstancePalette.tint(for: name, tintMap: tintMap),
+                color: SubstancePalette.color(for: name, colorMap: colorMap),
+            )
+            let known = (substance, inputs, previous?.memory.names[name] == inputs)
+            names[name] = known
+            resolved.memory.names[name] = inputs
+            return known
         }
 
         /// Whether `entry` holds the fields `item`, its bubble, was made

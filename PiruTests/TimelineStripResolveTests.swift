@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SwiftUI
 import Testing
 @testable import Piru
 
@@ -144,6 +145,44 @@ struct TimelineStripResolveTests {
         #expect(kept.days == fresh.days)
         #expect(kept.sessionIDs == fresh.sessionIDs)
         #expect(kept.protecting == fresh.protecting)
+    }
+
+    @Test
+    func `A recolored substance is resolved again and the others keep their results`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        var entries = try doses(300, in: context)
+        let now = DebugClock.now
+        let others = (0 ..< 40).map { index in
+            DoseEntry(substance: "Amphetamine", amount: 10, unit: "mg", timestamp: now.addingTimeInterval(-Double(index + 10) * 86_400))
+        }
+        for entry in others {
+            context.insert(entry)
+        }
+        try context.save()
+        entries += others
+        let inputs = sharedInputs
+        let first = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], now: now, shouldStop: { false },
+        ))
+        let recolored: [String: Color] = ["caffeine": .red]
+
+        let kept = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: recolored, sessions: [:], reusing: first, now: now, shouldStop: { false },
+        ))
+        let fresh = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: recolored, sessions: [:], now: now, shouldStop: { false },
+        ))
+
+        if sharedInputs == inputs {
+            #expect(kept.keptCount > 0)
+        }
+        #expect(kept.keptCount <= others.count)
+        #expect(kept.items == fresh.items)
+        #expect(kept.states == fresh.states)
+        #expect(kept.remainingFractions == fresh.remainingFractions)
+        #expect(kept.days == fresh.days)
     }
 
     @Test
