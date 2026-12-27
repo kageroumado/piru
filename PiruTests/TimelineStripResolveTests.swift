@@ -19,6 +19,13 @@ struct TimelineStripResolveTests {
         return (ModelContext(container), container)
     }
 
+    /// The shared stores every dose is resolved from. Another suite in this
+    /// process can move them between two resolves, and then no dose is kept:
+    /// the kept count is checked only when none did.
+    private var sharedInputs: String {
+        "\(CustomSubstanceStore.shared.revision)|\(UserProfileStore.shared.effectiveWeightKg)|\(SubstanceStore.shared.dataSignature)"
+    }
+
     private func doses(_ count: Int, in context: ModelContext) throws -> [DoseEntry] {
         let start = DebugClock.now.addingTimeInterval(-Double(count) * 3_600)
         let entries = (0 ..< count).map { index in
@@ -104,6 +111,7 @@ struct TimelineStripResolveTests {
         defer { withExtendedLifetime(container) {} }
         var entries = try doses(600, in: context)
         let now = DebugClock.now
+        let inputs = sharedInputs
         let first = try #require(await TimelineStripBuilder.resolve(
             entries, colors: [], colorMap: [:], sessions: [:], now: now, shouldStop: { false },
         ))
@@ -127,7 +135,9 @@ struct TimelineStripResolveTests {
             entries, colors: [], colorMap: [:], sessions: [:], now: later, shouldStop: { false },
         ))
 
-        #expect(kept.keptCount > 400)
+        if sharedInputs == inputs {
+            #expect(kept.keptCount > 400)
+        }
         #expect(kept.items == fresh.items)
         #expect(kept.states == fresh.states)
         #expect(kept.remainingFractions == fresh.remainingFractions)
