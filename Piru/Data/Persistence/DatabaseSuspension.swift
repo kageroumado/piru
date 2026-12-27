@@ -105,7 +105,8 @@ nonisolated enum DatabaseSuspension {
     /// the network past the background time iOS gives, and a process suspended with the
     /// databases resumed is killed (`0xdead10cc`) for the lock it holds then, or for the one the
     /// pass takes when a later wake lets it run on. Work iOS grants no time runs with the
-    /// databases as they are, and its statements are refused.
+    /// databases as they are: suspended, with its statements refused, unless a claim around it
+    /// or the foreground has them resumed.
     ///
     /// A wake's work (a push, a background task) never runs on this alone. A request for
     /// background time made inside a wake can be refused or last less than the wake, and work
@@ -116,12 +117,12 @@ nonisolated enum DatabaseSuspension {
         let hold = Hold()
         let activity = await BackgroundActivity.begin("Database work in the background") {
             if hold.release() {
-                Logger.databaseSuspension.notice("Background time ran out: databases suspended under work still running")
+                logEnded("Background time ran out", cutOff: "databases suspended under work still running")
             }
         }
         // A grant iOS has taken back by now leaves nothing to take.
         if activity == nil || !hold.take() {
-            Logger.databaseSuspension.notice("No background time: the databases stay as they are for this work")
+            logEnded("No background time", cutOff: "this work runs with the databases suspended")
         }
         // The locks go back before the process may be suspended.
         defer {
@@ -154,7 +155,7 @@ nonisolated enum DatabaseSuspension {
                 return
             }
             if hold.release() {
-                Logger.databaseSuspension.notice("The wake's time ran out: databases suspended under work still running")
+                logEnded("The wake's time ran out", cutOff: "databases suspended under work still running")
             }
         }
         defer {
@@ -165,8 +166,23 @@ nonisolated enum DatabaseSuspension {
             try await body()
         } onCancel: {
             if hold.release() {
-                Logger.databaseSuspension.notice("The wake's work was cancelled: databases suspended under it")
+                logEnded("The wake's work was cancelled", cutOff: "databases suspended under it")
             }
+        }
+    }
+
+    /// Logs a claim that was refused, or that ended while its work still runs. Only an end that
+    /// leaves the databases suspended cuts the work off, and only that one is logged at
+    /// `notice`: a notice from here in a device's log means work was refused its statements.
+    /// Under another claim (a wake's, around the push-woken pass's own request) or in the
+    /// foreground the work goes on.
+    private static func logEnded(_ cause: String, cutOff: String) {
+        if isSuspended {
+            Logger.databaseSuspension.notice("\(cause, privacy: .public): \(cutOff, privacy: .public)")
+        } else {
+            Logger.databaseSuspension.info(
+                "\(cause, privacy: .public): the work goes on under another claim or in the foreground",
+            )
         }
     }
 
