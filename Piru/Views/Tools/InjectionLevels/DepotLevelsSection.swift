@@ -89,7 +89,7 @@ struct DepotLevelsSection: View {
             sync()
         }
         .onChange(of: model.recomputeKey) { model.refresh() }
-        .onChange(of: DoseLogService.shared.revision) { sync() }
+        .onChange(of: DoseLogService.shared.shownRevision) { sync() }
         .onChange(of: labs.count) { sync() }
     }
 

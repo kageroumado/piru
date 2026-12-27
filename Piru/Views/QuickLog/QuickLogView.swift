@@ -204,7 +204,7 @@ struct QuickLogView: View {
                 // history-derived caches — refresh off the body, keyed on the
                 // dose-log revision (one observed Int; hashing `allEntries` here
                 // would subscribe this body to every field of every entry).
-                .task(id: DoseLogService.shared.revision) {
+                .task(id: DoseLogService.shared.shownRevision) {
                     guard content.hasLoaded, !isCommitted else { return }
                     content.rebuildCards(quickLogDoses: quickLogDoses, favorites: favorites)
                     content.rebuildEntryDerived(allEntries: allEntries, dailyDoseItems: dailyDoseItems)

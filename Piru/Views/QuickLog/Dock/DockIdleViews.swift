@@ -184,7 +184,7 @@ struct DockLabelText: View {
     }
 
     private var recomputeKey: String {
-        "\(Int(currentTime.timeIntervalSinceReferenceDate / 60))|\(items.count)|\(DoseLogService.shared.revision)"
+        "\(Int(currentTime.timeIntervalSinceReferenceDate / 60))|\(items.count)|\(DoseLogService.shared.shownRevision)"
     }
 
     /// Display names resolve through the substance batch cache, which is cold

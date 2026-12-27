@@ -42,7 +42,7 @@ struct ComedownGuideView: View {
         }
         .insetGroupedListStyle()
         .themedPage()
-        .task(id: DoseLogService.shared.revision) {
+        .task(id: DoseLogService.shared.shownRevision) {
             await SubstanceStore.shared.ensureAllLoaded()
             // The query already bounds entries to the 48 h window.
             recentCategories = ComedownGuide.recentGuidedCategories(in: recentEntries, cutoff: .distantPast)

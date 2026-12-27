@@ -173,7 +173,7 @@ private struct InSystemPreview: View {
                 }
             }
         }
-        .task(id: DoseLogService.shared.revision) {
+        .task(id: DoseLogService.shared.shownRevision) {
             await SubstanceStore.shared.ensureAllLoaded()
             active = ActiveSubstanceCalculator.compute(from: allEntries, colorMap: substanceColors.colorMap)
         }

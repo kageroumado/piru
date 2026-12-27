@@ -66,7 +66,7 @@ struct GABALoadingCard: View {
         }
         // Keyed on the log revision so editing an existing dose (same count)
         // also refreshes the trail.
-        .task(id: "\(DoseLogService.shared.revision)|\(entries.count)") {
+        .task(id: "\(DoseLogService.shared.shownRevision)|\(entries.count)") {
             let raw = await ToleranceStore.shared.loadTrail(
                 for: .gaba, from: entries, pastHorizon: Self.pastHorizon, horizon: Self.horizon, step: Self.step,
             )

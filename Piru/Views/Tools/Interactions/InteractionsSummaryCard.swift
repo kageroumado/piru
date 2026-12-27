@@ -119,8 +119,8 @@ struct InteractionsSummaryCard: View {
         // Keyed on the dose-log revision — hashing `entries` here would both
         // pay an O(history) scan per body pass and subscribe this body to
         // every field of every dose.
-        .task(id: DoseLogService.shared.revision) {
-            let revision = DoseLogService.shared.revision
+        .task(id: DoseLogService.shared.shownRevision) {
+            let revision = DoseLogService.shared.shownRevision
             if computedRevision == revision { return }
             await recompute()
             guard !Task.isCancelled else { return }

@@ -239,7 +239,7 @@ final class MyMedsInfoModel {
 
     func refresh(items: [DailyDoseItem], in context: ModelContext) {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         for item in items {
             hasher.combine(item.persistentModelID)
             hasher.combine(item.isAsNeeded)

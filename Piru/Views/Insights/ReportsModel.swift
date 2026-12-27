@@ -449,7 +449,7 @@ final class ReportsModel {
     /// count reads the doses and notes of every session.
     func sessionsWithNotesCount(in sessions: [Session]) -> Int {
         let bounds = byDateBounds
-        let revision = DoseLogService.shared.revision
+        let revision = DoseLogService.shared.shownRevision
         if let last = notesCount, last.mode == mode, last.selectedSessions == selectedSessions,
            last.start == bounds.start, last.end == bounds.end, last.revision == revision,
            last.sessions.elementsEqual(sessions, by: { $0 === $1 }) {

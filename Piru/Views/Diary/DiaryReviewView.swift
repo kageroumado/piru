@@ -87,7 +87,7 @@ struct DiaryReviewView: View {
         var hasher = Hasher()
         hasher.combine(range)
         hasher.combine(lastAppointment)
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(pages.count)
         for page in pages {
             hasher.combine(page.dayKey)

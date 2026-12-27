@@ -441,7 +441,7 @@ final class ToleranceStore {
     /// again on the same log. A snapshot read for an earlier `now` serves a later one, whose
     /// replays drop the doses that have left the window since.
     func logSnapshots(in context: ModelContext, now: Date = .now) -> [DoseSnapshot] {
-        let revision = DoseLogService.shared.revision
+        let revision = DoseLogService.shared.revision(for: context)
         let cutoff = now.addingTimeInterval(-Self.defaultLookbackDays * 86_400)
         if let memo = logSnapshotMemo, memo.context === context, memo.revision == revision, memo.cutoff <= cutoff {
             return memo.snapshots

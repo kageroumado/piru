@@ -24,7 +24,7 @@ struct ReportsView: View {
         hasher.combine(model.customStart)
         hasher.combine(model.customEnd)
         hasher.combine(sessions.count)
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         return hasher.finalize()
     }
 

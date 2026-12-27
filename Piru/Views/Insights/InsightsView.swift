@@ -46,7 +46,7 @@ final class InsightsModel {
     /// Scans `entries`, the whole log, for an injectable hormone, once per
     /// dose-log revision.
     func refreshHasInjectableHormone(entries: [DoseEntry]) {
-        let revision = DoseLogService.shared.revision
+        let revision = DoseLogService.shared.shownRevision
         guard hormoneRevision != revision else { return }
         hormoneRevision = revision
         let found = HormoneLevelsLog.hasInjectableHormone(in: entries)
@@ -284,7 +284,7 @@ struct InsightsView: View {
             )
         }
         // In a task rather than `body`: it scans the whole log.
-        .task(id: DoseLogService.shared.revision) {
+        .task(id: DoseLogService.shared.shownRevision) {
             model.refreshHasInjectableHormone(entries: allEntries)
         }
     }

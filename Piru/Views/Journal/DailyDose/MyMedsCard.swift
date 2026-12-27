@@ -283,7 +283,7 @@ struct MyMedsCard: View {
             // Keyed on the commit counter: an id-less `.task` re-fires on every
             // appearance, and a List recycles this row while scrolling, which
             // would rerun the supply fetches mid-scroll.
-            .task(id: DoseLogService.shared.revision) {
+            .task(id: DoseLogService.shared.shownRevision) {
                 info.refresh(items: items, in: modelContext)
             }
             .sheet(isPresented: $showInteractionSheet) {

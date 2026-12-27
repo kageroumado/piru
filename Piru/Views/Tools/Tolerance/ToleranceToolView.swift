@@ -152,7 +152,7 @@ struct ToleranceToolView: View {
     private var recomputeSignature: String {
         // The log revision catches edits to existing doses, which count + newest
         // timestamp alone would miss.
-        "\(DoseLogService.shared.revision)|\(entries.count)|\(profile.effectiveWeightKg)"
+        "\(DoseLogService.shared.shownRevision)|\(entries.count)|\(profile.effectiveWeightKg)"
     }
 
     /// The scheduled My Meds the projection replays forward: items that are not as-needed and whose

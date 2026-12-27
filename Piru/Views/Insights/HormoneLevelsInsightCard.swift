@@ -93,7 +93,7 @@ struct HormoneLevelsInsightCard: View {
             model.fitRates = storedFitRates
             recompute()
         }
-        .onChange(of: DoseLogService.shared.revision) { recompute() }
+        .onChange(of: DoseLogService.shared.shownRevision) { recompute() }
         .onChange(of: labs.count) { recompute() }
     }
 
@@ -119,7 +119,7 @@ struct HormoneLevelsInsightCard: View {
     /// changed, the curve the model holds is drawn again once it is ``staleAfter`` old.
     private func recompute() {
         let inputs = Inputs(
-            revision: DoseLogService.shared.revision,
+            revision: DoseLogService.shared.shownRevision,
             estradiolConcentration: storedEstradiolConcentration,
             testosteroneConcentration: storedTestosteroneConcentration,
             labs: labs.map {

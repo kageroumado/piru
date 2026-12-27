@@ -72,7 +72,7 @@ private struct MacDockStatusUpdater: View {
     }
 
     private var recomputeKey: String {
-        "\(Int(now.timeIntervalSinceReferenceDate / 60))|\(items.count)|\(DoseLogService.shared.revision)"
+        "\(Int(now.timeIntervalSinceReferenceDate / 60))|\(items.count)|\(DoseLogService.shared.shownRevision)"
     }
 }
 

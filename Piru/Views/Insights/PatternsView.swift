@@ -65,7 +65,7 @@ struct PatternsView: View {
 
     private var token: Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(ColorsFingerprint.make(substanceColors))
         hasher.combine(range)
         return hasher.finalize()
@@ -128,7 +128,7 @@ private final class PatternsResolution {
     private var held: SummaryStatsResolver.ResolvedDoses?
 
     func doses(in context: ModelContext, end: Date) -> SummaryStatsResolver.ResolvedDoses {
-        let revision = DoseLogService.shared.revision
+        let revision = DoseLogService.shared.revision(for: context)
         if let held, self.context === context, self.revision == revision, held.holds(at: end) {
             return held
         }

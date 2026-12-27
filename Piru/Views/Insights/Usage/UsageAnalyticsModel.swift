@@ -77,7 +77,7 @@ final class UsageAnalyticsModel {
         now: Date = .now,
     ) async {
         var fpHasher = Hasher()
-        fpHasher.combine(DoseLogService.shared.revision)
+        fpHasher.combine(DoseLogService.shared.shownRevision)
         fpHasher.combine(ColorsFingerprint.make(colors))
         let fingerprint = fpHasher.finalize()
         if snapshotFingerprint != fingerprint {

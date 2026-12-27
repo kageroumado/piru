@@ -231,7 +231,7 @@ final class AdherenceModel {
         occurrences: [RoutineOccurrence] = [],
     ) -> Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(Calendar.sessionDayBoundaryHour)
         for item in dailyItems {
             hasher.combine(item.substance)

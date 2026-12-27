@@ -63,7 +63,7 @@ struct EffectInsightsView: View {
 
     private var refreshToken: Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(checkInNotes.count)
         hasher.combine(UserProfileStore.shared.weightKg)
         hasher.combine(UserProfileStore.shared.effectiveWakeMinutes)

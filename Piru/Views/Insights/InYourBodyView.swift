@@ -40,7 +40,7 @@ struct InYourBodyView: View {
 
     private var refreshToken: Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(ColorsFingerprint.make(substanceColors))
         hasher.combine(range)
         hasher.combine(UserProfileStore.shared.effectiveWeightKg)

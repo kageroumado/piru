@@ -96,7 +96,7 @@ struct HormoneLevelsView: View {
         }
         .onChange(of: model.recomputeKey) { model.refresh() }
         .onChange(of: model.analyte) { syncAndRefresh() }
-        .onChange(of: DoseLogService.shared.revision) { syncAndRefresh() }
+        .onChange(of: DoseLogService.shared.shownRevision) { syncAndRefresh() }
         .onChange(of: labs.count) { syncAndRefresh() }
         .onChange(of: model.personalMultiplier) { storedMultiplier = model.personalMultiplier }
         .onChange(of: model.autoCalibrateFromLabs) { storedAutoCalibrate = model.autoCalibrateFromLabs }

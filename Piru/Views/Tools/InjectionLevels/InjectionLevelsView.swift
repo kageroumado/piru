@@ -78,7 +78,7 @@ struct InjectionLevelsView: View {
             storedConcentration = model.volumeConcentrationMgPerML
             syncAndRefresh()
         }
-        .onChange(of: DoseLogService.shared.revision) { syncAndRefresh() }
+        .onChange(of: DoseLogService.shared.shownRevision) { syncAndRefresh() }
         .onChange(of: labs.count) { syncAndRefresh() }
         .onChange(of: model.personalMultiplier) { storedMultiplier = model.personalMultiplier }
         .onChange(of: model.autoCalibrateFromLabs) { storedAutoCalibrate = model.autoCalibrateFromLabs }

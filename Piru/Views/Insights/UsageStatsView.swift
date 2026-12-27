@@ -105,7 +105,7 @@ struct UsageStatsView: View {
     /// already-computed numbers, so it never triggers a recompute.
     private var refreshToken: Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(ColorsFingerprint.make(substanceColors))
         hasher.combine(range)
         hasher.combine(selectedSubstances.sorted().joined(separator: "\u{1}"))
@@ -121,7 +121,7 @@ struct UsageStatsView: View {
         guard let result = model.result, !Task.isCancelled else { return }
         let bounds = result.timeAxis
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(bounds)
         hasher.combine(showsVitals)
         await heart.load(

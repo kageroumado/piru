@@ -57,7 +57,7 @@ struct ReceptorLoadView: View {
 
     private var token: Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(range)
         return hasher.finalize()
     }

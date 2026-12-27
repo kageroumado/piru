@@ -81,7 +81,7 @@ private struct WhereSection: View {
                         // Counted on appearance and after each dose-log commit (an import, a
                         // restore or Delete Everything moves it). On the row's own view, since
                         // Android runs no task attached to a section.
-                        .task(id: DoseLogService.shared.revision) {
+                        .task(id: DoseLogService.shared.shownRevision) {
                             storage.refresh(context: modelContext)
                         }
                 } label: {

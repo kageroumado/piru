@@ -43,7 +43,7 @@ struct SearchLandingView: View {
         .task(id: SearchedReloadKey(names: history.recent, mode: profileStore.libraryMode)) {
             await activity.loadSearched(history.recent, mode: profileStore.libraryMode)
         }
-        .task(id: DoseLogService.shared.revision) { await activity.loadTaken(from: recentEntries, limit: Self.doseLimit) }
+        .task(id: DoseLogService.shared.shownRevision) { await activity.loadTaken(from: recentEntries, limit: Self.doseLimit) }
     }
 }
 
@@ -71,7 +71,7 @@ struct SearchActivityList: View {
         .task(id: SearchedReloadKey(names: history.recent, mode: profileStore.libraryMode)) {
             await activity.loadSearched(history.recent, mode: profileStore.libraryMode)
         }
-        .task(id: DoseLogService.shared.revision) { await activity.loadTaken(from: recentEntries, limit: Self.doseLimit) }
+        .task(id: DoseLogService.shared.shownRevision) { await activity.loadTaken(from: recentEntries, limit: Self.doseLimit) }
     }
 }
 

@@ -20,7 +20,7 @@ final class InventoryGlance {
     /// read in one pass over the dose log and kept until the log's next commit.
     /// Reading the revision subscribes the calling view to it.
     func latestDoses(in context: ModelContext) -> [String: Date] {
-        let revision = DoseLogService.shared.revision
+        let revision = DoseLogService.shared.revision(for: context)
         if self.context === context, self.revision == revision {
             return cached
         }

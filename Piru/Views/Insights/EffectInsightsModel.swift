@@ -210,7 +210,7 @@ final class EffectInsightsModel {
         healthKitObservations: [UUID: HealthKitCalibrationObservation]?,
     ) -> Int {
         var hasher = Hasher()
-        hasher.combine(DoseLogService.shared.revision)
+        hasher.combine(DoseLogService.shared.shownRevision)
         hasher.combine(entries.count)
         hasher.combine(notes.count)
         hasher.combine(weightKg)

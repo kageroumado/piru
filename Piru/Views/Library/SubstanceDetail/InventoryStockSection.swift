@@ -40,7 +40,7 @@ struct InventoryStockSection: View {
 
     private func readoutKey(for item: InventoryItem?) -> ReadoutKey {
         ReadoutKey(
-            revision: DoseLogService.shared.revision,
+            revision: DoseLogService.shared.shownRevision,
             itemIDs: inventoryItems.map(\.id),
             item: item?.id,
             substance: item?.substance,
