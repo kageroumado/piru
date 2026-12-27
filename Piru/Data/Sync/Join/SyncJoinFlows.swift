@@ -32,6 +32,15 @@ nonisolated enum SyncJoinProblem: Error, Hashable, Sendable {
     }
 }
 
+/// Whether `error` ended a join's task that was cancelled, by Close, by the sheet switching from
+/// showing a code to taking one, or by the join moving on: nothing failed, and the phase is
+/// already the one the cancel set. A request the cancel cuts off throws `URLError.cancelled`,
+/// which the relay transport passes on as a network error.
+private func isCancellation(_ error: any Error) -> Bool {
+    Task.isCancelled || error is CancellationError
+        || error as? SyncRelayError == .network(code: URLError.cancelled.rawValue)
+}
+
 /// The devices of the journal this device syncs, for Your Devices, with turning sync on and
 /// off and the removal of a device. The first device to show the list founds the journal's record.
 @Observable
@@ -473,7 +482,7 @@ final class SyncAddDeviceModel {
                 ), until: deadline)
                 phase = confirmation.scanned && confirmation.mergesJournals ? .confirmingMerge(confirmation) : .confirming(confirmation)
                 await watchForShare()
-            } catch is CancellationError {
+            } catch let error where isCancellation(error) {
                 return
             } catch SyncJoinFailure.expired {
                 end(.stopped(.expired))
@@ -1231,13 +1240,9 @@ final class SyncJoinModel {
     }
 
     private func stop(_ error: any Error) {
-        switch error {
-        case is CancellationError:
-            return
-        default:
-            // Nothing more is read from the slot, whatever stopped the join.
-            spendActiveSlot()
-        }
+        guard !isCancellation(error) else { return }
+        // Nothing more is read from the slot, whatever stopped the join.
+        spendActiveSlot()
         switch error {
         case SyncJoinFailure.expired, SyncRelayError.refused(status: 409):
             phase = .stopped(.expired)
