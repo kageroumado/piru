@@ -69,8 +69,12 @@ final class AgentGrantEditorModel {
         enforcer.pending.discard(grant: id)
     }
 
+    /// Save what the form allows. A blank name keeps the stored one: what the
+    /// agent may read and write never waits on the name.
     private func saveEdits() {
-        guard case let .editing(id) = state, form.canSave else { return }
-        stores.grants.update(id, with: form.draft)
+        guard case let .editing(id) = state, let stored = stores.grants.grants.first(where: { $0.id == id }) else { return }
+        var draft = form.draft
+        if !form.canSave { draft.name = stored.name }
+        stores.grants.update(id, with: draft)
     }
 }

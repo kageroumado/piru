@@ -244,6 +244,27 @@ struct AgentSettingsTests {
         #expect(editor.revealedToken == nil)
     }
 
+    @Test
+    func `A blank name never holds back a change to what the agent may do`() throws {
+        let bench = try AgentTestBench()
+        let stores = try bench.stores()
+        let made = try bench.grant([.reference, .active, .history], name: "Reader")
+        let editor = AgentGrantEditorModel(editing: made.grant, in: stores, enforcer: bench.enforcer)
+
+        editor.form.name = "   "
+        editor.form.setReads(.history, false)
+        editor.form.allowWhileLocked = true
+
+        let reloaded = AgentGrantStore(folder: bench.folder(for: .real))
+        let grant = try #require(reloaded.grants.first { $0.id == made.grant.id })
+        #expect(!grant.scopes.contains(.history))
+        #expect(grant.allowWhileLocked)
+        #expect(grant.name == "Reader")
+
+        editor.form.name = "Renamed"
+        #expect(AgentGrantStore(folder: bench.folder(for: .real)).grants.first?.name == "Renamed")
+    }
+
     // MARK: What Approve commits
 
     @Test
