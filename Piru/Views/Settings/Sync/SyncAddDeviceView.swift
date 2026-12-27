@@ -157,9 +157,12 @@ private struct SyncHostConfirmSection: View {
                 decline: { Task(name: "Decline the device") { await model.decline() } },
             )
         } else {
+            // Every code this device shows has a QR code, so a reveal without its proof means the
+            // code was typed: a person whose other device scanned it can tell something is wrong.
             SyncConfirmSection(
                 title: "Add \(confirmation.guest.name) to your devices?", words: confirmation.words,
                 instruction: "Check that \(confirmation.guest.name) shows these three words. It receives your journal and can edit it.",
+                note: "\(confirmation.guest.name) typed the code.",
                 confirmTitle: "Add \(confirmation.guest.name)", declineTitle: "The Words Don't Match",
                 confirm: { Task(name: "Add the device") { await model.match() } },
                 decline: { Task(name: "Decline the device") { await model.decline() } },
