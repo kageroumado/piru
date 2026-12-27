@@ -114,10 +114,11 @@ final class SyncPeopleModel {
                 }
             }
         }
-        // Held until the screen's task is cancelled; the loop above does the work.
-        while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(3600))
-        }
+        // Held until the screen's task is cancelled; the loop above does the work. A stream
+        // nothing feeds ends on cancellation, with nothing waking in between.
+        let (held, feed) = AsyncStream<Never>.makeStream()
+        for await _ in held {}
+        feed.finish()
     }
 
     /// What `person` reads of the owner's journal now, or `nil` when it is not shared with them.
