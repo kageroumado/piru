@@ -1015,6 +1015,24 @@ struct SyncJoinGuestFlowTests {
     }
 
     @Test
+    func `A merge whose copy cannot be set aside stops saying so, on either device`() async throws {
+        let link = SyncJoinLink(rendezvous: FakeRendezvous(slots: slots, mailbox: guest.mailbox), delivery: mail, inbox: mail)
+        let join = SyncJoinModel { [guest] in
+            SyncJoinSetup(link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: .empty) { _, _ in
+                throw SyncJoinLocalData.CopyFailed()
+            }
+        }
+        defer { join.cancel() }
+        async let hostSide: Void = hostAdmits(journal: UUID())
+        join.join(code.text)
+        try await until { isConfirming(join) }
+        join.match()
+        try await hostSide
+        try await until { join.phase == .stopped(.noCopy) }
+        #expect(SyncJoinProblem.admitting(SyncJoinLocalData.CopyFailed(), guest: "Pixel") == .noCopy)
+    }
+
+    @Test
     func `A join that cannot reach the server says to check the connection, and the code is not blamed`() async throws {
         let offline = SyncJoinLink(
             rendezvous: UnreachableRendezvous(error: .network(code: URLError.notConnectedToInternet.rawValue)),
