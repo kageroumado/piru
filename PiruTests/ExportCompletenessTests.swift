@@ -322,6 +322,7 @@ private let excludedSettingKeys: [String: String] = [
     "discordPromptShown": "prompt flag",
     "dockLabelsMigrated_v1": "migration bookkeeping",
     "doseLogStoreGeneration": "cache key",
+    "outsideDoseWrites": "a counter between the widget and the app, meaningless in another install",
     "ester.identityBackfill.v1.disabled": "migration bookkeeping",
     "ester.identityBackfill.v1.snapshotTaken": "migration bookkeeping",
     "hasCompletedOnboarding": "onboarding flag",
