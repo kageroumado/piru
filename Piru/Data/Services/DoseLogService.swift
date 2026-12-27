@@ -107,6 +107,12 @@ final class DoseLogService {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    /// Whether a dose logged into `profileID`'s store schedules check-ins, notifications and
+    /// inventory: every local profile's does, a linked mirror's never.
+    nonisolated static func takesBookkeeping(_ profileID: UUID) -> Bool {
+        !SyncLinkedSharers.all.contains(profileID)
+    }
+
     /// Batch log: insert every dose, assign sessions, commit once, then run the shared post-commit
     /// pipeline (live-session update → change signal → deferred bookkeeping). `colors` is the caller's
     /// current `SubstanceColor` snapshot; a first-time substance gets a deterministic palette color
@@ -115,12 +121,6 @@ final class DoseLogService {
     /// invalidation storm fires once. `deferredBookkeeping` carries per-entry notification work into
     /// ``scheduleDeferredBookkeeping(forSubstances:in:bookkeeping:)``'s post-dismissal flush. An empty
     /// batch is a complete no-op — no save, no signal.
-    /// Whether a dose logged into `profileID`'s store schedules check-ins, notifications and
-    /// inventory: every local profile's does, a linked mirror's never.
-    nonisolated static func takesBookkeeping(_ profileID: UUID) -> Bool {
-        !SyncLinkedSharers.all.contains(profileID)
-    }
-
     func logBatch(
         _ doses: [(entry: DoseEntry, substance: Substance?)],
         colors: [SubstanceColor],
