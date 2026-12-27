@@ -4278,7 +4278,7 @@ ES = {
     "%lld logged": "%lld registradas",
     "Today · %@": "Hoy · %@",
     "Yesterday · %@": "Ayer · %@",
-    "Before your schedule started. Tap any row to log a dose for this day.": "Antes de que empezara tu esquema. Toca cualquier fila para registrar una dosis de este día.",
+    "Before your schedule started. Tap a circle to log a dose for this day.": "Antes de que empezara tu esquema. Toca un círculo para registrar una dosis de este día.",
     "No scheduled meds due on this day.": "No hay medicamentos programados para este día.",
     "Open Entry": "Abrir registro",
     "Options for this logged entry": "Opciones de este registro",

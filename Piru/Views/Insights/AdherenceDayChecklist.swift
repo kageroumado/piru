@@ -59,7 +59,7 @@ struct AdherenceDayChecklistCard: View {
             header
 
             if snapshot.isPreStartOnly {
-                Text("Before your schedule started. Tap any row to log a dose for this day.")
+                Text("Before your schedule started. Tap a circle to log a dose for this day.")
                     .captionSecondary()
             }
 

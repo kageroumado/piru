@@ -4293,7 +4293,7 @@ TR: dict[str, str] = {
     "%lld logged": "%lld kayıt",
     "Today · %@": "Bugün · %@",
     "Yesterday · %@": "Dün · %@",
-    "Before your schedule started. Tap any row to log a dose for this day.": "Programın başlamadan önce. Bu gün için doz kaydetmek üzere herhangi bir satıra dokun.",
+    "Before your schedule started. Tap a circle to log a dose for this day.": "Programın başlamadan önce. Bu gün için doz kaydetmek üzere bir daireye dokun.",
     "No scheduled meds due on this day.": "Bu gün için planlı ilaç yok.",
     "Open Entry": "Kaydı aç",
     "Options for this logged entry": "Bu kayıt için seçenekler",

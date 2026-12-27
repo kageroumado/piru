@@ -64497,6 +64497,70 @@
         }
       }
     },
+    "Before your schedule started. Tap a circle to log a dose for this day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de que empezara tu esquema. Toca un círculo para registrar una dosis de este día."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de que empezara tu esquema. Toca un círculo para registrar una dosis de este día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant le début de ton suivi. Touche un cercle pour noter une dose pour ce jour."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スケジュール開始前です。丸をタップすると、この日の記録を追加できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정 시작 전입니다. 원을 탭하면 이날의 복용 기록을 추가할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes do início da sua rotina. Toque em um círculo para registrar uma dose neste dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До начала расписания. Нажми на кружок, чтобы записать дозу за этот день."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programın başlamadan önce. Bu gün için doz kaydetmek üzere bir daireye dokun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早于计划开始日期。轻点圆圈即可为这一天补录剂量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早於排程開始日期。點一下圓圈即可為這一天補錄劑量。"
+          }
+        }
+      }
+    },
     "Before your schedule started. Tap any row to log a dose for this day." : {
       "localizations" : {
         "es" : {

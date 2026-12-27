@@ -4304,7 +4304,7 @@ PT_BR: dict[str, str] = {
     "%lld logged": "%lld registrados",
     "Today · %@": "Hoje · %@",
     "Yesterday · %@": "Ontem · %@",
-    "Before your schedule started. Tap any row to log a dose for this day.": "Antes do início da sua rotina. Toque em qualquer linha para registrar uma dose neste dia.",
+    "Before your schedule started. Tap a circle to log a dose for this day.": "Antes do início da sua rotina. Toque em um círculo para registrar uma dose neste dia.",
     "No scheduled meds due on this day.": "Nenhum medicamento programado para este dia.",
     "Open Entry": "Abrir registro",
     "Options for this logged entry": "Opções para este registro",

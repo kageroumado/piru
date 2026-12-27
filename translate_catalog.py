@@ -8669,9 +8669,9 @@ T = {
     "%lld logged": ("已记录 %lld 次", "已記錄 %lld 次"),
     "Today · %@": ("今天 · %@", "今天 · %@"),
     "Yesterday · %@": ("昨天 · %@", "昨天 · %@"),
-    "Before your schedule started. Tap any row to log a dose for this day.": (
-        "早于计划开始日期。轻点任一行即可为这一天补录剂量。",
-        "早於排程開始日期。點一下任一列即可為這一天補錄劑量。",
+    "Before your schedule started. Tap a circle to log a dose for this day.": (
+        "早于计划开始日期。轻点圆圈即可为这一天补录剂量。",
+        "早於排程開始日期。點一下圓圈即可為這一天補錄劑量。",
     ),
     "No scheduled meds due on this day.": ("这一天没有计划用药。", "這一天沒有計畫用藥。"),
     "Open Entry": ("打开记录", "開啟記錄"),
@@ -15498,7 +15498,7 @@ def fill(project_root: Path) -> None:
             "%lld logged",
             "Today · %@",
             "Yesterday · %@",
-            "Before your schedule started. Tap any row to log a dose for this day.",
+            "Before your schedule started. Tap a circle to log a dose for this day.",
             "No scheduled meds due on this day.",
             "Open Entry",
             "Options for this logged entry",

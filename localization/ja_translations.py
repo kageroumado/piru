@@ -4290,7 +4290,7 @@ JA: dict[str, str] = {
     "%lld logged": "%lld件記録済み",
     "Today · %@": "今日 · %@",
     "Yesterday · %@": "昨日 · %@",
-    "Before your schedule started. Tap any row to log a dose for this day.": "スケジュール開始前です。行をタップすると、この日の記録を追加できます。",
+    "Before your schedule started. Tap a circle to log a dose for this day.": "スケジュール開始前です。丸をタップすると、この日の記録を追加できます。",
     "No scheduled meds due on this day.": "この日に予定されている薬はありません。",
     "Open Entry": "記録を開く",
     "Options for this logged entry": "この記録のオプション",

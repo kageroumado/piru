@@ -4345,7 +4345,7 @@ KO = {
     "%lld logged": "%lld건 기록됨",
     "Today · %@": "오늘 · %@",
     "Yesterday · %@": "어제 · %@",
-    "Before your schedule started. Tap any row to log a dose for this day.": "일정 시작 전입니다. 항목을 탭하면 이날의 복용 기록을 추가할 수 있습니다.",
+    "Before your schedule started. Tap a circle to log a dose for this day.": "일정 시작 전입니다. 원을 탭하면 이날의 복용 기록을 추가할 수 있습니다.",
     "No scheduled meds due on this day.": "이 날에는 예정된 약이 없습니다.",
     "Open Entry": "기록 열기",
     "Options for this logged entry": "이 기록에 대한 옵션",

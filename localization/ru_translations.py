@@ -4096,7 +4096,7 @@ RU = {
     "%lld logged": "Записано: %lld",
     "Today · %@": "Сегодня · %@",
     "Yesterday · %@": "Вчера · %@",
-    "Before your schedule started. Tap any row to log a dose for this day.": "До начала расписания. Нажми на любую строку, чтобы записать дозу за этот день.",
+    "Before your schedule started. Tap a circle to log a dose for this day.": "До начала расписания. Нажми на кружок, чтобы записать дозу за этот день.",
     "No scheduled meds due on this day.": "На этот день приёмы не запланированы.",
     "Open Entry": "Открыть запись",
     "Options for this logged entry": "Действия с этой записью",
