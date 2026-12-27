@@ -390,19 +390,114 @@ struct PublicShareServiceTests {
         let owed = PublicShareOwedRevocations(storage: storage)
         let first = PublicShareOwedRevocations.Entry(host: "piruapp.com", shareID: "AAECAwQFBgcICQoL", manageToken: Data(repeating: 1, count: 32))
         let second = PublicShareOwedRevocations.Entry(host: "piruapp.com", shareID: "BBECAwQFBgcICQoL", manageToken: Data(repeating: 2, count: 32))
-        #expect(owed.add([first]))
+        #expect(owed.add([first]).isEmpty)
 
         storage.setDeviceLocked(true)
-        #expect(!owed.add([second]))
+        #expect(owed.add([second]) == [second])
         owed.settle(first)
         storage.setDeviceLocked(false)
         #expect(owed.entries() == [first])
 
-        #expect(owed.add([second, first]))
+        #expect(owed.add([second, first]).isEmpty)
         #expect(owed.entries() == [first, second])
         owed.settle(first)
         #expect(owed.entries() == [second])
         owed.settle(second)
         #expect(storage.stored == nil)
+    }
+
+    @Test
+    func `The deletions owed past the most kept are given back, earliest first`() {
+        let owed = PublicShareOwedRevocations(storage: InMemorySecretStorage())
+        let entries = (0 ... PublicShareOwedRevocations.maxCount).map { index in
+            PublicShareOwedRevocations.Entry(host: "piruapp.com", shareID: "share-\(index)", manageToken: Data(repeating: 1, count: 32))
+        }
+        #expect(owed.add(Array(entries.dropLast())).isEmpty)
+        #expect(owed.add([entries[PublicShareOwedRevocations.maxCount]]) == [entries[0]])
+        #expect(owed.entries() == Array(entries.dropFirst()))
+    }
+
+    @Test
+    func `A journal deleted while its links cannot be recorded asks their servers at once and counts them until they answer`() async throws {
+        let stub = ShareServerStub(["DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        _ = try Self.journal(on: stub, in: context, now: .now)
+        let storage = InMemorySecretStorage()
+        storage.setDeviceLocked(true)
+        let service = Self.service(.init(storage: storage))
+
+        #expect(service.journalWillBeDeleted(in: context) == 1)
+        #expect(service.unrevokedLinkCount == 1)
+        try await Self.eventually { service.unrevokedLinkCount == 0 }
+        #expect(stub.requests("DELETE").count == 1)
+        #expect(storage.stored == nil)
+    }
+
+    @Test
+    func `A link that was being revoked stays revoked when a backup that knew it live replaces the journal`() throws {
+        let stub = ShareServerStub([:])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let backup = try #require(try DataExportImport.publishedShareRecords(in: context))
+        share.state = .revoking
+        share.autoUpdateWhileLive = false
+        try context.save()
+
+        let storage = InMemorySecretStorage()
+        let settings = Self.settings()
+        PublicShareHost.save(stub.server, settings: settings)
+        let service = PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: storage), choice: { nil }, settings: settings,
+        )
+        let held = service.linksHeld(in: context)
+        let shareID = share.shareID
+        #expect(held.revoking == [shareID])
+        context.delete(share)
+        try context.save()
+        try Self.restore(backup, policy: service.restorePolicy(), in: context)
+        service.journalReplaced(holding: held, in: context)
+
+        let restored = try #require(try context.fetch(FetchDescriptor<PublishedShare>()).first)
+        #expect(restored.state == .revoking)
+        #expect(!restored.autoUpdateWhileLive)
+        #expect(PublicShareOwedRevocations(storage: storage).entries().map(\.shareID) == [shareID])
+    }
+
+    @Test
+    func `A restore never brings back a link whose deletion is owed`() throws {
+        let stub = ShareServerStub([:])
+        let container = try Self.container()
+        let context = container.mainContext
+        let (_, share) = try Self.journal(on: stub, in: context, now: .now)
+        let backup = try #require(try DataExportImport.publishedShareRecords(in: context))
+        let entry = PublicShareOwedRevocations.Entry(host: stub.server.name, shareID: share.shareID, manageToken: share.manageTokenData)
+        context.delete(share)
+        try context.save()
+
+        let owed = PublicShareOwedRevocations(storage: InMemorySecretStorage())
+        owed.add([entry])
+        let settings = Self.settings()
+        PublicShareHost.save(stub.server, settings: settings)
+        let service = PublicShareService(session: RelayStub.session(), owed: owed, choice: { nil }, settings: settings)
+        try Self.restore(backup, policy: service.restorePolicy(), in: context)
+        #expect(try context.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
+    }
+
+    /// Restores `links` into `context` as a sealed backup's restore takes them.
+    private static func restore(_ links: [PiruPublishedShareData], policy: PublicShareRestorePolicy, in context: ModelContext) throws {
+        var file = try JSONDecoder().decode(PiruFile.self, from: Data(#"{"piruExportVersion":1}"#.utf8))
+        file.publishedShares = links
+        try DataExportImport.importNativeRecords(file, context: context, links: policy)
+        try context.save()
+    }
+
+    private static func eventually(_ condition: () -> Bool) async throws {
+        let end = ContinuousClock.now + .seconds(10)
+        while !condition() {
+            guard ContinuousClock.now < end else { throw CancellationError() }
+            try await Task.sleep(for: .milliseconds(5))
+        }
     }
 }

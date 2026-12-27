@@ -184,7 +184,9 @@ extension BackupRestore {
     /// backup owner's target, each other journal into its profile's, each by
     /// `strategy`. Inventory shared between the backup's profiles is shared
     /// between the profiles they land in. The whole file is decoded before any
-    /// store is touched.
+    /// store is touched. `fromSealedBackup` as for
+    /// ``apply(journal:strategy:context:customStore:fromSealedBackup:)``, for
+    /// every journal.
     @discardableResult
     static func applyProfiles(
         _ section: PiruProfilesSection,
@@ -193,6 +195,7 @@ extension BackupRestore {
         context: ModelContext,
         directory: ProfileDirectory,
         choices: [UUID: ProfileRestoreChoice] = [:],
+        fromSealedBackup: Bool = false,
     ) throws -> ImportSummary {
         try DataExportImport.validate(plaintext)
         var top = try JSONDecoder().decode(PiruFile.self, from: plaintext)
@@ -226,7 +229,10 @@ extension BackupRestore {
             )
             let data = try DataExportImport.encodeJSON(file.remappingProfiles(targets))
             let partial = try ProfileScope.$pinned.withValue(profile.id) {
-                try apply(journal: data, strategy: strategy, context: journalContext, customStore: customs)
+                try apply(
+                    journal: data, strategy: strategy, context: journalContext, customStore: customs,
+                    fromSealedBackup: fromSealedBackup,
+                )
             }
             combined.merge(partial)
         }

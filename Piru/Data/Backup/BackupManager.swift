@@ -627,7 +627,10 @@ final class BackupManager {
         do {
             let envelope = try await BackupCopyIO.readBounded(url)
             let plaintext = try await BackupCrypto.decryptOffMain(envelope, passphrase: passphrase)
-            try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: container.mainContext, directory: directory)
+            try BackupRestore.apply(
+                plaintext: plaintext, strategy: .merge, context: container.mainContext, directory: directory,
+                fromSealedBackup: true,
+            )
             pendingRestore = nil
             Logger.backupManager.notice("Journal restored from the sealed backup after a device restore.")
         } catch BackupCrypto.BackupError.deviceKeyUnavailable {
@@ -677,7 +680,7 @@ final class BackupManager {
         // passphrase or unavailable device key can never wipe data.
         let plaintext = try await BackupCrypto.decryptOffMain(data, passphrase: passphrase)
         return try await BackupRestore.restore(
-            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff, fromSealedBackup: true,
         )
     }
 
@@ -689,7 +692,7 @@ final class BackupManager {
         let data = try await iCloudBackupEnvelope()
         let plaintext = try await BackupCrypto.decryptOffMain(data, passphrase: passphrase)
         return try await BackupRestore.restoreWithSummary(
-            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
+            plaintext: plaintext, strategy: strategy, context: context, turningSyncOff: turningSyncOff, fromSealedBackup: true,
         )
     }
 

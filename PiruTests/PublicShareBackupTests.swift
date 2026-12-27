@@ -11,9 +11,9 @@ import Testing
 struct PublicShareBackupTests {
     private static let day = Date(timeIntervalSince1970: 1_790_000_000)
 
-    private static func share(sessionID: UUID) -> PublishedShare {
+    private static func share(sessionID: UUID, host: String = PublicShareServer.piru.name) -> PublishedShare {
         PublishedShare(
-            sessionID: sessionID, shareID: "AAECAwQFBgcICQoL", host: "shares.example.org",
+            sessionID: sessionID, shareID: "AAECAwQFBgcICQoL", host: host,
             keyData: Data(repeating: 1, count: 32), manageTokenData: Data(repeating: 2, count: 32),
             state: .revoking, createdAt: day, updatedAt: day.addingTimeInterval(60),
             expiresAt: day.addingTimeInterval(86400), timeMode: .clock, includeNotes: true, includeBackgroundMeds: true,
@@ -22,15 +22,20 @@ struct PublicShareBackupTests {
         )
     }
 
-    /// A journal with one session and a link to it.
-    private static func journal(in directory: ProfileDirectory) throws -> (ModelContext, PublishedShare) {
-        let context = directory.activeContainer.mainContext
+    /// A journal with one session and a link to it on `host`.
+    private static func journal(
+        in directory: ProfileDirectory, host: String = PublicShareServer.piru.name,
+    ) throws -> (ModelContext, PublishedShare) {
+        try journal(in: directory.activeContainer.mainContext, host: host)
+    }
+
+    private static func journal(in context: ModelContext, host: String = PublicShareServer.piru.name) throws -> (ModelContext, PublishedShare) {
         let session = Session(startDate: day)
         context.insert(session)
         let dose = DoseEntry(substance: "Caffeine", amount: 100, timestamp: day)
         dose.session = session
         context.insert(dose)
-        let share = share(sessionID: session.id)
+        let share = share(sessionID: session.id, host: host)
         context.insert(share)
         try context.save()
         return (context, share)
@@ -52,7 +57,7 @@ struct PublicShareBackupTests {
         #expect(file.publishedShares?.count == 1)
 
         let (target, _) = try makeScratchProfileDirectory()
-        try BackupManager.shared.apply(plaintext: data, strategy: .merge, context: target.activeContainer.mainContext, directory: target)
+        try Self.restoreSealed(data, into: target)
         let restored = try #require(try target.activeContainer.mainContext.fetch(FetchDescriptor<PublishedShare>()).first)
         #expect(restored.id == share.id)
         #expect(restored.sessionID == share.sessionID)
@@ -73,7 +78,7 @@ struct PublicShareBackupTests {
         #expect(!restored.autoUpdateWhileLive)
 
         // A second restore of the same file adds no second row.
-        try BackupManager.shared.apply(plaintext: data, strategy: .merge, context: target.activeContainer.mainContext, directory: target)
+        try Self.restoreSealed(data, into: target)
         #expect(try target.activeContainer.mainContext.fetchCount(FetchDescriptor<PublishedShare>()) == 1)
     }
 
@@ -118,7 +123,105 @@ struct PublicShareBackupTests {
         let data = try DataExportImport.exportBackupJSON(context: context, directory: source, forSealedBackup: true)
 
         let (target, _) = try makeScratchProfileDirectory()
-        try BackupManager.shared.apply(plaintext: data, strategy: .merge, context: target.activeContainer.mainContext, directory: target)
+        try Self.restoreSealed(data, into: target)
         #expect(try target.activeContainer.mainContext.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
     }
+
+    // MARK: Where a restored link may come from
+
+    @Test
+    func `A file that did not come out of a sealed backup restores no link, whatever it carries`() throws {
+        let (source, _) = try makeScratchProfileDirectory()
+        let (context, _) = try Self.journal(in: source)
+        let data = try DataExportImport.exportBackupJSON(context: context, directory: source, forSealedBackup: true)
+        #expect(try JSONDecoder().decode(PiruFile.self, from: data).publishedShares?.count == 1)
+
+        let (target, _) = try makeScratchProfileDirectory()
+        let journal = target.activeContainer.mainContext
+        try BackupManager.shared.apply(plaintext: data, strategy: .merge, context: journal, directory: target)
+        try BackupFileImport.importJSON(data, context: journal, directory: target)
+        #expect(try journal.fetchCount(FetchDescriptor<Session>()) == 1)
+        #expect(try journal.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
+    }
+
+    @Test
+    func `A sealed backup's link on a share server this device never chose is not restored`() throws {
+        let (source, _) = try makeScratchProfileDirectory()
+        let (context, _) = try Self.journal(in: source, host: "shares.example.org")
+        let data = try DataExportImport.exportBackupJSON(context: context, directory: source, forSealedBackup: true)
+
+        let (target, _) = try makeScratchProfileDirectory()
+        try Self.restoreSealed(data, into: target)
+        #expect(try target.activeContainer.mainContext.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
+    }
+
+    @Test
+    func `A restored link was made by the time of the restore at the latest`() throws {
+        let (source, _) = try makeScratchProfileDirectory()
+        let (context, share) = try Self.journal(in: source)
+        share.createdAt = .now.addingTimeInterval(365 * 86400)
+        share.updatedAt = share.createdAt
+        try context.save()
+        let data = try DataExportImport.exportBackupJSON(context: context, directory: source, forSealedBackup: true)
+
+        let (target, _) = try makeScratchProfileDirectory()
+        try Self.restoreSealed(data, into: target)
+        let restored = try #require(try target.activeContainer.mainContext.fetch(FetchDescriptor<PublishedShare>()).first)
+        #expect(restored.createdAt <= .now)
+        #expect(restored.updatedAt <= .now)
+    }
+
+    /// Restores `data` as the bytes ``BackupCrypto`` opened.
+    private static func restoreSealed(_ data: Data, into directory: ProfileDirectory) throws {
+        try BackupManager.shared.apply(
+            plaintext: data, strategy: .merge, context: directory.activeContainer.mainContext, directory: directory,
+            fromSealedBackup: true,
+        )
+    }
+
+    // MARK: A profile's journal deleted
+
+    @Test
+    func `A profile's journal is read for its links before its store is deleted, open or not`() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("profile-dir-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let defaults = try #require(UserDefaults(suiteName: "piru.tests.profile-dir.\(UUID().uuidString)"))
+        let read = ReadLinks()
+        func directory() -> ProfileDirectory {
+            let directory = ProfileDirectory(
+                directory: dir, defaults: defaults, identities: ShareIdentityStore(storage: InMemoryShareIdentityStorage()),
+                opener: { _, url in StoreRecovery.openContainer(at: url).container }, unpairing: { _ in },
+                journalWillBeDeleted: { context in
+                    read.ids += ((try? context.fetch(FetchDescriptor<PublishedShare>())) ?? []).map(\.shareID)
+                },
+            )
+            directory.openActiveStore()
+            return directory
+        }
+
+        // Open in this directory.
+        let first = directory()
+        let alice = try first.addProfile(name: "Alice")
+        _ = try Self.journal(in: #require(first.container(for: alice.id, writable: true)).mainContext)
+        try first.deleteProfile(id: alice.id)
+        #expect(read.ids == ["AAECAwQFBgcICQoL"])
+
+        // The decoy journal.
+        let decoy = try first.addDecoyProfile()
+        _ = try Self.journal(in: #require(first.decoyContainer()).mainContext)
+        #expect(try first.removeDecoyJournal() == [decoy.id])
+        #expect(read.ids.count == 2)
+
+        // Never opened by the directory that deletes it.
+        let bob = try first.addProfile(name: "Bob")
+        _ = try Self.journal(in: #require(first.container(for: bob.id, writable: true)).mainContext)
+        try directory().deleteProfile(id: bob.id)
+        #expect(read.ids.count == 3)
+    }
+}
+
+/// The share ids a profile's journal held when it was read before its deletion.
+@MainActor
+private final class ReadLinks {
+    var ids: [String] = []
 }

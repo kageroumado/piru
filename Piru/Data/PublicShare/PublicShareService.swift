@@ -67,7 +67,7 @@ nonisolated struct PublicShareOwedRevocations: Sendable {
 
     let storage: any SecretStorage
 
-    /// The most entries kept: the earliest owed go first.
+    /// The most entries kept. Past it the earliest owed are given back by ``add(_:)``.
     static let maxCount = 256
 
     nonisolated struct Entry: Codable, Hashable, Sendable {
@@ -82,16 +82,24 @@ nonisolated struct PublicShareOwedRevocations: Sendable {
         stored() ?? []
     }
 
-    /// Owes each of `added`. Answers whether they were kept: a Keychain that cannot be read
-    /// yet keeps nothing new, since a write then would replace the deletions it already holds.
+    /// Owes each of `added`, and answers the deletions it could not keep: every new one of
+    /// `added` when the Keychain cannot be read or written (a write while it cannot be read
+    /// would replace the deletions it already holds), and the earliest owed past
+    /// ``maxCount``. The caller keeps what comes back some other way.
     @discardableResult
-    func add(_ added: [Entry]) -> Bool {
-        guard !added.isEmpty else { return true }
-        guard var kept = stored() else { return false }
+    func add(_ added: [Entry]) -> [Entry] {
+        guard !added.isEmpty else { return [] }
+        guard let before = stored() else { return added }
+        var kept = before
         for entry in added where !kept.contains(entry) {
             kept.append(entry)
         }
-        return write(Array(kept.suffix(Self.maxCount)))
+        let overflow = Array(kept.dropLast(Self.maxCount))
+        guard write(Array(kept.suffix(Self.maxCount))) else { return added.filter { !before.contains($0) } }
+        if !overflow.isEmpty {
+            PublicShareLog.logger.error("\(overflow.count, privacy: .public) owed link deletions are past the most kept")
+        }
+        return overflow
     }
 
     /// The server answered that `entry`'s share is gone.
@@ -128,6 +136,33 @@ nonisolated struct PublicShareOwedRevocations: Sendable {
             return false
         }
     }
+}
+
+/// The links a journal held, read before a backup replaces it
+/// (``PublicShareService/journalReplaced(holding:in:)``).
+nonisolated struct PublicShareHeldLinks: Sendable {
+    /// Every well-formed link, as the deletion it would be owed.
+    let entries: [PublicShareOwedRevocations.Entry]
+    /// The share ids of the links that were being revoked.
+    let revoking: Set<String>
+}
+
+/// Which public links a restore takes from a sealed backup. Bytes that did not come out of
+/// ``BackupCrypto`` have no policy and restore no link.
+nonisolated struct PublicShareRestorePolicy: Sendable {
+    /// The servers a restored link may name: Piru's and the one this device has named. A link
+    /// on any other server is skipped, so a backup cannot point the owner's sessions at a
+    /// server they never chose.
+    let hosts: Set<String>
+    /// The share ids whose deletion is owed. Never restored.
+    let owed: Set<String>
+    /// The latest a restored row was made or changed.
+    let now: Date
+}
+
+/// Where public links log. A line never holds a share id, a link or a token.
+nonisolated enum PublicShareLog {
+    static let logger = Logger(subsystem: "glass.kagerou.piru", category: "publicShare")
 }
 
 extension PublishedShare {
@@ -173,6 +208,19 @@ final class PublicShareService {
     /// Moves when a link is created, changed or removed on this device.
     private(set) var revision = 0
 
+    /// Deletions owed that this device could not record: the Keychain could not be written, or
+    /// held its most. Every sweep asks their servers again, and tries again to record them;
+    /// they are lost when the app quits.
+    private var unrecorded: [PublicShareOwedRevocations.Entry] = []
+
+    /// How many public links lost their rows without a recorded deletion and have not been
+    /// confirmed gone. While it is above zero after Delete Everything or a profile's deletion,
+    /// the person is told that this many public links could not be revoked yet. It falls as
+    /// their servers answer.
+    var unrevokedLinkCount: Int {
+        unrecorded.count
+    }
+
     @ObservationIgnored private let session: URLSession
     @ObservationIgnored private let owed: PublicShareOwedRevocations
     @ObservationIgnored private let choice: @MainActor () -> SyncServerChoice?
@@ -181,7 +229,7 @@ final class PublicShareService {
     @ObservationIgnored private var busy: Set<UUID> = []
     @ObservationIgnored private var sweeping: Task<Void, Never>?
 
-    private static let log = Logger(subsystem: "glass.kagerou.piru", category: "publicShare")
+    private static let log = PublicShareLog.logger
 
     /// - Parameters:
     ///   - choice: The relay this device syncs with, `nil` while its address is not known.
@@ -317,7 +365,7 @@ final class PublicShareService {
         // The session can have been deleted while the server was asked: the share is then
         // owed a deletion and never becomes a link.
         guard Self.session(sessionID, in: context) != nil else {
-            owed.add([share.owed])
+            owe([share.owed])
             sweepSoon(in: context)
             throw PublicShareFailure.nothingToPublish
         }
@@ -329,7 +377,7 @@ final class PublicShareService {
             try context.save()
         } catch {
             context.delete(share)
-            owed.add([share.owed])
+            owe([share.owed])
             sweepSoon(in: context)
             throw PublicShareFailure.storage
         }
@@ -453,31 +501,93 @@ final class PublicShareService {
         sweepSoon(in: context)
     }
 
-    /// Every link `context`'s journal holds, as the deletions they would be owed. Read before
-    /// the journal is replaced by a backup (``journalReplaced(holding:in:)``).
-    func linksHeld(in context: ModelContext) -> [PublicShareOwedRevocations.Entry] {
-        Self.rows(in: context).filter(\.isWellFormed).map(\.owed)
+    /// Every link `context`'s journal holds. Read before the journal is replaced by a backup
+    /// (``journalReplaced(holding:in:)``).
+    func linksHeld(in context: ModelContext) -> PublicShareHeldLinks {
+        let rows = Self.rows(in: context).filter(\.isWellFormed)
+        return PublicShareHeldLinks(
+            entries: rows.map(\.owed), revoking: Set(rows.filter { $0.state == .revoking }.map(\.shareID)),
+        )
     }
 
     /// The journal in `context` is about to be deleted with everything in it. Its links are
     /// owed a deletion from here on, kept outside the journal, and the servers are asked now.
-    func journalWillBeDeleted(in context: ModelContext) {
-        let held = linksHeld(in: context)
-        guard !held.isEmpty else { return }
-        owed.add(held)
+    ///
+    /// Answers how many of its links could not be recorded as owed. Those are asked for from
+    /// memory until their servers answer (``unrevokedLinkCount``), and a caller tells the
+    /// person when it is above zero.
+    @discardableResult
+    func journalWillBeDeleted(in context: ModelContext) -> Int {
+        let held = linksHeld(in: context).entries
+        guard !held.isEmpty else { return 0 }
+        let missed = owe(held)
         revision += 1
+        sweepSoon(in: nil)
+        return missed
+    }
+
+    /// The journal copies at `urls` are about to be deleted: each that reads is read as
+    /// ``journalWillBeDeleted(in:)`` reads a journal. Answers how many of their links could not
+    /// be recorded as owed.
+    @discardableResult
+    func storesWillBeDeleted(at urls: [URL]) -> Int {
+        var unrecorded = 0
+        for url in urls where FileManager.default.fileExists(atPath: url.path) && StoreHealth.isReadable(at: url) {
+            guard let container = try? ModelContainer(
+                for: Schema(PiruSchema.models), configurations: StoreRecovery.probeConfiguration(at: url),
+            ) else { continue }
+            unrecorded += journalWillBeDeleted(in: container.mainContext)
+        }
+        return unrecorded
+    }
+
+    /// The journal in `context` was replaced by a backup; `held` is what it held before. A link
+    /// the backup does not know has no row any more, and a link that was being revoked stays
+    /// revoked: both are owed a deletion, and a restored row of one that was being revoked is
+    /// marked again.
+    func journalReplaced(holding held: PublicShareHeldLinks, in context: ModelContext) {
+        let rows = Self.rows(in: context)
+        var marked = false
+        for row in rows where held.revoking.contains(row.shareID) && (row.state != .revoking || row.autoUpdateWhileLive) {
+            row.state = .revoking
+            row.autoUpdateWhileLive = false
+            marked = true
+        }
+        if marked {
+            try? context.save()
+        }
+        let kept = Set(rows.map(\.shareID))
+        let lost = held.entries.filter { !kept.contains($0.shareID) || held.revoking.contains($0.shareID) }
+        revision += 1
+        guard !lost.isEmpty else { return }
+        owe(lost)
         sweepSoon(in: nil)
     }
 
-    /// The journal in `context` was replaced by a backup that held `before` ahead of it. A link
-    /// the backup does not know has no row any more, so it is owed a deletion.
-    func journalReplaced(holding before: [PublicShareOwedRevocations.Entry], in context: ModelContext) {
-        let kept = Set(Self.rows(in: context).map(\.shareID))
-        let lost = before.filter { !kept.contains($0.shareID) }
-        revision += 1
-        guard !lost.isEmpty else { return }
-        owed.add(lost)
-        sweepSoon(in: nil)
+    /// What a restore from a sealed backup may take: links on Piru's share server or the one
+    /// this device has named, whose deletion is not owed, made by `now` at the latest.
+    func restorePolicy(now: Date = .now) -> PublicShareRestorePolicy {
+        var hosts: Set<String> = [PublicShareServer.piru.name]
+        if let named = PublicShareHost.named(settings: settings) { hosts.insert(named.name) }
+        return PublicShareRestorePolicy(
+            hosts: hosts, owed: Set((owed.entries() + unrecorded).map(\.shareID)), now: now,
+        )
+    }
+
+    /// Owes `entries`, keeping in memory what the Keychain could not. Answers how many of
+    /// `entries` were not recorded.
+    @discardableResult
+    private func owe(_ entries: [PublicShareOwedRevocations.Entry]) -> Int {
+        let missed = owed.add(entries)
+        guard !missed.isEmpty else { return 0 }
+        for entry in missed where !unrecorded.contains(entry) {
+            unrecorded.append(entry)
+        }
+        let ofThese = entries.count(where: { missed.contains($0) })
+        if ofThese > 0 {
+            Self.log.error("\(ofThese, privacy: .public) public link deletions could not be recorded; asking their servers now")
+        }
+        return ofThese
     }
 
     // MARK: Pending work
@@ -540,10 +650,19 @@ final class PublicShareService {
         }
     }
 
+    /// Asks for each recorded deletion, and for each kept in memory. Those in memory are
+    /// recorded first when the Keychain now takes them.
     private func sweepOwed() async {
+        if !unrecorded.isEmpty {
+            let missed = owed.add(unrecorded)
+            unrecorded.removeAll { !missed.contains($0) }
+        }
         guard allowsRequests else { return }
         for entry in owed.entries() {
             if await delete(entry) { owed.settle(entry) }
+        }
+        for entry in unrecorded {
+            if await delete(entry) { unrecorded.removeAll { $0 == entry } }
         }
     }
 

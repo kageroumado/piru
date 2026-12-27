@@ -1,4 +1,5 @@
 import Foundation
+import os
 import SwiftData
 
 // MARK: - Wire types
@@ -344,8 +345,12 @@ extension DataExportImport {
     /// field at its default) — a replace has just deleted it, a fresh install
     /// has only the default one — so a merge never overwrites a choice made
     /// on this device.
+    ///
+    /// The public links (``PiruFile/publishedShares``) are taken only under
+    /// `links`: a sealed backup's restore passes it, and any other file has
+    /// the section dropped, whatever it holds.
     @MainActor
-    static func importNativeRecords(_ file: PiruFile, context: ModelContext) throws {
+    static func importNativeRecords(_ file: PiruFile, context: ModelContext, links: PublicShareRestorePolicy? = nil) throws {
         try importLabMeasurements(file.labMeasurements ?? [], context: context)
         try importDiaryPages(file.diaryPages ?? [], context: context)
         try importAppointments(file.appointments ?? [], context: context)
@@ -353,7 +358,11 @@ extension DataExportImport {
         try importDrinkPresets(file.drinkPresets ?? [], context: context)
         try importQuickLogDoses(file.quickLogDoses ?? [], context: context)
         try importRoutineOccurrences(file.routineOccurrences ?? [], context: context)
-        try importPublishedShares(file.publishedShares ?? [], context: context)
+        if let links {
+            try importPublishedShares(file.publishedShares ?? [], policy: links, context: context)
+        } else if let dropped = file.publishedShares, !dropped.isEmpty {
+            PublicShareLog.logger.notice("A file that is no sealed backup carried \(dropped.count, privacy: .public) public links; none were taken")
+        }
 
         if let profile = file.profile {
             let existing = try context.fetch(FetchDescriptor<UserProfileRecord>()).first
@@ -428,33 +437,46 @@ extension DataExportImport {
         }
     }
 
-    /// Takes the links a backup carries. A row is taken only when its link parts have a link's
-    /// shapes and its state and choices read; one the journal already holds, by row or by
-    /// link, is left as it is. A restored link never follows its session by itself: a file
-    /// decides nothing that uploads without the owner asking.
+    /// Takes the links a sealed backup carries, as `policy` admits them: a row is taken only
+    /// when its link parts have a link's shapes, its state and choices read, its server is one
+    /// `policy` names and its deletion is not owed. One the journal already holds, by row or by
+    /// link, is left as it is. A restored row was made and changed by `policy.now` at the
+    /// latest, so it never outranks a link made since. A restored link never follows its
+    /// session by itself: a file decides nothing that uploads without the owner asking.
     @MainActor
-    private static func importPublishedShares(_ list: [PiruPublishedShareData], context: ModelContext) throws {
+    private static func importPublishedShares(
+        _ list: [PiruPublishedShareData], policy: PublicShareRestorePolicy, context: ModelContext,
+    ) throws {
         guard !list.isEmpty else { return }
         let held = try context.fetch(FetchDescriptor<PublishedShare>())
         var ids = Set(held.map(\.id))
         var links = Set(held.map(\.shareID))
+        var foreign = 0
         for data in list {
             guard PublicShareLink.isWellFormed(shareID: data.shareID, key: data.key, manageToken: data.manageToken, host: data.host),
                   let state = PublishedShare.State(rawValue: data.state),
                   let timeMode = PublishedShare.TimeMode(rawValue: data.timeMode),
                   let titleMode = PublishedShare.TitleMode(rawValue: data.titleMode),
-                  !ids.contains(data.id), !links.contains(data.shareID)
+                  !ids.contains(data.id), !links.contains(data.shareID), !policy.owed.contains(data.shareID)
             else { continue }
+            guard policy.hosts.contains(data.host) else {
+                foreign += 1
+                continue
+            }
             ids.insert(data.id)
             links.insert(data.shareID)
             context.insert(PublishedShare(
                 id: data.id, sessionID: data.sessionID, shareID: data.shareID, host: data.host, keyData: data.key,
-                manageTokenData: data.manageToken, state: state, createdAt: Date(ms: data.createdAt),
-                updatedAt: Date(ms: data.updatedAt), expiresAt: data.expiresAt.map { Date(ms: $0) }, timeMode: timeMode,
+                manageTokenData: data.manageToken, state: state, createdAt: min(Date(ms: data.createdAt), policy.now),
+                updatedAt: min(Date(ms: data.updatedAt), policy.now), expiresAt: data.expiresAt.map { Date(ms: $0) },
+                timeMode: timeMode,
                 includeNotes: data.includeNotes, includeBackgroundMeds: data.includeBackgroundMeds,
                 includeHeartRate: data.includeHeartRate, autoUpdateWhileLive: false, titleMode: titleMode,
                 customTitle: data.customTitle, contentDigest: data.contentDigest,
             ))
+        }
+        if foreign > 0 {
+            PublicShareLog.logger.notice("\(foreign, privacy: .public) public links on another share server were not restored")
         }
     }
 

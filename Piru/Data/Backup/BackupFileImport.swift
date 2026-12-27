@@ -190,7 +190,7 @@ enum BackupFileImport {
     }
 
     /// Decrypts a locked backup off the main actor, returning the plaintext
-    /// payload for ``BackupRestore/apply(plaintext:strategy:context:directory:choices:)``. Throws
+    /// payload for ``BackupRestore/apply(plaintext:strategy:context:directory:choices:fromSealedBackup:)``. Throws
     /// ``BackupCrypto/BackupError/decryptionFailed`` for a wrong passphrase.
     static func unlock(_ backup: LockedBackup, passphrase: String?) async throws -> Data {
         try await BackupCrypto.decryptOffMain(backup.envelope, passphrase: passphrase)

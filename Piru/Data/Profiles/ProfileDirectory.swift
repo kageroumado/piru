@@ -107,6 +107,9 @@ final class ProfileDirectory {
     /// What ``removePerson(id:)`` asks of sync while the person is still
     /// paired (``SyncPeopleModel/unpair(_:)``).
     @ObservationIgnored private let unpairing: @MainActor (UUID) async throws -> Void
+    /// Reads a journal about to be deleted for what must outlive it
+    /// (``PublicShareService/journalWillBeDeleted(in:)``).
+    @ObservationIgnored private let journalWillBeDeleted: @MainActor (ModelContext) -> Void
     /// Whether the registry and the stores can be read yet. While they can't,
     /// the directory lists the owner alone and opens no store.
     @ObservationIgnored let protectedData: ProtectedData
@@ -122,8 +125,10 @@ final class ProfileDirectory {
     /// `opener` opens a profile's store for writing; the default runs the
     /// owner's recovery first and publishes an open failure the way launch
     /// always has. `unpairing` runs before a person is removed, and a throw
-    /// keeps the person; the default is sync's. Tests pass a directory and defaults of their own, and a
-    /// `protectedData` they can hold locked.
+    /// keeps the person; the default is sync's. `journalWillBeDeleted` reads
+    /// each journal before its store is deleted; the default owes its public
+    /// links their deletion. Tests pass a directory and defaults of their own,
+    /// and a `protectedData` they can hold locked.
     init(
         directory: URL = ProfileRegistry.containerURL,
         defaults: UserDefaults = ProfileRegistry.groupDefaults,
@@ -131,6 +136,7 @@ final class ProfileDirectory {
         protectedData: ProtectedData = .shared,
         opener: ((PiruProfile, URL) -> ModelContainer)? = nil,
         unpairing: (@MainActor (UUID) async throws -> Void)? = nil,
+        journalWillBeDeleted: (@MainActor (ModelContext) -> Void)? = nil,
     ) {
         self.directory = directory
         self.defaults = defaults
@@ -140,6 +146,7 @@ final class ProfileDirectory {
         self.protectedData = protectedData
         self.opener = opener ?? Self.openStore
         self.unpairing = unpairing ?? { try await SyncPeopleModel.shared.unpair($0) }
+        self.journalWillBeDeleted = journalWillBeDeleted ?? { PublicShareService.shared.journalWillBeDeleted(in: $0) }
         let standIn = PiruProfile.defaultOwner(name: ProfileRegistry.defaultOwnerName)
         registry = [standIn]
         pairedPeople = []
@@ -663,7 +670,17 @@ final class ProfileDirectory {
     /// are kept in, and the keys kept under its id. A journal the user
     /// deleted is never moved aside: nothing lists such a copy, so nothing
     /// would ever remove it.
+    ///
+    /// The journal is read first (``journalWillBeDeleted``), through the
+    /// container already open for it or one opened to read it, so the public
+    /// links it holds are owed their deletion before their rows are gone.
     private func deleteJournal(of profile: PiruProfile) {
+        let url = storeURL(for: profile)
+        let open = openContainers[OpenKey(id: profile.id, writable: true)]
+            ?? openContainers[OpenKey(id: profile.id, writable: false)]
+        if let container = open ?? (FileManager.default.fileExists(atPath: url.path) ? Self.openReadOnly(at: url) : nil) {
+            journalWillBeDeleted(container.mainContext)
+        }
         for writable in [true, false] {
             openContainers.removeValue(forKey: OpenKey(id: profile.id, writable: writable))
         }

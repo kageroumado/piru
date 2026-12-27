@@ -549,7 +549,7 @@ struct FolderBackupSection: View {
         Task {
             do {
                 let plaintext = try await Task.detached { try BackupCrypto.decrypt(envelope, passphrase: passphrase) }.value
-                try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: modelContext)
+                try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: modelContext, fromSealedBackup: true)
                 DataExportImport.refreshLiveStores(container: modelContext.container)
                 foundBackup = nil
                 pendingFolder = nil
@@ -575,7 +575,7 @@ struct FolderBackupSection: View {
         guard let plaintext = openedWithKey else { return }
         openedWithKey = nil
         do {
-            try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: modelContext)
+            try BackupRestore.apply(plaintext: plaintext, strategy: .merge, context: modelContext, fromSealedBackup: true)
             DataExportImport.refreshLiveStores(container: modelContext.container)
             notice = String(localized: "The backup was merged with your journal.")
         } catch {

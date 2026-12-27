@@ -34,7 +34,12 @@ enum AllDataDeletion {
 
     /// Deletes every journal row in `context`'s store, with pending deferred
     /// bookkeeping cancelled first so none of it lands on the empty store.
-    static func deleteJournal(context: ModelContext) throws {
+    ///
+    /// Answers how many of the journal's public links could not be recorded as
+    /// owed their deletion; the person is told when it is above zero
+    /// (``PublicShareService/unrevokedLinkCount``).
+    @discardableResult
+    static func deleteJournal(context: ModelContext) throws -> Int {
         // Only the owner's real journal syncs, so only its deletion turns sync off.
         let directory = ProfileDirectory.shared
         if directory.lens == .real, directory.activeProfile.isOwner {
@@ -42,8 +47,9 @@ enum AllDataDeletion {
         }
         DoseLogService.shared.cancelPendingBookkeeping()
         // The journal's public links lose their rows with it: each is owed a deletion from here on.
-        PublicShareService.shared.journalWillBeDeleted(in: context)
+        let unrecorded = PublicShareService.shared.journalWillBeDeleted(in: context)
         try DataExportImport.deleteAll(context: context)
+        return unrecorded
     }
 
     /// Resets the in-memory stores, the on-disk caches and recovery copies, the
@@ -77,6 +83,10 @@ enum AllDataDeletion {
             { try TimelineWidgetCacheWriter.shared.clear() },
         ]
         if behindDecoy.isEmpty {
+            // A recovery copy can hold public links the journal no longer does.
+            PublicShareService.shared.storesWillBeDeleted(
+                at: StoreRecovery.recoveryCandidates(excluding: StoreRecovery.ownerStoreURL(), includeIntentional: true),
+            )
             cleanups.append { try StoreRecovery.deleteRecoveryCopies() }
         }
         for cleanup in cleanups {
