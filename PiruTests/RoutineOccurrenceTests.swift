@@ -207,6 +207,24 @@ struct RoutineOccurrenceTests {
     // MARK: - Re-derivation
 
     @Test
+    func `An occurrence made before its med had an identifier takes it, so Skip Today still finds the slot`() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let item = addItem("Methylphenidate", times: [8 * 60], in: context)
+        RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
+        #expect(try occurrences(in: context).first?.substanceUID == nil)
+
+        item.substanceUID = "DUGOZIWVEXMGBE"
+        RoutineOccurrenceService.reconcile(in: context, now: suiteNow)
+        let stamped = try occurrences(in: context)
+        #expect(stamped.count == 1)
+        #expect(stamped.first.map(RoutineOccurrenceService.slotKey(for:)) == key(item, slot: 8 * 60))
+
+        RoutineOccurrenceService.skipToday(slotKeys: [key(item, slot: 8 * 60)], in: context, now: suiteNow)
+        #expect(try occurrences(in: context).first?.state == .skipped)
+    }
+
+    @Test
     func `Deleting the satisfying dose returns the occurrence to pending`() throws {
         let container = try makeContainer()
         let context = container.mainContext

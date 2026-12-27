@@ -742,9 +742,9 @@ enum InventoryService {
     /// ``InventoryMath/matchKey(for:)``, so "IC-26" and "Methiodone" are one
     /// item; salt is strict (`nil == nil`); isomer and product must match too.
     /// When `unit` or `unitStrengthMG` is provided, distinct strengths (e.g.
-    /// 10 mg vs 20 mg tabs, or 20 mg/mL vs 40 mg/mL solutions) and
-    /// unreconcilable units (e.g. `mg` powder vs `mL` solution, or `tabs` vs
-    /// `caps`) stay separate items.
+    /// 10 mg vs 20 mg tabs, 20 mg tabs vs loose `mg`, or 20 mg/mL vs 40 mg/mL
+    /// solutions) and unreconcilable units (e.g. `mg` powder vs `mL` solution,
+    /// or `tabs` vs `caps`) stay separate items.
     static func find(
         substance: String,
         saltForm: String?,
@@ -803,14 +803,9 @@ enum InventoryService {
             }) {
                 return exact
             }
-            // Fold a counted box into a plain mass item (mg/g) when the user tracks
-            // in mass only; never merge into a different strength or volume item.
-            if let unit, InventoryMath.isCountUnit(unit),
-               let massItem = sameForm.first(where: {
-                   $0.unitStrengthMG == nil && DoseQuantity.massUnit($0.unit) != nil
-               }) {
-                return massItem
-            }
+            // A stated strength is its own stock: 20 mg tablets stay apart from
+            // 10 mg ones and from the same substance tracked as loose milligrams,
+            // and ``InventoryMath/owner(of:among:)`` sends each dose to one of them.
             return nil
         }
 
@@ -1035,6 +1030,30 @@ enum InventoryService {
             ?? matches.first
     }
 
+    /// The item ``create(substance:saltForm:isomer:productName:unit:initial:threshold:setBaseline:note:unitStrengthMG:packSize:in:)``
+    /// would add this stock to in place of starting a new one, read from an
+    /// already-fetched list: the form says so before it saves.
+    static func mergeTarget(
+        substance: String,
+        saltForm: String?,
+        isomer: String?,
+        productName: String?,
+        unit: String,
+        unitStrengthMG: Double?,
+        among items: [InventoryItem],
+    ) -> InventoryItem? {
+        let productName = InventoryItem.facet(productName)
+        return find(
+            substance: substance,
+            saltForm: saltForm,
+            isomer: productName == nil ? InventoryItem.facet(isomer) : nil,
+            productName: productName,
+            unit: unit,
+            unitStrengthMG: InventoryMath.supportsStrength(unit) ? normalizedPositive(unitStrengthMG) : nil,
+            among: items,
+        )
+    }
+
     /// An item's isomer and product as identity: facets normalized, the
     /// product compared case-insensitively.
     private struct FormIdentity: Hashable {
@@ -1052,7 +1071,7 @@ enum InventoryService {
     /// identity per substance is enforced here, at the write, so a second
     /// scanned box is a restock of the first rather than a second item. The
     /// amount is reconciled into the existing item's unit (mass family, or
-    /// count ↔ mass through a known strength); when it cannot be, the item
+    /// a mass into a counted item through its strength); when it cannot be, the item
     /// moves to the new unit and is recounted to `initial`, since the stock on
     /// hand is what was just stated. With `setBaseline: true`, pins the
     /// post-event total as the baseline (100%). `note` rides on the event

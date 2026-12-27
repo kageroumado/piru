@@ -8654,6 +8654,7 @@ T = {
         "此剂量不会从追踪库存中扣除。",
         "此劑量不會從追蹤庫存中扣除。",
     ),
+    "Adds to the %@ you already track.": ("会并入你已在追踪的 %@。", "會併入你已在追蹤的 %@。"),
     "Select Month…": ("选择月份…", "選擇月份…"),
     "Collapses to week strip": ("收起为周视图", "收合為週檢視"),
     "Expands to full month calendar": ("展开为完整月历", "展開為完整月曆"),
@@ -8668,9 +8669,9 @@ T = {
     "%lld logged": ("已记录 %lld 次", "已記錄 %lld 次"),
     "Today · %@": ("今天 · %@", "今天 · %@"),
     "Yesterday · %@": ("昨天 · %@", "昨天 · %@"),
-    "Before your schedule started. Tap any row to log a dose for this day.": (
-        "早于计划开始日期。轻点任一行即可为这一天补录剂量。",
-        "早於排程開始日期。點一下任一列即可為這一天補錄劑量。",
+    "Before your schedule started. Tap a circle to log a dose for this day.": (
+        "早于计划开始日期。轻点圆圈即可为这一天补录剂量。",
+        "早於排程開始日期。點一下圓圈即可為這一天補錄劑量。",
     ),
     "No scheduled meds due on this day.": ("这一天没有计划用药。", "這一天沒有計畫用藥。"),
     "Open Entry": ("打开记录", "開啟記錄"),
@@ -11506,6 +11507,18 @@ T = {
     ),
     "Skip Target": ("跳过目标", "略過目標"),
     "Stop Alarm": ("停止闹钟", "停止鬧鐘"),
+    "Snooze": ("稍后提醒", "稍後提醒"),
+    "Snoozed": ("稍后再响", "稍後再響"),
+    "Alarm Sound": ("闹钟铃声", "鬧鐘鈴聲"),
+    "For meds with Alarm turned on.": ("用于开启了闹钟的用药。", "用於開啟了鬧鐘的用藥。"),
+    "Chime": ("钟声", "鐘聲"),
+    "Marimba": ("马林巴琴", "馬林巴琴"),
+    "Glass": ("玻璃", "玻璃"),
+    "Sunrise": ("日出", "日出"),
+    "Tap a sound to hear it. Default is the iPhone’s own alarm sound, which only plays when an alarm rings.": (
+        "轻点铃声即可试听。“默认”是 iPhone 自带的闹钟铃声，只有闹钟响起时才会播放。",
+        "點一下鈴聲即可試聽。「預設」是 iPhone 內建的鬧鐘鈴聲，只有鬧鐘響起時才會播放。",
+    ),
     "Stops the ringing medication alarm.": ("停止正在响铃的用药闹钟。", "停止正在響鈴的用藥鬧鐘。"),
     "With active %@, total reaches heavy range (~%@)": (
         "加上体内残留的 %1$@，总量达到高剂量区间（~%2$@）",
@@ -12016,6 +12029,7 @@ WATCH_T = {
             "Black Tea",
             "Green Tea",
             "Matcha",
+            "Tablet",
             "By Mass",
             "By Volume",
             "Concentration",
@@ -15486,6 +15500,7 @@ def fill(project_root: Path) -> None:
             "over %@",
             "Not from stock",
             "Keeps this dose out of your tracked inventory.",
+            "Adds to the %@ you already track.",
             "Select Month…",
             "Collapses to week strip",
             "Expands to full month calendar",
@@ -15500,7 +15515,7 @@ def fill(project_root: Path) -> None:
             "%lld logged",
             "Today · %@",
             "Yesterday · %@",
-            "Before your schedule started. Tap any row to log a dose for this day.",
+            "Before your schedule started. Tap a circle to log a dose for this day.",
             "No scheduled meds due on this day.",
             "Open Entry",
             "Options for this logged entry",
@@ -15897,6 +15912,14 @@ def fill(project_root: Path) -> None:
             "Marks today's medication reminder skipped.",
             "Skip Target",
             "Stop Alarm",
+            "Snooze",
+            "Alarm Sound",
+            "For meds with Alarm turned on.",
+            "Chime",
+            "Marimba",
+            "Glass",
+            "Sunrise",
+            "Tap a sound to hear it. Default is the iPhone’s own alarm sound, which only plays when an alarm rings.",
             "Stops the ringing medication alarm.",
             "With active %@, total reaches heavy range (~%@)",
             "est. %@ active · heavy ≥ %@",
@@ -16048,6 +16071,10 @@ def fill(project_root: Path) -> None:
         "Next reminder",
         "%lld of %lld today",
         "%lld items",
+        # StopMedAlarmIntent, which Shared/ compiles into this target.
+        "Stop Alarm",
+        "Alarm ID",
+        "Stops the ringing medication alarm.",
     }
     widget_dict = {**T, **WT}
     n, added, missing = apply_translations(
@@ -16068,7 +16095,13 @@ def fill(project_root: Path) -> None:
     # The Live Activity target has its own catalog and, like the widget, reuses
     # Shared strings. A string new to this target goes in this set, or arrives
     # with a build's extraction (`--extract`), and this pass fills it.
-    ACTIVITY_NEW_KEYS: set[str] = set()
+    ACTIVITY_NEW_KEYS: set[str] = {
+        "Snoozed",
+        # StopMedAlarmIntent, which Shared/ compiles into this target.
+        "Stop Alarm",
+        "Alarm ID",
+        "Stops the ringing medication alarm.",
+    }
     n, added, missing = apply_translations(
         project_root / "PiruLiveActivityExtension/Localizable.xcstrings",
         {**T, **WT},

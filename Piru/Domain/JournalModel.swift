@@ -957,10 +957,11 @@ final class JournalModel {
                 // The stored name alone misses what the user sees: a Dexamfetamine
                 // dose is stored as Amphetamine with isomer D, and a UK
                 // Paracetamol dose as Acetaminophen.
+                let name = SubstanceNameQuery(query)
                 result = result.filter {
-                    $0.substance.localizedCaseInsensitiveContains(query) ||
-                        (derived[$0.persistentModelID]?.title.localizedCaseInsensitiveContains(query) ?? false) ||
-                        ($0.productName?.localizedCaseInsensitiveContains(query) ?? false) ||
+                    name.matches($0.substance) ||
+                        (derived[$0.persistentModelID].map { name.matches($0.title) } ?? false) ||
+                        ($0.productName.map(name.matches) ?? false) ||
                         ($0.notes?.localizedCaseInsensitiveContains(query) ?? false) ||
                         $0.tags.contains { $0.localizedCaseInsensitiveContains(query) }
                 }

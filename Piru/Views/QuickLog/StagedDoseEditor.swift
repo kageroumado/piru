@@ -63,6 +63,15 @@ struct StagedDoseEditor: View {
         }
     }
 
+    /// Switches this dose to mass. Where a mass dose is no drink (caffeine),
+    /// the drink the row was staged as goes with it.
+    private func measureByMass() {
+        if byVolumeCapability?.massDoseIsNoDrink == true {
+            model.dropDrink(item: &item)
+        }
+        measure(byVolume: false)
+    }
+
     @FocusState private var amountFocused: Bool
     @FocusState private var noteFocused: Bool
     @FocusState private var deviationFocused: Bool
@@ -276,10 +285,16 @@ struct StagedDoseEditor: View {
     /// by mass opens on its usual one and switches from the unit menu.
     @ViewBuilder
     private var inputBlock: some View {
-        let forms = EverydayForm.forms(of: item.substanceName, route: item.route)
+        // Off the inhaled route a brand or a salt names its own form (a
+        // pouch, a gum), so the smoked ones are left out.
+        let offersForms = item.route == .inhalation || (item.productName == nil && item.saltForm == nil)
+        let forms = offersForms ? EverydayForm.forms(of: item.substanceName) : []
         if !forms.isEmpty {
             StagedDoseFormChips(forms: forms, selection: item.everydayForm, pillHeight: pillHeight) { form in
-                withAnimation(.snappy) { model.measure(as: form, item: &item) }
+                withAnimation(.snappy) {
+                    if form != nil { item.route = .inhalation }
+                    model.measure(as: form, item: &item)
+                }
             }
         }
         if item.everydayForm?.measure == .level {
@@ -293,15 +308,19 @@ struct StagedDoseEditor: View {
                 onMeasureByVolume: byVolumeCapability != nil ? { measure(byVolume: true) } : nil,
             )
         } else if let capability = byVolumeCapability {
+            if capability.hasDrinkPresets, byDrinkPreferred || capability.massDoseIsNoDrink {
+                DrinkPresetChips(
+                    substanceName: item.substanceName,
+                    selectedName: item.drinkName,
+                    pillHeight: pillHeight,
+                    // The way out of drinks sits beside them: a caffeine
+                    // tablet has no concentration or volume to dial.
+                    tabletIsSelected: capability.massDoseIsNoDrink ? !byDrinkPreferred && item.drinkName == nil : nil,
+                    onSelectTablet: measureByMass,
+                    onSelect: apply(preset:),
+                )
+            }
             if byDrinkPreferred {
-                if capability.hasDrinkPresets {
-                    DrinkPresetChips(
-                        substanceName: item.substanceName,
-                        selectedName: item.drinkName,
-                        pillHeight: pillHeight,
-                        onSelect: apply(preset:),
-                    )
-                }
                 StagedDoseByDrinkBlock(
                     model: model,
                     capability: capability,
@@ -310,7 +329,7 @@ struct StagedDoseEditor: View {
                     clearanceBand: alcoholClearanceBand,
                     abvFocus: $abvFocused,
                     volumeFocus: $volumeFocused,
-                    onMeasureByMass: { measure(byVolume: false) },
+                    onMeasureByMass: measureByMass,
                 )
             } else {
                 StagedDoseStepperBlock(
@@ -494,6 +513,7 @@ struct StagedDoseEditor: View {
         // re-opening it shows its strength/volume/name; a fresh draft takes the
         // substance's last by-volume log instead of opening on 0 / 0.
         if let capability = libraryVolumeCapability {
+            let isFreshDraft = item.isDefaultByVolumeSeed
             CustomDrinkPreset.seedIfNeeded(for: item.substanceName, capability: capability, context: modelContext)
             model.seedFromLastByVolumeLog(item: &item, capability: capability, context: modelContext)
             item.isDefaultByVolumeSeed = false
@@ -501,6 +521,13 @@ struct StagedDoseEditor: View {
             model.drinkName = item.drinkName ?? ""
             model.drinkEmoji = item.emoji ?? ""
             syncCustomDrink()
+            // A fresh draft is staged as the first drink. Opened by mass it is
+            // a tablet: the drink goes, and the amount starts at the usual dose.
+            if isFreshDraft, capability.massDoseIsNoDrink, !byDrinkPreferred {
+                model.dropDrink(item: &item)
+                let usual = item.librarySubstance?.referenceDose(route: item.route, unit: item.unit, saltForm: item.saltForm)
+                model.setAmount(usual ?? 0, item: &item)
+            }
         }
     }
 
@@ -567,9 +594,12 @@ struct StagedDoseEditor: View {
         model.syncCustomDrink(item: &item, capability: capability, byDrinkPreferred: byDrinkPreferred)
     }
 
+    /// Choosing a drink measures the dose by volume, whichever way it was
+    /// measured before.
     private func apply(preset: CustomDrinkPreset) {
         let capability = byVolumeCapability
-        model.apply(preset: preset, item: &item, capability: capability, byDrinkPreferred: byDrinkPreferred)
+        if !byDrinkPreferred { measure(byVolume: true) }
+        model.apply(preset: preset, item: &item, capability: capability, byDrinkPreferred: true)
     }
 }
 
@@ -584,13 +614,26 @@ struct StagedDoseEditor: View {
 private struct DrinkPresetChips: View {
     let selectedName: String?
     let pillHeight: CGFloat
+    /// Whether the leading Tablet chip is the current choice, or `nil` for a
+    /// substance whose mass dose is still a drink (alcohol), which has none.
+    let tabletIsSelected: Bool?
+    let onSelectTablet: () -> Void
     let onSelect: (CustomDrinkPreset) -> Void
 
     @Query private var presets: [CustomDrinkPreset]
 
-    init(substanceName: String, selectedName: String?, pillHeight: CGFloat, onSelect: @escaping (CustomDrinkPreset) -> Void) {
+    init(
+        substanceName: String,
+        selectedName: String?,
+        pillHeight: CGFloat,
+        tabletIsSelected: Bool?,
+        onSelectTablet: @escaping () -> Void,
+        onSelect: @escaping (CustomDrinkPreset) -> Void,
+    ) {
         self.selectedName = selectedName
         self.pillHeight = pillHeight
+        self.tabletIsSelected = tabletIsSelected
+        self.onSelectTablet = onSelectTablet
         self.onSelect = onSelect
         let lower = substanceName.lowercased()
         _presets = Query(
@@ -601,6 +644,17 @@ private struct DrinkPresetChips: View {
 
     var body: some View {
         StagedDoseChipRow {
+            if let tabletIsSelected {
+                let tablet = String(localized: "Tablet")
+                StagedDoseValueChip(
+                    title: Text(verbatim: "💊 \(tablet)"),
+                    isSelected: tabletIsSelected,
+                    pillHeight: pillHeight,
+                    action: onSelectTablet,
+                )
+                .accessibilityLabel(Text(verbatim: tablet))
+                .accessibilityIdentifier("quicklog.drink.tablet")
+            }
             ForEach(presets) { preset in
                 StagedDoseValueChip(
                     title: Text(verbatim: "\(preset.emoji) \(preset.name)"),

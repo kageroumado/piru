@@ -515,16 +515,37 @@ struct InventoryTests {
     }
 
     @Test
-    func `create folds a counted box into a milligram item through its strength`() throws {
+    func `A counted box with a strength stays its own item beside a milligram item, and each dose goes to one`() throws {
         let ctx = try makeContext()
-        let item = InventoryService.create(substance: drug, saltForm: nil, unit: "mg", initial: 90, threshold: nil, setBaseline: false, in: ctx)
+        let loose = InventoryService.create(substance: drug, saltForm: nil, unit: "mg", initial: 90, threshold: nil, setBaseline: false, in: ctx)
+        let tablets = InventoryService.create(
+            substance: drug, saltForm: nil, unit: "tabs", initial: 30,
+            threshold: nil, setBaseline: false, unitStrengthMG: 20, in: ctx,
+        )
+        #expect(tablets.id != loose.id)
+        #expect(loose.currentQuantity == 90)
+        #expect(tablets.currentQuantity == 30)
+
+        // A second box of the same strength restocks the tablets, and another
+        // strength is a third item.
         InventoryService.create(
             substance: drug, saltForm: nil, unit: "tabs", initial: 30,
-            threshold: nil, setBaseline: false, unitStrengthMG: 3, in: ctx,
+            threshold: nil, setBaseline: false, unitStrengthMG: 20, in: ctx,
         )
-        #expect(try allItems(ctx).count == 1)
-        #expect(item.unit == "mg")
-        #expect(item.currentQuantity == 180)
+        let weaker = InventoryService.create(
+            substance: drug, saltForm: nil, unit: "tabs", initial: 30,
+            threshold: nil, setBaseline: false, unitStrengthMG: 10, in: ctx,
+        )
+        #expect(tablets.currentQuantity == 60)
+        #expect(try allItems(ctx).count == 3)
+
+        let later = Date.now.addingTimeInterval(60)
+        func owner(of amount: Double) throws -> UUID? {
+            try InventoryMath.owner(isomer: nil, productName: nil, amount: amount, unit: "mg", at: later, among: allItems(ctx))?.id
+        }
+        #expect(try owner(of: 20) == tablets.id)
+        #expect(try owner(of: 10) == weaker.id)
+        #expect(try owner(of: 13.5) == loose.id)
     }
 
     @Test
