@@ -14,12 +14,22 @@ import SwiftData
 /// Edit sheet. Every change is saved here, so no surface's favorite waits on
 /// autosave. Presentation concerns (haptics, animations, view-local caches) stay
 /// with the callers.
+///
+/// Favorites never change in a linked profile's mirror (``changes(in:directory:)``).
 @MainActor
 enum FavoriteService {
+    /// Whether favorites may change in `context`: never in the mirror of a linked profile on
+    /// screen, which holds only the sharer's doses, sessions and notes, so a favorite written
+    /// there would never leave this device.
+    static func changes(in context: ModelContext, directory: ProfileDirectory = .shared) -> Bool {
+        !(directory.showsLinkedProfile && context.container === directory.activeContainer)
+    }
+
     /// Toggle a substance's membership in Favorites. Returns `true` when it is now
     /// a favorite, `false` when it was just removed. The Library favorites a plain
     /// family (no facets); a quick-log card passes its form facets + product so the
-    /// favorite pins that exact form.
+    /// favorite pins that exact form. In a linked profile's mirror nothing changes, and the
+    /// answer is whether it is a favorite there.
     @discardableResult
     static func toggle(
         substance: String,
@@ -35,6 +45,7 @@ enum FavoriteService {
             substanceUID: substanceUID, substance: substance,
             isomer: isomer, releaseForm: releaseForm, saltForm: saltForm,
         )
+        guard changes(in: context) else { return favorites.contains { $0.identityKey == identity } }
         let nowFavorite: Bool
         if let existing = favorites.first(where: { $0.identityKey == identity }) {
             context.delete(existing)
@@ -52,9 +63,10 @@ enum FavoriteService {
     }
 
     /// Make a substance a favorite, leaving one that already is untouched.
-    /// Returns `true` when it was added.
+    /// Returns `true` when it was added; never in a linked profile's mirror.
     @discardableResult
     static func add(substance: String, substanceUID: String? = nil, in context: ModelContext) -> Bool {
+        guard changes(in: context) else { return false }
         let favorites = fetchAll(in: context)
         let identity = QuickLogDose.identityKey(
             substanceUID: substanceUID, substance: substance,

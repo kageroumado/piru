@@ -110,6 +110,21 @@ struct LinkedProfileTests {
     }
 
     @Test
+    func `The owner's own definitions and favorites stay in the owner's store while a linked profile shows`() throws {
+        let fixture = try makeFixture()
+        defer { tearDown() }
+        let directory = fixture.directory
+        let ownerStore = directory.activeContainer
+        #expect(StoreBinding.ownersWhileLinked(ownerStore, directory: directory) === ownerStore)
+        #expect(FavoriteService.changes(in: ownerStore.mainContext, directory: directory))
+
+        let mirror = try #require(directory.activate(fixture.link.sharer))
+        #expect(StoreBinding.ownersWhileLinked(mirror, directory: directory) === ownerStore)
+        #expect(!FavoriteService.changes(in: mirror.mainContext, directory: directory))
+        #expect(FavoriteService.changes(in: ownerStore.mainContext, directory: directory))
+    }
+
+    @Test
     func `In a linked journal only the rows the owner authored can change`() throws {
         let fixture = try makeFixture()
         defer { tearDown() }
