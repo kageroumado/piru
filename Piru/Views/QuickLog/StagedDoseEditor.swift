@@ -105,8 +105,9 @@ struct StagedDoseEditor: View {
             let saltForms = item.librarySubstance?.saltForms(for: item.route) ?? []
             let esterForms = item.esterForms(for: item.route)
             FlowLayout(spacing: Spacing.md) {
-                if byVolumeCapability != nil, byDrinkPreferred, !isSolution {
-                    drinkTypeChip
+                if let capability = byVolumeCapability, !isSolution,
+                   byDrinkPreferred || capability.massDoseIsNoDrink {
+                    drinkTypeChip(capability)
                 }
                 StagedDoseRouteMenu(item: $item, pillHeight: pillHeight, namespace: namespace)
                 if InjectionSite.applies(to: item.route) {
@@ -308,18 +309,6 @@ struct StagedDoseEditor: View {
                 onMeasureByVolume: byVolumeCapability != nil ? { measure(byVolume: true) } : nil,
             )
         } else if let capability = byVolumeCapability {
-            if capability.hasDrinkPresets, byDrinkPreferred || capability.massDoseIsNoDrink {
-                DrinkPresetChips(
-                    substanceName: item.substanceName,
-                    selectedName: item.drinkName,
-                    pillHeight: pillHeight,
-                    // The way out of drinks sits beside them: a caffeine
-                    // tablet has no concentration or volume to dial.
-                    tabletIsSelected: capability.massDoseIsNoDrink ? !byDrinkPreferred && item.drinkName == nil : nil,
-                    onSelectTablet: measureByMass,
-                    onSelect: apply(preset:),
-                )
-            }
             if byDrinkPreferred {
                 StagedDoseByDrinkBlock(
                     model: model,
@@ -366,14 +355,20 @@ struct StagedDoseEditor: View {
 
     /// The drink-type chip in the Route·Note row: a native Menu — the same
     /// affordance as the route pill beside it — listing the saved presets
-    /// (with strength/volume details) plus "Edit Drinks…" for the manager.
-    private var drinkTypeChip: some View {
+    /// (with strength/volume details) plus "Edit Drinks…" for the manager. It is
+    /// the one place a drink is chosen. Where a mass dose is no drink (caffeine)
+    /// it leads with Tablet, the way to plain milligrams, and stays shown while
+    /// the tablet is picked so the drinks are a tap away again.
+    private func drinkTypeChip(_ capability: ByVolumeDosing) -> some View {
         DrinkPresetMenu(
             substanceName: item.substanceName,
-            selectedName: item.drinkName,
-            currentName: model.drinkName,
+            selectedName: byDrinkPreferred ? item.drinkName : nil,
+            currentName: byDrinkPreferred ? model.drinkName : "",
             currentEmoji: model.drinkEmoji,
-            isMassPerVolume: byVolumeCapability?.isVialConcentration ?? false,
+            isMassPerVolume: capability.isVialConcentration,
+            tablet: capability.massDoseIsNoDrink
+                ? DrinkPresetMenu.Tablet(unit: capability.canonicalUnit, isSelected: !byDrinkPreferred, select: measureByMass)
+                : nil,
             pillHeight: pillHeight,
             onSelect: { apply(preset: $0) },
             onManage: { showDrinkManager = true },
@@ -610,69 +605,22 @@ struct StagedDoseEditor: View {
 /// sheet. Same affordance as the route pill beside it, so no bespoke inline
 /// surface to discover. Copy is kind-aware: alcohol saves *drinks*, an injectable
 /// ester saves *concentrations*, so the placeholder and edit item read accordingly.
-/// The saved drinks as one-tap chips above the strength and volume steppers.
-private struct DrinkPresetChips: View {
-    let selectedName: String?
-    let pillHeight: CGFloat
-    /// Whether the leading Tablet chip is the current choice, or `nil` for a
-    /// substance whose mass dose is still a drink (alcohol), which has none.
-    let tabletIsSelected: Bool?
-    let onSelectTablet: () -> Void
-    let onSelect: (CustomDrinkPreset) -> Void
-
-    @Query private var presets: [CustomDrinkPreset]
-
-    init(
-        substanceName: String,
-        selectedName: String?,
-        pillHeight: CGFloat,
-        tabletIsSelected: Bool?,
-        onSelectTablet: @escaping () -> Void,
-        onSelect: @escaping (CustomDrinkPreset) -> Void,
-    ) {
-        self.selectedName = selectedName
-        self.pillHeight = pillHeight
-        self.tabletIsSelected = tabletIsSelected
-        self.onSelectTablet = onSelectTablet
-        self.onSelect = onSelect
-        let lower = substanceName.lowercased()
-        _presets = Query(
-            filter: #Predicate { $0.substanceName == lower },
-            sort: [SortDescriptor(\.sortOrder), SortDescriptor(\.createdAt)],
-        )
-    }
-
-    var body: some View {
-        StagedDoseChipRow {
-            if let tabletIsSelected {
-                let tablet = String(localized: "Tablet")
-                StagedDoseValueChip(
-                    title: Text(verbatim: "💊 \(tablet)"),
-                    isSelected: tabletIsSelected,
-                    pillHeight: pillHeight,
-                    action: onSelectTablet,
-                )
-                .accessibilityLabel(Text(verbatim: tablet))
-                .accessibilityIdentifier("quicklog.drink.tablet")
-            }
-            ForEach(presets) { preset in
-                StagedDoseValueChip(
-                    title: Text(verbatim: "\(preset.emoji) \(preset.name)"),
-                    isSelected: selectedName?.caseInsensitiveCompare(preset.name) == .orderedSame,
-                    pillHeight: pillHeight,
-                ) { onSelect(preset) }
-                    .accessibilityLabel(Text(verbatim: preset.name))
-                    .accessibilityHint(Text(verbatim: preset.detailLabel))
-            }
-        }
-    }
-}
-
+/// The pill names what is chosen, so the choice reads without opening it.
 private struct DrinkPresetMenu: View {
+    /// The menu's leading choice for a substance whose mass dose is no drink:
+    /// a tablet, logged in plain milligrams.
+    struct Tablet {
+        /// The unit the tablet is weighed in ("mg"), the item's subtitle.
+        let unit: String
+        let isSelected: Bool
+        let select: () -> Void
+    }
+
     let selectedName: String?
     let currentName: String
     let currentEmoji: String
     let isMassPerVolume: Bool
+    let tablet: Tablet?
     let pillHeight: CGFloat
     let onSelect: (CustomDrinkPreset) -> Void
     let onManage: () -> Void
@@ -685,6 +633,7 @@ private struct DrinkPresetMenu: View {
         currentName: String,
         currentEmoji: String,
         isMassPerVolume: Bool,
+        tablet: Tablet?,
         pillHeight: CGFloat,
         onSelect: @escaping (CustomDrinkPreset) -> Void,
         onManage: @escaping () -> Void,
@@ -693,6 +642,7 @@ private struct DrinkPresetMenu: View {
         self.currentName = currentName
         self.currentEmoji = currentEmoji
         self.isMassPerVolume = isMassPerVolume
+        self.tablet = tablet
         self.pillHeight = pillHeight
         self.onSelect = onSelect
         self.onManage = onManage
@@ -703,8 +653,28 @@ private struct DrinkPresetMenu: View {
         )
     }
 
+    /// The tablet's name, as the menu item and the pill both show it.
+    private var tabletName: String {
+        String(localized: "Tablet")
+    }
+
+    /// What the pill shows: the tablet or the chosen drink, else `nil` for the
+    /// placeholder.
+    private var selection: (emoji: String, name: String)? {
+        if tablet?.isSelected == true { return ("💊", tabletName) }
+        return currentName.isEmpty ? nil : (currentEmoji, currentName)
+    }
+
     var body: some View {
         Menu {
+            if let tablet {
+                Toggle(isOn: Binding(get: { tablet.isSelected }, set: { _ in tablet.select() })) {
+                    Text(verbatim: "💊 \(tabletName)")
+                    Text(verbatim: tablet.unit)
+                }
+                .accessibilityIdentifier("quicklog.drink.tablet")
+                Divider()
+            }
             ForEach(presets) { preset in
                 // A Toggle, so the menu draws the selection in its own checkmark
                 // column; name as the title and the details as a subtitle, so a
@@ -725,13 +695,13 @@ private struct DrinkPresetMenu: View {
                 )
             }
         } label: {
-            let showsSelection = isMassPerVolume && !currentName.isEmpty
+            let selection = selection
+            let showsSelection = selection != nil
             HStack(spacing: 5) {
-                if showsSelection, !currentEmoji.isEmpty { Text(currentEmoji) }
+                if let selection, !selection.emoji.isEmpty { Text(verbatim: selection.emoji) }
                 Text(
-                    showsSelection
-                        ? currentName
-                        : (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Drinks")),
+                    selection?.name
+                        ?? (isMassPerVolume ? String(localized: "Concentration") : String(localized: "Drinks")),
                 )
                 .lineLimit(1)
                 Image(systemName: "chevron.down")
@@ -741,16 +711,19 @@ private struct DrinkPresetMenu: View {
             .font(.footnote.weight(.semibold))
             .padding(.horizontal, 11)
             .frame(height: pillHeight)
-            // Neutral until a preset is chosen (and neutral for drinks, whose
-            // top chip row already highlights the selected preset).
+            // Neutral until something is chosen.
             .background(
                 showsSelection ? AnyShapeStyle(Theme.accent.opacity(Theme.Opacity.tint)) : AnyShapeStyle(Color.platformSecondarySystemFill),
                 in: skinChipShape(),
             )
             .foregroundStyle(showsSelection ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
         }
+        .menuOrder(.fixed)
         .buttonStyle(.plain)
-        .accessibilityLabel(currentName.isEmpty ? Text("Choose drink") : Text("Drink: \(currentName)"))
+        .accessibilityLabel(
+            tablet?.isSelected == true ? Text(verbatim: tabletName)
+                : currentName.isEmpty ? Text("Choose drink") : Text("Drink: \(currentName)"),
+        )
         .accessibilityHint("Opens your drink presets")
     }
 }
