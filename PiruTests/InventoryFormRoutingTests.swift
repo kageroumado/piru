@@ -159,6 +159,33 @@ struct InventoryFormRoutingTests {
     }
 
     @Test
+    func `A lone item claims a dose by its start date and facets, as the facet routing does`() throws {
+        let ctx = try makeContext()
+        let dexedrine = makeItem(ctx, isomer: "D", productName: "Dexedrine", startHours: 2)
+        let claimed = logDose(ctx, amount: 10, isomer: "D", productName: "dexedrine", at: 3)
+        let otherProduct = logDose(ctx, amount: 10, isomer: "D", productName: "Zenzedi", at: 3)
+        let noIsomer = logDose(ctx, amount: 10, productName: "Dexedrine", at: 3)
+        let beforeStart = logDose(ctx, amount: 10, isomer: "D", productName: "Dexedrine", at: 1)
+
+        for dose in [claimed, otherProduct, noIsomer, beforeStart] {
+            let byFacets = InventoryMath.owner(
+                isomer: dose.isomer,
+                productName: dose.productName,
+                amount: dose.amount,
+                unit: dose.unit,
+                volumeML: dose.volumeML,
+                at: dose.timestamp,
+                among: [dexedrine],
+            )
+            #expect(InventoryMath.owner(of: dose, among: [dexedrine]) === byFacets)
+        }
+        #expect(InventoryMath.owner(of: claimed, among: [dexedrine]) === dexedrine)
+        #expect(InventoryMath.owner(of: otherProduct, among: [dexedrine]) == nil)
+        #expect(InventoryMath.owner(of: noIsomer, among: [dexedrine]) == nil)
+        #expect(InventoryMath.owner(of: beforeStart, among: [dexedrine]) == nil)
+    }
+
+    @Test
     func `A counted isomer item draws down in pieces at its strength`() throws {
         let ctx = try makeContext()
         let plain = makeItem(ctx)
