@@ -937,4 +937,26 @@ struct SessionDetailModelTests {
             #expect(EffectInsightsEntitlement.isUnlocked(capability))
         }
     }
+
+    // MARK: - Cancellation
+
+    @Test
+    func `A canceled task stops the session simulation and gets no result`() async {
+        let pharma = await pharmacologyMap(for: ["Amphetamine"])
+        let start = Date(timeIntervalSince1970: 1_706_000_000)
+        let entry = DoseEntry(substance: "Amphetamine", amount: 20, unit: "mg", route: .oral, timestamp: start)
+        let doses = SessionResolveModel.computeMechanisticDoses([entry], startDate: start)
+
+        let live = Task.detached { MechanisticSessionModel.compute(doses: doses, pharmacology: pharma, tMax: 16) != nil }
+        #expect(await live.value)
+
+        let canceled = Task.detached { () -> Bool in
+            while !Task.isCancelled {
+                await Task.yield()
+            }
+            return MechanisticSessionModel.compute(doses: doses, pharmacology: pharma, tMax: 16) == nil
+        }
+        canceled.cancel()
+        #expect(await canceled.value)
+    }
 }

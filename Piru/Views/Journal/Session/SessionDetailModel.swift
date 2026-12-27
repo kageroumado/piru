@@ -247,12 +247,15 @@ final class SessionDetailModel {
         let last = doses.map(\.hours).max() ?? 0
         let tMax = min(48, max(16, last + 16))
         let mergedDoses = preWindowDoses + doses
-        let result = await Task.detached {
+        // Detached, so the caller's cancellation is handed on by hand: a superseded pass stops
+        // between its stages and between the band runs instead of running to its end.
+        let simulation = Task.detached { () -> MechanisticSessionModel.Result? in
             let tolerance = EffectToleranceEngine.replayTolerance(
                 history: priorHistorical,
                 evalAtHours: 0.0,
                 bodyWeightKg: resolvedWeightKg,
             ).tolerance
+            guard !Task.isCancelled else { return nil }
             let personal = canPersonalize
                 ? MechanisticSessionModel.fitPersonalization(
                     sessions: calibrationSessions,
@@ -264,11 +267,13 @@ final class SessionDetailModel {
                 : nil
             let individual = personal?.individual ?? .population
             let posteriorSD = personal?.posteriorSD
+            guard !Task.isCancelled else { return nil }
             let carryover = EffectToleranceEngine.reconstructPriorCarryover(
                 history: priorHistorical,
                 individual: individual,
                 bodyWeightKg: resolvedWeightKg,
             )
+            guard !Task.isCancelled else { return nil }
             return MechanisticSessionModel.compute(
                 doses: mergedDoses,
                 pharmacology: combinedPharmacology,
@@ -281,7 +286,12 @@ final class SessionDetailModel {
                 carryover: carryover,
                 personalization: personal,
             )
-        }.value
+        }
+        let result = await withTaskCancellationHandler {
+            await simulation.value
+        } onCancel: {
+            simulation.cancel()
+        }
         guard !Task.isCancelled else { return }
         if let result { MechanisticModelCache.shared.insert(cacheKey, result) }
         mechanisticResult = result

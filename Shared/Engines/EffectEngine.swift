@@ -997,6 +997,9 @@ nonisolated enum EffectEngine {
 
     /// Propagate human PK/PD inter-individual variability (or shrunk MAP posterior SDs) into smooth
     /// 10th / 50th / 90th percentile prediction bands via deterministic 27-point quadrature.
+    ///
+    /// A canceled task stops between runs and gets bands over the runs made so far; its caller
+    /// drops the result.
     static func simulateWithBands(
         _ P: EffectParams = EffectParams(),
         agents: [EffectAgent],
@@ -1013,9 +1016,10 @@ nonisolated enum EffectEngine {
         runs.reserveCapacity(27)
 
         let base = options.individual
-        for a in 0 ..< 3 {
+        quadrature: for a in 0 ..< 3 {
             for b in 0 ..< 3 {
                 for c in 0 ..< 3 {
+                    if Task.isCancelled { break quadrature }
                     let w = wts[a] * wts[b] * wts[c]
                     if a == 1, b == 1, c == 1 {
                         runs.append((median, w))
