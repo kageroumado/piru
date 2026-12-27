@@ -736,6 +736,28 @@ private struct UnreachableRendezvous: SyncJoinRendezvous {
     }
 }
 
+/// Holds a join's setup until the test opens it.
+@MainActor
+private final class SetupGate {
+    private var waiter: CheckedContinuation<Void, Never>?
+    private var isOpen = false
+
+    var isWaiting: Bool {
+        waiter != nil
+    }
+
+    func wait() async {
+        guard !isOpen else { return }
+        await withCheckedContinuation { waiter = $0 }
+    }
+
+    func open() {
+        isOpen = true
+        waiter?.resume()
+        waiter = nil
+    }
+}
+
 /// Welcomes held by device, as the relay's mailboxes would.
 private actor FakeMail: SyncJoinWelcomeDelivery, SyncJoinWelcomeInbox {
     private(set) var held: [SyncDeviceID: SignedSyncJoinWelcome] = [:]
@@ -1006,6 +1028,26 @@ struct SyncJoinGuestFlowTests {
         try await until { join.phase == .stopped(.connection) }
         #expect(SyncJoinProblem.admitting(SyncRelayError.network(code: -1003), guest: "Pixel") == .connection)
         #expect(SyncJoinProblem.failure(SyncRelayError.refused(status: 500)) == .failed)
+    }
+
+    @Test
+    func `A join cancelled while its setup is made posts nothing, so no slot opens`() async throws {
+        let installs = Installs()
+        let gate = SetupGate()
+        let link = SyncJoinLink(rendezvous: FakeRendezvous(slots: slots, mailbox: guest.mailbox), delivery: mail, inbox: mail)
+        let join = SyncJoinModel {
+            await gate.wait()
+            installs.setups += 1
+            return SyncJoinSetup(link: link, me: guest.party, agreementKey: guest.keys.agreementKey, holdings: .empty) { _, _ in }
+        }
+        join.join(code.text)
+        try await until { gate.isWaiting }
+        join.cancel()
+        gate.open()
+        try await until { installs.setups == 1 }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(try await slots.messages(in: code.slot, after: 0).isEmpty)
+        #expect(join.phase == .connecting)
     }
 
     @Test

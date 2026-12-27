@@ -1063,7 +1063,11 @@ final class SyncJoinModel {
     }
 
     private func exchange(_ invite: SyncJoinInvite, asksFirst: Bool) async {
-        guard let setup = await makeSetup() else { return phase = .stopped(.unavailable) }
+        let made = await makeSetup()
+        // Cancelled while the setup was made: no commit has gone out, so no slot is open, and
+        // none may open after the person left the join.
+        guard !Task.isCancelled else { return }
+        guard let setup = made else { return phase = .stopped(.unavailable) }
         self.setup = setup
         merges = merges || setup.holdings.hasRecords
         let machine = SyncJoinGuest(
