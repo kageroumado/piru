@@ -8845,6 +8845,14 @@ T = {
     "Antibiotics & Antivirals": ("抗生素与抗病毒药", "抗生素與抗病毒藥"),
     "Anticoagulant": ("抗凝药", "抗凝血藥"),
     "Anticoagulants": ("抗凝药", "抗凝血藥"),
+    "ADHD & CNS": ("ADHD 与中枢神经", "ADHD 與中樞神經"),
+    "Addiction med": ("成瘾医学用药", "成癮醫學用藥"),
+    "Anesthetic": ("麻醉药", "麻醉藥"),
+    "Dermatological": ("皮肤药", "皮膚藥"),
+    "Muscle Relaxant": ("肌松药", "肌肉鬆弛劑"),
+    "Neurological": ("神经系统药", "神經系統藥"),
+    "Ophthalmic": ("眼科药", "眼科藥"),
+    "Urological": ("泌尿系统药", "泌尿系統藥"),
     "Anticoagulants, antiplatelets, and blood-clotting medicines.": (
         "抗凝药、抗血小板药与凝血相关药物。",
         "抗凝血藥、抗血小板藥與凝血相關藥物。",
@@ -15634,6 +15642,20 @@ if __name__ == "__main__":
             "Optional strength distinguishes multiple strengths of the same substance and converts mg doses.",
             "Changing On hand logs a correction. Setting Full supply, Single dose, Alert below, Pack size, or Strength to 0 disables it.",
             "Dismiss tip",
+        }
+    )
+    # The medical category chip on a library row.
+    NEW_KEYS.update(
+        {
+            "Anticoagulant",
+            "ADHD & CNS",
+            "Addiction med",
+            "Anesthetic",
+            "Dermatological",
+            "Muscle Relaxant",
+            "Neurological",
+            "Ophthalmic",
+            "Urological",
         }
     )
     print("--- Piru main app catalog ---")
