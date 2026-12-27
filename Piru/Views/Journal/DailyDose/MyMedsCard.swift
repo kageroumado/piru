@@ -1012,19 +1012,42 @@ private struct SlotRowView: View {
             .accessibilityHint(Text("Opens this med"))
             .modifier(SkipAccessibilityAction(state: slotState, onSkipToday: onSkipToday, onUndoSkip: onUndoSkip))
             .accessibilityHidden(detailOpacity < 0.5)
+
+            // The row's own menu: a visible control for what a long press
+            // offers, so skipping a dose never depends on finding the gesture.
+            Menu {
+                slotActions
+                Button("Edit Med", systemImage: "pencil", action: onOpen)
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.secondaryLabel)
+                    .minimumHitTarget()
+            }
+            .accessibilityLabel(Text("More actions"))
+            .accessibilityIdentifier("\(slotIdentifier).more")
+            .accessibilityHidden(detailOpacity < 0.5)
         }
         .padding(.vertical, Spacing.xs)
         .padding(.leading, indented ? Spacing.xxl : 0)
         .opacity(slotState == .skipped ? 0.6 : 1)
-        .contextMenu {
-            if slotState == .pending {
-                if let onLogAtSlotTime, let timeText {
-                    Button("Taken at \(timeText)", systemImage: "clock.arrow.circlepath", action: onLogAtSlotTime)
-                }
-                Button("Skip Today", systemImage: "minus.circle", action: onSkipToday)
-            } else if slotState == .skipped {
-                Button("Undo Skip", systemImage: "arrow.uturn.backward", action: onUndoSkip)
+        .contextMenu { slotActions }
+    }
+
+    /// What can be done with this slot today, shared by the row's menu and
+    /// its long press.
+    @ViewBuilder
+    private var slotActions: some View {
+        switch slotState {
+        case .pending:
+            if let onLogAtSlotTime, let timeText {
+                Button("Taken at \(timeText)", systemImage: "clock.arrow.circlepath", action: onLogAtSlotTime)
             }
+            Button("Skip Today", systemImage: "minus.circle", action: onSkipToday)
+        case .skipped:
+            Button("Undo Skip", systemImage: "arrow.uturn.backward", action: onUndoSkip)
+        case .taken:
+            Button("Remove Entry", systemImage: "trash", role: .destructive, action: onToggle)
         }
     }
 
