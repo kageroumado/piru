@@ -135,14 +135,35 @@ enum ShortcutsAgent {
 
     /// "2 interaction warnings with what is active; the strongest is Caution.",
     /// or `nil` when nothing notable matched.
-    static func warningSentence(_ report: AgentInteractionReport) -> String? {
+    static func warningSentence(_ report: AgentInteractionReport, against counterpart: Counterpart = .active) -> String? {
         let notable = notableWarnings(report)
+        let other = counterpart.phrase
         if let strongest = notable.compactMap({ InteractionSeverity(bundledName: $0.severity) }).max() {
             let word = String(localized: strongest.label)
-            return String(localized: "\(notable.count) interaction warnings with what is active; the strongest is \(word).")
+            return String(localized: "\(notable.count) interaction warnings with \(other); the strongest is \(word).")
         }
         guard !report.pkFindings.isEmpty else { return nil }
-        return String(localized: "\(report.pkFindings.count) measured pharmacokinetic interactions with what is active.")
+        return String(localized: "\(report.pkFindings.count) measured pharmacokinetic interactions with \(other).")
+    }
+
+    /// What an interaction check compared a dose with.
+    enum Counterpart: Equatable {
+        /// The doses active at the time.
+        case active
+        /// A substance taken alongside it, by the name the person gave.
+        case named(String)
+        /// Both.
+        case namedAndActive(String)
+
+        /// The words after "with" in a dialog line: "what is active",
+        /// "Tramadol", "Tramadol and what is active".
+        var phrase: String {
+            switch self {
+            case .active: String(localized: "what is active")
+            case let .named(name): name
+            case let .namedAndActive(name): String(localized: "\(name) and what is active")
+            }
+        }
     }
 }
 

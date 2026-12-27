@@ -128,6 +128,54 @@ struct ShortcutsReadIntentTests {
         #expect(!answer.dialog.isEmpty)
     }
 
+    @Test
+    func `A pair check names the second substance, with or without what is active`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        bench.dose("Oxycodone", 5, hoursAgo: 1)
+        try bench.save()
+
+        let pair = await CheckInteractionsIntent.answer(
+            substance: "Alprazolam", secondSubstance: "Morphine", againstActiveSession: false, amount: nil, route: nil,
+            enforcer: bench.enforcer,
+        )
+        let text = try #require(pair.value)
+        #expect(text.hasPrefix("# Piru: Alprazolam with Morphine\n"))
+        #expect(text.contains("Morphine"))
+        #expect(!text.contains("Oxycodone"))
+        #expect(pair.dialog.contains("with Morphine"))
+
+        let both = await CheckInteractionsIntent.answer(
+            substance: "Alprazolam", secondSubstance: "Morphine", amount: nil, route: nil, enforcer: bench.enforcer,
+        )
+        #expect(both.value?.hasPrefix("# Piru: Alprazolam with Morphine and what is active\n") == true)
+        #expect(both.value?.contains("Oxycodone") == true)
+    }
+
+    @Test
+    func `A pair check needs no active scope, and a check against nothing asks for something`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        try Self.setScopes([.reference], on: bench)
+
+        let pair = await CheckInteractionsIntent.answer(
+            substance: "Alprazolam", secondSubstance: "Morphine", againstActiveSession: false, amount: nil, route: nil,
+            enforcer: bench.enforcer,
+        )
+        #expect(pair.value != nil)
+        let withActive = await CheckInteractionsIntent.answer(
+            substance: "Alprazolam", secondSubstance: "Morphine", amount: nil, route: nil, enforcer: bench.enforcer,
+        )
+        #expect(withActive.value == nil)
+        #expect(withActive.dialog == ShortcutsAgent.refusalDialog(for: .scopeDenied(.active)))
+
+        let nothing = await CheckInteractionsIntent.answer(
+            substance: "Alprazolam", againstActiveSession: false, amount: nil, route: nil, enforcer: bench.enforcer,
+        )
+        #expect(nothing.value == nil)
+        #expect(nothing.dialog == "Choose a second substance, or turn on Include What Is Active.")
+    }
+
     // MARK: Dialog lines
 
     @Test
