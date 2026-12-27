@@ -434,7 +434,13 @@ nonisolated enum PersonalPKUpdater {
 
             let maxHR = hrPts.map { $0.hoursSinceStart + 1.0 }.max() ?? 0
             let maxCI = ciPts.map { $0.hoursSinceStart + 1.0 }.max() ?? 0
-            let tMax = max(hasSleep ? 34.0 : 16.0, max(maxHR, maxCI))
+            // A sleep session simulates far enough to see its observed onset form, plus the
+            // consolidation window that confirms it. A slow metabolizer's onset lands late —
+            // and a flat 34 h horizon clipped it within an hour on some session clocks, dropping
+            // the observation from the fit. Reach to the observation (floor 34 h for the
+            // onset-free search, cap 48 h, the display path's ceiling in SessionDetailModel).
+            let sleepReach = obsSleep.map { $0 - s.sleepProfile.sessionStartClockHour + ctx.sleepParams.minConsolidatedHours + 2.0 } ?? 0
+            let tMax = min(48.0, max(hasSleep ? max(34.0, sleepReach) : 16.0, max(maxHR, maxCI)))
             let tl = EffectEngine.simulate(
                 ctx.params,
                 agents: s.agents,
