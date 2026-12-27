@@ -434,10 +434,8 @@ struct EntryListView: View {
                 model.handOver(in: modelContext)
             }
         }
-        // Library Mode picks between a substance's name and its local brand,
-        // which every title and curve label was resolved to.
-        .onChange(of: UserProfileStore.shared.libraryMode) {
-            Task(name: "Journal derive after a Library Mode switch") {
+        .onChange(of: resolutionSignature) {
+            Task(name: "Journal derive under new surroundings") {
                 await rebuildAll(animated: false)
                 model.handOver(in: modelContext)
             }
@@ -596,7 +594,21 @@ struct EntryListView: View {
     }
 
     private var timelineRebuildKey: String {
-        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(clockTick)|\(UserProfileStore.shared.libraryMode.rawValue)"
+        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(clockTick)|\(resolutionSignature)"
+    }
+
+    /// What every title, curve label and dose intensity was resolved under
+    /// besides the log, the colors and the custom substances
+    /// (``JournalModel/Surroundings``), read from the observed state each part
+    /// lives in, so a change to any of them re-runs this body and starts a
+    /// derive and a strip rebuild: the body weight, the source order, Library
+    /// Mode (a substance's name or its local brand) and the custom units. The
+    /// English-names and language switches rebuild the whole tab tree
+    /// (`ContentView`'s `RootIdentity`), and with it this view.
+    private var resolutionSignature: String {
+        let profile = UserProfileStore.shared
+        let sources = SubstanceStore.shared.enabledSourceOrder.joined(separator: ",")
+        return "\(profile.effectiveWeightKg)|\(sources)|\(profile.libraryMode.rawValue)|\(CustomUnitStore.shared.signature)"
     }
 
     /// The Timeline grouping rendered as list rows — the same continuous

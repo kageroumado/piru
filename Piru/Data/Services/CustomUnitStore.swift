@@ -24,8 +24,9 @@ final class CustomUnitStore {
     private var aliasCache: [String: [UnitAlias]] = [:]
 
     /// A hash of every preset, the same in every process that holds the same
-    /// ones. What was resolved from a dose logged in a custom unit keys on it.
-    @ObservationIgnored private(set) var signature = StableHasher().finalize()
+    /// ones. What was resolved from a dose logged in a custom unit keys on it,
+    /// and a view that shows such a resolution observes it.
+    private(set) var signature = StableHasher().finalize()
 
     /// The SwiftData context. `nil` until ``configure(container:)`` binds it —
     /// reads return empty, writes no-op.

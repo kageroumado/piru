@@ -173,6 +173,7 @@ extension TimelineStripBuilder {
                 settings: [
                     "\(UserProfileStore.shared.effectiveWeightKg)",
                     "\(CustomSubstanceStore.shared.revision)",
+                    "\(CustomUnitStore.shared.signature)",
                     SubstanceStore.shared.dataSignature,
                     LaunchCacheInputs.region,
                     "\(boundaryHour)",
