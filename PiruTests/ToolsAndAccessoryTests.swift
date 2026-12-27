@@ -79,37 +79,6 @@ struct ToolsAndAccessoryTests {
         #expect(single.top.isEmpty)
     }
 
-    // MARK: - Tools ▸ Library Strip Catalog Mode
-
-    @Test
-    func `Tools Library strip shows clinical medical classes in Medical mode`() async {
-        await SubstanceStore.shared.ensureAllLoaded()
-
-        let medicalClasses = ToolsLibraryClass.classes(for: .medical)
-        let fullClasses = ToolsLibraryClass.classes(for: .full)
-
-        #expect(!medicalClasses.isEmpty)
-        #expect(!fullClasses.isEmpty)
-
-        // Medical mode must not expose recreational or research-chemical categories.
-        let bannedMedicalRoutes: Set<PushRoute> = [
-            .libraryCategory(.empathogen),
-            .libraryCategory(.psychedelic),
-            .libraryCategory(.dissociative),
-            .libraryCategory(.deliriant),
-            .libraryTag("research-chemical"),
-        ]
-        for item in medicalClasses {
-            #expect(!bannedMedicalRoutes.contains(item.route), "Medical Tools Library strip leaked \(item.id)")
-        }
-
-        // Medical mode exposes clinical medical-category routes.
-        let hasMedicalRoutes = medicalClasses.contains {
-            if case .libraryMedicalCategory = $0.route { true } else { false }
-        }
-        #expect(hasMedicalRoutes)
-    }
-
     // MARK: - Bottom Accessory Bar Formatting & Pluralization
 
     @Test
@@ -141,7 +110,7 @@ struct ToolsAndAccessoryTests {
     func `Settings root screens expose unique stable accessibility identifiers`() {
         let screens: [SettingsScreen] = [
             .sharing, .profiles, .notifications, .mutedInteractions,
-            .journal, .privacy, .devicesBackup, .tabs,
+            .journal, .timeline, .privacy, .devicesBackup, .tabs,
             .yourBody, .sourcePriority, .about,
         ]
         let identifiers = screens.map(\.accessibilityIdentifier)

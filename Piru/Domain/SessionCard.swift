@@ -103,14 +103,12 @@ struct SessionDay: Identifiable, Equatable {
     init(date: Date, sessions: [SessionCard]) {
         self.date = date
         self.sessions = sessions
-        // `date` names a journal day, so Today is the journal day now falls in.
-        let cal = Calendar.current
-        if cal.isJournalDayToday(date) {
-            dateTitle = String(localized: "Today")
-        } else if cal.isJournalDayYesterday(date) {
-            dateTitle = String(localized: "Yesterday")
-        } else {
-            dateTitle = SessionDateTitle.day(date)
+        // `date` names a journal day, so Today is the journal day now falls in,
+        // while that agrees with the weekday beside it.
+        dateTitle = switch Calendar.current.relativeJournalDay(date) {
+        case .today: String(localized: "Today")
+        case .yesterday: String(localized: "Yesterday")
+        case .tomorrow, nil: SessionDateTitle.day(date)
         }
         weekday = date.formatted(.dateTime.weekday(.wide))
     }

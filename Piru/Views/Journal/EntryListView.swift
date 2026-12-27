@@ -95,7 +95,7 @@ struct EntryListView: View {
     @State private var derivesWhenActive = false
     @State private var hasOpenedAtNow = false
     /// When the strip opened at Now. The pinned header can still settle
-    /// (a tip banner, the filter bar) in the moment after, and the strip
+    /// (the filter bar, My Meds) in the moment after, and the strip
     /// opens at Now again then (``openingSettleWindow``).
     @State private var openedAtNowAt: Date?
     @State private var viewportHeight = TimelineViewportHeight()
@@ -275,11 +275,10 @@ struct EntryListView: View {
         .appNavigationBar("Journal", enabled: !isSearchSurface, showsOverflow: false)
         .journalProfileSubtitle(enabled: !isSearchSurface)
         .toolbar {
-            // One glass group: the funnel menu shapes what the list shows (the
-            // Timeline's display options, then the filters), the profile avatar
-            // sits as its own circular trailing control, and the ellipsis
-            // holds everything else (grouping thumbnails, Jump to Date,
-            // Settings, Help).
+            // The profile avatar in its own glass circle, then one glass group:
+            // the funnel menu shapes what the list shows (the filters, a few
+            // display toggles in Timeline), and the ellipsis holds everything
+            // else (grouping thumbnails, Jump to Date, Settings, Help).
             if !isSearchSurface {
                 #if !os(Android)
                     DiaryToolbarItem()
@@ -287,6 +286,7 @@ struct EntryListView: View {
                         .staysBesideTitle()
                     #endif
                 #endif
+                ProfileToolbarItem()
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalFilterMenu(
                         model: model,
@@ -295,11 +295,8 @@ struct EntryListView: View {
                     ) {
                         if grouping == .timeline {
                             TimelineOptionsMenuContent(
-                                zoom: prefs.$zoom,
                                 compressGaps: prefs.$compressGaps,
-                                pkCurves: prefs.$pkCurves,
-                                curveScale: prefs.$curveScale,
-                                showsAxis: prefs.$showsAxis,
+                                showsAxis: prefs.showsAxis,
                                 bubbleStyle: prefs.$bubbleStyle,
                             )
                         }
@@ -310,7 +307,6 @@ struct EntryListView: View {
                 #if os(iOS)
                 .fitsVerticalBar()
                 #endif
-                ProfileToolbarItem(leadingGap: true)
                 ToolbarItem(placement: .platformTopBarTrailing) {
                     JournalOptionsButton(grouping: $chosenGrouping, groupKey: $groupKey) { showingCalendar = true }
                 }
@@ -507,12 +503,12 @@ struct EntryListView: View {
     }
 
     /// How long after opening at Now a change in the pinned header's height
-    /// opens the strip at Now again: long enough for a banner that lands
+    /// opens the strip at Now again: long enough for a header row that lands
     /// after the first strip, short of a reader's first scroll.
     private static let openingSettleWindow: TimeInterval = 1
 
     /// The strip opened at Now on a viewport whose pinned header was still
-    /// settling: a tip banner landing a moment later grows the header over
+    /// settling: a row landing a moment later grows the header over
     /// the rows. Within ``openingSettleWindow`` of opening, a header that grew
     /// opens the strip at Now again; one that shrank is the card folding
     /// under a reader's scroll, which is left alone. The held
@@ -546,11 +542,6 @@ struct EntryListView: View {
                 if model.filters.hasActiveFilters {
                     filterBar
                 }
-                TimelineCurvesTipBanner(
-                    hasEntries: !entries.isEmpty,
-                    pkCurves: prefs.$pkCurves,
-                    showsAxis: prefs.$showsAxis,
-                )
                 MyMedsCard(substanceColors: substanceColors, fold: headerFold)
                     .ownRecordsOnly()
                     .rebuildsEachJournalDay()
@@ -856,37 +847,4 @@ enum JournalMenuAction {
     case skins
     case settings
     case help
-}
-
-private struct TimelineCurvesTipBanner: View {
-    let hasEntries: Bool
-    @Binding var pkCurves: Bool
-    @Binding var showsAxis: Bool
-
-    @State private var tips = ContextualTipStore.shared
-
-    var body: some View {
-        if tips.shouldShowTimelineCurves(
-            isTimelineGrouping: true,
-            hasEntries: hasEntries,
-            pkCurvesEnabled: pkCurves,
-            showsAxis: showsAxis,
-        ) {
-            ContextualTipBanner(
-                tip: .timelineCurves,
-                onAction: {
-                    pkCurves = true
-                    showsAxis = true
-                    tips.dismiss(.timelineCurves)
-                },
-                onDismiss: {
-                    tips.dismiss(.timelineCurves)
-                },
-            )
-            .padding(.horizontal, Spacing.xxl)
-            .padding(.vertical, Spacing.md)
-            .themeCard()
-            .padding(.rowStandard)
-        }
-    }
 }

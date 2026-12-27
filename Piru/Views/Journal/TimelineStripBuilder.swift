@@ -397,16 +397,22 @@ struct TimelineStripBuilder {
 
         // Strip bounds: from just before the oldest dose up past "now" to
         // where the longest still-running curve ends plus a margin, capped at
-        // a day so a multi-day half-life can't make the future a screen-tall
-        // empty run. The curve mode decides what "running" means: effect
-        // windows, or six half-lives in body-load mode.
+        // half a day so a multi-day half-life can't make the future a
+        // screen-tall empty run. The curve mode decides what "running" means:
+        // an effect curve until it narrows to a sliver of the lane
+        // (``liveEdgeMinutes(for:weight:drawEnd:)``), or six half-lives in
+        // body-load mode.
         let globalStart = byDay[oldestDay]!.map(\.timestamp).min()!.addingTimeInterval(-5 * 60)
         let currentTime = now
         let modeledCurves: [DateInterval] = style.pkMode
             ? TimelineActivity.pkActivityIntervals(entries: pkEntries)
             : curves.statesBySubstance.flatMap { key, substanceStates in
-                zip(substanceStates, curves.curveEndsBySubstance[key] ?? []).map { state, end in
-                    DateInterval(start: state.doseTimestamp, duration: max(0, end * 60))
+                let ends = curves.curveEndsBySubstance[key] ?? []
+                let weights = curves.effectWeightsBySubstance[key]
+                return zip(substanceStates.indices, ends).map { index, end in
+                    let state = substanceStates[index]
+                    let held = weights.map { Self.liveEdgeMinutes(for: state, weight: $0[index], drawEnd: end) } ?? end
+                    return DateInterval(start: state.doseTimestamp, duration: max(0, held * 60))
                 }
             }
         let globalEnd = Self.stripEnd(
@@ -504,8 +510,8 @@ struct TimelineStripBuilder {
     /// before the oldest dose) always lies below its live edge.
     ///
     /// A curve reaches at most ``maximumFutureSeconds`` past the later of its
-    /// dose and now: a dose already taken holds the edge a day past now at
-    /// most, and a dose logged days ahead still draws its whole curve.
+    /// dose and now: a dose already taken holds the edge half a day past now
+    /// at most, and a dose logged days ahead still draws its whole curve.
     static func stripEnd(now: Date, modeledCurves: [DateInterval], newestDose: Date) -> Date {
         let curvesEnd = modeledCurves
             .filter { $0.end > now }
@@ -530,7 +536,7 @@ struct TimelineStripBuilder {
     private static let futureMarginSeconds: TimeInterval = 30 * 60
     /// Ceiling on how far past its dose (or now, for a dose already taken) a
     /// curve holds the live edge open, whatever is still active.
-    private static let maximumFutureSeconds: TimeInterval = 24 * 3_600
+    private static let maximumFutureSeconds: TimeInterval = 12 * 3_600
 
     /// Room a slice's cards need so they never spill into the next day:
     /// every card stacked from under the day tag, with envelope padding
@@ -1501,6 +1507,18 @@ struct TimelineStripBuilder {
         return min(drawEnd, TimelineCurveModel.fallMinutes(for: state, toFraction: fraction))
     }
 
+    /// How long a dose's effect curve, drawn at `weight` of the lane, holds the
+    /// strip's live edge open: until it narrows below ``liveEdgeIntensity`` of
+    /// the lane, or to half its own crest for a dose too light to reach that,
+    /// and never past `drawEnd`. A long half-life's tail (memantine's) is
+    /// drawn down to a sliver; held to that, the edge would stand most of a
+    /// screen of empty hours above Now.
+    nonisolated static func liveEdgeMinutes(for state: ActiveSubstanceState, weight: Double, drawEnd: Double) -> Double {
+        guard weight > 0 else { return drawEnd }
+        let fraction = min(liveEdgeIntensity / weight, 0.5)
+        return min(drawEnd, TimelineCurveModel.fallMinutes(for: state, toFraction: fraction))
+    }
+
     /// Per-dose divisors that keep one substance's stacked curve within the
     /// lane, for `states` in ascending time order with their `weights` and
     /// drawn `ends` (minutes).
@@ -1612,6 +1630,10 @@ struct TimelineStripBuilder {
     /// A slice skips a substance whose stacked intensity never rises above
     /// this — the last sliver of a curve ending just past the slice's edge.
     private nonisolated static let minimumVisibleIntensity = 0.02
+
+    /// The share of the lane below which a curve no longer holds the strip's
+    /// live edge open: narrow enough to be the tail, wide enough to see.
+    private nonisolated static let liveEdgeIntensity = 0.1
 
     // MARK: Static helpers
 

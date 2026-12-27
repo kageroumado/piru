@@ -13,8 +13,9 @@ final class UnifiedTimelineModel {
     /// builds never set it, so they are redone on next appearance.
     private var builtKey: String?
     /// The display options the finished `days` were laid out under. A change
-    /// moves Now on the strip (body-load curves hold the live edge open a day
-    /// ahead, effect curves a few hours), so the screens re-open at Now on it.
+    /// moves Now on the strip (body-load curves hold the live edge open up to
+    /// half a day ahead, effect curves a few hours), so the screens re-open at
+    /// Now on it.
     private(set) var builtPreferences: String?
     /// The last log's per-dose resolution: the next resolve keeps from it the
     /// doses nothing has moved for (``TimelineStripBuilder/Memory``).

@@ -7,7 +7,6 @@ nonisolated enum ContextualTipKind: String, CaseIterable, Hashable, Identifiable
     case customSubstances
     case toleranceRecovery
     case otherPlatformsLink
-    case timelineCurves
 
     var id: String {
         rawValue
@@ -23,7 +22,6 @@ nonisolated enum ContextualTipKind: String, CaseIterable, Hashable, Identifiable
         case .customSubstances: "flask"
         case .toleranceRecovery: "chart.line.downtrend.xyaxis"
         case .otherPlatformsLink: "laptopcomputer.and.iphone"
-        case .timelineCurves: "waveform.path.ecg"
         }
     }
 
@@ -33,7 +31,6 @@ nonisolated enum ContextualTipKind: String, CaseIterable, Hashable, Identifiable
         case .customSubstances: "Add or remove your own substances"
         case .toleranceRecovery: "Modeled tolerance & recovery"
         case .otherPlatformsLink: "Piru on Android, Mac, and iPhone"
-        case .timelineCurves: "Show body-load curves on the timeline"
         }
     }
 
@@ -43,7 +40,6 @@ nonisolated enum ContextualTipKind: String, CaseIterable, Hashable, Identifiable
         case .customSubstances: "Create custom substances from Quick Log search or with +, and swipe left on any row in Custom Substances to delete it."
         case .toleranceRecovery: "You've logged this on multiple days. View estimated receptor adaptation and recovery in Insights ▸ Modeled Tolerance."
         case .otherPlatformsLink: "Download Android or Mac builds and check the latest release anytime at piruapp.com."
-        case .timelineCurves: "Open View Options (the filter menu) in Timeline view to draw modeled body-load curves beside each dose."
         }
     }
 
@@ -53,7 +49,6 @@ nonisolated enum ContextualTipKind: String, CaseIterable, Hashable, Identifiable
         case .customSubstances: nil
         case .toleranceRecovery: "Open Tolerance"
         case .otherPlatformsLink: "Open piruapp.com"
-        case .timelineCurves: "Turn On Curves"
         }
     }
 }
@@ -112,20 +107,6 @@ nonisolated enum ContextualTipRules {
     ) -> Bool {
         guard onboardingComplete, !isDismissed, !hasSyncedOtherDevice else { return false }
         return true
-    }
-
-    /// Row #5: Timeline body-load (PK) curves — trigger on the Journal's Timeline
-    /// view once entries exist and either Curves or the Timeline Axis is off.
-    static func shouldShowTimelineCurves(
-        onboardingComplete: Bool,
-        isDismissed: Bool,
-        isTimelineGrouping: Bool,
-        hasEntries: Bool,
-        pkCurvesEnabled: Bool,
-        showsAxis: Bool,
-    ) -> Bool {
-        guard onboardingComplete, !isDismissed, isTimelineGrouping, hasEntries else { return false }
-        return !pkCurvesEnabled || !showsAxis
     }
 
     /// Largest number of scheduled meds sharing the same reminder slot (minutes after midnight).
@@ -242,18 +223,6 @@ final class ContextualTipStore {
             onboardingComplete: isOnboardingComplete,
             isDismissed: isDismissed(.otherPlatformsLink),
             hasSyncedOtherDevice: hasSyncedOtherDevice,
-        )
-    }
-
-    func shouldShowTimelineCurves(isTimelineGrouping: Bool, hasEntries: Bool, pkCurvesEnabled: Bool, showsAxis: Bool) -> Bool {
-        guard !isSuppressedForScreenshots else { return false }
-        return ContextualTipRules.shouldShowTimelineCurves(
-            onboardingComplete: isOnboardingComplete,
-            isDismissed: isDismissed(.timelineCurves),
-            isTimelineGrouping: isTimelineGrouping,
-            hasEntries: hasEntries,
-            pkCurvesEnabled: pkCurvesEnabled,
-            showsAxis: showsAxis,
         )
     }
 }

@@ -4,8 +4,8 @@ import Foundation
 /// (``JournalGroupKey``) picked in the options popover.
 enum JournalGrouping: String, CaseIterable {
     // Order drives the grouping menu.
-    case byDay = "Days"
     case timeline = "Timeline"
+    case byDay = "Days"
     case grouped = "Grouped"
 
     var displayName: LocalizedStringResource {

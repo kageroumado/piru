@@ -83,20 +83,6 @@ struct ContextualTipsTests {
         #expect(!store.shouldShowOtherPlatformsLink(hasSyncedOtherDevice: true))
     }
 
-    // MARK: - Row #5: Body load (PK) curves on timeline
-
-    @Test
-    func `Timeline curves tip triggers on Timeline with entries while curves or axis are off`() throws {
-        let (store, _, suite) = try makeStore()
-        defer { UserDefaults().removePersistentDomain(forName: suite) }
-
-        #expect(!store.shouldShowTimelineCurves(isTimelineGrouping: false, hasEntries: true, pkCurvesEnabled: false, showsAxis: true))
-        #expect(!store.shouldShowTimelineCurves(isTimelineGrouping: true, hasEntries: false, pkCurvesEnabled: false, showsAxis: true))
-        #expect(!store.shouldShowTimelineCurves(isTimelineGrouping: true, hasEntries: true, pkCurvesEnabled: true, showsAxis: true))
-        #expect(store.shouldShowTimelineCurves(isTimelineGrouping: true, hasEntries: true, pkCurvesEnabled: false, showsAxis: true))
-        #expect(store.shouldShowTimelineCurves(isTimelineGrouping: true, hasEntries: true, pkCurvesEnabled: true, showsAxis: false))
-    }
-
     // MARK: - Persistence & Reset
 
     @Test
@@ -104,11 +90,11 @@ struct ContextualTipsTests {
         let (store, defaults, suite) = try makeStore()
         defer { UserDefaults().removePersistentDomain(forName: suite) }
 
-        store.dismiss(.timelineCurves)
+        store.dismiss(.customSubstances)
         store.markToleranceVisited()
 
         let reloaded = ContextualTipStore(defaults: defaults, honorsScreenshotSuppression: false)
-        #expect(reloaded.isDismissed(.timelineCurves))
+        #expect(reloaded.isDismissed(.customSubstances))
         #expect(reloaded.isDismissed(.toleranceRecovery))
         #expect(reloaded.hasVisitedTolerance)
         #expect(!reloaded.isDismissed(.combinationProducts))
@@ -116,6 +102,6 @@ struct ContextualTipsTests {
         reloaded.resetAll()
         #expect(reloaded.dismissed.isEmpty)
         #expect(!reloaded.hasVisitedTolerance)
-        #expect(reloaded.shouldShowTimelineCurves(isTimelineGrouping: true, hasEntries: true, pkCurvesEnabled: false, showsAxis: true))
+        #expect(reloaded.shouldShowCustomSubstances(customCount: 1))
     }
 }

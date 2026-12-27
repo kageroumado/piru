@@ -30,6 +30,9 @@ struct SheetRouteView: View {
             // SettingsView owns its own xmark toolbar item.
             NavigationStack { SettingsView() }
 
+        case .timelineSettings:
+            SettingsSheet(opening: .timeline)
+
         case .profiles:
             NavigationStack {
                 ProfilesSettingsView()
@@ -341,6 +344,23 @@ private struct UnmigratedRoutePlaceholder: View {
                     Button(role: .close) { navigator.dismiss() }
                 }
             }
+        }
+    }
+}
+
+/// Settings with one of its pages already pushed, so Back leads to the rest of
+/// Settings. A ``NavigationPath`` rather than a typed path: the pages push
+/// views of other types beneath them.
+private struct SettingsSheet: View {
+    @State private var path: NavigationPath
+
+    init(opening page: SettingsScreen) {
+        _path = State(initialValue: NavigationPath([page]))
+    }
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            SettingsView()
         }
     }
 }

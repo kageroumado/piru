@@ -109,8 +109,9 @@ nonisolated enum Tool: String, Hashable, Codable, CaseIterable, Identifiable {
 /// two-column grid to reduce vertical scroll.
 struct ToolsView: View {
     /// Tools rendered as half-width compact cards, in order (left-to-right,
-    /// top-to-bottom). Education sub-tools, Inventory, My Meds, Interactions,
-    /// and Devices & Backup have their own full-width cards above the grid.
+    /// top-to-bottom), after the Library's card while it has no tab. Education
+    /// sub-tools, Inventory, My Meds, Interactions, and Devices & Backup have
+    /// their own full-width cards above the grid.
     private let compactTools: [Tool] = [
         .identify, .medicationAbroad,
         .calculator, .steadyState,
@@ -128,9 +129,6 @@ struct ToolsView: View {
         let tabs = TabLayoutStore.shared.layout.tabs
         ScrollView {
             VStack(spacing: 14) {
-                if !tabs.contains(.library) {
-                    ToolsLibraryCard()
-                }
                 MyMedsToolCard()
                     .rebuildsEachJournalDay()
                     .accessibilityIdentifier("tools.myMeds")
@@ -151,6 +149,15 @@ struct ToolsView: View {
                     .accessibilityIdentifier("tools.education")
 
                 LazyVGrid(columns: gridColumns, spacing: Spacing.xl) {
+                    if !tabs.contains(.library) {
+                        CompactRouteCard(
+                            icon: TabID.library.systemImage,
+                            title: Text("Library"),
+                            subtitle: Text("Every substance, by class"),
+                            route: .library,
+                        )
+                        .accessibilityIdentifier("tools.library")
+                    }
                     ForEach(compactTools) { tool in
                         CompactRouteCard(
                             icon: tool.icon,
@@ -168,101 +175,6 @@ struct ToolsView: View {
         }
         .skinBackdrop()
         .appNavigationBar("Tools")
-    }
-}
-
-/// The Library in Tools while it has no tab: a strip of classes respecting
-/// the active ``LibraryMode`` (clinical WHO ATC classes in Medical mode,
-/// full effect families in Full mode).
-struct ToolsLibraryCard: View {
-    @State private var profileStore = UserProfileStore.shared
-    @State private var classes: [ToolsLibraryClass] = []
-
-    private enum Metrics {
-        static let tileWidth: CGFloat = 148
-        /// ``ClassLabel``'s height inside the tile's padding, held before the classes load.
-        static let tileHeight: CGFloat = 106
-        static let tileCornerRadius: CGFloat = 18
-        static let tilePadding: CGFloat = 14
-        static let moleculeSide: CGFloat = 104
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xl) {
-            RouteLink(.library) {
-                GlanceCardHeader(icon: TabID.library.systemImage, title: Text("Library")) { GlanceCardChevron() }
-                    .padding(.horizontal, Spacing.xxl)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("tools.library")
-
-            ScrollView(.horizontal) {
-                HStack(alignment: .top, spacing: Spacing.lg) {
-                    ForEach(classes) { item in
-                        RouteLink(item.route) { tile(item) }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("tools.library.\(item.id)")
-                    }
-                }
-                .padding(.horizontal, Spacing.xxl)
-                .frame(minHeight: Metrics.tileHeight)
-            }
-            .scrollIndicators(.hidden)
-        }
-        .padding(.vertical, Spacing.xxl)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .themeCard()
-        .skinFrameCorners()
-        .task(id: profileStore.libraryMode) {
-            // `browsable(for:)` reads the whole catalog, so it waits for the warmed cache.
-            await SubstanceStore.shared.ensureAllLoaded()
-            classes = ToolsLibraryClass.classes(for: profileStore.libraryMode)
-        }
-    }
-
-    private func tile(_ item: ToolsLibraryClass) -> some View {
-        FamilyGradientCard(color: item.color, cornerRadius: Metrics.tileCornerRadius, padding: Metrics.tilePadding) {
-            if let molecule = item.molecule {
-                MoleculeView(key: molecule)
-                    .frame(width: Metrics.moleculeSide, height: Metrics.moleculeSide)
-                    .opacity(Theme.Opacity.dimmed)
-                    .offset(x: 14, y: -10)
-            }
-        } content: {
-            ClassLabel(icon: item.icon, title: item.title)
-                .minimumScaleFactor(0.75)
-        }
-        .frame(width: Metrics.tileWidth)
-    }
-}
-
-/// One list the Tools ▸ Library strip opens: a single family, or a class inside an umbrella family.
-struct ToolsLibraryClass: Identifiable {
-    let id: String
-    let title: LocalizedStringResource
-    let icon: String
-    let color: Color
-    var molecule: String?
-    let route: PushRoute
-
-    static func classes(for mode: LibraryMode) -> [ToolsLibraryClass] {
-        LibraryFamily.browsable(for: mode).flatMap(all(in:))
-    }
-
-    static func all(in family: LibraryFamily) -> [ToolsLibraryClass] {
-        if let route = family.source?.route {
-            return [ToolsLibraryClass(
-                id: family.id, title: family.title, icon: family.icon, color: family.color,
-                molecule: family.molecule, route: route,
-            )]
-        }
-        return family.subclasses.map { sub in
-            ToolsLibraryClass(
-                id: "\(family.id).\(sub.id)", title: sub.title, icon: sub.icon,
-                color: sub.color, route: sub.route,
-            )
-        }
     }
 }
 

@@ -63,9 +63,19 @@ nonisolated extension Calendar {
         startOfDay(for: day) == journalDay(for: now, boundaryHour: boundaryHour)
     }
 
-    /// Whether the journal day named `day` is the one before `now`'s.
-    func isJournalDayYesterday(_ day: Date, now: Date = .now, boundaryHour: Int = Self.sessionDayBoundaryHour) -> Bool {
-        journalDay(after: day) == journalDay(for: now, boundaryHour: boundaryHour)
+    /// Where the journal day named `day` sits against `now`'s, for a label that
+    /// also shows its date. `nil` between midnight and the day boundary: the
+    /// journal day still running then carries the previous calendar date, so
+    /// every word would contradict the date beside it ("Tomorrow, Dec 27" on
+    /// December 27).
+    func relativeJournalDay(_ day: Date, now: Date = .now, boundaryHour: Int = Self.sessionDayBoundaryHour) -> RelativeJournalDay? {
+        let today = journalDay(for: now, boundaryHour: boundaryHour)
+        guard today == startOfDay(for: now) else { return nil }
+        let named = startOfDay(for: day)
+        if named == today { return .today }
+        if journalDay(after: named) == today { return .yesterday }
+        if named == journalDay(after: today) { return .tomorrow }
+        return nil
     }
 
     /// The instant the journal day containing `date` begins.
@@ -168,4 +178,11 @@ nonisolated extension Calendar {
         let offset = (firstWeekday - 1 + 7) % 7
         return Array(symbols[offset...] + symbols[..<offset])
     }
+}
+
+/// A journal day's place beside today's (``Calendar/relativeJournalDay(_:now:boundaryHour:)``).
+nonisolated enum RelativeJournalDay {
+    case yesterday
+    case today
+    case tomorrow
 }
