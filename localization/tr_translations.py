@@ -5683,4 +5683,8 @@ TR: dict[str, str] = {
     "Heavy Dose": "Ağır doz",
     "Zoom, curves, hour axis, compact entries, and hidden substances": "Yakınlaştırma, eğriler, saat ekseni, sıkışık kayıtlar ve gizli maddeler",
     "Day start hour, entry times, hidden classes, and adherence": "Gün başlangıç saati, kayıt saatleri, gizli sınıflar ve uyum",
+    "Logged entries": "Kaydedilen girişler",
+    "Modeling effects…": "Etkiler modelleniyor…",
+    "Estimated sleep onset vs. usual bedtime (hours)": "Tahmini uykuya dalma ile olağan yatış saati farkı (saat)",
+    "≥%@ h": "≥%@ sa",
 }

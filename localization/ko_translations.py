@@ -5728,4 +5728,8 @@ KO = {
     "Heavy Dose": "매우 강한 복용량",
     "Zoom, curves, hour axis, compact entries, and hidden substances": "확대, 곡선, 시간 축, 간략 기록, 숨긴 물질",
     "Day start hour, entry times, hidden classes, and adherence": "하루 시작 시각, 기록 시각, 숨긴 분류, 복약 순응도",
+    "Logged entries": "기록한 항목",
+    "Modeling effects…": "효과 모델링 중…",
+    "Estimated sleep onset vs. usual bedtime (hours)": "평소 취침 시각 대비 예상 잠드는 시각 (시간)",
+    "≥%@ h": "≥%@시간",
 }

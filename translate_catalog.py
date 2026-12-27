@@ -12023,6 +12023,13 @@ T = {
         "一天开始的时间、记录时间、隐藏的类别和依从性",
         "一天開始的時間、記錄時間、隱藏的類別和依從性",
     ),
+    "Logged entries": ("已记录的条目", "已記錄的條目"),
+    "Modeling effects…": ("正在建模效应…", "正在建模效應…"),
+    "Estimated sleep onset vs. usual bedtime (hours)": (
+        "预计入睡时间与平时就寝时间之差（小时）",
+        "預計入睡時間與平時就寢時間之差（小時）",
+    ),
+    "≥%@ h": ("≥%@ 小时", "≥%@ 小時"),
 }
 
 # Widget translations
@@ -14594,6 +14601,14 @@ def fill(project_root: Path) -> None:
             "Heavy Dose",
             "Zoom, curves, hour axis, compact entries, and hidden substances",
             "Day start hour, entry times, hidden classes, and adherence",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Logged entries",
+            "Modeling effects…",
+            "Estimated sleep onset vs. usual bedtime (hours)",
+            "≥%@ h",
         }
     )
     NEW_KEYS.update({"h", "modeled at %@"})

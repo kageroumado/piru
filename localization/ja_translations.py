@@ -5671,4 +5671,8 @@ JA: dict[str, str] = {
     "Heavy Dose": "非常に強い用量",
     "Zoom, curves, hour axis, compact entries, and hidden substances": "ズーム、曲線、時間軸、コンパクト表示、非表示の物質",
     "Day start hour, entry times, hidden classes, and adherence": "1日の開始時刻、記録時刻、非表示の分類、服薬遵守",
+    "Logged entries": "記録した件数",
+    "Modeling effects…": "効果をモデル化しています…",
+    "Estimated sleep onset vs. usual bedtime (hours)": "いつもの就寝時刻と比べた推定入眠時刻（時間）",
+    "≥%@ h": "≥%@時間",
 }

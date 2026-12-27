@@ -5728,6 +5728,10 @@ ES = {
     "Heavy Dose": "Dosis alta",
     "Zoom, curves, hour axis, compact entries, and hidden substances": "Zoom, curvas, eje de horas, registros compactos y sustancias ocultas",
     "Day start hour, entry times, hidden classes, and adherence": "Hora de inicio del día, horas de registro, clases ocultas y adherencia",
+    "Logged entries": "Registros anotados",
+    "Modeling effects…": "Modelando efectos…",
+    "Estimated sleep onset vs. usual bedtime (hours)": "Inicio estimado del sueño frente a tu hora habitual de dormir (horas)",
+    "≥%@ h": "≥%@ h",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

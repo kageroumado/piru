@@ -5689,4 +5689,8 @@ FR: dict[str, str] = {
     "Heavy Dose": "Dose très forte",
     "Zoom, curves, hour axis, compact entries, and hidden substances": "Zoom, courbes, axe des heures, entrées compactes et substances masquées",
     "Day start hour, entry times, hidden classes, and adherence": "Heure de début du jour, heures des entrées, classes masquées et observance",
+    "Logged entries": "Entrées notées",
+    "Modeling effects…": "Modélisation des effets…",
+    "Estimated sleep onset vs. usual bedtime (hours)": "Endormissement estimé par rapport à ton coucher habituel (heures)",
+    "≥%@ h": "≥%@ h",
 }

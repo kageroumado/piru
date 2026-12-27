@@ -5661,6 +5661,10 @@ RU = {
     "Heavy Dose": "Тяжёлая доза",
     "Zoom, curves, hour axis, compact entries, and hidden substances": "Масштаб, кривые, ось часов, компактные записи и скрытые вещества",
     "Day start hour, entry times, hidden classes, and adherence": "Начало дня, время записей, скрытые классы и соблюдение режима",
+    "Logged entries": "Записанные приёмы",
+    "Modeling effects…": "Моделируем эффекты…",
+    "Estimated sleep onset vs. usual bedtime (hours)": "Расчётное засыпание относительно обычного отхода ко сну (часы)",
+    "≥%@ h": "≥%@ ч",
 }
 
 
