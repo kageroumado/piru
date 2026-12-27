@@ -50,7 +50,7 @@ struct TimelineStripBuilder {
     private let pkDoseWeights: [PersistentIdentifier: Double]
     /// One day of the strip: its groups (newest first) and its time range
     /// [bottomTime, topTime) on the strip.
-    private struct Slice {
+    private struct Slice: Equatable {
         let date: Date
         let isToday: Bool
         let topTime: Date
@@ -69,7 +69,7 @@ struct TimelineStripBuilder {
     private let notes: [Note]
 
     /// One session note, flattened for layout.
-    fileprivate struct Note {
+    fileprivate struct Note: Equatable {
         let id: UUID
         let sessionID: UUID
         let kind: SessionNote.Kind
@@ -84,7 +84,20 @@ struct TimelineStripBuilder {
     /// Per-day slices, newest first.
     private let slices: [Slice]
     private let map: TimelineTimeMap
-    private let now = DebugClock.now
+    private let now: Date
+    private let surroundings: Surroundings
+
+    /// What a slice's layout reads besides the builder's own tables.
+    private struct Surroundings: Equatable {
+        /// The custom-substance overlay's revision and the substance
+        /// database's signature (curve labels, which substances affect
+        /// sleep), and the hour ruler's label for midnight and for noon UTC
+        /// (its clock format).
+        let settings: String
+        /// The hour ruler is cut in this calendar and its time zone.
+        let calendar: Calendar
+        let locale: Locale
+    }
 
     /// PK mode: per-substance all-time peak concentration — the
     /// normalization scale that keeps a substance's curve continuous across
@@ -145,6 +158,7 @@ struct TimelineStripBuilder {
         sessions: [PersistentIdentifier: Session] = [:],
         resolved: Resolved? = nil,
         hiddenCurveSubstances: Set<String> = [],
+        now: Date = DebugClock.now,
     ) {
         guard let curves = Self.curves(
             entries: entries,
@@ -155,13 +169,14 @@ struct TimelineStripBuilder {
             sessions: sessions,
             resolved: resolved,
             hiddenCurveSubstances: hiddenCurveSubstances,
+            now: now,
         ) else { return nil }
-        self.init(curves: curves, colorMap: colorMap, zoom: zoom, compressGaps: compressGaps, heartRate: heartRate)
+        self.init(curves: curves, colorMap: colorMap, zoom: zoom, compressGaps: compressGaps, heartRate: heartRate, now: now)
     }
 
     /// The curve tables for `entries`; `nil` when no dose has a finite
     /// timestamp. `resolved` is the doses' per-dose resolution when the
-    /// caller already holds it.
+    /// caller already holds it; without one the doses are resolved at `now`.
     static func curves(
         entries: [DoseEntry],
         colors: [SubstanceColor],
@@ -171,6 +186,7 @@ struct TimelineStripBuilder {
         sessions: [PersistentIdentifier: Session] = [:],
         resolved: Resolved? = nil,
         hiddenCurveSubstances: Set<String> = [],
+        now: Date = DebugClock.now,
     ) -> Curves? {
         // A dose with a non-finite timestamp has no place on any axis. The
         // same pass finds the latest moment a dose reaches, reading each
@@ -188,7 +204,7 @@ struct TimelineStripBuilder {
         let entries = finite
         guard let newestDose = newest else { return nil }
         let resolved = resolved ?? {
-            var resolver = Resolver(tintMap: colors.tintMap, colorMap: colorMap, sessionsByID: sessions)
+            var resolver = Resolver(tintMap: colors.tintMap, colorMap: colorMap, sessionsByID: sessions, now: now)
             resolver.resolve(entries[...])
             return resolver.resolved
         }()
@@ -317,15 +333,17 @@ struct TimelineStripBuilder {
         )
     }
 
-    /// The strip for `curves`: its day slices and the time map they share.
-    /// `nil` when no dose has a journal day.
+    /// The strip for `curves` at `now`: its day slices and the time map
+    /// they share. `nil` when no dose has a journal day.
     init?(
         curves: Curves,
         colorMap: [String: Color],
         zoom: Double,
         compressGaps: Bool,
         heartRate: [HeartRateSample] = [],
+        now: Date = DebugClock.now,
     ) {
+        self.now = now
         self.colorMap = colorMap
         let style = curves.style
         self.style = style
@@ -348,6 +366,16 @@ struct TimelineStripBuilder {
         // Slices are journal days (`Calendar.journalDay`): keyed by the date a
         // day is named after, spanning from its Day Starts At hour to the next.
         let calendar = Calendar.current
+        surroundings = Surroundings(
+            settings: [
+                "\(CustomSubstanceStore.shared.revision)",
+                SubstanceStore.shared.dataSignature,
+                TimelineHourMark.label(for: Date(timeIntervalSinceReferenceDate: 0)),
+                TimelineHourMark.label(for: Date(timeIntervalSinceReferenceDate: 12 * 3_600)),
+            ].joined(separator: "\u{1F}"),
+            calendar: calendar,
+            locale: .current,
+        )
         let boundaryHour = Calendar.sessionDayBoundaryHour
         let byDay = Dictionary(grouping: entries) {
             resolved.days[$0.persistentModelID] ?? calendar.journalDay(for: $0.timestamp, boundaryHour: boundaryHour)
@@ -511,24 +539,24 @@ struct TimelineStripBuilder {
     /// Clear space a session envelope keeps above the slice's bottom edge.
     private static let sliceBottomMargin: CGFloat = 12
 
-    private func globalY(_ t: Date) -> CGFloat {
-        map.reversedY(t)
-    }
-
     // MARK: Slice layout
 
     mutating func layout(sliceAt index: Int) -> TimelineDayLayout {
         let slice = slices[index]
         let breakAbove: CGFloat = slice.breakAbove ? TimelineTimeMap.breakHeight : 0
         // The slice owns the break above it: its rendered top is the break's
-        // top, and the day tag sits below the break.
-        let sliceTopY = globalY(slice.topTime) - breakAbove
-        let mapHeight = globalY(slice.bottomTime) - sliceTopY
+        // top, and the day tag sits below the break. Positions are measured
+        // down from that top in the map's own direction, up from the oldest
+        // moment, so a slice reads the map only as far as its newest moment
+        // and lays out the same whatever is logged after it
+        // (``layouts(keptFrom:layouts:)``).
+        let sliceTop = map.forwardY(slice.topTime) + breakAbove
+        let mapHeight = sliceTop - map.forwardY(slice.bottomTime)
         // Captures the map, not `self` — `curveSeries` below mutates self and
         // takes this closure at the same time.
         let map = map
         let localY: (Date) -> CGFloat = { t in
-            map.reversedY(t) - sliceTopY
+            sliceTop - map.forwardY(t)
         }
 
         var groups = slice.groups
@@ -657,8 +685,7 @@ struct TimelineStripBuilder {
         let series = style.showsAxis ? curveSeries(slice: slice, localY: localY) : []
 
         let capsuleYs = groups.filter(\.showsTimeLabel).map(\.labelY) + [nowY].compactMap(\.self)
-        let noteMarks = notes
-            .filter { $0.timestamp >= slice.bottomTime && $0.timestamp < slice.topTime }
+        let noteMarks = sliceNotes(in: slice)
             .map { note in
                 let y = localY(note.timestamp)
                 let frame = TimelineGutterLabels.Frame(center: y, height: TimelineNoteLane.glyphSize)
@@ -722,6 +749,164 @@ struct TimelineStripBuilder {
             mapHeight: mapHeight,
             totalHeight: totalHeight,
         )
+    }
+
+    // MARK: Layouts kept across builds
+
+    /// Per slice, the layout `previous` gave it where ``layout(sliceAt:)``
+    /// would build an equal one here, and `nil` where the slice has to be
+    /// laid out. `layouts` are `previous`'s, by ``TimelineDayLayout/date``.
+    ///
+    /// A layout is kept when everything it was laid out from is equal in
+    /// both builders:
+    /// - the display style, the colors and the ``Surroundings``, for every
+    ///   slice;
+    /// - the slice itself: its day, its bounds and breaks, and its groups
+    ///   with each bubble's phase and share in the body;
+    /// - its place: neither builder's newest slice, with Now outside it in
+    ///   both;
+    /// - the time map from the oldest moment up past the slice's newest
+    ///   moment and every compressed run reaching into it, and those runs;
+    /// - its session notes and its heart-rate samples;
+    /// - every curve that can reach it: each substance's states dosed up to
+    ///   the slice's newest moment, with their weights and drawn ends, and
+    ///   for the milestones every state dosed up to one effect window later.
+    ///
+    /// Body-load mode keeps nothing: its curves are scaled to each
+    /// substance's peak over the whole log.
+    func layouts(keptFrom previous: TimelineStripBuilder, layouts: [Date: TimelineDayLayout]) -> [TimelineDayLayout?] {
+        let none = [TimelineDayLayout?](repeating: nil, count: slices.count)
+        guard !style.pkMode, style == previous.style, colorMap == previous.colorMap,
+              surroundings == previous.surroundings
+        else { return none }
+
+        // The map's breakpoints with their heights, equal in both from the
+        // oldest moment up to this count.
+        let times = map.times
+        let ys = map.ys
+        let oldTimes = previous.map.times
+        let oldYs = previous.map.ys
+        guard ys.count == times.count, oldYs.count == oldTimes.count else { return none }
+        var sameBreakpoints = 0
+        let sharedBreakpoints = min(times.count, oldTimes.count)
+        while sameBreakpoints < sharedBreakpoints,
+              times[sameBreakpoints] == oldTimes[sameBreakpoints], ys[sameBreakpoints] == oldYs[sameBreakpoints] {
+            sameBreakpoints += 1
+        }
+        let sameMap = sameBreakpoints == times.count && sameBreakpoints == oldTimes.count
+        // Both maps place every moment up to `t` alike once a breakpoint
+        // they share lies past it: a moment is placed between the two
+        // breakpoints around it.
+        func placedAlike(upTo t: Date) -> Bool {
+            sameMap || (sameBreakpoints > 0 && times[sameBreakpoints - 1] > t)
+        }
+
+        let curvesChangedFrom = curvesChanged(since: previous)
+        var sameStates = 0
+        let sharedStates = min(statesByTime.count, previous.statesByTime.count)
+        while sameStates < sharedStates, statesByTime[sameStates] == previous.statesByTime[sameStates] {
+            sameStates += 1
+        }
+        var statesChangedFrom = Date.distantFuture
+        if sameStates < statesByTime.count {
+            statesChangedFrom = min(statesChangedFrom, statesByTime[sameStates].doseTimestamp)
+        }
+        if sameStates < previous.statesByTime.count {
+            statesChangedFrom = min(statesChangedFrom, previous.statesByTime[sameStates].doseTimestamp)
+        }
+        let longestWindow = max(longestWindowSeconds, previous.longestWindowSeconds)
+        let sameNotes = notes == previous.notes
+        let sameHeartRate = heartRate == previous.heartRate
+
+        let previousIndex = Dictionary(
+            previous.slices.enumerated().map { ($0.element.date, $0.offset) },
+            uniquingKeysWith: { first, _ in first },
+        )
+        return slices.indices.map { index -> TimelineDayLayout? in
+            let slice = slices[index]
+            guard index > 0, let oldIndex = previousIndex[slice.date], oldIndex > 0 else { return nil }
+            let old = previous.slices[oldIndex]
+            guard old == slice, let layout = layouts[slice.date] else { return nil }
+            guard !(now >= slice.bottomTime && now <= slice.topTime),
+                  !(previous.now >= slice.bottomTime && previous.now <= slice.topTime)
+            else { return nil }
+
+            // The newest moment the layout places: the slice's top, a dose
+            // or its group's anchor, or the end of a compressed run.
+            let runs = compressedRuns(slice: slice)
+            guard Array(runs) == Array(previous.compressedRuns(slice: old)) else { return nil }
+            var newest = slice.topTime
+            for run in runs {
+                newest = max(newest, run.end)
+            }
+            for group in slice.groups {
+                newest = max(newest, group.representativeTime)
+                for item in group.items {
+                    newest = max(newest, item.timestamp)
+                }
+            }
+            guard placedAlike(upTo: newest) else { return nil }
+
+            guard curvesChangedFrom > slice.topTime,
+                  statesChangedFrom > slice.topTime.addingTimeInterval(longestWindow)
+            else { return nil }
+            guard sameNotes || sliceNotes(in: slice) == previous.sliceNotes(in: old) else { return nil }
+            guard sameHeartRate || sliceHeartRate(in: slice) == previous.sliceHeartRate(in: old) else { return nil }
+            return layout
+        }
+    }
+
+    /// The earliest dose time at which a curve differs from `previous`'s:
+    /// before it, every substance has the same states with the same weights
+    /// and drawn ends in both. `.distantFuture` when none differs.
+    /// `.distantPast` when a zero-order course differs, since it draws from
+    /// one clearance pool over the whole log, and when a substance gains or
+    /// loses its relative scale.
+    private func curvesChanged(since previous: TimelineStripBuilder) -> Date {
+        var changedFrom = Date.distantFuture
+        for key in Set(statesBySubstance.keys).union(previous.statesBySubstance.keys) {
+            let states = statesBySubstance[key] ?? []
+            let old = previous.statesBySubstance[key] ?? []
+            let weights = effectWeightsBySubstance[key] ?? []
+            let oldWeights = previous.effectWeightsBySubstance[key] ?? []
+            let ends = curveEndsBySubstance[key] ?? []
+            let oldEnds = previous.curveEndsBySubstance[key] ?? []
+            guard weights.count == states.count, ends.count == states.count,
+                  oldWeights.count == old.count, oldEnds.count == old.count,
+                  (relativeWeightsBySubstance[key] == nil) == (previous.relativeWeightsBySubstance[key] == nil)
+            else { return .distantPast }
+            var same = 0
+            let shared = min(states.count, old.count)
+            while same < shared, states[same] == old[same], weights[same] == oldWeights[same], ends[same] == oldEnds[same] {
+                same += 1
+            }
+            if same == states.count, same == old.count { continue }
+            if zeroOrderDisplayCurvesBySubstance[key] != nil || previous.zeroOrderDisplayCurvesBySubstance[key] != nil {
+                return .distantPast
+            }
+            // Each substance's states ascend by dose time, so every state
+            // past the shared run is dosed at or after these two.
+            if same < states.count {
+                changedFrom = min(changedFrom, states[same].doseTimestamp)
+            }
+            if same < old.count {
+                changedFrom = min(changedFrom, old[same].doseTimestamp)
+            }
+        }
+        return changedFrom
+    }
+
+    /// The notes ``layout(sliceAt:)`` marks in `slice`.
+    private func sliceNotes(in slice: Slice) -> [Note] {
+        notes.filter { $0.timestamp >= slice.bottomTime && $0.timestamp < slice.topTime }
+    }
+
+    /// The samples ``heartRatePoints(samples:from:to:localY:)`` reads for
+    /// `slice`.
+    private func sliceHeartRate(in slice: Slice) -> ArraySlice<HeartRateSample> {
+        let lower = Self.firstIndex(in: heartRate) { $0.date >= slice.bottomTime }
+        let upper = Self.firstIndex(in: heartRate) { $0.date >= slice.topTime }
+        return lower < upper ? heartRate[lower ..< upper] : []
     }
 
     /// The compressed runs overlapping `slice`, found by binary search: the
