@@ -130,10 +130,11 @@ enum PublicSessionSnapshotBuilder {
                 maxDose[key] = max(maxDose[key] ?? 0, state.amount)
             }
             self.maxDose = maxDose
+            let courses = groups.map(TimelineCurveModel.zeroOrderCourse(for:))
             let peaks = [true, false].map { stacked in
                 TimelineCurveModel.peakCurveValue(
-                    substances: states, stackedGroups: groups, earliestDose: start, maxDose: maxDose,
-                    stackRedoses: stacked,
+                    substances: states, stackedGroups: groups, stackedCourses: courses, earliestDose: start,
+                    maxDose: maxDose, stackRedoses: stacked,
                 )
             }
             normalization = min(1 / (peaks.max() ?? 1), Sampling.maxNormalization)
