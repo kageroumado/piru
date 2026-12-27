@@ -333,7 +333,19 @@ struct QuickLogCardList: View {
     /// Builds the extracted ``SubstanceCardView`` for a recent/favorite card,
     /// wiring the list-owned actions (favorite toggle + curated-list edits)
     /// while the card itself owns its layout and ephemeral expansion state.
+    @ViewBuilder
     private func cardView(_ card: SubstanceCard, isFavorite: Bool, staged: [String: StagedChipCounts]) -> some View {
+        // The quick-log list of a linked profile is the sharer's: nothing to remove.
+        if directory.showsLinkedProfile {
+            substanceCard(card, isFavorite: isFavorite, staged: staged)
+        } else {
+            TraySwipeRow(onDelete: { withAnimation(.snappy) { removeCard(card) } }) {
+                substanceCard(card, isFavorite: isFavorite, staged: staged)
+            }
+        }
+    }
+
+    private func substanceCard(_ card: SubstanceCard, isFavorite: Bool, staged: [String: StagedChipCounts]) -> some View {
         SubstanceCardView(
             card: card,
             isFavorite: isFavorite,
@@ -345,7 +357,6 @@ struct QuickLogCardList: View {
                 : nil,
             onMoveChip: { group, chip, toFront in moveChip(group: group, chip: chip, toFront: toFront) },
             onRemoveChip: { group, chip in removeChip(group: group, chip: chip) },
-            onRemoveCard: { withAnimation(.snappy) { removeCard(card) } },
         )
         // Skip rebuilding this card (its chip buttons + context menus) when its
         // content and staged slice are unchanged — the staging-cascade fix.
