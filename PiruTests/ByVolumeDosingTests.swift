@@ -283,6 +283,18 @@ struct ByVolumeDosingTests {
         #expect(!ozempicDetail.hasPrefix("Ozempic · "))
     }
 
+    @Test
+    @MainActor
+    func `Searching coffee lists the coffee drinks of caffeine, its own name first`() async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let hits = DrinkDose.matching("coffee")
+        #expect(hits.prefix(2).map(\.0.preset.kind) == [.filterCoffee, .espresso])
+        #expect(hits.allSatisfy { $0.1.name == "Caffeine" })
+        #expect(DrinkDose.matching("tea").map(\.0.preset.kind).contains(.greenTea))
+        #expect(DrinkDose.matching("beer").first?.1.name == "Alcohol")
+        #expect(DrinkDose.matching("co").isEmpty, "a two-letter query stays on substances")
+    }
+
     // MARK: - Caffeine beverage presets (energy drink & cola)
 
     @Test

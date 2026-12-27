@@ -469,6 +469,10 @@ struct QuickLogDock: View {
             // above the commit bar instead of bleeding blurred shapes behind
             // tray warnings and meta chips.
             .scrollEdgeEffectStyle(.hard, for: .bottom)
+            // The bar is mounted always but shown only with doses staged and
+            // no search running; its edge effect goes with it, or the rows
+            // behind the invisible bar read as blurred and cut off.
+            .scrollEdgeEffectHidden(tray.isEmpty || searchActive, for: .bottom)
             .safeAreaBar(edge: .bottom) {
                 DockCommitBarArea(
                     tray: tray,

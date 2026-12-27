@@ -14,20 +14,38 @@ struct SubstanceMatch: Identifiable {
     /// matched loosely (contains/fuzzy — too weak a signal that the user meant
     /// *that* alias), or when the alias has no display form on record.
     let matchedAlias: String?
+    /// Whether the query spelled ``matchedAlias`` out in full ("coffein"), as
+    /// opposed to only beginning it ("coff").
+    var aliasSpelledOut = true
 
     var id: String {
         substance.name.lowercased()
     }
 
+    /// The alias that titles this hit: one the user spelled out, or a brand or
+    /// form the query began ("rital" → "Ritalin"). A plain synonym the query
+    /// only began ("coff" → "Coffein") is no word of theirs, so it gives way to
+    /// the catalog title and rides in the line beneath. Also the product name a
+    /// staged dose records.
+    var titleAlias: String? {
+        guard let matchedAlias else { return nil }
+        if aliasSpelledOut || matchedBrand != nil { return matchedAlias }
+        let namesAForm = SubstanceLibrary.releaseForm(for: matchedAlias) != nil
+            || SubstanceLibrary.isomer(for: matchedAlias) != nil
+            || SubstanceLibrary.saltForm(for: matchedAlias) != nil
+        return namesAForm ? matchedAlias : nil
+    }
+
     /// What to title this hit: the user's word when they named one, else the
     /// catalog's.
     var displayName: String {
-        matchedAlias ?? substance.displayTitle
+        titleAlias ?? substance.displayTitle
     }
 
     /// The line under ``displayName`` — the shared row rule
     /// (``Substance/secondaryLine(under:matchedAlias:language:)``), so a brand
-    /// row reads "Concerta" over "Methylphenidate".
+    /// row reads "Concerta" over "Methylphenidate", and "coff" reads "Coffein"
+    /// under "Caffeine".
     func secondaryLine(language: ContentLanguage = .current) -> String? {
         substance.secondaryLine(under: displayName, matchedAlias: matchedAlias, language: language)
     }
@@ -328,6 +346,8 @@ extension SubstanceStore {
         // user meant that alias, and titling a row from it would put words in
         // their mouth. Fuzzy never registers — it only scans `nameIndex`.
         var aliasHits: [Int64: String] = [:]
+        // The ids whose alias the query spelled out (the exact tier).
+        var spelledOutAliasIDs = Set<Int64>()
 
         /// Keep the shortest match per id, ties broken lexicographically.
         /// `aliasIndex` is a dictionary, so its iteration order is unspecified —
@@ -364,6 +384,7 @@ extension SubstanceStore {
                    !isPharmacopeiaStandardAlias(key),
                    !isSharedChemicalAffix(key, forSubstanceID: id, nameIndex: nameIndex, idToSubstance: idToSubstance) {
                     exactIDs.append(id); seen.insert(id); noteAlias(key, id)
+                    spelledOutAliasIDs.insert(id)
                     break
                 }
             }
@@ -382,6 +403,7 @@ extension SubstanceStore {
             for hit in compactAliasExact where seen.insert(hit.id).inserted {
                 exactIDs.append(hit.id)
                 noteAlias(hit.key, hit.id)
+                spelledOutAliasIDs.insert(hit.id)
             }
         }
         var namePrefix: [(key: String, id: Int64)] = []
@@ -430,7 +452,7 @@ extension SubstanceStore {
             // normalization (Greek-cap folding and all), which Swift's
             // `lowercased()` does not reproduce.
             let alias = aliasHits[id].flatMap { aliasDisplayIndex[$0] }
-            return SubstanceMatch(substance: substance, matchedAlias: alias)
+            return SubstanceMatch(substance: substance, matchedAlias: alias, aliasSpelledOut: spelledOutAliasIDs.contains(id))
         }
     }
 

@@ -1,12 +1,36 @@
-Align Android drink presets with the menu text and show their details on a second line.
+Align Android drink presets and the tablet item with the menu text and show their details on a second line.
 
 diff --git a/Piru/Views/QuickLog/StagedDoseEditor.swift b/Piru/Views/QuickLog/StagedDoseEditor.swift
-index b95fac04..f2e23301 100644
+index 43a04edb..081c68e7 100644
 --- a/Piru/Views/QuickLog/StagedDoseEditor.swift
 +++ b/Piru/Views/QuickLog/StagedDoseEditor.swift
-@@ -489,15 +489,22 @@ private struct DrinkPresetMenu: View {
+@@ -668,23 +668,43 @@ private struct DrinkPresetMenu: View {
      var body: some View {
          Menu {
+             if let tablet {
+-                Toggle(isOn: Binding(get: { tablet.isSelected }, set: { _ in tablet.select() })) {
+-                    Text(verbatim: "💊 \(tabletName)")
+-                    Text(verbatim: tablet.unit)
++                Button {
++                    tablet.select()
++                } label: {
++                    Label {
++                        VStack(alignment: .leading, spacing: 2) {
++                            Text(verbatim: "💊 \(tabletName)")
++                            Text(verbatim: tablet.unit)
++                                .font(.subheadline)
++                                .foregroundStyle(.secondary)
++                        }
++                    } icon: {
++                        if tablet.isSelected {
++                            Image(systemName: "checkmark")
++                                .accessibilityLabel("Selected")
++                        }
++                    }
+                 }
+                 .accessibilityIdentifier("quicklog.drink.tablet")
+                 Divider()
+             }
              ForEach(presets) { preset in
 -                // A Toggle, so the menu draws the selection in its own checkmark
 -                // column; name as the title and the details as a subtitle, so a
