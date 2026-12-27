@@ -20,19 +20,12 @@ struct StoreRecoveryTests {
         return dir.appendingPathComponent("default.store")
     }
 
-    /// Seeds a store and lets go of it before returning — see the note on
-    /// `StoreHealthTests.seedStore` for why the pool is needed.
+    /// Seeds a store holding `n` dose entries at `url`.
     private func seedStore(at url: URL, entries n: Int) throws {
-        try autoreleasepool {
-            let container = try ModelContainer(
-                for: Schema(PiruSchema.models),
-                configurations: ModelConfiguration(url: url, cloudKitDatabase: .none),
-            )
-            let ctx = ModelContext(container)
+        try seedStore(at: url) { ctx in
             for i in 0 ..< n {
                 ctx.insert(DoseEntry(substance: "Caffeine", amount: Double(50 + i)))
             }
-            try ctx.save()
         }
     }
 
@@ -76,17 +69,25 @@ struct StoreRecoveryTests {
         #expect(StoreRecovery.userDataCount(at: url) == 4)
     }
 
-    /// Seeds a store holding only `rows` (no dose entries) and lets go of it.
-    private func seedStore(at url: URL, rows: @escaping (ModelContext) -> Void) throws {
+    /// Seeds a store holding only `rows` at `url`, which no connection holds open afterwards: the
+    /// rows are saved in a store of their own elsewhere, whose connection SwiftData may keep open
+    /// past the container, and `url` is SQLite's backup of it. A test that moves or renames the
+    /// files at `url` never races the seeding connection.
+    private func seedStore(at url: URL, rows: (ModelContext) -> Void) throws {
+        let seedFolder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("piru-storeseed-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: seedFolder, withIntermediateDirectories: true)
+        let seed = seedFolder.appendingPathComponent("seed.store")
         try autoreleasepool {
             let container = try ModelContainer(
                 for: Schema(PiruSchema.models),
-                configurations: ModelConfiguration(url: url, cloudKitDatabase: .none),
+                configurations: ModelConfiguration(url: seed, cloudKitDatabase: .none),
             )
             let ctx = ModelContext(container)
             rows(ctx)
             try ctx.save()
         }
+        try StoreRecovery.backUpDatabase(at: seed, to: url)
     }
 
     @Test
