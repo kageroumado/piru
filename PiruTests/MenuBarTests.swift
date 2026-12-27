@@ -1,0 +1,184 @@
+#if os(macOS)
+    import Foundation
+    import ServiceManagement
+    import Testing
+    @testable import Piru
+
+    @Suite("Menu bar face")
+    @MainActor
+    struct MenuBarFaceTests {
+        private let base = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        private let tint = P3Color(red: 0.95, green: 0.68, blue: 0.80)
+
+        /// Onset to 15 min, come-up to 45, peak to 150, offset to 300.
+        private func dose(startedMinutesAgo minutes: Double, at now: Date) -> ActiveSubstanceState {
+            ActiveSubstanceState(
+                substanceName: "Caffeine",
+                tint: tint,
+                doseTimestamp: now.addingTimeInterval(-minutes * 60),
+                amount: 100,
+                unit: "mg",
+                route: "oral",
+                onsetEndMinutes: 15,
+                comeupEndMinutes: 45,
+                peakEndMinutes: 150,
+                offsetEndMinutes: 300,
+                afterglowEndMinutes: nil,
+                totalMinutes: 300,
+            )
+        }
+
+        private func face(
+            _ substances: [ActiveSubstanceState],
+            isLocked: Bool = false,
+            hidesDetails: Bool = false,
+            journalReadable: Bool = true,
+        ) -> MenuBarFace {
+            MenuBarFace.make(
+                substances: substances,
+                now: base,
+                isLocked: isLocked,
+                hidesDetails: hidesDetails,
+                journalReadable: journalReadable,
+            )
+        }
+
+        @Test
+        func `An active session shows its phase glyph and the time to the next phase change`() {
+            // 50 minutes in: peak, which turns to offset at 150, 100 minutes on.
+            let face = face([dose(startedMinutesAgo: 50, at: base)])
+            #expect(face.symbol == DosePhaseGlyph.peak)
+            #expect(face.phase == .peak)
+            #expect(face.countdown == "1h 40m")
+            // "1h 40m" reads until 99 whole minutes are left.
+            #expect(face.changesAt == base.addingTimeInterval(60))
+        }
+
+        @Test
+        func `Onset wears the come-up glyph`() {
+            let face = face([dose(startedMinutesAgo: 5, at: base)])
+            #expect(face.phase == .onset)
+            #expect(face.symbol == DosePhaseGlyph.comeup)
+            #expect(face.countdown == "10m")
+        }
+
+        @Test
+        func `Hidden details, a lock, or an unreadable journal show only the neutral glyph`() {
+            let session = [dose(startedMinutesAgo: 50, at: base)]
+            #expect(face(session, hidesDetails: true) == .neutral)
+            #expect(face(session, isLocked: true) == .neutral)
+            #expect(face(session, journalReadable: false) == .neutral)
+            #expect(MenuBarFace.neutral.countdown == nil)
+            #expect(MenuBarFace.neutral.phase == nil)
+        }
+
+        @Test
+        func `Nothing active shows the neutral glyph`() {
+            #expect(face([]) == .neutral)
+            #expect(face([dose(startedMinutesAgo: 301, at: base)]) == .neutral)
+        }
+
+        @Test
+        func `The countdown counts a part minute as a whole one and never reads zero`() {
+            #expect(MenuBarFace.wholeMinutes(until: base.addingTimeInterval(61), from: base) == 2)
+            #expect(MenuBarFace.wholeMinutes(until: base.addingTimeInterval(60), from: base) == 1)
+            #expect(MenuBarFace.wholeMinutes(until: base.addingTimeInterval(5), from: base) == 1)
+            #expect(MenuBarFace.wholeMinutes(until: base, from: base) == 1)
+            #expect(MenuBarFace.countdown(minutes: 100) == "1h 40m")
+            #expect(MenuBarFace.countdown(minutes: 120) == "2h")
+            #expect(MenuBarFace.countdown(minutes: 5) == "5m")
+        }
+
+        @Test
+        func `The last minute before a phase change steps at the change itself`() {
+            // 44.5 minutes in: come-up, half a minute before peak.
+            let face = face([dose(startedMinutesAgo: 44.5, at: base)])
+            #expect(face.countdown == "1m")
+            #expect(face.changesAt == base.addingTimeInterval(30))
+        }
+
+        @Test
+        func `VoiceOver hears Piru alone on the neutral face and never a substance name`() {
+            #expect(MenuBarFace.neutral.accessibilityLabel == "Piru")
+            let label = face([dose(startedMinutesAgo: 50, at: base)]).accessibilityLabel
+            #expect(label.hasPrefix("Piru, "))
+            #expect(label.contains("1h 40m"))
+            #expect(!label.contains("Caffeine"))
+        }
+    }
+
+    @Suite("Menu bar settings")
+    @MainActor
+    struct MenuBarSettingsTests {
+        private final class LoginItemStub: LoginItemControl {
+            var status: SMAppService.Status = .notRegistered
+
+            func register() throws {
+                status = .enabled
+            }
+
+            func unregister() throws {
+                status = .notRegistered
+            }
+        }
+
+        private func scratchStore() -> (DeviceOnlyDefaults, URL) {
+            let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("menubar-\(UUID().uuidString)")
+            return (DeviceOnlyDefaults(file: DeviceOnlyDefaults.file(in: folder)), folder)
+        }
+
+        @Test
+        func `The menu bar item is off until turned on, and the choice is kept on this Mac`() {
+            let (store, folder) = scratchStore()
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let settings = MenuBarSettings(store: store, login: LoginItemStub())
+            #expect(!settings.isShown)
+
+            var shown: [Bool] = []
+            settings.shownChanged = { shown.append($0) }
+            settings.setShown(true)
+            #expect(settings.isShown)
+            #expect(shown == [true])
+            #expect(MenuBarSettings(store: store, login: LoginItemStub()).isShown)
+            #expect(FileManager.default.fileExists(atPath: DeviceOnlyDefaults.file(in: folder).path))
+        }
+
+        @Test
+        func `Open at Login follows the login item, and turning the item off unregisters it`() {
+            let (store, folder) = scratchStore()
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let login = LoginItemStub()
+            let settings = MenuBarSettings(store: store, login: login)
+            settings.setShown(true)
+            settings.setOpensAtLogin(true)
+            #expect(settings.opensAtLogin)
+
+            // Removed in System Settings ▸ Login Items.
+            login.status = .requiresApproval
+            settings.refreshLoginItem()
+            #expect(!settings.opensAtLogin)
+            #expect(settings.loginItemNeedsApproval)
+
+            settings.setShown(false)
+            #expect(login.status == .notRegistered)
+            #expect(!settings.opensAtLogin)
+            #expect(!settings.loginItemNeedsApproval)
+        }
+
+        @Test
+        func `Neither choice is exported, backed up or kept in UserDefaults`() {
+            #expect(!ExportedSettings.all.contains { $0.key == MenuBarSettings.shownKey })
+            #expect(UserDefaults.standard.object(forKey: MenuBarSettings.shownKey) == nil)
+        }
+
+        @Test
+        func `Settings search finds the switch on a Mac`() {
+            let entries = SettingsSearchIndex.entries(showsMenuBar: true)
+            let matches = SettingsSearchIndex.matches(query: "menu bar", in: entries) { String(localized: $0) }
+            #expect(matches.first?.target == .menuBar)
+            let login = SettingsSearchIndex.matches(query: "login", in: entries) { String(localized: $0) }
+            #expect(login.first?.target == .menuBar)
+            #expect(!SettingsSearchIndex.entries().contains { $0.target == .menuBar })
+        }
+    }
+#endif

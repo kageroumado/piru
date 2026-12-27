@@ -47,7 +47,9 @@ struct PrivacyShield: View {
                 // Nothing under the lock screen takes a click or a key.
                 .disabled(lock.isLocked)
                 .overlay { PrivacyShield(isActive: true) }
+            #if !os(macOS)
                 .modifier(LockAfterClock())
+            #endif
                 .onChange(of: lock.isLocked) { _, locked in
                     // A sheet sits above the overlay, so it closes with the lock.
                     if locked { navigator.dismissAll() }
@@ -59,33 +61,47 @@ struct PrivacyShield: View {
                 }
         }
     }
+#endif
 
-    /// Runs Lock After off the moments Piru stops and starts being in use: on
-    /// a Mac, the app going to the back and coming forward again; elsewhere,
-    /// the scene's move to and from the background.
+#if !os(iOS) && !os(macOS)
+    /// Runs Lock After off the scene's move to and from the background. A Mac
+    /// runs it off the whole app instead (``LockAfterAppClock``).
     private struct LockAfterClock: ViewModifier {
         @Environment(\.scenePhase) private var scenePhase
         @State private var lock = AppLockStore.shared
 
         func body(content: Content) -> some View {
-            #if os(macOS)
-                content
-                    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            content
+                .onChange(of: scenePhase) { old, phase in
+                    if phase == .background {
                         lock.movedToBackground()
-                    }
-                    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    } else if old == .background {
                         lock.returningToForeground()
                     }
-            #else
-                content
-                    .onChange(of: scenePhase) { old, phase in
-                        if phase == .background {
-                            lock.movedToBackground()
-                        } else if old == .background {
-                            lock.returningToForeground()
-                        }
-                    }
-            #endif
+                }
+        }
+    }
+#endif
+
+#if os(macOS)
+    /// Runs Lock After off the moments Piru stops and starts being in use on
+    /// a Mac: the app going to the back and coming forward again. It listens
+    /// for the whole process, so the clock runs with every window closed,
+    /// while the menu bar item still shows the journal.
+    enum LockAfterAppClock {
+        private static var observers: [NSObjectProtocol] = []
+
+        static func install() {
+            guard observers.isEmpty else { return }
+            let center = NotificationCenter.default
+            observers = [
+                center.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { _ in
+                    MainActor.assumeIsolated { AppLockStore.shared.movedToBackground() }
+                },
+                center.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                    MainActor.assumeIsolated { AppLockStore.shared.returningToForeground() }
+                },
+            ]
         }
     }
 #endif

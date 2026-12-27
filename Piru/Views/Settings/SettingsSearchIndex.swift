@@ -6,6 +6,7 @@ nonisolated enum SettingsSearchTarget: Hashable, Sendable {
     case detailLevel
     case libraryMode
     case englishSubstanceNames
+    case menuBar
     case screen(SettingsScreen)
     case skins
     case community
@@ -36,6 +37,7 @@ nonisolated enum SettingsSearchIndex {
         showsLanguage: Bool = true,
         showsEnglishSubstanceNames: Bool = true,
         showsSkins: Bool = true,
+        showsMenuBar: Bool = false,
         usesSharingInsteadOfProfiles: Bool = false,
         showsOwnRecords: Bool = true,
     ) -> [SettingsSearchEntry] {
@@ -81,6 +83,18 @@ nonisolated enum SettingsSearchIndex {
                 subtitle: "Show substances by their English names",
                 systemImage: "character.book.closed",
                 keywords: ["english", "substance", "names", "localized", "translation"],
+                ownRecordsOnly: false,
+            ))
+        }
+
+        if showsMenuBar {
+            list.append(.init(
+                target: .menuBar,
+                baseTitle: "Show Piru in Menu Bar",
+                title: "Show Piru in Menu Bar",
+                subtitle: "The session's phase in the menu bar, and opening at login",
+                systemImage: "menubar.rectangle",
+                keywords: ["menu bar", "menubar", "status", "login", "open at login", "startup", "launch", "background", "quit"],
                 ownRecordsOnly: false,
             ))
         }

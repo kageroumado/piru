@@ -24,6 +24,17 @@ nonisolated enum DosePhaseGlyph {
     static func end(affectsSleep: Bool) -> String {
         affectsSleep ? sleep : ended
     }
+
+    /// The mark for the phase a dose is in now. Onset wears the come-up's
+    /// arrow: both are the rise.
+    static func current(_ phase: DosePhase) -> String {
+        switch phase {
+        case .onset, .comeup: comeup
+        case .peak: peak
+        case .offset: offset
+        case .afterglow: afterglow
+        }
+    }
 }
 
 /// The phase a dose is in, said in the words someone asks the question in:

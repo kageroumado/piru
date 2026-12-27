@@ -263,6 +263,7 @@ private let excludedSettingKeys: [String: String] = [
     "focusEndsAt": "a focus timer running on this device",
     "focusMinutes": "the focus timer's last length",
     "mascotWidgetStamp": "cache stamp for the widget's rendered Piru images on this device",
+    "menuBar.shown": "whether this Mac shows Piru in its menu bar; kept on the device alone (DeviceOnlyDefaults)",
     "AppleLanguages": "the app's language, which iOS owns and its per-app language page edits too",
     "AppNavigator.selectedTab": "navigation state",
     "backup.autoICloudEnabled": "this device's backup state",

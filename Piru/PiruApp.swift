@@ -93,6 +93,13 @@ struct PiruApp: App {
         UNUserNotificationCenter.current().delegate = DoseNotificationDelegate.shared
         RemoteWake.install()
 
+        #if os(macOS)
+            // Lock After counts from Piru going to the back, with or without a
+            // window open: the menu bar item reads the journal without one.
+            LockAfterAppClock.install()
+            Self.installMenuBar()
+        #endif
+
         #if os(iOS)
             BGTaskScheduler.shared.register(
                 forTaskWithIdentifier: LiveActivityManager.backgroundTaskIdentifier,
@@ -164,63 +171,131 @@ struct PiruApp: App {
             ProcessInfo.processInfo.arguments.contains("-piruDifferentiateWithoutColor")
     #endif
 
+    #if os(macOS)
+        /// The journal window's scene, which ``MainWindow`` opens again once
+        /// every window was closed.
+        static let mainWindowID = "main"
+    #endif
+
     var body: some Scene {
-        WindowGroup {
-            if Self.isRunningUnitTests {
-                Color.clear
-                    .task {
-                        await SubstanceStore.shared.ensureAllLoaded()
-                    }
-            } else {
-                ProfileRoot {
-                    SkinnedRoot {
-                        root
-                    }
-                }
-                #if !os(iOS)
-                .privacyShield()
-                #endif
-                #if DEBUG && os(iOS)
-                .statusBarHidden(ScreenshotTour.wantsWallpapers)
-                #endif
-                .task {
-                    #if os(iOS)
-                        // A push or background task woke the app: its own handler does that
-                        // work with background time to cover it. The launch passes write the
-                        // journal and sync files with none, and a write still running when iOS
-                        // suspends the app is a 0xdead10cc kill, so they wait for the user.
-                        if DatabaseSuspension.launchedInBackground() {
-                            await Self.untilActive()
-                            guard !Task.isCancelled else { return }
-                        }
-                    #endif
-                    await ProtectedData.shared.waitUntilAvailable()
-                    guard ProtectedData.shared.isAvailable,
-                          let container = profiles.openedActiveContainer else { return }
-                    WidgetCenter.shared.reloadAllTimelines()
-                    await AppLaunch.finishLaunching(container: container, hooks: Self.launchHooks)
-                }
-            }
-        }
         #if os(macOS)
-        // Room for the sidebar, a journal column and the Log sheet over it.
-        .defaultSize(width: 1100, height: 760)
-        .commands { ProfileCommands(directory: profiles) }
-        #endif
-        .onChange(of: scenePhase) { _, phase in
-            guard !Self.isRunningUnitTests else { return }
-            // Only an unlocked device brings the app forward, so this is also
-            // where a missed availability notification is caught up on.
-            if phase == .active { ProtectedData.shared.refresh() }
-            if phase != .inactive { AppNavigator.shared.markForeground(phase == .active) }
-            if phase == .active, let container = profiles.openedActiveContainer {
-                AppLaunch.becameActive(container: container)
+            WindowGroup(id: Self.mainWindowID) {
+                window
             }
-            if phase == .background {
-                enterBackground()
+            // Room for the sidebar, a journal column and the Log sheet over it.
+            .defaultSize(width: 1100, height: 760)
+            .commands { ProfileCommands(directory: profiles) }
+            .onChange(of: scenePhase) { _, phase in scenePhaseChanged(phase) }
+
+            PiruMenuBar()
+        #else
+            WindowGroup {
+                window
+            }
+            .onChange(of: scenePhase) { _, phase in scenePhaseChanged(phase) }
+        #endif
+    }
+
+    @ViewBuilder
+    private var window: some View {
+        if Self.isRunningUnitTests {
+            Color.clear
+                .task {
+                    await SubstanceStore.shared.ensureAllLoaded()
+                }
+        } else {
+            ProfileRoot {
+                SkinnedRoot {
+                    root
+                }
+            }
+            #if !os(iOS)
+            .privacyShield()
+            #endif
+            #if DEBUG && os(iOS)
+            .statusBarHidden(ScreenshotTour.wantsWallpapers)
+            #endif
+            .task {
+                #if os(iOS)
+                    // A push or background task woke the app: its own handler does that
+                    // work with background time to cover it. The launch passes write the
+                    // journal and sync files with none, and a write still running when iOS
+                    // suspends the app is a 0xdead10cc kill, so they wait for the user.
+                    if DatabaseSuspension.launchedInBackground() {
+                        await Self.untilActive()
+                        guard !Task.isCancelled else { return }
+                    }
+                #elseif os(macOS)
+                    // Piru opened at login into the menu bar ran them without a window.
+                    Self.windowOpened = true
+                    if let windowless = Self.windowlessLaunch {
+                        await windowless.value
+                        return
+                    }
+                #endif
+                await Self.runLaunchPasses()
             }
         }
     }
+
+    private func scenePhaseChanged(_ phase: ScenePhase) {
+        guard !Self.isRunningUnitTests else { return }
+        // Only an unlocked device brings the app forward, so this is also
+        // where a missed availability notification is caught up on.
+        if phase == .active { ProtectedData.shared.refresh() }
+        if phase != .inactive { AppNavigator.shared.markForeground(phase == .active) }
+        if phase == .active, let container = profiles.openedActiveContainer {
+            AppLaunch.becameActive(container: container)
+        }
+        if phase == .background {
+            enterBackground()
+        }
+    }
+
+    /// The launch passes over the open journal, once its files can be read.
+    private static func runLaunchPasses() async {
+        await ProtectedData.shared.waitUntilAvailable()
+        guard ProtectedData.shared.isAvailable,
+              let container = ProfileDirectory.shared.openedActiveContainer else { return }
+        WidgetCenter.shared.reloadAllTimelines()
+        await AppLaunch.finishLaunching(container: container, hooks: launchHooks)
+    }
+
+    #if os(macOS)
+        /// A journal window ran the launch passes, or is waiting on the ones
+        /// run without it.
+        private static var windowOpened = false
+        /// The launch passes run while no window had opened: Piru opened at
+        /// login into the menu bar.
+        private static var windowlessLaunch: Task<Void, Never>?
+
+        private enum MenuBarLaunch {
+            /// How long a launch with the menu bar item waits for its window
+            /// before running the launch passes without one. A window macOS
+            /// restores or opens at launch is up well inside it.
+            static let windowGrace: Duration = .seconds(3)
+        }
+
+        /// Puts Piru in the menu bar while Settings ▸ Show Piru in Menu Bar
+        /// is on, and runs the launch passes if no window opens to run them.
+        private static func installMenuBar() {
+            let settings = MenuBarSettings.shared
+            settings.shownChanged = { shown in
+                if shown {
+                    MenuBarModel.shared.start()
+                } else {
+                    MenuBarModel.shared.stop()
+                }
+            }
+            guard settings.isShown else { return }
+            MenuBarModel.shared.start()
+            Task(name: "Launch passes without a window") {
+                try? await Task.sleep(for: MenuBarLaunch.windowGrace)
+                guard !Self.windowOpened, Self.windowlessLaunch == nil else { return }
+                Self.windowlessLaunch = Task(name: "Launch passes") { await Self.runLaunchPasses() }
+            }
+        }
+    #endif
 
     @ViewBuilder
     private var root: some View {

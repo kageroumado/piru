@@ -23,6 +23,9 @@ struct SettingsView: View {
                     if LocalizedSubstanceName.isAvailable {
                         SubstanceNamesSection()
                     }
+                    #if os(macOS)
+                        MenuBarSection()
+                    #endif
                     ScreensSection()
                     CommunitySection()
                     AboutSection()
@@ -369,10 +372,16 @@ private struct SettingsSearchResultsSection: View {
             let showsSkins = true
             let usesSharing = false
         #endif
+        #if os(macOS)
+            let showsMenuBar = true
+        #else
+            let showsMenuBar = false
+        #endif
         return SettingsSearchIndex.entries(
             showsLanguage: showsLanguage,
             showsEnglishSubstanceNames: LocalizedSubstanceName.isAvailable,
             showsSkins: showsSkins,
+            showsMenuBar: showsMenuBar,
             usesSharingInsteadOfProfiles: usesSharing,
             showsOwnRecords: !directory.showsLinkedProfile,
         )
@@ -387,7 +396,7 @@ private struct SettingsSearchResultsSection: View {
         } else {
             let inlineTargets = matches.filter {
                 switch $0.target {
-                case .language, .detailLevel, .libraryMode, .englishSubstanceNames: true
+                case .language, .detailLevel, .libraryMode, .englishSubstanceNames, .menuBar: true
                 default: false
                 }
             }
@@ -411,6 +420,10 @@ private struct SettingsSearchResultsSection: View {
                     LibraryModePickerSection()
                 case .englishSubstanceNames:
                     SubstanceNamesSection()
+                case .menuBar:
+                    #if os(macOS)
+                        MenuBarSection()
+                    #endif
                 default:
                     EmptyView()
                 }
