@@ -175,6 +175,13 @@ nonisolated enum SyncSameAccount {
         return usable.others(than: devices).count
     }
 
+    /// Whether the account's devices join another journal than `journal`: the account's item
+    /// names another journal whose key still admits. A Keychain that cannot be read answers no.
+    static func joinsAnotherJournal(than journal: UUID, in storage: any SecretStorage = storage) -> Bool {
+        guard let usable = try? usable(in: storage) else { return false }
+        return usable.account.journal != journal
+    }
+
     /// Leaves `key` and `record` for the account's other devices: after founding a journal, and
     /// after turning automatic joining back on. Writes over an item for the same journal, an
     /// unusable one, or none; when `replacingOtherJournal` is false, an item naming another

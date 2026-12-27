@@ -751,6 +751,29 @@ struct SyncRelayJoinTests {
     }
 
     @Test
+    func `A device kept separate takes the account's joining, and the journal it left can tell`() throws {
+        let account = InMemorySecretStorage()
+        let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)
+        try foundForAccount(mac, account: account)
+        #expect(!SyncSameAccount.joinsAnotherJournal(than: journal, in: account))
+
+        // Keep Them Separate on the phone: the item goes, and the journal it founds is the account's.
+        SyncSameAccount.forget(journal, in: account)
+        let separate = UUID()
+        _ = try SyncSameAccount.foundIfNeeded(
+            in: phone.members, journal: separate, owner: owner, identity: phone.identity, name: phone.name,
+            platform: "iOS", now: 4, storage: account,
+        )
+
+        // The Mac's journal still names a current key, and new devices join the phone's.
+        let resolved = try #require(try mac.members.record(for: journal)).resolve()
+        #expect(!SyncSameAccount.isPaused(resolved))
+        #expect(SyncSameAccount.joinsAnotherJournal(than: journal, in: account))
+        #expect(!SyncSameAccount.joinsAnotherJournal(than: separate, in: account))
+        #expect(!SyncSameAccount.joinsAnotherJournal(than: journal, in: NoSecretStorage()))
+    }
+
+    @Test
     func `Resuming automatic joining checks Keychain lock and handles another journal on the account`() async throws {
         let account = InMemorySecretStorage()
         let mac = RelayDevice("Mac", relay: relay), phone = RelayDevice("Phone", relay: relay)

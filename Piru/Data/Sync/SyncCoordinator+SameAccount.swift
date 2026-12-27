@@ -256,6 +256,14 @@ extension SyncCoordinator {
         }
     }
 
+    /// Whether the account's devices join another journal than `journal`, on a build that joins
+    /// through the account: another device of the account kept its journal separate
+    /// (``answerAccountMerge(merging:)``) or started one of its own, and its journal is the one
+    /// new devices join. Your Devices says so on the devices still in `journal`.
+    func accountJoinsAnotherJournal(than journal: UUID) -> Bool {
+        Self.joinsByAccount && SyncSameAccount.isAvailable && SyncSameAccount.joinsAnotherJournal(than: journal)
+    }
+
     /// How many devices the account's journal has besides this one: what the off state of
     /// Your Devices and onboarding's sync step say the switch joins.
     func accountDeviceCount() -> Int {

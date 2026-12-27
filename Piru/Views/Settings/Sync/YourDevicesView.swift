@@ -44,6 +44,8 @@ struct YourDevicesView: View {
                 }
                 if isOn, model.joiningPaused {
                     SyncJoiningPausedSection(model: model)
+                } else if isOn, model.joiningMoved {
+                    SyncJoiningMovedSection()
                 }
                 if model.accountMerge == nil {
                     SyncConnectSection(isOn: isOn)
@@ -234,6 +236,21 @@ private struct SyncJoiningPausedSection: View {
         } footer: {
             if model.actionFailed {
                 SyncFailureLine(text: "That didn't work. Check your connection and try again.")
+            }
+        }
+        .listRowBackground(CardBackground())
+    }
+}
+
+/// The account's devices join another journal: another device of the account kept its journal
+/// separate or started its own. Connect with a Code still adds a device to this one.
+private struct SyncJoiningMovedSection: View {
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("New devices join another journal")
+                Text("Devices on your Apple Account are added automatically to a journal kept on another of your devices. To add one to this journal, use Connect with a Code.")
+                    .captionSecondary()
             }
         }
         .listRowBackground(CardBackground())
