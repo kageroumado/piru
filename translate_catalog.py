@@ -10848,12 +10848,12 @@ T = {
         "這些曲線僅為模型估算，無法測量你的真實情緒、專注度、軀體負荷、睡眠、受損程度或生理安全。個體代謝和藥物組合差異顯著。",
     ),
     "Now %@ (%lld%%); expected to peak %@ (%lld%%) about %@ after the first dose": (
-        "当前 %@（%lld%%）；预计在首剂后约 %@ 达到峰值 %@（%lld%%）",
-        "目前 %@（%lld%%）；預計在首劑後約 %@ 達到峰值 %@（%lld%%）",
+        "当前 %1$@（%2$lld%%）；预计在首剂后约 %5$@ 达到峰值 %3$@（%4$lld%%）",
+        "目前 %1$@（%2$lld%%）；預計在首劑後約 %5$@ 達到峰值 %3$@（%4$lld%%）",
     ),
     "Now %@ (%lld%%); peaked %@ (%lld%%) about %@ after the first dose": (
-        "当前 %@（%lld%%）；在首剂后约 %@ 达到峰值 %@（%lld%%）",
-        "目前 %@（%lld%%）；在首劑後約 %@ 達到峰值 %@（%lld%%）",
+        "当前 %1$@（%2$lld%%）；在首剂后约 %5$@ 达到峰值 %3$@（%4$lld%%）",
+        "目前 %1$@（%2$lld%%）；在首劑後約 %5$@ 達到峰值 %3$@（%4$lld%%）",
     ),
     "One modeled dose. Mood peaks around hour %lld, while body stimulation delays sleep by about %@.": (
         "单次建模剂量。情绪大约在第 %lld 小时达峰，而躯体刺激使入睡推迟约 %@。",

@@ -216343,13 +216343,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当前 %@（%lld%%）；预计在首剂后约 %@ 达到峰值 %@（%lld%%）"
+            "value" : "当前 %1$@（%2$lld%%）；预计在首剂后约 %5$@ 达到峰值 %3$@（%4$lld%%）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前 %@（%lld%%）；預計在首劑後約 %@ 達到峰值 %@（%lld%%）"
+            "value" : "目前 %1$@（%2$lld%%）；預計在首劑後約 %5$@ 達到峰值 %3$@（%4$lld%%）"
           }
         }
       }
@@ -216407,13 +216407,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当前 %@（%lld%%）；在首剂后约 %@ 达到峰值 %@（%lld%%）"
+            "value" : "当前 %1$@（%2$lld%%）；在首剂后约 %5$@ 达到峰值 %3$@（%4$lld%%）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前 %@（%lld%%）；在首劑後約 %@ 達到峰值 %@（%lld%%）"
+            "value" : "目前 %1$@（%2$lld%%）；在首劑後約 %5$@ 達到峰值 %3$@（%4$lld%%）"
           }
         }
       }
