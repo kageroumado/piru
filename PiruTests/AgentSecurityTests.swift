@@ -348,7 +348,7 @@ struct AgentSecurityTests {
         #expect(try Data(contentsOf: file) == damaged)
         #expect(await bench.refusal("piru_search_entries", token: token) == .agentsPaused)
         #expect(await bench.refusal("piru_search_entries", token: "piru_ag_" + String(repeating: "A", count: 43)) == .agentsPaused)
-        #expect(await bench.enforcer.call("piru_search_entries", caller: .shortcuts).error?.code == .shortcutsOff)
+        #expect(await bench.enforcer.call("piru_search_entries", caller: .shortcuts).error == .shortcutsOff)
 
         stores.grants.resetUnreadable()
         #expect(!stores.grants.isUnreadable)
