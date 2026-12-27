@@ -21,10 +21,25 @@ private struct SheetLayer: ViewModifier {
     @Bindable var navigator: AppNavigator
     let depth: Int
 
+    #if os(macOS)
+        @State private var lock = AppLockStore.shared
+    #endif
+
+    /// Locked, no sheet shows: on a Mac the lock screen is drawn inside the
+    /// window, under its sheets. iOS draws it in a window above them.
+    private var shut: Bool {
+        #if os(macOS)
+            lock.isLocked
+        #else
+            false
+        #endif
+    }
+
     func body(content: Content) -> some View {
         if depth >= AppNavigator.maxSheetDepth {
             content
         } else {
+            let shut = self.shut
             // Two presentation containers share this depth: routes that want a
             // full-screen cover (quick log — Maps-style, with its own dock sheet
             // on top) and everything else as a regular sheet. The bindings are
@@ -44,7 +59,7 @@ private struct SheetLayer: ViewModifier {
                 // it explicitly while a cover is up; regular sheets keep the
                 // system's own modality handling.
                 .accessibilityHidden(coverPresentedHere)
-                .sheet(item: binding(fullScreen: false)) { route in
+                .sheet(item: binding(fullScreen: false, shut: shut)) { route in
                     routeContent(route)
                         .modifier(SheetLayer(navigator: navigator, depth: depth + 1))
                     #if os(macOS)
@@ -65,7 +80,7 @@ private struct SheetLayer: ViewModifier {
                     routeContent(route)
                 }
             #else
-                .sheet(item: binding(fullScreen: true)) { route in
+                .sheet(item: binding(fullScreen: true, shut: shut)) { route in
                     routeContent(route)
                 }
             #endif
@@ -88,13 +103,13 @@ private struct SheetLayer: ViewModifier {
         return navigator.sheetStack[depth].presentsAsFullScreenCover
     }
 
-    /// Binds the route at this depth, filtered to one presentation style.
-    /// Setting `nil` from the system (swipe down, tap outside) dismisses the
-    /// top sheet by trimming the stack.
-    private func binding(fullScreen: Bool) -> Binding<SheetRoute?> {
+    /// Binds the route at this depth, filtered to one presentation style, and
+    /// to nothing while `shut`. Setting `nil` from the system (swipe down, tap
+    /// outside) dismisses the top sheet by trimming the stack.
+    private func binding(fullScreen: Bool, shut: Bool = false) -> Binding<SheetRoute?> {
         Binding(
             get: {
-                guard navigator.sheetStack.indices.contains(depth) else { return nil }
+                guard !shut, navigator.sheetStack.indices.contains(depth) else { return nil }
                 let route = navigator.sheetStack[depth]
                 return route.presentsAsFullScreenCover == fullScreen ? route : nil
             },

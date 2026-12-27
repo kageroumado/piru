@@ -50,11 +50,13 @@ struct PrivacyShield: View {
             #if !os(macOS)
                 .modifier(LockAfterClock())
             #endif
-                .onChange(of: lock.isLocked) { _, locked in
+                // From the first frame too: a window that opens on a locked
+                // Piru finds no sheet left over.
+                .onChange(of: lock.isLocked, initial: true) { _, locked in
                     // A sheet sits above the overlay, so it closes with the lock.
                     if locked { navigator.dismissAll() }
                 }
-                .onChange(of: navigator.sheetStack.isEmpty) { _, isEmpty in
+                .onChange(of: navigator.sheetStack.isEmpty, initial: true) { _, isEmpty in
                     // And none opens over it: a menu command or a link that
                     // arrives while Piru is locked presents nothing.
                     if lock.isLocked, !isEmpty { navigator.dismissAll() }
@@ -65,7 +67,7 @@ struct PrivacyShield: View {
 
 #if !os(iOS) && !os(macOS)
     /// Runs Lock After off the scene's move to and from the background. A Mac
-    /// runs it off the whole app instead (``LockAfterAppClock``).
+    /// runs it off the whole app instead (``MacAppLock``).
     private struct LockAfterClock: ViewModifier {
         @Environment(\.scenePhase) private var scenePhase
         @State private var lock = AppLockStore.shared
@@ -84,11 +86,11 @@ struct PrivacyShield: View {
 #endif
 
 #if os(macOS)
-    /// Runs Lock After off the moments Piru stops and starts being in use on
-    /// a Mac: the app going to the back and coming forward again. It listens
-    /// for the whole process, so the clock runs with every window closed,
-    /// while the menu bar item still shows the journal.
-    enum LockAfterAppClock {
+    /// App Lock for the whole Mac process, with or without a window: Lock
+    /// After counts from Piru going to the back, and a lock closes every sheet.
+    /// The menu bar item reads the journal with every window closed, so
+    /// neither may hang off a window.
+    enum MacAppLock {
         private static var observers: [NSObjectProtocol] = []
 
         static func install() {
@@ -102,6 +104,17 @@ struct PrivacyShield: View {
                     MainActor.assumeIsolated { AppLockStore.shared.returningToForeground() }
                 },
             ]
+            shutSheets(of: AppNavigator.shared, behind: AppLockStore.shared)
+        }
+
+        /// Close `navigator`'s sheets when `lock` locks, and present nothing
+        /// while it is locked. A window that opens later finds no sheet over
+        /// its lock screen.
+        static func shutSheets(of navigator: AppNavigator, behind lock: AppLockStore) {
+            lock.listen { event in
+                if event == .locked { navigator.dismissAll() }
+            }
+            navigator.isShut = { lock.lockIfDue() }
         }
     }
 #endif

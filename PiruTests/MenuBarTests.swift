@@ -181,4 +181,61 @@
             #expect(!SettingsSearchIndex.entries().contains { $0.target == .menuBar })
         }
     }
+    @Suite("Mac App Lock and sheets")
+    @MainActor
+    struct MacAppLockSheetTests {
+        private func navigator() throws -> AppNavigator {
+            let defaults = try #require(UserDefaults(suiteName: "piru.tests.mac-lock-sheets.\(UUID().uuidString)"))
+            return AppNavigator(selectedTab: .journal, storage: defaults, layout: TabLayoutStore(defaults: defaults))
+        }
+
+        @Test
+        func `A lock with no window open closes every sheet`() async throws {
+            let fixture = try AppLockFixture()
+            let lock = fixture.launch()
+            try await lock.enable(passcode: "111111")
+            let navigator = try navigator()
+            MacAppLock.shutSheets(of: navigator, behind: lock)
+
+            navigator.present(.settings)
+            navigator.present(.skins)
+            #expect(navigator.sheetStack.count == 2)
+            lock.lock(manual: true)
+            #expect(navigator.sheetStack.isEmpty)
+        }
+
+        @Test
+        func `Nothing presents while locked, and a held opening runs at the unlock`() async throws {
+            let fixture = try AppLockFixture()
+            let lock = fixture.launch()
+            try await lock.enable(passcode: "111111")
+            let navigator = try navigator()
+            MacAppLock.shutSheets(of: navigator, behind: lock)
+            lock.lock(manual: true)
+
+            navigator.present(.settings)
+            #expect(navigator.sheetStack.isEmpty)
+            lock.openWhenUnlocked { navigator.present(.quickLog(routine: nil)) }
+            #expect(navigator.sheetStack.isEmpty)
+
+            #expect(await lock.submit("111111") == .accepted)
+            #expect(navigator.sheetStack == [.quickLog(routine: nil)])
+        }
+
+        @Test
+        func `Lock After running out in the background shuts presenting before the app returns`() async throws {
+            let fixture = try AppLockFixture()
+            let lock = fixture.launch()
+            try await lock.enable(passcode: "111111")
+            lock.setLockDelay(.oneMinute)
+            let navigator = try navigator()
+            MacAppLock.shutSheets(of: navigator, behind: lock)
+
+            lock.movedToBackground()
+            fixture.wait(120)
+            navigator.present(.settings)
+            #expect(lock.isLocked)
+            #expect(navigator.sheetStack.isEmpty)
+        }
+    }
 #endif

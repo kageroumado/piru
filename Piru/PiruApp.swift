@@ -94,9 +94,9 @@ struct PiruApp: App {
         RemoteWake.install()
 
         #if os(macOS)
-            // Lock After counts from Piru going to the back, with or without a
-            // window open: the menu bar item reads the journal without one.
-            LockAfterAppClock.install()
+            // App Lock runs with or without a window open: the menu bar item
+            // reads the journal without one.
+            MacAppLock.install()
             Self.installMenuBar()
         #endif
 
