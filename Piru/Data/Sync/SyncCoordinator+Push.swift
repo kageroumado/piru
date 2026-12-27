@@ -55,7 +55,7 @@ extension SyncCoordinator {
     /// `listen()` loops, running a single pass (joined with any pass already in flight) and
     /// answering whether new data actually landed.
     func runBackgroundPushPass(container: ModelContainer, eligible: Bool, stateDirectory: URL) async -> Bool {
-        lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory)
+        lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory, keepsRecords: eligible)
         guard eligible, Self.isEnabled, !awaitsRelaunch else { return false }
         let wasRunning = running != nil
         if running?.container != ObjectIdentifier(container) {

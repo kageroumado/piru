@@ -709,7 +709,7 @@ extension SyncCoordinator {
             passAgain = true
             return true
         case let .card(card):
-            return await takeCard(card, from: peer)
+            return await takeCard(card, from: peer, members: running.members)
         case .hello:
             // They added the owner again: their device has no card of the owner's.
             sendCardsAgain(to: [peer.person], members: running.members)
@@ -888,7 +888,10 @@ extension SyncCoordinator {
     /// device becomes their steward.
     func share(with person: UUID, scope: SyncShareScope) async throws {
         // Read before anything of the running sync is: a stop while this awaits is then seen.
-        let peers = await MainActor.run { SyncLinkedMirror.pairedPeers() }
+        let peers = await MainActor.run {
+            SyncLinkedMirror.mintOwnerIdentityIfPaired()
+            return SyncLinkedMirror.pairedPeers()
+        }
         guard let running, let relay = running.transport as? SyncRelayTransport else { throw LinkingError.notRunning }
         guard let peer = peers.first(where: { $0.person == person }) else { throw LinkingError.notPaired }
         guard let record = try running.members.record(for: running.engine.replica.journal) else { throw LinkingError.notRunning }
@@ -955,9 +958,9 @@ extension SyncCoordinator {
     }
 
     /// Who the owner's journal is shared with, the invites waiting, and the journals shared with
-    /// the owner, as this device's records hold them, with sync on or off. `nil` when this
-    /// device holds no journal's record: it never synced, so it shares with no one. Throws
-    /// ``LinkingError/notRunning`` when the owner's journal is not the one open, or the records
+    /// the owner, as this device's records hold them, with sync on or off and whichever profile
+    /// of the real journal is open. `nil` when this device holds no journal's record: it never
+    /// synced, so it shares with no one. Throws ``LinkingError/notRunning`` when the records
     /// cannot be read now.
     func linkedStatus() throws -> SyncLinkedStatus? {
         guard let state = try sharingState() else { return nil }
@@ -995,12 +998,15 @@ extension SyncCoordinator {
     }
 
     /// The running sync's records and journal, or with sync off the same as this device saved
-    /// them; `nil` on a device that has named no journal. Throws ``LinkingError/notRunning``
-    /// when the journal cannot sync here, or Delete Everything is about to remove what is
-    /// saved. A replacement waiting for the next start keeps these records
-    /// (``applyPendingReplacement(stateDirectory:)``), so they are read and written through it.
+    /// them; `nil` on a device that has named no journal. Read whichever profile of the real
+    /// journal is open (``StartRequest/keepsRecords``): a stop and a leave write only these
+    /// records, and the next pass that runs delivers them. Throws ``LinkingError/notRunning``
+    /// when the records cannot be reached now (the decoy, a sealed store), or Delete Everything is
+    /// about to remove what is saved. A replacement waiting for the next start keeps these
+    /// records (``applyPendingReplacement(stateDirectory:)``), so they are read and written
+    /// through it.
     private func sharingState() throws -> SharingState? {
-        guard let lastStart, lastStart.eligible, Self.pendingReplacement != .deleteEverything else {
+        guard let lastStart, lastStart.keepsRecords, Self.pendingReplacement != .deleteEverything else {
             throw LinkingError.notRunning
         }
         if let running {

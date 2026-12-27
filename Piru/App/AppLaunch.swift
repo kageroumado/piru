@@ -525,12 +525,13 @@ enum AppLaunch {
     static func startSync(container: ModelContainer, directory: ProfileDirectory = .shared) async {
         guard SyncCoordinator.isConfigured else { return }
         let journal = syncedJournal(opened: container, directory: directory)
-        let eligible = !AppIdentity.isLegacy && directory.syncsOwnerJournal
+        let readable = !AppIdentity.isLegacy && directory.lens == .real
             && !StoreLaunchState.shared.sealedUntilUnlock && !StoreLaunchState.shared.storeUnavailable
-            && journal.map { !$0.isLaunchFallback } ?? false
+        let eligible = readable && directory.syncsOwnerJournal && journal.map { !$0.isLaunchFallback } ?? false
         // Ineligible, the container only records the request: sync stops.
         await SyncCoordinator.shared.start(
             container: journal ?? container, eligible: eligible, stateDirectory: directory.containerURL.appending(path: "Sync"),
+            keepsRecords: readable,
         )
     }
 

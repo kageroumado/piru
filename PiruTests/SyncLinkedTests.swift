@@ -1172,7 +1172,7 @@ struct SyncLinkedEndToEndTests {
 /// interactions, insights, widgets and the Live Activity through the dose log of the active
 /// store; check-ins, reminders and inventory through a logged batch's bookkeeping) is checked
 /// here against a dose in the mirror.
-@Suite("Sync linked people: the mirror", .serialized)
+@Suite("Sync linked people: the mirror", .serialized, .ownLinkedSharers)
 @MainActor
 struct SyncLinkedMirrorTests {
     private func pairedDirectory() throws -> (ProfileDirectory, SyncLinkedJournal) {
@@ -1210,7 +1210,6 @@ struct SyncLinkedMirrorTests {
         let sharer = UUID()
         let link = SyncLinkedJournal(journal: UUID(), sharer: sharer, me: UUID(), sharerName: "Sam", sharerKey: Data())
         SyncLinkedSharers.record([link])
-        defer { SyncLinkedSharers.record([]) }
         #expect(!DoseLogService.takesBookkeeping(sharer))
         #expect(DoseLogService.takesBookkeeping(UUID()))
         #expect(ProfileScope.$pinned.withValue(sharer) { !ProfileScope.isActive })

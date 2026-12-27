@@ -41,6 +41,10 @@ final class SyncCoordinator {
         let container: ModelContainer
         let eligible: Bool
         let stateDirectory: URL
+        /// Whether the owner's sync records in `stateDirectory` can be read and written now, sync
+        /// running or not: the real journal's lens, unsealed. A local profile on screen keeps
+        /// them so, which is what lets sharing be stopped and left from there.
+        let keepsRecords: Bool
     }
 
     var running: Running?
@@ -249,9 +253,11 @@ final class SyncCoordinator {
 
     /// Starts sync over `container`, the owner's real journal, or stops it when `eligible` is
     /// false or sync is off. Starting recovers whatever a crash interrupted, then runs a pass and catches up with
-    /// the other devices.
-    func start(container: ModelContainer, eligible: Bool, stateDirectory: URL) async {
-        lastStart = StartRequest(container: container, eligible: eligible, stateDirectory: stateDirectory)
+    /// the other devices. `keepsRecords` (``StartRequest/keepsRecords``) defaults to `eligible`.
+    func start(container: ModelContainer, eligible: Bool, stateDirectory: URL, keepsRecords: Bool? = nil) async {
+        lastStart = StartRequest(
+            container: container, eligible: eligible, stateDirectory: stateDirectory, keepsRecords: keepsRecords ?? eligible,
+        )
         guard eligible, Self.isEnabled, !awaitsRelaunch else {
             stop()
             // With sync off, someone may still have taken an invite the owner showed. Launch
@@ -286,7 +292,10 @@ final class SyncCoordinator {
     /// (the Keychain locked, the folder unreadable). Retries push registration when needed.
     func resume() async {
         if running == nil, let lastStart {
-            await start(container: lastStart.container, eligible: lastStart.eligible, stateDirectory: lastStart.stateDirectory)
+            await start(
+                container: lastStart.container, eligible: lastStart.eligible, stateDirectory: lastStart.stateDirectory,
+                keepsRecords: lastStart.keepsRecords,
+            )
         } else {
             if watchers.isEmpty { watch() }
             listen()
@@ -982,6 +991,7 @@ final class SyncCoordinator {
                 if changes.types.contains(InventoryItem.syncType) || changes.types.contains(DoseEntry.syncType) {
                     InventoryService.recomputeAll(in: context)
                 }
+                Self.refreshOwnersStores(for: changes.types, container: container)
                 // The rest moves what is on screen and what the device does for the owner: the
                 // stores the screens read, the live session, the reminders. While a linked
                 // profile shows, those are bound to its mirror, and the owner's are brought up to
@@ -994,21 +1004,28 @@ final class SyncCoordinator {
         }
     }
 
-    /// Brings the stores, the live session and the reminders in step with a merge into the
-    /// owner's journal, which `container` holds and the screen shows.
+    /// Brings the stores that hold the owner's definitions and settings whichever profile
+    /// shows (``StoreBinding/ownersWhileLinked(_:directory:)``) in step with a merge into the
+    /// owner's journal, which `container` holds.
     @MainActor
-    private static func refreshOwnerSurfaces(for types: Set<String>, container: ModelContainer) {
+    private static func refreshOwnersStores(for types: Set<String>, container: ModelContainer) {
         if types.contains(CustomSubstanceRecord.syncType) {
             CustomSubstanceStore.shared.configure(container: container)
         }
         if types.contains(CustomUnitPreset.syncType) {
             CustomUnitStore.shared.configure(container: container)
         }
-        if types.contains(UserProfileRecord.syncType) {
-            UserProfileStore.bindStore(container)
-        }
         if types.contains(NotificationPreferences.syncType) {
             NotificationPreferencesStore.shared.configure(container: container)
+        }
+    }
+
+    /// Brings the stores, the live session and the reminders in step with a merge into the
+    /// owner's journal, which `container` holds and the screen shows.
+    @MainActor
+    private static func refreshOwnerSurfaces(for types: Set<String>, container: ModelContainer) {
+        if types.contains(UserProfileRecord.syncType) {
+            UserProfileStore.bindStore(container)
         }
         if types.contains(DoseEntry.syncType) || types.contains(Session.syncType) || types.contains(SubstanceColor.syncType) {
             ActiveSessionManager.shared.recoverSession(container: container)
@@ -1053,17 +1070,19 @@ final class SyncCoordinator {
             },
         ]
         #if canImport(Darwin)
-            watchers.append(Self.savesOutside(running.map { ObjectIdentifier($0.engine.context) }))
+            watchers.append(Self.savesOutside())
         #endif
     }
 
     #if canImport(Darwin)
-        /// A pass 2 s after the last save of any context but the engine's own, `engineContext`.
-        private static func savesOutside(_ engineContext: ObjectIdentifier?) -> Task<Void, Never> {
-            Task(name: "Sync after SwiftData saves") {
+        /// A pass 2 s after the last save of any context but an engine's own: the owner's
+        /// journal's, or one mirroring a journal shared with the owner, whose saves are what a
+        /// pass wrote (``isEngineContext(_:)``).
+        private static func savesOutside() -> Task<Void, Never> {
+            Task(name: "Sync after SwiftData saves") { @DatabaseActor in
                 var pending: Task<Void, Never>?
                 for await note in NotificationCenter.default.notifications(named: ModelContext.didSave) {
-                    if let saved = note.object as? ModelContext, let engineContext, ObjectIdentifier(saved) == engineContext {
+                    if let saved = note.object as? ModelContext, SyncCoordinator.shared.isEngineContext(ObjectIdentifier(saved)) {
                         continue
                     }
                     pending?.cancel()
@@ -1077,6 +1096,13 @@ final class SyncCoordinator {
             }
         }
     #endif
+
+    /// Whether `context` is the context of the running owner's engine or of a linked one.
+    func isEngineContext(_ context: ObjectIdentifier) -> Bool {
+        guard let running else { return false }
+        return ObjectIdentifier(running.engine.context) == context
+            || running.linked.values.contains { ObjectIdentifier($0.engine.context) == context }
+    }
 
     private func stopWatching() {
         for watcher in watchers {

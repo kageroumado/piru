@@ -15,9 +15,9 @@ extension ProfileDirectory {
         case notFiled
     }
 
-    /// The owner's card: the owner's name and avatar, and the photo's bytes when it has one no
-    /// larger than ``SyncPersonCard/maxPhotoBytes``. Android sends no photo. `nil` while the files
-    /// cannot be read, or while the decoy journal shows.
+    /// The owner's card: the owner's name and avatar, and the photo's file bytes when it has one,
+    /// which sync fits to a card before sending (``SyncPersonCard/fitted()``). Android sends no
+    /// photo. `nil` while the files cannot be read, or while the decoy journal shows.
     func ownerCard() -> SyncPersonCard? {
         let owner = owner
         guard !owner.isDecoy, protectedData.isAvailable else { return nil }
@@ -25,7 +25,6 @@ extension ProfileDirectory {
             let photo: Data? = nil
         #else
             let photo = owner.avatar.photo.flatMap { ProfilePhotoStore.data(named: $0, in: containerURL) }
-                .flatMap { $0.count <= SyncPersonCard.maxPhotoBytes ? $0 : nil }
         #endif
         return SyncPersonCard(name: owner.name, avatarKind: owner.avatar.kind, avatarText: owner.avatar.text, photo: photo)
     }

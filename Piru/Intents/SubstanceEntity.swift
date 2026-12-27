@@ -150,7 +150,7 @@ nonisolated struct SubstanceEntityQuery: EntityStringQuery {
     /// user's own, where the catalog's are anyone's.
     @MainActor
     private static func customs() -> [CustomSubstanceEntry] {
-        DoseIntentLogger.journalIsOpen() ? DoseIntentLogger.readableCustoms() : []
+        DoseIntentLogger.journalIsOpen() ? CustomSubstanceStore.shared.all : []
     }
 
     /// My Meds and favorites first, then the recent quick-log chips, each
@@ -165,7 +165,7 @@ nonisolated struct SubstanceEntityQuery: EntityStringQuery {
         // Piru can lock, or switch to another journal, while the catalog loads.
         guard DoseIntentLogger.journalIsOpen(), let container = DoseIntentLogger.readableJournal() else { return [] }
         let context = container.mainContext
-        let customs = DoseIntentLogger.readableCustoms()
+        let customs = CustomSubstanceStore.shared.all
         var seen: Set<String> = []
         var entities: [SubstanceEntity] = []
         func add(_ entity: SubstanceEntity?) {

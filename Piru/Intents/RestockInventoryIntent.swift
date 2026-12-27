@@ -131,15 +131,20 @@ enum InventoryRestocker {
         }
     }
 
-    /// The items the inventory list shows: the active profile's own, then
-    /// those other profiles share with it, in the list's manual order and
-    /// then by name. None while the device or Piru is locked
+    /// The items the inventory list shows for the journal `context` reads
+    /// (``DoseIntentLogger/readableJournal(directory:)``): its own, then those
+    /// other profiles share with it, in the list's manual order and then by
+    /// name. While a linked profile shows that is the owner's journal. None
+    /// while the device or Piru is locked
     /// (``DoseIntentLogger/journalIsOpen(lock:)``): what someone keeps in
     /// stock is health data. Every entity query reads through here.
-    static func trackedItems(in context: ModelContext, lock: AppLockStore = .shared) -> [InventoryItem] {
+    static func trackedItems(
+        in context: ModelContext, lock: AppLockStore = .shared, directory: ProfileDirectory = .shared,
+    ) -> [InventoryItem] {
         guard DoseIntentLogger.journalIsOpen(lock: lock) else { return [] }
         let own = (try? context.fetch(FetchDescriptor<InventoryItem>())) ?? []
-        let titled = (own + SharedInventory.shared.sharedIn.map(\.item)).map { (item: $0, title: $0.displayTitle) }
+        let journal = directory.showsLinkedProfile ? directory.owner.id : directory.activeProfileID
+        let titled = (own + SharedInventory.shared.inboundItems(for: journal)).map { (item: $0, title: $0.displayTitle) }
         return titled.sorted { lhs, rhs in
             lhs.item.sortOrder != rhs.item.sortOrder
                 ? lhs.item.sortOrder < rhs.item.sortOrder
