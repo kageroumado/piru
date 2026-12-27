@@ -77,21 +77,23 @@ private struct TimelineDisplaySection: View {
 
     private var zoomRow: some View {
         let zoom = prefs.zoom
-        return Stepper {
-            HStack {
-                CaptionedRowLabel(
-                    title: "Zoom",
-                    systemImage: "plus.magnifyingglass",
-                    caption: Text("How much room an hour takes."),
-                )
-                Spacer()
-                Text(TimelineZoom.levelName(zoom))
-                    .foregroundStyle(Theme.secondaryLabel)
+        // The label leads the row's HStack, never sits inside the Stepper: a
+        // Stepper's label loses the list's icon column and draws out of line.
+        return HStack {
+            CaptionedRowLabel(
+                title: "Zoom",
+                systemImage: "plus.magnifyingglass",
+                caption: Text("How much room an hour takes."),
+            )
+            Spacer()
+            Text(TimelineZoom.levelName(zoom))
+                .foregroundStyle(Theme.secondaryLabel)
+            Stepper("Zoom") {
+                prefs.$zoom.wrappedValue = TimelineZoom.step(from: zoom, up: true)
+            } onDecrement: {
+                prefs.$zoom.wrappedValue = TimelineZoom.step(from: zoom, up: false)
             }
-        } onIncrement: {
-            prefs.$zoom.wrappedValue = TimelineZoom.step(from: zoom, up: true)
-        } onDecrement: {
-            prefs.$zoom.wrappedValue = TimelineZoom.step(from: zoom, up: false)
+            .labelsHidden()
         }
     }
 
@@ -159,17 +161,17 @@ private struct TimelineCurvesSection: View {
             .tint(Theme.accent)
 
             if stackedLanesEnabled {
-                Stepper(value: $laneModeThreshold, in: LaneModeDefaults.thresholdRange) {
-                    HStack {
-                        CaptionedRowLabel(
-                            title: "Split At",
-                            systemImage: "square.split.1x2",
-                            caption: Text("Minimum substances before curves split into lanes."),
-                        )
-                        Spacer()
-                        Text(laneModeThreshold, format: .number)
-                            .foregroundStyle(Theme.secondaryLabel)
-                    }
+                HStack {
+                    CaptionedRowLabel(
+                        title: "Split At",
+                        systemImage: "square.split.1x2",
+                        caption: Text("Minimum substances before curves split into lanes."),
+                    )
+                    Spacer()
+                    Text(laneModeThreshold, format: .number)
+                        .foregroundStyle(Theme.secondaryLabel)
+                    Stepper("Split At", value: $laneModeThreshold, in: LaneModeDefaults.thresholdRange)
+                        .labelsHidden()
                 }
             }
 
