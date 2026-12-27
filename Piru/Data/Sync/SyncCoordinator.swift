@@ -1056,17 +1056,19 @@ final class SyncCoordinator {
             },
         ]
         #if canImport(Darwin)
-            watchers.append(Self.savesOutside(running.map { ObjectIdentifier($0.engine.context) }))
+            watchers.append(Self.savesOutside())
         #endif
     }
 
     #if canImport(Darwin)
-        /// A pass 2 s after the last save of any context but the engine's own, `engineContext`.
-        private static func savesOutside(_ engineContext: ObjectIdentifier?) -> Task<Void, Never> {
-            Task(name: "Sync after SwiftData saves") {
+        /// A pass 2 s after the last save of any context but an engine's own: the owner's
+        /// journal's, or one mirroring a journal shared with the owner, whose saves are what a
+        /// pass wrote (``isEngineContext(_:)``).
+        private static func savesOutside() -> Task<Void, Never> {
+            Task(name: "Sync after SwiftData saves") { @DatabaseActor in
                 var pending: Task<Void, Never>?
                 for await note in NotificationCenter.default.notifications(named: ModelContext.didSave) {
-                    if let saved = note.object as? ModelContext, let engineContext, ObjectIdentifier(saved) == engineContext {
+                    if let saved = note.object as? ModelContext, SyncCoordinator.shared.isEngineContext(ObjectIdentifier(saved)) {
                         continue
                     }
                     pending?.cancel()
@@ -1080,6 +1082,13 @@ final class SyncCoordinator {
             }
         }
     #endif
+
+    /// Whether `context` is the context of the running owner's engine or of a linked one.
+    func isEngineContext(_ context: ObjectIdentifier) -> Bool {
+        guard let running else { return false }
+        return ObjectIdentifier(running.engine.context) == context
+            || running.linked.values.contains { ObjectIdentifier($0.engine.context) == context }
+    }
 
     private func stopWatching() {
         for watcher in watchers {
