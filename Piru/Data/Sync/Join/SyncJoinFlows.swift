@@ -65,6 +65,9 @@ final class SyncDevicesModel {
     /// A removal retired the journal's admission key and none is current, on a build that joins
     /// through the account: Your Devices offers Turn On Automatic Joining.
     private(set) var joiningPaused = false
+    /// The account's devices join another journal than this device's, whose key is current:
+    /// Your Devices says new devices join that one.
+    private(set) var joiningMoved = false
     /// Whether a device/sync action (remove, turn off, reset, resume) is in flight.
     private(set) var isBusy = false
     /// Set when the last device/sync action failed; cleared on the next attempt or load.
@@ -239,6 +242,7 @@ final class SyncDevicesModel {
         var devices = self.devices
         var thisDevice = self.thisDevice
         var joiningPaused = self.joiningPaused
+        var joiningMoved = self.joiningMoved
         if let context = await coordinator.joinContext {
             do {
                 let record = try await coordinator.foundRecord(context, name: SyncDeviceInfo.name)
@@ -246,6 +250,11 @@ final class SyncDevicesModel {
                 devices = resolved.active
                 thisDevice = context.identity.device
                 joiningPaused = SyncCoordinator.joinsByAccount && SyncSameAccount.isAvailable && SyncSameAccount.isPaused(resolved)
+                if resolved.admissionKeys.isEmpty {
+                    joiningMoved = false
+                } else {
+                    joiningMoved = await coordinator.accountJoinsAnotherJournal(than: context.journal)
+                }
             } catch {
                 unreadable = error is SyncMembershipStore.Unreadable
                 log.error("Device list unavailable: \(String(describing: error), privacy: .public)")
@@ -254,6 +263,7 @@ final class SyncDevicesModel {
             devices = []
             thisDevice = nil
             joiningPaused = false
+            joiningMoved = false
         }
         update(\.unreadable, to: unreadable)
         update(\.restoreStuck, to: restoreStuck)
@@ -269,6 +279,7 @@ final class SyncDevicesModel {
         update(\.deviceNames, to: SyncMembershipRecord.Member.disambiguatedNames(in: devices))
         update(\.sharedDeviceNames, to: SyncMembershipRecord.Member.sharedNameDeviceIDs(in: devices))
         update(\.joiningPaused, to: joiningPaused)
+        update(\.joiningMoved, to: joiningMoved)
         update(\.lastHeard, to: SyncActivity.heard)
         update(\.lastPass, to: SyncActivity.lastPass)
     }

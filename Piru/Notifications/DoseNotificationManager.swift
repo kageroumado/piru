@@ -1191,26 +1191,20 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
         let profile = ProfileScope.profileID(fromNotificationIdentifier: response.notification.request.identifier)
 
         DispatchQueue.main.async {
-            defer { completionHandler() }
+            // Skip Today answers the action itself, once its work is done.
+            var answersNow = true
+            defer {
+                if answersNow { completionHandler() }
+            }
             // A reminder of a profile the journal on screen does not hold
             // (the decoy is showing): the tap opens Piru as it stands and
             // goes no further.
             guard ProfileSwitcher.canOpen(profile) else { return }
             switch actionIdentifier {
-            // Skip Today runs headless: mark the occurrences in the reminder's
-            // own profile, cancel the remaining re-asks, never launch the UI.
-            // Before the first unlock after a restart the journal can't be read
-            // yet, and the skip waits for it.
             case DoseNotificationManager.skipTodayActionID:
                 if let skipTarget {
-                    ProtectedData.shared.onAvailable {
-                        ProfileScope.$pinned.withValue(profile) {
-                            DoseNotificationManager.skipMedsToday(
-                                target: skipTarget,
-                                container: ProfileDirectory.shared.container(for: profile, writable: true),
-                            )
-                        }
-                    }
+                    answersNow = false
+                    Self.skipToday(target: skipTarget, profile: profile, then: completionHandler)
                 }
             // The body tap and every foreground action (Log, Restock, Add Note)
             // open that profile's journal, then land at the notification's deep
@@ -1232,6 +1226,35 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
             default:
                 break
             }
+        }
+    }
+
+    /// Skip Today runs headless: marks the occurrences in the reminder's own profile, cancels
+    /// the remaining re-asks, and never launches the UI. Planning the reminders again resolves
+    /// each med in the substance catalog, which a launch in the background has not loaded yet,
+    /// so the skip waits for it and answers the action (`then`) after. Before the first unlock after a
+    /// restart the journal can't be read yet: the action is answered at once, and the skip
+    /// waits for the unlock.
+    private static func skipToday(target: String, profile: UUID, then answer: @escaping @Sendable () -> Void) {
+        guard ProtectedData.shared.isAvailable else {
+            answer()
+            ProtectedData.shared.onAvailable {
+                Task(name: "Skip Today after the unlock") { await skip(target, profile: profile) }
+            }
+            return
+        }
+        Task(name: "Skip Today") {
+            await skip(target, profile: profile)
+            answer()
+        }
+    }
+
+    private static func skip(_ target: String, profile: UUID) async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        ProfileScope.$pinned.withValue(profile) {
+            DoseNotificationManager.skipMedsToday(
+                target: target, container: ProfileDirectory.shared.container(for: profile, writable: true),
+            )
         }
     }
 }
