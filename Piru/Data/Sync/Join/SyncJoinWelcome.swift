@@ -119,7 +119,19 @@ nonisolated enum SyncJoinAdmission {
     /// Admissions saved to the record whose welcome is still on its way to the new device.
     /// Membership goes to the other devices only while none is, so an admission that a failed
     /// delivery takes back never leaves this device.
-    static let inFlight = Mutex(0)
+    private static let inFlight = Mutex(0)
+
+    /// Whether an admission's welcome is on its way now.
+    static var isDelivering: Bool {
+        inFlight.withLock { $0 > 0 }
+    }
+
+    /// Marks an admission's welcome on its way for as long as `body` runs.
+    static func delivering<T>(_ body: () async throws -> T) async rethrows -> T {
+        inFlight.withLock { $0 += 1 }
+        defer { inFlight.withLock { $0 -= 1 } }
+        return try await body()
+    }
 
     /// The welcome for `guest`, which admitted itself with the account's admission key in the
     /// statement `admission` that `record` holds. `identity` must be an active member.

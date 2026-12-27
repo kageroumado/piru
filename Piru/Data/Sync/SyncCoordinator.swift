@@ -917,7 +917,7 @@ final class SyncCoordinator {
     /// Sends what the membership owes the other devices. A failure is logged and the pass goes on
     /// to the outbox and the inbox: the record is sent again on a later pass.
     private func shareMembership(_ running: Running) async {
-        guard SyncJoinAdmission.inFlight.withLock({ $0 }) == 0 else {
+        guard !SyncJoinAdmission.isDelivering else {
             return log.info("Membership held back while a new device's welcome is on its way")
         }
         do {

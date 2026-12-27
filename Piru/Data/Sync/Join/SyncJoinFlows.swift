@@ -592,18 +592,18 @@ final class SyncAddDeviceModel {
             let welcome = try SyncJoinAdmission.admit(
                 confirmation, into: &record, identity: context.identity, now: HybridClock.millis(Date()),
             )
-            SyncJoinAdmission.inFlight.withLock { $0 += 1 }
-            defer { SyncJoinAdmission.inFlight.withLock { $0 -= 1 } }
-            try context.members.save(record)
-            do {
-                try await link.delivery.deliver(welcome, to: confirmation.guest)
-            } catch {
-                // The new device never got its welcome, so the record goes back to before its
-                // admission, unless a pass merged another device's statements into it meanwhile.
-                if (try? context.members.record(for: context.journal)) == record {
-                    try? context.members.save(held)
+            try await SyncJoinAdmission.delivering {
+                try context.members.save(record)
+                do {
+                    try await link.delivery.deliver(welcome, to: confirmation.guest)
+                } catch {
+                    // The new device never got its welcome, so the record goes back to before its
+                    // admission, unless a pass merged another device's statements into it meanwhile.
+                    if (try? context.members.record(for: context.journal)) == record {
+                        try? context.members.save(held)
+                    }
+                    throw error
                 }
-                throw error
             }
             SyncSameAccount.refresh(record)
             if confirmation.mergesJournals {
