@@ -71,7 +71,13 @@ final class AgentOAuthServer {
     /// Until when sign-ins are refused after too many wrong codes.
     private(set) var lockedUntil: Date?
     /// Until when a sign-in may start: the person armed one.
-    private(set) var armedUntil: Date?
+    private(set) var armedUntil: Date? {
+        didSet { armings &+= 1 }
+    }
+
+    /// Moves on every arm, disarm, lockout and close, so a request that awaited across one is
+    /// not let in by the arming that followed it.
+    private var armings = 0
     /// Sign-ins refused because none was armed, counted and nothing more.
     private(set) var refusedUnarmed = 0
 
@@ -177,6 +183,7 @@ final class AgentOAuthServer {
         if let lockedUntil, lockedUntil > started {
             return .page(429, title: String(localized: "Too Many Sign-Ins"), message: String(localized: "Too many wrong codes were typed in Piru. Try again in a few minutes."))
         }
+        let arming = armings
         guard Self.admit(&authorizeTimes, limit: Limits.authorizePerMinute, at: started) else {
             return .page(429, title: String(localized: "Too Many Sign-Ins"), message: String(localized: "Piru is refusing sign-ins for a minute. Try again shortly."))
         }
@@ -209,6 +216,11 @@ final class AgentOAuthServer {
         }
         let arrived = now()
         purge(at: arrived)
+        // The fetch awaited: the person can have disarmed, a lockout can have begun, or remote
+        // mode closed meanwhile.
+        guard armings == arming, isArmed(at: arrived), lockedUntil.map({ $0 <= arrived }) ?? true else {
+            return .page(403, title: String(localized: "Not Ready for a Sign-In"), message: String(localized: "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again."))
+        }
         guard waitingCount < Limits.maxWaiting else {
             return .redirect(AgentAuthorization.failure(
                 request.redirectURI, .temporarilyUnavailable, state: request.state, issuer: origin.value,

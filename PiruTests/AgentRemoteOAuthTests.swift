@@ -68,10 +68,13 @@
             var raised = 0
             var document: Result<AgentClientMetadata, AgentClientMetadataFailure> = .success(AgentRemoteOAuthTests.document)
             private(set) var fetched: [String] = []
+            /// Runs while the client's metadata is being fetched.
+            var duringFetch: (AgentOAuthServer) -> Void = { _ in }
             private(set) lazy var server = AgentOAuthServer(
                 origin: AgentRemoteOAuthTests.origin, issuer: issuer,
                 metadata: { [unowned self] clientID in
                     fetched.append(clientID)
+                    duringFetch(server)
                     return document
                 },
                 raiseConsent: { [unowned self] in raised += 1 },
@@ -575,6 +578,25 @@
             bench.server.arm(at: bench.now)
             #expect(await bench.server.authorize(query: Self.query()[...]).status == 200)
             #expect(bench.fetched == [Self.clientID] && bench.raised == 1)
+        }
+
+        @Test(arguments: ["disarm", "rearm", "lockout", "close"])
+        func `A sign-in whose fetch outlasted its arming is refused`(change: String) async {
+            let bench = Bench()
+            bench.duringFetch = { server in
+                switch change {
+                case "disarm": server.disarm()
+                case "rearm": server.disarm(); server.arm()
+                case "lockout":
+                    for _ in 0 ..< AgentOAuthServer.Limits.wrongCodes {
+                        _ = server.check(code: "ZZZZ-ZZZZ")
+                    }
+                default: server.close()
+                }
+            }
+            let refused = await bench.authorize()
+            #expect(refused.status == 403 && refused.header("Location") == nil && refused.header("Set-Cookie") == nil)
+            #expect(bench.raised == 0 && bench.server.waitingCount == 0)
         }
 
         @Test
