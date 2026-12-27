@@ -121,7 +121,7 @@ pre-commit install --hook-type pre-commit --hook-type pre-push     # once per cl
 - **Each shipped build is git-tagged** (`vMAJOR.MINOR-bBUILD`). Run `git tag --sort=-creatordate | head` to find the current shipped baseline; everything after the newest tag is **unreleased**. Tag every release going forward so this stays true.
 - **Never bump a persisted schema version that hasn't shipped.** Many schema/data changes land between releases and never reach a user, so the "current" version is often itself unshipped — amend it *in place* rather than minting `n+1`. Check the newest release tag before assuming a version is live in the wild.
   - **SwiftData store:** uses additive automatic lightweight migration with **no version ladder** (see `StoreRecovery`'s schema-migration policy). Additive `@Model` changes (new entity, new optional/defaulted field) need **no** version bump and no migration plan at all. Only a genuinely non-additive change reintroduces a scoped `VersionedSchema` + `MigrationStage`.
-  - **Bundled substance SQLite** (`manifest.schema_version`, currently `6`): the DB ships as a wholesale-replaced bundle artifact, so its version can be edited in place pre-release — only bump it for a change that an *already-shipped* app must read.
+  - **Bundled substance SQLite** (`manifest.schema_version`, currently `7`): the DB ships as a wholesale-replaced bundle artifact, so its version can be edited in place pre-release — only bump it for a change that an *already-shipped* app must read.
 
 ## Rebuilding the bundled substance DB
 
@@ -137,7 +137,7 @@ pre-commit install --hook-type pre-commit --hook-type pre-push     # once per cl
 
 **This is how a *checkout* gets the database, not how the app does.** The app reads the copy in its own bundle and fetches nothing at runtime.
 
-`Piru/Data/piru-substances.sqlite` is ~19 MB and is rewritten wholesale on nearly every data pass, so it is **gitignored and hosted** rather than tracked. `pipeline/fetch-db.sh` puts it in place:
+`Piru/Data/piru-substances.sqlite` is ~40 MB and is rewritten wholesale on nearly every data pass, so it is **gitignored and hosted** rather than tracked. `pipeline/fetch-db.sh` puts it in place:
 
 ```bash
 pipeline/fetch-db.sh            # no-op when the file already matches the manifest
@@ -319,7 +319,7 @@ Each rule below cost a measured stall in a long journal. Evidence and before/aft
 - **An offscreen render is cached under a key of everything it shows** (skin, wording, scale), made one per frame, and skipped when its caller is gone.
 - **On Android, every per-element bridge call is a JNI call.** A PortableData pass (filter, sort, merge) reports no reads to Skip's registrar, and a view repeated per row keeps its modifiers few, since each one builds a Java view.
 - **On Android, a view costs by its node count.** `.background(style, in: shape)` is drawn by the view's own node; `.background { view }` and `.overlay { view }` each add a layout and two containers. A `Canvas` is one node per run of fills, strokes and `CanvasLabel`s; a drawn `Text` is a view. The timeline's marks and still dose bubbles are drawn for this reason (`TimelineDrawnMark`, `TimelineDrawnBubble`): give a per-row view that only shows text and shapes a drawn form before adding views to it.
-- **Measure Android on a phone with a `PIRU_PROFILE=profileable` build.** The emulator renders every frame slowly, so compare it only with itself.
+- **Measure Android with a `PIRU_PROFILE=profileable` build, and compare an emulator run only with another emulator run.** The emulator renders every frame slowly, so its absolute times say nothing about a phone.
 - **A perf finding cites its step's counters (`lookup`, SQL, `resolveFull`) before its times.** Counts stay put under host load; times move.
 
 ## Multiplatform (iOS + macOS)

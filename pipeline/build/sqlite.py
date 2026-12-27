@@ -301,7 +301,8 @@ ENRICHMENT_DIR = REPO / "data/enrichment/raw"
 #: the curated layer and the drug databases transcribe labels; the community wikis
 #: document what people take. `drug.community` is genuinely mixed — its rows quote
 #: label dosing for medications and recreational figures for everything else — so
-#: it defaults to unknown rather than guessing in either direction.
+#: it defaults to recreational, and the notes pass in ``assign_dose_contexts``
+#: relabels a row whose notes quote label dosing as therapeutic.
 #: `piru-curated` is deliberately absent: it is the one source that authors BOTH
 #: regimes (most of its ladders are recreational), so a flat default is wrong for
 #: it whichever way it points. It is resolved per-substance in
@@ -421,7 +422,7 @@ SOURCES = [
     ("dosewiki", "dose.wiki", "Community encyclopedia at dose.wiki. CC0 1.0."),
     # drug.community (shown as substance.wiki) ranks above the volunteer wikis
     # so its dose ladders win where dose.wiki has no reviewed article;
-    # PsychonautWiki and TripSit backfill any gaps. Genuine dose bugs are
+    # PsychonautWiki backfills any gaps. Genuine dose bugs are
     # corrected in the piru-curated layer (which outranks everything).
     ("drug.community", "substance.wiki", "Community database."),
     ("psychonautwiki", "PsychonautWiki", "Community wiki at psychonautwiki.org. CC BY-SA 4.0."),

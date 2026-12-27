@@ -944,7 +944,7 @@
 <path fill="#ffffff" stroke="#333333" d="M2520.6,-1665.11C2520.6,-1665.11 2433.35,-1665.11 2433.35,-1665.11 2427.35,-1665.11 2421.35,-1659.11 2421.35,-1653.11 2421.35,-1653.11 2421.35,-1635.36 2421.35,-1635.36 2421.35,-1629.36 2427.35,-1623.36 2433.35,-1623.36 2433.35,-1623.36 2520.6,-1623.36 2520.6,-1623.36 2526.6,-1623.36 2532.6,-1629.36 2532.6,-1635.36 2532.6,-1635.36 2532.6,-1653.11 2532.6,-1653.11 2532.6,-1659.11 2526.6,-1665.11 2520.6,-1665.11"/>
 <text xml:space="preserve" text-anchor="middle" x="2476.97" y="-1651.61" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#000000">Piru/Data/</text>
 <text xml:space="preserve" text-anchor="middle" x="2476.97" y="-1640.36" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#000000">piru&#45;substances.sqlite</text>
-<text xml:space="preserve" text-anchor="middle" x="2476.97" y="-1629.11" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#000000">(untracked, ~19 MB)</text>
+<text xml:space="preserve" text-anchor="middle" x="2476.97" y="-1629.11" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#000000">(untracked, fetched)</text>
 </g>
 <!-- b_sql&#45;&gt;o_db -->
 <g id="edge76" class="edge">

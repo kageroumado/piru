@@ -4,8 +4,8 @@
 target-version = "py313"
 line-length = 100
 
-# Scan tracked files even under gitignored dirs (pipeline/build/ is gitignored
-# but its scripts ARE committed) — keeps CLI, CI, and pre-commit consistent.
+# Scan tracked files even where a .gitignore pattern also matches, so the CLI,
+# CI and pre-commit all lint the same set.
 respect-gitignore = false
 extend-exclude = [".build", ".claude", "DerivedData", "data", "**/.build"]
 

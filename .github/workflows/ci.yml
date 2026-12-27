@@ -175,7 +175,7 @@ jobs:
       - name: Prose cleaners (advice stripping, voice, US spelling)
         run: python3 pipeline/build/tests/test_prose.py
       # A column that stops reaching a view is invisible: the data still ships
-      # in the 19 MB bundle and no screen shows it, which is the exact debt
+      # in the bundle and no screen shows it, which is the exact debt
       # `trailing-data-debt.md` was written about. The snapshot is the ratchet.
       - name: No shipped column stopped reaching a view
         run: python3 pipeline/audit/data_usage.py --gate
