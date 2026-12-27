@@ -91,7 +91,7 @@ private struct AgentHostRemoteSection: View {
         Section {
             Toggle(isOn: Binding(get: { host.isRemoteEnabled }, set: { host.setRemoteEnabled($0) })) {
                 Text("Let Agents Elsewhere Sign In")
-                Text("Through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.")
+                Text("Agents reach Piru through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.")
             }
             if host.isRemoteEnabled {
                 TextField("Tunnel Address", text: $origin, prompt: Text(verbatim: "https://piru.example.com"))
