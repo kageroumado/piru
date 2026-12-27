@@ -8,6 +8,7 @@ struct DeleteEverythingView: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
 
     var body: some View {
         NavigationStack {
@@ -31,7 +32,7 @@ struct DeleteEverythingView: View {
 
                 SharingEndsSection()
 
-                NotAffectedSection(otherDevices: OtherDevices.count)
+                NotAffectedSection(otherDevices: OtherDevices.count(syncOn: syncOn))
 
                 Section {
                     Button(role: .destructive) {
@@ -139,8 +140,10 @@ enum OtherDevices {
         await SyncDevicesModel.shared.load()
     }
 
-    static var count: Int {
-        guard ProfileDirectory.shared.showsSyncedOwnerJournal, SyncCoordinator.isEnabled else { return 0 }
+    /// The journal's other devices. `syncOn` is the switch as the caller observes it
+    /// (`@AppStorage(SyncCoordinator.enabledKey)`): the defaults it lives in are not observed.
+    static func count(syncOn: Bool) -> Int {
+        guard ProfileDirectory.shared.showsSyncedOwnerJournal, syncOn else { return 0 }
         return max(SyncDevicesModel.shared.devices.count - 1, 0)
     }
 }

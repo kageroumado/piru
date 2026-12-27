@@ -15,23 +15,25 @@ struct BackupSummary {
 
     let state: State
 
-    static func current(_ backups: BackupManager) -> BackupSummary {
+    /// What the backups add up to. `syncOn` is Journal Sync's switch as the caller observes it,
+    /// for the count of other devices that hold the journal while nothing backs it up.
+    static func current(_ backups: BackupManager, syncOn: Bool) -> BackupSummary {
         #if os(Android)
             // Android backs up to the folder FolderBackupManager writes and to the user's server.
             let folderBackups = FolderBackupManager.shared
             let places = [folderBackups.folder?.name].compactMap(\.self)
             let server = backups.server.server?.name
             guard !places.isEmpty || server != nil else {
-                return BackupSummary(state: .notBackedUp(otherDevices: OtherDevices.count))
+                return BackupSummary(state: .notBackedUp(otherDevices: OtherDevices.count(syncOn: syncOn)))
             }
             let last = [folderBackups.lastBackupDate, backups.server.lastBackupDate].compactMap(\.self).max()
             return BackupSummary(state: .encrypted(places: places, server: server, last: last))
         #else
-            return appleSummary(backups)
+            return appleSummary(backups, syncOn: syncOn)
         #endif
     }
 
-    private static func appleSummary(_ backups: BackupManager) -> BackupSummary {
+    private static func appleSummary(_ backups: BackupManager, syncOn: Bool) -> BackupSummary {
         var places: [String] = []
         var dates: [Date] = []
         if backups.autoICloudEnabled {
@@ -49,12 +51,12 @@ struct BackupSummary {
         }
         // While the decoy journal shows, nothing may say how the real journal is in device backups.
         guard !DecoyJournal.shared.isShowing else {
-            return BackupSummary(state: .notBackedUp(otherDevices: OtherDevices.count))
+            return BackupSummary(state: .notBackedUp(otherDevices: OtherDevices.count(syncOn: syncOn)))
         }
         switch backups.deviceBackupContents {
         case .journal: return BackupSummary(state: .inDeviceBackup(encrypted: false))
         case .encryptedJournal: return BackupSummary(state: .inDeviceBackup(encrypted: true))
-        case .nothing, .settingsOnly: return BackupSummary(state: .notBackedUp(otherDevices: OtherDevices.count))
+        case .nothing, .settingsOnly: return BackupSummary(state: .notBackedUp(otherDevices: OtherDevices.count(syncOn: syncOn)))
         }
     }
 
@@ -148,6 +150,7 @@ enum BackupKeyCopy {
 /// The Backup row's value on Devices & Backup.
 struct BackupRowValue: View {
     @State private var backups = BackupManager.shared
+    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
 
     /// Reading the status also redraws the value when a backup run ends: the
     /// dates and the iCloud Drive switch live in the defaults, which
@@ -156,7 +159,7 @@ struct BackupRowValue: View {
         if backups.status == .running {
             Text("Backing up…")
         } else {
-            BackupSummary.current(backups).short
+            BackupSummary.current(backups, syncOn: syncOn).short
         }
     }
 }

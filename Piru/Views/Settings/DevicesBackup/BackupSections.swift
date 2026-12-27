@@ -16,6 +16,7 @@ struct BackupSections: View {
     @State private var lockedBackup: BackupFileImport.LockedBackup?
     @State private var keyFlow = BackupKeyFlow()
     @State private var decoy = DecoyJournal.shared
+    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
 
     var body: some View {
         let encryptedOn = iCloud.isOn || backups.backupFolderName != nil || backups.server.server != nil
@@ -26,7 +27,7 @@ struct BackupSections: View {
         let keyOpens = showsKey && backups.pendingRestore == nil
         List {
             BackupStatusSection(
-                summary: BackupSummary.current(backups),
+                summary: BackupSummary.current(backups, syncOn: syncOn),
                 status: backups.status,
                 isSending: backups.server.isSending,
                 copyFailures: [backups.folderFailure, backups.server.failure].compactMap(\.self),
