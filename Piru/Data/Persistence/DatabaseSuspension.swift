@@ -35,6 +35,11 @@ nonisolated enum DatabaseSuspension {
         state.withLock { $0.isSuspended }
     }
 
+    /// Whether the app is in the background now, whether or not work holds the databases resumed.
+    static var inBackground: Bool {
+        state.withLock { $0.inBackground }
+    }
+
     /// Whether background work holds a claim on resumed databases now.
     static var isHeld: Bool {
         state.withLock { $0.held > 0 }

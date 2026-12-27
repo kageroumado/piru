@@ -166,26 +166,39 @@ struct EntryListView: View {
     /// in; the initial appear paints without animation.
     ///
     /// The derive reads the journal store in the App Group, and a read still open when iOS
-    /// suspends the app is a `0xdead10cc` kill. With the databases suspended (the app in the
-    /// background with no work holding them) it runs only under background time iOS grants;
-    /// refused, it answers `false` and runs again when the app becomes active.
+    /// suspends the app is a `0xdead10cc` kill. In the background it runs only under background
+    /// time of its own and stops when iOS takes that time back; refused or stopped, it answers
+    /// `false` and runs again when the app becomes active.
     @discardableResult
     private func rebuildAll(animated: Bool) async -> Bool {
-        var activity: BackgroundActivity?
-        if DatabaseSuspension.isSuspended {
-            guard let granted = await BackgroundActivity.begin("Journal derive in the background") else {
-                derivesWhenActive = true
-                return false
-            }
-            activity = granted
+        guard DatabaseSuspension.inBackground else {
+            await derive(animated: animated)
+            return true
         }
-        defer { activity?.end() }
+        let cutOff = TaskCutOff()
+        guard let activity = await BackgroundActivity.begin(
+            "Journal derive in the background", expired: { cutOff.cancel() },
+        ) else {
+            derivesWhenActive = true
+            return false
+        }
+        defer { activity.end() }
+        let work = Task(name: "Journal derive in the background") { await derive(animated: animated) }
+        cutOff.hold(work)
+        await withTaskCancellationHandler { await work.value } onCancel: { work.cancel() }
+        guard !work.isCancelled else {
+            derivesWhenActive = true
+            return false
+        }
+        return true
+    }
+
+    private func derive(animated: Bool) async {
         model.refreshColorMap(substanceColors)
         await model.rebuildDerived(entries: entries, colors: substanceColors) {
             applyRegroup(animated: animated)
         }
         applyRegroup(animated: animated)
-        return true
     }
 
     private func applyRegroup(animated: Bool) {

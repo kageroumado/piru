@@ -84,3 +84,25 @@ final nonisolated class BackgroundActivity: Sendable {
         #endif
     }
 }
+
+/// Cancels a task from a callback that may come before the task exists, such as a
+/// ``BackgroundActivity`` expiring: a cancel that arrives first cancels the task once it is held.
+final nonisolated class TaskCutOff: Sendable {
+    private let state = Mutex<(cancelled: Bool, task: Task<Void, Never>?)>((false, nil))
+
+    func hold(_ task: Task<Void, Never>) {
+        let cancelled = state.withLock { state in
+            state.task = task
+            return state.cancelled
+        }
+        if cancelled { task.cancel() }
+    }
+
+    func cancel() {
+        let task = state.withLock { state in
+            state.cancelled = true
+            return state.task
+        }
+        task?.cancel()
+    }
+}
