@@ -171,11 +171,11 @@ struct ProfilePhotoTests {
     }
 
     @Test
-    func `Toolbar profile avatar diameter fits within the native toolbar slot`() {
+    func `Toolbar profile avatar fills the bar's glass circle`() {
         #if os(macOS)
             #expect(ProfileGlassAvatar.diameter == 28)
         #elseif os(iOS)
-            #expect(ProfileGlassAvatar.diameter == 36)
+            #expect(ProfileGlassAvatar.diameter == 44)
         #endif
     }
 }
