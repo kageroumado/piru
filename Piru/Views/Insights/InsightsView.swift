@@ -23,6 +23,9 @@ final class InsightsModel {
     private(set) var usage: UsageWindowCount?
     private(set) var active: [ActiveSubstance] = []
     private(set) var monthCells: [DayAdherence?] = []
+    /// Whether the log holds an injectable hormone, which the Hormone Levels
+    /// card waits on.
+    private(set) var hasInjectableHormone = false
 
     private var calendar: Calendar { .current }
 
@@ -36,6 +39,19 @@ final class InsightsModel {
     /// has not changed.
     @ObservationIgnored private var activeComputedAt: Date = .distantPast
     private static let activeStaleAfter: TimeInterval = 60
+    /// The dose-log revision ``hasInjectableHormone`` was read at. The view's
+    /// task fires on re-appearance too, and the answer moves only with the log.
+    @ObservationIgnored private var hormoneRevision: Int?
+
+    /// Scans `entries`, the whole log, for an injectable hormone, once per
+    /// dose-log revision.
+    func refreshHasInjectableHormone(entries: [DoseEntry]) {
+        let revision = DoseLogService.shared.revision
+        guard hormoneRevision != revision else { return }
+        hormoneRevision = revision
+        let found = HormoneLevelsLog.hasInjectableHormone(in: entries)
+        if found != hasInjectableHormone { hasInjectableHormone = found }
+    }
 
     func changeToken(
         substanceColors: [SubstanceColor],
@@ -159,9 +175,6 @@ struct InsightsView: View {
     }
 
     @State private var model = InsightsModel()
-    /// Whether the log holds an injectable hormone, read in `.task` rather
-    /// than `body`: it scans the whole log.
-    @State private var hasInjectableHormone = false
 
     private let calendarColumns = Array(repeating: GridItem(.flexible(), spacing: 3), count: 7)
     private let compactColumns = [
@@ -180,7 +193,7 @@ struct InsightsView: View {
                     .accessibilityIdentifier("insights.usage")
                 adherenceCard
                     .accessibilityIdentifier("insights.adherence")
-                if hasInjectableHormone {
+                if model.hasInjectableHormone {
                     HormoneLevelsInsightCard()
                         .accessibilityIdentifier("insights.hormoneLevels")
                 }
@@ -262,8 +275,9 @@ struct InsightsView: View {
                 leavingOut: leftOutOfUsage,
             )
         }
+        // In a task rather than `body`: it scans the whole log.
         .task(id: DoseLogService.shared.revision) {
-            hasInjectableHormone = HormoneLevelsLog.hasInjectableHormone(in: allEntries)
+            model.refreshHasInjectableHormone(entries: allEntries)
         }
     }
 
