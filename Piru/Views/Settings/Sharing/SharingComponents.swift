@@ -56,6 +56,14 @@ struct SendInviteRow: View {
     }
 }
 
+extension ProfileDirectory {
+    /// The profile this side's invite names: the one on screen, or the owner while a linked
+    /// profile shows, since the journal on screen is then the sharer's.
+    var invitingProfile: PiruProfile {
+        showsLinkedProfile ? owner : activeProfile
+    }
+}
+
 extension PairingCode {
     /// The active profile's invite, shown back to `shownTo` when given. While a linked profile
     /// shows, the invite is the owner's: the journal on screen is the sharer's. The owner's
@@ -63,13 +71,15 @@ extension PairingCode {
     /// back; a profile kept on this device exchanges nothing through the relay and names none.
     @MainActor
     static func invite(shownTo: UUID? = nil, directory: ProfileDirectory = .shared) throws -> PairingCode {
-        let linked = directory.showsLinkedProfile
-        let identity = try ShareIdentityStore.shared.identity(for: linked ? directory.owner.id : directory.activeProfileID)
+        let profile = directory.invitingProfile
+        let identity = try ShareIdentityStore.shared.identity(
+            for: directory.showsLinkedProfile ? profile.id : directory.activeProfileID,
+        )
         let hello = directory.syncsOwnerJournal ? try? SyncPersonLink.helloMailbox(of: identity) : nil
         // A profile that exchanges nothing through a relay names no server either.
         let server = directory.syncsOwnerJournal ? SyncServerChoice.inUse : .piru
         return PairingCode(
-            identity: identity, profile: linked ? directory.owner : directory.activeProfile, shownTo: shownTo, hello: hello,
+            identity: identity, profile: profile, shownTo: shownTo, hello: hello,
             server: server,
         )
     }
@@ -96,7 +106,7 @@ final class OwnInvite {
         let shownTo: UUID?
 
         init(directory: ProfileDirectory, shownTo: UUID?) {
-            let profile = directory.showsLinkedProfile ? directory.owner : directory.activeProfile
+            let profile = directory.invitingProfile
             profileID = directory.activeProfileID
             name = profile.name
             avatar = profile.avatar

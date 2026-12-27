@@ -34,7 +34,8 @@ struct ShareNameSection: View {
     @Environment(\.profileDirectory) private var directory
     @State private var name = ""
 
-    /// Whether the active profile still has the name Piru gave it.
+    /// Whether `profile`, the one an invite names (``ProfileDirectory/invitingProfile``), still
+    /// has the name Piru gave it.
     static func isNeeded(_ profile: PiruProfile) -> Bool {
         profile.isOwner && profile.name == ProfileRegistry.defaultOwnerName
     }
@@ -59,7 +60,7 @@ struct ShareNameSection: View {
 
     private func save() {
         guard !trimmed.isEmpty else { return }
-        var profile = directory.activeProfile
+        var profile = directory.invitingProfile
         if profile.avatar.withPhoto(nil) == .monogram(for: profile.name) {
             profile.avatar = ProfileAvatar.monogram(for: trimmed).withPhoto(profile.avatar.photo)
         }

@@ -27,7 +27,7 @@ struct WhatTheySeeView: View {
             }
             if reach != .bothWays {
                 // An invite carries the owner's name, so it waits for one.
-                if ShareNameSection.isNeeded(directory.activeProfile) {
+                if ShareNameSection.isNeeded(directory.invitingProfile) {
                     ShareNameSection()
                 } else {
                     InviteBackSection(invite: invite, name: name, scanned: scanned, isNeeded: reach == .oneWay)

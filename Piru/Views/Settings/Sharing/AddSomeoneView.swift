@@ -21,7 +21,7 @@ struct AddSomeoneSections: View {
     @State private var introductions = SyncIntroductionsModel.shared
 
     var body: some View {
-        if ShareNameSection.isNeeded(directory.activeProfile) {
+        if ShareNameSection.isNeeded(directory.invitingProfile) {
             ShareNameSection()
         } else {
             Section {
@@ -106,9 +106,9 @@ private struct AddTogetherSections: View {
                     ProgressView()
                 }
                 HStack(spacing: Spacing.md) {
-                    ProfileAvatarView(directory.activeProfile, diameter: 28)
+                    ProfileAvatarView(directory.invitingProfile, diameter: 28)
                         .accessibilityHidden(true)
-                    Text("\(directory.activeProfile.name)'s invite")
+                    Text("\(directory.invitingProfile.name)'s invite")
                         .font(.headline)
                 }
             }
@@ -252,7 +252,7 @@ private struct TakeTheirsSection: View {
                 }
                 .listRowBackground(Color.clear)
                 AddSomeoneSections(intake: intake)
-                if !ShareNameSection.isNeeded(directory.activeProfile) {
+                if !ShareNameSection.isNeeded(directory.invitingProfile) {
                     YourNameSection()
                 }
                 if directory.showsSyncedOwnerJournal {
