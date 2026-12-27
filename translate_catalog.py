@@ -12061,10 +12061,6 @@ T = {
         "按这些选项，链接上不会显示任何剂量。",
         "按這些選項，連結上不會顯示任何劑量。",
     ),
-    "Names appear as they do in your journal, renamed ones included.": (
-        "名称与你日记中的显示一致，包括重命名过的名称。",
-        "名稱與你日記中的顯示一致，包括重新命名過的名稱。",
-    ),
     "On the Link": ("链接上显示", "連結上顯示"),
     "Times": ("时间", "時間"),
     "Since First Dose": ("自首剂起", "自首劑起"),
@@ -12922,17 +12918,88 @@ T = {
         "客户端的元数据未列出此 redirect_uri。",
         "用戶端的中繼資料未列出此 redirect_uri。",
     ),
-    "Piru is checking other sign-ins. Try again in a moment.": (
-        "Piru 正在检查其他登录请求。请稍后重试。",
-        "Piru 正在檢查其他登入請求。請稍後再試一次。",
+    # ws2: remote sign-in by code (Mac) and the renamed-names warning on public links
+    "Sign In an Agent": ("让智能体登录", "讓代理程式登入"),
+    "Connect an Agent…": ("连接智能体…", "連接代理程式…"),
+    "Ready for one sign-in until %@": ("%@ 前可接受一次登录", "%@ 前可接受一次登入"),
+    "Piru accepts a sign-in only in the five minutes after you choose Connect an Agent.": (
+        "只有在你选择“连接智能体”后的五分钟内，Piru 才会接受登录。",
+        "只有在你選擇「連接代理程式」後的五分鐘內，Piru 才會接受登入。",
     ),
-    "%@ took too long to send its metadata.": (
-        "%@ 发送元数据的时间过长。",
-        "%@ 傳送中繼資料的時間過長。",
+    "Approve a Sign-In": ("批准登录", "核准登入"),
+    "Type the Code Your Browser Shows": ("输入浏览器显示的验证码", "輸入瀏覽器顯示的驗證碼"),
+    "An agent's sign-in page shows a code. Typing it here picks the sign-in you started; Piru shows nothing about one you didn't.": (
+        "智能体的登录页面会显示一个验证码。在此输入它，即可选中你发起的那次登录；对于不是你发起的登录，Piru 不会显示任何信息。",
+        "代理程式的登入頁面會顯示一組驗證碼。在此輸入它，即可選取你發起的那次登入；對於不是你發起的登入，Piru 不會顯示任何資訊。",
     ),
-    "Piru could not read a valid metadata document from %@.": (
-        "Piru 无法从 %@ 读取有效的元数据文档。",
-        "Piru 無法從 %@ 讀取有效的中繼資料文件。",
+    "That code matches no sign-in. ^[%lld try](inflect: true) left.": (
+        "此验证码没有匹配的登录。还剩 %lld 次机会。",
+        "此驗證碼沒有符合的登入。還剩 %lld 次機會。",
+    ),
+    "Too many wrong codes. Every waiting sign-in was declined; new ones can start in five minutes.": (
+        "错误的验证码过多。所有等待中的登录均已被拒绝；五分钟后才能发起新的登录。",
+        "錯誤的驗證碼過多。所有等待中的登入均已遭拒；五分鐘後才能發起新的登入。",
+    ),
+    "That sign-in ended before you approved it. Start it again from the agent.": (
+        "此登录在你批准前已结束。请从智能体重新发起。",
+        "此登入在你核准前已結束。請從代理程式重新發起。",
+    ),
+    "Decline": ("拒绝", "拒絕"),
+    "An Agent Is Signing In": ("有智能体正在登录", "有代理程式正在登入"),
+    "Open it from Piru in the menu bar, then type the code its page shows.": (
+        "从菜单栏中的 Piru 打开此登录，然后输入登录页面显示的验证码。",
+        "從選單列中的 Piru 開啟此登入，然後輸入登入頁面顯示的驗證碼。",
+    ),
+    "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.": (
+        "要让 %@（%@）登录，请在你 Mac 上的 Piru 中输入此验证码。你作出回应后，此页面会自动继续。",
+        "要讓 %@（%@）登入，請在你 Mac 上的 Piru 中輸入此驗證碼。你回應後，此頁面會自動繼續。",
+    ),
+    "Not Ready for a Sign-In": ("尚未准备好接受登录", "尚未準備好接受登入"),
+    "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.": (
+        "在你 Mac 上的 Piru 中打开“设置 ▸ AI 与智能体”，选择“连接智能体”，然后重新发起登录。",
+        "在你 Mac 上的 Piru 中開啟「設定 ▸ AI 與代理程式」，選擇「連接代理程式」，然後重新發起登入。",
+    ),
+    "Too many wrong codes were typed in Piru. Try again in a few minutes.": (
+        "在 Piru 中输入错误验证码的次数过多。请几分钟后重试。",
+        "在 Piru 中輸入錯誤驗證碼的次數過多。請幾分鐘後再試一次。",
+    ),
+    "Piru could not get this agent's details. Try again from the agent.": (
+        "Piru 无法获取此智能体的详细信息。请从智能体重试。",
+        "Piru 無法取得此代理程式的詳細資訊。請從代理程式再試一次。",
+    ),
+    "^[%lld agent](inflect: true) waiting to sign in": (
+        "%lld 个智能体待登录",
+        "%lld 個代理程式待登入",
+    ),
+    "No Sign-In Waiting": ("没有等待中的登录", "沒有等待中的登入"),
+    "An agent's sign-in lasts ten minutes. Start it again from the agent.": (
+        "智能体的登录请求有效期为十分钟。请从智能体重新发起。",
+        "代理程式的登入請求有效期為十分鐘。請從代理程式重新發起。",
+    ),
+    "^[%lld more agent](inflect: true) waiting to sign in after this one.": (
+        "此后还有 %lld 个智能体等待登录。",
+        "此後還有 %lld 個代理程式等待登入。",
+    ),
+    "Agent": ("智能体", "代理程式"),
+    "Signing In From": ("登录来源", "登入來源"),
+    "Answers Go To": ("应答发往", "回應傳送至"),
+    "An Agent Wants to Connect": ("有智能体想要连接", "有代理程式想要連接"),
+    "Its answer goes to an app on the computer that started the sign-in. Approve only if you started it yourself, just now.": (
+        "应答会发往发起此登录的那台电脑上的某个 App。只有在此登录是你自己刚刚发起的时，才批准。",
+        "回應會傳送至發起此登入的那台電腦上的某個 App。只有在此登入是你自己剛剛發起的時，才核准。",
+    ),
+    "Approve only if you started this sign-in yourself, just now, from %@.": (
+        "只有在此登录是你自己刚刚从 %@ 发起的时，才批准。",
+        "只有在此登入是你自己剛剛從 %@ 發起的時，才核准。",
+    ),
+    "It changes nothing in your journal. You can change what it reads, or remove it, in Settings ▸ AI & Agents.": (
+        "它不会更改你日记中的任何内容。你可以在“设置 ▸ AI 与智能体”中更改它可读取的内容，或将其移除。",
+        "它不會變更你日記中的任何內容。你可以在「設定 ▸ AI 與代理程式」中變更它可讀取的內容，或將其移除。",
+    ),
+    "Connect %@?": ("要连接 %@ 吗？", "要連接 %@ 嗎？"),
+    "Names appear as they do in your journal, renamed ones included. A renamed substance still shows its effect curve and dose times.": (
+        "名称与你日记中的显示一致，包括重命名过的名称。重命名的物质仍会显示其效应曲线和剂量时间。",
+        "名稱與你日記中的顯示一致，包括重新命名過的名稱。重新命名的物質仍會顯示其效應曲線和劑量時間。",
     ),
 }
 
@@ -17120,7 +17187,6 @@ def fill(project_root: Path) -> None:
             "Names on the Link",
             "^[%lld dose](inflect: true) · ^[%lld note](inflect: true)",
             "With these choices, the link would show no doses.",
-            "Names appear as they do in your journal, renamed ones included.",
             "On the Link",
             "Times",
             "Since First Dose",
@@ -17479,9 +17545,37 @@ def fill(project_root: Path) -> None:
             "The sign-in names no valid client: its client_id must be the https URL of its metadata document.",
             "The sign-in names no valid redirect_uri: it must be an https address, or a loopback one.",
             "The client's metadata does not list this redirect_uri.",
-            "Piru is checking other sign-ins. Try again in a moment.",
-            "%@ took too long to send its metadata.",
-            "Piru could not read a valid metadata document from %@.",
+            "Sign In an Agent",
+            "Connect an Agent…",
+            "Ready for one sign-in until %@",
+            "Piru accepts a sign-in only in the five minutes after you choose Connect an Agent.",
+            "Approve a Sign-In",
+            "Type the Code Your Browser Shows",
+            "An agent's sign-in page shows a code. Typing it here picks the sign-in you started; Piru shows nothing about one you didn't.",
+            "That code matches no sign-in. ^[%lld try](inflect: true) left.",
+            "Too many wrong codes. Every waiting sign-in was declined; new ones can start in five minutes.",
+            "That sign-in ended before you approved it. Start it again from the agent.",
+            "Decline",
+            "An Agent Is Signing In",
+            "Open it from Piru in the menu bar, then type the code its page shows.",
+            "To let %@ (%@) in, type this code in Piru on your Mac. This page moves on by itself once you answer.",
+            "Not Ready for a Sign-In",
+            "In Piru on your Mac, open Settings ▸ AI & Agents, choose Connect an Agent, then start the sign-in again.",
+            "Too many wrong codes were typed in Piru. Try again in a few minutes.",
+            "Piru could not get this agent's details. Try again from the agent.",
+            "^[%lld agent](inflect: true) waiting to sign in",
+            "No Sign-In Waiting",
+            "An agent's sign-in lasts ten minutes. Start it again from the agent.",
+            "^[%lld more agent](inflect: true) waiting to sign in after this one.",
+            "Agent",
+            "Signing In From",
+            "Answers Go To",
+            "An Agent Wants to Connect",
+            "Its answer goes to an app on the computer that started the sign-in. Approve only if you started it yourself, just now.",
+            "Approve only if you started this sign-in yourself, just now, from %@.",
+            "It changes nothing in your journal. You can change what it reads, or remove it, in Settings ▸ AI & Agents.",
+            "Connect %@?",
+            "Names appear as they do in your journal, renamed ones included. A renamed substance still shows its effect curve and dose times.",
         }
     )
     print("--- Piru main app catalog ---")
