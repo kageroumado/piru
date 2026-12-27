@@ -64,7 +64,7 @@ enum PublicSessionSnapshotBuilder {
         let isLive = SessionStateExport.isLive(entries, now: now)
         let tintMap = colors.tintMap
         let doses = entries.map { entry in
-            let tint = SubstancePalette.tint(for: entry.substance, tintMap: tintMap)
+            let tint = SubstancePalette.tint(for: entry.substance, tintMap: tintMap).roundedToEncoding
             return PublishedDose(
                 entry: entry, title: DoseTitle.resolve(for: entry), tint: tint,
                 state: ActiveSubstanceState.from(entry: entry, tint: tint),
@@ -243,7 +243,7 @@ enum PublicSessionSnapshotBuilder {
                 guard let group = SessionStateExport.eliminationGroup(for: pool, now: now),
                       let substance = pool.entries.first?.substance
                 else { return nil }
-                return elimination(group, tint: SubstancePalette.tint(for: substance, tintMap: tintMap), start: start)
+                return elimination(group, tint: SubstancePalette.tint(for: substance, tintMap: tintMap).roundedToEncoding, start: start)
             }
     }
 
