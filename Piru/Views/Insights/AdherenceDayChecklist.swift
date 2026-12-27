@@ -23,19 +23,15 @@ struct AdherenceDayChecklistCard: View {
         calendar.isJournalDayToday(snapshot.day)
     }
 
-    private var isYesterday: Bool {
-        calendar.isJournalDayYesterday(snapshot.day)
-    }
-
+    /// "Today · Dec 27" while the word agrees with the date; between midnight
+    /// and the day start, the weekday and date.
     private var dayTitle: String {
         let shortDate = snapshot.day.formatted(.dateTime.month(.abbreviated).day())
-        if isToday {
-            return String(localized: "Today · \(shortDate)")
+        switch calendar.relativeJournalDay(snapshot.day) {
+        case .today: return String(localized: "Today · \(shortDate)")
+        case .yesterday: return String(localized: "Yesterday · \(shortDate)")
+        case .tomorrow, nil: return snapshot.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         }
-        if isYesterday {
-            return String(localized: "Yesterday · \(shortDate)")
-        }
-        return snapshot.day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 
     var body: some View {

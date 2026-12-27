@@ -341,13 +341,14 @@ struct TimelineDayHeader: View {
         return date.formatted(style)
     }
 
-    /// Relative to the current journal day, so at 02:00 under a 4 AM day start
-    /// the slice still running reads "Today".
+    /// Relative to the current journal day while the word agrees with the
+    /// date under it; between midnight and the day start, the weekday.
     private var primaryText: String {
-        let calendar = Calendar.current
-        if isToday { return String(localized: "Today") }
-        if calendar.isJournalDayYesterday(date) { return String(localized: "Yesterday") }
-        if date == calendar.journalDay(after: calendar.journalDay(for: DebugClock.now)) { return String(localized: "Tomorrow") }
-        return date.formatted(.dateTime.weekday(.abbreviated))
+        switch Calendar.current.relativeJournalDay(date, now: DebugClock.now) {
+        case .today: String(localized: "Today")
+        case .yesterday: String(localized: "Yesterday")
+        case .tomorrow: String(localized: "Tomorrow")
+        case nil: date.formatted(.dateTime.weekday(.abbreviated))
+        }
     }
 }

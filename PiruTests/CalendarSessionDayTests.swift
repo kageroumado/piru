@@ -177,13 +177,30 @@ struct CalendarSessionDayTests {
     }
 
     @Test
-    func `Today and Yesterday name journal days`() {
+    func `Today names the journal day now falls in`() {
         let cal = calendar("Asia/Shanghai")
         let twoAM = at(cal, 2_026, 10, 31, 2)
         #expect(cal.isJournalDayToday(midnight(cal, 2_026, 10, 30), now: twoAM, boundaryHour: 4))
         #expect(!cal.isJournalDayToday(midnight(cal, 2_026, 10, 31), now: twoAM, boundaryHour: 4))
-        #expect(cal.isJournalDayYesterday(midnight(cal, 2_026, 10, 29), now: twoAM, boundaryHour: 4))
         #expect(cal.isJournalDayToday(midnight(cal, 2_026, 10, 31), now: twoAM, boundaryHour: 0))
+    }
+
+    /// The word a day label shows beside its date. At 00:42 under a 4 AM start
+    /// the journal day running is the 26th, and "Tomorrow" over "Dec 27" on the
+    /// 27th read wrong, so before the boundary no day gets a word.
+    @Test
+    func `A day label's word agrees with its date, and none shows before the day start`() {
+        let cal = calendar("Europe/Paris")
+        let afternoon = at(cal, 2_026, 12, 27, 15)
+        #expect(cal.relativeJournalDay(midnight(cal, 2_026, 12, 27), now: afternoon, boundaryHour: 4) == .today)
+        #expect(cal.relativeJournalDay(midnight(cal, 2_026, 12, 26), now: afternoon, boundaryHour: 4) == .yesterday)
+        #expect(cal.relativeJournalDay(midnight(cal, 2_026, 12, 28), now: afternoon, boundaryHour: 4) == .tomorrow)
+        #expect(cal.relativeJournalDay(midnight(cal, 2_026, 12, 24), now: afternoon, boundaryHour: 4) == nil)
+
+        let pastMidnight = at(cal, 2_026, 12, 27, 0, 42)
+        #expect(cal.relativeJournalDay(midnight(cal, 2_026, 12, 27), now: pastMidnight, boundaryHour: 4) == nil)
+        #expect(cal.relativeJournalDay(midnight(cal, 2_026, 12, 26), now: pastMidnight, boundaryHour: 4) == nil)
+        #expect(cal.relativeJournalDay(midnight(cal, 2_026, 12, 27), now: pastMidnight, boundaryHour: 0) == .today)
     }
 
     /// A Sunday-first calendar is the identity case — this is why the header bug
