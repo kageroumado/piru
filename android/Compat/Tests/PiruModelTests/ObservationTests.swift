@@ -161,7 +161,8 @@ struct ObservationTests {
 
     /// Astra's `remoteDeleteRetention` probe: a context that read a session and its note
     /// lets go of both when another context deletes the session and the cascade takes the
-    /// note, though the two still point at each other when the deletion arrives.
+    /// note, though the two still point at each other when the deletion arrives. The
+    /// session's doses outlive it, and their rows no longer name it.
     @Test
     func `A graph another context deletes is released by a context that read it`() throws {
         let store = TestStore()
@@ -171,6 +172,11 @@ struct ObservationTests {
             let session = Session(startDate: origin, title: "Saturday")
             seeding.insert(session)
             seeding.insert(SessionNote(text: "calm", session: session))
+            for index in 0 ..< 2 {
+                let dose = DoseEntry(substance: "caffeine\(index)", amount: 100, timestamp: origin.addingTimeInterval(Double(index) * 3600))
+                dose.session = session
+                seeding.insert(dose)
+            }
             try seeding.save()
         }
         let live = LiveCount()
@@ -196,6 +202,31 @@ struct ObservationTests {
         #expect(session == nil)
         #expect(note == nil)
         #expect(live.value == 0)
+
+        let doseRows = try store.rows("DoseEntry")
+        #expect(doseRows.count == 2)
+        #expect(doseRows.values.allSatisfy { $0["session"] as? String == nil })
+    }
+
+    /// A context holding a session's doses sees them lose the session when another context
+    /// deletes it, since the nullified pointers are saved.
+    @Test
+    func `Doses held in one context lose a session another context deletes`() throws {
+        let store = TestStore()
+        try seedJournal(store)
+        let container = try store.container()
+        let reader = ModelContext(container)
+        let held = try reader.doses()
+        #expect(held.count == 3)
+        #expect(held.allSatisfy { $0.session != nil })
+
+        let writer = ModelContext(container)
+        try writer.delete(model: Session.self)
+        try writer.save()
+
+        #expect(try reader.doses().count == 3)
+        #expect(held.allSatisfy { $0.session == nil })
+        #expect(!reader.hasChanges)
     }
 
     /// A model a remote deletion let go of stays deleted and keeps its to-one relationships;
