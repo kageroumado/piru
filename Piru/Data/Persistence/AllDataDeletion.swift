@@ -104,6 +104,12 @@ enum AllDataDeletion {
             // The backup in the folder stays: the next one would replace it with an empty journal.
             if directory.lens == .real { FolderBackupManager.shared.disable() }
         #endif
+        #if !os(Android)
+            // An agent's grant ends with the journal of the lens it was made in.
+            if directory.activeProfileID == directory.owner.id {
+                AgentPolicyEnforcer.shared.forgetJournal(owner: directory.owner.id)
+            }
+        #endif
         if directory.lens == .real, directory.activeProfile.isOwner {
             // The shares end with the journal; a time left behind would end a later one.
             ShareLimitStore.shared.clear()

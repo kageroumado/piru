@@ -36,9 +36,10 @@ nonisolated enum StoreSeal {
     }
 
     /// Every file that holds journal content: in `container`, each journal
-    /// file, each share held while the decoy shows and the Live Timeline
-    /// widget's session; in `caches` (the app's Application Support), the
-    /// launch caches and any store from before the App Group.
+    /// file, each share held while the decoy shows, the Live Timeline
+    /// widget's session and what the agent interface keeps (grants, its
+    /// activity log, its write ledger); in `caches` (the app's Application
+    /// Support), the launch caches and any store from before the App Group.
     static func journalFiles(container: URL, caches: URL?) -> [URL] {
         func files(in folder: URL, where include: (String) -> Bool) -> [URL] {
             ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
@@ -48,6 +49,9 @@ nonisolated enum StoreSeal {
         let sync = container.appending(path: "Sync", directoryHint: .isDirectory)
         var journal = files(in: container, where: isJournalFile) + files(in: held) { _ in true } + allFiles(under: sync)
         journal += files(in: ProfileRegistry.deviceOnlyFolder(in: container)) { $0 == TimelineWidgetCache.fileName }
+        #if !os(Android)
+            journal += allFiles(under: AgentFiles.root(in: container))
+        #endif
         if let caches {
             journal += files(in: caches) { isJournalFile($0) || JournalCacheFile.isCacheFile($0) }
         }

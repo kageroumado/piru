@@ -6,6 +6,7 @@ import os
 nonisolated extension Logger {
     /// The category each logger files its entries under — the name Console filters on.
     enum Category: String {
+        case agent = "Agent"
         case app = "App"
         case backupCrypto = "BackupCrypto"
         case backupManager = "BackupManager"
@@ -42,6 +43,7 @@ nonisolated extension Logger {
         self.init(subsystem: AppIdentity.subsystem, category: category.rawValue)
     }
 
+    static let agent = Logger(.agent)
     static let app = Logger(.app)
     static let backupCrypto = Logger(.backupCrypto)
     static let backupManager = Logger(.backupManager)

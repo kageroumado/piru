@@ -1,0 +1,95 @@
+import Foundation
+import Observation
+
+/// A write an agent asked for, exactly as it will be committed.
+nonisolated enum AgentProposedWrite: Equatable, Sendable {
+    case logDose(AgentLogDose.Input)
+    case addSessionNote(AgentAddSessionNote.Input)
+    case restockInventory(AgentRestockInventory.Input)
+
+    var tool: AgentWriteTool {
+        switch self {
+        case .logDose: .logDose
+        case .addSessionNote: .addSessionNote
+        case .restockInventory: .restockInventory
+        }
+    }
+}
+
+/// A write waiting for the person's yes. Nothing of it is in the journal.
+nonisolated struct AgentPendingAction: Identifiable, Equatable, Sendable {
+    let id: UUID
+    let grantID: UUID
+    let grantName: String
+    /// The lens the grant was made in. The proposal is shown and approved
+    /// in that lens alone.
+    let grantLens: JournalLens
+    /// The profile whose journal the write was proposed for.
+    let journalID: UUID
+    let createdAt: Date
+    let expiresAt: Date
+    let write: AgentProposedWrite
+    /// One English line saying what would be written, as the agent was told.
+    let summary: String
+    /// What the interaction engine said of a proposed dose when it was staged.
+    let interactions: AgentInteractionReport?
+}
+
+/// The writes waiting for approval. Held in memory alone: a proposal carries
+/// the dose or the note text the agent proposed, lives 15 minutes, and is
+/// worth nothing after a restart, so it never reaches the disk.
+@MainActor
+@Observable
+final class AgentPendingActions {
+    static let timeToLive: TimeInterval = 15 * 60
+
+    private var actions: [AgentPendingAction] = []
+
+    /// The proposals still alive at `now` that the journal on screen may
+    /// show: made by a grant of `lens`, for journal `journalID`.
+    func live(in lens: JournalLens, journalID: UUID, at now: Date) -> [AgentPendingAction] {
+        actions.filter { $0.expiresAt > now && $0.grantLens == lens && $0.journalID == journalID }
+    }
+
+    /// How many proposals grant `id` has waiting at `now`. They count toward
+    /// its daily quota, so staging cannot outrun it.
+    func liveCount(for id: UUID, at now: Date) -> Int {
+        actions.count { $0.grantID == id && $0.expiresAt > now }
+    }
+
+    func stage(
+        _ write: AgentProposedWrite, summary: String, interactions: AgentInteractionReport?,
+        grant: AgentGrant, lens: JournalLens, journalID: UUID, at now: Date,
+    ) -> AgentPendingAction {
+        actions.removeAll { $0.expiresAt <= now }
+        let action = AgentPendingAction(
+            id: UUID(), grantID: grant.id, grantName: grant.name, grantLens: lens, journalID: journalID,
+            createdAt: now, expiresAt: now.addingTimeInterval(Self.timeToLive), write: write,
+            summary: summary, interactions: interactions,
+        )
+        actions.append(action)
+        return action
+    }
+
+    /// Take proposal `id` out, or `nil` when it is gone or has expired at `now`.
+    func take(_ id: UUID, at now: Date) -> AgentPendingAction? {
+        guard let index = actions.firstIndex(where: { $0.id == id }) else { return nil }
+        let action = actions.remove(at: index)
+        return action.expiresAt > now ? action : nil
+    }
+
+    /// The proposal `id` without taking it, alive or not.
+    func action(_ id: UUID) -> AgentPendingAction? {
+        actions.first { $0.id == id }
+    }
+
+    /// Drop what grant `id` has waiting: the grant was revoked or removed.
+    func discard(grant id: UUID) {
+        actions.removeAll { $0.grantID == id }
+    }
+
+    /// Drop every proposal of a lens whose journal is gone.
+    func discard(lens: JournalLens) {
+        actions.removeAll { $0.grantLens == lens }
+    }
+}
