@@ -528,8 +528,9 @@ final class SyncAddDeviceModel {
     /// "They Match", then the answer to the merge question when there is one: admits the new
     /// device and sends it the welcome. For a new device that holds entries the first call only
     /// moves on to ``Phase/confirmingMerge(_:)``; the call from there sets a copy of this
-    /// device's journal aside and admits it. Delivers the welcome before persisting the admission
-    /// so a delivery failure never leaves an unjoined ghost device in the membership record.
+    /// device's journal aside and admits it. The admission is saved before the welcome goes out,
+    /// so a device that installs a welcome is always in this device's record; a welcome that
+    /// cannot be sent puts the record back as it was.
     func match() async {
         guard let context, let link, let code else { return }
         let confirmation: SyncJoinConfirmation
@@ -560,12 +561,22 @@ final class SyncAddDeviceModel {
                     return phase = .asksToShare(name: sharing.share.name)
                 }
             }
-            guard var record = try context.members.record(for: context.journal) else { throw SyncJoinProblem.unavailable }
+            guard let held = try context.members.record(for: context.journal) else { throw SyncJoinProblem.unavailable }
+            var record = held
             let welcome = try SyncJoinAdmission.admit(
                 confirmation, into: &record, identity: context.identity, now: HybridClock.millis(Date()),
             )
-            try await link.delivery.deliver(welcome, to: confirmation.guest)
             try context.members.save(record)
+            do {
+                try await link.delivery.deliver(welcome, to: confirmation.guest)
+            } catch {
+                // The new device never got its welcome, so the record goes back to before its
+                // admission, unless a pass merged another device's statements into it meanwhile.
+                if (try? context.members.record(for: context.journal)) == record {
+                    try? context.members.save(held)
+                }
+                throw error
+            }
             SyncSameAccount.refresh(record)
             if confirmation.mergesJournals {
                 await SyncCoordinator.shared.recordMerge(
