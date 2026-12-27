@@ -381,7 +381,7 @@ final class AgentPolicyEnforcer {
         let stores = admitted.stores
         let call = AgentCall(
             grant: grant, now: now, container: container, environment: environment,
-            writesUsed: writesUsed, proposedDoses: writes ? pending.proposedDoses(of: grant.id, at: now) : [],
+            writesUsed: writesUsed, proposedDoses: writes ? pending.proposedDoses(of: grant.id, journalID: environment.journalID(), at: now) : [],
             requiresOpenJournal: writes || !grant.allowWhileLocked,
             stage: { [pending, environment] write, summary, interactions in
                 pending.stage(

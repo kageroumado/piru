@@ -64,11 +64,14 @@ final class AgentPendingActions {
         actions.count { $0.grantID == id && $0.expiresAt > now }
     }
 
-    /// The doses grant `id` has proposed and still waiting at `now`, for the
-    /// interaction check a commit runs over what the person may yet approve.
-    func proposedDoses(of id: UUID, at now: Date) -> [AgentProposedDose] {
+    /// The doses grant `id` has proposed for journal `journalID` and still
+    /// waiting at `now`, for the interaction check a commit runs over what the
+    /// person may yet approve. Proposals made for another journal (the decoy,
+    /// or the real one while the decoy shows) never enter that check.
+    func proposedDoses(of id: UUID, journalID: UUID, at now: Date) -> [AgentProposedDose] {
         actions.compactMap { action in
-            guard action.grantID == id, action.expiresAt > now, case let .logDose(input) = action.write else { return nil }
+            guard action.grantID == id, action.journalID == journalID, action.expiresAt > now,
+                  case let .logDose(input) = action.write else { return nil }
             return AgentProposedDose(input: input, proposedAt: action.createdAt)
         }
     }
