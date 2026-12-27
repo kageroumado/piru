@@ -9,6 +9,7 @@ struct EntryListView: View {
     @Environment(\.opensRecordsBesideList) private var opensRecordsBesideList
     /// Bubble heights grow with the text size, so a change re-lays the strip.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
     /// Every dose, newest first, current for the dose log's revision
     /// (``DoseLogEntries``); reading it subscribes this view to the revision.
     /// Never an unbounded `@Query` here: that re-fetches and re-sorts the
@@ -90,6 +91,8 @@ struct EntryListView: View {
     @State private var clockTick = 0
     /// Set once the first built strip has been scrolled to Now, so later
     /// rebuilds leave the reader where they scrolled.
+    /// A derive the background refused to run, owed at the next activation.
+    @State private var derivesWhenActive = false
     @State private var hasOpenedAtNow = false
     /// When the strip opened at Now. The pinned header can still settle
     /// (a tip banner, the filter bar) in the moment after, and the strip
@@ -161,12 +164,28 @@ struct EntryListView: View {
     /// first (painting via `onPrefixReady`) before the tail, so a long history
     /// never blocks the first frame. `animated` slides a freshly-logged session
     /// in; the initial appear paints without animation.
-    private func rebuildAll(animated: Bool) async {
+    ///
+    /// The derive reads the journal store in the App Group, and a read still open when iOS
+    /// suspends the app is a `0xdead10cc` kill. With the databases suspended (the app in the
+    /// background with no work holding them) it runs only under background time iOS grants;
+    /// refused, it answers `false` and runs again when the app becomes active.
+    @discardableResult
+    private func rebuildAll(animated: Bool) async -> Bool {
+        var activity: BackgroundActivity?
+        if DatabaseSuspension.isSuspended {
+            guard let granted = await BackgroundActivity.begin("Journal derive in the background") else {
+                derivesWhenActive = true
+                return false
+            }
+            activity = granted
+        }
+        defer { activity?.end() }
         model.refreshColorMap(substanceColors)
         await model.rebuildDerived(entries: entries, colors: substanceColors) {
             applyRegroup(animated: animated)
         }
         applyRegroup(animated: animated)
+        return true
     }
 
     private func applyRegroup(animated: Bool) {
@@ -329,8 +348,7 @@ struct EntryListView: View {
                 try? await Task.sleep(for: .milliseconds(100))
                 guard !Task.isCancelled else { return }
             }
-            await rebuildAll(animated: !isFirst)
-            guard !Task.isCancelled else { return }
+            guard await rebuildAll(animated: !isFirst), !Task.isCancelled else { return }
             model.markDerived(logRevision: revision)
             model.handOver(in: modelContext)
         }
@@ -444,6 +462,16 @@ struct EntryListView: View {
         .onChange(of: CustomSubstanceStore.shared.revision) {
             Task {
                 await rebuildAll(animated: false)
+                model.handOver(in: modelContext)
+            }
+        }
+        .onChange(of: scenePhase) {
+            guard scenePhase == .active, derivesWhenActive else { return }
+            derivesWhenActive = false
+            Task(name: "Journal derive held back in the background") {
+                let revision = DoseLogService.shared.shownRevision
+                guard await rebuildAll(animated: false) else { return }
+                model.markDerived(logRevision: revision)
                 model.handOver(in: modelContext)
             }
         }
