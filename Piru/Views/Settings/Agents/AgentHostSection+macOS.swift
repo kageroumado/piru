@@ -33,6 +33,7 @@ struct AgentHostSection: View {
 
         if host.isEnabled {
             AgentHostHTTPSection(host: host)
+            AgentHostRemoteSection(host: host)
             AgentHostClientsSection(host: host)
         }
     }
@@ -74,6 +75,69 @@ private struct AgentHostHTTPSection: View {
     private func commit() {
         guard let port else { return }
         host.setHTTPPort(port)
+    }
+}
+
+/// Remote mode: agents elsewhere sign in through the person's own https
+/// tunnel, and Piru answers that origin only.
+private struct AgentHostRemoteSection: View {
+    let host: AgentHost
+    @State private var origin = ""
+    @State private var port: Int?
+    @State private var copied = false
+
+    var body: some View {
+        Section {
+            Toggle(isOn: Binding(get: { host.isRemoteEnabled }, set: { host.setRemoteEnabled($0) })) {
+                Text("Let Agents Elsewhere Sign In")
+                Text("Through an https tunnel you run, such as Cloudflare Tunnel or Tailscale Funnel. Each sign-in waits for your yes in Piru.")
+            }
+            if host.isRemoteEnabled {
+                TextField("Tunnel Address", text: $origin, prompt: Text(verbatim: "https://piru.example.com"))
+                    .onSubmit { host.setRemoteOrigin(origin) }
+                    .onChange(of: host.remoteOriginText, initial: true) { _, value in origin = value }
+                if let problem = host.remoteOriginProblem {
+                    Text(AgentHostWording.originProblem(problem))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                TextField("Local Port", value: $port, format: .number.grouping(.never))
+                    .onSubmit { if let port { host.setRemotePort(port) } }
+                    .onChange(of: host.remotePort, initial: true) { _, value in port = Int(value) }
+                if let port, AgentHost.validPort(port) == nil {
+                    Text("Choose a port from 1024 to 65535.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                AgentHostListenerRow(listener: host.remote, summary: summary)
+                if let address = host.remoteOrigin?.resource, host.remote == .listening {
+                    LabeledContent {
+                        Button {
+                            PlatformPasteboard.copy(address)
+                            copied = true
+                        } label: {
+                            copied ? Text("Copied") : Text("Copy")
+                        }
+                    } label: {
+                        Text("Server Address")
+                        Text(verbatim: address)
+                    }
+                }
+            }
+        } footer: {
+            if host.isRemoteEnabled {
+                Text("Point the tunnel at http://127.0.0.1:\(String(host.remotePort)). Piru answers only requests made to the tunnel's address.")
+            }
+        }
+    }
+
+    private var summary: String {
+        switch host.remote {
+        case .listening: String(localized: "Answering at \(host.remoteOrigin?.value ?? "")")
+        case .starting: String(localized: "Starting…")
+        case .off where host.remoteOrigin == nil: String(localized: "Waiting for the tunnel's address")
+        case .off, .failed: String(localized: "Not listening")
+        }
     }
 }
 

@@ -466,6 +466,9 @@ nonisolated enum SheetRoute: Hashable, Identifiable, Codable {
     /// The changes agents have waiting for the person (`AgentApprovalsSheet`),
     /// from the Mac menu bar.
     case agentApprovals
+    /// A remote agent's sign-in waiting for the person's yes
+    /// (`AgentConnectSheet`), raised by the sign-in itself on a Mac.
+    case agentConnect
 
     /// Session / entries
     case sessionDetail

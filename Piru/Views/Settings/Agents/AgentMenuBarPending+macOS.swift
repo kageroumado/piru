@@ -17,6 +17,7 @@ struct AgentMenuBarPending: View {
     }
 
     var body: some View {
+        AgentMenuBarConnect()
         TimelineView(.periodic(from: .now, by: Constants.refresh)) { _ in
             let count = model.pendingActions.count
             if count > 0 {

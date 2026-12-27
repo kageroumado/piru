@@ -38,6 +38,31 @@
         }
 
         @Test
+        func `Remote mode is off, and answers only once its origin is an https name`() {
+            let (store, folder) = scratchStore()
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let host = AgentHost(store: store)
+            #expect(!host.isRemoteEnabled)
+            #expect(host.remoteOrigin == nil)
+            #expect(host.remotePort == AgentHost.defaultRemotePort)
+            #expect(host.remote == .off)
+
+            host.setRemoteEnabled(true)
+            #expect(host.setRemoteOrigin("http://piru.example.org") == .notHTTPS)
+            #expect(host.remoteOrigin == nil)
+            #expect(host.remote == .off)
+            #expect(host.setRemoteOrigin("https://piru.example.org/mcp") == .notAnOrigin)
+            #expect(host.setRemoteOrigin(" https://Piru.Example.org ") == nil)
+            host.setRemotePort(40_001)
+
+            let reread = AgentHost(store: store)
+            #expect(reread.isRemoteEnabled)
+            #expect(reread.remoteOrigin?.value == "https://piru.example.org")
+            #expect(reread.remotePort == 40_001)
+            #expect(reread.remote == .off)
+        }
+
+        @Test
         func `Ports are 1024 to 65535`() {
             #expect(AgentHost.validPort(1_023) == nil)
             #expect(AgentHost.validPort(1_024) == 1_024)

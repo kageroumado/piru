@@ -4,9 +4,11 @@ import Observation
 import SwiftUI
 
 /// Piru for Mac as an MCP server: the Unix socket `piru-mcp` relays to, and,
-/// when the person turns it on, Streamable HTTP on 127.0.0.1.
+/// when the person turns them on, Streamable HTTP on 127.0.0.1 and remote
+/// mode, which answers OAuth sign-ins and MCP at the public https origin of
+/// the person's tunnel.
 ///
-/// Both are off until turned on in Settings ▸ Agents. The choices are kept on
+/// All are off until turned on in Settings ▸ AI & Agents. The choices are kept on
 /// this Mac alone (``DeviceOnlyDefaults``): never synced, exported or backed
 /// up, so a restored backup never opens a port. Every request goes through
 /// ``AgentPolicyEnforcer``; this store owns only the listeners and what the
@@ -19,7 +21,11 @@ final class AgentHost {
     static let enabledKey = "agentHost.enabled"
     static let httpEnabledKey = "agentHost.http.enabled"
     static let httpPortKey = "agentHost.http.port"
+    static let remoteEnabledKey = "agentHost.remote.enabled"
+    static let remoteOriginKey = "agentHost.remote.origin"
+    static let remotePortKey = "agentHost.remote.port"
     static let defaultPort: UInt16 = 38_471
+    static let defaultRemotePort: UInt16 = 38_472
     /// Ports below this need no privilege but collide with system services.
     static let lowestPort: UInt16 = 1_024
 
@@ -48,8 +54,17 @@ final class AgentHost {
     private(set) var isEnabled: Bool
     private(set) var isHTTPEnabled: Bool
     private(set) var httpPort: UInt16
+    private(set) var isRemoteEnabled: Bool
+    /// The tunnel's public origin as the person typed it; remote mode
+    /// listens only while it parses (``remoteOrigin``).
+    private(set) var remoteOriginText: String
+    private(set) var remotePort: UInt16
     private(set) var socket = Listener.off
     private(set) var http = Listener.off
+    private(set) var remote = Listener.off
+    /// Remote mode's sign-ins, while it listens: the consent sheet shows
+    /// what waits there.
+    private(set) var oauth: AgentOAuthServer?
     /// Where the socket is, once resolved.
     private(set) var socketPath: String?
     /// Agents connected through the socket with a token that names a grant.
@@ -59,6 +74,10 @@ final class AgentHost {
     @ObservationIgnored private let makeHandler: @MainActor () -> AgentTransportHandler
     @ObservationIgnored private var socketServer: AgentSocketServer?
     @ObservationIgnored private var httpServer: AgentHTTPServer?
+    @ObservationIgnored private var remoteServer: AgentHTTPServer?
+    @ObservationIgnored private let makeIssuer: @MainActor () -> AgentRemoteGrantIssuer
+    @ObservationIgnored private let raiseConsent: @MainActor () -> Void
+    @ObservationIgnored private let metadataFetcher = AgentClientMetadataFetcher()
     @ObservationIgnored private var applying: Task<Void, Never>?
     @ObservationIgnored private var clientsSequence = 0
     @ObservationIgnored private var installed = false
@@ -68,13 +87,20 @@ final class AgentHost {
         makeHandler: @escaping @MainActor () -> AgentTransportHandler = {
             AgentTransportHandler(dispatcher: MCPDispatcher(backend: AgentPolicyEnforcer.shared))
         },
+        makeIssuer: @escaping @MainActor () -> AgentRemoteGrantIssuer = { AgentPolicyEnforcer.shared },
+        raiseConsent: @escaping @MainActor () -> Void = { AgentConnectPresenter.raise() },
     ) {
         self.store = store
         self.makeHandler = makeHandler
+        self.makeIssuer = makeIssuer
+        self.raiseConsent = raiseConsent
         isEnabled = store.bool(forKey: Self.enabledKey)
         isHTTPEnabled = store.bool(forKey: Self.httpEnabledKey)
         let saved = store.integer(forKey: Self.httpPortKey)
         httpPort = Self.validPort(saved) ?? Self.defaultPort
+        isRemoteEnabled = store.bool(forKey: Self.remoteEnabledKey)
+        remoteOriginText = store.string(forKey: Self.remoteOriginKey) ?? ""
+        remotePort = Self.validPort(store.integer(forKey: Self.remotePortKey)) ?? Self.defaultRemotePort
     }
 
     // MARK: Lifecycle
@@ -122,6 +148,44 @@ final class AgentHost {
         apply()
     }
 
+    /// Remote mode, which listens only while ``remoteOrigin`` is set.
+    func setRemoteEnabled(_ enabled: Bool) {
+        guard enabled != isRemoteEnabled else { return }
+        store.set(enabled, forKey: Self.remoteEnabledKey)
+        isRemoteEnabled = enabled
+        apply()
+    }
+
+    /// Keep `text` as the tunnel's origin. Returns why it names none, when it
+    /// doesn't; remote mode then stops until it does.
+    @discardableResult
+    func setRemoteOrigin(_ text: String) -> AgentRemoteOrigin.Problem? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text != remoteOriginText else { return remoteOriginProblem }
+        store.set(text, forKey: Self.remoteOriginKey)
+        remoteOriginText = text
+        apply()
+        return remoteOriginProblem
+    }
+
+    func setRemotePort(_ port: Int) {
+        guard let port = Self.validPort(port), port != remotePort else { return }
+        store.set(Int(port), forKey: Self.remotePortKey)
+        remotePort = port
+        apply()
+    }
+
+    /// The origin remote mode answers at, when the text names one.
+    var remoteOrigin: AgentRemoteOrigin? {
+        try? AgentRemoteOrigin.parse(remoteOriginText).get()
+    }
+
+    var remoteOriginProblem: AgentRemoteOrigin.Problem? {
+        guard !remoteOriginText.isEmpty else { return nil }
+        if case let .failure(problem) = AgentRemoteOrigin.parse(remoteOriginText) { return problem }
+        return nil
+    }
+
     static func validPort(_ value: Int) -> UInt16? {
         guard value >= Int(lowestPort), value <= Int(UInt16.max) else { return nil }
         return UInt16(value)
@@ -165,6 +229,12 @@ final class AgentHost {
             await startHTTP()
         } else {
             await stopHTTP()
+        }
+        if isEnabled, isRemoteEnabled, let origin = remoteOrigin {
+            if let server = remoteServer, server.port != remotePort || oauth?.origin != origin { await stopRemote() }
+            await startRemote(origin)
+        } else {
+            await stopRemote()
         }
     }
 
@@ -217,6 +287,40 @@ final class AgentHost {
         } catch {
             http = .failed(.system(error.localizedDescription))
         }
+    }
+
+    private func startRemote(_ origin: AgentRemoteOrigin) async {
+        guard remoteServer == nil else { return }
+        remote = .starting
+        let fetcher = metadataFetcher
+        let oauth = AgentOAuthServer(
+            origin: origin, issuer: makeIssuer(),
+            metadata: { clientID in await fetcher.metadata(for: clientID) },
+            raiseConsent: raiseConsent,
+        )
+        let server = AgentHTTPServer(
+            port: remotePort, site: AgentRemoteSite.site(origin: origin, server: oauth, handler: makeHandler()),
+        )
+        do {
+            try await server.start()
+            remoteServer = server
+            self.oauth = oauth
+            remote = .listening
+        } catch let AgentHTTPError.unavailable(port, _) {
+            remote = .failed(.portInUse(port))
+        } catch {
+            remote = .failed(.system(error.localizedDescription))
+        }
+    }
+
+    private func stopRemote() async {
+        oauth?.close()
+        oauth = nil
+        if let server = remoteServer {
+            remoteServer = nil
+            await server.stop()
+        }
+        remote = .off
     }
 
     private func stopHTTP() async {
@@ -281,6 +385,15 @@ enum AgentHostWording {
         case .listening where clients == 0: String(localized: "Agents: ready, none connected")
         case .listening: String(localized: "Agents: \(clients) connected")
         case .failed: String(localized: "Agents: not reachable")
+        }
+    }
+
+    static func originProblem(_ problem: AgentRemoteOrigin.Problem) -> String {
+        switch problem {
+        case .notHTTPS: String(localized: "The address starts with https://.")
+        case .malformed: String(localized: "That is not a web address.")
+        case .notAnOrigin: String(localized: "Give the address alone, without a path such as /mcp.")
+        case .notAPublicName: String(localized: "The address is the tunnel's public name, not this Mac's or an IP address.")
         }
     }
 
