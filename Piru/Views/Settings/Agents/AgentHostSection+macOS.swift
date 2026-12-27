@@ -85,6 +85,7 @@ private struct AgentHostRemoteSection: View {
     @State private var origin = ""
     @State private var port: Int?
     @State private var copied = false
+    @State private var connecting = false
 
     var body: some View {
         Section {
@@ -110,6 +111,24 @@ private struct AgentHostRemoteSection: View {
                         .foregroundStyle(.secondary)
                 }
                 AgentHostListenerRow(listener: host.remote, summary: summary)
+                if let oauth = host.oauth, host.remote == .listening {
+                    LabeledContent {
+                        Button("Connect an Agent…") {
+                            oauth.arm()
+                            connecting = true
+                        }
+                    } label: {
+                        Text("Sign In an Agent")
+                        if let until = oauth.armedUntil, until > .now {
+                            Text("Ready for one sign-in until \(until, style: .time)")
+                        } else {
+                            Text("Piru accepts a sign-in only in the five minutes after you choose Connect an Agent.")
+                        }
+                    }
+                    .sheet(isPresented: $connecting) {
+                        AgentConnectSheet()
+                    }
+                }
                 if let address = host.remoteOrigin?.resource, host.remote == .listening {
                     LabeledContent {
                         Button {

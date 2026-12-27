@@ -25,6 +25,11 @@
             var discarded: [AgentRemoteGrantRef] = []
             var refreshes: [String] = []
             var refuseApproval = false
+            /// What a refresh of `piru_rt_refresh` answers, in turn; past the
+            /// end it is refused.
+            var refreshAnswers: [AgentRemoteRefresh] = [
+                .issued(AgentRemoteTokens(accessToken: "piru_ag_access2", refreshToken: "piru_rt_refresh2", expiresIn: 3_600, scopes: [.reference], grantID: Bench.grantID)),
+            ]
 
             func approveRemote(_ draft: AgentGrantDraft, client: AgentRemoteClient, now _: Date) -> AgentRemoteGrantRef? {
                 guard !refuseApproval else { return nil }
@@ -42,9 +47,8 @@
 
             func refreshRemote(_ token: String, clientID _: String, resource _: String, now _: Date) -> AgentRemoteRefresh {
                 refreshes.append(token)
-                return token == "piru_rt_refresh"
-                    ? .issued(AgentRemoteTokens(accessToken: "piru_ag_access2", refreshToken: "piru_rt_refresh2", expiresIn: 3_600, scopes: [.reference], grantID: UUID()))
-                    : .refused
+                guard token == "piru_rt_refresh", !refreshAnswers.isEmpty else { return .refused }
+                return refreshAnswers.removeFirst()
             }
 
             func revokeRemote(_ ref: AgentRemoteGrantRef) -> Bool {
@@ -58,6 +62,7 @@
         }
 
         final class Bench {
+            static let grantID = UUID()
             let issuer = Issuer()
             var now = Date(timeIntervalSince1970: 1_800_000_000)
             var raised = 0
@@ -72,6 +77,12 @@
                 raiseConsent: { [unowned self] in raised += 1 },
                 now: { [unowned self] in now },
             )
+
+            /// A sign-in from the agent, armed first as the person would.
+            func authorize(_ query: String = AgentRemoteOAuthTests.query()) async -> HTTPResponse {
+                if !server.isArmed(at: now) { server.arm(at: now) }
+                return await server.authorize(query: query[...])
+            }
         }
 
         static func query(_ changes: [String: String?] = [:]) -> String {
@@ -118,11 +129,30 @@
             ])
         }
 
+        /// The verification code a waiting page shows, as `XXXX-XXXX`.
+        static func shownCode(_ response: HTTPResponse) -> String? {
+            let html = String(bytes: response.body, encoding: .utf8) ?? ""
+            guard let start = html.range(of: "<p class=\"code\">")?.upperBound,
+                  let end = html[start...].range(of: "</p>")?.lowerBound
+            else { return nil }
+            return String(html[start ..< end])
+        }
+
+        /// The sign-in a waiting page's code picks on the sheet.
+        static func pick(_ page: HTTPResponse, on server: AgentOAuthServer) throws -> AgentRemoteConsent {
+            guard case let .matched(consent) = try server.check(code: #require(shownCode(page))) else {
+                throw PickFailed()
+            }
+            return consent
+        }
+
+        struct PickFailed: Error {}
+
         /// Start a sign-in, approve it, and return the code the browser is sent.
         func approvedCode(_ bench: Bench) async throws -> String {
-            let page = await bench.server.authorize(query: Self.query()[...])
-            let consent = try #require(bench.server.waiting.first)
-            bench.server.answer(consent.id, with: AgentGrantDraft(name: consent.clientName, scopes: [.reference]))
+            let page = await bench.authorize(Self.query())
+            let consent = try Self.pick(page, on: bench.server)
+            #expect(bench.server.approve(consent.id, with: AgentGrantDraft(name: consent.clientName, scopes: [.reference])))
             let sent = try bench.server.wait(query: #require(Self.waitQuery(page))[...], cookies: Self.cookie(page))
             return try #require(Self.location(sent)["code"])
         }
@@ -330,7 +360,7 @@
         @Test
         func `A sign-in raises the sheet, waits, and on approval sends the browser a code with state and iss`() async throws {
             let bench = Bench()
-            let page = await bench.server.authorize(query: Self.query()[...])
+            let page = await bench.authorize(Self.query())
             #expect(page.status == 200)
             #expect(page.header("Content-Type")?.hasPrefix("text/html") == true)
             let html = try #require(String(bytes: page.body, encoding: .utf8))
@@ -341,7 +371,8 @@
             let setCookie = try #require(page.header("Set-Cookie"))
             #expect(setCookie.contains("HttpOnly") && setCookie.contains("Secure") && setCookie.contains("SameSite=Lax"))
             #expect(bench.raised == 1)
-            let consent = try #require(bench.server.waiting.first)
+            #expect(bench.server.waitingCount == 1)
+            let consent = try Self.pick(page, on: bench.server)
             #expect(consent.clientName == "Example Agent")
             #expect(consent.clientHost == "agent.example.com")
             #expect(consent.redirectHost == "agent.example.com")
@@ -352,8 +383,8 @@
             let cookie = Self.cookie(page)
             #expect(bench.server.wait(query: query[...], cookies: cookie).status == 200)
 
-            bench.server.answer(consent.id, with: AgentGrantDraft(name: "Example Agent", scopes: [.reference], maxLookbackDays: 7))
-            #expect(bench.server.waiting.isEmpty)
+            #expect(bench.server.approve(consent.id, with: AgentGrantDraft(name: "Example Agent", scopes: [.reference], maxLookbackDays: 7)))
+            #expect(bench.server.waitingCount == 0)
             let (draft, client) = try #require(bench.issuer.approved.first)
             #expect(draft.scopes == [.reference] && draft.maxLookbackDays == 7)
             #expect(client == AgentRemoteClient(clientID: Self.clientID, clientName: "Example Agent", redirectURI: Self.redirect, resource: Self.origin.resource))
@@ -380,12 +411,295 @@
             #expect(bench.issuer.issued.count == 1)
         }
 
+        // MARK: The verification code
+
+        @Test
+        func `A code is 8 unambiguous characters, typed in any case with or without its hyphen`() {
+            let code = AgentVerificationCode.derive(from: "key")
+            #expect(code == AgentVerificationCode.derive(from: "key"))
+            #expect(code != AgentVerificationCode.derive(from: "other key"))
+            #expect(code.count == 8)
+            #expect(code.allSatisfy { !"01OIL".contains($0) })
+            let shown = AgentVerificationCode.display(code)
+            #expect(shown.count == 9 && shown.dropFirst(4).first == "-")
+            #expect(AgentVerificationCode.normalize(shown.lowercased()) == code)
+            #expect(AgentVerificationCode.normalize(" \(code.prefix(4)) \(code.suffix(4)) ") == code)
+            #expect(AgentVerificationCode.normalize(String(code.dropLast())) == nil)
+            #expect(AgentVerificationCode.normalize("ABCD-EFG0") == nil)
+            #expect(AgentVerificationCode.normalize("ABCD-EFGO") == nil)
+        }
+
+        @Test
+        func `The sheet names no sign-in until a code matches, and a wrong code counts`() async throws {
+            let bench = Bench()
+            let page = await bench.authorize(Self.query())
+            let code = try #require(Self.shownCode(page))
+            #expect(bench.server.check(code: String(code.prefix(5))) == .incomplete)
+            let wrong = code.first == "2" ? "3" + code.dropFirst() : "2" + code.dropFirst()
+            #expect(bench.server.check(code: wrong) == .wrong(attemptsLeft: AgentOAuthServer.Limits.wrongCodes - 1))
+            let consent = try Self.pick(page, on: bench.server)
+            #expect(bench.server.approve(consent.id, with: AgentGrantDraft(name: "A", scopes: [.reference])))
+            #expect(!bench.server.approve(consent.id, with: AgentGrantDraft(name: "A", scopes: [.reference])))
+            #expect(bench.issuer.approved.count == 1)
+        }
+
+        @Test
+        func `A sign-in no code picked can't be approved`() async throws {
+            let bench = Bench()
+            let page = await bench.authorize(Self.query())
+            let id = try #require(Self.waitQuery(page)?.split(separator: "=").last.map(String.init))
+            #expect(!bench.server.approve(id, with: AgentGrantDraft(name: "A", scopes: [.reference])))
+            #expect(bench.issuer.approved.isEmpty)
+            #expect(bench.server.waitingCount == 1)
+        }
+
+        @Test
+        func `The code picks the sign-in it was shown for, out of two`() async throws {
+            let bench = Bench()
+            let mine = await bench.authorize(Self.query(["state": "mine"]))
+            bench.document = .success(AgentClientMetadata(
+                clientID: Self.clientID, clientName: "Look-alike", redirectURIs: [Self.redirect],
+            ))
+            let theirs = await bench.authorize(Self.query(["state": "theirs"]))
+            #expect(bench.server.waitingCount == 2)
+            let mineCode = try #require(Self.shownCode(mine))
+            #expect(mineCode != Self.shownCode(theirs))
+
+            let picked = try Self.pick(mine, on: bench.server)
+            #expect(picked.clientName == "Example Agent")
+            #expect(bench.server.approve(picked.id, with: AgentGrantDraft(name: "A", scopes: [.reference])))
+            let sentMine = try bench.server.wait(query: #require(Self.waitQuery(mine))[...], cookies: Self.cookie(mine))
+            #expect(Self.location(sentMine)["state"] == "mine" && Self.location(sentMine)["code"] != nil)
+            let sentTheirs = try bench.server.wait(query: #require(Self.waitQuery(theirs))[...], cookies: Self.cookie(theirs))
+            #expect(sentTheirs.status == 200 && sentTheirs.header("Location") == nil)
+            #expect(bench.server.waitingCount == 1)
+        }
+
+        @Test
+        func `Five wrong codes decline every sign-in and refuse new ones for a while`() async throws {
+            let bench = Bench()
+            let first = await bench.authorize(Self.query())
+            let second = await bench.authorize(Self.query())
+            let taken = try [#require(Self.shownCode(first)), #require(Self.shownCode(second))]
+                .compactMap(AgentVerificationCode.normalize)
+            let wrongs = ["22222222", "33333333", "44444444", "55555555", "66666666", "77777777", "88888888"]
+                .filter { !taken.contains($0) }
+                .prefix(AgentOAuthServer.Limits.wrongCodes)
+            for (index, code) in Array(wrongs).enumerated() {
+                let result = bench.server.check(code: code)
+                if index < wrongs.count - 1 {
+                    #expect(result == .wrong(attemptsLeft: AgentOAuthServer.Limits.wrongCodes - index - 1))
+                } else {
+                    #expect(result == .locked)
+                }
+            }
+            #expect(bench.server.waitingCount == 0)
+            // Even the right code is refused now, and the browsers are told no.
+            #expect(try bench.server.check(code: #require(Self.shownCode(first))) == .locked)
+            let sent = try bench.server.wait(query: #require(Self.waitQuery(second))[...], cookies: Self.cookie(second))
+            #expect(Self.location(sent)["error"] == "access_denied")
+            #expect(await bench.authorize(Self.query()).status == 429)
+
+            bench.now += AgentOAuthServer.Limits.lockout + 1
+            let again = await bench.authorize(Self.query())
+            #expect(again.status == 200)
+            #expect(try Self.pick(again, on: bench.server).clientName == "Example Agent")
+        }
+
+        @Test
+        func `Wrong codes spread over more than ten minutes don't add up`() async throws {
+            let bench = Bench()
+            let page = await bench.authorize(Self.query())
+            let shown = try #require(Self.shownCode(page))
+            let code = try #require(AgentVerificationCode.normalize(shown))
+            let wrong = code.first == "2" ? "3" + code.dropFirst() : "2" + code.dropFirst()
+            for _ in 0 ..< AgentOAuthServer.Limits.wrongCodes - 1 {
+                _ = bench.server.check(code: wrong)
+            }
+            bench.now += AgentOAuthServer.Limits.wrongCodeWindow
+            // The page lapsed with the window; start again and miss once more.
+            let fresh = await bench.authorize(Self.query())
+            #expect(bench.server.check(code: wrong) == .wrong(attemptsLeft: AgentOAuthServer.Limits.wrongCodes - 1))
+            #expect(try Self.pick(fresh, on: bench.server).clientName == "Example Agent")
+        }
+
+        @Test
+        func `Decline needs no code and declines every sign-in waiting`() async throws {
+            let bench = Bench()
+            let first = await bench.authorize(Self.query())
+            let second = await bench.authorize(Self.query())
+            bench.server.declineAll()
+            #expect(bench.server.waitingCount == 0)
+            for page in [first, second] {
+                let sent = try bench.server.wait(query: #require(Self.waitQuery(page))[...], cookies: Self.cookie(page))
+                #expect(Self.location(sent)["error"] == "access_denied")
+            }
+        }
+
+        @Test
+        func `The code is shown only on its browser's page, never to the sheet`() async throws {
+            let bench = Bench()
+            let page = await bench.authorize(Self.query())
+            let shown = try #require(Self.shownCode(page))
+            let code = try #require(AgentVerificationCode.normalize(shown))
+            // The page shows it again on every reload, to that browser alone.
+            let reload = try bench.server.wait(query: #require(Self.waitQuery(page))[...], cookies: Self.cookie(page))
+            #expect(Self.shownCode(reload) == shown)
+            let stranger = try bench.server.wait(query: #require(Self.waitQuery(page))[...], cookies: nil)
+            #expect(Self.shownCode(stranger) == nil)
+            // Nothing the sheet is handed, and nothing the server shows, holds it.
+            let consent = try Self.pick(page, on: bench.server)
+            for text in [String(reflecting: consent), String(reflecting: bench.server), String(describing: consent)] {
+                #expect(!text.contains(code) && !text.contains(shown))
+            }
+            for child in Mirror(reflecting: consent).children {
+                let value = String(describing: child.value)
+                #expect(!value.contains(code) && !value.contains(shown))
+            }
+            // Nor any header of the page.
+            #expect(page.headers.allSatisfy { !$0.1.contains(code) && !$0.1.contains(shown) })
+        }
+
+        // MARK: Arming
+
+        @Test
+        func `Unarmed, a sign-in is refused before anything is fetched, raised or counted against the limit`() async {
+            let bench = Bench()
+            for _ in 0 ..< AgentOAuthServer.Limits.authorizePerMinute + 5 {
+                let refused = await bench.server.authorize(query: Self.query()[...])
+                #expect(refused.status == 403 && refused.header("Location") == nil && refused.header("Set-Cookie") == nil)
+            }
+            #expect(bench.fetched.isEmpty && bench.raised == 0 && bench.server.waitingCount == 0)
+            #expect(bench.server.refusedUnarmed == AgentOAuthServer.Limits.authorizePerMinute + 5)
+            // None of those counted: the first armed sign-in goes through.
+            bench.server.arm(at: bench.now)
+            #expect(await bench.server.authorize(query: Self.query()[...]).status == 200)
+            #expect(bench.fetched == [Self.clientID] && bench.raised == 1)
+        }
+
+        @Test
+        func `Arming lasts five minutes, and ends once a sign-in is approved`() async throws {
+            let bench = Bench()
+            bench.server.arm(at: bench.now)
+            bench.now += AgentOAuthServer.Limits.armed + 1
+            #expect(await bench.server.authorize(query: Self.query()[...]).status == 403)
+
+            bench.server.arm(at: bench.now)
+            let page = await bench.server.authorize(query: Self.query()[...])
+            #expect(bench.server.isArmed(at: bench.now))
+            let consent = try Self.pick(page, on: bench.server)
+            #expect(bench.server.approve(consent.id, with: AgentGrantDraft(name: "A", scopes: [.reference])))
+            #expect(!bench.server.isArmed(at: bench.now))
+            #expect(await bench.server.authorize(query: Self.query()[...]).status == 403)
+        }
+
+        @Test
+        func `Every failed metadata fetch reads the same on the page`() async {
+            let bench = Bench()
+            var pages: Set<Data> = []
+            for failure: AgentClientMetadataFailure in [.unreachableAddress, .connection, .timedOut, .busy, .response(.status(500)), .document(.clientIDMismatch)] {
+                bench.document = .failure(failure)
+                let page = await bench.authorize()
+                #expect(page.status == 400)
+                pages.insert(page.body)
+            }
+            #expect(pages.count == 1)
+        }
+
+        // MARK: Token limits
+
+        @Test
+        func `Failed token requests never hold up a valid code or refresh token`() async throws {
+            let bench = Bench()
+            let code = try await approvedCode(bench)
+            let junk = Self.codeForm("piru_ac_unknown")
+            for _ in 0 ..< AgentOAuthServer.Limits.failedTokensPerMinute {
+                #expect(Self.json(bench.server.token(junk))?["error"] == .string("invalid_grant"))
+            }
+            #expect(Self.json(bench.server.token(junk))?["error"] == .string("slow_down"))
+            #expect(bench.server.token(Self.codeForm(code)).status == 200)
+            let refresh = Self.form([
+                ("grant_type", "refresh_token"), ("refresh_token", "piru_rt_refresh"), ("client_id", Self.clientID), ("resource", Self.origin.resource),
+            ])
+            #expect(bench.server.token(refresh).status == 200)
+            bench.now += 61
+            #expect(Self.json(bench.server.token(junk))?["error"] == .string("invalid_grant"))
+        }
+
+        // MARK: A refresh whose answer was lost
+
+        private static let refreshForm = form([
+            ("grant_type", "refresh_token"), ("refresh_token", "piru_rt_refresh"), ("client_id", clientID), ("resource", origin.resource),
+        ])
+
+        @Test
+        func `A retried refresh gets the same pair once, within 30 seconds`() throws {
+            let bench = Bench()
+            bench.issuer.refreshAnswers += [.retry(grantID: Bench.grantID), .retry(grantID: Bench.grantID)]
+            let first = try #require(Self.json(bench.server.token(Self.refreshForm)))
+            bench.now += AgentRemoteBinding.Lifetime.retryGrace
+            let again = try #require(Self.json(bench.server.token(Self.refreshForm)))
+            #expect(again["access_token"] == first["access_token"] && again["refresh_token"] == first["refresh_token"])
+            #expect(again["access_token"] == .string("piru_ag_access2"))
+            // Once: a second retry gets nothing.
+            #expect(Self.json(bench.server.token(Self.refreshForm))?["error"] == .string("invalid_grant"))
+        }
+
+        @Test
+        func `A retry after 30 seconds gets nothing`() {
+            let bench = Bench()
+            bench.issuer.refreshAnswers += [.retry(grantID: Bench.grantID)]
+            #expect(bench.server.token(Self.refreshForm).status == 200)
+            bench.now += AgentRemoteBinding.Lifetime.retryGrace + 1
+            #expect(Self.json(bench.server.token(Self.refreshForm))?["error"] == .string("invalid_grant"))
+        }
+
+        // MARK: Fetching metadata
+
+        @Test
+        func `One slow host holds one fetch slot, and only until its deadline`() async {
+            let fetcher = AgentClientMetadataFetcher(deadline: .milliseconds(300)) { host, _, _ in
+                if host == "slow.example.com" { try? await Task.sleep(for: .seconds(30)) }
+                return .failure(.connection)
+            }
+            let slowID = "https://slow.example.com/client.json"
+            let slow = Task { await fetcher.metadata(for: slowID) }
+            try? await Task.sleep(for: .milliseconds(50))
+            #expect(await fetcher.metadata(for: "https://slow.example.com/other.json") == .failure(.busy))
+            #expect(await fetcher.metadata(for: "https://fast.example.com/client.json") == .failure(.connection))
+            let started = ContinuousClock.now
+            #expect(await slow.value == .failure(.timedOut))
+            #expect(ContinuousClock.now - started < .seconds(2))
+            #expect(await fetcher.metadata(for: slowID) == .failure(.timedOut))
+        }
+
+        @Test
+        func `A name lookup answers on its own queue and stops when cancelled`() async {
+            #expect(await AgentClientMetadataFetcher.publicAddresses(of: "localhost") == nil)
+            let lookup = Task { await AgentAddressLookup.resolve("piru-\(UUID().uuidString).invalid") }
+            lookup.cancel()
+            let started = ContinuousClock.now
+            #expect(await lookup.value == nil)
+            #expect(ContinuousClock.now - started < .seconds(1))
+        }
+
+        // MARK: Telling the person
+
+        @Test
+        func `The sign-in notice names no agent`() {
+            let content = AgentConnectPresenter.notificationContent()
+            for text in [content.title, content.body] {
+                #expect(!text.contains("Example Agent") && !text.contains("agent.example.com"))
+            }
+            #expect(AgentConnectPresenter.notificationIdentifier == "glass.kagerou.piru.agent-sign-in")
+        }
+
         @Test
         func `Declining sends the browser access_denied`() async throws {
             let bench = Bench()
-            let page = await bench.server.authorize(query: Self.query()[...])
-            let consent = try #require(bench.server.waiting.first)
-            bench.server.answer(consent.id, with: nil)
+            let page = await bench.authorize(Self.query())
+            let consent = try Self.pick(page, on: bench.server)
+            bench.server.decline(consent.id)
             let sent = try bench.server.wait(query: #require(Self.waitQuery(page))[...], cookies: Self.cookie(page))
             #expect(Self.location(sent)["error"] == "access_denied")
             #expect(Self.location(sent)["iss"] == "https://piru.example.org")
@@ -395,9 +709,9 @@
         @Test
         func `The waiting page answers only the browser that started the sign-in`() async throws {
             let bench = Bench()
-            let page = await bench.server.authorize(query: Self.query()[...])
-            let consent = try #require(bench.server.waiting.first)
-            bench.server.answer(consent.id, with: AgentGrantDraft(name: "A", scopes: [.reference]))
+            let page = await bench.authorize(Self.query())
+            let consent = try Self.pick(page, on: bench.server)
+            bench.server.approve(consent.id, with: AgentGrantDraft(name: "A", scopes: [.reference]))
             let query = try #require(Self.waitQuery(page))
             #expect(bench.server.wait(query: query[...], cookies: nil).status == 403)
             #expect(bench.server.wait(query: query[...], cookies: "piru_wait_\(consent.id)=forged").status == 403)
@@ -409,22 +723,22 @@
         func `A client whose document can't be had, or doesn't list the redirect, gets a page and no redirect`() async {
             let bench = Bench()
             bench.document = .failure(.unreachableAddress)
-            let unreachable = await bench.server.authorize(query: Self.query()[...])
+            let unreachable = await bench.authorize(Self.query())
             #expect(unreachable.status == 400 && unreachable.header("Location") == nil)
 
             bench.document = .success(AgentClientMetadata(clientID: Self.clientID, clientName: "A", redirectURIs: ["https://agent.example.com/other"]))
-            let unlisted = await bench.server.authorize(query: Self.query()[...])
+            let unlisted = await bench.authorize(Self.query())
             #expect(unlisted.status == 400 && unlisted.header("Location") == nil)
             // A bad request with an unlisted redirect is told on the page too.
-            let bad = await bench.server.authorize(query: Self.query(["code_challenge_method": "plain"])[...])
+            let bad = await bench.authorize(Self.query(["code_challenge_method": "plain"]))
             #expect(bad.status == 400 && bad.header("Location") == nil)
-            #expect(bench.server.waiting.isEmpty && bench.raised == 0)
+            #expect(bench.server.waitingCount == 0 && bench.raised == 0)
         }
 
         @Test
         func `A bad request from a client whose document lists the redirect goes back to it`() async {
             let bench = Bench()
-            let sent = await bench.server.authorize(query: Self.query(["code_challenge_method": "plain"])[...])
+            let sent = await bench.authorize(Self.query(["code_challenge_method": "plain"]))
             #expect(sent.status == 302)
             #expect(Self.location(sent)["error"] == "invalid_request")
             #expect(Self.location(sent)["state"] == "xyz")
@@ -436,18 +750,18 @@
         func `Sign-ins are limited in number and rate`() async {
             let bench = Bench()
             for _ in 0 ..< AgentOAuthServer.Limits.maxWaiting {
-                _ = await bench.server.authorize(query: Self.query()[...])
+                _ = await bench.authorize(Self.query())
             }
-            let full = await bench.server.authorize(query: Self.query()[...])
+            let full = await bench.authorize(Self.query())
             #expect(Self.location(full)["error"] == "temporarily_unavailable")
             for _ in 0 ..< AgentOAuthServer.Limits.authorizePerMinute {
-                _ = await bench.server.authorize(query: Self.query()[...])
+                _ = await bench.authorize(Self.query())
             }
-            #expect(await bench.server.authorize(query: Self.query()[...]).status == 429)
+            #expect(await bench.authorize(Self.query()).status == 429)
             bench.now += 601
-            #expect(bench.server.waiting.count == AgentOAuthServer.Limits.maxWaiting)
-            #expect(await bench.server.authorize(query: Self.query()[...]).status == 200)
-            #expect(bench.server.waiting.count == 1)
+            #expect(bench.server.waitingCount == AgentOAuthServer.Limits.maxWaiting)
+            #expect(await bench.authorize(Self.query()).status == 200)
+            #expect(bench.server.waitingCount == 1)
         }
 
         @Test
@@ -525,9 +839,9 @@
         func `Closing drops every sign-in and the grants of unexchanged codes`() async throws {
             let bench = Bench()
             _ = try await approvedCode(bench)
-            _ = await bench.server.authorize(query: Self.query()[...])
+            _ = await bench.authorize(Self.query())
             bench.server.close()
-            #expect(bench.server.waiting.isEmpty)
+            #expect(bench.server.waitingCount == 0)
             #expect(bench.issuer.discarded.count == 1)
         }
 

@@ -238,19 +238,14 @@ enum MainWindow {
     /// was closed. Its tab, pushed screens and sheets live in ``AppNavigator``,
     /// so a window opened again shows where the last one was.
     static func bringForward(openWindow: OpenWindowAction) {
-        if !bringForwardIfOpen() { openWindow(id: PiruApp.mainWindowID) }
-    }
-
-    /// Piru and its journal window in front, when one is open. Returns
-    /// whether one was.
-    @discardableResult
-    static func bringForwardIfOpen() -> Bool {
         if NSApp.isHidden { NSApp.unhide(nil) }
         NSApp.activate()
-        guard let window = NSApp.windows.first(where: isJournalWindow) else { return false }
-        if window.isMiniaturized { window.deminiaturize(nil) }
-        window.makeKeyAndOrderFront(nil)
-        return true
+        if let window = NSApp.windows.first(where: isJournalWindow) {
+            if window.isMiniaturized { window.deminiaturize(nil) }
+            window.makeKeyAndOrderFront(nil)
+        } else {
+            openWindow(id: PiruApp.mainWindowID)
+        }
     }
 
     /// A journal window still open, on screen or in the Dock. Panels (the

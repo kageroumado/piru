@@ -274,14 +274,20 @@ extension HTTPResponse {
 
     /// A page for the person's browser: no script, no form, no frame, no
     /// referrer. `refreshTo` reloads it at that path after two seconds.
-    nonisolated static func page(_ status: Int, title: String, message: String, refreshTo: String? = nil) -> HTTPResponse {
+    /// A page of one title and one sentence, with `code` large under the
+    /// sentence when there is one.
+    nonisolated static func page(
+        _ status: Int, title: String, message: String, code: String? = nil, refreshTo: String? = nil,
+    ) -> HTTPResponse {
         let refresh = refreshTo.map { "<meta http-equiv=\"refresh\" content=\"2;url=\(AgentHTML.escape($0))\">" } ?? ""
+        let shown = code.map { "<p class=\"code\">\(AgentHTML.escape($0))</p>" } ?? ""
         let html = """
         <!doctype html><html lang="en"><head><meta charset="utf-8">\(refresh)\
         <meta name="viewport" content="width=device-width,initial-scale=1"><title>\(AgentHTML.escape(title))</title>\
         <style>body{font:17px/1.5 -apple-system,system-ui,sans-serif;max-width:32em;margin:15vh auto;padding:0 1.5em;color:#222}\
-        @media(prefers-color-scheme:dark){body{background:#111;color:#eee}}h1{font-size:1.4em}</style></head>\
-        <body><h1>\(AgentHTML.escape(title))</h1><p>\(AgentHTML.escape(message))</p></body></html>
+        @media(prefers-color-scheme:dark){body{background:#111;color:#eee}}h1{font-size:1.4em}\
+        .code{font:600 2.4em/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;margin:1em 0}</style></head>\
+        <body><h1>\(AgentHTML.escape(title))</h1><p>\(AgentHTML.escape(message))</p>\(shown)</body></html>
         """
         return HTTPResponse(status: status, headers: [
             ("Content-Type", "text/html; charset=utf-8"),
@@ -289,6 +295,53 @@ extension HTTPResponse {
             ("X-Frame-Options", "DENY"),
             ("Referrer-Policy", "no-referrer"),
         ], body: Data(html.utf8))
+    }
+}
+
+/// The code a sign-in's browser shows and the person types into Piru, so
+/// the sheet approves the sign-in they started and no other: 8 characters
+/// from an alphabet with no 0, O, 1, I or L, shown as `XXXX-XXXX`.
+///
+/// It is derived from the browser's own key, so the waiting page can show it
+/// again on every reload while Piru keeps only hashes of both.
+nonisolated enum AgentVerificationCode {
+    static let alphabet = Array("23456789ABCDEFGHJKMNPQRSTUVWXYZ")
+    static let length = 8
+
+    /// The code for the browser holding `browserKey`.
+    static func derive(from browserKey: String) -> String {
+        var code: [Character] = []
+        var seed = Data("piru-verification-code:".utf8) + Data(browserKey.utf8)
+        while code.count < length {
+            let digest = Data(SHA256.hash(data: seed))
+            // Bytes past the last whole multiple of the alphabet are skipped,
+            // so every character is equally likely.
+            let limit = UInt8(256 / alphabet.count * alphabet.count)
+            for byte in digest where byte < limit && code.count < length {
+                code.append(alphabet[Int(byte) % alphabet.count])
+            }
+            seed = digest
+        }
+        return String(code)
+    }
+
+    /// `code` as the page shows it.
+    static func display(_ code: String) -> String {
+        let middle = code.index(code.startIndex, offsetBy: length / 2)
+        return "\(code[..<middle])-\(code[middle...])"
+    }
+
+    /// What the person typed, upper-cased with hyphens and spaces taken out,
+    /// when it is a whole code; `nil` while it is anything else.
+    static func normalize(_ typed: String) -> String? {
+        let characters = typed.uppercased().filter { $0 != "-" && !$0.isWhitespace }
+        guard characters.count == length, characters.allSatisfy(alphabet.contains) else { return nil }
+        return String(characters)
+    }
+
+    /// The hash Piru keeps of a normalized code.
+    static func hash(_ code: String) -> Data {
+        AgentToken.hash("piru_vc_" + code)
     }
 }
 

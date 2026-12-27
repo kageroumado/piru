@@ -381,6 +381,10 @@ final class AgentPolicyEnforcer {
             if stores.grants.isPaused { throw AgentError.paused }
         }
         let isOpen = DoseIntentLogger.journalIsOpen(lock: environment.lock)
+        // A remote client's token counts as used from its first request, a
+        // listing included: a refresh it then retries got its answer
+        // (``AgentRemoteRefresh/retry(grantID:)``).
+        if !forCall, case .remote = caller { stores.grants.markUsed(grant.id, at: trace.now) }
         guard forCall else { return Admitted(grant: grant, stores: stores, journalIsOpen: isOpen) }
         if !isOpen, !grant.allowWhileLocked, !passingLock { throw AgentError.journalLocked }
         guard limiter.admit(grant.id, at: trace.now) else { throw AgentError.rateLimited }

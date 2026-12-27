@@ -39,6 +39,10 @@ nonisolated struct AgentRemoteBinding: Codable, Equatable, Sendable {
     /// Empty until the first tokens are issued: no token names it then.
     var family: Data
     var familyExpiresAt: Date
+    /// The refresh token the last refresh replaced, and when: a client whose
+    /// answer was lost may present it once more (``Lifetime/retryGrace``).
+    var previousRefreshHash: Data?
+    var rotatedAt: Date?
 
     enum Lifetime {
         static let access: TimeInterval = 3_600
@@ -47,6 +51,9 @@ nonisolated struct AgentRemoteBinding: Codable, Equatable, Sendable {
         /// Counted from the first tokens, and never extended.
         static let family: TimeInterval = 90 * 86_400
         static let authorizationCode: TimeInterval = 60
+        /// How long after a refresh the token it replaced may be presented
+        /// again, while neither new token has been used, for the same answer.
+        static let retryGrace: TimeInterval = 30
     }
 
     /// The scheme of a refresh token. Access tokens carry ``AgentToken/scheme``.
@@ -98,6 +105,11 @@ nonisolated struct AgentRemoteTokens: Equatable, Sendable {
 /// What came of presenting a refresh token.
 nonisolated enum AgentRemoteRefresh: Equatable, Sendable {
     case issued(AgentRemoteTokens)
+    /// The refresh token the last refresh replaced, within
+    /// ``AgentRemoteBinding/Lifetime/retryGrace`` and before either new token
+    /// was used: the client never got the answer. It gets the same pair
+    /// again, from whoever kept it; nothing new is made.
+    case retry(grantID: UUID)
     /// A refresh token of the grant's family that is not its current one:
     /// the grant must be revoked.
     case replayed(grantID: UUID)

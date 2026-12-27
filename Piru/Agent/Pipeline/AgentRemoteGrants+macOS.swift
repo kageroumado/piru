@@ -48,7 +48,7 @@ extension AgentPolicyEnforcer: AgentRemoteGrantIssuer {
             case let .replayed(id):
                 revokeRemote(AgentRemoteGrantRef(id: id, lens: lens))
                 outcome = result
-            case .issued:
+            case .issued, .retry:
                 outcome = result
             }
         }

@@ -893,6 +893,7 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
         let skipTarget = userInfo[DoseNotificationManager.skipTargetUserInfoKey] as? String
         // Whose journal the request is about, from its identifier.
         let profile = ProfileScope.profileID(fromNotificationIdentifier: response.notification.request.identifier)
+        let identifier = response.notification.request.identifier
 
         Task { @MainActor in
             // Skip Today answers the action itself, once its work is done.
@@ -900,6 +901,13 @@ final class DoseNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
             defer {
                 if answersNow { completionHandler() }
             }
+            #if os(macOS)
+                // A remote agent's sign-in: its sheet, which names no journal.
+                if identifier == AgentConnectPresenter.notificationIdentifier {
+                    if actionIdentifier == UNNotificationDefaultActionIdentifier { AgentConnectPresenter.open() }
+                    return
+                }
+            #endif
             // A reminder of a profile the journal on screen does not hold
             // (the decoy is showing): the tap opens Piru as it stands and
             // goes no further.

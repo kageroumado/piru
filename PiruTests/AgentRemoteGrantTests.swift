@@ -92,6 +92,7 @@
             let ref = try approve(bench)
             let first = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
             let second = try issued(refresh(bench, first.refreshToken))
+            bench.now += AgentRemoteBinding.Lifetime.retryGrace + 1
             #expect(refresh(bench, first.refreshToken) == .replayed(grantID: ref.id))
             #expect(!admits(bench, .remote(second.accessToken, resource: Self.resource)))
             #expect(refresh(bench, second.refreshToken) == .refused)
@@ -109,6 +110,54 @@
             #expect(refresh(bench, first.refreshToken) == .replayed(grantID: ref.id))
             #expect(!admits(bench, .remote(third.accessToken, resource: Self.resource)))
             #expect(refresh(bench, third.refreshToken) == .refused)
+        }
+
+        // MARK: A refresh whose answer was lost
+
+        @Test
+        func `The replaced refresh token may be retried within 30 seconds while the new tokens are unused`() throws {
+            let bench = try AgentTestBench()
+            let ref = try approve(bench)
+            let first = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+            let second = try issued(refresh(bench, first.refreshToken))
+            bench.now += AgentRemoteBinding.Lifetime.retryGrace
+            #expect(refresh(bench, first.refreshToken) == .retry(grantID: ref.id))
+            // A retry makes nothing: the pair the client lost still works.
+            #expect(admits(bench, .remote(second.accessToken, resource: Self.resource)))
+            #expect(try issued(refresh(bench, second.refreshToken)).grantID == ref.id)
+        }
+
+        @Test
+        func `No retry once the new refresh token was used`() throws {
+            let bench = try AgentTestBench()
+            let ref = try approve(bench)
+            let first = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+            let second = try issued(refresh(bench, first.refreshToken))
+            let third = try issued(refresh(bench, second.refreshToken))
+            #expect(refresh(bench, first.refreshToken) == .replayed(grantID: ref.id))
+            #expect(!admits(bench, .remote(third.accessToken, resource: Self.resource)))
+        }
+
+        @Test
+        func `No retry once the new access token was used`() throws {
+            let bench = try AgentTestBench()
+            let ref = try approve(bench)
+            let first = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+            let second = try issued(refresh(bench, first.refreshToken))
+            bench.now += 1
+            #expect(admits(bench, .remote(second.accessToken, resource: Self.resource)))
+            #expect(refresh(bench, first.refreshToken) == .replayed(grantID: ref.id))
+            #expect(refresh(bench, second.refreshToken) == .refused)
+        }
+
+        @Test
+        func `No retry after 30 seconds`() throws {
+            let bench = try AgentTestBench()
+            let ref = try approve(bench)
+            let first = try #require(bench.enforcer.issueRemoteTokens(ref, now: bench.now))
+            _ = try issued(refresh(bench, first.refreshToken))
+            bench.now += AgentRemoteBinding.Lifetime.retryGrace + 1
+            #expect(refresh(bench, first.refreshToken) == .replayed(grantID: ref.id))
         }
 
         @Test

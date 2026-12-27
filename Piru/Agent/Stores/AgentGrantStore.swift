@@ -321,6 +321,8 @@ final class AgentGrantStore {
         else { return nil }
         binding.family = AgentToken.randomBytes(AgentRemoteBinding.familyByteCount)
         binding.familyExpiresAt = now.addingTimeInterval(AgentRemoteBinding.Lifetime.family)
+        binding.previousRefreshHash = nil
+        binding.rotatedAt = nil
         let tokens = replaceRemoteTokens(at: index, binding: binding, now: now)
         save()
         return tokens
@@ -329,28 +331,42 @@ final class AgentGrantStore {
     /// Exchange refresh token `token` of `clientID` at `resource` for new
     /// tokens. The family the token names finds its grant; every grant's
     /// family and current token are compared over the whole digest, so the
-    /// time taken says nothing about a match. A token of a family that is
-    /// not the family's current one is a replay, which the caller answers by
-    /// revoking the grant. A grant in `refusing` is being revoked and gets nothing.
+    /// time taken says nothing about a match. The token the last refresh
+    /// replaced, presented within ``AgentRemoteBinding/Lifetime/retryGrace``
+    /// while neither new token has been used, is a retry. Any other token of
+    /// a family that is not the family's current one is a replay, which the
+    /// caller answers by revoking the grant. A grant in `refusing` is being
+    /// revoked and gets nothing.
     func refreshRemote(
         _ token: String, clientID: String, resource: String, refusing: Set<UUID> = [], now: Date = .now,
     ) -> AgentRemoteRefresh {
         guard let family = AgentRemoteBinding.family(of: token) else { return .refused }
         let hash = AgentToken.hash(token)
-        var match: (index: Int, current: Bool)?
+        var match: (index: Int, current: Bool, previous: Bool)?
         for index in grants.indices {
             guard let binding = grants[index].remote, binding.family.count == AgentRemoteBinding.familyByteCount else { continue }
             let sameFamily = AgentToken.constantTimeEquals(binding.family, family)
             let current = AgentToken.constantTimeEquals(binding.refreshTokenHash, hash)
-            if sameFamily { match = (index, current) }
+            let previous = AgentToken.constantTimeEquals(binding.previousRefreshHash ?? Data(), hash)
+            if sameFamily { match = (index, current, previous) }
         }
         guard let match, let binding = grants[match.index].remote else { return .refused }
-        let id = grants[match.index].id
-        guard match.current else { return .replayed(grantID: id) }
-        guard !refusing.contains(id), grants[match.index].isLive(at: now), binding.refreshExpiresAt > now,
-              binding.familyExpiresAt > now, binding.client.clientID == clientID, binding.client.resource == resource
-        else { return .refused }
-        let tokens = replaceRemoteTokens(at: match.index, binding: binding, now: now)
+        let grant = grants[match.index]
+        let id = grant.id
+        let answerable = !refusing.contains(id) && grant.isLive(at: now) && binding.familyExpiresAt > now
+            && binding.client.clientID == clientID && binding.client.resource == resource
+        guard match.current else {
+            guard match.previous, answerable, let rotatedAt = binding.rotatedAt,
+                  now >= rotatedAt, now.timeIntervalSince(rotatedAt) <= AgentRemoteBinding.Lifetime.retryGrace,
+                  grant.lastUsedAt.map({ $0 < rotatedAt }) ?? true
+            else { return .replayed(grantID: id) }
+            return .retry(grantID: id)
+        }
+        guard answerable, binding.refreshExpiresAt > now else { return .refused }
+        var rotated = binding
+        rotated.previousRefreshHash = hash
+        rotated.rotatedAt = now
+        let tokens = replaceRemoteTokens(at: match.index, binding: rotated, now: now)
         save()
         return .issued(tokens)
     }

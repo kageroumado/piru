@@ -1,14 +1,35 @@
 import SwiftUI
+import UserNotifications
 
-/// Brings a remote agent's sign-in to the person: Piru's journal window
-/// forward with the sheet over it once Piru is unlocked. With no window
-/// open, the menu bar's row opens one (``AgentMenuBarConnect``).
+/// Tells the person a remote agent's sign-in waits, without taking the
+/// screen: a request from the network never brings Piru forward. The menu
+/// bar shows it (``AgentMenuBarConnect``), and a notification that names no
+/// agent says so; the person opens the sheet from either.
 enum AgentConnectPresenter {
+    /// One identifier, so a second sign-in replaces the first notice.
+    static let notificationIdentifier = "glass.kagerou.piru.agent-sign-in"
+
     static func raise() {
-        guard MainWindow.bringForwardIfOpen() else { return }
-        open()
+        let content = notificationContent()
+        Task(name: "Notify of an agent sign-in") {
+            try? await UNUserNotificationCenter.current().add(
+                UNNotificationRequest(identifier: notificationIdentifier, content: content, trigger: nil),
+            )
+        }
     }
 
+    /// The notice. It names no agent: who is asking is shown only once the
+    /// person types the code its page shows.
+    static func notificationContent() -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "An Agent Is Signing In")
+        content.body = String(localized: "Open it from Piru in the menu bar, then type the code its page shows.")
+        content.threadIdentifier = notificationIdentifier
+        return content
+    }
+
+    /// The sheet over Piru's window, once Piru is unlocked. Only ever from
+    /// the person's own click.
     static func open() {
         AppLockStore.shared.openWhenUnlocked {
             guard AppNavigator.shared.sheetStack.last != .agentConnect else { return }
@@ -24,7 +45,7 @@ struct AgentMenuBarConnect: View {
     @State private var host = AgentHost.shared
 
     var body: some View {
-        if let count = host.oauth?.waiting.count, count > 0 {
+        if let count = host.oauth?.waitingCount, count > 0 {
             Button {
                 MainWindow.bringForward(openWindow: openWindow)
                 AgentConnectPresenter.open()
@@ -43,35 +64,115 @@ struct AgentMenuBarConnect: View {
     }
 }
 
-/// A remote agent's sign-in, waiting for the person's yes: who asks, where
-/// the answer goes, and what it may read. Approving makes the grant; the
-/// browser that started the sign-in moves on by itself.
+/// A remote agent's sign-in, waiting for the person's yes. The sheet names
+/// no sign-in until the person types the code its browser shows: anyone who
+/// knows the tunnel's address can start one, and the code picks the one the
+/// person started. Approving makes the grant; the browser moves on by itself.
 struct AgentConnectSheet: View {
-    @Environment(\.appNavigator) private var navigator
+    @Environment(\.dismiss) private var dismiss
     @State private var host = AgentHost.shared
+    /// The sign-in the typed code picked. It changes only when the person
+    /// types a code or answers, never on its own.
+    @State private var picked: AgentRemoteConsent?
+    @State private var notice: LocalizedStringResource?
 
     var body: some View {
         Group {
-            if let oauth = host.oauth, let consent = oauth.waiting.first {
-                AgentConnectForm(consent: consent, remaining: oauth.waiting.count - 1) { draft in
-                    oauth.answer(consent.id, with: draft)
-                    if oauth.waiting.isEmpty { navigator.dismiss() }
+            if let oauth = host.oauth, let picked {
+                AgentConnectForm(consent: picked, remaining: max(oauth.waitingCount - 1, 0)) { draft in
+                    answer(picked, with: draft, on: oauth)
                 }
-                .id(consent.id)
+                .id(picked.id)
+            } else if let oauth = host.oauth, oauth.waitingCount > 0 || oauth.lockedUntil != nil || oauth.isArmed(at: .now) {
+                AgentCodeEntry(oauth: oauth, notice: notice) { consent in
+                    notice = nil
+                    picked = consent
+                } decline: {
+                    oauth.declineAll()
+                    dismiss()
+                }
             } else {
                 ContentUnavailableView {
                     Label("No Sign-In Waiting", systemImage: "person.badge.key")
                 } description: {
-                    Text("An agent's sign-in lasts ten minutes. Start it again from the agent.")
+                    Text(notice ?? "An agent's sign-in lasts ten minutes. Start it again from the agent.")
                 }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close") { navigator.dismiss() }
+                        Button("Close") { dismiss() }
                     }
                 }
             }
         }
         .frame(minWidth: 460, minHeight: 520)
+    }
+
+    private func answer(_ consent: AgentRemoteConsent, with draft: AgentGrantDraft?, on oauth: AgentOAuthServer) {
+        picked = nil
+        if let draft {
+            notice = oauth.approve(consent.id, with: draft) ? nil : "That sign-in ended before you approved it. Start it again from the agent."
+        } else {
+            oauth.decline(consent.id)
+        }
+        if oauth.waitingCount == 0, notice == nil { dismiss() }
+    }
+}
+
+/// The code field: Approve can't be reached until a typed code matches a
+/// sign-in waiting. Decline, which needs no code, declines them all.
+private struct AgentCodeEntry: View {
+    let oauth: AgentOAuthServer
+    let notice: LocalizedStringResource?
+    let picked: (AgentRemoteConsent) -> Void
+    let decline: () -> Void
+
+    @State private var code = ""
+    @State private var feedback: LocalizedStringResource?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Code", text: $code, prompt: Text(verbatim: "XXXX-XXXX"))
+                        .font(.title2.monospaced())
+                        .autocorrectionDisabled()
+                        .onChange(of: code) { _, typed in check(typed) }
+                } header: {
+                    Text("Type the Code Your Browser Shows")
+                } footer: {
+                    if let message = feedback ?? notice {
+                        Text(message)
+                    } else {
+                        Text("An agent's sign-in page shows a code. Typing it here picks the sign-in you started; Piru shows nothing about one you didn't.")
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            .navigationTitle("Approve a Sign-In")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Decline", action: decline)
+                }
+                // Never `.confirmationAction`: Return must never approve.
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Approve") {}
+                        .disabled(true)
+                }
+            }
+        }
+    }
+
+    private func check(_ typed: String) {
+        switch oauth.check(code: typed) {
+        case .incomplete:
+            break
+        case let .matched(consent):
+            picked(consent)
+        case let .wrong(attemptsLeft):
+            feedback = "That code matches no sign-in. \(attemptsLeft) tries left."
+        case .locked:
+            feedback = "Too many wrong codes. Every waiting sign-in was declined; new ones can start in five minutes."
+        }
     }
 }
 
@@ -144,7 +245,8 @@ private struct AgentConnectForm: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Decline") { answer(nil) }
                 }
-                ToolbarItem(placement: .confirmationAction) {
+                // Never `.confirmationAction`: Return must never approve.
+                ToolbarItem(placement: .primaryAction) {
                     Button("Approve", action: approve)
                         .disabled(scopes.isEmpty || name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
