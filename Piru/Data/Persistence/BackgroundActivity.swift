@@ -28,7 +28,7 @@ final nonisolated class BackgroundActivity: Sendable {
     /// launch. Pair it with ``end()``.
     static func hold(_ reason: String) -> BackgroundActivity {
         let activity = BackgroundActivity()
-        activity.request(reason) { _ in }
+        activity.request(reason, expired: {}) { _ in }
         return activity
     }
 
@@ -36,10 +36,14 @@ final nonisolated class BackgroundActivity: Sendable {
     /// which means the process is about to be suspended: the caller skips its
     /// write rather than start one the suspension would catch holding a lock.
     /// Pair a non-`nil` result with ``end()``.
-    static func begin(_ reason: String) async -> BackgroundActivity? {
+    ///
+    /// `expired` runs when the system takes a granted hold back before
+    /// ``end()``: the budget ran out and the process is suspended once it
+    /// returns, so it stops the work from taking another lock and returns fast.
+    static func begin(_ reason: String, expired: @escaping @Sendable () -> Void = {}) async -> BackgroundActivity? {
         let activity = BackgroundActivity()
         let granted = await withCheckedContinuation { continuation in
-            activity.request(reason) { continuation.resume(returning: $0) }
+            activity.request(reason, expired: expired) { continuation.resume(returning: $0) }
         }
         return granted ? activity : nil
     }
@@ -52,18 +56,24 @@ final nonisolated class BackgroundActivity: Sendable {
 
     /// The system calls the activity block once with `expired == false` when it
     /// grants the hold, which lasts until that call returns, and calls it again
-    /// with `expired == true` when the budget runs out. A refused request gets
-    /// only the `expired == true` call.
-    private func request(_ reason: String, answer: @escaping @Sendable (Bool) -> Void) {
+    /// with `expired == true` when the budget runs out, which is when `expired`
+    /// runs. A refused request gets the `expired == true` call: as its only
+    /// call, which answers `false`, or after a first call that read as a
+    /// grant, which runs `expired`.
+    private func request(
+        _ reason: String, expired: @escaping @Sendable () -> Void, answer: @escaping @Sendable (Bool) -> Void,
+    ) {
         // macOS never suspends the app, and the API is unavailable there.
         #if canImport(Darwin) && !os(macOS)
-            ProcessInfo.processInfo.performExpiringActivity(withReason: reason) { [self] expired in
+            ProcessInfo.processInfo.performExpiringActivity(withReason: reason) { [self] isExpired in
                 let isFirstAnswer = answered.withLock { done in
                     defer { done = true }
                     return !done
                 }
-                if isFirstAnswer { answer(!expired) }
-                if expired {
+                if isFirstAnswer { answer(!isExpired) }
+                if isExpired {
+                    // A hold the system granted and now takes back.
+                    if !isFirstAnswer { expired() }
                     released.signal()
                 } else {
                     released.wait()

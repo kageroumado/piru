@@ -37,7 +37,11 @@ enum RemoteWake {
         guard SyncCoordinator.isConfigured, !AppIdentity.isLegacy,
               let container = ProfileDirectory.shared.openedActiveContainer
         else { return nil }
-        return await SyncWake.within(limit) { await AppLaunch.syncWoken(container: container) }
+        return await SyncWake.within(limit) {
+            // The wake's own claim on the databases, counted from the push and held whatever
+            // iOS answers the pass's request for background time.
+            await DatabaseSuspension.withResumedInWake { await AppLaunch.syncWoken(container: container) }
+        }
     }
 }
 

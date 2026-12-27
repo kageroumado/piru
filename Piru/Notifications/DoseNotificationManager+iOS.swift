@@ -30,7 +30,7 @@ extension DoseNotificationManager {
     private static func handleReminderResync(_ task: BGAppRefreshTask) {
         let work = Task {
             if let container = modelContainer {
-                await DatabaseSuspension.withResumed {
+                await DatabaseSuspension.withResumedInWake {
                     // A launch into the background runs no launch passes, so the catalog the
                     // reminders resolve names against is still cold here.
                     await SubstanceStore.shared.ensureAllLoaded()

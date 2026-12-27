@@ -347,7 +347,7 @@ struct DoseSnapshot {
             // changes. The refresh resolves substances, so it runs with the
             // databases resumed and hands the locks back before the task completes.
             let work = Task {
-                await DatabaseSuspension.withResumed {
+                await DatabaseSuspension.withResumedInWake {
                     await self.performBackgroundUpdate()
                 }
                 task.setTaskCompleted(success: !Task.isCancelled)

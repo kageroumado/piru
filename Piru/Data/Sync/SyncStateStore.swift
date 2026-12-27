@@ -111,26 +111,43 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
 
     /// The saved replica of `journal` on `device`. A file holding nothing, or another journal or
     /// device (a copy restored onto another phone), starts over empty.
+    ///
+    /// A saved replica is only read, and its rows are decoded once the read has returned. Never
+    /// decode inside the database access, and never read through `queue.write`: a transaction
+    /// keeps its lock through the Swift that runs inside it, where a suspension's interrupt
+    /// cannot reach, and a long journal's ledger takes seconds to decode. iOS kills a process it
+    /// suspends holding that lock (`0xdead10cc`).
     func load(journal: UUID, device: SyncDeviceID) throws -> SyncReplica {
-        try queue.write { db in
-            if let data = try Data.fetchOne(db, sql: "SELECT header FROM sync_header WHERE slot = 1") {
-                let header = try JSONDecoder().decode(SyncReplica.Header.self, from: data)
-                if header.journal == journal, header.clock.device == device {
-                    var records: [SyncRecordKey: SyncLedger.Entry] = [:]
-                    for row in try Row.fetchAll(db, sql: "SELECT type, id, entry FROM sync_ledger") {
-                        guard let id = UUID(uuidString: row["id"]) else { continue }
-                        records[SyncRecordKey(type: row["type"], id: id)] = try JSONDecoder().decode(
-                            SyncLedger.Entry.self, from: row["entry"],
-                        )
-                    }
-                    return SyncReplica(header: header, ledger: SyncLedger(records: records))
-                }
+        let saved = try queue.read { db -> (header: Data, ledger: [(type: String, id: String, entry: Data)])? in
+            guard let header = try Data.fetchOne(db, sql: "SELECT header FROM sync_header WHERE slot = 1") else { return nil }
+            let ledger = try Row.fetchAll(db, sql: "SELECT type, id, entry FROM sync_ledger").map {
+                (type: $0["type"] as String, id: $0["id"] as String, entry: $0["entry"] as Data)
             }
+            return (header, ledger)
+        }
+        if let saved {
+            let decoder = JSONDecoder()
+            let header = try decoder.decode(SyncReplica.Header.self, from: saved.header)
+            if header.journal == journal, header.clock.device == device {
+                var records: [SyncRecordKey: SyncLedger.Entry] = [:]
+                records.reserveCapacity(saved.ledger.count)
+                for row in saved.ledger {
+                    guard let id = UUID(uuidString: row.id) else { continue }
+                    records[SyncRecordKey(type: row.type, id: id)] = try decoder.decode(SyncLedger.Entry.self, from: row.entry)
+                }
+                return SyncReplica(header: header, ledger: SyncLedger(records: records))
+            }
+        }
+        let wiped = try queue.write { db in
+            // Only the file the read saw starts over: a replica saved since then is read again.
+            guard try Data.fetchOne(db, sql: "SELECT header FROM sync_header WHERE slot = 1") == saved?.header else { return false }
             for table in ["sync_header", "sync_ledger", "sync_outbox", "sync_inbox", "sync_applying"] {
                 try db.execute(sql: "DELETE FROM \(table)")
             }
-            return SyncReplica(journal: journal, device: device)
+            return true
         }
+        guard wiped else { return try load(journal: journal, device: device) }
+        return SyncReplica(journal: journal, device: device)
     }
 
     /// Saves what changed in `replica` since its last save, in one transaction with the other
@@ -176,11 +193,8 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
 
     /// The merge a crash may have left between the ledger's save and the store's.
     func applying() throws -> Applying? {
-        try queue.read { db in
-            try Data.fetchOne(db, sql: "SELECT applying FROM sync_applying WHERE slot = 1").map {
-                try JSONDecoder().decode(Applying.self, from: $0)
-            }
-        }
+        let saved = try queue.read { db in try Data.fetchOne(db, sql: "SELECT applying FROM sync_applying WHERE slot = 1") }
+        return try saved.map { try JSONDecoder().decode(Applying.self, from: $0) }
     }
 
     /// Resets the ledger, outbox, inbox, applying marker, and receipt tracker for a backup replace
