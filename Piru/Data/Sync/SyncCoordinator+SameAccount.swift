@@ -79,8 +79,7 @@ extension SyncCoordinator {
         }
         guard Self.joinsByAccount, Self.isEnabled else { return true }
         guard applyPendingReplacement(stateDirectory: stateDirectory) else {
-            // The replacement waits for databases that can be written, and the question and its
-            // answer wait with it.
+            // The replacement waits for its reset, and the question and its answer wait with it.
             accountMerge = asked
             approvedAccountMerge = approved
             keepsCopy = true
