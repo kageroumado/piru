@@ -12,6 +12,10 @@ struct CompactRouteCard: View {
     let subtitle: Text
     let route: PushRoute
 
+    /// One icon box for every card: symbols differ in height, and a card's
+    /// height must not follow its symbol's.
+    @ScaledMetric(relativeTo: .title3) private var iconHeight: CGFloat = 26
+
     init(icon: String, tint: Color = Theme.accent, title: Text, subtitle: Text, route: PushRoute) {
         self.icon = icon
         self.tint = tint
@@ -30,6 +34,7 @@ struct CompactRouteCard: View {
                 Image(systemName: icon)
                     .font(.piru(.title3))
                     .foregroundStyle(tint)
+                    .frame(height: iconHeight, alignment: .bottomLeading)
                     .accessibilityHidden(true)
                 title
                     .font(.subheadline.weight(.semibold))
@@ -43,7 +48,7 @@ struct CompactRouteCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .themeCard()
             .contentShape(Rectangle())
         }
