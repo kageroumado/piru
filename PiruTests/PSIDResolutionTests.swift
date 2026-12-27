@@ -126,6 +126,22 @@ struct PSIDResolutionTests {
         }
     }
 
+    /// The shared store loads its brand products off the main actor, through a
+    /// connection of their own; an isolated store reads them on first use.
+    /// Both hold the same products in the same order.
+    @Test
+    func `A store that loads its brands off the main actor holds what one reading them on first use does`() throws {
+        let (store, tempDir) = try makeIsolatedSubstanceStore()
+        defer { tearDownIsolatedSubstanceStore(store, tempDir: tempDir) }
+
+        for name in ["Methylphenidate", "Amphetamine"] {
+            let uid = try #require(store.substanceUID(forNameOrAlias: name))
+            let onFirstUse = store.allBrandProducts(forUID: uid)
+            #expect(!onFirstUse.isEmpty)
+            #expect(SubstanceStore.shared.allBrandProducts(forUID: uid) == onFirstUse)
+        }
+    }
+
     @Test
     func `Brand picker filters Amphetamine and Methylphenidate brands by isomer`() throws {
         let (store, tempDir) = try makeIsolatedSubstanceStore()
