@@ -308,12 +308,12 @@
             try await lock.enable(passcode: "111111")
             let journal = journalWindow()
             defer { journal.close() }
-            var windows = [journal]
-            let shields = LockShieldWindows(lock: lock) { windows }
+            let windows = NSMutableArray(object: journal)
+            let shields = LockShieldWindows(lock: lock) { windows.compactMap { $0 as? NSWindow } }
 
             lock.lock(manual: true)
             let late = attached(to: journal)
-            windows.append(late)
+            windows.add(late)
             shields.refresh()
             #expect(late.alphaValue == 0)
             #expect(late.ignoresMouseEvents)
