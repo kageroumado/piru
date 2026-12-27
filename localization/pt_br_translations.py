@@ -4289,6 +4289,7 @@ PT_BR: dict[str, str] = {
     "over %@": "por %@",
     "Not from stock": "Não é do estoque",
     "Keeps this dose out of your tracked inventory.": "Mantém esta dose fora do seu estoque acompanhado.",
+    "Adds to the %@ you already track.": "Soma aos %@ que você já acompanha.",
     "Select Month…": "Escolher mês…",
     "Collapses to week strip": "Recolhe para a semana",
     "Expands to full month calendar": "Expande para o calendário do mês",

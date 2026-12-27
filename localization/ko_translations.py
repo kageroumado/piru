@@ -4330,6 +4330,7 @@ KO = {
     "over %@": "%@ 동안",
     "Not from stock": "재고에서 제외",
     "Keeps this dose out of your tracked inventory.": "이 복용량을 추적 중인 재고에서 제외합니다.",
+    "Adds to the %@ you already track.": "이미 추적 중인 %@에 더해집니다.",
     "Select Month…": "월 선택…",
     "Collapses to week strip": "주간 보기로 접기",
     "Expands to full month calendar": "전체 월간 달력으로 펼치기",

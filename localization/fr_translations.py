@@ -4291,6 +4291,7 @@ FR: dict[str, str] = {
     "over %@": "sur %@",
     "Not from stock": "Hors stock",
     "Keeps this dose out of your tracked inventory.": "Garde cette dose hors de ton stock suivi.",
+    "Adds to the %@ you already track.": "S’ajoute aux %@ que tu suis déjà.",
     "Select Month…": "Choisir un mois…",
     "Collapses to week strip": "Réduit à la bande hebdomadaire",
     "Expands to full month calendar": "Développe le calendrier du mois",

@@ -984,6 +984,30 @@ enum InventoryService {
             ?? matches.first
     }
 
+    /// The item ``create(substance:saltForm:isomer:productName:unit:initial:threshold:setBaseline:note:unitStrengthMG:packSize:in:)``
+    /// would add this stock to in place of starting a new one, read from an
+    /// already-fetched list: the form says so before it saves.
+    static func mergeTarget(
+        substance: String,
+        saltForm: String?,
+        isomer: String?,
+        productName: String?,
+        unit: String,
+        unitStrengthMG: Double?,
+        among items: [InventoryItem],
+    ) -> InventoryItem? {
+        let productName = InventoryItem.facet(productName)
+        return find(
+            substance: substance,
+            saltForm: saltForm,
+            isomer: productName == nil ? InventoryItem.facet(isomer) : nil,
+            productName: productName,
+            unit: unit,
+            unitStrengthMG: InventoryMath.supportsStrength(unit) ? normalizedPositive(unitStrengthMG) : nil,
+            among: items,
+        )
+    }
+
     /// An item's isomer and product as identity: facets normalized, the
     /// product compared case-insensitively.
     private struct FormIdentity: Hashable {

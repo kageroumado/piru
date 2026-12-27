@@ -356,6 +356,16 @@ struct InventoryItemForm: View {
                     saltForm: itemSalt,
                     focusesOnOpen: prefill != nil,
                 )
+                if existingItem == nil {
+                    let choice = formSubstance == nil ? InventoryFormChoice.any : formChoice
+                    InventoryMergeNotice(
+                        draft: draft,
+                        substanceName: substanceName.trimmingCharacters(in: .whitespaces),
+                        saltForm: prefillSalt,
+                        isomer: choice.isomer,
+                        productName: choice.productName,
+                    )
+                }
                 baselineSection
                 noteSection
             }
@@ -498,6 +508,48 @@ struct InventoryItemForm: View {
         }
         WidgetCenter.shared.reloadAllTimelines()
         navigator.dismiss()
+    }
+}
+
+// MARK: - Merge notice
+
+/// Says, before the save, that this stock joins an item already tracked: the
+/// add form restocks a matching item where it finds one, and a second item
+/// that never appears reads as a lost entry. Its own view so the items query
+/// and the draft's figures stay out of the form's body.
+private struct InventoryMergeNotice: View {
+    let draft: InventoryAmountDraft
+    let substanceName: String
+    let saltForm: String?
+    let isomer: String?
+    let productName: String?
+
+    @Query private var items: [InventoryItem]
+
+    var body: some View {
+        let stated = draft.stated
+        if !substanceName.isEmpty, let existing = InventoryService.mergeTarget(
+            substance: substanceName,
+            saltForm: saltForm,
+            isomer: isomer,
+            productName: productName,
+            unit: stated.unit,
+            unitStrengthMG: stated.unitStrengthMG,
+            among: items,
+        ) {
+            let stock = "\(existing.currentQuantity.inventoryFormatted) \(existing.unit.unitDisplay(for: existing.currentQuantity))"
+            Section {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                    Image(systemName: "info.circle")
+                        .accessibilityHidden(true)
+                    Text("Adds to the \(stock) you already track.")
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .captionSecondary()
+                .accessibilityIdentifier("inventory.form.mergeNotice")
+            }
+            .listRowBackground(Color.clear)
+        }
     }
 }
 
@@ -657,6 +709,7 @@ private struct InventoryAmountSection: View {
             unitChoices: InventoryAmountDraft.countUnitOptions,
             onUnitChange: { draft.countUnit = $0 },
             focusOnAppear: focusesOnOpen && draft.count == 0,
+            showsLabel: true,
             accessibilityIDPrefix: "inventory.form.count",
         )
         InventoryStepperRow(
@@ -665,6 +718,7 @@ private struct InventoryAmountSection: View {
             label: "Strength",
             stepBasis: stepBasis(in: "mg"),
             focusOnAppear: focusesOnOpen && draft.count > 0 && draft.strengthMG == 0,
+            showsLabel: true,
             accessibilityIDPrefix: "inventory.form.strength",
         )
     }

@@ -4263,6 +4263,7 @@ ES = {
     "Piru, dressed as you left them.": "Piru, con lo que le pusiste.",
     "Not from stock": "No es del inventario",
     "Keeps this dose out of your tracked inventory.": "Mantiene esta dosis fuera de tu inventario registrado.",
+    "Adds to the %@ you already track.": "Se suma a los %@ que ya tienes registrados.",
     "Select Month…": "Elegir mes…",
     "Collapses to week strip": "Contrae a la vista semanal",
     "Expands to full month calendar": "Expande al calendario mensual completo",

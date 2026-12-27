@@ -4275,6 +4275,7 @@ JA: dict[str, str] = {
     "over %@": "%@かけて",
     "Not from stock": "残量に含めない",
     "Keeps this dose out of your tracked inventory.": "この記録を管理中の残量から差し引きません。",
+    "Adds to the %@ you already track.": "管理中の %@ に追加されます。",
     "Select Month…": "月を選択…",
     "Collapses to week strip": "週間表示に折りたたみます",
     "Expands to full month calendar": "月間カレンダーに展開します",

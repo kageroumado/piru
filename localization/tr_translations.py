@@ -4278,6 +4278,7 @@ TR: dict[str, str] = {
     "over %@": "%@ boyunca",
     "Not from stock": "Stok dışı",
     "Keeps this dose out of your tracked inventory.": "Bu dozu takip ettiğin envanterden düşmez.",
+    "Adds to the %@ you already track.": "Zaten takip ettiğin %@ miktarına eklenir.",
     "Select Month…": "Ay seç…",
     "Collapses to week strip": "Hafta görünümüne daralt",
     "Expands to full month calendar": "Tam ay takvimine genişlet",

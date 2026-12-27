@@ -4081,6 +4081,7 @@ RU = {
     "Switch anytime in Library or Settings.": "Можно переключить в любой момент в Библиотеке или Настройках.",
     "Not from stock": "Не из запасов",
     "Keeps this dose out of your tracked inventory.": "Не списывает эту дозу из отслеживаемых запасов.",
+    "Adds to the %@ you already track.": "Добавится к %@, которые уже отслеживаются.",
     "Select Month…": "Выбрать месяц…",
     "Collapses to week strip": "Свернуть до недели",
     "Expands to full month calendar": "Развернуть календарь месяца",
