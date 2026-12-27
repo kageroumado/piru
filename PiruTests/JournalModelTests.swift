@@ -214,12 +214,14 @@ struct JournalModelTests {
 
         // The log moved: what was resolved is the base of the derive still owed.
         let behind = JournalModel()
+        behind.readSurroundings = { fixed }
         #expect(!behind.takeOver(in: context, revision: 8, colors: []))
         #expect(!behind.isDerived(atLogRevision: 8))
         #expect(behind.derived.count == entries.count)
 
         // A color changed: the resolved tints are stale.
         let recolored = JournalModel()
+        recolored.readSurroundings = { fixed }
         let color = SubstanceColor(substance: substanceName, tint: P3Color(red: 0.2, green: 0.4, blue: 0.6), usesDefault: false)
         #expect(!recolored.takeOver(in: context, revision: 7, colors: [color]))
         #expect(!recolored.isDerived(atLogRevision: 7))
@@ -227,12 +229,14 @@ struct JournalModelTests {
         // Another store's Journal finds nothing.
         let other = try makeContext()
         let elsewhere = JournalModel()
+        elsewhere.readSurroundings = { fixed }
         #expect(!elsewhere.takeOver(in: other, revision: 7, colors: []))
         #expect(elsewhere.derived.isEmpty)
 
         // The journal was deleted.
         JournalModel.dropHandover()
         let afterDeletion = JournalModel()
+        afterDeletion.readSurroundings = { fixed }
         #expect(!afterDeletion.takeOver(in: context, revision: 7, colors: []))
         #expect(afterDeletion.derived.isEmpty)
     }
