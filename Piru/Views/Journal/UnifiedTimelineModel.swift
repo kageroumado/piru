@@ -91,19 +91,22 @@ final class UnifiedTimelineModel {
             entries, colors: colors, colorMap: colorMap, sessions: sessions, shouldStop: logMoved,
         ), !logMoved() else { return }
 
-        guard var builder = TimelineStripBuilder(
+        // The builder's two steps and the first slices are each a stretch of
+        // the main actor of their own: on a multi-year log the curve tables,
+        // then the slices with their time map, each take tens of
+        // milliseconds, and run together they hold a frame for all of it.
+        await Task.yield()
+        guard !logMoved() else { return }
+        guard let curves = TimelineStripBuilder.curves(
             entries: entries,
             colors: colors,
             colorMap: colorMap,
-            zoom: options.zoom,
-            compressGaps: options.compressGaps,
             style: TimelineDayLayout.Style(
                 showsAxis: options.showsAxis,
                 bubbleStyle: options.bubbleStyle,
                 pkMode: options.pkCurves,
             ),
             curveScale: options.curveScale,
-            heartRate: heartRate,
             sessions: sessions,
             resolved: resolved,
             hiddenCurveSubstances: hiddenCurveSubstances,
@@ -112,6 +115,21 @@ final class UnifiedTimelineModel {
             builtKey = key
             return
         }
+        await Task.yield()
+        guard !logMoved() else { return }
+        guard var builder = TimelineStripBuilder(
+            curves: curves,
+            colorMap: colorMap,
+            zoom: options.zoom,
+            compressGaps: options.compressGaps,
+            heartRate: heartRate,
+        ) else {
+            days = []
+            builtKey = key
+            return
+        }
+        await Task.yield()
+        guard !logMoved() else { return }
 
         // Progressive build: publish the most recent slices as soon as they
         // are ready (the visible top of the strip), then keep appending in

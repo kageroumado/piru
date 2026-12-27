@@ -79,7 +79,7 @@ struct TimelineStripBuilder {
     private let notes: [Note]
 
     /// One session note, flattened for layout.
-    private struct Note {
+    fileprivate struct Note {
         let id: UUID
         let sessionID: UUID
         let kind: SessionNote.Kind
@@ -236,6 +236,38 @@ struct TimelineStripBuilder {
         }
     }
 
+    // MARK: Curve tables
+
+    /// The log's curve tables: what every slice's curves, milestones and
+    /// compression read, with the doses they were made from. ``curves(entries:colors:colorMap:style:curveScale:sessions:resolved:hiddenCurveSubstances:)``
+    /// makes them in one step of the main actor and ``init(curves:colorMap:zoom:compressGaps:heartRate:)``
+    /// cuts the slices and the time map from them in another, so a caller
+    /// building a long log can yield between the two.
+    struct Curves {
+        /// The doses with a finite timestamp, in the caller's order.
+        fileprivate let entries: [DoseEntry]
+        fileprivate let resolved: Resolved
+        fileprivate let style: TimelineDayLayout.Style
+        fileprivate let statesBySubstance: [String: [ActiveSubstanceState]]
+        fileprivate let zeroOrderDisplayCurvesBySubstance: [String: ZeroOrderDisplayCurve]
+        fileprivate let statesByTime: [ActiveSubstanceState]
+        fileprivate let longestWindowSeconds: TimeInterval
+        fileprivate let relativeWeightsBySubstance: [String: [Double]]
+        fileprivate let effectWeightsBySubstance: [String: [Double]]
+        fileprivate let curveEndsBySubstance: [String: [Double]]
+        /// The states whose spans may hold the axis open.
+        fileprivate let protectingStates: [ActiveSubstanceState]
+        /// The doses body-load mode draws: every dose but those of a substance
+        /// hidden from timelines.
+        fileprivate let pkEntries: [DoseEntry]
+        fileprivate let entriesBySubstance: [String: [DoseEntry]]
+        fileprivate let pkDoseWeights: [PersistentIdentifier: Double]
+        fileprivate let notes: [Note]
+        /// The latest moment any dose reaches: its time, or the end of its
+        /// consumption span.
+        fileprivate let newestDose: Date
+    }
+
     init?(
         entries: [DoseEntry],
         colors: [SubstanceColor],
@@ -249,18 +281,52 @@ struct TimelineStripBuilder {
         resolved: Resolved? = nil,
         hiddenCurveSubstances: Set<String> = [],
     ) {
-        // A dose with a non-finite timestamp has no place on any axis.
-        let entries = entries.filter(\.timestamp.timeIntervalSinceReferenceDate.isFinite)
-        guard !entries.isEmpty else { return nil }
-        self.colorMap = colorMap
-        self.style = style
-        self.heartRate = heartRate.sorted { $0.date < $1.date }
+        guard let curves = Self.curves(
+            entries: entries,
+            colors: colors,
+            colorMap: colorMap,
+            style: style,
+            curveScale: curveScale,
+            sessions: sessions,
+            resolved: resolved,
+            hiddenCurveSubstances: hiddenCurveSubstances,
+        ) else { return nil }
+        self.init(curves: curves, colorMap: colorMap, zoom: zoom, compressGaps: compressGaps, heartRate: heartRate)
+    }
+
+    /// The curve tables for `entries`; `nil` when no dose has a finite
+    /// timestamp. `resolved` is the doses' per-dose resolution when the
+    /// caller already holds it.
+    static func curves(
+        entries: [DoseEntry],
+        colors: [SubstanceColor],
+        colorMap: [String: Color],
+        style: TimelineDayLayout.Style,
+        curveScale: TimelineCurveScale = .doseStrength,
+        sessions: [PersistentIdentifier: Session] = [:],
+        resolved: Resolved? = nil,
+        hiddenCurveSubstances: Set<String> = [],
+    ) -> Curves? {
+        // A dose with a non-finite timestamp has no place on any axis. The
+        // same pass finds the latest moment a dose reaches, reading each
+        // dose's time once.
+        var finite: [DoseEntry] = []
+        finite.reserveCapacity(entries.count)
+        var newest: Date?
+        for entry in entries {
+            let timestamp = entry.timestamp
+            guard timestamp.timeIntervalSinceReferenceDate.isFinite else { continue }
+            finite.append(entry)
+            let reach = max(timestamp, entry.endTime ?? timestamp)
+            newest = newest.map { max($0, reach) } ?? reach
+        }
+        let entries = finite
+        guard let newestDose = newest else { return nil }
         let resolved = resolved ?? {
             var resolver = Resolver(tintMap: colors.tintMap, colorMap: colorMap, sessionsByID: sessions)
             resolver.resolve(entries[...])
             return resolver.resolved
         }()
-        remainingFractions = resolved.remainingFractions
 
         // Memoize hidden-curve checks per distinct substance name so large logs
         // pay at most one catalog lookup per unique substance.
@@ -288,7 +354,7 @@ struct TimelineStripBuilder {
             // Depot doses get no effect state (ActiveSubstanceState.from returns nil
             // for them centrally) — no acute curve or phase, just the dose bubble.
             guard let state = statesByEntry[entry.persistentModelID] else { continue }
-            if hidesCurve(entry.substance) { continue }
+            if !hiddenCurveSubstances.isEmpty, hidesCurve(entry.substance) { continue }
             states.append(state)
             if resolved.protecting.contains(entry.persistentModelID) {
                 protectingStates.append(state)
@@ -296,10 +362,7 @@ struct TimelineStripBuilder {
         }
         let grouped = Dictionary(grouping: states) { Self.seriesKey(for: $0) }
             .mapValues { $0.sorted { $0.doseTimestamp < $1.doseTimestamp } }
-        statesBySubstance = grouped
         let zeroOrderCourses = grouped.compactMapValues { TimelineCurveModel.zeroOrderCourse(for: $0) }
-        statesByTime = states.sorted { $0.doseTimestamp < $1.doseTimestamp }
-        longestWindowSeconds = states.map { Self.milestoneWindow($0).duration }.max() ?? 0
         let relative: [String: [Double]] = if let lookback = curveScale.lookback, !style.pkMode {
             grouped.compactMapValues { substanceStates in
                 substanceStates.allSatisfy(\.isShapeOnly) ? nil : Self.relativeWeights(states: substanceStates, lookback: lookback)
@@ -307,7 +370,6 @@ struct TimelineStripBuilder {
         } else {
             [:]
         }
-        relativeWeightsBySubstance = relative
         let curveEnds = Dictionary(uniqueKeysWithValues: grouped.map { key, states in
             var ends = states.map(Self.drawMinutes(for:))
             if let end = zeroOrderCourses[key]?.circulationEnd, let last = states.last {
@@ -322,8 +384,7 @@ struct TimelineStripBuilder {
             let divisors = Self.stackDivisors(states: substanceStates, weights: base, ends: ends)
             return (key, zip(base, divisors).map { $0 / $1 })
         })
-        effectWeightsBySubstance = effectWeights
-        zeroOrderDisplayCurvesBySubstance = Dictionary(uniqueKeysWithValues: zeroOrderCourses.map { key, course in
+        let zeroOrderDisplayCurves = Dictionary(uniqueKeysWithValues: zeroOrderCourses.map { key, course in
             let weights = effectWeights[key] ?? grouped[key, default: []].map(\.doseMagnitude)
             return (key, ZeroOrderDisplayCurve(course: course, weights: weights))
         })
@@ -335,7 +396,6 @@ struct TimelineStripBuilder {
                 Self.visibleDrawMinutes(for: substanceStates[i], weight: weights[i], drawEnd: ends[i])
             })
         })
-        curveEndsBySubstance = drawnEnds
         // Body-load mode's input; effect mode never reads it.
         let pkEntries = hiddenCurveSubstances.isEmpty ? entries : entries.filter { !hidesCurve($0.substance) }
         var bySubstance: [String: [DoseEntry]] = [:]
@@ -345,7 +405,6 @@ struct TimelineStripBuilder {
                 bySubstance[k]?.sort { $0.timestamp < $1.timestamp }
             }
         }
-        entriesBySubstance = bySubstance
         var weights: [PersistentIdentifier: Double] = [:]
         if style.pkMode {
             for substanceEntries in bySubstance.values {
@@ -356,9 +415,8 @@ struct TimelineStripBuilder {
                 }
             }
         }
-        pkDoseWeights = weights
 
-        notes = resolved.sessions.values
+        let notes = resolved.sessions.values
             .flatMap { session in
                 (session.notes ?? [])
                     .filter { $0.kind != .summary }
@@ -373,6 +431,54 @@ struct TimelineStripBuilder {
                     }
             }
             .sorted { $0.timestamp < $1.timestamp }
+
+        return Curves(
+            entries: entries,
+            resolved: resolved,
+            style: style,
+            statesBySubstance: grouped,
+            zeroOrderDisplayCurvesBySubstance: zeroOrderDisplayCurves,
+            statesByTime: states.sorted { $0.doseTimestamp < $1.doseTimestamp },
+            longestWindowSeconds: states.map { Self.milestoneWindow($0).duration }.max() ?? 0,
+            relativeWeightsBySubstance: relative,
+            effectWeightsBySubstance: effectWeights,
+            curveEndsBySubstance: drawnEnds,
+            protectingStates: protectingStates,
+            pkEntries: pkEntries,
+            entriesBySubstance: bySubstance,
+            pkDoseWeights: weights,
+            notes: notes,
+            newestDose: newestDose,
+        )
+    }
+
+    /// The strip for `curves`: its day slices and the time map they share.
+    /// `nil` when no dose has a journal day.
+    init?(
+        curves: Curves,
+        colorMap: [String: Color],
+        zoom: Double,
+        compressGaps: Bool,
+        heartRate: [HeartRateSample] = [],
+    ) {
+        self.colorMap = colorMap
+        let style = curves.style
+        self.style = style
+        self.heartRate = heartRate.sorted { $0.date < $1.date }
+        remainingFractions = curves.resolved.remainingFractions
+        statesBySubstance = curves.statesBySubstance
+        zeroOrderDisplayCurvesBySubstance = curves.zeroOrderDisplayCurvesBySubstance
+        statesByTime = curves.statesByTime
+        longestWindowSeconds = curves.longestWindowSeconds
+        relativeWeightsBySubstance = curves.relativeWeightsBySubstance
+        effectWeightsBySubstance = curves.effectWeightsBySubstance
+        curveEndsBySubstance = curves.curveEndsBySubstance
+        entriesBySubstance = curves.entriesBySubstance
+        pkDoseWeights = curves.pkDoseWeights
+        notes = curves.notes
+        let entries = curves.entries
+        let resolved = curves.resolved
+        let pkEntries = curves.pkEntries
 
         // Slices are journal days (`Calendar.journalDay`): keyed by the date a
         // day is named after, spanning from its Day Starts At hour to the next.
@@ -398,15 +504,15 @@ struct TimelineStripBuilder {
         let currentTime = now
         let modeledCurves: [DateInterval] = style.pkMode
             ? TimelineActivity.pkActivityIntervals(entries: pkEntries)
-            : grouped.flatMap { key, substanceStates in
-                zip(substanceStates, drawnEnds[key] ?? []).map { state, end in
+            : curves.statesBySubstance.flatMap { key, substanceStates in
+                zip(substanceStates, curves.curveEndsBySubstance[key] ?? []).map { state, end in
                     DateInterval(start: state.doseTimestamp, duration: max(0, end * 60))
                 }
             }
         let globalEnd = Self.stripEnd(
             now: currentTime,
             modeledCurves: modeledCurves,
-            newestDose: entries.map { max($0.timestamp, $0.endTime ?? $0.timestamp) }.max()!,
+            newestDose: curves.newestDose,
         )
         // Hours past today's end belong to tomorrow's slice, so they sit under
         // its own tag rather than above Now under "Today".
@@ -420,7 +526,7 @@ struct TimelineStripBuilder {
         let activeIntervals = TimelineActivity.protectingIntervals(
             style.pkMode
                 ? TimelineActivity.pkActiveSpans(entries: pkEntries.filter { !$0.isBackgroundMed })
-                : TimelineActivity.activeSpans(states: protectingStates),
+                : TimelineActivity.activeSpans(states: curves.protectingStates),
         )
         let activeByDay: [Date: Date] = Dictionary(
             activeIntervals.map { (calendar.journalDay(for: $0.start, boundaryHour: boundaryHour), $0.end) },
