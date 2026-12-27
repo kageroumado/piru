@@ -140,6 +140,10 @@ private struct EffectInsightsAxisChart: View {
     let domain: ClosedRange<Date>
     @Binding var selectedDate: Date?
 
+    /// One label column for the three stacked charts, so their days line up
+    /// whatever each chart's longest axis word is ("Comedown", "100%").
+    @ScaledMetric(relativeTo: .caption2) private var axisLabelWidth: CGFloat = 70
+
     private func yValue(of pt: EffectInsightsModel.ChartPoint) -> Double {
         switch lens {
         case .mood: pt.mood
@@ -231,6 +235,7 @@ private struct EffectInsightsAxisChart: View {
                     AxisValueLabel {
                         if let pct = val.as(Double.self) {
                             Text("\(Int(pct))%").font(.caption2).monospacedDigit()
+                                .frame(width: axisLabelWidth, alignment: .trailing)
                         }
                     }
                 }
@@ -243,6 +248,9 @@ private struct EffectInsightsAxisChart: View {
                            let match = anchors.min(by: { abs($0.value - numeric) < abs($1.value - numeric) }) {
                             Text(match.label)
                                 .font(.caption2)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .frame(width: axisLabelWidth, alignment: .trailing)
                         }
                     }
                 }
