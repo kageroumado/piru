@@ -60,6 +60,20 @@ struct SubstanceSecondaryLineTests {
     }
 
     @Test
+    func `A synonym the query only began gives way to the catalog title`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let hit = try #require(SubstanceLibrary.searchMatches("coff", limit: 5).first { $0.substance.name == "Caffeine" })
+        #expect(hit.matchedAlias == "Coffein")
+        #expect(hit.titleAlias == nil, "nobody typed Coffein, so it is no product name either")
+        #expect(hit.displayName == "Caffeine")
+        #expect(QuickLogSearchResults.libraryDetail(hit)?.hasPrefix("Coffein · ") == true)
+
+        // Spelled out, the synonym is the user's word and titles the row.
+        let spelled = try #require(SubstanceLibrary.searchMatches("coffein", limit: 5).first)
+        #expect(spelled.displayName == "Coffein")
+    }
+
+    @Test
     func `A brand row leads with the substance it names`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let hit = try #require(SubstanceLibrary.searchMatches("Concerta", limit: 5).first)

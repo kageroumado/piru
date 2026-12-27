@@ -102,7 +102,7 @@ struct SubstanceSearchField: View {
                                 text = keepsMatchedName ? match.displayName : substance.name
                                 showResults = false
                                 isFocused = false
-                                onSelect(substance, match.matchedAlias)
+                                onSelect(substance, match.titleAlias)
                             } label: {
                                 HStack {
                                     VStack(alignment: .leading, spacing: Spacing.xxs) {

@@ -342,6 +342,7 @@ enum SubstanceLibrary {
             return SubstanceMatch(
                 substance: withUnits,
                 matchedAlias: match.matchedAlias,
+                aliasSpelledOut: match.aliasSpelledOut,
             )
         }
         // Only worth the lookup when the store found nothing under the query: a

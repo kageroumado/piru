@@ -242,6 +242,7 @@ struct DockMiddleContent: View {
             userCombinations: userCombinations,
             bundledCombinations: bundledCombinationCandidates(besides: userCombinations),
             everydayHits: everydayHits,
+            drinkHits: DrinkDose.matching(query),
             libraryMatches: content.cachedLibraryResults,
             customSubstances: customSubstances(among: customEntries),
         )
@@ -308,6 +309,7 @@ enum QuickLogSearchMerger {
         userCombinations: [CustomSubstanceEntry],
         bundledCombinations: [(entry: CustomSubstanceEntry, isExact: Bool)],
         everydayHits: [(EverydayDose, Substance)],
+        drinkHits: [(DrinkDose, Substance)] = [],
         libraryMatches: [SubstanceMatch],
         customSubstances: [Substance],
         limit: Int = 4,
@@ -355,8 +357,10 @@ enum QuickLogSearchMerger {
         if userCombinations.isEmpty {
             merged += exactBundledCombos.prefix(1).map { .combination($0) }
         }
-        // 4. Everyday forms ("joint", "vape") and remaining library matches.
+        // 4. Everyday forms ("joint", "vape"), drinks ("coffee", "beer") and
+        // remaining library matches.
         merged += everydayHits.prefix(2).map { .everyday($0.0, $0.1) }
+        merged += drinkHits.prefix(2).map { .drink($0.0, $0.1) }
         let librarySlotsRemaining = max(0, 3 - exactCanonicalLibrary.prefix(3).count)
         merged += otherLibrary.prefix(librarySlotsRemaining).map { .library($0) }
         // 5. Partial/ingredient-substring bundled combinations only after library hits.

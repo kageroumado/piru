@@ -116,6 +116,7 @@ private struct SubstanceSearchResultsList: View {
                             SubstanceRowView(
                                 substance: substance,
                                 matchedAlias: match.matchedAlias,
+                                aliasSpelledOut: match.aliasSpelledOut,
                                 isPersonalized: CustomSubstanceStore.shared.isPersonalized(substance.name),
                             )
                         }
@@ -533,9 +534,12 @@ struct SubstanceRowView: View {
     /// homogeneous medical category list.
     var contextMedicalCategory: String?
 
-    /// The alias a search query named ("Concerta"), which then titles the row —
-    /// the shared ``SubstanceMatch`` title and secondary-line rule.
+    /// The alias a search query named ("Concerta"), titling the row or riding
+    /// beneath it by the shared ``SubstanceMatch`` title and secondary-line rule.
     var matchedAlias: String?
+    /// Whether the query spelled ``matchedAlias`` out, which lets a synonym
+    /// title the row (``SubstanceMatch/titleAlias``).
+    var aliasSpelledOut = true
 
     /// Whether the user has renamed this substance (resolved by the parent
     /// list, which holds the `CustomSubstanceStore`). Injected as a plain value
@@ -575,7 +579,7 @@ struct SubstanceRowView: View {
                 .fill(dotColor.gradient)
                 .frame(width: 10, height: 10)
                 .accessibilityHidden(true)
-            let match = SubstanceMatch(substance: substance, matchedAlias: matchedAlias)
+            let match = SubstanceMatch(substance: substance, matchedAlias: matchedAlias, aliasSpelledOut: aliasSpelledOut)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(match.displayName)
                     .font(.body.weight(.medium))

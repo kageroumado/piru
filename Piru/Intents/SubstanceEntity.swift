@@ -45,7 +45,7 @@ nonisolated struct SubstanceEntity: AppEntity, Hashable {
     /// A search hit, titled the way the search row titles it.
     @MainActor
     static func catalog(from match: SubstanceMatch) -> SubstanceEntity {
-        let alias = match.matchedAlias
+        let alias = match.titleAlias
         return SubstanceEntity(
             id: alias.map { "\(match.substance.name)\(aliasSeparator)\($0)" } ?? match.substance.name,
             name: match.substance.name,
