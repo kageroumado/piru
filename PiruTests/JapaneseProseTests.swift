@@ -63,4 +63,13 @@ struct JapaneseProseTests {
         #expect(hits.allSatisfy { $0.substanceName == "Ketamine" })
         #expect(SubstanceStore.shared.bindings(substanceContains: "ケタミン").isEmpty)
     }
+
+    @Test
+    func `Reference prose ships in Japanese and leaves an unknown text alone`() throws {
+        let path = try #require(Bundle.main.path(forResource: "ja", ofType: "lproj"))
+        let japanese = try #require(Bundle(path: path))
+        let shown = japanese.localizedString(forKey: "lucid dreams", value: nil, table: "SubstanceReference")
+        #expect(shown == "明晰夢")
+        #expect(ReferenceProse.localized("not a text of the database") == "not a text of the database")
+    }
 }

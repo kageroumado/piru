@@ -18,7 +18,7 @@ struct WikiTimingSection: View {
                                     .font(.caption)
                             }
                             if let formulation = record.formulation {
-                                Text(verbatim: formulation).captionSecondary()
+                                Text(verbatim: ReferenceProse.localized(formulation)).captionSecondary()
                             }
                             if record.hasSourceException {
                                 Text("This source entry has a recorded timing or route concern.").captionSecondary()
@@ -50,7 +50,7 @@ struct WikiTimingSection: View {
         guard let route = record.route else { return Text("Route unknown") }
         let parsed = RouteOfAdministration.from(string: route)
         if parsed != .other { return Text(parsed.localizedName) }
-        return record.kind == "duration_study" ? Text("Route unknown") : Text(verbatim: route)
+        return record.kind == "duration_study" ? Text("Route unknown") : Text(verbatim: ReferenceProse.localized(route))
     }
 
     private func chartContent(_ chart: WikiDurationChart) -> some View {
@@ -58,7 +58,7 @@ struct WikiTimingSection: View {
             if let evidence = WikiTimingLabels.evidence(kind: chart.kind, evidence: chart.evidence) {
                 Text(evidence).font(.subheadline.bold())
             }
-            if let label = chart.label { Text(verbatim: label).captionSecondary() }
+            if let label = chart.label { Text(verbatim: ReferenceProse.localized(label)).captionSecondary() }
             if chart.kind == "plasma_concentration" {
                 plasmaModel(chart)
             } else if let curve = chart.curve {
@@ -88,7 +88,7 @@ struct WikiTimingSection: View {
                     }
                     .font(.caption)
                 }
-                if let attribution = hypothesis.attribution { Text(verbatim: attribution).captionSecondary() }
+                if let attribution = hypothesis.attribution { Text(verbatim: ReferenceProse.localized(attribution)).captionSecondary() }
             }
             chartNotes(chart)
         }
@@ -102,7 +102,7 @@ struct WikiTimingSection: View {
                 HStack {
                     Text("Analyte")
                     Spacer()
-                    Text(verbatim: analyte)
+                    Text(verbatim: SafetyProse.title(analyte))
                 }
                 .font(.caption)
             }
@@ -132,7 +132,7 @@ struct WikiTimingSection: View {
             if !notes.isEmpty {
                 Text("Limitations").font(.caption.bold())
                 ForEach(Array(notes.enumerated()), id: \.offset) { _, note in
-                    Text(verbatim: note).captionSecondary()
+                    Text(verbatim: ReferenceProse.localized(note)).captionSecondary()
                 }
             }
             ForEach(chart.sources ?? []) { source in
@@ -159,10 +159,10 @@ struct WikiTimingSection: View {
                     Text(verbatim: "\(wikiTimingNumber(total.min)) – \(wikiTimingNumber(total.max)) \(wikiTimingUnits(curve.units))")
                 }
                 .font(.caption)
-                if let note = total.note { Text(verbatim: note).captionSecondary() }
+                if let note = total.note { Text(verbatim: ReferenceProse.localized(note)).captionSecondary() }
             }
             if let reference = curve.reference {
-                Text(verbatim: reference).captionSecondary()
+                Text(verbatim: ReferenceProse.localized(reference)).captionSecondary()
             }
         }
     }
@@ -178,10 +178,10 @@ struct WikiTimingSection: View {
                 Text(verbatim: wikiTimingNumber(study.nominalStudyDoseMicrogramsBase))
             }
             .font(.caption)
-            Text(verbatim: study.context.studyDesign).captionSecondary()
-            Text(verbatim: study.context.population).captionSecondary()
+            Text(verbatim: ReferenceProse.localized(study.context.studyDesign)).captionSecondary()
+            Text(verbatim: ReferenceProse.localized(study.context.population)).captionSecondary()
             Text("Participants: \(study.context.participantCount)").font(.caption)
-            Text(verbatim: study.context.condition).captionSecondary()
+            Text(verbatim: ReferenceProse.localized(study.context.condition)).captionSecondary()
             if let endpoint = WikiTimingLabels.endpoint(study.context.endpoint) {
                 Text(endpoint).captionSecondary()
             }
@@ -211,9 +211,9 @@ struct WikiTimingSection: View {
             Text("Active duration: onset to offset").font(.subheadline)
             WikiStudyStatisticRow(statistic: study.activeDuration, units: study.units)
             ForEach(["onset", "come_up", "peak", "offset", "total_duration", "after_effects"], id: \.self) { key in
-                if let text = timingText[key] { Text(verbatim: text).captionSecondary() }
+                if let text = timingText[key] { Text(verbatim: ReferenceProse.localized(text)).captionSecondary() }
             }
-            Text(verbatim: study.source.locator).captionSecondary()
+            Text(verbatim: ReferenceProse.localized(study.source.locator)).captionSecondary()
             if let url = WikiSourceLink.url(study.source.articleUrl) {
                 Link("Study article", destination: url).font(.caption)
             }
@@ -323,7 +323,7 @@ private struct WikiStudyStatisticRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            if let label = statistic.label { Text(verbatim: label).font(.caption.bold()) }
+            if let label = statistic.label { Text(verbatim: ReferenceProse.localized(label)).font(.caption.bold()) }
             HStack {
                 Text("Mean ± SD")
                 Spacer()

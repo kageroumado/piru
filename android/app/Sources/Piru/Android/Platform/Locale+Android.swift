@@ -68,8 +68,26 @@ nonisolated enum AndroidPlatform {
         return String(format: "UTC%@%d:%02d:%02d", sign, hours, minutes, seconds)
     }
 
+    /// The language list Android handed over (``adoptDeviceLanguages(_:)``).
+    private static let handedLanguages = OSAllocatedUnfairLock(initialState: [String]())
+
+    /// Takes the user's languages as Android names them ("ja-JP,en-US") and moves the app to
+    /// them. Kotlin passes the list in as the process starts, before anything asks for it, and
+    /// again when it changes under a running app: a read through reflection that failed would
+    /// leave substance names and prose in English beside a Japanese interface.
+    static func adoptDeviceLanguages(_ tags: String) {
+        let languages = tags.split(separator: ",").map(String.init)
+        let handed = handedLanguages.withLock { $0 }
+        guard !languages.isEmpty, languages != handed else { return }
+        handedLanguages.withLock { $0 = languages }
+        AppLanguageRuntime.refresh()
+        ContentLanguage.refresh()
+    }
+
     /// The user's languages, most preferred first.
     static var languageTags: [String] {
+        let handed = handedLanguages.withLock { $0 }
+        guard handed.isEmpty else { return handed }
         let tags = (try? kotlin?.languageTags() as String?) ?? ""
         return tags.split(separator: ",").map(String.init)
     }
@@ -88,16 +106,16 @@ nonisolated enum AndroidPlatform {
     }()
 
     /// The locale of the user's first language ("fr-FR") with the device's 12/24-hour
-    /// clock, read once per process, so a region's date, time and number conventions
+    /// clock, so a region's date, time and number conventions
     /// apply and every "j" hour follows the clock setting. swift-foundation fixes
     /// `Locale.current` at en_001 off Darwin, and an Android locale carries no hour cycle.
-    static let deviceLocale: Locale = {
+    static var deviceLocale: Locale {
         let language = languageTags.first.map { Locale(identifier: $0) } ?? Locale(identifier: "en_US")
         guard let uses24HourClock else { return language }
         var components = Locale.Components(locale: language)
         components.hourCycle = uses24HourClock ? .zeroToTwentyThree : .oneToTwelve
         return Locale(components: components)
-    }()
+    }
 }
 
 /// Dates formatted with no locale of their own read in the app's locale. Off Darwin

@@ -262,7 +262,7 @@ struct PKRouteRow: View {
                     }
                 }
             }
-            sourceLine(slug: hit.sourceSlug, detail: hit.demographics, citation: hit.citation, accent: accent)
+            sourceLine(slug: hit.sourceSlug, detail: hit.demographics.map(ReferenceProse.localized), citation: hit.citation, accent: accent)
         }
     }
 

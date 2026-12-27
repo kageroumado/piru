@@ -45,14 +45,14 @@ struct ProtocolDosingCard: View {
             }
 
             LabeledContent {
-                Text(protocolDosing.frequency).fontWeight(.medium)
+                Text(verbatim: ReferenceProse.localized(protocolDosing.frequency)).fontWeight(.medium)
             } label: {
                 Text("Frequency")
             }
             .font(.subheadline)
 
             if let course = protocolDosing.courseDuration {
-                LabeledContent { Text(course) } label: { Text("Course") }
+                LabeledContent { Text(verbatim: ReferenceProse.localized(course)) } label: { Text("Course") }
                     .font(.subheadline)
             }
 
@@ -64,7 +64,7 @@ struct ProtocolDosingCard: View {
                     .accessibilityAddTraits(.isHeader)
                 ForEach(Array(titration.enumerated()), id: \.offset) { _, step in
                     HStack {
-                        Text(step.label)
+                        Text(verbatim: ReferenceProse.localized(step.label))
                             .captionSecondary()
                         Spacer()
                         Text("\(step.amount.doseFormatted) \(unit)")
@@ -74,7 +74,7 @@ struct ProtocolDosingCard: View {
             }
 
             if let notes = protocolDosing.notes, !notes.isEmpty {
-                Text(notes)
+                Text(verbatim: ReferenceProse.localized(notes))
                     .captionSecondary()
                     .fixedSize(horizontal: false, vertical: true)
             }

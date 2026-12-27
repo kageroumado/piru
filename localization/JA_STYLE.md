@@ -6,8 +6,9 @@ instructions, explanations, and warnings.
 
 Database text has its own tables, keyed by the complete English text:
 `ja_overview_translations.py` (substance overviews), `ja_moa_translations.py`
-(mechanisms of action) and `ja_safety_translations.py` (the Mix With Care rows, off-target
-warnings, myths, and water & heat). An empty string is awaiting its translation and shows in English.
+(mechanisms of action), `ja_safety_translations.py` (the Mix With Care rows, off-target
+warnings, myths, and water & heat) and `ja_reference_translations.py` (dose-band descriptions,
+reported effects, dose and timing references, genetics, drug classes). An empty string is awaiting its translation and shows in English.
 `ja_fill.py` adds the texts the database gained; `translate_catalog.py` writes the
 finished ones to the app's catalogs.
 

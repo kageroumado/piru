@@ -12127,6 +12127,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "localization"))
 from ja_moa_translations import JA_MOA  # noqa: E402
 from ja_name_translations import JA_NAMES  # noqa: E402
 from ja_overview_translations import JA_OVERVIEW  # noqa: E402
+from ja_reference_translations import JA_REFERENCE  # noqa: E402
 from ja_safety_translations import JA_SAFETY  # noqa: E402
 from ja_translations import JA  # noqa: E402
 
@@ -15677,6 +15678,25 @@ if __name__ == "__main__":
         serialize_catalog(safety_catalog), encoding="utf-8", newline="\n"
     )
     print(f"Japanese safety strings: {len(safety_catalog['strings'])} of {len(JA_SAFETY)}")
+
+    print()
+    print("--- Substance reference catalog ---")
+    reference_catalog = {
+        "sourceLanguage": "en",
+        "strings": {
+            source: {
+                "extractionState": "manual",
+                "localizations": {"ja": {"stringUnit": {"state": "translated", "value": text}}},
+            }
+            for source, text in sorted(JA_REFERENCE.items(), key=lambda pair: pair[0].casefold())
+            if text
+        },
+        "version": "1.0",
+    }
+    (project_root / "Piru/SubstanceReference.xcstrings").write_text(
+        serialize_catalog(reference_catalog), encoding="utf-8", newline="\n"
+    )
+    print(f"Japanese reference texts: {len(reference_catalog['strings'])} of {len(JA_REFERENCE)}")
 
     (project_root / "Piru/Data/Services/JapaneseSubstanceNames.swift").write_text(
         japanese_names_swift(JA_NAMES), encoding="utf-8", newline="\n"

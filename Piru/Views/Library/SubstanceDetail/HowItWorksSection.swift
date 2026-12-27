@@ -173,7 +173,7 @@ struct HowItWorksSection: View {
                     }
                 }
                 if let cascade = model.signalingCascade {
-                    Text(verbatim: cascade.summary)
+                    Text(verbatim: ReferenceProse.localized(cascade.summary))
                         .captionSecondary()
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)

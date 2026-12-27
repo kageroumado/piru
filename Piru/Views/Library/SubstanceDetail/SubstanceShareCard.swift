@@ -76,7 +76,7 @@ struct SubstanceShareCard: View {
     }
 
     private var topEffects: [String] {
-        substance.subjectiveEffects.prefix(6).map(\.name)
+        substance.subjectiveEffects.prefix(6).map { ReferenceProse.localized($0.name) }
     }
 
     /// Reported effects merged by their resolved display name — drug.community
@@ -410,7 +410,7 @@ struct SubstanceShareCard: View {
                 ForEach(frequencyEffects) { effect in
                     HStack(spacing: Spacing.lg) {
                         LegendDot(color: effect.domain.color, size: .compact)
-                        Text(effect.displayName)
+                        Text(verbatim: ReferenceProse.localized(effect.displayName))
                             .font(.footnote.weight(.medium))
                             .lineLimit(1)
                         Spacer(minLength: 8)
@@ -790,7 +790,7 @@ private struct EmergenceRamp: View {
                     Capsule().fill(effect.color.opacity(0.82))
                         .frame(width: max(thickness, barEnd - startX), height: thickness)
                         .position(x: (startX + barEnd) / 2, y: cy)
-                    Text(effect.name)
+                    Text(verbatim: ReferenceProse.localized(effect.name))
                         .font(.system(size: font))
                         .foregroundStyle(.white.opacity(0.92))
                         .lineLimit(1)
