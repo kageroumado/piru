@@ -104,13 +104,18 @@ nonisolated enum AgentToken {
 
     /// A new token from the system's random source, after `scheme`.
     static func mint(scheme: String = scheme) -> String {
-        var bytes = [UInt8](repeating: 0, count: secretByteCount)
+        scheme + base64URL(randomBytes(secretByteCount))
+    }
+
+    /// `count` bytes from the system's random source.
+    static func randomBytes(_ count: Int) -> Data {
+        var bytes = [UInt8](repeating: 0, count: count)
         let status = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
         if status != errSecSuccess {
             var generator = SystemRandomNumberGenerator()
-            bytes = (0 ..< secretByteCount).map { _ in UInt8.random(in: .min ... .max, using: &generator) }
+            bytes = (0 ..< count).map { _ in UInt8.random(in: .min ... .max, using: &generator) }
         }
-        return scheme + base64URL(Data(bytes))
+        return Data(bytes)
     }
 
     static func hash(_ token: String) -> Data {
@@ -137,7 +142,7 @@ nonisolated enum AgentToken {
         return difference == 0
     }
 
-    private static func base64URL(_ data: Data) -> String {
+    static func base64URL(_ data: Data) -> String {
         data.base64EncodedString()
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")

@@ -63,6 +63,11 @@ final class AgentPolicyEnforcer {
     /// the moment the call is admitted until the write lands in the ledger or
     /// the proposals, or the call ends without one.
     private var writesInFlight: [UUID: Int] = [:]
+    /// Remote grants to revoke that the grants file does not say are revoked
+    /// yet: it could not be read or written when the revocation came. Every
+    /// admission, issue and refresh refuses them, and each tries to write
+    /// them again (``applyRemoteRevocations()``).
+    var remoteRevocations: Set<AgentRemoteGrantRef> = []
 
     init(environment: AgentEnvironment = AgentEnvironment(), registry: AgentToolRegistry = .standard) {
         self.environment = environment
@@ -331,6 +336,7 @@ final class AgentPolicyEnforcer {
         _ caller: AgentCaller, trace: inout Trace, forCall: Bool = true, passingLock: Bool = false,
     ) throws -> Admitted {
         guard environment.filesAreReadable() else { throw AgentError.journalLocked }
+        applyRemoteRevocations()
         let showing = environment.lens()
         let grant: AgentGrant
         let stores: AgentLensStores
@@ -367,7 +373,9 @@ final class AgentPolicyEnforcer {
             trace.stores = stores
             trace.grantID = grant.id
             trace.grantName = grant.name
-            guard grant.isLive(at: trace.now), Self.audienceMatches(grant, caller: caller, at: trace.now) else {
+            guard grant.isLive(at: trace.now), Self.audienceMatches(grant, caller: caller, at: trace.now),
+                  !remoteRevocations.contains(AgentRemoteGrantRef(id: grant.id, lens: stores.lens))
+            else {
                 throw AgentError.unauthorized
             }
             if stores.grants.isPaused { throw AgentError.paused }
@@ -378,6 +386,18 @@ final class AgentPolicyEnforcer {
         guard limiter.admit(grant.id, at: trace.now) else { throw AgentError.rateLimited }
         if caller != .shortcuts { stores.grants.markUsed(grant.id, at: trace.now) }
         return Admitted(grant: grant, stores: stores, journalIsOpen: isOpen)
+    }
+
+    /// Write the held remote revocations to the grants files that can be
+    /// written now, and keep the rest.
+    func applyRemoteRevocations() {
+        guard !remoteRevocations.isEmpty, environment.filesAreReadable() else { return }
+        for ref in remoteRevocations {
+            guard let stores = stores(for: ref.lens), !stores.grants.isUnreadable,
+                  stores.grants.revoke(ref.id, now: environment.now())
+            else { continue }
+            remoteRevocations.remove(ref)
+        }
     }
 
     /// The lenses whose grants a token may name: the real journal's always,

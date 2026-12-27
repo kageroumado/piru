@@ -249,11 +249,15 @@ final class AgentGrantStore {
     }
 
     /// Stop grant `id` from authenticating. The grant stays listed, so its
-    /// past calls keep their name in the activity log.
-    func revoke(_ id: UUID, now: Date = .now) {
-        guard let index = grants.firstIndex(where: { $0.id == id }), grants[index].revokedAt == nil else { return }
-        grants[index].revokedAt = now
-        save()
+    /// past calls keep their name in the activity log. Returns whether the
+    /// file now says so: `false` while it cannot be read or written, and the
+    /// revocation then holds only in memory. A grant that is not here has
+    /// nothing to stop.
+    @discardableResult
+    func revoke(_ id: UUID, now: Date = .now) -> Bool {
+        guard let index = grants.firstIndex(where: { $0.id == id }) else { return !isUnreadable }
+        if grants[index].revokedAt == nil { grants[index].revokedAt = now }
+        return save()
     }
 
     func remove(_ id: UUID) {
@@ -307,55 +311,55 @@ final class AgentGrantStore {
         return grant
     }
 
-    /// New access and refresh tokens for remote grant `id`, replacing any it
-    /// had. `nil` when it is not a live remote grant.
+    /// New access and refresh tokens for remote grant `id`, in a new family,
+    /// replacing any it had. `nil` when it is not a live remote grant.
     func issueRemoteTokens(of id: UUID, now: Date = .now) -> AgentRemoteTokens? {
         guard let index = grants.firstIndex(where: { $0.id == id }), grants[index].isLive(at: now),
-              let binding = grants[index].remote
+              var binding = grants[index].remote
         else { return nil }
-        let tokens = replaceRemoteTokens(at: index, binding: binding, previous: nil, now: now)
+        binding.family = AgentToken.randomBytes(AgentRemoteBinding.familyByteCount)
+        binding.familyExpiresAt = now.addingTimeInterval(AgentRemoteBinding.Lifetime.family)
+        let tokens = replaceRemoteTokens(at: index, binding: binding, now: now)
         save()
         return tokens
     }
 
     /// Exchange refresh token `token` of `clientID` at `resource` for new
-    /// tokens. Every remote grant is compared over the whole digest, current
-    /// and replaced token alike, so the time taken says nothing about a match.
-    func refreshRemote(_ token: String, clientID: String, resource: String, now: Date = .now) -> AgentRemoteRefresh {
-        guard token.hasPrefix(AgentRemoteBinding.refreshScheme), token.utf8.count <= AgentToken.maximumLength else {
-            return .refused
-        }
+    /// tokens. The family the token names finds its grant; every grant's
+    /// family and current token are compared over the whole digest, so the
+    /// time taken says nothing about a match. A token of a family that is
+    /// not the family's current one is a replay, which the caller answers by
+    /// revoking the grant. A grant in `refusing` is being revoked and gets nothing.
+    func refreshRemote(
+        _ token: String, clientID: String, resource: String, refusing: Set<UUID> = [], now: Date = .now,
+    ) -> AgentRemoteRefresh {
+        guard let family = AgentRemoteBinding.family(of: token) else { return .refused }
         let hash = AgentToken.hash(token)
-        var current: Int?
-        var replayed: Int?
+        var match: (index: Int, current: Bool)?
         for index in grants.indices {
-            guard let binding = grants[index].remote else { continue }
-            if AgentToken.constantTimeEquals(binding.refreshTokenHash, hash) { current = index }
-            if let previous = binding.previousRefreshTokenHash, AgentToken.constantTimeEquals(previous, hash) {
-                replayed = index
-            }
+            guard let binding = grants[index].remote, binding.family.count == AgentRemoteBinding.familyByteCount else { continue }
+            let sameFamily = AgentToken.constantTimeEquals(binding.family, family)
+            let current = AgentToken.constantTimeEquals(binding.refreshTokenHash, hash)
+            if sameFamily { match = (index, current) }
         }
-        if let replayed {
-            let id = grants[replayed].id
-            revoke(id, now: now)
-            return .replayed(grantID: id)
-        }
-        guard let index = current, let binding = grants[index].remote, grants[index].isLive(at: now),
-              binding.refreshExpiresAt > now, binding.client.clientID == clientID, binding.client.resource == resource
+        guard let match, let binding = grants[match.index].remote else { return .refused }
+        let id = grants[match.index].id
+        guard match.current else { return .replayed(grantID: id) }
+        guard !refusing.contains(id), grants[match.index].isLive(at: now), binding.refreshExpiresAt > now,
+              binding.familyExpiresAt > now, binding.client.clientID == clientID, binding.client.resource == resource
         else { return .refused }
-        let tokens = replaceRemoteTokens(at: index, binding: binding, previous: binding.refreshTokenHash, now: now)
+        let tokens = replaceRemoteTokens(at: match.index, binding: binding, now: now)
         save()
         return .issued(tokens)
     }
 
-    private func replaceRemoteTokens(at index: Int, binding: AgentRemoteBinding, previous: Data?, now: Date) -> AgentRemoteTokens {
+    private func replaceRemoteTokens(at index: Int, binding: AgentRemoteBinding, now: Date) -> AgentRemoteTokens {
         let access = AgentToken.mint()
-        let refresh = AgentToken.mint(scheme: AgentRemoteBinding.refreshScheme)
+        let refresh = AgentRemoteBinding.mintRefresh(family: binding.family)
         var binding = binding
         binding.accessExpiresAt = now.addingTimeInterval(AgentRemoteBinding.Lifetime.access)
         binding.refreshTokenHash = AgentToken.hash(refresh)
-        binding.previousRefreshTokenHash = previous
-        binding.refreshExpiresAt = now.addingTimeInterval(AgentRemoteBinding.Lifetime.refresh)
+        binding.refreshExpiresAt = min(now.addingTimeInterval(AgentRemoteBinding.Lifetime.refresh), binding.familyExpiresAt)
         grants[index].tokenPrefix = AgentToken.visiblePrefix(of: access)
         grants[index].tokenHash = AgentToken.hash(access)
         grants[index].remote = binding
@@ -367,11 +371,12 @@ final class AgentGrantStore {
 
     /// Write the file whole. Never while it could not be read: what is in
     /// memory then is not what the file holds.
-    private func save() {
+    @discardableResult
+    private func save() -> Bool {
         guard !isUnreadable else {
             Logger.agent.error("Left an unreadable agent grants file as it is")
-            return
+            return false
         }
-        AgentFiles.write(File(grants: grants, isPaused: pausedByPerson, shortcuts: storedShortcuts), to: file)
+        return AgentFiles.write(File(grants: grants, isPaused: pausedByPerson, shortcuts: storedShortcuts), to: file)
     }
 }

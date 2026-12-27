@@ -24,33 +24,64 @@ nonisolated struct AgentRemoteClient: Codable, Equatable, Sendable {
 ///
 /// The grant's own ``AgentGrant/tokenHash`` is the access token's hash. It
 /// works until ``accessExpiresAt`` and only at ``AgentRemoteClient/resource``.
-/// A refresh token is used once: each use replaces both tokens, and
-/// presenting the one it replaced ends the grant, since two parties hold it.
+///
+/// Every refresh token of a grant carries its family: a random id made when
+/// the grant's first tokens are issued. A refresh token is used once, and
+/// each use replaces both tokens. One that names the family and is not the
+/// current one was copied, by whoever presents it or by whoever holds the
+/// current one, so it ends the grant (RFC 9700 §4.14.2). The family lives
+/// 90 days whatever its refreshes; the client then signs in again.
 nonisolated struct AgentRemoteBinding: Codable, Equatable, Sendable {
     let client: AgentRemoteClient
     var accessExpiresAt: Date
     var refreshTokenHash: Data
-    var previousRefreshTokenHash: Data?
     var refreshExpiresAt: Date
+    /// Empty until the first tokens are issued: no token names it then.
+    var family: Data
+    var familyExpiresAt: Date
 
     enum Lifetime {
         static let access: TimeInterval = 3_600
         /// Counted again from each refresh: a client unused for 30 days signs in again.
         static let refresh: TimeInterval = 30 * 86_400
+        /// Counted from the first tokens, and never extended.
+        static let family: TimeInterval = 90 * 86_400
         static let authorizationCode: TimeInterval = 60
     }
 
     /// The scheme of a refresh token. Access tokens carry ``AgentToken/scheme``.
     static let refreshScheme = "piru_rt_"
+    static let familyByteCount = 16
+    /// The scheme, the family in base64url, a dot, and 32 random bytes in base64url.
+    private static let familyCharacters = 22
+    private static let separator: Character = "."
 
-    /// A binding for a grant just approved: neither token it holds hashes
-    /// anything handed out, so nothing authenticates until the code is exchanged.
+    /// A binding for a grant just approved: no token it could match was
+    /// handed out, so nothing authenticates until the code is exchanged.
     static func unissued(_ client: AgentRemoteClient, now: Date) -> AgentRemoteBinding {
         AgentRemoteBinding(
             client: client, accessExpiresAt: now,
-            refreshTokenHash: AgentToken.hash(AgentToken.mint(scheme: refreshScheme)),
-            previousRefreshTokenHash: nil, refreshExpiresAt: now,
+            refreshTokenHash: AgentToken.hash(AgentToken.mint(scheme: refreshScheme)), refreshExpiresAt: now,
+            family: Data(), familyExpiresAt: now,
         )
+    }
+
+    /// A new refresh token of `family`.
+    static func mintRefresh(family: Data) -> String {
+        refreshScheme + AgentToken.base64URL(family) + String(separator) + AgentToken.base64URL(AgentToken.randomBytes(32))
+    }
+
+    /// The family `token` names, or `nil` when it has no refresh token's shape.
+    static func family(of token: String) -> Data? {
+        guard token.hasPrefix(refreshScheme), token.utf8.count <= AgentToken.maximumLength else { return nil }
+        let rest = token.dropFirst(refreshScheme.count)
+        guard let dot = rest.firstIndex(of: separator), rest.distance(from: rest.startIndex, to: dot) == familyCharacters else {
+            return nil
+        }
+        var encoded = String(rest[rest.startIndex ..< dot]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        encoded += "=="
+        guard let family = Data(base64Encoded: encoded), family.count == familyByteCount else { return nil }
+        return family
     }
 }
 
@@ -67,8 +98,14 @@ nonisolated struct AgentRemoteTokens: Equatable, Sendable {
 /// What came of presenting a refresh token.
 nonisolated enum AgentRemoteRefresh: Equatable, Sendable {
     case issued(AgentRemoteTokens)
-    /// A refresh token already replaced came back: the grant it belonged to
-    /// was revoked.
+    /// A refresh token of the grant's family that is not its current one:
+    /// the grant must be revoked.
     case replayed(grantID: UUID)
     case refused
+}
+
+/// A remote grant and the journal lens it was made in.
+nonisolated struct AgentRemoteGrantRef: Hashable, Sendable {
+    let id: UUID
+    let lens: JournalLens
 }
