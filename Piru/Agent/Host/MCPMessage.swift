@@ -201,6 +201,12 @@ nonisolated enum MCPWire {
         guard data.count <= MCPProtocol.maxMessageBytes else {
             return .malformed(.error(nil, code: MCPErrorCode.invalidRequest, message: "The message is larger than 1 MiB."))
         }
+        // The decoder sniffs UTF-16 and UTF-32 and skips a byte order mark;
+        // the shape scan reads UTF-8 bytes. Only text both read alike gets
+        // past here, so nesting cannot hide from the scan in another encoding.
+        guard isPlainUTF8(data) else {
+            return .malformed(.error(nil, code: MCPErrorCode.parseError, message: "A message is UTF-8 text with no byte order mark."))
+        }
         switch JSONShape.scan(data, maxDepth: MCPProtocol.maxDepth) {
         case .tooDeep:
             return .malformed(.error(nil, code: MCPErrorCode.invalidRequest, message: "The message nests too deeply."))
@@ -215,6 +221,15 @@ nonisolated enum MCPWire {
             return .malformed(.error(nil, code: MCPErrorCode.parseError, message: "The message is not valid JSON."))
         }
         return read(value)
+    }
+
+    /// Valid UTF-8 with no NUL byte and no byte order mark of any encoding.
+    /// UTF-16 and UTF-32 text holds a NUL for every ASCII character; their
+    /// byte order marks start with 0xFE, 0xFF or a NUL, none of which UTF-8
+    /// text holds, and the UTF-8 mark is refused by name.
+    static func isPlainUTF8(_ data: Data) -> Bool {
+        guard !data.contains(0), !data.starts(with: [0xEF, 0xBB, 0xBF]) else { return false }
+        return String(validating: data, as: UTF8.self) != nil
     }
 
     /// Read a message already decoded as JSON.

@@ -60,6 +60,32 @@ struct AgentHostCodecTests {
     }
 
     @Test
+    func `Nesting cannot hide in another encoding from the depth check`() {
+        let nested = String(repeating: "[", count: MCPProtocol.maxDepth + 10)
+            + String(repeating: "]", count: MCPProtocol.maxDepth + 10)
+        // U+2200 is 0x22 0x00 in UTF-16BE: a quote to a byte scanner, which
+        // then reads every bracket after it as text.
+        let text = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"\u{2200}\":\(nested)}}"
+        for encoding in [String.Encoding.utf16BigEndian, .utf16LittleEndian, .utf16, .utf32BigEndian, .utf32] {
+            let data = Data(text.data(using: encoding) ?? Data())
+            guard case let .malformed(reply) = MCPWire.parse(data) else {
+                Issue.record("Read as a message in \(encoding)")
+                continue
+            }
+            #expect(errorCode(reply) == MCPErrorCode.parseError)
+        }
+        guard case let .malformed(reply) = MCPWire.parse(Data(text.utf8)) else {
+            Issue.record("Read as a message in UTF-8")
+            return
+        }
+        #expect(errorCode(reply) == MCPErrorCode.invalidRequest)
+        // A byte order mark, a NUL: refused even around a message that is otherwise fine.
+        let fine = MCPFixtures.request("tools/list").text
+        #expect(malformedCode("\u{FEFF}" + fine) == MCPErrorCode.parseError)
+        #expect(malformedCode(fine + "\u{0}") == MCPErrorCode.parseError)
+    }
+
+    @Test
     func `A batch is refused: the revision has none`() {
         let text = "[" + MCPFixtures.request("tools/list").text + "]"
         #expect(malformedCode(text) == MCPErrorCode.invalidRequest)
