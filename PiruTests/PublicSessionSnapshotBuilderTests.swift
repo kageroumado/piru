@@ -122,7 +122,7 @@ struct PublicSessionSnapshotBuilderTests {
         #expect(snapshot.summary == nil)
         #expect(snapshot.notes.isEmpty)
         #expect(snapshot.startEpoch == nil)
-        #expect(!snapshot.doses.contains(where: \.background))
+        #expect(!snapshot.doses.contains { $0.background })
         #expect(Set(snapshot.doses.map(\.name)).isDisjoint(with: [Secret.backgroundMed]))
         #expect(snapshot.eliminations.allSatisfy { $0.name != Secret.backgroundMed })
     }
