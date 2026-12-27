@@ -108,7 +108,15 @@ enum InventoryMath {
     /// dose goes to 20 mg tablets over 10 mg tablets; a dose older than the
     /// narrower item's `trackingStart` stays with the plain one.
     static func owner(of dose: DoseEntry, among siblings: [InventoryItem]) -> InventoryItem? {
-        owner(
+        // A lone sibling is ranked against nothing: its start date and its
+        // facets decide, and the dose's amount, unit and aliases go unread.
+        if siblings.count == 1, let only = siblings.first {
+            guard dose.timestamp >= only.trackingStart,
+                  admits(only, isomer: dose.isomer, productName: dose.productName)
+            else { return nil }
+            return only
+        }
+        return owner(
             isomer: dose.isomer,
             productName: dose.productName,
             amount: dose.amount,
@@ -261,7 +269,30 @@ enum InventoryMath {
         trackedItem item: InventoryItem,
         customs: [CustomSubstanceEntry]? = nil,
     ) -> DoseSnapshot {
-        if let product = trackedCombination(for: item, customs: customs),
+        snapshot(for: dose, trackedItem: item, combination: trackedCombination(for: item, customs: customs))
+    }
+
+    /// ``snapshot(for:trackedItem:customs:)`` for each of `doses`. The product
+    /// `item` tracks is the same for all of its doses, so it is resolved once
+    /// for the list: resolving it reads the custom substances.
+    static func snapshots(
+        for doses: [DoseEntry],
+        trackedItem item: InventoryItem,
+        customs: [CustomSubstanceEntry]? = nil,
+    ) -> [DoseSnapshot] {
+        guard !doses.isEmpty else { return [] }
+        let product = trackedCombination(for: item, customs: customs)
+        return doses.map { snapshot(for: $0, trackedItem: item, combination: product) }
+    }
+
+    /// ``snapshot(for:trackedItem:customs:)`` with the product `item` tracks
+    /// already resolved by ``trackedCombination(for:customs:)``.
+    static func snapshot(
+        for dose: DoseEntry,
+        trackedItem item: InventoryItem,
+        combination product: CustomSubstanceEntry?,
+    ) -> DoseSnapshot {
+        if let product,
            isLeadComponentEntry(dose, of: product),
            let lead = product.components?.first {
             if product.isLiquidCombination {
@@ -543,7 +574,7 @@ enum InventoryMath {
     /// read from there, where an unbounded read walks every dose since the
     /// item's tracking began.
     static func consumption(for item: InventoryItem, in ctx: ModelContext, since earliest: Date = .distantPast) -> [DoseSnapshot] {
-        let own = doses(for: item, in: ctx, since: earliest).map { snapshot(for: $0, trackedItem: item) }
+        let own = snapshots(for: doses(for: item, in: ctx, since: earliest), trackedItem: item)
         let foreign = SharedInventory.foreignDoses(for: item).map(\.snapshot)
         return own + (earliest == .distantPast ? foreign : foreign.filter { $0.timestamp >= earliest })
     }
@@ -1322,9 +1353,8 @@ enum InventoryService {
                 unitStrengthMG: item.unitStrengthMG,
                 aliases: InventoryMath.unitAliases(for: item.substance),
                 events: item.manualEvents,
-                doses: (assigned[ObjectIdentifier(item)] ?? []).map {
-                    InventoryMath.snapshot(for: $0, trackedItem: item)
-                } + SharedInventory.foreignDoses(for: item).map(\.snapshot),
+                doses: InventoryMath.snapshots(for: assigned[ObjectIdentifier(item)] ?? [], trackedItem: item)
+                    + SharedInventory.foreignDoses(for: item).map(\.snapshot),
             )
             if evaluateLowStock(item, notify: notify) { fired.append(item.id) }
         }
@@ -1350,9 +1380,8 @@ enum InventoryService {
         guard let earliest = affected.map(\.trackingStart).min() else { return }
         let assigned = InventoryMath.assignedDoses(for: affected, in: InventoryMath.dosesByMatchKey(since: earliest, in: ctx))
         let snapshots: [(unit: String, strength: Double?, aliases: [UnitAlias], events: [ManualEvent], doses: [InventoryMath.DoseSnapshot])] = affected.map { item in
-            let doses = (assigned[ObjectIdentifier(item)] ?? []).map {
-                InventoryMath.snapshot(for: $0, trackedItem: item)
-            } + SharedInventory.foreignDoses(for: item).map(\.snapshot)
+            let doses = InventoryMath.snapshots(for: assigned[ObjectIdentifier(item)] ?? [], trackedItem: item)
+                + SharedInventory.foreignDoses(for: item).map(\.snapshot)
             return (item.unit, item.unitStrengthMG, InventoryMath.unitAliases(for: item.substance), item.manualEvents, doses)
         }
 
