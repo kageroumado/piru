@@ -72,6 +72,7 @@ enum AllDataDeletion {
             { try JournalDeriveCache.clear() },
             { try TimelineStripCache.clear() },
             { try BodyLevelsTrailCache.clear() },
+            { try TimelineWidgetCacheWriter.shared.clear() },
         ]
         if behindDecoy.isEmpty {
             cleanups.append { try StoreRecovery.deleteRecoveryCopies() }

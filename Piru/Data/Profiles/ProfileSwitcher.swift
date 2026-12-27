@@ -77,6 +77,9 @@ enum ProfileSwitcher {
         DoseLogService.shared.storeSwitched()
         AppNavigator.shared.dismissAll()
         AppNavigator.shared.resetAllPaths()
+        // The previous journal's session goes from the Live Timeline widget's
+        // file before the widgets reload.
+        TimelineWidgetCacheWriter.shared.profileSwitched()
         WidgetCenter.shared.reloadAllTimelines()
         return container
     }

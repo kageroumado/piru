@@ -32,12 +32,15 @@ enum DecoyEffects {
     }
 
     /// Delete the derived caches on disk: the timeline strip, the journal
-    /// rows and the body-levels trail. Each is keyed by profile, so the other
-    /// journal's copy would miss and be rebuilt anyway; deleting it means the
-    /// files hold nothing of the journal that just left the screen.
+    /// rows, the body-levels trail and the Live Timeline widget's session.
+    /// Each is keyed by profile, so the other journal's copy would miss and be
+    /// rebuilt anyway; deleting it means the files hold nothing of the journal
+    /// that just left the screen. The widget's file is written again at once
+    /// from the journal now showing: the widget has no other source.
     static func clearDerivedCaches() {
         try? TimelineStripCache.clear()
         try? JournalDeriveCache.clear()
         try? BodyLevelsTrailCache.clear()
+        TimelineWidgetCacheWriter.shared.rewrite()
     }
 }

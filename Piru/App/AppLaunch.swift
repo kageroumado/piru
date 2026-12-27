@@ -161,6 +161,9 @@ enum AppLaunch {
             // Restore the active session (accessory pill, Active Now card, Live
             // Activity) after the process was killed, once sessions are populated.
             ActiveSessionManager.shared.recoverSession(container: container)
+            // A launch that recovers nothing changes no tracked dose, and the
+            // file an earlier launch wrote may still hold a session.
+            TimelineWidgetCacheWriter.shared.sync()
         case .inventory:
             runInventoryPasses(container: container)
         case .sync:
@@ -486,6 +489,9 @@ enum AppLaunch {
     /// GRDB is resumed) and seals again to cover the SQLite WAL/SHM sidecars those passes wrote. The
     /// upload to the user's backup server comes after that seal: it can outlast the time iOS gives.
     static func enteredBackground(container: ModelContainer) async {
+        // Before the seal: Combine Repeated Entries and the body weight change
+        // what the Live Timeline widget draws without changing a tracked dose.
+        TimelineWidgetCacheWriter.shared.sync()
         await PrivacyEffects.applySealNow()
         // A journal sealed shut has nothing to back up from, or to sync.
         guard !StoreLaunchState.shared.sealedUntilUnlock else { return }
