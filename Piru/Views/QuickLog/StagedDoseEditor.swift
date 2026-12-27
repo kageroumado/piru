@@ -276,10 +276,16 @@ struct StagedDoseEditor: View {
     /// by mass opens on its usual one and switches from the unit menu.
     @ViewBuilder
     private var inputBlock: some View {
-        let forms = EverydayForm.forms(of: item.substanceName, route: item.route)
+        // Off the inhaled route a brand or a salt names its own form (a
+        // pouch, a gum), so the smoked ones are left out.
+        let offersForms = item.route == .inhalation || (item.productName == nil && item.saltForm == nil)
+        let forms = offersForms ? EverydayForm.forms(of: item.substanceName) : []
         if !forms.isEmpty {
             StagedDoseFormChips(forms: forms, selection: item.everydayForm, pillHeight: pillHeight) { form in
-                withAnimation(.snappy) { model.measure(as: form, item: &item) }
+                withAnimation(.snappy) {
+                    if form != nil { item.route = .inhalation }
+                    model.measure(as: form, item: &item)
+                }
             }
         }
         if item.everydayForm?.measure == .level {

@@ -236,6 +236,13 @@ struct EverydayFormTests {
         #expect(EverydayForm.forms(of: "Caffeine", route: .inhalation).isEmpty)
     }
 
+    @Test
+    func `The editor's forms don't depend on the route`() {
+        #expect(EverydayForm.forms(of: "Nicotine") == [.cigarette, .vape, .hookah])
+        #expect(EverydayForm.forms(of: "Cannabis") == [.vape, .joint, .bowl])
+        #expect(EverydayForm.forms(of: "Caffeine").isEmpty)
+    }
+
     @Test @MainActor
     func `Correcting a weight's unit keeps the number, leaving a count or a level drops it`() {
         let model = StagedDoseEditorModel()
