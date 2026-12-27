@@ -1325,8 +1325,15 @@ enum InventoryService {
     /// de-dupe flag *without* firing a notification — used by bulk import/restore
     /// so a restored backup doesn't spray one alert per low item.
     static func recompute(_ item: InventoryItem, in ctx: ModelContext, notify: Bool = true) {
-        item.currentQuantity = InventoryMath.quantity(for: item, in: ctx)
+        cache(InventoryMath.quantity(for: item, in: ctx), on: item)
         evaluateLowStock(item, notify: notify)
+    }
+
+    /// Writes a replayed stock to the item's cache when it differs. Assigning
+    /// a stored property marks the item changed even at the same value, and
+    /// the save that follows re-runs every live query.
+    private static func cache(_ quantity: Double, on item: InventoryItem) {
+        if item.currentQuantity != quantity { item.currentQuantity = quantity }
     }
 
     /// Refresh every tracked item's cache — used after a bulk insert (import /
@@ -1371,7 +1378,7 @@ enum InventoryService {
         let assigned = InventoryMath.assignedDoses(for: items, in: buckets)
         var fired: [UUID] = []
         for item in items {
-            item.currentQuantity = InventoryMath.replayQuantity(
+            let quantity = InventoryMath.replayQuantity(
                 unit: item.unit,
                 unitStrengthMG: item.unitStrengthMG,
                 aliases: InventoryMath.unitAliases(for: item.substance),
@@ -1379,6 +1386,7 @@ enum InventoryService {
                 doses: InventoryMath.snapshots(for: assigned[ObjectIdentifier(item)] ?? [], trackedItem: item)
                     + SharedInventory.foreignDoses(for: item).map(\.snapshot),
             )
+            cache(quantity, on: item)
             if evaluateLowStock(item, notify: notify) { fired.append(item.id) }
         }
         return fired
@@ -1424,10 +1432,11 @@ enum InventoryService {
 
         // Apply the cache writes + low-stock evaluation back on the actor.
         for (item, quantity) in zip(affected, quantities) {
-            item.currentQuantity = quantity
+            cache(quantity, on: item)
             evaluateLowStock(item, notify: notify)
         }
-        try? ctx.save()
+        // A replay that moved no stock leaves nothing to write.
+        if ctx.hasChanges { try? ctx.save() }
     }
 
     // MARK: - Helpers
@@ -1445,11 +1454,11 @@ enum InventoryService {
     @discardableResult
     private static func evaluateLowStock(_ item: InventoryItem, notify: Bool) -> Bool {
         guard let threshold = item.lowStockThreshold, threshold > 0 else {
-            item.lowStockNotified = false
+            if item.lowStockNotified { item.lowStockNotified = false }
             return false
         }
         if item.currentQuantity > threshold {
-            item.lowStockNotified = false
+            if item.lowStockNotified { item.lowStockNotified = false }
             return false
         }
         guard !item.lowStockNotified else { return false }
