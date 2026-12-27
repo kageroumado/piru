@@ -7,7 +7,30 @@ import SwiftUI
 /// The server changes only from a clean start (``SyncCoordinator/serverChangeBlock()``), so a
 /// journal is never half on one server and half on another; while something stands in the way
 /// the screen says what, and the choices wait.
+///
+/// Shown only while ``isOffered(directory:)``: every way in passes through this view, so the
+/// decoy journal, a local profile and a linked journal never see the owner's server.
 struct SyncServerView: View {
+    @Environment(\.profileDirectory) private var directory
+
+    var body: some View {
+        if Self.isOffered(directory: directory) {
+            SyncServerScreen()
+        } else {
+            List {}
+                .themedPage()
+                .navigationTitle("Server")
+                .inlineNavigationTitle()
+        }
+    }
+
+    /// Whether the server can be seen and changed: the owner's synced journal is on screen.
+    static func isOffered(directory: ProfileDirectory) -> Bool {
+        directory.showsSyncedOwnerJournal && SyncCoordinator.relayShips
+    }
+}
+
+private struct SyncServerScreen: View {
     @State private var model = SyncServerModel()
 
     var body: some View {
@@ -192,6 +215,7 @@ final class SyncServerModel {
     }
 
     private func change(to choice: SyncServerChoice) {
+        guard SyncServerView.isOffered(directory: .shared) else { return }
         isWorking = true
         Task(name: "Change the server") {
             do {

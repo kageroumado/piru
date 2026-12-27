@@ -110,7 +110,7 @@ final class ShareServerModel {
 
     /// Reads the address, asks it whether it is a share server, and names it only then.
     func save() {
-        guard !isChecking else { return }
+        guard !isChecking, SyncServerView.isOffered(directory: .shared) else { return }
         problem = nil
         let server: PublicShareServer
         switch PublicShareHost.parse(address) {
@@ -132,6 +132,7 @@ final class ShareServerModel {
     }
 
     func forget() {
+        guard SyncServerView.isOffered(directory: .shared) else { return }
         PublicShareHost.save(nil)
         named = nil
         address = ""

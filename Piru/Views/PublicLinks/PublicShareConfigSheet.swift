@@ -8,24 +8,15 @@ struct PublicShareConfigSheet: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.profileDirectory) private var directory
     @State private var draft = PublicShareDraft()
 
     var body: some View {
         NavigationStack {
             List {
-                PublicSharePreviewSection(preview: draft.preview, hasPreview: draft.hasPreview)
-                PublicShareContentSection(draft: draft)
-                PublicShareLifetimeSection(draft: draft)
-                PublicShareCreateSection(draft: draft) {
-                    Task(name: "Create public link") {
-                        if await draft.publish(session: session, in: modelContext) { dismiss() }
-                    }
-                }
-                if draft.offer.offersOfflineLink, let link = draft.offlineLink {
-                    PublicShareOfflineSection(link: link)
-                }
-                if draft.offer.pointsToSettings {
-                    PublicShareSettingsSection(resolution: draft.resolution)
+                // The decoy journal shows nothing here, not even where links would be hosted.
+                if PublicShareService.isOffered(for: session.id, directory: directory) {
+                    content
                 }
             }
             .themedPage()
@@ -38,8 +29,27 @@ struct PublicShareConfigSheet: View {
             }
             .onAppear { draft.appeared() }
             .task(id: draft.refreshKey) {
+                guard PublicShareService.isOffered(for: session.id, directory: directory) else { return }
                 await draft.refresh(session: session, in: modelContext)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        PublicSharePreviewSection(preview: draft.preview, hasPreview: draft.hasPreview)
+        PublicShareContentSection(draft: draft)
+        PublicShareLifetimeSection(draft: draft)
+        PublicShareCreateSection(draft: draft) {
+            Task(name: "Create public link") {
+                if await draft.publish(session: session, in: modelContext) { dismiss() }
+            }
+        }
+        if draft.offer.offersOfflineLink, let link = draft.offlineLink {
+            PublicShareOfflineSection(link: link)
+        }
+        if draft.offer.pointsToSettings, SyncServerView.isOffered(directory: directory) {
+            PublicShareSettingsSection(resolution: draft.resolution)
         }
     }
 }
