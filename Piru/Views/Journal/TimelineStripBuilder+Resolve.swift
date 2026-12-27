@@ -58,8 +58,9 @@ extension TimelineStripBuilder {
     /// Everything a dose's results read besides the dose itself.
     fileprivate struct Inputs: Equatable {
         /// Body weight, the custom-substance overlay's revision, the substance
-        /// database's signature (its file, source order and languages), the
-        /// region titles are spelled for, and the Day Starts At hour.
+        /// database's signature (its file, source order, languages and
+        /// Library Mode), the region titles are spelled for, and the Day
+        /// Starts At hour.
         let settings: String
         /// Journal days are cut in this calendar and its time zone.
         let calendar: Calendar

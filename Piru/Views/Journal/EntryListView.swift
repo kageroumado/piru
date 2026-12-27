@@ -434,6 +434,14 @@ struct EntryListView: View {
                 model.handOver(in: modelContext)
             }
         }
+        // Library Mode picks between a substance's name and its local brand,
+        // which every title and curve label was resolved to.
+        .onChange(of: UserProfileStore.shared.libraryMode) {
+            Task(name: "Journal derive after a Library Mode switch") {
+                await rebuildAll(animated: false)
+                model.handOver(in: modelContext)
+            }
+        }
         .sheet(isPresented: $showingCalendar) {
             calendarSheet(proxy: proxy)
                 .presentationDetents([.medium])
@@ -588,7 +596,7 @@ struct EntryListView: View {
     }
 
     private var timelineRebuildKey: String {
-        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(clockTick)"
+        "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(clockTick)|\(UserProfileStore.shared.libraryMode.rawValue)"
     }
 
     /// The Timeline grouping rendered as list rows — the same continuous

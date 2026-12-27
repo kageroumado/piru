@@ -95,16 +95,19 @@ final class SubstanceStore {
 
     /// Identity of the data every resolution reads: the substance database
     /// file in use (path, size, modification date), the enabled source order,
-    /// and the language titles and text resolve in. A launch cache of resolved
-    /// values keys on this, so a database update, a source reorder or a
-    /// language switch misses instead of serving stale rows.
+    /// the language titles and text resolve in, and whether a title is its
+    /// local brand (``LibraryMode/medical``). Anything that keeps resolved
+    /// values keys on this, so a database update, a source reorder, a
+    /// language switch or a Library Mode switch misses instead of serving
+    /// stale rows.
     var dataSignature: String {
         let url = Self.resolveSubstancesDBURL()
         let attributes = (try? FileManager.default.attributesOfItem(atPath: url.path)) ?? [:]
         let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
         let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSinceReferenceDate ?? 0
         let names = LocalizedSubstanceName.usesEnglishNames ? "en-names" : "local-names"
-        return "\(url.lastPathComponent)|\(size)|\(modified)|\(enabledSourceOrder.joined(separator: ","))|\(ContentLanguage.current.rawValue)|\(names)"
+        let brands = LocalBrandName.isActive ? "brands" : "generics"
+        return "\(url.lastPathComponent)|\(size)|\(modified)|\(enabledSourceOrder.joined(separator: ","))|\(ContentLanguage.current.rawValue)|\(names)|\(brands)"
     }
 
     /// Cached resolved substances keyed by canonical name (case-insensitive).

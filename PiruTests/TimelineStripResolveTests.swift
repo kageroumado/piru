@@ -185,6 +185,47 @@ struct TimelineStripResolveTests {
         #expect(kept.days == fresh.days)
     }
 
+    /// A dose's title and its curve's name follow Library Mode, which no
+    /// field of the dose records. Forty doses resolve in one chunk, so the
+    /// switch is seen by no other test on the main actor.
+    @Test
+    func `A Library Mode switch resolves every dose again`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        let now = DebugClock.now
+        let entries = (0 ..< 40).map { index in
+            DoseEntry(substance: "Acetaminophen", amount: 500, unit: "mg", timestamp: now.addingTimeInterval(-Double(index + 3) * 86_400))
+        }
+        for entry in entries {
+            context.insert(entry)
+        }
+        try context.save()
+
+        let wasActive = LocalBrandName.isActive
+        defer { LocalBrandName.setActive(wasActive) }
+        LocalBrandName.setActive(false)
+        let first = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], now: now, shouldStop: { false },
+        ))
+        let unmoved = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], reusing: first, now: now, shouldStop: { false },
+        ))
+        #expect(unmoved.keptCount > 0)
+
+        LocalBrandName.setActive(true)
+        let kept = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], reusing: first, now: now, shouldStop: { false },
+        ))
+        let fresh = try #require(await TimelineStripBuilder.resolve(
+            entries, colors: [], colorMap: [:], sessions: [:], now: now, shouldStop: { false },
+        ))
+
+        #expect(kept.keptCount == 0)
+        #expect(kept.items == fresh.items)
+        #expect(kept.states == fresh.states)
+    }
+
     @Test
     func `A clock run back keeps nothing`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
