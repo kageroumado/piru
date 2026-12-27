@@ -97,9 +97,11 @@ enum RoutineOccurrenceService {
         var deletes: [PersistentIdentifier] = []
         /// Existing occurrences whose match outcome changed.
         var updates: [PersistentIdentifier: (state: RoutineOccurrence.State, satisfyingEntryID: UUID?)] = [:]
+        /// Existing occurrences whose med now carries another identifier.
+        var restamps: [PersistentIdentifier: String] = [:]
 
         var isEmpty: Bool {
-            expire.isEmpty && inserts.isEmpty && deletes.isEmpty && updates.isEmpty
+            expire.isEmpty && inserts.isEmpty && deletes.isEmpty && updates.isEmpty && restamps.isEmpty
         }
     }
 
@@ -366,14 +368,23 @@ enum RoutineOccurrenceService {
         }
         var live: [Live] = []
         for occurrence in occurrences {
-            let stillDue = dueItems.contains { item in
+            let item = dueItems.first { item in
                 item.slots.contains { corresponds(occurrence, to: item, slot: $0) }
             }
-            if occurrence.state == .pending, !stillDue {
+            if occurrence.state == .pending, item == nil {
                 plan.deletes.append(occurrence.id)
             } else {
+                // The card, Skip Today and the reminder scheduler find a
+                // slot's occurrence by a key built from the med. A row made
+                // while the med had no identifier takes the one it has now,
+                // or a taken slot reads as due to all three.
+                var substanceUID = occurrence.substanceUID
+                if let itemUID = item?.substanceUID, !itemUID.isEmpty, itemUID != substanceUID {
+                    plan.restamps[occurrence.id] = itemUID
+                    substanceUID = itemUID
+                }
                 live.append(Live(
-                    substance: occurrence.substance, substanceUID: occurrence.substanceUID, route: occurrence.route,
+                    substance: occurrence.substance, substanceUID: substanceUID, route: occurrence.route,
                     slotMinutes: occurrence.slotMinutes, state: occurrence.state, existing: occurrence,
                 ))
             }
@@ -458,6 +469,11 @@ enum RoutineOccurrenceService {
             if let occurrence = context.model(for: id) as? RoutineOccurrence {
                 occurrence.state = outcome.state
                 occurrence.satisfyingEntryID = outcome.satisfyingEntryID
+            }
+        }
+        for (id, substanceUID) in plan.restamps {
+            if let occurrence = context.model(for: id) as? RoutineOccurrence {
+                occurrence.substanceUID = substanceUID
             }
         }
         for new in plan.inserts {
