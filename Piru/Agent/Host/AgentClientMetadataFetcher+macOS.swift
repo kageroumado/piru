@@ -1,3 +1,4 @@
+import dnssd
 import Foundation
 import Network
 import Security
@@ -22,32 +23,46 @@ nonisolated enum AgentClientMetadataFailure: Error, Equatable, Sendable {
 ///   public, and the connection goes to that address, so a second lookup
 ///   (DNS rebinding) can't send it inside the person's network;
 /// - TLS 1.2 or later, the certificate checked against the name;
-/// - one GET, no redirect followed, no proxy, no cookie;
-/// - 5 seconds in all, 16 KiB read at most, a 5 KB document;
-/// - two fetches at a time; a valid document kept as its Cache-Control
-///   allows, within an hour; a failure never kept.
+/// - one GET, no redirect followed, no cookie; a proxy the person set is used;
+/// - 5 seconds in all, the name lookup included, 16 KiB read at most, a
+///   5 KB document;
+/// - two fetches at a time and one per host, each slot freed at its own
+///   deadline, so one slow host can't hold the rest up; a valid document
+///   kept as its Cache-Control allows, within an hour; a failure never kept.
 actor AgentClientMetadataFetcher {
-    private var cache: [String: (metadata: AgentClientMetadata, until: Date)] = [:]
-    private var inFlight = 0
+    typealias Fetch = @Sendable (_ host: String, _ port: Int, _ path: String) async -> Result<Data, AgentClientMetadataFailure>
 
-    private enum Limits {
+    private var cache: [String: (metadata: AgentClientMetadata, until: Date)] = [:]
+    private var inFlight: [String: Int] = [:]
+    private let fetch: Fetch
+    private let deadline: Duration
+
+    enum Limits {
         static let deadline: Duration = .seconds(5)
         static let maxBytes = 16 * 1_024
         static let concurrent = 2
         static let cached = 64
     }
 
+    init(deadline: Duration = Limits.deadline, fetch: @escaping Fetch = { host, port, path in
+        await AgentClientMetadataFetcher.fetch(host: host, port: port, path: path)
+    }) {
+        self.deadline = deadline
+        self.fetch = fetch
+    }
+
     func metadata(for clientID: String, now: Date = .now) async -> Result<AgentClientMetadata, AgentClientMetadataFailure> {
         if let entry = cache[clientID], entry.until > now { return .success(entry.metadata) }
-        guard let url = AgentClientID.url(clientID), let host = url.host() else { return .failure(.invalidClientID) }
-        guard inFlight < Limits.concurrent else { return .failure(.busy) }
-        inFlight += 1
-        defer { inFlight -= 1 }
+        guard let url = AgentClientID.url(clientID), let host = url.host()?.lowercased() else { return .failure(.invalidClientID) }
+        guard inFlight.values.reduce(0, +) < Limits.concurrent, inFlight[host] == nil else { return .failure(.busy) }
+        inFlight[host] = 1
+        defer { inFlight[host] = nil }
 
         let port = url.port ?? 443
         let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath ?? "/"
-        let fetched = await Self.withDeadline(Limits.deadline) {
-            await Self.fetch(host: host, port: port, path: path)
+        let fetch = fetch
+        let fetched = await Self.withDeadline(deadline) {
+            await fetch(host, port, path)
         }
         let bytes: Data
         switch fetched {
@@ -74,35 +89,21 @@ actor AgentClientMetadataFetcher {
 
     // MARK: Resolving
 
-    /// Every address `host` resolves to, or `nil` when one of them is not public.
-    @concurrent
+    /// Every address `host` resolves to, or `nil` when one of them is not
+    /// public, or the name resolves to nothing. The lookup runs in
+    /// mDNSResponder and answers on a dispatch queue; cancelling the task
+    /// ends it, so no thread waits on a slow name server.
     static func publicAddresses(of host: String) async -> [NWEndpoint.Host]? {
-        var hints = addrinfo()
-        hints.ai_family = AF_UNSPEC
-        hints.ai_socktype = SOCK_STREAM
-        var list: UnsafeMutablePointer<addrinfo>?
-        guard getaddrinfo(host, nil, &hints, &list) == 0, let first = list else { return nil }
-        defer { freeaddrinfo(list) }
+        guard let addresses = await AgentAddressLookup.resolve(host) else { return nil }
         var hosts: [NWEndpoint.Host] = []
-        var cursor: UnsafeMutablePointer<addrinfo>? = first
-        while let entry = cursor {
-            defer { cursor = entry.pointee.ai_next }
-            guard let address = entry.pointee.ai_addr else { continue }
-            switch Int32(address.pointee.sa_family) {
-            case AF_INET:
-                let bytes = address.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { pointer in
-                    withUnsafeBytes(of: pointer.pointee.sin_addr) { Array($0) }
-                }
+        for address in addresses {
+            switch address {
+            case let .ipv4(bytes):
                 guard AgentPublicAddress.isPublic(ipv4: bytes), let ipv4 = IPv4Address(Data(bytes)) else { return nil }
                 hosts.append(.ipv4(ipv4))
-            case AF_INET6:
-                let bytes = address.withMemoryRebound(to: sockaddr_in6.self, capacity: 1) { pointer in
-                    withUnsafeBytes(of: pointer.pointee.sin6_addr) { Array($0) }
-                }
+            case let .ipv6(bytes):
                 guard AgentPublicAddress.isPublic(ipv6: bytes), let ipv6 = IPv6Address(Data(bytes)) else { return nil }
                 hosts.append(.ipv6(ipv6))
-            default:
-                continue
             }
         }
         return hosts.isEmpty ? nil : hosts
@@ -110,7 +111,7 @@ actor AgentClientMetadataFetcher {
 
     // MARK: Fetching
 
-    private static func fetch(host: String, port: Int, path: String) async -> Result<Data, AgentClientMetadataFailure> {
+    static func fetch(host: String, port: Int, path: String) async -> Result<Data, AgentClientMetadataFailure> {
         guard let addresses = await publicAddresses(of: host), let address = addresses.first,
               let endpointPort = NWEndpoint.Port(rawValue: UInt16(port))
         else { return .failure(.unreachableAddress) }
@@ -125,8 +126,8 @@ actor AgentClientMetadataFetcher {
         }
     }
 
-    /// TLS 1.2 or later, the certificate evaluated for `host` whatever
-    /// address was dialed, and no proxy.
+    /// TLS 1.2 or later, and the certificate evaluated for `host` whatever
+    /// address was dialed.
     private static func parameters(for host: String) -> NWParameters {
         let tls = NWProtocolTLS.Options()
         let options = tls.securityProtocolOptions
@@ -137,9 +138,7 @@ actor AgentClientMetadataFetcher {
             SecTrustSetPolicies(trust, SecPolicyCreateSSL(true, host as CFString))
             complete(SecTrustEvaluateWithError(trust, nil))
         }, DispatchQueue(label: "glass.kagerou.piru.agent-metadata-trust"))
-        let parameters = NWParameters(tls: tls)
-        parameters.preferNoProxies = true
-        return parameters
+        return NWParameters(tls: tls)
     }
 
     /// One request and everything that comes back before the server closes.
@@ -223,6 +222,170 @@ actor AgentClientMetadataFetcher {
                     task.cancel()
                     pending.resume(returning: nil)
                 }
+            }
+        }
+    }
+}
+
+/// A name's addresses from mDNSResponder (`DNSServiceGetAddrInfo`), asked
+/// for both families and answered on a private queue. Cancelling the task
+/// deallocates the request, so a lookup never outlives its deadline.
+///
+/// Sendable by hand: the request reference is touched only on `queue`, and
+/// everything else under the state lock.
+final nonisolated class AgentAddressLookup: @unchecked Sendable {
+    enum Address: Equatable, Sendable {
+        case ipv4([UInt8])
+        case ipv6([UInt8])
+    }
+
+    /// A request, used only on `queue`.
+    private struct Reference: @unchecked Sendable {
+        let raw: DNSServiceRef
+    }
+
+    private struct State {
+        var continuation: CheckedContinuation<[Address]?, Never>?
+        var reference: Reference?
+        var finished = false
+        var answeredIPv4 = false
+        var answeredIPv6 = false
+        var addresses: [Address] = []
+    }
+
+    private enum Constants {
+        /// How long after the first address the other family may still
+        /// answer: a name server that never answers for one family must not
+        /// hold the lookup to its deadline.
+        static let settle: DispatchTimeInterval = .milliseconds(500)
+    }
+
+    private let state = Mutex(State())
+    private let queue = DispatchQueue(label: "glass.kagerou.piru.agent-dns")
+
+    static func resolve(_ host: String) async -> [Address]? {
+        let lookup = AgentAddressLookup()
+        return await withTaskCancellationHandler {
+            await lookup.run(host)
+        } onCancel: {
+            lookup.finish(nil)
+        }
+    }
+
+    private func run(_ host: String) async -> [Address]? {
+        await withCheckedContinuation { continuation in
+            let finished = state.withLock { state in
+                state.continuation = continuation
+                return state.finished
+            }
+            if finished {
+                finish(nil)
+                return
+            }
+            queue.async { self.start(host) }
+        }
+    }
+
+    private func start(_ host: String) {
+        guard !state.withLock(\.finished) else { return }
+        var reference: DNSServiceRef?
+        let context = Unmanaged.passRetained(self).toOpaque()
+        let error = DNSServiceGetAddrInfo(
+            &reference, DNSServiceFlags(kDNSServiceFlagsReturnIntermediates), 0,
+            DNSServiceProtocol(kDNSServiceProtocol_IPv4 | kDNSServiceProtocol_IPv6), host,
+            { _, flags, _, error, _, address, _, context in
+                guard let context else { return }
+                Unmanaged<AgentAddressLookup>.fromOpaque(context).takeUnretainedValue()
+                    .answered(flags: flags, error: error, address: address)
+            },
+            context,
+        )
+        guard error == kDNSServiceErr_NoError, let reference else {
+            Unmanaged<AgentAddressLookup>.fromOpaque(context).release()
+            finish(nil)
+            return
+        }
+        let ended = state.withLock { state in
+            if !state.finished { state.reference = Reference(raw: reference) }
+            return state.finished
+        }
+        guard !ended else {
+            DNSServiceRefDeallocate(reference)
+            Unmanaged<AgentAddressLookup>.fromOpaque(context).release()
+            return
+        }
+        DNSServiceSetDispatchQueue(reference, queue)
+    }
+
+    /// One answer, on `queue`.
+    private func answered(flags: DNSServiceFlags, error: DNSServiceErrorType, address: UnsafePointer<sockaddr>?) {
+        let family = address.map { Int32($0.pointee.sa_family) }
+        switch Int(error) {
+        case kDNSServiceErr_NoError:
+            if let address, flags & DNSServiceFlags(kDNSServiceFlagsAdd) != 0 {
+                let found: Address? = switch family {
+                case AF_INET:
+                    address.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { pointer in
+                        .ipv4(withUnsafeBytes(of: pointer.pointee.sin_addr) { Array($0) })
+                    }
+                case AF_INET6:
+                    address.withMemoryRebound(to: sockaddr_in6.self, capacity: 1) { pointer in
+                        .ipv6(withUnsafeBytes(of: pointer.pointee.sin6_addr) { Array($0) })
+                    }
+                default:
+                    nil
+                }
+                if let found {
+                    let first = state.withLock { state in
+                        defer { if !state.addresses.contains(found) { state.addresses.append(found) } }
+                        return state.addresses.isEmpty
+                    }
+                    if first {
+                        queue.asyncAfter(deadline: .now() + Constants.settle) { [self] in
+                            finish(state.withLock(\.addresses))
+                        }
+                    }
+                }
+            }
+            mark(family)
+        case kDNSServiceErr_NoSuchRecord:
+            mark(family)
+        default:
+            finish(state.withLock(\.addresses))
+            return
+        }
+        let done = state.withLock { $0.answeredIPv4 && $0.answeredIPv6 }
+        if done, flags & DNSServiceFlags(kDNSServiceFlagsMoreComing) == 0 {
+            finish(state.withLock(\.addresses))
+        }
+    }
+
+    private func mark(_ family: Int32?) {
+        state.withLock { state in
+            switch family {
+            case AF_INET: state.answeredIPv4 = true
+            case AF_INET6: state.answeredIPv6 = true
+            default: break
+            }
+        }
+    }
+
+    /// Answer once with `addresses` (`nil` or empty for none) and end the
+    /// lookup, from any thread.
+    private func finish(_ addresses: [Address]?) {
+        let (continuation, reference) = state.withLock { state in
+            defer {
+                state.finished = true
+                state.continuation = nil
+                state.reference = nil
+            }
+            return (state.continuation, state.reference)
+        }
+        continuation?.resume(returning: addresses.flatMap { $0.isEmpty ? nil : $0 })
+        if let reference {
+            queue.async { [self] in
+                DNSServiceRefDeallocate(reference.raw)
+                Unmanaged.passUnretained(self).release()
             }
         }
     }
