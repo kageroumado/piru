@@ -36,6 +36,39 @@ enum DoseIntentLogger {
         directory.showsLinkedProfile ? directory.syncContainer : boundContainer
     }
 
+    /// The custom substances of ``readableJournal()``. While a linked profile
+    /// shows, the shared store holds the sharer's, so the owner's are read
+    /// from the owner's store.
+    static func readableCustoms(directory: ProfileDirectory = .shared) -> [CustomSubstanceEntry] {
+        guard directory.showsLinkedProfile else { return CustomSubstanceStore.shared.all }
+        guard let owner = directory.syncContainer else { return [] }
+        return CustomSubstanceStore.inactiveProfile(container: owner).all
+    }
+
+    /// The custom-substance and custom-unit stores of ``readableJournal()``
+    /// when they differ from the ones bound to the screen: the owner's, read
+    /// from the owner's store, while a linked profile shows. `nil` otherwise.
+    static func readableCustomStores(
+        directory: ProfileDirectory = .shared,
+    ) -> (substances: CustomSubstanceStore, units: CustomUnitStore)? {
+        guard directory.showsLinkedProfile else { return nil }
+        let owner = directory.syncContainer
+        return (.inactiveProfile(container: owner), .inactiveProfile(container: owner))
+    }
+
+    /// Run `operation` with every overlay-aware read (``SubstanceLibrary``,
+    /// titles, staging, interaction classes) taking the custom substances and
+    /// units of ``readableJournal()`` (``CustomsScope``). A query that reads
+    /// the readable journal runs inside this, so a linked profile's relabels
+    /// and units never reach it.
+    static func readingReadableCustoms<Result>(
+        directory: ProfileDirectory = .shared,
+        _ operation: () async throws -> Result,
+    ) async throws -> Result {
+        guard let stores = readableCustomStores(directory: directory) else { return try await operation() }
+        return try await CustomsScope.reading(substances: stores.substances, units: stores.units, operation)
+    }
+
     /// Whoever runs a shortcut may read and write the journal: the device is
     /// unlocked, and so is Piru. Siri answers queries and suggestions on the
     /// Lock Screen, and an unlocked phone with Piru locked is in the hands of

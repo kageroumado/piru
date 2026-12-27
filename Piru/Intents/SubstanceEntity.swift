@@ -132,17 +132,25 @@ nonisolated struct SubstanceEntity: AppEntity, Hashable {
 /// shortcut runs, by typed text when a person picks one, and by what they log
 /// most when the picker opens empty.
 nonisolated struct SubstanceEntityQuery: EntityStringQuery {
+    // Each query reads the readable journal's customs
+    // (``DoseIntentLogger/readingReadableCustoms(directory:_:)``): while a
+    // linked profile shows, the screen's are the sharer's.
+
     @MainActor
     func entities(for identifiers: [String]) async throws -> [SubstanceEntity] {
-        await SubstanceStore.shared.ensureAllLoaded()
-        let customs = Self.customs()
-        return identifiers.compactMap { SubstanceEntity.resolve(id: $0, customs: customs) }
+        try await DoseIntentLogger.readingReadableCustoms {
+            await SubstanceStore.shared.ensureAllLoaded()
+            let customs = Self.customs()
+            return identifiers.compactMap { SubstanceEntity.resolve(id: $0, customs: customs) }
+        }
     }
 
     @MainActor
     func entities(matching string: String) async throws -> [SubstanceEntity] {
-        await SubstanceStore.shared.ensureAllLoaded()
-        return await SubstanceEntity.matches(string, customs: Self.customs())
+        try await DoseIntentLogger.readingReadableCustoms {
+            await SubstanceStore.shared.ensureAllLoaded()
+            return await SubstanceEntity.matches(string, customs: Self.customs())
+        }
     }
 
     /// The user's custom substances, or none while the device or Piru is
@@ -159,6 +167,11 @@ nonisolated struct SubstanceEntityQuery: EntityStringQuery {
     /// Lock Screen.
     @MainActor
     func suggestedEntities() async throws -> [SubstanceEntity] {
+        try await DoseIntentLogger.readingReadableCustoms { await suggestions() }
+    }
+
+    @MainActor
+    private func suggestions() async -> [SubstanceEntity] {
         guard DoseIntentLogger.journalIsOpen() else { return [] }
         await SubstanceStore.shared.ensureAllLoaded()
         // Checked again after the wait, and the container read only now:

@@ -296,7 +296,7 @@ struct AgentWriteGuardrailTests {
         bench.context.insert(item)
         InventoryService.recompute(item, in: bench.context, notify: false)
         try bench.save()
-        let token = try bench.writingGrant(.direct).token
+        let token = try bench.writingGrant(.direct, scopes: [.reference, .active, .inventory]).token
 
         let answer = try await bench.answer(
             "piru_restock_inventory", ["itemName": .string("zzagentrestockitem"), "deltaAmount": .integer(60)], token: token,

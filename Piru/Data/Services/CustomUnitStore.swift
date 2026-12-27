@@ -13,7 +13,13 @@ import SwiftData
 /// fresh, and `all` is `@Observable` so the management UI updates in place.
 @Observable @MainActor
 final class CustomUnitStore {
-    static let shared = CustomUnitStore()
+    /// The store every read goes to: the one a task bound in ``CustomsScope``,
+    /// else the one bound to the journal on screen.
+    static var shared: CustomUnitStore {
+        CustomsScope.units ?? onScreen
+    }
+
+    private static let onScreen = CustomUnitStore()
 
     /// Every preset, sorted by substance then the user's order — the projection
     /// the management screen renders.
@@ -50,6 +56,18 @@ final class CustomUnitStore {
     func reloadIfBound(to target: ModelContext) {
         guard let heldContainer, heldContainer === target.container else { return }
         reload()
+    }
+
+    /// A store over a journal other than the one on screen, for a task that
+    /// reads that journal (``CustomsScope``). With no container it holds no units.
+    static func inactiveProfile(container: ModelContainer?) -> CustomUnitStore {
+        let store = CustomUnitStore()
+        if let container {
+            store.heldContainer = container
+            store.context = container.mainContext
+        }
+        store.reload()
+        return store
     }
 
     /// Test-only factory bound to an explicit (usually in-memory) context.

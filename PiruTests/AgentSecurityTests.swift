@@ -1,0 +1,319 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Piru
+
+/// The ways an agent could learn or write more than its grant allows by
+/// timing, by what a refusal says, or by what the screen shows at the moment
+/// it calls.
+@MainActor
+@Suite("Agent — security")
+struct AgentSecurityTests {
+    private static let caffeine: [String: AgentJSON] = ["substance": .string("Caffeine"), "amount": .integer(100), "unit": .string("mg")]
+    private static let sildenafil: [String: AgentJSON] = ["substance": .string("Sildenafil"), "amount": .integer(50), "unit": .string("mg")]
+    private static let nitroglycerin: [String: AgentJSON] = [
+        "substance": .string("Nitroglycerin"), "amount": .number(0.4), "unit": .string("mg"), "route": .string("sublingual"),
+    ]
+
+    private func proposalID(_ answer: AgentJSON) throws -> UUID {
+        try #require(answer["proposalId"]?.stringValue.flatMap(UUID.init(uuidString:)))
+    }
+
+    /// The pair the interaction tests stand on, as the engine ranks it.
+    private func requireDangerousPair(_ bench: AgentTestBench) throws {
+        let active = DoseEntry(substance: "Sildenafil", amount: 50, unit: "mg", route: .oral, timestamp: bench.now.addingTimeInterval(-900))
+        let engine = InteractionChecker.checkBatch(
+            doses: [InteractionChecker.ProspectiveDose(substanceName: "Nitroglycerin", amount: 0.4, unit: "mg", route: .sublingual)],
+            against: [active], policy: .explore, at: bench.now,
+        )
+        try #require(engine.contains { $0.severity == .dangerous }, "Sildenafil with nitroglycerin is no longer ranked dangerous")
+    }
+
+    // MARK: Linked profile
+
+    @Test
+    func `While a linked profile shows, an agent reads the owner's custom substances and never the sharer's`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let sharerJournal = try AgentTestBench.makeContainer()
+        let owner = CustomSubstanceStore.forTesting(context: bench.context)
+        owner.add(CustomSubstanceEntry(name: "ZZOwnerOnlyBlend"))
+        let sharer = CustomSubstanceStore.forTesting(context: sharerJournal.mainContext)
+        sharer.add(CustomSubstanceEntry(name: "ZZSharerOnlyBlend"))
+        bench.customStores = (owner, CustomUnitStore.forTesting(context: bench.context))
+        let token = try bench.grant([.reference]).token
+
+        // The screen shows the sharer: outside a call, Piru reads their customs.
+        try await CustomsScope.reading(substances: sharer, units: CustomUnitStore.forTesting(context: sharerJournal.mainContext)) {
+            #expect(SubstanceLibrary.lookup("ZZSharerOnlyBlend") != nil)
+            #expect(SubstanceLibrary.lookup("ZZOwnerOnlyBlend") == nil)
+
+            #expect(await bench.refusal("piru_lookup_substance", ["query": .string("ZZSharerOnlyBlend")], token: token) == .substanceUnknown)
+            let found = try await bench.answer("piru_lookup_substance", ["query": .string("ZZOwnerOnlyBlend")], token: token)
+            #expect(found["name"]?.stringValue == "ZZOwnerOnlyBlend")
+
+            // The call's binding ends with the call.
+            #expect(SubstanceLibrary.lookup("ZZSharerOnlyBlend") != nil)
+        }
+    }
+
+    // MARK: Quota
+
+    @Test
+    func `Two calls of one grant at the last write of its quota write once`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let token = try bench.writingGrant(.direct, maxWritesPerDay: 1).token
+        let arguments = Self.caffeine
+
+        async let first = bench.call("piru_log_dose", arguments, token: token)
+        async let second = bench.call("piru_log_dose", arguments, token: token)
+        let codes = await [first.error?.code, second.error?.code]
+
+        #expect(codes.count { $0 == nil } == 1)
+        #expect(codes.count { $0 == .writeQuotaExceeded } == 1)
+        #expect(try bench.doseCount() == 1)
+    }
+
+    @Test
+    func `A refused or dry-run write gives its quota slot back`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let token = try bench.writingGrant(.direct, maxWritesPerDay: 1, maxBackdateHours: 1).token
+
+        var dry = Self.caffeine
+        dry["dryRun"] = .bool(true)
+        #expect(await bench.refusal("piru_log_dose", dry, token: token) == nil)
+        var late = Self.caffeine
+        late["time"] = .string(bench.now.addingTimeInterval(-3 * 3_600).formatted(.iso8601))
+        #expect(await bench.refusal("piru_log_dose", late, token: token) == .writePolicyViolation)
+        #expect(await bench.refusal("piru_log_dose", ["substance": .string("zz-no-such-substance")], token: token) == .substanceUnknown)
+
+        #expect(await bench.refusal("piru_log_dose", Self.caffeine, token: token) == nil)
+        #expect(await bench.refusal("piru_log_dose", Self.caffeine, token: token) == .writeQuotaExceeded)
+        #expect(try bench.doseCount() == 1)
+    }
+
+    // MARK: Approval and commit
+
+    @Test
+    func `An approval whose journal changes while it gets ready writes nothing`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let token = try bench.writingGrant(.stageAndConfirm).token
+        let proposal = try await proposalID(bench.answer("piru_log_dose", Self.caffeine, token: token))
+
+        bench.onPrepare = { bench.lens = .decoy }
+        let result = await bench.enforcer.approve(proposal)
+        #expect(result.error?.code == .notFound)
+        #expect(try bench.doseCount() == 0)
+        #expect(try bench.doseCount(in: .decoy) == 0)
+    }
+
+    @Test
+    func `A write lands only in the journal the call was checked against`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let token = try bench.writingGrant(.direct).token
+        bench.writeJournal = bench.decoyContainer
+
+        #expect(await bench.refusal("piru_log_dose", Self.caffeine, token: token) == .journalLocked)
+        #expect(try bench.doseCount() == 0)
+        #expect(try bench.doseCount(in: .decoy) == 0)
+    }
+
+    // MARK: Interactions
+
+    @Test
+    func `Without the active scope a dangerous dose answers like any other and waits for the person`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        try requireDangerousPair(bench)
+        bench.dose("Sildenafil", 50, hoursAgo: 0.25)
+        try bench.save()
+        let token = try bench.writingGrant(.direct, scopes: [.reference], requireDryRunCheck: true).token
+
+        var dry = Self.nitroglycerin
+        dry["dryRun"] = .bool(true)
+        let preview = try await bench.answer("piru_log_dose", dry, token: token)
+        #expect(preview["status"]?.stringValue == AgentWriteOutput.dryRun)
+        #expect(preview["interactions"] == nil)
+
+        let dangerous = try await bench.answer("piru_log_dose", Self.nitroglycerin, token: token)
+        let harmless = try await bench.answer("piru_log_dose", Self.caffeine, token: token)
+        for answer in [dangerous, harmless] {
+            #expect(answer["status"]?.stringValue == AgentWriteOutput.pendingConfirmation)
+            #expect(answer["interactions"] == nil)
+            #expect(answer["entryIds"] == nil)
+        }
+        #expect(!dangerous.text.contains("Sildenafil"))
+        #expect(try bench.doseCount() == 1)
+
+        // The person sees the danger beside the proposal, and committing it
+        // is refused to them.
+        let dangerousID = try proposalID(dangerous)
+        let held = try #require(bench.enforcer.pendingActions.first { $0.id == dangerousID })
+        #expect(held.interactions?.hasDangerousWarning == true)
+        #expect(await bench.enforcer.approve(held.id).error?.code == .dangerousInteractionBlocked)
+        #expect(try await bench.enforcer.approve(proposalID(harmless)).get().tool == .logDose)
+        #expect(try bench.doseCount() == 2)
+    }
+
+    @Test
+    func `A dangerous pair split across two proposals is caught at staging`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        try requireDangerousPair(bench)
+        let token = try bench.writingGrant(.stageAndConfirm, requireDryRunCheck: true).token
+
+        var earlier = Self.sildenafil
+        earlier["time"] = .string(bench.now.addingTimeInterval(-900).formatted(.iso8601))
+        #expect(await bench.refusal("piru_log_dose", earlier, token: token) == nil)
+        #expect(await bench.refusal("piru_log_dose", Self.nitroglycerin, token: token) == .dangerousInteractionBlocked)
+        #expect(bench.enforcer.pendingActions.count == 1)
+    }
+
+    @Test
+    func `An approved dose is checked again against what is active when it lands`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        try requireDangerousPair(bench)
+        let token = try bench.writingGrant(.stageAndConfirm, requireDryRunCheck: true).token
+        let proposal = try await proposalID(bench.answer("piru_log_dose", Self.nitroglycerin, token: token))
+
+        // The person logs a dose of their own before saying yes.
+        bench.dose("Sildenafil", 50, hoursAgo: 0.1)
+        try bench.save()
+        #expect(await bench.enforcer.approve(proposal).error?.code == .dangerousInteractionBlocked)
+        #expect(try bench.doseCount() == 1)
+    }
+
+    // MARK: Restock
+
+    @Test
+    func `Without the inventory scope a restock tells nothing about the stock`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let start = bench.now.addingTimeInterval(-86_400)
+        for name in ["ZZAgentStockOne", "ZZAgentStockTwin", "ZZAgentStockTwin"] {
+            let item = InventoryItem(
+                substance: name, unit: "tabs", trackingStart: start, lowStockThreshold: nil,
+                manualEvents: [ManualEvent(kind: .initial, amount: 30, date: start)],
+            )
+            bench.context.insert(item)
+            InventoryService.recompute(item, in: bench.context, notify: false)
+        }
+        try bench.save()
+        let token = try bench.writingGrant(.direct, scopes: [.reference]).token
+
+        let answer = try await bench.answer(
+            "piru_restock_inventory", ["itemName": .string("zzagentstockone"), "deltaAmount": .integer(10)], token: token,
+        )
+        #expect(answer["status"]?.stringValue == AgentWriteOutput.logged)
+        #expect(answer["newBalance"] == nil)
+        #expect(answer["unit"] == nil)
+        #expect(answer["entryIds"] == nil)
+        #expect(!answer.text.contains("ZZAgentStockOne"))
+        #expect(!answer.text.contains("tabs"))
+
+        let missing = await bench.call(
+            "piru_restock_inventory", ["itemName": .string("ZZNoSuchStock"), "deltaAmount": .integer(5)], token: token,
+        ).error
+        let ambiguous = await bench.call(
+            "piru_restock_inventory", ["itemName": .string("ZZAgentStockTwin"), "deltaAmount": .integer(5)], token: token,
+        ).error
+        let otherUnit = await bench.call(
+            "piru_restock_inventory",
+            ["itemName": .string("ZZAgentStockOne"), "deltaAmount": .integer(5), "unit": .string("mg")], token: token,
+        ).error
+        #expect(missing?.code == .notFound)
+        #expect(missing == ambiguous)
+        #expect(missing == otherUnit)
+    }
+
+    @Test
+    func `A restock refused by the grant's rules says so before it looks for the item`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let token = try bench.writingGrant(.direct, scopes: [.reference], maxWritesPerDay: 1).token
+        #expect(await bench.refusal("piru_log_dose", Self.caffeine, token: token) == nil)
+        #expect(await bench.refusal(
+            "piru_restock_inventory", ["itemName": .string("ZZNoSuchStock"), "deltaAmount": .integer(5)], token: token,
+        ) == .writeQuotaExceeded)
+    }
+
+    // MARK: Grants file
+
+    private func grantsFile(_ bench: AgentTestBench) throws -> URL {
+        let folder = bench.folder(for: .real)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent("grants.json")
+    }
+
+    @Test
+    func `A missing grants file starts empty and is written on the first change`() throws {
+        let bench = try AgentTestBench()
+        let file = try grantsFile(bench)
+        let store = AgentGrantStore(folder: bench.folder(for: .real))
+        #expect(!store.isUnreadable)
+        #expect(!store.isPaused)
+        #expect(store.shortcuts.isEnabled)
+        #expect(store.grants.isEmpty)
+
+        store.create(AgentGrantDraft(name: "Agent", scopes: [.reference]))
+        #expect(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    @Test
+    func `An unreadable grants file pauses every agent, turns Shortcuts off and is never written over`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let file = try grantsFile(bench)
+        let damaged = Data("{ this is not a grants file".utf8)
+        try damaged.write(to: file)
+
+        let stores = try bench.stores()
+        #expect(stores.grants.isUnreadable)
+        #expect(stores.grants.isPaused)
+        #expect(!stores.grants.shortcuts.isEnabled)
+
+        let token = stores.grants.create(AgentGrantDraft(name: "Agent", scopes: [.reference])).token
+        stores.grants.setPaused(false)
+        stores.grants.setShortcuts(AgentShortcutsPolicy())
+        #expect(try Data(contentsOf: file) == damaged)
+        #expect(await bench.refusal("piru_search_entries", token: token) == .agentsPaused)
+        #expect(await bench.refusal("piru_search_entries", token: "piru_ag_" + String(repeating: "A", count: 43)) == .agentsPaused)
+        #expect(await bench.enforcer.call("piru_search_entries", caller: .shortcuts).error?.code == .shortcutsOff)
+
+        stores.grants.resetUnreadable()
+        #expect(!stores.grants.isUnreadable)
+        #expect(!stores.grants.isPaused)
+        #expect(stores.grants.shortcuts.isEnabled)
+        #expect(stores.grants.grants.isEmpty)
+        #expect(try Data(contentsOf: file) != damaged)
+        #expect(await bench.refusal("piru_search_entries", token: token) == .unauthorized)
+    }
+
+    @Test
+    func `A grant that does not decode drops itself and leaves the rest standing`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let bench = try AgentTestBench()
+        let file = try grantsFile(bench)
+        let written = AgentGrantStore(folder: bench.folder(for: .real))
+        let kept = written.create(AgentGrantDraft(name: "Kept", scopes: [.reference]))
+        let broken = written.create(AgentGrantDraft(name: "Broken", scopes: [.reference]))
+
+        var json = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        var grants = try #require(json["grants"] as? [[String: Any]])
+        let index = try #require(grants.firstIndex { $0["id"] as? String == broken.grant.id.uuidString })
+        grants[index]["scopes"] = 7
+        json["grants"] = grants
+        try JSONSerialization.data(withJSONObject: json).write(to: file)
+
+        let stores = try bench.stores()
+        #expect(!stores.grants.isUnreadable)
+        #expect(stores.grants.grants.map(\.id) == [kept.grant.id])
+        #expect(await bench.refusal("piru_search_entries", token: kept.token) == nil)
+        #expect(await bench.refusal("piru_search_entries", token: broken.token) == .unauthorized)
+    }
+}

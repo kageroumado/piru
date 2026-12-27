@@ -16,8 +16,15 @@ final class AgentCall {
     /// The rows a write added, recorded once the handler returns.
     private(set) var written: (tool: AgentWriteTool, entryIDs: [UUID])?
     /// Writes the grant has made in the last 24 hours, with those waiting
-    /// for approval: what its daily quota is checked against.
+    /// for approval and those other calls are making: what its daily quota
+    /// is checked against.
     let writesUsed: Int
+    /// The doses the grant has proposed that are still waiting: a new dose
+    /// is checked for interactions with them as if they were taken.
+    let proposedDoses: [AgentProposedDose]
+    /// Whether the call commits a proposal the person approved, so whatever
+    /// it refuses reaches the person and never the agent.
+    let isApproval: Bool
     /// Holds a write for the person's yes and answers with the proposal.
     /// `nil` where nothing may be staged: a read, or an approval being committed.
     let stage: (@MainActor (AgentProposedWrite, String, AgentInteractionReport?) -> AgentPendingAction)?
@@ -28,7 +35,7 @@ final class AgentCall {
 
     init(
         grant: AgentGrant, now: Date, container: ModelContainer, environment: AgentEnvironment,
-        writesUsed: Int = 0, requiresOpenJournal: Bool = true,
+        writesUsed: Int = 0, proposedDoses: [AgentProposedDose] = [], isApproval: Bool = false, requiresOpenJournal: Bool = true,
         stage: (@MainActor (AgentProposedWrite, String, AgentInteractionReport?) -> AgentPendingAction)? = nil,
     ) {
         self.grant = grant
@@ -36,6 +43,8 @@ final class AgentCall {
         self.container = container
         self.environment = environment
         self.writesUsed = writesUsed
+        self.proposedDoses = proposedDoses
+        self.isApproval = isApproval
         self.requiresOpenJournal = requiresOpenJournal
         self.stage = stage
     }

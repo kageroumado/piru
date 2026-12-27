@@ -54,6 +54,10 @@ final class AgentPolicyEnforcer {
 
     private let limiter = AgentRateLimiter()
     private var storesByFolder: [URL: AgentLensStores] = [:]
+    /// Write calls each grant has under way: counted against its quota from
+    /// the moment the call is admitted until the write lands in the ledger or
+    /// the proposals, or the call ends without one.
+    private var writesInFlight: [UUID: Int] = [:]
 
     init(environment: AgentEnvironment = AgentEnvironment(), registry: AgentToolRegistry = .standard) {
         self.environment = environment
@@ -66,7 +70,10 @@ final class AgentPolicyEnforcer {
     /// this device's files cannot be read yet.
     func stores(for lens: JournalLens) -> AgentLensStores? {
         guard environment.filesAreReadable(), let folder = environment.folder(lens) else { return nil }
-        if let stores = storesByFolder[folder] { return stores }
+        if let stores = storesByFolder[folder] {
+            stores.grants.retryIfUnreadable()
+            return stores
+        }
         let stores = AgentLensStores(lens: lens, folder: folder)
         storesByFolder[folder] = stores
         return stores
@@ -142,9 +149,18 @@ final class AgentPolicyEnforcer {
             // A write waits for the unlock whatever the grant says.
             if tool.writeTool != nil, !admitted.journalIsOpen { throw AgentError.journalLocked }
             if let problem = tool.input.firstViolation(in: arguments) { throw AgentError.invalid(problem) }
-            let call = try await open(admitted, at: trace.now, writes: tool.writeTool != nil)
-            let payload = try await tool.run(call, arguments)
-            if tool.writeTool == nil { try call.checkpoint() }
+            let writes = tool.writeTool != nil
+            // Counted and reserved in one step on the main actor, before the
+            // first await: two calls of one grant cannot both take the last write.
+            let writesUsed = try writes ? reserveWrite(for: admitted, at: trace.now) : 0
+            defer { if writes { releaseWrite(of: admitted.grant.id) } }
+            let now = trace.now
+            let (payload, call) = try await bindingReadableCustoms { () -> (AgentJSON, AgentCall) in
+                let call = try await open(admitted, at: now, writes: writes, writesUsed: writesUsed)
+                let payload = try await tool.run(call, arguments)
+                if !writes { try call.checkpoint() }
+                return (payload, call)
+            }
             if let written = call.written {
                 admitted.stores.ledger.record(AgentWriteRecord(
                     id: UUID(), timestamp: trace.now, grantID: admitted.grant.id, grantName: admitted.grant.name,
@@ -182,9 +198,13 @@ final class AgentPolicyEnforcer {
             case let .grant(build):
                 result = .success(build(admitted.grant, trace.now, registry))
             case let .journal(read):
-                let call = try await open(admitted, at: trace.now)
-                let content = try await read(call)
-                try call.checkpoint()
+                let now = trace.now
+                let (content, call) = try await bindingReadableCustoms { () -> (AgentResourceContent, AgentCall) in
+                    let call = try await open(admitted, at: now)
+                    let content = try await read(call)
+                    try call.checkpoint()
+                    return (content, call)
+                }
                 result = .success(withMeta(content, for: call))
             }
         } catch let error as AgentError {
@@ -222,15 +242,27 @@ final class AgentPolicyEnforcer {
             trace.tool = Constants.approvalLabel + ":" + AgentWrites.toolName(for: action.write.tool)
             guard DoseIntentLogger.journalIsOpen(lock: environment.lock) else { throw AgentError.journalLocked }
             guard pending.take(id, at: now) != nil else { throw AgentError.notFound("That proposal expired.") }
+            // The proposal left the waiting list and is not in the ledger yet:
+            // it stays counted against the quota until it lands or fails.
+            writesInFlight[action.grantID, default: 0] += 1
+            defer { releaseWrite(of: action.grantID) }
             guard let grant = stores.grants.grants.first(where: { $0.id == action.grantID }), grant.isLive(at: now),
                   grant.allowsWrite(action.write.tool)
             else { throw AgentError.writeDenied(action.write.tool) }
             guard let container = environment.writeJournal(), !environment.journalIsStandIn(container) else {
                 throw AgentError.journalLocked
             }
-            await environment.prepare(container)
-            let call = AgentCall(grant: grant, now: now, container: container, environment: environment)
-            let receipt = try await AgentWrites.commit(action.write, call: call, proposedAt: action.createdAt)
+            let receipt = try await bindingReadableCustoms { () -> AgentWriteReceipt in
+                await environment.prepare(container)
+                // The screen can change across the wait: another lens, another
+                // journal, the lock.
+                guard action.grantLens == environment.lens(), action.journalID == environment.journalID() else {
+                    throw AgentError.notFound("That proposal is gone.")
+                }
+                let call = AgentCall(grant: grant, now: now, container: container, environment: environment, isApproval: true)
+                try call.checkpoint()
+                return try await AgentWrites.commit(action.write, call: call, proposedAt: action.createdAt)
+            }
             stores.ledger.record(AgentWriteRecord(
                 id: UUID(), timestamp: now, grantID: grant.id, grantName: grant.name, tool: action.write.tool,
                 entryIDs: receipt.entryIDs, journalID: action.journalID,
@@ -321,10 +353,16 @@ final class AgentPolicyEnforcer {
             // grant made in the decoy works while the decoy shows. Every lens
             // in reach is searched, so the time taken does not say which matched.
             var match: (AgentGrant, AgentLensStores)?
+            var unreadable = false
             for lens in showing == .decoy ? [JournalLens.real, .decoy] : [.real] {
-                guard let candidate = self.stores(for: lens), let found = candidate.grants.grant(matching: hash) else { continue }
+                guard let candidate = self.stores(for: lens) else { continue }
+                unreadable = unreadable || candidate.grants.isUnreadable
+                guard let found = candidate.grants.grant(matching: hash) else { continue }
                 match = (found, candidate)
             }
+            // A grants file that cannot be read pauses every agent until the
+            // person resets it; its grants are not known, so none is matched.
+            if unreadable { throw AgentError.paused }
             guard let match else { throw AgentError.unauthorized }
             grant = match.0
             stores = match.1
@@ -344,8 +382,8 @@ final class AgentPolicyEnforcer {
 
     /// Resolve the journal the call is answered from and make it ready.
     /// `writes` is true for a write tool, which needs Piru unlocked whatever
-    /// the grant says.
-    private func open(_ admitted: Admitted, at now: Date, writes: Bool = false) async throws -> AgentCall {
+    /// the grant says; `writesUsed` is what ``reserveWrite(for:at:)`` counted.
+    private func open(_ admitted: Admitted, at now: Date, writes: Bool = false, writesUsed: Int = 0) async throws -> AgentCall {
         guard let container = environment.readJournal(), !environment.journalIsStandIn(container) else {
             throw AgentError.journalLocked
         }
@@ -353,7 +391,7 @@ final class AgentPolicyEnforcer {
         let stores = admitted.stores
         let call = AgentCall(
             grant: grant, now: now, container: container, environment: environment,
-            writesUsed: stores.ledger.writeCount(for: grant.id, inDayBefore: now) + pending.liveCount(for: grant.id, at: now),
+            writesUsed: writesUsed, proposedDoses: writes ? pending.proposedDoses(of: grant.id, at: now) : [],
             requiresOpenJournal: writes || !grant.allowWhileLocked,
             stage: { [pending, environment] write, summary, interactions in
                 pending.stage(
@@ -367,6 +405,35 @@ final class AgentPolicyEnforcer {
         // switch, the decoy passcode, a seal, the lock.
         try call.checkpoint()
         return call
+    }
+
+    /// Count the writes the admitted grant has used (the ledger's last day,
+    /// its waiting proposals and its calls under way) and take one more for
+    /// this call, refusing when none is left. Synchronous, so nothing runs
+    /// between the count and the reservation. Every reservation is given
+    /// back with ``releaseWrite(of:)``.
+    private func reserveWrite(for admitted: Admitted, at now: Date) throws -> Int {
+        let id = admitted.grant.id
+        let used = admitted.stores.ledger.writeCount(for: id, inDayBefore: now) + pending.liveCount(for: id, at: now)
+            + writesInFlight[id, default: 0]
+        if let policy = admitted.grant.writePolicy, used >= policy.maxWritesPerDay {
+            throw AgentWrites.quotaExceeded(policy.maxWritesPerDay)
+        }
+        writesInFlight[id, default: 0] += 1
+        return used
+    }
+
+    private func releaseWrite(of id: UUID) {
+        let left = (writesInFlight[id] ?? 1) - 1
+        writesInFlight[id] = left > 0 ? left : nil
+    }
+
+    /// Run `operation` reading the custom substances and units of the journal
+    /// the call reads (``CustomsScope``): the owner's while a linked profile
+    /// shows, whose relabels and units are the sharer's on screen.
+    private func bindingReadableCustoms<Result>(_ operation: () async throws -> Result) async throws -> Result {
+        guard let stores = environment.customStores() else { return try await operation() }
+        return try await CustomsScope.reading(substances: stores.substances, units: stores.units, operation)
     }
 
     private func withMeta(_ payload: AgentJSON, for call: AgentCall) -> AgentJSON {

@@ -22,6 +22,13 @@ final class AgentTestBench {
     var lens = JournalLens.real
     var isStandIn = false
     var filesAreReadable = true
+    /// The custom stores an agent call reads in place of the shared ones, as
+    /// the app binds the owner's while a linked profile shows.
+    var customStores: (substances: CustomSubstanceStore, units: CustomUnitStore)?
+    /// The journal a write lands in, when it is not the one that shows.
+    var writeJournal: ModelContainer?
+    /// Runs while a call makes its journal ready, inside the await.
+    var onPrepare: (@MainActor () -> Void)?
     private(set) var prepareCount = 0
 
     private(set) lazy var enforcer = AgentPolicyEnforcer(environment: environment)
@@ -41,7 +48,7 @@ final class AgentTestBench {
         try? FileManager.default.removeItem(at: root.deletingLastPathComponent().deletingLastPathComponent())
     }
 
-    private static func makeContainer() throws -> ModelContainer {
+    static func makeContainer() throws -> ModelContainer {
         try ModelContainer(
             for: Schema(PiruSchema.models),
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
@@ -56,15 +63,20 @@ final class AgentTestBench {
         environment.filesAreReadable = { [unowned self] in filesAreReadable }
         environment.lock = lock
         environment.readJournal = { [unowned self] in shownContainer }
-        environment.writeJournal = { [unowned self] in shownContainer }
+        environment.writeJournal = { [unowned self] in writeJournal ?? shownContainer }
         environment.journalIsStandIn = { [unowned self] _ in isStandIn }
         environment.journalID = { [unowned self] in lens == .decoy ? decoyID : realID }
         environment.customs = { [] }
+        environment.customStores = { [unowned self] in customStores }
         environment.weightKg = { _ in 70 }
         environment.profileLabel = { [unowned self] in lens == .decoy ? "Decoy" : "Me" }
         environment.prepare = { [unowned self] _ in
             prepareCount += 1
             await SubstanceStore.shared.ensureAllLoaded()
+            // A real journal's preparation suspends; so does this one, so
+            // calls of one grant interleave as they would in the app.
+            await Task.yield()
+            onPrepare?()
         }
         return environment
     }

@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import os
 
 /// What the Shortcuts actions may read: the same scopes and lookback a grant
 /// carries, chosen once for every shortcut on this device. It never writes
@@ -76,6 +77,8 @@ final class AgentGrantStore {
         var grants: [AgentGrant]
         var isPaused: Bool
         var shortcuts: AgentShortcutsPolicy
+        /// Grants in the file that did not decode and were left out.
+        var droppedGrants = 0
 
         init(grants: [AgentGrant] = [], isPaused: Bool = false, shortcuts: AgentShortcutsPolicy = AgentShortcutsPolicy()) {
             self.grants = grants
@@ -90,9 +93,21 @@ final class AgentGrantStore {
             case shortcuts
         }
 
+        /// One grant, or nothing when it does not decode: a damaged grant
+        /// drops itself and leaves the rest standing.
+        private struct Lenient: Decodable {
+            let grant: AgentGrant?
+
+            init(from decoder: Decoder) throws {
+                grant = try? AgentGrant(from: decoder)
+            }
+        }
+
         init(from decoder: Decoder) throws {
             let values = try decoder.container(keyedBy: CodingKeys.self)
-            grants = try values.decodeIfPresent([AgentGrant].self, forKey: .grants) ?? []
+            let read = try values.decodeIfPresent([Lenient].self, forKey: .grants) ?? []
+            grants = read.compactMap(\.grant)
+            droppedGrants = read.count - grants.count
             isPaused = try values.decodeIfPresent(Bool.self, forKey: .isPaused) ?? false
             shortcuts = try values.decodeIfPresent(AgentShortcutsPolicy.self, forKey: .shortcuts) ?? AgentShortcutsPolicy()
         }
@@ -106,19 +121,76 @@ final class AgentGrantStore {
     }
 
     private(set) var grants: [AgentGrant]
-    /// While set, every call from every agent is refused.
-    private(set) var isPaused: Bool
-    private(set) var shortcuts: AgentShortcutsPolicy
+    /// The pause switch the person set.
+    private var pausedByPerson: Bool
+    private var storedShortcuts: AgentShortcutsPolicy
+    /// Set when the grants file is there and could not be read or decoded.
+    /// Every agent is refused and Shortcuts are off, and nothing is written
+    /// over the file until the person resets it (``resetUnreadable()``).
+    /// Settings shows this.
+    private(set) var isUnreadable = false
+
+    /// While set, every call from every agent is refused: the person paused
+    /// them, or the grants file could not be read.
+    var isPaused: Bool {
+        pausedByPerson || isUnreadable
+    }
+
+    /// What the Shortcuts actions may read; off while the grants file could
+    /// not be read.
+    var shortcuts: AgentShortcutsPolicy {
+        guard isUnreadable else { return storedShortcuts }
+        var off = storedShortcuts
+        off.isEnabled = false
+        return off
+    }
 
     @ObservationIgnored private let file: URL
     @ObservationIgnored private var lastUsedWritten: [UUID: Date] = [:]
 
     init(folder: URL) {
         file = folder.appendingPathComponent(Constants.fileName)
-        let stored = AgentFiles.read(File.self, from: file) ?? File()
-        grants = stored.grants
-        isPaused = stored.isPaused
-        shortcuts = stored.shortcuts
+        grants = []
+        pausedByPerson = false
+        storedShortcuts = AgentShortcutsPolicy()
+        load()
+    }
+
+    /// Read the file again while it could not be read: a file sealed while
+    /// the device was locked reads once it is unlocked. Writes nothing.
+    func retryIfUnreadable() {
+        guard isUnreadable else { return }
+        load()
+    }
+
+    /// Start over from an empty grants file in place of one that could not be
+    /// read: no grants, agents not paused, Shortcuts at their defaults. The
+    /// person's answer to ``isUnreadable``; nothing else writes over that file.
+    func resetUnreadable() {
+        guard isUnreadable else { return }
+        grants = []
+        pausedByPerson = false
+        storedShortcuts = AgentShortcutsPolicy()
+        lastUsedWritten = [:]
+        isUnreadable = false
+        save()
+    }
+
+    private func load() {
+        switch AgentFiles.load(File.self, from: file) {
+        case .missing:
+            isUnreadable = false
+        case let .value(stored):
+            grants = stored.grants
+            pausedByPerson = stored.isPaused
+            storedShortcuts = stored.shortcuts
+            isUnreadable = false
+            if stored.droppedGrants > 0 {
+                Logger.agent.error("Left out \(stored.droppedGrants, privacy: .public) agent grants that did not decode")
+            }
+        case .unreadable:
+            isUnreadable = true
+        }
     }
 
     // MARK: Authentication
@@ -191,18 +263,18 @@ final class AgentGrantStore {
     }
 
     func setPaused(_ paused: Bool) {
-        guard isPaused != paused else { return }
-        isPaused = paused
+        guard pausedByPerson != paused else { return }
+        pausedByPerson = paused
         save()
     }
 
     func setShortcuts(_ policy: AgentShortcutsPolicy) {
-        guard shortcuts != policy else { return }
+        guard storedShortcuts != policy else { return }
         var policy = policy
         policy.maxLookbackDays = policy.maxLookbackDays.map {
             min(max($0, AgentGrant.lookbackDaysRange.lowerBound), AgentGrant.lookbackDaysRange.upperBound)
         }
-        shortcuts = policy
+        storedShortcuts = policy
         save()
     }
 
@@ -217,7 +289,13 @@ final class AgentGrantStore {
         save()
     }
 
+    /// Write the file whole. Never while it could not be read: what is in
+    /// memory then is not what the file holds.
     private func save() {
-        AgentFiles.write(File(grants: grants, isPaused: isPaused, shortcuts: shortcuts), to: file)
+        guard !isUnreadable else {
+            Logger.agent.error("Left an unreadable agent grants file as it is")
+            return
+        }
+        AgentFiles.write(File(grants: grants, isPaused: pausedByPerson, shortcuts: storedShortcuts), to: file)
     }
 }

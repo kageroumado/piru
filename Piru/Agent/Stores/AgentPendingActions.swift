@@ -16,6 +16,13 @@ nonisolated enum AgentProposedWrite: Equatable, Sendable {
     }
 }
 
+/// A dose a grant proposed and the moment it proposed it, which a dose
+/// proposed for "now" is logged at.
+nonisolated struct AgentProposedDose: Equatable, Sendable {
+    let input: AgentLogDose.Input
+    let proposedAt: Date
+}
+
 /// A write waiting for the person's yes. Nothing of it is in the journal.
 nonisolated struct AgentPendingAction: Identifiable, Equatable, Sendable {
     let id: UUID
@@ -55,6 +62,15 @@ final class AgentPendingActions {
     /// its daily quota, so staging cannot outrun it.
     func liveCount(for id: UUID, at now: Date) -> Int {
         actions.count { $0.grantID == id && $0.expiresAt > now }
+    }
+
+    /// The doses grant `id` has proposed and still waiting at `now`, for the
+    /// interaction check a commit runs over what the person may yet approve.
+    func proposedDoses(of id: UUID, at now: Date) -> [AgentProposedDose] {
+        actions.compactMap { action in
+            guard action.grantID == id, action.expiresAt > now, case let .logDose(input) = action.write else { return nil }
+            return AgentProposedDose(input: input, proposedAt: action.createdAt)
+        }
     }
 
     func stage(

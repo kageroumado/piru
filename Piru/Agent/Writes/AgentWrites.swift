@@ -10,6 +10,8 @@ nonisolated struct AgentWriteReceipt: Equatable, Sendable {
     /// The stock on hand after a restock.
     var newBalance: Double?
     var unit: String?
+    /// Whether the agent is told ``entryIDs``. The ledger keeps them either way.
+    var showsEntryIDs = true
 }
 
 /// What every write tool returns.
@@ -89,12 +91,15 @@ enum AgentWrites {
                 throw AgentError(code: .writePolicyViolation, message: "This grant may not write that substance.")
             }
         }
-        if checksQuota, call.writesUsed >= policy.maxWritesPerDay {
-            throw AgentError(
-                code: .writeQuotaExceeded,
-                message: "This grant has used its \(policy.maxWritesPerDay) writes for the last 24 hours, proposals waiting for approval included.",
-            )
-        }
+        if checksQuota, call.writesUsed >= policy.maxWritesPerDay { throw quotaExceeded(policy.maxWritesPerDay) }
+    }
+
+    /// The refusal of a write past the grant's daily quota of `limit`.
+    static func quotaExceeded(_ limit: Int) -> AgentError {
+        AgentError(
+            code: .writeQuotaExceeded,
+            message: "This grant has used its \(limit) writes for the last 24 hours, proposals waiting for approval included.",
+        )
     }
 
     /// What two names must share to be the same substance: the catalog's
@@ -110,16 +115,18 @@ enum AgentWrites {
     // MARK: Outcome
 
     /// Finish a checked write: report it for a dry run, hold it for approval
-    /// under stage-and-confirm, or commit it.
+    /// under stage-and-confirm, or commit it. `staysForApproval` holds it for
+    /// the person whatever the grant's mode.
     static func conclude(
         _ write: AgentProposedWrite, call: AgentCall, dryRun: Bool, summary: String,
         doses: [AgentSimulateDose.DoseRow]? = nil, interactions: AgentInteractionReport? = nil,
-        shownInteractions: AgentInteractionReport? = nil,
+        shownInteractions: AgentInteractionReport? = nil, staysForApproval: Bool = false,
     ) async throws -> AgentWriteOutput {
         if dryRun {
             return AgentWriteOutput(status: AgentWriteOutput.dryRun, summary: summary, doses: doses, interactions: shownInteractions)
         }
-        switch call.grant.writeMode {
+        let mode = staysForApproval && call.grant.writeMode == .direct ? AgentWriteMode.stageAndConfirm : call.grant.writeMode
+        switch mode {
         case .disabled:
             throw AgentError.writeDenied(write.tool)
         case .stageAndConfirm:
@@ -133,7 +140,8 @@ enum AgentWrites {
             let receipt = try await commit(write, call: call, proposedAt: call.now)
             call.recordWrite(receipt.tool, entryIDs: receipt.entryIDs)
             return AgentWriteOutput(
-                status: AgentWriteOutput.logged, summary: receipt.summary, entryIds: receipt.entryIDs, doses: doses,
+                status: AgentWriteOutput.logged, summary: receipt.summary, entryIds: receipt.showsEntryIDs ? receipt.entryIDs : nil,
+                doses: doses,
                 interactions: shownInteractions, newBalance: receipt.newBalance, unit: receipt.unit,
             )
         }
@@ -143,8 +151,10 @@ enum AgentWrites {
     /// person approved. The grant's time window is measured from
     /// `proposedAt`, so waiting for approval never pushes a write out of it.
     static func commit(_ write: AgentProposedWrite, call: AgentCall, proposedAt: Date) async throws -> AgentWriteReceipt {
+        // The write lands in the journal the call was checked against, or nowhere.
         guard DoseIntentLogger.journalIsOpen(lock: call.environment.lock),
-              let container = call.environment.writeJournal(), !call.environment.journalIsStandIn(container)
+              let container = call.environment.writeJournal(), container === call.container,
+              !call.environment.journalIsStandIn(container)
         else { throw AgentError.journalLocked }
         let context = container.mainContext
         switch write {

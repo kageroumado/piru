@@ -446,7 +446,13 @@ extension Substance {
 /// targets can apply personal display names without reading the store.
 @Observable @MainActor
 final class CustomSubstanceStore {
-    static let shared = CustomSubstanceStore()
+    /// The store every read goes to: the one a task bound in ``CustomsScope``,
+    /// else the one bound to the journal on screen.
+    static var shared: CustomSubstanceStore {
+        CustomsScope.substances ?? onScreen
+    }
+
+    private static let onScreen = CustomSubstanceStore()
 
     private static let appGroupID = AppIdentity.appGroup
 
@@ -505,11 +511,13 @@ final class CustomSubstanceStore {
     /// A store over a profile's journal other than the open one, for a backup
     /// that reads or restores every profile. Its mirror is a defaults suite of
     /// its own: the widgets' display-name mirror belongs to the open journal,
-    /// and this one must not write it.
-    static func inactiveProfile(container: ModelContainer) -> CustomSubstanceStore {
+    /// and this one must not write it. With no container it holds no entries.
+    static func inactiveProfile(container: ModelContainer?) -> CustomSubstanceStore {
         let store = CustomSubstanceStore(mirrorDefaults: UserDefaults(suiteName: "piru.inactiveProfile") ?? .standard)
-        store.heldContainer = container
-        store.context = container.mainContext
+        if let container {
+            store.heldContainer = container
+            store.context = container.mainContext
+        }
         store.reload()
         return store
     }

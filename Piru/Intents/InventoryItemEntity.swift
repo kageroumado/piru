@@ -49,34 +49,44 @@ struct InventoryItemEntity: AppEntity {
 /// shortcut runs, by name when a person types one, and every tracked item when
 /// the picker opens.
 nonisolated struct InventoryItemEntityQuery: EntityStringQuery {
+    // Each query names items through the readable journal's customs
+    // (``DoseIntentLogger/readingReadableCustoms(directory:_:)``): while a
+    // linked profile shows, the screen's relabels are the sharer's.
+
     @MainActor
     func entities(for identifiers: [UUID]) async throws -> [InventoryItemEntity] {
-        await SubstanceStore.shared.ensureAllLoaded()
-        guard let context = DoseIntentLogger.readableJournal()?.mainContext else { return [] }
-        let wanted = Set(identifiers)
-        return InventoryRestocker.trackedItems(in: context)
-            .filter { wanted.contains($0.id) }
-            .map { InventoryItemEntity($0) }
+        try await DoseIntentLogger.readingReadableCustoms {
+            await SubstanceStore.shared.ensureAllLoaded()
+            guard let context = DoseIntentLogger.readableJournal()?.mainContext else { return [] }
+            let wanted = Set(identifiers)
+            return InventoryRestocker.trackedItems(in: context)
+                .filter { wanted.contains($0.id) }
+                .map { InventoryItemEntity($0) }
+        }
     }
 
     @MainActor
     func entities(matching string: String) async throws -> [InventoryItemEntity] {
         let query = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        await SubstanceStore.shared.ensureAllLoaded()
-        guard !query.isEmpty, let context = DoseIntentLogger.readableJournal()?.mainContext else { return [] }
-        return InventoryRestocker.trackedItems(in: context)
-            .filter {
-                $0.displayTitle.localizedCaseInsensitiveContains(query)
-                    || $0.substance.localizedCaseInsensitiveContains(query)
-                    || $0.productName?.localizedCaseInsensitiveContains(query) == true
-            }
-            .map { InventoryItemEntity($0) }
+        return try await DoseIntentLogger.readingReadableCustoms {
+            await SubstanceStore.shared.ensureAllLoaded()
+            guard !query.isEmpty, let context = DoseIntentLogger.readableJournal()?.mainContext else { return [] }
+            return InventoryRestocker.trackedItems(in: context)
+                .filter {
+                    $0.displayTitle.localizedCaseInsensitiveContains(query)
+                        || $0.substance.localizedCaseInsensitiveContains(query)
+                        || $0.productName?.localizedCaseInsensitiveContains(query) == true
+                }
+                .map { InventoryItemEntity($0) }
+        }
     }
 
     @MainActor
     func suggestedEntities() async throws -> [InventoryItemEntity] {
-        await SubstanceStore.shared.ensureAllLoaded()
-        guard let context = DoseIntentLogger.readableJournal()?.mainContext else { return [] }
-        return InventoryRestocker.trackedItems(in: context).map { InventoryItemEntity($0) }
+        try await DoseIntentLogger.readingReadableCustoms {
+            await SubstanceStore.shared.ensureAllLoaded()
+            guard let context = DoseIntentLogger.readableJournal()?.mainContext else { return [] }
+            return InventoryRestocker.trackedItems(in: context).map { InventoryItemEntity($0) }
+        }
     }
 }

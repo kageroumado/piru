@@ -51,9 +51,26 @@ nonisolated enum AgentFiles {
 
     // MARK: Reading and writing
 
-    static func read<Value: Decodable>(_ type: Value.Type, from file: URL) -> Value? {
-        guard let data = try? Data(contentsOf: file) else { return nil }
-        return try? decoder().decode(type, from: data)
+    /// What reading a file came to.
+    enum Loaded<Value> {
+        /// There is no such file.
+        case missing
+        case value(Value)
+        /// The file is there and could not be read or decoded.
+        case unreadable
+    }
+
+    /// `file` decoded as `type`, telling a file that is not there from one
+    /// that is there and cannot be read.
+    static func load<Value: Decodable>(_ type: Value.Type, from file: URL) -> Loaded<Value> {
+        guard FileManager.default.fileExists(atPath: file.path) else { return .missing }
+        do {
+            return try .value(decoder().decode(type, from: Data(contentsOf: file)))
+        } catch {
+            // The kind of failure alone: a decoding error's description can quote the file.
+            Logger.agent.error("An agent file could not be read: \(error is DecodingError ? "undecodable" : "unreadable", privacy: .public)")
+            return .unreadable
+        }
     }
 
     /// Write `value` whole, sealed with the journal when Seal When Locked is on.
