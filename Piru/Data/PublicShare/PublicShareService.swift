@@ -159,6 +159,10 @@ nonisolated struct PublicShareRestorePolicy: Sendable {
     /// The latest a restored row was made: one made after it is skipped, and one changed after
     /// it is restored as changed now.
     let now: Date
+    /// Owes the deletion of links the restore skipped though they may be live: one made after
+    /// ``now``, and a live one for a session that already has one. The backup is the owner's,
+    /// so the link is theirs to delete.
+    let supersede: @MainActor @Sendable ([PublicShareOwedRevocations.Entry]) -> Void
 }
 
 /// Where public links log. A line never holds a share id, a link or a token.
@@ -573,6 +577,11 @@ final class PublicShareService {
         if let named = PublicShareHost.named(settings: settings) { hosts.insert(named.name) }
         return PublicShareRestorePolicy(
             hosts: hosts, owed: Set((owed.entries() + unrecorded).map(\.shareID)), now: now,
+            supersede: { [weak self] entries in
+                guard let self, !entries.isEmpty else { return }
+                owe(entries)
+                sweepSoon(in: nil)
+            },
         )
     }
 

@@ -439,11 +439,13 @@ extension DataExportImport {
 
     /// Takes the links a backup sealed with this device's own key carries, as `policy` admits
     /// them: a row is taken only when its link parts have a link's shapes, its state and
-    /// choices read, its server is one `policy` names, its deletion is not owed and it was made
-    /// by `policy.now`, so it never outranks a link made since. One the journal already holds,
-    /// by row or by link, is left as it is, and so is a live row for a session that already
-    /// has a live link. A restored link never follows its session by itself: a file decides
-    /// nothing that uploads without the owner asking.
+    /// choices read, its server is one `policy` names and its deletion is not owed. One the
+    /// journal already holds, by row or by link, is left as it is. Two more are not restored
+    /// and have their deletion owed (``PublicShareRestorePolicy/supersede``), so the link does
+    /// not stay public with nothing left to revoke it: a row made after `policy.now`, which
+    /// would outrank every link made since, and a live row for a session that already has a
+    /// live link. A restored link never follows its session by itself: a file decides nothing
+    /// that uploads without the owner asking.
     @MainActor
     private static func importPublishedShares(
         _ list: [PiruPublishedShareData], policy: PublicShareRestorePolicy, context: ModelContext,
@@ -454,16 +456,21 @@ extension DataExportImport {
         var links = Set(held.map(\.shareID))
         let liveSessions = Set(held.filter { $0.state == .live }.map(\.sessionID))
         var foreign = 0
+        var superseded: [PublicShareOwedRevocations.Entry] = []
         for data in list {
             guard PublicShareLink.isWellFormed(shareID: data.shareID, key: data.key, manageToken: data.manageToken, host: data.host),
                   let state = PublishedShare.State(rawValue: data.state),
                   let timeMode = PublishedShare.TimeMode(rawValue: data.timeMode),
                   let titleMode = PublishedShare.TitleMode(rawValue: data.titleMode),
-                  !ids.contains(data.id), !links.contains(data.shareID), !policy.owed.contains(data.shareID),
-                  Date(ms: data.createdAt) <= policy.now, state != .live || !liveSessions.contains(data.sessionID)
+                  !ids.contains(data.id), !links.contains(data.shareID), !policy.owed.contains(data.shareID)
             else { continue }
             guard policy.hosts.contains(data.host) else {
                 foreign += 1
+                continue
+            }
+            guard Date(ms: data.createdAt) <= policy.now, state != .live || !liveSessions.contains(data.sessionID) else {
+                links.insert(data.shareID)
+                superseded.append(.init(host: data.host, shareID: data.shareID, manageToken: data.manageToken))
                 continue
             }
             ids.insert(data.id)
@@ -480,6 +487,10 @@ extension DataExportImport {
         }
         if foreign > 0 {
             PublicShareLog.logger.notice("\(foreign, privacy: .public) public links on another share server were not restored")
+        }
+        if !superseded.isEmpty {
+            PublicShareLog.logger.notice("\(superseded.count, privacy: .public) public links in the backup were not restored; deleting them")
+            policy.supersede(superseded)
         }
     }
 

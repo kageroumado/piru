@@ -156,51 +156,18 @@ struct PublicShareBackupTests {
     }
 
     @Test
-    func `A link made after the restore is not restored, and one changed after it is restored as changed now`() throws {
+    func `A link changed after the restore is restored as changed now`() throws {
         let (source, _) = try makeScratchProfileDirectory()
         let (context, share) = try Self.journal(in: source)
         share.updatedAt = .now.addingTimeInterval(365 * 86400)
         try context.save()
-        let changedLater = try DataExportImport.exportBackupJSON(context: context, directory: source, forSealedBackup: true)
-        share.createdAt = share.updatedAt
-        try context.save()
-        let madeLater = try DataExportImport.exportBackupJSON(context: context, directory: source, forSealedBackup: true)
-
-        let (target, _) = try makeScratchProfileDirectory()
-        let journal = target.activeContainer.mainContext
-        try Self.restoreSealed(madeLater, into: target)
-        #expect(try journal.fetchCount(FetchDescriptor<Session>()) == 1)
-        #expect(try journal.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
-
-        try Self.restoreSealed(changedLater, into: target)
-        let restored = try #require(try journal.fetch(FetchDescriptor<PublishedShare>()).first)
-        #expect(restored.createdAt == Self.day)
-        #expect(restored.updatedAt <= .now)
-    }
-
-    @Test
-    func `A live link is not restored for a session that already has a live link`() throws {
-        let (source, _) = try makeScratchProfileDirectory()
-        let (context, share) = try Self.journal(in: source)
-        share.state = .live
-        try context.save()
         let data = try DataExportImport.exportBackupJSON(context: context, directory: source, forSealedBackup: true)
 
         let (target, _) = try makeScratchProfileDirectory()
-        let journal = target.activeContainer.mainContext
-        let held = Self.share(sessionID: share.sessionID)
-        held.shareID = "DAECAwQFBgcICQoL"
-        held.state = .live
-        journal.insert(held)
-        try journal.save()
         try Self.restoreSealed(data, into: target)
-        #expect(try journal.fetch(FetchDescriptor<PublishedShare>()).map(\.shareID) == [held.shareID])
-
-        // Once the journal's own link is being revoked, the session has no live link to keep.
-        held.state = .revoking
-        try journal.save()
-        try Self.restoreSealed(data, into: target)
-        #expect(try Set(journal.fetch(FetchDescriptor<PublishedShare>()).map(\.shareID)) == [held.shareID, share.shareID])
+        let restored = try #require(try target.activeContainer.mainContext.fetch(FetchDescriptor<PublishedShare>()).first)
+        #expect(restored.createdAt == Self.day)
+        #expect(restored.updatedAt <= .now)
     }
 
     /// Restores `data` as the bytes this device's own backup key opened.

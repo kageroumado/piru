@@ -485,6 +485,46 @@ struct PublicShareServiceTests {
         #expect(try context.fetchCount(FetchDescriptor<PublishedShare>()) == 0)
     }
 
+    @Test
+    func `A link made after the restore, or a second live link for a session, is not kept and its deletion is owed`() async throws {
+        let stub = ShareServerStub(["DELETE /api/s/{id}": [(204, Data(), [:])]])
+        let container = try Self.container()
+        let context = container.mainContext
+        let now = Date.now
+        let (_, share) = try Self.journal(on: stub, in: context, now: now)
+        var replaced = try #require(try DataExportImport.publishedShareRecords(in: context)?.first)
+        replaced.id = UUID()
+        replaced.shareID = "DAECAwQFBgcICQoL"
+        replaced.manageToken = Data(repeating: 4, count: 32)
+        var future = replaced
+        future.id = UUID()
+        future.sessionID = UUID()
+        future.shareID = "EAECAwQFBgcICQoL"
+        future.manageToken = Data(repeating: 5, count: 32)
+        future.createdAt = now.addingTimeInterval(365 * 86400).msSince1970
+        // A link already being revoked holds no live place, so it is restored to finish its deletion.
+        var revoking = replaced
+        revoking.id = UUID()
+        revoking.shareID = "FAECAwQFBgcICQoL"
+        revoking.state = PublishedShare.State.revoking.rawValue
+
+        let storage = InMemorySecretStorage()
+        let settings = Self.settings()
+        PublicShareHost.save(stub.server, settings: settings)
+        let service = PublicShareService(
+            session: RelayStub.session(), owed: .init(storage: storage), choice: { nil }, settings: settings,
+        )
+        try Self.restore([replaced, future, revoking], policy: service.restorePolicy(now: now), in: context)
+
+        #expect(try Set(context.fetch(FetchDescriptor<PublishedShare>()).map(\.shareID)) == [share.shareID, revoking.shareID])
+        let entries = [replaced, future].map {
+            PublicShareOwedRevocations.Entry(host: stub.server.name, shareID: $0.shareID, manageToken: $0.manageToken)
+        }
+        #expect(Set(PublicShareOwedRevocations(storage: storage).entries()) == Set(entries))
+        try await Self.eventually { Set(stub.requests("DELETE").map(\.shareID)) == Set(entries.map(\.shareID)) }
+        try await Self.eventually { PublicShareOwedRevocations(storage: storage).entries().isEmpty }
+    }
+
     /// Restores `links` into `context` as a sealed backup's restore takes them.
     private static func restore(_ links: [PiruPublishedShareData], policy: PublicShareRestorePolicy, in context: ModelContext) throws {
         var file = try JSONDecoder().decode(PiruFile.self, from: Data(#"{"piruExportVersion":1}"#.utf8))
