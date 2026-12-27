@@ -104,6 +104,10 @@ jobs:
         run: |
           sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
           xcodebuild -version
+      # The image ships Xcode without the Metal toolchain, and the app compiles
+      # Metal shaders (the mascot renderer).
+      - name: Download the Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
       - name: Cache Swift packages
         uses: actions/cache@v6
         with:
