@@ -194,7 +194,8 @@ struct ProfileGlassAvatar: View {
         static let overhang: CGFloat = 4
     }
 
-    private static var diameter: CGFloat {
+    /// The avatar's size in the toolbar on each platform.
+    static var diameter: CGFloat {
         #if os(macOS)
             28
         #elseif os(Android)
