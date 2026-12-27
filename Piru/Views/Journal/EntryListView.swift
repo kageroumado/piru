@@ -95,7 +95,7 @@ struct EntryListView: View {
     @State private var derivesWhenActive = false
     @State private var hasOpenedAtNow = false
     /// When the strip opened at Now. The pinned header can still settle
-    /// (a tip banner, the filter bar) in the moment after, and the strip
+    /// (the filter bar, My Meds) in the moment after, and the strip
     /// opens at Now again then (``openingSettleWindow``).
     @State private var openedAtNowAt: Date?
     @State private var viewportHeight = TimelineViewportHeight()
@@ -506,12 +506,12 @@ struct EntryListView: View {
     }
 
     /// How long after opening at Now a change in the pinned header's height
-    /// opens the strip at Now again: long enough for a banner that lands
+    /// opens the strip at Now again: long enough for a header row that lands
     /// after the first strip, short of a reader's first scroll.
     private static let openingSettleWindow: TimeInterval = 1
 
     /// The strip opened at Now on a viewport whose pinned header was still
-    /// settling: a tip banner landing a moment later grows the header over
+    /// settling: a row landing a moment later grows the header over
     /// the rows. Within ``openingSettleWindow`` of opening, a header that grew
     /// opens the strip at Now again; one that shrank is the card folding
     /// under a reader's scroll, which is left alone. The held
@@ -545,11 +545,6 @@ struct EntryListView: View {
                 if model.filters.hasActiveFilters {
                     filterBar
                 }
-                TimelineCurvesTipBanner(
-                    hasEntries: !entries.isEmpty,
-                    pkCurves: prefs.$pkCurves,
-                    showsAxis: prefs.$showsAxis,
-                )
                 MyMedsCard(substanceColors: substanceColors, fold: headerFold)
                     .ownRecordsOnly()
                     .rebuildsEachJournalDay()
@@ -855,37 +850,4 @@ enum JournalMenuAction {
     case skins
     case settings
     case help
-}
-
-private struct TimelineCurvesTipBanner: View {
-    let hasEntries: Bool
-    @Binding var pkCurves: Bool
-    @Binding var showsAxis: Bool
-
-    @State private var tips = ContextualTipStore.shared
-
-    var body: some View {
-        if tips.shouldShowTimelineCurves(
-            isTimelineGrouping: true,
-            hasEntries: hasEntries,
-            pkCurvesEnabled: pkCurves,
-            showsAxis: showsAxis,
-        ) {
-            ContextualTipBanner(
-                tip: .timelineCurves,
-                onAction: {
-                    pkCurves = true
-                    showsAxis = true
-                    tips.dismiss(.timelineCurves)
-                },
-                onDismiss: {
-                    tips.dismiss(.timelineCurves)
-                },
-            )
-            .padding(.horizontal, Spacing.xxl)
-            .padding(.vertical, Spacing.md)
-            .themeCard()
-            .padding(.rowStandard)
-        }
-    }
 }
