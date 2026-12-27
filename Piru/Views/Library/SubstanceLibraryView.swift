@@ -222,11 +222,19 @@ private struct SubstanceSearchResultsList: View {
 /// The Search surface's empty-query content: up to 10 most recently logged
 /// substances, de-duplicated and resolved to their library entries.
 ///
-/// Owns the `DoseEntry` query so dose changes invalidate only this section; keep
-/// it off ``SubstanceLibraryView`` so the whole tab does not re-render on every
-/// dose mutation.
+/// Reads the dose log itself, so a commit re-evaluates this section alone:
+/// read from ``SubstanceLibraryView``, it would re-render the whole tab on
+/// every dose mutation.
 private struct RecentSubstancesSection: View {
-    @Query(sort: \DoseEntry.timestamp, order: .reverse) private var recentEntries: [DoseEntry]
+    @Environment(\.modelContext) private var modelContext
+
+    /// Every dose, newest first, current for the dose log's revision
+    /// (``DoseLogEntries``); reading it subscribes this view to the revision.
+    /// Never an unbounded `@Query` here: that re-fetches and re-sorts the
+    /// whole log on the main actor when Search opens and after every save.
+    private var recentEntries: [DoseEntry] {
+        DoseLogEntries.shared.entries(in: modelContext)
+    }
 
     /// Resolved once per dose-history change instead of per body. The rows
     /// show name and category, so this is the batch-projection ``SubstanceLibrary/lookup(_:)``

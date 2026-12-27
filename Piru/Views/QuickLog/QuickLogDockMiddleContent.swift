@@ -234,14 +234,16 @@ struct DockMiddleContent: View {
         let everydayHits: [(EverydayDose, Substance)] = EverydayDose.matching(query).prefix(2).compactMap { dose in
             SubstanceLibrary.lookup(dose.substance).map { (dose, $0) }
         }
+        let customEntries = matchingCustomEntries
+        let userCombinations = customEntries.filter(\.isCombination)
         return QuickLogSearchMerger.merge(
             query: searchText,
             recentCards: recentCards,
-            userCombinations: matchingCustomEntries.filter(\.isCombination),
-            bundledCombinations: bundledCombinationCandidates,
+            userCombinations: userCombinations,
+            bundledCombinations: bundledCombinationCandidates(besides: userCombinations),
             everydayHits: everydayHits,
             libraryMatches: content.cachedLibraryResults,
-            customSubstances: filteredCustomSubstances,
+            customSubstances: customSubstances(among: customEntries),
         )
     }
 
@@ -263,11 +265,15 @@ struct DockMiddleContent: View {
         }
     }
 
-    private var bundledCombinationCandidates: [(entry: CustomSubstanceEntry, isExact: Bool)] {
-        guard !searchText.isEmpty else { return [] }
-        var seen = Set(matchingCustomEntries.filter(\.isCombination).map { $0.name.lowercased() })
+    /// The bundled combination products matching the query, as entries the
+    /// tray can stage. One named like a combination the user authored is left
+    /// to `userCombinations`.
+    private func bundledCombinationCandidates(
+        besides userCombinations: [CustomSubstanceEntry],
+    ) -> [(entry: CustomSubstanceEntry, isExact: Bool)] {
+        var seen = Set(userCombinations.map { $0.name.lowercased() })
         var out: [(entry: CustomSubstanceEntry, isExact: Bool)] = []
-        for match in SubstanceStore.shared.searchCombinationProductMatches(searchText, limit: 3) {
+        for match in content.combinationProductMatches(for: searchText) {
             guard let entry = match.product.asCustomSubstanceEntry(),
                   seen.insert(entry.name.lowercased()).inserted else { continue }
             out.append((entry: entry, isExact: match.isExact))
@@ -275,8 +281,8 @@ struct DockMiddleContent: View {
         return out
     }
 
-    private var filteredCustomSubstances: [Substance] {
-        matchingCustomEntries
+    private func customSubstances(among entries: [CustomSubstanceEntry]) -> [Substance] {
+        entries
             .filter { !$0.isCombination }
             // Resolve through the library so an override of a shipped substance
             // carries its full dose/duration data (labeled with the personal

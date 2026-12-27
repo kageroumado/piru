@@ -1,9 +1,22 @@
 import SwiftData
 import SwiftUI
 
+/// The interaction checker. Holds the color rows and nothing else, so the body
+/// that builds the color map runs when a color row changes, and never for a
+/// keystroke or a pick in ``InteractionCheckerContent``.
 struct InteractionCheckerView: View {
-    @Query(sort: \DoseEntry.timestamp, order: .reverse) private var allEntries: [DoseEntry]
     @Query private var substanceColors: [SubstanceColor]
+
+    var body: some View {
+        InteractionCheckerContent(colorMap: substanceColors.colorMap)
+    }
+}
+
+private struct InteractionCheckerContent: View {
+    /// Lowercased substance name to its color, built by ``InteractionCheckerView``.
+    let colorMap: [String: Color]
+
+    @Environment(\.modelContext) private var modelContext
 
     @State private var selected: [InteractionCheckerPick] = []
     @State private var results: [InteractionResult] = []
@@ -13,10 +26,6 @@ struct InteractionCheckerView: View {
     @State private var showSearchResults = false
     @State private var searchTrigger = 0
     @FocusState private var isSearchFocused: Bool
-
-    private var colorMap: [String: Color] {
-        substanceColors.colorMap
-    }
 
     private var selectedNames: [String] {
         selected.map(\.name)
@@ -38,9 +47,12 @@ struct InteractionCheckerView: View {
         )
     }
 
+    /// Counts every dose, newest first, from the dose log every other screen
+    /// reads (``DoseLogEntries``). Never an unbounded `@Query` here: that
+    /// re-fetches and re-sorts the whole log on the main actor after every save.
     private func rebuildUsedCounts() {
         var counts: [String: (displayName: String, count: Int)] = [:]
-        for entry in allEntries {
+        for entry in DoseLogEntries.shared.entries(in: modelContext) {
             let key = entry.substance.lowercased()
             if var existing = counts[key] {
                 existing.count += 1
