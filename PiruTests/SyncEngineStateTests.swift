@@ -693,46 +693,67 @@ struct SyncReplacementResetTests {
     }
 
     @Test
-    func `Every saved state is reset, and a journal with none needs no identity`() throws {
+    func `Every saved state is reset, once or again, and a journal with none needs no identity`() throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         let synced = UUID(), linked = UUID(), neverSaved = UUID()
         _ = try saveState(of: synced)
         _ = try saveState(of: linked)
 
-        try SyncCoordinator.resetStates(of: [synced, linked, neverSaved], in: directory) { device }
+        #expect(SyncCoordinator.resetStates(of: [synced, linked, neverSaved], in: directory) { device })
 
-        for journal in [synced, linked] {
-            let reset = try SyncStateStore(url: stateFile(journal)).load(journal: journal, device: device)
-            #expect(reset.ledger.records.isEmpty)
-            #expect(reset.awaitingCatchUp)
+        let reset = try [synced, linked].map { try SyncStateStore(url: stateFile($0)).load(journal: $0, device: device) }
+        for replica in reset {
+            #expect(replica.ledger.records.isEmpty)
+            #expect(replica.awaitingCatchUp)
         }
         #expect(!FileManager.default.fileExists(atPath: stateFile(neverSaved).path))
+        // A start that carries the same replacement out again changes nothing.
+        #expect(SyncCoordinator.resetStates(of: [synced, linked], in: directory) { device })
+        #expect(try [synced, linked].map { try SyncStateStore(url: stateFile($0)).load(journal: $0, device: device) } == reset)
         // Nothing to reset: the Keychain is never asked, locked or not.
-        try SyncCoordinator.resetStates(of: [neverSaved], in: directory) { throw SecretStorageError.deviceLocked }
+        #expect(SyncCoordinator.resetStates(of: [neverSaved], in: directory) { throw SecretStorageError.deviceLocked })
     }
 
     @Test
-    func `A locked identity stops the reset and leaves the saved state as it was`() throws {
+    func `An identity that cannot be read stops the reset and leaves the saved state as it was`() throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         let journal = UUID()
         let saved = try saveState(of: journal)
 
-        #expect(throws: SecretStorageError.deviceLocked) {
-            try SyncCoordinator.resetStates(of: [journal], in: directory) { throw SecretStorageError.deviceLocked }
-        }
+        #expect(!SyncCoordinator.resetStates(of: [journal], in: directory) { throw SecretStorageError.deviceLocked })
+        #expect(!SyncCoordinator.resetStates(of: [journal], in: directory) { throw SecretStorageError.failure(-1) })
 
         #expect(try SyncStateStore(url: stateFile(journal)).load(journal: journal, device: device) == saved)
     }
 
     @Test
-    func `A saved state that will not open stops the reset`() throws {
+    func `A saved state that cannot be read as one stops the reset`() throws {
         defer { try? FileManager.default.removeItem(at: directory) }
-        let damaged = UUID()
-        try FileManager.default.createDirectory(at: stateFile(damaged).deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data(repeating: 0x5A, count: 4096).write(to: stateFile(damaged))
-
-        #expect(throws: DatabaseError.self) {
-            try SyncCoordinator.resetStates(of: [damaged], in: directory) { device }
+        let journal = UUID()
+        _ = try saveState(of: journal)
+        try DatabaseQueue(path: stateFile(journal).path).write { db in
+            try db.execute(sql: "UPDATE sync_header SET header = ?", arguments: [Data("{".utf8)])
         }
+
+        #expect(!SyncCoordinator.resetStates(of: [journal], in: directory) { device })
+    }
+
+    /// A linked journal's file that is no database must not stop the owner's sync for good: no
+    /// engine can start on such a file, so it holds nothing the replacement has to reset.
+    @Test
+    func `A file that is no database is left as it is and holds no reset back`() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let damaged = UUID(), synced = UUID()
+        try FileManager.default.createDirectory(at: stateFile(damaged).deletingLastPathComponent(), withIntermediateDirectories: true)
+        let bytes = Data(repeating: 0x5A, count: 4096)
+        try bytes.write(to: stateFile(damaged))
+        _ = try saveState(of: synced)
+
+        #expect(SyncCoordinator.resetStates(of: [damaged, synced], in: directory) { device })
+
+        #expect(try Data(contentsOf: stateFile(damaged)) == bytes)
+        let reset = try SyncStateStore(url: stateFile(synced)).load(journal: synced, device: device)
+        #expect(reset.ledger.records.isEmpty)
+        #expect(reset.awaitingCatchUp)
     }
 }

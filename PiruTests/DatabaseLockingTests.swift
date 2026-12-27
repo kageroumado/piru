@@ -243,8 +243,8 @@ struct DatabaseLockingTests {
     func `A suspended sync state refuses the replacement's reset as a suspension, and takes it once resumed`() throws {
         let tempDir = try makeTempDir(named: "piru-sync-reset")
         defer { try? FileManager.default.removeItem(at: tempDir) }
-        let state = try SyncStateStore(url: tempDir.appendingPathComponent("state.sqlite"))
         let journal = UUID(), device = SyncDeviceID(), owner = UUID()
+        let state = try SyncStateStore(url: tempDir.appending(path: journal.uuidString).appending(path: "state.sqlite"))
         var membership = SyncMembership(owner: owner)
         membership.devices[device] = .init(person: owner, signingKey: Data(), agreementKey: Data())
         var replica = SyncReplica(journal: journal, device: device)
@@ -258,10 +258,11 @@ struct DatabaseLockingTests {
         }
         #expect(refusal.map { DatabaseSuspension.refused($0) } == true)
         #expect(!DatabaseSuspension.refused(CancellationError()))
+        #expect(!SyncCoordinator.resetStates(of: [journal], in: tempDir) { device })
 
         DatabaseSuspension.resume()
         #expect(try state.load(journal: journal, device: device) == replica)
-        try state.resetLedgerForReplace(journal: journal, device: device)
+        #expect(SyncCoordinator.resetStates(of: [journal], in: tempDir) { device })
         let reset = try state.load(journal: journal, device: device)
         #expect(reset.ledger.records.isEmpty)
         #expect(reset.awaitingCatchUp)

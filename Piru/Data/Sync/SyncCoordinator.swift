@@ -553,8 +553,7 @@ final class SyncCoordinator {
     ///   setting `awaitingCatchUp = true`) so the device catches up cleanly with its existing peers
     ///   without forking or creating a duplicate device.
     ///
-    /// Answers `false` when a journal's reset did not run: a suspended database refused it, this
-    /// device's identity could not be read, or a saved state would not open or take it. The
+    /// Answers `false` when a journal's reset did not run (``resetStates(of:in:device:)``). The
     /// replacement then stays pending, which keeps every pass from running, and the next start
     /// carries it out. Never clear it over a reset that did not run: an engine started on a
     /// ledger the replacement never reset would merge the journal that was replaced into the
@@ -576,16 +575,7 @@ final class SyncCoordinator {
                 ([members.joinedJournal, try? Self.linkedJournal()].compactMap(\.self))
                     + members.linkedJournals.map(\.journal),
             )
-            do {
-                try Self.resetStates(of: journals, in: stateDirectory) { try SyncIdentity.load().device }
-            } catch where DatabaseSuspension.refused(error) {
-                log.notice("The journal's replacement waits: its sync state is suspended")
-                return false
-            } catch SecretStorageError.deviceLocked {
-                log.notice("The journal's replacement waits: this device's identity is locked")
-                return false
-            } catch {
-                log.error("The journal's replacement waits: \(String(describing: error), privacy: .public)")
+            guard Self.resetStates(of: journals, in: stateDirectory, device: { try SyncIdentity.load().device }) else {
                 return false
             }
         }
@@ -594,19 +584,39 @@ final class SyncCoordinator {
     }
 
     /// Resets the saved sync state of each of `journals` that has one, for a journal that was
-    /// replaced. `device` is read only when there is a state to reset. Throws at the first reset
-    /// that does not run; a reset that ran is run again by the next call, to the same end.
+    /// replaced, and answers whether every reset ran. `false` leaves the replacement to the next
+    /// start: a suspended database refused a reset, this device's identity could not be read, or
+    /// a saved state would not take it. `device` is read only when there is a state to reset,
+    /// and a reset that ran is run again by the next call, to the same end.
+    ///
+    /// A file that is no database counts as reset. No engine can start on it, and a replacement
+    /// that waited for it would keep sync stopped for good.
     nonisolated static func resetStates(
         of journals: Set<UUID>, in stateDirectory: URL, device: () throws -> SyncDeviceID,
-    ) throws {
+    ) -> Bool {
+        let log = Logger(subsystem: "glass.kagerou.piru", category: "sync")
         let saved = journals
             .map { (journal: $0, url: stateDirectory.appending(path: $0.uuidString).appending(path: "state.sqlite")) }
             .filter { FileManager.default.fileExists(atPath: $0.url.path) }
-        guard !saved.isEmpty else { return }
-        let device = try device()
-        for state in saved {
-            try SyncStateStore(url: state.url).resetLedgerForReplace(journal: state.journal, device: device)
+        guard !saved.isEmpty else { return true }
+        do {
+            let device = try device()
+            for state in saved {
+                do {
+                    try SyncStateStore(url: state.url).resetLedgerForReplace(journal: state.journal, device: device)
+                } catch where SyncStateStore.isNoDatabase(error) {
+                    log.error("A saved sync state is no database: the journal's replacement leaves it as it is")
+                }
+            }
+            return true
+        } catch where DatabaseSuspension.refused(error) {
+            log.notice("The journal's replacement waits: its sync state is suspended")
+        } catch SecretStorageError.deviceLocked {
+            log.notice("The journal's replacement waits: this device's identity is locked")
+        } catch {
+            log.error("The journal's replacement waits: \(String(describing: error), privacy: .public)")
         }
+        return false
     }
 
     private func membership(_ members: SyncMembershipStore, journal: UUID, link: SyncMembership) throws -> SyncMembership {

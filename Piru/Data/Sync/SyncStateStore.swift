@@ -102,6 +102,12 @@ final nonisolated class SyncStateStore: @unchecked Sendable {
 
     // MARK: Replica
 
+    /// Whether `error` says a store's file is no SQLite database: nothing can be read from it,
+    /// by the store that threw or by any opened on it later.
+    static func isNoDatabase(_ error: any Error) -> Bool {
+        (error as? DatabaseError)?.resultCode == .SQLITE_NOTADB
+    }
+
     /// Whether nothing has been saved yet: a new device, or a reinstalled app.
     var isEmpty: Bool {
         get throws {
