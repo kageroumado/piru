@@ -8,10 +8,20 @@ French in `localization/fr_translations.py`, Brazilian Portuguese in
 `localization/pt_br_translations.py`, Russian in `localization/ru_translations.py`,
 and Turkish in `localization/tr_translations.py`. Each table applies to the
 catalog keys it covers. See the corresponding style guides in `localization/`.
+
+    python3 translate_catalog.py            # fill, put keys in Xcode's order, check
+    python3 translate_catalog.py --extract  # also let Xcode add the strings its build extracts
+    python3 translate_catalog.py --check    # only the check; writes nothing
+
+A run fails when a translated string is shown by the code and its catalog has no entry
+for it (`forgotten_keys`): such a string would show in English.
 """
 
+import argparse
 import json
 import os
+import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -12101,11 +12111,12 @@ def apply_translations(
 
     `insert_keys` is an explicit allow-list of brand-new keys to insert when
     absent: strings added from the CLI that Xcode hasn't extracted yet.
-    Keep it to the handful you actually added; Xcode folds them into its
-    collation order on the next open.
+    Keep it to the handful you actually added. They are appended;
+    `reorder_catalogs` moves them to where Xcode keeps them.
     """
     insert_keys = insert_keys or set()
-    data = json.loads(catalog_path.read_text(encoding="utf-8"))
+    original = catalog_path.read_text(encoding="utf-8")
+    data = json.loads(original)
     strings = data.setdefault("strings", {})
 
     translated_count = 0
@@ -12136,7 +12147,7 @@ def apply_translations(
                 locs[lang] = {"variations": {"plural": plural_variations(value)}}
             else:
                 locs[lang] = {"stringUnit": {"state": "translated", "value": value}}
-            # Xcode keeps a key's languages sorted; so does a run without xcodebuild.
+            # Xcode keeps a key's languages sorted.
             entry["localizations"] = dict(sorted(locs.items()))
 
     # English-only keys still lacking a translation in T (informational).
@@ -12146,36 +12157,37 @@ def apply_translations(
         if key.strip() and "localizations" not in entry and key not in translations
     ]
 
-    catalog_path.write_text(serialize_catalog(data), encoding="utf-8")
+    # Written only when it changed, so a run that fills nothing leaves the file's date alone.
+    filled = serialize_catalog(data)
+    if filled != original:
+        catalog_path.write_text(filled, encoding="utf-8")
     return translated_count, added, missing
 
 
 CANONICAL_LANGUAGES = ("zh-Hans", "zh-Hant", "es", "es-ES", "ko", "ja", "fr", "pt-BR", "ru", "tr")
 
 
-def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
-    """Let Xcode re-collate every catalog key into its canonical order.
+def extract_with_xcode(project_path: Path, languages=CANONICAL_LANGUAGES) -> bool:
+    """Let Xcode add the strings its build extracts to every catalog.
 
-    `apply_translations` appends new `insert_keys` at the end of the catalog.
-    Xcode stores keys in an ICU-collated order Python can't reproduce, and
-    `xcstringstool sync` stales or drops live strings outside the build graph
-    (see AGENTS.md). An `xcodebuild -exportLocalizations` →
-    `-importLocalizations` round-trip rewrites every project `.xcstrings` in
-    the order the IDE itself writes. It is idempotent and non-destructive (no
-    keys dropped, stale marks and untranslated entries kept), so committing its
-    output stops the IDE from reordering the file on the next build.
+    An `xcodebuild -exportLocalizations` → `-importLocalizations` round trip
+    builds every target, adds each key the build finds that a catalog lacks,
+    updates stale marks and comments, and writes every project `.xcstrings` in
+    the order the IDE itself writes. It drops no key and takes about eleven
+    minutes. A key it adds arrives untranslated, so the caller fills the
+    catalogs again afterwards.
 
     Returns True on success, False if xcodebuild isn't available or fails (in
-    which case the script's own serialization is left in place untouched).
+    which case the catalogs are left as the fill wrote them).
     """
     if not project_path.exists():
-        print(f"  (skipped canonicalize: {project_path} not found)")
+        print(f"  (skipped the Xcode round trip: {project_path} not found)")
         return False
 
-    # A contributor on Linux, or on a Mac without Xcode, still gets the Python
-    # serialization above; only the round-trip itself needs xcodebuild.
+    # A contributor on Linux, or on a Mac without Xcode, still gets the filled
+    # catalogs; only the round trip itself needs xcodebuild.
     if shutil.which("xcodebuild") is None:
-        print("  (skipped canonicalize: no xcodebuild — leaving the script's order)")
+        print("  (skipped the Xcode round trip: no xcodebuild)")
         return False
 
     # Both steps compile the project to read its strings. With DERIVED_DATA set, they reuse that
@@ -12206,17 +12218,17 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
         try:
             result = subprocess.run(export, capture_output=True, text=True)
         except FileNotFoundError:
-            print("  (xcodebuild unavailable; leaving Python output in place)")
+            print("  (xcodebuild unavailable — catalogs left as filled)")
             return False
         if result.returncode != 0:
-            print("  (canonicalize failed at export — leaving Python output in place)")
+            print("  (the Xcode export failed — catalogs left as filled)")
             print(result.stderr.strip()[-500:])
             return False
 
         for lang in languages:
             xcloc = tmp_path / f"{lang}.xcloc"
             if not xcloc.exists():
-                print(f"  (canonicalize: no {xcloc.name} produced — skipping)")
+                print(f"  (the Xcode export produced no {xcloc.name} — skipping)")
                 continue
             imp = subprocess.run(
                 [
@@ -12232,10 +12244,90 @@ def canonicalize_catalogs(project_path: Path, languages=CANONICAL_LANGUAGES) -> 
                 text=True,
             )
             if imp.returncode != 0:
-                print(f"  (canonicalize failed at import of {lang})")
+                print(f"  (the Xcode import of {lang} failed)")
                 print(imp.stderr.strip()[-500:])
                 return False
 
+    return True
+
+
+def sync_writes_xcode_order() -> bool:
+    """Whether `xcstringstool sync` here writes keys in the order Xcode's editor does.
+
+    It does from Xcode 27.3 on macOS 27.3. Before either, sync has an order of
+    its own, and a catalog it wrote is reordered by the IDE's next build.
+    """
+    try:
+        version = subprocess.run(
+            ["xcrun", "xcodebuild", "-version"], capture_output=True, text=True
+        ).stdout
+    except FileNotFoundError:
+        return False
+    xcode = re.search(r"Xcode (\d+)\.(\d+)", version)
+    macos = re.match(r"(\d+)\.(\d+)", platform.mac_ver()[0])
+    if not xcode or not macos:
+        return False
+    return (int(xcode[1]), int(xcode[2])) >= (27, 3) and (int(macos[1]), int(macos[2])) >= (27, 3)
+
+
+#: A key no target uses. `xcstringstool sync` rewrites a catalog only when it has a string
+#: to add, so `reorder_catalogs` hands it this one and takes it out again.
+_PLACEHOLDER_KEY = "translate_catalog.py reorder placeholder"
+
+
+def reorder_catalogs(catalogs: list[Path]) -> bool:
+    """Rewrite each catalog with its keys in the order Xcode's editor writes them.
+
+    `apply_translations` appends new `insert_keys` at the end of a catalog, and
+    Xcode keeps keys in a collation order Python can't reproduce. Whenever
+    `xcstringstool sync` writes a catalog it writes every key in that order, so
+    each catalog is synced against one placeholder key, which is then removed.
+    The work happens on a copy and a catalog already in order is left untouched.
+
+    Call only where `sync_writes_xcode_order()` holds. Returns False, with the
+    catalogs as they were, if sync fails.
+    """
+    with tempfile.TemporaryDirectory(prefix="piru-loc-") as tmp:
+        for index, catalog in enumerate(catalogs):
+            folder = Path(tmp) / str(index)
+            folder.mkdir()
+            # sync names the table after the file, so the copy keeps the catalog's name.
+            copy = folder / catalog.name
+            original = catalog.read_text(encoding="utf-8")
+            copy.write_text(original, encoding="utf-8")
+            placeholder = folder / "placeholder.stringsdata"
+            placeholder.write_text(
+                json.dumps(
+                    {
+                        "source": "/dev/null",
+                        "tables": {catalog.stem: [{"comment": "", "key": _PLACEHOLDER_KEY}]},
+                        "version": 1,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            # Without the flag, sync marks stale every key the placeholder file lacks.
+            result = subprocess.run(
+                [
+                    "xcrun",
+                    "xcstringstool",
+                    "sync",
+                    str(copy),
+                    "--stringsdata",
+                    str(placeholder),
+                    "--skip-marking-strings-stale",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            data = json.loads(copy.read_text(encoding="utf-8"))
+            if result.returncode != 0 or data["strings"].pop(_PLACEHOLDER_KEY, None) is None:
+                print(f"  (xcstringstool sync failed on {catalog} — left in the script's order)")
+                print(result.stderr.strip()[-500:])
+                return False
+            ordered = serialize_catalog(data)
+            if ordered != original:
+                catalog.write_text(ordered, encoding="utf-8")
     return True
 
 
@@ -12309,9 +12401,272 @@ EXTRA_LANGUAGES = {
     "tr": TR,
 }
 
-if __name__ == "__main__":
-    project_root = Path(__file__).resolve().parent
+#: The app's catalog.
+APP_CATALOG = "Piru/Localizable.xcstrings"
 
+#: Each target's catalog, and the list in `fill` that inserts a new key into it.
+INSERT_LISTS = {
+    APP_CATALOG: "NEW_KEYS",
+    "PiruWidget/Localizable.xcstrings": "WIDGET_NEW_KEYS",
+    "PiruLiveActivityExtension/Localizable.xcstrings": "ACTIVITY_NEW_KEYS",
+    "PiruWatch Watch App/Localizable.xcstrings": "WATCH_T",
+}
+
+#: Keyed by text the database supplies at runtime, so no Swift literal names its keys.
+MECHANISM_CATALOG = "Piru/MechanismOfAction.xcstrings"
+
+#: Stands for one argument: `\(count)` in a Swift literal, `%lld` or `${count}` in a key.
+_ARGUMENT = "\x00"
+_FORMAT_SPECIFIER = re.compile(
+    r"%%|\$\{[^}]*\}"
+    r"|%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|L|z|j|t)?[@dDiuUxXoOfeEgGcCsSpaAF]"
+)
+_SWIFT_ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "0": "\0", '"': '"', "'": "'", "\\": "\\"}
+
+# What marks a literal as one Swift looks up in a catalog: a call that takes a localized
+# string (also through `condition ? "a" : "b"`), a localized type named on its line, or a
+# scope declared to return one.
+_LOCALIZING_CALL = re.compile(
+    r"(?:\b(?:Text|Label|Button|Toggle|Section|Picker|Link|Menu|LabeledContent|NavigationLink"
+    r"|TextField|SecureField|Gauge|ProgressView|ContentUnavailableView|LocalizedStringKey"
+    r"|LocalizedStringResource|NSLocalizedString|IntentDescription)\("
+    r"|\.(?:navigationTitle|accessibilityLabel|accessibilityHint|accessibilityValue"
+    r"|configurationDisplayName|description|help)\("
+    r"|@Parameter\(title:|\bDisplayRepresentation\(title:|\bTypeDisplayRepresentation\(name:"
+    r"|\blocalized:)\s*"
+    r"(?:[^()\"\n]*\?\s*(?:\"(?:[^\"\\\n]|\\.)*\"\s*:\s*)?)?$"
+)
+_LOCALIZED_TYPE = re.compile(r"\bLocalizedString(?:Resource|Key)\b")
+_LOCALIZED_SCOPE = re.compile(r"(?:->|:)\s*\[?\s*LocalizedString(?:Resource|Key)\b[\]?!\s]*$")
+_DECLARATION = re.compile(r"\b(?:func|var|let|init|subscript)\b|->")
+_CASE_PATTERN = re.compile(r"^\s*case\b[^:]*$")
+
+
+def key_shape(text: str) -> str:
+    """A catalog key, or a Swift literal, with each argument replaced by one marker.
+
+    `Text("\\(taken) of \\(due) doses")` is the key `%lld of %lld doses`; both have the
+    shape `<argument> of <argument> doses`.
+    """
+    return _FORMAT_SPECIFIER.sub(lambda match: "%" if match[0] == "%%" else _ARGUMENT, text)
+
+
+def swift_string_literals(source: str) -> list[tuple[str, int, bool]]:
+    """Every string literal in Swift source, as (text, offset, localizing).
+
+    `text` has escapes resolved and each interpolation replaced by the argument marker;
+    a literal inside an interpolation is listed too. `offset` is where the literal
+    opens. `localizing` says Swift looks the literal up in a catalog wherever it
+    appears. A literal that reaches a localized parameter of the project's own
+    (`Row(title: "Dose")`) carries no such mark, so `localizing` is False for it.
+    """
+    found: list[tuple[str, int, bool]] = []
+    scopes: list[bool] = []
+    length = len(source)
+
+    def skip_interpolation(i: int) -> int:
+        depth = 1
+        while i < length and depth:
+            character = source[i]
+            if character == '"':
+                i = read_literal(i)
+                continue
+            depth += (character == "(") - (character == ")")
+            i += 1
+        return i
+
+    def read_literal(i: int) -> int:
+        start = i
+        multiline = source.startswith('"""', i)
+        quote = '"""' if multiline else '"'
+        i += len(quote)
+        parts: list[str] = []
+        while True:
+            if i >= length:
+                return i
+            character = source[i]
+            if character == "\\" and i + 1 < length:
+                escaped = source[i + 1]
+                if escaped == "(":
+                    i = skip_interpolation(i + 2)
+                    parts.append(_ARGUMENT)
+                elif escaped == "u" and (
+                    scalar := re.match(r"\{([0-9A-Fa-f]{1,8})\}", source[i + 2 :])
+                ):
+                    parts.append(chr(int(scalar[1], 16)))
+                    i += 2 + scalar.end()
+                elif escaped == "\n" and multiline:
+                    i += 2
+                    while i < length and source[i] in " \t":
+                        i += 1
+                else:
+                    parts.append(_SWIFT_ESCAPES.get(escaped, escaped))
+                    i += 2
+                continue
+            if source.startswith(quote, i):
+                i += len(quote)
+                break
+            if character == "\n" and not multiline:
+                return i
+            parts.append(character)
+            i += 1
+        text = "".join(parts)
+        if multiline:
+            lines = text.split("\n")
+            text = "\n".join(line.removeprefix(lines[-1]) for line in lines[1:-1])
+        line = source[source.rfind("\n", 0, start) + 1 : start]
+        localizing = (
+            bool(_LOCALIZING_CALL.search(source[max(0, start - 200) : start]))
+            or bool(_LOCALIZED_TYPE.search(line))
+            or (bool(scopes) and scopes[-1] and not _CASE_PATTERN.match(line))
+        )
+        found.append((text, start, localizing))
+        return i
+
+    i = 0
+    while i < length:
+        character = source[i]
+        if source.startswith("//", i):
+            end = source.find("\n", i)
+            i = length if end == -1 else end
+        elif source.startswith("/*", i):
+            end = source.find("*/", i + 2)
+            i = length if end == -1 else end + 2
+        elif source.startswith('#"', i):
+            end = source.find('"#', i + 2)
+            if end != -1:
+                found.append((source[i + 2 : end], i, False))
+            i = i + 2 if end == -1 else end + 2
+        elif character == '"':
+            i = read_literal(i)
+        elif character == "{":
+            header = source[source.rfind("\n", 0, i) + 1 : i]
+            inherited = bool(scopes) and scopes[-1] and not _DECLARATION.search(header)
+            scopes.append(bool(_LOCALIZED_SCOPE.search(header)) or inherited)
+            i += 1
+        elif character == "}":
+            if scopes:
+                scopes.pop()
+            i += 1
+        else:
+            i += 1
+    return found
+
+
+def catalog_sources(root: Path) -> dict[str, list[Path]]:
+    """The Swift each target's `Localizable.xcstrings` takes its strings from.
+
+    Read from the project's folder membership: every folder the target compiles whole,
+    plus the files of another folder it takes one by one (the watch app's handful
+    from `Shared/`).
+    """
+    text = (root / "Piru.xcodeproj/project.xcproj").read_text(encoding="utf-8")
+    # The project file is JSON with a comma after the last item of each list and object.
+    project = json.loads(re.sub(r",(?=\s*[\]}])", "", text))
+    folders = [entry for entry in project["files"] if entry.get("kind") == "folder"]
+    sources: dict[str, list[Path]] = {}
+    for folder in folders:
+        catalog = f"{folder['path']}/Localizable.xcstrings"
+        if not (root / catalog).exists():
+            continue
+        target = folder["target-membership"][0]
+        swift: list[Path] = []
+        for other in folders:
+            if target in other.get("target-membership", []):
+                swift.append(root / other["path"])
+            for exception in other.get("membership-exceptions", []):
+                if exception["target"] == target:
+                    swift += [
+                        root / other["path"] / name for name in exception.get("inclusions", [])
+                    ]
+        sources[catalog] = swift
+    return sources
+
+
+def forgotten_keys(root: Path) -> list[tuple[str, str, str]]:
+    """Translated strings the code shows that their catalog has no entry for.
+
+    `apply_translations` fills only keys a catalog already holds, so a string that has
+    translations in the tables and no catalog entry is shown in English, with nothing
+    to say so. Each one is returned as (catalog, key, "file:line" of the literal).
+
+    In the app's catalog every literal counts: that catalog holds nearly every key the
+    tables translate, so a translated key it lacks that is written in the app's Swift is
+    a new string. The widget, Live Activity and watch catalogs hold only what their
+    target localizes, and their Swift is full of literals the app translates and they
+    never show (sample substances, engine labels), so there a literal counts only where
+    `swift_string_literals` marks it as localizing.
+
+    A key with fewer than three letters is skipped: `%@ %@` has the shape of any
+    literal made of two interpolations.
+    """
+    translated = set(T) | set(WT) | set(WATCH_T)
+    for table in EXTRA_LANGUAGES.values():
+        translated |= set(table)
+
+    forgotten: list[tuple[str, str, str]] = []
+    literals: dict[Path, list[tuple[str, int, bool]]] = {}
+    for catalog, sources in sorted(catalog_sources(root).items()):
+        strings = json.loads((root / catalog).read_text(encoding="utf-8"))["strings"]
+        held = {key_shape(key) for key in strings}
+        candidates = {
+            key_shape(key): key
+            for key in sorted(translated)
+            if key not in strings
+            and key_shape(key) not in held
+            and sum(character.isalpha() for character in key_shape(key)) >= 3
+        }
+        if not candidates:
+            continue
+        reported: set[str] = set()
+        files = [
+            file
+            for source in sources
+            for file in (sorted(source.rglob("*.swift")) if source.is_dir() else [source])
+        ]
+        for file in sorted(files):
+            if file not in literals:
+                literals[file] = swift_string_literals(file.read_text(encoding="utf-8"))
+            for text, offset, localizing in literals[file]:
+                if catalog != APP_CATALOG and not localizing:
+                    continue
+                # A literal with a `%` beside an interpolation has two readings.
+                for shape in (text, key_shape(text)):
+                    key = candidates.get(shape)
+                    if key is None or key in reported:
+                        continue
+                    reported.add(key)
+                    line = file.read_text(encoding="utf-8").count("\n", 0, offset) + 1
+                    forgotten.append((catalog, key, f"{file.relative_to(root)}:{line}"))
+    return forgotten
+
+
+def report_forgotten_keys(forgotten: list[tuple[str, str, str]]) -> None:
+    """Print what `forgotten_keys` found, and what to do about each catalog's keys."""
+    count = len(forgotten)
+    print(
+        f"✘ {count} translated string{'' if count == 1 else 's'} the code shows "
+        f"{'has' if count == 1 else 'have'} no catalog entry and would show in English:"
+    )
+    for catalog in sorted({row[0] for row in forgotten}):
+        print(f"  {catalog}")
+        for _, key, where in sorted(row for row in forgotten if row[0] == catalog):
+            print(f"    {key!r}  ({where})")
+        print(
+            f"    Add each key to {INSERT_LISTS[catalog]} in translate_catalog.py and run it again,"
+            " or run it with --extract."
+        )
+    print(
+        "  A literal the code never localizes is no forgotten string: delete its rows from the"
+        " translation tables."
+    )
+
+
+def fill(project_root: Path) -> None:
+    """Write every table's translations into the catalogs under `project_root`.
+
+    A catalog comes out with its keys where they were; a key this inserts is appended.
+    """
     # Brand-new strings added from the CLI that Xcode hasn't extracted into the
     # catalog yet. List them here so they get inserted; clear once Xcode has
     # picked them up on a real build (after which they're update-only).
@@ -15706,10 +16061,8 @@ if __name__ == "__main__":
     print()
     print("--- Live Activity catalog ---")
     # The Live Activity target has its own catalog and, like the widget, reuses
-    # Shared strings. The export/import round-trip cross-fills only keys Xcode
-    # resolves elsewhere, so a string that lives only in this catalog is
-    # translated by this pass alone. Same empty insert set as the widget: the
-    # build extracts the keys and this pass fills them.
+    # Shared strings. A string new to this target goes in this set, or arrives
+    # with a build's extraction (`--extract`), and this pass fills it.
     ACTIVITY_NEW_KEYS: set[str] = set()
     n, added, missing = apply_translations(
         project_root / "PiruLiveActivityExtension/Localizable.xcstrings",
@@ -15757,18 +16110,64 @@ if __name__ == "__main__":
         },
         "version": "1.0",
     }
-    (project_root / "Piru/MechanismOfAction.xcstrings").write_text(
-        serialize_catalog(mechanism_catalog), encoding="utf-8"
-    )
+    # Written only when its content differs, so the key order on disk stands.
+    mechanism_path = project_root / MECHANISM_CATALOG
+    if (
+        not mechanism_path.exists()
+        or json.loads(mechanism_path.read_text(encoding="utf-8")) != mechanism_catalog
+    ):
+        mechanism_path.write_text(serialize_catalog(mechanism_catalog), encoding="utf-8")
     print(f"Japanese mechanism strings: {len(JA_MOA)}")
     print(f"Korean mechanism strings: {sum(1 for source in JA_MOA if source in KO_MOA)}")
 
-    # Hand the catalogs back to Xcode to re-collate every key into its
-    # canonical order, which stops the IDE from churning the file on the next
-    # build. Runs last so the export captures the inserted keys. Skipped if
-    # xcodebuild is unavailable (the Python serialization above is still valid,
-    # only unsorted).
-    print()
-    print("--- Canonicalizing key order via Xcode (export/import round-trip) ---")
-    if canonicalize_catalogs(project_root / "Piru.xcodeproj"):
-        print("Done — catalogs rewritten in Xcode's canonical order.")
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Fill the string catalogs from the translation tables, put their keys in"
+        " Xcode's order, and fail on a translated string a catalog lacks."
+    )
+    parser.add_argument(
+        "--extract",
+        action="store_true",
+        help="build with Xcode first, so every string the code localizes is in its catalog"
+        " (about eleven minutes)",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="write nothing; only fail on a translated string a catalog lacks",
+    )
+    arguments = parser.parse_args()
+    project_root = Path(__file__).resolve().parent
+
+    if not arguments.check:
+        fill(project_root)
+        print()
+        sync_orders = sync_writes_xcode_order()
+        # An Xcode whose sync has its own key order takes the round trip for the order.
+        if arguments.extract or (not sync_orders and shutil.which("xcodebuild")):
+            print("--- Extracting strings with Xcode (export/import round trip) ---")
+            if extract_with_xcode(project_root / "Piru.xcodeproj"):
+                # The build's new keys arrive untranslated.
+                fill(project_root)
+                print()
+        if sync_orders:
+            print("--- Putting keys in Xcode's order (xcstringstool sync) ---")
+            if reorder_catalogs(
+                [project_root / name for name in (*INSERT_LISTS, MECHANISM_CATALOG)]
+            ):
+                print("Done.")
+        elif not shutil.which("xcodebuild"):
+            print("(no Xcode here — new keys stay at the end of their catalog)")
+        print()
+
+    forgotten = forgotten_keys(project_root)
+    if forgotten:
+        report_forgotten_keys(forgotten)
+        return 1
+    print("✔ Every translated string the code shows has its catalog entry.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
