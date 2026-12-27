@@ -1,3 +1,4 @@
+import os
 import SwiftData
 import SwiftUI
 import TipKit
@@ -90,6 +91,10 @@ struct EntryListView: View {
     /// Set once the first built strip has been scrolled to Now, so later
     /// rebuilds leave the reader where they scrolled.
     @State private var hasOpenedAtNow = false
+    /// When the strip opened at Now. The pinned header can still settle
+    /// (a tip banner, the filter bar) in the moment after, and the strip
+    /// opens at Now again then (``openingSettleWindow``).
+    @State private var openedAtNowAt: Date?
     @State private var viewportHeight = TimelineViewportHeight()
     /// The pinned My Meds card's fold, moved by the timeline's scrolling and
     /// read only by the card, so a scroll tick never re-evaluates this body.
@@ -228,6 +233,8 @@ struct EntryListView: View {
         .onGeometryChange(for: CGFloat.self) { TimelineViewportHeight.visible(in: $0) } action: { height in
             if !hasOpenedAtNow {
                 viewportHeight.value = height
+            } else {
+                reopenAtNowIfHeaderSettled(height: height, proxy: proxy)
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) { pinnedHeader }
@@ -407,7 +414,13 @@ struct EntryListView: View {
         .onChange(of: timelineModel.days.isEmpty) { _, isEmpty in
             guard !isEmpty, !hasOpenedAtNow, grouping == .timeline, !isSearchSurface else { return }
             hasOpenedAtNow = true
-            if TimelineOpeningTarget.split(timelineModel.days, viewportHeight: viewportHeight.value) != nil {
+            openedAtNowAt = .now
+            let viewport = viewportHeight.value
+            let split = TimelineOpeningTarget.split(timelineModel.days, viewportHeight: viewport)
+            let dayCount = timelineModel.days.count
+            let cut = split.map { "\($0.y) pt" } ?? "none"
+            Logger.timeline.debug("Journal strip opens: viewport \(viewport, privacy: .public) pt, \(dayCount, privacy: .public) days, cut \(cut, privacy: .public)")
+            if split != nil {
                 proxy.scrollTo(TimelineOpeningTarget.nowRowID, anchor: .top)
                 // The card opens full: a Mac moves the fold on a phaseless
                 // scroll, and this one lands after the scroll's offset change.
@@ -450,6 +463,30 @@ struct EntryListView: View {
             SubstanceFilterSheet(substances: model.substances, selection: $filters.substances)
         }
         .sessionCardActions(cardActions, colors: substanceColors)
+    }
+
+    /// How long after opening at Now a change in the pinned header's height
+    /// opens the strip at Now again: long enough for a banner that lands
+    /// after the first strip, short of a reader's first scroll.
+    private static let openingSettleWindow: TimeInterval = 1
+
+    /// The strip opened at Now on a viewport whose pinned header was still
+    /// settling: a tip banner landing a moment later grows the header over
+    /// the rows. Within ``openingSettleWindow`` of opening, a header that grew
+    /// opens the strip at Now again; one that shrank is the card folding
+    /// under a reader's scroll, which is left alone. The held
+    /// ``viewportHeight`` stays as it was, so the cut the rows were drawn at
+    /// stays too and nothing under it jumps.
+    private func reopenAtNowIfHeaderSettled(height: CGFloat, proxy: ScrollViewProxy) {
+        guard let openedAtNowAt, Date.now.timeIntervalSince(openedAtNowAt) < Self.openingSettleWindow,
+              height < viewportHeight.value - 1, grouping == .timeline, !isSearchSurface
+        else { return }
+        let viewport = viewportHeight.value
+        let split = TimelineOpeningTarget.split(timelineModel.days, viewportHeight: viewport)
+        let cut = split.map { "\($0.y) pt" } ?? "none"
+        Logger.timeline.debug("Journal strip header settled: viewport \(viewport, privacy: .public) → \(height, privacy: .public) pt, cut \(cut, privacy: .public)")
+        guard split != nil else { return }
+        proxy.scrollTo(TimelineOpeningTarget.nowRowID, anchor: .top)
     }
 
     /// Over the timeline, the filter bar and My Meds stay pinned under the

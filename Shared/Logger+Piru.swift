@@ -35,6 +35,7 @@ nonisolated extension Logger {
         case subjectiveEffects = "SubjectiveEffects"
         case substanceColorStore = "SubstanceColorStore"
         case substanceStore = "SubstanceStore"
+        case timeline = "Timeline"
         case userProfileStore = "UserProfileStore"
         case watchSync = "WatchSync"
     }
@@ -72,6 +73,7 @@ nonisolated extension Logger {
     static let subjectiveEffects = Logger(.subjectiveEffects)
     static let substanceColorStore = Logger(.substanceColorStore)
     static let substanceStore = Logger(.substanceStore)
+    static let timeline = Logger(.timeline)
     static let userProfileStore = Logger(.userProfileStore)
     static let watchSync = Logger(.watchSync)
 }
