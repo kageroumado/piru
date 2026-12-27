@@ -1058,18 +1058,34 @@ private extension View {
 #endif
 
 /// Attaches the first-run "log a dose" popover only while `active` (the home
-/// root). Removing the `.popoverTip` modifier — rather than gating the tip with a
-/// TipKit rule — is what dismisses the popover when the user navigates away:
-/// TipKit gates when a tip may first appear, but won't retract one already on
-/// screen when a rule flips false.
+/// root) and the journal on screen holds no dose. Removing the `.popoverTip`
+/// modifier — rather than gating the tip with a TipKit rule — is what dismisses
+/// the popover when the user navigates away: TipKit gates when a tip may first
+/// appear, but won't retract one already on screen when a rule flips false.
+///
+/// The journal is read on each commit to it and each switch of profile, beside
+/// the launch read (`AppLaunch.finishLaunching`'s engagement hook): a dose
+/// reaches it by more than the accessory's button (My Meds, a widget, the
+/// watch, Shortcuts, sync, an import, the debug seed after the launch read),
+/// and the profile on screen may not be the one read at launch.
 private struct LogTipAnchor: ViewModifier {
     let active: Bool
+    @State private var journalHasDose = false
 
     func body(content: Content) -> some View {
-        if active {
-            content.popoverTip(LogDoseTip(), arrowEdge: .bottom)
-        } else {
-            content
+        Group {
+            if active, !journalHasDose {
+                content.popoverTip(LogDoseTip(), arrowEdge: .bottom)
+            } else {
+                content
+            }
+        }
+        .task(id: DoseLogService.shared.shownRevision) {
+            var descriptor = FetchDescriptor<DoseEntry>()
+            descriptor.fetchLimit = 1
+            let count = (try? ProfileDirectory.shared.activeContainer.mainContext.fetchCount(descriptor)) ?? 0
+            journalHasDose = count > 0
+            if journalHasDose { OnboardingTips.journalHasDose() }
         }
     }
 }
