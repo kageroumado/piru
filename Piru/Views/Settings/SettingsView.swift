@@ -348,9 +348,27 @@ private struct SettingsScreenView: View {
 // MARK: - About
 
 private struct AboutSection: View {
+    @Environment(\.appNavigator) private var navigator
+
     var body: some View {
         Section {
             SettingsScreenLink(screen: .about)
+            if GuidedTour.isAvailable {
+                Button(action: replayTour) {
+                    Label("Replay Tour", systemImage: "play.circle")
+                }
+                .accessibilityIdentifier("settings.replayTour")
+            }
+        }
+    }
+
+    /// Settings closes first; the demo opens once it is gone.
+    private func replayTour() {
+        DemoJournal.shared.request(.remembered(), firstRun: false)
+        navigator.dismissAll()
+        Task(name: "Replay the tour") {
+            try? await Task.sleep(for: UITiming.presentationTeardown)
+            await DemoJournal.shared.open()
         }
     }
 }

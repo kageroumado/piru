@@ -1,6 +1,5 @@
 import SwiftData
 import SwiftUI
-import TipKit
 
 /// The Journal's `•••` toolbar button: a Mail-style options popover carrying the
 /// grouping thumbnail picker plus Jump to Date and the app-level Settings/Help,
@@ -24,6 +23,7 @@ struct JournalOptionsButton: View {
             showsOptions = true
         }
         .font(.sectionTitle)
+        .accessibilityIdentifier("journal.options")
         .popover(isPresented: $showsOptions) {
             JournalOptionsMenu(grouping: $grouping, groupKey: $groupKey) { action in
                 pendingAction = action
@@ -31,11 +31,6 @@ struct JournalOptionsButton: View {
             }
             .presentationCompactAdaptation(.popover)
         }
-        // The "your data lives here" tip points at Settings — it anchored to the
-        // Journal's overflow menu before the toolbar consolidation, so it lives
-        // on this button now (Journal is the landing tab; other tabs never
-        // surfaced it).
-        .popoverTip(SettingsDataTip(), arrowEdge: .top)
         .onChange(of: showsOptions) {
             guard !showsOptions, let action = pendingAction else { return }
             pendingAction = nil

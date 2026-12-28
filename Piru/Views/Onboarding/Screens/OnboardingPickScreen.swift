@@ -48,7 +48,11 @@ struct OnboardingPickScreen: View {
         .task(id: search.query) { await search.run(mode: kind == .everythingElse ? .full : .medical) }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Skip") { flow.finish() }
+                if flow.isFollowUp {
+                    Button("Later") { flow.finish() }
+                } else {
+                    Button("Skip") { flow.finish() }
+                }
             }
         }
         .sheet(isPresented: $adding) {

@@ -1,7 +1,6 @@
 import os
 import SwiftData
 import SwiftUI
-import TipKit
 
 struct EntryListView: View {
     @Environment(\.modelContext) private var modelContext

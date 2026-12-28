@@ -65,6 +65,7 @@ struct DockSheetHost: View {
             onScan: LabelScannerSupport.isAvailable ? { showScanner = true } : nil,
             onCommit: onCommit,
         )
+        .tourAnchor(.quickLogTray)
         .modifier(QuickLogNestedSheets(
             tray: tray,
             content: content,

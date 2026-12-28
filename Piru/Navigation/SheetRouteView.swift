@@ -17,6 +17,14 @@ struct SheetRouteView: View {
     @Environment(\.appNavigator) private var navigator
 
     var body: some View {
+        if DemoJournal.shared.isShowing, route.changesOwnJournal {
+            DemoJournalOnlyNotice()
+        } else {
+            routed
+        }
+    }
+
+    @ViewBuilder private var routed: some View {
         switch route {
         case let .quickLog(routine, prefillSubstance, prefillDose, prefillRoute):
             QuickLogSheet(
@@ -403,6 +411,38 @@ private struct SettingsSheet: View {
     var body: some View {
         NavigationStack(path: $path) {
             SettingsView()
+        }
+    }
+}
+
+extension SheetRoute {
+    /// Whether the screen acts on the person's own journal or this device
+    /// whichever journal shows: settings, profiles, sync, sharing and
+    /// imports. The demo journal shows ``DemoJournalOnlyNotice`` in its place.
+    var changesOwnJournal: Bool {
+        switch self {
+        case .settings, .profiles, .addPeople, .shareSession, .pairing, .shareInbox, .linkedJournal, .syncAddDevice,
+             .syncAccountMerge, .syncJoin, .spreadsheetImport, .psyLogImport, .profileRestoreChoices:
+            true
+        default:
+            false
+        }
+    }
+}
+
+/// What a screen that changes the person's own journal shows over the demo.
+private struct DemoJournalOnlyNotice: View {
+    var body: some View {
+        NavigationStack {
+            ContentUnavailableView {
+                Label("Opens in Your Journal", systemImage: "person.crop.circle")
+            } description: {
+                Text("Settings, profiles, sync, sharing and imports change your own journal, not the demo.")
+            } actions: {
+                Button("Start My Journal") { DemoJournal.shared.leave() }
+                    .buttonStyle(.borderedProminent)
+            }
+            .withCancellationCloseButton()
         }
     }
 }

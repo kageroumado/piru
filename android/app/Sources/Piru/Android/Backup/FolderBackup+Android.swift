@@ -233,7 +233,7 @@ final class FolderBackupManager {
     /// The journal on screen is the user's own. A backup made while the decoy, a linked profile's
     /// journal or the launch's temporary store shows would replace theirs with it.
     private static func showsOwnJournal(_ context: ModelContext) -> Bool {
-        showsRealLens && ProfileScope.linkedProfile == nil && !context.container.isLaunchFallback
+        showsRealLens && ProfileScope.linkedProfile == nil && !context.container.staysInProcess
     }
 
     /// Every profile's journal, whichever one is open.

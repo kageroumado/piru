@@ -50,7 +50,7 @@ extension SyncCoordinator {
             guard directory.syncsOwnerJournal, !StoreLaunchState.shared.sealedUntilUnlock,
                   !StoreLaunchState.shared.storeUnavailable,
                   let container = directory.syncContainer,
-                  !container.isLaunchFallback
+                  !container.staysInProcess
             else { return nil }
             return container
         }

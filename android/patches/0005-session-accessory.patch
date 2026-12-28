@@ -1,23 +1,21 @@
 ContentView: the session accessory (Log / live session) and the onboarding cover are iOS-only upstream; Android shows them too, through Android/SwiftUI/TabAccessory+Android.swift.
 
 diff --git a/Piru/Views/ContentView.swift b/Piru/Views/ContentView.swift
-index 084adbb..a6a0998 100644
 --- a/Piru/Views/ContentView.swift
 +++ b/Piru/Views/ContentView.swift
-@@ -141,7 +141,7 @@ private struct OnboardingGateModifier: ViewModifier {
-     @AppStorage(.hasCompletedOnboarding) private var hasCompletedOnboarding
+@@ -168,7 +168,7 @@ private struct OnboardingGateModifier: ViewModifier {
+     }
  
      func body(content: Content) -> some View {
 -        #if os(iOS)
 +        #if os(iOS) || os(Android)
              content
-                 .accessibilityHidden(!hasCompletedOnboarding)
-                 .fullScreenCover(isPresented: .init(
+                 .accessibilityHidden(cover != nil)
+                 .fullScreenCover(item: presented, onDismiss: { OnboardingFlow.openLanding() }) { cover in
 diff --git a/Piru/Views/SessionAccessory.swift b/Piru/Views/SessionAccessory.swift
-index af1c21b..5557814 100644
 --- a/Piru/Views/SessionAccessory.swift
 +++ b/Piru/Views/SessionAccessory.swift
-@@ -19,7 +19,7 @@ extension View {
+@@ -18,7 +18,7 @@ extension View {
      /// keeping the primary action here is worth giving it up.
      @ViewBuilder
      func withSessionAccessory() -> some View {
@@ -26,7 +24,7 @@ index af1c21b..5557814 100644
              tabViewBottomAccessory {
                  SessionAccessoryHost()
              }
-@@ -31,7 +31,7 @@ extension View {
+@@ -30,7 +30,7 @@ extension View {
  
  // MARK: - Session Accessory Host
  
@@ -35,7 +33,7 @@ index af1c21b..5557814 100644
      /// Decides the accessory's face and wires its two actions. Reading the
      /// journal's path and the live session here, inside the accessory, is what
      /// keeps a push, a pop or a session update from re-rendering the tab tree.
-@@ -147,7 +147,7 @@ extension View {
+@@ -137,7 +137,7 @@ extension View {
  // `matchedGeometryEffect` across the swap: iOS hosts accessory content in a
  // context separate from the main view tree, so a geometry match there snaps
  // rather than animates.

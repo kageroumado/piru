@@ -32877,6 +32877,70 @@
         }
       }
     },
+    "7-Day Effects models the last week from your log: each day's effects, tolerance and sleep." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efectos en 7 días modela la última semana a partir de tu registro: los efectos de cada día, la tolerancia y el sueño."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efectos en 7 días modela la última semana a partir de tu registro: los efectos de cada día, la tolerancia y el sueño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effets sur 7 jours modélise la dernière semaine à partir de ton journal : les effets de chaque jour, la tolérance et le sommeil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「7日間の効果」は記録をもとに直近1週間をモデル化します。日ごとの効果、耐性、睡眠がわかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일 효과는 기록을 바탕으로 지난 한 주를 모델링합니다. 날마다의 효과, 내성, 수면을 보여 줍니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efeitos em 7 dias modela a última semana a partir do seu registro: os efeitos de cada dia, a tolerância e o sono."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Эффекты за 7 дней» моделируют последнюю неделю по журналу: эффекты каждого дня, толерантность и сон."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 günlük etkiler, kayıtlarından son haftayı modeller: her günün etkileri, tolerans ve uyku."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“7 天效应”根据你的记录模拟最近一周：每天的效应、耐受性和睡眠。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「7 天效應」根據你的紀錄模擬最近一週：每天的效應、耐受性和睡眠。"
+          }
+        }
+      }
+    },
     "7D" : {
       "localizations" : {
         "es" : {
@@ -35306,6 +35370,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通訊端所在的位置有一個不屬於 Piru 的檔案。Piru 不會動它；請將其移除後繼續。"
+          }
+        }
+      }
+    },
+    "A five-hour focus block with no afternoon crash." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cinco horas seguidas de concentración, sin bajón por la tarde."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cinco horas seguidas de concentración, sin bajón por la tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cinq heures de concentration d’affilée, sans contrecoup l’après-midi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5時間続けて集中でき、午後の反動もなし。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5시간 내리 집중, 오후에 다운 없음."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cinco horas seguidas de foco, sem baque à tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пять часов концентрации подряд, без спада после обеда."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beş saat kesintisiz odak, öğleden sonra çöküş yok."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续专注五小时，下午也没有突然垮掉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續專注五小時，下午也沒有突然垮掉。"
           }
         }
       }
@@ -85203,6 +85331,70 @@
         }
       }
     },
+    "Change any of this later in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cambiar todo esto después en Configuración."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cambiar todo esto después en Configuración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout cela reste modifiable plus tard dans Réglages."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どれもあとで「設定」から変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 나중에 설정에서 바꿀 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dá para mudar tudo isso depois em Ajustes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё это можно изменить позже в Настройках."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunların hepsini daha sonra Ayarlar’dan değiştirebilirsin."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些都可以稍后在“设置”中更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些都可以稍後在「設定」中更改。"
+          }
+        }
+      }
+    },
     "Change Color" : {
       "localizations" : {
         "es" : {
@@ -88342,70 +88534,6 @@
         }
       }
     },
-    "Choose an alternate Piru icon for your Home Screen" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un ícono alternativo de Piru para tu pantalla de inicio"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un icono alternativo de Piru para tu pantalla de inicio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisis une autre icône Piru pour ton écran d’accueil"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホーム画面用の別デザインのPiruアイコンを選択"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "홈 화면에 표시할 다른 Piru 아이콘 선택"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha um ícone alternativo do Piru para sua tela inicial"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбор альтернативной иконки Piru для экрана «Домой»"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ana ekranınız için alternatif bir Piru simgesi seçin"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为主屏幕选择不同风格的 Piru 图标"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "為主畫面選擇不同風格的 Piru 圖示"
-          }
-        }
-      }
-    },
     "Choose a Date column and a Substance column to continue." : {
       "localizations" : {
         "es" : {
@@ -88914,6 +89042,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇規格"
+          }
+        }
+      }
+    },
+    "Choose an alternate Piru icon for your Home Screen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un ícono alternativo de Piru para tu pantalla de inicio"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un icono alternativo de Piru para tu pantalla de inicio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis une autre icône Piru pour ton écran d’accueil"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面用の別デザインのPiruアイコンを選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 화면에 표시할 다른 Piru 아이콘 선택"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um ícone alternativo do Piru para sua tela inicial"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбор альтернативной иконки Piru для экрана «Домой»"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana ekranınız için alternatif bir Piru simgesi seçin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为主屏幕选择不同风格的 Piru 图标"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為主畫面選擇不同風格的 Piru 圖示"
           }
         }
       }
@@ -90841,6 +91033,70 @@
         }
       }
     },
+    "Classic Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru clásico"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru clásico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru classique"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラシックPiru"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클래식 Piru"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru clássico"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Классический Piru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasik Piru"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "经典 Piru"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "經典 Piru"
+          }
+        }
+      }
+    },
     "Classification" : {
       "localizations" : {
         "es" : {
@@ -91350,6 +91606,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清除篩選"
+          }
+        }
+      }
+    },
+    "Clear head all morning, resting heart rate steady." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabeza despejada toda la mañana; frecuencia cardíaca en reposo estable."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabeza despejada toda la mañana; frecuencia cardíaca en reposo estable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esprit clair toute la matinée, fréquence cardiaque au repos stable."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午前中ずっと頭がすっきり。安静時心拍数も安定。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오전 내내 머리가 맑음. 안정 시 심박수도 일정함."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabeça limpa a manhã toda, frequência cardíaca em repouso estável."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ясная голова всё утро, пульс в покое ровный."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün sabah kafam berrak, dinlenme nabzı sabit."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整个上午头脑清醒，静息心率平稳。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整個上午頭腦清醒，休息心率平穩。"
           }
         }
       }
@@ -97952,6 +98272,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "比較 %lld 個來源"
+          }
+        }
+      }
+    },
+    "Compare this quarter's bloodwork with the last one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar los análisis de sangre de este trimestre con los anteriores."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar los análisis de sangre de este trimestre con los anteriores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparer le bilan sanguin de ce trimestre avec le précédent."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この四半期の血液検査の結果を前回と比べる。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 분기 혈액검사 결과를 지난번과 비교하기."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar os exames de sangue deste trimestre com os do anterior."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнить анализы крови за этот квартал с прошлыми."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu çeyreğin kan tahlillerini bir öncekiyle karşılaştır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把这个季度的验血结果和上次对比一下。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把這一季的抽血結果和上次比較一下。"
           }
         }
       }
@@ -109110,6 +109494,70 @@
         }
       }
     },
+    "Dark Instrument" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instrumento oscuro"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instrumento oscuro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instrument sombre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダークインストゥルメント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다크 인스트루먼트"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instrumento escuro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тёмный прибор"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koyu gösterge"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色仪表"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色儀表"
+          }
+        }
+      }
+    },
     "Dark Mode" : {
       "localizations" : {
         "es" : {
@@ -114167,6 +114615,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "譫妄劑"
+          }
+        }
+      }
+    },
+    "Demo journal · %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diario de demostración · %lld de %lld"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diario de demostración · %lld de %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journal de démo · %lld sur %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デモの記録 · %lld/%lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데모 저널 · %lld/%lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diário de demonstração · %lld de %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Демо-журнал · %lld из %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo günlüğü · %lld / %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "演示日记 · %lld/%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "示範日記 · %lld/%lld"
+          }
+        }
+      }
+    },
+    "Demo Mode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo demo"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo demo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode démo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デモモード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데모 모드"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo demo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Демо-режим"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo modu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "演示模式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "示範模式"
           }
         }
       }
@@ -120642,6 +121218,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "劑量單位"
+          }
+        }
+      }
+    },
+    "Dose, time and context" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosis, hora y contexto"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosis, hora y contexto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose, heure et contexte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用量、時刻、状況"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복용량, 시각, 상황"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose, hora e contexto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доза, время и контекст"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doz, saat ve bağlam"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剂量、时间与情境"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "劑量、時間與情境"
           }
         }
       }
@@ -134976,6 +135616,70 @@
         }
       }
     },
+    "Energy stayed even all five days between injections." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La energía se mantuvo pareja los cinco días entre inyecciones."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La energía se mantuvo pareja los cinco días entre inyecciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie régulière pendant les cinq jours entre deux injections."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注射と注射の間の5日間、エネルギーがずっと安定していた。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주사 사이 5일 내내 에너지가 고르게 유지됨."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A energia ficou estável nos cinco dias entre as injeções."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энергия держалась ровно все пять дней между инъекциями."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki enjeksiyon arasındaki beş gün boyunca enerji dengeli kaldı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两次注射之间的五天里，精力一直很平稳。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩次注射之間的五天裡，精力一直很平穩。"
+          }
+        }
+      }
+    },
     "Energy: %@" : {
       "localizations" : {
         "es" : {
@@ -145992,6 +146696,70 @@
         }
       }
     },
+    "Explore Demo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explorar la demostración"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explorar la demostración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explorer la démo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デモを見て回る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데모 둘러보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explorar a demonstração"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изучить демо"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demoyu keşfet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续浏览演示"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續瀏覽示範"
+          }
+        }
+      }
+    },
     "Export ^[%lld Entry](inflect: true)" : {
       "localizations" : {
         "es" : {
@@ -149886,6 +150654,70 @@
         }
       }
     },
+    "Find anything" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentra lo que sea"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentra lo que sea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout retrouver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何でも検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무엇이든 찾기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontre qualquer coisa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Находи что угодно"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her şeyi bul"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找任何内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尋找任何內容"
+          }
+        }
+      }
+    },
     "Find local brand names and Rx/OTC status abroad" : {
       "localizations" : {
         "es" : {
@@ -151997,6 +152829,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "專注度在前額葉多巴胺與正腎上腺素的倒 U 形最佳視窗內變化：治療劑量可維持「清晰」或「高效」的專注，而超閾值過度刺激會分散注意力，持續認知消耗或下行期則會轉向「混沌」或「疲憊」。"
+          }
+        }
+      }
+    },
+    "Focus holds until 4 PM on 36 mg. Should we stay at this dose?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con 36 mg la concentración dura hasta las 16:00. ¿Seguimos con esta dosis?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con 36 mg la concentración dura hasta las 16:00. ¿Seguimos con esta dosis?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec 36 mg, la concentration tient jusqu’à 16 h. On reste à cette dose ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "36 mgで午後4時まで集中が続く。この用量のままでよいか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "36 mg으로 오후 4시까지 집중이 유지됨. 이 복용량을 그대로 유지해도 될까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com 36 mg, o foco dura até as 16h. Mantemos esta dose?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На 36 мг концентрация держится до 16:00. Оставить эту дозу?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "36 mg ile odak 16:00’ya kadar sürüyor. Bu dozda kalalım mı?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "36 mg 时专注能维持到下午 4 点。要继续用这个剂量吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "36 mg 時專注能維持到下午 4 點。要繼續用這個劑量嗎？"
           }
         }
       }
@@ -169456,6 +170352,70 @@
         }
       }
     },
+    "Hormone Levels models where your levels sit between doses." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveles hormonales modela dónde están tus niveles entre dosis."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveles hormonales modela dónde están tus niveles entre dosis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveaux hormonaux modélise où se situent tes niveaux entre deux doses."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ホルモン値」は投与と投与のあいだの値の位置をモデル化します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호르몬 수치는 투여와 투여 사이에 수치가 어디쯤인지 모델링합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Níveis hormonais modela onde os seus níveis ficam entre as doses."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Уровни гормонов» моделируют, где находятся твои уровни между дозами."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hormon düzeyleri, dozlar arasında düzeylerinin nerede olduğunu modeller."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“激素水平”模拟两次用药之间你的激素水平处于什么位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「荷爾蒙濃度」模擬兩次用藥之間你的濃度落在哪裡。"
+          }
+        }
+      }
+    },
     "Hormones" : {
       "localizations" : {
         "es" : {
@@ -178294,6 +179254,70 @@
         }
       }
     },
+    "In Your Body models what is active right now and how it fades." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu cuerpo modela lo que está activo ahora mismo y cómo se desvanece."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu cuerpo modela lo que está activo ahora mismo y cómo se desvanece."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans ton corps modélise ce qui est actif en ce moment et comment ça s’estompe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「体内」は今作用しているものと、それがどう消えていくかをモデル化します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "몸속은 지금 작용 중인 것과 그것이 어떻게 사라지는지 모델링합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No seu corpo modela o que está ativo agora e como isso se dissipa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«В твоём теле» моделирует, что действует прямо сейчас и как это угасает."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vücudunda, şu anda neyin etkin olduğunu ve nasıl azaldığını modeller."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“体内”模拟此刻仍在起作用的内容，以及它如何逐渐消退。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「體內」模擬此刻仍在作用的內容，以及它如何逐漸消退。"
+          }
+        }
+      }
+    },
     "In Your Journal" : {
       "localizations" : {
         "es" : {
@@ -181752,6 +182776,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "交互作用"
+          }
+        }
+      }
+    },
+    "Interactions, inventory, half-lives and more, all working from your own journal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interacciones, inventario, vidas medias y más, todo a partir de tu propio diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interacciones, inventario, vidas medias y más, todo a partir de tu propio diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interactions, stock, demi-vies et plus encore, le tout à partir de ton propre journal."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相互作用、残量、半減期など。どれも自分の記録をもとに動きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상호작용, 재고, 반감기 등 모두 내 저널을 바탕으로 작동합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interações, estoque, meias-vidas e mais, tudo a partir do seu próprio diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Взаимодействия, запасы, периоды полувыведения и многое другое — всё на основе твоего журнала."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkileşimler, envanter, yarı ömürler ve daha fazlası; hepsi kendi günlüğünle çalışır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相互作用、库存、半衰期等，全都基于你自己的日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交互作用、庫存、半衰期等，全都根據你自己的日記。"
+          }
+        }
+      }
+    },
+    "Interactions, inventory, half-lives and more. Friends you share sessions with are in Settings ▸ Sharing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interacciones, inventario, vidas medias y más. Los amigos con quienes compartes sesiones están en Configuración ▸ Compartir."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interacciones, inventario, vidas medias y más. Los amigos con quienes compartes sesiones están en Configuración ▸ Compartir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interactions, stock, demi-vies et plus encore. Les amis avec qui tu partages des sessions sont dans Réglages ▸ Partage."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相互作用、残量、半減期など。セッションを共有している友達は「設定」▸「共有」に表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상호작용, 재고, 반감기 등이 있습니다. 세션을 공유하는 친구는 설정 ▸ 공유에 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interações, estoque, meias-vidas e mais. Os amigos com quem você compartilha sessões ficam em Ajustes ▸ Compartilhamento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Взаимодействия, запасы, периоды полувыведения и многое другое. Друзья, с которыми ты делишься сессиями, — в «Настройки ▸ Общий доступ»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkileşimler, envanter, yarı ömürler ve daha fazlası. Seans paylaştığın arkadaşlar Ayarlar ▸ Paylaşım bölümünde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相互作用、库存、半衰期等。与你分享场次的朋友在“设置 ▸ 共享”中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交互作用、庫存、半衰期等。與你分享場次的朋友在「設定 ▸ 共享」中。"
           }
         }
       }
@@ -198040,6 +199192,70 @@
         }
       }
     },
+    "Log anything in one tap" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra lo que sea con un toque"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra lo que sea con un toque"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout noter d’un simple toucher"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワンタップで何でも記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번의 탭으로 무엇이든 기록"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registre o que quiser com um toque"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывай что угодно одним касанием"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her şeyi tek dokunuşla kaydet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点一下，记录任何内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下，記錄任何內容"
+          }
+        }
+      }
+    },
     "Log Anyway" : {
       "localizations" : {
         "es" : {
@@ -200285,6 +201501,70 @@
         }
       }
     },
+    "Look up any substance in the library, or any entry in your journal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca cualquier sustancia en la biblioteca o cualquier registro de tu diario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca cualquier sustancia en la biblioteca o cualquier registro de tu diario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherche n’importe quelle substance dans la bibliothèque, ou n’importe quelle entrée de ton journal."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリのどの物質も、記録のどの項目も調べられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브러리의 어떤 물질이든, 저널의 어떤 기록이든 찾아보세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulte qualquer substância na biblioteca ou qualquer registro no seu diário."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найди любое вещество в библиотеке или любую запись в своём журнале."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kütüphanede herhangi bir maddeyi ya da günlüğündeki herhangi bir kaydı ara."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在物质库中查找任何物质，或在日记中查找任何记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在物質庫中查找任何物質，或在日記中查找任何記錄。"
+          }
+        }
+      }
+    },
     "Look Up Substance" : {
       "localizations" : {
         "es" : {
@@ -202332,6 +203612,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "磁鐵！"
+          }
+        }
+      }
+    },
+    "Make Piru fit your routine" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapta Piru a tu rutina"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapta Piru a tu rutina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapter Piru à ta routine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruを自分のルーティンに合わせる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru를 내 루틴에 맞추기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adapte o Piru à sua rotina"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настрой Piru под свой режим"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru’yu rutinine göre ayarla"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让 Piru 贴合你的日常"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓 Piru 貼合你的日常"
           }
         }
       }
@@ -223319,6 +224663,70 @@
         }
       }
     },
+    "Neutral graphite, always dark." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafito neutro, siempre oscuro."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafito neutro, siempre oscuro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite neutre, toujours sombre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ニュートラルなグラファイト。常にダーク。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무채색 그래파이트, 항상 다크."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grafite neutro, sempre escuro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нейтрально-графитовая, всегда тёмная."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nötr grafit, hep koyu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中性石墨色，始终为深色。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中性石墨色，始終為深色。"
+          }
+        }
+      }
+    },
     "Never" : {
       "localizations" : {
         "es" : {
@@ -227043,6 +228451,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有符合這些篩選條件的結合資料。"
+          }
+        }
+      }
+    },
+    "No caffeine after 1 PM and resting heart rate stayed flat." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin cafeína después de las 13:00, y la frecuencia cardíaca en reposo se mantuvo estable."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin cafeína después de las 13:00, y la frecuencia cardíaca en reposo se mantuvo estable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de caféine après 13 h, et la fréquence cardiaque au repos est restée stable."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午後1時以降はカフェインなし。安静時心拍数も横ばい。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오후 1시 이후 카페인 없음. 안정 시 심박수도 그대로."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem cafeína depois das 13h, e a frequência cardíaca em repouso ficou estável."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без кофеина после 13:00, и пульс в покое не поднимался."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "13:00’ten sonra kafein yok, dinlenme nabzı da sabit kaldı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下午 1 点后没碰咖啡因，静息心率也没有上升。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下午 1 點後沒碰咖啡因，休息心率也沒有上升。"
           }
         }
       }
@@ -246951,6 +248423,70 @@
         }
       }
     },
+    "Opens in Your Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abre en tu diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abre en tu diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’ouvre dans ton journal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の記録で開きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 저널에서 열립니다"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre no seu diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откроется в твоём журнале"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi günlüğünde açılır"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将在你的日记中打开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將在你的日記中開啟"
+          }
+        }
+      }
+    },
     "Opens Log with that substance and its usual dose filled in. Tap Log to record it." : {
       "localizations" : {
         "es" : {
@@ -248995,6 +250531,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此筆記錄的選項"
+          }
+        }
+      }
+    },
+    "Or scan the box" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O escanea la caja"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O escanea la caja"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou scanner la boîte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "または箱をスキャン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "또는 상자 스캔"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou escaneie a caixa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Или отсканируй коробку"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya da kutuyu tara"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "或者扫描药盒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "或者掃描藥盒"
           }
         }
       }
@@ -267468,6 +269068,70 @@
         }
       }
     },
+    "Point the camera at a medication box and Piru reads the name and strength." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apunta la cámara a la caja de un medicamento y Piru lee el nombre y la concentración."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apunta la cámara a la caja de un medicamento y Piru lee el nombre y la concentración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vise une boîte de médicament avec l’appareil photo et Piru lit le nom et le dosage."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "薬の箱にカメラを向けると、Piruが名前と含有量を読み取ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "카메라를 약 상자에 맞추면 Piru가 이름과 함량을 읽습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aponte a câmera para a caixa de um medicamento e o Piru lê o nome e a concentração."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наведи камеру на коробку препарата, и Piru прочитает название и дозировку."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerayı bir ilaç kutusuna tut; Piru ilacın adını ve dozunu okur."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将相机对准药盒，Piru 会读出名称和规格。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將相機對準藥盒，Piru 會讀出名稱和規格。"
+          }
+        }
+      }
+    },
     "Point the camera at a medication package (brand, printed name, or barcode) to open its library entry with pharmacology, dose ranges, and interactions." : {
       "localizations" : {
         "es" : {
@@ -270096,6 +271760,70 @@
         }
       }
     },
+    "Preview Piru" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar Piru"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar Piru"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essayer Piru"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piruを試す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru 미리 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentar o Piru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробовать Piru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piru’yu dene"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览 Piru"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預覽 Piru"
+          }
+        }
+      }
+    },
     "Previous month" : {
       "localizations" : {
         "es" : {
@@ -271822,6 +273550,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "黃體酮"
+          }
+        }
+      }
+    },
+    "Progesterone before bed keeps sleep steady." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La progesterona antes de dormir mantiene el sueño estable."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La progesterona antes de dormir mantiene el sueño estable."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La progestérone au coucher garde un sommeil régulier."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寝る前のプロゲステロンで睡眠が安定する。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자기 전 프로게스테론으로 수면이 안정적."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progesterona antes de dormir mantém o sono estável."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прогестерон перед сном — и сон ровный."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yatmadan önce progesteron alınca uyku düzenli kalıyor."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡前用黄体酮，睡眠保持稳定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡前用黃體酮，睡眠保持穩定。"
           }
         }
       }
@@ -278754,6 +280546,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "掃描藥盒上的條碼或標籤"
+          }
+        }
+      }
+    },
+    "Read the journal your way" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee el diario a tu manera"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee el diario a tu manera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire le journal à ta façon"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を好きな形で表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원하는 방식으로 저널 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia o diário do seu jeito"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читай журнал по-своему"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlüğü istediğin gibi oku"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按你的方式查看日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依你的方式查看日記"
           }
         }
       }
@@ -290143,6 +291999,70 @@
         }
       }
     },
+    "Replay Tour" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir el recorrido"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir el recorrido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoir la visite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツアーをもう一度見る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투어 다시 보기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rever o tour"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать обзор снова"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turu yeniden göster"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新观看导览"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新觀看導覽"
+          }
+        }
+      }
+    },
     "Report a correction" : {
       "localizations" : {
         "es" : {
@@ -296100,6 +298020,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "玫瑰金"
+          }
+        }
+      }
+    },
+    "Rose, light or dark with your phone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa, claro u oscuro según tu teléfono."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa, claro u oscuro según tu teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rose, clair ou sombre selon ton téléphone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローズ。ライト／ダークはデバイスの設定に従います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로즈, 폰 설정에 따라 라이트 또는 다크."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa, claro ou escuro conforme o celular."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розовая, светлая или тёмная — как на телефоне."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gül rengi; telefonuna göre açık veya koyu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "玫瑰色，随手机切换浅色或深色。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "玫瑰色，隨手機切換淺色或深色。"
           }
         }
       }
@@ -302831,6 +304815,70 @@
         }
       }
     },
+    "Search by name or brand" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca por nombre o marca"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca por nombre o marca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher par nom ou marque"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前やブランド名で検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름이나 브랜드로 검색"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busque por nome ou marca"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищи по названию или бренду"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada veya markaya göre ara"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按名称或品牌搜索"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "依名稱或品牌搜尋"
+          }
+        }
+      }
+    },
     "Search effects" : {
       "localizations" : {
         "es" : {
@@ -304366,6 +306414,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鎮靜與抑制劑"
+          }
+        }
+      }
+    },
+    "See each other's timelines side by side." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno ve la línea de tiempo del otro junto a la suya."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno ve la línea de tiempo del otro junto a la suya."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chacun voit la chronologie de l’autre à côté de la sienne."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お互いのタイムラインを並べて見られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서로의 타임라인을 나란히 볼 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada um vê a linha do tempo do outro ao lado da sua."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ленты друг друга видны рядом."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birbirinizin zaman çizelgeleri yan yana görünür."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "并排查看彼此的时间轴。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並排查看彼此的時間軸。"
           }
         }
       }
@@ -309758,6 +311870,70 @@
         }
       }
     },
+    "Sessions in the demo journal can't be shared." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las sesiones del diario de demostración no se pueden compartir."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las sesiones del diario de demostración no se pueden compartir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sessions du journal de démo ne peuvent pas être partagées."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デモの記録のセッションは共有できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데모 저널의 세션은 공유할 수 없습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As sessões do diário de demonstração não podem ser compartilhadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сессиями из демо-журнала нельзя поделиться."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo günlüğündeki seanslar paylaşılamaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "演示日记中的场次无法分享。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "示範日記中的場次無法分享。"
+          }
+        }
+      }
+    },
     "Sessions in this range as individual images" : {
       "localizations" : {
         "es" : {
@@ -310010,6 +312186,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設為新基準量"
+          }
+        }
+      }
+    },
+    "Set the amount and the time, and note food or tags. Stage several to log them together." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusta la cantidad y la hora, y anota comida o etiquetas. Pon varias en cola para registrarlas juntas."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajusta la cantidad y la hora, y anota comida o etiquetas. Pon varias en cola para registrarlas juntas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle la quantité et l’heure, et note le repas ou des étiquettes. Mets-en plusieurs en attente pour les noter ensemble."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "量と時刻を設定し、食事やタグを書き添えてください。複数を準備しておくと、まとめて記録できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "양과 시각을 정하고 음식이나 태그를 메모하세요. 여러 개를 대기시키면 한 번에 기록할 수 있습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defina a quantidade e a hora, e anote comida ou etiquetas. Coloque várias na fila para registrar todas juntas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажи количество и время, отметь еду или метки. Подготовь несколько, чтобы записать их вместе."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miktarı ve saati ayarla, yemek veya etiket notu ekle. Birlikte kaydetmek için birkaçını hazırla."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置剂量和时间，并注明饮食或标签。暂存几条后可一起记录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定劑量和時間，並註明飲食或標籤。暫存幾筆後可一起記錄。"
           }
         }
       }
@@ -310717,6 +312957,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "僅設定"
+          }
+        }
+      }
+    },
+    "Settings, profiles, sync, sharing and imports change your own journal, not the demo." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración, los perfiles, la sincronización, el uso compartido y las importaciones cambian tu propio diario, no el de demostración."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración, los perfiles, la sincronización, el uso compartido y las importaciones cambian tu propio diario, no el de demostración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages, profils, synchronisation, partage et importations modifient ton propre journal, pas la démo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定、プロフィール、同期、共有、読み込みは、デモではなく自分の記録に反映されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정, 프로필, 동기화, 공유, 가져오기는 데모가 아니라 내 저널을 바꿉니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes, perfis, sincronização, compartilhamento e importações mudam o seu próprio diário, não o de demonstração."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки, профили, синхронизация, общий доступ и импорт меняют твой собственный журнал, а не демо."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar, profiller, eşzamanlama, paylaşım ve içe aktarmalar demoyu değil, kendi günlüğünü değiştirir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置、个人资料、同步、共享和导入更改的是你自己的日记，而不是演示日记。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定、個人檔案、同步、共享和匯入更改的是你自己的日記，而不是示範日記。"
           }
         }
       }
@@ -312191,6 +314495,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分享場次"
+          }
+        }
+      }
+    },
+    "Share sessions with friends" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir sesiones con amigos"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir sesiones con amigos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager des sessions avec des amis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "友達とセッションを共有"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구와 세션 공유"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar sessões com amigos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Делиться сессиями с друзьями"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seansları arkadaşlarınla paylaş"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与朋友分享场次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與朋友分享場次"
           }
         }
       }
@@ -314252,6 +316620,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "作用於荷爾蒙或生長因子受體的短鏈胺基酸。幾乎全為注射給藥，也幾乎都沒有長期人體資料。"
+          }
+        }
+      }
+    },
+    "Short sleep. The morning took longer to clear." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dormí poco. La mañana tardó más en despejarse."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dormí poco. La mañana tardó más en despejarse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit courte. La matinée a mis plus de temps à se dégager."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡眠不足。午前中、頭がすっきりするまで時間がかかった。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠이 부족함. 오전에 머리가 맑아지기까지 더 오래 걸림."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dormi pouco. A manhã demorou mais para clarear."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Короткий сон. Утром голова дольше не прояснялась."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az uyku. Sabah kafamın açılması daha uzun sürdü."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡得少。早上过了更久才清醒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "睡得少。早上過了比較久才清醒。"
           }
         }
       }
@@ -316583,6 +319015,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在場次中顯示心臟資料"
+          }
+        }
+      }
+    },
+    "Show it as a timeline, by day or grouped by substance, and jump to any date." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muéstralo como línea de tiempo, por día o agrupado por sustancia, y ve a cualquier fecha."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muéstralo como línea de tiempo, por día o agrupado por sustancia, y ve a cualquier fecha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche-le en chronologie, par jour ou groupé par substance, et va à n’importe quelle date."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイムライン、日別、物質別のグループで表示を切り替えられ、任意の日付へ移動できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "타임라인, 일별, 물질별 묶음으로 보고, 원하는 날짜로 이동하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja como linha do tempo, por dia ou agrupado por substância, e vá para qualquer data."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывай журнал лентой, по дням или с группировкой по веществам и переходи к любой дате."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaman çizelgesi olarak, güne göre ya da maddeye göre gruplu göster ve istediğin tarihe git."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可按时间轴、按天或按物质分组显示，还能跳转到任意日期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可依時間軸、依天或依物質分組顯示，還能跳到任一日期。"
           }
         }
       }
@@ -322172,6 +324668,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "略過目標"
+          }
+        }
+      }
+    },
+    "Skip the tour and start my journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir el recorrido y empezar mi diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir el recorrido y empezar mi diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer la visite et commencer mon journal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツアーをスキップして自分の記録を始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투어를 건너뛰고 내 저널 시작"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular o tour e começar meu diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить обзор и начать свой журнал"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turu atla ve günlüğümü başlat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过导览，开始我的日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳過導覽，開始我的日記"
+          }
+        }
+      }
+    },
+    "Skip to Empty Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasar a un diario vacío"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasar a un diario vacío"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer au journal vide"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップして空の記録へ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빈 저널로 건너뛰기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular para o diário vazio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перейти к пустому журналу"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boş günlüğe geç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过，使用空白日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳過，使用空白日記"
           }
         }
       }
@@ -330722,6 +333346,70 @@
         }
       }
     },
+    "Start My Journal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar mi diario"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar mi diario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer mon journal"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の記録を始める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 저널 시작"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar meu diário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать свой журнал"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlüğümü başlat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始我的日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始我的日記"
+          }
+        }
+      }
+    },
     "Start now" : {
       "localizations" : {
         "es" : {
@@ -331102,6 +333790,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "初始數量"
+          }
+        }
+      }
+    },
+    "Starting deep work was easier before noon." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar el trabajo profundo fue más fácil antes del mediodía."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar el trabajo profundo fue más fácil antes del mediodía."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se lancer dans le travail de fond était plus facile avant midi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正午前のほうが、集中作業に取りかかりやすかった。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정오 전에는 몰입 작업을 시작하기가 더 쉬웠음."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar o trabalho focado foi mais fácil antes do meio-dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До полудня было проще взяться за глубокую работу."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derin çalışmaya başlamak öğleden önce daha kolaydı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中午前更容易进入深度工作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中午前比較容易進入深度工作。"
           }
         }
       }
@@ -332344,6 +335096,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "穩定"
+          }
+        }
+      }
+    },
+    "Steady focus through early afternoon." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentración estable hasta primera hora de la tarde."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentración estable hasta primera hora de la tarde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentration stable jusqu’en début d’après-midi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昼過ぎまで集中が安定していた。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이른 오후까지 집중이 꾸준함."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foco estável até o começo da tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ровная концентрация до первых послеобеденных часов."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğleden sonranın ilk saatlerine kadar istikrarlı odak."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专注稳定，一直持续到下午早些时候。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專注穩定，一直持續到下午稍早。"
           }
         }
       }
@@ -342875,6 +345691,70 @@
         }
       }
     },
+    "Tap + on any tab to record a medication, a supplement or a drink." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca + en cualquier pestaña para registrar un medicamento, un suplemento o una bebida."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca + en cualquier pestaña para registrar un medicamento, un suplemento o una bebida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche + dans n’importe quel onglet pour noter un médicament, un complément ou une boisson."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのタブでも+をタップすると、薬、サプリメント、飲み物を記録できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어느 탭에서든 +를 탭해 약, 보충제, 음료를 기록하세요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em + em qualquer aba para registrar um medicamento, um suplemento ou uma bebida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажми «+» на любой вкладке, чтобы записать препарат, добавку или напиток."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir ilaç, takviye veya içecek kaydetmek için herhangi bir sekmede + simgesine dokun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在任意标签页轻点 +，即可记录药物、膳食补充剂或饮品。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在任一分頁點一下 +，即可記錄藥物、膳食補充劑或飲品。"
+          }
+        }
+      }
+    },
     "Tap + to log your first entry." : {
       "localizations" : {
         "es" : {
@@ -346808,6 +349688,70 @@
         }
       }
     },
+    "The afternoon espresso pushed sleep back a little." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El espresso de la tarde retrasó un poco el sueño."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El espresso de la tarde retrasó un poco el sueño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’expresso de l’après-midi a un peu retardé le sommeil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "午後のエスプレッソで、寝つきが少し遅れた。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오후 에스프레소 때문에 잠이 조금 늦어짐."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O expresso da tarde atrasou um pouco o sono."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эспрессо после обеда немного сдвинул сон."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğleden sonraki espresso uykuyu biraz geciktirdi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下午那杯浓缩咖啡让入睡推迟了一点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下午那杯濃縮咖啡讓入睡延後了一點。"
+          }
+        }
+      }
+    },
     "The amount's unit doesn't fit this substance." : {
       "localizations" : {
         "es" : {
@@ -347382,6 +350326,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "身體會學會預判給藥"
+          }
+        }
+      }
+    },
+    "The box on the left of the bar opens Inventory." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La caja a la izquierda de la barra abre Inventario."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La caja a la izquierda de la barra abre Inventario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La boîte à gauche de la barre ouvre Stock."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バーの左にある箱のボタンで「残量」が開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바 왼쪽의 상자 버튼은 재고를 엽니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A caixa à esquerda da barra abre o Estoque."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коробка слева на панели открывает «Запасы»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çubuğun solundaki kutu Envanter’i açar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "底部栏左侧的盒子按钮可打开“库存”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "底部工具列左側的盒子按鈕可開啟「庫存」。"
           }
         }
       }
@@ -367277,6 +370285,70 @@
         }
       }
     },
+    "Took it late with extra coffee. Scattered after 2 PM." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo tomé tarde y con café de más. Mente dispersa después de las 14:00."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo tomé tarde y con café de más. Mente dispersa después de las 14:00."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pris tard, avec un café en plus. Esprit dispersé après 14 h."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲むのが遅く、コーヒーも多め。午後2時以降は散漫に。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "늦게 복용하고 커피도 더 마심. 오후 2시 이후 산만함."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomei tarde, com café a mais. Cabeça dispersa depois das 14h."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поздний приём и лишний кофе. После 14:00 рассеянность."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geç aldım, üstüne fazladan kahve. 14:00’ten sonra dağınıklık."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "药吃晚了，又多喝了咖啡。下午 2 点后注意力涣散。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藥吃晚了，又多喝了咖啡。下午 2 點後注意力渙散。"
+          }
+        }
+      }
+    },
     "Took off %@ to make room." : {
       "localizations" : {
         "es" : {
@@ -367401,6 +370473,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工具"
+          }
+        }
+      }
+    },
+    "Tools for what you take" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herramientas para lo que tomas"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herramientas para lo que tomas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des outils pour ce que tu prends"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使うものに合わせたツール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복용하는 것을 위한 도구"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferramentas para o que você toma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инструменты для того, что ты принимаешь"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aldıkların için araçlar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "针对你所用物质的工具"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "針對你所用物質的工具"
           }
         }
       }
@@ -370035,6 +373171,70 @@
         }
       }
     },
+    "Trough estradiol is 184 pg/mL. Keep 4 mg every 5 days?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estradiol en valle: 184 pg/mL. ¿Mantener 4 mg cada 5 días?"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estradiol en valle: 184 pg/mL. ¿Mantener 4 mg cada 5 días?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estradiol au creux : 184 pg/mL. Garder 4 mg tous les 5 jours ?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エストラジオールのトラフ値は184 pg/mL。5日ごとに4 mgのままでよいか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에스트라디올 최저점 184 pg/mL. 5일마다 4 mg을 유지할까요?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estradiol no vale: 184 pg/mL. Manter 4 mg a cada 5 dias?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эстрадиол на минимуме — 184 пг/мл. Оставить 4 мг раз в 5 дней?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çukur estradiol düzeyi 184 pg/mL. 5 günde bir 4 mg ile devam mı?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雌二醇谷值为 184 pg/mL。继续每 5 天 4 mg 吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雌二醇谷值為 184 pg/mL。繼續每 5 天 4 mg 嗎？"
+          }
+        }
+      }
+    },
     "Try a different search term." : {
       "localizations" : {
         "es" : {
@@ -371826,6 +375026,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "µg 的兩種寫法"
+          }
+        }
+      }
+    },
+    "Type a few letters of a name or a brand. The demo typed one for you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe unas letras de un nombre o una marca. La demostración ya escribió uno por ti."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe unas letras de un nombre o una marca. La demostración ya escribió uno por ti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tape quelques lettres d’un nom ou d’une marque. La démo en a déjà tapé un pour toi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前やブランド名を数文字入力してください。デモでは1つ入力してあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름이나 브랜드를 몇 글자 입력하세요. 데모가 하나를 대신 입력해 두었습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite algumas letras de um nome ou de uma marca. A demonstração já digitou um para você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введи несколько букв названия или бренда. Демо уже ввело одно за тебя."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir adın veya markanın birkaç harfini yaz. Demo senin için birini yazdı."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入名称或品牌的几个字。演示已经替你输入了一个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入名稱或品牌的幾個字。示範已經替你輸入了一個。"
           }
         }
       }
@@ -385394,6 +388658,70 @@
         }
       }
     },
+    "What Changed? sets two stretches of your diary side by side, so a shift in a rating is easy to see." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“¿Qué cambió?” pone lado a lado dos periodos de tu diario personal, así un cambio en una valoración se ve enseguida."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“¿Qué cambió?” pone lado a lado dos periodos de tu diario personal, así un cambio en una valoración se ve enseguida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Qu’est-ce qui a changé ? » place deux périodes de ton journal intime côte à côte, pour qu’un changement de note saute aux yeux."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「何が変わりましたか？」はダイアリーの2つの期間を並べて表示し、評価の変化がひと目でわかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘무엇이 달라졌나요?’는 다이어리의 두 기간을 나란히 놓아, 평가가 달라진 것을 쉽게 볼 수 있게 해 줍니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“O que mudou?” coloca dois períodos do seu diário lado a lado, para que uma mudança numa nota fique fácil de ver."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Что изменилось?» ставит рядом два периода дневника, чтобы сдвиг в оценке было легко заметить."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Ne değişti?”, güncendeki iki dönemi yan yana koyar; böylece bir puandaki değişim kolayca görülür."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“有什么变化？”把手账里的两段时间并排放在一起，评分的变化一眼就能看出。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「有什麼變化？」把手帳裡的兩段時間並排呈現，評分的變化一眼就能看出。"
+          }
+        }
+      }
+    },
     "What comes first" : {
       "localizations" : {
         "es" : {
@@ -398132,6 +401460,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的日記、個人檔案、用藥、庫存和快捷記錄快捷項目"
+          }
+        }
+      }
+    },
+    "Your journal, read back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario, en perspectiva"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu diario, en perspectiva"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton journal, relu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を振り返る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되짚어 보는 저널"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu diário em retrospecto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Журнал в ретроспективе"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlüğüne geri bakış"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回看你的日记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回顧你的日記"
           }
         }
       }

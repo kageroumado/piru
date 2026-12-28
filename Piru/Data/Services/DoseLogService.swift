@@ -131,9 +131,12 @@ final class DoseLogService {
             InventoryService.recompute(forSubstances: names, in: context)
             context.saveOrLog("inventory after dose")
         }
-        DoseNotificationManager.doseLogged(entry: entry, recentEntries: recentEntries)
-        CheckInScheduler.dosesLogged(in: [entry.session].compactMap(\.self))
-        MorningCheckInReminder.scheduleIfFirstUnscheduledLog(entries: [entry], in: context)
+        // The demo journal's doses are drawn and never reminded of.
+        if !context.container.isDemoJournal {
+            DoseNotificationManager.doseLogged(entry: entry, recentEntries: recentEntries)
+            CheckInScheduler.dosesLogged(in: [entry.session].compactMap(\.self))
+            MorningCheckInReminder.scheduleIfFirstUnscheduledLog(entries: [entry], in: context)
+        }
         // A logged dose may satisfy a routine — reconcile so its remaining
         // follow-up re-asks for today are cancelled.
         DoseNotificationManager.syncMedReminders(in: context)
@@ -202,7 +205,8 @@ final class DoseLogService {
             // them; record it loudly instead of vanishing the evidence.
             Logger.doseLog.fault("Batch dose commit save failed for \(doses.count) dose(s): \(error)")
         }
-        if fromThisScreen { dosesLogged += 1 }
+        let isDemo = context.container.isDemoJournal
+        if fromThisScreen, !isDemo { dosesLogged += 1 }
         // A journal shared with the owner (a linked mirror) takes the dose and nothing else: no
         // live session, Live Activity, check-in, reminder or inventory of the owner's answers to
         // it, whether it was picked with the For chip or is on screen as a linked profile.
@@ -214,6 +218,16 @@ final class DoseLogService {
         }
         guard takesBookkeeping else {
             changed(touching: touched)
+            return
+        }
+        // The demo journal's doses are drawn and never reminded of: its stock
+        // is replayed, and nothing is scheduled.
+        guard !isDemo else {
+            changed()
+            scheduleDeferredBookkeeping(
+                forSubstances: Set(doses.map(\.entry.substance) + doses.compactMap(\.entry.combinationName)),
+                in: context,
+            )
             return
         }
         CheckInScheduler.dosesLogged(in: doses.compactMap(\.entry.session))

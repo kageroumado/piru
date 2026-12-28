@@ -4,24 +4,6 @@ import SwiftData
 #if DEBUG
 
     enum DemoData {
-        // MARK: - Reproducible RNG (SplitMix64)
-
-        struct SeededRNG: RandomNumberGenerator {
-            private var state: UInt64
-
-            init(seed: UInt64) {
-                state = seed
-            }
-
-            mutating func next() -> UInt64 {
-                state &+= 0x9E37_79B9_7F4A_7C15
-                var z = state
-                z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-                z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-                return z ^ (z >> 31)
-            }
-        }
-
         // MARK: - Personas (-piruPersona <name>)
 
         /// User-archetype fixtures for UI-state testing, selected with the
@@ -173,9 +155,9 @@ import SwiftData
             case .singleDaily: seedSingleDaily(context: context, now: DebugClock.now)
             case .firstDay: seedFirstDay(context: context, now: DebugClock.now)
             case .crowdedSession: seedCrowdedSession(context: context, now: DebugClock.now)
-            case .adhdStore: seedAdhdStore(context: context, now: DebugClock.now)
-            case .biohackerStore: seedBiohackerStore(context: context, now: DebugClock.now)
-            case .hrtStore: seedHrtStore(context: context, now: DebugClock.now)
+            case .adhdStore: DemoJournalSeeder.seed(.dailyMeds, in: context, now: DebugClock.now)
+            case .biohackerStore: DemoJournalSeeder.seed(.biohacker, in: context, now: DebugClock.now)
+            case .hrtStore: DemoJournalSeeder.seed(.hrt, in: context, now: DebugClock.now)
             }
 
             // Inventory caches are a replay over doses, so they can only be

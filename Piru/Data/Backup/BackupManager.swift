@@ -247,7 +247,7 @@ final class BackupManager {
         // of the launch's temporary store would replace the last backup of
         // the real journal with an empty one, and one made while a linked
         // profile shows would replace it with someone else's journal.
-        guard reachesSealedBackups, ProfileScope.linkedProfile == nil, !context.container.isLaunchFallback else { return }
+        guard reachesSealedBackups, ProfileScope.linkedProfile == nil, !context.container.staysInProcess else { return }
         let bookmark = folder.bookmark
         var targets = CopyTargets(
             local: deviceBackups.keepsJournalOut, iCloud: iCloud.isWanted, folder: folder.isWanted(now: resealing || now),
@@ -550,10 +550,10 @@ final class BackupManager {
         // A shortcut can run before Piru has opened since a device restore:
         // look for a journal waiting in the sealed backup first, or the empty
         // journal here would replace the user's backup wherever it is saved.
-        if !lookedForWaitingJournal, !context.container.isLaunchFallback {
+        if !lookedForWaitingJournal, !context.container.staysInProcess {
             await restoreAfterDeviceRestoreIfNeeded(container: context.container)
         }
-        guard reachesSealedBackups, ProfileScope.linkedProfile == nil, pendingRestore == nil, !context.container.isLaunchFallback else {
+        guard reachesSealedBackups, ProfileScope.linkedProfile == nil, pendingRestore == nil, !context.container.staysInProcess else {
             throw ManagerError.unavailable
         }
         // The journal is read from what is saved.
@@ -614,7 +614,7 @@ final class BackupManager {
     /// logged meanwhile, and the restore then merges it into what was logged.
     func restoreAfterDeviceRestoreIfNeeded(container: ModelContainer, passphrase: String? = nil) async {
         // The launch's temporary store is no journal to restore into.
-        guard !container.isLaunchFallback else { return }
+        guard !container.staysInProcess else { return }
         lookedForWaitingJournal = true
         // The decoy journal is no place for the real one, which keeps waiting.
         guard reachesSealedBackups else { return }

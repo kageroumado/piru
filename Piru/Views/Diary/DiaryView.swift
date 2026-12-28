@@ -105,6 +105,8 @@ private struct DiaryBar: ViewModifier {
 
 extension OutfitStore {
     func keepEarned(track: DiaryTrack) {
+        // The demo journal's pages earn nothing: they are not the person's.
+        guard !DemoJournal.shared.isShowing else { return }
         let earned = Set(WardrobeCatalog.prizes.filter(track.isEarned).map(\.id))
         guard !earned.isSubset(of: outfit.earned) else { return }
         outfit.earned.formUnion(earned)

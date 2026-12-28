@@ -1,7 +1,7 @@
 import Foundation
 
 /// SplitMix64 — deterministic, so a screen's decoration is the same every time.
-nonisolated struct SeededRNG {
+nonisolated struct SeededRNG: RandomNumberGenerator {
     private var state: UInt64
 
     init(seed: UInt64) {

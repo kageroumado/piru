@@ -29,7 +29,7 @@ final class PhoneSyncCoordinator: NSObject {
     /// keeps its messages queued until a launch opens the journal, where a dose received now
     /// would be gone at the next quit. Idempotent.
     func configure(container: ModelContainer, journal: UUID) {
-        guard WCSession.isSupported(), !container.isLaunchFallback else { return }
+        guard WCSession.isSupported(), !container.staysInProcess else { return }
         self.container = container
         self.journal = journal
         // Another journal took the watch over (the decoy, or the way back):

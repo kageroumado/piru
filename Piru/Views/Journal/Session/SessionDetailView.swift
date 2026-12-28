@@ -1,7 +1,6 @@
 import ActivityKit
 import SwiftData
 import SwiftUI
-import TipKit
 
 struct SessionDetailView: View {
     @Environment(\.sessionEditingService) private var editing
@@ -414,7 +413,6 @@ struct SessionDetailView: View {
                         }
                         .accessibilityLabel(Text("Share session"))
                         .accessibilityInputLabels([Text("Share session"), Text("Share")])
-                        .popoverTip(ShareSessionTip())
                     }
                 }
                 ToolbarItem(placement: .platformTopBarTrailing) {
@@ -434,10 +432,8 @@ struct SessionDetailView: View {
                         onToggleLiveActivity: toggleLiveActivity,
                         onOpenFullScreen: openFullScreenTimeline,
                     )
-                    .popoverTip(SessionMenuTip(), arrowEdge: .top)
                 }
             }
-            .task { await OnboardingTips.retireDataTipAfterSessionMenuTip() }
             .screenshotShareOffer(isEnabled: !entries.isEmpty && !showShareSession) {
                 showShareSession = true
             }

@@ -1,6 +1,5 @@
 import SwiftData
 import SwiftUI
-import TipKit
 
 struct JournalCalendarView: View {
     let entries: [DoseEntry]

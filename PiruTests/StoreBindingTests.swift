@@ -62,7 +62,9 @@ struct StoreBindingTests {
         #expect(holders.count >= 10, "the scan found too little: \(holders)")
         let bound = Set(StoreBinding.boundTypes.map { String(describing: $0) })
         // The directory opens the stores and hands them out; it is what rebinds.
-        let exempt: Set = ["ProfileDirectory"]
+        // The demo journal holds its own in-memory store, which a profile
+        // switch lets go of.
+        let exempt: Set = ["ProfileDirectory", "DemoJournal"]
         for (type, location) in holders.sorted(by: { $0.key < $1.key }) where !exempt.contains(type) {
             #expect(bound.contains(type), "\(type) holds a ModelContainer (\(location)) but is not in StoreBinding.boundTypes")
         }

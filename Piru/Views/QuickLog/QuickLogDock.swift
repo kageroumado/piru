@@ -199,6 +199,7 @@ struct QuickLogDock: View {
                 },
                 onCancel: cancelSearch,
             )
+            .tourAnchor(.quickLogSearch)
             .padding(.horizontal, Spacing.xxl)
             .padding(.top, Spacing.xxl)
             .padding(.bottom, Spacing.sm)

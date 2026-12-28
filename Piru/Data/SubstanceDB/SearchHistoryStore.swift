@@ -47,7 +47,8 @@ final class SearchHistoryStore {
     /// to the front (case-insensitive), caps the list, and persists.
     func record(_ name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        // A search in the demo journal is the tour's, not the person's.
+        guard !trimmed.isEmpty, !DemoJournal.shared.isShowing else { return }
         recent.removeAll { $0.caseInsensitiveCompare(trimmed) == .orderedSame }
         recent.insert(trimmed, at: 0)
         if recent.count > Self.limit {

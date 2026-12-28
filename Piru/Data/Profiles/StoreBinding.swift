@@ -41,6 +41,22 @@ enum StoreBinding {
         return types
     }
 
+    /// The types that follow the store on screen into the demo journal and
+    /// back (``DemoJournal``): what draws the journal, its levels and its live
+    /// session. The rest keep to the person's own store while the demo shows:
+    /// their profile (weight, catalog), language, reminders, custom
+    /// substances, the Watch and the Shortcuts.
+    static var followingTheScreen: [any StoreBound.Type] {
+        [
+            ToleranceStore.self,
+            BodyLevelsManager.self,
+            ActiveSessionManager.self,
+            DayResolveCache.self,
+            SearchHistoryStore.self,
+            JournalFilters.self,
+        ]
+    }
+
     /// Point every store-backed singleton at `container`, the active profile's
     /// store, and drop what each derived from the previous one.
     static func bindAll(to container: ModelContainer) {

@@ -1,5 +1,4 @@
 import SwiftUI
-import TipKit
 
 /// The read-mode body of ``EntryDetailView``: timeline hero, dose card, body
 /// load, session context, journaling context, and the substance reference card.
@@ -26,7 +25,6 @@ struct EntryReadContent: View {
                     .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-                    .popoverTip(GraphGestureTip())
             }
             #if canImport(UIKit)
             .listSectionSpacing(12)

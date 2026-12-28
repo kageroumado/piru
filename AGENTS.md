@@ -171,7 +171,7 @@ Piru/
 │   └── Services/        # Dose/session/usage services, Interactions, Benzo/OpioidEquivalence, InventoryService, UserProfile(+Store)
 ├── Notifications/   # DoseNotificationManager, SessionNotificationScheduler, CheckInScheduler, FriendCheckInScheduler
 ├── ImportExport/    # DataExportImport (+ SpreadsheetImport), SessionStateExport, TripReport, DoseWikiReportDraft
-├── Integrations/    # HealthKitVitals, HealthKitBodyMass, LiveActivityManager, WatchDoseReceiver, OnboardingTips
+├── Integrations/    # HealthKitVitals, HealthKitBodyMass, LiveActivityManager, WatchDoseReceiver
 ├── Debug/           # DemoData, ScreenshotTour, RouteTour, ScanFixtures, DebugClock, Perf/
 ├── Utilities/       # Generic helpers: PlatformCompat, DecimalInput, TagExtractor, StableHasher, etc.
 ├── Navigation/      # AppNavigator + route enums + deep link codec — single source of truth for tab/sheet/path state

@@ -144,7 +144,8 @@ enum AlwaysTogether {
         store: AlwaysTogetherStore = .shared,
         scopes: ([UUID]) async -> [UUID: SyncShareScope]? = liveScopes,
     ) async {
-        guard directory.showsSyncedOwnerJournal, !directory.activeProfile.isDecoy, !store.together.isEmpty else { return }
+        guard directory.showsSyncedOwnerJournal, !directory.activeProfile.isDecoy, !directory.showsDemo,
+              !store.together.isEmpty else { return }
         guard let sees = await scopes(store.together) else { return }
         for person in store.together where sees[person] != .everything {
             stop(person, directory: directory, store: store)
@@ -169,7 +170,7 @@ enum AlwaysTogether {
         }
         let found = await read(SweepInput(owner: directory.activeContainer, people: inputs, declined: declined, reach: SharedExperienceLinker.reach))
         // A switch while reading leaves the marks for a journal that is no longer on screen.
-        guard directory.activeProfileID == owner, directory.showsSyncedOwnerJournal else { return }
+        guard directory.activeProfileID == owner, directory.showsSyncedOwnerJournal, !directory.showsDemo else { return }
         for (person, sessions) in found.takenOutElsewhere {
             store.keepOut(sessions: sessions, person: person)
         }

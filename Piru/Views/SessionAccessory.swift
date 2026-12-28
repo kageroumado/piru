@@ -1,6 +1,5 @@
 import SwiftData
 import SwiftUI
-import TipKit
 
 extension View {
     /// The tab bar's bottom accessory — Piru's "now logging" surface, the analog
@@ -49,13 +48,6 @@ extension View {
         var body: some View {
             BottomAccessoryContent(
                 showSessionPill: sessionAccessoryActive,
-                // The "log a dose" tip may only appear on the home root (Journal's,
-                // or the first tab's when Journal is out of the bar) — the
-                // accessory it anchors to is otherwise on every tab and every pushed
-                // screen. Attaching the popover only here (rather than gating it with
-                // a TipKit rule) is what dismisses it on navigate-away: TipKit
-                // doesn't retract a shown popover when a rule flips false.
-                showLogTip: onHomeRoot,
                 // Plain actions, never sheetStack-reading bindings: a getter that
                 // reads `sheetStack` subscribes this view to every sheet present and
                 // dismiss. Closures read it only when tapped.
@@ -66,11 +58,9 @@ extension View {
                     )
                 },
                 onAdd: {
-                    // Tapping the CTA retires the "log a dose" tip whether or not the
-                    // log is completed — the point has been made.
-                    OnboardingTips.logDoseInvoked()
                     guard navigator.sheetStack.isEmpty else { return }
                     navigator.present(.quickLog(routine: nil))
+                    GuidedTour.shared.logButtonTapped()
                 },
             )
             // The key changes when the journal's top route, the selected tab, or
@@ -152,9 +142,6 @@ extension View {
         @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
         let showSessionPill: Bool
-        /// Whether to offer the first-run "log a dose" tip — true only on the home
-        /// root. See ``LogTipAnchor``.
-        let showLogTip: Bool
         var onShowSessionDetail: () -> Void
         var onAdd: () -> Void
 
@@ -212,10 +199,6 @@ extension View {
                 .padding(.trailing, 11)
                 .animation(.snappy, value: showSessionPill)
             }
-            // Attached outside the periodic closure, because re-creating the anchor on
-            // the 60 s tick resurrects a dismissed tip; and only while on the home
-            // root, so leaving tears the popover down.
-            .modifier(LogTipAnchor(active: showLogTip))
         }
 
         private func statusAccessibilityLabel(states: [ActiveSubstanceState], currentTime: Date) -> Text {
@@ -326,42 +309,10 @@ extension View {
             .accessibilityValue(dueCount > 0 ? Text(verbatim: SessionAccessoryInfo.medsDueText(dueCount)) : Text(verbatim: ""))
             .accessibilityIdentifier("accessory.quickLog")
             .accessibilityInputLabels([Text("Add Entry"), Text("Record an Entry"), Text("Record"), Text("Add")])
+            .tourAnchor(.logButton)
         }
     }
 #endif
-
-/// Attaches the first-run "log a dose" popover only while `active` (the home
-/// root) and the journal on screen holds no dose. Removing the `.popoverTip`
-/// modifier — rather than gating the tip with a TipKit rule — is what dismisses
-/// the popover when the user navigates away: TipKit gates when a tip may first
-/// appear, but won't retract one already on screen when a rule flips false.
-///
-/// The journal is read on each commit to it and each switch of profile, beside
-/// the launch read (`AppLaunch.finishLaunching`'s engagement hook): a dose
-/// reaches it by more than the accessory's button (My Meds, a widget, the
-/// watch, Shortcuts, sync, an import, the debug seed after the launch read),
-/// and the profile on screen may not be the one read at launch.
-private struct LogTipAnchor: ViewModifier {
-    let active: Bool
-    @State private var journalHasDose = false
-
-    func body(content: Content) -> some View {
-        Group {
-            if active, !journalHasDose {
-                content.popoverTip(LogDoseTip(), arrowEdge: .bottom)
-            } else {
-                content
-            }
-        }
-        .task(id: DoseLogService.shared.shownRevision) {
-            var descriptor = FetchDescriptor<DoseEntry>()
-            descriptor.fetchLimit = 1
-            let count = (try? ProfileDirectory.shared.activeContainer.mainContext.fetchCount(descriptor)) ?? 0
-            journalHasDose = count > 0
-            if journalHasDose { OnboardingTips.journalHasDose() }
-        }
-    }
-}
 
 // MARK: - Session Accessory Info
 

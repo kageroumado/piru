@@ -231,6 +231,14 @@ struct QuickLogView: View {
                 // routine signature over every My Meds item, and the dock sheet's
                 // presentation update.
                 .background(QuickLogLibrarySearch(searchText: $searchText, content: content))
+                // The guided tour's steps in here: type a name, stage it, close unsaved.
+                .background(TourQuickLogDriver(
+                    searchText: $searchText,
+                    searchActive: $searchActive,
+                    isTrayEmpty: { tray.isEmpty },
+                    stage: { await stagePrefill(named: $0, focusesAmount: false) },
+                    close: dismissQuickLog,
+                ))
             #if os(Android)
                 .background(QuickLogCombinationObserver(content: content))
             #endif
@@ -450,7 +458,9 @@ struct QuickLogView: View {
     /// sheet lands on the dose the user came to enter rather than on the card
     /// list. A brand typed as the name stays on the row as its product, the way
     /// the search row keeps it. No row for an unknown name.
-    private func stagePrefill(named name: String?) async {
+    /// `focusesAmount` off keeps the keyboard down, for the guided tour, whose
+    /// card would sit under it.
+    private func stagePrefill(named name: String?, focusesAmount: Bool = true) async {
         if let time = prefillDose?.time {
             tray.time = .custom(time)
         }
@@ -514,6 +524,7 @@ struct QuickLogView: View {
                     librarySubstance: substance,
                     productName: productName,
                     saltForm: named.saltForm,
+                    focusesAmount: focusesAmount,
                 )
             }
             if let note = prefillDose?.note,
@@ -708,3 +719,56 @@ struct QuickLogView: View {
         }
     }
 #endif
+
+/// Runs the guided tour's steps in the quick log (``GuidedTour/QuickLogCommand``):
+/// types the sample's name into the search and stages it, stages it straight
+/// away on a step returned to, or closes the quick log without saving.
+private struct TourQuickLogDriver: View {
+    @Binding var searchText: String
+    @Binding var searchActive: Bool
+    let isTrayEmpty: () -> Bool
+    let stage: (String) async -> Void
+    let close: () -> Void
+
+    @State private var tour = GuidedTour.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private enum Timing {
+        static let keystroke: Duration = .milliseconds(55)
+        static let onMatch: Duration = .milliseconds(700)
+    }
+
+    var body: some View {
+        Color.clear
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .task(id: tour.quickLogCommand?.id) {
+                guard let command = tour.quickLogCommand, let action = tour.claim(command) else { return }
+                switch action {
+                case let .type(name):
+                    if !reduceMotion {
+                        let shown = SubstanceLibrary.lookup(name.lowercased())?.displayTitle ?? name
+                        searchActive = true
+                        for count in 1 ... shown.count {
+                            searchText = String(shown.prefix(count))
+                            try? await Task.sleep(for: Timing.keystroke)
+                            guard !Task.isCancelled else { return }
+                        }
+                        try? await Task.sleep(for: Timing.onMatch)
+                        guard !Task.isCancelled else { return }
+                    }
+                    await stageOnce(name)
+                case let .stage(name):
+                    await stageOnce(name)
+                case .close:
+                    close()
+                }
+            }
+    }
+
+    private func stageOnce(_ name: String) async {
+        searchText = ""
+        searchActive = false
+        if isTrayEmpty() { await stage(name) }
+    }
+}

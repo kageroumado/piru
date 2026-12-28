@@ -140,7 +140,9 @@ final class ShareInbox {
     /// The user's own journal is showing: open the oldest held share, if any.
     /// The rest wait for the next time this runs, one inbox sheet at a time.
     func openHeld(directory: ProfileDirectory = .shared, heldFolder: URL = ShareInbox.heldFolderURL) {
-        guard directory.lens == .real, item == nil, let next = Self.heldShares(in: heldFolder).first else { return }
+        // Shown over the demo journal, a share would be read into neither journal: it waits.
+        guard directory.lens == .real, !directory.showsDemo, item == nil,
+              let next = Self.heldShares(in: heldFolder).first else { return }
         defer { try? FileManager.default.removeItem(at: next) }
         _ = handle(next, directory: directory, heldFolder: heldFolder)
     }

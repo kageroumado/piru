@@ -66,6 +66,7 @@ public struct ModelConfiguration: Sendable, Hashable {
         }
     }
 
+    public let name: String
     public let url: URL?
     public let isStoredInMemoryOnly: Bool
     public let allowsSave: Bool
@@ -78,17 +79,19 @@ public struct ModelConfiguration: Sendable, Hashable {
     ) {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        url = isStoredInMemoryOnly ? nil : support.appending(path: "\(name ?? "default").store")
+        self.name = name ?? "default"
+        url = isStoredInMemoryOnly ? nil : support.appending(path: "\(self.name).store")
         self.isStoredInMemoryOnly = isStoredInMemoryOnly
         self.allowsSave = allowsSave
     }
 
     public init(
-        _: String? = nil,
+        _ name: String? = nil,
         url: URL,
         allowsSave: Bool = true,
         cloudKitDatabase _: CloudKitDatabase = .automatic,
     ) {
+        self.name = name ?? "default"
         self.url = url
         isStoredInMemoryOnly = false
         self.allowsSave = allowsSave

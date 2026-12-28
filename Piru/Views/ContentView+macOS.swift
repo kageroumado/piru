@@ -118,7 +118,6 @@ private struct MacToolbarActions: View {
     }
 
     private func record() {
-        OnboardingTips.logDoseInvoked()
         guard navigator.sheetStack.isEmpty else { return }
         navigator.present(.quickLog(routine: nil))
     }

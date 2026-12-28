@@ -15,13 +15,21 @@ struct AppDestinationsModifier: ViewModifier {
     @Environment(\.opensRecordsBesideList) private var opensRecordsBesideList
 
     func body(content: Content) -> some View {
-        content.navigationDestination(for: PushRoute.self) { route in
-            // Passed on by hand: a collapsed split hosts a pushed list level outside the
-            // list's environment, and there a row pushes its record in the list column
-            // first, so the record opens, closes and opens again.
-            PushRouteView(route: route)
-                .environment(\.opensRecordsBesideList, opensRecordsBesideList)
-        }
+        content
+        #if os(iOS)
+            // Inside the stack, under its navigation bar: one outside it covers the bar.
+            .modifier(DemoJournalBarInset())
+        #endif
+            .navigationDestination(for: PushRoute.self) { route in
+                // Passed on by hand: a collapsed split hosts a pushed list level outside the
+                // list's environment, and there a row pushes its record in the list column
+                // first, so the record opens, closes and opens again.
+                PushRouteView(route: route)
+                    .environment(\.opensRecordsBesideList, opensRecordsBesideList)
+                #if os(iOS)
+                    .modifier(DemoJournalBarInset())
+                #endif
+            }
     }
 }
 

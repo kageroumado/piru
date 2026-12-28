@@ -137,7 +137,6 @@ extension DockShortcut {
             navigator.presentNoteEditorOnCurrentSession(summary: self == .addSummary, in: modelContext)
         case let .favorite(substance):
             // Stages the substance at its reference dose; the user still commits.
-            OnboardingTips.logDoseInvoked()
             guard navigator.sheetStack.isEmpty else { return }
             navigator.present(.quickLog(routine: nil, prefillSubstance: substance))
         }

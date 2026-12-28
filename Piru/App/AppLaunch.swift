@@ -17,14 +17,11 @@ import SwiftData
 /// 4. ``enteredBackground(container:)`` on every move to the background.
 ///
 /// A host adds only what its platform owns (widgets, Live Activities, the watch,
-/// background tasks, HealthKit, StoreKit, TipKit), around these calls or through
+/// background tasks, HealthKit, StoreKit), around these calls or through
 /// ``Hooks``, so this file compiles without those frameworks.
 enum AppLaunch {
     /// Platform work ``finishLaunching(container:hooks:)`` runs at fixed points.
     struct Hooks {
-        /// Runs once the launch is counted and whether any dose was ever logged
-        /// is known, before the migrations. iOS configures TipKit here.
-        var engagementKnown: (_ hasLoggedDose: Bool) -> Void = { _ in }
         /// Runs after the migrations and the reminder sync, before the DEBUG
         /// fixtures. iOS refreshes the HealthKit body weight here.
         var passesFinished: () -> Void = {}
@@ -232,15 +229,12 @@ enum AppLaunch {
         Task(name: "Mint substance color rows") {
             await mintSubstanceColors(container: container)
         }
-        // First-run nudge sequencing: bump the launch counter and record whether a dose
-        // has ever been logged, so the tips ladder (log a dose → where settings live) and
-        // the Discord invite only surface once the user is genuinely engaged.
+        // The launch counter, so the Discord invite only surfaces once the user is
+        // genuinely engaged.
         Defaults[.appLaunchCount] += 1
         #if !os(Android)
             ReviewPrompt.recordFirstLaunch()
         #endif
-        let hasDose = ((try? container.mainContext.fetchCount(FetchDescriptor<DoseEntry>())) ?? 0) > 0
-        hooks.engagementKnown(hasDose)
         // Warm the search-history store (opens its App Group suite + decodes the
         // recent list) at launch so the first Search-tab open doesn't pay the
         // cold first-touch on its hot path.
@@ -537,7 +531,7 @@ enum AppLaunch {
         guard SyncCoordinator.isConfigured,
               !StoreLaunchState.shared.sealedUntilUnlock,
               !StoreLaunchState.shared.storeUnavailable,
-              !container.isLaunchFallback
+              !container.staysInProcess
         else { return false }
         #if os(iOS)
             if PrivacySettings.sealsWhenLocked(),
@@ -547,7 +541,7 @@ enum AppLaunch {
         #endif
         let directory = ProfileDirectory.shared
         guard directory.syncsOwnerJournal,
-              let journal = syncedJournal(opened: container, directory: directory), !journal.isLaunchFallback
+              let journal = syncedJournal(opened: container, directory: directory), !journal.staysInProcess
         else { return false }
         let stateDirectory = directory.containerURL.appending(path: "Sync")
         return await DatabaseSuspension.withResumed {
@@ -569,7 +563,7 @@ enum AppLaunch {
         let journal = syncedJournal(opened: container, directory: directory)
         let readable = directory.lens == .real
             && !StoreLaunchState.shared.sealedUntilUnlock && !StoreLaunchState.shared.storeUnavailable
-        let eligible = readable && directory.syncsOwnerJournal && journal.map { !$0.isLaunchFallback } ?? false
+        let eligible = readable && directory.syncsOwnerJournal && journal.map { !$0.staysInProcess } ?? false
         // Ineligible, the container only records the request: sync stops.
         await SyncCoordinator.shared.start(
             container: journal ?? container, eligible: eligible, stateDirectory: directory.containerURL.appending(path: "Sync"),
@@ -578,8 +572,8 @@ enum AppLaunch {
     }
 
     /// The store sync runs over when `opened` is the store on screen: `opened` itself, or the
-    /// owner's while a linked profile shows. Never the mirror.
+    /// owner's while a linked profile or the demo journal shows. Never the mirror or the demo.
     static func syncedJournal(opened: ModelContainer, directory: ProfileDirectory = .shared) -> ModelContainer? {
-        directory.activeLinkedPerson == nil ? opened : directory.syncContainer
+        directory.activeLinkedPerson == nil && !opened.isDemoJournal ? opened : directory.syncContainer
     }
 }

@@ -206,6 +206,7 @@ struct DoseSnapshot: Equatable {
         /// activity (auto or manual) is always kept up to date; a new one is only
         /// started automatically when `isAutoStartEnabled` is set.
         func sessionDidChange() {
+            guard !DemoJournal.shared.isShowing else { return }
             let session = ActiveSessionManager.shared
             guard !session.activeEntries.isEmpty else {
                 if currentActivity != nil { endSession() }
@@ -250,6 +251,7 @@ struct DoseSnapshot: Equatable {
         func resumeIfRunning() {
             let session = ActiveSessionManager.shared
             session.refresh()
+            guard !DemoJournal.shared.isShowing else { return }
             let replacesCapped = endFinishedActivities(canReplace: true)
             guard !session.activeEntries.isEmpty else {
                 stopUpdateTimer()
@@ -270,6 +272,7 @@ struct DoseSnapshot: Equatable {
         /// independent of the automatic-start preference. Driven by the Start button
         /// in the day/entry detail views.
         func startLiveActivity() {
+            guard !DemoJournal.shared.isShowing else { return }
             let session = ActiveSessionManager.shared
             guard !session.activeEntries.isEmpty else { return }
 
@@ -289,7 +292,7 @@ struct DoseSnapshot: Equatable {
 
         /// Called by `ActiveSessionManager` when all entries have been removed.
         func sessionCleared() {
-            if currentActivity != nil {
+            if currentActivity != nil, !DemoJournal.shared.isShowing {
                 endSession()
             }
         }
@@ -298,6 +301,10 @@ struct DoseSnapshot: Equatable {
 
         /// End the Live Activity widget AND clear all active session entries.
         func endSession() {
+            guard !DemoJournal.shared.isShowing else {
+                ActiveSessionManager.shared.clearSession()
+                return
+            }
             guard currentActivity != nil else { return }
             stopUpdateTimer()
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundTaskIdentifier)
@@ -305,6 +312,15 @@ struct DoseSnapshot: Equatable {
             pushEnd(ActivityContent(state: state, staleDate: nil))
             self.currentActivity = nil
             ActiveSessionManager.shared.clearSession()
+        }
+
+        /// Let the person's own activity be while the demo journal shows: it
+        /// keeps their session's last push, its countdowns run on, and nothing
+        /// from the demo reaches it. Leaving the demo recovers the session,
+        /// which re-arms its updates (``resumeIfRunning()``).
+        func holdForDemo() {
+            stopUpdateTimer()
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundTaskIdentifier)
         }
 
         /// End every Piru activity as a profile switch begins: the activity
@@ -331,7 +347,7 @@ struct DoseSnapshot: Equatable {
         /// Hide the iOS Live Activity widget while keeping the underlying session
         /// (active substances) intact, so `startLiveActivity()` can re-show it.
         func hideLiveActivity() {
-            guard currentActivity != nil else { return }
+            guard currentActivity != nil, !DemoJournal.shared.isShowing else { return }
             BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.backgroundTaskIdentifier)
             let state = ActiveSessionManager.shared.buildContentState(colorMap: ActiveSessionManager.shared.cachedColorMap)
             pushEnd(ActivityContent(state: state, staleDate: nil))
@@ -745,6 +761,7 @@ struct DoseSnapshot: Equatable {
         func startLiveActivity() {}
         func hideLiveActivity() {}
         func endForProfileSwitch() {}
+        func holdForDemo() {}
         func deleteJournalActivities() async {}
         func recoverEntriesFromActivity() -> [(snapshot: DoseSnapshot, duration: DurationProfile?, tint: P3Color)]? {
             nil

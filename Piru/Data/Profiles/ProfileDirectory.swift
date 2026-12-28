@@ -85,9 +85,12 @@ final class ProfileDirectory {
         let shown = profiles.first?.lens ?? .real
         return pairedPeople.filter { $0.profile.lens == shown }
     }
-    /// The active profile's store. Set by ``openActiveStore()`` before any view
-    /// reads it.
+    /// The store on screen: the active profile's, set by ``openActiveStore()``
+    /// before any view reads it, or the demo journal while it shows
+    /// (``showDemo(_:)``).
     private(set) var openedActiveContainer: ModelContainer?
+    /// The active profile's own store while the demo journal stands in for it.
+    private var standingInFor: ModelContainer?
 
     @ObservationIgnored private var openContainers: [OpenKey: ModelContainer] = [:]
     /// The photos written ahead of the profile that will name them: one picked in an editor that
@@ -298,6 +301,43 @@ final class ProfileDirectory {
         return openedActiveContainer
     }
 
+    /// The active profile's own store, also while the demo journal shows in
+    /// its place: what runs without the screen (a backup, a wake for sync, a
+    /// reminder's answer) works in it.
+    var journalContainer: ModelContainer? {
+        standingInFor ?? openedActiveContainer
+    }
+
+    /// Whether the demo journal is on screen in place of the active profile's.
+    var showsDemo: Bool {
+        standingInFor != nil
+    }
+
+    // MARK: - Demo journal
+
+    /// Shows `demo` in place of the active profile's store, which stays open
+    /// and stays what ``container(for:writable:)`` answers for that profile, so
+    /// sync, sharing and backups keep to the real journal. The root rebuilds
+    /// on `demo`. ``DemoJournal`` calls this; nothing else may.
+    func showDemo(_ demo: ModelContainer) {
+        guard standingInFor == nil, let real = openedActiveContainer else { return }
+        try? real.mainContext.save()
+        standingInFor = real
+        openedActiveContainer = demo
+        storeEpoch += 1
+    }
+
+    /// Puts the active profile's own store back on screen. Returns it for the
+    /// caller to bind, or `nil` when the demo journal was not showing.
+    @discardableResult
+    func hideDemo() -> ModelContainer? {
+        guard let real = standingInFor else { return nil }
+        standingInFor = nil
+        openedActiveContainer = real
+        storeEpoch += 1
+        return real
+    }
+
     /// A journal's profile, or a paired person's. The legacy owner id finds
     /// the owner.
     func profile(id: UUID) -> PiruProfile? {
@@ -503,7 +543,7 @@ final class ProfileDirectory {
         loadRegistryIfReadable()
         guard let profile = profile(id: id) else { return nil }
         let id = profile.id
-        if id == activeProfileID, let openedActiveContainer { return openedActiveContainer }
+        if id == activeProfileID, let journalContainer { return journalContainer }
         if let open = openContainers[OpenKey(id: id, writable: true)] { return open }
         if writable { return writableContainer(for: profile) }
         if let open = openContainers[OpenKey(id: id, writable: false)] { return open }

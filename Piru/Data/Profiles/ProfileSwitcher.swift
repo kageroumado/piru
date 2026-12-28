@@ -70,6 +70,8 @@ enum ProfileSwitcher {
     /// the app can show.
     private static func open(_ id: UUID, directory: ProfileDirectory) -> ModelContainer? {
         guard id != directory.activeProfileID, isSwitchable(id, directory: directory) else { return nil }
+        // The demo journal stands in for the profile being left; the switch binds the one it opens.
+        DemoJournal.shared.abandon(directory: directory)
         LiveActivityManager.shared.endForProfileSwitch()
         ActiveSessionManager.shared.clearSession()
         guard let container = directory.activate(id) else { return nil }
@@ -162,6 +164,10 @@ enum ProfileSwitcher {
     }
 
     private static func follow(_ url: URL, directory: ProfileDirectory, route: @escaping @MainActor (URL) -> Void) {
+        // A link or a reminder is about the person's own journal.
+        if directory === ProfileDirectory.shared {
+            DemoJournal.shared.leave(directory: directory)
+        }
         guard let named = DeepLink.profileID(in: url) else {
             route(url)
             return

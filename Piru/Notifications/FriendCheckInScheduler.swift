@@ -210,10 +210,10 @@ enum FriendCheckInScheduler {
         let startDate: Date
     }
 
-    /// The shared sessions of the journal on screen recent enough to have a
-    /// reminder ahead.
+    /// The shared sessions of the active profile's journal recent enough to
+    /// have a reminder ahead: its own, also while the demo journal shows.
     private static func recentSharedSessions(directory: ProfileDirectory, now: Date) -> [SharedSessionRef] {
-        guard let container = directory.openedActiveContainer else { return [] }
+        guard let container = directory.journalContainer else { return [] }
         let earliest = now.addingTimeInterval(-lookback)
         let descriptor = FetchDescriptor<Session>(
             predicate: #Predicate { $0.sharedExperienceID != nil && $0.startDate >= earliest },

@@ -27,13 +27,12 @@ Piru/iOS/*
 Piru/Utilities/PlatformCompat.swift
 
 # Built on Apple frameworks Android lacks; Android/Platform/Frameworks+Android.swift declares
-# the same API with the feature off (Health, StoreKit, MapKit search, TipKit).
+# the same API with the feature off (Health, StoreKit, MapKit search).
 Piru/Integrations/HealthKitVitals.swift
 Piru/Integrations/HealthKitBodyMass.swift
 Piru/Data/Services/SkinShop.swift
 Piru/Views/Journal/DailyDose/LocationPickerView.swift
 Piru/Extensions/CLLocationCoordinate2D+Extensions.swift
-Piru/Integrations/OnboardingTips.swift
 
 # Custom ShapeStyles, which SkipFuseUI cannot bridge; Android/ContrastAwareStyles+Android.swift.
 Shared/ContrastAwareStyles.swift

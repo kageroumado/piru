@@ -165,8 +165,10 @@ final class ActiveSessionManager {
 
         if recoverFromStore(container: container) { return }
 
-        // Nothing in the store — fall back to a running Live Activity.
-        guard let recoveredEntries = LiveActivityManager.shared.recoverEntriesFromActivity() else { return }
+        // Nothing in the store — fall back to a running Live Activity, which
+        // shows the person's own session, never the demo journal's.
+        guard !container.isDemoJournal,
+              let recoveredEntries = LiveActivityManager.shared.recoverEntriesFromActivity() else { return }
         activeEntries = recoveredEntries
         pruneCompleted()
     }

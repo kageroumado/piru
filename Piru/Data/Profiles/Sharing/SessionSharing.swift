@@ -15,6 +15,7 @@ enum SessionSharingError: Error, LocalizedError, Equatable {
     case fromYourself
     case keyChanged(name: String)
     case ownCode
+    case demoJournal
 
     var errorDescription: String? {
         switch self {
@@ -27,6 +28,7 @@ enum SessionSharingError: Error, LocalizedError, Equatable {
         case let .keyChanged(name):
             String(localized: "\(name)'s invite has changed since you added them. Scan their invite again to keep sharing.")
         case .ownCode: String(localized: "That's your own invite. Scan theirs.")
+        case .demoJournal: String(localized: "Sessions in the demo journal can't be shared.")
         }
     }
 }
@@ -61,6 +63,7 @@ enum ShareSender {
         directory: ProfileDirectory = .shared,
         identities: ShareIdentityStore = .shared,
     ) async throws -> URL {
+        guard session.modelContext?.container.isDemoJournal != true else { throw SessionSharingError.demoJournal }
         let recipients = people.compactMap { person in person.key.map { (id: person.id, key: $0) } }
         guard !recipients.isEmpty else { throw SessionSharingError.noRecipients }
         guard !(session.doses ?? []).isEmpty else { throw SessionSharingError.nothingToSend }

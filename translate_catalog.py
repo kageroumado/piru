@@ -13315,6 +13315,152 @@ T = {
     "Regulatory Status": ("监管状态", "法規狀態"),
     "regulatory": ("监管信息", "法規資訊"),
     "Machine-translated from %@": ("由 %@ 机器翻译", "由 %@ 機器翻譯"),
+    "Make Piru fit your routine": ("让 Piru 贴合你的日常", "讓 Piru 貼合你的日常"),
+    "Change any of this later in Settings.": (
+        "这些都可以稍后在“设置”中更改。",
+        "這些都可以稍後在「設定」中更改。",
+    ),
+    "Share sessions with friends": ("与朋友分享场次", "與朋友分享場次"),
+    "See each other's timelines side by side.": (
+        "并排查看彼此的时间轴。",
+        "並排查看彼此的時間軸。",
+    ),
+    "Classic Piru": ("经典 Piru", "經典 Piru"),
+    "Dark Instrument": ("深色仪表", "深色儀表"),
+    "Rose, light or dark with your phone.": (
+        "玫瑰色，随手机切换浅色或深色。",
+        "玫瑰色，隨手機切換淺色或深色。",
+    ),
+    "Neutral graphite, always dark.": ("中性石墨色，始终为深色。", "中性石墨色，始終為深色。"),
+    "Preview Piru": ("预览 Piru", "預覽 Piru"),
+    "Skip to Empty Journal": ("跳过，使用空白日记", "跳過，使用空白日記"),
+    "Sessions in the demo journal can't be shared.": (
+        "演示日记中的场次无法分享。",
+        "示範日記中的場次無法分享。",
+    ),
+    "Opens in Your Journal": ("将在你的日记中打开", "將在你的日記中開啟"),
+    "Settings, profiles, sync, sharing and imports change your own journal, not the demo.": (
+        "设置、个人资料、同步、共享和导入更改的是你自己的日记，而不是演示日记。",
+        "設定、個人檔案、同步、共享和匯入更改的是你自己的日記，而不是示範日記。",
+    ),
+    "Start My Journal": ("开始我的日记", "開始我的日記"),
+    "Log anything in one tap": ("轻点一下，记录任何内容", "點一下，記錄任何內容"),
+    "Search by name or brand": ("按名称或品牌搜索", "依名稱或品牌搜尋"),
+    "Dose, time and context": ("剂量、时间与情境", "劑量、時間與情境"),
+    "Or scan the box": ("或者扫描药盒", "或者掃描藥盒"),
+    "Read the journal your way": ("按你的方式查看日记", "依你的方式查看日記"),
+    "Tools for what you take": ("针对你所用物质的工具", "針對你所用物質的工具"),
+    "Find anything": ("查找任何内容", "尋找任何內容"),
+    "Tap + on any tab to record a medication, a supplement or a drink.": (
+        "在任意标签页轻点 +，即可记录药物、膳食补充剂或饮品。",
+        "在任一分頁點一下 +，即可記錄藥物、膳食補充劑或飲品。",
+    ),
+    "Type a few letters of a name or a brand. The demo typed one for you.": (
+        "输入名称或品牌的几个字。演示已经替你输入了一个。",
+        "輸入名稱或品牌的幾個字。示範已經替你輸入了一個。",
+    ),
+    "Set the amount and the time, and note food or tags. Stage several to log them together.": (
+        "设置剂量和时间，并注明饮食或标签。暂存几条后可一起记录。",
+        "設定劑量和時間，並註明飲食或標籤。暫存幾筆後可一起記錄。",
+    ),
+    "Point the camera at a medication box and Piru reads the name and strength.": (
+        "将相机对准药盒，Piru 会读出名称和规格。",
+        "將相機對準藥盒，Piru 會讀出名稱和規格。",
+    ),
+    "Show it as a timeline, by day or grouped by substance, and jump to any date.": (
+        "可按时间轴、按天或按物质分组显示，还能跳转到任意日期。",
+        "可依時間軸、依天或依物質分組顯示，還能跳到任一日期。",
+    ),
+    "The box on the left of the bar opens Inventory.": (
+        "底部栏左侧的盒子按钮可打开“库存”。",
+        "底部工具列左側的盒子按鈕可開啟「庫存」。",
+    ),
+    "Interactions, inventory, half-lives and more. Friends you share sessions with are in Settings ▸ Sharing.": (
+        "相互作用、库存、半衰期等。与你分享场次的朋友在“设置 ▸ 共享”中。",
+        "交互作用、庫存、半衰期等。與你分享場次的朋友在「設定 ▸ 共享」中。",
+    ),
+    "Interactions, inventory, half-lives and more, all working from your own journal.": (
+        "相互作用、库存、半衰期等，全都基于你自己的日记。",
+        "交互作用、庫存、半衰期等，全都根據你自己的日記。",
+    ),
+    "Look up any substance in the library, or any entry in your journal.": (
+        "在物质库中查找任何物质，或在日记中查找任何记录。",
+        "在物質庫中查找任何物質，或在日記中查找任何記錄。",
+    ),
+    "Demo journal · %lld of %lld": ("演示日记 · %lld/%lld", "示範日記 · %lld/%lld"),
+    "Skip the tour and start my journal": ("跳过导览，开始我的日记", "跳過導覽，開始我的日記"),
+    "Explore Demo": ("继续浏览演示", "繼續瀏覽示範"),
+    "Demo Mode": ("演示模式", "示範模式"),
+    "Replay Tour": ("重新观看导览", "重新觀看導覽"),
+    "A five-hour focus block with no afternoon crash.": (
+        "连续专注五小时，下午也没有突然垮掉。",
+        "連續專注五小時，下午也沒有突然垮掉。",
+    ),
+    "Clear head all morning, resting heart rate steady.": (
+        "整个上午头脑清醒，静息心率平稳。",
+        "整個上午頭腦清醒，休息心率平穩。",
+    ),
+    "Compare this quarter's bloodwork with the last one.": (
+        "把这个季度的验血结果和上次对比一下。",
+        "把這一季的抽血結果和上次比較一下。",
+    ),
+    "Energy stayed even all five days between injections.": (
+        "两次注射之间的五天里，精力一直很平稳。",
+        "兩次注射之間的五天裡，精力一直很平穩。",
+    ),
+    "Focus holds until 4 PM on 36 mg. Should we stay at this dose?": (
+        "36 mg 时专注能维持到下午 4 点。要继续用这个剂量吗？",
+        "36 mg 時專注能維持到下午 4 點。要繼續用這個劑量嗎？",
+    ),
+    "No caffeine after 1 PM and resting heart rate stayed flat.": (
+        "下午 1 点后没碰咖啡因，静息心率也没有上升。",
+        "下午 1 點後沒碰咖啡因，休息心率也沒有上升。",
+    ),
+    "Progesterone before bed keeps sleep steady.": (
+        "睡前用黄体酮，睡眠保持稳定。",
+        "睡前用黃體酮，睡眠保持穩定。",
+    ),
+    "Short sleep. The morning took longer to clear.": (
+        "睡得少。早上过了更久才清醒。",
+        "睡得少。早上過了比較久才清醒。",
+    ),
+    "Starting deep work was easier before noon.": (
+        "中午前更容易进入深度工作。",
+        "中午前比較容易進入深度工作。",
+    ),
+    "Steady focus through early afternoon.": (
+        "专注稳定，一直持续到下午早些时候。",
+        "專注穩定，一直持續到下午稍早。",
+    ),
+    "The afternoon espresso pushed sleep back a little.": (
+        "下午那杯浓缩咖啡让入睡推迟了一点。",
+        "下午那杯濃縮咖啡讓入睡延後了一點。",
+    ),
+    "Took it late with extra coffee. Scattered after 2 PM.": (
+        "药吃晚了，又多喝了咖啡。下午 2 点后注意力涣散。",
+        "藥吃晚了，又多喝了咖啡。下午 2 點後注意力渙散。",
+    ),
+    "Trough estradiol is 184 pg/mL. Keep 4 mg every 5 days?": (
+        "雌二醇谷值为 184 pg/mL。继续每 5 天 4 mg 吗？",
+        "雌二醇谷值為 184 pg/mL。繼續每 5 天 4 mg 嗎？",
+    ),
+    "Your journal, read back": ("回看你的日记", "回顧你的日記"),
+    "What Changed? sets two stretches of your diary side by side, so a shift in a rating is easy to see.": (
+        "“有什么变化？”把手账里的两段时间并排放在一起，评分的变化一眼就能看出。",
+        "「有什麼變化？」把手帳裡的兩段時間並排呈現，評分的變化一眼就能看出。",
+    ),
+    "7-Day Effects models the last week from your log: each day's effects, tolerance and sleep.": (
+        "“7 天效应”根据你的记录模拟最近一周：每天的效应、耐受性和睡眠。",
+        "「7 天效應」根據你的紀錄模擬最近一週：每天的效應、耐受性和睡眠。",
+    ),
+    "Hormone Levels models where your levels sit between doses.": (
+        "“激素水平”模拟两次用药之间你的激素水平处于什么位置。",
+        "「荷爾蒙濃度」模擬兩次用藥之間你的濃度落在哪裡。",
+    ),
+    "In Your Body models what is active right now and how it fades.": (
+        "“体内”模拟此刻仍在起作用的内容，以及它如何逐渐消退。",
+        "「體內」模擬此刻仍在作用的內容，以及它如何逐漸消退。",
+    ),
 }
 
 # Widget translations
@@ -18089,6 +18235,63 @@ def fill(project_root: Path) -> None:
             "Regulatory Status",
             "regulatory",
             "Machine-translated from %@",
+        }
+    )
+    NEW_KEYS.update(
+        {
+            "Make Piru fit your routine",
+            "Change any of this later in Settings.",
+            "Share sessions with friends",
+            "See each other's timelines side by side.",
+            "Classic Piru",
+            "Dark Instrument",
+            "Rose, light or dark with your phone.",
+            "Neutral graphite, always dark.",
+            "Preview Piru",
+            "Skip to Empty Journal",
+            "Sessions in the demo journal can't be shared.",
+            "Opens in Your Journal",
+            "Settings, profiles, sync, sharing and imports change your own journal, not the demo.",
+            "Start My Journal",
+            "Log anything in one tap",
+            "Search by name or brand",
+            "Dose, time and context",
+            "Or scan the box",
+            "Read the journal your way",
+            "Tools for what you take",
+            "Find anything",
+            "Tap + on any tab to record a medication, a supplement or a drink.",
+            "Type a few letters of a name or a brand. The demo typed one for you.",
+            "Set the amount and the time, and note food or tags. Stage several to log them together.",
+            "Point the camera at a medication box and Piru reads the name and strength.",
+            "Show it as a timeline, by day or grouped by substance, and jump to any date.",
+            "The box on the left of the bar opens Inventory.",
+            "Interactions, inventory, half-lives and more. Friends you share sessions with are in Settings ▸ Sharing.",
+            "Interactions, inventory, half-lives and more, all working from your own journal.",
+            "Look up any substance in the library, or any entry in your journal.",
+            "Demo journal · %lld of %lld",
+            "Skip the tour and start my journal",
+            "Explore Demo",
+            "Demo Mode",
+            "Replay Tour",
+            "A five-hour focus block with no afternoon crash.",
+            "Clear head all morning, resting heart rate steady.",
+            "Compare this quarter's bloodwork with the last one.",
+            "Energy stayed even all five days between injections.",
+            "Focus holds until 4 PM on 36 mg. Should we stay at this dose?",
+            "No caffeine after 1 PM and resting heart rate stayed flat.",
+            "Progesterone before bed keeps sleep steady.",
+            "Short sleep. The morning took longer to clear.",
+            "Starting deep work was easier before noon.",
+            "Steady focus through early afternoon.",
+            "The afternoon espresso pushed sleep back a little.",
+            "Took it late with extra coffee. Scattered after 2 PM.",
+            "Trough estradiol is 184 pg/mL. Keep 4 mg every 5 days?",
+            "Your journal, read back",
+            "What Changed? sets two stretches of your diary side by side, so a shift in a rating is easy to see.",
+            "7-Day Effects models the last week from your log: each day's effects, tolerance and sleep.",
+            "Hormone Levels models where your levels sit between doses.",
+            "In Your Body models what is active right now and how it fades.",
         }
     )
     print("--- Piru main app catalog ---")

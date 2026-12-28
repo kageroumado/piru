@@ -251,7 +251,7 @@ struct PiruApp: App {
             StoreSeal.runWaitingWork()
         }
         if phase != .inactive { AppNavigator.shared.markForeground(phase == .active) }
-        if phase == .active, let container = profiles.openedActiveContainer {
+        if phase == .active, let container = profiles.journalContainer {
             AppLaunch.becameActive(container: container)
         }
         if phase == .background {
@@ -324,15 +324,9 @@ struct PiruApp: App {
         #endif
     }
 
-    /// TipKit and HealthKit work at the launch task's fixed points.
+    /// HealthKit work at the launch task's fixed points.
     private static var launchHooks: AppLaunch.Hooks {
         AppLaunch.Hooks(
-            engagementKnown: { hasLoggedDose in
-                // First-run contextual tips (gated on onboarding completion),
-                // then the tips ladder (log a dose → where settings live).
-                OnboardingTips.configure()
-                OnboardingTips.updateEngagement(hasLoggedDose: hasLoggedDose)
-            },
             passesFinished: {
                 // If the user connected Apple Health for body weight, silently refresh it
                 // (no prompt). On a revoked/empty read we deliberately KEEP the last-known weight
@@ -364,7 +358,7 @@ struct PiruApp: App {
         // shortcut and wake finds bound while the app is out of sight.
         let leaving = ProfileSwitcher.leaveLinkedProfile(directory: profiles)
         // A journal never opened has nothing to back up.
-        guard let container = profiles.openedActiveContainer else { return }
+        guard let container = profiles.journalContainer else { return }
         // Hold a background-execution assertion across the await so
         // iOS can't suspend the process mid-write; ended on completion
         // or expiration, whichever comes first. The owner's journal

@@ -221,7 +221,6 @@ private struct MenuBarActions: View {
     /// The main window forward, and Log over it once Piru is unlocked.
     private func logDose() {
         MainWindow.bringForward(openWindow: openWindow)
-        OnboardingTips.logDoseInvoked()
         AppLockStore.shared.openWhenUnlocked {
             let navigator = AppNavigator.shared
             guard navigator.sheetStack.isEmpty else { return }

@@ -32,6 +32,7 @@ struct ContentView: View {
             .sheetStackPresenter(navigator)
             .dismissesKeyboardOnTap()
             .modifier(OnboardingGateModifier())
+            .modifier(DemoJournalChrome())
         #if !os(Android)
             .modifier(ReviewPromptModifier())
         #endif
@@ -103,6 +104,8 @@ struct ContentView: View {
     // MARK: - Deep Linking
 
     private func handleDeepLink(_ url: URL) {
+        // A link opens in the person's own journal.
+        DemoJournal.shared.leave()
         if ShareInbox.shared.handle(url) { return }
         if let link = DeepLink.decodeWebLink(url) {
             handleWebLink(link)
@@ -139,29 +142,69 @@ struct ContentView: View {
 /// so its toggling never re-runs the root body.
 private struct OnboardingGateModifier: ViewModifier {
     @AppStorage(.hasCompletedOnboarding) private var hasCompletedOnboarding
+    @State private var demo = DemoJournal.shared
+    @State private var handoff = FirstRunHandoff.shared
+
+    /// The first run, while it has not ended and its demo journal is not
+    /// asked for; then My Meds setup, when the first run left it to do.
+    private var cover: OnboardingCover? {
+        if !hasCompletedOnboarding { return demo.isOff ? .firstRun : nil }
+        return handoff.setupKind.map(OnboardingCover.setup)
+    }
+
+    private var presented: Binding<OnboardingCover?> {
+        .init(
+            get: { cover },
+            set: { next in
+                guard next == nil else { return }
+                switch cover {
+                // Closed for the demo journal, the first run ends when the demo does.
+                case .firstRun: if demo.isOff { hasCompletedOnboarding = true }
+                case .setup: handoff.finished()
+                case nil: break
+                }
+            },
+        )
+    }
 
     func body(content: Content) -> some View {
         #if os(iOS)
             content
-                .accessibilityHidden(!hasCompletedOnboarding)
-                .fullScreenCover(isPresented: .init(
-                    get: { !hasCompletedOnboarding },
-                    set: { if !$0 { hasCompletedOnboarding = true } },
-                ), onDismiss: { OnboardingFlow.openLanding() }) {
-                    OnboardingView()
+                .accessibilityHidden(cover != nil)
+                .fullScreenCover(item: presented, onDismiss: { OnboardingFlow.openLanding() }) { cover in
+                    OnboardingView(cover)
                         .accessibilityAddTraits(.isModal)
                 }
         #else
             content
-                .accessibilityHidden(!hasCompletedOnboarding)
-                .sheet(isPresented: .init(
-                    get: { !hasCompletedOnboarding },
-                    set: { if !$0 { hasCompletedOnboarding = true } },
-                ), onDismiss: { OnboardingFlow.openLanding() }) {
-                    OnboardingView()
+                .accessibilityHidden(cover != nil)
+                .sheet(item: presented, onDismiss: { OnboardingFlow.openLanding() }) { cover in
+                    OnboardingView(cover)
                         .accessibilityAddTraits(.isModal)
                 }
         #endif
+    }
+}
+
+/// On a phone, the window the tour's steps draw in. The demo journal's bar
+/// is on each screen of a tab's stack (``DemoJournalBarInset``).
+private struct DemoJournalChrome: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+        #if os(iOS)
+            .background(GuidedTourWindowHost())
+        #endif
+    }
+}
+
+/// What the onboarding cover holds.
+enum OnboardingCover: Hashable, Identifiable {
+    case firstRun
+    /// My Meds setup for this kind, after the first run.
+    case setup(LogKind)
+
+    var id: Self {
+        self
     }
 }
 

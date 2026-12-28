@@ -195,6 +195,8 @@ enum DoseNotificationManager {
     static func syncMedReminders(in context: ModelContext) {
         guard !context.container.isLaunchFallback, remindsFromCurrentJournal else { return }
         RoutineOccurrenceService.reconcile(in: context)
+        // The demo journal's routine is drawn, never reminded of.
+        guard !context.container.isDemoJournal else { return }
         scheduleMedReminders(in: context)
         pushMedsToWatch()
     }
@@ -204,9 +206,10 @@ enum DoseNotificationManager {
     /// reconcile (its fetches and its save) happens only when that decision
     /// found something to write. The reminder schedule is refreshed either way.
     static func syncMedRemindersIfNeeded(container: ModelContainer) async {
-        // The launch's temporary store lists no meds, and scheduling from it
-        // would withdraw every routine reminder (``ModelContainer/isLaunchFallback``).
-        guard !container.isLaunchFallback, remindsFromCurrentJournal else { return }
+        // The launch's temporary store lists no meds and the demo journal's are
+        // made up: scheduling from either would replace every routine reminder
+        // (``ModelContainer/staysInProcess``).
+        guard !container.staysInProcess, remindsFromCurrentJournal else { return }
         if await RoutineOccurrenceService.needsReconcile(container: container) {
             RoutineOccurrenceService.reconcile(in: container.mainContext)
             // Only a changed day changes the watch's checklist; the watch session

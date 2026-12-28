@@ -35,7 +35,7 @@ enum RemoteWake {
     /// passed).
     static func woken() async -> Bool? {
         guard SyncCoordinator.isConfigured,
-              let container = ProfileDirectory.shared.openedActiveContainer
+              let container = ProfileDirectory.shared.journalContainer
         else { return nil }
         return await SyncWake.within(limit) {
             // The wake's own claim on the databases, counted from the push and held whatever
