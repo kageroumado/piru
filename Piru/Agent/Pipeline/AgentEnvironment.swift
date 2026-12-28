@@ -34,7 +34,7 @@ struct AgentEnvironment {
     var writeJournal: @MainActor () -> ModelContainer? = { DoseIntentLogger.ownJournal() }
     /// Whether `container` stands in for a journal that is sealed or did not
     /// open. Nothing is read from or written to a stand-in.
-    var journalIsStandIn: @MainActor (ModelContainer) -> Bool = { StoreLaunchState.shared.sealedUntilUnlock || $0.isLaunchFallback }
+    var journalIsStandIn: @MainActor (ModelContainer) -> Bool = { StoreLaunchState.shared.sealedUntilUnlock || $0.staysInProcess }
     /// The profile whose journal ``readJournal`` and ``writeJournal`` answer with.
     var journalID: @MainActor () -> UUID = {
         let directory = ProfileDirectory.shared

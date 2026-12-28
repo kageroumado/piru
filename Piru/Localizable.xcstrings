@@ -312961,66 +312961,66 @@
         }
       }
     },
-    "Settings, profiles, sync, sharing and imports change your own journal, not the demo." : {
+    "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La configuración, los perfiles, la sincronización, el uso compartido y las importaciones cambian tu propio diario, no el de demostración."
+            "value" : "La configuración, las sustancias personalizadas, los perfiles, la sincronización, el uso compartido y las importaciones cambian tu propio diario, no el de demostración."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La configuración, los perfiles, la sincronización, el uso compartido y las importaciones cambian tu propio diario, no el de demostración."
+            "value" : "La configuración, las sustancias personalizadas, los perfiles, la sincronización, el uso compartido y las importaciones cambian tu propio diario, no el de demostración."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réglages, profils, synchronisation, partage et importations modifient ton propre journal, pas la démo."
+            "value" : "Réglages, substances personnalisées, profils, synchronisation, partage et importations modifient ton propre journal, pas la démo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定、プロフィール、同期、共有、読み込みは、デモではなく自分の記録に反映されます。"
+            "value" : "設定、カスタム物質、プロフィール、同期、共有、読み込みは、デモではなく自分の記録に反映されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설정, 프로필, 동기화, 공유, 가져오기는 데모가 아니라 내 저널을 바꿉니다."
+            "value" : "설정, 사용자 지정 물질, 프로필, 동기화, 공유, 가져오기는 데모가 아니라 내 저널을 바꿉니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustes, perfis, sincronização, compartilhamento e importações mudam o seu próprio diário, não o de demonstração."
+            "value" : "Ajustes, substâncias personalizadas, perfis, sincronização, compartilhamento e importações mudam o seu próprio diário, não o de demonstração."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настройки, профили, синхронизация, общий доступ и импорт меняют твой собственный журнал, а не демо."
+            "value" : "Настройки, свои вещества, профили, синхронизация, общий доступ и импорт меняют твой собственный журнал, а не демо."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayarlar, profiller, eşzamanlama, paylaşım ve içe aktarmalar demoyu değil, kendi günlüğünü değiştirir."
+            "value" : "Ayarlar, özel maddeler, profiller, eşzamanlama, paylaşım ve içe aktarmalar demoyu değil, kendi günlüğünü değiştirir."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置、个人资料、同步、共享和导入更改的是你自己的日记，而不是演示日记。"
+            "value" : "设置、自定义物质、个人资料、同步、共享和导入更改的是你自己的日记，而不是演示日记。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定、個人檔案、同步、共享和匯入更改的是你自己的日記，而不是示範日記。"
+            "value" : "設定、自訂物質、個人檔案、同步、共享和匯入更改的是你自己的日記，而不是示範日記。"
           }
         }
       }

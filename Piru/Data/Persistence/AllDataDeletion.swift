@@ -19,7 +19,7 @@ enum AllDataDeletion {
     /// ``sharingEndTimeout``: with no connection the delete goes ahead.
     static func endSharing() async {
         let directory = ProfileDirectory.shared
-        guard directory.lens == .real, directory.activeProfile.isOwner else { return }
+        guard directory.lens == .real, directory.activeProfile.isOwner, !directory.showsDemo else { return }
         let ending = Task(name: "End sharing before Delete Everything") {
             await SyncCoordinator.shared.endSharingForDeleteEverything()
         }
@@ -34,12 +34,15 @@ enum AllDataDeletion {
 
     /// Deletes every journal row in `context`'s store, with pending deferred
     /// bookkeeping cancelled first so none of it lands on the empty store.
+    /// Refuses the demo journal: the rest of Delete Everything acts on the
+    /// person's own state, whichever journal shows.
     ///
     /// Answers how many of the journal's public links could not be recorded as
     /// owed their deletion; the person is told when it is above zero
     /// (``PublicShareService/unrevokedLinkCount``).
     @discardableResult
     static func deleteJournal(context: ModelContext) throws -> Int {
+        guard !context.container.isDemoJournal else { throw DemoJournalOnlyError() }
         // Only the owner's real journal syncs, so only its deletion turns sync off.
         let directory = ProfileDirectory.shared
         if directory.lens == .real, directory.activeProfile.isOwner {

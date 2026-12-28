@@ -650,10 +650,13 @@ final class ProfileDirectory {
         guard id != activeProfileID else { return nil }
         let linked = switchableLinkedProfiles.first { $0.id == id }
         guard let profile = profiles.first(where: { $0.id == id }) ?? linked else { return nil }
-        if let previous = openedActiveContainer {
+        // While the demo journal shows, the profile being left keeps its own store: the demo goes
+        // with the switch and is never filed as anyone's.
+        if let previous = standingInFor ?? openedActiveContainer {
             previous.mainContext.saveOrLog("switch profile")
             openContainers[OpenKey(id: activeProfileID, writable: true)] = previous
         }
+        standingInFor = nil
         let container = writableContainer(for: profile)
         if linked == nil {
             ProfileRegistry.setActiveProfileID(id, defaults: defaults, directory: directory)

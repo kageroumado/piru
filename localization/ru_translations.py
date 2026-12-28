@@ -6212,7 +6212,7 @@ RU = {
     "Skip to Empty Journal": "Перейти к пустому журналу",
     "Sessions in the demo journal can't be shared.": "Сессиями из демо-журнала нельзя поделиться.",
     "Opens in Your Journal": "Откроется в твоём журнале",
-    "Settings, profiles, sync, sharing and imports change your own journal, not the demo.": "Настройки, профили, синхронизация, общий доступ и импорт меняют твой собственный журнал, а не демо.",
+    "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.": "Настройки, свои вещества, профили, синхронизация, общий доступ и импорт меняют твой собственный журнал, а не демо.",
     "Start My Journal": "Начать свой журнал",
     "Log anything in one tap": "Записывай что угодно одним касанием",
     "Search by name or brand": "Ищи по названию или бренду",

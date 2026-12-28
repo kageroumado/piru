@@ -6308,7 +6308,7 @@ ES = {
     "Skip to Empty Journal": "Pasar a un diario vacío",
     "Sessions in the demo journal can't be shared.": "Las sesiones del diario de demostración no se pueden compartir.",
     "Opens in Your Journal": "Se abre en tu diario",
-    "Settings, profiles, sync, sharing and imports change your own journal, not the demo.": "La configuración, los perfiles, la sincronización, el uso compartido y las importaciones cambian tu propio diario, no el de demostración.",
+    "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.": "La configuración, las sustancias personalizadas, los perfiles, la sincronización, el uso compartido y las importaciones cambian tu propio diario, no el de demostración.",
     "Start My Journal": "Empezar mi diario",
     "Log anything in one tap": "Registra lo que sea con un toque",
     "Search by name or brand": "Busca por nombre o marca",

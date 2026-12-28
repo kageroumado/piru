@@ -6309,7 +6309,7 @@ KO = {
     "Skip to Empty Journal": "빈 저널로 건너뛰기",
     "Sessions in the demo journal can't be shared.": "데모 저널의 세션은 공유할 수 없습니다.",
     "Opens in Your Journal": "내 저널에서 열립니다",
-    "Settings, profiles, sync, sharing and imports change your own journal, not the demo.": "설정, 프로필, 동기화, 공유, 가져오기는 데모가 아니라 내 저널을 바꿉니다.",
+    "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.": "설정, 사용자 지정 물질, 프로필, 동기화, 공유, 가져오기는 데모가 아니라 내 저널을 바꿉니다.",
     "Start My Journal": "내 저널 시작",
     "Log anything in one tap": "한 번의 탭으로 무엇이든 기록",
     "Search by name or brand": "이름이나 브랜드로 검색",

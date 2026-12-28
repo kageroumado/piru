@@ -165,7 +165,8 @@ enum CheckInScheduler {
         defaults: UserDefaults = .standard,
     ) -> Task<Void, Never> {
         let sessionID = session.id
-        let prompts = prompts(for: session, defaults: defaults)
+        // A demo journal's session only clears its own: the demo raises no notifications.
+        let prompts = session.modelContext?.container.isDemoJournal == true ? [] : prompts(for: session, defaults: defaults)
         let generation = (latestReplacement[sessionID] ?? 0) + 1
         latestReplacement[sessionID] = generation
         let preferences = ObjectIdentifier(defaults)

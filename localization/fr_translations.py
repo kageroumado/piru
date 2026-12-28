@@ -6269,7 +6269,7 @@ FR: dict[str, str] = {
     "Skip to Empty Journal": "Passer au journal vide",
     "Sessions in the demo journal can't be shared.": "Les sessions du journal de démo ne peuvent pas être partagées.",
     "Opens in Your Journal": "S’ouvre dans ton journal",
-    "Settings, profiles, sync, sharing and imports change your own journal, not the demo.": "Réglages, profils, synchronisation, partage et importations modifient ton propre journal, pas la démo.",
+    "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.": "Réglages, substances personnalisées, profils, synchronisation, partage et importations modifient ton propre journal, pas la démo.",
     "Start My Journal": "Commencer mon journal",
     "Log anything in one tap": "Tout noter d’un simple toucher",
     "Search by name or brand": "Rechercher par nom ou marque",

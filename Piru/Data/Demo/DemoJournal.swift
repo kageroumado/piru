@@ -224,3 +224,10 @@ final class FirstRunHandoff {
         kinds = []
     }
 }
+
+/// An action on the person's own journal, asked of the demo journal.
+struct DemoJournalOnlyError: LocalizedError {
+    var errorDescription: String? {
+        String(localized: "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.")
+    }
+}

@@ -65,6 +65,38 @@ struct DemoJournalTests {
     }
 
     @Test
+    func `While the demo shows, a quick log cannot name someone else's journal`() throws {
+        let (directory, dir) = try makeScratchProfileDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let other = try directory.addProfile(name: "Ely")
+        #expect(DoseRecipient.other(other.id, directory: directory) != nil)
+
+        try directory.showDemo(demoContainer())
+        #expect(DoseRecipient.other(other.id, directory: directory) == nil)
+        directory.hideDemo()
+        #expect(DoseRecipient.other(other.id, directory: directory) != nil)
+    }
+
+    @Test
+    func `Delete Everything refuses the demo journal`() throws {
+        let demo = try demoContainer()
+        demo.mainContext.insert(DoseEntry(substance: "Caffeine", amount: 100, timestamp: .now))
+        try demo.mainContext.save()
+
+        #expect(throws: DemoJournalOnlyError.self) { try AllDataDeletion.deleteJournal(context: demo.mainContext) }
+        #expect(try demo.mainContext.fetchCount(FetchDescriptor<DoseEntry>()) == 1)
+    }
+
+    @Test
+    func `Every screen that reaches settings opens in the person's own journal`() {
+        #expect(SheetRoute.settings.changesOwnJournal)
+        #expect(SheetRoute.timelineSettings.changesOwnJournal)
+        #expect(SheetRoute.sourcePriority.changesOwnJournal)
+        #expect(SheetRoute.personalizeSubstance(name: "Caffeine").changesOwnJournal)
+        #expect(!SheetRoute.help.changesOwnJournal)
+    }
+
+    @Test
     func `Every persona seeds a journal with doses and a closed history`() async throws {
         await SubstanceStore.shared.ensureAllLoaded()
         let noon = try #require(Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: .now))

@@ -36,9 +36,10 @@ struct DoseRecipient {
     }
 
     /// Someone else's journal, opened for writing, or `nil` for an unknown
-    /// profile or the active one.
+    /// profile, the active one, or any while the demo journal shows: its doses
+    /// stay in the demo.
     static func other(_ id: UUID, directory: ProfileDirectory = .shared) -> DoseRecipient? {
-        guard id != directory.activeProfileID,
+        guard !directory.showsDemo, id != directory.activeProfileID,
               let container = directory.container(for: id, writable: true) else { return nil }
         let context = container.mainContext
         return DoseRecipient(
@@ -90,7 +91,7 @@ struct DoseRecipient {
                 in: context,
                 beforeSave: {
                     beforeSave()
-                    if isActive {
+                    if isActive, !directory.showsDemo {
                         markTogether(together, in: batch.compactMap(\.entry.session))
                     }
                     if !isActive, let liveSession {

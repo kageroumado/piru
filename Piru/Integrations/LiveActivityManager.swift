@@ -394,6 +394,8 @@ struct DoseSnapshot: Equatable {
         /// content is then the only record of the session, so it decides whether
         /// the activity is repainted or ended.
         private func performBackgroundUpdate() async {
+            // The live session follows the screen: over the demo journal it is the demo's.
+            guard !DemoJournal.shared.isShowing else { return }
             let session = ActiveSessionManager.shared
             // Pruning ends the activity (`sessionCleared`) when the last dose
             // has run out, and shrinks it (`sessionDidChange`) when one has.
@@ -680,6 +682,7 @@ struct DoseSnapshot: Equatable {
         }
 
         private func periodicUpdate() {
+            guard !DemoJournal.shared.isShowing else { return }
             let session = ActiveSessionManager.shared
             session.refresh()
             guard !session.activeEntries.isEmpty else {

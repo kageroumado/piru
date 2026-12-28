@@ -6267,7 +6267,7 @@ PT_BR: dict[str, str] = {
     "Skip to Empty Journal": "Pular para o diário vazio",
     "Sessions in the demo journal can't be shared.": "As sessões do diário de demonstração não podem ser compartilhadas.",
     "Opens in Your Journal": "Abre no seu diário",
-    "Settings, profiles, sync, sharing and imports change your own journal, not the demo.": "Ajustes, perfis, sincronização, compartilhamento e importações mudam o seu próprio diário, não o de demonstração.",
+    "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.": "Ajustes, substâncias personalizadas, perfis, sincronização, compartilhamento e importações mudam o seu próprio diário, não o de demonstração.",
     "Start My Journal": "Começar meu diário",
     "Log anything in one tap": "Registre o que quiser com um toque",
     "Search by name or brand": "Busque por nome ou marca",

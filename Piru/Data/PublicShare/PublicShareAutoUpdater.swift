@@ -48,7 +48,7 @@ final class PublicShareAutoUpdater {
     /// The journal on screen when it is one of this device's own, and never the decoy's.
     static func shownJournal(in directory: ProfileDirectory = .shared) -> ModelContext? {
         guard directory.lens == .real, !directory.showsLinkedProfile else { return nil }
-        return directory.openedActiveContainer?.mainContext
+        return directory.journalContainer?.mainContext
     }
 
     /// The app came forward. The first call starts following the journal's edits; every call

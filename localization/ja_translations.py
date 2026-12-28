@@ -6251,7 +6251,7 @@ JA: dict[str, str] = {
     "Skip to Empty Journal": "スキップして空の記録へ",
     "Sessions in the demo journal can't be shared.": "デモの記録のセッションは共有できません。",
     "Opens in Your Journal": "自分の記録で開きます",
-    "Settings, profiles, sync, sharing and imports change your own journal, not the demo.": "設定、プロフィール、同期、共有、読み込みは、デモではなく自分の記録に反映されます。",
+    "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.": "設定、カスタム物質、プロフィール、同期、共有、読み込みは、デモではなく自分の記録に反映されます。",
     "Start My Journal": "自分の記録を始める",
     "Log anything in one tap": "ワンタップで何でも記録",
     "Search by name or brand": "名前やブランド名で検索",

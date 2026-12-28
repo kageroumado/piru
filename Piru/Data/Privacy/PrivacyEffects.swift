@@ -131,7 +131,8 @@ enum PrivacyEffects {
             await DecoyNotifications.hide(profiles: behindDecoy)
             // Reminders that could not be rewritten in place are scheduled
             // again, in the form the choice asks for.
-            if !removed.isEmpty, let container = ProfileDirectory.shared.openedActiveContainer {
+            // The person's own store, also while the demo journal shows in its place.
+            if !removed.isEmpty, let container = ProfileDirectory.shared.journalContainer {
                 await SubstanceStore.loaded()
                 // A linked profile's store is the sharer's mirror; the owner's
                 // reminders are rolled with every other profile's below.

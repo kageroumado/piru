@@ -6263,7 +6263,7 @@ TR: dict[str, str] = {
     "Skip to Empty Journal": "Boş günlüğe geç",
     "Sessions in the demo journal can't be shared.": "Demo günlüğündeki seanslar paylaşılamaz.",
     "Opens in Your Journal": "Kendi günlüğünde açılır",
-    "Settings, profiles, sync, sharing and imports change your own journal, not the demo.": "Ayarlar, profiller, eşzamanlama, paylaşım ve içe aktarmalar demoyu değil, kendi günlüğünü değiştirir.",
+    "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.": "Ayarlar, özel maddeler, profiller, eşzamanlama, paylaşım ve içe aktarmalar demoyu değil, kendi günlüğünü değiştirir.",
     "Start My Journal": "Günlüğümü başlat",
     "Log anything in one tap": "Her şeyi tek dokunuşla kaydet",
     "Search by name or brand": "Ada veya markaya göre ara",

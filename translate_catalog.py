@@ -13339,9 +13339,9 @@ T = {
         "示範日記中的場次無法分享。",
     ),
     "Opens in Your Journal": ("将在你的日记中打开", "將在你的日記中開啟"),
-    "Settings, profiles, sync, sharing and imports change your own journal, not the demo.": (
-        "设置、个人资料、同步、共享和导入更改的是你自己的日记，而不是演示日记。",
-        "設定、個人檔案、同步、共享和匯入更改的是你自己的日記，而不是示範日記。",
+    "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.": (
+        "设置、自定义物质、个人资料、同步、共享和导入更改的是你自己的日记，而不是演示日记。",
+        "設定、自訂物質、個人檔案、同步、共享和匯入更改的是你自己的日記，而不是示範日記。",
     ),
     "Start My Journal": ("开始我的日记", "開始我的日記"),
     "Log anything in one tap": ("轻点一下，记录任何内容", "點一下，記錄任何內容"),
@@ -18251,7 +18251,7 @@ def fill(project_root: Path) -> None:
             "Skip to Empty Journal",
             "Sessions in the demo journal can't be shared.",
             "Opens in Your Journal",
-            "Settings, profiles, sync, sharing and imports change your own journal, not the demo.",
+            "Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.",
             "Start My Journal",
             "Log anything in one tap",
             "Search by name or brand",

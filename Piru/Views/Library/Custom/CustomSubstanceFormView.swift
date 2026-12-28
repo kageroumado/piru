@@ -473,6 +473,18 @@ struct CustomSubstanceFormView: View {
     // MARK: - Body
 
     var body: some View {
+        // Custom substances are the person's own library, whichever journal shows.
+        if DemoJournal.shared.isShowing {
+            NavigationStack {
+                DemoJournalOnlyNotice()
+                    .withCancellationCloseButton()
+            }
+        } else {
+            editor
+        }
+    }
+
+    private var editor: some View {
         NavigationStack {
             Form {
                 if isPersonalizing {

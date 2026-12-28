@@ -18,7 +18,10 @@ struct SheetRouteView: View {
 
     var body: some View {
         if DemoJournal.shared.isShowing, route.changesOwnJournal {
-            DemoJournalOnlyNotice()
+            NavigationStack {
+                DemoJournalOnlyNotice()
+                    .withCancellationCloseButton()
+            }
         } else {
             routed
         }
@@ -235,7 +238,7 @@ private struct CancellationCloseButton: ViewModifier {
     }
 }
 
-private extension View {
+extension View {
     func withCancellationCloseButton() -> some View {
         modifier(CancellationCloseButton())
     }
@@ -419,30 +422,34 @@ extension SheetRoute {
     /// Whether the screen acts on the person's own journal or this device
     /// whichever journal shows: settings, profiles, sync, sharing and
     /// imports. The demo journal shows ``DemoJournalOnlyNotice`` in its place.
+    /// Every route is named, so a new one is classified where it is added.
     var changesOwnJournal: Bool {
         switch self {
-        case .settings, .profiles, .addPeople, .shareSession, .pairing, .shareInbox, .linkedJournal, .syncAddDevice,
-             .syncAccountMerge, .syncJoin, .spreadsheetImport, .psyLogImport, .profileRestoreChoices:
+        // Settings opens on any of its pages and reaches all of them, Delete Everything included;
+        // a personalized substance is written to the person's own library.
+        case .settings, .timelineSettings, .sourcePriority, .profiles, .addPeople, .shareSession, .pairing,
+             .shareInbox, .linkedJournal, .syncAddDevice, .syncAccountMerge, .syncJoin, .spreadsheetImport,
+             .psyLogImport, .profileRestoreChoices, .personalizeSubstance, .agentApprovals, .agentConnect:
             true
-        default:
+        // The journal on screen, the catalog, or this device's look.
+        case .quickLog, .skins, .help, .club, .sharePiru, .appIcons, .sessionDetail, .sessionNoteEditor,
+             .checkInSchedule, .sharedSessionPeek, .entryDetail, .dailyDoseLog, .dailyDoseSettings,
+             .doseSources, .inventoryItemForm, .inventoryItemEdit:
             false
         }
     }
 }
 
 /// What a screen that changes the person's own journal shows over the demo.
-private struct DemoJournalOnlyNotice: View {
+struct DemoJournalOnlyNotice: View {
     var body: some View {
-        NavigationStack {
-            ContentUnavailableView {
-                Label("Opens in Your Journal", systemImage: "person.crop.circle")
-            } description: {
-                Text("Settings, profiles, sync, sharing and imports change your own journal, not the demo.")
-            } actions: {
-                Button("Start My Journal") { DemoJournal.shared.leave() }
-                    .buttonStyle(.borderedProminent)
-            }
-            .withCancellationCloseButton()
+        ContentUnavailableView {
+            Label("Opens in Your Journal", systemImage: "person.crop.circle")
+        } description: {
+            Text("Settings, custom substances, profiles, sync, sharing and imports change your own journal, not the demo.")
+        } actions: {
+            Button("Start My Journal") { DemoJournal.shared.leave() }
+                .buttonStyle(.borderedProminent)
         }
     }
 }

@@ -146,7 +146,8 @@ struct MedFormView: View {
     // MARK: Saving
 
     /// What the med names: a saved product (written to the custom store
-    /// here), or a substance. `nil` when the product's name is taken.
+    /// here, except over the demo journal, whose products stay in the demo's
+    /// meds), or a substance. `nil` when the product's name is taken.
     private func savedSubstance() -> (
         substance: String, unit: String, route: RouteOfAdministration,
         identity: (uid: String?, isomer: String?, release: String?, product: String?),
@@ -155,13 +156,16 @@ struct MedFormView: View {
             let store = CustomSubstanceStore.shared
             guard !draft.product.nameIsTaken(in: store) else { return nil }
             let entry = draft.product.makeEntry()
-            if let existing = draft.product.existing {
-                store.update(entry)
-                if existing.name != entry.name {
-                    MedProductStore.rename(existing.name, to: entry.name, in: modelContext)
+            // The custom store is the person's own library, whichever journal shows.
+            if !DemoJournal.shared.isShowing {
+                if let existing = draft.product.existing {
+                    store.update(entry)
+                    if existing.name != entry.name {
+                        MedProductStore.rename(existing.name, to: entry.name, in: modelContext)
+                    }
+                } else {
+                    store.add(entry)
                 }
-            } else {
-                store.add(entry)
             }
             // A product carries no catalog identity of its own: its components do.
             return (entry.name, entry.unit, entry.defaultRoute, (nil, nil, nil, nil))
@@ -232,7 +236,7 @@ struct MedFormView: View {
         target.productName = identity.product
         target.saltForm = draft.isProduct ? nil : draft.saltForm
 
-        if previousWasCustomMed,
+        if previousWasCustomMed, !DemoJournal.shared.isShowing,
            let oldName = previousSubstance,
            identity.uid == nil,
            SubstanceStore.shared.timelineRow(saved.substance) == nil,

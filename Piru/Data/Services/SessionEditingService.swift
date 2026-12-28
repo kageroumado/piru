@@ -231,7 +231,10 @@ final class SessionEditingService {
 
         // Pending reminders are keyed to the old timestamp: a moved dose drops
         // them and reschedules from its new time.
-        DoseNotificationManager.doseRescheduled(entry: entry, previousTimestamp: previousTimestamp, mealChanged: mealChanged)
+        // The demo journal's doses are drawn and never reminded of.
+        if entry.modelContext?.container.isDemoJournal != true {
+            DoseNotificationManager.doseRescheduled(entry: entry, previousTimestamp: previousTimestamp, mealChanged: mealChanged)
+        }
 
         // Flush edits before signaling so @DatabaseActor readers (such as
         // SharedInventory.scan) observe the committed state immediately.

@@ -754,7 +754,8 @@ enum InventoryService {
         }
         guard !item.lowStockNotified else { return false }
         item.lowStockNotified = true
-        guard notify else { return false }
+        // The demo journal's stock is made up: it never reaches the lock screen.
+        guard notify, item.modelContext?.container.isDemoJournal != true else { return false }
         let profile = SharedInventory.profileID(owningStoreOf: item) ?? ProfileScope.currentID
         ProfileScope.$pinned.withValue(profile) {
             DoseNotificationManager.inventoryLowStock(

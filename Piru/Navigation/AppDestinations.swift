@@ -125,13 +125,22 @@ struct PushRouteView: View {
         case .libraryFavorites:
             SubstanceCategoryListView(title: "Favorites", category: nil)
 
+        // Custom substances and units are the person's own library, whichever journal shows.
         case .libraryCustom:
-            CustomSubstancesListView()
-                .ownRecordsOnly()
+            if DemoJournal.shared.isShowing {
+                DemoJournalOnlyNotice()
+            } else {
+                CustomSubstancesListView()
+                    .ownRecordsOnly()
+            }
 
         case .libraryUnits:
-            CustomUnitsView()
-                .ownRecordsOnly()
+            if DemoJournal.shared.isShowing {
+                DemoJournalOnlyNotice()
+            } else {
+                CustomUnitsView()
+                    .ownRecordsOnly()
+            }
 
         case .libraryColors:
             SubstanceColorsListView()
@@ -143,8 +152,13 @@ struct PushRouteView: View {
                 .inlineNavigationTitle()
 
         case .dataStorage:
-            DataStorageView()
-                .ownRecordsOnly()
+            // Export, import, backups and Delete Everything act on the person's own journal.
+            if DemoJournal.shared.isShowing {
+                DemoJournalOnlyNotice()
+            } else {
+                DataStorageView()
+                    .ownRecordsOnly()
+            }
 
         case .wardrobe:
             WardrobeView()

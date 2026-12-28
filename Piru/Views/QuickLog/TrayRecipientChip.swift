@@ -4,7 +4,7 @@ import SwiftUI
 /// "For [avatar] Me  With [avatar] Ely": whose journal the staged doses go into, shown once a
 /// second profile exists, and the linked people the owner is with in the session the doses join.
 /// Both choices last for this one log; the next quick log starts on the active profile, with
-/// nobody new.
+/// nobody new. Hidden over the demo journal, whose doses go nowhere else.
 struct TrayRecipientRow: View {
     @Bindable var model: DoseTrayModel
     @Environment(\.profileDirectory) private var directory
@@ -17,6 +17,7 @@ struct TrayRecipientRow: View {
             row
         }
         .task(id: model.time) {
+            guard !directory.showsDemo else { return }
             model.inSession = TrayCompanions.inSession(at: model.time, context: modelContext)
             if !SessionAudience.linkedPeople(directory: directory).isEmpty { await SyncPeopleModel.shared.load() }
         }
@@ -26,7 +27,7 @@ struct TrayRecipientRow: View {
     private var row: some View {
         let offersFor = directory.hasMultipleProfiles || !directory.linkedMirrors.isEmpty
         let companions = TrayCompanions.candidates(directory: directory)
-        if offersFor || !companions.isEmpty {
+        if !directory.showsDemo, offersFor || !companions.isEmpty {
             let recipient = directory.profile(id: model.recipientID ?? directory.activeProfileID) ?? directory.activeProfile
             let isOther = recipient.id != directory.activeProfileID
             HStack(spacing: Spacing.md) {

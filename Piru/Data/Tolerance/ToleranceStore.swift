@@ -266,9 +266,13 @@ final class ToleranceStore {
 
         // Sendable replay values + resolve each unique substance once (kills the per-dose N+1).
         let doses = Self.replayDoses(from: entries)
+        let replayed = container
         let params = await parameters(for: doses)
 
         let computed = await ToleranceReplay.computeOffMain(doses: doses, params: params, now: now, weightKg: weightKg)
+        // A store bound during the replay (a profile switch, the demo journal shown or left) gets
+        // its own replay: this one's doses were another journal's.
+        guard container === replayed else { return }
         states = computed
         incompleteDataSubstances = SubstanceMechanisms.incompleteData(doses: doses, params: params, now: now)
         lastSignature = signature
