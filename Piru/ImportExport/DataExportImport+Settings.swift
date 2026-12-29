@@ -54,6 +54,20 @@ nonisolated struct ExportedSetting: Sendable {
     var storedKey: String {
         perProfile ? ProfileScope.key(key) : key
     }
+
+    /// The device-only file that keeps the open journal's copy in place of `defaults`, and
+    /// its name there, for a key kept per profile while a profile the user's own journal does
+    /// not list is open (``ProfileScope/deviceOnlyStore(for:beside:)``).
+    func deviceOnlyPlace(beside defaults: UserDefaults) -> (store: DeviceOnlyDefaults, name: String)? {
+        let id = ProfileScope.currentID
+        guard perProfile, !ProfileRegistry.isOwner(id),
+              let store = ProfileScope.deviceOnlyStore(for: id, beside: defaults) else { return nil }
+        let suite: DefaultsSuite = switch domain {
+        case .standard: .standard
+        case .appGroup: .appGroup
+        }
+        return (store, ProfileScope.deviceOnlyName(storedKey, in: suite))
+    }
 }
 
 /// The one list of `UserDefaults` keys a Piru-native export carries: choices
@@ -395,6 +409,15 @@ extension DataExportImport {
             let defaults = scope.defaults(setting.domain)
             let fileValues = setting.domain == .standard ? settings.standard : settings.appGroup
             guard let entry = fileValues[setting.key] else { continue }
+            if let place = setting.deviceOnlyPlace(beside: defaults) {
+                if mode == .merge, place.store.object(forKey: place.name) != nil { continue }
+                if let value = entry, value.matches(setting.kind) {
+                    place.store.setPropertyList(value.object, forKey: place.name)
+                } else if entry == nil, mode == .replace {
+                    place.store.setPropertyList(nil, forKey: place.name)
+                }
+                continue
+            }
             if mode == .merge, defaults.object(forKey: setting.storedKey) != nil { continue }
             if case let .strings(strings)? = entry, setting.kind == .strings {
                 // Typed, so Android's `set(_: [String], forKey:)` stores it; as `Any` it is dropped.
@@ -414,6 +437,9 @@ extension DataExportImport {
     }
 
     private static func read(_ setting: ExportedSetting, from defaults: UserDefaults) -> PiruSettingValue? {
+        if let place = setting.deviceOnlyPlace(beside: defaults) {
+            return PiruSettingValue(propertyList: place.store.object(forKey: place.name), as: setting.kind)
+        }
         guard defaults.object(forKey: setting.storedKey) != nil else { return nil }
         switch setting.kind {
         case .bool: return .bool(defaults.bool(forKey: setting.storedKey))
@@ -427,6 +453,20 @@ extension DataExportImport {
 }
 
 private extension PiruSettingValue {
+    /// A value kept in a device-only file, read as `kind`; `nil` when there is none of it.
+    init?(propertyList: Any?, as kind: SettingKind) {
+        let value: Self? = switch kind {
+        case .bool: Bool(propertyList: propertyList).map(Self.bool)
+        case .int: Int(propertyList: propertyList).map(Self.int)
+        case .double: Double(propertyList: propertyList).map(Self.double)
+        case .string: String(propertyList: propertyList).map(Self.string)
+        case .strings: [String](propertyList: propertyList).map(Self.strings)
+        case .data: Data(propertyList: propertyList).map(Self.data)
+        }
+        guard let value else { return nil }
+        self = value
+    }
+
     /// Whether the value has the type the key is read as — a hand-edited file
     /// cannot put a string where the app reads a bool.
     func matches(_ kind: SettingKind) -> Bool {

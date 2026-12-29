@@ -200,9 +200,10 @@ final class ProfileDirectory {
         }
     }
 
-    /// Moves the decoy journal's profiles, people and active profile out of
-    /// the files a device backup carries, where a build that kept them beside
-    /// the user's own wrote them.
+    /// Moves the decoy journal's profiles, people, active profile and the
+    /// keys kept per profile for them out of the files and defaults a device
+    /// backup carries, where a build that kept them beside the user's own
+    /// wrote them.
     private static func moveDeviceOnlyEntries(in directory: URL, defaults: UserDefaults) {
         do {
             try ProfileRegistry.moveDeviceOnlyProfiles(in: directory)
@@ -211,6 +212,12 @@ final class ProfileDirectory {
             Logger.storeRecovery.error("Decoy entries not moved: \(error.localizedDescription, privacy: .public)")
         }
         ProfileRegistry.moveDeviceOnlyActiveProfile(defaults: defaults, directory: directory)
+        let decoys = ProfileRegistry.loadAll(from: directory).filter(\.isDecoy).map(\.id)
+            + PeopleRegistry.load(from: directory).filter(\.profile.isDecoy).map(\.id)
+        ProfileScope.moveKeys(
+            of: decoys, from: [(defaults, .appGroup), (.standard, .standard)],
+            into: DeviceOnlyDefaults.beside(defaults).profileValues,
+        )
     }
 
     /// Deletes the stores of deleted profiles and unpaired people that a

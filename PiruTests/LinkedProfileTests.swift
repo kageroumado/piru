@@ -159,7 +159,7 @@ struct LinkedProfileTests {
     func `A commit to another journal leaves the revision of the journal on screen`() {
         let log = DoseLogService.shared
         let other = UUID()
-        defer { ProfileRegistry.groupDefaults.removeObject(forKey: ProfileScope.key("doseLogStoreGeneration", for: other)) }
+        defer { ProfileRegistry.groupDefaults.remove(DefaultsKey<Int>.doseLogStoreGeneration.forProfile(other)) }
         let all = log.revision
         let shown = log.shownRevision
 
