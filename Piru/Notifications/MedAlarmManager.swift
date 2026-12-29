@@ -29,11 +29,6 @@ enum MedAlarmManager {
     /// removed, edited, or paused meds cancel cleanly.
     nonisolated static let scheduledIDsKey = "medAlarmScheduledIDs"
 
-    /// Local-only UserDefaults key holding, per profile, the med and slot each
-    /// tracked alarm rings for: what a resync reads to tell whether a snoozed
-    /// alarm is still owed.
-    nonisolated static let scheduledSlotsKey = "medAlarmScheduledSlots"
-
     /// Conservative ceiling under iOS's per-app AlarmKit limit.
     nonisolated static let maxScheduledAlarms = 24
 
@@ -448,36 +443,11 @@ enum MedAlarmManager {
     }
 
     static func trackedSlots(for profileID: UUID, defaults: UserDefaults = .standard) -> [UUID: TrackedSlot] {
-        let key = ProfileScope.key(scheduledSlotsKey, for: profileID)
-        let raw = defaults.dictionary(forKey: key) as? [String: [String: Any]] ?? [:]
-        var slots: [UUID: TrackedSlot] = [:]
-        for (id, fields) in raw {
-            guard let alarm = UUID(uuidString: id),
-                  let med = (fields["med"] as? String).flatMap(UUID.init(uuidString:)),
-                  let privacy = fields["privacy"] as? Int
-            else { continue }
-            slots[alarm] = TrackedSlot(
-                medSyncID: med,
-                occurrenceSlot: fields["slot"] as? Int,
-                titlePrivacy: TitlePrivacy(rawValue: privacy),
-            )
-        }
-        return slots
+        defaults[.medAlarmScheduledSlots.forProfile(profileID)].slots
     }
 
     static func saveTrackedSlots(_ slots: [UUID: TrackedSlot], for profileID: UUID, defaults: UserDefaults = .standard) {
-        let key = ProfileScope.key(scheduledSlotsKey, for: profileID)
-        guard !slots.isEmpty else {
-            defaults.removeObject(forKey: key)
-            return
-        }
-        var raw: [String: [String: Any]] = [:]
-        for (id, slot) in slots {
-            var fields: [String: Any] = ["med": slot.medSyncID.uuidString, "privacy": slot.titlePrivacy.rawValue]
-            fields["slot"] = slot.occurrenceSlot
-            raw[id.uuidString] = fields
-        }
-        defaults.set(raw, forKey: key)
+        defaults[.medAlarmScheduledSlots.forProfile(profileID)] = TrackedSlots(slots: slots)
     }
 
     #if !os(iOS)
@@ -502,4 +472,41 @@ enum MedAlarmManager {
 
         static func cancelAll(keeping _: Set<UUID> = []) async {}
     #endif
+}
+
+/// The alarms a profile tracks, stored as a property list: alarm id → `med`, `privacy` and
+/// an optional `slot`. An empty set removes the key.
+nonisolated struct TrackedSlots: DefaultsValue {
+    var slots: [UUID: MedAlarmManager.TrackedSlot] = [:]
+
+    static func read(from defaults: UserDefaults, name: String) -> Self? {
+        guard let raw = defaults.dictionary(forKey: name) as? [String: [String: Any]] else { return nil }
+        var slots: [UUID: MedAlarmManager.TrackedSlot] = [:]
+        for (id, fields) in raw {
+            guard let alarm = UUID(uuidString: id),
+                  let med = (fields["med"] as? String).flatMap(UUID.init(uuidString:)),
+                  let privacy = fields["privacy"] as? Int
+            else { continue }
+            slots[alarm] = MedAlarmManager.TrackedSlot(
+                medSyncID: med,
+                occurrenceSlot: fields["slot"] as? Int,
+                titlePrivacy: MedAlarmManager.TitlePrivacy(rawValue: privacy),
+            )
+        }
+        return Self(slots: slots)
+    }
+
+    func write(to defaults: UserDefaults, name: String) {
+        guard !slots.isEmpty else {
+            defaults.removeObject(forKey: name)
+            return
+        }
+        var raw: [String: [String: Any]] = [:]
+        for (id, slot) in slots {
+            var fields: [String: Any] = ["med": slot.medSyncID.uuidString, "privacy": slot.titlePrivacy.rawValue]
+            fields["slot"] = slot.occurrenceSlot
+            raw[id.uuidString] = fields
+        }
+        defaults.set(raw, forKey: name)
+    }
 }

@@ -10,7 +10,7 @@ enum DoseTimeDefaults {
     static let durationChoicesKey = "doseTimeDurationChoices"
 
     static let defaultChoices = [15, 30, 60, 120]
-    static let defaultRaw = "15,30,60,120"
+    nonisolated static let defaultRaw = "15,30,60,120"
 
     /// One duration shortcut in the "When" menu: consumed uniformly over
     /// `minutes`, either starting now (`Over 30 min`) or ending now (`Last 30 min`).
@@ -49,7 +49,7 @@ enum DoseTimeDefaults {
         DurationChoice(minutes: 60, anchor: .startingNow),
         DurationChoice(minutes: 30, anchor: .endingNow),
     ]
-    static let defaultDurationRaw = "30,60,-30"
+    nonisolated static let defaultDurationRaw = "30,60,-30"
     /// Stored when the user explicitly removes every duration shortcut, while
     /// keeping the always-visible "Pick time range…" split in the menu.
     static let emptyDurationsSentinel = "none"

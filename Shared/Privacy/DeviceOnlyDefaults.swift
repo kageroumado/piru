@@ -10,16 +10,37 @@ nonisolated protocol ChoiceStore {
     func integer(forKey key: String) -> Int
     func double(forKey key: String) -> Double
     func string(forKey key: String) -> String?
+    func date(forKey key: String) -> Date?
+    /// A `[String: String]` dictionary; empty when unset.
+    func stringMap(forKey key: String) -> [String: String]
     func set(_ value: Bool, forKey key: String)
     func set(_ value: Int, forKey key: String)
     func set(_ value: Double, forKey key: String)
     func set(_ value: String, forKey key: String)
+    func set(_ value: Date, forKey key: String)
+    func set(_ map: [String: String], forKey key: String)
     func removeObject(forKey key: String)
 }
 
 nonisolated extension UserDefaults: ChoiceStore {
+    func date(forKey key: String) -> Date? {
+        object(forKey: key) as? Date
+    }
+
+    func stringMap(forKey key: String) -> [String: String] {
+        dictionary(forKey: key) as? [String: String] ?? [:]
+    }
+
     func set(_ value: String, forKey key: String) {
         set(value as Any?, forKey: key)
+    }
+
+    func set(_ value: Date, forKey key: String) {
+        set(value as Any?, forKey: key)
+    }
+
+    func set(_ map: [String: String], forKey key: String) {
+        set(map as Any?, forKey: key)
     }
 }
 

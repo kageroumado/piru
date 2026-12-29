@@ -67,7 +67,7 @@ enum SkinsPickerRecord {
 }
 
 /// How the full-height picker lays every skin out.
-enum SkinGridLayout: String, CaseIterable, Identifiable {
+enum SkinGridLayout: String, CaseIterable, Identifiable, Sendable {
     /// Pictures only, four across: all of them in one screen.
     case grid
     /// Two across, each with its name and what it costs.

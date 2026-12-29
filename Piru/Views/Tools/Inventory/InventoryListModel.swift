@@ -10,7 +10,7 @@ import SwiftUI
 /// changes what the chosen order is trying to say. (``name`` is the exception —
 /// there the sections themselves sort alphabetically, which is what "by name"
 /// means once the rows are already grouped.)
-enum InventorySort: String, CaseIterable, Identifiable {
+enum InventorySort: String, CaseIterable, Identifiable, Sendable {
     /// Needs-attention first: out → low → healthy, then most recent activity.
     case status
     /// Alphabetical by display title.

@@ -90,7 +90,7 @@ enum GraphMetrics {
 /// preference. One source of truth so the Settings UI, the host views that size
 /// the graph card, and the graph's own gate all agree. Stored in the app group
 /// suite so the widget/Live Activity honor the same choice as the main app.
-enum LaneModeDefaults {
+nonisolated enum LaneModeDefaults {
     static let suite = AppIdentity.appGroup
     static let enabledKey = "stackedLanesEnabled"
     static let thresholdKey = "laneModeThreshold"
@@ -106,7 +106,7 @@ enum LaneModeDefaults {
 /// across every session and launch, instead of it resetting each time the view
 /// appears. Both the session toolbar toggle and the Journal settings toggle read
 /// and write this one key.
-enum SessionGraphDefaults {
+nonisolated enum SessionGraphDefaults {
     static let suite = AppIdentity.appGroup
     static let enlargedKey = "sessionGraphEnlarged"
     static let enlargedDefault = false

@@ -68,6 +68,8 @@
           "target": "PiruWatch Watch App",
           "inclusions": [
             "ByVolumeDosing.swift",
+            "Defaults/DefaultsKey.swift",
+            "Defaults/WatchDefaults.swift",
             "Extensions/Date+Comparison.swift",
             "Formatting/P3Color+SwiftUI.swift",
             "Formatting/P3Color.swift",

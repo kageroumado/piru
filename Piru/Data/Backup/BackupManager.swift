@@ -219,7 +219,7 @@ final class BackupManager {
     /// ``pendingRestore`` as stored, whatever journal shows.
     private var waitingRestore: PendingRestore?
 
-    enum PendingRestore: String, Equatable {
+    enum PendingRestore: String, Equatable, Sendable {
         /// iCloud Keychain has not delivered the key to this device yet.
         case waitingForKey
         case needsPassphrase
