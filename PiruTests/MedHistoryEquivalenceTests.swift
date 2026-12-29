@@ -1,5 +1,7 @@
 import Foundation
+import SwiftData
 import Testing
+import UserNotifications
 @testable import Piru
 
 /// The shortcuts the reminders and the Adherence screen take over the dose log,
@@ -17,6 +19,12 @@ struct MedHistoryEquivalenceTests {
 
     private func moment(_ day: Int, _ hour: Int, minute: Int = 0) -> Date {
         calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: minute))!
+    }
+
+    private func makeContext() throws -> ModelContext {
+        try ModelContext(ModelContainer(
+            for: Schema(PiruSchema.models), configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+        ))
     }
 
     /// Two meds whose schedules read their history, and a journal of their doses
@@ -94,6 +102,72 @@ struct MedHistoryEquivalenceTests {
     }
 
     @Test
+    func `A med's newest dose read a page at a time is the first match of the whole sorted log`() throws {
+        let context = try makeContext()
+        let (items, journalEntries) = journal()
+        // Instants unique to the second, since the store orders a tie as it likes.
+        var seen = Set<Date>()
+        for entry in journalEntries where seen.insert(entry.timestamp).inserted {
+            context.insert(entry)
+        }
+        for item in items {
+            context.insert(item)
+        }
+        try context.save()
+        let sorted = try context.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)]))
+        let matchers = items.map { AdherenceCalculator.MedMatcher($0, products: [:]) }
+        let cutoff = calendar.startOfDay(for: moment(10, 12))
+        let wanted: [(DoseEntry) -> Bool] = [
+            { matchers[0].matches($0) },
+            { matchers[1].matches($0) && $0.journalDay(in: calendar, boundaryHour: boundaryHour) < cutoff },
+            { $0.substance == "Nothing logged" },
+        ]
+        for pageSize in [1, 3, 7, 1000] {
+            let found = AdherenceCalculator.newestDoses(in: context, pageSize: pageSize, accepting: wanted)
+            for (index, accepts) in wanted.enumerated() {
+                #expect(found[index]?.id == sorted.first(where: accepts)?.id, "page \(pageSize), med \(index)")
+            }
+            let end = moment(18, 0)
+            let bounded = AdherenceCalculator.newestDoses(in: context, through: end, pageSize: pageSize, accepting: wanted)
+            for (index, accepts) in wanted.enumerated() {
+                #expect(
+                    bounded[index]?.id == sorted.first(where: { $0.timestamp <= end && accepts($0) })?.id,
+                    "page \(pageSize), med \(index), through \(end)",
+                )
+            }
+        }
+    }
+
+    @Test
+    func `A reminder pending as planned stays, a changed one is added over itself, an unplanned one goes`() {
+        func request(_ id: String, body: String = "Take it", hour: Int = 9, repeats: Bool = true) -> UNNotificationRequest {
+            let content = UNMutableNotificationContent()
+            content.title = "Meds"
+            content.body = body
+            content.categoryIdentifier = "routine"
+            content.userInfo = ["deepLink": "piru://meds"]
+            return UNNotificationRequest(
+                identifier: id, content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: hour, minute: 0), repeats: repeats),
+            )
+        }
+        typealias Fingerprint = DoseNotificationManager.MedRequestFingerprint
+        let interval = UNNotificationRequest(
+            identifier: "e", content: request("e").content,
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 60, repeats: false),
+        )
+        let pending = [request("a"), request("b"), request("c"), request("d"), interval, request("f")].map(Fingerprint.init)
+        let planned = [
+            request("a"), request("b", body: "Take two"), request("d", hour: 10), interval,
+            request("f", repeats: false), request("g"), request("h"), request("h", hour: 11),
+        ].map(Fingerprint.init)
+        let changes = Fingerprint.changes(pending: pending, planned: planned)
+        #expect(changes.add == ["b", "d", "e", "f", "g", "h"])
+        #expect(changes.remove == ["c"])
+        #expect(Fingerprint.changes(pending: [request("h", hour: 11)].map(Fingerprint.init), planned: planned).add.contains("h") == false)
+    }
+
+    @Test
     func `Tapping another day leaves the month as a fresh pass computes it`() {
         let now = moment(20, 13)
         let weekly = DailyDoseItem(
@@ -155,5 +229,21 @@ struct MedHistoryEquivalenceTests {
         // On the start's cadence (10 and 3 days ago) today is not due; a week after the dose it is.
         let todayCell = try #require(model.monthCells.compactMap(\.self).first { $0.date == today })
         #expect(todayCell.totalCount == 1)
+    }
+
+    @Test
+    func `A second reconcile after a med changes, with no dose logged, writes the new slots`() throws {
+        let context = try makeContext()
+        let med = DailyDoseItem(substance: "Caffeine", amount: 100, reminderTimesMinutes: [8 * 60])
+        context.insert(med)
+        try context.save()
+        let now = Date.now
+        RoutineOccurrenceService.reconcile(in: context, now: now)
+        med.reminderTimesMinutes = [8 * 60, 20 * 60]
+        try context.save()
+        RoutineOccurrenceService.reconcileIfChanged(in: context, now: now)
+        let today = Calendar.current.journalDay(for: now)
+        let occurrences = try context.fetch(FetchDescriptor<RoutineOccurrence>(predicate: #Predicate { $0.dueDay == today }))
+        #expect(occurrences.compactMap(\.slotMinutes).sorted() == [8 * 60, 20 * 60])
     }
 }

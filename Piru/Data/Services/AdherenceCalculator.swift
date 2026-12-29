@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 nonisolated enum AdherenceStatus {
     case complete
@@ -243,7 +244,7 @@ enum AdherenceCalculator {
     /// `@Model` once for a scan over a whole journal: every `DailyDoseItem`
     /// property is a SwiftData getter, and reading them per dose costs more
     /// than the comparison itself. Matches exactly as ``MedSchedule/matches(entryKey:entryName:entryCombination:entryRoute:itemKey:itemName:itemRoute:products:)``.
-    struct MedMatcher {
+    nonisolated struct MedMatcher {
         private let product: MedSchedule.ProductMed?
         private let key: String
         private let name: String
@@ -377,6 +378,47 @@ enum AdherenceCalculator {
             doses[ObjectIdentifier(item)]?.first(where: accepts)
         }
     }
+
+    /// The newest dose in `context` each of `wanted` accepts, `nil` where none
+    /// does, read latest first a page at a time until every one is answered:
+    /// a med taken this week is settled by the first page, where reading the
+    /// whole journal would cost a row per dose ever logged. `end`, when given,
+    /// leaves out doses after it.
+    nonisolated static func newestDoses(
+        in context: ModelContext,
+        through end: Date? = nil,
+        pageSize: Int = historyPageSize,
+        accepting wanted: [(DoseEntry) -> Bool],
+    ) -> [DoseEntry?] {
+        var found: [DoseEntry?] = Array(repeating: nil, count: wanted.count)
+        guard !wanted.isEmpty else { return found }
+        var open = Set(wanted.indices)
+        var descriptor = if let end {
+            FetchDescriptor<DoseEntry>(
+                predicate: #Predicate { $0.timestamp <= end },
+                sortBy: [SortDescriptor(\.timestamp, order: .reverse)],
+            )
+        } else {
+            FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)])
+        }
+        descriptor.fetchLimit = pageSize
+        while !open.isEmpty, let page = try? context.fetch(descriptor), !page.isEmpty {
+            for entry in page {
+                for index in open where wanted[index](entry) {
+                    found[index] = entry
+                    open.remove(index)
+                }
+                if open.isEmpty { break }
+            }
+            guard page.count == pageSize else { break }
+            descriptor.fetchOffset = (descriptor.fetchOffset ?? 0) + page.count
+        }
+        return found
+    }
+
+    /// Doses per page of ``newestDoses(in:through:pageSize:accepting:)``: about
+    /// a month of a busy journal.
+    nonisolated static let historyPageSize = 256
 
     /// One journal day's adherence. `date` names the day (any instant on its
     /// calendar date; pass ``Foundation/Calendar/journalDay(for:boundaryHour:)``

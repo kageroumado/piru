@@ -26,11 +26,92 @@ enum RoutineOccurrenceService {
     /// when the plan has something to write: an unchanged day leaves the
     /// context untouched, so no `@Query` re-evaluates for nothing.
     static func reconcile(in context: ModelContext, now: Date = .now) {
-        let today = Calendar.current.journalDay(for: now)
-        let plan = plan(from: context, today: today, products: CustomSubstanceStore.shared.productMeds)
-        guard !plan.isEmpty else { return }
-        apply(plan, in: context, today: today)
-        context.saveOrLog("routine occurrences")
+        let boundaryHour = Calendar.sessionDayBoundaryHour
+        let today = Calendar.current.journalDay(for: now, boundaryHour: boundaryHour)
+        let products = CustomSubstanceStore.shared.productMeds
+        let plan = plan(from: context, today: today, products: products)
+        if !plan.isEmpty {
+            apply(plan, in: context, today: today)
+            context.saveOrLog("routine occurrences")
+        }
+        lastReconciled = ReconcileStamp(
+            context: context, today: today, boundaryHour: boundaryHour, products: products, medsFingerprint: plan.medsFingerprint,
+        )
+    }
+
+    /// ``reconcile(in:now:)``, skipped when the last one ran on these very inputs,
+    /// so a second caller after the same commit (the Watch's med list, a second
+    /// after the reminders) reads the rows the first one wrote.
+    static func reconcileIfChanged(in context: ModelContext, now: Date = .now) {
+        let boundaryHour = Calendar.sessionDayBoundaryHour
+        let today = Calendar.current.journalDay(for: now, boundaryHour: boundaryHour)
+        let items = (try? context.fetch(FetchDescriptor<DailyDoseItem>())) ?? []
+        let stamp = ReconcileStamp(
+            context: context, today: today, boundaryHour: boundaryHour,
+            products: CustomSubstanceStore.shared.productMeds, medsFingerprint: medsFingerprint(items),
+        )
+        guard stamp != lastReconciled else { return }
+        reconcile(in: context, now: now)
+    }
+
+    /// What the last ``reconcile(in:now:)`` read: the store, today's journal day
+    /// and its boundary, the store's dose-log revision (every dose commit,
+    /// skip, undo and sync merge moves it), the widget doses not yet announced,
+    /// the product meds and every field of every med the plan reads.
+    private struct ReconcileStamp: Equatable {
+        /// Held weakly and compared by identity: a container made later at the
+        /// same address is another store.
+        weak var container: ModelContainer?
+        let today: Date
+        let boundaryHour: Int
+        let revision: Int
+        let outsideWrites: Int
+        let products: [String: MedSchedule.ProductMed]
+        let medsFingerprint: Int
+
+        init(
+            context: ModelContext, today: Date, boundaryHour: Int,
+            products: [String: MedSchedule.ProductMed], medsFingerprint: Int,
+        ) {
+            container = context.container
+            self.today = today
+            self.boundaryHour = boundaryHour
+            revision = DoseLogService.shared.revision(for: context)
+            outsideWrites = OutsideDoseWrites.count(in: ProfileRegistry.groupDefaults)
+            self.products = products
+            self.medsFingerprint = medsFingerprint
+        }
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            guard let container = lhs.container, container === rhs.container else { return false }
+            return lhs.today == rhs.today && lhs.boundaryHour == rhs.boundaryHour && lhs.revision == rhs.revision
+                && lhs.outsideWrites == rhs.outsideWrites && lhs.products == rhs.products
+                && lhs.medsFingerprint == rhs.medsFingerprint
+        }
+    }
+
+    private static var lastReconciled: ReconcileStamp?
+
+    /// A hash of every med field ``plan(from:today:products:)`` reads.
+    private nonisolated static func medsFingerprint(_ items: [DailyDoseItem]) -> Int {
+        var hasher = Hasher()
+        for item in items {
+            hasher.combine(item.persistentModelID)
+            hasher.combine(item.substance)
+            hasher.combine(item.substanceUID)
+            hasher.combine(item.identityKey)
+            hasher.combine(item.route)
+            hasher.combine(item.isAsNeeded)
+            hasher.combine(item.startDate)
+            hasher.combine(item.frequency)
+            hasher.combine(item.frequencyDays)
+            hasher.combine(item.frequencyIntervalDays)
+            hasher.combine(item.reminderTimesMinutes)
+            hasher.combine(item.cutoffMinutes)
+            hasher.combine(item.intervalHours)
+            hasher.combine(item.shiftsFromLastDose)
+        }
+        return hasher.finalize()
     }
 
     /// Whether ``reconcile(in:now:)`` would write anything, decided on
@@ -99,6 +180,8 @@ enum RoutineOccurrenceService {
         var updates: [PersistentIdentifier: (state: RoutineOccurrence.State, satisfyingEntryID: UUID?)] = [:]
         /// Existing occurrences whose med now carries another identifier.
         var restamps: [PersistentIdentifier: String] = [:]
+        /// ``medsFingerprint(_:)`` of the meds the plan was made from.
+        var medsFingerprint = 0
 
         var isEmpty: Bool {
             expire.isEmpty && inserts.isEmpty && deletes.isEmpty && updates.isEmpty && restamps.isEmpty
@@ -120,13 +203,48 @@ enum RoutineOccurrenceService {
         let expiredPredicate = #Predicate<RoutineOccurrence> { $0.dueDay < today && $0.stateRaw == pendingRaw }
         let expired = ((try? context.fetch(FetchDescriptor(predicate: expiredPredicate))) ?? []).map(\.persistentModelID)
 
-        let allItems = (try? context.fetch(FetchDescriptor<DailyDoseItem>())) ?? []
-        let needsHistory = allItems.contains { !$0.isAsNeeded && ($0.usesShiftingInterval || $0.isHourlyInterval) }
-        let historyEntries: [DoseEntry] = if needsHistory {
-            (try? context.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)]))) ?? []
-        } else {
-            []
+        // A window wide enough for a dose logged in any zone covering yesterday
+        // and today, narrowed per day by each entry's own journal day.
+        let windowStart = calendar.doseFetchWindow(forJournalDay: yesterday, boundaryHour: boundaryHour).start
+        let windowEnd = calendar.doseFetchWindow(forJournalDay: today, boundaryHour: boundaryHour).end
+        let entryPredicate = #Predicate<DoseEntry> { $0.timestamp >= windowStart && $0.timestamp < windowEnd }
+        let fetched = (try? context.fetch(FetchDescriptor(predicate: entryPredicate))) ?? []
+        var todayDoses: [DoseEntry] = []
+        var yesterdayDoses: [DoseEntry] = []
+        for entry in fetched {
+            switch entry.journalDay(in: calendar, boundaryHour: boundaryHour) {
+            case today: todayDoses.append(entry)
+            case yesterday: yesterdayDoses.append(entry)
+            default: continue
+            }
         }
+
+        let allItems = (try? context.fetch(FetchDescriptor<DailyDoseItem>())) ?? []
+        let medsFingerprint = medsFingerprint(allItems)
+        // The last dose of each med whose schedule counts from it: any dose for
+        // every N hours, one before today for a shifting day interval.
+        let historyItems = allItems.filter { !$0.isAsNeeded && AdherenceCalculator.MedHistory.readsHistory($0) }
+        let matchers = historyItems.map { AdherenceCalculator.MedMatcher($0, products: products) }
+        let lastDoses = AdherenceCalculator.newestDoses(
+            in: context,
+            accepting: zip(historyItems, matchers).map { item, matcher -> (DoseEntry) -> Bool in
+                if let hours = item.intervalHours, hours > 0 {
+                    return { matcher.matches($0) }
+                }
+                return { matcher.matches($0) && $0.journalDay(in: calendar, boundaryHour: boundaryHour) < today }
+            },
+        )
+        var lastDoseByItem: [ObjectIdentifier: MedSchedule.LastDoseAnchor] = [:]
+        var matcherByItem: [ObjectIdentifier: AdherenceCalculator.MedMatcher] = [:]
+        for (index, item) in historyItems.enumerated() {
+            matcherByItem[ObjectIdentifier(item)] = matchers[index]
+            if let dose = lastDoses[index] {
+                lastDoseByItem[ObjectIdentifier(item)] = MedSchedule.LastDoseAnchor(
+                    timestamp: dose.timestamp, timeZoneIdentifier: dose.timeZoneIdentifier,
+                )
+            }
+        }
+        let todayNewestFirst = todayDoses.sorted { $0.timestamp > $1.timestamp }
 
         let items: [ItemSnapshot] = allItems.compactMap { item -> ItemSnapshot? in
             guard !item.isAsNeeded else { return nil }
@@ -146,17 +264,8 @@ enum RoutineOccurrenceService {
                         route: item.route, slots: slots.map(Optional.some),
                     )
                 }
-                let matched = historyEntries.filter { entry in
-                    MedSchedule.matches(
-                        entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
-                        entryRoute: entry.route,
-                        itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
-                    )
-                }
-                let todayMatched = matched.filter { $0.journalDay(in: calendar, boundaryHour: boundaryHour) == today }
-                let latest = matched.first.map {
-                    MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier)
-                }
+                let matcher = matcherByItem[ObjectIdentifier(item)] ?? AdherenceCalculator.MedMatcher(item, products: products)
+                let todayMatched = todayNewestFirst.filter { matcher.matches($0) }
                 let nowRef = calendar.journalDayStart(of: today, boundaryHour: boundaryHour)
                 var slotMinutes: [Int?] = todayMatched.map {
                     $0.medSlotMinutes ?? MedSchedule.clockMinutes(of: $0.timestamp, calendar: calendar)
@@ -168,7 +277,7 @@ enum RoutineOccurrenceService {
                     shiftsFromLastDose: item.shiftsFromLastDose,
                     startDate: item.startDate,
                     reminderTimesMinutes: item.reminderTimesMinutes,
-                    lastDose: latest,
+                    lastDose: lastDoseByItem[ObjectIdentifier(item)],
                     now: nowRef,
                     calendar: calendar,
                     boundaryHour: boundaryHour,
@@ -186,19 +295,11 @@ enum RoutineOccurrenceService {
             }
 
             if item.usesShiftingInterval {
-                let prior = historyEntries.first { entry in
-                    entry.journalDay(in: calendar, boundaryHour: boundaryHour) < today
-                        && MedSchedule.matches(
-                            entryKey: entry.identityKey, entryName: entry.substance, entryCombination: entry.combinationName,
-                            entryRoute: entry.route,
-                            itemKey: item.identityKey, itemName: item.substance, itemRoute: item.route, products: products,
-                        )
-                }.map { MedSchedule.LastDoseAnchor(timestamp: $0.timestamp, timeZoneIdentifier: $0.timeZoneIdentifier) }
                 guard MedSchedule.isShiftingDayDue(
                     frequency: item.frequency,
                     intervalDays: item.frequencyIntervalDays,
                     startDate: item.startDate,
-                    lastDoseBeforeDay: prior,
+                    lastDoseBeforeDay: lastDoseByItem[ObjectIdentifier(item)],
                     on: today,
                     includeOverdue: true,
                     calendar: calendar,
@@ -231,28 +332,15 @@ enum RoutineOccurrenceService {
                 slotMinutes: $0.slotMinutes, state: $0.state, satisfyingEntryID: $0.satisfyingEntryID,
             )
         }
-        // A window wide enough for a dose logged in any zone covering yesterday
-        // and today, narrowed per day by each entry's own journal day.
-        let windowStart = calendar.doseFetchWindow(forJournalDay: yesterday, boundaryHour: boundaryHour).start
-        let windowEnd = calendar.doseFetchWindow(forJournalDay: today, boundaryHour: boundaryHour).end
-        let entryPredicate = #Predicate<DoseEntry> { $0.timestamp >= windowStart && $0.timestamp < windowEnd }
-        let fetched = (try? context.fetch(FetchDescriptor(predicate: entryPredicate))) ?? []
-        var entries: [EntrySnapshot] = []
-        var yesterdayEntries: [EntrySnapshot] = []
-        for entry in fetched {
-            let day = entry.journalDay(in: calendar, boundaryHour: boundaryHour)
-            guard day == today || day == yesterday else { continue }
-            let snapshot = EntrySnapshot(
+        func snapshot(_ entry: DoseEntry) -> EntrySnapshot {
+            EntrySnapshot(
                 id: entry.id, substance: entry.substance, substanceUID: entry.substanceUID, route: entry.route,
                 timestamp: entry.timestamp, combinationName: entry.combinationName,
                 timeZoneIdentifier: entry.timeZoneIdentifier, medSlotMinutes: entry.medSlotMinutes,
             )
-            if day == today {
-                entries.append(snapshot)
-            } else {
-                yesterdayEntries.append(snapshot)
-            }
         }
+        let entries = todayDoses.map(snapshot)
+        let yesterdayEntries = yesterdayDoses.map(snapshot)
 
         var result = plan(
             dueItems: items, occurrences: occurrences, expired: expired, entries: entries,
@@ -266,6 +354,7 @@ enum RoutineOccurrenceService {
             boundaryHour: boundaryHour,
             into: &result,
         )
+        result.medsFingerprint = medsFingerprint
         return result
     }
 

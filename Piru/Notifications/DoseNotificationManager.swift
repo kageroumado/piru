@@ -257,37 +257,45 @@ enum DoseNotificationManager {
         )
     }
 
-    /// Most recent matching logged dose per hourly or shifting-interval med
-    /// (keyed by `DailyDoseItem.syncID`). Fetches nothing when no med uses an
-    /// hourly or shifting interval.
+    /// Most recent matching logged dose, up to `now`, per shifting-interval med
+    /// (keyed by `DailyDoseItem.syncID`): the only schedules whose reminders
+    /// count from the last dose (``MedSchedule/nextIntervalReminderDates(intervalHours:frequency:intervalDays:shiftsFromLastDose:startDate:reminderTimesMinutes:lastDose:satisfiedSlots:satisfiedToday:limit:now:calendar:boundaryHour:)``).
+    /// Reads the journal newest first, only as far back as the oldest of those
+    /// last doses, and nothing when no med shifts.
     static func lastDoseAnchors(
         for items: [DailyDoseItem],
         in context: ModelContext,
         now: Date = .now,
     ) -> [UUID: MedSchedule.LastDoseAnchor] {
-        let intervalItems = items.filter { !$0.isAsNeeded && ($0.usesShiftingInterval || $0.isHourlyInterval) }
-        guard !intervalItems.isEmpty else { return [:] }
-        let entries = (try? context.fetch(FetchDescriptor<DoseEntry>(
-            predicate: #Predicate { $0.timestamp <= now },
-            sortBy: [SortDescriptor(\.timestamp, order: .reverse)],
-        ))) ?? []
-        return lastDoseAnchors(for: intervalItems, entries: entries, now: now)
+        let shifting = items.filter(\.usesShiftingInterval)
+        guard !shifting.isEmpty else { return [:] }
+        let products = CustomSubstanceStore.shared.productMeds
+        let matchers = shifting.map { AdherenceCalculator.MedMatcher($0, products: products) }
+        let doses = AdherenceCalculator.newestDoses(
+            in: context, through: now, accepting: matchers.map { matcher in { matcher.matches($0) } },
+        )
+        var anchors: [UUID: MedSchedule.LastDoseAnchor] = [:]
+        for (item, dose) in zip(shifting, doses) {
+            guard let dose else { continue }
+            anchors[item.syncID] = MedSchedule.LastDoseAnchor(timestamp: dose.timestamp, timeZoneIdentifier: dose.timeZoneIdentifier)
+        }
+        return anchors
     }
 
-    /// Pure extraction of the most recent matching dose per hourly or shifting-interval med.
+    /// ``lastDoseAnchors(for:in:now:)`` over doses already in hand.
     static func lastDoseAnchors(
         for items: [DailyDoseItem],
         entries: [DoseEntry],
         now: Date = .now,
     ) -> [UUID: MedSchedule.LastDoseAnchor] {
-        let intervalItems = items.filter { !$0.isAsNeeded && ($0.usesShiftingInterval || $0.isHourlyInterval) }
-        guard !intervalItems.isEmpty else { return [:] }
+        let shifting = items.filter(\.usesShiftingInterval)
+        guard !shifting.isEmpty else { return [:] }
         let products = CustomSubstanceStore.shared.productMeds
         let sorted = entries
             .filter { $0.timestamp <= now }
             .sorted { $0.timestamp > $1.timestamp }
         var anchors: [UUID: MedSchedule.LastDoseAnchor] = [:]
-        for item in intervalItems {
+        for item in shifting {
             let matcher = AdherenceCalculator.MedMatcher(item, products: products)
             if let match = sorted.first(where: { matcher.matches($0) }) {
                 anchors[item.syncID] = MedSchedule.LastDoseAnchor(
@@ -418,12 +426,19 @@ enum DoseNotificationManager {
         // Read now, with the profile, so a switch before the task runs
         // cannot point the sweep at another profile's requests.
         let sweepPrefixes = [NotificationType.routine.identifierPrefix, NotificationType.routineFollowUp.identifierPrefix]
+        // A newer plan supersedes the one still being applied: the older stops at
+        // its next request, and this one waits for it, so the two never interleave.
+        let previous = pendingReplacement
+        previous?.cancel()
         pendingReplacement = Task {
+            await previous?.value
+            guard !Task.isCancelled else { return }
             await ProfileScope.$pinned.withValue(profile) {
                 await replaceMedRequests(
                     primaries: primariesToAdd, followUps: followUpsToAdd,
                     sweepPrefixes: sweepPrefixes, generation: generation,
                 )
+                guard !Task.isCancelled else { return }
                 await MedAlarmManager.applyPlan(alarmPlan, profileID: profile, generation: generation)
             }
         }
@@ -812,8 +827,11 @@ enum DoseNotificationManager {
         )
     }
 
-    /// Swap the pending med requests for `primaries` and `followUps`, bailing
-    /// out the moment Delete Everything moves the journal generation on.
+    /// Make the pending med requests `primaries` and `followUps`, bailing out
+    /// the moment Delete Everything moves the journal generation on or a newer
+    /// plan supersedes this one. A request already pending as planned stays as
+    /// it is, so a reminder is never missing while the rest are written; one
+    /// that changed is added over itself, and one no longer planned is removed.
     private static func replaceMedRequests(
         primaries primariesToAdd: [PrimaryRequest],
         followUps followUpsToAdd: [FollowUpRequest],
@@ -822,16 +840,12 @@ enum DoseNotificationManager {
     ) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
-        guard JournalResetGeneration.current() == generation else { return }
-        let stale = pending.map(\.identifier).filter { id in
-            sweepPrefixes.contains { id.hasPrefix($0) }
-        }
-        center.removePendingNotificationRequests(withIdentifiers: stale)
+        guard JournalResetGeneration.current() == generation, !Task.isCancelled else { return }
 
         // Requests added before permission is granted deliver once allowed;
         // permission is requested only from the management screen's header.
+        var planned: [(request: UNNotificationRequest, fireDate: Date?)] = []
         for primary in primariesToAdd {
-            guard JournalResetGeneration.current() == generation else { return }
             let notice = primary.notice
             let content = medReminderContent(
                 title: notice.title,
@@ -843,29 +857,21 @@ enum DoseNotificationManager {
                 deepLink: notice.deepLink,
                 quiet: notice.quiet,
             )
-            let request: UNNotificationRequest
             if let fireDate = primary.fireDate {
                 guard fireDate > .now else { continue }
-                request = NotificationDisclosure.oneShot(identifier: primary.identifier, content: content, atClockTimeOf: fireDate)
+                planned.append((NotificationDisclosure.oneShot(identifier: primary.identifier, content: content, atClockTimeOf: fireDate), fireDate))
             } else {
                 var components = DateComponents()
                 components.hour = primary.timeMinutes / 60
                 components.minute = primary.timeMinutes % 60
-                request = UNNotificationRequest(
+                planned.append((UNNotificationRequest(
                     identifier: primary.identifier,
                     content: content,
                     trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: true),
-                )
-            }
-            try? await center.add(request)
-            if JournalResetGeneration.current() != generation {
-                center.removePendingNotificationRequests(withIdentifiers: [primary.identifier])
-                return
+                ), nil))
             }
         }
-
         for followUp in followUpsToAdd {
-            guard JournalResetGeneration.current() == generation else { return }
             guard followUp.fireDate > .now else { continue }
             let content = medReminderContent(
                 title: followUp.title,
@@ -877,13 +883,92 @@ enum DoseNotificationManager {
                 deepLink: followUp.deepLink,
                 quiet: followUp.quiet,
             )
-            try? await center.add(NotificationDisclosure.oneShot(
+            planned.append((NotificationDisclosure.oneShot(
                 identifier: followUp.identifier, content: content, atClockTimeOf: followUp.fireDate,
-            ))
+            ), followUp.fireDate))
+        }
+
+        let pendingMeds = pending.filter { request in sweepPrefixes.contains { request.identifier.hasPrefix($0) } }
+        let changes = MedRequestFingerprint.changes(
+            pending: pendingMeds.map(MedRequestFingerprint.init),
+            planned: planned.map { MedRequestFingerprint($0.request) },
+        )
+        if !changes.remove.isEmpty {
+            center.removePendingNotificationRequests(withIdentifiers: changes.remove)
+        }
+        for (request, fireDate) in planned where changes.add.contains(request.identifier) {
+            guard JournalResetGeneration.current() == generation, !Task.isCancelled else { return }
+            if let fireDate, fireDate <= .now { continue }
+            try? await center.add(request)
             if JournalResetGeneration.current() != generation {
-                center.removePendingNotificationRequests(withIdentifiers: [followUp.identifier])
+                center.removePendingNotificationRequests(withIdentifiers: [request.identifier])
                 return
             }
+        }
+    }
+
+    /// What a med request says and when it fires, as compared between the
+    /// pending queue and a new plan: every field ``medReminderContent(title:body:type:category:threadID:skipTarget:deepLink:quiet:)``
+    /// and the trigger set. Two requests alike in all of them are the same reminder.
+    nonisolated struct MedRequestFingerprint: Equatable {
+        enum Trigger: Equatable {
+            case calendar(DateComponents, repeats: Bool)
+            /// A trigger a pending request cannot be compared by (an interval
+            /// counts from whenever it is read back); never equal to another.
+            case incomparable
+        }
+
+        let identifier: String
+        let title: String
+        let subtitle: String
+        let body: String
+        let category: String
+        let thread: String
+        let interruptionLevel: UInt
+        let relevanceScore: Double
+        let hasSound: Bool
+        let userInfo: NSDictionary
+        let trigger: Trigger
+
+        init(_ request: UNNotificationRequest) {
+            let content = request.content
+            identifier = request.identifier
+            title = content.title
+            subtitle = content.subtitle
+            body = content.body
+            category = content.categoryIdentifier
+            thread = content.threadIdentifier
+            interruptionLevel = content.interruptionLevel.rawValue
+            relevanceScore = content.relevanceScore
+            hasSound = content.sound != nil
+            userInfo = NSDictionary(dictionary: content.userInfo)
+            trigger = if let calendar = request.trigger as? UNCalendarNotificationTrigger {
+                .calendar(calendar.dateComponents, repeats: calendar.repeats)
+            } else {
+                .incomparable
+            }
+        }
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            guard lhs.trigger != .incomparable, rhs.trigger != .incomparable else { return false }
+            return lhs.identifier == rhs.identifier && lhs.title == rhs.title && lhs.subtitle == rhs.subtitle
+                && lhs.body == rhs.body && lhs.category == rhs.category && lhs.thread == rhs.thread
+                && lhs.interruptionLevel == rhs.interruptionLevel && lhs.relevanceScore == rhs.relevanceScore
+                && lhs.hasSound == rhs.hasSound && lhs.userInfo.isEqual(rhs.userInfo) && lhs.trigger == rhs.trigger
+        }
+
+        /// The pending identifiers to remove and the planned ones to add to turn
+        /// `pending` into `planned`. A planned identifier listed twice is the
+        /// later request, as adding both in order would leave it.
+        static func changes(pending: [Self], planned: [Self]) -> (add: Set<String>, remove: [String]) {
+            var latest: [String: Self] = [:]
+            for request in planned {
+                latest[request.identifier] = request
+            }
+            let pendingByID = Dictionary(pending.map { ($0.identifier, $0) }, uniquingKeysWith: { first, _ in first })
+            let add = Set(latest.values.filter { pendingByID[$0.identifier] != $0 }.map(\.identifier))
+            let remove = pendingByID.keys.filter { latest[$0] == nil }.sorted()
+            return (add, remove)
         }
     }
 
