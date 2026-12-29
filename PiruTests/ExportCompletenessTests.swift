@@ -251,6 +251,8 @@ private enum ExportCoverage {
 
 /// `UserDefaults` keys found in the source that deliberately stay on the
 /// device, with the reason. See ``ExportedSettings`` for the ones that travel.
+/// A family of keys declared with an interpolated name is listed with `*` for
+/// each interpolation: `"launchPass.*.token"`.
 private let excludedSettingKeys: [String: String] = [
     "activeProfileID": "which profile is open on this device; a backup carries the profiles themselves",
     "appLanguage": "the app group mirror of AppleLanguages, for the extensions",
@@ -380,6 +382,17 @@ private let excludedSettingKeys: [String: String] = [
     "skinOwnedProducts": "StoreKit re-establishes ownership on the new install",
     "skinsPickerSeen": "prompt flag",
     "contextualTip.visitedTolerance": "first-moment UI tip flag; local to this install",
+    "contextualTip.dismissed.*": "first-moment UI tip flags; local to this install",
+    "launchPass.*.token": "launch-pass bookkeeping: the store state a pass last ran against",
+    "notificationTypeEnabled_*": "mirror of NotificationPreferences, which is exported",
+    "notificationTimeSensitive_*": "mirror of NotificationPreferences, which is exported",
+    "togetherQuestionDeclined": "prompt bookkeeping: the session and person pairs the together question was answered No about",
+    "reviewPrompt.askCount": "rating-prompt bookkeeping",
+    "reviewPrompt.firstSeen": "rating-prompt bookkeeping",
+    "reviewPrompt.lastAsked": "rating-prompt bookkeeping",
+    "updateNotice.*.seen": "update-notice bookkeeping",
+    "updateNotice.*.lastSeen": "update-notice bookkeeping",
+    "friendCheckInSessions": "the shared sessions this device left friend check-in reminders pending for",
 ]
 
 // MARK: - Coverage tests
@@ -426,6 +439,21 @@ struct ExportCoverageTests {
     @concurrent
     private nonisolated static func checkSettingKeys(exported: Set<String>, excluded: Set<String>) async throws {
         let sources = try Self.appSources()
+        #expect(exported.isDisjoint(with: excluded))
+
+        // Every key the registry declares, a family (an interpolated name) as its
+        // `*` pattern.
+        let registry = try Self.registryKeys(in: sources)
+        #expect(registry.keys.count > 100, "registry scan found too few keys")
+        let families = try registry.families.map { try ($0, Self.familyRegex($0)) }
+        for key in registry.keys.subtracting(exported).subtracting(excluded).sorted() {
+            Issue.record("UserDefaults key \"\(key)\" is declared in the registry but neither in ExportedSettings nor excluded with a reason")
+        }
+        for (family, regex) in families.sorted(by: { $0.0 < $1.0 }) where !excluded.contains(family) {
+            #expect(exported.contains { Self.matches(regex, $0) }, "UserDefaults keys \"\(family)\" are declared in the registry but neither exported nor excluded with a reason")
+        }
+
+        // A key read by its raw name outside the registry is checked too.
         let patterns: [(needle: String, regex: NSRegularExpression)] = try [
             ("@AppStorage(", #"@AppStorage\(\s*"([^"\\]+)""#),
             ("forKey:", #"forKey:\s*"([^"\\]+)""#),
@@ -434,7 +462,7 @@ struct ExportCoverageTests {
             ("AppStorage(wrappedValue:", #"AppStorage\(wrappedValue: [^,]+, "([^"\\]+)""#),
         ].map { try ($0.0, NSRegularExpression(pattern: $0.1)) }
         var found: Set<String> = []
-        for text in sources.values {
+        for (url, text) in sources where !Self.isRegistry(url) {
             var range: NSRange?
             for (needle, regex) in patterns where text.contains(needle) {
                 let textRange = range ?? {
@@ -447,19 +475,52 @@ struct ExportCoverageTests {
                 }
             }
         }
-        #expect(exported.isDisjoint(with: excluded))
         for key in found.subtracting(exported).subtracting(excluded).sorted() {
             Issue.record("UserDefaults key \"\(key)\" is neither in ExportedSettings nor excluded with a reason")
         }
 
-        // Each exported key must still be read somewhere: literally, or as a
-        // `prefix.\(suffix)` key whose suffix is a literal elsewhere.
-        let corpus = sources.values.joined(separator: "\n")
-        for key in exported.sorted() where !corpus.contains("\"\(key)\"") {
-            let prefix = key.split(separator: ".").dropLast().joined(separator: ".") + "."
-            let suffix = key.split(separator: ".").last.map(String.init) ?? key
-            #expect(corpus.contains("\"\(prefix)\\(") && corpus.contains("\"\(suffix)\""), "\(key) is exported but read nowhere")
+        // Each exported key is a key the registry declares, by name or in a family.
+        for key in exported.sorted() {
+            let declared = registry.keys.contains(key) || families.contains { Self.matches($0.1, key) }
+            #expect(declared, "\(key) is exported but the registry declares no such key")
         }
+    }
+
+    /// The registry's files: `Shared/Defaults/` and `Piru/Defaults/`.
+    private nonisolated static func isRegistry(_ url: URL) -> Bool {
+        let folder = url.deletingLastPathComponent()
+        return folder.lastPathComponent == "Defaults"
+            && ["Shared", "Piru"].contains(folder.deletingLastPathComponent().lastPathComponent)
+    }
+
+    /// The stored names the registry declares (`.init("name", default: …)`), with each
+    /// interpolation in a family's name written `*`.
+    private nonisolated static func registryKeys(in sources: [URL: String]) throws -> (keys: Set<String>, families: Set<String>) {
+        let declaration = try NSRegularExpression(pattern: #"\.init\(\s*"((?:[^"\\]|\\\([^)]*\))+)"\s*,\s*default:"#)
+        let interpolation = try NSRegularExpression(pattern: #"\\\([^)]*\)"#)
+        var keys: Set<String> = []
+        var families: Set<String> = []
+        for (url, text) in sources where Self.isRegistry(url) {
+            for match in declaration.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                guard let r = Range(match.range(at: 1), in: text) else { continue }
+                let name = String(text[r])
+                let pattern = interpolation.stringByReplacingMatches(
+                    in: name, range: NSRange(name.startIndex..., in: name), withTemplate: "*",
+                )
+                if pattern == name { keys.insert(name) } else { families.insert(pattern) }
+            }
+        }
+        return (keys, families)
+    }
+
+    /// A family's `*` pattern as a regex over whole key names.
+    private nonisolated static func familyRegex(_ family: String) throws -> NSRegularExpression {
+        let parts = family.split(separator: "*", omittingEmptySubsequences: false).map { NSRegularExpression.escapedPattern(for: String($0)) }
+        return try NSRegularExpression(pattern: "^" + parts.joined(separator: ".+") + "$")
+    }
+
+    private nonisolated static func matches(_ regex: NSRegularExpression, _ key: String) -> Bool {
+        regex.firstMatch(in: key, range: NSRange(key.startIndex..., in: key)) != nil
     }
 
     private nonisolated static func appSources(file: StaticString = #filePath) throws -> [URL: String] {
