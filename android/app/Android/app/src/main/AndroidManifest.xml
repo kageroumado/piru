@@ -97,6 +97,26 @@
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+        <receiver
+            android:name=".QuickDrinksWidget"
+            android:exported="false"
+            android:label="@string/widget_drinks_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_drinks_widget" />
+        </receiver>
+        <activity
+            android:name=".QuickDrinksWidgetSettings"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.Dialog.Alert">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- The launcher shortcut that writes a problem report (Skip/AndroidDiagnostics.kt). -->
         <activity
             android:name="piru.module.ReportProblemActivity"

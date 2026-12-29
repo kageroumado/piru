@@ -1,0 +1,12 @@
+<resources>
+    <string name="widget_drinks_title">マイドリンク</string>
+    <string name="widget_drinks_other">その他</string>
+    <string name="widget_drinks_open">Piruで飲み物を選ぶ</string>
+    <string name="widget_drinks_added">飲み物を記録しました</string>
+    <string name="widget_drinks_failed">飲み物を追加できませんでした</string>
+    <string name="widget_drinks_appearance">外観</string>
+    <string name="widget_drinks_piru">Piru</string>
+    <string name="widget_drinks_plum">プラム</string>
+    <string name="widget_drink_volume">%1$s mL</string>
+    <string name="widget_drink_add">%1$s（%2$sミリリットル）を追加</string>
+</resources>

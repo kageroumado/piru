@@ -1,0 +1,12 @@
+<resources>
+    <string name="widget_drinks_title">Minhas bebidas</string>
+    <string name="widget_drinks_other">Outro</string>
+    <string name="widget_drinks_open">Escolha uma bebida no Piru</string>
+    <string name="widget_drinks_added">Bebida adicionada</string>
+    <string name="widget_drinks_failed">Não foi possível adicionar a bebida</string>
+    <string name="widget_drinks_appearance">Aparência</string>
+    <string name="widget_drinks_piru">Piru</string>
+    <string name="widget_drinks_plum">Ameixa</string>
+    <string name="widget_drink_volume">%1$s mL</string>
+    <string name="widget_drink_add">Adicionar %1$s, %2$s mililitros</string>
+</resources>

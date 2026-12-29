@@ -24,26 +24,36 @@ enum WidgetStoreAccess {
     /// Opens the canonical store read-only, or returns `nil` when the app
     /// group is unavailable, the store file doesn't exist yet, or the open
     /// fails.
-    static func makeContainer() -> ModelContainer? {
-        openStore(allowsSave: false)
+    static func makeContainer(expectedStore: String? = nil) -> ModelContainer? {
+        openStore(allowsSave: false, expectedStore: expectedStore)
     }
 
-    /// Opens the canonical store for writing — used exclusively by the
-    /// Take-Med App Intents, which insert a `DoseEntry` on the user's explicit
-    /// tap. Same never-create guard as ``makeContainer()``.
-    static func makeWritableContainer() -> ModelContainer? {
-        openStore(allowsSave: true)
+    /// Opens the canonical store for interactive intents, which insert a
+    /// `DoseEntry` on the user's explicit tap. Same never-create guard as
+    /// ``makeContainer(expectedStore:)``.
+    static func makeWritableContainer(expectedStore: String? = nil) -> ModelContainer? {
+        openStore(allowsSave: true, expectedStore: expectedStore)
+    }
+
+    static func activeStoreName() -> String? {
+        activeStoreURL()?.lastPathComponent
     }
 
     /// The active profile's store (``ProfileRegistry``): the widgets show, and
     /// a Take tap writes into, the journal the app has open.
-    private static func openStore(allowsSave: Bool) -> ModelContainer? {
+    private static func openStore(allowsSave: Bool, expectedStore: String? = nil) -> ModelContainer? {
+        guard let storeURL = activeStoreURL(),
+              expectedStore == nil || storeURL.lastPathComponent == expectedStore,
+              FileManager.default.fileExists(atPath: storeURL.path)
+        else { return nil }
+        let config = ModelConfiguration(url: storeURL, allowsSave: allowsSave, cloudKitDatabase: .none)
+        return try? ModelContainer(for: Schema(PiruSchema.models), configurations: config)
+    }
+
+    private static func activeStoreURL() -> URL? {
         guard let groupURL = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: appGroupID,
         ) else { return nil }
-        let storeURL = ProfileRegistry.activeStoreURL(directory: groupURL)
-        guard FileManager.default.fileExists(atPath: storeURL.path) else { return nil }
-        let config = ModelConfiguration(url: storeURL, allowsSave: allowsSave, cloudKitDatabase: .none)
-        return try? ModelContainer(for: Schema(PiruSchema.models), configurations: config)
+        return ProfileRegistry.activeStoreURL(directory: groupURL)
     }
 }

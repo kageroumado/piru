@@ -1,0 +1,12 @@
+<resources>
+    <string name="widget_drinks_title">İçeceklerim</string>
+    <string name="widget_drinks_other">Diğer</string>
+    <string name="widget_drinks_open">Piru’da bir içecek seç</string>
+    <string name="widget_drinks_added">İçecek eklendi</string>
+    <string name="widget_drinks_failed">İçecek eklenemedi</string>
+    <string name="widget_drinks_appearance">Görünüm</string>
+    <string name="widget_drinks_piru">Piru</string>
+    <string name="widget_drinks_plum">Erik</string>
+    <string name="widget_drink_volume">%1$s mL</string>
+    <string name="widget_drink_add">%1$s, %2$s mililitre ekle</string>
+</resources>

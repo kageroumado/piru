@@ -5732,6 +5732,19 @@ ES = {
     "Modeling effects…": "Modelando efectos…",
     "Estimated sleep onset vs. usual bedtime (hours)": "Inicio estimado del sueño frente a tu hora habitual de dormir (horas)",
     "≥%@ h": "≥%@ h",
+    # Quick Drinks widget
+    "Quick Drinks": "Bebidas rápidas",
+    "Log your drink presets with one tap.": "Registra tus bebidas guardadas con un toque.",
+    "Details hidden": "Detalles ocultos",
+    "Log Drink": "Registrar bebida",
+    "Serving": "Ración",
+    "Cocktail": "Cóctel",
+    "My Drinks": "Mis bebidas",
+    "Choose another drink": "Elegir otra bebida",
+    "Choose a drink in Piru": "Elige una bebida en Piru",
+    "Added at %@": "Añadido a las %@",
+    "Couldn't add drink": "No se pudo añadir la bebida",
+    "Add %@, %@ milliliters": "Añadir %1$@, %2$@ mililitros",
 }
 
 # Spain only: the few strings Spain must see differently, such as the iOS Settings

@@ -5687,4 +5687,17 @@ TR: dict[str, str] = {
     "Modeling effects…": "Etkiler modelleniyor…",
     "Estimated sleep onset vs. usual bedtime (hours)": "Tahmini uykuya dalma ile olağan yatış saati farkı (saat)",
     "≥%@ h": "≥%@ sa",
+    # Quick Drinks widget
+    "Quick Drinks": "Hızlı içecekler",
+    "Log your drink presets with one tap.": "Kayıtlı içeceklerini tek dokunuşla kaydet.",
+    "Details hidden": "Ayrıntılar gizli",
+    "Log Drink": "İçecek kaydet",
+    "Serving": "Porsiyon",
+    "Cocktail": "Kokteyl",
+    "My Drinks": "İçeceklerim",
+    "Choose another drink": "Başka bir içecek seç",
+    "Choose a drink in Piru": "Piru’da bir içecek seç",
+    "Added at %@": "%@ saatinde eklendi",
+    "Couldn't add drink": "İçecek eklenemedi",
+    "Add %@, %@ milliliters": "%1$@, %2$@ mililitre ekle",
 }

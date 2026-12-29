@@ -172,6 +172,7 @@ open class MainActivity: AppCompatActivity {
     override fun onStop() {
         super.onStop()
         AppDelegate.shared.onStop()
+        QuickDrinksWidget.refresh(this)
     }
 
     override fun onDestroy() {

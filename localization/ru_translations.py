@@ -5665,6 +5665,19 @@ RU = {
     "Modeling effects…": "Моделируем эффекты…",
     "Estimated sleep onset vs. usual bedtime (hours)": "Расчётное засыпание относительно обычного отхода ко сну (часы)",
     "≥%@ h": "≥%@ ч",
+    # Quick Drinks widget
+    "Quick Drinks": "Быстрые напитки",
+    "Log your drink presets with one tap.": "Записывайте сохранённые напитки одним нажатием.",
+    "Details hidden": "Подробности скрыты",
+    "Log Drink": "Записать напиток",
+    "Serving": "Порция",
+    "Cocktail": "Коктейль",
+    "My Drinks": "Мои напитки",
+    "Choose another drink": "Выбрать другой напиток",
+    "Choose a drink in Piru": "Выберите напиток в Piru",
+    "Added at %@": "Добавлено в %@",
+    "Couldn't add drink": "Не удалось добавить напиток",
+    "Add %@, %@ milliliters": "Добавить %1$@, %2$@ миллилитров",
 }
 
 

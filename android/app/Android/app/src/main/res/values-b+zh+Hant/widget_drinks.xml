@@ -1,0 +1,12 @@
+<resources>
+    <string name="widget_drinks_title">我的飲品</string>
+    <string name="widget_drinks_other">其他</string>
+    <string name="widget_drinks_open">在 Piru 中選擇飲品</string>
+    <string name="widget_drinks_added">已加入飲品</string>
+    <string name="widget_drinks_failed">無法加入飲品</string>
+    <string name="widget_drinks_appearance">外觀</string>
+    <string name="widget_drinks_piru">Piru</string>
+    <string name="widget_drinks_plum">梅紫</string>
+    <string name="widget_drink_volume">%1$s mL</string>
+    <string name="widget_drink_add">加入 %1$s，%2$s 毫升</string>
+</resources>

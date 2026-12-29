@@ -1,0 +1,12 @@
+<resources>
+    <string name="widget_drinks_title">내 음료</string>
+    <string name="widget_drinks_other">기타</string>
+    <string name="widget_drinks_open">Piru에서 음료 선택</string>
+    <string name="widget_drinks_added">음료 기록됨</string>
+    <string name="widget_drinks_failed">음료를 추가할 수 없음</string>
+    <string name="widget_drinks_appearance">화면 모드</string>
+    <string name="widget_drinks_piru">Piru</string>
+    <string name="widget_drinks_plum">자두색</string>
+    <string name="widget_drink_volume">%1$s mL</string>
+    <string name="widget_drink_add">%1$s, %2$s밀리리터 추가</string>
+</resources>

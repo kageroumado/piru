@@ -305,14 +305,14 @@ struct QuickLogEditSheet: View {
         for (index, preset) in ordered.enumerated() {
             preset.sortOrder = Double(index)
         }
-        try? modelContext.save()
+        saveDrinkPresetChanges(in: modelContext)
     }
 
     private func deleteDrinks(in presets: [CustomDrinkPreset], at offsets: IndexSet) {
         for index in offsets {
             modelContext.delete(presets[index])
         }
-        try? modelContext.save()
+        saveDrinkPresetChanges(in: modelContext)
     }
 
     // MARK: Order
