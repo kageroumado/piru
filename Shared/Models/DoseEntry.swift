@@ -42,11 +42,8 @@ final class DoseEntry {
     ///
     /// Defaulted so the V3→V4 schema migration stays additive. Deliberately NOT
     /// `@Attribute(.unique)` — unique constraints + migration have sharp edges;
-    /// uniqueness is app-level instead (fresh value per insert, per-row
-    /// reassignment in the V3→V4 migration stage, and
-    /// `StoreRecovery.backfillDuplicateEntryIDs` as the post-open safety net,
-    /// because a lightweight migration fills ONE shared default into every
-    /// existing row).
+    /// uniqueness is app-level instead: a fresh value per insert, and importers
+    /// and sync dedupe by id.
     var id: UUID = UUID()
 
     /// The substance's canonical (non-normalized) display name as logged by the user.

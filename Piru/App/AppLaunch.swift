@@ -41,7 +41,7 @@ enum AppLaunch {
     @discardableResult
     static func openStore() -> ModelContainer {
         // The owner's store is recovered BEFORE it opens: if it is empty or
-        // absent but a legacy or backed-up store holds the user's data, that is
+        // absent but a backed-up store holds the user's data, that is
         // restored (backing up the empty store first; never deleting). This
         // covers the widget-creates-empty-store race. Another profile's store
         // just opens. See ProfileDirectory and StoreRecovery.
