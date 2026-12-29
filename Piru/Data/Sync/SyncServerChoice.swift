@@ -133,7 +133,7 @@ nonisolated enum SyncServerChoice: Hashable, Sendable {
             defaults.remove(.syncServerOwn)
         case let .own(host):
             defaults[.syncServerOwn] = true
-            var settings = settings
+            let settings = settings
             settings[.syncServer] = host.name
         }
     }

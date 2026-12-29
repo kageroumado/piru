@@ -40,7 +40,7 @@ nonisolated enum PrivacySettings {
     /// The real lens is recorded as no value, so a device that never had a
     /// decoy and one showing its real journal read alike.
     static func setLens(_ lens: JournalLens, defaults: UserDefaults = defaults) {
-        var device = DeviceOnlyDefaults.beside(defaults)
+        let device = DeviceOnlyDefaults.beside(defaults)
         if lens == .real {
             device.remove(.privacyLens)
         } else {
@@ -75,11 +75,11 @@ nonisolated enum PrivacySettings {
     /// always on while the journal is sealed.
     static func hidesDetails(defaults: UserDefaults = defaults) -> Bool {
         if sealsWhenLocked(defaults: defaults) { return true }
-        journalChoices(defaults: defaults)[.hidesDetails] ?? appLockEnabled(defaults: defaults)
+        return journalChoices(defaults: defaults)[.hidesDetails] ?? appLockEnabled(defaults: defaults)
     }
 
     static func setHidesDetails(_ hides: Bool, defaults: UserDefaults = defaults) {
-        var choices = journalChoices(defaults: defaults)
+        let choices = journalChoices(defaults: defaults)
         choices[.hidesDetails] = hides
     }
 
@@ -91,7 +91,7 @@ nonisolated enum PrivacySettings {
     }
 
     static func setHidesReminderNames(_ hides: Bool, defaults: UserDefaults = defaults) {
-        var choices = journalChoices(defaults: defaults)
+        let choices = journalChoices(defaults: defaults)
         choices[.hidesReminderNames] = hides
     }
 
@@ -101,7 +101,7 @@ nonisolated enum PrivacySettings {
     }
 
     static func setBlursAppSwitcher(_ blurs: Bool, defaults: UserDefaults = defaults) {
-        var choices = journalChoices(defaults: defaults)
+        let choices = journalChoices(defaults: defaults)
         choices[.blursAppSwitcher] = blurs
     }
 

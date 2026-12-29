@@ -276,7 +276,7 @@ final class BackupManager {
             return PrivacySettings.journalChoices(defaults: defaults)[.backupAutoICloudEnabled]
         }
         set {
-            var choices = PrivacySettings.journalChoices(defaults: defaults)
+            let choices = PrivacySettings.journalChoices(defaults: defaults)
             choices[.backupAutoICloudEnabled] = newValue
             iCloudRevision += 1
         }
@@ -291,7 +291,7 @@ final class BackupManager {
             return t > 0 ? Date(timeIntervalSince1970: t) : nil
         }
         set {
-            var choices = PrivacySettings.journalChoices(defaults: defaults)
+            let choices = PrivacySettings.journalChoices(defaults: defaults)
             choices[.backupICloudLastSuccessDate] = newValue?.timeIntervalSince1970 ?? 0
             iCloudRevision += 1
         }
@@ -373,7 +373,7 @@ final class BackupManager {
             return t > 0 ? Date(timeIntervalSince1970: t) : nil
         }
         set {
-            var choices = PrivacySettings.journalChoices(defaults: defaults)
+            let choices = PrivacySettings.journalChoices(defaults: defaults)
             choices[.backupFolderLastSuccessDate] = newValue?.timeIntervalSince1970 ?? 0
             folderRevision += 1
         }
@@ -937,7 +937,7 @@ final class BackupManager {
     func setBackupFolder(bookmark: Data, name: String, context: ModelContext) async {
         folderBookmark = bookmark
         failedFolderWrite = nil
-        var choices = PrivacySettings.journalChoices(defaults: defaults)
+        let choices = PrivacySettings.journalChoices(defaults: defaults)
         choices[.backupFolderName] = name
         var stale = false
         let folder = try? Self.resolveFolder(bookmark, stale: &stale)

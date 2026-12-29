@@ -102,7 +102,7 @@ final class ServerBackup {
 
     /// The journal was read at `date` and is what the server already holds.
     func confirm(readAt date: Date) {
-        var choices = self.choices
+        let choices = self.choices
         choices[.backupServerLastSuccessDate] = date.timeIntervalSince1970
         revision += 1
     }
@@ -181,7 +181,7 @@ final class ServerBackup {
         if showsOwnJournal {
             try password.write(Data(found.password.utf8))
         }
-        var choices = self.choices
+        let choices = self.choices
         choices[.backupServerAddress] = found.server.folder.absoluteString
         choices[.backupServerUser] = found.server.user
         forgetRecord()

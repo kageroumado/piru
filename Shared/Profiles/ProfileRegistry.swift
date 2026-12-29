@@ -277,7 +277,7 @@ nonisolated enum ProfileRegistry {
     /// the user's own journal keeps the one it was left on.
     static func setActiveProfileID(_ id: UUID, defaults: UserDefaults = groupDefaults, directory: URL = containerURL) {
         if profile(id: id, in: directory)?.lens == .decoy {
-            var device = DeviceOnlyDefaults.beside(defaults)
+            let device = DeviceOnlyDefaults.beside(defaults)
             device[.deviceOnlyActiveProfileID] = id.uuidString
         } else if isOwner(id, in: directory) {
             defaults.remove(.activeProfileID)
@@ -292,7 +292,7 @@ nonisolated enum ProfileRegistry {
         guard let stored = defaults[.activeProfileID], let id = UUID(uuidString: stored),
               profile(id: id, in: directory)?.lens == .decoy
         else { return }
-        var device = DeviceOnlyDefaults.beside(defaults)
+        let device = DeviceOnlyDefaults.beside(defaults)
         device[.deviceOnlyActiveProfileID] = stored
         defaults.remove(.activeProfileID)
     }

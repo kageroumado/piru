@@ -10,6 +10,12 @@ nonisolated extension DefaultsKey {
         .init("journalResetGeneration", default: 0)
     }
 
+    /// When the journal was last reset, written with the reset generation; store recovery
+    /// skips copies set aside before it.
+    static var journalResetDate: DefaultsKey<Date?> {
+        .init("journalResetDate", default: nil)
+    }
+
     /// On the watch, the number of the last My Meds change it made; on the phone, the number
     /// of the last watch change it handled.
     static var watchMedChange: DefaultsKey<Int> {

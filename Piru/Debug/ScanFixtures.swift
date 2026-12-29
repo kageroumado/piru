@@ -38,7 +38,8 @@
 
         /// The reading the launch argument or the tour names, or `nil`.
         static func launchReading() -> BoxReading? {
-            guard let name = tourFixture ?? Defaults[.debugScanFixture] else { return nil }
+            let launchArgument = Defaults[.debugScanFixture]
+            guard let name = tourFixture ?? launchArgument else { return nil }
             guard let reading = all[name] else {
                 print("ScanFixtures: unknown fixture '\(name)' — known: \(all.keys.sorted().joined(separator: ", "))")
                 return nil

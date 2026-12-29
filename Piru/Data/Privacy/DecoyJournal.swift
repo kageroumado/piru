@@ -43,7 +43,7 @@ final class DecoyJournal {
     @ObservationIgnored private let directory: ProfileDirectory
     @ObservationIgnored private let vault: PasscodeVault
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var choices: DeviceOnlyDefaults
+    @ObservationIgnored private let choices: DeviceOnlyDefaults
     @ObservationIgnored private let switchTo: @MainActor (UUID, ProfileDirectory) async -> Void
     /// Ends every Live Activity, the first step of a profile switch. A launch
     /// that opens the decoy takes it here, since it flips the lens with no switch.

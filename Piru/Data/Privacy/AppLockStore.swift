@@ -435,7 +435,7 @@ final class AppLockStore {
     func disable() async throws {
         guard lens == .real else {
             try await vault.setDecoyPasscode(nil)
-            var device = DeviceOnlyDefaults.beside(defaults)
+            let device = DeviceOnlyDefaults.beside(defaults)
             device[.appLockSuspended] = true
             decoyPasscodeChanged(false)
             biometricKey?.unenroll()
@@ -481,13 +481,13 @@ final class AppLockStore {
             biometricKey?.unenroll()
         }
         usesBiometrics = uses
-        var choices = PrivacySettings.journalChoices(defaults: defaults)
+        let choices = PrivacySettings.journalChoices(defaults: defaults)
         choices[.appLockUsesBiometrics] = uses
     }
 
     func setLockDelay(_ delay: LockDelay) {
         lockDelay = delay
-        var choices = PrivacySettings.journalChoices(defaults: defaults)
+        let choices = PrivacySettings.journalChoices(defaults: defaults)
         choices[.appLockLockDelay] = delay
     }
 

@@ -29,11 +29,6 @@ nonisolated extension DefaultsKey {
         .init("outsideDoseWrites", default: 0, in: .appGroup)
     }
 
-    /// When the journal was last reset; store recovery skips copies set aside before it.
-    static var journalResetDate: DefaultsKey<Date?> {
-        .init("journalResetDate", default: nil)
-    }
-
     /// JSON of combination products to the med name and lead substance they log as,
     /// written by `CustomSubstanceStore` and read by `MedSchedule.productMeds` in the widgets.
     static var productMeds: DefaultsKey<String?> {
@@ -159,6 +154,12 @@ nonisolated extension ChoiceKey {
     /// `PrivacySettings` decides; this key reads only what is stored.
     static var privacyLens: ChoiceKey<JournalLens?> {
         .init("privacy.lens", default: nil)
+    }
+
+    /// The decoy journal's open profile, kept in the device-only file under the name
+    /// `activeProfileID` has in the App Group, where the user's own journal's is kept.
+    static var deviceOnlyActiveProfileID: ChoiceKey<String?> {
+        .init("activeProfileID", default: nil)
     }
 
     /// Set in a fresh device-only file that replaced one that did not decode, until a

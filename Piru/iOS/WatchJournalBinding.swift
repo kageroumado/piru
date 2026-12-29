@@ -71,7 +71,7 @@ nonisolated enum WatchJournalBinding {
     /// advanced.
     @discardableResult
     static func note(_ journal: UUID, defaults: UserDefaults = .standard) -> Bool {
-        var store = DeviceOnlyDefaults.beside(defaults)
+        let store = DeviceOnlyDefaults.beside(defaults)
         let previous = store[.watchBoundJournal].flatMap(UUID.init(uuidString:))
         store[.watchBoundJournal] = journal.uuidString
         guard let previous, previous != journal else { return false }
@@ -101,7 +101,7 @@ nonisolated enum WatchJournalBinding {
     /// dose made from that list is still logged there.
     @discardableResult
     static func noteReset(of deleted: UUID, defaults: UserDefaults = .standard) -> Bool {
-        var store = DeviceOnlyDefaults.beside(defaults)
+        let store = DeviceOnlyDefaults.beside(defaults)
         guard let bound = store[.watchBoundJournal] else { return true }
         let current = JournalResetGeneration.current(in: defaults)
         guard bound == deleted.uuidString else {
@@ -210,7 +210,7 @@ nonisolated enum WatchJournalBinding {
     /// are deleted, and its generations are no journal's any more, so a
     /// message still on its way from one of its lists is refused.
     static func forget(_ journal: UUID, in folder: URL = holdFolderURL, defaults: UserDefaults = .standard) {
-        var store = DeviceOnlyDefaults.beside(defaults)
+        let store = DeviceOnlyDefaults.beside(defaults)
         store[.watchGenerationOwners] = store[.watchGenerationOwners].filter { $0.value != journal.uuidString }
         for file in heldFiles(for: journal, in: folder) {
             try? FileManager.default.removeItem(at: file)
