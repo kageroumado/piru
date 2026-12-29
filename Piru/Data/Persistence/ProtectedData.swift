@@ -41,7 +41,7 @@ final class ProtectedData {
 
     @ObservationIgnored private let probe: () -> Bool
     @ObservationIgnored private var pending: [() -> Void] = []
-    @ObservationIgnored private var waiters: [CheckedContinuation<Void, Never>] = []
+    @ObservationIgnored private var waiters: [UUID: CheckedContinuation<Void, Never>] = [:]
     /// The center removes an observer once its token is released.
     @ObservationIgnored private var unlockObserver: NotificationCenter.ObservationToken?
 
@@ -63,10 +63,28 @@ final class ProtectedData {
         }
     }
 
-    /// Returns once the files can be read.
+    /// Returns once the files can be read, or when the calling task is
+    /// cancelled: a caller reads ``isAvailable`` before it opens anything.
     func waitUntilAvailable() async {
         guard !isAvailable else { return }
-        await withCheckedContinuation { waiters.append($0) }
+        let id = UUID()
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                if Task.isCancelled {
+                    continuation.resume()
+                } else {
+                    waiters[id] = continuation
+                }
+            }
+        } onCancel: {
+            Task { @MainActor in self.releaseWaiter(id) }
+        }
+    }
+
+    /// Resumes the waiter `id` if it is still parked. A waiter the unlock
+    /// already resumed is gone from ``waiters``, so none resumes twice.
+    private func releaseWaiter(_ id: UUID) {
+        waiters.removeValue(forKey: id)?.resume()
     }
 
     /// Asks the probe again. The app calls this when iOS posts
@@ -80,8 +98,8 @@ final class ProtectedData {
         for item in work {
             item()
         }
-        let resumed = waiters
-        waiters = []
+        let resumed = waiters.values
+        waiters = [:]
         for waiter in resumed {
             waiter.resume()
         }
