@@ -142,6 +142,8 @@ extension View {
     func androidAccessibilityInputLabels(_: [LocalizedStringKey], isEnabled _: Bool = true) -> some View { self }
     func androidAccessibilityInputLabels(_: [String], isEnabled _: Bool = true) -> some View { self }
     func androidMonospacedDigit() -> some View { self }
+    /// Compose shrinks text through `minimumScaleFactor` alone; there is no tracking to tighten.
+    func androidAllowsTightening(_: Bool) -> some View { self }
     func androidKerning(_: CGFloat) -> some View { self }
     func androidListRowInsets(_: EdgeInsets?) -> some View { self }
     func androidImageScale(_: AndroidImageScale) -> some View { self }
