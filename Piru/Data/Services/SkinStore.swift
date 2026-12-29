@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import Synchronization
 import WidgetKit
 
 /// The active skin and colour-scheme override, persisted to the app group.
@@ -14,12 +15,17 @@ final class SkinStore {
     static let shared = SkinStore(defaults: UserDefaults(suiteName: SkinDefaults.suite) ?? .standard)
 
     /// The skin this person picked, persisted.
-    private(set) var chosen: Skin
+    private(set) var chosen: Skin {
+        didSet { mirrorCurrent() }
+    }
+
     /// A skin being looked at in the picker. It dresses the whole app exactly
     /// as a chosen one would, so a paid skin can be seen on the person's own
     /// screens before it is bought; it is never persisted, so the extensions
     /// and the next launch never see it.
-    private(set) var tryingOn: Skin?
+    private(set) var tryingOn: Skin? {
+        didSet { mirrorCurrent() }
+    }
 
     /// The skin the app is wearing.
     var current: Skin {
@@ -48,14 +54,27 @@ final class SkinStore {
 
     private let defaults: UserDefaults
 
+    /// `current` outside an offscreen render, for a read off the main
+    /// thread: SwiftUI builds some rows there, and they read the
+    /// semantic-color shorthands too.
+    private nonisolated static let mirror = Mutex<Skin>(.piru)
+
+    private func mirrorCurrent() {
+        let skin = current
+        Self.mirror.withLock { $0 = skin }
+    }
+
     /// Installs itself as `Skin.current`'s provider so `Shared/` code (the
-    /// semantic-colour shorthands) reads the observable choice, not a stale
-    /// UserDefaults snapshot.
+    /// semantic-color shorthands) reads the observable choice, not a stale
+    /// UserDefaults snapshot. On the main thread the read goes through the
+    /// store, so a `body` that reads it is tracked; elsewhere it reads the
+    /// mirror.
     static func activate() {
-        // The shorthands are read inside view bodies, on the main actor;
-        // `assumeIsolated` states that and traps on any off-main read rather
-        // than racing the store.
-        Skin.currentProvider = { MainActor.assumeIsolated { shared.current } }
+        shared.mirrorCurrent()
+        Skin.provideCurrent {
+            guard Thread.isMainThread else { return mirror.withLock { $0 } }
+            return MainActor.assumeIsolated { shared.current }
+        }
     }
 
     init(defaults: UserDefaults) {

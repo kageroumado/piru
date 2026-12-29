@@ -1,4 +1,5 @@
 import SwiftUI
+import Synchronization
 
 /// A skin is a named visual identity for the app: a palette, a surface
 /// treatment, a type design, and a decoration scene. It is *not* a light/dark
@@ -196,26 +197,39 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     // MARK: - Current
 
     /// The skin the app is showing, readable from `Shared/` code that cannot
-    /// see `SkinStore`. The app installs a provider that reads the observable
-    /// store (so reads inside a `body` are tracked); before that, and in the
-    /// extensions, it falls back to the persisted choice.
+    /// see `SkinStore`, on any thread. The app installs a provider that reads
+    /// the observable store (so reads inside a `body` are tracked); before
+    /// that, and in the extensions, it falls back to the persisted choice.
     nonisolated static var current: Skin {
-        currentProvider()
+        let provider = currentProvider.withLock { $0 }
+        return provider()
     }
 
-    /// Replaced once by `SkinStore.activate()` at launch; read on the main
-    /// thread from view bodies. `nonisolated(unsafe)` because the members of
-    /// this `Sendable` enum are nonisolated and the write happens before any
-    /// view exists.
-    nonisolated(unsafe) static var currentProvider: @Sendable () -> Skin = { SkinDefaults.storedSkin() }
+    /// Installs the source of ``current``. `SkinStore.activate()` calls it
+    /// once at launch; `provider` may be called from any thread.
+    nonisolated static func provideCurrent(_ provider: @escaping @Sendable () -> Skin) {
+        currentProvider.withLock { $0 = provider }
+    }
+
+    private nonisolated static let currentProvider = Mutex<@Sendable () -> Skin>({ SkinDefaults.storedSkin() })
 
     // MARK: - Palette
 
     /// The Kaleidoscope's colors as the app computes them for the hue it is
-    /// at. Installed once by `KaleidoscopeTint.activate()` at launch and read
-    /// on the main thread from view bodies, like ``currentProvider``. The
-    /// extensions install nothing and read the catalog's resting palette.
-    nonisolated(unsafe) static var kaleidoscopeLookProvider: (@Sendable () -> SkinKaleidoscopeLook)?
+    /// at, or `nil` where nothing computes them: the extensions read the
+    /// catalog's resting palette.
+    nonisolated static var kaleidoscopeLook: SkinKaleidoscopeLook? {
+        let provider = kaleidoscopeLookProvider.withLock { $0 }
+        return provider?()
+    }
+
+    /// Installs the source of ``kaleidoscopeLook``. `KaleidoscopeTint.activate()`
+    /// calls it once at launch; `provider` may be called from any thread.
+    nonisolated static func provideKaleidoscopeLook(_ provider: @escaping @Sendable () -> SkinKaleidoscopeLook) {
+        kaleidoscopeLookProvider.withLock { $0 = provider }
+    }
+
+    private nonisolated static let kaleidoscopeLookProvider = Mutex<(@Sendable () -> SkinKaleidoscopeLook)?>(nil)
 
     /// The skin's tokens, from its catalog namespace.
     var palette: SkinPalette {
@@ -237,7 +251,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
         case .substanceWiki: .substanceWiki
         case .hanabi: .hanabi
         case .selenia: .selenia
-        case .kaleidoscope: Self.kaleidoscopeLookProvider?().palette ?? .kaleidoscope
+        case .kaleidoscope: Self.kaleidoscopeLook?.palette ?? .kaleidoscope
         case .glyph: .glyph
         case .gatsby: .gatsby
         case .irie: .irie
@@ -604,7 +618,7 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     /// frame the scene moves.
     var cardGlaze: SkinCardGlaze? {
         switch self {
-        case .kaleidoscope: SkinCardGlaze(rim: Self.kaleidoscopeLookProvider?().rim ?? [
+        case .kaleidoscope: SkinCardGlaze(rim: Self.kaleidoscopeLook?.rim ?? [
                 .Skin.Kaleidoscope.Glass.dragonfruit, .Skin.Kaleidoscope.Glass.mango,
                 .Skin.Kaleidoscope.Glass.orchid, .Skin.Kaleidoscope.Glass.grape,
                 .Skin.Kaleidoscope.Glass.dragonfruit,

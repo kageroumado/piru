@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SwiftUI
+import Synchronization
 
 /// The Kaleidoscope's two engines, as Reformer on ely.pink names them.
 nonisolated enum KaleidoscopeEngine: String, Codable, CaseIterable, Sendable {
@@ -142,8 +143,8 @@ nonisolated struct KaleidoscopeSettings: Codable, Equatable, Sendable {
 /// once a frame would cost the app its frame rate. A step is ``stepDegrees``
 /// of hue, below what the eye catches.
 ///
-/// `Skin.palette` reads ``look`` through `Skin.kaleidoscopeLookProvider`, so a
-/// view body that touches a `Theme` color while the skin is worn is tracked by
+/// `Skin.palette` reads ``look`` through `Skin.kaleidoscopeLook`, so a view
+/// body that touches a `Theme` color while the skin is worn is tracked by
 /// Observation and follows the step.
 @Observable
 @MainActor
@@ -160,7 +161,15 @@ final class KaleidoscopeTint {
     /// The hue the app's colors are at now: the picked one, or the scene's own
     /// to the nearest step.
     private(set) var hue: Double
-    private(set) var look: SkinKaleidoscopeLook
+    private(set) var look: SkinKaleidoscopeLook {
+        didSet {
+            let look = look
+            Self.mirror.withLock { $0 = look }
+        }
+    }
+
+    /// ``look``, for a read off the main thread.
+    private nonisolated static let mirror = Mutex<SkinKaleidoscopeLook>(KaleidoscopePalette.look(hue: KaleidoscopeMotion.hueRest))
 
     private let defaults: UserDefaults
     @ObservationIgnored private var ticking: Task<Void, Never>?
@@ -200,7 +209,12 @@ final class KaleidoscopeTint {
     /// Installs itself as the skin's source of colors and starts following
     /// the scene.
     static func activate() {
-        Skin.kaleidoscopeLookProvider = { MainActor.assumeIsolated { shared.look } }
+        let look = shared.look
+        mirror.withLock { $0 = look }
+        Skin.provideKaleidoscopeLook {
+            guard Thread.isMainThread else { return mirror.withLock { $0 } }
+            return MainActor.assumeIsolated { shared.look }
+        }
         shared.follow()
         shared.planFlightIfNeeded()
     }
