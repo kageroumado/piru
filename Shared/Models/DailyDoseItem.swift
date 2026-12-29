@@ -78,6 +78,25 @@ nonisolated enum DoseFrequency: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+// MARK: - JSON-backed lists
+
+/// A JSON-encoded `[Int]` attribute as last decoded, with the bytes it came from. A read
+/// decodes again only when the bytes differ, whichever path wrote them: the property's
+/// setter, sync, an import or a backup restore.
+nonisolated struct DecodedIntList: Sendable {
+    let source: Data
+    /// `nil` when the bytes are not a JSON `[Int]`.
+    let value: [Int]?
+
+    /// `data` decoded, reusing `cache` while it holds these bytes.
+    static func decode(_ data: Data, cache: inout Self?) -> [Int]? {
+        if let cache, cache.source == data { return cache.value }
+        let value = try? JSONDecoder().decode([Int].self, from: data)
+        cache = Self(source: data, value: value)
+        return value
+    }
+}
+
 // MARK: - Model
 
 /// A recurring medication or supplement scheduled on a fixed cadence.
@@ -246,17 +265,23 @@ final class DailyDoseItem {
     /// item with two times. Empty = no reminders (the hub's "Anytime" group).
     /// Adherence expects `max(1, count)` dose slots per due day.
     var reminderTimesMinutes: [Int] {
-        get { (try? JSONDecoder().decode([Int].self, from: reminderTimesMinutesData)) ?? [] }
+        get { DecodedIntList.decode(reminderTimesMinutesData, cache: &reminderTimesDecoded) ?? [] }
         set { reminderTimesMinutesData = (try? JSONEncoder().encode(newValue)) ?? Data() }
     }
+
+    /// ``reminderTimesMinutes`` as last decoded, keyed by its bytes.
+    @Transient private var reminderTimesDecoded: DecodedIntList? = nil
 
     /// Per-med Ask Again override: `nil` = follow the global default
     /// (`NotificationPreferences.askAgainDefaultMinutes`), `[]` = opted out,
     /// otherwise the re-ask cadence in minutes after each reminder time.
     var askAgainOverrideMinutes: [Int]? {
-        get { askAgainOverrideData.flatMap { try? JSONDecoder().decode([Int].self, from: $0) } }
+        get { askAgainOverrideData.flatMap { DecodedIntList.decode($0, cache: &askAgainDecoded) } }
         set { askAgainOverrideData = newValue.flatMap { try? JSONEncoder().encode($0) } }
     }
+
+    /// ``askAgainOverrideMinutes`` as last decoded, keyed by its bytes.
+    @Transient private var askAgainDecoded: DecodedIntList? = nil
 
     // Schedule
 
@@ -283,9 +308,12 @@ final class DailyDoseItem {
     /// `1 = Sunday, 2 = Monday, …, 7 = Saturday`. Values are JSON-encoded into
     /// ``frequencyDaysData`` for SwiftData portability across extension targets.
     var frequencyDays: [Int] {
-        get { (try? JSONDecoder().decode([Int].self, from: frequencyDaysData)) ?? [] }
+        get { DecodedIntList.decode(frequencyDaysData, cache: &frequencyDaysDecoded) ?? [] }
         set { frequencyDaysData = (try? JSONEncoder().encode(newValue)) ?? Data() }
     }
+
+    /// ``frequencyDays`` as last decoded, keyed by its bytes.
+    @Transient private var frequencyDaysDecoded: DecodedIntList? = nil
 
     /// The cadence's short label with this item's own count in it
     /// ("Every 5 days"); every other cadence reads its fixed
@@ -430,9 +458,12 @@ final class DoseRoutine {
     /// ``timeMinutes`` for each follow-up ("still need to log?"). Empty = no
     /// follow-ups. Only meaningful while ``remind`` is on.
     var followUpMinutes: [Int] {
-        get { (try? JSONDecoder().decode([Int].self, from: followUpMinutesData)) ?? [] }
+        get { DecodedIntList.decode(followUpMinutesData, cache: &followUpDecoded) ?? [] }
         set { followUpMinutesData = (try? JSONEncoder().encode(newValue)) ?? Data() }
     }
+
+    /// ``followUpMinutes`` as last decoded, keyed by its bytes.
+    @Transient private var followUpDecoded: DecodedIntList? = nil
 
     init(name: String, sortOrder: Int = 0, timeMinutes: Int? = nil, remind: Bool = false) {
         self.name = name
