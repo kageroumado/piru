@@ -1,6 +1,7 @@
 import Foundation
 import GRDB
 import os
+import Synchronization
 
 // MARK: - ATC & Regulatory Models
 
@@ -185,7 +186,7 @@ nonisolated struct CountryCommonMedication: Hashable, Sendable {
 /// ``SubstanceStore`` startup so `nonisolated` callers such as ``StarterList``
 /// can read country-ranked medications without holding a store reference.
 nonisolated enum CountryCommonMedicationsCatalog {
-    private static let store = OSAllocatedUnfairLock<[String: [CountryCommonMedication]]>(initialState: [:])
+    private static let store = Mutex<[String: [CountryCommonMedication]]>([:])
 
     static func load(_ map: [String: [CountryCommonMedication]]) {
         store.withLock { $0 = map }

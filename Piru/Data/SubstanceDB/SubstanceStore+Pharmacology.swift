@@ -253,8 +253,7 @@ extension SubstanceStore {
     /// resolving through the main-actor ``pharmacologyParameters(forSubstanceName:)`` would run three
     /// GRDB reads per substance in a tight loop that competes with interactive rendering. Here the only
     /// main-actor work is snapshotting the immutable post-init ``nameIndex`` subset; the SQL and assembly
-    /// run on a detached utility task against the read-only batch connection (the one the launch
-    /// prewarm uses).
+    /// run off it against the read-only batch connection (the one the launch prewarm uses).
     func pharmacologyParametersBatchOffMain(forNames names: [String]) async -> [String: PharmacologyParameters] {
         let ids = Dictionary(
             names.compactMap { name -> (String, Int64)? in
@@ -279,12 +278,12 @@ extension SubstanceStore {
         // One read of the whole `class_representatives` table per recompute, snapshotted here rather
         // than re-queried per substance: it is a handful of rows and every resolve consults it.
         let representatives = classRepresentativeClasses()
-        return await Task.detached(priority: .utility) {
+        return await offMain {
             Self.resolvePharmacologyParametersBatch(
                 names: names, ids: ids, referenceDoseIDs: referenceDoseIDs, order: order, db: db,
                 representatives: representatives,
             )
-        }.value
+        }
     }
 
     /// Resolve params for each unique name once, on the given connection. `nonisolated static` — runs
@@ -730,9 +729,9 @@ extension SubstanceStore {
         let db = substancesBatchDB
         let order = enabledSourceOrder
         let language = languageOverride ?? SubstanceReadModel.contentLanguage
-        return await Task.detached(priority: .utility) {
+        return await offMain {
             Self.buildPharmaTableRows(substances: substances, db: db, order: order, language: language)
-        }.value
+        }
     }
 
     /// Immutable main-actor snapshot handed to the off-main resolve: the resolved identity + half-life

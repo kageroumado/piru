@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 
 /// The body-load graph's launch cache: the warmed default-range
 /// ``BodyLoadTrail`` on disk, so the background warm after launch fills the
@@ -12,7 +11,7 @@ import Synchronization
 /// bucket the trail was sampled in (decay moves with the clock), and the
 /// resolution inputs (colors, custom overlay, database, build).
 nonisolated enum BodyLevelsTrailCache {
-    nonisolated struct Key: Codable, Hashable, Sendable {
+    nonisolated struct Key: JournalCacheKey, Hashable {
         /// Bumped when the encoded trail changes shape, so a file from an
         /// older build misses instead of half-decoding.
         var format = 2
@@ -30,65 +29,21 @@ nonisolated enum BodyLevelsTrailCache {
         var profileID = ProfileScope.currentID
     }
 
-    private nonisolated struct Payload: Codable {
-        let key: Key
-        let trail: BodyLoadTrail
-    }
-
-    private static let writeEpoch = Mutex(0)
+    private static let slot = JournalCacheSlot<Key, BodyLoadTrail>(name: "body-levels")
 
     static func clear() throws {
-        try writeEpoch.withLock { epoch in
-            epoch += 1
-            for file in [url, headerURL].compactMap(\.self) where FileManager.default.fileExists(atPath: file.path) {
-                try FileManager.default.removeItem(at: file)
-            }
-        }
-    }
-
-    private static var url: URL? {
-        JournalCacheFile.url(named: "body-levels.cache")
-    }
-
-    /// The key alone, beside the payload, so a miss is decided without
-    /// decoding the trail.
-    private static var headerURL: URL? {
-        url.map { $0.deletingPathExtension().appendingPathExtension("key") }
+        try slot.clear()
     }
 
     /// The cached trail when it was built from exactly `key`, decoded off the
     /// main actor; `nil` otherwise.
+    @concurrent
     static func load(matching key: Key) async -> BodyLoadTrail? {
-        guard let url, let headerURL else { return nil }
-        return await Task.detached(priority: .utility) { () -> BodyLoadTrail? in
-            guard let headerData = try? Data(contentsOf: headerURL),
-                  let header = try? JSONDecoder().decode(Key.self, from: headerData),
-                  header == key,
-                  let data = try? Data(contentsOf: url),
-                  let payload = try? JSONDecoder().decode(Payload.self, from: data),
-                  payload.key == key
-            else { return nil }
-            return payload.trail
-        }.value
+        slot.load(matching: key, now: .now)
     }
 
-    /// Write `trail` as the cache for `key`, encoding off the main actor. The
-    /// key file is written after the payload, so a reader never trusts a key
-    /// whose payload is still being replaced.
+    /// Write `trail` as the cache for `key`, encoding off the main actor.
     static func save(_ trail: BodyLoadTrail, key: Key) {
-        guard let url, let headerURL else { return }
-        let payload = Payload(key: key, trail: trail)
-        let epoch = writeEpoch.withLock { $0 }
-        Task.detached(priority: .utility) {
-            guard let data = try? JSONEncoder().encode(payload),
-                  let headerData = try? JSONEncoder().encode(key) else { return }
-            writeEpoch.withLock { current in
-                guard current == epoch,
-                      key.profileID == ProfileScope.currentID,
-                      key.storeGeneration == DoseLogService.storeGeneration else { return }
-                try? JournalCacheFile.write(data, to: url)
-                try? JournalCacheFile.write(headerData, to: headerURL)
-            }
-        }
+        slot.save(trail, key: key, builtAt: .now)
     }
 }

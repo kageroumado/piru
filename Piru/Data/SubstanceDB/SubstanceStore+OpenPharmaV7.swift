@@ -1,12 +1,12 @@
 import Foundation
 import GRDB
-import os
+import Synchronization
 
 /// Memoized Schema v7 catalog caches owned by ``SubstanceStore`` under a single
 /// `@ObservationIgnored` reference so `SubstanceStore.swift` stays compact and
 /// nonisolated readers (such as ``InteractionChecker``) can read mechanistic DDI
 /// tables safely across threads.
-final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
+final nonisolated class OpenPharmaV7Cache: Sendable {
     private struct State {
         var combinationProducts: [BundledCombinationProduct]?
         var combinationLookup: [String: BundledCombinationProduct]?
@@ -19,7 +19,7 @@ final nonisolated class OpenPharmaV7Cache: @unchecked Sendable {
         var travelCountries: [String]?
     }
 
-    private let lock = OSAllocatedUnfairLock(initialState: State())
+    private let lock = Mutex(State())
 
     func combinationProducts(loader: () -> [BundledCombinationProduct]) -> [BundledCombinationProduct] {
         if let cached = lock.withLock({ $0.combinationProducts }) { return cached }

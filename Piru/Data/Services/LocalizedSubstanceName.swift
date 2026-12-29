@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// The name a substance goes by in the app's language — "Ketamina" in Spanish,
 /// "Kétamine" in French, "Cetamina" in Brazilian Portuguese, "Кетамин" in Russian,
@@ -23,7 +23,7 @@ nonisolated enum LocalizedSubstanceName {
     static let englishNamesKey = "substanceNamesInEnglish"
 
     /// Keyed by the canonical name, lowercased; each value by app language tag.
-    private static let table = OSAllocatedUnfairLock<[String: [String: String]]>(initialState: [:])
+    private static let table = Mutex<[String: [String: String]]>([:])
 
     /// Install the names read from `localized_names`. Called once per store init.
     static func load(_ names: [String: [String: String]]) {

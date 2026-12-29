@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// Region-aware display names for substances whose common name differs by
 /// region — "Acetaminophen" (US) vs "Paracetamol", "Albuterol" (US) vs
@@ -34,7 +34,7 @@ nonisolated enum RegionalSubstanceName {
     /// Keyed by the canonical name, lowercased. `base`/`alternate` are stated
     /// explicitly per entry, so it doesn't matter which spelling the database
     /// happens to use as the canonical row.
-    private static let table = OSAllocatedUnfairLock<[String: Variant]>(initialState: [:])
+    private static let table = Mutex<[String: Variant]>([:])
 
     /// Install the variants read from `regional_names`. Called once per store init.
     static func load(_ variants: [String: Variant]) {

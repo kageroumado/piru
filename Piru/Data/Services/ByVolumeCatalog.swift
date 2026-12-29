@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// The by-volume dose-input capabilities from the bundled DB's `by_volume_dosing`
 /// and `drink_presets` — which substances are measured as a concentration applied
@@ -14,7 +14,7 @@ import os
 nonisolated enum ByVolumeCatalog {
     /// Keyed by lowercased canonical name **and** by every alias, so a dose logged
     /// as "Ethanol" finds the row written against "Alcohol".
-    private static let table = OSAllocatedUnfairLock<[String: ByVolumeDosing]>(initialState: [:])
+    private static let table = Mutex<[String: ByVolumeDosing]>([:])
 
     /// Install the capabilities read from `by_volume_dosing`. Called once per store init.
     static func load(_ capabilities: [String: ByVolumeDosing]) {

@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// The **tolerance-modulation graph** — curated edges where one substance, while onboard, *changes how
 /// fast another mechanism builds tolerance*. This is
@@ -29,9 +29,7 @@ nonisolated enum ToleranceModulation {
         let muFactor: Double
     }
 
-    private static let table = OSAllocatedUnfairLock<[ReceptorClasses.ReceptorClass: [Edge]]>(
-        initialState: [:],
-    )
+    private static let table = Mutex<[ReceptorClasses.ReceptorClass: [Edge]]>([:])
 
     /// Install the edges read from `tolerance_modulation`. Called once per store init.
     static func load(_ edges: [ReceptorClasses.ReceptorClass: [Edge]]) {

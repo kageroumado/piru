@@ -1,6 +1,7 @@
 import Foundation
 import GRDB
 import os
+import Synchronization
 
 /// The app's resolved content language for substance text. The requested side
 /// of locale resolution — stored rows may also be `und` (undetermined), which
@@ -82,7 +83,7 @@ nonisolated enum ContentLanguage: String {
         held.withLock { $0 }
     }
 
-    private static let held = OSAllocatedUnfairLock(initialState: ContentLanguage(localization: AppLanguageRuntime.localization))
+    private static let held = Mutex(ContentLanguage(localization: AppLanguageRuntime.localization))
 
     /// Re-read the language in effect. Called after ``AppLanguageRuntime/apply(_:)``.
     static func refresh() {
@@ -197,7 +198,7 @@ struct SubstanceReadModel {
         let enabledList: String
     }
 
-    private nonisolated static let sourceOrderSQLMemo = OSAllocatedUnfairLock<SourceOrderSQL?>(initialState: nil)
+    private nonisolated static let sourceOrderSQLMemo = Mutex<SourceOrderSQL?>(nil)
 
     private nonisolated static func sourceOrderSQL(_ order: [String]) -> SourceOrderSQL {
         sourceOrderSQLMemo.withLock { memo in
