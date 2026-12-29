@@ -16,7 +16,10 @@ private enum Limits {
 final class ActiveSessionManager {
     static let shared = ActiveSessionManager()
 
-    private(set) var activeEntries: [(snapshot: DoseSnapshot, duration: DurationProfile?, tint: P3Color)] = [] {
+    /// One tracked dose: its snapshot, the duration it is modeled over, and its color.
+    typealias Tracked = (snapshot: DoseSnapshot, duration: DurationProfile?, tint: P3Color)
+
+    private(set) var activeEntries: [Tracked] = [] {
         didSet { statesMemo = nil }
     }
     /// Substance → color, refreshed alongside `activeEntries`. `private(set)`
@@ -37,6 +40,29 @@ final class ActiveSessionManager {
     private var pruneTask: Task<Void, Never>?
 
     private init() {}
+
+    // MARK: - Writes
+
+    /// Sets ``activeEntries`` when `entries` differ from it, and says whether
+    /// they did. A write of the same list would still tell every observer it
+    /// changed and drop the states memo.
+    @discardableResult
+    private func setActiveEntries(_ entries: [Tracked]) -> Bool {
+        let same = entries.count == activeEntries.count && zip(entries, activeEntries).allSatisfy { new, old in
+            new.snapshot == old.snapshot && new.duration == old.duration && new.tint == old.tint
+        }
+        if !same { activeEntries = entries }
+        return !same
+    }
+
+    /// Sets ``cachedColorMap`` when `colorMap` differs from it, for the same
+    /// reason, and says whether it did.
+    @discardableResult
+    private func setColorMap(_ colorMap: [String: P3Color]) -> Bool {
+        guard colorMap != cachedColorMap else { return false }
+        cachedColorMap = colorMap
+        return true
+    }
 
     // MARK: - Computed State
 
@@ -192,9 +218,7 @@ final class ActiveSessionManager {
         let snapshot = DoseSnapshot(entry: entry)
         let duration = Self.resolveDuration(substance: substance, entry: entry)
         activeEntries.append((snapshot: snapshot, duration: duration, tint: tint))
-
-        let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        setColorMap(Self.buildColorMap(from: allColors))
 
         pruneCompleted()
 
@@ -208,7 +232,7 @@ final class ActiveSessionManager {
         allColors: [SubstanceColor],
     ) {
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        setColorMap(colorMap)
 
         let now = DebugClock.now
         var addedAny = false
@@ -241,16 +265,18 @@ final class ActiveSessionManager {
         timestamp: Date,
         allColors: [SubstanceColor],
     ) {
-        activeEntries.removeAll { item in
+        let kept = activeEntries.filter { item in
             if let snapshotID = item.snapshot.id {
-                return snapshotID == id
+                return snapshotID != id
             }
-            return item.snapshot.substance == substanceName &&
-                abs(item.snapshot.timestamp.timeIntervalSince(timestamp)) < 1
+            return item.snapshot.substance != substanceName ||
+                abs(item.snapshot.timestamp.timeIntervalSince(timestamp)) >= 1
         }
-
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        // A dose the session no longer tracks changes nothing it shows.
+        guard kept.count < activeEntries.count || colorMap != cachedColorMap else { return }
+        setActiveEntries(kept)
+        setColorMap(colorMap)
 
         if activeEntries.isEmpty {
             pruneTask?.cancel()
@@ -280,7 +306,7 @@ final class ActiveSessionManager {
         allColors: [SubstanceColor],
     ) {
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        setColorMap(colorMap)
 
         let snapshot = DoseSnapshot(entry: entry)
         let duration = Self.resolveDuration(substance: substance, entry: entry)
@@ -294,7 +320,9 @@ final class ActiveSessionManager {
             return item.snapshot.substance == previousSubstanceName &&
                 abs(item.snapshot.timestamp.timeIntervalSince(previousTimestamp)) < 1
         }) {
-            activeEntries[index] = updated
+            var entries = activeEntries
+            entries[index] = updated
+            setActiveEntries(entries)
         } else {
             activeEntries.append(updated)
         }
@@ -316,15 +344,15 @@ final class ActiveSessionManager {
         allColors: [SubstanceColor],
     ) {
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        setColorMap(colorMap)
 
-        activeEntries = doseEntries.map { entry in
+        setActiveEntries(doseEntries.map { entry in
             let snapshot = DoseSnapshot(entry: entry)
             let matchedSubstance = SubstanceLibrary.lookup(snapshot.substance)
             let duration = Self.resolveDuration(substance: matchedSubstance, entry: entry)
             let tint = colorMap[snapshot.substance.lowercased()] ?? SubstancePalette.fallback(for: snapshot.substance)
             return (snapshot: snapshot, duration: duration, tint: tint)
-        }
+        })
 
         pruneCompleted()
     }
@@ -341,12 +369,12 @@ final class ActiveSessionManager {
     /// changes for a substance that already has a tracked dose.
     func applyColorUpdates(allColors: [SubstanceColor]) {
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
-        activeEntries = activeEntries.map { item in
+        let recolored = setColorMap(colorMap)
+        let retinted = setActiveEntries(activeEntries.map { item in
             let newTint = colorMap[item.snapshot.substance.lowercased()] ?? item.tint
             return (snapshot: item.snapshot, duration: item.duration, tint: newTint)
-        }
-        if !activeEntries.isEmpty {
+        })
+        if recolored || retinted, !activeEntries.isEmpty {
             LiveActivityManager.shared.sessionDidChange()
         }
     }
@@ -355,9 +383,9 @@ final class ActiveSessionManager {
     /// renamed, preserving every entry's dose, timing, and color.
     func renameSubstance(from oldName: String, to newName: String, allColors: [SubstanceColor]) {
         let colorMap = Self.buildColorMap(from: allColors)
-        cachedColorMap = colorMap
+        setColorMap(colorMap)
         var changed = false
-        activeEntries = activeEntries.map { item in
+        let renamed = activeEntries.map { item in
             guard item.snapshot.substance.caseInsensitiveCompare(oldName) == .orderedSame else { return item }
             changed = true
             let renamedTitle = item.snapshot.title.caseInsensitiveCompare(oldName) == .orderedSame
@@ -378,6 +406,7 @@ final class ActiveSessionManager {
             return (snapshot: snapshot, duration: item.duration, tint: newTint)
         }
         if changed {
+            activeEntries = renamed
             LiveActivityManager.shared.sessionDidChange()
         }
     }
@@ -407,7 +436,7 @@ final class ActiveSessionManager {
 
     /// Clear all tracked entries (e.g. when user explicitly ends session).
     func clearSession() {
-        activeEntries.removeAll()
+        if !activeEntries.isEmpty { activeEntries.removeAll() }
         pruneTask?.cancel()
         pruneTask = nil
     }
@@ -535,14 +564,15 @@ final class ActiveSessionManager {
 
     private func pruneCompleted() {
         let now = DebugClock.now
-        let countBefore = activeEntries.count
-        activeEntries.removeAll { item in
-            guard let endTime = Self.activeEndDate(for: item) else { return true }
-            return now > endTime
+        let kept = activeEntries.filter { item in
+            guard let endTime = Self.activeEndDate(for: item) else { return false }
+            return now <= endTime
         }
+        let pruned = kept.count < activeEntries.count
+        if pruned { activeEntries = kept }
         scheduleNextPrune()
 
-        guard activeEntries.count < countBefore else { return }
+        guard pruned else { return }
         if activeEntries.isEmpty {
             LiveActivityManager.shared.sessionCleared()
         } else {

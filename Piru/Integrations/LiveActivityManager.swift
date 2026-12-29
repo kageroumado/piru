@@ -7,7 +7,7 @@ import os
 import SwiftData
 
 /// Lightweight value snapshot of a DoseEntry, decoupled from SwiftData.
-struct DoseSnapshot {
+struct DoseSnapshot: Equatable {
     /// The source entry's stable ``DoseEntry/id``, used by
     /// `ActiveSessionManager` to match a snapshot back to its entry exactly.
     /// `nil` only for snapshots rebuilt from a running Live Activity
@@ -123,6 +123,10 @@ struct DoseSnapshot {
         /// once the one before it has landed, so the card never shows an older
         /// update after a newer one.
         @ObservationIgnored private var lastCall: Task<Void, Never>?
+        /// The doses of the last update sent, and the activity it went to:
+        /// ``sessionDidChange()`` sends none that would show the same doses
+        /// again. Keyed by the activity so a new one always gets its first.
+        @ObservationIgnored private var pushed: (activityID: String, substances: [ActiveSubstanceState])?
 
         /// Whether a Live Activity is started *automatically* when a session begins.
         /// This gates only auto-start; the user can always start one manually from a
@@ -211,7 +215,10 @@ struct DoseSnapshot {
             let replacesCapped = endFinishedActivities(canReplace: true)
             let state = session.buildContentState(colorMap: session.cachedColorMap)
 
-            if currentActivity != nil {
+            if let currentActivity {
+                // The same doses pushed again draw the same card; the tick
+                // armed with the last push repaints it at the next boundary.
+                if let pushed, pushed.activityID == currentActivity.id, pushed.substances == state.activeSubstances { return }
                 startUpdateTimer()
                 scheduleBackgroundRefresh()
                 pushUpdate(ActivityContent(state: state, staleDate: Self.staleDate(for: state)))
@@ -424,6 +431,7 @@ struct DoseSnapshot {
         /// Push a state update to the current live activity.
         private func pushUpdate(_ content: ActivityContent<PiruActivityAttributes.ContentState>) {
             guard let currentActivity else { return }
+            pushed = (currentActivity.id, content.state.activeSubstances)
             send(.update(content), to: currentActivity)
         }
 
@@ -431,6 +439,7 @@ struct DoseSnapshot {
         /// return until the update has landed (the BGTask refresh path).
         private func pushUpdateAwaiting(_ content: ActivityContent<PiruActivityAttributes.ContentState>) async {
             guard let currentActivity else { return }
+            pushed = (currentActivity.id, content.state.activeSubstances)
             await send(.update(content), to: currentActivity).value
         }
 
@@ -678,11 +687,13 @@ struct DoseSnapshot {
             let content = ActivityContent(state: state, staleDate: Self.staleDate(for: state))
 
             do {
-                currentActivity = try Activity.request(
+                let activity = try Activity.request(
                     attributes: attributes,
                     content: content,
                     pushType: nil,
                 )
+                currentActivity = activity
+                pushed = (activity.id, state.activeSubstances)
                 startUpdateTimer()
                 scheduleBackgroundRefresh()
             } catch {
