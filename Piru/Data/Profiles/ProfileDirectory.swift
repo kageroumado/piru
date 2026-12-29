@@ -169,13 +169,21 @@ final class ProfileDirectory {
     /// every per-profile key go by the owner's role, so they stay; the sharing
     /// identity, kept by id, is copied to the new id before the registry names
     /// it and dropped from the old one after, so a launch cut short between the
-    /// steps loses nothing.
+    /// steps loses nothing. A copy that fails leaves the owner on the legacy id
+    /// for a later launch to try again.
     private static func migrateLegacyOwner(in directory: URL, defaults: UserDefaults, identities: ShareIdentityStore) {
         guard ProfileRegistry.loadAll(from: directory)[0].id == PiruProfile.legacyOwnerID else { return }
         let newID = UUID()
         let legacy = PiruProfile.legacyOwnerID
         if let data = identities.storage.read(profileID: legacy) {
-            try? identities.storage.write(data, profileID: newID)
+            do {
+                try identities.storage.write(data, profileID: newID)
+            } catch {
+                Logger.storeRecovery.error(
+                    "Owner id migration put off, sharing identity not copied: \(error.localizedDescription, privacy: .public)",
+                )
+                return
+            }
         }
         defaults[.profilesLegacyOwnerSharesPending] = true
         do {
@@ -444,12 +452,14 @@ final class ProfileDirectory {
 
     /// Points every inventory item shared with the owner under the legacy id
     /// at the owner's own, once. Only another profile's items can name the
-    /// owner, so a device with one profile has nothing to open.
+    /// owner, so a device with one profile has nothing to open. A journal whose
+    /// save fails keeps the repair pending for the next open.
     private func remapLegacyOwnerShares() {
         guard defaults[.profilesLegacyOwnerSharesPending] else { return }
         let legacy = PiruProfile.legacyOwnerID
         // A one-time repair of the user's own journals, whatever shows.
         let ownerID = ProfileRegistry.ownerID(in: directory)
+        var remapped = true
         for profile in registry where !profile.isOwner && !profile.isDecoy {
             let context = writableContainer(for: profile).mainContext
             let items = (try? context.fetch(FetchDescriptor<InventoryItem>())) ?? []
@@ -458,9 +468,9 @@ final class ProfileDirectory {
                 item.sharedWith = item.sharedWith.map { $0 == legacy ? ownerID : $0 }
                 changed = true
             }
-            if changed { try? context.save() }
+            if changed, !context.saveOrLog("remap legacy owner shares") { remapped = false }
         }
-        defaults.remove(.profilesLegacyOwnerSharesPending)
+        if remapped { defaults.remove(.profilesLegacyOwnerSharesPending) }
     }
 
     /// A profile's store: the active container for the active profile,
@@ -581,7 +591,7 @@ final class ProfileDirectory {
         let linked = switchableLinkedProfiles.first { $0.id == id }
         guard let profile = profiles.first(where: { $0.id == id }) ?? linked else { return nil }
         if let previous = openedActiveContainer {
-            try? previous.mainContext.save()
+            previous.mainContext.saveOrLog("switch profile")
             openContainers[OpenKey(id: activeProfileID, writable: true)] = previous
         }
         let container = writableContainer(for: profile)
