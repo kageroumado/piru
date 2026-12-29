@@ -2,7 +2,7 @@ import Foundation
 
 // The values a report is drawn from, snapshotted on the main actor so the
 // draw passes never re-enter it (``PDFReportGenerator``).
-extension PDFReportGenerator {
+nonisolated extension PDFReportGenerator {
     struct EntrySnapshot {
         let substance: String
         /// User-facing dose title (relabel, brand product, or localized name);

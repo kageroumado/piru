@@ -104,8 +104,9 @@ struct SubstanceIdentityIndex {
         // unmerged custom) collapses to the first row instead of *trapping* at
         // launch — a trap here is an uncatchable cold-start crash.
         nameIndex = Dictionary(rows.names.map { ($0.2, $0.1) }, uniquingKeysWith: { first, _ in first })
-        if nameIndex.count != rows.names.count {
-            Logger.substanceStore.warning("buildIndexes: collapsed \(rows.names.count - nameIndex.count) duplicate lowercased canonical name(s) in nameIndex")
+        let collapsed = rows.names.count - nameIndex.count
+        if collapsed != 0 {
+            Logger.substanceStore.warning("buildIndexes: collapsed \(collapsed) duplicate lowercased canonical name(s) in nameIndex")
         }
         var ax: [String: Int64] = [:]
         for (alias, sid) in rows.aliases where ax[alias] == nil {
