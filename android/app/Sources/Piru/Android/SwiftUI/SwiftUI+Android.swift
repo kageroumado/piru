@@ -386,56 +386,6 @@ nonisolated enum AndroidAppStorage {
     static let absent = "\u{1}piru.unset"
 }
 
-// MARK: - ContentUnavailableView
-
-struct ContentUnavailableView<Label: View, Description: View, Actions: View>: View {
-    private let label: Label
-    private let description: Description
-    private let actions: Actions
-
-    init(@ViewBuilder label: () -> Label, @ViewBuilder description: () -> Description = { EmptyView() }, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-        self.label = label()
-        self.description = description()
-        self.actions = actions()
-    }
-
-    var body: some View {
-        VStack(spacing: 12) {
-            label
-                .font(.title2.weight(.semibold))
-                .multilineTextAlignment(.center)
-            description
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            actions
-        }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-extension ContentUnavailableView where Label == SwiftUI.Label<Text, Image>, Description == Text?, Actions == EmptyView {
-    init(_ title: LocalizedStringKey, systemImage name: String, description: Text? = nil) {
-        self.init(label: { SwiftUI.Label(title, systemImage: name) }, description: { description })
-    }
-
-    init(_ title: some StringProtocol, systemImage name: String, description: Text? = nil) {
-        self.init(label: { SwiftUI.Label(String(title), systemImage: name) }, description: { description })
-    }
-
-    static var search: ContentUnavailableView {
-        ContentUnavailableView("No Results", systemImage: "magnifyingglass")
-    }
-
-    static func search(text _: String) -> ContentUnavailableView {
-        ContentUnavailableView(
-            "No Results", systemImage: "magnifyingglass",
-            description: Text("Check the spelling or try a new search."),
-        )
-    }
-}
-
 // MARK: - Grid
 
 /// Rows of cells: columns align as far as each row's cells share widths, which holds for the
