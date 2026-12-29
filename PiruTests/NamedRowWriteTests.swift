@@ -17,6 +17,18 @@ struct NamedRowWriteTests {
         )
     }
 
+    /// Run `body` in a profile of its own, so no other test's import moves its arrivals. Its
+    /// per-profile values go to a scratch device-only file: a profile no journal file lists keeps
+    /// them in one, and the test host can't write the App Group's.
+    private func inOwnProfile(_ body: () async throws -> Void) async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("named-row-write-\(UUID().uuidString)")
+        try await DeviceOnlyDefaults.$unlistedProfilesContainer.withValue(folder) {
+            try await ProfileScope.$pinned.withValue(UUID()) {
+                try await body()
+            }
+        }
+    }
+
     private func colors(in context: ModelContext) throws -> [SubstanceColor] {
         try context.fetch(FetchDescriptor<SubstanceColor>())
     }
@@ -168,8 +180,7 @@ struct NamedRowWriteTests {
         // An in-memory store has no file to snapshot.
         defaults[.esterIdentityBackfillSnapshotTaken] = true
 
-        // A profile of its own, so no other test's import moves this journal's arrivals.
-        try await ProfileScope.$pinned.withValue(UUID()) {
+        try await inOwnProfile {
             await runPasses(container, defaults: defaults)
             // A row saved past every write path: a pass that runs reclassifies
             // it, and the color mint gives its name a row.
@@ -196,7 +207,7 @@ struct NamedRowWriteTests {
         await SubstanceStore.shared.ensureAllLoaded()
         let container = try makeContainer()
         let context = container.mainContext
-        try await ProfileScope.$pinned.withValue(UUID()) {
+        try await inOwnProfile {
             context.insert(DoseEntry(substance: "ZZNamedRowWriteOld", amount: 1))
             try context.save()
             let before = LaunchPassGate.token(.arrivals, container: container)

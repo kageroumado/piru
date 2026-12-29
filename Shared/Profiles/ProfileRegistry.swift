@@ -462,7 +462,7 @@ nonisolated enum ProfileScope {
         let container = DeviceOnlyDefaults.beside(defaults).container
         let listed = ProfileRegistry.loadAll(from: container).contains { $0.id == id && !$0.isDecoy }
             || ProfileRegistry.listsOwnPerson(id, in: container)
-        return listed ? nil : DeviceOnlyDefaults.profileValues(in: container)
+        return listed ? nil : DeviceOnlyDefaults.profileValues(in: DeviceOnlyDefaults.unlistedProfilesContainer ?? container)
     }
 
     /// The name a key stored as `name` in `suite` has in the device-only file.

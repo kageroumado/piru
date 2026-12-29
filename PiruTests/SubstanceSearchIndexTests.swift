@@ -40,7 +40,9 @@ struct SubstanceSearchIndexTests {
         return queries
     }
 
-    @Test
+    // About 300 queries through the replaced search, which reads every catalog key per call: past the
+    // default minute while the other test hosts share the machine.
+    @Test(.timeLimit(.minutes(3)))
     func `The held index ranks every query as the search it replaced`() async {
         let store = SubstanceStore.shared
         await store.ensureAllLoaded()
@@ -55,6 +57,8 @@ struct SubstanceSearchIndexTests {
             personal.substances = [-1: custom, -2: custom, -3: custom]
         }
         for (position, query) in queries(store).enumerated() {
+            // Both searches answer nothing once cancelled; past that every comparison would be noise.
+            guard !Task.isCancelled else { return }
             // The personal and Medical variants run on the hand-picked queries, which lead the list.
             let variants = position < 41
                 ? [(PersonalSearchKeys.empty, false), (personal, false), (personal, true)]

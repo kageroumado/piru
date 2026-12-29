@@ -203,9 +203,12 @@ struct MedHistoryEquivalenceTests {
             #expect(tapped.monthAdherence.map(\.totalCount) == fresh.monthAdherence.map(\.totalCount))
             #expect(tapped.adherenceByDay.mapValues(\.status) == fresh.adherenceByDay.mapValues(\.status))
         }
-        // The shifted injection is due a week after the late one, Nov 18, not on the start's cadence.
+        // The shifted injection is due a week after the late one, Nov 18, beside the daily Caffeine;
+        // Nov 15, on the start's cadence, holds the Caffeine alone.
         let nov18 = Calendar.current.startOfDay(for: moment(18, 12))
-        #expect(tapped.adherenceByDay[nov18]?.totalCount == 1)
+        let nov15 = Calendar.current.startOfDay(for: moment(15, 12))
+        #expect(tapped.adherenceByDay[nov18]?.totalCount == 2)
+        #expect(tapped.adherenceByDay[nov15]?.totalCount == 1)
     }
 
     /// The Insights calendar's cells read a shifting med's last dose from the

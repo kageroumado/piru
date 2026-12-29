@@ -43,8 +43,8 @@ nonisolated extension UserDefaults: ChoiceStore {
         #if os(Android)
             // Skip's SharedPreferences defaults drop a dictionary; `androidDictionary(forKey:)` reads
             // this JSON text back.
-            guard let data = try? JSONEncoder().encode(map) else { return }
-            set(String(decoding: data, as: UTF8.self) as Any?, forKey: key)
+            guard let data = try? JSONEncoder().encode(map), let text = String(bytes: data, encoding: .utf8) else { return }
+            set(text as Any?, forKey: key)
         #else
             set(map as Any?, forKey: key)
         #endif
@@ -94,6 +94,11 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     static let profileValuesFileName = "profile-values.json"
 
     private static let profileStores = Mutex<[String: DeviceOnlyDefaults]>([:])
+
+    /// The container whose device-only file keeps the values of a profile no journal file lists,
+    /// in place of the one its defaults pair with: a test's scratch folder, as a test host signed
+    /// without the App Group entitlement can't write the App Group's. The app never sets it.
+    @TaskLocal static var unlistedProfilesContainer: URL?
 
     /// The values kept per profile for the decoy journal's profiles and people in `container`
     /// (``ProfileScope/deviceOnlyStore(for:beside:)``), in a file of their own beside the

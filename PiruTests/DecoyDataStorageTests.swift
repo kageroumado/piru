@@ -45,6 +45,6 @@ struct DecoyDataStorageTests {
             contentsOf: root.appendingPathComponent("Piru/Views/Settings/DataStorageModel.swift"), encoding: .utf8,
         )
         // Recovery copies are the owner's store's; the decoy lists none.
-        #expect(model.contains("showsOwnJournal ? await Task.detached { StoreRecovery.recoverableStores() }.value : []"))
+        #expect(model.contains("showsOwnJournal ? await offMain { StoreRecovery.recoverableStores() } : []"))
     }
 }
