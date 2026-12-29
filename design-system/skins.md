@@ -7,7 +7,7 @@ design. It plugs into the color system in `color/` rather than beside it.
 
 | Piece | Where | What it does |
 |---|---|---|
-| `Skin` | `Shared/Skin/Skin.swift` | The registry. One `case` per skin; each accessor switches on `self` and returns an Xcode-generated catalog symbol for that skin's namespace. Also `SkinSurface`, `SkinColorScheme`, `SkinDefaults`. |
+| `Skin` | `Shared/Skin/Skin.swift` | The registry. One `case` per skin; each accessor switches on `self` and returns an Xcode-generated catalog symbol for that skin's namespace. Also `SkinColorScheme`, `SkinDefaults`. Beside it: `SkinPalette.swift` (the palette and semantic roles), `Skin+Chrome.swift` (`SkinSurface`, typeface, glaze, gilding), `SkinDecorations.swift` (the decoration types and `Skin.decorations`). |
 | `SkinStore` | `Piru/Data/Services/SkinStore.swift` | `@Observable @MainActor` singleton. Holds the active skin + the light/dark override, persisted to the app-group suite (`SkinDefaults`). |
 | `Theme` | `Piru/Theme.swift` | The five tokens views already use (`accent`, `secondaryLabel`, `background`, `cardBackground`, `inputBackground`) — now computed through `SkinStore.shared.current`. |
 | `ThemedBackground` / `CardBackground` / `themeCard` | `Piru/Theme.swift` | The card treatment, branching on `Skin.surface`. |
@@ -257,6 +257,8 @@ untouched: it draws per-substance colors (L3) on the system's Lock Screen
 surfaces and carries no skin chrome.
 
 ## Decorations: `Piru/Views/Components/SkinBackdrop.swift`
+
+The modifier and its glyph and garden atlases are in `SkinBackdrop.swift`; the per-frame drawing is `SceneRenderer.swift`, the seeded RNG `SeededRNG.swift`, and the frame corners, tap trail and hero title `SkinFlourishes.swift`.
 
 Every screen root says `.skinBackdrop()` instead of
 `.background(Theme.background)`; for a skin whose `Skin.decorations` is

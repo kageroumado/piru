@@ -92,7 +92,7 @@ LOCALES = {
     "ru": "ru_RU",
     "tr": "tr_TR",
 }
-TOUR_SOURCE = REPO / "Piru/Debug/ScreenshotTour.swift"
+CATALOG_SOURCE = REPO / "Piru/Debug/ScreenshotCatalog.swift"
 # With a build root set (see local_paths), builds use its numbered DerivedData
 # slots, which let parallel builds stay warm. Without one xcodebuild keeps its
 # default under ~/Library.
@@ -130,9 +130,8 @@ SCREEN_SETS = ("charts", "charts-static", "onboarding")
 def catalog_screens() -> list[str]:
     """Every screen name, the chart screens by their first page: `chart-x-p2`
     is the screen `chart-x` scrolled one screen down."""
-    source = TOUR_SOURCE.read_text()
-    # `let wallpaper = Screen(name: "wallpaper", …)` is only for `--wallpapers`, not `catalog`.
-    names = [n for n in re.findall(r'Screen\(name: "([^"]+)"', source) if n != "wallpaper"]
+    source = CATALOG_SOURCE.read_text()
+    names = re.findall(r'Screen\(name: "([^"]+)"', source)
     return names + re.findall(r'chart\(\s*"([^"]+)"', source)
 
 
