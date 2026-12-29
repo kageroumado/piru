@@ -126,7 +126,7 @@ struct DecoyDeviceBackupTests {
 
     #if os(iOS)
         private static let watchBindingKeys = [
-            WatchJournalBinding.boundJournalKey, WatchJournalBinding.generationOwnersKey, WatchJournalBinding.resetGenerationsKey,
+            "watchSync.boundJournal", "watchSync.generationOwners", "watchSync.resetGenerations",
         ]
 
         /// The watch binding and generation the app's own stores hold, so a
@@ -164,9 +164,9 @@ struct DecoyDeviceBackupTests {
             let defaults = try #require(UserDefaults(suiteName: "piru.tests.watch-move.\(UUID().uuidString)"))
             let real = UUID()
             let decoy = UUID()
-            defaults.set(decoy.uuidString, forKey: WatchJournalBinding.boundJournalKey)
-            defaults.set(["3": real.uuidString, "4": decoy.uuidString], forKey: WatchJournalBinding.generationOwnersKey)
-            defaults.set(["4": decoy.uuidString], forKey: WatchJournalBinding.resetGenerationsKey)
+            defaults.set(decoy.uuidString, forKey: "watchSync.boundJournal")
+            defaults.set(["3": real.uuidString, "4": decoy.uuidString], forKey: "watchSync.generationOwners")
+            defaults.set(["4": decoy.uuidString], forKey: "watchSync.resetGenerations")
             defaults.set(4, forKey: JournalResetGeneration.key)
 
             DeviceOnlyDefaults.pair(defaults, in: folder)
@@ -201,7 +201,7 @@ struct DecoyDeviceBackupTests {
         defaults.set(false, forKey: "privacy.hidesDetails.decoy")
         defaults.set(true, forKey: "backup.autoICloudEnabled.decoy")
         defaults.set(1_795_000_000.0, forKey: "backup.lastSuccessDate.decoy")
-        defaults.set(decoy.id.uuidString, forKey: ProfileRegistry.activeProfileKey)
+        defaults.set(decoy.id.uuidString, forKey: "activeProfileID")
 
         let directory = ProfileDirectory(
             directory: folder, defaults: defaults,
@@ -321,11 +321,11 @@ struct DecoyDeviceBackupTests {
         // A file where the device-only folder goes: nothing can be written there.
         try Data().write(to: ProfileRegistry.deviceOnlyFolder(in: folder))
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
-        defaults.set("decoy", forKey: PrivacySettings.lensKey)
+        defaults.set("decoy", forKey: "privacy.lens")
         defaults.set(true, forKey: "privacy.decoy.everyLaunch")
 
         DeviceOnlyDefaults.pair(defaults, in: folder)
-        #expect(defaults.string(forKey: PrivacySettings.lensKey) == "decoy")
+        #expect(defaults.string(forKey: "privacy.lens") == "decoy")
         #expect(defaults.bool(forKey: "privacy.decoy.everyLaunch"))
     }
 
@@ -334,23 +334,23 @@ struct DecoyDeviceBackupTests {
         let folder = FileManager.default.backedUpTemporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
-        defaults.set("decoy", forKey: PrivacySettings.lensKey)
+        defaults.set("decoy", forKey: "privacy.lens")
         defaults.set(false, forKey: "privacy.hidesDetails.decoy")
         let file = DeviceOnlyDefaults.file(in: folder)
 
         // The widget's view: the store reads, and nothing moves.
         let widget = DeviceOnlyDefaults(file: file, legacy: defaults)
-        #expect(widget.string(forKey: PrivacySettings.lensKey) == "decoy")
-        #expect(widget.object(forKey: PrivacySettings.hidesDetailsKey) as? Bool == false)
+        #expect(widget.string(forKey: "privacy.lens") == "decoy")
+        #expect(widget.object(forKey: "privacy.hidesDetails") as? Bool == false)
         #expect(!FileManager.default.fileExists(atPath: file.path))
-        #expect(defaults.string(forKey: PrivacySettings.lensKey) == "decoy")
+        #expect(defaults.string(forKey: "privacy.lens") == "decoy")
 
         // The app moves them, and both read the same.
         DeviceOnlyDefaults.pair(defaults, in: folder)
-        #expect(defaults.object(forKey: PrivacySettings.lensKey) == nil)
+        #expect(defaults.object(forKey: "privacy.lens") == nil)
         #expect(PrivacySettings.lens(defaults: defaults) == .decoy)
         #expect(!PrivacySettings.hidesDetails(defaults: defaults))
-        #expect(widget.string(forKey: PrivacySettings.lensKey) == "decoy")
+        #expect(widget.string(forKey: "privacy.lens") == "decoy")
     }
 
     @Test
@@ -359,7 +359,7 @@ struct DecoyDeviceBackupTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
         defaults.set(true, forKey: "privacy.decoy.everyLaunch")
-        defaults.set("decoy", forKey: PrivacySettings.lensKey)
+        defaults.set("decoy", forKey: "privacy.lens")
         // A store that reads the old keys and has not moved them.
         let store = DeviceOnlyDefaults(file: DeviceOnlyDefaults.file(in: folder), legacy: defaults)
         #expect(store.bool(forKey: "privacy.decoy.everyLaunch"))
@@ -370,11 +370,11 @@ struct DecoyDeviceBackupTests {
 
         // Moved, then removed: the same.
         let moved = DeviceOnlyDefaults.pair(defaults, in: folder)
-        #expect(moved.string(forKey: PrivacySettings.lensKey) == "decoy")
-        moved.removeObject(forKey: PrivacySettings.lensKey)
+        #expect(moved.string(forKey: "privacy.lens") == "decoy")
+        moved.removeObject(forKey: "privacy.lens")
         #expect(PrivacySettings.lens(defaults: defaults) == .real)
         #expect(DeviceOnlyDefaults(file: DeviceOnlyDefaults.file(in: folder), legacy: defaults)
-            .object(forKey: PrivacySettings.lensKey) == nil)
+            .object(forKey: "privacy.lens") == nil)
     }
 
     @Test
@@ -457,9 +457,9 @@ struct DecoyDeviceBackupTests {
         let unknown = fm.backedUpTemporaryDirectory.appendingPathComponent("pair-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: unknown) }
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.pair.\(UUID().uuidString)"))
-        DeviceOnlyDefaults.pair(defaults, in: unknown).set("sideways", forKey: PrivacySettings.lensKey)
+        DeviceOnlyDefaults.pair(defaults, in: unknown).set("sideways", forKey: "privacy.lens")
         #expect(PrivacySettings.lens(defaults: defaults) == .decoy)
-        DeviceOnlyDefaults.pair(defaults, in: unknown).removeObject(forKey: PrivacySettings.lensKey)
+        DeviceOnlyDefaults.pair(defaults, in: unknown).removeObject(forKey: "privacy.lens")
         #expect(PrivacySettings.lens(defaults: defaults) == .real)
     }
 

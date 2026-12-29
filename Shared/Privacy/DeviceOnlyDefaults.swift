@@ -273,10 +273,6 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         var damaged = false
     }
 
-    /// Set in a fresh file in place of one that did not decode, until a
-    /// passcode says which journal shows (``forgetLostChoices()``).
-    static let choicesLostKey = "deviceOnly.choicesLost"
-
     private let file: URL
     private let state = Mutex(State())
     /// Where the choices were kept before they moved here: the App Group
@@ -329,7 +325,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
             return
         }
         // Damaged: every choice is lost, and the store says so.
-        state.values = [Self.choicesLostKey: .bool(true)]
+        state.values = [ChoiceKey<Bool>.deviceOnlyChoicesLost.name: .bool(true)]
         state.damaged = true
         guard writes else { return }
         // Set aside, never deleted, and a fresh file begins.
@@ -398,12 +394,12 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     /// The choices were lost to a file that did not decode, and no passcode
     /// has said since which journal shows.
     var choicesLost: Bool {
-        if case .bool(true) = value(forKey: Self.choicesLostKey) { true } else { false }
+        self[.deviceOnlyChoicesLost]
     }
 
     /// A passcode said which journal shows: whatever was lost is settled.
     func forgetLostChoices() {
-        removeObject(forKey: Self.choicesLostKey)
+        remove(.deviceOnlyChoicesLost)
     }
 
     /// `false` while the file exists and can't be read yet: every choice

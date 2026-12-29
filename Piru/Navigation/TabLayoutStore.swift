@@ -89,7 +89,7 @@ final class TabLayoutStore {
     private(set) var layout: TabLayout {
         didSet {
             guard !ephemeral, layout != oldValue else { return }
-            defaults.set(layout.storageKeys, forKey: Self.layoutKey)
+            defaults[.tabLayout] = layout.storageKeys
         }
     }
 
@@ -101,9 +101,9 @@ final class TabLayoutStore {
         didSet {
             guard names != oldValue else { return }
             if names.isEmpty {
-                defaults.removeObject(forKey: Self.namesKey)
+                defaults.remove(.tabNames)
             } else if let data = try? JSONEncoder().encode(names) {
-                defaults.set(data, forKey: Self.namesKey)
+                defaults[.tabNames] = data
             }
         }
     }
@@ -115,11 +115,11 @@ final class TabLayoutStore {
     }
 
     private static func loadNames(from defaults: UserDefaults) -> [String: String] {
-        defaults.data(forKey: namesKey).flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+        defaults[.tabNames].flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
     }
 
     private static func load(from defaults: UserDefaults) -> TabLayout {
-        guard let keys = defaults.stringArray(forKey: layoutKey) else { return .default }
+        guard let keys = defaults[.tabLayout] else { return .default }
         return TabLayout(storageKeys: keys).normalized()
     }
 

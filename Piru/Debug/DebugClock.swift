@@ -10,7 +10,7 @@ nonisolated enum DebugClock {
     /// The pinned present, or `nil` for the wall clock.
     static let override: Date? = {
         #if DEBUG
-            guard let raw = UserDefaults.standard.string(forKey: "piruNow") else { return nil }
+            guard let raw = Defaults[.debugNow] else { return nil }
             if let date = ISO8601DateFormatter().date(from: raw) { return date }
             let parts = raw.split(separator: ":").compactMap { Int($0) }
             guard parts.count == 2 else { return nil }

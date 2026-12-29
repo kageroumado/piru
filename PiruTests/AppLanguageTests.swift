@@ -89,7 +89,7 @@ struct AppLanguageTests {
         let (group, name) = scratchDefaults()
         defer { group.removePersistentDomain(forName: name) }
         #expect(AppLanguageStore.mirroredChoice(in: nil) == .system)
-        group.set("klingon", forKey: AppLanguageStore.mirrorKey)
+        group.set("klingon", forKey: "appLanguage")
         #expect(AppLanguageStore.mirroredChoice(in: group) == .system)
     }
 

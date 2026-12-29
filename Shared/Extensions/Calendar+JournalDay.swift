@@ -23,15 +23,14 @@ import Foundation
 /// a no-op).
 nonisolated extension Calendar {
     /// UserDefaults key used to persist the day-boundary hour across launches.
-    static let dayBoundaryHourKey = "dayBoundaryHour"
+    static let dayBoundaryHourKey = DefaultsKey<Int>.dayBoundaryHour.name
 
     /// Hour (0-12) at which one journal day ends and the next begins.
     /// Reads from the App Group suite so widgets see the same value the app
     /// is configured with.
     static var sessionDayBoundaryHour: Int {
-        let suite = UserDefaults(suiteName: AppIdentity.appGroup)
-        let stored = suite?.object(forKey: dayBoundaryHourKey) as? Int
-        return stored.flatMap { (0 ... 12).contains($0) ? $0 : nil } ?? 4
+        let stored = Defaults[.dayBoundaryHour]
+        return (0 ... 12).contains(stored) ? stored : DefaultsKey<Int>.dayBoundaryHour.defaultValue
     }
 
     /// The journal day containing `date`, as the start of the calendar date it

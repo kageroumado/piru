@@ -92,8 +92,8 @@ enum GraphMetrics {
 /// suite so the widget/Live Activity honor the same choice as the main app.
 nonisolated enum LaneModeDefaults {
     static let suite = AppIdentity.appGroup
-    static let enabledKey = "stackedLanesEnabled"
-    static let thresholdKey = "laneModeThreshold"
+    static let enabledKey = DefaultsKey<Bool>.stackedLanesEnabled.name
+    static let thresholdKey = DefaultsKey<Int>.laneModeThreshold.name
     static let enabledDefault = true
     static let thresholdDefault = 4
     /// Allowed stepper range — needs ≥2 distinct substances before lanes mean
@@ -108,12 +108,12 @@ nonisolated enum LaneModeDefaults {
 /// and write this one key.
 nonisolated enum SessionGraphDefaults {
     static let suite = AppIdentity.appGroup
-    static let enlargedKey = "sessionGraphEnlarged"
+    static let enlargedKey = DefaultsKey<Bool>.sessionGraphEnlarged.name
     static let enlargedDefault = false
     /// Session menu ▸ Show Everyone on Graph: a shared session's graph draws
     /// the other people's curves beside the owner's. On until turned off: the
     /// graph is what marking someone in a session is for.
-    static let everyoneKey = "sessionGraphEveryone"
+    static let everyoneKey = DefaultsKey<Bool>.sessionGraphEveryone.name
     static let everyoneDefault = true
 }
 

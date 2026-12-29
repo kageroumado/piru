@@ -85,9 +85,9 @@ nonisolated enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
 
 /// Where the choice is kept: the app's `AppleLanguages`, mirrored into the app group.
 nonisolated enum AppLanguageStore {
-    /// App group key the widget and the Live Activity read.
-    static let mirrorKey = "appLanguage"
-    static let appleLanguagesKey = "AppleLanguages"
+    /// The name Foundation keeps the language list under, for the reads that go to
+    /// one domain directly.
+    static let appleLanguagesKey = DefaultsKey<[String]?>.appleLanguages.name
 
     /// The choice as the app's own defaults hold it. `persistentDomain` reads this
     /// app's domain alone, so the device's global language list never reads as a
@@ -114,16 +114,16 @@ nonisolated enum AppLanguageStore {
 
     /// The choice as the app group mirror holds it, for the extensions.
     static func mirroredChoice(in group: UserDefaults?) -> AppLanguage {
-        group?.string(forKey: mirrorKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
+        group?[.appLanguage] ?? .system
     }
 
     /// Persist `choice`: `AppleLanguages` for the next launch, the mirror for the
     /// extensions.
     static func save(_ choice: AppLanguage, in defaults: UserDefaults = .standard, group: UserDefaults?) {
         if let localization = choice.localization {
-            defaults.set([localization], forKey: appleLanguagesKey)
+            defaults[.appleLanguages] = [localization]
         } else {
-            defaults.removeObject(forKey: appleLanguagesKey)
+            defaults.remove(.appleLanguages)
         }
         mirror(choice, in: group)
     }
@@ -131,9 +131,9 @@ nonisolated enum AppLanguageStore {
     /// Write only the extensions' copy.
     static func mirror(_ choice: AppLanguage, in group: UserDefaults?) {
         if choice.localization != nil {
-            group?.set(choice.rawValue, forKey: mirrorKey)
+            group?[.appLanguage] = choice
         } else {
-            group?.removeObject(forKey: mirrorKey)
+            group?.remove(.appLanguage)
         }
     }
 
@@ -238,7 +238,7 @@ nonisolated enum AppLanguageRuntime {
 
     /// Apply the app's choice inside an extension, from the app group mirror.
     static func applyMirroredChoice() {
-        apply(AppLanguageStore.mirroredChoice(in: UserDefaults(suiteName: AppIdentity.appGroup)))
+        apply(Defaults[.appLanguage] ?? .system)
     }
 
     fileprivate static var overrideBundle: Bundle? {

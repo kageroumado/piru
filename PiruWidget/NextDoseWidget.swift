@@ -113,10 +113,7 @@ private struct StoreSnapshot {
         let items = (try? context.fetch(
             FetchDescriptor<DailyDoseItem>(sortBy: [SortDescriptor(\.sortOrder)]),
         )) ?? []
-        let displayNames = (
-            UserDefaults(suiteName: WidgetStoreAccess.appGroupID)?
-                .dictionary(forKey: "piru.substanceDisplayNames.v1") as? [String: String],
-        ) ?? [:]
+        let displayNames = Defaults[.substanceDisplayNames]
         return StoreSnapshot(container: container, context: context, items: items, displayNames: displayNames)
     }
 

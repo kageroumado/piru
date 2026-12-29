@@ -224,8 +224,7 @@ enum AppLaunch {
         // First-run nudge sequencing: bump the launch counter and record whether a dose
         // has ever been logged, so the tips ladder (log a dose → where settings live) and
         // the Discord invite only surface once the user is genuinely engaged.
-        let launches = UserDefaults.standard.integer(forKey: "appLaunchCount") + 1
-        UserDefaults.standard.set(launches, forKey: "appLaunchCount")
+        Defaults[.appLaunchCount] += 1
         #if !os(Android)
             ReviewPrompt.recordFirstLaunch()
         #endif

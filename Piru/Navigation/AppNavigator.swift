@@ -22,7 +22,7 @@ final class AppNavigator {
     var selectedTab: TabID {
         didSet {
             guard selectedTab != oldValue else { return }
-            storage.set(selectedTab.storageKey, forKey: Self.selectedTabKey)
+            storage[.selectedTab] = selectedTab.storageKey
             markScreen()
         }
     }
@@ -152,7 +152,7 @@ final class AppNavigator {
         let visible = layout.layout.visible
         if let selectedTab {
             self.selectedTab = selectedTab
-        } else if let key = storage.string(forKey: Self.selectedTabKey),
+        } else if let key = storage[.selectedTab],
                   let tab = TabID(storageKey: key),
                   visible.contains(tab) {
             self.selectedTab = tab

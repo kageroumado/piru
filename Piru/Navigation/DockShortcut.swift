@@ -97,24 +97,20 @@ final class DockPreferences {
     /// Slots in the leading area; beyond this the label has no room left.
     static let maxShortcuts = 3
 
-    static let suiteName = AppIdentity.appGroup
-    private static let shortcutsKey = "dockShortcuts"
-    private static let labelsKey = "dockLabels"
-
     private let defaults: UserDefaults
 
     var shortcuts: [DockShortcut] {
-        didSet { Self.store(shortcuts, key: Self.shortcutsKey, in: defaults) }
+        didSet { Self.store(shortcuts, key: .dockShortcuts, in: defaults) }
     }
 
     var labels: [DockLabel] {
-        didSet { Self.store(labels, key: Self.labelsKey, in: defaults) }
+        didSet { Self.store(labels, key: .dockLabels, in: defaults) }
     }
 
-    init(defaults: UserDefaults = UserDefaults(suiteName: DockPreferences.suiteName) ?? .standard) {
+    init(defaults: UserDefaults = DefaultsSuite.appGroup.store) {
         self.defaults = defaults
-        shortcuts = Self.load([DockShortcut].self, key: Self.shortcutsKey, from: defaults) ?? DockShortcut.defaultShortcuts
-        labels = Self.load([DockLabel].self, key: Self.labelsKey, from: defaults) ?? DockLabel.defaultLabels
+        shortcuts = Self.load([DockShortcut].self, key: .dockShortcuts, from: defaults) ?? DockShortcut.defaultShortcuts
+        labels = Self.load([DockLabel].self, key: .dockLabels, from: defaults) ?? DockLabel.defaultLabels
     }
 
     /// The slots shown, leaving out those a linked profile has no use for (``DockShortcut/showsInLinkedProfile``).
@@ -124,9 +120,9 @@ final class DockPreferences {
 
     /// Re-reads both lists from the suite after an import rewrote them.
     func reloadFromDefaults() {
-        let storedShortcuts = Self.load([DockShortcut].self, key: Self.shortcutsKey, from: defaults) ?? DockShortcut.defaultShortcuts
+        let storedShortcuts = Self.load([DockShortcut].self, key: .dockShortcuts, from: defaults) ?? DockShortcut.defaultShortcuts
         if storedShortcuts != shortcuts { shortcuts = storedShortcuts }
-        let storedLabels = Self.load([DockLabel].self, key: Self.labelsKey, from: defaults) ?? DockLabel.defaultLabels
+        let storedLabels = Self.load([DockLabel].self, key: .dockLabels, from: defaults) ?? DockLabel.defaultLabels
         if storedLabels != labels { labels = storedLabels }
     }
 
@@ -147,13 +143,13 @@ final class DockPreferences {
         labels.append(label)
     }
 
-    private static func load<T: Decodable>(_ type: T.Type, key: String, from defaults: UserDefaults) -> T? {
-        guard let data = defaults.data(forKey: key) else { return nil }
+    private static func load<T: Decodable>(_ type: T.Type, key: DefaultsKey<Data?>, from defaults: UserDefaults) -> T? {
+        guard let data = defaults[key] else { return nil }
         return try? JSONDecoder().decode(type, from: data)
     }
 
-    private static func store(_ value: some Encodable, key: String, in defaults: UserDefaults) {
+    private static func store(_ value: some Encodable, key: DefaultsKey<Data?>, in defaults: UserDefaults) {
         guard let data = try? JSONEncoder().encode(value) else { return }
-        defaults.set(data, forKey: key)
+        defaults[key] = data
     }
 }

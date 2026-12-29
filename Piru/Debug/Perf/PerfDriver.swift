@@ -33,7 +33,6 @@
         let container: ModelContainer
         let directory: URL
         let navigator = AppNavigator.shared
-        private let groupDefaults = UserDefaults(suiteName: AppIdentity.appGroup)
 
         init(context: ModelContext, container: ModelContainer, directory: URL) {
             self.context = context
@@ -76,16 +75,17 @@
             navigator.dismiss()
         }
 
-        var currentGrouping: String? {
-            groupDefaults?.string(forKey: JournalGroupingMigration.groupingKey)
+        /// The grouping the device had before the run, `nil` when it chose none.
+        var currentGrouping: JournalGrouping? {
+            Defaults.contains(.journalGrouping) ? Defaults[.journalGrouping] : nil
         }
 
         func grouping(_ grouping: JournalGrouping) {
-            groupDefaults?.set(grouping.rawValue, forKey: JournalGroupingMigration.groupingKey)
+            Defaults[.journalGrouping] = grouping
         }
 
-        func restoreGrouping(_ raw: String?) {
-            groupDefaults?.set(raw, forKey: JournalGroupingMigration.groupingKey)
+        func restoreGrouping(_ grouping: JournalGrouping?) {
+            if let grouping { Defaults[.journalGrouping] = grouping } else { Defaults.remove(.journalGrouping) }
         }
 
         // MARK: - Data

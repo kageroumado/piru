@@ -391,14 +391,12 @@ struct TimelineGraphView: View, Equatable {
 
     /// Whether stacked lanes are used at all (user-toggleable). When off, busy
     /// days always overlay every curve on one graph regardless of substance count.
-    @AppStorage(LaneModeDefaults.enabledKey, store: UserDefaults(suiteName: LaneModeDefaults.suite))
-    private var laneModeEnabled = LaneModeDefaults.enabledDefault
+    @AppStorage(.stackedLanesEnabled) private var laneModeEnabled
 
     /// Distinct-substance count at or above which overlapping translucent fills
     /// collapse into curve soup, so the day renders as stacked per-substance
     /// lanes (small multiples) instead. User-configurable.
-    @AppStorage(LaneModeDefaults.thresholdKey, store: UserDefaults(suiteName: LaneModeDefaults.suite))
-    private var laneModeThreshold = LaneModeDefaults.thresholdDefault
+    @AppStorage(.laneModeThreshold) private var laneModeThreshold
 
     /// Distinct substances drawn on the graph (by lowercased name).
     private var distinctSubstanceCount: Int {
