@@ -442,17 +442,13 @@ extension Substance {
 /// use.
 ///
 /// A lightweight `[canonicalName.lowercased(): displayName]` map is still
-/// mirrored into the app group (``displayNameMapKey``) so the widget/Live-Activity
+/// mirrored into the app group (`DefaultsKey.substanceDisplayNames`) so the widget/Live-Activity
 /// targets can apply personal display names without reading the store.
 @Observable @MainActor
 final class CustomSubstanceStore {
     static let shared = CustomSubstanceStore()
 
     private static let appGroupID = AppIdentity.appGroup
-    /// Lightweight `[canonicalName.lowercased(): displayName]` map mirrored into
-    /// the app group so the widget/Live-Activity targets can apply personal
-    /// display names without linking the full custom-substance model.
-    static let displayNameMapKey = "piru.substanceDisplayNames.v1"
 
     private(set) var all: [CustomSubstanceEntry] = []
 
@@ -633,7 +629,7 @@ final class CustomSubstanceStore {
     /// The combination products as meds, keyed by lowercased name and label,
     /// for the dose↔med join (``MedSchedule/matches(entryKey:entryName:entryCombination:entryRoute:itemKey:itemName:itemRoute:products:)``).
     /// Built once per ``revision`` and mirrored into the app group then
-    /// (``MedSchedule/productMedMapKey``) for the widgets and the off-main
+    /// (`DefaultsKey.productMeds`) for the widgets and the off-main
     /// scans. Lazy for the same reason as ``byCanonicalKey``: the lead's staged
     /// name reads the substance catalog, which is cold while this store loads.
     var productMeds: [String: MedSchedule.ProductMed] {
@@ -649,7 +645,7 @@ final class CustomSubstanceStore {
         }
         productMedCache = (revision, map)
         if publishesMirror {
-            mirrorDefaults.set(MedSchedule.encodeProductMeds(map), forKey: MedSchedule.productMedMapKey)
+            mirrorDefaults[.productMeds] = MedSchedule.encodeProductMeds(map)
         }
         return map
     }
@@ -825,7 +821,7 @@ final class CustomSubstanceStore {
             },
             uniquingKeysWith: { first, _ in first },
         )
-        mirrorDefaults.set(displayMap, forKey: Self.displayNameMapKey)
+        mirrorDefaults[.substanceDisplayNames] = displayMap
     }
 }
 

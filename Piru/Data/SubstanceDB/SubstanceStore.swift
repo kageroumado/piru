@@ -649,7 +649,7 @@ final class SubstanceStore {
             // everyone lands on the current recommendation without resetting by
             // hand. Bump `currentSourceOrderMigration` whenever the default order
             // changes and you want it re-applied to existing installs.
-            if UserDefaults.standard.integer(forKey: Self.sourceOrderMigrationKey) < Self.currentSourceOrderMigration {
+            if Defaults[.sourceOrderMigrationVersion] < Self.currentSourceOrderMigration {
                 try userPrefsDB.write { db in
                     for row in bundledSources {
                         try db.execute(
@@ -658,7 +658,7 @@ final class SubstanceStore {
                         )
                     }
                 }
-                UserDefaults.standard.set(Self.currentSourceOrderMigration, forKey: Self.sourceOrderMigrationKey)
+                Defaults[.sourceOrderMigrationVersion] = Self.currentSourceOrderMigration
                 Logger.substanceStore.info("Applied source-order migration v\(Self.currentSourceOrderMigration)")
             }
         } catch {
@@ -666,7 +666,6 @@ final class SubstanceStore {
         }
     }
 
-    private static let sourceOrderMigrationKey = "piru.sourceOrderMigrationVersion"
     /// Bump this (and it re-applies bundled default source priority to every
     /// install on next launch) whenever the default `SOURCES` order changes.
     private static let currentSourceOrderMigration = 3

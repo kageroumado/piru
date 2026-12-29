@@ -118,7 +118,7 @@ struct ProfileDirectoryTests {
         let fixture = try LensFixture()
         let alice = try fixture.directory.addProfile(name: "Alice")
         let bob = try fixture.directory.addProfile(name: "Bob")
-        let searched = SearchHistoryStore.storageKey
+        let searched = "piru.searchHistory.v1"
         for key in [searched, ProfileScope.key(searched, for: alice.id), ProfileScope.key(searched, for: bob.id)] {
             fixture.defaults.set(["Ketamine"], forKey: key)
         }

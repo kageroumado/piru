@@ -22,7 +22,7 @@ struct DecoyWidgetMirrorTests {
         entry.displayName = "Morning focus"
         store.add(entry)
         func names() -> [String: String] {
-            mirror.dictionary(forKey: CustomSubstanceStore.displayNameMapKey) as? [String: String] ?? [:]
+            mirror.dictionary(forKey: "piru.substanceDisplayNames.v1") as? [String: String] ?? [:]
         }
         #expect(names() == ["methylphenidate": "Morning focus"])
 

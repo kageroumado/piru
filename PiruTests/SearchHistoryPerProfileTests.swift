@@ -11,7 +11,7 @@ struct SearchHistoryPerProfileTests {
         let decoy = UUID()
         var open: UUID?
         let store = SearchHistoryStore.forTesting(defaults: defaults) {
-            open.map { "\(SearchHistoryStore.storageKey).\($0.uuidString.lowercased())" } ?? SearchHistoryStore.storageKey
+            open.map { .searchHistory.forProfile($0) } ?? .searchHistory
         }
         store.record("Ketamine")
         store.record("2C-B")
@@ -33,10 +33,10 @@ struct SearchHistoryPerProfileTests {
     @Test
     func `The owner's list keeps its key, and anyone else's is scoped`() {
         let other = UUID()
-        #expect(ProfileScope.key(SearchHistoryStore.storageKey, for: ProfileRegistry.ownerID()) == "piru.searchHistory.v1")
-        #expect(ProfileScope.key(SearchHistoryStore.storageKey, for: other) == "piru.searchHistory.v1.\(other.uuidString.lowercased())")
+        #expect(ProfileScope.key("piru.searchHistory.v1", for: ProfileRegistry.ownerID()) == "piru.searchHistory.v1")
+        #expect(ProfileScope.key("piru.searchHistory.v1", for: other) == "piru.searchHistory.v1.\(other.uuidString.lowercased())")
         #expect(StoreBinding.boundTypes.contains { $0 == SearchHistoryStore.self })
-        let exported = ExportedSettings.all.first { $0.key == SearchHistoryStore.storageKey }
+        let exported = ExportedSettings.all.first { $0.key == "piru.searchHistory.v1" }
         #expect(exported?.perProfile == true)
     }
 }

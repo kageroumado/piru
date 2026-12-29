@@ -32,10 +32,10 @@ import SwiftData
 ///    (restoring an older store re-arms the backfill without a flag reset) and
 ///    **self-healing** — a name that was unresolvable at first run resolves on a
 ///    later launch once the catalog updates or the user adds the custom.
-/// 5. **Kill-switch** (``disabledKey``) skips the run entirely, so it can be
+/// 5. **Kill-switch** (`DefaultsKey.psidDoseBackfillDisabled`) skips the run entirely, so it can be
 ///    turned off in the field and re-enabled later.
 ///
-/// The snapshot happens at most once per install, guarded by ``snapshotDoneKey``
+/// The snapshot happens at most once per install, guarded by `DefaultsKey.psidDoseBackfillSnapshotTaken`
 /// — the *snapshot* is the one thing worth a flag (repeating it every launch
 /// while stragglers persist would be wasteful); resolution itself needs none.
 ///
@@ -48,18 +48,10 @@ import SwiftData
 /// own gate rather than reusing this one.
 @MainActor
 enum PSIDBackfillMigration {
-    /// Field kill-switch: when `true`, the backfill is skipped entirely. Clearing
-    /// it lets the (data-driven) backfill run on a later launch.
-    static let disabledKey = "psid.doseBackfill.v1.disabled"
-    /// Set once the pre-migration store snapshot has been taken, so we snapshot at
-    /// most once per install even while unresolvable stragglers keep the backfill
-    /// nominally "pending".
-    static let snapshotDoneKey = "psid.doseBackfill.v1.snapshotTaken"
-
     /// Run the backfill unless disabled. Cheap and safe to call on every launch —
     /// a fully-migrated store finds nothing pending and returns after one count.
     static func runIfNeeded(container: ModelContainer, defaults: UserDefaults = .standard) {
-        guard !defaults.bool(forKey: disabledKey) else {
+        guard !defaults[.psidDoseBackfillDisabled] else {
             Logger.psidBackfill.notice("PSID backfill skipped (kill-switch set); will re-evaluate next launch.")
             return
         }
@@ -86,7 +78,7 @@ enum PSIDBackfillMigration {
         // Additive remap. `lookup` is the overlay-aware, EXACT (batch-
         // cache canonical/alias) resolver — never fuzzy — so a user relabel maps
         // to the underlying library identity and a typo stays name-only.
-        var snapshotted = defaults.bool(forKey: snapshotDoneKey)
+        var snapshotted = defaults[.psidDoseBackfillSnapshotTaken]
         var resolved = 0
         for entry in pending {
             guard let match = SubstanceLibrary.lookup(entry.substance),
@@ -97,7 +89,7 @@ enum PSIDBackfillMigration {
             if snapshotsStore, !snapshotted {
                 try? context.save() // flush other subsystems' pending writes into the files
                 StoreRecovery.snapshotStore(reason: "prepsid")
-                defaults.set(true, forKey: snapshotDoneKey)
+                defaults[.psidDoseBackfillSnapshotTaken] = true
                 snapshotted = true
             }
 

@@ -301,7 +301,7 @@ nonisolated enum StoreRecovery {
                 out.append(dir.appendingPathComponent(name))
             }
         }
-        if !includeIntentional, let resetDate = UserDefaults.standard.object(forKey: JournalResetGeneration.dateKey) as? Date {
+        if !includeIntentional, let resetDate = Defaults[.journalResetDate] {
             out = out.filter { url in
                 guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey]),
                       let modified = values.contentModificationDate else { return false }

@@ -4,7 +4,8 @@ import Foundation
 /// results — the "Recently Searched" list on the Search landing. Stored as a
 /// capped, most-recent-first list of canonical substance names in the App Group
 /// UserDefaults (same suite as the other stores), one list per profile
-/// (``ProfileScope/key(_:)``): what one journal looked up is no part of another.
+/// (`DefaultsKey.searchHistory`, per profile): what one journal looked up is no
+/// part of another.
 ///
 /// This is search *history*, deliberately distinct from the dose-log "Recent"
 /// list: it remembers what you looked up, not what you took.
@@ -12,8 +13,6 @@ import Foundation
 final class SearchHistoryStore {
     static let shared = SearchHistoryStore()
 
-    nonisolated static let storageKey = "piru.searchHistory.v1"
-    private static let appGroupID = AppIdentity.appGroup
     private static let limit = 5
 
     /// Canonical substance names, most-recent first.
@@ -21,24 +20,23 @@ final class SearchHistoryStore {
 
     private let defaults: UserDefaults
     /// The key of the list for the profile whose journal is open.
-    private let key: () -> String
+    private let key: () -> DefaultsKey<Data?>
 
     /// Designated init used by the shared singleton; tests use `forTesting`.
-    private init(defaults: UserDefaults, key: @escaping () -> String) {
+    private init(defaults: UserDefaults, key: @escaping () -> DefaultsKey<Data?>) {
         self.defaults = defaults
         self.key = key
         load()
     }
 
     private convenience init() {
-        let suite = UserDefaults(suiteName: Self.appGroupID) ?? .standard
-        self.init(defaults: suite) { ProfileScope.key(Self.storageKey) }
+        self.init(defaults: DefaultsKey<Data?>.searchHistory.store) { .searchHistory.perProfile }
     }
 
     /// Test-only factory that takes an explicit UserDefaults instance, and
     /// the profile's key when the test switches profiles.
     static func forTesting(
-        defaults: UserDefaults, key: @escaping () -> String = { SearchHistoryStore.storageKey },
+        defaults: UserDefaults, key: @escaping () -> DefaultsKey<Data?> = { .searchHistory },
     ) -> SearchHistoryStore {
         SearchHistoryStore(defaults: defaults, key: key)
     }
@@ -72,7 +70,7 @@ final class SearchHistoryStore {
     // MARK: - Persistence
 
     private func load() {
-        guard let data = defaults.data(forKey: key()),
+        guard let data = defaults[key()],
               let decoded = try? JSONDecoder().decode([String].self, from: data)
         else {
             recent = []
@@ -83,7 +81,7 @@ final class SearchHistoryStore {
 
     private func persist() {
         if let data = try? JSONEncoder().encode(recent) {
-            defaults.set(data, forKey: key())
+            defaults[key()] = data
         }
     }
 }
