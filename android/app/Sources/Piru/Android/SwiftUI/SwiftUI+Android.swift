@@ -141,7 +141,6 @@ extension View {
     func androidAccessibilityInputLabels(_: [Text], isEnabled _: Bool = true) -> some View { self }
     func androidAccessibilityInputLabels(_: [LocalizedStringKey], isEnabled _: Bool = true) -> some View { self }
     func androidAccessibilityInputLabels(_: [String], isEnabled _: Bool = true) -> some View { self }
-    func androidMonospacedDigit() -> some View { self }
     /// Compose shrinks text through `minimumScaleFactor` alone; there is no tracking to tighten.
     func androidAllowsTightening(_: Bool) -> some View { self }
     func androidKerning(_: CGFloat) -> some View { self }
@@ -196,13 +195,7 @@ extension ShapeStyle where Self == Color {
 }
 
 extension Text {
-    func androidMonospacedDigit() -> Text { self }
     func androidKerning(_: CGFloat) -> Text { self }
-}
-
-extension Font {
-    /// Nonisolated as SwiftUI's `Font.monospacedDigit()` is: renderers build fonts off the main actor.
-    nonisolated func androidMonospacedDigit() -> Font { self }
 }
 
 extension Image {
