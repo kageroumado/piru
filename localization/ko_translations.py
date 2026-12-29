@@ -5732,4 +5732,17 @@ KO = {
     "Modeling effects…": "효과 모델링 중…",
     "Estimated sleep onset vs. usual bedtime (hours)": "평소 취침 시각 대비 예상 잠드는 시각 (시간)",
     "≥%@ h": "≥%@시간",
+    # Quick Drinks widget
+    "Quick Drinks": "빠른 음료 기록",
+    "Log your drink presets with one tap.": "저장한 음료를 한 번의 탭으로 기록합니다.",
+    "Details hidden": "세부 정보 숨김",
+    "Log Drink": "음료 기록",
+    "Serving": "1회분",
+    "Cocktail": "칵테일",
+    "My Drinks": "내 음료",
+    "Choose another drink": "다른 음료 선택",
+    "Choose a drink in Piru": "Piru에서 음료 선택",
+    "Added at %@": "%@에 기록됨",
+    "Couldn't add drink": "음료를 추가할 수 없음",
+    "Add %@, %@ milliliters": "%1$@, %2$@밀리리터 추가",
 }

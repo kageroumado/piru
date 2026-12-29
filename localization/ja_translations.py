@@ -5675,4 +5675,17 @@ JA: dict[str, str] = {
     "Modeling effects…": "効果をモデル化しています…",
     "Estimated sleep onset vs. usual bedtime (hours)": "いつもの就寝時刻と比べた推定入眠時刻（時間）",
     "≥%@ h": "≥%@時間",
+    # Quick Drinks widget
+    "Quick Drinks": "クイック記録（飲み物）",
+    "Log your drink presets with one tap.": "プリセットの飲み物をワンタップで記録。",
+    "Details hidden": "詳細非表示",
+    "Log Drink": "飲み物を記録",
+    "Serving": "1杯分",
+    "Cocktail": "カクテル",
+    "My Drinks": "マイドリンク",
+    "Choose another drink": "別の飲み物を選ぶ",
+    "Choose a drink in Piru": "Piruで飲み物を選ぶ",
+    "Added at %@": "%@ に記録",
+    "Couldn't add drink": "飲み物を追加できませんでした",
+    "Add %@, %@ milliliters": "%1$@（%2$@ミリリットル）を追加",
 }

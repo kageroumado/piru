@@ -112,6 +112,24 @@ struct CustomDrinkPresetTests {
         #expect(cola.volumeML == 330)
         #expect(cola.detailLabel.contains("0.1 mg/mL"))
     }
+
+    @Test
+    func `saveDrinkPresetChanges persists inserted and deleted presets`() throws {
+        let ctx = try makeContext()
+        let cider = CustomDrinkPreset(
+            name: "Cider", emoji: "🍏", strengthABV: 5, volumeML: 330, substanceName: "alcohol",
+        )
+        ctx.insert(cider)
+        saveDrinkPresetChanges(in: ctx)
+
+        let saved = try ctx.fetch(FetchDescriptor<CustomDrinkPreset>())
+        #expect(saved.map(\.name) == ["Cider"])
+
+        ctx.delete(cider)
+        saveDrinkPresetChanges(in: ctx)
+        let afterDelete = try ctx.fetch(FetchDescriptor<CustomDrinkPreset>())
+        #expect(afterDelete.isEmpty)
+    }
 }
 
 /// The curated quick-log chip key folds in by-volume detail so distinct drinks

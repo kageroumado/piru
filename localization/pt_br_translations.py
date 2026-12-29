@@ -5691,4 +5691,17 @@ PT_BR: dict[str, str] = {
     "Modeling effects…": "Modelando efeitos…",
     "Estimated sleep onset vs. usual bedtime (hours)": "Início estimado do sono em relação ao seu horário habitual de dormir (horas)",
     "≥%@ h": "≥%@ h",
+    # Quick Drinks widget
+    "Quick Drinks": "Bebidas rápidas",
+    "Log your drink presets with one tap.": "Registre suas bebidas salvas com um toque.",
+    "Details hidden": "Detalhes ocultos",
+    "Log Drink": "Registrar bebida",
+    "Serving": "Dose",
+    "Cocktail": "Coquetel",
+    "My Drinks": "Minhas bebidas",
+    "Choose another drink": "Escolher outra bebida",
+    "Choose a drink in Piru": "Escolha uma bebida no Piru",
+    "Added at %@": "Adicionado às %@",
+    "Couldn't add drink": "Não foi possível adicionar a bebida",
+    "Add %@, %@ milliliters": "Adicionar %1$@, %2$@ mililitros",
 }

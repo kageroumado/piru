@@ -1,0 +1,11 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="116dp" android:minHeight="124dp"
+    android:minResizeWidth="116dp" android:minResizeHeight="124dp"
+    android:targetCellWidth="2" android:targetCellHeight="2"
+    android:initialLayout="@layout/widget_quick_drinks"
+    android:previewLayout="@layout/widget_quick_drinks"
+    android:configure="piru.module.QuickDrinksWidgetSettings"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:updatePeriodMillis="0"/>

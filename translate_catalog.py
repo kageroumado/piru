@@ -12086,6 +12086,22 @@ WT = {
         "Piru，还穿着你上次搭好的装扮。",
         "Piru，還穿著你上次搭好的裝扮。",
     ),
+    # Quick Drinks widget
+    "Quick Drinks": ("快捷饮品", "快捷飲品"),
+    "Log your drink presets with one tap.": (
+        "一键记录常用饮品。",
+        "一鍵記錄常用飲品。",
+    ),
+    "Details hidden": ("详情已隐藏", "詳情已隱藏"),
+    "Log Drink": ("记录饮品", "記錄飲品"),
+    "Serving": ("份量", "份量"),
+    "Cocktail": ("鸡尾酒", "雞尾酒"),
+    "My Drinks": ("我的饮品", "我的飲品"),
+    "Choose another drink": ("选择其他饮品", "選擇其他飲品"),
+    "Choose a drink in Piru": ("在 Piru 中选择饮品", "在 Piru 中選擇飲品"),
+    "Added at %@": ("已于 %@ 添加", "已於 %@ 加入"),
+    "Couldn't add drink": ("无法添加饮品", "無法加入飲品"),
+    "Add %@, %@ milliliters": ("添加 %1$@，%2$@ 毫升", "加入 %1$@，%2$@ 毫升"),
 }
 
 # Watch app strings. The watch has its own catalog; shared words ("Log",
@@ -16222,6 +16238,28 @@ def fill(project_root: Path) -> None:
         "Stop Alarm",
         "Alarm ID",
         "Stops the ringing medication alarm.",
+        # QuickDrinksWidget
+        "Appearance",
+        "Piru",
+        "Plum",
+        "Quick Drinks",
+        "Log your drink presets with one tap.",
+        "Details hidden",
+        "Log Drink",
+        "Serving",
+        "Journal",
+        "Beer",
+        "Wine",
+        "Cocktail",
+        "My Drinks",
+        "Other",
+        "Choose another drink",
+        "Open Piru",
+        "Choose a drink in Piru",
+        "Added at %@",
+        "Couldn't add drink",
+        "Add %@, %@ milliliters",
+        "%@ mL",
     }
     widget_dict = {**T, **WT}
     n, added, missing = apply_translations(
