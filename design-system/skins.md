@@ -181,7 +181,8 @@ nothing further to verify.
 
 1. Palette: seed `skin/<id>/…` in `color/build_skin_palettes.py`, as an
    Oklch `(L, C, h)` tuple, a ported app's own values converted at five decimals — it
-   gates text 4.5:1 and marks 3:1 against the skin's own card and writes
+   fits each seed's chroma to Display P3, gates text 4.5:1 and marks 3:1 against
+   the skin's own card with luminance read from the P3 components, and writes
    Oklch into `palette-skins.json`; then `build_generator_input.py` and
    `generate_colorsets.py`.
 2. `Skin`: add the case, its name/tagline, a `SkinPalette` from the generated
