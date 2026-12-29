@@ -194,27 +194,27 @@ enum Appointments {
     static func add(daysFromNow days: Int = 14, in context: ModelContext) {
         let date = Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now
         context.insert(Appointment(date: date))
-        context.saveOrLog("diary question")
+        context.saveOrLog("add appointment")
     }
 
     static func delete(_ appointment: Appointment, in context: ModelContext) {
         context.delete(appointment)
-        context.saveOrLog("delete diary question")
+        context.saveOrLog("delete appointment")
     }
 
     static func save(in context: ModelContext) {
-        context.saveOrLog("diary")
+        context.saveOrLog("appointment")
     }
 
     static func appendQuestion(_ question: String, to appointment: Appointment, in context: ModelContext) {
         appointment.questions.append(question)
-        context.saveOrLog("diary question")
+        context.saveOrLog("appointment question")
     }
 
     static func removeQuestions(at offsets: IndexSet, from appointment: Appointment, in context: ModelContext) {
         for index in offsets.sorted(by: >) where appointment.questions.indices.contains(index) {
             appointment.questions.remove(at: index)
         }
-        context.saveOrLog("remove diary questions")
+        context.saveOrLog("remove appointment questions")
     }
 }
