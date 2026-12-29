@@ -2,8 +2,13 @@
 "use strict";
 window.addEventListener("error", e=>{ document.body.dataset.err = (document.body.dataset.err||"") + " | " + e.message + " @" + e.lineno; });
 const T = THREE;
-const C = {pink:0xFF86B4, pinkDeep:0xEE5F95, cream:0xFFF6F1, ink:0x3A2230, blush:0xFF7FA6, white:0xFFFFFF,
-  teal:0x2F8FA5, berry:0xD8407A, plum:0x5B3F8C, navy:0x2B2748, soot:0x3A3050, gold:0xF2C46B, rose:0xF0628F, leaf:0x7CC98B, edge:0xCDB9CF};
+/* a color from Oklch (L 0..1, C, h in degrees), in encoded sRGB with each channel rounded to 8 bits */
+const ok = (L, C, h) => { const a=C*Math.cos(h*Math.PI/180), b=C*Math.sin(h*Math.PI/180);
+  const l=(L+0.3963377774*a+0.2158037573*b)**3, m=(L-0.1055613458*a-0.0638541728*b)**3, s=(L-0.0894841775*a-1.2914855480*b)**3;
+  const enc=x=>{ x=Math.min(1,Math.max(0,x)); return Math.round(255*(x<=0.0031308 ? 12.92*x : 1.055*x**(1/2.4)-0.055))/255; };
+  return new T.Color().setRGB(enc(4.0767416621*l-3.3077115913*m+0.2309699292*s), enc(-1.2684380046*l+2.6097574011*m-0.3413193965*s), enc(-0.0041960863*l-0.7034186147*m+1.7076147010*s)); };
+const C = {pink:ok(0.7666, 0.1542, 357.26), pinkDeep:ok(0.6822, 0.1828, 359.65), cream:ok(0.9788, 0.0118, 51.32), ink:ok(0.2881, 0.043, 344.24), blush:ok(0.7524, 0.1598, 2.38), white:ok(1, 0, 0),
+  teal:ok(0.6043, 0.0926, 216.31), berry:ok(0.6068, 0.193, 1.61), plum:ok(0.4374, 0.1236, 297.87), navy:ok(0.2941, 0.059, 287.76), soot:ok(0.3349, 0.0564, 297.66), gold:ok(0.843, 0.1195, 82.4), rose:ok(0.6869, 0.1789, 3.31), leaf:ok(0.7696, 0.117, 149.25), edge:ok(0.8093, 0.0376, 323.1)};
 const R = 0.5, HALF = 0.45, SEAM = 0.06, PI = Math.PI, TAU = Math.PI*2;
 const mat = (color, o={}) => new T.MeshStandardMaterial(Object.assign({color, roughness:0.42, metalness:0}, o));
 const flat = (color, o={}) => mat(color, Object.assign({roughness:0.55, flatShading:true}, o));
@@ -26,16 +31,16 @@ const node = (parent, pos, rot) => { const g=new T.Group(); if(pos) g.position.s
 const SLOTS = ["head","face","neck","back","tail","extra"];
 const SLOT_NAMES = {head:"Head", face:"Face", neck:"Neck", back:"Back", tail:"Tail", extra:"Floating"};
 const S = {mood:"auto", time:"day", backdrop:"mauve", skin:"classic", paused:false, worn:[], opt:{}};
-/* a skin recolors the capsule only; accessories keep their own colours, except the few whose first colour is "Match Piru" */
+/* a skin recolors the capsule only; accessories keep their own colors, except the few whose first color is "Match Piru" */
 const SKINS = {
-  classic:  {top:0xFF86B4, bot:0xFFF6F1, seam:0xEE5F95, heart:0xFFFFFF, outline:0xE3A3BF, line:0x3A2230},
-  coral:    {top:0xFF957A, bot:0xFFF8EE, seam:0xE8735A, heart:0xFFFFFF, outline:0xF0B4A4, line:0x29243C},
-  mint:     {top:0x7FD6B5, bot:0xF6FFF9, seam:0x4FB592, heart:0xFFFFFF, outline:0xA9DCC8, line:0x23413A},
-  lilac:    {top:0xC3A6F2, bot:0xFBF7FF, seam:0xA385DB, heart:0xFFFFFF, outline:0xD3C2EF, line:0x33284A},
-  sky:      {top:0x8CC8F2, bot:0xF6FBFF, seam:0x5FA6D8, heart:0xFFFFFF, outline:0xB4D6EE, line:0x233349},
-  honey:    {top:0xFFC766, bot:0xFFFAEF, seam:0xE5A33B, heart:0xFFFFFF, outline:0xF0CF95, line:0x3B2A1C},
-  berry:    {top:0xD8407A, bot:0xFFF0F5, seam:0xA9275C, heart:0xFFFFFF, outline:0xE79DB9, line:0x3A1D2C},
-  midnight: {top:0x5B4B9A, bot:0xE9E4F7, seam:0x3E3270, heart:0xFFFFFF, outline:0xB6A9DE, line:0x241C3A}};
+  classic:  {top:ok(0.7666, 0.1542, 357.26), bot:ok(0.9788, 0.0118, 51.32), seam:ok(0.6822, 0.1828, 359.65), heart:ok(1, 0, 0), outline:ok(0.7843, 0.0834, 351.27), line:ok(0.2881, 0.043, 344.24)},
+  coral:    {top:ok(0.7756, 0.1339, 35.18), bot:ok(0.9818, 0.0152, 77.07), seam:ok(0.687, 0.1505, 33.4), heart:ok(1, 0, 0), outline:ok(0.821, 0.0739, 35.45), line:ok(0.2775, 0.044, 292.87)},
+  mint:     {top:ok(0.8118, 0.0974, 167.63), bot:ok(0.9916, 0.0123, 157.01), seam:ok(0.7029, 0.1091, 167.81), heart:ok(1, 0, 0), outline:ok(0.8533, 0.0597, 168.88), line:ok(0.3493, 0.0383, 177.28)},
+  lilac:    {top:ok(0.7779, 0.1102, 301.41), bot:ok(0.9815, 0.0113, 308.33), seam:ok(0.6786, 0.1272, 299.05), heart:ok(1, 0, 0), outline:ok(0.8426, 0.0644, 302.26), line:ok(0.3061, 0.061, 297.59)},
+  sky:      {top:ok(0.8071, 0.0858, 239.7), bot:ok(0.9855, 0.0075, 241.66), seam:ok(0.6988, 0.1028, 241.04), heart:ok(1, 0, 0), outline:ok(0.8592, 0.0492, 238.92), line:ok(0.3177, 0.045, 256.51)},
+  honey:    {top:ok(0.8611, 0.1307, 79.28), bot:ok(0.986, 0.0154, 86.42), seam:ok(0.7614, 0.1392, 74.6), heart:ok(1, 0, 0), outline:ok(0.8691, 0.0832, 81.3), line:ok(0.301, 0.0346, 60.42)},
+  berry:    {top:ok(0.6068, 0.193, 1.61), bot:ok(0.9683, 0.0174, 355.1), seam:ok(0.4964, 0.17, 1.23), heart:ok(1, 0, 0), outline:ok(0.7763, 0.0946, 355.16), line:ok(0.2762, 0.0505, 348.6)},
+  midnight: {top:ok(0.4685, 0.124, 290.09), bot:ok(0.9284, 0.026, 297.92), seam:ok(0.3641, 0.103, 289.15), heart:ok(1, 0, 0), outline:ok(0.7641, 0.0761, 295.8), line:ok(0.2521, 0.0558, 294.33)}};
 
 /* ---------- smooth shapes ---------- */
 /* a smooth value along 0..1 through [u,value] pairs, without overshoot (monotone cubic) */
@@ -168,7 +173,7 @@ function buildPill(K, backdrop){
   const face = {open:[],happy:[],sleepy:[],mouth:null}; const holder = new T.Group(); root.add(holder);
   const arcEye = up => { const m=new T.Mesh(new T.TorusGeometry(0.055,0.017,8,24,PI), mat(K.line,{roughness:0.3})); if(!up) m.rotation.z=PI; return m; };
   const dotEye = () => { const m=new T.Mesh(new T.SphereGeometry(0.066,24,16), mat(K.line,{roughness:0.2})); m.scale.set(1,1.22,0.45);
-    const h=new T.Mesh(new T.SphereGeometry(0.022,12,8), mat(C.white,{emissive:0xffffff,emissiveIntensity:0.6})); h.position.set(0.022,0.03,0.05); m.add(h); return m; };
+    const h=new T.Mesh(new T.SphereGeometry(0.022,12,8), mat(C.white,{emissive:ok(1, 0, 0),emissiveIntensity:0.6})); h.position.set(0.022,0.03,0.05); m.add(h); return m; };
   const eO=[dotEye(),dotEye()], eH=[arcEye(true),arcEye(true)], eS=[arcEye(false),arcEye(false)];
   [-1,1].forEach((s,i)=>{ [eO[i],eH[i],eS[i]].forEach(e=>{ onFront(e, s*0.17, -0.16, 0.012); holder.add(e); }); });
   face.open.push(...eO); face.happy.push(...eH); face.sleepy.push(...eS);
