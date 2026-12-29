@@ -119,7 +119,7 @@ nonisolated struct KaleidoscopeSettings: Codable, Equatable, Sendable {
     }
 
     static func stored(in defaults: UserDefaults) -> KaleidoscopeSettings {
-        guard let data = defaults.data(forKey: SkinDefaults.kaleidoscopeKey),
+        guard let data = defaults[.skinKaleidoscope],
               let settings = try? JSONDecoder().decode(KaleidoscopeSettings.self, from: data) else {
             return KaleidoscopeSettings()
         }
@@ -128,7 +128,7 @@ nonisolated struct KaleidoscopeSettings: Codable, Equatable, Sendable {
 
     func store(in defaults: UserDefaults) {
         if let data = try? JSONEncoder().encode(self) {
-            defaults.set(data, forKey: SkinDefaults.kaleidoscopeKey)
+            defaults[.skinKaleidoscope] = data
         }
     }
 }

@@ -9,8 +9,6 @@ import Observation
 final class MutedInteractionPairsStore {
     static let shared = MutedInteractionPairsStore()
 
-    nonisolated static let storageKey = "mutedInteractionPairs"
-
     nonisolated struct MutedPair: Identifiable, Hashable, Sendable {
         /// Canonical lowercased sorted `"a|b"` key.
         let key: String
@@ -30,9 +28,9 @@ final class MutedInteractionPairsStore {
             guard pairs != oldValue else { return }
             let encoded = pairs.map { "\($0.substanceA)|\($0.substanceB)" }
             if encoded.isEmpty {
-                defaults.removeObject(forKey: Self.storageKey)
+                defaults.remove(.mutedInteractionPairs)
             } else {
-                defaults.set(encoded, forKey: Self.storageKey)
+                defaults[.mutedInteractionPairs] = encoded
             }
         }
     }
@@ -43,11 +41,11 @@ final class MutedInteractionPairsStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        pairs = Self.decode(defaults.stringArray(forKey: Self.storageKey) ?? [])
+        pairs = Self.decode(defaults[.mutedInteractionPairs])
     }
 
     func reloadFromDefaults() {
-        let stored = Self.decode(defaults.stringArray(forKey: Self.storageKey) ?? [])
+        let stored = Self.decode(defaults[.mutedInteractionPairs])
         if stored != pairs { pairs = stored }
     }
 

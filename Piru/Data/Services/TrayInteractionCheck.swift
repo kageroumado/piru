@@ -64,7 +64,7 @@ enum TrayInteractionCheck {
 
     /// Current value of the opt-in milder active-interaction warning setting.
     static var warnMilderActive: Bool {
-        UserDefaults(suiteName: settingsSuite)?.bool(forKey: warnMilderActiveKey) ?? false
+        Defaults[.warnMilderActiveInteractions]
     }
 
     /// - Parameters:

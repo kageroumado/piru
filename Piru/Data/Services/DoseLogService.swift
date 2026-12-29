@@ -212,17 +212,12 @@ final class DoseLogService {
     /// validated in the next (``revision`` restarts at 0 per process).
     /// Kept per profile (``ProfileScope``): each store has its own commits.
     nonisolated static var storeGeneration: Int {
-        UserDefaults(suiteName: AppIdentity.appGroup)?.integer(forKey: storeGenerationKey) ?? 0
-    }
-
-    private nonisolated static var storeGenerationKey: String {
-        ProfileScope.key("doseLogStoreGeneration")
+        Defaults[.doseLogStoreGeneration.perProfile]
     }
 
     /// ``storeGeneration`` of any profile's store, active or not.
     nonisolated static func storeGeneration(for profileID: UUID) -> Int {
-        UserDefaults(suiteName: AppIdentity.appGroup)?
-            .integer(forKey: ProfileScope.key("doseLogStoreGeneration", for: profileID)) ?? 0
+        Defaults[.doseLogStoreGeneration.forProfile(profileID)]
     }
 
     /// Record a commit to `profileID`'s store made from outside its own screens
@@ -263,9 +258,7 @@ final class DoseLogService {
     func changed() {
         revision += 1
         if ProfileScope.isActive { shownRevision += 1 }
-        if let defaults = UserDefaults(suiteName: AppIdentity.appGroup) {
-            defaults.set(defaults.integer(forKey: Self.storeGenerationKey) + 1, forKey: Self.storeGenerationKey)
-        }
+        Defaults[.doseLogStoreGeneration.perProfile] += 1
         for continuation in changeContinuations.values {
             continuation.yield(())
         }
@@ -373,7 +366,7 @@ final class DoseLogService {
         from previous: QuickLogEditSnapshot,
         to entry: DoseEntry,
         in context: ModelContext,
-        fixedOrder: Bool = UserDefaults.standard.bool(forKey: QuickLogManager.fixedOrderDefaultsKey),
+        fixedOrder: Bool = Defaults[.quickLogFixedOrder],
     ) {
         guard !JournalEditor.of().isLinked else { return }
         let updated = QuickLogEditSnapshot(entry)

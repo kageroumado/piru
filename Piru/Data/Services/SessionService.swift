@@ -333,10 +333,6 @@ enum SessionService {
 
     // MARK: - One-time repair of overlong sessions
 
-    /// Per-profile `UserDefaults` flag so ``repairOverlongSessions(in:defaults:)``
-    /// runs once per journal.
-    private static let didRepairOverlongKey = "didRepairOverlongSessionsV2"
-
     /// One-time repair for sessions that span ``SessionClustering/Constants/horizon``
     /// or more, the bound every join, retime and merge keeps: each is re-clustered
     /// under the current rule so it breaks at its real rest gaps.
@@ -347,9 +343,9 @@ enum SessionService {
     /// written in (the latest piece starting at or before it, the first piece for
     /// a note older than every dose).
     static func repairOverlongSessions(in context: ModelContext, defaults: UserDefaults = .standard) {
-        let key = ProfileScope.key(didRepairOverlongKey)
-        guard !defaults.bool(forKey: key) else { return }
-        defer { defaults.set(true, forKey: key) }
+        let key: DefaultsKey<Bool> = .didRepairOverlongSessionsV2.perProfile
+        guard !defaults[key] else { return }
+        defer { defaults[key] = true }
 
         // The persisted bounds pick the candidates, so only an overlong
         // session's doses are ever realized.
