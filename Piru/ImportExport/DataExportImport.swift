@@ -388,6 +388,7 @@ enum DataExportImport {
     static func commitImport(context: ModelContext) throws {
         try context.save()
         DoseLogService.shared.changed()
+        LaunchPassGate.recordArrivals()
         WidgetCenter.shared.reloadAllTimelines()
     }
 

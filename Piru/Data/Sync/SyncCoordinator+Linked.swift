@@ -139,6 +139,7 @@ extension SyncCoordinator {
                 AppNavigator.shared.closeJournalRecords(naming: changes.deleted)
             }
             DoseLogService.shared.changed(in: sharer)
+            LaunchPassGate.recordArrivals(in: sharer)
             SharedExperienceStore.shared.invalidate()
         }
     }

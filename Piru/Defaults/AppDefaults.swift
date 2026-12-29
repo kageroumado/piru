@@ -908,6 +908,13 @@ nonisolated extension DefaultsKey {
         .init("launchPass.\(pass).token", default: nil)
     }
 
+    /// A counter bumped when rows reach a profile's journal other than through the app's own
+    /// write paths (a sync merge, an import, a rename), which re-runs the launch passes that
+    /// those paths otherwise keep from finding work. Per profile.
+    static var journalArrivals: DefaultsKey<Int> {
+        .init("journalArrivals", default: 0)
+    }
+
     /// Whether a profile's overlong sessions were repaired once. Per profile.
     static var didRepairOverlongSessionsV2: DefaultsKey<Bool> {
         .init("didRepairOverlongSessionsV2", default: false)

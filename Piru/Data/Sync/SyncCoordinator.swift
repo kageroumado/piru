@@ -971,6 +971,7 @@ final class SyncCoordinator {
             SharedExperienceStore.shared.invalidate()
             Self.announcedChanges += 1
             DoseLogService.shared.changed()
+            LaunchPassGate.recordArrivals(in: ProfileDirectory.shared.owner.id)
             if let container {
                 let context = container.mainContext
                 if changes.types.contains(DoseEntry.syncType) || changes.types.contains(SubstanceColor.syncType) {
