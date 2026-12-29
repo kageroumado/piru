@@ -1151,7 +1151,7 @@ final class SyncJoinModel {
         }
         guard let rendezvous = setup?.link.rendezvous, let slot = activeCode?.slot else { return }
         activeCode = nil
-        Task.detached(name: "Spend guest join slot") { try? await rendezvous.spend(slot) }
+        Task(name: "Spend guest join slot") { try? await rendezvous.spend(slot) }
     }
 
     private func exchange(_ invite: SyncJoinInvite, asksFirst: Bool) async {
