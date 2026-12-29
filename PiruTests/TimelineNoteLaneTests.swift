@@ -18,22 +18,22 @@ struct TimelineNoteLaneTests {
     @Test
     func `A note between two samples reads the curve interpolated at its own height`() {
         let curve = series([point(0, 0), point(100, 1)])
-        #expect(abs(TimelineStripBuilder.curveFraction(at: 25, series: [curve]) - 0.25) < 0.0001)
-        #expect(abs(TimelineStripBuilder.curveFraction(at: 100, series: [curve]) - 1) < 0.0001)
+        #expect(abs(StripSampleGrid.curveFraction(at: 25, series: [curve]) - 0.25) < 0.0001)
+        #expect(abs(StripSampleGrid.curveFraction(at: 100, series: [curve]) - 1) < 0.0001)
     }
 
     @Test
     func `The widest curve at that height is the one the note must clear`() {
         let narrow = series([point(0, 0.1), point(100, 0.1)])
         let wide = series([point(0, 0.8), point(100, 0.8)])
-        #expect(abs(TimelineStripBuilder.curveFraction(at: 50, series: [narrow, wide]) - 0.8) < 0.0001)
+        #expect(abs(StripSampleGrid.curveFraction(at: 50, series: [narrow, wide]) - 0.8) < 0.0001)
     }
 
     @Test
     func `A height no curve reaches leaves the lane empty`() {
         let curve = series([point(200, 0.9), point(300, 0.9)])
-        #expect(TimelineStripBuilder.curveFraction(at: 400, series: [curve]) == 0)
-        #expect(TimelineStripBuilder.curveFraction(at: 50, series: []) == 0)
+        #expect(StripSampleGrid.curveFraction(at: 400, series: [curve]) == 0)
+        #expect(StripSampleGrid.curveFraction(at: 50, series: []) == 0)
     }
 
     // MARK: - Placement in the lane
@@ -106,8 +106,7 @@ struct TimelineHeartRateTests {
     }
 
     private func points(_ bpms: [Double], to end: TimeInterval = 86_400) -> [TimelineDayLayout.CurvePoint] {
-        TimelineStripBuilder.heartRatePoints(
-            samples: samples(bpms),
+        StripHeartRate(samples(bpms)).points(
             from: start,
             to: start.addingTimeInterval(end),
             localY: localY,

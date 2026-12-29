@@ -587,7 +587,7 @@ struct TimelineStripDayContent: View {
         drawHeartRate(in: &context, axisX: axisX, laneWidth: curveWidth)
 
         // Per-substance curves, as wide as the dose is strong (see
-        // `TimelineStripBuilder.curveSeries`). The fill fades from the axis
+        // `StripEffectCurves.series(from:to:grid:)`). The fill fades from the axis
         // toward the peak so the lane stays airy under the bubbles.
         for series in day.series {
             guard series.points.count > 1 else { continue }

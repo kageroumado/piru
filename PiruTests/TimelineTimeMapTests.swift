@@ -320,18 +320,18 @@ struct TimelineTimeMapTests {
         // No curve, dose two hours ahead: the edge follows the dose, so the
         // strip's oldest moment always lies below it.
         let ahead = now.addingTimeInterval(minutes(120))
-        let end = TimelineStripBuilder.stripEnd(now: now, modeledCurves: [], newestDose: ahead)
+        let end = StripDays.stripEnd(now: now, modeledCurves: [], newestDose: ahead)
         #expect(end > ahead.addingTimeInterval(-minutes(5)))
         // A dose two days ahead with a curve: the half-day future cap yields to it.
         let farAhead = now.addingTimeInterval(2 * 86_400)
-        let farEnd = TimelineStripBuilder.stripEnd(
+        let farEnd = StripDays.stripEnd(
             now: now,
             modeledCurves: [DateInterval(start: farAhead, duration: minutes(240))],
             newestDose: farAhead,
         )
         #expect(farEnd > farAhead)
         // A past log keeps the usual edge: ten minutes past now.
-        let pastEnd = TimelineStripBuilder.stripEnd(now: now, modeledCurves: [], newestDose: now.addingTimeInterval(-minutes(60)))
+        let pastEnd = StripDays.stripEnd(now: now, modeledCurves: [], newestDose: now.addingTimeInterval(-minutes(60)))
         #expect(pastEnd == now.addingTimeInterval(minutes(10)))
     }
 
@@ -341,15 +341,15 @@ struct TimelineTimeMapTests {
         // strip, plus the usual margin.
         let ahead = now.addingTimeInterval(3 * 86_400)
         let curve = DateInterval(start: ahead, duration: minutes(360))
-        let end = TimelineStripBuilder.stripEnd(now: now, modeledCurves: [curve], newestDose: ahead)
+        let end = StripDays.stripEnd(now: now, modeledCurves: [curve], newestDose: ahead)
         #expect(end == curve.end.addingTimeInterval(minutes(30)))
         // A week-long body-load tail from that dose stops half a day past the dose.
         let tail = DateInterval(start: ahead, duration: 7 * 86_400)
-        let tailEnd = TimelineStripBuilder.stripEnd(now: now, modeledCurves: [tail], newestDose: ahead)
+        let tailEnd = StripDays.stripEnd(now: now, modeledCurves: [tail], newestDose: ahead)
         #expect(tailEnd == ahead.addingTimeInterval(12 * 3_600))
         // A dose already taken keeps the half-day cap past now.
         let taken = DateInterval(start: now.addingTimeInterval(-minutes(60)), duration: 7 * 86_400)
-        let takenEnd = TimelineStripBuilder.stripEnd(now: now, modeledCurves: [taken], newestDose: taken.start)
+        let takenEnd = StripDays.stripEnd(now: now, modeledCurves: [taken], newestDose: taken.start)
         #expect(takenEnd == now.addingTimeInterval(12 * 3_600))
     }
 

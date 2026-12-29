@@ -9,7 +9,7 @@ import Testing
 struct TimelineStackedPeakTests {
     /// Every dose taken before each dose's peak, summed there: the peak the
     /// cut stands in for.
-    private func oracle(_ doses: [TimelineStripBuilder.PKDose]) -> Double {
+    private func oracle(_ doses: [StripBodyLoadCurves.PKDose]) -> Double {
         var peak = 0.0
         for anchor in doses {
             let t = anchor.timestamp.addingTimeInterval(anchor.kinetics.peakMinutes * 60)
@@ -25,7 +25,7 @@ struct TimelineStackedPeakTests {
         return peak
     }
 
-    private func doses(halfLifeMinutes: Double, everyHours: Double, count: Int) -> [TimelineStripBuilder.PKDose] {
+    private func doses(halfLifeMinutes: Double, everyHours: Double, count: Int) -> [StripBodyLoadCurves.PKDose] {
         let ke = PKModel.ke(fromHalfLifeMinutes: halfLifeMinutes)
         let origin = Date(timeIntervalSinceReferenceDate: 800_000_000)
         return (0 ..< count).map { index in
@@ -34,7 +34,7 @@ struct TimelineStackedPeakTests {
             let kinetics = index.isMultiple(of: 5)
                 ? DoseKinetics.immediate(ke: ke, ka: ke / 2)
                 : DoseKinetics.immediate(ke: ke, ka: PKModel.defaultKa(ke: ke))
-            return TimelineStripBuilder.PKDose(
+            return StripBodyLoadCurves.PKDose(
                 timestamp: origin.addingTimeInterval(Double(index) * everyHours * 3_600), weight: weight, kinetics: kinetics,
             )
         }
@@ -44,7 +44,7 @@ struct TimelineStackedPeakTests {
     func `The stacked peak agrees with the sum of every earlier dose`(halfLife: Double, everyHours: Double) {
         let doses = doses(halfLifeMinutes: halfLife, everyHours: everyHours, count: 300)
         let full = oracle(doses)
-        let cut = TimelineStripBuilder.stackedPeak(of: doses)
+        let cut = StripBodyLoadCurves.stackedPeak(of: doses)
         #expect(full > 0)
         #expect(cut <= full)
         #expect(abs(cut - full) <= full * 0.001, "t½ \(halfLife) min: \(cut) vs \(full)")
@@ -53,7 +53,7 @@ struct TimelineStackedPeakTests {
     @Test
     func `A lone dose's peak is its own`() {
         let doses = doses(halfLifeMinutes: 120, everyHours: 1, count: 1)
-        #expect(TimelineStripBuilder.stackedPeak(of: doses) == oracle(doses))
-        #expect(TimelineStripBuilder.stackedPeak(of: []) == 0)
+        #expect(StripBodyLoadCurves.stackedPeak(of: doses) == oracle(doses))
+        #expect(StripBodyLoadCurves.stackedPeak(of: []) == 0)
     }
 }
