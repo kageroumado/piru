@@ -1,5 +1,8 @@
 #if DEBUG
     import Foundation
+    #if canImport(FoundationNetworking)
+        import FoundationNetworking
+    #endif
 
     /// One tour's captures: the main screens in the `piru` skin, then the skin
     /// screens again in every other skin, each staged, settled and handed to
