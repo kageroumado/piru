@@ -79,6 +79,16 @@ final class SyncCoordinator {
     /// digests it last followed from: nothing new to follow while all three are unchanged.
     var followedFrom: [UUID: Data] = [:]
     private var watchers: [Task<Void, Never>] = []
+    /// The pass a local change asked for, 2 s after the last ask (``requestPass()``).
+    private var requestedPass: Task<Void, Never>?
+    /// Whether this device may have changed a synced record since the last capture: the next
+    /// pass reads every synced table for what moved only while this holds. Set at every start
+    /// and return to the foreground, by each save of a synced model (``savesOutside()``), by the
+    /// dose log, and, on Android, by each poll.
+    private var localChangesPending = true
+    /// ``OutsideDoseWrites`` as of the last capture: a widget's commit moves no counter of the
+    /// app's own until it comes back.
+    private var outsideWritesCaptured = -1
     /// The relay long-poll, while the app is in the foreground (``listen()``).
     var listener: Task<Void, Never>?
     /// Keeps the long-polls on the mailboxes paired people write to (``listenToPeopleUntilStopped()``).
@@ -284,6 +294,7 @@ final class SyncCoordinator {
                 keepsRecords: lastStart.keepsRecords,
             )
         } else {
+            localChangesPending = true
             if watchers.isEmpty { watch() }
             listen()
             await wantPush()
@@ -527,6 +538,7 @@ final class SyncCoordinator {
     /// Carries out a journal replacement announced since the last start, then builds and recovers
     /// the engine and installs it, all before anything awaits.
     func makeEngine(container: ModelContainer, stateDirectory: URL) -> SyncEngine? {
+        localChangesPending = true
         do {
             guard applyPendingReplacement(stateDirectory: stateDirectory) else { return nil }
             let members = SyncMembershipStore(stateDirectory: stateDirectory)
@@ -688,6 +700,8 @@ final class SyncCoordinator {
     func passBeforeBackground() async {
         stopListening()
         await passes.waitUntilIdle()
+        // A save just before the move may not have reached ``savesOutside()`` yet.
+        localChangesPending = true
         await pass()
     }
 
@@ -746,7 +760,17 @@ final class SyncCoordinator {
                 self.running = running
             }
             try engine.processInbox(now: Self.now)
-            try engine.captureLocalChanges(now: Self.now)
+            let outsideWrites = OutsideDoseWrites.count(in: DefaultsSuite.appGroup.store)
+            if localChangesPending || outsideWrites != outsideWritesCaptured {
+                localChangesPending = false
+                outsideWritesCaptured = outsideWrites
+                do {
+                    try engine.captureLocalChanges(now: Self.now)
+                } catch {
+                    localChangesPending = true
+                    throw error
+                }
+            }
             endSameAccountWaitIfCaughtUp(engine)
             await announce(engine)
             guard token == generation else { return }
@@ -806,6 +830,9 @@ final class SyncCoordinator {
             }
             try await sendOutbox(running, token: token)
             guard token == generation else { return }
+            // What the envelopes merged is announced once they are all read: each announce
+            // refreshes the screens, the caches and the stock on the main actor.
+            var receivedLinked: [ObjectIdentifier: SyncEngine] = [:]
             for item in arrived where !SyncControlEnvelope.isControl(item.envelope) {
                 if let sender = item.sender, let relay = running.transport as? SyncRelayTransport, !relay.accepts(sender) {
                     taken.append(item.id)
@@ -826,13 +853,15 @@ final class SyncCoordinator {
                 } catch {
                     log.error("An envelope waits for the next pass: \(String(describing: error), privacy: .public)")
                 }
-                if target === engine {
-                    await announce(engine)
-                } else {
-                    await announceLinked(target)
+                if target !== engine {
+                    receivedLinked[ObjectIdentifier(target)] = target
                 }
-                guard token == generation else { return }
             }
+            await announce(engine)
+            for target in receivedLinked.values {
+                await announceLinked(target)
+            }
+            guard token == generation else { return }
             for (departure, sender) in departures where takeDeparture(departure, from: sender, running: running) {
                 passes.again = true
                 refreshMembership(&running)
@@ -973,13 +1002,7 @@ final class SyncCoordinator {
             DoseLogService.shared.changed()
             LaunchPassGate.recordArrivals(in: ProfileDirectory.shared.owner.id)
             if let container {
-                let context = container.mainContext
-                if changes.types.contains(DoseEntry.syncType) || changes.types.contains(SubstanceColor.syncType) {
-                    SubstanceColorStore.mintMissingRows(in: context)
-                }
-                if changes.types.contains(InventoryItem.syncType) || changes.types.contains(DoseEntry.syncType) {
-                    InventoryService.recomputeAll(in: context)
-                }
+                Self.refreshColorsAndStock(for: changes, in: container.mainContext)
                 Self.refreshOwnersStores(for: changes.types, container: container)
                 // The rest moves what is on screen and what the device does for the owner: the
                 // stores the screens read, the live session, the reminders. While a linked
@@ -990,6 +1013,62 @@ final class SyncCoordinator {
                 }
             }
             WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
+    /// Mints the color rows and replays the stock a merge's doses and items call for. Doses and
+    /// items it only created name every substance they reach, so those alone are minted and
+    /// replayed, as the app's own log does; an update or a deletion leaves no earlier name to
+    /// follow, and a color row merged or removed may uncover any name, so either takes the
+    /// pass over the whole journal.
+    @MainActor
+    private static func refreshColorsAndStock(for changes: SyncStoreChanges, in context: ModelContext) {
+        let doseType = DoseEntry.syncType
+        let itemType = InventoryItem.syncType
+        guard changes.types.contains(doseType) || changes.types.contains(itemType)
+            || changes.types.contains(SubstanceColor.syncType) else { return }
+        let createdDoses = changes.rewritten.contains(doseType) ? nil : created(DoseEntry.self, changes, in: context)
+        if changes.types.contains(SubstanceColor.syncType) || createdDoses == nil && changes.types.contains(doseType) {
+            SubstanceColorStore.mintMissingRows(in: context)
+        } else if let createdDoses, !createdDoses.isEmpty {
+            mintColorRows(for: createdDoses.map(\.substance), in: context)
+        }
+        guard changes.types.contains(doseType) || changes.types.contains(itemType) else { return }
+        let createdItems = changes.rewritten.contains(itemType) ? nil : created(InventoryItem.self, changes, in: context)
+        guard let createdDoses, let createdItems else {
+            InventoryService.recomputeAll(in: context)
+            return
+        }
+        let names = createdDoses.flatMap { [$0.substance] + [$0.combinationName].compactMap(\.self) }
+            + createdItems.map(\.substance)
+        InventoryService.recompute(forSubstances: Set(names), in: context)
+    }
+
+    /// Merges larger than this take the whole-journal passes: one fetch by id is no cheaper.
+    private static let createdFetchLimit = 500
+
+    /// The records of `Model` that `changes` created, or `nil` when there are too many to
+    /// fetch by id or the fetch fails.
+    @MainActor
+    private static func created<Model: SyncRecord>(
+        _: Model.Type, _ changes: SyncStoreChanges, in context: ModelContext,
+    ) -> [Model]? {
+        let ids = changes.created[Model.syncType] ?? []
+        guard !ids.isEmpty else { return [] }
+        guard ids.count <= createdFetchLimit else { return nil }
+        return try? Model.fetchForSync(Array(ids), in: context)
+    }
+
+    /// Inserts a default color row for each of `names` that has none, as
+    /// ``SubstanceColorStore/mintMissingRows(in:)`` does for every name in the journal.
+    @MainActor
+    private static func mintColorRows(for names: [String], in context: ModelContext) {
+        let rows = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
+        var known = Set(rows.map { $0.substance.lowercased() })
+        for name in names {
+            let trimmed = name.trimmingCharacters(in: .whitespaces)
+            guard !trimmed.isEmpty, known.insert(trimmed.lowercased()).inserted else { continue }
+            context.insert(SubstanceColor(substance: trimmed, tint: SubstanceColorStore.backgroundDefaults(trimmed), usesDefault: true))
         }
     }
 
@@ -1047,13 +1126,16 @@ final class SyncCoordinator {
                 for await _ in DoseLogService.shared.changeStream() {
                     guard gate.takeLocalChange(revision: DoseLogService.shared.revision, announced: Self.announcedChanges)
                     else { continue }
-                    try? await Task.sleep(for: .seconds(2))
-                    await SyncCoordinator.shared.pass()
+                    await SyncCoordinator.shared.requestPass()
                 }
             },
             Task(name: "Sync poll") {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(pollInterval))
+                    #if !canImport(Darwin)
+                        // No save reaches sync here but the dose log's: the poll reads for the rest.
+                        SyncCoordinator.shared.localChangesPending = true
+                    #endif
                     await SyncCoordinator.shared.pass()
                 }
             },
@@ -1064,27 +1146,51 @@ final class SyncCoordinator {
     }
 
     #if canImport(Darwin)
-        /// A pass 2 s after the last save of any context but an engine's own: the owner's
-        /// journal's, or one mirroring a journal shared with the owner, whose saves are what a
-        /// pass wrote (``isEngineContext(_:)``).
+        /// A pass 2 s after the last save of a synced model by any context but an engine's own:
+        /// the owner's journal's, or one mirroring a journal shared with the owner, whose saves
+        /// are what a pass wrote (``isEngineContext(_:)``).
         private static func savesOutside() -> Task<Void, Never> {
             Task(name: "Sync after SwiftData saves") { @DatabaseActor in
-                var pending: Task<Void, Never>?
                 for await note in NotificationCenter.default.notifications(named: ModelContext.didSave) {
                     if let saved = note.object as? ModelContext, SyncCoordinator.shared.isEngineContext(ObjectIdentifier(saved)) {
                         continue
                     }
-                    pending?.cancel()
-                    pending = Task(name: "Debounced sync after save") {
-                        try? await Task.sleep(for: .seconds(2))
-                        guard !Task.isCancelled else { return }
-                        await SyncCoordinator.shared.pass()
-                    }
+                    guard touchesSyncedModel(note.userInfo) else { continue }
+                    SyncCoordinator.shared.requestPass()
                 }
-                pending?.cancel()
             }
         }
+
+        /// The entity names of the models sync leaves out.
+        private static let unsyncedEntityNames = Set(SyncStore.excludedRecordTypes.map { String(describing: $0) })
+
+        /// Whether a save wrote any model sync carries: `false` only when every record it names
+        /// is of a model sync leaves out (``SyncStore/excludedRecordTypes``).
+        private static func touchesSyncedModel(_ userInfo: [AnyHashable: Any]?) -> Bool {
+            let keys: [ModelContext.NotificationKey] = [.insertedIdentifiers, .updatedIdentifiers, .deletedIdentifiers]
+            var named = false
+            for key in keys {
+                guard let value = userInfo?[key.rawValue] else { continue }
+                guard let ids = value as? [PersistentIdentifier] else { return true }
+                if ids.contains(where: { !unsyncedEntityNames.contains($0.entityName) }) { return true }
+                named = named || !ids.isEmpty
+            }
+            return !named
+        }
     #endif
+
+    /// Asks for a pass 2 s after the last local change: a save and the dose log's change for it
+    /// arrive together and make one pass. A pass under way is never cancelled by a later ask.
+    func requestPass() {
+        localChangesPending = true
+        requestedPass?.cancel()
+        requestedPass = Task(name: "Debounced sync after a local change") {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            requestedPass = nil
+            await pass()
+        }
+    }
 
     /// Whether `context` is the context of the running owner's engine or of a linked one.
     func isEngineContext(_ context: ObjectIdentifier) -> Bool {
@@ -1098,5 +1204,7 @@ final class SyncCoordinator {
             watcher.cancel()
         }
         watchers = []
+        requestedPass?.cancel()
+        requestedPass = nil
     }
 }

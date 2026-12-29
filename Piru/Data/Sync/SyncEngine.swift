@@ -8,13 +8,24 @@ nonisolated struct SyncStoreChanges: Hashable, Sendable {
     var deleted: Set<UUID> = []
     /// Sync types (`SyncRecord.syncType`) touched by creates, updates, or deletions.
     var types: Set<String> = []
+    /// Ids of the records it created, by sync type: records with no earlier state here.
+    var created: [String: Set<UUID>] = [:]
+    /// Sync types of the records it updated or deleted, whose earlier values are gone.
+    var rewritten: Set<String> = []
 
     mutating func record(_ applications: [SyncApplication]) {
         guard !applications.isEmpty else { return }
         changed = true
         for application in applications {
-            types.insert(application.record.type)
-            if case let .delete(key, _) = application {
+            let key = application.record
+            types.insert(key.type)
+            switch application {
+            case .create:
+                created[key.type, default: []].insert(key.id)
+            case .update:
+                rewritten.insert(key.type)
+            case .delete:
+                rewritten.insert(key.type)
                 deleted.insert(key.id)
             }
         }
@@ -25,6 +36,7 @@ nonisolated struct SyncStoreChanges: Hashable, Sendable {
         changed = true
         for key in keys {
             types.insert(key.type)
+            rewritten.insert(key.type)
             deleted.insert(key.id)
         }
     }
