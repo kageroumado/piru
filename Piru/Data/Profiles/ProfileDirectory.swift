@@ -114,10 +114,6 @@ final class ProfileDirectory {
     /// disk, rather than standing in until the files can be read.
     @ObservationIgnored private var registryLoaded = false
 
-    /// Set while inventory items may still name the owner by the legacy id;
-    /// cleared once every journal's items name the owner's own.
-    static let legacySharesPendingKey = "profiles.legacyOwnerSharesPending"
-
     private struct OpenKey: Hashable {
         let id: UUID
         let writable: Bool
@@ -181,11 +177,11 @@ final class ProfileDirectory {
         if let data = identities.storage.read(profileID: legacy) {
             try? identities.storage.write(data, profileID: newID)
         }
-        defaults.set(true, forKey: legacySharesPendingKey)
+        defaults[.profilesLegacyOwnerSharesPending] = true
         do {
             guard try ProfileRegistry.migrateLegacyOwner(in: directory, newID: newID) != nil else {
                 identities.forget(profileID: newID)
-                defaults.removeObject(forKey: legacySharesPendingKey)
+                defaults.remove(.profilesLegacyOwnerSharesPending)
                 return
             }
             identities.forget(profileID: legacy)
@@ -450,7 +446,7 @@ final class ProfileDirectory {
     /// at the owner's own, once. Only another profile's items can name the
     /// owner, so a device with one profile has nothing to open.
     private func remapLegacyOwnerShares() {
-        guard defaults.bool(forKey: Self.legacySharesPendingKey) else { return }
+        guard defaults[.profilesLegacyOwnerSharesPending] else { return }
         let legacy = PiruProfile.legacyOwnerID
         // A one-time repair of the user's own journals, whatever shows.
         let ownerID = ProfileRegistry.ownerID(in: directory)
@@ -464,7 +460,7 @@ final class ProfileDirectory {
             }
             if changed { try? context.save() }
         }
-        defaults.removeObject(forKey: Self.legacySharesPendingKey)
+        defaults.remove(.profilesLegacyOwnerSharesPending)
     }
 
     /// A profile's store: the active container for the active profile,

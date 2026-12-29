@@ -20,10 +20,6 @@ final class ServerBackup {
         let read: Date
     }
 
-    private static let addressKey = "backup.server.address"
-    private static let userKey = "backup.server.user"
-    private static let dateKey = "backup.server.lastSuccessDate"
-    private static let hashKey = "backup.server.lastPlaintextHash"
     private static let retryInterval: TimeInterval = 3600
 
     private let defaults: UserDefaults
@@ -64,15 +60,15 @@ final class ServerBackup {
     /// The server backups go to, `nil` while server backup is off.
     var server: BackupServer? {
         _ = revision
-        guard let address = choices.string(forKey: Self.addressKey), let folder = URL(string: address),
-              let user = choices.string(forKey: Self.userKey) else { return nil }
+        guard let address = choices[.backupServerAddress], let folder = URL(string: address),
+              let user = choices[.backupServerUser] else { return nil }
         return BackupServer(folder: folder, user: user)
     }
 
     /// When the journal the server's copy holds was read (`nil` if never).
     var lastBackupDate: Date? {
         _ = revision
-        let time = choices.double(forKey: Self.dateKey)
+        let time = choices[.backupServerLastSuccessDate]
         return time > 0 ? Date(timeIntervalSince1970: time) : nil
     }
 
@@ -91,29 +87,30 @@ final class ServerBackup {
 
     /// The server's copy is the journal at `revision`.
     func holds(_ revision: String) -> Bool {
-        lastBackupDate != nil && defaults.string(forKey: Self.hashKey) == revision
+        lastBackupDate != nil && defaults[.backupServerLastPlaintextHash] == revision
     }
 
     /// When the server's copy was last written, or last tried; `nil` when it needs a write.
     var lastAttempt: Date? {
-        defaults.string(forKey: Self.hashKey) == nil ? failed?.at : lastBackupDate
+        defaults[.backupServerLastPlaintextHash] == nil ? failed?.at : lastBackupDate
     }
 
     /// The time the copy on the server is good for, `nil` when there is none.
     var currentThrough: Date? {
-        defaults.string(forKey: Self.hashKey) == nil ? nil : lastBackupDate
+        defaults[.backupServerLastPlaintextHash] == nil ? nil : lastBackupDate
     }
 
     /// The journal was read at `date` and is what the server already holds.
     func confirm(readAt date: Date) {
-        choices.set(date.timeIntervalSince1970, forKey: Self.dateKey)
+        var choices = self.choices
+        choices[.backupServerLastSuccessDate] = date.timeIntervalSince1970
         revision += 1
     }
 
     /// The next run writes the server's copy whatever the record says.
     func forgetCopy() {
         guard showsOwnJournal else { return }
-        defaults.removeObject(forKey: Self.hashKey)
+        defaults.remove(.backupServerLastPlaintextHash)
     }
 
     // MARK: - Sending
@@ -142,12 +139,12 @@ final class ServerBackup {
             guard showsOwnJournal, self.server == server else { continue }
             switch result {
             case .success:
-                defaults.set(copy.revision, forKey: Self.hashKey)
+                defaults[.backupServerLastPlaintextHash] = copy.revision
                 failed = nil
                 confirm(readAt: copy.read)
                 Logger.backupManager.notice("Server backup written (\(copy.envelope.count, privacy: .public) bytes).")
             case let .failure(error):
-                defaults.removeObject(forKey: Self.hashKey)
+                defaults.remove(.backupServerLastPlaintextHash)
                 failed = (error.localizedDescription, Date())
                 Logger.backupManager.error("Server backup failed: \(error.localizedDescription, privacy: .private)")
             }
@@ -184,24 +181,25 @@ final class ServerBackup {
         if showsOwnJournal {
             try password.write(Data(found.password.utf8))
         }
-        choices.set(found.server.folder.absoluteString, forKey: Self.addressKey)
-        choices.set(found.server.user, forKey: Self.userKey)
+        var choices = self.choices
+        choices[.backupServerAddress] = found.server.folder.absoluteString
+        choices[.backupServerUser] = found.server.user
         forgetRecord()
     }
 
     /// Stops backing up to the server. Its last backup stays there.
     func forget() {
-        choices.removeObject(forKey: Self.addressKey)
-        choices.removeObject(forKey: Self.userKey)
+        choices.remove(.backupServerAddress)
+        choices.remove(.backupServerUser)
         forgetRecord()
         guard showsOwnJournal else { return }
         try? password.delete()
     }
 
     private func forgetRecord() {
-        choices.removeObject(forKey: Self.dateKey)
+        choices.remove(.backupServerLastSuccessDate)
         if showsOwnJournal {
-            defaults.removeObject(forKey: Self.hashKey)
+            defaults.remove(.backupServerLastPlaintextHash)
             failed = nil
             waiting = nil
         }

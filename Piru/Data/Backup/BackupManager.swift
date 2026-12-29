@@ -111,22 +111,6 @@ final class BackupManager {
     let server: ServerBackup
     /// Coalesce rapid foreground/background transitions.
     private let minInterval: TimeInterval
-    private static let autoEnabledKey = "backup.autoICloudEnabled"
-    private static let lastDateKey = "backup.lastSuccessDate"
-    private static let lastHashKey = "backup.lastPlaintextHash"
-    private static let localDateKey = "backup.local.lastSuccessDate"
-    private static let localHashKey = "backup.local.lastPlaintextHash"
-    private static let localSucceededKey = "backup.local.lastRunSucceeded"
-    private static let localKeyIdentityKey = "backup.local.keyIdentity"
-    private static let keepsJournalOutKey = "backup.keepsJournalOutOfDeviceBackups"
-    private static let leavesEverythingOutKey = "backup.leavesEverythingOutOfDeviceBackups"
-    private static let keepsSettingsKey = "backup.keepsSettingsInDeviceBackups"
-    private static let pendingRestoreKey = "backup.local.pendingRestore"
-    private static let folderBookmarkKey = "backup.folder.bookmark"
-    private static let folderNameKey = "backup.folder.name"
-    private static let folderInAppKey = "backup.folder.inApp"
-    private static let folderDateKey = "backup.folder.lastSuccessDate"
-    private static let folderHashKey = "backup.folder.lastPlaintextHash"
 
     private(set) var status: Status = .idle
     /// Moves whenever the backup folder or its last write changes, so views
@@ -212,7 +196,7 @@ final class BackupManager {
         set {
             guard reachesSealedBackups else { return }
             waitingRestore = newValue
-            defaults.set(newValue?.rawValue, forKey: Self.pendingRestoreKey)
+            defaults[.backupLocalPendingRestore] = newValue
         }
     }
 
@@ -251,17 +235,13 @@ final class BackupManager {
         self.server = server ?? ServerBackup(defaults: defaults)
         self.minInterval = minInterval
         deviceBackupChoice = Self.deviceBackupChoice(in: defaults)
-        keepsSettingsInDeviceBackups = defaults.bool(forKey: Self.keepsSettingsKey)
-        waitingRestore = Self.pendingRestore(in: defaults)
+        keepsSettingsInDeviceBackups = defaults[.backupKeepsSettingsInDeviceBackups]
+        waitingRestore = defaults[.backupLocalPendingRestore]
     }
 
     private static func deviceBackupChoice(in defaults: UserDefaults) -> DeviceBackupChoice {
-        if defaults.bool(forKey: leavesEverythingOutKey) { return .nothing }
-        return defaults.bool(forKey: keepsJournalOutKey) ? .encryptedBackup : .journal
-    }
-
-    private static func pendingRestore(in defaults: UserDefaults) -> PendingRestore? {
-        defaults.string(forKey: pendingRestoreKey).flatMap(PendingRestore.init(rawValue:))
+        if defaults[.backupLeavesEverythingOutOfDeviceBackups] { return .nothing }
+        return defaults[.backupKeepsJournalOutOfDeviceBackups] ? .encryptedBackup : .journal
     }
 
     private var directory: ProfileDirectory {
@@ -273,8 +253,8 @@ final class BackupManager {
     /// (``PrivacyEffects/reloadAfterLockedLaunch()``).
     func reloadAfterLockedLaunch() {
         deviceBackupChoice = Self.deviceBackupChoice(in: defaults)
-        keepsSettingsInDeviceBackups = defaults.bool(forKey: Self.keepsSettingsKey)
-        waitingRestore = Self.pendingRestore(in: defaults)
+        keepsSettingsInDeviceBackups = defaults[.backupKeepsSettingsInDeviceBackups]
+        waitingRestore = defaults[.backupLocalPendingRestore]
     }
 
     // MARK: - State
@@ -293,10 +273,11 @@ final class BackupManager {
     var autoICloudEnabled: Bool {
         get {
             _ = iCloudRevision
-            return PrivacySettings.journalChoices(defaults: defaults).bool(forKey: Self.autoEnabledKey)
+            return PrivacySettings.journalChoices(defaults: defaults)[.backupAutoICloudEnabled]
         }
         set {
-            PrivacySettings.journalChoices(defaults: defaults).set(newValue, forKey: Self.autoEnabledKey)
+            var choices = PrivacySettings.journalChoices(defaults: defaults)
+            choices[.backupAutoICloudEnabled] = newValue
             iCloudRevision += 1
         }
     }
@@ -306,12 +287,12 @@ final class BackupManager {
     var lastBackupDate: Date? {
         get {
             _ = iCloudRevision
-            let t = PrivacySettings.journalChoices(defaults: defaults).double(forKey: Self.lastDateKey)
+            let t = PrivacySettings.journalChoices(defaults: defaults)[.backupICloudLastSuccessDate]
             return t > 0 ? Date(timeIntervalSince1970: t) : nil
         }
         set {
-            PrivacySettings.journalChoices(defaults: defaults)
-                .set(newValue?.timeIntervalSince1970 ?? 0, forKey: Self.lastDateKey)
+            var choices = PrivacySettings.journalChoices(defaults: defaults)
+            choices[.backupICloudLastSuccessDate] = newValue?.timeIntervalSince1970 ?? 0
             iCloudRevision += 1
         }
     }
@@ -323,8 +304,8 @@ final class BackupManager {
     }
 
     private var lastBackupHash: String? {
-        get { defaults.string(forKey: Self.lastHashKey) }
-        set { defaults.set(newValue, forKey: Self.lastHashKey) }
+        get { defaults[.backupICloudLastPlaintextHash] }
+        set { defaults[.backupICloudLastPlaintextHash] = newValue }
     }
 
     /// When the journal the sealed file in Documents holds was read (`nil`
@@ -332,38 +313,38 @@ final class BackupManager {
     /// file written after it is a change it may lack.
     private(set) var lastLocalBackupDate: Date? {
         get {
-            let t = defaults.double(forKey: Self.localDateKey)
+            let t = defaults[.backupLocalLastSuccessDate]
             return t > 0 ? Date(timeIntervalSince1970: t) : nil
         }
-        set { defaults.set(newValue?.timeIntervalSince1970 ?? 0, forKey: Self.localDateKey) }
+        set { defaults[.backupLocalLastSuccessDate] = newValue?.timeIntervalSince1970 ?? 0 }
     }
 
     private var lastLocalHash: String? {
-        get { defaults.string(forKey: Self.localHashKey) }
-        set { defaults.set(newValue, forKey: Self.localHashKey) }
+        get { defaults[.backupLocalLastPlaintextHash] }
+        set { defaults[.backupLocalLastPlaintextHash] = newValue }
     }
 
     /// Whether the last automatic run wrote, or found current, the sealed file.
     private var lastLocalRunSucceeded: Bool {
-        get { defaults.bool(forKey: Self.localSucceededKey) }
-        set { defaults.set(newValue, forKey: Self.localSucceededKey) }
+        get { defaults[.backupLocalLastRunSucceeded] }
+        set { defaults[.backupLocalLastRunSucceeded] = newValue }
     }
 
     /// Names the key that sealed the file in Documents
     /// (``BackupCrypto/automaticKeyIdentity()``).
     private var lastLocalKeyIdentity: String? {
-        get { defaults.string(forKey: Self.localKeyIdentityKey) }
-        set { defaults.set(newValue, forKey: Self.localKeyIdentityKey) }
+        get { defaults[.backupLocalKeyIdentity] }
+        set { defaults[.backupLocalKeyIdentity] = newValue }
     }
 
     /// The picked backup folder's security-scoped bookmark, `nil` while
     /// folder backup is off. The user's own journal's alone: a folder picked
     /// while the decoy shows keeps only its name (``backupFolderName``).
     private var folderBookmark: Data? {
-        get { reachesSealedBackups ? defaults.data(forKey: Self.folderBookmarkKey) : nil }
+        get { reachesSealedBackups ? defaults[.backupFolderBookmark] : nil }
         set {
             guard reachesSealedBackups else { return }
-            defaults.set(newValue, forKey: Self.folderBookmarkKey)
+            defaults[.backupFolderBookmark] = newValue
         }
     }
 
@@ -373,7 +354,7 @@ final class BackupManager {
     var journalHasCopyOffDevice: Bool {
         _ = folderRevision
         let folderOffDevice = backupFolderName != nil
-            && !PrivacySettings.journalChoices(defaults: defaults).bool(forKey: Self.folderInAppKey)
+            && !PrivacySettings.journalChoices(defaults: defaults)[.backupFolderInApp]
         return (autoICloudEnabled && iCloudAvailable) || folderOffDevice || server.server != nil
     }
 
@@ -381,26 +362,26 @@ final class BackupManager {
     /// while folder backup is off.
     var backupFolderName: String? {
         _ = folderRevision
-        return PrivacySettings.journalChoices(defaults: defaults).string(forKey: Self.folderNameKey)
+        return PrivacySettings.journalChoices(defaults: defaults)[.backupFolderName]
     }
 
     /// When the journal the folder's copy holds was read (`nil` if never).
     private(set) var lastFolderBackupDate: Date? {
         get {
             _ = folderRevision
-            let t = PrivacySettings.journalChoices(defaults: defaults).double(forKey: Self.folderDateKey)
+            let t = PrivacySettings.journalChoices(defaults: defaults)[.backupFolderLastSuccessDate]
             return t > 0 ? Date(timeIntervalSince1970: t) : nil
         }
         set {
-            PrivacySettings.journalChoices(defaults: defaults)
-                .set(newValue?.timeIntervalSince1970 ?? 0, forKey: Self.folderDateKey)
+            var choices = PrivacySettings.journalChoices(defaults: defaults)
+            choices[.backupFolderLastSuccessDate] = newValue?.timeIntervalSince1970 ?? 0
             folderRevision += 1
         }
     }
 
     private var lastFolderHash: String? {
-        get { defaults.string(forKey: Self.folderHashKey) }
-        set { defaults.set(newValue, forKey: Self.folderHashKey) }
+        get { defaults[.backupFolderLastPlaintextHash] }
+        set { defaults[.backupFolderLastPlaintextHash] = newValue }
     }
 
     /// The sealed automatic backup in the app's own Documents, which every
@@ -778,7 +759,7 @@ final class BackupManager {
     func setKeepsSettingsInDeviceBackups(_ keeps: Bool) {
         guard reachesSealedBackups, keeps != keepsSettingsInDeviceBackups else { return }
         keepsSettingsInDeviceBackups = keeps
-        defaults.set(keeps, forKey: Self.keepsSettingsKey)
+        defaults[.backupKeepsSettingsInDeviceBackups] = keeps
         refreshDeviceBackupExclusion()
     }
 
@@ -801,10 +782,11 @@ final class BackupManager {
     /// and no journal. Does nothing once any of the three choices is on
     /// file, so it never changes what an install already has.
     func startFreshInstall() {
-        let keys = [Self.keepsJournalOutKey, Self.leavesEverythingOutKey, Self.keepsSettingsKey]
-        guard reachesSealedBackups, keys.allSatisfy({ defaults.object(forKey: $0) == nil }) else { return }
-        defaults.set(true, forKey: Self.leavesEverythingOutKey)
-        defaults.set(true, forKey: Self.keepsSettingsKey)
+        guard reachesSealedBackups, !defaults.contains(.backupKeepsJournalOutOfDeviceBackups),
+              !defaults.contains(.backupLeavesEverythingOutOfDeviceBackups),
+              !defaults.contains(.backupKeepsSettingsInDeviceBackups) else { return }
+        defaults[.backupLeavesEverythingOutOfDeviceBackups] = true
+        defaults[.backupKeepsSettingsInDeviceBackups] = true
         deviceBackupChoice = .nothing
         keepsSettingsInDeviceBackups = true
         refreshDeviceBackupExclusion()
@@ -825,8 +807,8 @@ final class BackupManager {
         isChangingDeviceBackupChoice = true
         defer { isChangingDeviceBackupChoice = false }
         deviceBackupChoice = choice
-        defaults.set(choice == .encryptedBackup, forKey: Self.keepsJournalOutKey)
-        defaults.set(choice == .nothing, forKey: Self.leavesEverythingOutKey)
+        defaults[.backupKeepsJournalOutOfDeviceBackups] = choice == .encryptedBackup
+        defaults[.backupLeavesEverythingOutOfDeviceBackups] = choice == .nothing
         if choice == .encryptedBackup {
             await writeAutomaticBackup(context: context, resealing: true)
             sendInBackground()
@@ -955,11 +937,11 @@ final class BackupManager {
     func setBackupFolder(bookmark: Data, name: String, context: ModelContext) async {
         folderBookmark = bookmark
         failedFolderWrite = nil
-        let choices = PrivacySettings.journalChoices(defaults: defaults)
-        choices.set(name, forKey: Self.folderNameKey)
+        var choices = PrivacySettings.journalChoices(defaults: defaults)
+        choices[.backupFolderName] = name
         var stale = false
         let folder = try? Self.resolveFolder(bookmark, stale: &stale)
-        choices.set(folder.map(Self.isInOwnContainer) ?? false, forKey: Self.folderInAppKey)
+        choices[.backupFolderInApp] = folder.map(Self.isInOwnContainer) ?? false
         folderRevision += 1
         lastFolderHash = nil
         lastFolderBackupDate = nil
@@ -1006,8 +988,8 @@ final class BackupManager {
     func forgetBackupFolder() {
         failedFolderWrite = nil
         folderBookmark = nil
-        PrivacySettings.journalChoices(defaults: defaults).removeObject(forKey: Self.folderNameKey)
-        PrivacySettings.journalChoices(defaults: defaults).removeObject(forKey: Self.folderInAppKey)
+        PrivacySettings.journalChoices(defaults: defaults).remove(.backupFolderName)
+        PrivacySettings.journalChoices(defaults: defaults).remove(.backupFolderInApp)
         folderRevision += 1
         lastFolderHash = nil
         lastFolderBackupDate = nil
@@ -1254,7 +1236,7 @@ final class BackupManager {
     /// offers the replace together with turning sync off. `plaintext` is the
     /// backup about to be restored, when it is at hand. A backup still sealed
     /// counts as made with every profile this device holds, as the automatic
-    /// backup is. `syncSwitch` holds the sync switch (``SyncCoordinator/enabledKey``).
+    /// backup is. `syncSwitch` holds the sync switch (``DefaultsKey/syncEnabled``).
     static func replaceReachesOtherDevices(
         of plaintext: Data? = nil, directory: ProfileDirectory = .shared, syncSwitch: UserDefaults = .standard,
     ) -> Bool {
@@ -1282,7 +1264,7 @@ final class BackupManager {
     /// have; the copy set aside before a restore is taken as for any replace.
     /// Sync stays off when the restore then fails: the journal may be partly
     /// replaced, and off keeps what is in it on this device. `syncSwitch`
-    /// holds the sync switch (``SyncCoordinator/enabledKey``).
+    /// holds the sync switch (``DefaultsKey/syncEnabled``).
     @discardableResult
     func restore(
         plaintext: Data, strategy: RestoreStrategy, context: ModelContext, directory: ProfileDirectory = .shared,
@@ -1311,8 +1293,8 @@ final class BackupManager {
            Self.replaceReachesOtherDevices(of: plaintext, directory: directory, syncSwitch: syncSwitch) {
             // A file that cannot import leaves sync on.
             try DataExportImport.validate(plaintext)
-            syncSwitch.set(true, forKey: SyncCoordinator.offWithDevicesKey)
-            syncSwitch.set(false, forKey: SyncCoordinator.enabledKey)
+            syncSwitch[.syncOffWithOtherDevices] = true
+            syncSwitch[.syncEnabled] = false
             await SyncCoordinator.shared.applySwitch()
         }
         if replacingOwnerReal {
