@@ -735,17 +735,6 @@ extension View {
     }
 }
 
-extension Binding {
-    /// SkipFuseUI marks `Binding.animation(_:)` unavailable. The same thing written out: a
-    /// binding whose writes run inside `withAnimation`.
-    func androidAnimation(_ animation: Animation? = .default) -> Binding<Value> {
-        Binding(
-            get: { wrappedValue },
-            set: { newValue in withAnimation(animation) { wrappedValue = newValue } },
-        )
-    }
-}
-
 extension LocalizedStringKey.StringInterpolation {
     /// SkipFuseUI's interpolation takes any value by its description, which for an
     /// AttributedString is its runs with their attribute braces. Its characters are the text.
