@@ -232,17 +232,11 @@ struct QuickLogCardList: View {
 
         if content.cachedCards.isEmpty, content.cachedDailyGroups.isEmpty,
            content.cachedFavoriteLibrarySubstances.isEmpty, products.isEmpty {
-            #if os(Android)
+            ContentUnavailableView {
+                Label(String(localized: "No Previous Substances"), systemImage: "magnifyingglass")
+            } description: {
                 Text("Search for a substance to log your first entry.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            #else
-                ContentUnavailableView {
-                    Label(String(localized: "No Previous Substances"), systemImage: "magnifyingglass")
-                } description: {
-                    Text("Search for a substance to log your first entry.")
-                }
-            #endif
+            }
         }
 
         // One run of substance cards under one header: favorites first in their

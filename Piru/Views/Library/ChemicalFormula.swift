@@ -35,24 +35,22 @@ extension ChemicalFormula {
     /// counts are ordinary figures, set small and dropped by hand.
     static func text(_ formula: String, style: Font.TextStyle, weight: Font.Weight = .regular) -> Text {
         let font = Font.system(style).weight(weight)
-        #if !os(Android)
-            if Skin.current.fontDesign == .serif {
-                let size = style.defaultPointSize
-                var set = AttributedString()
-                var countFollows = false
-                for character in formula {
-                    var piece = AttributedString(String(character))
-                    if countFollows, subscripts[character] != nil {
-                        piece.font = .piru(size: size * 0.72, weight: weight, relativeTo: style)
-                        piece.baselineOffset = -size * 0.2
-                    } else {
-                        countFollows = character.isLetter || character == ")" || character == "]"
-                    }
-                    set += piece
+        if Skin.current.fontDesign == .serif {
+            let size = style.defaultPointSize
+            var set = AttributedString()
+            var countFollows = false
+            for character in formula {
+                var piece = AttributedString(String(character))
+                if countFollows, subscripts[character] != nil {
+                    piece.font = .piru(size: size * 0.72, weight: weight, relativeTo: style)
+                    piece.baselineOffset = -size * 0.2
+                } else {
+                    countFollows = character.isLetter || character == ")" || character == "]"
                 }
-                return Text(set).font(font)
+                set += piece
             }
-        #endif
+            return Text(set).font(font)
+        }
         return Text(verbatim: typeset(formula)).font(font)
     }
 }

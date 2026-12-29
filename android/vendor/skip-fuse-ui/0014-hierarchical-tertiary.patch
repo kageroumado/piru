@@ -1,0 +1,57 @@
+Implement the tertiary and quaternary hierarchical shape styles: https://github.com/skiptools/skip-fuse-ui/pull/207 (drop when a release holds it)
+
+diff --git a/Sources/SkipSwiftUI/Graphics/ShapeStyle.swift b/Sources/SkipSwiftUI/Graphics/ShapeStyle.swift
+index 34c463e..097f14d 100644
+--- a/Sources/SkipSwiftUI/Graphics/ShapeStyle.swift
++++ b/Sources/SkipSwiftUI/Graphics/ShapeStyle.swift
+@@ -118,11 +118,8 @@ extension ShapeStyle where Self == ForegroundStyle {
+ /* @frozen */ public struct HierarchicalShapeStyle : ShapeStyle {
+     public static let primary = HierarchicalShapeStyle(level: 0)
+     public static let secondary = HierarchicalShapeStyle(level: 1)
+-
+-    @available(*, unavailable)
+-    public static var tertiary: HierarchicalShapeStyle { fatalError() }
+-    @available(*, unavailable)
+-    public static var quaternary: HierarchicalShapeStyle { fatalError() }
++    public static let tertiary = HierarchicalShapeStyle(level: 2)
++    public static let quaternary = HierarchicalShapeStyle(level: 3)
+ 
+     private let level: Int
+ 
+@@ -136,10 +133,18 @@ extension ShapeStyle where Self == ForegroundStyle {
+             return Color.primary.Java_view
+         case 1:
+             return Color.secondary.Java_view
++        case 2:
++            return Color.primary.opacity(Self.tertiaryOpacity).Java_view
++        case 3:
++            return Color.primary.opacity(Self.quaternaryOpacity).Java_view
+         default:
+             return SkipUI.EmptyView()
+         }
+     }
++
++    // The opacities of iOS's tertiary and quaternary label colors.
++    private static let tertiaryOpacity = 0.3
++    private static let quaternaryOpacity = 0.18
+ }
+ 
+ extension ShapeStyle where Self == HierarchicalShapeStyle {
+@@ -150,10 +155,13 @@ extension ShapeStyle where Self == HierarchicalShapeStyle {
+         return HierarchicalShapeStyle.secondary
+     }
+ 
+-    @available(*, unavailable)
+-    public static var tertiary: HierarchicalShapeStyle { fatalError() }
+-    @available(*, unavailable)
+-    public static var quaternary: HierarchicalShapeStyle { fatalError() }
++    public static var tertiary: HierarchicalShapeStyle {
++        return HierarchicalShapeStyle.tertiary
++    }
++    public static var quaternary: HierarchicalShapeStyle {
++        return HierarchicalShapeStyle.quaternary
++    }
++
+     @available(*, unavailable)
+     public static var quinary: HierarchicalShapeStyle { fatalError() }
+ }
