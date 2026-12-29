@@ -120,12 +120,6 @@ struct ViewDimensions {
 // substitutions.txt renames each call to its `android` twin here: redeclaring the unavailable
 // signature would be ambiguous with SkipFuseUI's.
 
-enum AndroidAccessibilityChildBehavior {
-    case ignore
-    case combine
-    case contain
-}
-
 enum AndroidImageScale {
     case small
     case medium
@@ -133,11 +127,6 @@ enum AndroidImageScale {
 }
 
 extension View {
-    /// TalkBack groups by Compose semantics; there is no per-view grouping to request.
-    func androidAccessibilityElement(children _: AndroidAccessibilityChildBehavior = .ignore) -> some View { self }
-    func androidAccessibilityHint(_: Text, isEnabled _: Bool = true) -> some View { self }
-    func androidAccessibilityHint(_: LocalizedStringKey, isEnabled _: Bool = true) -> some View { self }
-    func androidAccessibilityHint(_: String, isEnabled _: Bool = true) -> some View { self }
     func androidAccessibilityInputLabels(_: [Text], isEnabled _: Bool = true) -> some View { self }
     func androidAccessibilityInputLabels(_: [LocalizedStringKey], isEnabled _: Bool = true) -> some View { self }
     func androidAccessibilityInputLabels(_: [String], isEnabled _: Bool = true) -> some View { self }

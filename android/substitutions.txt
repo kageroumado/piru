@@ -62,8 +62,6 @@
 
 # Modifiers SkipFuseUI declares @available(*, unavailable): calls go to their `android` twins
 # in Android/SwiftUI/SwiftUI+Android.swift, which apply the nearest Compose behavior.
-\baccessibilityElement\(	androidAccessibilityElement(
-\baccessibilityHint\(	androidAccessibilityHint(
 \baccessibilityInputLabels\(	androidAccessibilityInputLabels(
 \ballowsTightening\(	androidAllowsTightening(
 \bkerning\(	androidKerning(
