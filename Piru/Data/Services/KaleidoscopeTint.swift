@@ -168,8 +168,8 @@ final class KaleidoscopeTint {
         }
     }
 
-    /// ``look``, for a read off the main thread.
-    private nonisolated static let mirror = Mutex<SkinKaleidoscopeLook>(KaleidoscopePalette.look(hue: KaleidoscopeMotion.hueRest))
+    /// ``look``, for a read off the main thread; set by ``activate()`` before anything reads it.
+    private nonisolated static let mirror = Mutex<SkinKaleidoscopeLook?>(nil)
 
     private let defaults: UserDefaults
     @ObservationIgnored private var ticking: Task<Void, Never>?

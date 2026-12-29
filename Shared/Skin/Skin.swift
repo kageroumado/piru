@@ -220,16 +220,16 @@ enum Skin: String, CaseIterable, Identifiable, Sendable {
     /// catalog's resting palette.
     nonisolated static var kaleidoscopeLook: SkinKaleidoscopeLook? {
         let provider = kaleidoscopeLookProvider.withLock { $0 }
-        return provider?()
+        return provider?() ?? nil
     }
 
     /// Installs the source of ``kaleidoscopeLook``. `KaleidoscopeTint.activate()`
     /// calls it once at launch; `provider` may be called from any thread.
-    nonisolated static func provideKaleidoscopeLook(_ provider: @escaping @Sendable () -> SkinKaleidoscopeLook) {
+    nonisolated static func provideKaleidoscopeLook(_ provider: @escaping @Sendable () -> SkinKaleidoscopeLook?) {
         kaleidoscopeLookProvider.withLock { $0 = provider }
     }
 
-    private nonisolated static let kaleidoscopeLookProvider = Mutex<(@Sendable () -> SkinKaleidoscopeLook)?>(nil)
+    private nonisolated static let kaleidoscopeLookProvider = Mutex<(@Sendable () -> SkinKaleidoscopeLook?)?>(nil)
 
     /// The skin's tokens, from its catalog namespace.
     var palette: SkinPalette {

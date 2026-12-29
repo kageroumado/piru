@@ -228,28 +228,8 @@
                 },
             ]),
             Flow(name: "backup-restore", steps: [
-                Step("seal") { driver in
-                    do {
-                        let plaintext = try DataExportImport.exportJSON(format: .piru, context: driver.activeContext)
-                        let sealed = try await offMain { try BackupCrypto.encryptWithPassphrase(plaintext, passphrase: passphrase) }
-                        try sealed.write(to: driver.directory.appending(path: "backup.piruenc"), options: .atomic)
-                        return "\(sealed.count / 1024) KB"
-                    } catch {
-                        return "seal failed: \(error.localizedDescription)"
-                    }
-                },
-                Step("restore-replace") { driver in
-                    do {
-                        let sealed = try Data(contentsOf: driver.directory.appending(path: "backup.piruenc"))
-                        let plaintext = try await BackupCrypto.decryptOffMain(sealed, passphrase: passphrase)
-                        try BackupManager.shared.apply(journal: plaintext, strategy: .replace, context: driver.activeContext, customStore: .shared)
-                        DataExportImport.refreshLiveStores(container: ProfileDirectory.shared.activeContainer)
-                        await driver.wait(1.0)
-                        return nil
-                    } catch {
-                        return "restore failed: \(error.localizedDescription)"
-                    }
-                },
+                Step("seal", run: seal),
+                Step("restore-replace", run: restoreReplace),
             ]),
             Flow(name: "storms", steps: [
                 Step("present-dismiss-20") { driver in
@@ -284,6 +264,32 @@
                 },
             ]),
         ]
+
+        /// Exports the journal and seals it with ``passphrase``, as a manual backup does.
+        private static func seal(_ driver: PerfDriver) async -> String? {
+            do {
+                let plaintext = try DataExportImport.exportJSON(format: .piru, context: driver.activeContext)
+                let sealed = try await offMain { try BackupCrypto.encryptWithPassphrase(plaintext, passphrase: passphrase) }
+                try sealed.write(to: driver.directory.appending(path: "backup.piruenc"), options: .atomic)
+                return "\(sealed.count / 1024) KB"
+            } catch {
+                return "seal failed: \(error.localizedDescription)"
+            }
+        }
+
+        /// Opens the sealed backup and restores it over the journal.
+        private static func restoreReplace(_ driver: PerfDriver) async -> String? {
+            do {
+                let sealed = try Data(contentsOf: driver.directory.appending(path: "backup.piruenc"))
+                let plaintext = try await BackupCrypto.decryptOffMain(sealed, passphrase: passphrase)
+                try BackupManager.shared.apply(journal: plaintext, strategy: .replace, context: driver.activeContext, customStore: .shared)
+                DataExportImport.refreshLiveStores(container: ProfileDirectory.shared.activeContainer)
+                await driver.wait(1.0)
+                return nil
+            } catch {
+                return "restore failed: \(error.localizedDescription)"
+            }
+        }
 
         /// The fixture passphrase the backup flow seals with; it protects nothing.
         private nonisolated static let passphrase = "perf-fixture-passphrase"
