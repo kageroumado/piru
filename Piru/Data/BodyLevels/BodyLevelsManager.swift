@@ -287,12 +287,10 @@ final class BodyLevelsManager {
         let doses = plan.doses
         let dates = plan.dates
         let seriesCount = plan.meta.count
-        // Off the main actor: the exponential replay only. `Task.detached` is what
-        // forces it off main — a bare `nonisolated` call would be pulled back onto
-        // the calling (main) actor under NonisolatedNonsendingByDefault (SE-0461).
-        let values = await Task.detached(priority: .utility) {
+        // Off the main actor: the exponential replay only.
+        let values = await offMain {
             Self.sample(doses: doses, dates: dates, seriesCount: seriesCount)
-        }.value
+        }
         let built = plan.assemble(values: values)
         store(built, for: key)
         if range == Self.warmRange {

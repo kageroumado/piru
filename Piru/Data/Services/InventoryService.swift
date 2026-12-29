@@ -1439,13 +1439,13 @@ enum InventoryService {
 
         // Pure stock replay off the main actor.
         let generation = JournalResetGeneration.current()
-        let quantities = await Task.detached(priority: .utility) {
+        let quantities = await offMain {
             snapshots.map {
                 InventoryMath.replayQuantity(
                     unit: $0.unit, unitStrengthMG: $0.strength, aliases: $0.aliases, events: $0.events, doses: $0.doses,
                 )
             }
-        }.value
+        }
 
         guard !Task.isCancelled, generation == JournalResetGeneration.current() else { return }
 
@@ -1455,7 +1455,7 @@ enum InventoryService {
             evaluateLowStock(item, notify: notify)
         }
         // A replay that moved no stock leaves nothing to write.
-        if ctx.hasChanges { try? ctx.save() }
+        if ctx.hasChanges { ctx.saveOrLog("inventory stock cache") }
     }
 
     // MARK: - Helpers
