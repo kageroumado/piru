@@ -1,0 +1,79 @@
+Implement monospacedDigit() on Text, View and Font: https://github.com/skiptools/skip-fuse-ui/pull/203 (drop when a release holds it)
+
+diff --git a/Sources/SkipSwiftUI/Text/Font.swift b/Sources/SkipSwiftUI/Text/Font.swift
+index f30f668..b056f3c 100644
+--- a/Sources/SkipSwiftUI/Text/Font.swift
++++ b/Sources/SkipSwiftUI/Text/Font.swift
+@@ -15,14 +15,16 @@ import SkipUI
+ struct FontSpec: Hashable, Sendable {
+     let type: FontType
+     var isItalic: Bool
++    var isMonospacedDigit: Bool
+     var weight: Font.Weight?
+     var design: Font.Design?
+     var size: CGFloat?
+     var scaledBy: CGFloat?
+ 
+-    init(_ type: FontType, isItalic: Bool = false, weight: Font.Weight? = nil, design: Font.Design? = nil, size: CGFloat? = nil, scaledBy: CGFloat? = nil) {
++    init(_ type: FontType, isItalic: Bool = false, isMonospacedDigit: Bool = false, weight: Font.Weight? = nil, design: Font.Design? = nil, size: CGFloat? = nil, scaledBy: CGFloat? = nil) {
+         self.type = type
+         self.isItalic = isItalic
++        self.isMonospacedDigit = isMonospacedDigit
+         self.weight = weight
+         self.design = design
+         self.size = size
+@@ -47,6 +49,9 @@ struct FontSpec: Hashable, Sendable {
+         if isItalic {
+             font = font.italic()
+         }
++        if isMonospacedDigit {
++            font = font.monospacedDigit()
++        }
+         if let weight {
+             font = font.weight(bridgedWeight: weight.value)
+         }
+@@ -130,9 +135,10 @@ extension Font {
+         fatalError()
+     }
+ 
+-    @available(*, unavailable)
+     public func monospacedDigit(_ isActive: Bool = true) -> Font {
+-        fatalError()
++        var spec = self.spec
++        spec.isMonospacedDigit = isActive
++        return Font(spec: spec)
+     }
+ 
+     public func weight(_ weight: Font.Weight) -> Font {
+diff --git a/Sources/SkipSwiftUI/Text/Text.swift b/Sources/SkipSwiftUI/Text/Text.swift
+index effeb93..020088a 100644
+--- a/Sources/SkipSwiftUI/Text/Text.swift
++++ b/Sources/SkipSwiftUI/Text/Text.swift
+@@ -369,9 +369,12 @@ extension Text {
+         return text
+     }
+ 
+-    @available(*, unavailable)
+     nonisolated public func monospacedDigit() -> Text {
+-        fatalError()
++        var text = self
++        text.modifierChain.append {
++            $0.monospacedDigit()
++        }
++        return text
+     }
+ 
+     nonisolated public func strikethrough(_ isActive: Bool = true, pattern: Text.LineStyle.Pattern = .solid, color: Color? = nil) -> Text {
+@@ -455,9 +458,10 @@ extension View {
+         }
+     }
+ 
+-    @available(*, unavailable)
+     @_disfavoredOverload nonisolated public func monospacedDigit() -> some View {
+-        stubView()
++        return ModifierView(target: self) {
++            $0.Java_viewOrEmpty.monospacedDigit()
++        }
+     }
+ 
+     @_disfavoredOverload nonisolated public func strikethrough(_ isActive: Bool = true, pattern: Text.LineStyle.Pattern = .solid, color: Color? = nil) -> some View {

@@ -1,0 +1,24 @@
+Implement Binding.animation(_:) as a binding that writes inside withAnimation: https://github.com/skiptools/skip-fuse-ui/pull/206 (drop when a release holds it)
+
+diff --git a/Sources/SkipSwiftUI/Properties/Binding.swift b/Sources/SkipSwiftUI/Properties/Binding.swift
+index 7a898de..bd7f3d9 100644
+--- a/Sources/SkipSwiftUI/Properties/Binding.swift
++++ b/Sources/SkipSwiftUI/Properties/Binding.swift
+@@ -153,9 +153,14 @@ extension Binding {
+         fatalError()
+     }
+ 
+-    @available(*, unavailable)
+-    public func animation(_ animation: Any? = nil /* Animation? = .default */) -> Binding<Value> {
+-        fatalError()
++    /// A binding whose writes run inside `withAnimation(animation)`, so the views that read the
++    /// value animate to it.
++    public func animation(_ animation: Animation? = .default) -> Binding<Value> {
++        return Binding(get: get, set: { newValue in
++            withAnimation(animation) {
++                set(newValue)
++            }
++        })
+     }
+ }
+ 
