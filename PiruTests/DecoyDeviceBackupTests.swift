@@ -771,8 +771,10 @@ struct DecoyDeviceBackupTests {
     @Test
     func `A settings export and import while the decoy shows keep its search history on this device`() async throws {
         let fixture = try DecoyFixture()
+        try await fixture.vault.setPasscode("111111")
         let journal = fixture.journal()
         try await journal.turnOn()
+        try await journal.setPasscode("222222")
         await journal.opening(.decoy)
         let decoy = try #require(fixture.lens.directory.decoyProfile)
         let group = fixture.lens.defaults
