@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Relay items this device cannot open yet because their sender is not a member here, by item id
 /// with the relay mailbox that sent each and when each was first seen. The inbox pages past them,
@@ -8,7 +9,7 @@ import Foundation
 /// such as the first one from a device about to join. Each sender keeps at most ``maxPerSender``,
 /// its oldest dropped first; past ``maxCount`` in all, the oldest item of the sender holding the
 /// most goes, so a sender holding no more than its share keeps everything.
-final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
+final nonisolated class SyncRelayHeldItems: Sendable {
     static let maxAge: TimeInterval = 7 * 24 * 60 * 60
     static let maxCount = 256
     static let maxPerSender = 32
@@ -18,29 +19,27 @@ final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
         let first: Date
     }
 
-    private let lock = NSLock()
-    private var items: [String: Item]
+    private let items: Mutex<[String: Item]>
     /// Where the set is kept across launches: in the sync state, which no backup holds, since
     /// it names peers' mailboxes.
     private let file: URL?
 
     /// A set kept in memory only.
     init() {
-        items = [:]
+        items = Mutex([:])
         file = nil
     }
 
     private init(file: URL) {
         self.file = file
-        items = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([String: Item].self, from: $0) } ?? [:]
+        items = Mutex((try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([String: Item].self, from: $0) } ?? [:])
     }
 
-    private static let cacheLock = NSLock()
-    private nonisolated(unsafe) static var cache: [URL: SyncRelayHeldItems] = [:]
+    private static let cache = Mutex<[URL: SyncRelayHeldItems]>([:])
 
     /// The set kept in `file`, one instance per file, so every transport over it shares it.
     static func stored(in file: URL) -> SyncRelayHeldItems {
-        cacheLock.withLock {
+        cache.withLock { cache in
             if let held = cache[file] { return held }
             let held = SyncRelayHeldItems(file: file)
             cache[file] = held
@@ -74,7 +73,7 @@ final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
     }
 
     func contains(_ id: String) -> Bool {
-        lock.withLock { items[id] != nil }
+        items.withLock { $0[id] != nil }
     }
 
     /// Stops holding `ids`: they opened, or were dropped.
@@ -119,11 +118,11 @@ final nonisolated class SyncRelayHeldItems: @unchecked Sendable {
     }
 
     var count: Int {
-        lock.withLock { items.count }
+        items.withLock { $0.count }
     }
 
-    private func update<T>(_ body: (inout [String: Item]) -> T) -> T {
-        lock.withLock {
+    private func update<T: Sendable>(_ body: (inout [String: Item]) -> T) -> T {
+        items.withLock { items in
             let before = items
             let result = body(&items)
             if let file, items != before {
