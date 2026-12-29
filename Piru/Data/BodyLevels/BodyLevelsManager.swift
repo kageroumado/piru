@@ -310,8 +310,11 @@ final class BodyLevelsManager {
         for dose in doses where dose.kinetics.zeroOrder == nil {
             let start = lowerBound(dates, dose.timestamp)
             guard start < dates.count else { continue }
+            // Past its tail a first-order dose adds under 0.1% of itself.
+            let tail = dose.kinetics.tailMinutes(halfLives: tailHalfLives)
             for i in start ..< dates.count {
                 let elapsed = dates[i].timeIntervalSince(dose.timestamp) / 60
+                guard elapsed <= tail else { break }
                 out[dose.seriesIndex][i] += dose.amount * dose.kinetics.fractionInBody(at: elapsed)
             }
         }
@@ -336,6 +339,12 @@ final class BodyLevelsManager {
         }
         return out
     }
+
+    /// The half-lives past a first-order dose's last rising input after which the
+    /// body load leaves it out (``DoseKinetics/tailMinutes(halfLives:)``): what is
+    /// left by then is under 0.1% of the dose. The most is left when absorption
+    /// and elimination run at one rate, (1 + kt)·e^(−kt): 0.07% at 14, 0.23% at 12.
+    nonisolated static let tailHalfLives = 14.0
 
     /// First index in the ascending `dates` whose value is `>= target`.
     private nonisolated static func lowerBound(_ dates: [Date], _ target: Date) -> Int {

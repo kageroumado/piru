@@ -111,6 +111,13 @@ struct TimelineStripBuilder {
     private var pkSubstanceCache: [String: Substance?] = [:]
     /// PK mode: per-entry resolved kinetics (product release, depot, meal, duration), cached across slices.
     private var pkKineticsCache: [PersistentIdentifier: DoseKinetics?] = [:]
+    /// Effect mode: per substance, its longest drawn curve in minutes, so a
+    /// slice finds the states that reach it by bisection.
+    private var longestCurveEndCache: [String: Double] = [:]
+    /// PK mode: per substance, its doses' timestamps in order and the longest
+    /// six-half-life tail among them, so a slice finds the doses that reach it
+    /// by bisection.
+    private var pkReachCache: [String: (timestamps: [Date], longestTailMinutes: Double)] = [:]
 
     var sliceCount: Int {
         slices.count
@@ -126,7 +133,7 @@ struct TimelineStripBuilder {
     struct Curves {
         /// The doses with a finite timestamp, in the caller's order.
         fileprivate let entries: [DoseEntry]
-        fileprivate let resolved: Resolved
+        fileprivate var resolved: Resolved
         fileprivate let style: TimelineDayLayout.Style
         fileprivate let statesBySubstance: [String: [ActiveSubstanceState]]
         fileprivate let zeroOrderDisplayCurvesBySubstance: [String: ZeroOrderDisplayCurve]
@@ -146,6 +153,18 @@ struct TimelineStripBuilder {
         /// The latest moment any dose reaches: its time, or the end of its
         /// consumption span.
         fileprivate let newestDose: Date
+
+        /// These tables over `resolved`, a later resolve of the same doses, when
+        /// they still stand for it: the tables read its effect states, the doses
+        /// that hold the axis open, and its sessions' notes, and none of those
+        /// moves with the clock. `nil` when one of them moved.
+        func reused(for resolved: Resolved) -> Curves? {
+            guard resolved.states == self.resolved.states, resolved.protecting == self.resolved.protecting,
+                  resolved.sessionIDs == self.resolved.sessionIDs else { return nil }
+            var curves = self
+            curves.resolved = resolved
+            return curves
+        }
     }
 
     init?(
@@ -447,10 +466,12 @@ struct TimelineStripBuilder {
         var sliceInfos: [Slice] = []
         let cardHeight = TimelineDoseBubble.height(for: style.bubbleStyle)
         var activeUntil = Date.distantPast
-        for day in dayDates.reversed() {
+        for index in dayDates.indices.reversed() {
+            let day = dayDates[index]
             activeUntil = max(activeUntil, activeByDay[day] ?? .distantPast)
             let nextDay = calendar.journalDay(after: day)
-            let newerDay = dayDates.last(where: { $0 > day })
+            // Newest first, so the next newer day is the one before.
+            let newerDay = index > 0 ? dayDates[index - 1] : nil
             var topTime = newerDay.map(dayStart) ?? globalEnd
             var breakAbove = false
             if compressGaps, let newerDay, newerDay > nextDay {
@@ -1261,10 +1282,13 @@ struct TimelineStripBuilder {
                 continue
             }
             let ends = curveEndsBySubstance[key] ?? states.map(Self.drawMinutes(for:))
-            // Only states whose drawn curve overlaps this slice contribute.
-            let indices = states.indices.filter { i in
-                let end = states[i].doseTimestamp.addingTimeInterval(ends[i] * 60)
-                return states[i].doseTimestamp <= slice.topTime && end >= slice.bottomTime
+            // Only states whose drawn curve overlaps this slice contribute:
+            // in time order, those from the oldest the longest curve can
+            // carry into the slice to the last before its top.
+            let longest = longestCurveEnd(key: key, ends: ends)
+            let first = Self.firstIndex(in: states, notBefore: slice.bottomTime.addingTimeInterval(-longest * 60))
+            let indices = states.indices[first...].prefix(while: { states[$0].doseTimestamp <= slice.topTime }).filter { i in
+                states[i].doseTimestamp.addingTimeInterval(ends[i] * 60) >= slice.bottomTime
             }
             guard !indices.isEmpty else { continue }
             let relevant = indices.map { states[$0] }
@@ -1277,8 +1301,9 @@ struct TimelineStripBuilder {
             values.reserveCapacity(grid.count)
             phases.reserveCapacity(grid.count)
             var sliceMax = 0.0
+            let stack = EffectStack(states: relevant, weights: weights, ends: relevantEnds)
             for sample in grid {
-                let v = Self.effectValue(at: sample.t, states: relevant, weights: weights, ends: relevantEnds)
+                let v = stack.value(at: sample.t)
                 values.append(v)
                 phases.append(Self.drawnPhase(at: sample.t, states: relevant, ends: relevantEnds))
                 sliceMax = max(sliceMax, v)
@@ -1298,7 +1323,7 @@ struct TimelineStripBuilder {
             let points = Self.trimmed(zip(grid, zip(values, phases)).map {
                 TimelineDayLayout.CurvePoint(y: $0.y, v: min($1.0, 1), phase: $1.1)
             })
-            let below = Self.effectValue(at: slice.bottomTime.addingTimeInterval(-60), states: relevant, weights: weights, ends: relevantEnds)
+            let below = stack.value(at: slice.bottomTime.addingTimeInterval(-60))
             result.append(TimelineDayLayout.CurveSeries(
                 color: color, points: points, isUnscaled: isUnscaled,
                 label: relevant[0].displayLabel(),
@@ -1306,6 +1331,25 @@ struct TimelineStripBuilder {
             ))
         }
         return result
+    }
+
+    /// The longest drawn curve among `key`'s states, in minutes, worked out
+    /// once per build from its ``curveEndsBySubstance`` entry.
+    private mutating func longestCurveEnd(key: String, ends: [Double]) -> Double {
+        if let cached = longestCurveEndCache[key] { return cached }
+        let longest = ends.max() ?? 0
+        longestCurveEndCache[key] = longest
+        return longest
+    }
+
+    /// The first index of the time-ordered `states` dosed at or after `date`.
+    private nonisolated static func firstIndex(in states: [ActiveSubstanceState], notBefore date: Date) -> Int {
+        var lo = 0, hi = states.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if states[mid].doseTimestamp < date { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
     }
 
     /// The palette's color for `state`'s substance, resolved once per build.
@@ -1322,13 +1366,17 @@ struct TimelineStripBuilder {
             guard let name = substanceEntries.first?.substance,
                   let pk = cachedPKConstants(key: key, name: name) else { continue }
 
-            let relevant: [(entry: DoseEntry, kinetics: DoseKinetics)] = substanceEntries.compactMap { entry in
-                guard entry.timestamp <= slice.topTime,
-                      let kinetics = cachedKinetics(for: entry, key: key, name: name, pk: pk) else { return nil }
+            // The doses from the oldest the longest tail can carry into the
+            // slice to the last before its top, each then held to its own tail.
+            let reach = pkReach(key: key, entries: substanceEntries, name: name, pk: pk)
+            let first = Self.firstIndex(in: reach.timestamps, notBefore: slice.bottomTime.addingTimeInterval(-reach.longestTailMinutes * 60))
+            let end = Self.firstIndex(in: reach.timestamps, after: slice.topTime)
+            let relevant: [(entry: DoseEntry, kinetics: DoseKinetics)] = first < end ? substanceEntries[first ..< end].compactMap { entry in
+                guard let kinetics = cachedKinetics(for: entry, key: key, name: name, pk: pk) else { return nil }
                 let tailMinutes = kinetics.tailMinutes(halfLives: 6)
                 guard entry.timestamp >= slice.bottomTime.addingTimeInterval(-tailMinutes * 60) else { return nil }
                 return (entry, kinetics)
-            }
+            } : []
             guard !relevant.isEmpty else { continue }
 
             var values: [Double] = []
@@ -1407,29 +1455,89 @@ struct TimelineStripBuilder {
         return resolved
     }
 
+    /// PK mode: the doses of `key` in time order and the longest six-half-life
+    /// tail among them, resolved once per build.
+    private mutating func pkReach(
+        key: String, entries: [DoseEntry], name: String, pk: TimelineActivity.PKConstants,
+    ) -> (timestamps: [Date], longestTailMinutes: Double) {
+        if let cached = pkReachCache[key] { return cached }
+        var longest = 0.0
+        for entry in entries {
+            guard let kinetics = cachedKinetics(for: entry, key: key, name: name, pk: pk) else { continue }
+            longest = max(longest, kinetics.tailMinutes(halfLives: 6))
+        }
+        let reach = (entries.map(\.timestamp), longest)
+        pkReachCache[key] = reach
+        return reach
+    }
+
+    /// The first index of the ascending `dates` at or after `date`.
+    private nonisolated static func firstIndex(in dates: [Date], notBefore date: Date) -> Int {
+        var lo = 0, hi = dates.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if dates[mid] < date { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
+    /// The first index of the ascending `dates` after `date`.
+    private nonisolated static func firstIndex(in dates: [Date], after date: Date) -> Int {
+        var lo = 0, hi = dates.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if dates[mid] <= date { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
+    }
+
     /// PK mode: the substance's all-time stacked peak concentration,
     /// evaluated at each dose's own peak moment. Cached — the normalization
     /// scale for every slice.
     private mutating func globalPKPeak(key: String, name: String, pk: TimelineActivity.PKConstants) -> Double {
         if let cached = peakCache["pk|\(key)"] { return cached }
         let substanceEntries = entriesBySubstance[key] ?? []
-        let modeled: [(entry: DoseEntry, kinetics: DoseKinetics)] = substanceEntries.compactMap { entry in
+        let modeled: [PKDose] = substanceEntries.compactMap { entry in
             guard let kinetics = cachedKinetics(for: entry, key: key, name: name, pk: pk) else { return nil }
-            return (entry, kinetics)
+            return PKDose(timestamp: entry.timestamp, weight: doseWeight(entry), kinetics: kinetics)
         }
+        let peak = Self.stackedPeak(of: modeled)
+        peakCache["pk|\(key)"] = peak
+        return peak
+    }
+
+    /// One dose as body-load mode stacks it.
+    nonisolated struct PKDose {
+        let timestamp: Date
+        let weight: Double
+        let kinetics: DoseKinetics
+    }
+
+    /// The half-lives past which a dose leaves out of ``stackedPeak(of:)``:
+    /// its central amount is under 0.1% of the dose by then, kt·e^(−kt) = 0.06%
+    /// when absorption and elimination run at one rate.
+    nonisolated static let stackedPeakTailHalfLives = 14.0
+
+    /// The highest stacked central amount of `doses`, in time order, read at
+    /// each dose's own peak: the sum there of every dose taken before it whose
+    /// ``stackedPeakTailHalfLives`` tail still reaches it.
+    nonisolated static func stackedPeak(of doses: [PKDose]) -> Double {
+        let tails = doses.map { $0.kinetics.tailMinutes(halfLives: stackedPeakTailHalfLives) }
+        let longest = tails.max() ?? 0
+        let timestamps = doses.map(\.timestamp)
         var peak = 0.0
-        for anchor in modeled {
-            let t = anchor.entry.timestamp.addingTimeInterval(anchor.kinetics.peakMinutes * 60)
+        for anchor in doses {
+            let t = anchor.timestamp.addingTimeInterval(anchor.kinetics.peakMinutes * 60)
+            let first = firstIndex(in: timestamps, notBefore: t.addingTimeInterval(-longest * 60))
+            let end = firstIndex(in: timestamps, after: t)
             var conc = 0.0
-            for item in modeled {
-                let elapsed = t.timeIntervalSince(item.entry.timestamp) / 60
-                if elapsed >= 0 {
-                    conc += doseWeight(item.entry) * item.kinetics.concentration(at: elapsed)
-                }
+            for index in first ..< end {
+                let elapsed = t.timeIntervalSince(timestamps[index]) / 60
+                guard elapsed <= tails[index] else { continue }
+                conc += doses[index].weight * doses[index].kinetics.concentration(at: elapsed)
             }
             peak = max(peak, conc)
         }
-        peakCache["pk|\(key)"] = peak
         return peak
     }
 
@@ -1452,18 +1560,41 @@ struct TimelineStripBuilder {
     /// (unknown/level) series take the upper envelope so overlapping unmeasured
     /// doses remain at neutral height.
     nonisolated static func effectValue(at t: Date, states: [ActiveSubstanceState], weights: [Double], ends: [Double]) -> Double {
-        if let curve = TimelineCurveModel.zeroOrderDisplayCurve(for: states, weights: weights) {
-            return curve.value(at: t)
+        EffectStack(states: states, weights: weights, ends: ends).value(at: t)
+    }
+
+    /// ``effectValue(at:states:weights:ends:)`` for one stack sampled many
+    /// times: the zero-order course and each dose's fitted curve are resolved
+    /// once, in `init`.
+    nonisolated struct EffectStack {
+        private let display: ZeroOrderDisplayCurve?
+        private let timestamps: [Date]
+        private let curves: [TimelineCurveModel.IntensityCurve]
+        private let weights: [Double]
+        private let ends: [Double]
+        private let shapeOnly: Bool
+
+        init(states: [ActiveSubstanceState], weights: [Double], ends: [Double]) {
+            display = TimelineCurveModel.zeroOrderDisplayCurve(for: states, weights: weights)
+            let count = display == nil ? min(states.count, weights.count, ends.count) : 0
+            timestamps = states.prefix(count).map(\.doseTimestamp)
+            curves = states.prefix(count).map(TimelineCurveModel.IntensityCurve.init(for:))
+            self.weights = Array(weights.prefix(count))
+            self.ends = Array(ends.prefix(count))
+            shapeOnly = !states.isEmpty && states.allSatisfy(\.isShapeOnly)
         }
-        let shapeOnly = !states.isEmpty && states.allSatisfy(\.isShapeOnly)
-        var total = 0.0
-        for i in states.indices where i < weights.count && i < ends.count {
-            let minutes = t.timeIntervalSince(states[i].doseTimestamp) / 60
-            guard minutes >= 0, minutes <= ends[i] else { continue }
-            let value = weights[i] * TimelineCurveModel.intensity(at: minutes, for: states[i])
-            total = shapeOnly ? max(total, value) : total + value
+
+        func value(at t: Date) -> Double {
+            if let display { return display.value(at: t) }
+            var total = 0.0
+            for i in curves.indices {
+                let minutes = t.timeIntervalSince(timestamps[i]) / 60
+                guard minutes >= 0, minutes <= ends[i] else { continue }
+                let value = weights[i] * curves[i].value(at: minutes)
+                total = shapeOnly ? max(total, value) : total + value
+            }
+            return total
         }
-        return total
     }
 
     /// The stroke phase at `t`: ``TimelineCurvePhase/phase(at:states:)``, and
@@ -1559,12 +1690,13 @@ struct TimelineStripBuilder {
             let peerWeights = peers.map { weights[$0] }
             let peerEnds = peers.map { ends[$0] }
             var tallest = 0.0
+            let stack = EffectStack(states: peerStates, weights: peerWeights, ends: peerEnds)
             for peer in peerStates {
                 let crest = (peer.comeupEndMinutes + peer.peakEndMinutes) / 2
                 for minutes in [peer.comeupEndMinutes, crest, peer.peakEndMinutes] {
                     let t = peer.doseTimestamp.addingTimeInterval(minutes * 60)
                     guard t >= start, t <= end else { continue }
-                    tallest = max(tallest, effectValue(at: t, states: peerStates, weights: peerWeights, ends: peerEnds))
+                    tallest = max(tallest, stack.value(at: t))
                 }
             }
             return max(1, tallest)

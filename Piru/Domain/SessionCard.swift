@@ -40,7 +40,9 @@ struct SessionCard: Identifiable, Equatable {
     /// Built once rather than per card — the clock format is constant.
     private static let clock = Date.FormatStyle.dateTime.hour().minute()
 
-    init(session: Session?, entries: [DoseEntry], states: [ActiveSubstanceState], markers: [DoseMarker]) {
+    /// - Parameter titles: Each entry's ``DoseTitle``, in `entries` order, when
+    ///   the caller holds them already; otherwise each is resolved here.
+    init(session: Session?, entries: [DoseEntry], titles: [String]? = nil, states: [ActiveSubstanceState], markers: [DoseMarker]) {
         self.session = session
         self.entries = entries
         self.states = states
@@ -69,10 +71,11 @@ struct SessionCard: Identifiable, Equatable {
         // two aliases of the same drug collapse to one.
         var seenDisplay = Set<String>()
         var display: [String] = []
-        for entry in entries {
+        let titles = titles?.count == entries.count ? titles : nil
+        for (index, entry) in entries.enumerated() {
             let name = entry.substance
             if seen.insert(name).inserted { unique.append(name) }
-            let shown = DoseTitle.resolve(for: entry)
+            let shown = titles?[index] ?? DoseTitle.resolve(for: entry)
             if seenDisplay.insert(shown.lowercased()).inserted { display.append(shown) }
         }
         uniqueSubstances = unique

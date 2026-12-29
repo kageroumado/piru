@@ -702,4 +702,55 @@ struct JournalModelTests {
         #expect(model.filters.substances.isEmpty)
         #expect(!model.filters.hasActiveFilters)
     }
+
+    /// What a derive reads off each dose, in a form two derives compare by.
+    private func readout(_ model: JournalModel, _ entries: [DoseEntry]) -> [String] {
+        entries.map { entry in
+            let derived = model.derived[entry.persistentModelID]
+            return "\(derived?.title ?? "-")|\(derived?.category.rawValue ?? "-")|\(String(describing: derived?.state))|\(String(describing: derived?.marker))"
+        }
+    }
+
+    /// Told which doses the commits since its last derive touched, a derive
+    /// reads only those, and answers as a derive that read every dose.
+    @Test
+    func `A derive told which doses moved answers as one that read them all`() async throws {
+        let context = try makeContext()
+        let base = Date.now.addingTimeInterval(-6 * 3_600)
+        for index in 0 ..< 12 {
+            context.insert(DoseEntry(substance: substanceName, amount: 100, timestamp: base.addingTimeInterval(Double(index) * 1_200)))
+        }
+        try context.save()
+        var entries = try context.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)]))
+        let fixed = surroundings()
+        let model = JournalModel()
+        model.readSurroundings = { fixed }
+        var touched: Set<PersistentIdentifier> = []
+        var readFrom: [Int] = []
+        model.readTouchedDoses = { revision in
+            readFrom.append(revision)
+            return touched
+        }
+        await model.rebuildDerived(entries: entries, colors: [], logRevision: 1)
+        #expect(readFrom.isEmpty)
+
+        let customs = CustomSubstanceStore.shared.revision
+        entries[2].amount = 250
+        entries[5].timestamp = entries[5].timestamp.addingTimeInterval(-600)
+        let added = DoseEntry(substance: substanceName, amount: 50, timestamp: Date.now.addingTimeInterval(-300))
+        context.insert(added)
+        try context.save()
+        touched = [entries[2].persistentModelID, entries[5].persistentModelID, added.persistentModelID]
+        entries = try context.fetch(FetchDescriptor<DoseEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)]))
+        await model.rebuildDerived(entries: entries, colors: [], logRevision: 2)
+        #expect(readFrom == [1])
+        if CustomSubstanceStore.shared.revision == customs {
+            #expect(model.lastResolvedCount == 3)
+        }
+
+        let fresh = JournalModel()
+        fresh.readSurroundings = { fixed }
+        await fresh.rebuildDerived(entries: entries, colors: [])
+        #expect(readout(model, entries) == readout(fresh, entries))
+    }
 }

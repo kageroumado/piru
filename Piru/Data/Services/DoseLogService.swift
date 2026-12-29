@@ -3,6 +3,11 @@ import os
 import SwiftData
 import WidgetKit
 
+private enum Limits {
+    /// How many commits ``DoseLogService/dosesTouched(since:)`` can look back over.
+    static let touchHistory = 64
+}
+
 /// The single choke point for **mutating the dose log**, and the one place a "the dose log changed"
 /// signal is emitted. Derived caches (the tolerance engine) subscribe via ``changeStream()`` and refresh
 /// in the background, so no user-interactive path ever triggers a heavy recompute.
@@ -37,6 +42,25 @@ final class DoseLogService {
     /// leaves it. The Journal's list and timeline, which rebuild the whole journal on screen from
     /// their key, read this one.
     private(set) var shownRevision = 0
+
+    /// The doses each recent commit to the journal on screen touched, oldest first, under the
+    /// ``shownRevision`` it moved to: `nil` for a commit that did not name them. Emptied when the
+    /// store on screen switches.
+    @ObservationIgnored private var touchHistory: [(revision: Int, doses: Set<PersistentIdentifier>?)] = []
+
+    /// Every dose the journal on screen's commits after `revision` touched, or `nil` when one of
+    /// them named none or the history no longer reaches back that far. Empty when nothing moved.
+    func dosesTouched(since revision: Int) -> Set<PersistentIdentifier>? {
+        guard revision <= shownRevision else { return nil }
+        guard revision < shownRevision else { return [] }
+        guard let oldest = touchHistory.first, oldest.revision <= revision + 1 else { return nil }
+        var touched = Set<PersistentIdentifier>()
+        for record in touchHistory where record.revision > revision {
+            guard let doses = record.doses else { return nil }
+            touched.formUnion(doses)
+        }
+        return touched
+    }
 
     /// ``OutsideDoseWrites`` as of the last time the app announced them.
     @ObservationIgnored private var outsideWritesSeen = OutsideDoseWrites.count(
@@ -116,7 +140,7 @@ final class DoseLogService {
         // A logged dose may satisfy a routine — reconcile so its remaining
         // follow-up re-asks for today are cancelled.
         DoseNotificationManager.syncMedReminders(in: context)
-        changed()
+        changed(touching: [entry.persistentModelID])
         WidgetCenter.shared.reloadAllTimelines()
         return true
     }
@@ -170,8 +194,10 @@ final class DoseLogService {
             }
         }
         beforeSave()
+        var touched: Set<PersistentIdentifier>?
         do {
             try context.save()
+            touched = Set(doses.map(\.entry.persistentModelID))
         } catch {
             // Callers fire their success feedback and dismissal before this
             // commit (deliberately — the sheet must slide immediately), so a
@@ -192,14 +218,14 @@ final class DoseLogService {
             ActiveSessionManager.shared.addDoses(entries: doses, allColors: colors)
         }
         guard takesBookkeeping else {
-            changed()
+            changed(touching: touched)
             return
         }
         CheckInScheduler.dosesLogged(in: doses.compactMap(\.entry.session))
         if fromThisScreen {
             MorningCheckInReminder.scheduleIfFirstUnscheduledLog(entries: doses.map(\.entry), in: context)
         }
-        changed()
+        changed(touching: touched)
         scheduleDeferredBookkeeping(
             forSubstances: Set(doses.map(\.entry.substance) + doses.compactMap(\.entry.combinationName)),
             in: context,
@@ -207,9 +233,6 @@ final class DoseLogService {
         )
     }
 
-    /// Announce that the dose log changed after a commit the caller performed itself — an in-place edit,
-    /// the quick-log tray's batched multi-insert, or an import. The caller owns insert/edit + `save()`;
-    /// this only emits the change tick that wakes the derived caches.
     /// Persistent counterpart of ``revision``: bumped on every commit and kept
     /// in the app-group defaults, so a cache written in one launch can be
     /// validated in the next (``revision`` restarts at 0 per process).
@@ -246,6 +269,7 @@ final class DoseLogService {
     func storeSwitched() {
         revision += 1
         shownRevision += 1
+        touchHistory.removeAll()
         for continuation in changeContinuations.values {
             continuation.yield(())
         }
@@ -258,9 +282,23 @@ final class DoseLogService {
         pendingBookkeeping = []
     }
 
-    func changed() {
+    /// Announce that the dose log changed after a commit the caller performed itself — an in-place edit,
+    /// the quick-log tray's batched multi-insert, or an import. The caller owns insert/edit + `save()`;
+    /// this only emits the change tick that wakes the derived caches.
+    ///
+    /// `doses` names every dose the commit inserted, edited or deleted, read after the save so each
+    /// identifier is permanent; a listener then re-reads those doses and keeps the rest of what it
+    /// derived. `nil` (an import, a sync, a merge) says nothing about which moved, and every listener
+    /// reads the whole log again.
+    func changed(touching doses: Set<PersistentIdentifier>? = nil) {
         revision += 1
-        if ProfileScope.isActive { shownRevision += 1 }
+        if ProfileScope.isActive {
+            shownRevision += 1
+            touchHistory.append((shownRevision, doses))
+            if touchHistory.count > Limits.touchHistory {
+                touchHistory.removeFirst(touchHistory.count - Limits.touchHistory)
+            }
+        }
         Defaults[.doseLogStoreGeneration.perProfile] += 1
         for continuation in changeContinuations.values {
             continuation.yield(())

@@ -196,7 +196,8 @@ struct EntryListView: View {
 
     private func derive(animated: Bool) async {
         model.refreshColorMap(substanceColors)
-        await model.rebuildDerived(entries: entries, colors: substanceColors) {
+        let revision = DoseLogService.shared.shownRevision
+        await model.rebuildDerived(entries: entries, colors: substanceColors, logRevision: revision) {
             applyRegroup(animated: animated)
         }
         applyRegroup(animated: animated)
@@ -335,12 +336,21 @@ struct EntryListView: View {
         // The model's generation guard makes a newer run supersede an in-flight
         // one, so the overlap on first appear can't corrupt state.
         .refreshesSharedSessionMarks()
-        .task(id: DoseLogService.shared.shownRevision) {
+        .task(id: DeriveKey(revision: DoseLogService.shared.shownRevision, whenQuiet: derivesWhenQuiet)) {
             // A `.task(id:)` also fires on re-appearance (a tab switch, a
             // pop back) with the id unchanged; the derived data is still
             // current then, and re-deriving it costs a ~400 ms hang.
             let revision = DoseLogService.shared.shownRevision
             if model.isDerived(atLogRevision: revision) { return }
+            if derivesWhenQuiet, model.hasDerivedOnce {
+                // The plain timeline lays out the log itself; it reads the
+                // derive only through the funnel's facets. The list follows
+                // the commit now, and the derive waits for the log to settle,
+                // or for a grouping, filter or search that reads it.
+                regroup()
+                try? await Task.sleep(for: Self.quietDerive)
+                guard !Task.isCancelled else { return }
+            }
             let isFirst = !model.hasStartedLoading
             model.hasStartedLoading = true
             // A Journal made after another has derived this store (the Search
@@ -665,6 +675,24 @@ struct EntryListView: View {
 
     private var timelineRebuildKey: String {
         "\(grouping.rawValue)|\(DoseLogService.shared.shownRevision)|\(CustomSubstanceStore.shared.revision)|\(prefs.layoutSignature)|\(dayBoundaryHour)|\(dynamicTypeSize)|\(searchText)|\(model.filters.signature)|\(hidesSupplements)|\(hidesMeds)|\(hiddenTimelineRaw)|\(clockTick)|\(resolutionSignature)"
+    }
+
+    /// The log revision the derive is owed for, and whether it may wait for
+    /// the log to settle (``derivesWhenQuiet``): a filter or search turning on
+    /// runs a waiting derive at once.
+    private struct DeriveKey: Equatable {
+        let revision: Int
+        let whenQuiet: Bool
+    }
+
+    /// How long the plain timeline's derive waits after a commit.
+    private static let quietDerive: Duration = .seconds(2)
+
+    /// Whether the list shows the log as it is: the timeline with no filter,
+    /// search or hidden class, which reads no category or title.
+    private var derivesWhenQuiet: Bool {
+        grouping == .timeline && !isSearchSurface && !model.filters.hasActiveFilters && searchText.isEmpty
+            && hiddenCategories.isEmpty
     }
 
     /// What the derive reads besides the log; a change re-derives. A recolor

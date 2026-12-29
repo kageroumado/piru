@@ -173,6 +173,19 @@ final class HealthKitVitals {
         )
     }
 
+    /// The heart rate from `start` to `end`, with every sample a workout covers flagged: the
+    /// samples in `earlier`, read before and each dated before `start`, then the ones read now.
+    /// All of them are marked against the workouts from `workoutsFrom` (`start` when `nil`) to
+    /// `end`. Empty when nothing is readable.
+    func heartRate(
+        from start: Date, to end: Date, after earlier: [HeartRateSample] = [], workoutsFrom: Date? = nil,
+    ) async -> [HeartRateSample] {
+        guard isAvailable, end > start else { return earlier }
+        async let hr = heartRateSamples(from: start, to: end)
+        async let workouts = workoutIntervals(from: min(workoutsFrom ?? start, start), to: end)
+        return await Self.marking(earlier + hr, asWorkout: workouts)
+    }
+
     /// Silently estimate habitual wake/bedtime from the last 14–30 days (default 28 days) of
     /// asleep sleep-analysis samples and push into `profileStore` only when the user has not
     /// set a manual schedule. Never prompts, so safe to call on launch and after Connect.
@@ -247,13 +260,26 @@ final class HealthKitVitals {
     /// Flag every heart-rate sample recorded inside a workout. Unreadable workouts (denied, or
     /// simply none recorded) leave the series untouched, which is the pre-workout behavior —
     /// the same soft-failure every read here degrades to.
-    private static func marking(_ samples: [HeartRateSample], asWorkout workouts: [DateInterval]) -> [HeartRateSample] {
+    ///
+    /// One sweep in time order: a sample lies inside some workout exactly when the latest end
+    /// among the workouts started by its time reaches it.
+    @concurrent
+    nonisolated static func marking(_ samples: [HeartRateSample], asWorkout workouts: [DateInterval]) async -> [HeartRateSample] {
         guard !workouts.isEmpty else { return samples }
-        return samples.map { sample in
-            var marked = sample
-            marked.isWorkout = workouts.contains { $0.contains(sample.date) }
-            return marked
+        let byStart = workouts.sorted { $0.start < $1.start }
+        let order = samples.indices.sorted { samples[$0].date < samples[$1].date }
+        var marked = samples
+        var next = 0
+        var reach = Date.distantPast
+        for index in order {
+            let date = samples[index].date
+            while next < byStart.count, byStart[next].start <= date {
+                reach = max(reach, byStart[next].end)
+                next += 1
+            }
+            marked[index].isWorkout = reach >= date
         }
+        return marked
     }
 
     // MARK: - Queries

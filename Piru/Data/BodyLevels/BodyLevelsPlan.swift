@@ -24,6 +24,41 @@ extension BodyLevelsManager {
             let family: DoseQuantity.Family
         }
 
+        /// Every field of a dose its kinetics are resolved from besides its amount.
+        private struct FormKey: Hashable {
+            let substance: String
+            let substanceUID: String?
+            let route: RouteOfAdministration
+            let saltForm: String?
+            let isomer: String?
+            let releaseForm: String?
+            let productName: String?
+            let meal: MealState?
+            let consumptionDurationMinutes: Double
+
+            init(_ entry: BodyLoadEntry) {
+                substance = entry.substance
+                substanceUID = entry.substanceUID
+                route = entry.route
+                saltForm = entry.saltForm
+                isomer = entry.isomer
+                releaseForm = entry.releaseForm
+                productName = entry.productName
+                meal = entry.meal
+                consumptionDurationMinutes = entry.consumptionDurationMinutes
+            }
+        }
+
+        /// How a dose of one ``FormKey`` is modeled.
+        private enum Form {
+            /// Not at all: no modeled release, or no half-life and no fixed-rate clearance.
+            case unmodeled
+            /// Its own first-order kinetics, the same for every amount.
+            case firstOrder(DoseKinetics)
+            /// Fixed-rate clearance shared with the substance's other doses, scaled by the amount.
+            case zeroOrder(PKModel.ZeroOrderKinetics)
+        }
+
         let dates: [Date]
         let doses: [BodyLoadDose]
         let meta: [SeriesMeta]
@@ -44,6 +79,38 @@ extension BodyLevelsManager {
                 return result
             }
 
+            /// How a dose is modeled, resolved once per distinct ``FormKey``.
+            var forms: [FormKey: Form] = [:]
+            func form(of entry: BodyLoadEntry, substance: Substance?) -> Form {
+                let key = FormKey(entry)
+                if let known = forms[key] { return known }
+                // A depot administration keeps its slow depot half-life and no acute
+                // absorption limb (see PKResolver / ActiveSubstanceCalculator), so it
+                // plots as a slow depot decay rather than a fast base-drug spike.
+                let isDepot = entry.isDepot
+                let resolved: Form = if !isDepot, !entry.hasModeledRelease {
+                    .unmodeled
+                } else if let halfLife = entry.halfLifeMinutes(substance: substance, isDepot: isDepot) {
+                    .firstOrder(PKResolver.kinetics(
+                        for: entry.releaseFields, substance: substance, halfLifeMinutes: halfLife, isDepot: isDepot,
+                    ))
+                } else if let substance,
+                          let zeroOrder = SubstanceStore.shared.zeroOrderKinetics(
+                              forSubstanceName: substance.name, weightKg: UserProfileStore.shared.effectiveWeightKg,
+                          ) {
+                    .zeroOrder(zeroOrder)
+                } else {
+                    .unmodeled
+                }
+                forms[key] = resolved
+                return resolved
+            }
+
+            // A first-order dose whose tail has run out before the window
+            // opens adds under 0.1% of itself to any sample
+            // (``BodyLevelsManager/tailHalfLives``). A fixed-rate dose
+            // stays: its clearance runs with the doses after it.
+            let windowStart = dates[0]
             var seriesIndex: [SeriesKey: Int] = [:]
             var meta: [SeriesMeta] = []
             var doses: [BodyLoadDose] = []
@@ -57,24 +124,17 @@ extension BodyLevelsManager {
                 // honest absorption limb.
                 if substance?.modelsBodyLoad == false { continue }
                 guard let dose = entry.quantity(using: substance) else { continue }
-                // A depot administration keeps its slow depot half-life and no acute
-                // absorption limb (see PKResolver / ActiveSubstanceCalculator), so it
-                // plots as a slow depot decay rather than a fast base-drug spike.
-                let isDepot = entry.isDepot
-                if !isDepot, !entry.hasModeledRelease { continue }
                 let kinetics: DoseKinetics
-                if let halfLife = entry.halfLifeMinutes(substance: substance, isDepot: isDepot) {
-                    kinetics = PKResolver.kinetics(
-                        for: entry.releaseFields, substance: substance, halfLifeMinutes: halfLife, isDepot: isDepot,
-                    )
-                } else if let substance,
-                          let zeroOrder = SubstanceStore.shared.zeroOrderKinetics(
-                              forSubstanceName: substance.name, weightKg: UserProfileStore.shared.effectiveWeightKg,
-                          ),
-                          let doseMg = TimelineCurveModel.zeroOrderDoseMilligrams(amount: entry.amount, unit: entry.unit) {
-                    kinetics = .zeroOrder(zeroOrder, doseMg: doseMg, consumptionDurationMinutes: entry.consumptionDurationMinutes)
-                } else {
+                switch form(of: entry, substance: substance) {
+                case .unmodeled:
                     continue
+                case let .firstOrder(resolved):
+                    let tailEnd = entry.timestamp.addingTimeInterval(resolved.tailMinutes(halfLives: BodyLevelsManager.tailHalfLives) * 60)
+                    guard tailEnd >= windowStart else { continue }
+                    kinetics = resolved
+                case let .zeroOrder(zeroOrder):
+                    guard let doseMg = TimelineCurveModel.zeroOrderDoseMilligrams(amount: entry.amount, unit: entry.unit) else { continue }
+                    kinetics = .zeroOrder(zeroOrder, doseMg: doseMg, consumptionDurationMinutes: entry.consumptionDurationMinutes)
                 }
 
                 let name = substance?.name ?? entry.substance
