@@ -206,6 +206,12 @@ nonisolated extension DefaultsKey {
         .init("journalGrouping", default: .timeline, in: .appGroup)
     }
 
+    /// `journalGrouping` read as text, so a value from the five-thumbnail picker
+    /// ("Recent", "Substance", "Category") can be rewritten before `journalGrouping` reads it.
+    static var journalGroupingStoredName: DefaultsKey<String?> {
+        .init("journalGrouping", default: nil, in: .appGroup)
+    }
+
     /// What the Grouped Journal view groups entries by: substance or category.
     static var journalGroupKey: DefaultsKey<JournalGroupKey> {
         .init("journalGroupKey", default: .substance, in: .appGroup)
