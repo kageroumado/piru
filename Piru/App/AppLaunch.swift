@@ -293,12 +293,25 @@ enum AppLaunch {
         // (substanceUID + displayNameSnapshot). Backup-first, additive,
         // never-drop, guarded once (see PSIDBackfillMigration). Runs
         // post-launch, off the critical path; the batch cache was awaited
-        // warm above.
-        PSIDBackfillMigration.runIfNeeded(container: container)
+        // warm above. Gated on what resolves a name: the stragglers left
+        // are names no resolver knows until the catalog or the custom
+        // substances change, and a fetch of them finds nothing new.
+        let context = container.mainContext
+        let pendingDoses = PSIDBackfillMigration.gateInput(in: context)
+        if pendingDoses[0] != 0 {
+            LaunchPassGate.run("psidDoseBackfill", after: .identity(pending: pendingDoses), container: container) {
+                PSIDBackfillMigration.runIfNeeded(container: container)
+            }
+        }
         // Same identity onto the curated rows (recents, favorites,
         // daily meds), so they key on substance identity instead of a
         // name — additive, never-drop, guarded once. See D.2.3.
-        CuratedIdentityBackfillMigration.runIfNeeded(container: container)
+        let pendingCurated = CuratedIdentityBackfillMigration.gateInput(in: context)
+        if pendingCurated.dropLast().contains(where: { $0 != 0 }) {
+            LaunchPassGate.run("psidCuratedBackfill", after: .identity(pending: pendingCurated), container: container) {
+                CuratedIdentityBackfillMigration.runIfNeeded(container: container)
+            }
+        }
         // One-time: reclassify rows typed as an ester name ("Estradiol
         // Valerate") onto the base substance + ester facet, so they title,
         // feed the Injection Levels tool, and dedup like a picker-logged

@@ -27,6 +27,13 @@ enum LaunchPassGate {
         /// journal's arrivals (``recordArrivals(in:)``: sync merges, imports,
         /// a rename onto another name), and the widget's commits.
         case arrivals
+        /// What resolves a name to its identity, for a pass that stamps one on
+        /// the rows still without it: everything ``arrivals`` holds, the
+        /// substance database in use, the custom substances, and `pending`
+        /// (how many rows of each kind still lack an identity, and the pass's
+        /// kill switch). A row written since without an identity moves
+        /// `pending`.
+        case identity(pending: [Int])
     }
 
     static func token(_ source: Source, container: ModelContainer) -> String {
@@ -37,6 +44,10 @@ enum LaunchPassGate {
         case .arrivals:
             let outside = OutsideDoseWrites.count(in: DefaultsSuite.appGroup.store)
             return "\(LaunchCacheInputs.appBuild)|\(storeFileNumber(container))|\(Defaults[.journalArrivals.perProfile])|\(outside)"
+        case let .identity(pending):
+            let counts = pending.map(String.init).joined(separator: ",")
+            let catalog = "\(LaunchCacheInputs.databaseSignature)|\(LaunchCacheInputs.customSubstanceSignature)"
+            return "\(token(.arrivals, container: container))|\(catalog)|\(counts)"
         }
     }
 

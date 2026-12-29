@@ -58,6 +58,13 @@ enum PSIDBackfillMigration {
         run(context: container.mainContext, defaults: defaults)
     }
 
+    /// How many doses still lack an identity, and whether the kill switch is
+    /// set: what ``LaunchPassGate/Source/identity(pending:)`` weighs.
+    static func gateInput(in context: ModelContext, defaults: UserDefaults = .standard) -> [Int] {
+        let pending = (try? context.fetchCount(FetchDescriptor<DoseEntry>(predicate: #Predicate { $0.substanceUID == nil })))
+        return [pending ?? -1, defaults[.psidDoseBackfillDisabled] ? 1 : 0]
+    }
+
     /// The migration body. `snapshotsStore` is disabled by tests (which run on an
     /// in-memory store with no file to snapshot); production always snapshots.
     static func run(context: ModelContext, defaults: UserDefaults = .standard, snapshotsStore: Bool = true) {
