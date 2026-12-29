@@ -316,20 +316,20 @@ final class KaleidoscopeTint {
         planning?.cancel()
         let seed = settings.seed
         guard seed != KaleidoscopePattern.defaultSeed, settings.flight == nil else { return }
-        planning = Task { [weak self] in
+        planning = Task(name: "Plan Kaleidoscope flight", priority: .utility) { [weak self] in
             try? await Task.sleep(for: Self.planDelay)
             guard !Task.isCancelled else { return }
-            let search = Task.detached(priority: .utility) {
-                KaleidoscopeFlight.plan(for: KaleidoscopePattern(seed: seed))
-            }
-            let flight = await withTaskCancellationHandler {
-                await search.value
-            } onCancel: {
-                search.cancel()
-            }
+            let flight = await Self.planFlight(seed: seed)
             guard !Task.isCancelled, let self, self.settings.seed == seed else { return }
             self.change { $0.flight = flight }
         }
+    }
+
+    /// The search, off the main actor. It stops early when its task is
+    /// cancelled.
+    @concurrent
+    private nonisolated static func planFlight(seed: String) async -> KaleidoscopeFlight {
+        KaleidoscopeFlight.plan(for: KaleidoscopePattern(seed: seed))
     }
 
     // MARK: - The app's colors
