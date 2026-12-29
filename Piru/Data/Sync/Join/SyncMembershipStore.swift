@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Synchronization
 #if os(iOS)
     import UIKit
 #elseif os(macOS)
@@ -70,12 +71,18 @@ nonisolated struct SyncMembershipStore: Sendable {
     func record(for journal: UUID) throws -> SyncMembershipRecord? {
         let file = recordFile(journal)
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        guard let data = try? Data(contentsOf: file),
-              let record = try? JSONDecoder().decode(SyncMembershipRecord.self, from: data),
-              record.journal == journal
+        guard let data = try? Data(contentsOf: file) else { throw Unreadable() }
+        if let read = Self.read.withLock({ $0[file.path] }), read.data == data { return read.record }
+        guard let record = try? JSONDecoder().decode(SyncMembershipRecord.self, from: data), record.journal == journal
         else { throw Unreadable() }
+        Self.read.withLock { $0[file.path] = (data, record) }
         return record
     }
+
+    /// The record each file held when last decoded, by path, with the bytes it was decoded
+    /// from: a pass reads the record many times, and decoding verifies every statement's
+    /// signature. A file whose bytes are the same decodes to the same record.
+    private static let read = Mutex<[String: (data: Data, record: SyncMembershipRecord)]>([:])
 
     func save(_ record: SyncMembershipRecord) throws {
         try prepareDirectory()
