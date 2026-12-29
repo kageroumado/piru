@@ -94,7 +94,6 @@
 \bpresentationBackgroundInteraction\(	androidPresentationBackgroundInteraction(
 \bpresentationContentInteraction\(	androidPresentationContentInteraction(
 \.dynamicTypeSize\(	.androidDynamicTypeSize(
-\.mix\(with:	.androidMix(with:
 \bGlassEffectContainer\b	AndroidGlassEffectContainer
 \bDateComponentsFormatter\b	AndroidDateComponentsFormatter
 

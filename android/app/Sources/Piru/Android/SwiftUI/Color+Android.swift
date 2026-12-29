@@ -1,7 +1,6 @@
-// Color math SkipFuseUI leaves out. A Skip Color cannot be resolved, but one built from
-// components keeps them in its spec, which Mirror can read: that makes `mix` a real linear
-// blend for component colors (substance tints, white, black). A named or semantic color has
-// no components here, and mixing it returns it unchanged.
+// Color readback SkipFuseUI leaves out. A Skip Color cannot be resolved, but one built from
+// components keeps them in its spec, which Mirror can read (substance tints, white, black). A
+// named, semantic or mixed color has no components here.
 
 import SwiftUI
 
@@ -27,15 +26,6 @@ nonisolated extension Color {
         case "w" where values.count == 2: return (values[0], values[0], values[0], values[1] * opacity)
         default: return nil
         }
-    }
-
-    func androidMix(with other: Color, by fraction: Double, in _: Any? = nil) -> Color {
-        guard let a = androidComponents, let b = other.androidComponents else { return self }
-        let t = min(max(fraction, 0), 1)
-        return Color(
-            red: a.red + (b.red - a.red) * t, green: a.green + (b.green - a.green) * t,
-            blue: a.blue + (b.blue - a.blue) * t, opacity: a.alpha + (b.alpha - a.alpha) * t,
-        )
     }
 }
 
