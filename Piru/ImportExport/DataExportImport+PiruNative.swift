@@ -472,12 +472,19 @@ extension DataExportImport {
             )
         }
 
+        // Every dose and note is read once and grouped by session here: each session's own
+        // relationship read is another fetch. Ordered as `orderedDoses` and `orderedNotes`.
+        let dosesBySession = Dictionary(grouping: allEntries.filter { !$0.isGone }) { $0.session?.persistentModelID }
+        let notesBySession = try Dictionary(grouping: context.fetch(FetchDescriptor<SessionNote>()).filter { !$0.isGone }) {
+            $0.session?.persistentModelID
+        }
         let sessionData = sessions.map { session in
             PiruSessionData(
                 id: session.id, startDate: session.startDate.msSince1970,
                 title: session.title, note: session.note,
-                doses: session.orderedDoses.map(doseData),
-                notes: session.orderedNotes.map(PiruSessionNoteData.init),
+                doses: (dosesBySession[session.persistentModelID] ?? []).sorted { $0.timestamp < $1.timestamp }.map(doseData),
+                notes: (notesBySession[session.persistentModelID] ?? []).sorted { $0.timestamp < $1.timestamp }
+                    .map(PiruSessionNoteData.init),
                 checkInIntervalMinutes: session.checkInIntervalMinutes,
                 checkInOffsetMinutes: session.checkInOffsetMinutes,
                 checkInOffered: session.checkInOffered,
