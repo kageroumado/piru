@@ -334,6 +334,35 @@ struct InventoryTests {
         #expect(InventoryMath.dosesLeft(for: item) == 3) // floor(100 / 30)
     }
 
+    // MARK: - Last dose
+
+    /// The Out row's "last dose" reads a month, then a year, then everything: each answer is
+    /// the newest of the item's whole consumption, as the full read gives it.
+    @Test
+    func `The last dose matches the newest of the full consumption at every distance`() throws {
+        let ctx = try makeContext()
+        let start = now.addingTimeInterval(-3 * 365 * 86_400)
+        let recent = makeItem(ctx, trackingStart: start, initial: 10_000)
+        let lastYear = makeItem(ctx, substance: "ZZTestInventoryLastYear", trackingStart: start, initial: 10_000)
+        let older = makeItem(ctx, substance: "ZZTestInventoryOlder", trackingStart: start, initial: 10_000)
+        let never = makeItem(ctx, substance: "ZZTestInventoryNever", trackingStart: start, initial: 10_000)
+        for days in [900.0, 200, 10, 2] {
+            logDose(ctx, amount: 5, at: -days * 24)
+        }
+        for days in [800.0, 200] {
+            logDose(ctx, substance: "ZZTestInventoryLastYear", amount: 5, at: -days * 24)
+        }
+        logDose(ctx, substance: "ZZTestInventoryOlder", amount: 5, at: -700 * 24)
+        try ctx.save()
+        for item in [recent, lastYear, older, never] {
+            let full = InventoryMath.consumption(for: item, in: ctx).map(\.timestamp).max()
+            #expect(InventoryMath.lastConsumption(for: item, in: ctx, now: now) == full)
+        }
+        #expect(InventoryMath.lastConsumption(for: recent, in: ctx, now: now) == now.addingTimeInterval(-2 * 86_400))
+        #expect(InventoryMath.lastConsumption(for: older, in: ctx, now: now) == now.addingTimeInterval(-700 * 86_400))
+        #expect(InventoryMath.lastConsumption(for: never, in: ctx, now: now) == nil)
+    }
+
     // MARK: - Run-out gate
 
     @Test
