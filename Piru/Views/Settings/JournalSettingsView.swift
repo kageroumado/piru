@@ -3,10 +3,10 @@ import SwiftUI
 /// Day-grouping, hidden-class and adherence-calendar preferences. The
 /// timeline's own options are Settings ▸ Timeline (``TimelineSettingsView``).
 struct JournalSettingsView: View {
-    @AppStorage(Calendar.dayBoundaryHourKey, store: UserDefaults(suiteName: AppIdentity.appGroup)) private var dayBoundaryHour = 4
-    @AppStorage(AdherenceCalculator.splitsDayKey) private var adherenceSplitsDay = true
-    @AppStorage(JournalVisibility.hidesSupplementsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesSupplements = false
-    @AppStorage(JournalVisibility.hidesMedsKey, store: UserDefaults(suiteName: JournalVisibility.suite)) private var hidesMeds = false
+    @AppStorage(.dayBoundaryHour) private var dayBoundaryHour
+    @AppStorage(.adherenceSplitsDay) private var adherenceSplitsDay
+    @AppStorage(.journalHidesSupplements) private var hidesSupplements
+    @AppStorage(.journalHidesMeds) private var hidesMeds
 
     var body: some View {
         List {
@@ -91,8 +91,7 @@ struct JournalSettingsView: View {
 }
 
 private struct QuickLogInteractionSettingsSection: View {
-    @AppStorage(TrayInteractionCheck.warnMilderActiveKey, store: UserDefaults(suiteName: TrayInteractionCheck.settingsSuite))
-    private var warnMilderActiveInteractions = false
+    @AppStorage(.warnMilderActiveInteractions) private var warnMilderActiveInteractions
 
     var body: some View {
         Section {

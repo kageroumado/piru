@@ -17,7 +17,7 @@ struct SyncAccountDevicesLine: View {
 }
 
 /// How long a device that joined the account's journal waits for a welcome before saying so and
-/// offering a code. Views keep `SyncCoordinator.sameAccountSinceKey` in their own `@AppStorage`:
+/// offering a code. Views keep `.syncSameAccountSince` in their own `@AppStorage`:
 /// on Android a wrapper nested in a `DynamicProperty` is read but never observed.
 enum SyncSameAccountWait {
     static let patience: TimeInterval = 30
@@ -56,7 +56,7 @@ struct SyncWaitingSection: View {
 struct SyncAccountOfferSection: View {
     @Environment(\.appNavigator) private var navigator
     @Environment(\.profileDirectory) private var directory
-    @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
+    @AppStorage(.syncEnabled) private var isOn
     private let model = SyncDevicesModel.shared
 
     var body: some View {

@@ -3,8 +3,8 @@ import SwiftUI
 /// Devices & Backup ▸ Your Devices: the picture of where this device's journal goes, the switch,
 /// the journal's devices, and Connect with a Code.
 struct YourDevicesView: View {
-    @AppStorage(SyncCoordinator.enabledKey) private var isOn = false
-    @AppStorage(SyncCoordinator.sameAccountSinceKey) private var since: Double = 0
+    @AppStorage(.syncEnabled) private var isOn
+    @AppStorage(.syncSameAccountSince) private var since: Double
     private let model = SyncDevicesModel.shared
     private let people = SyncPeopleModel.shared
     @State private var waitedFor: Double = 0
@@ -94,8 +94,8 @@ struct YourDevicesView: View {
 
 /// That another device removed this one, until it sends and receives again.
 private struct SyncRemovedSection: View {
-    @AppStorage(SyncCoordinator.removedFromKey) private var remover: String?
-    @AppStorage(SyncCoordinator.removedMutuallyKey) private var mutual = false
+    @AppStorage(.syncRemovedFrom) private var remover: String?
+    @AppStorage(.syncRemovedMutually) private var mutual
 
     var body: some View {
         if let remover {

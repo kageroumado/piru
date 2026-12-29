@@ -10,8 +10,7 @@ struct YourBodyView: View {
     @State private var profile = UserProfileStore.shared
     @State private var bodyMass = HealthKitBodyMass.shared
     @State private var vitals = HealthKitVitals.shared
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
-    private var showSessionVitals = false
+    @AppStorage(.showSessionVitals) private var showSessionVitals
 
     @State private var weightKg: Double = UserProfileStore.shared.weightKg ?? UserProfileStore.defaultWeightKg
     /// Suppresses the "user edited → save as manual" side effect when *we* set the

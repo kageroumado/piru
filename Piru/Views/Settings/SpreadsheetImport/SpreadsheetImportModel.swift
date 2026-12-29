@@ -175,7 +175,7 @@ final class SpreadsheetImportModel {
         /// that file already read, so the mapping screen can be captured without
         /// driving the system file picker (`AppLaunch.runDebugFixtures`).
         static var debugPreloadPath: String? {
-            UserDefaults.standard.string(forKey: "piruSpreadsheetFile")
+            Defaults[.debugSpreadsheetFile]
         }
 
         func loadDebugPreloadIfRequested() async {

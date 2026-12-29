@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The Notifications row that opens the med alarm's sound picker.
 struct MedAlarmSoundSection: View {
-    @AppStorage(MedAlarmSound.storageKey) private var soundID = MedAlarmSound.system.rawValue
+    @AppStorage(.medAlarmSound) private var chosen
 
     var body: some View {
         Section {
@@ -15,7 +15,7 @@ struct MedAlarmSoundSection: View {
                     title: "Alarm Sound",
                     systemImage: "alarm",
                     caption: Text("For meds with Alarm turned on."),
-                    detail: Text((MedAlarmSound(rawValue: soundID) ?? .system).title),
+                    detail: Text(chosen.title),
                 )
             }
             .accessibilityIdentifier("notifications.alarmSound")
@@ -26,7 +26,7 @@ struct MedAlarmSoundSection: View {
 /// One row per sound; a tap chooses it, plays it, and sets every med alarm
 /// again so the next one rings with it.
 private struct MedAlarmSoundPicker: View {
-    @AppStorage(MedAlarmSound.storageKey) private var soundID = MedAlarmSound.system.rawValue
+    @AppStorage(.medAlarmSound) private var chosen
     @Environment(\.modelContext) private var modelContext
     @State private var preview = MedAlarmSoundPreview()
 
@@ -34,8 +34,8 @@ private struct MedAlarmSoundPicker: View {
         List {
             Section {
                 ForEach(MedAlarmSound.allCases) { sound in
-                    MedAlarmSoundRow(sound: sound, isSelected: sound.rawValue == soundID) {
-                        soundID = sound.rawValue
+                    MedAlarmSoundRow(sound: sound, isSelected: sound == chosen) {
+                        chosen = sound
                         preview.play(sound)
                         DoseNotificationManager.syncMedReminders(in: modelContext)
                     }

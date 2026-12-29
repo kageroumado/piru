@@ -101,7 +101,7 @@ import SwiftUI
 
 /// Whether the Journal asks "Is your current session with…?" when someone logged around then.
 struct AskTogetherSection: View {
-    @AppStorage(TogetherQuestion.enabledKey) private var asks = true
+    @AppStorage(.togetherQuestionEnabled) private var asks
     @Environment(\.modelContext) private var modelContext
 
     var body: some View {

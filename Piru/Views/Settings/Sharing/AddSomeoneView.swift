@@ -15,7 +15,7 @@ struct AddSomeoneSections: View {
     /// The person just added, whom this side's invite is shown back to.
     var shownTo: UUID?
     @Environment(\.profileDirectory) private var directory
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @AppStorage(.syncEnabled) private var syncOn
     @State private var mode = AddSomeoneMode.together
     @State private var invite = OwnInvite()
     private let introductions = SyncIntroductionsModel.shared

@@ -11,7 +11,7 @@ struct WhatTheySeeView: View {
     let asksSwitch: Bool
     let onDone: () -> Void
     @Environment(\.profileDirectory) private var directory
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @AppStorage(.syncEnabled) private var syncOn
     private let devices = SyncDevicesModel.shared
     @State private var invite = OwnInvite()
 

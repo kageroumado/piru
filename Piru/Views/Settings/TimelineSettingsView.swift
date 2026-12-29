@@ -134,11 +134,11 @@ private struct TimelineDisplaySection: View {
 /// How doses gather into curves, on the timeline and in session graphs, and
 /// which substances stay off them.
 private struct TimelineCurvesSection: View {
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
-    @AppStorage(LaneModeDefaults.enabledKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var stackedLanesEnabled = LaneModeDefaults.enabledDefault
-    @AppStorage(LaneModeDefaults.thresholdKey, store: UserDefaults(suiteName: LaneModeDefaults.suite)) private var laneModeThreshold = LaneModeDefaults.thresholdDefault
-    @AppStorage(SessionGraphDefaults.enlargedKey, store: UserDefaults(suiteName: SessionGraphDefaults.suite)) private var sessionGraphEnlarged = SessionGraphDefaults.enlargedDefault
-    @AppStorage(TimelineVisibility.hiddenSubstancesKey, store: UserDefaults(suiteName: TimelineVisibility.suite)) private var hiddenTimelineRaw = ""
+    @AppStorage(.stackRedoses) private var stackRedoses
+    @AppStorage(.stackedLanesEnabled) private var stackedLanesEnabled
+    @AppStorage(.laneModeThreshold) private var laneModeThreshold
+    @AppStorage(.sessionGraphEnlarged) private var sessionGraphEnlarged
+    @AppStorage(.timelineHiddenSubstances) private var hiddenTimelineRaw
 
     var body: some View {
         Section {

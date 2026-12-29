@@ -8,11 +8,9 @@ struct NotificationSettingsView: View {
     @State private var prefs = NotificationPreferencesStore.shared
     @State private var authStatus: UNAuthorizationStatus?
     @State private var nextFireDates: [NotificationType: Date] = [:]
-    @AppStorage("liveActivityEnabled") private var autoLiveActivity = false
-    @AppStorage(CheckInScheduler.everySessionKey, store: UserDefaults(suiteName: AppIdentity.appGroup))
-    private var checkInEverySession = false
-    @AppStorage(FriendCheckInScheduler.enabledKey, store: UserDefaults(suiteName: AppIdentity.appGroup))
-    private var checkOnFriends = false
+    @AppStorage(.liveActivityEnabled) private var autoLiveActivity
+    @AppStorage(.checkInEverySession) private var checkInEverySession
+    @AppStorage(.checkOnFriends) private var checkOnFriends
     @Environment(\.scenePhase) private var scenePhase
 
     private var rowsDisabled: Bool {

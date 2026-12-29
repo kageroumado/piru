@@ -16,7 +16,7 @@ struct BackupSections: View {
     @State private var lockedBackup: BackupFileImport.LockedBackup?
     @State private var keyFlow = BackupKeyFlow()
     @State private var decoy = DecoyJournal.shared
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @AppStorage(.syncEnabled) private var syncOn
 
     var body: some View {
         let encryptedOn = iCloud.isOn || backups.backupFolderName != nil || backups.server.server != nil

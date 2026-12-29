@@ -150,7 +150,7 @@ enum BackupKeyCopy {
 /// The Backup row's value on Devices & Backup.
 struct BackupRowValue: View {
     @State private var backups = BackupManager.shared
-    @AppStorage(SyncCoordinator.enabledKey) private var syncOn = false
+    @AppStorage(.syncEnabled) private var syncOn
 
     /// Reading the status also redraws the value when a backup run ends: the
     /// dates and the iCloud Drive switch live in the defaults, which

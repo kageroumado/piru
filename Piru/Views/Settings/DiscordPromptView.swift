@@ -3,7 +3,7 @@ import SwiftUI
 /// A one-time invite to the community Discord, shown once the user is engaged (see
 /// `LaunchSheetModifier`). Closing or joining both retire it — there's no repeat nag.
 struct DiscordPromptView: View {
-    @AppStorage("discordPromptDismissedForever") private var dismissedForever = false
+    @AppStorage(.discordPromptDismissedForever) private var dismissedForever
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

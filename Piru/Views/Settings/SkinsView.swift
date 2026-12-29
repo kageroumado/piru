@@ -55,14 +55,12 @@ struct SkinsSheet: View {
 /// Whether this person has had the Skins picker in front of them. The app
 /// raises it once for whoever has not (``LaunchSheetModifier``).
 enum SkinsPickerRecord {
-    private static let key = "skinsPickerSeen"
-
     static var seen: Bool {
-        UserDefaults.standard.bool(forKey: key)
+        Defaults[.skinsPickerSeen]
     }
 
     static func markSeen() {
-        UserDefaults.standard.set(true, forKey: key)
+        Defaults[.skinsPickerSeen] = true
     }
 }
 
@@ -129,7 +127,7 @@ struct SkinsView: View {
     /// Set by the All Skins button, so the list goes to the grid once the
     /// sheet has grown.
     @State private var opensGrid = false
-    @AppStorage(SkinGridLayout.storageKey) private var layout: SkinGridLayout = .grid
+    @AppStorage(.skinsGridLayout) private var layout: SkinGridLayout
     @Environment(\.appNavigator) private var navigator
 
     private enum Anchor {

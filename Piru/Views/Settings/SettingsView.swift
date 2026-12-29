@@ -152,7 +152,7 @@ private struct LibraryModePickerSection: View {
 
 /// Shown only when the app runs in a language with localized substance names.
 private struct SubstanceNamesSection: View {
-    @AppStorage(LocalizedSubstanceName.englishNamesKey) private var englishNames = false
+    @AppStorage(.substanceNamesInEnglish) private var englishNames
 
     var body: some View {
         Section {
