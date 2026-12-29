@@ -261,10 +261,11 @@ extension SubstanceStore {
     }
 
     /// Off-main ranked search: snapshot the (Sendable) indexes on the main actor,
-    /// then rank + resolve on a background task. The keystroke handler awaits this
-    /// instead of calling `searchMatches` directly, so neither the index scan /
-    /// fuzzy pass nor result resolution stalls the keyboard. The snapshots are
-    /// copy-on-write dictionaries, so handing them to the detached task is cheap.
+    /// then rank + resolve off it. The keystroke handler awaits this instead of
+    /// calling `searchMatches` directly, so neither the index scan / fuzzy pass
+    /// nor result resolution stalls the keyboard, and a superseded keystroke's
+    /// search stops with its task. The snapshots are copy-on-write dictionaries,
+    /// so handing them over is cheap.
     func searchMatchesAsync(
         _ query: String,
         limit: Int = 50,
@@ -277,14 +278,14 @@ extension SubstanceStore {
         let aliasDisplay = aliasDisplayIndex
         let byID = batchByIDIndex()
         let exactOnly = aliasSearchMetadata().exactMatchOnlyKeys
-        return await Task.detached(priority: .userInitiated) {
+        return await offMain {
             Self.rankedSearch(
                 query, nameIndex: names, aliasIndex: aliases,
                 aliasDisplayIndex: aliasDisplay, idToSubstance: byID, limit: limit,
                 personal: personal, exactMatchOnlyAliases: exactOnly,
                 medicalOnly: medicalOnly,
             )
-        }.value
+        }
     }
 
     /// Pure ranking over the index snapshots — runnable on any thread. Tiers run
@@ -295,6 +296,9 @@ extension SubstanceStore {
     /// `personal` names rank as names, through every tier, so a custom
     /// substance is found by the same prefix, substring or typo as a catalog
     /// one. A catalog name keeps its key when a personal name spells it too.
+    ///
+    /// A search whose task is cancelled stops between tiers and returns no
+    /// matches: a newer keystroke has replaced it.
     nonisolated static func rankedSearch(
         _ query: String,
         nameIndex catalogNames: [String: Int64],
@@ -404,6 +408,7 @@ extension SubstanceStore {
                 spelledOutAliasIDs.insert(hit.id)
             }
         }
+        if Task.isCancelled { return [] }
         var namePrefix: [(key: String, id: Int64)] = []
         var nameContains: [(key: String, id: Int64)] = []
         for (key, id) in nameIndex where !seen.contains(id) && isAllowed(id) {
@@ -415,6 +420,7 @@ extension SubstanceStore {
         for hit in nameContains.sorted(by: byKey) where seen.insert(hit.id).inserted {
             containsIDs.append(hit.id)
         }
+        if Task.isCancelled { return [] }
         // Collect every alias-prefix candidate first, then claim by (length,
         // lexicographic), so both the ranking and the displayed alias are
         // deterministic and the shortest alias wins. Short ambiguous aliases
@@ -439,6 +445,7 @@ extension SubstanceStore {
         if ranked.count > limit {
             ranked = Array(ranked.prefix(limit))
         }
+        if Task.isCancelled { return [] }
         if ranked.count < limit, q.count >= 4, !isChemicalCodeQuery(q) {
             let needed = limit - ranked.count
             ranked.append(contentsOf: fuzzyMatch(q, nameIndex: nameIndex, excluding: seen, isAllowed: isAllowed, limit: needed))
