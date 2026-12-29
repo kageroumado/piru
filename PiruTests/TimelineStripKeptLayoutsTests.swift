@@ -403,4 +403,42 @@ struct TimelineStripKeptLayoutsTests {
             last = (next.builder, next.layouts)
         }
     }
+
+    /// A clock tick with the log unchanged keeps the curve tables and swaps
+    /// in the later resolve: the strip it lays out is the one tables made
+    /// afresh at that clock lay out.
+    @Test
+    func `Curve tables kept across a clock tick lay out the strip fresh ones do`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let (context, container) = try makeContext()
+        defer { withExtendedLifetime(container) {} }
+        let now = DebugClock.now
+        var entries = try seed(in: context, now: now)
+        let running = DoseEntry(substance: "Caffeine", amount: 100, unit: "mg", timestamp: now.addingTimeInterval(-40 * 60))
+        context.insert(running)
+        entries.append(running)
+        try context.save()
+        let sorted = entries.sorted { $0.timestamp > $1.timestamp }
+        let style = TimelineDayLayout.Style(showsAxis: true, bubbleStyle: .full, pkMode: false)
+
+        func curves(at clock: Date) async throws -> TimelineStripBuilder.Curves {
+            let resolved = try #require(await TimelineStripBuilder.resolve(sorted, colors: [], colorMap: [:], sessions: [:], now: clock))
+            return try #require(TimelineStripBuilder.curves(
+                entries: sorted, colors: [], colorMap: [:], style: style, sessions: [:], resolved: resolved, now: clock,
+            ))
+        }
+        func strip(_ curves: TimelineStripBuilder.Curves, at clock: Date) throws -> [TimelineDayLayout] {
+            try layouts(#require(TimelineStripBuilder(curves: curves, colorMap: [:], zoom: 1, compressGaps: true, now: clock)))
+        }
+
+        let first = try await curves(at: now)
+        let tick = now.addingTimeInterval(5 * 60)
+        let later = try #require(await TimelineStripBuilder.resolve(sorted, colors: [], colorMap: [:], sessions: [:], now: tick))
+        let kept = try #require(first.reused(for: later))
+        #expect(try strip(kept, at: tick) == strip(await curves(at: tick), at: tick))
+
+        var moved = later
+        moved.states[running.persistentModelID] = nil
+        #expect(first.reused(for: moved) == nil)
+    }
 }

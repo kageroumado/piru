@@ -126,7 +126,7 @@ struct TimelineStripBuilder {
     struct Curves {
         /// The doses with a finite timestamp, in the caller's order.
         fileprivate let entries: [DoseEntry]
-        fileprivate let resolved: Resolved
+        fileprivate var resolved: Resolved
         fileprivate let style: TimelineDayLayout.Style
         fileprivate let statesBySubstance: [String: [ActiveSubstanceState]]
         fileprivate let zeroOrderDisplayCurvesBySubstance: [String: ZeroOrderDisplayCurve]
@@ -146,6 +146,18 @@ struct TimelineStripBuilder {
         /// The latest moment any dose reaches: its time, or the end of its
         /// consumption span.
         fileprivate let newestDose: Date
+
+        /// These tables over `resolved`, a later resolve of the same doses, when
+        /// they still stand for it: the tables read its effect states, the doses
+        /// that hold the axis open, and its sessions' notes, and none of those
+        /// moves with the clock. `nil` when one of them moved.
+        func reused(for resolved: Resolved) -> Curves? {
+            guard resolved.states == self.resolved.states, resolved.protecting == self.resolved.protecting,
+                  resolved.sessionIDs == self.resolved.sessionIDs else { return nil }
+            var curves = self
+            curves.resolved = resolved
+            return curves
+        }
     }
 
     init?(
