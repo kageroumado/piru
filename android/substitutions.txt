@@ -93,8 +93,9 @@
 \.fill\.tertiary\b	.androidFillTertiary
 \.fill\.secondary\b	.androidFillSecondary
 
-# SkipFuseUI's Namespace.ID has no public init. Matched geometry is a no-op on Android, so any
-# stable ID serves.
+# SkipFuseUI's Namespace cannot be created (its init is unavailable, its ID has no public
+# init). Matched geometry is a no-op on Android, so any stable ID serves.
+^([ \t]*)@Namespace[ \t]+((?:private[ \t]+|fileprivate[ \t]+)?)var[ \t]+(\w+)$	\1\2let \3 = AndroidNamespaceID()
 \bNamespace\.ID\b	AndroidNamespaceID
 \baccessibilityRepresentation\s*\{	androidAccessibilityRepresentation {
 \.pickerStyle\(\.inline\)	.pickerStyle(.menu)
@@ -135,8 +136,8 @@ TimelineDayContent\(day: day\)(\n[ \t]*)\.equatable\(\)	TimelineDayContent(day: 
 
 # Styles SkipFuseUI lacks, mapped to the nearest Material one.
 \.datePickerStyle\(\.graphical\)	.datePickerStyle(.compact)
-\.buttonStyle\(\.glassProminent\)	.buttonStyle(.borderedProminent)
-\.buttonStyle\(\.glass\)	.buttonStyle(.bordered)
+\bbuttonStyle\(\.glassProminent\)	buttonStyle(.borderedProminent)
+\bbuttonStyle\(\.glass\)	buttonStyle(.bordered)
 
 # Android's main bundle has neither the Info dictionary nor the resources: the Info values are
 # generated from Piru/Info.plist (Generated/InfoPlist.swift), the resources are copied out of
