@@ -66,6 +66,7 @@ final class SessionEditingService {
         let name = entry.substance
         let timestamp = entry.timestamp
         let session = entry.session
+        let modelID = entry.persistentModelID
 
         DoseNotificationManager.doseDeleted(entryID: id)
         withAnimation {
@@ -83,8 +84,8 @@ final class SessionEditingService {
             timestamp: timestamp,
             allColors: colors,
         )
-        context.saveOrLog("delete session")
-        DoseLogService.shared.changed()
+        let saved = context.saveOrLog("delete session")
+        DoseLogService.shared.changed(touching: saved ? [modelID] : nil)
         DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [name], in: context)
     }
 
@@ -223,11 +224,11 @@ final class SessionEditingService {
 
         // Flush edits before signaling so @DatabaseActor readers (such as
         // SharedInventory.scan) observe the committed state immediately.
-        context.saveOrLog("resync session")
+        let saved = context.saveOrLog("resync session")
 
         // The tick every derived surface keys its rebuild on; the timeline
         // strip lays a moved dose out at its new time only after this.
-        DoseLogService.shared.changed()
+        DoseLogService.shared.changed(touching: saved ? [entry.persistentModelID] : nil)
         // Inventory replays doses by time, routines match them to a day's slots
         // and the widgets print the latest dose's time, so a moved dose owes
         // the same off-screen pass as an edited or deleted one.
