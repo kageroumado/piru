@@ -1,3 +1,4 @@
+import os
 import SwiftData
 import SwiftUI
 
@@ -120,8 +121,14 @@ final class ICloudBackupModel {
         existingBackupFound = !isOn && backupExists
     }
 
+    /// A removal that fails leaves the row as it was, so the backup still reads as there.
     func remove() async {
-        try? await BackupManager.shared.removeICloudBackup()
+        do {
+            try await BackupManager.shared.removeICloudBackup()
+        } catch {
+            Logger.backupManager.error("Removing the iCloud backup failed: \(error.localizedDescription, privacy: .public)")
+            return
+        }
         backupExists = false
         existingBackupFound = false
     }
