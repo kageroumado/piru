@@ -30,9 +30,9 @@ struct StagedDoseEditor: View {
     /// alcohol defaults to By Volume (it has drink presets), an injectable ester
     /// to By Mass (concentration is user-entered, so typing mg is the
     /// low-friction path).
-    @AppStorage("alcoholEditorByDrink") private var alcoholByVolume = true
-    @AppStorage("caffeineEditorByVolume") private var caffeineByVolume = true
-    @AppStorage("esterEditorByVolume") private var esterByVolume = false
+    @AppStorage(.alcoholEditorByDrink) private var alcoholByVolume
+    @AppStorage(.caffeineEditorByVolume) private var caffeineByVolume
+    @AppStorage(.esterEditorByVolume) private var esterByVolume
     /// Any other substance taken as a solution: per dose, By Mass unless the
     /// row was staged by volume (seeded on appear), since most doses of most
     /// substances are weighed, not drawn.

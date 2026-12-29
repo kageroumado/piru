@@ -153,7 +153,7 @@ final class OnboardingFlow {
         // Choosing a skin re-creates the app's root, which would restart the
         // first run if it were still open.
         SkinStore.shared.settleTryOn()
-        UserDefaults.standard.set(true, forKey: OnboardingState.completedKey)
+        Defaults[.hasCompletedOnboarding] = true
         OnboardingTips.markOnboardingComplete()
         isFinished = true
     }

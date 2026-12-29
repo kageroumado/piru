@@ -303,8 +303,7 @@ private struct SetupBodyOptionsCard: View {
     @State private var profile = UserProfileStore.shared
     @State private var vitals = HealthKitVitals.shared
     @State private var isConnecting = false
-    @AppStorage(HealthKitVitals.overlayKey, store: HealthKitVitals.settingsStore)
-    private var showSessionVitals = false
+    @AppStorage(.showSessionVitals) private var showSessionVitals
 
     private var hasRows: Bool {
         vitals.isAvailable || includesAlcohol

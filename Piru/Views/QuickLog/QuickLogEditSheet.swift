@@ -21,12 +21,10 @@ struct QuickLogEditSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appNavigator) private var navigator
     @State private var customStore = CustomSubstanceStore.shared
-    @AppStorage(QuickLogManager.fixedOrderDefaultsKey) private var quickLogFixedOrder = false
+    @AppStorage(.quickLogFixedOrder) private var quickLogFixedOrder
     /// The "Now" pill's quick offsets and durations, under the shared-suite keys the pill reads.
-    @AppStorage(DoseTimeDefaults.choicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
-    private var doseTimeChoicesRaw = DoseTimeDefaults.defaultRaw
-    @AppStorage(DoseTimeDefaults.durationChoicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
-    private var doseTimeDurationsRaw = DoseTimeDefaults.defaultDurationRaw
+    @AppStorage(.doseTimeOffsetChoices) private var doseTimeChoicesRaw
+    @AppStorage(.doseTimeDurationChoices) private var doseTimeDurationsRaw
 
     @State private var path = NavigationPath()
     /// The "Now" pill offsets and durations, edited inline and persisted back to

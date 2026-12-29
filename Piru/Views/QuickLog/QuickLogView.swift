@@ -86,7 +86,7 @@ struct QuickLogView: View {
     @Query(sort: [SortDescriptor(\FavoriteSubstance.sortOrder), SortDescriptor(\FavoriteSubstance.createdAt, order: .reverse)]) private var favorites: [FavoriteSubstance]
     @Query private var quickLogDoses: [QuickLogDose]
 
-    @AppStorage(QuickLogManager.fixedOrderDefaultsKey) private var quickLogFixedOrder = false
+    @AppStorage(.quickLogFixedOrder) private var quickLogFixedOrder
 
     @State private var searchText = ""
     @State private var showCustomForm = false

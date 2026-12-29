@@ -48,10 +48,10 @@ final class LaunchPick {
 /// first (`appLaunchCount >= 3`), because a skin is found by being seen; the
 /// invite waits a few launches more.
 struct LaunchSheetModifier: ViewModifier {
-    @AppStorage(OnboardingState.completedKey) private var hasCompletedOnboarding = false
-    @AppStorage("discordPromptShown") private var discordShown = false
-    @AppStorage("discordPromptDismissedForever") private var discordDismissed = false
-    @AppStorage("appLaunchCount") private var appLaunchCount = 0
+    @AppStorage(.hasCompletedOnboarding) private var hasCompletedOnboarding
+    @AppStorage(.discordPromptShown) private var discordShown
+    @AppStorage(.discordPromptDismissedForever) private var discordDismissed
+    @AppStorage(.appLaunchCount) private var appLaunchCount
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appNavigator) private var navigator
     @Environment(\.scenePhase) private var scenePhase
@@ -133,13 +133,13 @@ struct LaunchSheetModifier: ViewModifier {
         #if DEBUG
             // `-piruShowUpdateNotice <id>` raises a notice regardless of
             // eligibility, to look at a page on a store that no longer owes it.
-            if let forced = UserDefaults.standard.string(forKey: "piruShowUpdateNotice").flatMap(UpdateNotice.init) {
+            if let forced = Defaults[.debugShowUpdateNotice].flatMap(UpdateNotice.init) {
                 return .sheet(.updateNotice(forced))
             }
             // A notice would cover the screens the screenshot tour captures.
             if ScreenshotTour.isRequested { return nil }
             // `-piruShowSkinsPicker YES` raises the picker regardless of eligibility.
-            if UserDefaults.standard.bool(forKey: "piruShowSkinsPicker") { return .skinsPicker }
+            if Defaults[.debugShowSkinsPicker] { return .skinsPicker }
         #endif
         if let notice = UpdateNotice.next(in: modelContext) {
             return .sheet(.updateNotice(notice))
@@ -177,7 +177,7 @@ struct LaunchSheetModifier: ViewModifier {
     /// a reset simulator would otherwise be prompted again every few launches.
     private var promptsAreEnabled: Bool {
         #if DEBUG
-            UserDefaults.standard.bool(forKey: "piruShowTips")
+            Defaults[.debugShowTips]
         #else
             true
         #endif

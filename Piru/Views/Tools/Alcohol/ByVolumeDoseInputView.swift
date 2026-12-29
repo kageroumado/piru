@@ -191,17 +191,15 @@ struct ByVolumeDoseInputView: View {
 /// Preferred-unit persistence + numeric formatting shared by the by-volume input
 /// and the forms that host it (EntryDetailView, DoseTray).
 enum ByVolumeDefaults {
-    private static let unitKey = "byVolumePreferredVolumeUnit"
-
     /// The volume unit to pre-select — the user's last choice, defaulting to mL on
     /// first use. Globally mL dominates (and US wine/spirits are mL-labeled); a
     /// US beer drinker switches to fl oz once and it sticks.
     static var preferredVolumeUnit: UnitVolume {
         get {
-            UserDefaults.standard.string(forKey: unitKey) == "flOz" ? .fluidOunces : .milliliters
+            Defaults[.byVolumePreferredVolumeUnit] == "flOz" ? .fluidOunces : .milliliters
         }
         set {
-            UserDefaults.standard.set(newValue == .fluidOunces ? "flOz" : "mL", forKey: unitKey)
+            Defaults[.byVolumePreferredVolumeUnit] = newValue == .fluidOunces ? "flOz" : "mL"
         }
     }
 

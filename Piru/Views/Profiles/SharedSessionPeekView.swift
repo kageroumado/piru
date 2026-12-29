@@ -88,7 +88,7 @@ private struct SharedSessionPeekContent: View {
     let onOpenJournal: (() -> Void)?
     let onRemove: () -> Void
 
-    @AppStorage("stackRedoses", store: UserDefaults(suiteName: AppIdentity.appGroup)) private var stackRedoses = true
+    @AppStorage(.stackRedoses) private var stackRedoses
 
     private var snapshot: SharedSessionSnapshot {
         participant.snapshot

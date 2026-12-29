@@ -78,11 +78,11 @@ final class InventoryListModel {
     // MARK: Options
 
     var sort: InventorySort {
-        didSet { defaults.set(sort.rawValue, forKey: Keys.sort) }
+        didSet { defaults[.inventorySort] = sort }
     }
 
     var isGrouped: Bool {
-        didSet { defaults.set(isGrouped, forKey: Keys.grouped) }
+        didSet { defaults[.inventoryGrouped] = isGrouped }
     }
 
     var searchText: String = ""
@@ -94,20 +94,13 @@ final class InventoryListModel {
     /// Classes the user has folded away. Persisted: collapsing a class you never
     /// think about should stay collapsed next visit.
     private(set) var collapsedCategories: Set<SubstanceCategory> {
-        didSet { defaults.set(collapsedCategories.map(\.rawValue), forKey: Keys.collapsed) }
+        didSet { defaults[.inventoryCollapsedCategories] = collapsedCategories.map(\.rawValue) }
     }
 
     /// The user's manual arrangement of class sections. Empty means "derive it
     /// from the sort", which is the default.
     private(set) var categoryOrder: [SubstanceCategory] {
-        didSet { defaults.set(categoryOrder.map(\.rawValue), forKey: Keys.categoryOrder) }
-    }
-
-    private enum Keys {
-        static let sort = "inventory.sort"
-        static let grouped = "inventory.grouped"
-        static let collapsed = "inventory.collapsedCategories"
-        static let categoryOrder = "inventory.categoryOrder"
+        didSet { defaults[.inventoryCategoryOrder] = categoryOrder.map(\.rawValue) }
     }
 
     /// Where `sort` and `isGrouped` persist. Injectable so tests get their own
@@ -116,15 +109,10 @@ final class InventoryListModel {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        let raw = defaults.string(forKey: Keys.sort)
-        sort = raw.flatMap(InventorySort.init(rawValue:)) ?? .status
-        // Grouped is the default for a fresh install; `object(forKey:)` (not
-        // `bool(forKey:)`) distinguishes "never set" from an explicit `false`.
-        isGrouped = defaults.object(forKey: Keys.grouped) as? Bool ?? true
-        let collapsedRaw = defaults.stringArray(forKey: Keys.collapsed) ?? []
-        collapsedCategories = Set(collapsedRaw.compactMap(SubstanceCategory.init(rawValue:)))
-        let orderRaw = defaults.stringArray(forKey: Keys.categoryOrder) ?? []
-        categoryOrder = orderRaw.compactMap(SubstanceCategory.init(rawValue:))
+        sort = defaults[.inventorySort]
+        isGrouped = defaults[.inventoryGrouped]
+        collapsedCategories = Set(defaults[.inventoryCollapsedCategories].compactMap(SubstanceCategory.init(rawValue:)))
+        categoryOrder = defaults[.inventoryCategoryOrder].compactMap(SubstanceCategory.init(rawValue:))
     }
 
     // MARK: Derived state

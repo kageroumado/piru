@@ -280,8 +280,7 @@ struct TrayWarningBanner: View {
     /// is checked against what is already in the body.
     let content: QuickLogContentModel
 
-    @AppStorage(TrayInteractionCheck.warnMilderActiveKey, store: UserDefaults(suiteName: TrayInteractionCheck.settingsSuite))
-    private var warnMilderActiveInteractions = false
+    @AppStorage(.warnMilderActiveInteractions) private var warnMilderActiveInteractions
 
     @State private var interactions: [InteractionResult] = []
     @State private var redoseWarnings: [TrayRedoseWarning] = []

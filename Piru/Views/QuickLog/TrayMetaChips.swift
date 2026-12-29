@@ -20,10 +20,8 @@ struct TrayMetaChips: View {
     let content: QuickLogContentModel
 
     /// The user's configured "When" presets (minutes), edited in Settings › Journal › Entry Times.
-    @AppStorage(DoseTimeDefaults.choicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
-    private var doseTimeChoicesRaw = DoseTimeDefaults.defaultRaw
-    @AppStorage(DoseTimeDefaults.durationChoicesKey, store: UserDefaults(suiteName: DoseTimeDefaults.suite))
-    private var doseTimeDurationsRaw = DoseTimeDefaults.defaultDurationRaw
+    @AppStorage(.doseTimeOffsetChoices) private var doseTimeChoicesRaw
+    @AppStorage(.doseTimeDurationChoices) private var doseTimeDurationsRaw
 
     @State private var showLocationPicker = false
     @State private var showTagsPopover = false
