@@ -443,7 +443,7 @@ enum CheckInScheduler {
                 running.append(session.persistentModelID)
             }
             guard !running.isEmpty else { return }
-            try? context.save()
+            context.saveOrLog("check-in follow")
             if started { _ = await DoseNotificationManager.requestAuthorization() }
             for session in live(running) {
                 sync(session: session)

@@ -83,6 +83,6 @@ extension CustomDrinkPreset {
                 sortOrder: Double(index),
             ))
         }
-        try? context.save()
+        context.saveOrLog("seed drink presets")
     }
 }

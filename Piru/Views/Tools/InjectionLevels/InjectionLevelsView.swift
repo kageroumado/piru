@@ -86,7 +86,7 @@ struct InjectionLevelsView: View {
         .sheet(isPresented: $showingAddLab) {
             AddLabResultSheet(analyte: model.analyte, ester: model.selectedEster) { measurement in
                 modelContext.insert(measurement)
-                try? modelContext.save()
+                modelContext.saveOrLog("lab result")
                 syncAndRefresh()
             }
         }
@@ -137,13 +137,13 @@ struct InjectionLevelsView: View {
 
     private func toggleExclude(_ lab: LabMeasurement) {
         lab.excludedFromCalibration.toggle()
-        try? modelContext.save()
+        modelContext.saveOrLog("lab exclusion")
         syncAndRefresh()
     }
 
     private func deleteLab(_ lab: LabMeasurement) {
         modelContext.delete(lab)
-        try? modelContext.save()
+        modelContext.saveOrLog("delete lab result")
         syncAndRefresh()
     }
 }

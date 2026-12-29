@@ -93,7 +93,9 @@ final class DoseLogService {
 
     /// Canonical single-dose log: insert, assign its session, save, fire harm-reduction notifications,
     /// then signal. For the entry-form path and the Watch receiver — callers that log exactly one dose.
-    func log(_ entry: DoseEntry, in context: ModelContext, recentEntries: [DoseEntry] = []) {
+    /// Returns whether the dose was saved; a failed save schedules no notification or check-in.
+    @discardableResult
+    func log(_ entry: DoseEntry, in context: ModelContext, recentEntries: [DoseEntry] = []) -> Bool {
         let logging = Signposts.begin("logDose")
         defer { logging.end() }
         context.insert(entry)
@@ -102,11 +104,11 @@ final class DoseLogService {
             let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
             SubstanceColorStore.ensureRow(for: entry.substance, existing: colors, in: context)
         }
-        try? context.save()
+        guard context.saveOrLog("log dose") else { return false }
         if Self.takesBookkeeping(ProfileScope.currentID) {
             let names = Set([entry.substance] + [entry.combinationName].compactMap(\.self))
             InventoryService.recompute(forSubstances: names, in: context)
-            try? context.save()
+            context.saveOrLog("inventory after dose")
         }
         DoseNotificationManager.doseLogged(entry: entry, recentEntries: recentEntries)
         CheckInScheduler.dosesLogged(in: [entry.session].compactMap(\.self))
@@ -116,6 +118,7 @@ final class DoseLogService {
         DoseNotificationManager.syncMedReminders(in: context)
         changed()
         WidgetCenter.shared.reloadAllTimelines()
+        return true
     }
 
     /// Whether a dose logged into `profileID`'s store schedules check-ins, notifications and
@@ -392,7 +395,7 @@ final class DoseLogService {
         if otherEntryUsesOldChip {
             guard updated.isChipEligible else { return }
             QuickLogManager.record([Self.loggedDose(from: updated)], fixedOrder: fixedOrder, context: context, save: false)
-            try? context.save()
+            context.saveOrLog("quick log after edit")
             changed()
             return
         }
@@ -401,7 +404,7 @@ final class DoseLogService {
             for chip in matchingOldChips {
                 context.delete(chip)
             }
-            try? context.save()
+            context.saveOrLog("quick log after edit")
             changed()
             return
         }
@@ -429,7 +432,7 @@ final class DoseLogService {
             } else if let earliestOldOrder {
                 existingNewChip.sortOrder = min(existingNewChip.sortOrder, earliestOldOrder)
             }
-            try? context.save()
+            context.saveOrLog("quick log after edit")
             changed()
             return
         }
@@ -478,7 +481,7 @@ final class DoseLogService {
             }
         }
 
-        try? context.save()
+        context.saveOrLog("quick log after edit")
         changed()
     }
 

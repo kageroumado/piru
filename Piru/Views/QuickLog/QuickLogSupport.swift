@@ -453,7 +453,7 @@ struct QuickLogCardList: View {
     private func removeChip(group: SubstanceGroup, chip: DoseChip) {
         guard !JournalEditor.of().isLinked, let dose = quickLogDose(for: group, chip: chip) else { return }
         modelContext.delete(dose)
-        try? modelContext.save()
+        modelContext.saveOrLog("remove quick log chip")
         withAnimation(.snappy) { content.rebuildCards(quickLogDoses: quickLogDoses, favorites: favorites) }
     }
 
@@ -469,7 +469,7 @@ struct QuickLogCardList: View {
         } else {
             dose.sortOrder = (siblings.map(\.sortOrder).max() ?? 0) + 1
         }
-        try? modelContext.save()
+        modelContext.saveOrLog("move quick log chip")
         withAnimation(.snappy) { content.rebuildCards(quickLogDoses: quickLogDoses, favorites: favorites) }
     }
 }

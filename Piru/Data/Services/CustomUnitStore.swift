@@ -146,7 +146,7 @@ final class CustomUnitStore {
     // MARK: - Internals
 
     private func save() {
-        try? context?.save()
+        context?.saveOrLog("custom units")
         reload()
     }
 

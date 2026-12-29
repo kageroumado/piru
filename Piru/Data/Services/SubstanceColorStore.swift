@@ -76,7 +76,7 @@ enum SubstanceColorStore {
         for row in matching {
             row.set(tint, usesDefault: usesDefault)
         }
-        try? context.save()
+        context.saveOrLog("substance color")
         ActiveSessionManager.shared.applyColorUpdates(allColors: (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? [])
     }
 
@@ -87,7 +87,7 @@ enum SubstanceColorStore {
         for row in rows where !row.usesDefault || row.isLegacy {
             row.set(defaultTint(for: row.substance), usesDefault: true)
         }
-        try? context.save()
+        context.saveOrLog("reset substance colors")
         ActiveSessionManager.shared.applyColorUpdates(allColors: rows)
     }
 
@@ -109,7 +109,7 @@ enum SubstanceColorStore {
             changed = true
         }
         guard changed else { return }
-        try? context.save()
+        context.saveOrLog("refresh substance colors")
         ActiveSessionManager.shared.applyColorUpdates(allColors: rows)
     }
 
@@ -186,7 +186,7 @@ enum SubstanceColorStore {
                 row.set(row.tint, usesDefault: false)
             }
         }
-        try? context.save()
+        context.saveOrLog("resolve legacy colors")
         ActiveSessionManager.shared.applyColorUpdates(allColors: rows)
     }
 

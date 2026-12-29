@@ -789,7 +789,7 @@ final class CustomSubstanceStore {
     }
 
     private func save() {
-        try? context?.save()
+        context?.saveOrLog("custom substances")
     }
 
     /// Refresh the in-memory `all` projection from the store and re-publish the

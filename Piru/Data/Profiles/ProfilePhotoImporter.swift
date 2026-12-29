@@ -6,7 +6,7 @@ import Vision
 
 /// A picked photo ready to crop: upright, at most ``ProfilePhotoImporter/workingSide``
 /// pixels on its long side, with the largest face Vision found in it.
-nonisolated struct ProfilePhotoSource: Identifiable, @unchecked Sendable {
+nonisolated struct ProfilePhotoSource: Identifiable, Sendable {
     let id = UUID()
     let image: CGImage
     /// The face, in pixels with a top-left origin.
