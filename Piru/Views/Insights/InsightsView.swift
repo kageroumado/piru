@@ -127,6 +127,11 @@ final class InsightsModel {
             entriesByDay[entry.journalDay(in: cal, boundaryHour: boundaryHour), default: []].append(entry)
         }
 
+        // The interval schedules count from a med's last dose, which can be
+        // older than the month: the history reads the whole journal, once.
+        let history = AdherenceCalculator.MedHistory(
+            items: dailyItems, entries: entries, calendar: cal, boundaryHour: boundaryHour,
+        )
         let firstWeekday = cal.component(.weekday, from: start) - cal.firstWeekday
         let leadingBlanks = (firstWeekday + 7) % 7
         var cells: [DayAdherence?] = Array(repeating: nil, count: leadingBlanks)
@@ -134,7 +139,8 @@ final class InsightsModel {
             guard let date = cal.date(byAdding: .day, value: dayOffset - 1, to: start) else { continue }
             let dayStart = cal.startOfDay(for: date)
             cells.append(AdherenceCalculator.adherence(
-                for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems, scheduleOpens: scheduleOpens,
+                for: dayStart, entries: entriesByDay[dayStart] ?? [], dailyItems: dailyItems,
+                calendar: cal, boundaryHour: boundaryHour, scheduleOpens: scheduleOpens, medHistory: history,
             ))
         }
         return cells

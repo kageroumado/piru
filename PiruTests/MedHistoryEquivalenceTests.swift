@@ -133,4 +133,27 @@ struct MedHistoryEquivalenceTests {
         let nov18 = Calendar.current.startOfDay(for: moment(18, 12))
         #expect(tapped.adherenceByDay[nov18]?.totalCount == 1)
     }
+
+    /// The Insights calendar's cells read a shifting med's last dose from the
+    /// whole journal, as the Adherence screen does, not from the cell's own day.
+    @Test
+    func `The Insights calendar finds a weekly med's last dose from the week before`() async throws {
+        await SubstanceStore.shared.ensureAllLoaded()
+        let calendar = Calendar.current
+        let today = calendar.journalDay(for: .now)
+        let med = try DailyDoseItem(
+            substance: "Semaglutide", amount: 0.5, route: .subcutaneous, frequency: .weekly,
+            startDate: #require(calendar.date(byAdding: .day, value: -10, to: today)), shiftsFromLastDose: true,
+        )
+        let lastWeek = try #require(calendar.date(byAdding: .day, value: -7, to: today))
+        let entries = [DoseEntry(
+            substance: "Semaglutide", amount: 0.5, route: .subcutaneous,
+            timestamp: calendar.journalDayStart(of: lastWeek).addingTimeInterval(8 * 3_600),
+        )]
+        let model = InsightsModel()
+        await model.recompute(entries: entries, dailyItems: [med], substanceColors: [], leavingOut: [])
+        // On the start's cadence (10 and 3 days ago) today is not due; a week after the dose it is.
+        let todayCell = try #require(model.monthCells.compactMap(\.self).first { $0.date == today })
+        #expect(todayCell.totalCount == 1)
+    }
 }
