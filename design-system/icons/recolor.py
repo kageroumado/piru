@@ -82,7 +82,8 @@ def parse(text):
     return tuple(int(text[i : i + 2], 16) / 255 for i in (1, 3, 5))
 
 
-PILL_HUE = to_oklch(parse("#E7839D"))[2]
+# The hue of the drawing's pill, in Oklch degrees; each part is turned relative to it.
+PILL_HUE = 4.009
 
 
 def recolored(svg, color, role):
@@ -157,4 +158,5 @@ def main():
         print(name)
 
 
-main()
+if __name__ == "__main__":
+    main()
