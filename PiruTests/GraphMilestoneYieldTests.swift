@@ -27,8 +27,8 @@ struct GraphMilestoneYieldTests {
         )
     }
 
-    private func yield(x: CGFloat, y: CGFloat, notes: [CGRect]) -> TimelineGraphRenderer.MilestoneYield {
-        TimelineGraphRenderer.milestoneYield(x: x, y: y, label: label, geom: geom, notes: notes)
+    private func yield(x: CGFloat, y: CGFloat, notes: [CGRect]) -> TimelineGraphAnnotations.Yield {
+        TimelineGraphAnnotations.yield(x: x, y: y, label: label, geom: geom, notes: notes)
     }
 
     @Test

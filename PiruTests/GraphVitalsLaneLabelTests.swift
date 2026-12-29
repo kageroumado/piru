@@ -12,17 +12,17 @@ struct GraphVitalsLaneLabelTests {
     private let labelSize = CGSize(width: 50, height: 10)
 
     private var row: CGRect {
-        TimelineGraphRenderer.bloodPressureRowRect(band: band)
+        TimelineGraphRecordLanesPainter.bloodPressureRowRect(band: band)
     }
 
     private func frame(markerX: CGFloat = 150, taken: [CGRect] = []) -> CGRect? {
-        TimelineGraphRenderer.bloodPressureLabelFrame(markerX: markerX, labelSize: labelSize, row: row, taken: taken)
+        TimelineGraphRecordLanesPainter.bloodPressureLabelFrame(markerX: markerX, labelSize: labelSize, row: row, taken: taken)
     }
 
     @Test
     func `A caption row sits wholly above its lane`() {
         let bandTop: CGFloat = 200
-        let center = TimelineGraphRenderer.laneCaptionCenterY(bandTop: bandTop)
+        let center = TimelineGraphRecordLanesPainter.laneCaptionCenterY(bandTop: bandTop)
         #expect(center + GraphMetrics.laneCaption / 2 <= bandTop)
     }
 
@@ -71,13 +71,13 @@ struct GraphVitalsLaneLabelTests {
 
     @Test
     func `bpm guides sit on round values that cover a resting-to-elevated range`() {
-        let guides = TimelineGraphRenderer.bpmGuides(axis: 50 ... 120, plotHeight: 44)
+        let guides = TimelineGraphRecordLanesPainter.bpmGuides(axis: 50 ... 120, plotHeight: 44)
         #expect(guides == [60, 80, 100, 120])
     }
 
     @Test
     func `A narrow range still carries at least two bpm guides`() {
-        let guides = TimelineGraphRenderer.bpmGuides(axis: 60 ... 80, plotHeight: 44)
+        let guides = TimelineGraphRecordLanesPainter.bpmGuides(axis: 60 ... 80, plotHeight: 44)
         #expect(guides.count >= 2)
         #expect(guides.allSatisfy { $0.truncatingRemainder(dividingBy: 10) == 0 })
     }
@@ -86,10 +86,10 @@ struct GraphVitalsLaneLabelTests {
     func `Neighboring bpm guides never sit closer than the minimum spacing`() {
         for axis: ClosedRange<Double> in [50 ... 120, 40 ... 200, 60 ... 80, 50 ... 160] {
             let plotHeight: CGFloat = 44
-            let guides = TimelineGraphRenderer.bpmGuides(axis: axis, plotHeight: plotHeight)
+            let guides = TimelineGraphRecordLanesPainter.bpmGuides(axis: axis, plotHeight: plotHeight)
             for (a, b) in zip(guides, guides.dropFirst()) {
                 let spacing = CGFloat((b - a) / (axis.upperBound - axis.lowerBound)) * plotHeight
-                #expect(spacing >= TimelineGraphRenderer.bpmGuideMinSpacing)
+                #expect(spacing >= TimelineGraphRecordLanesPainter.bpmGuideMinSpacing)
             }
             #expect(guides.allSatisfy { axis.contains($0) })
         }
