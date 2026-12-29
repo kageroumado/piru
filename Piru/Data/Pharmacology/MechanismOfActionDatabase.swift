@@ -31,8 +31,8 @@ enum MechanismOfActionDatabase {
     /// Install the per-category floor read from `category_mechanisms` + `category_mechanism_bindings`.
     /// Called once per store init.
     static func loadCategoryFloor(
-        prose: [SubstanceReadModel.CategoryFloorProse],
-        bindings: [SubstanceReadModel.CategoryFloorBinding],
+        prose: [BundledCatalogInstaller.CategoryFloorProse],
+        bindings: [BundledCatalogInstaller.CategoryFloorBinding],
     ) {
         var proseByCategory: [SubstanceCategory: [String: (summary: String, description: String)]] = [:]
         for row in prose {

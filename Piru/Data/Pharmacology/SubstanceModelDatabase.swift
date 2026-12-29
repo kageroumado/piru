@@ -116,7 +116,7 @@ nonisolated enum SubstanceModelDatabase {
     }
 
     /// Install the override rows read from `model_overrides`. Called once per store init.
-    static func loadOverrides(_ rows: [SubstanceReadModel.ModelOverrideRow]) {
+    static func loadOverrides(_ rows: [BundledCatalogInstaller.ModelOverrideRow]) {
         var defaults: [String: Overrides] = [:]
         var isomers: [String: [String: Overrides]] = [:]
         let decoder = JSONDecoder()
@@ -200,7 +200,7 @@ nonisolated enum SubstanceModelDatabase {
     }
 
     /// Install the PD-inheritance relation read from `model_alias`. Called once per store init.
-    static func loadModelAliases(_ aliases: [String: SubstanceReadModel.ModelAliasTarget]) {
+    static func loadModelAliases(_ aliases: [String: BundledCatalogInstaller.ModelAliasTarget]) {
         tables.withLock {
             $0.aliases = aliases.mapValues(\.canonicalKey)
             $0.aliasIsomers = aliases.compactMapValues { stereoCode($0.isomer) }
