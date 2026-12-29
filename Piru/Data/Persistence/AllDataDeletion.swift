@@ -84,7 +84,8 @@ enum AllDataDeletion {
         await removeNotifications(keeping: behindDecoy)
         await MedAlarmManager.cancelAll(keeping: behindDecoy)
         await LiveActivityManager.shared.deleteJournalActivities()
-        await BackupManager.shared.disableAndRemoveBackup()
+        // A sealed copy left in iCloud Drive or on this device still holds the journal.
+        cleanupErrors += await BackupManager.shared.disableAndRemoveBackup()
         let directory = ProfileDirectory.shared
         #if os(Android)
             // The backup in the folder stays: the next one would replace it with an empty journal.
