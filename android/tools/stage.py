@@ -53,8 +53,8 @@ VENDORED = {
     "skip-ui": ("https://github.com/skiptools/skip-ui.git", "1.69.5", "1.69.5"),
     "skip-foundation": (
         "https://github.com/skiptools/skip-foundation.git",
-        "1.5.2",
-        "1.5.2",
+        "1.4.9",
+        "1.4.9",
     ),
 }
 

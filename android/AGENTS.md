@@ -49,14 +49,13 @@
   `stage.py` has run).
 - **Every catalog string finds its language in one place**: `Locale.localeSearchTags` in
   skip-foundation, through `Bundle.localizedBundle`. SwiftUI `Text`, `String(localized:)`,
-  `NSLocalizedString`, plurals and notification text all pass through it. Never pin
-  skip-foundation below 1.5.2: older releases send a Traditional Chinese phone to zh-Hans.
-  Dates, substance names and Android's own `strings.xml` do not pass through it, so those
-  reading right says nothing about the catalog.
+  `NSLocalizedString`, plurals and notification text all pass through it (vendor patch
+  skip-foundation 0001). Dates, substance names and Android's own `strings.xml` do not, so
+  those reading right says nothing about the catalog.
 - **The lock holds only at the path it was made in.** `Package.resolved`'s `originHash` covers
   the staged manifest, which names `android/Compat` by absolute path; from another checkout
   path SwiftPM treats the file as stale, re-resolves, and moves unvendored packages
-  (skip-android-bridge, skip-lib) to newer releases. After a build, diff
+  (skip-android-bridge, skip-foundation) to newer releases. After a build, diff
   `$PIRU_ANDROID_STAGE/Package.resolved` against the committed one: only vendored revisions
   may differ.
 - **Gradle can keep Kotlin from an older transpile.** After a vendor patch or a dependency moves
