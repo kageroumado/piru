@@ -159,7 +159,7 @@ pipeline/fetch-db.sh --force    # re-download regardless
 ```
 Piru/
 ├── Domain/          # value-type domain models (NOT SwiftData): Substance struct, DoseRange + DoseLadder, DurationProfile, JournalModel, PSID
-├── Views/           # SwiftUI views (ContentView has 4 tabs: Journal, Library, Tools, Insights)
+├── Views/           # SwiftUI views (MainTabView holds the user's tabs)
 │   ├── Insights/    # Adherence, half-life calc, activity charts, usage stats
 │   └── Components/
 ├── Data/            # per-concern subfolders (all filesystem-synchronized groups):
@@ -211,7 +211,8 @@ pipeline/            # Python data pipeline that builds the bundled substance SQ
 | `Notifications/SessionNotificationScheduler.swift` | Local session notifications with session-based grouping |
 | `Views/InteractionTimelineView.swift` | PK curve overlay with interaction danger window visualization |
 | `Views/QuickLog/EntryLevelEstimateCard.swift` | Model estimate for the latest recorded entry shown during quick-log |
-| `Views/ContentView.swift` | Main TabView, built from the user's `TabLayoutStore` layout (default: Journal, Tools, Insights + Search) |
+| `Views/ContentView.swift` | The root: deep links, the launch chrome (onboarding, launch sheets, store diagnostics) and the rebuild on a language or substance-name change |
+| `Views/MainTabView.swift` | Main TabView, built from the user's `TabLayoutStore` layout (default: Journal, Tools, Insights + Search); the session accessory is `Views/SessionAccessory.swift`, the Search tab `Views/Search/SearchView.swift` |
 | `Views/QuickLogView.swift` | Modal for quick dose logging (plus per-type `QuickLog*.swift` files split out alongside it) |
 | `Navigation/AppNavigator.swift` | `@Observable @MainActor` singleton owning `selectedTab`, per-tab push paths, and the sheet stack |
 | `Navigation/Routes.swift` | `AppTab`, `PushRoute`, `SheetRoute` enums + `NavigatorSnapshot` (all Codable for deep links); `TabID` (a tab-bar slot: stock tab or `PinnedScreen`) |
