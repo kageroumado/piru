@@ -1,7 +1,6 @@
 (function(){
 "use strict";
-window.addEventListener("error", e=>{ document.body.dataset.err = (document.body.dataset.err||"") + " | " + e.message + " @" + e.lineno; });
-const T = THREE;
+const T = Geom;
 /* a color from Oklch (L 0..1, C, h in degrees), in encoded sRGB with each channel rounded to 8 bits */
 const ok = (L, C, h) => { const a=C*Math.cos(h*Math.PI/180), b=C*Math.sin(h*Math.PI/180);
   const l=(L+0.3963377774*a+0.2158037573*b)**3, m=(L-0.1055613458*a-0.0638541728*b)**3, s=(L-0.0894841775*a-1.2914855480*b)**3;
@@ -29,8 +28,6 @@ const node = (parent, pos, rot) => { const g=new T.Group(); if(pos) g.position.s
 
 /* ---------- shared state ---------- */
 const SLOTS = ["head","face","neck","back","tail","extra"];
-const SLOT_NAMES = {head:"Head", face:"Face", neck:"Neck", back:"Back", tail:"Tail", extra:"Floating"};
-const S = {mood:"auto", time:"day", backdrop:"mauve", skin:"classic", paused:false, worn:[], opt:{}};
 /* a skin recolors the capsule only; accessories keep their own colors, except the few whose first color is "Match Piru" */
 const SKINS = {
   classic:  {top:ok(0.7666, 0.1542, 357.26), bot:ok(0.9788, 0.0118, 51.32), seam:ok(0.6822, 0.1828, 359.65), heart:ok(1, 0, 0), outline:ok(0.7843, 0.0834, 351.27), line:ok(0.2881, 0.043, 344.24)},
@@ -144,16 +141,13 @@ function halfLathe(top){
     pts.push(new T.Vector2(R, -HALF)); pts.push(new T.Vector2(R, SEAM)); }
   return new T.LatheGeometry(pts, 64);
 }
-/* heart outline, centred, about 0.32 wide at scale 1 */
+/* heart outline, centered, about 0.32 wide at scale 1 */
 function heartPath(sc){ const s=new T.Shape(); const X=x=>x*sc, Y=y=>(y-0.015)*sc;
   s.moveTo(X(0),Y(-0.12)); s.bezierCurveTo(X(-0.03),Y(-0.09),X(-0.16),Y(-0.02),X(-0.16),Y(0.05));
   s.bezierCurveTo(X(-0.16),Y(0.12),X(-0.1),Y(0.15),X(-0.06),Y(0.15)); s.bezierCurveTo(X(-0.02),Y(0.15),X(0),Y(0.12),X(0),Y(0.09));
   s.bezierCurveTo(X(0),Y(0.12),X(0.02),Y(0.15),X(0.06),Y(0.15)); s.bezierCurveTo(X(0.1),Y(0.15),X(0.16),Y(0.12),X(0.16),Y(0.05));
   s.bezierCurveTo(X(0.16),Y(-0.02),X(0.03),Y(-0.09),X(0),Y(-0.12)); return s; }
 const HEART = (()=>{ const g = new T.ExtrudeGeometry(heartPath(1),{depth:0.035,bevelEnabled:true,bevelThickness:0.012,bevelSize:0.012,bevelSegments:3,curveSegments:24}); g.center(); return g; })();
-const SHADOW_TEX = (()=>{ const c=document.createElement("canvas"); c.width=c.height=128; const x=c.getContext("2d");
-  const gr=x.createRadialGradient(64,64,4,64,64,62); gr.addColorStop(0,"rgba(70,25,50,0.38)"); gr.addColorStop(1,"rgba(70,25,50,0)");
-  x.fillStyle=gr; x.fillRect(0,0,128,128); return new T.CanvasTexture(c); })();
 /* place something on the pill's front (cylinder part): x across, y up, off = how far it stands off the surface */
 function onFront(m, x, y, off){ const z=Math.sqrt(Math.max(0,R*R-x*x)); m.position.set(x*(1+off/R), y, z+off); m.rotation.y=Math.asin(x/R); return m; }
 /* hats live in "dome space": origin at the centre of the top dome, so a tilt keeps them hugging the dome */
@@ -161,15 +155,12 @@ function dome(g, tiltZ, tiltX){ return node(g,[0,HALF,0],[tiltX||0,0,tiltZ||0]);
 const dR = yd => Math.sqrt(Math.max(0,R*R-yd*yd));
 
 /* ---------- the pill ---------- */
-function buildPill(K, backdrop){
+function buildPill(K){
   const root = new T.Group(); const body = new T.Group(); root.add(body);
   const top = new T.Mesh(halfLathe(true), mat(K.top,{roughness:0.32}));
   const bot = new T.Mesh(halfLathe(false), mat(K.bot,{roughness:0.36}));
   const seam = new T.Mesh(new T.TorusGeometry(R+0.0005,0.0045,6,96), mat(K.seam,{roughness:0.5})); seam.rotation.x=PI/2; seam.position.y=SEAM;
   body.add(top,bot,seam);
-  if (backdrop==="white"){ // sticker outline for a white app background (inverted hull)
-    const om = basic(K.outline,{side:T.BackSide});
-    [top,bot].forEach(h=>{ const o=new T.Mesh(h.geometry, om); o.scale.setScalar(1.035); o.userData.hull=true; body.add(o); }); }
   const face = {open:[],happy:[],sleepy:[],mouth:null}; const holder = new T.Group(); root.add(holder);
   const arcEye = up => { const m=new T.Mesh(new T.TorusGeometry(0.055,0.017,8,24,PI), mat(K.line,{roughness:0.3})); if(!up) m.rotation.z=PI; return m; };
   const dotEye = () => { const m=new T.Mesh(new T.SphereGeometry(0.066,24,16), mat(K.line,{roughness:0.2})); m.scale.set(1,1.22,0.45);
