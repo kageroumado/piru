@@ -16,13 +16,7 @@ enum LaunchCacheInputs {
     /// because a dictionary's encoded order otherwise follows the process's
     /// hash seed, and the signature would change on every launch.
     static var customSubstanceSignature: Int {
-        var hasher = StableHasher()
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
-        if let data = try? encoder.encode(CustomSubstanceStore.shared.all) {
-            hasher.combine(bytes: data)
-        }
-        return hasher.finalize()
+        CustomSubstanceStore.shared.signature
     }
 
     /// The device region, which picks a title's regional spelling
