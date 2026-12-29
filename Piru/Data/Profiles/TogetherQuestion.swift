@@ -85,9 +85,6 @@ enum TogetherQuestion {
         defaults[.togetherQuestionEnabled]
     }
 
-    /// The defaults key of ``isEnabled(_:)``.
-    static let enabledKey = DefaultsKey<Bool>.togetherQuestionEnabled.name
-
     /// Yes: marks the person in the session.
     static func accept(_ ask: Ask, in context: ModelContext, directory: ProfileDirectory = .shared) throws {
         let id = ask.sessionID

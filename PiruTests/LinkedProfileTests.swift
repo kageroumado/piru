@@ -578,7 +578,7 @@ struct LinkedProfileTests {
         if SyncCoordinator.isConfigured {
             #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: defaults) != nil)
         }
-        defaults.set(false, forKey: TogetherQuestion.enabledKey)
+        defaults[.togetherQuestionEnabled] = false
         #expect(!TogetherQuestion.isEnabled(defaults))
         #expect(TogetherQuestion.ask(about: live, directory: directory, declined: [], defaults: defaults) == nil)
     }

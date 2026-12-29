@@ -5,12 +5,9 @@ import Foundation
 /// is opened or the notice is dismissed. Sync adds and drops from its own actor while the banner
 /// acknowledges from the main actor, so every change is made under one lock.
 nonisolated enum SyncArrivedShares {
-    /// The sharers' ids joined by commas, oldest first, so a view can watch it with `@AppStorage`.
-    static let key = DefaultsKey<String>.syncArrivedShares.name
-
     private static let lock = NSLock()
 
-    /// The ids in a value stored under ``key``.
+    /// The ids in a value stored under `DefaultsKey.syncArrivedShares`.
     static func ids(in stored: String) -> [UUID] {
         stored.split(separator: ",").compactMap { UUID(uuidString: String($0)) }
     }

@@ -95,13 +95,6 @@ final class SyncCoordinator {
     /// Safety-net poll interval while relay long-poll is active (catches missed wakes/re-checks
     /// held items and clock-deferred inbox items without scanning SQLite every 30 s).
     private static let relayPollSeconds = 300
-    nonisolated static let enabledKey = DefaultsKey<Bool>.syncEnabled.name
-    /// The name of the device that removed this one from its journal, for Your Devices; set
-    /// when the removal lands and cleared when sync is turned on again.
-    nonisolated static let removedFromKey = DefaultsKey<String?>.syncRemovedFrom.name
-    /// Set beside ``removedFromKey`` when this device had itself removed the device that removed
-    /// it, so both are out.
-    nonisolated static let removedMutuallyKey = DefaultsKey<Bool>.syncRemovedMutually.name
 
     /// Whether this build syncs at all, read without hopping to ``DatabaseActor``. It says
     /// nothing of whether a relay is known right now (``relayURL``).

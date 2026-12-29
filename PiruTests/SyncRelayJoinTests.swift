@@ -854,12 +854,11 @@ struct SyncRelayJoinTests {
         let suite = "piru.tests.reset-cutoff.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(true, forKey: SyncCoordinator.enabledKey)
-        defaults.set(true, forKey: SyncCoordinator.removedMutuallyKey)
-
+        defaults[.syncEnabled] = true
+        defaults[.syncRemovedMutually] = true
         SyncCoordinator.recordResetCutoff(defaults: defaults)
-        #expect(defaults.string(forKey: SyncCoordinator.removedFromKey) == "")
-        #expect(!defaults.bool(forKey: SyncCoordinator.removedMutuallyKey))
-        #expect(!defaults.bool(forKey: SyncCoordinator.enabledKey))
+        #expect(defaults[.syncRemovedFrom] == "")
+        #expect(!defaults[.syncRemovedMutually])
+        #expect(!defaults[.syncEnabled])
     }
 }

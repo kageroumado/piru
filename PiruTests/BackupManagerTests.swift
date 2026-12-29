@@ -131,7 +131,7 @@ struct BackupManagerRoundTripTests {
         try context.save()
         // This test's own switch: the standard defaults are every suite's in the process.
         let syncSwitch = try #require(UserDefaults(suiteName: "piru.tests.backup-sync-switch.\(UUID().uuidString)"))
-        syncSwitch.set(true, forKey: SyncCoordinator.enabledKey)
+        syncSwitch[.syncEnabled] = true
         // The replace is one that turns sync off, or the check below proves nothing.
         try #require(BackupManager.replaceReachesOtherDevices(syncSwitch: syncSwitch))
 

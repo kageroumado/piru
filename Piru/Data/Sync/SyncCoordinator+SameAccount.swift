@@ -8,13 +8,9 @@ import os
 /// founds its own journal, which becomes the account's.
 ///
 /// While a device that joined this way waits for a welcome or its first catch-up,
-/// ``sameAccountSinceKey`` holds when it joined, so Your Devices and onboarding can say it
+/// `DefaultsKey.syncSameAccountSince` holds when it joined, so Your Devices and onboarding can say it
 /// is waiting for another device.
 extension SyncCoordinator {
-    /// When this device admitted itself, in seconds since 1970, until a welcome answers it or
-    /// its first catch-up ends.
-    nonisolated static let sameAccountSinceKey = DefaultsKey<Double>.syncSameAccountSince.name
-
     nonisolated static var sameAccountAdmission: String? {
         Defaults[.syncSameAccountAdmission]
     }

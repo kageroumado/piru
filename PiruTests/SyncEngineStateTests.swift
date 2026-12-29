@@ -600,21 +600,21 @@ private extension ModelContext {
 
 @Suite("Sync: waiting for the account's other device")
 struct SyncSameAccountWaitTests {
-    /// The line "Waiting for your other device" shows while `sameAccountSinceKey` is set. It goes
+    /// The line "Waiting for your other device" shows while `DefaultsKey.syncSameAccountSince` is set. It goes
     /// when the first catch-up ends, and the admission stays awaited so a late welcome is taken.
     @Test
     func `The wait ends with the first catch-up and keeps the admission awaited`() throws {
         let suite = "sync-wait-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(1_800_000_000.0, forKey: SyncCoordinator.sameAccountSinceKey)
+        defaults[.syncSameAccountSince] = 1_800_000_000.0
         defaults.set("admission", forKey: "sync.sameAccount.admission")
 
         SyncCoordinator.endSameAccountWait(awaitingCatchUp: true, defaults: defaults)
-        #expect(defaults.double(forKey: SyncCoordinator.sameAccountSinceKey) > 0)
+        #expect(defaults[.syncSameAccountSince] > 0)
 
         SyncCoordinator.endSameAccountWait(awaitingCatchUp: false, defaults: defaults)
-        #expect(defaults.object(forKey: SyncCoordinator.sameAccountSinceKey) == nil)
+        #expect(!defaults.contains(.syncSameAccountSince))
         #expect(defaults.string(forKey: "sync.sameAccount.admission") == "admission")
     }
 }

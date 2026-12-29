@@ -128,9 +128,9 @@ struct SessionsTogetherTests {
     func `The question is on until switched off`() throws {
         let defaults = try defaults()
         #expect(TogetherQuestion.isEnabled(defaults))
-        defaults.set(false, forKey: TogetherQuestion.enabledKey)
+        defaults[.togetherQuestionEnabled] = false
         #expect(!TogetherQuestion.isEnabled(defaults))
-        defaults.set(true, forKey: TogetherQuestion.enabledKey)
+        defaults[.togetherQuestionEnabled] = true
         #expect(TogetherQuestion.isEnabled(defaults))
     }
 
