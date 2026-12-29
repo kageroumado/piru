@@ -111,6 +111,9 @@ struct TimelineStripBuilder {
     private var pkSubstanceCache: [String: Substance?] = [:]
     /// PK mode: per-entry resolved kinetics (product release, depot, meal, duration), cached across slices.
     private var pkKineticsCache: [PersistentIdentifier: DoseKinetics?] = [:]
+    /// Effect mode: per substance, its longest drawn curve in minutes, so a
+    /// slice finds the states that reach it by bisection.
+    private var longestCurveEndCache: [String: Double] = [:]
     /// PK mode: per substance, its doses' timestamps in order and the longest
     /// six-half-life tail among them, so a slice finds the doses that reach it
     /// by bisection.
@@ -463,10 +466,12 @@ struct TimelineStripBuilder {
         var sliceInfos: [Slice] = []
         let cardHeight = TimelineDoseBubble.height(for: style.bubbleStyle)
         var activeUntil = Date.distantPast
-        for day in dayDates.reversed() {
+        for index in dayDates.indices.reversed() {
+            let day = dayDates[index]
             activeUntil = max(activeUntil, activeByDay[day] ?? .distantPast)
             let nextDay = calendar.journalDay(after: day)
-            let newerDay = dayDates.last(where: { $0 > day })
+            // Newest first, so the next newer day is the one before.
+            let newerDay = index > 0 ? dayDates[index - 1] : nil
             var topTime = newerDay.map(dayStart) ?? globalEnd
             var breakAbove = false
             if compressGaps, let newerDay, newerDay > nextDay {
@@ -1277,10 +1282,13 @@ struct TimelineStripBuilder {
                 continue
             }
             let ends = curveEndsBySubstance[key] ?? states.map(Self.drawMinutes(for:))
-            // Only states whose drawn curve overlaps this slice contribute.
-            let indices = states.indices.filter { i in
-                let end = states[i].doseTimestamp.addingTimeInterval(ends[i] * 60)
-                return states[i].doseTimestamp <= slice.topTime && end >= slice.bottomTime
+            // Only states whose drawn curve overlaps this slice contribute:
+            // in time order, those from the oldest the longest curve can
+            // carry into the slice to the last before its top.
+            let longest = longestCurveEnd(key: key, ends: ends)
+            let first = Self.firstIndex(in: states, notBefore: slice.bottomTime.addingTimeInterval(-longest * 60))
+            let indices = states.indices[first...].prefix(while: { states[$0].doseTimestamp <= slice.topTime }).filter { i in
+                states[i].doseTimestamp.addingTimeInterval(ends[i] * 60) >= slice.bottomTime
             }
             guard !indices.isEmpty else { continue }
             let relevant = indices.map { states[$0] }
@@ -1323,6 +1331,25 @@ struct TimelineStripBuilder {
             ))
         }
         return result
+    }
+
+    /// The longest drawn curve among `key`'s states, in minutes, worked out
+    /// once per build from its ``curveEndsBySubstance`` entry.
+    private mutating func longestCurveEnd(key: String, ends: [Double]) -> Double {
+        if let cached = longestCurveEndCache[key] { return cached }
+        let longest = ends.max() ?? 0
+        longestCurveEndCache[key] = longest
+        return longest
+    }
+
+    /// The first index of the time-ordered `states` dosed at or after `date`.
+    private nonisolated static func firstIndex(in states: [ActiveSubstanceState], notBefore date: Date) -> Int {
+        var lo = 0, hi = states.count
+        while lo < hi {
+            let mid = (lo + hi) / 2
+            if states[mid].doseTimestamp < date { lo = mid + 1 } else { hi = mid }
+        }
+        return lo
     }
 
     /// The palette's color for `state`'s substance, resolved once per build.

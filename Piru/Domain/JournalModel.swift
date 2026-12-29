@@ -878,13 +878,17 @@ final class JournalModel {
                 let sessionEntries = bucket.entries.sorted { $0.timestamp < $1.timestamp }
                 var states: [ActiveSubstanceState] = []
                 var markers: [DoseMarker] = []
+                var titles: [String] = []
+                titles.reserveCapacity(sessionEntries.count)
                 for entry in sessionEntries {
-                    guard let d = derived[entry.persistentModelID] else { continue }
+                    let d = derived[entry.persistentModelID]
+                    titles.append(d?.title ?? DoseTitle.resolve(for: entry))
+                    guard let d else { continue }
                     if TimelineVisibility.hides(entry: entry, hidden: hiddenTimelineSubstances) { continue }
                     if let state = d.state { states.append(state) }
                     if let marker = d.marker { markers.append(marker) }
                 }
-                cards.append(SessionCard(session: bucket.session, entries: sessionEntries, states: states, markers: markers))
+                cards.append(SessionCard(session: bucket.session, entries: sessionEntries, titles: titles, states: states, markers: markers))
             }
 
             // Each session goes under its start's journal day, so with a 4 AM
