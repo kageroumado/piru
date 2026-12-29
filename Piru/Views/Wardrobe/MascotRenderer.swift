@@ -100,7 +100,7 @@ nonisolated struct MascotCamera {
 
 /// Draws Piru with Metal. One instance serves every view: it holds the meshes and
 /// the pipelines and no state of its own, so it can draw from any thread.
-final nonisolated class MascotRenderer: @unchecked Sendable {
+final nonisolated class MascotRenderer: Sendable {
     static let shared = MascotRenderer()
 
     static let colorFormat = MTLPixelFormat.bgra8Unorm_srgb
@@ -109,10 +109,17 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
 
     let device: any MTLDevice
     let queue: any MTLCommandQueue
-    private let geometry: any MTLBuffer
+    private let geometry: Geometry
     private let solid, clear, shadow: any MTLRenderPipelineState
     private let writesDepth, readsDepth: any MTLDepthStencilState
     private let catalog = WardrobeCatalog.shared
+
+    /// The meshes' vertices and indices, in shared storage. Metal declares no
+    /// buffer `Sendable`, as its contents can change; this one's are written once
+    /// in `init` and only read after.
+    private struct Geometry: @unchecked Sendable {
+        let buffer: any MTLBuffer
+    }
 
     private struct Frame {
         var viewProjection: simd_float4x4
@@ -162,7 +169,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
         else { return nil }
         self.device = device
         self.queue = queue
-        self.geometry = geometry
+        self.geometry = Geometry(buffer: geometry)
 
         func pipeline(_ vertex: String, _ fragment: String, blends: Bool) -> any MTLRenderPipelineState? {
             let descriptor = MTLRenderPipelineDescriptor()
@@ -281,7 +288,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
         )
         encoder.setVertexBytes(&frame, length: MemoryLayout<Frame>.stride, index: 1)
         encoder.setFragmentBytes(&frame, length: MemoryLayout<Frame>.stride, index: 1)
-        encoder.setVertexBuffer(geometry, offset: 0, index: 0)
+        encoder.setVertexBuffer(geometry.buffer, offset: 0, index: 0)
 
         if let lift = scene.lift {
             let shrink = 1 - lift * 0.8
@@ -336,7 +343,7 @@ final nonisolated class MascotRenderer: @unchecked Sendable {
         }
         encoder.setFragmentBytes(&ink, length: MemoryLayout<Ink>.stride, index: 2)
         encoder.drawIndexedPrimitives(
-            type: .triangle, indexCount: mesh.count, indexType: .uint16, indexBuffer: geometry, indexBufferOffset: mesh.indices,
+            type: .triangle, indexCount: mesh.count, indexType: .uint16, indexBuffer: geometry.buffer, indexBufferOffset: mesh.indices,
         )
     }
 
