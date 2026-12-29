@@ -40,11 +40,9 @@ extension ToleranceStore {
         let weightKg = UserProfileStore.shared.effectiveWeightKg
         let doses = Self.replayDoses(from: Self.snapshots(of: entries))
         let params = await parameters(for: doses)
-        return await Task.detached(priority: .userInitiated) {
-            Self.loadTrails(
-                doses: doses, params: params, now: now, weightKg: weightKg, classes: classes,
-                stepMinutes: step / 60, pastHorizonMinutes: pastHorizon / 60,
-            )
-        }.value
+        return await Self.loadTrailsOffMain(
+            doses: doses, params: params, now: now, weightKg: weightKg, classes: classes,
+            stepMinutes: step / 60, pastHorizonMinutes: pastHorizon / 60,
+        )
     }
 }
