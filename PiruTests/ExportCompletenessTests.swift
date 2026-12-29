@@ -323,6 +323,7 @@ private let excludedSettingKeys: [String: String] = [
     "dockLabelsMigrated_v1": "migration bookkeeping",
     "doseLogStoreGeneration": "cache key",
     "outsideDoseWrites": "a counter between the widget and the app, meaningless in another install",
+    "widget.quickDrinks.feedback": "transient 60-second confirmation banner for the Quick Drinks widget",
     "ester.identityBackfill.v1.disabled": "migration bookkeeping",
     "ester.identityBackfill.v1.snapshotTaken": "migration bookkeeping",
     "hasCompletedOnboarding": "onboarding flag",
