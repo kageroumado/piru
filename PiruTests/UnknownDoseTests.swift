@@ -121,10 +121,10 @@ struct UnknownDoseTests {
 
     @Test
     func `TimelineGraphRenderer strokes unscaled shape-only curves dotted and measured curves solid`() throws {
-        let dottedFull = TimelineGraphRenderer.curveStrokeStyle(isUnscaled: true, compact: false)
-        let dottedCompact = TimelineGraphRenderer.curveStrokeStyle(isUnscaled: true, compact: true)
-        let solidFull = TimelineGraphRenderer.curveStrokeStyle(isUnscaled: false, compact: false)
-        let solidLane = TimelineGraphRenderer.curveStrokeStyle(isUnscaled: false, compact: false, laneMode: true)
+        let dottedFull = TimelineGraphPaths.curveStrokeStyle(isUnscaled: true, compact: false)
+        let dottedCompact = TimelineGraphPaths.curveStrokeStyle(isUnscaled: true, compact: true)
+        let solidFull = TimelineGraphPaths.curveStrokeStyle(isUnscaled: false, compact: false)
+        let solidLane = TimelineGraphPaths.curveStrokeStyle(isUnscaled: false, compact: false, laneMode: true)
 
         #expect(!dottedFull.dash.isEmpty)
         #expect(!dottedCompact.dash.isEmpty)

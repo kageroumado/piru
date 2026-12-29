@@ -145,10 +145,10 @@ struct TimelineStripTilingRegressionTests {
     @Test
     func `Tile bands partition full and split slices contiguously without overlap`() {
         let total: CGFloat = 2_450
-        let full = TimelineStripDayContent.tileBands(totalHeight: total)
+        let full = TimelineStripCanvas.tileBands(totalHeight: total)
         #expect(full.count == 3)
         #expect(full.first?.sliceY == 0)
-        #expect(full.allSatisfy { $0.height > 0 && $0.height <= TimelineStripDayContent.tileHeight })
+        #expect(full.allSatisfy { $0.height > 0 && $0.height <= TimelineStripCanvas.tileHeight })
         var cursor: CGFloat = 0
         for band in full {
             #expect(band.sliceY == cursor)
@@ -157,8 +157,8 @@ struct TimelineStripTilingRegressionTests {
         #expect(cursor == total)
 
         let splitY: CGFloat = 520
-        let upper = TimelineStripDayContent.tileBands(totalHeight: total, yRange: 0 ..< splitY)
-        let lower = TimelineStripDayContent.tileBands(totalHeight: total, yRange: splitY ..< total)
+        let upper = TimelineStripCanvas.tileBands(totalHeight: total, yRange: 0 ..< splitY)
+        let lower = TimelineStripCanvas.tileBands(totalHeight: total, yRange: splitY ..< total)
         #expect(upper.first?.sliceY == 0)
         #expect(upper.reduce(0) { $0 + $1.height } == splitY)
         #expect(lower.first?.sliceY == splitY)
@@ -233,8 +233,8 @@ struct TimelineStripTilingRegressionTests {
         // bands remain strictly disjoint and cover the slice seamlessly.
         if let split = TimelineOpeningTarget.split(days, viewportHeight: 500),
            let nowDay = days.first(where: { $0.id == split.id }) {
-            let upper = TimelineStripDayContent.tileBands(totalHeight: nowDay.totalHeight, yRange: 0 ..< split.y)
-            let lower = TimelineStripDayContent.tileBands(totalHeight: nowDay.totalHeight, yRange: split.y ..< nowDay.totalHeight)
+            let upper = TimelineStripCanvas.tileBands(totalHeight: nowDay.totalHeight, yRange: 0 ..< split.y)
+            let lower = TimelineStripCanvas.tileBands(totalHeight: nowDay.totalHeight, yRange: split.y ..< nowDay.totalHeight)
             #expect(upper.reduce(0) { $0 + $1.height } + lower.reduce(0) { $0 + $1.height } == nowDay.totalHeight)
             #expect((upper.last.map { $0.sliceY + $0.height } ?? 0) == lower.first?.sliceY)
         }

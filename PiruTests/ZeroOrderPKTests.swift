@@ -103,7 +103,7 @@ struct ZeroOrderPKTests {
         let range = TimelineCurveModel.stackedGroupRange(group, earliestDose: earliest)
         #expect(range.end > independentEnd * 1.8)
         #expect(TimelineCurveModel.stackedIntensity(atGlobalMinutes: 240, group: group, earliestDose: earliest) > 0)
-        #expect(TimelineStripBuilder.effectValue(at: earliest.addingTimeInterval(240 * 60), states: group, weights: [0.6, 0.6], ends: [independentEnd, independentEnd]) > 0)
+        #expect(StripEffectCurves.effectValue(at: earliest.addingTimeInterval(240 * 60), states: group, weights: [0.6, 0.6], ends: [independentEnd, independentEnd]) > 0)
     }
 
     @Test
