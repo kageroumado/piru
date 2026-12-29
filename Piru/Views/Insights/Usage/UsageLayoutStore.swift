@@ -8,9 +8,6 @@ import Observation
 final class UsageLayoutStore {
     static let shared = UsageLayoutStore()
 
-    nonisolated static let orderKey = "usageSectionOrder"
-    nonisolated static let hiddenKey = "usageSectionsHidden"
-
     @ObservationIgnored
     private let defaults: UserDefaults
 

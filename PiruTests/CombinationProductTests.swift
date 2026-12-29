@@ -147,7 +147,7 @@ struct CombinationProductTests {
         let defaults = try #require(UserDefaults(suiteName: "piru.tests.productMeds"))
         defer { defaults.removePersistentDomain(forName: "piru.tests.productMeds") }
         let map = ["zzcodamol": MedSchedule.ProductMed(name: "ZZCodamol", lead: "ZZParaAlpha")]
-        defaults.set(MedSchedule.encodeProductMeds(map), forKey: MedSchedule.productMedMapKey)
+        defaults[.productMeds] = MedSchedule.encodeProductMeds(map)
         #expect(MedSchedule.productMeds(in: defaults) == map)
     }
 

@@ -22,9 +22,6 @@ import Foundation
 /// isolation (the widget targets compile without that default, where this is
 /// a no-op).
 nonisolated extension Calendar {
-    /// UserDefaults key used to persist the day-boundary hour across launches.
-    static let dayBoundaryHourKey = DefaultsKey<Int>.dayBoundaryHour.name
-
     /// Hour (0-12) at which one journal day ends and the next begins.
     /// Reads from the App Group suite so widgets see the same value the app
     /// is configured with.

@@ -7,7 +7,7 @@ import UserNotifications
 /// notification whose tap (or its **Add Note** action) opens the note sheet on
 /// the session, pre-tagged `.checkIn`. Off unless the session asks
 /// (``Session/checkInIntervalMinutes``), or Settings turns them on for every
-/// session (``everySessionKey``).
+/// session (``checksInEverySession``).
 ///
 /// Requests use the `piru.notif.checkIn.<sessionID>.<n>` grammar and the same
 /// 6-hour session thread as the ramp-down notifications, so they collapse into
@@ -355,10 +355,8 @@ enum CheckInScheduler {
 
     // MARK: - Following the doses
 
-    /// Settings › Notifications › Check In on Every Session, in the app-group
-    /// defaults. Off by default: check-ins stay something a session asks for.
-    nonisolated static let everySessionKey = "checkInEverySession"
-
+    /// Settings › Notifications › Check In on Every Session. Off by default:
+    /// check-ins stay something a session asks for.
     nonisolated static var checksInEverySession: Bool {
         Defaults[.checkInEverySession]
     }

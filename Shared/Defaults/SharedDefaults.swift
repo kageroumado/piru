@@ -31,6 +31,7 @@ nonisolated extension DefaultsKey {
 
     /// JSON of combination products to the med name and lead substance they log as,
     /// written by `CustomSubstanceStore` and read by `MedSchedule.productMeds` in the widgets.
+    /// A JSON string because Android's `UserDefaults` stores no dictionaries.
     static var productMeds: DefaultsKey<String?> {
         .init("piru.productMeds.v1", default: nil, in: .appGroup)
     }

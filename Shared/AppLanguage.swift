@@ -85,10 +85,6 @@ nonisolated enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
 
 /// Where the choice is kept: the app's `AppleLanguages`, mirrored into the app group.
 nonisolated enum AppLanguageStore {
-    /// The name Foundation keeps the language list under, for the reads that go to
-    /// one domain directly.
-    static let appleLanguagesKey = DefaultsKey<[String]?>.appleLanguages.name
-
     /// The choice as the app's own defaults hold it. `persistentDomain` reads this
     /// app's domain alone, so the device's global language list never reads as a
     /// choice.
@@ -104,12 +100,12 @@ nonisolated enum AppLanguageStore {
             return AppLanguage(appleLanguages: launch)
         }
         let own = domain.flatMap { defaults.persistentDomain(forName: $0) }
-        return AppLanguage(appleLanguages: own?[appleLanguagesKey] as? [String])
+        return AppLanguage(appleLanguages: own?[DefaultsKey<[String]?>.appleLanguages.name] as? [String])
     }
 
     /// `AppleLanguages` as passed on the command line, if it was.
     static func launchArgumentLanguages() -> [String]? {
-        UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)[appleLanguagesKey] as? [String]
+        UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)[DefaultsKey<[String]?>.appleLanguages.name] as? [String]
     }
 
     /// The choice as the app group mirror holds it, for the extensions.
@@ -142,7 +138,7 @@ nonisolated enum AppLanguageStore {
     static var deviceLanguages: [String] {
         if let launch = launchArgumentLanguages() { return launch }
         let global = CFPreferencesCopyValue(
-            appleLanguagesKey as CFString,
+            DefaultsKey<[String]?>.appleLanguages.name as CFString,
             kCFPreferencesAnyApplication,
             kCFPreferencesCurrentUser,
             kCFPreferencesAnyHost,

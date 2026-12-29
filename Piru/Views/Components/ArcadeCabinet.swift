@@ -77,8 +77,6 @@ final class ArcadeCabinet {
     #endif
 
     private let defaults: UserDefaults
-    /// Backed up with the other settings (`ExportedSettings`).
-    nonisolated static let bestKey = "arcadeBestScore"
 
     init(defaults: UserDefaults) {
         self.defaults = defaults

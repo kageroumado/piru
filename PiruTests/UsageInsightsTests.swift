@@ -399,7 +399,7 @@ struct UsageInsightsTests {
         #expect(reread.layout.sections(in: .together) == [.dayStack, .coUse, .order])
 
         reread.reset()
-        #expect(defaults.stringArray(forKey: UsageLayoutStore.orderKey) == nil)
+        #expect(defaults[.usageSectionOrder] == nil)
         #expect(UsageLayoutStore(defaults: defaults).isDefault)
     }
 

@@ -86,14 +86,11 @@ enum GraphMetrics {
     static let markerLaneHeight: CGFloat = 22
 }
 
-/// UserDefaults keys, defaults, and bounds for the lane-mode ("small multiples")
-/// preference. One source of truth so the Settings UI, the host views that size
-/// the graph card, and the graph's own gate all agree. Stored in the app group
-/// suite so the widget/Live Activity honor the same choice as the main app.
+/// The defaults and bounds of the lane-mode ("small multiples") preference,
+/// stored under `DefaultsKey.stackedLanesEnabled` and `.laneModeThreshold`. One
+/// source of truth so the Settings UI, the host views that size the graph card,
+/// and the graph's own gate all agree.
 nonisolated enum LaneModeDefaults {
-    static let suite = AppIdentity.appGroup
-    static let enabledKey = DefaultsKey<Bool>.stackedLanesEnabled.name
-    static let thresholdKey = DefaultsKey<Int>.laneModeThreshold.name
     static let enabledDefault = true
     static let thresholdDefault = 4
     /// Allowed stepper range — needs ≥2 distinct substances before lanes mean
@@ -101,19 +98,16 @@ nonisolated enum LaneModeDefaults {
     static let thresholdRange = 2 ... 8
 }
 
-/// UserDefaults key and default for the session-detail "Expand Graph" preference.
-/// Persisting it means a user who prefers the taller inline timeline keeps it
-/// across every session and launch, instead of it resetting each time the view
-/// appears. Both the session toolbar toggle and the Journal settings toggle read
-/// and write this one key.
+/// The defaults of the session graph's preferences. Expand Graph
+/// (`DefaultsKey.sessionGraphEnlarged`) persists, so a user who prefers the
+/// taller inline timeline keeps it across every session and launch; the session
+/// toolbar toggle and the Journal settings toggle both write it.
 nonisolated enum SessionGraphDefaults {
-    static let suite = AppIdentity.appGroup
-    static let enlargedKey = DefaultsKey<Bool>.sessionGraphEnlarged.name
     static let enlargedDefault = false
-    /// Session menu ▸ Show Everyone on Graph: a shared session's graph draws
-    /// the other people's curves beside the owner's. On until turned off: the
-    /// graph is what marking someone in a session is for.
-    static let everyoneKey = DefaultsKey<Bool>.sessionGraphEveryone.name
+    /// Session menu ▸ Show Everyone on Graph (`DefaultsKey.sessionGraphEveryone`):
+    /// a shared session's graph draws the other people's curves beside the
+    /// owner's. On until turned off: the graph is what marking someone in a
+    /// session is for.
     static let everyoneDefault = true
 }
 

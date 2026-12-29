@@ -963,7 +963,7 @@ struct ExportRoundTripTests {
         let prefs = try #require(try target.context.fetch(FetchDescriptor<NotificationPreferences>()).first)
         #expect(prefs.quietHoursEnabled)
         #expect(target.settings.appGroup.object(forKey: "stackRedoses") as? Bool == false)
-        #expect(target.settings.appGroup.string(forKey: SkinDefaults.skinKey) == "value-\(SkinDefaults.skinKey)")
+        #expect(target.settings.appGroup.string(forKey: "skin") == "value-skin")
         #expect(target.sources.sourcePreferences() == source.sources.sourcePreferences())
 
         // Importing twice added nothing.

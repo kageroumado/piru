@@ -19,9 +19,6 @@ import os
 /// canonical name. Search is unaffected either way — ``SubstanceStore`` adds
 /// every row, in every language, to its search index.
 nonisolated enum LocalizedSubstanceName {
-    /// `UserDefaults.standard` key for the "show English names" preference.
-    static let englishNamesKey = "substanceNamesInEnglish"
-
     /// Keyed by the canonical name, lowercased; each value by app language tag.
     private static let table = OSAllocatedUnfairLock<[String: [String: String]]>(initialState: [:])
 

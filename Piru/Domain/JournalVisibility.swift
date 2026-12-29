@@ -12,10 +12,6 @@ import Foundation
 /// the curves read. A med made Quiet later leaves its earlier doses showing,
 /// and a med made not Quiet leaves its earlier doses hidden.
 enum JournalVisibility {
-    static let suite = AppIdentity.appGroup
-    static let hidesSupplementsKey = "journalHidesSupplements"
-    static let hidesMedsKey = "journalHidesMeds"
-
     /// The Library families each switch covers, by ``LibraryFamily/id``. Read
     /// from the taxonomy so a class that moves between families moves here too.
     private static let supplementFamilies: Set<String> = ["supplement"]
@@ -67,9 +63,6 @@ enum JournalVisibility {
 /// whose curves stay off the vertical timeline and session graphs while their
 /// entries remain visible in the Journal log, Search, exports, and Insights.
 enum TimelineVisibility {
-    static let suite = AppIdentity.appGroup
-    static let hiddenSubstancesKey = "timelineHiddenSubstances"
-
     /// Decodes the persisted newline-separated list into a normalized
     /// (lowercased) set of canonical substance keys. Newlines keep commas in
     /// chemical names (`2,5-DMA`, `1,4-Butanediol`) intact.

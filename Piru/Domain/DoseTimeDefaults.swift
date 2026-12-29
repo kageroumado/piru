@@ -1,14 +1,10 @@
 import Foundation
 
 /// The user-configurable relative-time and duration presets shown in the "When"
-/// menu, stored as comma-joined lists in the shared app-group suite. Parse falls
-/// back to the defaults for empty/garbled input, so a bad write can never leave
-/// the menu broken.
+/// menu, stored as comma-joined lists under `DefaultsKey.doseTimeOffsetChoices`
+/// and `.doseTimeDurationChoices`. Parse falls back to the defaults for
+/// empty/garbled input, so a bad write can never leave the menu broken.
 enum DoseTimeDefaults {
-    static let suite = AppIdentity.appGroup
-    static let choicesKey = "doseTimeOffsetChoices"
-    static let durationChoicesKey = "doseTimeDurationChoices"
-
     static let defaultChoices = [15, 30, 60, 120]
     nonisolated static let defaultRaw = "15,30,60,120"
 

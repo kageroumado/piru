@@ -44,7 +44,7 @@ struct TrayRedoseWarning: Equatable, Identifiable {
 /// by default only when it is `dangerous`: the tray is a place to record, the
 /// journal is the place to review, and a logged dose is out of sight here — so
 /// that row names the dose it means (``InteractionCounterpart/trayLine``). When
-/// the user enables ``warnMilderActiveKey`` in Journal settings, milder active
+/// the user enables `DefaultsKey.warnMilderActiveInteractions` in Journal settings, milder active
 /// interactions (`.unsafe` and `.caution`) also surface in the tray.
 ///
 /// The gate itself is the checker's ``InteractionPolicy/warn``: a pair whose
@@ -55,12 +55,6 @@ enum TrayInteractionCheck {
     /// window the daily-dose log checks against; ``InteractionChecker/activeEntries(from:at:)``
     /// then keeps only what is still running.
     static let lookback: TimeInterval = 48 * 3_600
-
-    /// Opt-in preference key stored in the app-group defaults. When `true`,
-    /// `.unsafe` and `.caution` interactions against active doses also surface
-    /// in the Quick Log tray alongside `.dangerous` ones.
-    static let warnMilderActiveKey = "warnMilderActiveInteractions"
-    static let settingsSuite = AppIdentity.appGroup
 
     /// Current value of the opt-in milder active-interaction warning setting.
     static var warnMilderActive: Bool {

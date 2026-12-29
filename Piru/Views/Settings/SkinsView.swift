@@ -73,8 +73,6 @@ enum SkinGridLayout: String, CaseIterable, Identifiable, Sendable {
     /// One row each.
     case list
 
-    static let storageKey = "skinsGridLayout"
-
     var id: String {
         rawValue
     }

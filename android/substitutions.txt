@@ -127,7 +127,6 @@
 # compile, and beside an explicit init it is "not initialized by init accessor"); every other
 # construction reads the twin, which is .standard.
 @AppStorage\(([^,()]+), store: UserDefaults\(suiteName: [^()]+\)\)	@AppStorage(\1)
-@AppStorage\(([^,()]+), store: HealthKitVitals\.settingsStore\)	@AppStorage(\1)
 \bUserDefaults\(suiteName: [^()]+\)	UserDefaults.androidAppGroup
 # SkipFuseUI's AppStorage holds no optionals. An optional string is stored under a sentinel
 # default and read back as nil while the key is unset (AndroidAppStorage, SwiftUI+Android.swift).

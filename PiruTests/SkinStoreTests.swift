@@ -27,7 +27,7 @@ struct SkinStoreTests {
         let defaults = freshDefaults()
         let store = SkinStore(defaults: defaults)
         store.setSkin(.piru)
-        #expect(defaults.string(forKey: SkinDefaults.skinKey) == Skin.piru.rawValue)
+        #expect(defaults[.skin] == .piru)
         #expect(SkinStore(defaults: defaults).current == .piru)
         #expect(SkinDefaults.storedSkin(in: defaults) == .piru)
     }
@@ -46,7 +46,7 @@ struct SkinStoreTests {
     @Test
     func `A stored skin this build doesn't know falls back to the default`() {
         let defaults = freshDefaults()
-        defaults.set("not-a-skin", forKey: SkinDefaults.skinKey)
+        defaults.set("not-a-skin", forKey: "skin")
         #expect(SkinDefaults.storedSkin(in: defaults) == SkinDefaults.skinDefault)
         #expect(SkinStore(defaults: defaults).current == SkinDefaults.skinDefault)
     }

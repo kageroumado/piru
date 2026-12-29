@@ -25,9 +25,7 @@ import UserNotifications
 enum FriendCheckInScheduler {
     nonisolated static let categoryID = "friendCheckIn"
 
-    /// Settings › Notifications › Check on Friends, in the app-group defaults.
-    nonisolated static let enabledKey = "checkOnFriends"
-
+    /// Settings › Notifications › Check on Friends.
     nonisolated static var isEnabled: Bool {
         Defaults[.checkOnFriends]
     }

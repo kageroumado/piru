@@ -16,12 +16,11 @@ struct JournalGroupingMigrationTests {
     @Test
     func `Recent becomes Timeline with the axis off`() {
         let defaults = freshDefaults()
-        defaults.set("Recent", forKey: JournalGroupingMigration.groupingKey)
-
+        defaults[.journalGroupingStoredName] = "Recent"
         #expect(JournalGroupingMigration.migrate(in: defaults) == .recentToTimeline)
-        #expect(defaults.string(forKey: JournalGroupingMigration.groupingKey) == JournalGrouping.timeline.rawValue)
-        #expect(defaults.object(forKey: JournalGroupingMigration.timelineAxisKey) != nil)
-        #expect(defaults.bool(forKey: JournalGroupingMigration.timelineAxisKey) == false)
+        #expect(defaults[.journalGroupingStoredName] == JournalGrouping.timeline.rawValue)
+        #expect(defaults.contains(.timelineShowsAxis))
+        #expect(defaults[.timelineShowsAxis] == false)
     }
 
     @Test(arguments: [
@@ -32,36 +31,35 @@ struct JournalGroupingMigrationTests {
         stored: String, key: JournalGroupKey, outcome: JournalGroupingMigration.Outcome,
     ) {
         let defaults = freshDefaults()
-        defaults.set(stored, forKey: JournalGroupingMigration.groupingKey)
-
+        defaults[.journalGroupingStoredName] = stored
         #expect(JournalGroupingMigration.migrate(in: defaults) == outcome)
-        #expect(defaults.string(forKey: JournalGroupingMigration.groupingKey) == JournalGrouping.grouped.rawValue)
-        #expect(defaults.string(forKey: JournalGroupingMigration.groupKeyKey) == key.rawValue)
+        #expect(defaults[.journalGroupingStoredName] == JournalGrouping.grouped.rawValue)
+        #expect(defaults.contains(.journalGroupKey))
+        #expect(defaults[.journalGroupKey] == key)
         // A Grouped user never had an axis preference to migrate.
-        #expect(defaults.object(forKey: JournalGroupingMigration.timelineAxisKey) == nil)
+        #expect(!defaults.contains(.timelineShowsAxis))
     }
 
     @Test(arguments: [nil, "Days", "Timeline", "Grouped"])
     func `Current values and an empty store are left alone`(stored: String?) {
         let defaults = freshDefaults()
-        if let stored { defaults.set(stored, forKey: JournalGroupingMigration.groupingKey) }
+        if let stored { defaults[.journalGroupingStoredName] = stored }
 
         #expect(JournalGroupingMigration.migrate(in: defaults) == .unchanged)
-        #expect(defaults.string(forKey: JournalGroupingMigration.groupingKey) == stored)
-        #expect(defaults.object(forKey: JournalGroupingMigration.groupKeyKey) == nil)
-        #expect(defaults.object(forKey: JournalGroupingMigration.timelineAxisKey) == nil)
+        #expect(defaults[.journalGroupingStoredName] == stored)
+        #expect(!defaults.contains(.journalGroupKey))
+        #expect(!defaults.contains(.timelineShowsAxis))
     }
 
     @Test
     func `Migrating twice is a no-op the second time`() {
         let defaults = freshDefaults()
-        defaults.set("Recent", forKey: JournalGroupingMigration.groupingKey)
+        defaults[.journalGroupingStoredName] = "Recent"
         JournalGroupingMigration.migrate(in: defaults)
         // A user who turned the axis back on keeps it on.
-        defaults.set(true, forKey: JournalGroupingMigration.timelineAxisKey)
-
+        defaults[.timelineShowsAxis] = true
         #expect(JournalGroupingMigration.migrate(in: defaults) == .unchanged)
-        #expect(defaults.bool(forKey: JournalGroupingMigration.timelineAxisKey) == true)
+        #expect(defaults[.timelineShowsAxis] == true)
     }
 
     @Test

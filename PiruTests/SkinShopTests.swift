@@ -131,7 +131,7 @@ struct SkinShopTests {
         #expect(skins.current == SkinDefaults.skinDefault)
         #expect(SkinDefaults.storedSkin(in: defaults) == SkinDefaults.skinDefault)
         // The choice itself is kept, so restoring the purchase restores the skin.
-        #expect(defaults.string(forKey: SkinDefaults.skinKey) == Skin.tsuki.rawValue)
+        #expect(defaults[.skin] == .tsuki)
 
         shop.setOwned([productID])
         #expect(skins.current == .tsuki)
@@ -146,7 +146,7 @@ struct SkinShopTests {
         skins.tryOn(.jellyfish)
         #expect(skins.current == .jellyfish)
         #expect(skins.chosen == SkinDefaults.skinDefault)
-        #expect(defaults.string(forKey: SkinDefaults.skinKey) == nil)
+        #expect(!defaults.contains(.skin))
         #expect(SkinDefaults.storedSkin(in: defaults) == SkinDefaults.skinDefault)
 
         skins.tryOn(nil)

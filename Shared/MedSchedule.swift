@@ -83,12 +83,6 @@ nonisolated enum MedSchedule {
         let lead: String
     }
 
-    /// The App Group defaults key of the product-med map the app mirrors for
-    /// its widgets and off-main scans: JSON of `[lowercased med name: [name,
-    /// lead]]`, keyed by the product's name and its label. A JSON string
-    /// because Android's `UserDefaults` stores no dictionaries.
-    static let productMedMapKey = DefaultsKey<String?>.productMeds.name
-
     /// The product-med map as the mirror stores it.
     static func encodeProductMeds(_ map: [String: ProductMed]) -> String? {
         guard let data = try? JSONEncoder().encode(map.mapValues { [$0.name, $0.lead] }) else { return nil }

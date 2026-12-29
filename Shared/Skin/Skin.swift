@@ -1606,19 +1606,11 @@ nonisolated enum SkinProducts {
     }
 }
 
-/// UserDefaults keys for the skin preference. One source of truth so the app's
+/// The skin preference's suite and defaults. One source of truth so the app's
 /// `SkinStore` and the extensions read the same choice. Stored in the app group
-/// suite so the widget and Live Activity can honour it.
+/// suite so the widget and Live Activity can honor it.
 nonisolated enum SkinDefaults {
     static let suite = AppIdentity.appGroup
-    static let skinKey = DefaultsKey<Skin?>.skin.name
-    static let colorSchemeKey = DefaultsKey<SkinColorScheme>.skinColorScheme.name
-    static let decorationsKey = DefaultsKey<Bool>.skinDecorations.name
-    /// The product IDs the App Store says this person owns, mirrored here by
-    /// `SkinShop` so targets without StoreKit can tell a usable skin.
-    static let ownedProductsKey = DefaultsKey<[String]>.skinOwnedProducts.name
-    /// The Kaleidoscope's own settings, as JSON. See `KaleidoscopeSettings`.
-    static let kaleidoscopeKey = DefaultsKey<Data?>.skinKaleidoscope.name
     static let skinDefault: Skin = .piru
     static let colorSchemeDefault: SkinColorScheme = .system
     static let decorationsDefault = true

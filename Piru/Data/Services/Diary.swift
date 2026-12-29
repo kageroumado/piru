@@ -72,9 +72,7 @@ nonisolated enum Diary {
     /// How many days a week someone means to write, or 0 for no goal. Reaching
     /// it earns nothing; missing it says nothing.
     static let goals = [0, 3, 5, 7]
-    static let goalKey = "diaryGoal"
     static let goalDefault = 5
-    static let questionsKey = "diaryQuestions"
 
     // MARK: Days
 

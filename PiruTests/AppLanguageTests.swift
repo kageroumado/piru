@@ -66,7 +66,7 @@ struct AppLanguageTests {
         }
 
         AppLanguageStore.save(.traditionalChinese, in: own, group: group)
-        #expect(own.stringArray(forKey: AppLanguageStore.appleLanguagesKey) == ["zh-Hant"])
+        #expect(own[.appleLanguages] == ["zh-Hant"])
         #expect(AppLanguageStore.storedChoice(in: own, domain: ownName, launchArgument: nil) == .traditionalChinese)
         #expect(AppLanguageStore.mirroredChoice(in: group) == .traditionalChinese)
 

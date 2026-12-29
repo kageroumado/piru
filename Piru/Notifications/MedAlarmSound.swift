@@ -10,8 +10,6 @@ nonisolated enum MedAlarmSound: String, CaseIterable, Identifiable, Sendable {
     case glass
     case sunrise
 
-    static let storageKey = "medAlarmSound"
-
     var id: String {
         rawValue
     }

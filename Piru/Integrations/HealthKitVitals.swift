@@ -50,15 +50,6 @@ final class HealthKitVitals {
         HKHealthStore.isHealthDataAvailable() && ProfileScope.isOwner
     }
 
-    /// The `@AppStorage` key of the switch that puts Health heart data on sessions. Every view
-    /// that asks whether Apple Health is on reads this key from ``settingsStore`` and passes the
-    /// value to ``isOn(overlay:)``.
-    static let overlayKey = "showSessionVitals"
-    /// The app-group suite ``overlayKey`` lives in, shared with the widgets.
-    static var settingsStore: UserDefaults? {
-        UserDefaults(suiteName: AppIdentity.appGroup)
-    }
-
     /// The one answer to "is Apple Health on": the user switched the overlay on, and this device
     /// can read Health for the open journal. The session offer, the profile list and every
     /// vitals read go through here, so no two screens disagree.

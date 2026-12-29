@@ -10,9 +10,6 @@ import SwiftData
 /// "keep a fixed order" preference on, logging never reorders — it only refreshes
 /// recency and appends genuinely new doses at the back.
 enum QuickLogManager {
-    /// `@AppStorage` key for the "keep a fixed order" preference (default off).
-    static let fixedOrderDefaultsKey = "quickLogFixedOrder"
-
     // MARK: - Seeding
 
     /// Populate the curated list from dose history so existing users keep their
