@@ -39,7 +39,10 @@ struct HeartRateWorkoutMarkingTests {
         #expect(marked.map(\.date) == samples.map(\.date))
         #expect(marked.map(\.bpm) == samples.map(\.bpm))
         #expect(marked.map(\.isWorkout) == oracle(samples, workouts))
-        #expect(marked.contains(where: \.isWorkout))
+        // Hoisted out of `#expect`: with the key path SwiftFormat prefers, the macro expansion can't
+        // prove the `rethrows` call non-throwing.
+        let anyWorkout = marked.contains(where: \.isWorkout)
+        #expect(anyWorkout)
         #expect(marked.contains { !$0.isWorkout })
     }
 
