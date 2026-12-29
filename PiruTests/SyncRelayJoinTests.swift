@@ -835,18 +835,18 @@ struct SyncRelayJoinTests {
         try oldStore.startFresh()
         let oldJournal = try #require(oldStore.joinedJournal)
 
-        let staged = try SyncCoordinator.stageFreshState(beside: stateDir)
+        let staged = try SyncStateFolder.stageFresh(beside: stateDir)
         let stagedJournal = try #require(SyncMembershipStore(stateDirectory: staged).joinedJournal)
         #expect(stagedJournal != oldJournal)
 
-        try SyncCoordinator.installStagedState(staged, replacing: stateDir)
+        try SyncStateFolder.install(staged, replacing: stateDir)
         #expect(SyncMembershipStore(stateDirectory: stateDir).joinedJournal == stagedJournal)
         #expect(!FileManager.default.fileExists(atPath: staged.path))
 
         // If the swap itself fails (e.g. missing staged source), the existing state directory stays intact.
         let missingStaged = root.appending(path: ".missing-staged")
         #expect(throws: (any Error).self) {
-            try SyncCoordinator.installStagedState(missingStaged, replacing: stateDir)
+            try SyncStateFolder.install(missingStaged, replacing: stateDir)
         }
         #expect(SyncMembershipStore(stateDirectory: stateDir).joinedJournal == stagedJournal)
 

@@ -10,33 +10,6 @@ nonisolated struct LinkedRunning {
     let engine: SyncEngine
 }
 
-/// What Sharing ▸ People and a paired person's page show of linking.
-nonisolated struct SyncLinkedStatus: Equatable, Sendable {
-    /// The people the owner's journal is shared with, or was, by pairing person id.
-    var shares: [UUID: SyncLinksRecord.Share] = [:]
-    /// The invites the owner sent that nobody has answered yet, by person.
-    var pending: [UUID: SyncPendingInvite] = [:]
-    /// The journals shared with the owner.
-    var linked: [SyncLinkedJournal] = []
-    /// The owner's devices, which Sharing counts.
-    var ownerDevices = 0
-
-    /// The people the owner's journal is shared with now, by pairing id.
-    var sharedWith: [UUID] {
-        shares.filter { $0.value.scope != nil }.keys.sorted { $0.uuidString < $1.uuidString }
-    }
-
-    /// The people whose journals this device reads.
-    var sharers: Set<UUID> {
-        Set(linked.map(\.sharer))
-    }
-
-    /// What `person` sees of the owner's journal, counting an invite they have not received yet.
-    func sees(_ person: UUID) -> SyncShareScope? {
-        shares[person]?.scope ?? pending[person]?.scope
-    }
-}
-
 /// Linked people (relay protocol, "Linked people"): sharing the owner's journal with a paired
 /// person, and mirroring the journals paired people share with the owner.
 ///
@@ -60,8 +33,6 @@ nonisolated struct SyncLinkedStatus: Equatable, Sendable {
 extension SyncCoordinator {
     /// How often a pass reads the mailboxes paired people write to.
     private static let linkPollMillis: Int64 = 60000
-    /// An invite unanswered this long is sent again, before the relay drops the first.
-    private static let inviteResendMillis: Int64 = 20 * 3600 * 1000
 
     enum LinkingError: Error, Equatable {
         /// Sync is off, runs through no relay, or has no journal on this device.
@@ -552,6 +523,7 @@ extension SyncCoordinator {
     private func readLinkMailboxes(_ running: Running, relay: SyncRelayTransport, own: SyncMembershipRecord.Resolved) async {
         let peers = await MainActor.run { SyncLinkedMirror.pairedPeers() }
         let rotator = self.rotator(running)
+        let invites = SyncLinkInvites(members: running.members, relay: relay)
         let owing = (try? rotator.owingAcknowledgment(peers)) ?? []
         for peer in peers {
             do {
@@ -602,7 +574,7 @@ extension SyncCoordinator {
                     }
                     passes.again = true
                 }
-                try await inviteIfOwed(peer, running: running, relay: relay)
+                try await invites.sendIfOwed(to: peer, journal: running.engine.replica.journal)
             } catch {
                 log.error("Paired mailbox not read: \(String(describing: error), privacy: .public)")
             }
@@ -619,26 +591,6 @@ extension SyncCoordinator {
         let follows = running.members.links(for: own.journal).resolve(own).people[person].flatMap { $0.scope == nil ? nil : $0.follows }
         let followed = follows.flatMap { try? running.members.followedRecord(anchor: $0)?.resolve() }
         return message.isTakenOnRetiredKey(from: person, linked: linked, follows: follows, followed: followed)
-    }
-
-    /// Sends `peer` the invite this device owes them: its pending one again, a day after it went
-    /// out unanswered, while its share is in force; or a new one under the share in force when
-    /// their steward is no active owner device (``SyncLinkedFollow/needsInvite(_:own:)``). Pending
-    /// invites whose share is no longer in force are dropped first.
-    private func inviteIfOwed(_ peer: SyncPairedPeer, running: Running, relay: SyncRelayTransport) async throws {
-        let journal = running.engine.replica.journal
-        guard let record = try running.members.record(for: journal) else { return }
-        let own = try record.resolve()
-        let resolved = running.members.links(for: journal).resolve(own)
-        if let pending = try running.members.dropStaleInvites(resolved)[peer.person] {
-            guard Self.now - pending.sentAt >= Self.inviteResendMillis else { return }
-            try await sendInvite(
-                id: pending.id, share: pending.share, record: record, scope: pending.scope, to: peer, relay: relay, members: running.members,
-            )
-        } else if let person = resolved.people[peer.person], SyncLinkedFollow.needsInvite(person, own: own),
-                  let share = person.share, let scope = person.scope {
-            try await sendInvite(id: UUID(), share: share, record: record, scope: scope, to: peer, relay: relay, members: running.members)
-        }
     }
 
     /// Takes a message from a paired person's mailbox, reached under `peer.identity`: an answer
@@ -716,38 +668,6 @@ extension SyncCoordinator {
             sendCardsAgain(to: [peer.person], members: running.members)
             return true
         }
-    }
-
-    /// Sends `peer` an invite under `share` and keeps it pending, tied to that share: under each key
-    /// of the owner's they may hold (``SyncPairedPeer/identities``), since they read the mailbox of
-    /// one. A key whose mailbox refuses it leaves the others sent; it throws only when none took it.
-    private func sendInvite(
-        id: UUID, share: String, record: SyncMembershipRecord, scope: SyncShareScope, to peer: SyncPairedPeer,
-        relay: SyncRelayTransport, members: SyncMembershipStore,
-    ) async throws {
-        guard let key = peer.publicKey else { throw LinkingError.notPaired }
-        let links = members.links(for: record.journal)
-        let invite = try SyncPersonLink.Invite(
-            id: id, journal: record.journal, record: record, links: links.part(for: peer.person, in: links.resolve(record.resolve())),
-            share: share, scope: scope,
-        )
-        var failure: any Error?
-        var sent = false
-        for identity in peer.identities {
-            do {
-                let channel = peer.through(identity)
-                guard let mailbox = try channel.outboxMailbox() else { throw LinkingError.notPaired }
-                let blob = try SyncPersonLink.seal(.invite(invite), from: channel.identity, to: peer.person, key: key)
-                try await relay.send(blob: blob, toMailboxes: [mailbox])
-                sent = true
-            } catch {
-                failure = error
-            }
-        }
-        if !sent, let failure { throw failure }
-        try members.setPendingInvite(
-            SyncPendingInvite(id: id, journal: record.journal, share: share, scope: scope, sentAt: Self.now), for: peer.person,
-        )
     }
 
     // MARK: Linked outboxes and catch-ups
@@ -899,7 +819,9 @@ extension SyncCoordinator {
         var links = running.members.links(for: record.journal)
         let share = try links.share(with: person, scope: scope, by: running.identity, own: record.resolve(), now: Self.now)
         try running.members.saveLinks(links)
-        try await sendInvite(id: UUID(), share: share, record: record, scope: scope, to: peer, relay: relay, members: running.members)
+        try await SyncLinkInvites(members: running.members, relay: relay).send(
+            id: UUID(), share: share, record: record, scope: scope, to: peer,
+        )
         await pass()
     }
 
@@ -1018,24 +940,5 @@ extension SyncCoordinator {
         let members = SyncMembershipStore(stateDirectory: lastStart.stateDirectory)
         guard let journal = Self.namedJournal(in: members) else { return nil }
         return SharingState(members: members, journal: journal, stateDirectory: lastStart.stateDirectory)
-    }
-}
-
-/// The journal an engine envelope names, read without checking its signature: what routes it to
-/// the owner's engine or a linked one, which then checks it.
-nonisolated enum SyncEnvelopeJournal {
-    static func journal(of envelope: Data) -> UUID? {
-        guard let decoded = try? JSONDecoder().decode(SyncEnvelope.self, from: envelope) else { return nil }
-        switch decoded {
-        case let .batch(signed):
-            return try? SyncBatch.decodePayload(signed.payload).journal
-        case let .reconcile(signed):
-            switch try? JSONDecoder().decode(SyncReconcile.Message.self, from: signed.payload) {
-            case let .summary(summary): return summary.journal
-            case let .prints(prints): return prints.journal
-            case let .state(state): return state.journal
-            case nil: return nil
-            }
-        }
     }
 }
