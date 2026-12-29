@@ -66,31 +66,27 @@ nonisolated enum WatchMessage: Codable, Hashable, Sendable {
 /// kept on this device alone (``DeviceOnlyDefaults``), beside `defaults`;
 /// the generation itself stays in `defaults`.
 nonisolated enum WatchJournalBinding {
-    static let boundJournalKey = "watchSync.boundJournal"
-    static let generationOwnersKey = "watchSync.generationOwners"
-    static let resetGenerationsKey = "watchSync.resetGenerations"
-
     /// Record that `journal` is the one the watch logs into now. `true` when
     /// it is another journal than last time, in which case the generation was
     /// advanced.
     @discardableResult
     static func note(_ journal: UUID, defaults: UserDefaults = .standard) -> Bool {
-        let store = DeviceOnlyDefaults.beside(defaults)
-        let previous = store.string(forKey: boundJournalKey).flatMap(UUID.init(uuidString:))
-        store.set(journal.uuidString, forKey: boundJournalKey)
+        var store = DeviceOnlyDefaults.beside(defaults)
+        let previous = store[.watchBoundJournal].flatMap(UUID.init(uuidString:))
+        store[.watchBoundJournal] = journal.uuidString
         guard let previous, previous != journal else { return false }
-        var owners = store.stringMap(forKey: generationOwnersKey)
+        var owners = store[.watchGenerationOwners]
         owners[String(JournalResetGeneration.current(in: defaults))] = previous.uuidString
         let next = JournalResetGeneration.advanceForJournalChange(in: defaults)
         owners[String(next)] = journal.uuidString
-        store.set(owners, forKey: generationOwnersKey)
+        store[.watchGenerationOwners] = owners
         return true
     }
 
     /// The journal the watch logged into under `generation`, when a journal
     /// change recorded it.
     static func journal(ofGeneration generation: Int, defaults: UserDefaults = .standard) -> UUID? {
-        DeviceOnlyDefaults.beside(defaults).stringMap(forKey: generationOwnersKey)[String(generation)]
+        DeviceOnlyDefaults.beside(defaults)[.watchGenerationOwners][String(generation)]
             .flatMap(UUID.init(uuidString:))
     }
 
@@ -105,24 +101,24 @@ nonisolated enum WatchJournalBinding {
     /// dose made from that list is still logged there.
     @discardableResult
     static func noteReset(of deleted: UUID, defaults: UserDefaults = .standard) -> Bool {
-        let store = DeviceOnlyDefaults.beside(defaults)
-        guard let bound = store.string(forKey: boundJournalKey) else { return true }
+        var store = DeviceOnlyDefaults.beside(defaults)
+        guard let bound = store[.watchBoundJournal] else { return true }
         let current = JournalResetGeneration.current(in: defaults)
         guard bound == deleted.uuidString else {
-            var owners = store.stringMap(forKey: generationOwnersKey)
+            var owners = store[.watchGenerationOwners]
             owners[String(current - 1)] = bound
-            store.set(owners, forKey: generationOwnersKey)
+            store[.watchGenerationOwners] = owners
             return false
         }
-        var resets = store.stringMap(forKey: resetGenerationsKey)
+        var resets = store[.watchResetGenerations]
         resets[String(current)] = bound
-        store.set(resets, forKey: resetGenerationsKey)
+        store[.watchResetGenerations] = resets
         return true
     }
 
     /// Whether Delete Everything emptied `journal` after `generation`.
     static func wasEmptied(_ journal: UUID, after generation: Int, defaults: UserDefaults = .standard) -> Bool {
-        DeviceOnlyDefaults.beside(defaults).stringMap(forKey: resetGenerationsKey).contains { key, value in
+        DeviceOnlyDefaults.beside(defaults)[.watchResetGenerations].contains { key, value in
             (Int(key) ?? .min) > generation && value == journal.uuidString
         }
     }
@@ -214,9 +210,8 @@ nonisolated enum WatchJournalBinding {
     /// are deleted, and its generations are no journal's any more, so a
     /// message still on its way from one of its lists is refused.
     static func forget(_ journal: UUID, in folder: URL = holdFolderURL, defaults: UserDefaults = .standard) {
-        let store = DeviceOnlyDefaults.beside(defaults)
-        let owners = store.stringMap(forKey: generationOwnersKey)
-        store.set(owners.filter { $0.value != journal.uuidString }, forKey: generationOwnersKey)
+        var store = DeviceOnlyDefaults.beside(defaults)
+        store[.watchGenerationOwners] = store[.watchGenerationOwners].filter { $0.value != journal.uuidString }
         for file in heldFiles(for: journal, in: folder) {
             try? FileManager.default.removeItem(at: file)
         }

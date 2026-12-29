@@ -55,7 +55,7 @@
             guard let directory else { return }
             hookedAt = .now
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            UserDefaults.standard.set(true, forKey: OnboardingState.completedKey)
+            Defaults[.hasCompletedOnboarding] = true
             let monitor = RunLoopStallMonitor()
             monitor.start()
             if ProcessInfo.processInfo.arguments.contains("-piruPerfSeedOnly") {
@@ -82,8 +82,7 @@
         /// step between runs.
         private static func pinLaunchScreen() {
             AppNavigator.shared.select(.journal)
-            UserDefaults(suiteName: AppIdentity.appGroup)?
-                .set(JournalGrouping.byDay.rawValue, forKey: JournalGroupingMigration.groupingKey)
+            Defaults[.journalGrouping] = .byDay
         }
 
         // MARK: - Results

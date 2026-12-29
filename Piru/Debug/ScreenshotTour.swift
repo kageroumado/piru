@@ -292,7 +292,7 @@
             // `pipeline/screenshots.py --persona sharedNight`.
             Screen(name: "shared-everyone", persona: "sharedNight") { stage in
                 guard let id = stage.sessionID(titled: "Kitchen disco") else { return }
-                stage.setShared(SessionGraphDefaults.everyoneKey, true)
+                stage.setShared(.sessionGraphEveryone, true)
                 await stage.push(.session(id: id), in: .journal)
             },
         ]
@@ -580,7 +580,7 @@
             },
             chart("chart-journal-timeline-curves", state: "Journal, Timeline grouping, Show Curves on") { stage in
                 stage.grouping(.timeline)
-                stage.setShared("timelinePKCurves", true)
+                stage.setShared(.timelinePKCurves, true)
                 stage.tab(.journal)
             },
             chart("chart-journal-days", state: "Journal, Days grouping (Active Now graph when a dose is active)") { stage in
@@ -978,7 +978,7 @@
             try? FileManager.default.createDirectory(at: tourDirectory, withIntermediateDirectories: true)
 
             // No onboarding cover, no launch sheet on top of a capture.
-            UserDefaults.standard.set(true, forKey: OnboardingState.completedKey)
+            Defaults[.hasCompletedOnboarding] = true
             if let host {
                 print("ScreenshotTour: posting each request to \(host.absoluteString)")
             }
@@ -1328,7 +1328,6 @@
         struct Stage {
             let context: ModelContext
             private let navigator = AppNavigator.shared
-            private let groupDefaults = UserDefaults(suiteName: AppIdentity.appGroup)
 
             init(context: ModelContext) {
                 self.context = context
@@ -1381,9 +1380,9 @@
 
             // MARK: Chart state
 
-            /// App Group defaults a screen changed, each with the value it had
-            /// before (`nil` when it was unset).
-            private static var touchedDefaults: [String: Any?] = [:]
+            /// The defaults a screen changed, by name, each with the move that
+            /// puts back the value it had before (or clears it when it was unset).
+            private static var touchedDefaults: [String: () -> Void] = [:]
             private static var originalDisclosure: UserProfile?
             private static var originalLibraryMode: LibraryMode?
             private static var originalOwnerName: String?
@@ -1400,11 +1399,15 @@
                 try? ProfileDirectory.shared.update(owner)
             }
 
-            func setShared(_ key: String, _ value: Any) {
-                if Self.touchedDefaults.index(forKey: key) == nil {
-                    Self.touchedDefaults[key] = .some(groupDefaults?.object(forKey: key))
+            func setShared<Value: DefaultsValue>(_ key: DefaultsKey<Value>, _ value: Value) {
+                if Self.touchedDefaults[key.name] == nil {
+                    let wasSet = Defaults.contains(key)
+                    let original = Defaults[key]
+                    Self.touchedDefaults[key.name] = {
+                        if wasSet { Defaults[key] = original } else { Defaults.remove(key) }
+                    }
                 }
-                groupDefaults?.set(value, forKey: key)
+                Defaults[key] = value
             }
 
             func disclosure(_ tier: UserProfile) {
@@ -1422,8 +1425,8 @@
             }
 
             func restoreTouchedState() {
-                for (key, original) in Self.touchedDefaults {
-                    groupDefaults?.set(original, forKey: key)
+                for restore in Self.touchedDefaults.values {
+                    restore()
                 }
                 Self.touchedDefaults = [:]
                 if let tier = Self.originalDisclosure {
@@ -1723,17 +1726,18 @@
             }
 
             func grouping(_ grouping: JournalGrouping) {
-                groupDefaults?.set(grouping.rawValue, forKey: "journalGrouping")
+                Defaults[.journalGrouping] = grouping
             }
 
-            /// The grouping the device had before the tour, so the run can put
-            /// it back: it lives in the App Group defaults the real app reads.
-            var currentGrouping: String? {
-                groupDefaults?.string(forKey: "journalGrouping")
+            /// The grouping the device had before the tour, `nil` when it chose
+            /// none, so the run can put it back: it lives in the App Group
+            /// defaults the real app reads.
+            var currentGrouping: JournalGrouping? {
+                Defaults.contains(.journalGrouping) ? Defaults[.journalGrouping] : nil
             }
 
-            func restoreGrouping(_ raw: String?) {
-                groupDefaults?.set(raw, forKey: "journalGrouping")
+            func restoreGrouping(_ grouping: JournalGrouping?) {
+                if let grouping { Defaults[.journalGrouping] = grouping } else { Defaults.remove(.journalGrouping) }
             }
 
             func sessionID(titled title: String) -> UUID? {

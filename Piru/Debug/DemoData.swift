@@ -122,7 +122,7 @@ import SwiftData
         /// when a persona was seeded, so the caller skips the default seed.
         @MainActor
         static func insertPersonaData(container: ModelContainer) -> Bool {
-            guard let name = UserDefaults.standard.string(forKey: "piruPersona") else { return false }
+            guard let name = Defaults[.debugPersona] else { return false }
             guard let persona = Persona(rawValue: name) else {
                 print("DemoData: unknown persona '\(name)' — known: \(Persona.allCases.map(\.rawValue).joined(separator: ", "))")
                 return false
@@ -400,7 +400,7 @@ import SwiftData
         /// fill it and mask the failure).
         @MainActor
         static func insertImportFileData(container: ModelContainer) -> Bool {
-            guard let argument = UserDefaults.standard.string(forKey: "piruImportFile") else { return false }
+            guard let argument = Defaults[.debugImportFile] else { return false }
             // A bare filename resolves inside the app's Documents folder, so a
             // file dropped in with `devicectl device copy to … Documents/x.json`
             // can be imported on a device whose container path is opaque.

@@ -36,7 +36,7 @@
 
         /// The fixture named by `-piruPerfFixture`, if any.
         static var requested: Fixture? {
-            UserDefaults.standard.string(forKey: "piruPerfFixture").flatMap(Fixture.init(rawValue:))
+            Defaults[.debugPerfFixture].flatMap(Fixture.init(rawValue:))
         }
 
         struct Summary: Codable {

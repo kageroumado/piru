@@ -141,7 +141,7 @@ enum DoseIntentLogger {
         // passes them; fetched before the insert so the new doses are not in them.
         let recents = recentEntries(in: context)
         let colors = (try? context.fetch(FetchDescriptor<SubstanceColor>())) ?? []
-        let fixedOrder = UserDefaults.standard.bool(forKey: QuickLogManager.fixedOrderDefaultsKey)
+        let fixedOrder = Defaults[.quickLogFixedOrder]
         // An unknown amount tapped no chip and mints none.
         let curation: [QuickLogManager.LoggedDose] = staged.filter { !$0.isUnknownAmount }.map { row in
             QuickLogManager.LoggedDose(
