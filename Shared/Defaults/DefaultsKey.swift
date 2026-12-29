@@ -19,11 +19,20 @@ nonisolated struct DefaultsKey<Value: DefaultsValue>: Sendable {
     let name: String
     let defaultValue: Value
     let suite: DefaultsSuite
+    /// The store that keeps the value in place of the defaults it is read and written
+    /// through, or `nil` to keep it in them. A key kept for a profile of the decoy journal
+    /// answers its device-only file (`perProfile`), so no key named for that profile reaches
+    /// a suite device backups carry.
+    let relocation: (@Sendable (UserDefaults) -> (any DefaultsObjectStore)?)?
 
-    init(_ name: String, default defaultValue: Value, in suite: DefaultsSuite = .standard) {
+    init(
+        _ name: String, default defaultValue: Value, in suite: DefaultsSuite = .standard,
+        relocation: (@Sendable (UserDefaults) -> (any DefaultsObjectStore)?)? = nil,
+    ) {
         self.name = name
         self.defaultValue = defaultValue
         self.suite = suite
+        self.relocation = relocation
     }
 
     /// The suite's shared store, for a caller that has no store of its own to pass.
@@ -61,21 +70,49 @@ nonisolated enum DefaultsSuite: Sendable {
 
 nonisolated extension UserDefaults {
     /// The stored value, or the key's default when none is stored or it has another type.
-    /// Setting `nil` on an optional key removes it.
+    /// Setting `nil` on an optional key removes it. A relocated key reads and writes the
+    /// store it names instead.
     subscript<Value>(key: DefaultsKey<Value>) -> Value {
-        get { Value.read(from: self, name: key.name) ?? key.defaultValue }
-        set { newValue.write(to: self, name: key.name) }
+        get {
+            if let place = key.relocation?(self) {
+                return Value(propertyList: place.object(forKey: key.name)) ?? key.defaultValue
+            }
+            return Value.read(from: self, name: key.name) ?? key.defaultValue
+        }
+        set {
+            if let place = key.relocation?(self) {
+                place.setPropertyList(newValue.propertyList, forKey: key.name)
+            } else {
+                newValue.write(to: self, name: key.name)
+            }
+        }
     }
 
     /// Whether anything is stored under the key, so a stored default reads as set.
     func contains(_ key: DefaultsKey<some DefaultsValue>) -> Bool {
-        object(forKey: key.name) != nil
+        if let place = key.relocation?(self) { return place.object(forKey: key.name) != nil }
+        return object(forKey: key.name) != nil
     }
 
     /// Removes the stored value, so the key reads its default again.
     func remove(_ key: DefaultsKey<some DefaultsValue>) {
-        removeObject(forKey: key.name)
+        if let place = key.relocation?(self) {
+            place.setPropertyList(nil, forKey: key.name)
+        } else {
+            removeObject(forKey: key.name)
+        }
     }
+}
+
+/// A store outside `UserDefaults` that a key can be relocated to (``DefaultsKey/relocation``):
+/// it keeps property-list values (`Bool`, `Int`, `Double`, `String`, `Data`, `Date`, and arrays
+/// and string-keyed dictionaries of them) under names.
+nonisolated protocol DefaultsObjectStore {
+    func object(forKey key: String) -> Any?
+    /// Store `value`, or remove what is stored for `nil`. `false`, changing nothing, when the
+    /// value could not be kept.
+    @discardableResult
+    func setPropertyList(_ value: Any?, forKey key: String) -> Bool
 }
 
 /// Reads and writes a key in its own suite, for a caller with no store of its own to pass:
@@ -100,10 +137,19 @@ nonisolated enum Defaults {
 
 /// A type `UserDefaults` can hold. Each reads through the getter of its own type, so a
 /// value reads exactly as `bool(forKey:)`, `integer(forKey:)` and the rest read it.
+///
+/// A relocated key (``DefaultsKey/relocation``) keeps the value as a property list instead,
+/// through ``propertyList`` and ``init(propertyList:)``; those coerce numbers as the
+/// `UserDefaults` getters do.
 nonisolated protocol DefaultsValue: Sendable {
     /// The stored value, or `nil` when nothing of this type is stored.
     static func read(from defaults: UserDefaults, name: String) -> Self?
     func write(to defaults: UserDefaults, name: String)
+    /// The value a stored property list holds, or `nil` when it holds none of this type;
+    /// `propertyList` is `nil` when nothing is stored.
+    init?(propertyList: Any?)
+    /// The property list the value is kept as; `nil` removes the key.
+    var propertyList: Any? { get }
 }
 
 nonisolated extension Bool: DefaultsValue {
@@ -113,6 +159,20 @@ nonisolated extension Bool: DefaultsValue {
 
     func write(to defaults: UserDefaults, name: String) {
         defaults.set(self, forKey: name)
+    }
+
+    init?(propertyList: Any?) {
+        if let value = propertyList as? Bool {
+            self = value
+        } else if let value = Int(propertyList: propertyList) {
+            self = value != 0
+        } else {
+            return nil
+        }
+    }
+
+    var propertyList: Any? {
+        self
     }
 }
 
@@ -124,6 +184,21 @@ nonisolated extension Int: DefaultsValue {
     func write(to defaults: UserDefaults, name: String) {
         defaults.set(self, forKey: name)
     }
+
+    init?(propertyList: Any?) {
+        switch propertyList {
+        case let value as Int: self = value
+        case let value as Double:
+            guard let whole = Int(exactly: value.rounded(.towardZero)) else { return nil }
+            self = whole
+        case let value as Bool: self = value ? 1 : 0
+        default: return nil
+        }
+    }
+
+    var propertyList: Any? {
+        self
+    }
 }
 
 nonisolated extension Double: DefaultsValue {
@@ -133,6 +208,19 @@ nonisolated extension Double: DefaultsValue {
 
     func write(to defaults: UserDefaults, name: String) {
         defaults.set(self, forKey: name)
+    }
+
+    init?(propertyList: Any?) {
+        switch propertyList {
+        case let value as Double: self = value
+        case let value as Int: self = Double(value)
+        case let value as Bool: self = value ? 1 : 0
+        default: return nil
+        }
+    }
+
+    var propertyList: Any? {
+        self
     }
 }
 
@@ -144,6 +232,15 @@ nonisolated extension String: DefaultsValue {
     func write(to defaults: UserDefaults, name: String) {
         defaults.set(self, forKey: name)
     }
+
+    init?(propertyList: Any?) {
+        guard let value = propertyList as? String else { return nil }
+        self = value
+    }
+
+    var propertyList: Any? {
+        self
+    }
 }
 
 nonisolated extension Data: DefaultsValue {
@@ -153,6 +250,15 @@ nonisolated extension Data: DefaultsValue {
 
     func write(to defaults: UserDefaults, name: String) {
         defaults.set(self, forKey: name)
+    }
+
+    init?(propertyList: Any?) {
+        guard let value = propertyList as? Data else { return nil }
+        self = value
+    }
+
+    var propertyList: Any? {
+        self
     }
 }
 
@@ -164,6 +270,15 @@ nonisolated extension Date: DefaultsValue {
     func write(to defaults: UserDefaults, name: String) {
         defaults.set(self, forKey: name)
     }
+
+    init?(propertyList: Any?) {
+        guard let value = propertyList as? Date else { return nil }
+        self = value
+    }
+
+    var propertyList: Any? {
+        self
+    }
 }
 
 nonisolated extension [String]: DefaultsValue {
@@ -173,6 +288,15 @@ nonisolated extension [String]: DefaultsValue {
 
     func write(to defaults: UserDefaults, name: String) {
         defaults.set(self, forKey: name)
+    }
+
+    init?(propertyList: Any?) {
+        guard let value = propertyList as? [String] else { return nil }
+        self = value
+    }
+
+    var propertyList: Any? {
+        self
     }
 }
 
@@ -191,6 +315,15 @@ nonisolated extension Dictionary: DefaultsValue where Key == String, Value: Defa
     func write(to defaults: UserDefaults, name: String) {
         defaults.set(self, forKey: name)
     }
+
+    init?(propertyList: Any?) {
+        guard let value = propertyList as? Self else { return nil }
+        self = value
+    }
+
+    var propertyList: Any? {
+        self
+    }
 }
 
 nonisolated extension Optional: DefaultsValue where Wrapped: DefaultsValue {
@@ -205,6 +338,15 @@ nonisolated extension Optional: DefaultsValue where Wrapped: DefaultsValue {
             defaults.removeObject(forKey: name)
         }
     }
+
+    /// Never fails: a value of another type reads as `nil`, as ``read(from:name:)`` does.
+    init?(propertyList: Any?) {
+        self = Wrapped(propertyList: propertyList)
+    }
+
+    var propertyList: Any? {
+        self?.propertyList
+    }
 }
 
 /// An enum stored as its raw value: declare the conformance (`extension Sound: DefaultsValue {}`)
@@ -216,6 +358,15 @@ nonisolated extension DefaultsValue where Self: RawRepresentable, RawValue: Defa
 
     func write(to defaults: UserDefaults, name: String) {
         rawValue.write(to: defaults, name: name)
+    }
+
+    init?(propertyList: Any?) {
+        guard let raw = RawValue(propertyList: propertyList), let value = Self(rawValue: raw) else { return nil }
+        self = value
+    }
+
+    var propertyList: Any? {
+        rawValue.propertyList
     }
 }
 
@@ -265,6 +416,7 @@ private nonisolated extension DefaultsKey {
     /// `nil` for the standard suite, so `@AppStorage` keeps reading the environment's
     /// `defaultAppStorage`, as a plain `@AppStorage("name")` does.
     var appStorageStore: UserDefaults? {
-        suite == .standard ? nil : suite.store
+        assert(relocation == nil, "@AppStorage reads only UserDefaults: read a per-profile key through UserDefaults[key]")
+        return suite == .standard ? nil : suite.store
     }
 }

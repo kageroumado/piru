@@ -5,7 +5,7 @@ import Foundation
 /// capped, most-recent-first list of canonical substance names in the App Group
 /// UserDefaults (same suite as the other stores), one list per profile
 /// (`DefaultsKey.searchHistory`, per profile): what one journal looked up is no
-/// part of another.
+/// part of another. The decoy journal's list is kept on this device alone.
 ///
 /// This is search *history*, deliberately distinct from the dose-log "Recent"
 /// list: it remembers what you looked up, not what you took.

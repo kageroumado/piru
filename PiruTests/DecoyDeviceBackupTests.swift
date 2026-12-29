@@ -517,4 +517,176 @@ struct DecoyDeviceBackupTests {
         try directory.removeDecoyJournal()
         #expect(deviceOnly[.storeHealthCheckedFiles][store.lastPathComponent] == nil)
     }
+
+    // MARK: - Keys kept per profile
+
+    private static let alarm = UUID()
+    private static let slot = MedAlarmManager.TrackedSlot(
+        medSyncID: UUID(), occurrenceSlot: 2, titlePrivacy: .hidesNames,
+    )
+    private static let session = UUID()
+
+    /// What every caller that keeps a key per profile writes for `id`, through
+    /// `group` (the App Group's suite) and `standard` (the app's own).
+    private func writePerProfileValues(for id: UUID, searched: String, group: UserDefaults, standard: UserDefaults) {
+        ProfileScope.$pinned.withValue(id) {
+            SearchHistoryStore.forTesting(defaults: group) { .searchHistory.perProfile }.record(searched)
+            group[.doseLogStoreGeneration.perProfile] += 1
+            standard[.launchPassToken("timelineStrip").perProfile] = "token-\(searched)"
+            standard[.journalArrivals.perProfile] += 1
+            standard[.morningCheckInReminderHandled.perProfile] = true
+            standard[.didRepairOverlongSessionsV2.perProfile] = true
+            standard[.friendCheckInSessions.perProfile] = [Self.session.uuidString]
+        }
+        MedAlarmManager.saveTrackedIDs([Self.alarm], for: id, defaults: standard)
+        MedAlarmManager.saveTrackedSlots([Self.alarm: Self.slot], for: id, defaults: standard)
+    }
+
+    /// Whether everything ``writePerProfileValues(for:searched:group:standard:)`` wrote for
+    /// `id` reads back through the same keys.
+    private func readsBack(for id: UUID, searched: String, group: UserDefaults, standard: UserDefaults) -> Bool {
+        let scoped: [Bool] = ProfileScope.$pinned.withValue(id) {
+            let history = SearchHistoryStore.forTesting(defaults: group) { .searchHistory.perProfile }
+            let token: String? = standard[.launchPassToken("timelineStrip").perProfile]
+            let generation: Int = group[.doseLogStoreGeneration.perProfile]
+            let arrivals: Int = standard[.journalArrivals.perProfile]
+            let handled: Bool = standard[.morningCheckInReminderHandled.perProfile]
+            let repaired: Bool = standard[.didRepairOverlongSessionsV2.perProfile]
+            let sessions: [String] = standard[.friendCheckInSessions.perProfile]
+            return [
+                history.recent == [searched], token == "token-\(searched)", generation == 1, arrivals == 1,
+                handled, repaired, sessions == [Self.session.uuidString],
+            ]
+        }
+        let alarms = [
+            MedAlarmManager.trackedIDs(for: id, defaults: standard) == [Self.alarm],
+            MedAlarmManager.trackedSlots(for: id, defaults: standard) == [Self.alarm: Self.slot],
+        ]
+        return !(scoped + alarms).contains(false)
+    }
+
+    /// The names the per-profile keys are stored under for `id`.
+    private func perProfileNames(for id: UUID) -> [String] {
+        [
+            "piru.searchHistory.v1", "doseLogStoreGeneration", "launchPass.timelineStrip.token", "journalArrivals",
+            "morningCheckInReminderHandled", "didRepairOverlongSessionsV2", "friendCheckInSessions",
+            "medAlarmScheduledIDs", "medAlarmScheduledSlots",
+        ].map { ProfileScope.key($0, for: id) }
+    }
+
+    /// Whether `text` names `id`, in either case.
+    private func names(_ id: UUID, in text: String) -> Bool {
+        text.lowercased().contains(id.uuidString.lowercased())
+    }
+
+    @Test
+    func `The decoy's per-profile values stay on this device, and an ordinary profile's stay in the defaults`() async throws {
+        let fixture = try DecoyFixture()
+        let directory = fixture.lens.directory
+        let alice = try directory.addProfile(name: "Alice")
+        let owner = directory.owner
+        let journal = fixture.journal()
+        try await journal.turnOn()
+        await journal.opening(.decoy)
+        let decoy = try #require(directory.decoyProfile)
+        let group = fixture.lens.defaults
+        // The app's standard defaults pair with the App Group's container, as this one does.
+        let standard = try #require(UserDefaults(suiteName: "piru.tests.decoy-keys.\(UUID().uuidString)"))
+        DeviceOnlyDefaults.pair(standard, in: fixture.lens.folder)
+
+        writePerProfileValues(for: decoy.id, searched: "decoy-searched-ketamine", group: group, standard: standard)
+        writePerProfileValues(for: alice.id, searched: "alice-searched", group: group, standard: standard)
+        writePerProfileValues(for: owner.id, searched: "owner-searched", group: group, standard: standard)
+
+        // Nothing a device backup carries names the decoy or what it looked up.
+        let searchData = try JSONEncoder().encode(["decoy-searched-ketamine"])
+        for suite in [group, standard, UserDefaults.standard] {
+            let text = defaultsText(suite)
+            #expect(!names(decoy.id, in: text))
+            #expect(!text.contains("decoy-searched-ketamine"))
+            #expect(!suite.dictionaryRepresentation().values.contains { ($0 as? Data) == searchData })
+        }
+        // This device keeps them, and they read back through the same keys.
+        let kept = DeviceOnlyDefaults.profileValues(in: fixture.lens.folder)
+        for name in perProfileNames(for: decoy.id) {
+            #expect(kept.object(forKey: name) != nil, "\(name)")
+        }
+        #expect(DeviceBackupExclusion.isExcluded(ProfileRegistry.deviceOnlyFolder(in: fixture.lens.folder)))
+        #expect(readsBack(for: decoy.id, searched: "decoy-searched-ketamine", group: group, standard: standard))
+        // A relaunch reads the same file.
+        _ = fixture.lens.relaunched()
+        #expect(readsBack(for: decoy.id, searched: "decoy-searched-ketamine", group: group, standard: standard))
+
+        // The user's own profiles keep theirs in the defaults, where they always were.
+        for (profile, searched) in [(alice, "alice-searched"), (owner, "owner-searched")] {
+            #expect(readsBack(for: profile.id, searched: searched, group: group, standard: standard))
+            let keyNames = perProfileNames(for: profile.id)
+            #expect(group.object(forKey: keyNames[0]) != nil)
+            #expect(group.object(forKey: keyNames[1]) != nil)
+            for name in keyNames.dropFirst(2) {
+                #expect(standard.object(forKey: name) != nil, "\(name)")
+            }
+            #expect(keyNames.allSatisfy { kept.object(forKey: $0) == nil })
+        }
+
+        // Removing the decoy forgets them; Alice's stay.
+        await journal.opening(.real)
+        try directory.removeDecoyJournal()
+        #expect(perProfileNames(for: decoy.id).allSatisfy { kept.object(forKey: $0) == nil })
+        #expect(readsBack(for: alice.id, searched: "alice-searched", group: group, standard: standard))
+    }
+
+    @Test
+    func `Per-profile keys an earlier build kept in the defaults for the decoy move to this device at launch`() async throws {
+        let fixture = try DecoyFixture()
+        let directory = fixture.lens.directory
+        let alice = try directory.addProfile(name: "Alice")
+        let journal = fixture.journal()
+        try await journal.turnOn()
+        let decoy = try #require(directory.decoyProfile)
+        var friend = PiruPerson.new(
+            personID: UUID(), name: "Kai", avatar: decoy.avatar, color: decoy.color, publicKey: Data(repeating: 7, count: 32),
+        )
+        friend.profile.role = .decoy
+        try PeopleRegistry.save([friend], to: fixture.lens.folder)
+        let group = fixture.lens.defaults
+        let searched = try JSONEncoder().encode(["decoy-searched-ketamine"])
+        // As an earlier build wrote them: in the App Group's suite and the app's own.
+        group.set(searched, forKey: ProfileScope.key("piru.searchHistory.v1", for: decoy.id))
+        group.set(4, forKey: ProfileScope.key("doseLogStoreGeneration", for: decoy.id))
+        group.set(searched, forKey: ProfileScope.key("piru.searchHistory.v1", for: friend.id))
+        group.set(searched, forKey: ProfileScope.key("piru.searchHistory.v1", for: alice.id))
+        let standardNames = [
+            ProfileScope.key("launchPass.timelineStrip.token", for: decoy.id),
+            ProfileScope.key("journalArrivals", for: decoy.id),
+            ProfileScope.key("morningCheckInReminderHandled", for: decoy.id),
+            ProfileScope.key("medAlarmScheduledIDs", for: decoy.id),
+            ProfileScope.key("medAlarmScheduledSlots", for: decoy.id),
+        ]
+        defer { standardNames.forEach(UserDefaults.standard.removeObject(forKey:)) }
+        UserDefaults.standard.set("token", forKey: standardNames[0])
+        UserDefaults.standard.set(2, forKey: standardNames[1])
+        UserDefaults.standard.set(true, forKey: standardNames[2])
+        UserDefaults.standard.set([Self.alarm.uuidString], forKey: standardNames[3])
+        UserDefaults.standard[DefaultsKey<TrackedSlots>(standardNames[4], default: TrackedSlots())] =
+            TrackedSlots(slots: [Self.alarm: Self.slot])
+
+        _ = fixture.lens.relaunched()
+        #expect(!names(decoy.id, in: defaultsText(group)))
+        #expect(!names(friend.id, in: defaultsText(group)))
+        #expect(!names(decoy.id, in: defaultsText(.standard)))
+        // Alice's key is hers, and stays.
+        #expect(group.data(forKey: ProfileScope.key("piru.searchHistory.v1", for: alice.id)) == searched)
+        // Each reads back as the type it was written as.
+        let kept = DeviceOnlyDefaults.profileValues(in: fixture.lens.folder)
+        #expect(kept.object(forKey: ProfileScope.key("piru.searchHistory.v1", for: decoy.id)) as? Data == searched)
+        #expect(kept.object(forKey: ProfileScope.key("piru.searchHistory.v1", for: friend.id)) as? Data == searched)
+        #expect(group[DefaultsKey<Data?>.searchHistory.forProfile(friend.id)] == searched)
+        #expect(group[DefaultsKey<Int>.doseLogStoreGeneration.forProfile(decoy.id)] == 4)
+        #expect(group[DefaultsKey<String?>.launchPassToken("timelineStrip").forProfile(decoy.id)] == "token")
+        #expect(group[DefaultsKey<Int>.journalArrivals.forProfile(decoy.id)] == 2)
+        #expect(group[DefaultsKey<Bool>.morningCheckInReminderHandled.forProfile(decoy.id)])
+        #expect(MedAlarmManager.trackedIDs(for: decoy.id, defaults: group) == [Self.alarm])
+        #expect(MedAlarmManager.trackedSlots(for: decoy.id, defaults: group) == [Self.alarm: Self.slot])
+    }
 }

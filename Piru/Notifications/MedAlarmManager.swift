@@ -475,7 +475,34 @@ nonisolated struct TrackedSlots: DefaultsValue {
     var slots: [UUID: MedAlarmManager.TrackedSlot] = [:]
 
     static func read(from defaults: UserDefaults, name: String) -> Self? {
-        guard let raw = defaults.dictionary(forKey: name) as? [String: [String: Any]] else { return nil }
+        Self(propertyList: defaults.dictionary(forKey: name))
+    }
+
+    func write(to defaults: UserDefaults, name: String) {
+        guard let raw = propertyList else {
+            defaults.removeObject(forKey: name)
+            return
+        }
+        defaults.set(raw, forKey: name)
+    }
+
+    /// `nil` for an empty set, which removes the key.
+    var propertyList: Any? {
+        guard !slots.isEmpty else { return nil }
+        var raw: [String: [String: Any]] = [:]
+        for (id, slot) in slots {
+            var fields: [String: Any] = ["med": slot.medSyncID.uuidString, "privacy": slot.titlePrivacy.rawValue]
+            fields["slot"] = slot.occurrenceSlot
+            raw[id.uuidString] = fields
+        }
+        return raw
+    }
+}
+
+// An extension, so the struct keeps its memberwise initializer.
+nonisolated extension TrackedSlots {
+    init?(propertyList: Any?) {
+        guard let raw = propertyList as? [String: [String: Any]] else { return nil }
         var slots: [UUID: MedAlarmManager.TrackedSlot] = [:]
         for (id, fields) in raw {
             guard let alarm = UUID(uuidString: id),
@@ -488,20 +515,6 @@ nonisolated struct TrackedSlots: DefaultsValue {
                 titlePrivacy: MedAlarmManager.TitlePrivacy(rawValue: privacy),
             )
         }
-        return Self(slots: slots)
-    }
-
-    func write(to defaults: UserDefaults, name: String) {
-        guard !slots.isEmpty else {
-            defaults.removeObject(forKey: name)
-            return
-        }
-        var raw: [String: [String: Any]] = [:]
-        for (id, slot) in slots {
-            var fields: [String: Any] = ["med": slot.medSyncID.uuidString, "privacy": slot.titlePrivacy.rawValue]
-            fields["slot"] = slot.occurrenceSlot
-            raw[id.uuidString] = fields
-        }
-        defaults.set(raw, forKey: name)
+        self.init(slots: slots)
     }
 }

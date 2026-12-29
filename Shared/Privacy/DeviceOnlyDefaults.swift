@@ -82,6 +82,33 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         ProfileRegistry.deviceOnlyFolder(in: container).appendingPathComponent(fileName)
     }
 
+    // MARK: - Values kept per profile
+
+    static let profileValuesFileName = "profile-values.json"
+
+    private static let profileStores = Mutex<[String: DeviceOnlyDefaults]>([:])
+
+    /// The values kept per profile for the decoy journal's profiles and people in `container`
+    /// (``ProfileScope/deviceOnlyStore(for:beside:)``), in a file of their own beside the
+    /// settings. They include data, arrays and dictionaries, and a build that knows only the
+    /// settings file's five kinds of value sets aside a file holding another (``Value``). One
+    /// store per container.
+    static func profileValues(in container: URL) -> DeviceOnlyDefaults {
+        let file = ProfileRegistry.deviceOnlyFolder(in: container).appendingPathComponent(profileValuesFileName)
+        let path = file.standardizedFileURL.path
+        return profileStores.withLock { stores in
+            if let store = stores[path] { return store }
+            let store = DeviceOnlyDefaults(file: URL(fileURLWithPath: path), writes: true)
+            stores[path] = store
+            return store
+        }
+    }
+
+    /// The values kept per profile beside this store's container.
+    var profileValues: DeviceOnlyDefaults {
+        Self.profileValues(in: container)
+    }
+
     // MARK: - Another container
 
     private struct Pairing: Sendable {
@@ -234,12 +261,60 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
 
     // MARK: - Storage
 
+    /// A value the file keeps. Never hand the settings file (``shared``, or a pairing's) one
+    /// of the last three: a build that knows only the first five sets aside a file holding
+    /// another, and every shipped build reads the settings file. ``profileValues(in:)``'s
+    /// file holds them.
     private enum Value: Codable, Sendable {
         case bool(Bool)
         case integer(Int)
         case double(Double)
         case string(String)
         case date(Date)
+        case data(Data)
+        case array([Value])
+        case dictionary([String: Value])
+
+        /// `object` as a property list, as `UserDefaults` holds one: Swift values, or the
+        /// Foundation objects `UserDefaults` reads back. `nil` for anything else.
+        init?(propertyList object: Any) {
+            switch object {
+            case let value as String: self = .string(value)
+            case let value as Data: self = .data(value)
+            case let value as Date: self = .date(value)
+            case let value as [String: Any]:
+                var entries: [String: Value] = [:]
+                for (key, element) in value {
+                    guard let entry = Value(propertyList: element) else { return nil }
+                    entries[key] = entry
+                }
+                self = .dictionary(entries)
+            case let value as [Any]:
+                var elements: [Value] = []
+                for element in value {
+                    guard let entry = Value(propertyList: element) else { return nil }
+                    elements.append(entry)
+                }
+                self = .array(elements)
+            default:
+                guard let number = Self.number(object) else { return nil }
+                self = number
+            }
+        }
+
+        /// A number as the type it was stored as. A Swift value is told by its type; an
+        /// `NSNumber` read from `UserDefaults` by its encoding, where a `Bool` is a `char`.
+        private static func number(_ object: Any) -> Value? {
+            if type(of: object) == Bool.self, let value = object as? Bool { return .bool(value) }
+            if type(of: object) == Int.self, let value = object as? Int { return .integer(value) }
+            if type(of: object) == Double.self, let value = object as? Double { return .double(value) }
+            guard let number = object as? NSNumber else { return nil }
+            return switch String(cString: number.objCType) {
+            case "c", "B": .bool(number.boolValue)
+            case "f", "d": .double(number.doubleValue)
+            default: .integer(number.intValue)
+            }
+        }
 
         var object: Any {
             switch self {
@@ -248,6 +323,9 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
             case let .double(value): value
             case let .string(value): value
             case let .date(value): value
+            case let .data(value): value
+            case let .array(values): values.map(\.object)
+            case let .dictionary(values): values.mapValues(\.object)
             }
         }
     }
@@ -479,5 +557,35 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         }
         guard let moved = Self.movedKeys.first(where: { $0.key == key }) else { return }
         legacyDefaults(for: moved)?.removeObject(forKey: moved.old)
+    }
+
+    /// Remove every value whose key ends in `suffix`, as a profile's keys do once it is
+    /// deleted (``ProfileScope/removeKeys(for:from:)``). Writes nothing when none does.
+    func removeObjects(forKeysWithSuffix suffix: String) {
+        let present = state.withLock { state in
+            refresh(&state)
+            return state.values.keys.contains { $0.hasSuffix(suffix) }
+        }
+        guard present else { return }
+        update { values in values = values.filter { !$0.key.hasSuffix(suffix) } }
+    }
+}
+
+nonisolated extension DeviceOnlyDefaults: DefaultsObjectStore {
+    /// Keep a property list, or remove the value for `nil`. Only ``profileValues(in:)``'s
+    /// store is handed data, arrays or dictionaries (see ``Value``). `false` when the value
+    /// is not a property list, or the file can't be read or written yet.
+    @discardableResult
+    func setPropertyList(_ value: Any?, forKey key: String) -> Bool {
+        guard let value else {
+            removeObject(forKey: key)
+            return stored(forKey: key) == nil
+        }
+        guard let entry = Value(propertyList: value) else {
+            Logger.privacy.error("A device-only value was not a property list, and was not saved")
+            return false
+        }
+        moveInIfPending()
+        return update { $0[key] = entry }
     }
 }
