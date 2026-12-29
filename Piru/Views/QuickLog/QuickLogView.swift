@@ -430,14 +430,9 @@ struct QuickLogView: View {
     /// landing state for a reminder-notification tap. With every one taken,
     /// quick log opens with nothing new staged.
     private func stageRoutine(named name: String) {
-        // `name` is a MedTimeGroup slug ("morning") from a reminder deep link;
-        // legacy routine-name links fall back to the dormant category field so
-        // old notifications still land somewhere.
-        let items: [DailyDoseItem] = if let group = MedTimeGroup(slug: name) {
-            MedTimeGroup.membersToStage(of: group, items: dailyDoseItems, todayEntries: todayEntries)
-        } else {
-            dailyDoseItems.filter { $0.category == name }
-        }
+        // `name` is a MedTimeGroup slug ("morning") from a reminder deep link.
+        guard let group = MedTimeGroup(slug: name) else { return }
+        let items = MedTimeGroup.membersToStage(of: group, items: dailyDoseItems, todayEntries: todayEntries)
         guard !items.isEmpty else { return }
         withAnimation(.snappy) {
             for item in items where stagedQuantity(item) == 0 {

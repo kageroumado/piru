@@ -16,28 +16,10 @@ struct UpdateNoticeView: View {
     @ViewBuilder
     private var page: some View {
         switch notice {
-        case .journalArrived: JournalArrivedNoticeView()
         case .classColors: ClassColorsNoticeView()
         case .appStoreRelease: AppStoreReleaseNoticeView()
         case .testFlightSkins: TestFlightSkinsNoticeView(openSkins: openSkins)
         case .skinsLeftTestFlight: SkinsLeftTestFlightNoticeView()
-        }
-    }
-}
-
-// MARK: - Handoff
-
-/// The successor's one-time notice after it brought a journal across.
-private struct JournalArrivedNoticeView: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NoticePage(systemImage: "checkmark.circle.fill") {
-            Text("Your journal transferred")
-        } message: {
-            Text("Everything from the old Piru app is here: your journal, meds and settings. Once you've looked it over, you can delete the old app.")
-        } actions: {
-            GlassPillButton(title: "Done") { dismiss() }
         }
     }
 }

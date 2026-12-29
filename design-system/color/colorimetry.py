@@ -18,7 +18,7 @@ Run `python3 colorimetry.py` to execute the self-tests.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 
 Vec3 = tuple[float, float, float]
 
@@ -94,26 +94,6 @@ def oetf(c: float) -> float:
     s = -1.0 if c < 0 else 1.0
     c = abs(c)
     return s * (c * 12.92 if c <= 0.0031308 else 1.055 * (c ** (1 / 2.4)) - 0.055)
-
-
-def hex_to_rgb(h: str) -> Vec3:
-    """`#RRGGBB` / `RGB` / `RRGGBBAA` -> encoded 0..1 triple (alpha dropped).
-
-    Mirrors `Shared/Extensions/Color+Hex.swift`, including its shorthand
-    expansion, so audit numbers match what the app actually parses."""
-    h = "".join(ch for ch in h if ch.isalnum())
-    if len(h) == 3:
-        h = "".join(ch * 2 for ch in h)
-    if len(h) == 8:
-        h = h[:6]
-    if len(h) != 6:
-        raise ValueError(f"bad hex: {h!r}")
-    return tuple(int(h[i : i + 2], 16) / 255 for i in (0, 2, 4))  # type: ignore[return-value]
-
-
-def rgb_to_hex(rgb: Vec3, clip: bool = True) -> str:
-    vals: Iterable[float] = (min(1.0, max(0.0, c)) for c in rgb) if clip else rgb
-    return "#" + "".join(f"{round(c * 255):02X}" for c in vals)
 
 
 # --------------------------------------------------------------------------
@@ -347,43 +327,50 @@ def _test() -> None:
     def close(a, b, eps=2e-3, what=""):
         assert abs(a - b) < eps, f"{what}: {a} != {b}"
 
+    def rgb8(r, g, b):
+        return (r / 255, g / 255, b / 255)
+
+    def bytes8(rgb):
+        return tuple(round(min(1.0, max(0.0, c)) * 255) for c in rgb)
+
+    white, black, red, blue = rgb8(255, 255, 255), rgb8(0, 0, 0), rgb8(255, 0, 0), rgb8(0, 0, 255)
+
     # Oklab reference values (Ottosson).
     # White lands ~1e-4 off neutral: the published XYZ->LMS and sRGB->XYZ
     # matrices are each rounded, so D65 white does not chain to exactly
     # (1, 0, 0). That residue is ~20x below the Oklab JND (~0.002), so the
     # tolerance here is 5e-4 rather than pretending at exactness.
-    L, a, b = oklab(hex_to_rgb("#FFFFFF"))
+    L, a, b = oklab(white)
     close(L, 1.0, 1e-3, "white L")
     close(a, 0, 5e-4, "white a")
     close(b, 0, 5e-4, "white b")
-    L, C, h = oklch(hex_to_rgb("#FF0000"))
+    L, C, h = oklch(red)
     close(L, 0.6279, 1e-3, "red L")
     close(C, 0.2577, 1e-3, "red C")
     close(h, 29.23, 0.1, "red h")
-    L, C, h = oklch(hex_to_rgb("#0000FF"))
+    L, C, h = oklch(blue)
     close(L, 0.4520, 1e-3, "blue L")
     close(h, 264.05, 0.2, "blue h")
 
-    # round trips
-    for hx in ("#FF0000", "#00FF00", "#3A7BD5", "#856300", "#111113"):
-        rgb = hex_to_rgb(hx)
-        assert rgb_to_hex(oklch_to_rgb(oklch(rgb))) == hx, f"oklch round trip {hx}"
-        assert rgb_to_hex(from_xyz(to_xyz(rgb))) == hx, f"xyz round trip {hx}"
+    # round trips, exact at 8 bits
+    for c8 in ((255, 0, 0), (0, 255, 0), (58, 123, 213), (133, 99, 0), (17, 17, 19)):
+        rgb = rgb8(*c8)
+        assert bytes8(oklch_to_rgb(oklch(rgb))) == c8, f"oklch round trip {c8}"
+        assert bytes8(from_xyz(to_xyz(rgb))) == c8, f"xyz round trip {c8}"
 
     # WCAG anchors
-    close(wcag_ratio(hex_to_rgb("#000"), hex_to_rgb("#FFF")), 21.0, 1e-6, "wcag bw")
-    close(wcag_ratio(hex_to_rgb("#777"), hex_to_rgb("#FFF")), 4.48, 1e-2, "wcag gray")
+    close(wcag_ratio(black, white), 21.0, 1e-6, "wcag bw")
+    close(wcag_ratio(rgb8(119, 119, 119), white), 4.48, 1e-2, "wcag gray")
 
     # APCA anchors (APCA-W3 0.1.9 published pairs)
-    close(apca_lc(hex_to_rgb("#000"), hex_to_rgb("#FFF")), 106.04, 0.1, "apca b-on-w")
-    close(apca_lc(hex_to_rgb("#FFF"), hex_to_rgb("#000")), -107.88, 0.1, "apca w-on-b")
-    close(apca_lc(hex_to_rgb("#888"), hex_to_rgb("#FFF")), 63.06, 0.5, "apca gray-on-w")
-    assert apca_lc(hex_to_rgb("#FFF"), hex_to_rgb("#FFF")) == 0.0, "apca identical"
+    close(apca_lc(black, white), 106.04, 0.1, "apca b-on-w")
+    close(apca_lc(white, black), -107.88, 0.1, "apca w-on-b")
+    close(apca_lc(rgb8(136, 136, 136), white), 63.06, 0.5, "apca gray-on-w")
+    assert apca_lc(white, white) == 0.0, "apca identical"
 
     # compositing: alpha 1 and 0 are identity
-    bg, fg = hex_to_rgb("#FFFFFF"), hex_to_rgb("#FF0000")
-    assert rgb_to_hex(composite(fg, 1.0, bg)) == "#FF0000"
-    assert rgb_to_hex(composite(fg, 0.0, bg)) == "#FFFFFF"
+    assert bytes8(composite(red, 1.0, white)) == (255, 0, 0)
+    assert bytes8(composite(red, 0.0, white)) == (255, 255, 255)
 
     # gamut: P3-only color is outside sRGB, fit_chroma pulls it in at same hue
     p3_green = (0.0, 1.0, 0.0)
@@ -396,10 +383,10 @@ def _test() -> None:
     assert fitted[1] < lch[1], "fit reduces chroma"
 
     # the migration trap is real and measurable
-    assert p3_shift_delta(hex_to_rgb("#FF0000")) > 0.02, "p3 reinterpretation should shift red"
-    same = srgb_to_p3_same_appearance(hex_to_rgb("#FF0000"))
+    assert p3_shift_delta(red) > 0.02, "p3 reinterpretation should shift red"
+    same = srgb_to_p3_same_appearance(red)
     close(
-        math.dist(oklab(same, "p3"), oklab(hex_to_rgb("#FF0000"), "srgb")),
+        math.dist(oklab(same, "p3"), oklab(red, "srgb")),
         0.0,
         1e-6,
         "colorimetric",

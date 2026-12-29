@@ -139,12 +139,6 @@ struct PiruApp: App {
         // process to stay up until the store is open. See BackgroundActivity.
         let storeOpening = BackgroundActivity.hold("Open journal store")
 
-        // A successor install's first launch brings the legacy app's journal and
-        // settings across before anything opens the store; the legacy build
-        // publishes what only its sandbox can see for that successor to read.
-        LegacyHandoff.importIfSuccessor()
-        publishLegacyHandoff()
-
         // Also binds every store-backed singleton (StoreBinding), among them
         // the Log Dose action's container — App Intents launch the app before
         // performing, so it is set before any `perform()` — and the Apple
@@ -180,11 +174,7 @@ struct PiruApp: App {
             } else {
                 ProfileRoot {
                     SkinnedRoot {
-                        if AppIdentity.isLegacy {
-                            AppMovedView()
-                        } else {
-                            root
-                        }
+                        root
                     }
                 }
                 #if !os(iOS)
@@ -205,7 +195,7 @@ struct PiruApp: App {
                         }
                     #endif
                     await ProtectedData.shared.waitUntilAvailable()
-                    guard !AppIdentity.isLegacy, let container = profiles.openedActiveContainer else { return }
+                    guard let container = profiles.openedActiveContainer else { return }
                     WidgetCenter.shared.reloadAllTimelines()
                     await AppLaunch.finishLaunching(container: container, hooks: Self.launchHooks)
                 }
@@ -222,7 +212,7 @@ struct PiruApp: App {
             // where a missed availability notification is caught up on.
             if phase == .active { ProtectedData.shared.refresh() }
             if phase != .inactive { AppNavigator.shared.markForeground(phase == .active) }
-            if phase == .active, !AppIdentity.isLegacy, let container = profiles.openedActiveContainer {
+            if phase == .active, let container = profiles.openedActiveContainer {
                 AppLaunch.becameActive(container: container)
             }
             if phase == .background {
@@ -287,7 +277,6 @@ struct PiruApp: App {
                 #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil,
             )
         #endif
-        Self.publishLegacyHandoff(backgrounding: true)
         // The owner's journal is the one backed up, and the one every
         // shortcut and wake finds bound while the app is out of sight.
         let leaving = ProfileSwitcher.leaveLinkedProfile(directory: profiles)
@@ -308,25 +297,6 @@ struct PiruApp: App {
             Task {
                 await leaving?.value
                 await AppLaunch.enteredBackground(container: container)
-            }
-        #endif
-    }
-
-    /// Publish the legacy build's handoff off the main thread. On backgrounding
-    /// it holds a background-execution assertion so the publish finishes before
-    /// the process is suspended; at launch, from `init`, there is no
-    /// `UIApplication` to ask yet. Returns at once in the successor.
-    private static func publishLegacyHandoff(backgrounding: Bool = false) {
-        guard AppIdentity.isLegacy else { return }
-        #if canImport(UIKit)
-            let assertion = backgrounding ? BackgroundTaskAssertion(name: "LegacyHandoff") : nil
-            Task.detached(name: "Publish legacy handoff", priority: .utility) {
-                LegacyHandoff.publishIfLegacy()
-                await assertion?.end()
-            }
-        #else
-            Task.detached(name: "Publish legacy handoff", priority: .utility) {
-                LegacyHandoff.publishIfLegacy()
             }
         #endif
     }

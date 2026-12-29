@@ -33,7 +33,7 @@ struct PharmacogeneticsStatusTests {
     func `CYP2D6, CYP2C19, and CYP2C9 default to nil and persist across store instances`() throws {
         let container = try makeContainer()
         let first = UserProfileStore()
-        first.configure(container: container, legacyPrefsDBURL: nil)
+        first.configure(container: container)
         #expect(first.cyp2d6Status == nil)
         #expect(first.cyp2c19Status == nil)
         #expect(first.cyp2c9Status == nil)
@@ -43,14 +43,14 @@ struct PharmacogeneticsStatusTests {
         first.setCYP2C9Status(.intermediate)
 
         let second = UserProfileStore()
-        second.configure(container: container, legacyPrefsDBURL: nil)
+        second.configure(container: container)
         #expect(second.cyp2d6Status == .poor)
         #expect(second.cyp2c19Status == .rapid)
         #expect(second.cyp2c9Status == .intermediate)
 
         second.setCYP2D6Status(nil)
         let third = UserProfileStore()
-        third.configure(container: container, legacyPrefsDBURL: nil)
+        third.configure(container: container)
         #expect(third.cyp2d6Status == nil)
         #expect(third.cyp2c19Status == .rapid)
         #expect(third.cyp2c9Status == .intermediate)

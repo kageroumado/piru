@@ -93,8 +93,6 @@ TEST_TIMEOUT = int(os.environ.get("TEST_TIMEOUT", "60"))
 
 SETTINGS = [
     f"PIRU_BUNDLE_ID={BUNDLE_ID}",
-    # Separate from the real legacy group, whose journal a first launch imports.
-    f"PIRU_LEGACY_BUNDLE_ID={BUNDLE_ID}.legacy",
     "COMPILATION_CACHE_ENABLE_CACHING=NO",
     "COMPILER_INDEX_STORE_ENABLE=NO",
     "SWIFT_EMIT_LOC_STRINGS=NO",

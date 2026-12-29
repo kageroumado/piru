@@ -132,7 +132,7 @@ nonisolated enum DeviceBackupExclusion {
         /// Settings: the preference files of the app and its App Group, and the
         /// source-priority database in Documents.
         static func isSetting(_ name: String) -> Bool {
-            name == "Preferences" || name.hasPrefix(LegacyHandoff.userPrefsFile)
+            name == "Preferences" || name.hasPrefix("piru-user-prefs.sqlite")
         }
 
         /// Items the sweep passes over: the folders it reads on their own, the

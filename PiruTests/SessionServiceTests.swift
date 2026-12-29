@@ -560,25 +560,19 @@ struct SessionServiceTests {
     }
 
     @Test
-    func `A nil-bound session (pre-migration row) still receives in-span doses and gets backfilled`() throws {
+    func `A nil-bound session still receives in-span doses`() throws {
         let context = try makeContext()
         let session = Session(startDate: Date(timeIntervalSince1970: 1_700_000_000))
         context.insert(session)
         insert(context, hoursFromNow: 0).session = session
         insert(context, hoursFromNow: 20).session = session // inside the 24 h horizon
         session.startDate = Date(timeIntervalSince1970: 1_700_000_000)
-        session.lastDoseDate = nil // simulate a row written before the field existed
+        session.lastDoseDate = nil
         try context.save()
 
         let midSpan = insert(context, hoursFromNow: 10)
         let assigned = SessionService.assignSession(for: midSpan, in: context)
         #expect(assigned === session) // nil arm keeps the row visible
-
-        session.lastDoseDate = nil
-        try context.save()
-        SessionService.ensureSessionsPopulated(in: context)
-        #expect(session.lastDoseDate != nil) // launch sweep backfills
-        #expect(session.lastDoseDate == session.orderedDoses.last?.timestamp)
     }
 
     // MARK: - Sessions on different days

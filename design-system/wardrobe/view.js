@@ -35,7 +35,7 @@ function outlineify(group, color, width){ const list=[]; group.traverse(o=>{ if(
     m.customProgramCacheKey=()=>"piru-outline";
     const h=new T.Mesh(geo,m); h.userData.noOutline=true; h.userData.hull=true; o.add(h); }); }
 
-/* which colour and style a piece is worn in */
+/* which color and style a piece is worn in */
 const pick = (d, opt) => { const o=(opt||{})[d.id]||{}; const ci=Math.max(0,d.colors.findIndex(c=>c[0]===o.c)), s=(d.styles.find(x=>x[0]===o.s)||d.styles[0])[0]; return {c:d.colors[ci][1], ci, s}; };
 /* build a dressed pill: ids = the pieces worn, env = {skin, backdrop, opt} */
 function dress(ids, env){ const K=SKINS[env.skin]||SKINS.classic; const pill=buildPill(K, env.backdrop); const parts={}, motion=[], soft=[];
@@ -43,7 +43,7 @@ function dress(ids, env){ const K=SKINS[env.skin]||SKINS.classic; const pill=bui
     const seen=new Set(); g.traverse(o=>{ const m=o.material; if(m && m.color && !m.userData.raw && !seen.has(m)){ seen.add(m); m.color.convertSRGBToLinear(); if(m.emissive) m.emissive.convertSRGBToLinear(); } if(o.userData.flex) soft.push(o); });
     pill.add(g); parts[id]=g; if(g.userData.motion) motion.push(...g.userData.motion); });
   if (env.backdrop==="white"){ pill.updateMatrixWorld(true); Object.values(parts).forEach(g=>outlineify(g, K.outline, 0.016)); }
-  if (env.backdrop==="night"){ pill.updateMatrixWorld(true); Object.values(parts).forEach(g=>outlineify(g, 0x7A6AA8, 0.011)); }   // dark pieces need an edge on a dark background
+  if (env.backdrop==="night"){ pill.updateMatrixWorld(true); Object.values(parts).forEach(g=>outlineify(g, ok(0.5648, 0.0953, 295.03), 0.011)); }   // dark pieces need an edge on a dark background
   const d={pill, parts, K, motion, soft}; d.pose=(t,w,since)=>{ applyMotion(motion,t,w,since); soft.forEach(bend); }; d.pose(0.4,{calm:1},99); return d; }
 /* bounds of what can be seen (confetti waiting inside a hat does not count) */
 function boxIn(o){ const box=new T.Box3(), b=new T.Box3(); o.updateMatrixWorld(true); o.traverse(m=>{ if(!m.isMesh || m.userData.hull || m.userData.confetti) return; const g=m.geometry; g.computeBoundingBox(); b.copy(g.boundingBox).applyMatrix4(m.matrixWorld); box.union(b); }); return box; }
@@ -51,8 +51,8 @@ function boxOf(d){ d.pill.updateMatrixWorld(true); const box=boxIn(d.pill);
   Object.values(d.parts).forEach(g=>{ const b=g.userData.bounds; if(b){ box.min.x=Math.min(box.min.x,b[0]); box.min.y=Math.min(box.min.y,b[1]); box.max.x=Math.max(box.max.x,b[2]); box.max.y=Math.max(box.max.y,b[3]); } }); return box; }
 
 /* ---------- a view (renderer + scene) ---------- */
-function lights(scene){ const hemi=new T.HemisphereLight(0xFFF4F8,0xA98DA0,0.62); const key=new T.DirectionalLight(0xFFFFFF,0.95); key.position.set(2.5,4,5);
-  const rim=new T.DirectionalLight(0xFFD1E3,0.45); rim.position.set(-4,2,-3); scene.add(hemi,key,rim); return {hemi,key,rim}; }
+function lights(scene){ const hemi=new T.HemisphereLight(ok(0.9768, 0.0129, 353.13),ok(0.6749, 0.0428, 337.96),0.62); const key=new T.DirectionalLight(ok(1, 0, 0),0.95); key.position.set(2.5,4,5);
+  const rim=new T.DirectionalLight(ok(0.9052, 0.0564, 352.83),0.45); rim.position.set(-4,2,-3); scene.add(hemi,key,rim); return {hemi,key,rim}; }
 function makeView(canvas, opts){
   const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:false});
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1)); renderer.outputEncoding = T.sRGBEncoding;
@@ -74,25 +74,25 @@ function scrap(root){ root.traverse(o=>{ if(o.isMesh||o.isSprite){ if(o.geometry
 const zed = () => { const c=new T.CurvePath(); const q=[[-0.05,0.06],[0.05,0.06],[-0.05,-0.06],[0.05,-0.06]].map(p=>V(p[0],p[1],0)); const pts=[]; for(let i=0;i<3;i++) for(let k=0;k<6;k++) pts.push(q[i].clone().lerp(q[i+1],k/6)); pts.push(q[3]); return new T.CatmullRomCurve3(pts,false,"centripetal"); };
 /* the two things that say how Piru is: Zzz when sleepy, a cup of tea when resting */
 function buildProps(night){ const same=(...a)=>({calm:a,glad:a,sleepy:a,resting:a}); const F=TAU*0.35;
-  const zzz=new T.Group(), zm=mat(night?0xE9DDF7:0x8A6FA6,{roughness:0.6}); [0.75,0.85,1.15].forEach((k,i)=>{ const n=node(zzz); add(n,sweepGeo(zed(),{n:40,m:8,rx:()=>0.014}),zm,null,null,k); const o=i/3*TAU; move(zzz,n,"px",same(0,0.35,F,o,"saw")); move(zzz,n,"py",same(0,0.7,F,o,"saw")); move(zzz,n,"vis",same(0,1,F,o,"arch")); move(zzz,n,"rz",same(0,0.15,1.3,i)); });
-  const cup=new T.Group(), cm=mat(C.white,{roughness:0.3}); add(cup,turned([[0.07,-0.085],[0.1,-0.08],[0.118,-0.03],[0.13,0.05],[0.132,0.083],[0.122,0.086],[0.114,0.07]],44,{n:30}),cm); add(cup,new T.CylinderGeometry(0.117,0.117,0.01,36),mat(0xC98B5E,{roughness:0.3}),[0,0.062,0]);
+  const zzz=new T.Group(), zm=mat(night?ok(0.9149, 0.0372, 306.4):ok(0.5887, 0.0874, 306.37),{roughness:0.6}); [0.75,0.85,1.15].forEach((k,i)=>{ const n=node(zzz); add(n,sweepGeo(zed(),{n:40,m:8,rx:()=>0.014}),zm,null,null,k); const o=i/3*TAU; move(zzz,n,"px",same(0,0.35,F,o,"saw")); move(zzz,n,"py",same(0,0.7,F,o,"saw")); move(zzz,n,"vis",same(0,1,F,o,"arch")); move(zzz,n,"rz",same(0,0.15,1.3,i)); });
+  const cup=new T.Group(), cm=mat(C.white,{roughness:0.3}); add(cup,turned([[0.07,-0.085],[0.1,-0.08],[0.118,-0.03],[0.13,0.05],[0.132,0.083],[0.122,0.086],[0.114,0.07]],44,{n:30}),cm); add(cup,new T.CylinderGeometry(0.117,0.117,0.01,36),mat(ok(0.6887, 0.097, 56.3),{roughness:0.3}),[0,0.062,0]);
   add(cup,new T.TorusGeometry(0.052,0.016,10,28),cm,[0.143,0,0]); add(cup,turned([[0,-0.1],[0.13,-0.1],[0.19,-0.085],[0.205,-0.07],[0.19,-0.072],[0.12,-0.084],[0,-0.084]],44,{n:30}),mat(C.pink)); 
-  const sm=mat(night?0xE9DDF7:0xFFFFFF,{transparent:true,opacity:0.7}); [-0.04,0.045].forEach((x,i)=>{ const n=node(cup,[x,0.12+i*0.02,0]); add(n,sweepGeo(path([[0,0,0],[0.022,0.05,0],[-0.018,0.1,0],[0.012,0.16,0]]),{n:20,m:8,rx:prof([0,0.006],[0.5,0.013],[1,0.004])}),sm); move(cup,n,"py",same(0,0.03,1.3,i*2)); move(cup,n,"sx",same(0,0.4,1.7,i*2)); });
+  const sm=mat(night?ok(0.9149, 0.0372, 306.4):ok(1, 0, 0),{transparent:true,opacity:0.7}); [-0.04,0.045].forEach((x,i)=>{ const n=node(cup,[x,0.12+i*0.02,0]); add(n,sweepGeo(path([[0,0,0],[0.022,0.05,0],[-0.018,0.1,0],[0.012,0.16,0]]),{n:20,m:8,rx:prof([0,0.006],[0.5,0.013],[1,0.004])}),sm); move(cup,n,"py",same(0,0.03,1.3,i*2)); move(cup,n,"sx",same(0,0.4,1.7,i*2)); });
   /* a low desk with an open book, a mug and a pencil, for keeping someone company while they work */
-  const desk=new T.Group(), wood=mat(0xE9C8A6,{roughness:0.7}), page=mat(0xFFFDF8,{roughness:0.9}), cover=mat(C.pinkDeep,{roughness:0.6});
+  const desk=new T.Group(), wood=mat(ok(0.8524, 0.0588, 67.74),{roughness:0.7}), page=mat(ok(0.9942, 0.0069, 88.64),{roughness:0.9}), cover=mat(C.pinkDeep,{roughness:0.6});
   const plank=new T.Shape(), w=0.98, h=0.3, r=0.09; plank.moveTo(-w+r,-h); plank.lineTo(w-r,-h); plank.quadraticCurveTo(w,-h,w,-h+r); plank.lineTo(w,h-r); plank.quadraticCurveTo(w,h,w-r,h); plank.lineTo(-w+r,h); plank.quadraticCurveTo(-w,h,-w,h-r); plank.lineTo(-w,-h+r); plank.quadraticCurveTo(-w,-h,-w+r,-h); add(desk,extr(plank,0.035,0.012,3),wood,[0,0,0],[PI/2,0,0]);
   [-1,1].forEach(s=>[-1,1].forEach(k=>add(desk,turned([[0.022,-0.34],[0.03,-0.3],[0.036,-0.02]],20,{n:8}),wood,[s*0.84,0,k*0.2])));
   const book=node(desk,[-0.12,0.035,0.02],[0,0.12,0]); [-1,1].forEach(s=>{ slab(book,(u,v)=>V(s*u*0.27,0.012+0.045*Math.sin(Math.min(1,u*1.25)*PI)*(1-u*0.35),(v-0.5)*0.36),14,4,0.016,page,page,{flip:s<0}); slab(book,(u,v)=>V(s*u*0.285,-0.004,(v-0.5)*0.385),4,2,0.01,cover,cover,{flip:s<0});
-    [0,1,2,3].forEach(i=>add(book,new T.BoxGeometry(0.17-0.03*(i===3),0.002,0.007),mat(0xD9C6D2),[s*0.14,0.066-0.004*i*0,-0.09+i*0.055],[0,0,-s*0.03])); });
+    [0,1,2,3].forEach(i=>add(book,new T.BoxGeometry(0.17-0.03*(i===3),0.002,0.007),mat(ok(0.8458, 0.0266, 339.46)),[s*0.14,0.066-0.004*i*0,-0.09+i*0.055],[0,0,-s*0.03])); });
   /* the page she is on lifts now and then */ const leaf=node(book,[0,0.03,0]); slab(leaf,(u,v)=>V(u*0.25,0.02*Math.sin(u*PI),(v-0.5)*0.34),12,3,0.004,page,page); move(desk,leaf,"rz",{calm:[0.16,1.2,0.42,0,"flick"],glad:[0.16,1.6,0.9,0,"flick"],sleepy:[0.12],resting:[0.14]});
-  const mug=node(desk,[0.56,0.105,0.02]); add(mug,turned([[0.055,-0.07],[0.072,-0.066],[0.078,0],[0.08,0.07],[0.073,0.073],[0.068,0.06]],36,{n:24}),mat(0xB79CEB,{roughness:0.35})); add(mug,new T.CylinderGeometry(0.07,0.07,0.008,30),mat(0x9A6544,{roughness:0.3}),[0,0.052,0]); add(mug,new T.TorusGeometry(0.036,0.011,10,24),mat(0xB79CEB,{roughness:0.35}),[0.094,0,0]);
-  const pc=node(desk,[-0.62,0.036,0.1],[0,0.7,PI/2]); add(pc,new T.CylinderGeometry(0.013,0.013,0.22,6),mat(0xFFC233)); add(pc,new T.ConeGeometry(0.013,0.035,6),mat(0xF6DFC0),[0,0.127,0]); add(pc,new T.CylinderGeometry(0.013,0.013,0.022,6),mat(0xF0628F),[0,-0.12,0]);
+  const mug=node(desk,[0.56,0.105,0.02]); add(mug,turned([[0.055,-0.07],[0.072,-0.066],[0.078,0],[0.08,0.07],[0.073,0.073],[0.068,0.06]],36,{n:24}),mat(ok(0.746, 0.1148, 299.32),{roughness:0.35})); add(mug,new T.CylinderGeometry(0.07,0.07,0.008,30),mat(ok(0.5561, 0.0833, 52.17),{roughness:0.3}),[0,0.052,0]); add(mug,new T.TorusGeometry(0.036,0.011,10,24),mat(ok(0.746, 0.1148, 299.32),{roughness:0.35}),[0.094,0,0]);
+  const pc=node(desk,[-0.62,0.036,0.1],[0,0.7,PI/2]); add(pc,new T.CylinderGeometry(0.013,0.013,0.22,6),mat(ok(0.8474, 0.161, 83.38))); add(pc,new T.ConeGeometry(0.013,0.035,6),mat(ok(0.9145, 0.0481, 75.3)),[0,0.127,0]); add(pc,new T.CylinderGeometry(0.013,0.013,0.022,6),mat(ok(0.6869, 0.1789, 3.31)),[0,-0.12,0]);
   return {zzz,cup,desk}; }
 function rebuild(v){
   if (v.holder){ v.scene.remove(v.holder); scrap(v.holder); }
   const holder = new T.Group(); v.holder = holder; v.scene.add(holder);
   const night = S.time==="night";
-  v.scene.background = new T.Color(night?0x1F1830:(S.backdrop==="white"?0xFFFFFF:(v.opts.phone?0xE9D3DF:0xE4D2DE)));
+  v.scene.background = new T.Color(night?ok(0.2303, 0.046, 296.02):(S.backdrop==="white"?ok(1, 0, 0):(v.opts.phone?ok(0.8883, 0.029, 343.63):ok(0.8819, 0.0255, 337.84))));
   v.hemi.intensity = night?0.4:0.62; v.key.intensity = night?0.35:0.95;
   const d = dress(S.worn,{skin:S.skin, backdrop:night?"night":S.backdrop, opt:S.opt}); v.pill=d.pill; v.d=d; holder.add(v.pill);
   v.box = boxOf(d); frame(v);
@@ -132,7 +132,7 @@ function shot(ids, o){ o=o||{};
   SH.L.hemi.intensity=o.night?0.4:0.62; SH.L.key.intensity=o.night?0.35:0.95;
   const px=(o.size||96)*2; SH.r.setSize(px,px,false);
   const bd=o.backdrop||"mauve"; const d=dress(ids,{skin:o.skin||"classic", backdrop:bd, opt:o.opt}); if(o.pose) d.pose(o.pose[0],{[o.pose[1]]:1},o.pose[2]===undefined?99:o.pose[2]); const holder=new T.Group(); holder.add(d.pill); holder.rotation.y=o.yaw||0; SH.scene.add(holder);
-  SH.scene.background = o.bg===undefined ? null : new T.Color(o.bg); SH.r.setClearColor(0x000000,0);
+  SH.scene.background = o.bg===undefined ? null : new T.Color(o.bg); SH.r.setClearColor(ok(0, 0, 0),0);
   holder.updateMatrixWorld(true); let cx=0, cy, half;
   const part=o.focus && d.parts[o.focus];
   if (part){ const b=boxIn(part); const bn=part.userData.bounds; if(bn){ b.min.x=Math.min(b.min.x,bn[0]); b.min.y=Math.min(b.min.y,bn[1]); b.max.x=Math.max(b.max.x,bn[2]); b.max.y=Math.max(b.max.y,bn[3]); }

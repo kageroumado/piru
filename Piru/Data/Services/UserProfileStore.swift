@@ -1,5 +1,4 @@
 import Foundation
-import GRDB
 import Observation
 import os
 import SwiftData
@@ -12,9 +11,7 @@ import SwiftData
 /// flags stay in the app-group `UserDefaults` where widgets can read them.
 ///
 /// Wraps the app's shared `ModelContainer` (set once at launch via ``configure(container:)``) and a
-/// single ``UserProfileRecord`` row, created lazily on first write. On first launch it migrates the
-/// disclosure tier out of the legacy GRDB `piru-user-prefs.sqlite`, so a user who set it there keeps
-/// that choice.
+/// single ``UserProfileRecord`` row, created lazily on first write.
 @Observable @MainActor
 final class UserProfileStore {
     static let shared = UserProfileStore()
@@ -142,15 +139,12 @@ final class UserProfileStore {
     // MARK: - Configuration
 
     /// Bind to the app's shared container. Call once at launch, before any view reads profile state.
-    /// Idempotent. Loads the existing record (if any) and runs the one-time legacy-tier migration.
-    func configure(container: ModelContainer, legacyPrefsDBURL: URL? = UserProfileStore.defaultLegacyPrefsDBURL) {
+    /// Idempotent. Loads the existing record (if any).
+    func configure(container: ModelContainer) {
         self.container = container
         let ctx = container.mainContext
         context = ctx
         record = (try? ctx.fetch(FetchDescriptor<UserProfileRecord>()))?.first
-        if record == nil, JournalResetGeneration.current() == 0 {
-            migrateLegacyTier(into: ctx, from: legacyPrefsDBURL)
-        }
         publishFromRecord()
     }
 
@@ -158,7 +152,7 @@ final class UserProfileStore {
         record = nil
         publishFromRecord()
         for suffix in ["", "-wal", "-shm"] {
-            let url = URL(fileURLWithPath: Self.defaultLegacyPrefsDBURL.path + suffix)
+            let url = URL(fileURLWithPath: Self.sourcePriorityDBURL.path + suffix)
             if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
         }
     }
@@ -207,7 +201,8 @@ final class UserProfileStore {
         if self === Self.shared { LocalBrandName.setActive(libraryMode == .medical) }
     }
 
-    private static var defaultLegacyPrefsDBURL: URL {
+    /// `SubstanceStore`'s source-priority database, which Delete Everything removes.
+    private static var sourcePriorityDBURL: URL {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Documents")
         return docs.appendingPathComponent("piru-user-prefs.sqlite")
@@ -432,47 +427,6 @@ final class UserProfileStore {
             try context?.save()
         } catch {
             Logger.userProfileStore.error("Failed to save user profile: \(error.localizedDescription, privacy: .public)")
-        }
-    }
-
-    // MARK: - Legacy migration
-
-    /// One-time copy of the disclosure tier from the legacy GRDB `piru-user-prefs.sqlite`
-    /// `user_profile` table into a fresh SwiftData record. Runs only when no record exists yet and the
-    /// legacy file/table is present, so existing users keep their chosen tier across the storage move.
-    ///
-    /// LEGACY — plan to remove. Bridges installs still carrying a GRDB-stored disclosure tier to the
-    /// SwiftData store exactly once on first launch. Once ASC confirms all installs have launched a
-    /// SwiftData-tier build, delete this method and stop reading the GRDB prefs DB (the
-    /// `legacyPrefsDBURL` plumbing in ``configure(container:)`` goes with it). See the legacy-removal
-    /// tracking note.
-    private func migrateLegacyTier(into ctx: ModelContext, from legacyURL: URL?) {
-        guard let legacyURL, FileManager.default.fileExists(atPath: legacyURL.path) else { return }
-        do {
-            var config = Configuration()
-            config.readonly = true
-            config.label = "piru-user-prefs-legacy"
-            config.observesSuspensionNotifications = true
-            let legacy = try DatabaseQueue(path: legacyURL.path, configuration: config)
-            let raw = try legacy.read { db -> String? in
-                let hasTable = try Int.fetchOne(
-                    db,
-                    sql: "SELECT 1 FROM sqlite_master WHERE type='table' AND name='user_profile'",
-                ) != nil
-                guard hasTable else { return nil }
-                return try String.fetchOne(
-                    db,
-                    sql: "SELECT value FROM user_profile WHERE key = 'profile'",
-                )
-            }
-            guard let raw, let tier = UserProfile(wire: raw) else { return }
-            let migrated = UserProfileRecord(disclosureTierRaw: tier.rawValue)
-            ctx.insert(migrated)
-            record = migrated
-            try ctx.save()
-            Logger.userProfileStore.info("Migrated legacy disclosure tier '\(raw, privacy: .public)' into SwiftData")
-        } catch {
-            Logger.userProfileStore.error("Legacy disclosure-tier migration failed: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

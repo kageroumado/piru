@@ -329,28 +329,6 @@ enum SessionService {
     /// doses that already have a session.
     static func ensureSessionsPopulated(in context: ModelContext) {
         assignUnassignedDoses(in: context)
-        backfillDoseBounds(in: context)
-    }
-
-    /// Fill ``Session/lastDoseDate`` on rows that predate the field. Candidate
-    /// iff `nil`, so the sweep is idempotent and data-driven (the
-    /// `PSIDBackfillMigration` pattern — no flag). Correctness never depends on
-    /// this having run: ``assignSession(for:in:)`` always fetches `nil`-bound
-    /// rows; this pass just lets them graduate into the windowed predicate.
-    private static func backfillDoseBounds(in context: ModelContext) {
-        let stale = (try? context.fetch(FetchDescriptor<Session>(
-            predicate: #Predicate<Session> { $0.lastDoseDate == nil },
-        ))) ?? []
-        guard !stale.isEmpty else { return }
-        for session in stale {
-            session.refreshDoseBounds()
-            // An empty session has no bounds to derive; pin the fetch bound to
-            // its startDate so it leaves the nil (always-fetched) bucket.
-            if session.lastDoseDate == nil {
-                session.lastDoseDate = session.startDate
-            }
-        }
-        try? context.save()
     }
 
     // MARK: - One-time repair of overlong sessions
@@ -373,8 +351,8 @@ enum SessionService {
         guard !defaults.bool(forKey: key) else { return }
         defer { defaults.set(true, forKey: key) }
 
-        // The persisted bounds pick the candidates (``backfillDoseBounds`` ran
-        // first), so only an overlong session's doses are ever realized.
+        // The persisted bounds pick the candidates, so only an overlong
+        // session's doses are ever realized.
         let candidates = ((try? context.fetch(FetchDescriptor<Session>())) ?? []).filter { session in
             guard let last = session.lastDoseDate else { return true }
             return !SessionClustering.fitsHorizon(first: session.startDate, last: last)

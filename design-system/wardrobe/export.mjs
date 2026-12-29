@@ -118,7 +118,7 @@ function collect() {
       return { id: sid || 'standard', name, nodes: base.nodes, draws: base.draws, motion: base.motion, paints, bounds: [...lo, ...hi].map((v) => round(v, 3)) };
     }),
   }));
-  function swatch(k) { const hex = (x) => '#' + x.toString(16).padStart(6, '0'); if (k.skin) return ['top', 'bot']; const a = Array.isArray(k.p) ? k.p[0] : k.a; const b = Array.isArray(k.p) ? k.p[1] : (k.b && typeof k.b === 'object' ? k.b.a : (k.k || k.b || k.t || k.a)); return [hex(a), hex(b)]; }
+  function swatch(k) { const hex = (x) => '#' + [x.r, x.g, x.b].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); if (k.skin) return ['top', 'bot']; const a = Array.isArray(k.p) ? k.p[0] : k.a; const b = Array.isArray(k.p) ? k.p[1] : (k.b && !k.b.isColor ? k.b.a : (k.k || k.b || k.t || k.a)); return [hex(a), hex(b)]; }
 
   // The pill itself, with the parts of the face the app shows and hides by name.
   const pill = buildPill(MARK, 'mauve'); const roles = new Map(); pill.traverse((o) => { if (o.material) o.material.userData.pill = true; }); const f = pill.userData.face;

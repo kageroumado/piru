@@ -15,11 +15,10 @@ Design goals:
 
   * display-p3 in every emitted colorset.
 
-  * Every appearance value declares its representation (`oklch` or `p3_hex`,
-    both in P3 terms). There is no sRGB input path, so raw sRGB numbers can
-    never land in a `display-p3` slot unconverted (same numbers, a different
-    and more saturated color: the trap `colorimetry.py`'s module docstring
-    describes).
+  * Every appearance value is Oklch, converted to P3 components here. There
+    is no sRGB input path, so raw sRGB numbers can never land in a
+    `display-p3` slot unconverted (same numbers, a different and more
+    saturated color: the trap `colorimetry.py`'s module docstring describes).
 
   * Four appearance slots per token: Any, Dark, Any+High-Contrast,
     Dark+High-Contrast. High-contrast slots are optional per token: Xcode
@@ -46,7 +45,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from colorimetry import hex_to_rgb, oklch_to_rgb  # noqa: E402
+from colorimetry import oklch_to_rgb  # noqa: E402
 
 APPEARANCE_SLOTS = ["any", "dark", "any_hc", "dark_hc"]
 
@@ -70,29 +69,20 @@ class PaletteError(ValueError):
 def resolve_p3_components(spec: dict) -> tuple[float, float, float, float]:
     """One appearance value -> (r, g, b, a) in display-p3, 0..1.
 
-    `spec` must carry exactly one of:
-      - {"oklch": [L, C, h]}   -- interpreted directly in P3 (the palette
-        author is expected to have gamut-fit this to P3 already; values
-        outside [0,1] after conversion are clipped with a loud warning,
-        not silently wrapped).
-      - {"p3_hex": "RRGGBB"}   -- already display-p3 components, hex-packed.
+    `spec` is {"oklch": [L, C, h]}, with an optional "alpha", interpreted
+    directly in P3. The palette author is expected to have gamut-fit it to P3
+    already; values outside [0,1] after conversion are clipped with a loud
+    warning, not silently wrapped.
 
     There is no sRGB input: the palette sources are Oklch/P3 throughout, and
     an sRGB path would be one accident away from copying unconverted numbers
     into a display-p3 slot.
     """
-    keys = {"oklch", "p3_hex"} & spec.keys()
-    if len(keys) != 1:
-        raise PaletteError(
-            f"appearance spec must have exactly one of oklch/p3_hex, got {spec!r}",
-        )
+    if "oklch" not in spec:
+        raise PaletteError(f"appearance spec needs an oklch value, got {spec!r}")
     alpha = float(spec.get("alpha", 1.0))
-
-    if "oklch" in spec:
-        lightness, chroma, hue = spec["oklch"]
-        rgb = oklch_to_rgb((lightness, chroma, hue), space="p3")
-    else:
-        rgb = hex_to_rgb(spec["p3_hex"])
+    lightness, chroma, hue = spec["oklch"]
+    rgb = oklch_to_rgb((lightness, chroma, hue), space="p3")
 
     clipped = []
     for c in rgb:

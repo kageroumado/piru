@@ -7,12 +7,10 @@ import SwiftData
 /// Owns the on-disk SwiftData store: where it lives, recovering orphaned data
 /// into it, and backing it up before anything destructive.
 ///
-/// The data loss this guards against: a widget timeline refresh can open (and
-/// so create an empty) App Group store before the app's first launch, so a
-/// "migrate only if the destination doesn't exist" check would skip the copy and
-/// strand the real data in the legacy app-sandbox store. This type decides by
-/// *whether the destination has data*, and recovers from any data-bearing
-/// legacy, backup or quarantined store it can find.
+/// The data loss this guards against: a store moved aside (quarantined after a
+/// failed open, or backed up before a recovery) leaves the canonical store empty
+/// behind it. This type decides by *whether the canonical store has data*, and
+/// recovers from any data-bearing backup or quarantined store it can find.
 ///
 /// Delete Everything removes recovery copies so they cannot restore erased records.
 nonisolated enum StoreRecovery {
@@ -43,8 +41,8 @@ nonisolated enum StoreRecovery {
     // The app opens the store with **automatic lightweight migration** and *no*
     // explicit `SchemaMigrationPlan`. SwiftData infers the migration from the
     // on-disk shape to the current ``PiruSchema/models``, which covers every
-    // additive change (new entities, new optional or defaulted properties). The
-    // one non-additive step, per-row `DoseEntry.id`, is finished *after* open by
+    // additive change (new entities, new optional or defaulted properties). A
+    // per-row UUID added to an existing entity is finished *after* open by
     // ``backfillDuplicateEntryIDs(container:)``: lightweight migration fills one
     // shared UUID into every existing row, and the backfill uniquifies them.
     //
@@ -70,8 +68,8 @@ nonisolated enum StoreRecovery {
 
     /// The owner's store, in the shared App Group container (with the same
     /// fallbacks the app uses so a misconfigured entitlement still launches).
-    /// Every recovery path in this type works on it: the legacy store, the
-    /// handoff and every `default.store.*` sidecar belong to the owner.
+    /// Every recovery path in this type works on it: every `default.store.*`
+    /// sidecar belongs to the owner.
     nonisolated static func ownerStoreURL() -> URL {
         ProfileRegistry.containerURL.appendingPathComponent(activeStoreName)
     }
@@ -99,16 +97,10 @@ nonisolated enum StoreRecovery {
         return storeName
     }
 
-    /// The pre-App-Group location (app sandbox Application Support).
-    static func legacyStoreURL() -> URL? {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
-            .first?.appendingPathComponent(storeName)
-    }
-
     // MARK: - Recovery (run before opening the main container)
 
     /// Ensure the canonical store holds the user's data. If it's empty/absent but
-    /// a data-bearing legacy or *unintentionally-quarantined* store exists,
+    /// a data-bearing *unintentionally-quarantined* store exists,
     /// recover the richest one (backing up the empty canonical first). Returns the
     /// canonical URL to open.
     ///
@@ -225,38 +217,28 @@ nonisolated enum StoreRecovery {
         }
     }
 
-    /// Ensure every ``DoseEntry`` carries its own unique `id`, reassigning
+    /// Ensure every synced record carries its own unique id, reassigning
     /// duplicates in place. Call once right after the container opens.
     ///
-    /// This only does work for a store upgraded from the **pre-`id`** shape; for
-    /// every other store it is a no-op fetch. Remove it (and the disabled
-    /// `LegacyStoreMigrationTests`) once ASC telemetry confirms no pre-`id`
-    /// install remains.
-    ///
-    /// It is the sole guarantor of per-row `id` uniqueness, because the store
-    /// opens via automatic lightweight migration with no explicit plan: a
-    /// lightweight migration that adds `DoseEntry.id` evaluates the default
+    /// It is the sole guarantor of per-row id uniqueness for these models, because
+    /// the store opens via automatic lightweight migration with no explicit plan: a
+    /// lightweight migration that adds a `UUID` property evaluates the default
     /// expression **once** and fills the *same* UUID into every pre-existing row,
-    /// so any store upgraded from a pre-`id` shape arrives here with duplicates to
-    /// uniquify.
+    /// so a store from before that property arrives here with duplicates, which
+    /// sync would read as one record.
     ///
-    /// Runs a single full `DoseEntry` fetch on every launch rather than gating
-    /// on a "done" flag — a flag would go stale the moment the user restores an
-    /// older sidecar store (Data & Storage screen) or the store is swapped by
-    /// recovery, silently reintroducing duplicates behind it. The journal is at
-    /// most a few thousand rows and launch already fetches it elsewhere
-    /// (session backfill, journal model), so the no-op case is one cheap fetch
-    /// + a `Set` insert per row, with no writes.
+    /// Data-driven rather than flagged: a flag would go stale the moment the user
+    /// restores an older sidecar store (Data & Storage screen) or the store is
+    /// swapped by recovery, silently reintroducing duplicates behind it. Launch
+    /// gates it per build and store change (``LaunchPassGate``).
     ///
-    /// First occurrence keeps its id (stable references like ramp-down keys and
-    /// open routes survive); later duplicates get fresh UUIDs. Never deletes,
-    /// never touches any other field.
+    /// First occurrence keeps its id (stable references survive); later
+    /// duplicates get fresh UUIDs. Never deletes, never touches any other field.
     @MainActor
     static func backfillDuplicateEntryIDs(container: ModelContainer) {
         let context = container.mainContext
         do {
             var reassigned = 0
-            reassigned += try uniquify(DoseEntry.self, id: \.id, in: context)
             reassigned += try uniquify(DailyDoseItem.self, id: \.syncID, in: context)
             reassigned += try uniquify(QuickLogDose.self, id: \.syncID, in: context)
             reassigned += try uniquify(CustomDrinkPreset.self, id: \.syncID, in: context)
@@ -301,24 +283,14 @@ nonisolated enum StoreRecovery {
         return best
     }
 
-    /// Stores we might recover from: the legacy sandbox store, plus any
-    /// timestamped sidecars (quarantined / backed-up / superseded) in either the
-    /// canonical or the legacy directory. When `includeIntentional` is false,
+    /// Stores we might recover from: the timestamped sidecars (quarantined /
+    /// backed-up / superseded) beside the canonical store. When `includeIntentional` is false,
     /// deliberate snapshots (`predelete` / `prerestore`) are omitted so they are
     /// never auto-resurrected.
     static func recoveryCandidates(excluding canonical: URL, includeIntentional: Bool) -> [URL] {
         var out: [URL] = []
-        if let legacy = legacyStoreURL(), legacy.path != canonical.path {
-            out.append(legacy)
-        }
-        let dirs = Set([
-            canonical.deletingLastPathComponent(),
-            legacyStoreURL()?.deletingLastPathComponent(),
-        ].compactMap { $0?.path })
-        let fm = FileManager.default
-        for dirPath in dirs {
-            let dir = URL(fileURLWithPath: dirPath)
-            guard let entries = try? fm.contentsOfDirectory(atPath: dirPath) else { continue }
+        let dir = canonical.deletingLastPathComponent()
+        if let entries = try? FileManager.default.contentsOfDirectory(atPath: dir.path) {
             for name in entries {
                 // Sidecar main files only (skip their -shm/-wal): default.store.<tag>-<ts>
                 guard name.hasPrefix(storeName + "."), !name.hasSuffix("-shm"), !name.hasSuffix("-wal")
@@ -654,10 +626,9 @@ nonisolated enum StoreRecovery {
                     bytes: byteSize(of: url),
                 )
             }
-            // Only real files on disk: a candidate path that doesn't exist (e.g. the
-            // legacy store on a fresh install) has zero bytes and is not a "copy" to
-            // surface. Unreadable-but-present stores (bytes > 0, rowCount -1) stay —
-            // the user can still send their logs from them.
+            // An empty file is not a "copy" to surface. Unreadable-but-present
+            // stores (bytes > 0, rowCount -1) stay: the user can still send
+            // their logs from them.
             .filter { $0.bytes > 0 }
             .sorted { ($0.timestamp ?? .distantPast) > ($1.timestamp ?? .distantPast) }
     }

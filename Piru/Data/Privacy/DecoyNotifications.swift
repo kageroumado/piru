@@ -14,15 +14,11 @@ import UserNotifications
 ///   notification center and held, then put back when the journal returns.
 nonisolated enum DecoyNotifications {
     /// Whose journal a request belongs to and what it is, from its identifier
-    /// (`piru.notif.[<profile>.]<type>.<anchor>`). A request in an older
-    /// grammar is one of the owner's med reminders or stock alerts.
+    /// (`piru.notif.[<profile>.]<type>.<anchor>`).
     static func classify(_ identifier: String) -> (profile: UUID, type: NotificationType?) {
         let profile = ProfileScope.profileID(fromNotificationIdentifier: identifier)
         let prefix = "piru.notif."
-        guard identifier.hasPrefix(prefix) else {
-            let isStock = identifier.hasPrefix(DoseNotificationManager.legacyInventoryLowStockPrefix)
-            return (profile, isStock ? .inventory : .routine)
-        }
+        guard identifier.hasPrefix(prefix) else { return (profile, nil) }
         var rest = identifier.dropFirst(prefix.count)
         if let dot = rest.firstIndex(of: "."), UUID(uuidString: String(rest[..<dot])) != nil {
             rest = rest[rest.index(after: dot)...]

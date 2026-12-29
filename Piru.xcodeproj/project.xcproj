@@ -505,8 +505,6 @@
     ],
     "PIRU_APP_GROUP": "group.$(PIRU_BUNDLE_ID)",
     "PIRU_BUNDLE_ID": "glass.kagerou.piru",
-    "PIRU_LEGACY_APP_GROUP": "group.$(PIRU_LEGACY_BUNDLE_ID)",
-    "PIRU_LEGACY_BUNDLE_ID": "dev.yumeji.piru",
     "SDKROOT": "iphoneos",
     "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
     "SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug]": "DEBUG $(inherited)",

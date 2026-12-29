@@ -10,8 +10,6 @@ import SwiftData
 /// To add one: a case, its ``introducedInBuild``, its ``isEligible(in:)`` rule,
 /// and a page in ``UpdateNoticeView``. Declaration order is priority.
 enum UpdateNotice: String, CaseIterable, Identifiable {
-    /// The successor: the journal came over from the legacy app.
-    case journalArrived
     /// Substance colors follow class; existing colors can move or stay.
     case classColors
     /// A TestFlight build: Piru is on the App Store, updates come mainly
@@ -32,7 +30,7 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     /// which every install is owed however new.
     var introducedInBuild: Int? {
         switch self {
-        case .journalArrived, .appStoreRelease, .testFlightSkins, .skinsLeftTestFlight: nil
+        case .appStoreRelease, .testFlightSkins, .skinsLeftTestFlight: nil
         case .classColors: 53
         }
     }
@@ -40,7 +38,6 @@ enum UpdateNotice: String, CaseIterable, Identifiable {
     @MainActor
     func isEligible(in context: ModelContext) -> Bool {
         switch self {
-        case .journalArrived: !AppIdentity.isLegacy && LegacyHandoff.importedJournalEntries > 0
         case .classColors: SubstanceColorStore.legacyRowCount(in: context) > 0
         case .appStoreRelease: SkinShop.shared.handover.channel == .testFlight
         case .testFlightSkins: SkinShop.shared.handover.channel == .appStore && !SkinShop.shared.handover.stranded.isEmpty

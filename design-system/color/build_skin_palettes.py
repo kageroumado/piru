@@ -1,5 +1,4 @@
-"""Seed the skins from hex or Oklch, gate
-them, and write Oklch into palette-skins.json.
+"""Seed the skins in Oklch, gate them, and write Oklch into palette-skins.json.
 
 Text roles are pushed in L until they clear 4.5:1 on that skin's own card
 (darker in light mode, lighter in dark), marks until 3:1; everything else is
@@ -17,47 +16,45 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from colorimetry import (  # noqa: E402
     fit_chroma,
-    hex_to_rgb,
     oklch,
     oklch_to_rgb,
-    rgb_to_hex,
     wcag_ratio,
 )
 
 PALETTE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "palette-skins.json")
 
 TEXT, MARK = 4.5, 3.0
-# name: {light: hex, dark: hex}
+# Every seed is Oklch (L, C, h), one per mode: (light, dark).
 # The Glyph Garden theme's inks: `P` in its src/flowers.js, and the twig of its vine.
 _GARDEN_INKS = {
-    "red": "#ff2848",
-    "deep": "#d21f4b",
-    "wine": "#9c1f44",
-    "rose": "#ff5c8a",
-    "pink": "#ff8fb1",
-    "pale": "#ffc6d6",
-    "white": "#f6e6ea",
-    "cream": "#ffd9aa",
-    "gold": "#ffc27a",
-    "mauve": "#c79cf0",
-    "violet": "#a08cf2",
-    "lilac": "#e3bdf6",
-    "blue": "#93a9f5",
-    "stem": "#46be8c",
-    "leaf": "#37a67c",
-    "moss": "#2e8566",
-    "twig": "#b98a8f",
+    "red": (0.64494, 0.24149, 20.95820),
+    "deep": (0.56009, 0.20843, 15.09281),
+    "wine": (0.45977, 0.16042, 9.48302),
+    "rose": (0.70072, 0.19994, 6.61611),
+    "pink": (0.77901, 0.13938, 1.37023),
+    "pale": (0.88155, 0.06781, 359.91125),
+    "white": (0.93878, 0.01814, 0.04320),
+    "cream": (0.90620, 0.07406, 72.58576),
+    "gold": (0.85436, 0.11333, 69.93658),
+    "mauve": (0.76272, 0.12537, 307.10076),
+    "violet": (0.70048, 0.14687, 291.12022),
+    "lilac": (0.84969, 0.08764, 314.26482),
+    "blue": (0.74780, 0.11293, 271.13483),
+    "stem": (0.72105, 0.13051, 162.32705),
+    "leaf": (0.65143, 0.11863, 164.08323),
+    "moss": (0.55597, 0.09635, 165.88943),
+    "twig": (0.68007, 0.05775, 11.53606),
 }
 
 
-def _pressed(hexv):
+def _pressed(ink):
     """An ink of the garden for pale paper. Darkening a bright ink by a share
     of its lightness makes mud of the pale ones (a pale pink at half its
     lightness and its own thin chroma is a gray mauve), so each is set to a
     lightness between .36 and .52 by how light it was among the others, and
     given at least the chroma a print ink has: a pale pink becomes a rose,
     and the near-white of a daisy a plum gray that still reads as its petal."""
-    lightness, chroma, hue = oklch(hex_to_rgb(hexv))
+    lightness, chroma, hue = ink
     span = max(0.0, min(1.0, (lightness - 0.55) / 0.40))
     return (
         round(0.36 + 0.16 * span, 3),
@@ -68,393 +65,443 @@ def _pressed(hexv):
 
 SKINS = {
     "tsuki": {
-        "surface/background": ("#ece6f7", "#1f1733"),
-        "surface/card": ("#fbf9ff", "#291f42"),
-        "surface/input": ("#f1ecfa", "#382c59"),
-        "stroke": ("#8f7bb8", "#8c73bf"),
-        "shadow": ("#a08cd6", "#8c73bf"),  # the glow colour for a soft skin
-        "eyebrow": ("#6b52a3", "#b3a3e0"),
-        "text/secondary": ("#6d6484", "#a69ec0"),
-        "accent/text": ("#5e46a0", "#b3a3e0"),
-        "accent/mark": ("#7a5fc9", "#8c73bf"),
-        "accent/on": ("#ffffff", "#1a1230"),
-        "semantic/success/text": ("#1f7f5a", "#8fe0c0"),
-        "semantic/success/accent": ("#2a9c72", "#7ad6bb"),
-        "semantic/caution/text": ("#8a6410", "#e8cf7a"),
-        "semantic/caution/accent": ("#c9a13d", "#d9b856"),
-        "semantic/info/text": ("#2f5fae", "#9fbcf0"),
-        "semantic/info/accent": ("#4a7fd0", "#7fa6e6"),
-        "semantic/danger/text": ("#b8244f", "#ff8fa8"),
-        "semantic/danger/accent": ("#d63a68", "#ff6b8f"),
-        "title/stroke": ("#2a1f45", "#0d0818"),
-        "title/shadow": ("#b8a7dd", "#4a3878"),
-        "star/core": ("#ffffff", "#f2eeff"),
-        "star/halo": ("#b8a7dd", "#9c8cff"),
+        "surface/background": ((0.93461, 0.02369, 301.75637), (0.23008, 0.05327, 295.03019)),
+        "surface/card": ((0.98534, 0.00827, 300.79456), (0.27003, 0.06389, 294.91766)),
+        "surface/input": ((0.95102, 0.01945, 301.96909), (0.32976, 0.07801, 293.96715)),
+        "stroke": ((0.62483, 0.09260, 298.73748), (0.61034, 0.11512, 298.04336)),
+        "shadow": (
+            (0.68644, 0.10875, 295.80494),
+            (0.61034, 0.11512, 298.04336),
+        ),  # the glow color for a soft skin
+        "eyebrow": ((0.50240, 0.12630, 295.73898), (0.75085, 0.08808, 296.21901)),
+        "text/secondary": ((0.52367, 0.05077, 297.47030), (0.71744, 0.04966, 295.84858)),
+        "accent/text": ((0.46637, 0.14010, 292.39506), (0.75085, 0.08808, 296.21901)),
+        "accent/mark": ((0.56355, 0.15838, 292.28640), (0.61034, 0.11512, 298.04336)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.21065, 0.05752, 293.09624)),
+        "semantic/success/text": ((0.53247, 0.10493, 162.47912), (0.84555, 0.09193, 167.30461)),
+        "semantic/success/accent": ((0.61943, 0.11901, 163.71652), (0.81109, 0.09712, 172.85434)),
+        # Light is seeded at the L the gate settles on: a step lighter sits on 4.5:1 to the
+        # fifth decimal and passes or fails by rounding.
+        "semantic/caution/text": ((0.51896, 0.10388, 80.92295), (0.85739, 0.10876, 93.51576)),
+        "semantic/caution/accent": ((0.72752, 0.12466, 86.63778), (0.79243, 0.12266, 90.77108)),
+        "semantic/info/text": ((0.49464, 0.13670, 259.85906), (0.79231, 0.08102, 261.93775)),
+        "semantic/info/accent": ((0.59837, 0.13668, 258.65371), (0.72194, 0.10332, 260.05383)),
+        "semantic/danger/text": ((0.51702, 0.18290, 10.26143), (0.77649, 0.13703, 6.44425)),
+        "semantic/danger/accent": ((0.59292, 0.19335, 7.94250), (0.71959, 0.18208, 7.78648)),
+        "title/stroke": ((0.27329, 0.06886, 294.75760), (0.15131, 0.03425, 296.75513)),
+        "title/shadow": ((0.76152, 0.07834, 298.91671), (0.39331, 0.10527, 293.97072)),
+        "star/core": ((1.00000, 0.00013, 259.98196), (0.95717, 0.02311, 296.55717)),
+        "star/halo": ((0.76152, 0.07834, 298.91671), (0.70429, 0.16433, 287.78992)),
     },
     "astrelia": {
-        "surface/background": ("#cfdcf2", "#0f172e"),
-        "surface/card": ("#f6f8fe", "#1a2140"),
-        "surface/input": ("#e9eef9", "#242e54"),
-        "stroke": ("#1b2444", "#47598e"),
-        "shadow": ("#1b2444", "#070b16"),
-        "eyebrow": ("#6a4a9c", "#b389d9"),
-        "text/secondary": ("#5b6684", "#aebbdc"),
-        "accent/text": ("#2f6f92", "#79a9c4"),
-        "accent/mark": ("#3f8bb4", "#79a9c4"),
-        "accent/on": ("#ffffff", "#070b16"),
-        "semantic/success/text": ("#1f7f5a", "#7ad6bb"),
-        "semantic/success/accent": ("#2a9c72", "#7ad6bb"),
-        "semantic/caution/text": ("#8a6a1a", "#c9ab55"),
-        "semantic/caution/accent": ("#b8922e", "#c9ab55"),
-        "semantic/info/text": ("#2f5fae", "#9fbcf0"),
-        "semantic/info/accent": ("#4a7fd0", "#79a9c4"),
-        "semantic/danger/text": ("#b8244f", "#ff8fa8"),
-        "semantic/danger/accent": ("#d63a68", "#ff5c7a"),
-        "title/stroke": ("#070b16", "#070b16"),
-        "title/shadow": ("#47598e", "#47598e"),
-        "star/core": ("#ffffff", "#ffffff"),
-        "star/halo": ("#79a9c4", "#79a9c4"),
-        "title/fill": ("#1b2444", "#c9ab55"),
+        "surface/background": ((0.89144, 0.03350, 261.03296), (0.21064, 0.04719, 267.78426)),
+        "surface/card": ((0.97932, 0.00838, 271.17093), (0.25877, 0.05903, 272.10726)),
+        "surface/input": ((0.94853, 0.01587, 266.23717), (0.31268, 0.06951, 270.82695)),
+        "stroke": ((0.26999, 0.06090, 270.10249), (0.47383, 0.08896, 268.65240)),
+        "shadow": ((0.26999, 0.06090, 270.10249), (0.15140, 0.02487, 267.11066)),
+        "eyebrow": ((0.48280, 0.12967, 299.53128), (0.69987, 0.12210, 307.58549)),
+        "text/secondary": ((0.51274, 0.04972, 268.95366), (0.79295, 0.04920, 268.29157)),
+        "accent/text": ((0.51591, 0.08533, 235.79027), (0.71045, 0.06473, 233.56752)),
+        "accent/mark": ((0.60640, 0.09730, 235.18836), (0.71045, 0.06473, 233.56752)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.15140, 0.02487, 267.11066)),
+        "semantic/success/text": ((0.53247, 0.10493, 162.47912), (0.81109, 0.09712, 172.85434)),
+        "semantic/success/accent": ((0.61943, 0.11901, 163.71652), (0.81109, 0.09712, 172.85434)),
+        "semantic/caution/text": ((0.54225, 0.10115, 85.28236), (0.75037, 0.11106, 90.34461)),
+        "semantic/caution/accent": ((0.67801, 0.12210, 87.05045), (0.75037, 0.11106, 90.34461)),
+        "semantic/info/text": ((0.49464, 0.13670, 259.85906), (0.79231, 0.08102, 261.93775)),
+        "semantic/info/accent": ((0.59837, 0.13668, 258.65371), (0.71045, 0.06473, 233.56752)),
+        "semantic/danger/text": ((0.51702, 0.18290, 10.26143), (0.77649, 0.13703, 6.44425)),
+        "semantic/danger/accent": ((0.59292, 0.19335, 7.94250), (0.69679, 0.19780, 12.91219)),
+        "title/stroke": ((0.15140, 0.02487, 267.11066), (0.15140, 0.02487, 267.11066)),
+        "title/shadow": ((0.47383, 0.08896, 268.65240), (0.47383, 0.08896, 268.65240)),
+        "star/core": ((1.00000, 0.00013, 259.98196), (1.00000, 0.00013, 259.98196)),
+        "star/halo": ((0.71045, 0.06473, 233.56752), (0.71045, 0.06473, 233.56752)),
+        "title/fill": ((0.26999, 0.06090, 270.10249), (0.75037, 0.11106, 90.34461)),
     },
     "graphite": {
-        "surface/background": ("#F2F2F4", "#121214"),
-        "surface/card": ("#FFFFFF", "#1C1C20"),
-        "surface/input": ("#EBEBEE", "#26262C"),
-        "stroke": ("#C8C8CE", "#3A3A42"),
-        "shadow": ("#000000", "#000000"),
-        "eyebrow": ("#5A5A66", "#A8A8B4"),
-        "text/secondary": ("#6B6B76", "#9A9AA6"),
-        "accent/text": ("#3A3A44", "#C8C8D2"),
-        "accent/mark": ("#6E6E7A", "#9A9AA6"),
-        "accent/on": ("#FFFFFF", "#121214"),
-        "semantic/success/text": ("#2F7D5A", "#8FCBA8"),
-        "semantic/success/accent": ("#4F9F78", "#6FB08A"),
-        "semantic/caution/text": ("#8A6A1A", "#D9BC7A"),
-        "semantic/caution/accent": ("#B8933A", "#C9A85A"),
-        "semantic/info/text": ("#3A5F8A", "#9FB8D6"),
-        "semantic/info/accent": ("#5A7FAA", "#7F9FC0"),
-        "semantic/danger/text": ("#A83A44", "#E0929A"),
-        "semantic/danger/accent": ("#C85A64", "#C87A82"),
-        "title/fill": ("#1A1A1E", "#F0F0F4"),
-        "title/stroke": ("#1A1A1E", "#000000"),
-        "title/shadow": ("#C8C8CE", "#3A3A42"),
+        "surface/background": ((0.96171, 0.00277, 285.24529), (0.18309, 0.00406, 285.85496)),
+        "surface/card": ((1.00000, 0.00013, 259.98196), (0.22816, 0.00769, 285.68687)),
+        "surface/input": ((0.94092, 0.00411, 285.59789), (0.27110, 0.01106, 285.56811)),
+        "stroke": ((0.83457, 0.00837, 285.90573), (0.35156, 0.01381, 285.59379)),
+        "shadow": ((0.00000, 0.00000, 0.00000), (0.00000, 0.00000, 0.00000)),
+        "eyebrow": ((0.47193, 0.01925, 285.56794), (0.73535, 0.01721, 285.83957)),
+        "text/secondary": ((0.53159, 0.01712, 285.71109), (0.69005, 0.01749, 285.81368)),
+        "accent/text": ((0.35239, 0.01727, 285.42221), (0.83579, 0.01390, 285.91026)),
+        "accent/mark": ((0.54237, 0.01858, 285.67788), (0.69005, 0.01749, 285.81368)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.18309, 0.00406, 285.85496)),
+        "semantic/success/text": ((0.53151, 0.09494, 161.02231), (0.79134, 0.07945, 158.43434)),
+        "semantic/success/accent": ((0.64074, 0.09934, 160.55833), (0.70267, 0.08742, 157.60806)),
+        "semantic/caution/text": ((0.54225, 0.10115, 85.28236), (0.80543, 0.09069, 86.69163)),
+        "semantic/caution/accent": ((0.68107, 0.11453, 86.02065), (0.74488, 0.10460, 86.85091)),
+        "semantic/info/text": ((0.47759, 0.08198, 253.15946), (0.77389, 0.05121, 253.15767)),
+        "semantic/info/accent": ((0.58649, 0.07861, 252.81610), (0.69045, 0.06053, 249.52494)),
+        "semantic/danger/text": ((0.50783, 0.14416, 18.63296), (0.74068, 0.09485, 12.88487)),
+        "semantic/danger/accent": ((0.60705, 0.14035, 16.65375), (0.66479, 0.09771, 13.38749)),
+        "title/fill": ((0.21952, 0.00777, 285.65953), (0.95628, 0.00543, 285.74197)),
+        "title/stroke": ((0.21952, 0.00777, 285.65953), (0.00000, 0.00000, 0.00000)),
+        "title/shadow": ((0.83457, 0.00837, 285.90573), (0.35156, 0.01381, 285.59379)),
     },
     "linen": {
-        "surface/background": ("#F4F0E8", "#1C1916"),
-        "surface/card": ("#FBF8F2", "#26221E"),
-        "surface/input": ("#EFEAE0", "#302B26"),
-        "stroke": ("#D6CFC2", "#4A433C"),
-        "shadow": ("#8C7A66", "#8C7A66"),
-        "eyebrow": ("#6E5A48", "#C9B8A6"),
-        "text/secondary": ("#6F675E", "#ADA294"),
-        "accent/text": ("#6B4E3A", "#D8BFA6"),
-        "accent/mark": ("#9C7A5E", "#B89478"),
-        "accent/on": ("#FFFFFF", "#1C1916"),
-        "semantic/success/text": ("#3D7A4E", "#9CC9A6"),
-        "semantic/success/accent": ("#5F9A6E", "#7FB08C"),
-        "semantic/caution/text": ("#8A6A1A", "#D9BC7A"),
-        "semantic/caution/accent": ("#B8933A", "#C9A85A"),
-        "semantic/info/text": ("#4A6A8A", "#A6BBD0"),
-        "semantic/info/accent": ("#6A8AAA", "#8AA3BC"),
-        "semantic/danger/text": ("#A0433F", "#DE9C96"),
-        "semantic/danger/accent": ("#C0605A", "#C48078"),
-        "title/fill": ("#2A2420", "#F1EBE2"),
-        "title/stroke": ("#2A2420", "#0F0C0A"),
-        "title/shadow": ("#D6CFC2", "#4A433C"),
+        "surface/background": ((0.95603, 0.01136, 84.63423), (0.21575, 0.00743, 67.37973)),
+        "surface/card": ((0.97978, 0.00844, 84.64625), (0.25496, 0.00950, 67.34587)),
+        "surface/input": ((0.93820, 0.01428, 84.62893), (0.29272, 0.01148, 67.32205)),
+        "stroke": ((0.85653, 0.01921, 83.08687), (0.38762, 0.01498, 67.32909)),
+        "shadow": ((0.59059, 0.03675, 69.95729), (0.59059, 0.03675, 69.95729)),
+        "eyebrow": ((0.48252, 0.03803, 63.70485), (0.79198, 0.03147, 68.92039)),
+        "text/secondary": ((0.51844, 0.01711, 70.67504), (0.71764, 0.02355, 73.99601)),
+        "accent/text": ((0.44966, 0.04991, 55.64180), (0.81931, 0.04427, 67.12017)),
+        "accent/mark": ((0.60529, 0.05838, 60.83292), (0.69270, 0.05844, 59.46222)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.21575, 0.00743, 67.37973)),
+        "semantic/success/text": ((0.52618, 0.09419, 151.07974), (0.79418, 0.06840, 151.43520)),
+        "semantic/success/accent": ((0.63343, 0.09062, 151.26683), (0.71230, 0.07387, 152.53359)),
+        "semantic/caution/text": ((0.54225, 0.10115, 85.28236), (0.80543, 0.09069, 86.69163)),
+        "semantic/caution/accent": ((0.68107, 0.11453, 86.02065), (0.74488, 0.10460, 86.85091)),
+        "semantic/info/text": ((0.51299, 0.06330, 249.16813), (0.78293, 0.03797, 248.34935)),
+        "semantic/info/accent": ((0.62126, 0.06075, 248.85420), (0.70498, 0.04628, 248.51393)),
+        "semantic/danger/text": ((0.50585, 0.12478, 24.99145), (0.75503, 0.08004, 24.88339)),
+        "semantic/danger/accent": ((0.60229, 0.12429, 25.10157), (0.66795, 0.08591, 26.89864)),
+        "title/fill": ((0.26563, 0.01163, 55.77191), (0.94227, 0.01354, 78.25483)),
+        "title/stroke": ((0.26563, 0.01163, 55.77191), (0.15735, 0.00662, 55.75846)),
+        "title/shadow": ((0.85653, 0.01921, 83.08687), (0.38762, 0.01498, 67.32909)),
     },
     "slate": {
-        "surface/background": ("#EEF1F5", "#15191F"),
-        "surface/card": ("#FFFFFF", "#1E242C"),
-        "surface/input": ("#E6EBF2", "#28303A"),
-        "stroke": ("#C5CEDA", "#3C4652"),
-        "shadow": ("#5C7390", "#5C7390"),
-        "eyebrow": ("#4E617A", "#AFBFD2"),
-        "text/secondary": ("#66748A", "#9EACBE"),
-        "accent/text": ("#3F5A7A", "#B9CBE0"),
-        "accent/mark": ("#6A86A6", "#8CA4C0"),
-        "accent/on": ("#FFFFFF", "#15191F"),
-        "semantic/success/text": ("#2F7A5E", "#8FCBB0"),
-        "semantic/success/accent": ("#4F9E7E", "#6FAF90"),
-        "semantic/caution/text": ("#846A24", "#D6BE82"),
-        "semantic/caution/accent": ("#B3934A", "#C4A664"),
-        "semantic/info/text": ("#3A5F8A", "#9FB8D6"),
-        "semantic/info/accent": ("#5A7FAA", "#7F9FC0"),
-        "semantic/danger/text": ("#A63E50", "#E0929F"),
-        "semantic/danger/accent": ("#C45C6C", "#C87A88"),
-        "title/fill": ("#1E2630", "#EEF1F5"),
-        "title/stroke": ("#1E2630", "#0A0D12"),
-        "title/shadow": ("#C5CEDA", "#3C4652"),
+        "surface/background": ((0.95700, 0.00638, 255.56838), (0.21198, 0.01341, 258.37992)),
+        "surface/card": ((1.00000, 0.00013, 259.98196), (0.25792, 0.01748, 255.69625)),
+        "surface/input": ((0.93829, 0.01099, 256.73981), (0.30588, 0.02128, 254.16739)),
+        "stroke": ((0.84811, 0.01949, 255.57855), (0.38997, 0.02432, 253.13841)),
+        "shadow": ((0.54848, 0.05311, 254.47851), (0.54848, 0.05311, 254.47851)),
+        "eyebrow": ((0.48694, 0.04668, 255.45699), (0.79843, 0.03232, 252.76295)),
+        "text/secondary": ((0.55549, 0.03829, 259.38813), (0.73931, 0.03053, 254.74712)),
+        "accent/text": ((0.46009, 0.06185, 253.26277), (0.83513, 0.03551, 252.32446)),
+        "accent/mark": ((0.61057, 0.05857, 252.14181), (0.71003, 0.04921, 252.47875)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.21198, 0.01341, 258.37992)),
+        "semantic/success/text": ((0.52445, 0.08702, 165.50508), (0.79344, 0.07289, 165.02436)),
+        "semantic/success/accent": ((0.63977, 0.09276, 165.06114), (0.70182, 0.08059, 162.42613)),
+        "semantic/caution/text": ((0.53628, 0.09277, 88.06007), (0.80805, 0.08238, 88.64374)),
+        "semantic/caution/accent": ((0.67764, 0.09958, 85.89474), (0.73733, 0.09181, 85.76790)),
+        "semantic/info/text": ((0.47759, 0.08198, 253.15946), (0.77389, 0.05121, 253.15767)),
+        "semantic/info/accent": ((0.58649, 0.07861, 252.81610), (0.69045, 0.06053, 249.52494)),
+        "semantic/danger/text": ((0.51234, 0.13727, 12.90554), (0.74203, 0.09545, 8.71597)),
+        "semantic/danger/accent": ((0.60611, 0.13341, 12.31782), (0.66644, 0.09843, 8.41788)),
+        "title/fill": ((0.26541, 0.02203, 254.22080), (0.95700, 0.00638, 255.56838)),
+        "title/stroke": ((0.26541, 0.02203, 254.22080), (0.15822, 0.01179, 260.62844)),
+        "title/shadow": ((0.84811, 0.01949, 255.57855), (0.38997, 0.02432, 253.13841)),
     },
     "papergarden": {
-        "surface/background": ("#F5F2ED", "#1F1B22"),
-        "surface/card": ("#F7F5F0", "#2B262E"),
-        "surface/input": ("#F5F0E0", "#36303A"),
-        "stroke": ("#262630", "#F1EBE2"),
-        "shadow": ("#8C6A4A", "#8C6A4A"),
-        "eyebrow": ("#7A2E2A", "#E8B0A8"),
-        "text/secondary": ("#6B665E", "#B8B0A4"),
-        "accent/text": ("#B5231F", "#F08C84"),
-        "accent/mark": ("#D9332E", "#F06A62"),
-        "accent/on": ("#FFFFFF", "#1F1B22"),
-        "semantic/success/text": ("#2E7A45", "#9FD9AE"),
-        "semantic/success/accent": ("#40A659", "#7FCC92"),
-        "semantic/caution/text": ("#8A6A1E", "#E8CB86"),
-        "semantic/caution/accent": ("#D9B859", "#D9B859"),
-        "semantic/info/text": ("#2F5FA0", "#9FBEEA"),
-        "semantic/info/accent": ("#3373C7", "#7FA6E0"),
-        "semantic/danger/text": ("#A8201C", "#F09C96"),
-        "semantic/danger/accent": ("#C9302B", "#E8736C"),
-        "title/fill": ("#262630", "#F1EBE2"),
-        "title/stroke": ("#262630", "#0F0C12"),
-        "title/shadow": ("#F5D1D9", "#5A3A44"),
-        "garden/sand1": ("#DBCCB3", "#58513F"),
-        "garden/sand2": ("#C2AD8F", "#4D4236"),
-        "garden/groove": ("#8C6A4A", "#1A1614"),
-        "garden/stone": ("#8C8780", "#5E5A55"),
-        "garden/moss": ("#598C40", "#3F6B2E"),
-        "garden/petal": ("#FFCCD9", "#E8A6B8"),
-        "garden/firefly": ("#FFFF99", "#FFFF99"),
+        "surface/background": ((0.96208, 0.00728, 80.74112), (0.22976, 0.01457, 310.64172)),
+        "surface/card": ((0.97030, 0.00685, 88.80180), (0.27737, 0.01615, 312.82102)),
+        "surface/input": ((0.95472, 0.02171, 92.58177), (0.31950, 0.01933, 311.81562)),
+        "stroke": ((0.27295, 0.01843, 285.07442), (0.94227, 0.01354, 78.25483)),
+        "shadow": ((0.55060, 0.06320, 64.15919), (0.55060, 0.06320, 64.15919)),
+        "eyebrow": ((0.40965, 0.10721, 25.90809), (0.80645, 0.06685, 27.83398)),
+        "text/secondary": ((0.51237, 0.01382, 79.74060), (0.76045, 0.01906, 78.21009)),
+        "accent/text": ((0.50278, 0.18215, 27.86171), (0.74442, 0.12297, 25.26422)),
+        "accent/mark": ((0.58167, 0.20297, 27.49233), (0.68687, 0.16703, 25.81489)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.22976, 0.01457, 310.64172)),
+        "semantic/success/text": ((0.51818, 0.11181, 150.56586), (0.83392, 0.08453, 152.35549)),
+        "semantic/success/accent": ((0.64673, 0.14714, 148.72087), (0.77978, 0.11279, 150.99567)),
+        "semantic/caution/text": ((0.54253, 0.09886, 84.62205), (0.85126, 0.09329, 87.61675)),
+        "semantic/caution/accent": ((0.79277, 0.12009, 90.31889), (0.79277, 0.12009, 90.31889)),
+        "semantic/info/text": ((0.48539, 0.11729, 256.70912), (0.79405, 0.07150, 257.15173)),
+        "semantic/info/accent": ((0.55717, 0.14608, 256.42885), (0.71919, 0.09544, 258.13600)),
+        "semantic/danger/text": ((0.47598, 0.17219, 27.91499), (0.77516, 0.10160, 24.09681)),
+        "semantic/danger/accent": ((0.55058, 0.19036, 27.48453), (0.69020, 0.14630, 25.07655)),
+        "title/fill": ((0.27295, 0.01843, 285.07442), (0.94227, 0.01354, 78.25483)),
+        "title/stroke": ((0.27295, 0.01843, 285.07442), (0.16107, 0.01335, 307.47647)),
+        "title/shadow": ((0.89328, 0.04155, 2.80656), (0.38909, 0.04752, 359.16953)),
+        "garden/sand1": ((0.85090, 0.03752, 80.60588), (0.43643, 0.02957, 89.32114)),
+        "garden/sand2": ((0.75790, 0.04770, 76.68048), (0.38673, 0.02468, 69.42087)),
+        "garden/groove": ((0.55060, 0.06320, 64.15919), (0.20418, 0.00755, 48.23758)),
+        "garden/stone": ((0.62564, 0.01188, 76.53960), (0.46972, 0.00941, 73.62043)),
+        "garden/moss": ((0.58591, 0.12057, 136.41383), (0.48061, 0.10305, 137.78545)),
+        "garden/petal": ((0.89323, 0.05985, 1.27855), (0.79273, 0.08088, 1.11987)),
+        "garden/firefly": ((0.97835, 0.12435, 108.52415), (0.97835, 0.12435, 108.52415)),
     },
     "hotaru": {
-        "surface/background": ("#E6EEDF", "#050D08"),
-        "surface/card": ("#F7FAF4", "#0E1811"),
-        "surface/input": ("#EEF4E8", "#172219"),
-        "stroke": ("#8FB07A", "#B3E64D"),
-        "shadow": ("#B3E64D", "#B3E64D"),
-        "eyebrow": ("#4A6B3A", "#C9E89A"),
-        "text/secondary": ("#5C6B58", "#A9BFA4"),
-        "accent/text": ("#2E6B3A", "#E6D98A"),
-        "accent/mark": ("#3E8C4A", "#FFF2B3"),
-        "accent/on": ("#FFFFFF", "#0A1208"),
-        "semantic/success/text": ("#2F7A3A", "#B3E64D"),
-        "semantic/success/accent": ("#4FA35A", "#B3E64D"),
-        "semantic/caution/text": ("#8A6410", "#FFD166"),
-        "semantic/caution/accent": ("#D9A93B", "#FFD166"),
-        "semantic/info/text": ("#1E6E86", "#19B3CC"),
-        "semantic/info/accent": ("#2E9BB8", "#19B3CC"),
-        "semantic/danger/text": ("#B0304F", "#F07A9A"),
-        "semantic/danger/accent": ("#D44A6C", "#CC4D80"),
-        "title/fill": ("#1E2A1F", "#E8F2E6"),
-        "title/stroke": ("#1E2A1F", "#020503"),
-        "title/shadow": ("#B3E64D", "#FFF2B3"),
-        "night/core": ("#FFFFFF", "#FFF2B3"),
-        "night/glow": ("#C9DDB0", "#B3E64D"),
-        "night/fog": ("#F4F8F0", "#16271F"),
-        "night/tree": ("#A9C49B", "#010302"),
+        "surface/background": ((0.93896, 0.02159, 130.25432), (0.14789, 0.01776, 158.42436)),
+        "surface/card": ((0.98118, 0.00842, 129.18193), (0.19655, 0.02031, 153.76617)),
+        "surface/input": ((0.95933, 0.01700, 128.96237), (0.23819, 0.02313, 149.92801)),
+        "stroke": ((0.71865, 0.08366, 133.74188), (0.86080, 0.18577, 126.01770)),
+        "shadow": ((0.86080, 0.18577, 126.01770), (0.86080, 0.18577, 126.01770)),
+        "eyebrow": ((0.48940, 0.08341, 136.12839), (0.89004, 0.10664, 126.13791)),
+        "text/secondary": ((0.50944, 0.03457, 139.20010), (0.78043, 0.04464, 139.99129)),
+        "accent/text": ((0.47416, 0.10032, 148.01744), (0.87832, 0.10039, 100.09564)),
+        "accent/mark": ((0.57424, 0.12551, 146.87141), (0.95667, 0.08107, 97.87779)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.17033, 0.02379, 139.21618)),
+        "semantic/success/text": ((0.51657, 0.12242, 146.31866), (0.86080, 0.18577, 126.01770)),
+        "semantic/success/accent": ((0.64464, 0.13460, 146.55813), (0.86080, 0.18577, 126.01770)),
+        "semantic/caution/text": ((0.52896, 0.10388, 80.92295), (0.88030, 0.13469, 86.07345)),
+        "semantic/caution/accent": ((0.75995, 0.13484, 84.27128), (0.88030, 0.13469, 86.07345)),
+        "semantic/info/text": ((0.50234, 0.08286, 222.60935), (0.70558, 0.11966, 212.74363)),
+        "semantic/info/accent": ((0.64187, 0.10370, 219.90079), (0.70558, 0.11966, 212.74363)),
+        "semantic/danger/text": ((0.51298, 0.16421, 11.07137), (0.72223, 0.14790, 4.25367)),
+        "semantic/danger/accent": ((0.60689, 0.17422, 9.04700), (0.60382, 0.16768, 358.44701)),
+        "title/fill": ((0.26996, 0.02609, 147.05064), (0.95033, 0.01905, 140.80876)),
+        "title/stroke": ((0.26996, 0.02609, 147.05064), (0.10709, 0.01253, 157.05314)),
+        "title/shadow": ((0.86080, 0.18577, 126.01770), (0.95667, 0.08107, 97.87779)),
+        "night/core": ((1.00000, 0.00013, 259.98196), (0.95667, 0.08107, 97.87779)),
+        "night/glow": ((0.87096, 0.06386, 127.25827), (0.86080, 0.18577, 126.01770)),
+        "night/fog": ((0.97390, 0.01127, 129.05388), (0.25476, 0.02747, 163.37320)),
+        "night/tree": ((0.78918, 0.06370, 135.05621), (0.08991, 0.01072, 165.33249)),
         # The lake: the range across it and its snow (by night what the
         # aurora lights), the water, and the warm band of the day's
         # nacreous cloud.
-        "night/peak": ("#C2D3CB", "#06130E"),
-        "night/snow": ("#FFFFFF", "#1B2E27"),
-        "night/water": ("#D5E6E1", "#020705"),
-        "night/pearl": ("#FFC98F", "#FFF2B3"),
-        "night/aurora1": ("#1ACC4D", "#1ACC4D"),
-        "night/aurora2": ("#1AB3CC", "#1AB3CC"),
-        "night/aurora3": ("#8033CC", "#8033CC"),
-        "night/aurora4": ("#CC4D80", "#CC4D80"),
+        "night/peak": ((0.85170, 0.02137, 166.28292), (0.17226, 0.02203, 167.97769)),
+        "night/snow": ((1.00000, 0.00013, 259.98196), (0.28222, 0.02813, 169.19465)),
+        "night/water": ((0.91082, 0.01931, 176.73743), (0.11886, 0.01458, 170.94294)),
+        "night/pearl": ((0.87082, 0.09612, 68.01066), (0.95667, 0.08107, 97.87779)),
+        "night/aurora1": ((0.73815, 0.21515, 146.70948), (0.73815, 0.21515, 146.70948)),
+        "night/aurora2": ((0.70568, 0.11946, 212.77668), (0.70568, 0.11946, 212.77668)),
+        "night/aurora3": ((0.51091, 0.22024, 301.79321), (0.51091, 0.22024, 301.79321)),
+        "night/aurora4": ((0.60382, 0.16768, 358.44701), (0.60382, 0.16768, 358.44701)),
     },
     "yuki": {
-        "surface/background": ("#EDF2FA", "#14172E"),
-        "surface/card": ("#FAFAFA", "#23263A"),
-        "surface/input": ("#E3F2FC", "#2C3048"),
-        "stroke": ("#C7D6EE", "#3E4460"),
-        "shadow": ("#7887CC", "#7887CC"),
-        "eyebrow": ("#4E5A9E", "#B7C0F2"),
-        "text/secondary": ("#6A6F85", "#A6ACC4"),
-        "accent/text": ("#5C6BBF", "#A3ADF0"),
-        "accent/mark": ("#7887CC", "#8E9BE0"),
-        "accent/on": ("#FFFFFF", "#14172E"),
-        "semantic/success/text": ("#2F7A3C", "#8FD79A"),
-        "semantic/success/accent": ("#66BA6B", "#7FCC85"),
-        "semantic/caution/text": ("#8A6410", "#F2CC7A"),
-        "semantic/caution/accent": ("#E0A93B", "#E8BE66"),
-        "semantic/info/text": ("#3A5FA8", "#9FB6F0"),
-        "semantic/info/accent": ("#5C7FD4", "#8FA8EA"),
-        "semantic/danger/text": ("#B8383F", "#FF8C8C"),
-        "semantic/danger/accent": ("#FF6B6B", "#FF7A7A"),
-        "title/fill": ("#212121", "#EDEDED"),
-        "title/stroke": ("#212121", "#0A0C1A"),
-        "title/shadow": ("#E3F2FC", "#7887CC"),
-        "snow/flake": ("#7887CC", "#FFFFFF"),
-        "snow/frost": ("#FFFFFF", "#E3F2FC"),
+        "surface/background": ((0.95967, 0.01212, 259.83217), (0.21486, 0.04530, 276.27063)),
+        "surface/card": ((0.98510, 0.00012, 259.98196), (0.27532, 0.03732, 277.08675)),
+        "surface/input": ((0.95295, 0.02099, 236.89449), (0.31661, 0.04334, 276.35680)),
+        "stroke": ((0.87227, 0.03715, 259.81899), (0.39339, 0.04823, 274.64760)),
+        "shadow": ((0.64001, 0.10521, 273.72954), (0.64001, 0.10521, 273.72954)),
+        "eyebrow": ((0.49045, 0.10953, 274.12293), (0.81792, 0.07126, 276.72974)),
+        "text/secondary": ((0.54541, 0.03487, 275.09797), (0.74747, 0.03522, 274.37601)),
+        "accent/text": ((0.55584, 0.13097, 273.76342), (0.76467, 0.09684, 277.29715)),
+        "accent/mark": ((0.64001, 0.10521, 273.72954), (0.70620, 0.10226, 275.29445)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.21486, 0.04530, 276.27063)),
+        "semantic/success/text": ((0.51690, 0.12044, 146.96331), (0.81573, 0.11178, 148.38324)),
+        "semantic/success/accent": ((0.71617, 0.13919, 145.21934), (0.77709, 0.12580, 146.06732)),
+        "semantic/caution/text": ((0.52896, 0.10388, 80.92295), (0.86067, 0.10964, 85.29082)),
+        "semantic/caution/accent": ((0.76736, 0.13765, 80.90873), (0.82088, 0.11695, 84.20026)),
+        "semantic/info/text": ((0.49558, 0.12444, 262.51493), (0.78000, 0.08718, 267.63022)),
+        "semantic/info/accent": ((0.60989, 0.13547, 265.68135), (0.73801, 0.10021, 267.98550)),
+        "semantic/danger/text": ((0.53145, 0.16389, 21.75768), (0.76498, 0.13947, 20.80598)),
+        "semantic/danger/accent": ((0.71161, 0.18117, 22.82075), (0.73464, 0.16259, 21.84175)),
+        "title/fill": ((0.24776, 0.00003, 259.98196), (0.94610, 0.00012, 259.98196)),
+        "title/stroke": ((0.24776, 0.00003, 259.98196), (0.16050, 0.02979, 276.33472)),
+        "title/shadow": ((0.95295, 0.02099, 236.89449), (0.64001, 0.10521, 273.72954)),
+        "snow/flake": ((0.64001, 0.10521, 273.72954), (1.00000, 0.00013, 259.98196)),
+        "snow/frost": ((1.00000, 0.00013, 259.98196), (0.95295, 0.02099, 236.89449)),
         # The land outside: the far hill, the fresh snow on the near one, pines
         # and a cabin in silhouette, the moon (a low sun by day) and the
         # cabin's lit window.
-        "snow/hill": ("#D5DFF3", "#1D2242"),
-        "snow/drift": ("#FFFFFF", "#2B3158"),
-        "snow/pine": ("#8D9CC2", "#0C0F22"),
-        "snow/moon": ("#FFF1C2", "#F1F4FF"),
-        "snow/window": ("#F0A93E", "#FFC766"),
+        "snow/hill": ((0.90215, 0.02957, 264.40737), (0.26517, 0.05991, 274.87051)),
+        "snow/drift": ((1.00000, 0.00013, 259.98196), (0.32800, 0.06933, 275.29964)),
+        "snow/pine": ((0.69446, 0.05870, 268.01842), (0.17699, 0.03938, 274.88297)),
+        "snow/moon": ((0.95771, 0.06227, 93.45664), (0.96806, 0.01516, 273.74812)),
+        "snow/window": ((0.78507, 0.14422, 73.35677), (0.86114, 0.13065, 79.28926)),
     },
     "hebi": {
-        "surface/background": ("#EFE9FF", "#0D0221"),
-        "surface/card": ("#FFFFFF", "#150A33"),
-        "surface/input": ("#F4F0FF", "#1E0F45"),
-        "stroke": ("#A800A8", "#FF00FF"),
-        "shadow": ("#FF00FF", "#FF00FF"),
-        "eyebrow": ("#6E2E9E", "#C77DFF"),
-        "text/secondary": ("#5F5878", "#B3A6CC"),
-        "accent/text": ("#A800A8", "#FF5CFF"),
-        "accent/mark": ("#00798A", "#00FFFF"),
-        "accent/on": ("#FFFFFF", "#0D0221"),
-        "semantic/success/text": ("#1E7A48", "#00FF88"),
-        "semantic/success/accent": ("#00B36A", "#00FF88"),
-        "semantic/caution/text": ("#8A6A00", "#FFDD00"),
-        "semantic/caution/accent": ("#D9B800", "#FFDD00"),
-        "semantic/info/text": ("#00798A", "#00FFFF"),
-        "semantic/info/accent": ("#00A3B8", "#00FFFF"),
-        "semantic/danger/text": ("#C0223F", "#FF4466"),
-        "semantic/danger/accent": ("#E63356", "#FF4466"),
-        "title/fill": ("#00798A", "#00FFFF"),
-        "title/stroke": ("#1A1030", "#0D0221"),
-        "title/shadow": ("#FF00FF", "#FF00FF"),
-        "arcade/grid": ("#D9CCFF", "#1A0440"),
-        "arcade/wall": ("#B08CFF", "#8800FF"),
-        "arcade/border": ("#E066E0", "#FF00FF"),
-        "arcade/snake": ("#00A3B8", "#00FFFF"),
-        "arcade/snakeBody": ("#008B9E", "#00BBCC"),
-        "arcade/food": ("#E066E0", "#FF00FF"),
-        "arcade/star": ("#C7B8F5", "#FFFFFF"),
+        "surface/background": ((0.94521, 0.03015, 298.14301), (0.14183, 0.06622, 295.79652)),
+        "surface/card": ((1.00000, 0.00013, 259.98196), (0.19129, 0.07624, 289.50403)),
+        "surface/input": ((0.96257, 0.02046, 297.98816), (0.22904, 0.09507, 289.43093)),
+        "stroke": ((0.51334, 0.23597, 328.34596), (0.70167, 0.32254, 328.34596)),
+        "shadow": ((0.70167, 0.32254, 328.34596), (0.70167, 0.32254, 328.34596)),
+        "eyebrow": ((0.44749, 0.17458, 306.73987), (0.71970, 0.19313, 308.57895)),
+        "text/secondary": ((0.47962, 0.05151, 294.37473), (0.74879, 0.05573, 300.62217)),
+        "accent/text": ((0.51334, 0.23597, 328.34596), (0.74655, 0.26373, 327.80008)),
+        "accent/mark": ((0.52863, 0.09205, 211.76507), (0.90540, 0.15459, 194.81083)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.14183, 0.06622, 295.79652)),
+        "semantic/success/text": ((0.51412, 0.11549, 154.49684), (0.87628, 0.22777, 152.57302)),
+        "semantic/success/accent": ((0.67412, 0.16345, 156.03612), (0.87628, 0.22777, 152.57302)),
+        "semantic/caution/text": ((0.54116, 0.11058, 87.71692), (0.89869, 0.18559, 97.87246)),
+        "semantic/caution/accent": ((0.78782, 0.16200, 96.01924), (0.89869, 0.18559, 97.87246)),
+        "semantic/info/text": ((0.52863, 0.09205, 211.76507), (0.90540, 0.15459, 194.81083)),
+        "semantic/info/accent": ((0.65598, 0.11382, 210.83339), (0.90540, 0.15459, 194.81083)),
+        "semantic/danger/text": ((0.52676, 0.19061, 17.82415), (0.66903, 0.22124, 15.57318)),
+        "semantic/danger/accent": ((0.61030, 0.21243, 15.95018), (0.66903, 0.22124, 15.57318)),
+        "title/fill": ((0.52863, 0.09205, 211.76507), (0.90540, 0.15459, 194.81083)),
+        "title/stroke": ((0.20633, 0.06134, 294.85489), (0.14183, 0.06622, 295.79652)),
+        "title/shadow": ((0.70167, 0.32254, 328.34596), (0.70167, 0.32254, 328.34596)),
+        "arcade/grid": ((0.87235, 0.07106, 296.53114), (0.20207, 0.10289, 291.23817)),
+        "arcade/wall": ((0.72132, 0.16502, 296.45281), (0.53947, 0.29374, 296.52996)),
+        "arcade/border": ((0.70140, 0.20894, 327.49322), (0.70167, 0.32254, 328.34596)),
+        "arcade/snake": ((0.65598, 0.11382, 210.83339), (0.90540, 0.15459, 194.81083)),
+        "arcade/snakeBody": ((0.58418, 0.10163, 211.54310), (0.72349, 0.12391, 206.36089)),
+        "arcade/food": ((0.70140, 0.20894, 327.49322), (0.70167, 0.32254, 328.34596)),
+        "arcade/star": ((0.81600, 0.08621, 295.67279), (1.00000, 0.00013, 259.98196)),
     },
     "kumo": {
-        "surface/background": ("#DCEBFB", "#0D0B2B"),
-        "surface/card": ("#FFFFFF", "#1A1448"),
-        "surface/input": ("#EAF3FE", "#281F63"),
-        "stroke": ("#FFFFFF", "#FFFFFF"),
-        "shadow": ("#4A90D9", "#7B68EE"),
-        "eyebrow": ("#3E5E8C", "#B8C4FF"),
-        "text/secondary": ("#5A6A80", "#B3B3CC"),
-        "accent/text": ("#2A6FB8", "#7FB8F0"),
-        "accent/mark": ("#4A90D9", "#66D9F2"),
-        "accent/on": ("#FFFFFF", "#0D0B2B"),
-        "semantic/success/text": ("#2A7A55", "#66D9A0"),
-        "semantic/success/accent": ("#3FAD78", "#66D9A0"),
-        "semantic/caution/text": ("#8A6410", "#FFD159"),
-        "semantic/caution/accent": ("#E6B040", "#FFD159"),
-        "semantic/info/text": ("#5A4DB8", "#B0A3FF"),
-        "semantic/info/accent": ("#7B68EE", "#9F8FFF"),
-        "semantic/danger/text": ("#B83A5C", "#F2739F"),
-        "semantic/danger/accent": ("#F27399", "#F2739F"),
-        "title/fill": ("#14203A", "#FFFFFF"),
-        "title/stroke": ("#14203A", "#05041A"),
-        "title/shadow": ("#66D9F2", "#66D9F2"),
+        "surface/background": ((0.93368, 0.02713, 249.90519), (0.17618, 0.06268, 280.61225)),
+        "surface/card": ((1.00000, 0.00013, 259.98196), (0.23672, 0.09281, 281.87170)),
+        "surface/input": ((0.96060, 0.01776, 253.39182), (0.29638, 0.11478, 282.86570)),
+        "stroke": ((1.00000, 0.00013, 259.98196), (1.00000, 0.00013, 259.98196)),
+        "shadow": ((0.64100, 0.13104, 251.43369), (0.60447, 0.19399, 285.49164)),
+        "eyebrow": ((0.47854, 0.08384, 257.47312), (0.83172, 0.08409, 275.48936)),
+        "text/secondary": ((0.51941, 0.04005, 256.42570), (0.77479, 0.03545, 285.48080)),
+        "accent/text": ((0.53570, 0.13359, 252.76614), (0.76482, 0.10056, 248.85242)),
+        "accent/mark": ((0.64100, 0.13104, 251.43369), (0.82801, 0.10934, 214.13516)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.17618, 0.06268, 280.61225)),
+        "semantic/success/text": ((0.52040, 0.09776, 159.84174), (0.80316, 0.13403, 159.62117)),
+        "semantic/success/accent": ((0.67087, 0.12803, 158.85904), (0.80316, 0.13403, 159.62117)),
+        "semantic/caution/text": ((0.52896, 0.10388, 80.92295), (0.87898, 0.14470, 87.90984)),
+        "semantic/caution/accent": ((0.78764, 0.13922, 82.02202), (0.87898, 0.14470, 87.90984)),
+        "semantic/info/text": ((0.49236, 0.16270, 284.20993), (0.76229, 0.13042, 289.39027)),
+        "semantic/info/accent": ((0.60447, 0.19399, 285.49164), (0.71208, 0.15992, 288.18936)),
+        "semantic/danger/text": ((0.54004, 0.16276, 8.21300), (0.71648, 0.16173, 0.12544)),
+        "semantic/danger/accent": ((0.71472, 0.15990, 3.08545), (0.71648, 0.16173, 0.12544)),
+        "title/fill": ((0.24734, 0.05255, 264.20476), (1.00000, 0.00013, 259.98196)),
+        "title/stroke": ((0.24734, 0.05255, 264.20476), (0.12897, 0.04950, 279.91360)),
+        "title/shadow": ((0.82801, 0.10934, 214.13516), (0.82801, 0.10934, 214.13516)),
         # The sky is the ground: titles, chips and gray copy lie straight on it,
         # and the text roles sit at exactly 4.5:1 on surface/background
         # (L 0.934). So by day every sky stop is at least that light, and the
         # hour shows as hue: blue at noon, rose and peach at dusk, lavender at
         # night. Dark keeps Kumo's own deep sky for all three.
-        "sky/night1": ((0.940, 0.032, 285.0), "#0D0A2B"),
-        "sky/night2": ((0.972, 0.018, 285.0), "#140F40"),
-        "sky/day1": ((0.938, 0.036, 245.0), "#3359B3"),
-        "sky/day2": ((0.975, 0.016, 240.0), "#80B3F2"),
-        "sky/sunset1": ((0.942, 0.036, 350.0), "#8C3366"),
-        "sky/sunset2": ((0.955, 0.045, 70.0), "#E67340"),
-        "sky/cloud": ("#FFFFFF", "#FFFFFF"),
+        "sky/night1": ((0.940, 0.032, 285.0), (0.17399, 0.06433, 281.47244)),
+        "sky/night2": ((0.972, 0.018, 285.0), (0.21325, 0.08895, 280.32370)),
+        "sky/day1": ((0.938, 0.036, 245.0), (0.48683, 0.14971, 264.33043)),
+        "sky/day2": ((0.975, 0.016, 240.0), (0.75556, 0.10636, 254.22455)),
+        "sky/sunset1": ((0.942, 0.036, 350.0), (0.46411, 0.13379, 348.09467)),
+        "sky/sunset2": ((0.955, 0.045, 70.0), (0.68077, 0.15694, 43.12410)),
+        "sky/cloud": ((1.00000, 0.00013, 259.98196), (1.00000, 0.00013, 259.98196)),
         # White marks vanish on a pale sky: by day the stars, the moon and the
         # rain and snow are drawn in periwinkle ink.
-        "sky/star": ((0.800, 0.070, 285.0), "#FFFFFF"),
-        "sky/rain": ((0.740, 0.080, 250.0), "#FFFFFF"),
-        "sky/sun": ("#FFD159", "#FFD159"),
-        "sky/moon": ((0.840, 0.065, 285.0), "#F2F2FF"),
+        "sky/star": ((0.800, 0.070, 285.0), (1.00000, 0.00013, 259.98196)),
+        "sky/rain": ((0.740, 0.080, 250.0), (1.00000, 0.00013, 259.98196)),
+        "sky/sun": ((0.87898, 0.14470, 87.90984), (0.87898, 0.14470, 87.90984)),
+        "sky/moon": ((0.840, 0.065, 285.0), (0.96492, 0.01743, 285.89891)),
     },
     "jellyfish": {
-        "surface/background": ("#bfe9ee", "#041a2a"),
-        "surface/card": ("#f3fcfd", "#0b2b40"),
-        "surface/input": ("#e3f6f8", "#113a52"),
-        "stroke": ("#1f8f9c", "#4fd8e0"),
-        "shadow": ("#5fd5dd", "#2fc9d3"),  # glow
-        "eyebrow": ("#0f6f7a", "#9ee8ef"),
-        "text/secondary": ("#4f7480", "#8fb3c4"),
-        "accent/text": ("#0c7c8a", "#5fe3e0"),
-        "accent/mark": ("#11a3b3", "#2fd3d8"),
-        "accent/on": ("#ffffff", "#04202c"),
-        "semantic/success/text": ("#1f7f4f", "#8fe6b8"),
-        "semantic/success/accent": ("#2a9c66", "#6fe0a8"),
-        "semantic/caution/text": ("#8a5a00", "#ffd98a"),
-        "semantic/caution/accent": ("#d9962a", "#ffd166"),
-        "semantic/info/text": ("#2b62b8", "#a8c8ff"),
-        "semantic/info/accent": ("#3f7fd8", "#7fb4ff"),
-        "semantic/danger/text": ("#c92a55", "#ff9bb0"),
-        "semantic/danger/accent": ("#e0446c", "#ff6b8a"),
-        "title/stroke": ("#0a3a44", "#03141f"),
-        "title/shadow": ("#7fd8df", "#1f7f8a"),
-        "water/deep": ("#7fd0da", "#02101c"),
-        "water/shallow": ("#d6f4f7", "#0a3550"),
-        "water/ray": ("#ffffff", "#7fe6f0"),
-        "water/bubble": ("#ffffff", "#bff4f8"),
-        "jelly/violet": ("#8b88ff", "#8b88ff"),
-        "jelly/cyan": ("#58e0f5", "#58e0f5"),
-        "jelly/pink": ("#ff9bdd", "#ff9bdd"),
+        "surface/background": ((0.90593, 0.04405, 205.42766), (0.20933, 0.04275, 242.78358)),
+        "surface/card": ((0.98463, 0.00967, 205.52083), (0.27727, 0.05355, 241.47784)),
+        "surface/input": ((0.95975, 0.02023, 204.71228), (0.33252, 0.06163, 238.56184)),
+        "stroke": ((0.59702, 0.09532, 207.00407), (0.81209, 0.11671, 200.70557)),
+        "shadow": ((0.80881, 0.10616, 201.42493), (0.76470, 0.12128, 201.76085)),  # glow
+        "eyebrow": ((0.49668, 0.08168, 207.36423), (0.88496, 0.07373, 203.48822)),
+        "text/secondary": ((0.53576, 0.04582, 220.20065), (0.74603, 0.04613, 228.37180)),
+        "accent/text": ((0.53765, 0.09034, 208.96317), (0.84247, 0.11521, 193.16207)),
+        "accent/mark": ((0.65508, 0.11005, 207.41764), (0.79061, 0.12625, 198.17444)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.22915, 0.04060, 230.06043)),
+        "semantic/success/text": ((0.52986, 0.11531, 156.35862), (0.85724, 0.10681, 159.99303)),
+        "semantic/success/accent": ((0.61659, 0.12971, 157.81762), (0.82527, 0.13189, 159.97163)),
+        "semantic/caution/text": ((0.50781, 0.10795, 73.30247), (0.90055, 0.10632, 84.69681)),
+        "semantic/caution/accent": ((0.72220, 0.14009, 73.79133), (0.88030, 0.13469, 86.07345)),
+        "semantic/info/text": ((0.50671, 0.14807, 259.20584), (0.82888, 0.08530, 261.11634)),
+        "semantic/info/accent": ((0.59864, 0.15124, 257.23171), (0.76317, 0.12231, 257.14212)),
+        "semantic/danger/text": ((0.55297, 0.19374, 11.32621), (0.79748, 0.12128, 6.56861)),
+        "semantic/danger/accent": ((0.61972, 0.19279, 9.61760), (0.71832, 0.18132, 9.94640)),
+        "title/stroke": ((0.32279, 0.05155, 215.27867), (0.18223, 0.03341, 237.65259)),
+        "title/shadow": ((0.82900, 0.08619, 202.21829), (0.54846, 0.08561, 206.58261)),
+        "water/deep": ((0.80925, 0.08053, 205.83915), (0.16631, 0.03397, 242.76324)),
+        "water/shallow": ((0.94644, 0.03158, 204.15493), (0.31531, 0.06615, 241.71609)),
+        "water/ray": ((1.00000, 0.00013, 259.98196), (0.86628, 0.09710, 203.78908)),
+        "water/bubble": ((1.00000, 0.00013, 259.98196), (0.93207, 0.05408, 202.12009)),
+        "jelly/violet": ((0.68389, 0.17147, 282.00097), (0.68389, 0.17147, 282.00097)),
+        "jelly/cyan": ((0.84075, 0.11973, 209.43856), (0.84075, 0.11973, 209.43856)),
+        "jelly/pink": ((0.81163, 0.14307, 340.83899), (0.81163, 0.14307, 340.83899)),
     },
     "substancewiki": {
         # substance.wiki's own tokens (their CSS: black ground, --dc-paper ink,
         # --dc-cyan primary, --dc-signal lime, --dc-violet). The site is dark
         # only; the light side turns it inside out — their paper as the ground,
         # their black as the ink.
-        "surface/background": ("#ebe8df", "#000000"),
-        "surface/card": ("#f7f5ef", "#0d0e12"),
-        "surface/input": ("#e0dcd0", "#181b20"),
-        "stroke": ("#8a8678", "#393e46"),
-        "shadow": ("#8a8678", "#393e46"),
-        "eyebrow": ("#4d5f00", "#d7ff52"),
-        "text/secondary": ("#5b6068", "#969ca8"),
-        "accent/text": ("#0b6470", "#6ee7f2"),
-        "accent/mark": ("#1298a8", "#6ee7f2"),
-        "accent/on": ("#ffffff", "#0a0b0f"),
-        "semantic/success/text": ("#1f7a4d", "#7ad6a5"),
-        "semantic/success/accent": ("#2f9c68", "#7ad6a5"),
-        "semantic/caution/text": ("#5f6b00", "#d7ff52"),
-        "semantic/caution/accent": ("#8a9a10", "#d7ff52"),
-        "semantic/info/text": ("#4a3bb8", "#9f8cff"),
-        "semantic/info/accent": ("#6a5ae0", "#9f8cff"),
-        "semantic/danger/text": ("#b8341a", "#ff8566"),
-        "semantic/danger/accent": ("#e0553a", "#ff8566"),
-        "title/fill": ("#0a0b0f", "#ebe8df"),
-        "title/stroke": ("#0a0b0f", "#000000"),
-        "title/shadow": ("#8a8678", "#393e46"),
+        "surface/background": ((0.93085, 0.01234, 91.63665), (0.00000, 0.00000, 0.00000)),
+        "surface/card": ((0.97003, 0.00811, 91.65932), (0.16452, 0.00857, 274.30657)),
+        "surface/input": ((0.89433, 0.01663, 91.64723), (0.22118, 0.01083, 260.68445)),
+        "stroke": ((0.61943, 0.02098, 93.84351), (0.36227, 0.01542, 259.81900)),
+        "shadow": ((0.61943, 0.02098, 93.84351), (0.36227, 0.01542, 259.81900)),
+        "eyebrow": ((0.45398, 0.10958, 121.59445), (0.94101, 0.19687, 121.63262)),
+        "text/secondary": ((0.48746, 0.01431, 259.83093), (0.69172, 0.01895, 264.43097)),
+        "accent/text": ((0.46207, 0.07692, 209.64177), (0.86270, 0.10933, 203.41896)),
+        "accent/mark": ((0.62299, 0.10432, 208.30274), (0.86270, 0.10933, 203.41896)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.15038, 0.00878, 274.24379)),
+        "semantic/success/text": ((0.51544, 0.11019, 156.83021), (0.80540, 0.11350, 159.19115)),
+        "semantic/success/accent": ((0.61824, 0.12600, 158.17980), (0.80540, 0.11350, 159.19115)),
+        "semantic/caution/text": ((0.50010, 0.11547, 117.19295), (0.94101, 0.19687, 121.63262)),
+        "semantic/caution/accent": ((0.65111, 0.14623, 117.01915), (0.94101, 0.19687, 121.63262)),
+        "semantic/info/text": ((0.44957, 0.18784, 281.15413), (0.70673, 0.16424, 289.07270)),
+        "semantic/info/accent": ((0.55746, 0.19607, 283.43416), (0.70673, 0.16424, 289.07270)),
+        "semantic/danger/text": ((0.52272, 0.17281, 32.97316), (0.74712, 0.15531, 35.29275)),
+        "semantic/danger/accent": ((0.62968, 0.17883, 32.94048), (0.74712, 0.15531, 35.29275)),
+        "title/fill": ((0.15038, 0.00878, 274.24379), (0.93085, 0.01234, 91.63665)),
+        "title/stroke": ((0.15038, 0.00878, 274.24379), (0.00000, 0.00000, 0.00000)),
+        "title/shadow": ((0.61943, 0.02098, 93.84351), (0.36227, 0.01542, 259.81900)),
     },
     "dosewiki": {
         # dose.wiki's own tokens (their CSS, brand hue 326, plum hue 318), oklch
         # converted with colorimetry.py. Dark is their default appearance.
         "surface/background": (
-            "#fefdfe",
-            "#110617",
+            (0.99509, 0.00173, 321.84053),
+            (0.15060, 0.03975, 312.95503),
         ),  # light: oklch(99.4% .002 326); dark: their body bg
-        "surface/card": ("#faedfa", "#1f0527"),  # frosted-panel-primary / panel-base
-        "surface/input": ("#f6e5f6", "#220c2a"),  # oklch(94% .03 326) / control-base
+        "surface/card": (
+            (0.96003, 0.02210, 325.46056),
+            (0.18534, 0.07182, 317.36851),
+        ),  # frosted-panel-primary / panel-base
+        "surface/input": (
+            (0.94037, 0.02903, 325.59030),
+            (0.20511, 0.06289, 316.12956),
+        ),  # oklch(94% .03 326) / control-base
         "stroke": (
-            "#e8d8e9",
-            "#6c4973",
+            (0.90011, 0.02868, 323.83652),
+            (0.46041, 0.07873, 320.70418),
         ),  # card border: oklch(48% .13 326)/.2 and rgb(240 171 252)/.16, composited over the card
         "shadow": (
-            "#ffffff",
-            "#f0abfc",
+            (1.00000, 0.00013, 259.98196),
+            (0.83303, 0.13225, 321.39128),
         ),  # the frosted highlight along the card's top: white / fuchsia-300
-        "eyebrow": ("#584560", "#bcb9be"),  # text-muted
-        "text/secondary": ("#46314f", "#dcdcdc"),  # text-secondary
-        "accent/text": ("#932998", "#f0abfc"),  # --theme-accent: oklch(49% .19 326) / fuchsia-300
-        "accent/mark": ("#a854ab", "#f0abfc"),  # accent-soft / accent
-        "accent/on": ("#ffffff", "#110617"),  # their filled button: light fuchsia with dark text
+        "eyebrow": ((0.42091, 0.04997, 315.68651), (0.78968, 0.00777, 311.70694)),  # text-muted
+        "text/secondary": (
+            (0.35012, 0.05750, 315.36519),
+            (0.89449, 0.00011, 259.98196),
+        ),  # text-secondary
+        "accent/text": (
+            (0.48990, 0.18949, 326.01716),
+            (0.83303, 0.13225, 321.39128),
+        ),  # --theme-accent: oklch(49% .19 326) / fuchsia-300
+        "accent/mark": (
+            (0.58003, 0.15646, 326.03328),
+            (0.83303, 0.13225, 321.39128),
+        ),  # accent-soft / accent
+        "accent/on": (
+            (1.00000, 0.00013, 259.98196),
+            (0.15060, 0.03975, 312.95503),
+        ),  # their filled button: light fuchsia with dark text
         # the semantic pairs are their dose-tier ramp: threshold, light, moderate, heavy
         "semantic/success/text": (
-            "#007252",
-            "#71cda7",
+            (0.48932, 0.10225, 165.49238),
+            (0.78049, 0.10487, 165.17516),
         ),  # oklch(58% .12 165) pushed darker so it clears 4.5 in P3 / oklch(78% .105 165)
-        "semantic/success/accent": ("#0a9068", "#71cda7"),
-        "semantic/caution/text": ("#9d7200", "#f0c36f"),  # oklch(58% .12 82) / oklch(84% .115 82)
-        "semantic/caution/accent": ("#9d7200", "#f0c36f"),
-        "semantic/info/text": ("#0e84b7", "#76c9f8"),  # oklch(58% .12 235) / oklch(80% .105 235)
-        "semantic/info/accent": ("#0e84b7", "#76c9f8"),
-        "semantic/danger/text": ("#b65962", "#fa979d"),  # oklch(58% .12 16) / oklch(78% .12 16)
-        "semantic/danger/accent": ("#b65962", "#fa979d"),
-        "title/fill": ("#351741", "#ffffff"),
-        "title/stroke": ("#351741", "#110617"),
-        "title/shadow": ("#e9b8ee", "#a21caf"),  # the title's fuchsia glow / fuchsia-700
-        "molecule/ink": ("#932998", "#f0abfc"),  # the ring, drawn as a template at low alpha
-        "halo/top": ("#9f2180", "#733f83"),  # home-glow-top / page-halo-top oklch(46% .12 318)
-        "halo/left": ("#9f2180", "#744276"),  # page-halo-left oklch(46% .1 326)
-        "halo/right": ("#7c3aed", "#584d8b"),  # page-halo-right oklch(46% .1 290)
-        "halo/bottom": ("#7c3aed", "#d946ef"),  # home-glow-bottom
+        "semantic/success/accent": ((0.57974, 0.12008, 164.90424), (0.78049, 0.10487, 165.17516)),
+        "semantic/caution/text": (
+            (0.58007, 0.11941, 82.24944),
+            (0.83966, 0.11459, 81.74950),
+        ),  # oklch(58% .12 82) / oklch(84% .115 82)
+        "semantic/caution/accent": ((0.58007, 0.11941, 82.24944), (0.83966, 0.11459, 81.74950)),
+        "semantic/info/text": (
+            (0.57975, 0.12049, 235.37261),
+            (0.80085, 0.10511, 235.01841),
+        ),  # oklch(58% .12 235) / oklch(80% .105 235)
+        "semantic/info/accent": ((0.57975, 0.12049, 235.37261), (0.80085, 0.10511, 235.01841)),
+        "semantic/danger/text": (
+            (0.57920, 0.12053, 15.53385),
+            (0.78019, 0.11905, 16.23869),
+        ),  # oklch(58% .12 16) / oklch(78% .12 16)
+        "semantic/danger/accent": ((0.57920, 0.12053, 15.53385), (0.78019, 0.11905, 16.23869)),
+        "title/fill": ((0.26955, 0.08185, 315.25140), (1.00000, 0.00013, 259.98196)),
+        "title/stroke": ((0.26955, 0.08185, 315.25140), (0.15060, 0.03975, 312.95503)),
+        "title/shadow": (
+            (0.84329, 0.09072, 323.22734),
+            (0.51802, 0.22585, 323.93100),
+        ),  # the title's fuchsia glow / fuchsia-700
+        "molecule/ink": (
+            (0.48990, 0.18949, 326.01716),
+            (0.83303, 0.13225, 321.39128),
+        ),  # the ring, drawn as a template at low alpha
+        "halo/top": (
+            (0.48928, 0.18672, 340.25580),
+            (0.45980, 0.12043, 317.77252),
+        ),  # home-glow-top / page-halo-top oklch(46% .12 318)
+        "halo/left": (
+            (0.48928, 0.18672, 340.25580),
+            (0.45913, 0.10109, 325.65099),
+        ),  # page-halo-left oklch(46% .1 326)
+        "halo/right": (
+            (0.54134, 0.24668, 293.00159),
+            (0.46015, 0.09899, 290.08701),
+        ),  # page-halo-right oklch(46% .1 290)
+        "halo/bottom": (
+            (0.54134, 0.24668, 293.00159),
+            (0.66676, 0.25912, 322.13071),
+        ),  # home-glow-bottom
     },
     # Hanabi (花火), the co-op card game. Its five card suits are the semantic
     # pairs, as dose.wiki uses its dose-tier ramp, so a Piru warning reads in
@@ -462,53 +509,77 @@ SKINS = {
     # is invented (the valley at first light), since the game ships dark-only.
     # The wordmark's gold goes to `title/*`, as on the menu.
     "hanabi": {
-        "surface/background": ("#EFEEF9", "#0F0F1F"),  # Theme.background 0.06/0.06/0.12
-        "surface/card": ("#FFFFFF", "#24243D"),  # Theme.cardBackground 0.14/0.14/0.24
-        "surface/input": ("#E6E5F3", "#1C1C33"),  # Theme.surface 0.11/0.11/0.20
+        "surface/background": (
+            (0.95307, 0.01481, 290.07256),
+            (0.17771, 0.03271, 282.54950),
+        ),  # Theme.background 0.06/0.06/0.12
+        "surface/card": (
+            (1.00000, 0.00013, 259.98196),
+            (0.27306, 0.04598, 282.91872),
+        ),  # Theme.cardBackground 0.14/0.14/0.24
+        "surface/input": (
+            (0.92679, 0.01896, 289.14364),
+            (0.23884, 0.04367, 282.57786),
+        ),  # Theme.surface 0.11/0.11/0.20
         # Lamplight on an indigo night: the cards' hairline and glow are
         # warm, and the accent is persimmon, the color of a sodium lamp.
         # It sits between the red suit and the yellow one, a clear step from
         # each, so a button is never read as either.
-        "stroke": ("#E2D6CC", "#4D4257"),
-        "shadow": ("#FF9E3D", "#FF9E3D"),
-        "eyebrow": ("#5B5E85", "#9AA6D9"),
-        "text/secondary": ("#6A6C8C", "#A8A8C4"),
-        "accent/text": ("#B8501A", "#FFAE70"),
-        "accent/mark": ("#E8742E", "#FF9A4D"),
-        "accent/on": ("#FFFFFF", "#1A0F0A"),
+        "stroke": ((0.88298, 0.01891, 62.33539), (0.39859, 0.03745, 308.38706)),
+        "shadow": ((0.78287, 0.15700, 61.30961), (0.78287, 0.15700, 61.30961)),
+        "eyebrow": ((0.49534, 0.06233, 280.44418), (0.73416, 0.07537, 274.13147)),
+        "text/secondary": ((0.54173, 0.04993, 281.77280), (0.74083, 0.04018, 285.32645)),
+        "accent/text": ((0.55769, 0.14868, 43.88664), (0.81645, 0.12310, 57.37082)),
+        "accent/mark": ((0.68346, 0.16421, 47.82123), (0.77751, 0.15110, 55.34711)),
+        "accent/on": ((1.00000, 0.00013, 259.98196), (0.18187, 0.02129, 45.32443)),
         # The five suits, in Piru's semantic order.
-        "semantic/success/text": ("#1E8A3C", "#2EC752"),  # green 0.18/0.78/0.32
-        "semantic/success/accent": ("#2EA34A", "#2EC752"),
-        "semantic/caution/text": ("#8A6A0F", "#F2C72E"),  # yellow 0.95/0.78/0.18
-        "semantic/caution/accent": ("#D9A81E", "#F2C72E"),
+        "semantic/success/text": (
+            (0.55700, 0.14884, 147.88722),
+            (0.72829, 0.20166, 146.73645),
+        ),  # green 0.18/0.78/0.32
+        "semantic/success/accent": ((0.63129, 0.16389, 147.49353), (0.72829, 0.20166, 146.73645)),
+        "semantic/caution/text": (
+            (0.54167, 0.10611, 86.61674),
+            (0.84369, 0.16163, 91.72676),
+        ),  # yellow 0.95/0.78/0.18
+        "semantic/caution/accent": ((0.75632, 0.14820, 86.40072), (0.84369, 0.16163, 91.72676)),
         # In dark mode the blue suit is too dark for copy on the night card,
         # so the lightened twin is seeded directly: letting the gate push it
         # lands 2.5% outside P3 and the catalog clips it.
-        "semantic/info/text": ("#17369E", "#5788FB"),  # blue 0.22/0.42/0.95
-        "semantic/info/accent": ("#1943C8", "#386BF2"),
-        "semantic/danger/text": ("#C42323", "#EB3838"),  # red 0.92/0.22/0.22
-        "semantic/danger/accent": ("#EB3838", "#EB3838"),
+        "semantic/info/text": (
+            (0.38689, 0.17212, 265.53230),
+            (0.64978, 0.17934, 264.57808),
+        ),  # blue 0.22/0.42/0.95
+        "semantic/info/accent": ((0.45232, 0.21050, 264.87535), (0.57310, 0.21052, 264.77773)),
+        "semantic/danger/text": (
+            (0.53094, 0.19563, 27.11637),
+            (0.61817, 0.21495, 26.19630),
+        ),  # red 0.92/0.22/0.22
+        "semantic/danger/accent": ((0.61817, 0.21495, 26.19630), (0.61817, 0.21495, 26.19630)),
         # The menu's 76pt 花火: an orange→yellow gradient with a pulsing orange
         # glow over a red undershadow.
-        "title/fill": ("#E07A1E", "#FFD24D"),
-        "title/stroke": ("#1A1A2E", "#0F0F1F"),
-        "title/shadow": ("#FF9E3D", "#FF9E3D"),
+        "title/fill": ((0.68099, 0.15748, 55.64094), (0.87989, 0.15344, 89.79374)),
+        "title/stroke": ((0.22844, 0.03846, 282.91917), (0.17771, 0.03271, 282.54950)),
+        "title/shadow": ((0.78287, 0.15700, 61.30961), (0.78287, 0.15700, 61.30961)),
         # Scene only: the bursts are art at the game's full saturation, never
         # gated.
-        "burst/red": ("#EB3838", "#EB3838"),
-        "burst/yellow": ("#F2C72E", "#F2C72E"),
-        "burst/green": ("#2EC752", "#2EC752"),
-        "burst/blue": ("#386BF2", "#386BF2"),
-        "burst/white": ("#E0E0F0", "#E0E0F0"),
-        "burst/spark": ("#FFFFFF", "#FFFFFF"),  # the white core every burst ends on
-        "burst/star": ("#8C93C4", "#FFFFFF"),
+        "burst/red": ((0.61817, 0.21495, 26.19630), (0.61817, 0.21495, 26.19630)),
+        "burst/yellow": ((0.84369, 0.16163, 91.72676), (0.84369, 0.16163, 91.72676)),
+        "burst/green": ((0.72829, 0.20166, 146.73645), (0.72829, 0.20166, 146.73645)),
+        "burst/blue": ((0.57310, 0.21052, 264.77773), (0.57310, 0.21052, 264.77773)),
+        "burst/white": ((0.91145, 0.02175, 285.83363), (0.91145, 0.02175, 285.83363)),
+        "burst/spark": (
+            (1.00000, 0.00013, 259.98196),
+            (1.00000, 0.00013, 259.98196),
+        ),  # the white core every burst ends on
+        "burst/star": ((0.67576, 0.07297, 277.93723), (1.00000, 0.00013, 259.98196)),
         # The valley: its lamps (amber at first light, sodium gold by night),
         # the hills and roofs as silhouettes, the powder's smoke lying over
         # it, and the smoke one shell leaves.
-        "valley/lamp": ("#D9612A", "#FFB060"),
-        "valley/hill": ("#A9A8C9", "#06060F"),
-        "valley/haze": ("#F6F0F4", "#9A8F99"),
-        "valley/smoke": ("#9C9ABF", "#8A8FB5"),
+        "valley/lamp": ((0.63342, 0.16483, 42.57314), (0.81791, 0.13323, 64.33807)),
+        "valley/hill": ((0.74344, 0.04731, 286.53159), (0.12802, 0.02135, 282.95622)),
+        "valley/haze": ((0.96091, 0.00832, 336.62797), (0.66275, 0.01940, 328.38100)),
+        "valley/smoke": ((0.70070, 0.05385, 287.36007), (0.65960, 0.05680, 278.84154)),
     },
     # Selenia (the natal-chart app; its source folder is named Ecliptica). Dark
     # is its own Theme; light is invented (the chart as an engraving on vellum),
@@ -519,37 +590,70 @@ SKINS = {
     # Astrelia's periwinkle, so the two skins stay distinct.
     #
     # Semantics come from its four elements, with one substitution: air
-    # (#F2D980) sits 0.062 from the gold accent, so caution takes fire and
+    # (oklch 0.887 0.113 94.2) sits 0.062 from the gold accent, so caution takes fire and
     # danger takes the chart's hard-aspect red. Tightest pair 0.126.
     "selenia": {
-        "surface/background": ("#F2EBDC", "#1A1030"),  # vellum / plum night
-        "surface/card": ("#FFFBF2", "#241640"),
-        "surface/input": ("#EBE3D2", "#2E1B4E"),
-        "stroke": ("#C9B89A", "#8A7448"),  # a gold rule, not a grey hairline
-        "shadow": ("#C9A84E", "#E3C37C"),  # luminousSurface's gold glow
-        "eyebrow": ("#6B5B45", "#B9A7D9"),
-        "text/secondary": ("#6E6455", "#B5ACC9"),
-        "accent/text": ("#8A6A1E", "#E8CE92"),
-        "accent/mark": ("#A8822A", "#E3C37C"),  # the icon's engraved gold #E3C37C
-        "accent/on": ("#FFFBF2", "#1A1030"),
-        "semantic/success/text": ("#2E7A46", "#80D98C"),  # earth 0.5/0.85/0.55
-        "semantic/success/accent": ("#3E9457", "#80D98C"),
-        # Light gates the gold accent to a brown (#856618); fire has to run
+        "surface/background": (
+            (0.94149, 0.02119, 85.98452),
+            (0.20633, 0.06134, 294.85489),
+        ),  # vellum / plum night
+        "surface/card": ((0.98870, 0.01248, 86.90241), (0.24407, 0.07678, 295.51473)),
+        "surface/input": ((0.91756, 0.02418, 85.82443), (0.27703, 0.09024, 297.32567)),
+        "stroke": (
+            (0.78908, 0.04510, 81.83248),
+            (0.56931, 0.06689, 83.85855),
+        ),  # a gold rule, not a gray hairline
+        "shadow": (
+            (0.74342, 0.11530, 89.19557),
+            (0.82910, 0.09674, 86.10280),
+        ),  # luminousSurface's gold glow
+        "eyebrow": ((0.48081, 0.03925, 75.42229), (0.76080, 0.07314, 301.09685)),
+        "text/secondary": ((0.50820, 0.02615, 78.02663), (0.76129, 0.04217, 299.48666)),
+        "accent/text": ((0.54253, 0.09886, 84.62205), (0.85931, 0.08238, 87.17896)),
+        "accent/mark": (
+            (0.62751, 0.11231, 84.36919),
+            (0.82910, 0.09674, 86.10280),
+        ),  # the icon's engraved gold
+        "accent/on": ((0.98870, 0.01248, 86.90241), (0.20633, 0.06134, 294.85489)),
+        "semantic/success/text": (
+            (0.51838, 0.11078, 150.99834),
+            (0.80995, 0.13783, 147.34125),
+        ),  # earth 0.5/0.85/0.55
+        "semantic/success/accent": ((0.59802, 0.12429, 150.52371), (0.80995, 0.13783, 147.34125)),
+        # Light gates the gold accent to a brown (oklch 0.528 0.099 85.3); fire has to run
         # redder than the app's own orange to clear it (0.073 -> 0.132).
-        "semantic/caution/text": ("#BF3F1E", "#FF8066"),  # fire 1.0/0.5/0.4
-        "semantic/caution/accent": ("#D9552A", "#FF8066"),
-        "semantic/info/text": ("#2A5FA8", "#80BFFF"),  # water 0.5/0.75/1.0
-        "semantic/info/accent": ("#3D7AC4", "#80BFFF"),
-        "semantic/danger/text": ("#BE1A70", "#EE3D6E"),  # the hard-aspect red
-        "semantic/danger/accent": ("#EE3D6E", "#EE3D6E"),
-        "title/fill": ("#4A3A1E", "#E3C37C"),
-        "title/stroke": ("#4A3A1E", "#0D0A1A"),
-        "title/shadow": ("#C9A84E", "#E3C37C"),
+        "semantic/caution/text": (
+            (0.54704, 0.16991, 35.03904),
+            (0.73966, 0.16008, 32.91804),
+        ),  # fire 1.0/0.5/0.4
+        "semantic/caution/accent": ((0.61713, 0.17507, 37.70141), (0.73966, 0.16008, 32.91804)),
+        "semantic/info/text": (
+            (0.48867, 0.13007, 257.20768),
+            (0.78696, 0.11254, 249.81268),
+        ),  # water 0.5/0.75/1.0
+        "semantic/info/accent": ((0.57468, 0.13105, 254.67269), (0.78696, 0.11254, 249.81268)),
+        "semantic/danger/text": (
+            (0.53170, 0.20386, 355.98307),
+            (0.63686, 0.21289, 9.68831),
+        ),  # the hard-aspect red
+        "semantic/danger/accent": ((0.63686, 0.21289, 9.68831), (0.63686, 0.21289, 9.68831)),
+        "title/fill": ((0.35880, 0.04810, 80.27782), (0.82910, 0.09674, 86.10280)),
+        "title/stroke": ((0.35880, 0.04810, 80.27782), (0.15837, 0.03339, 290.67125)),
+        "title/shadow": ((0.74342, 0.11530, 89.19557), (0.82910, 0.09674, 86.10280)),
         # Scene only — the engraved wheel and its dome.
-        "wheel/ink": ("#8A6A1E", "#C9B27A"),  # the engraved rule
-        "wheel/ring": ("#C9B89A", "#8A7448"),  # the concentric rings
-        "wheel/air": ("#B08A20", "#F2D980"),  # air, which is not a semantic here
-        "wheel/star": ("#9A8C74", "#E8E4F5"),
+        "wheel/ink": (
+            (0.54253, 0.09886, 84.62205),
+            (0.77027, 0.07809, 88.15481),
+        ),  # the engraved rule
+        "wheel/ring": (
+            (0.78908, 0.04510, 81.83248),
+            (0.56931, 0.06689, 83.85855),
+        ),  # the concentric rings
+        "wheel/air": (
+            (0.65209, 0.12369, 87.23506),
+            (0.88725, 0.11261, 94.18269),
+        ),  # air, which is not a semantic here
+        "wheel/star": ((0.64595, 0.03812, 81.15632), (0.92700, 0.02330, 296.54640)),
     },
     # The vanity skins below are seeded in Oklch (L, C, h).
     #
@@ -641,31 +745,55 @@ SKINS = {
     # no light side, so that one is made here: the same garden pressed on pale
     # paper, every ink brought down until it reads there (`_pressed`).
     "glyph": {
-        "surface/background": ((0.945, 0.016, 320), "#09070A"),  # --gg-bg-4
+        "surface/background": ((0.945, 0.016, 320), (0.13322, 0.00821, 315.28642)),  # --gg-bg-4
         # A panel has no fill: the card is the ground itself, and its corner
         # brackets are what says where it is.
-        "surface/card": ((0.945, 0.016, 320), "#09070A"),
-        "surface/input": ((0.910, 0.024, 320), "#140E15"),
-        "stroke": ((0.640, 0.085, 300), "#7F7596"),  # --gg-br, iris-pale, at the theme's strength
-        "shadow": ((0.600, 0.160, 295), "#A995F5"),  # --gg-iris
-        "eyebrow": ((0.450, 0.150, 295), "#CFBFFF"),  # --gg-accent-1
-        "text/secondary": ((0.480, 0.035, 340), "#B3A0AA"),  # --gg-text-4
-        "accent/text": ((0.450, 0.170, 295), "#CFBFFF"),  # --gg-accent-1, links: iris lilac
-        "accent/mark": ((0.560, 0.180, 295), "#A995F5"),  # --gg-iris, the lead accent
-        "accent/on": ("#FFFFFF", "#14090E"),  # --gg-text-on-light
-        "semantic/success/text": ((0.450, 0.100, 165), "#72D8AB"),  # --gg-green-1
-        "semantic/success/accent": ((0.560, 0.110, 165), "#46BE8C"),  # --gg-green-2, the stems
-        "semantic/caution/text": ((0.470, 0.100, 70), "#FFD9AA"),  # --gg-yellow-1
-        "semantic/caution/accent": ((0.640, 0.130, 70), "#FFC27A"),  # --gg-yellow-2, the anthers
-        "semantic/info/text": ((0.450, 0.130, 275), "#BCC7FF"),  # --gg-blue-1
-        "semantic/info/accent": ((0.560, 0.140, 275), "#93A9F5"),  # --gg-blue-2
-        "semantic/danger/text": ((0.480, 0.200, 18), "#FF6F86"),  # --gg-red-1
-        "semantic/danger/accent": ((0.580, 0.220, 18), "#FF4562"),  # --gg-red-2
-        "title/fill": ((0.270, 0.050, 320), "#F3E1E8"),  # --gg-text-2
-        "title/stroke": ((0.270, 0.050, 320), "#09070A"),
-        "title/shadow": ((0.600, 0.160, 295), "#A995F5"),
+        "surface/card": ((0.945, 0.016, 320), (0.13322, 0.00821, 315.28642)),
+        "surface/input": ((0.910, 0.024, 320), (0.17483, 0.01712, 321.45029)),
+        "stroke": (
+            (0.640, 0.085, 300),
+            (0.58337, 0.05115, 298.63232),
+        ),  # --gg-br, iris-pale, at the theme's strength
+        "shadow": ((0.600, 0.160, 295), (0.72591, 0.13766, 292.17169)),  # --gg-iris
+        "eyebrow": ((0.450, 0.150, 295), (0.83971, 0.08983, 295.83862)),  # --gg-accent-1
+        "text/secondary": ((0.480, 0.035, 340), (0.72525, 0.02614, 344.48504)),  # --gg-text-4
+        "accent/text": (
+            (0.450, 0.170, 295),
+            (0.83971, 0.08983, 295.83862),
+        ),  # --gg-accent-1, links: iris lilac
+        "accent/mark": (
+            (0.560, 0.180, 295),
+            (0.72591, 0.13766, 292.17169),
+        ),  # --gg-iris, the lead accent
+        "accent/on": (
+            (1.00000, 0.00013, 259.98196),
+            (0.15827, 0.02163, 350.90677),
+        ),  # --gg-text-on-light
+        "semantic/success/text": (
+            (0.450, 0.100, 165),
+            (0.80811, 0.11649, 163.26661),
+        ),  # --gg-green-1
+        "semantic/success/accent": (
+            (0.560, 0.110, 165),
+            (0.72105, 0.13051, 162.32705),
+        ),  # --gg-green-2, the stems
+        "semantic/caution/text": (
+            (0.470, 0.100, 70),
+            (0.90620, 0.07406, 72.58576),
+        ),  # --gg-yellow-1
+        "semantic/caution/accent": (
+            (0.640, 0.130, 70),
+            (0.85436, 0.11333, 69.93658),
+        ),  # --gg-yellow-2, the anthers
+        "semantic/info/text": ((0.450, 0.130, 275), (0.84053, 0.07949, 275.89858)),  # --gg-blue-1
+        "semantic/info/accent": ((0.560, 0.140, 275), (0.74780, 0.11293, 271.13483)),  # --gg-blue-2
+        "semantic/danger/text": ((0.480, 0.200, 18), (0.72243, 0.17584, 12.77864)),  # --gg-red-1
+        "semantic/danger/accent": ((0.580, 0.220, 18), (0.66911, 0.22029, 17.05722)),  # --gg-red-2
+        "title/fill": ((0.270, 0.050, 320), (0.92616, 0.02167, 351.61646)),  # --gg-text-2
+        "title/stroke": ((0.270, 0.050, 320), (0.13322, 0.00821, 315.28642)),
+        "title/shadow": ((0.600, 0.160, 295), (0.72591, 0.13766, 292.17169)),
         # Scene only: the theme's inks.
-        **{f"garden/{name}": (_pressed(hexv), hexv) for name, hexv in _GARDEN_INKS.items()},
+        **{f"garden/{name}": (_pressed(ink), ink) for name, ink in _GARDEN_INKS.items()},
     },
     "kaleidoscope": {
         "surface/background": ((0.960, 0.025, 345.0), (0.165, 0.050, 305.0)),
@@ -719,11 +847,12 @@ MARK_ROLES = {
 
 
 def seed_rgb(seed):
-    """A seed is hex (the skins ported from an app's own values) or an Oklch
-    (L, C, h) tuple (skins authored here)."""
-    if isinstance(seed, str):
-        return hex_to_rgb(seed)
+    """An Oklch (L, C, h) seed as encoded sRGB, its chroma fitted to the gamut."""
     return oklch_to_rgb(fit_chroma(tuple(seed)))
+
+
+def _lch(lch):
+    return "oklch({:.5f} {:.5f} {:6.2f})".format(*lch)
 
 
 def gate(lch, bg, floor, darken):
@@ -763,7 +892,7 @@ for skin, tokens in SKINS.items():
             entry.setdefault(name, {})[mode] = [round(x, 5) for x in lch]
             if name in TEXT_ROLES or name in MARK_ROLES:
                 report.append(
-                    f"  {skin} {mode} {name:26s} {rgb_to_hex(rgb)} card {wcag_ratio(rgb, card):.2f} bg {wcag_ratio(rgb, bg):.2f}"
+                    f"  {skin} {mode} {name:26s} {_lch(lch)} card {wcag_ratio(rgb, card):.2f} bg {wcag_ratio(rgb, bg):.2f}"
                 )
     out["skins"][skin] = entry
 
@@ -779,7 +908,7 @@ for mode in ("light", "dark"):
         lch, rgb = gate(lch, bg, TEXT, mode == "light")
         ely[name][mode] = [round(x, 5) for x in lch]
         report.append(
-            f"  elypink {mode} {name:26s} {rgb_to_hex(rgb)} card {wcag_ratio(rgb, card):.2f} bg {wcag_ratio(rgb, bg):.2f}"
+            f"  elypink {mode} {name:26s} {_lch(lch)} card {wcag_ratio(rgb, card):.2f} bg {wcag_ratio(rgb, bg):.2f}"
         )
 with open(PALETTE_PATH, "w") as f:
     json.dump(out, f, indent=1)

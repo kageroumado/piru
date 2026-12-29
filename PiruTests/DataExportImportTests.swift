@@ -1547,8 +1547,8 @@ struct DataExportImportStableIDTests {
     }
 
     /// An older file has no `isQuiet` on a daily item. A background med in it
-    /// imports as a Quiet med, as `MedsMigrator` folds it, so its doses (which
-    /// carry the flag) and the med agree.
+    /// imports as a Quiet med, so its doses (which carry the flag) and the med
+    /// agree.
     @Test
     func `Legacy daily item without isQuiet imports a background med as Quiet`() throws {
         let container = try makeTestContainer()

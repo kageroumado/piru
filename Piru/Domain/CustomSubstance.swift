@@ -439,9 +439,7 @@ extension Substance {
 ///
 /// Backed by ``CustomSubstanceRecord`` (in `Shared/`); the value-type
 /// ``CustomSubstanceEntry`` is the currency read sites and the overlay engine
-/// use. ``configure(container:)`` runs a one-time, verify-before-delete
-/// migration of the legacy JSON blob in App-Group `UserDefaults` (key
-/// `piru.customSubstances.v1`) into the store.
+/// use.
 ///
 /// A lightweight `[canonicalName.lowercased(): displayName]` map is still
 /// mirrored into the app group (``displayNameMapKey``) so the widget/Live-Activity
@@ -451,10 +449,6 @@ final class CustomSubstanceStore {
     static let shared = CustomSubstanceStore()
 
     private static let appGroupID = AppIdentity.appGroup
-    /// Legacy App-Group `UserDefaults` key for the pre-migration JSON blob. Read
-    /// once by ``migrateFromDefaultsIfNeeded()`` and removed after the rows are
-    /// verified in the store.
-    private static let legacyStorageKey = "piru.customSubstances.v1"
     /// Lightweight `[canonicalName.lowercased(): displayName]` map mirrored into
     /// the app group so the widget/Live-Activity targets can apply personal
     /// display names without linking the full custom-substance model.
@@ -476,8 +470,8 @@ final class CustomSubstanceStore {
     /// hands us its `mainContext`, and returns) — and the next `fetch` traps.
     private var heldContainer: ModelContainer?
 
-    /// App-group defaults, used only for the legacy-blob migration and the
-    /// widget display-name mirror — never as the substances' system of record.
+    /// App-group defaults, used only for the widget display-name mirror — never
+    /// as the substances' system of record.
     private let mirrorDefaults: UserDefaults
 
     /// Whether ``mirrorDefaults`` is the App Group the widgets, the Live
@@ -505,20 +499,17 @@ final class CustomSubstanceStore {
     }
 
     /// Bind to the app's shared container at launch (before any view reads
-    /// custom substances), run the one-time `UserDefaults` → store migration,
-    /// and load `all`. Idempotent.
+    /// custom substances) and load `all`. Idempotent.
     func configure(container: ModelContainer) {
         heldContainer = container
         context = container.mainContext
-        migrateFromDefaultsIfNeeded()
         reload()
     }
 
     /// A store over a profile's journal other than the open one, for a backup
     /// that reads or restores every profile. Its mirror is a defaults suite of
-    /// its own: the widgets' display-name mirror and the legacy blob belong to
-    /// the open journal, and this one must neither write the first nor
-    /// migrate the second.
+    /// its own: the widgets' display-name mirror belongs to the open journal,
+    /// and this one must not write it.
     static func inactiveProfile(container: ModelContainer) -> CustomSubstanceStore {
         let store = CustomSubstanceStore(mirrorDefaults: UserDefaults(suiteName: "piru.inactiveProfile") ?? .standard)
         store.heldContainer = container
@@ -528,9 +519,8 @@ final class CustomSubstanceStore {
     }
 
     /// Test-only factory bound to an explicit (usually in-memory) context. The
-    /// mirror/migration defaults default to a throwaway suite so tests never
-    /// touch the real App Group; migration tests pass an explicit one carrying a
-    /// seeded legacy blob. Runs the same migrate-then-load as ``configure(container:)``.
+    /// mirror defaults default to a throwaway suite so tests never touch the
+    /// real App Group. Loads as ``configure(container:)`` does.
     static func forTesting(
         context: ModelContext,
         mirrorDefaults: UserDefaults? = nil,
@@ -539,7 +529,6 @@ final class CustomSubstanceStore {
         let store = CustomSubstanceStore(mirrorDefaults: defaults)
         store.heldContainer = context.container
         store.context = context
-        store.migrateFromDefaultsIfNeeded()
         store.reload()
         return store
     }
@@ -810,7 +799,6 @@ final class CustomSubstanceStore {
     /// Refresh the in-memory `all` projection from the store and re-publish the
     /// widget display-name mirror. Called after every mutation.
     func resetAfterDeletion() {
-        mirrorDefaults.removeObject(forKey: Self.legacyStorageKey)
         reload()
     }
 
@@ -838,44 +826,6 @@ final class CustomSubstanceStore {
             uniquingKeysWith: { first, _ in first },
         )
         mirrorDefaults.set(displayMap, forKey: Self.displayNameMapKey)
-    }
-
-    // MARK: - One-time migration off UserDefaults
-
-    /// Copy the legacy `UserDefaults` JSON blob into the store **once**, verify
-    /// every entry landed, then delete the blob. If verification fails (the
-    /// historical "SwiftData silently drops the insert" failure mode), the blob
-    /// is *kept* so the next launch retries — data is never lost to a half-done
-    /// migration. Idempotent: a no-op once the blob is gone.
-    private func migrateFromDefaultsIfNeeded() {
-        // The legacy blob is the owner's: it never moves into a linked profile's store.
-        guard publishesMirror, let context, let data = mirrorDefaults.data(forKey: Self.legacyStorageKey) else { return }
-
-        guard let entries = try? JSONDecoder().decode([CustomSubstanceEntry].self, from: data),
-              !entries.isEmpty
-        else {
-            // Empty or unreadable blob — nothing to preserve, clear it.
-            mirrorDefaults.removeObject(forKey: Self.legacyStorageKey)
-            return
-        }
-
-        var present = Set(fetchRecords().map { $0.name.lowercased() })
-        for entry in entries where !present.contains(entry.name.lowercased()) {
-            context.insert(CustomSubstanceRecord(entry))
-            present.insert(entry.name.lowercased())
-        }
-        save()
-
-        // Verify every legacy substance is now represented in the store before
-        // discarding the blob — this catches a dropped insert / failed save.
-        let stored = Set(fetchRecords().map { $0.name.lowercased() })
-        let migrated = entries.allSatisfy { stored.contains($0.name.lowercased()) }
-        if migrated {
-            mirrorDefaults.removeObject(forKey: Self.legacyStorageKey)
-            Logger.customSubstance.notice("Migrated \(entries.count, privacy: .public) custom substances from UserDefaults into the store.")
-        } else {
-            Logger.customSubstance.error("Custom-substance migration failed verification; keeping the UserDefaults blob to retry next launch.")
-        }
     }
 }
 
