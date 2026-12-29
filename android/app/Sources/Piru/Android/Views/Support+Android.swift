@@ -8,7 +8,6 @@ enum SupportPiru {
     static let url = URL(string: "https://kagerou.glass/refill/?from=piru-android")!
     static let pink = Oklch(l: 0.6385, c: 0.2037, h: 9.62).displayP3.color
 
-    private static let inviteShownKey = "supportPromptShown"
     /// Well after the Discord invite (launch 6), so the two never come close together.
     private static let inviteLaunches = 15
 
@@ -16,12 +15,12 @@ enum SupportPiru {
     static let isOffered = !AndroidInstallSource.isGooglePlay
 
     static func inviteIsDue(launchCount: Int) -> Bool {
-        isOffered && launchCount >= inviteLaunches && !UserDefaults.standard.bool(forKey: inviteShownKey)
+        isOffered && launchCount >= inviteLaunches && !Defaults[.supportPromptShown]
     }
 
     /// The sheet shows once, whether it is followed or closed.
     static func markInviteShown() {
-        UserDefaults.standard.set(true, forKey: inviteShownKey)
+        Defaults[.supportPromptShown] = true
     }
 }
 

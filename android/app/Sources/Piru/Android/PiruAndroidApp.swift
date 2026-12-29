@@ -124,14 +124,13 @@ private struct JournalRoot: View {
 /// user could never reach Settings ▸ Tabs to take it out. Runs before the navigator first reads
 /// its saved selection.
 nonisolated enum CrashedTabRecovery {
-    /// Set as a process starts and cleared once its launch passes finish, which is after the
-    /// first frame. Still set at the next start means that launch died early. Android 9 and 10
-    /// report no exit reasons, so this marker is the only crash signal there.
-    private static let unsettledKey = "CrashedTabRecovery.launchUnsettled"
-
+    /// `DefaultsKey.crashedTabLaunchUnsettled` is set as a process starts and cleared once its
+    /// launch passes finish, which is after the first frame. Still set at the next start means
+    /// that launch died early. Android 9 and 10 report no exit reasons, so this marker is the
+    /// only crash signal there.
     static func run(defaults: UserDefaults = .standard) {
-        let previousLaunchDied = defaults.bool(forKey: unsettledKey)
-        defaults.set(true, forKey: unsettledKey)
+        let previousLaunchDied = defaults[.crashedTabLaunchUnsettled]
+        defaults[.crashedTabLaunchUnsettled] = true
         guard let key = defaults[.selectedTab],
               case .pinned? = TabID(storageKey: key),
               previousLaunchDied || AndroidDiagnostics.hasUnseenProblem else { return }
@@ -145,7 +144,7 @@ nonisolated enum CrashedTabRecovery {
     }
 
     static func launchSettled(defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: unsettledKey)
+        defaults.remove(.crashedTabLaunchUnsettled)
     }
 }
 

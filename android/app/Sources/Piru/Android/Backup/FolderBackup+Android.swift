@@ -24,17 +24,13 @@ final class FolderBackupManager {
 
     nonisolated static let filename = BackupManager.backupFilename
 
-    private static let folderURIKey = "backup.folder.uri"
-    private static let folderNameKey = "backup.folder.name"
-    private static let lastDateKey = "backup.folder.lastSuccessDate"
-    private static let writtenRevisionKey = "backup.folder.writtenRevision"
     /// Coalesces rapid foreground/background transitions.
     private static let minInterval: TimeInterval = 30
 
     private let defaults = UserDefaults.androidAppGroup ?? .standard
     private let revisionGate = BackupRevisionGate(
         defaults: UserDefaults.androidAppGroup ?? .standard,
-        key: FolderBackupManager.writtenRevisionKey,
+        key: DefaultsKey<String?>.backupFolderWrittenRevision.name,
     )
 
     /// Moves whenever a value kept in the defaults changes, so views reading one update.
@@ -56,13 +52,13 @@ final class FolderBackupManager {
     /// The folder backups go into, `nil` while folder backup is off.
     var folder: Folder? {
         _ = revision
-        guard let uri = choices.string(forKey: Self.folderURIKey) else { return nil }
-        return Folder(uri: uri, name: choices.string(forKey: Self.folderNameKey) ?? uri)
+        guard let uri = choices[.backupFolderURI] else { return nil }
+        return Folder(uri: uri, name: choices[.backupFolderName] ?? uri)
     }
 
     var lastBackupDate: Date? {
         _ = revision
-        let time = choices.double(forKey: Self.lastDateKey)
+        let time = choices[.backupFolderLastSuccessDate]
         return time > 0 ? Date(timeIntervalSince1970: time) : nil
     }
 
@@ -100,8 +96,8 @@ final class FolderBackupManager {
             }
         }
         let previous = self.folder
-        choices.set(folder.uri, forKey: Self.folderURIKey)
-        choices.set(folder.name, forKey: Self.folderNameKey)
+        choices[.backupFolderURI] = folder.uri
+        choices[.backupFolderName] = folder.name
         forgetRecord()
         if let previous { giveUp(previous) }
         await run(context: context, force: true)
@@ -110,8 +106,8 @@ final class FolderBackupManager {
     /// Stops backing up. The backup file stays in the folder.
     func disable() {
         let previous = folder
-        choices.removeObject(forKey: Self.folderURIKey)
-        choices.removeObject(forKey: Self.folderNameKey)
+        choices.remove(.backupFolderURI)
+        choices.remove(.backupFolderName)
         forgetRecord()
         if let previous { giveUp(previous) }
         destinationTurnedOff()
@@ -121,12 +117,12 @@ final class FolderBackupManager {
     /// Gives up the grant on `folder`, unless a journal backs up into it: the real and the decoy
     /// journal may have picked the same one, and Android grants a folder once.
     func giveUp(_ folder: Folder) {
-        guard folder.uri != self.folder?.uri, folder.uri != defaults.string(forKey: Self.folderURIKey) else { return }
+        guard folder.uri != self.folder?.uri, folder.uri != defaults[.backupFolderURI] else { return }
         AndroidBackupFolder.release(folder.uri)
     }
 
     private func forgetRecord() {
-        choices.removeObject(forKey: Self.lastDateKey)
+        choices.remove(.backupFolderLastSuccessDate)
         if Self.showsRealLens { revisionGate.reset() }
         revision += 1
     }
@@ -282,7 +278,7 @@ final class FolderBackupManager {
     }
 
     private func setLastBackup(_ date: Date) {
-        choices.set(date.timeIntervalSince1970, forKey: Self.lastDateKey)
+        choices[.backupFolderLastSuccessDate] = date.timeIntervalSince1970
         revision += 1
     }
 }

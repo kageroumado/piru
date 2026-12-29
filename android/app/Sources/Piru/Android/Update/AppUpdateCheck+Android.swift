@@ -22,18 +22,6 @@ final class AppUpdateCheck {
     /// False on Google Play's copy.
     static let isOffered = !AndroidInstallSource.isGooglePlay
 
-    /// The Settings toggle's key; absent reads as on.
-    static let enabledKey = "appUpdate.checkEnabled"
-    private static let checkedKey = "appUpdate.lastChecked"
-    private static let tagKey = "appUpdate.latestTag"
-    private static let pageKey = "appUpdate.latestPage"
-    private static let announcedKey = "appUpdate.announcedTag"
-    #if DEBUG
-        /// `piruInstalledVersion`: the version the check compares against, to see the sheet and
-        /// the row on a current build.
-        private static let installedVersionOverrideKey = "piruInstalledVersion"
-    #endif
-
     /// Anonymous: no token, no identifier, nothing about the user or the journal.
     private nonisolated static let releaseListURL = URL(string: "https://api.github.com/repos/kageroumado/piru/releases?per_page=30")!
     private static let interval: TimeInterval = 24 * 60 * 60
@@ -52,18 +40,18 @@ final class AppUpdateCheck {
     }
 
     var isEnabled: Bool {
-        Self.isOffered && defaults.object(forKey: Self.enabledKey) as? Bool ?? true
+        Self.isOffered && defaults[.appUpdateCheckEnabled]
     }
 
     /// The release the launch sheet announces: the available one, once per version.
     var releaseToAnnounce: AppRelease? {
-        guard let available, defaults.string(forKey: Self.announcedKey) != available.tag else { return nil }
+        guard let available, defaults[.appUpdateAnnouncedTag] != available.tag else { return nil }
         return available
     }
 
     /// Retires the launch sheet for this release's version.
     func markAnnounced(_ release: AppRelease) {
-        defaults.set(release.tag, forKey: Self.announcedKey)
+        defaults[.appUpdateAnnouncedTag] = release.tag
     }
 
     /// Starts this launch's check, once. It runs off the main actor and never delays launch.
@@ -85,9 +73,9 @@ final class AppUpdateCheck {
             launchCheck = Task(name: "Update check") { await check() }
         } else {
             available = nil
-            for key in [Self.checkedKey, Self.tagKey, Self.pageKey] {
-                defaults.removeObject(forKey: key)
-            }
+            defaults.remove(.appUpdateLastChecked)
+            defaults.remove(.appUpdateLatestTag)
+            defaults.remove(.appUpdateLatestPage)
             Self.log.info("checks are off; forgot the last answer")
         }
     }
@@ -97,7 +85,7 @@ final class AppUpdateCheck {
             Self.log.info("skipped: checks are off")
             return
         }
-        let lastChecked = defaults.double(forKey: Self.checkedKey)
+        let lastChecked = defaults[.appUpdateLastChecked]
         guard Date().timeIntervalSince1970 - lastChecked >= Self.interval else {
             Self.log.info("skipped: asked GitHub within the last day")
             return
@@ -108,11 +96,11 @@ final class AppUpdateCheck {
             Self.log.info("GitHub could not be reached")
         case let .refused(status):
             // Counts as asked, so a rate limit is not hit again at every launch.
-            defaults.set(Date().timeIntervalSince1970, forKey: Self.checkedKey)
+            defaults[.appUpdateLastChecked] = Date().timeIntervalSince1970
             Self.log.info("GitHub answered \(status, privacy: .public)")
         case let .answered(newest):
             guard isEnabled else { return }
-            defaults.set(Date().timeIntervalSince1970, forKey: Self.checkedKey)
+            defaults[.appUpdateLastChecked] = Date().timeIntervalSince1970
             remember(newest)
             available = newerThanInstalled(newest)
             Self.log.info("newest release \(newest?.tag ?? "none", privacy: .public), installed \(Self.installedVersion ?? "unknown", privacy: .public)")
@@ -137,7 +125,7 @@ final class AppUpdateCheck {
     }
 
     private var rememberedRelease: AppRelease? {
-        guard let tag = defaults.string(forKey: Self.tagKey), let page = defaults.string(forKey: Self.pageKey) else {
+        guard let tag = defaults[.appUpdateLatestTag], let page = defaults[.appUpdateLatestPage] else {
             return nil
         }
         return AppRelease(tag: tag, page: page)
@@ -145,11 +133,11 @@ final class AppUpdateCheck {
 
     private func remember(_ release: AppRelease?) {
         if let release {
-            defaults.set(release.tag, forKey: Self.tagKey)
-            defaults.set(release.page.absoluteString, forKey: Self.pageKey)
+            defaults[.appUpdateLatestTag] = release.tag
+            defaults[.appUpdateLatestPage] = release.page.absoluteString
         } else {
-            defaults.removeObject(forKey: Self.tagKey)
-            defaults.removeObject(forKey: Self.pageKey)
+            defaults.remove(.appUpdateLatestTag)
+            defaults.remove(.appUpdateLatestPage)
         }
     }
 
@@ -160,7 +148,7 @@ final class AppUpdateCheck {
 
     private static var installedVersion: String? {
         #if DEBUG
-            if let override = UserDefaults.standard.string(forKey: installedVersionOverrideKey) {
+            if let override = Defaults[.debugInstalledVersion] {
                 return override
             }
         #endif

@@ -60,8 +60,6 @@ struct AppIconView: View {
 }
 
 struct DiaryToolbarItem: ToolbarContent {
-    static let shownKey = "piruInJournal"
-
     var body: some ToolbarContent {
         ToolbarItem {
             EmptyView()
