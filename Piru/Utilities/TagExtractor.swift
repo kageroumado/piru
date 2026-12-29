@@ -1,10 +1,12 @@
 import Foundation
 
 enum TagExtractor {
+    /// A `#` and the word after it, compiled once: imports run this per note.
+    private static let hashtag = try? NSRegularExpression(pattern: #"#(\w+)"#)
+
     /// Extract hashtags from text (e.g., "#headache #sleep" -> ["headache", "sleep"])
     static func extractTags(from text: String) -> [String] {
-        let pattern = #"#(\w+)"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        guard let regex = hashtag else { return [] }
         let range = NSRange(text.startIndex..., in: text)
         let matches = regex.matches(in: text, range: range)
         var seen = Set<String>()
