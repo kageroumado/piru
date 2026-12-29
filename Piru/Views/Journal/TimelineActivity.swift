@@ -198,7 +198,7 @@ enum TimelineActivity {
 
     /// Body-load mode's activity per dose: from the dose to six half-lives
     /// past the end of release, the same cutoff
-    /// ``TimelineStripBuilder/computeRemainingFractions(entries:)`` treats as
+    /// ``TimelineStripBuilder/remainingFraction(of:substance:now:)`` treats as
     /// cleared. Doses that draw no body-load curve (not
     /// ``Substance/modelsBodyLoad``, unmodeled release, no half-life)
     /// contribute nothing.
