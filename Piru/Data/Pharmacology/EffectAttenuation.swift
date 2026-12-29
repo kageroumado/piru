@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// A monoamine transporter at which a *releaser* (a transporter substrate) can be **blunted** by a
 /// co-present *reuptake blocker* that competes for the same transporter.
@@ -38,7 +38,7 @@ nonisolated enum CompetingTransporter: String {
     /// rather than queried per call because the readers are `nonisolated` and run inside the
     /// interaction analysis, and installed once by ``SubstanceStore`` at index build. Before the load
     /// lands, ``reductionBand`` is `nil` and no attenuation result is produced.
-    private static let bands = OSAllocatedUnfairLock<[String: Band]>(initialState: [:])
+    private static let bands = Mutex<[String: Band]>([:])
 
     /// Install the bands read from `attenuation_bands`. Called once per store init.
     static func load(_ loaded: [String: Band]) {

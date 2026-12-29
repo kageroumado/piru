@@ -25,7 +25,7 @@ enum ProfileSwitcher {
         // A notification tap can arrive before the journal could be read; the
         // registry and the stores open with it.
         await directory.protectedData.waitUntilAvailable()
-        guard let container = open(id, directory: directory) else { return }
+        guard directory.protectedData.isAvailable, let container = open(id, directory: directory) else { return }
         await finish(container)
     }
 

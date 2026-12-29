@@ -177,7 +177,7 @@ enum SessionService {
             }
             session.refreshDoseBounds()
         }
-        try? context.save()
+        context.saveOrLog("assign sessions")
         DoseLogService.shared.changed()
     }
 
@@ -263,7 +263,7 @@ enum SessionService {
         if !people.isEmpty {
             // The shared index reads committed rows: saved before it re-reads, or it caches the
             // new half without its people until the next change.
-            try? context.save()
+            context.saveOrLog("split session")
             SharedExperienceStore.shared.invalidate()
         }
         DoseLogService.shared.changed()
@@ -358,7 +358,7 @@ enum SessionService {
             didSplit = true
         }
         guard didSplit else { return }
-        try? context.save()
+        context.saveOrLog("repair sessions")
         DoseLogService.shared.changed()
     }
 

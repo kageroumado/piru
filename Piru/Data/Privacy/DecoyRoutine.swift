@@ -103,8 +103,8 @@ extension DecoyRoutine {
                 timestamp: dose.timestamp,
             ))
         }
-        try? context.save()
+        context.saveOrLog("decoy doses")
         SessionService.assignUnassignedDoses(in: context)
-        try? context.save()
+        context.saveOrLog("decoy sessions")
     }
 }

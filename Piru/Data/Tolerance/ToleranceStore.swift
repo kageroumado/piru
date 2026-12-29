@@ -1699,6 +1699,21 @@ final class ToleranceStore {
         )
     }
 
+    /// ``loadTrails(doses:params:now:weightKg:classes:stepMinutes:pastHorizonMinutes:lookbackDays:)``
+    /// on ``replayExecutor``, like the other replays.
+    @concurrent
+    nonisolated static func loadTrailsOffMain(
+        doses: [SimDose], params: [String: PharmacologyParameters], now: Date, weightKg: Double,
+        classes: Set<ReceptorClasses.ReceptorClass>, stepMinutes: Double, pastHorizonMinutes: Double,
+    ) async -> [ReceptorClasses.ReceptorClass: [(date: Date, load: Double)]] {
+        await withTaskExecutorPreference(replayExecutor) {
+            loadTrails(
+                doses: doses, params: params, now: now, weightKg: weightKg, classes: classes,
+                stepMinutes: stepMinutes, pastHorizonMinutes: pastHorizonMinutes,
+            )
+        }
+    }
+
     /// ``loadTrail(doses:params:now:weightKg:receptorClass:horizonMinutes:stepMinutes:pastHorizonMinutes:lookbackDays:)``
     /// for several classes over the past only, from one ``buildClassWork`` pass, each trail closing
     /// with a sample at `now`. Keyed by class; a requested class no in-window dose drives has no key.
@@ -1755,11 +1770,10 @@ final class ToleranceStore {
     // MARK: - Private
 
     /// Dedicated executor for the heavy off-main replay: a concurrent, utility-QoS dispatch queue used
-    /// directly as a `TaskExecutor` (`DispatchQueue: TaskExecutor`). Pinning the replay here
-    /// keeps the ~second-long CPU burst off **both** the main actor and Swift's *shared* cooperative
-    /// pool, so it can't stall the UI or starve unrelated structured concurrency — and, unlike a plain
-    /// `Task.detached`, it isn't pulled back onto the caller's executor by `NonisolatedNonsendingByDefault`
-    /// (SE-0461, enabled project-wide). Concurrent attribute so the `TaskGroup` fan-out actually parallelizes.
+    /// directly as a `TaskExecutor` (`DispatchQueue: TaskExecutor`). Pinning the replay here with
+    /// `withTaskExecutorPreference` keeps the ~second-long CPU burst off **both** the main actor and
+    /// Swift's *shared* cooperative pool, so it can't stall the UI or starve unrelated structured
+    /// concurrency. Concurrent attribute so the `TaskGroup` fan-out actually parallelizes.
     private nonisolated static let replayExecutor = DispatchQueue(
         label: "\(AppIdentity.bundleID).tolerance-replay", qos: .utility, attributes: .concurrent,
     )
@@ -2331,7 +2345,7 @@ final class ToleranceStore {
                 }
             }
 
-            try? context.save()
+            context.saveOrLog("tolerance cache")
         }
     }
 }

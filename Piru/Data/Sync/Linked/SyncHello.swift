@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import os
+import Synchronization
 
 /// Someone who took the owner's invite and said hello (``SyncPersonLink/Message/hello(_:)``):
 /// who they are, as an invite of theirs would say it, kept until the owner adds them or says no.
@@ -70,7 +71,7 @@ nonisolated struct SyncHelloStore: Sendable {
     static let maxRaises = 3
     static let raiseWindow: TimeInterval = 86400
 
-    private static let lock = NSLock()
+    private static let lock = Mutex(())
 
     private var owedFile: URL {
         directory.appending(path: "owed.json")
@@ -202,9 +203,9 @@ nonisolated struct SyncHelloStore: Sendable {
 
     /// The owner's invite, naming the hello mailbox, was on screen.
     func inviteShown(now: Date = .now) {
-        Self.lock.lock()
-        defer { Self.lock.unlock() }
-        write(now, to: shownFile)
+        Self.lock.withLock { _ in
+            write(now, to: shownFile)
+        }
     }
 
     /// Whether a hello may still be on its way to an invite the owner showed.
@@ -220,12 +221,12 @@ nonisolated struct SyncHelloStore: Sendable {
     }
 
     private func change<Value: Codable & Equatable>(_ type: [Value].Type, in file: URL, _ body: ([Value]) -> [Value]) {
-        Self.lock.lock()
-        defer { Self.lock.unlock() }
-        let kept = read(type, from: file)
-        let next = body(kept)
-        guard next != kept else { return }
-        write(next, to: file)
+        Self.lock.withLock { _ in
+            let kept = read(type, from: file)
+            let next = body(kept)
+            guard next != kept else { return }
+            write(next, to: file)
+        }
     }
 
     private func write(_ value: some Encodable, to file: URL) {
@@ -441,7 +442,7 @@ extension SyncCoordinator {
         guard !people.isEmpty else { return false }
         do {
             try members.forgetCardsSent(to: people)
-            passAgain = true
+            passes.again = true
             return true
         } catch {
             log.error("Sent cards not recorded: \(String(describing: error), privacy: .public)")

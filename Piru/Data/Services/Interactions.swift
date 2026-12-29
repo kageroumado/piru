@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 // MARK: - Interaction Severity
 
@@ -1179,12 +1179,12 @@ enum InteractionChecker {
     /// custom substances and resolves the category by source priority, so
     /// ``CustomSubstanceStore`` clears it on every reload and ``SubstanceStore``
     /// on every change of source order, through ``invalidateClassCache()``.
-    /// `OSAllocatedUnfairLock` owns the dictionary, so it can only be touched
+    /// A `Mutex` owns the dictionary, so it can only be touched
     /// inside `withLock` — safe from the parallel contexts this `nonisolated`
     /// static is called from (notably Swift Testing's concurrent tasks, where an
     /// unsynchronized static `Dictionary` mutation crashes with a spurious
     /// "index out of range").
-    private static let drugClassCache = OSAllocatedUnfairLock<[String: [DrugClass]]>(initialState: [:])
+    private static let drugClassCache = Mutex<[String: [DrugClass]]>([:])
 
     /// Drop every memoized class. Called whenever the custom-substance overlay
     /// changes, since a relabel or custom entry can change what a name resolves to,
@@ -1294,9 +1294,7 @@ enum InteractionChecker {
         return duplicates
     }
 
-    private static let ruleLookupCache = OSAllocatedUnfairLock<[String: InteractionRule]?>(
-        initialState: nil,
-    )
+    private static let ruleLookupCache = Mutex<[String: InteractionRule]?>(nil)
 
     /// Drop the rule table, whose sentences are localized, after a language switch.
     static func invalidateRuleCopy() {

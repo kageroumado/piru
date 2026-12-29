@@ -403,6 +403,19 @@ nonisolated enum BackupCrypto {
         try decrypt(envelopeData, passphrase: passphrase, storedKey: loadPassphraseKey())
     }
 
+    /// ``decrypt(_:passphrase:)`` off the caller's actor: a passphrase runs
+    /// ``pbkdf2Rounds`` rounds of PBKDF2, and the device key is a Keychain read.
+    @concurrent
+    static func decryptOffMain(_ envelopeData: Data, passphrase: String?) async throws -> Data {
+        try decrypt(envelopeData, passphrase: passphrase)
+    }
+
+    /// ``decrypt(_:deviceKey:)`` off the caller's actor.
+    @concurrent
+    static func decryptOffMain(_ envelopeData: Data, deviceKey key: Data) async throws -> Data {
+        try decrypt(envelopeData, deviceKey: key)
+    }
+
     /// ``decrypt(_:passphrase:)`` with the device's stored passphrase key
     /// passed in: a passphrase backup that key sealed opens with no
     /// passphrase typed.

@@ -54,7 +54,7 @@ enum EsterIdentityBackfillMigration {
         for entry in fetch(context, #Predicate<DoseEntry> { $0.saltForm == nil }) {
             guard let rewrite = esterRewrite(for: entry.substance) else { continue }
             if snapshotsStore, !snapshotted {
-                try? context.save() // flush pending writes into the files first
+                context.saveOrLog("flush before ester backfill") // flush pending writes into the files first
                 StoreRecovery.snapshotStore(reason: "preester")
                 defaults[.esterIdentityBackfillSnapshotTaken] = true
                 snapshotted = true

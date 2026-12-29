@@ -1,11 +1,12 @@
 import Foundation
+import Synchronization
 
 /// The people who began sharing their journal with the owner and whose share the owner has yet to
 /// see: each is named once at the top of the Journal (``ShareArrivedBanner``), until their journal
 /// is opened or the notice is dismissed. Sync adds and drops from its own actor while the banner
 /// acknowledges from the main actor, so every change is made under one lock.
 nonisolated enum SyncArrivedShares {
-    private static let lock = NSLock()
+    private static let lock = Mutex(())
 
     /// The ids in a value stored under `DefaultsKey.syncArrivedShares`.
     static func ids(in stored: String) -> [UUID] {
@@ -33,15 +34,15 @@ nonisolated enum SyncArrivedShares {
     }
 
     private static func change(_ defaults: UserDefaults, _ body: ([UUID]) -> [UUID]) {
-        lock.lock()
-        defer { lock.unlock() }
-        let current = all(in: defaults)
-        let next = body(current)
-        guard next != current else { return }
-        if next.isEmpty {
-            defaults.remove(.syncArrivedShares)
-        } else {
-            defaults[.syncArrivedShares] = next.map(\.uuidString).joined(separator: ",")
+        lock.withLock { _ in
+            let current = all(in: defaults)
+            let next = body(current)
+            guard next != current else { return }
+            if next.isEmpty {
+                defaults.remove(.syncArrivedShares)
+            } else {
+                defaults[.syncArrivedShares] = next.map(\.uuidString).joined(separator: ",")
+            }
         }
     }
 }

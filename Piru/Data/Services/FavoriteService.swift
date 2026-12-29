@@ -103,7 +103,7 @@ enum FavoriteService {
     /// Saves the change, then reflects it on the watch at once: the
     /// favorites/recents manifest otherwise only refreshes on a dose log.
     private static func commit(_ context: ModelContext) {
-        try? context.save()
+        context.saveOrLog("favorites")
         #if os(iOS)
             PhoneSyncCoordinator.shared.pushManifest()
         #endif

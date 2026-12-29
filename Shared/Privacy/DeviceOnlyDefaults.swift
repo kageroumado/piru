@@ -84,18 +84,9 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
 
     // MARK: - Another container
 
-    /// A suite, held so its identifier never comes back for another one.
-    /// `UserDefaults` is thread-safe; the SDK does not mark it `Sendable`.
-    private final class Held: @unchecked Sendable {
-        let defaults: UserDefaults
-
-        init(_ defaults: UserDefaults) {
-            self.defaults = defaults
-        }
-    }
-
     private struct Pairing: Sendable {
-        let held: Held
+        /// The suite, held so its identifier never comes back for another one.
+        let held: SendableDefaults
         let store: DeviceOnlyDefaults
     }
 
@@ -124,7 +115,7 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
         let path = file(in: container).standardizedFileURL.path
         guard path != file(in: ProfileRegistry.containerURL).standardizedFileURL.path else { return shared }
         let id = ObjectIdentifier(defaults)
-        let held = Held(defaults)
+        let held = SendableDefaults(defaults)
         let store = pairings.withLock { pairings in
             if let pairing = pairings.bySuite[id], pairing.store.path == path { return pairing.store }
             let store = pairings.byPath[path]
@@ -277,8 +268,8 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     private let state = Mutex(State())
     /// Where the choices were kept before they moved here: the App Group
     /// defaults, and the app's standard defaults for those kept there.
-    private let legacy: Held?
-    private let standardLegacy: Held?
+    private let legacy: SendableDefaults?
+    private let standardLegacy: SendableDefaults?
     /// This store moves them here, and has not taken them all yet.
     private let movePending: Mutex<Bool>
 
@@ -296,8 +287,8 @@ final nonisolated class DeviceOnlyDefaults: ChoiceStore, Sendable {
     /// a file that does not decode.
     init(file: URL, legacy: UserDefaults? = nil, standardLegacy: UserDefaults? = nil, writes: Bool = false) {
         self.file = file
-        self.legacy = legacy.map(Held.init)
-        self.standardLegacy = standardLegacy.map(Held.init)
+        self.legacy = legacy.map(SendableDefaults.init)
+        self.standardLegacy = standardLegacy.map(SendableDefaults.init)
         self.writes = writes
         movePending = Mutex(writes && (legacy != nil || standardLegacy != nil))
     }

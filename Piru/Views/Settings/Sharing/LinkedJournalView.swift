@@ -140,7 +140,7 @@ final class LinkedJournalModel {
               let entry = try? context.fetch(FetchDescriptor<DoseEntry>(predicate: #Predicate { $0.id == id })).first
         else { return }
         context.delete(entry)
-        try? context.save()
+        context.saveOrLog("delete own dose in a linked journal")
         DoseLogService.shared.changed(in: person)
         load(person)
     }

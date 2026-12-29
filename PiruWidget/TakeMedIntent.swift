@@ -46,7 +46,7 @@ struct TakeMedIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        MedIntentLogger.logRemainingDose { $0.identityKey == identityKey }
+        try MedIntentLogger.logRemainingDose { $0.identityKey == identityKey }
         return .result()
     }
 }
@@ -62,7 +62,7 @@ struct TakeQuietMedsIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        MedIntentLogger.logRemainingDose { $0.isQuiet }
+        try MedIntentLogger.logRemainingDose { $0.isQuiet }
         return .result()
     }
 }
@@ -70,12 +70,26 @@ struct TakeQuietMedsIntent: AppIntent {
 // MARK: - Shared write path
 
 enum MedIntentLogger {
+    /// The intent's answer when the journal takes no write: it can't be
+    /// opened, or the save fails (a sealed journal on a locked phone).
+    nonisolated enum Failure: Error, CustomLocalizedStringResourceConvertible {
+        case storeUnavailable
+
+        var localizedStringResource: LocalizedStringResource {
+            switch self {
+            case .storeUnavailable: "The journal could not be opened."
+            }
+        }
+    }
+
     /// For each due, non-PRN med matching `include` that still has an
     /// unsatisfied dose slot today, logs exactly ONE dose now. Idempotent
     /// under stale-widget double taps: a med whose slots are all satisfied is
     /// skipped, so a second tap on an outdated snapshot can't over-log.
-    static func logRemainingDose(matching include: (DailyDoseItem) -> Bool) {
-        guard let container = WidgetStoreAccess.makeWritableContainer() else { return }
+    /// Throws ``Failure/storeUnavailable`` when nothing could be written, and
+    /// then neither records an outside write nor reloads the widgets.
+    static func logRemainingDose(matching include: (DailyDoseItem) -> Bool) throws(Failure) {
+        guard let container = WidgetStoreAccess.makeWritableContainer() else { throw .storeUnavailable }
         let context = ModelContext(container)
         let now = Date.now
 
@@ -129,7 +143,7 @@ enum MedIntentLogger {
         }
 
         guard loggedAny else { return }
-        try? context.save()
+        guard context.saveOrLog("widget take med") else { throw .storeUnavailable }
         OutsideDoseWrites.record(in: DefaultsSuite.appGroup.store)
         WidgetCenter.shared.reloadAllTimelines()
     }

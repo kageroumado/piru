@@ -231,7 +231,7 @@
                 Step("seal") { driver in
                     do {
                         let plaintext = try DataExportImport.exportJSON(format: .piru, context: driver.activeContext)
-                        let sealed = try await Task.detached { try BackupCrypto.encryptWithPassphrase(plaintext, passphrase: passphrase) }.value
+                        let sealed = try await offMain { try BackupCrypto.encryptWithPassphrase(plaintext, passphrase: passphrase) }
                         try sealed.write(to: driver.directory.appending(path: "backup.piruenc"), options: .atomic)
                         return "\(sealed.count / 1024) KB"
                     } catch {
@@ -241,7 +241,7 @@
                 Step("restore-replace") { driver in
                     do {
                         let sealed = try Data(contentsOf: driver.directory.appending(path: "backup.piruenc"))
-                        let plaintext = try await Task.detached { try BackupCrypto.decrypt(sealed, passphrase: passphrase) }.value
+                        let plaintext = try await BackupCrypto.decryptOffMain(sealed, passphrase: passphrase)
                         try BackupManager.shared.apply(journal: plaintext, strategy: .replace, context: driver.activeContext, customStore: .shared)
                         DataExportImport.refreshLiveStores(container: ProfileDirectory.shared.activeContainer)
                         await driver.wait(1.0)

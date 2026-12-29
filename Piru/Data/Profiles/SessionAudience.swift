@@ -63,7 +63,7 @@ enum SessionAudience {
         for session in bare {
             session.sharedExperienceID = UUID()
         }
-        try? context.save()
+        context.saveOrLog("session audience")
     }
 
     /// Takes `person` out of `session` and saves. The session leaves its shared experience when
@@ -110,7 +110,7 @@ enum SessionAudience {
         for theirs in sessions {
             theirs.sharedExperienceID = UUID()
         }
-        try? context.save()
+        context.saveOrLog("leave session")
         DoseLogService.shared.changed(in: person)
     }
 

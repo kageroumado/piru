@@ -869,7 +869,7 @@ final class JournalModel {
 
             // Prewarm each session card's PK geometry off-main so the compact
             // graphs render as synchronous cache hits when scrolled into view —
-            // no placeholder→graph flip, no per-card detached task.
+            // no placeholder→graph flip, no per-card compute.
             TimelineModelCache.shared.prewarm(
                 cards.map { (substances: $0.states, markers: $0.markers) },
                 stackRedoses: stackRedoses,

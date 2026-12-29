@@ -87,7 +87,7 @@ enum PSIDBackfillMigration {
 
             // Backup first — lazily, once ever, right before the first mutation.
             if snapshotsStore, !snapshotted {
-                try? context.save() // flush other subsystems' pending writes into the files
+                context.saveOrLog("flush before PSID backfill") // flush other subsystems' pending writes into the files
                 StoreRecovery.snapshotStore(reason: "prepsid")
                 defaults[.psidDoseBackfillSnapshotTaken] = true
                 snapshotted = true

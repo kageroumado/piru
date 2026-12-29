@@ -104,14 +104,14 @@ struct HormoneLevelsView: View {
         .sheet(isPresented: $showingAddLab) {
             AddLabResultSheet(analyte: model.analyte, ester: nil) { measurement in
                 modelContext.insert(measurement)
-                try? modelContext.save()
+                modelContext.saveOrLog("add lab result")
                 syncAndRefresh()
             }
         }
         .sheet(item: $addingCompanion) { companion in
             AddCompanionMeasurementSheet(measurement: companion) { measurement in
                 modelContext.insert(measurement)
-                try? modelContext.save()
+                modelContext.saveOrLog("add companion measurement")
             }
         }
     }
@@ -178,13 +178,13 @@ struct HormoneLevelsView: View {
 
     private func toggleExclude(_ lab: LabMeasurement) {
         lab.excludedFromCalibration.toggle()
-        try? modelContext.save()
+        modelContext.saveOrLog("exclude lab result")
         syncAndRefresh()
     }
 
     private func deleteLab(_ lab: LabMeasurement) {
         modelContext.delete(lab)
-        try? modelContext.save()
+        modelContext.saveOrLog("delete lab result")
         syncAndRefresh()
     }
 }

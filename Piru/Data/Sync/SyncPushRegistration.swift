@@ -82,34 +82,21 @@ enum SyncPushHost {
     static var provider: SyncPushProvider?
 }
 
-/// Waking for a push: one pass, joined with any pass already running, inside the time the system
-/// gives.
+/// Waking for a push: the pass inside the time the system gives.
 nonisolated enum SyncWake {
-    /// Runs `pass` and returns once no pass is in flight. `pass` follows the coordinator's rule: one
-    /// asked for while another runs makes the running one go round again and returns at once. So
-    /// waiting out `inFlight` waits for a pass that started after this call, and never starts a
-    /// second one beside it.
-    @DatabaseActor
-    static func passAndWait(
-        pass: @DatabaseActor () async -> Void, inFlight: @DatabaseActor () -> Bool,
-        poll: Duration = .milliseconds(50),
-    ) async {
-        await pass()
-        while inFlight() {
-            try? await Task.sleep(for: poll)
-        }
-    }
-
     /// `work`'s answer if it comes within `limit`, else `nil`. `work` runs on after `limit`, in its
     /// own task: a pass cut short would only be retried by the next one.
     static func within<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable () async -> T) async -> T? {
         let answer = FirstAnswer<T?>()
         return await withCheckedContinuation { continuation in
             answer.waiting(continuation)
-            Task(name: "Sync wake") { await answer.give(work()) }
-            Task(name: "Sync wake deadline") {
-                try? await Task.sleep(for: limit)
+            let deadline = Task(name: "Sync wake deadline") {
+                guard await (try? Task.sleep(for: limit)) != nil else { return }
                 answer.give(nil)
+            }
+            Task(name: "Sync wake") {
+                await answer.give(work())
+                deadline.cancel()
             }
         }
     }

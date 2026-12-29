@@ -83,7 +83,7 @@ final class SessionEditingService {
             timestamp: timestamp,
             allColors: colors,
         )
-        try? context.save()
+        context.saveOrLog("delete session")
         DoseLogService.shared.changed()
         DoseLogService.shared.scheduleDeferredBookkeeping(forSubstances: [name], in: context)
     }
@@ -223,7 +223,7 @@ final class SessionEditingService {
 
         // Flush edits before signaling so @DatabaseActor readers (such as
         // SharedInventory.scan) observe the committed state immediately.
-        try? context.save()
+        context.saveOrLog("resync session")
 
         // The tick every derived surface keys its rebuild on; the timeline
         // strip lays a moved dose out at its new time only after this.

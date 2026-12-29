@@ -208,20 +208,33 @@ final class PhoneSyncCoordinator: NSObject {
     private func apply(_ message: WatchMessage) {
         guard let context = container?.mainContext, let journal else { return }
         let generation = JournalResetGeneration.current()
-        let outcome: Any = ProfileScope.$pinned.withValue(journal) {
+        let outcome: Applied = ProfileScope.$pinned.withValue(journal) {
             switch message {
-            case let .dose(payload): WatchDoseReceiver.ingest(payload, in: context, journalGeneration: generation)
-            case let .untake(untake): WatchDoseReceiver.untake(untake, in: context, journalGeneration: generation)
+            case let .dose(payload): .dose(WatchDoseReceiver.ingest(payload, in: context, journalGeneration: generation))
+            case let .untake(untake): .untake(WatchDoseReceiver.untake(untake, in: context, journalGeneration: generation))
             }
         }
         // Count/outcome only — never the substance or amount (this is a device log).
-        Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → \(String(describing: outcome), privacy: .public)")
+        Logger.watchSync.notice("received watch \(message.kind, privacy: .public) → \(outcome.logged, privacy: .public)")
         // Logged or refused, the change is handled, and the next manifest answers it. A
         // dose the phone logs or removes re-pushes through the change signal, but a
         // refused one (a slot taken or skipped already, nothing to remove) changes
         // nothing: push anyway, so the watch drops its own state for the phone's.
         if let change = message.medChange { WatchMedChange.record(change) }
         pushManifest()
+    }
+
+    /// What a watch message came to, for the device log.
+    private enum Applied {
+        case dose(WatchDoseReceiver.Outcome)
+        case untake(WatchDoseReceiver.UntakeOutcome)
+
+        var logged: String {
+            switch self {
+            case let .dose(outcome): String(describing: outcome)
+            case let .untake(outcome): String(describing: outcome)
+            }
+        }
     }
 }
 

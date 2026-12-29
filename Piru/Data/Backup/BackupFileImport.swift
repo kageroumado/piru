@@ -74,15 +74,7 @@ enum BackupFileImport {
             return .failed(String(localized: "Couldn't access the selected file."))
         }
         do {
-            let (data, people, customs, table) = try await Task.detached {
-                let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-                guard size <= BackupCrypto.maxEnvelopeBytes else { throw BackupManager.ManagerError.fileTooLarge }
-                let data = try Data(contentsOf: url)
-                return (
-                    data, PsyLogPendingImport.inspect(data),
-                    DataExportImport.customSubstances(in: data), DataExportImport.sourcePreferences(in: data),
-                )
-            }.value
+            let (data, people, customs, table) = try await read(url)
             // A file named as an encrypted backup opens as one or not at all.
             if url.pathExtension.lowercased() == BackupManager.fileExtension { return await locked(data) }
             await SubstanceStore.shared.ensureAllLoaded()
@@ -98,6 +90,21 @@ enum BackupFileImport {
         } catch {
             return .failed(DataExportImport.importErrorMessage(for: error))
         }
+    }
+
+    /// The picked file, with the people, custom substances and source priority
+    /// it holds, read off the main actor.
+    @concurrent
+    private nonisolated static func read(
+        _ url: URL,
+    ) async throws -> (Data, PsyLogPendingImport?, [PiruCustomSubstanceData], [SubstanceStore.SourcePreference]) {
+        let data = try BoundedFileRead.contents(
+            of: url, atMost: BackupCrypto.maxEnvelopeBytes, tooLarge: BackupManager.ManagerError.fileTooLarge,
+        )
+        return (
+            data, PsyLogPendingImport.inspect(data),
+            DataExportImport.customSubstances(in: data), DataExportImport.sourcePreferences(in: data),
+        )
     }
 
     /// Imports a file the user agreed to (``Outcome/overridesLibrary(_:)``),
@@ -155,8 +162,7 @@ enum BackupFileImport {
     /// payload for ``BackupManager/apply(plaintext:strategy:context:)``. Throws
     /// ``BackupCrypto/BackupError/decryptionFailed`` for a wrong passphrase.
     static func unlock(_ backup: LockedBackup, passphrase: String?) async throws -> Data {
-        let envelope = backup.envelope
-        return try await Task.detached { try BackupCrypto.decrypt(envelope, passphrase: passphrase) }.value
+        try await BackupCrypto.decryptOffMain(backup.envelope, passphrase: passphrase)
     }
 
     /// Opens a locked backup sealed with a device key using the key another
@@ -166,9 +172,8 @@ enum BackupFileImport {
     /// for a key that didn't seal this backup.
     static func unlock(_ backup: LockedBackup, keyText: String) async throws -> Data {
         guard let key = BackupCrypto.parseKeyText(keyText) else { throw BackupManager.ManagerError.notABackupKey }
-        let envelope = backup.envelope
         do {
-            return try await Task.detached { try BackupCrypto.decrypt(envelope, deviceKey: key) }.value
+            return try await BackupCrypto.decryptOffMain(backup.envelope, deviceKey: key)
         } catch BackupCrypto.BackupError.decryptionFailed {
             throw BackupManager.ManagerError.keyDoesNotOpenBackup
         }
@@ -176,7 +181,7 @@ enum BackupFileImport {
 
     private static func locked(_ data: Data) async -> Outcome {
         do {
-            let kind = try await Task.detached { try BackupCrypto.inspect(data).kind }.value
+            let kind = try await offMain { try BackupCrypto.inspect(data).kind }
             return .locked(LockedBackup(envelope: data, needsPassphrase: kind == .passphrase))
         } catch {
             return .failed(error.localizedDescription)

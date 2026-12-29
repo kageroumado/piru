@@ -2,6 +2,7 @@ import CryptoKit
 import Foundation
 import GRDB
 import SwiftData
+import Synchronization
 import Testing
 @testable import Piru
 
@@ -104,8 +105,29 @@ private struct Household {
     }
 }
 
-private enum Crash: Error {
+private nonisolated enum Crash: Error {
     case now
+}
+
+/// A fault that throws the second time a commit comes: a crash between a merge's two commits.
+private nonisolated func crashOnSecondCommit() -> @Sendable (SyncStateStore.Step) throws -> Void {
+    let commits = CommitCount()
+    return { step in
+        guard step == .commit else { return }
+        if commits.next() == 2 { throw Crash.now }
+    }
+}
+
+private final nonisolated class CommitCount: Sendable {
+    private let value = Mutex(0)
+
+    /// One more, answering the count.
+    func next() -> Int {
+        value.withLock { value in
+            value += 1
+            return value
+        }
+    }
 }
 
 @Suite("Sync engine: saved state and catch-up")
@@ -137,12 +159,7 @@ struct SyncEngineStateTests {
         try a.engine.captureLocalChanges(now: home.now)
         let envelope = try #require(a.engine.outbox().first?.envelope)
 
-        var commits = 0
-        b.state.fault = { step in
-            guard step == .commit else { return }
-            commits += 1
-            if commits == 2 { throw Crash.now }
-        }
+        b.state.fault = crashOnSecondCommit()
         #expect(throws: Crash.self) { _ = try b.engine.receive(envelope, now: home.now + 1) }
         b.state.fault = nil
         #expect(try b.doses().count == 1)
@@ -165,12 +182,7 @@ struct SyncEngineStateTests {
         a.app.insertAndSave(DoseEntry(substance: "Caffeine", amount: 100))
         try a.engine.captureLocalChanges(now: home.now)
         let envelope = try #require(a.engine.outbox().first?.envelope)
-        var commits = 0
-        b.state.fault = { step in
-            guard step == .commit else { return }
-            commits += 1
-            if commits == 2 { throw Crash.now }
-        }
+        b.state.fault = crashOnSecondCommit()
         #expect(throws: Crash.self) { _ = try b.engine.receive(envelope, now: home.now + 1) }
         b.state.fault = nil
         b.engine.membership.devices[a.device] = nil
@@ -463,12 +475,7 @@ struct SyncEngineStateTests {
         try samContext.save()
         try sam.engine.captureLocalChanges(now: home.now + 2)
         let deletion = try #require(sam.engine.outbox().last?.envelope)
-        var commits = 0
-        kiri.state.fault = { step in
-            guard step == .commit else { return }
-            commits += 1
-            if commits == 2 { throw Crash.now }
-        }
+        kiri.state.fault = crashOnSecondCommit()
         #expect(throws: Crash.self) { _ = try kiri.engine.receive(deletion, now: home.now + 3) }
         kiri.state.fault = nil
         kiri.restart()

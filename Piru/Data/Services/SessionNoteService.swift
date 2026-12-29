@@ -162,7 +162,7 @@ enum SessionNoteService {
             if ensureSummaryNote(for: session) != nil, !hadSummary { created += 1 }
         }
         if context.hasChanges {
-            try? context.save()
+            context.saveOrLog("migrate session summaries")
             Logger.sessionNotes.notice("Session note shim: \(created) summary notes ensured across \(sessions.count) sessions")
         }
     }

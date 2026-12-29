@@ -110,7 +110,7 @@ enum QuickLogManager {
                 ))
             }
         }
-        try? context.save()
+        context.saveOrLog("seed quick log")
     }
 
     // MARK: - Maintenance on log
@@ -161,7 +161,7 @@ enum QuickLogManager {
             context.delete(dose)
         }
         suppressedRecents.insert(identityKey)
-        try? context.save()
+        context.saveOrLog("remove quick log recent")
     }
 
     /// Record several freshly-logged doses in one pass. Each refreshes recency
@@ -185,7 +185,7 @@ enum QuickLogManager {
             apply(dose, fixedOrder: fixedOrder, all: &all, context: context)
         }
         if save {
-            try? context.save()
+            context.saveOrLog("quick log recents")
         }
     }
 

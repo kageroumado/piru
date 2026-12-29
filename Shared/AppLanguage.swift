@@ -1,6 +1,6 @@
 import Foundation
 import ObjectiveC
-import os
+import Synchronization
 
 /// The language the app runs in, chosen in Settings ▸ Language, or ``system`` to follow
 /// the device. The cases are exactly the localizations the string catalogs ship.
@@ -169,7 +169,7 @@ nonisolated enum AppLanguageRuntime {
         }
     }
 
-    private static let state = OSAllocatedUnfairLock(initialState: State())
+    private static let state = Mutex(State())
 
     /// The choice in effect.
     static var choice: AppLanguage {
@@ -263,6 +263,9 @@ nonisolated enum AppLanguageRuntime {
 /// localization list taken from the launch locale, through other selectors.
 /// Those are answered here too, or every string a body computes would stay in
 /// the launch language until a relaunch.
+///
+/// `@unchecked Sendable` restates what `NSBundle` declares, as Swift requires of
+/// a subclass; the class stores nothing of its own.
 private final nonisolated class LanguageOverrideBundle: Bundle, @unchecked Sendable {
     override func localizedString(forKey key: String, value: String?, table tableName: String?) -> String {
         if let bundle = AppLanguageRuntime.overrideBundle {

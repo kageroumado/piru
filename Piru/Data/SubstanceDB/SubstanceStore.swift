@@ -2,6 +2,7 @@ import Foundation
 import GRDB
 import Observation
 import os
+import Synchronization
 
 /// The multi-source substance store. Replaces ``SubstanceLibrary``.
 ///
@@ -531,10 +532,9 @@ final class SubstanceStore {
         // Eager-prefill the `all` cache *off the main thread*: a synchronous
         // resolve of the whole catalog on the main actor costs ~660 ms,
         // which the first Library-tab tap — and, more visibly, the first
-        // quick-log open — would otherwise pay. The batch loader is a
-        // `nonisolated static` that does its SQL + struct building on this
-        // background task; we only hop back to main to publish the finished
-        // array into the cache.
+        // quick-log open — would otherwise pay. The batch loader does its SQL
+        // and struct building off the main actor; only publishing the finished
+        // array into the cache runs on main.
         if prewarmsAllCache {
             // Brand products are read from a search hit, a substance page, the
             // inventory form and the staged dose editor, all past the launch,
@@ -548,17 +548,15 @@ final class SubstanceStore {
             // never blocks a foreground per-field read on `substancesDB`.
             let prewarmDB = substancesBatchDB
             let prewarmOrder = enabledSourceOrder
-            prewarmTask = Task.detached(priority: .userInitiated) {
-                let resolved = SubstanceReadModel.loadAllSubstancesBatch(db: prewarmDB, order: prewarmOrder)
-                await MainActor.run { [weak self] in
-                    // Drop the prefill if the user reordered/toggled sources while
-                    // it ran — `reloadSourceOrder()` nils `allCache`, so the nil
-                    // check alone would publish a batch resolved with stale order.
-                    guard let self, self.allCache == nil, self.enabledSourceOrder == prewarmOrder else { return }
-                    self.allCache = resolved
-                    self.batchByName = nil
-                    self.batchByID = nil
-                }
+            prewarmTask = Task(name: "Prewarm substance catalog", priority: .userInitiated) { [weak self] in
+                let resolved = await Self.loadBatch(db: prewarmDB, order: prewarmOrder)
+                // Drop the prefill if the user reordered/toggled sources while
+                // it ran — `reloadSourceOrder()` nils `allCache`, so the nil
+                // check alone would publish a batch resolved with stale order.
+                guard let self, self.allCache == nil, self.enabledSourceOrder == prewarmOrder else { return }
+                self.allCache = resolved
+                self.batchByName = nil
+                self.batchByID = nil
             }
         }
     }
@@ -697,15 +695,19 @@ final class SubstanceStore {
         InteractionChecker.invalidateClassCache()
     }
 
+    /// The whole catalog in one batch read on `db`, off the main actor.
+    @concurrent
+    private nonisolated static func loadBatch(db: DatabaseQueue, order: [String]) async -> [Substance] {
+        SubstanceReadModel.loadAllSubstancesBatch(db: db, order: order)
+    }
+
     /// Re-resolve everything cached in the previous app language. The new batch
     /// is built off the main actor first and swapped in with the caches
     /// cleared, so no reader between the two finds the catalog cold.
     func reloadForLanguageChange() async {
         let db = substancesBatchDB
         let order = enabledSourceOrder
-        let resolved = await Task.detached(priority: .userInitiated) {
-            SubstanceReadModel.loadAllSubstancesBatch(db: db, order: order)
-        }.value
+        let resolved = await Self.loadBatch(db: db, order: order)
         reloadSourceOrder()
         guard enabledSourceOrder == order else { return }
         allCache = resolved
@@ -1368,9 +1370,7 @@ final class SubstanceStore {
         // ~500 ms batch build synchronously on the main actor.
         let db = substancesBatchDB
         let order = enabledSourceOrder
-        let resolved = await Task.detached(priority: .userInitiated) {
-            SubstanceReadModel.loadAllSubstancesBatch(db: db, order: order)
-        }.value
+        let resolved = await Self.loadBatch(db: db, order: order)
         guard allCache == nil, enabledSourceOrder == order else { return }
         allCache = resolved
         batchByName = nil
@@ -1881,10 +1881,10 @@ private final nonisolated class BrandProductIndex: Sendable {
         case read([String: [SubstanceStore.BrandProduct]])
     }
 
-    private let lock: OSAllocatedUnfairLock<State>
+    private let lock: Mutex<State>
 
     init(db: DatabaseQueue, formTitles: Set<String>) {
-        lock = OSAllocatedUnfairLock(initialState: .unread(db, formTitles: formTitles))
+        lock = Mutex(.unread(db, formTitles: formTitles))
     }
 
     /// Branded products (`aliases` kind='brand', plus marketed enantiomer brands

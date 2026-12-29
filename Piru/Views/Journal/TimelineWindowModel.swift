@@ -89,9 +89,9 @@ final class TimelineWindowModel {
         inFlight.insert(key)
         defer { inFlight.remove(key) }
         let doses = snapshots
-        let plot = await Task.detached(priority: .userInitiated) {
+        let plot = await offMain {
             TimelineWindowEvaluator.evaluate(doses: doses, from: start, to: end, sampleCount: sampleCount)
-        }.value
+        }
         insert(plot, for: key)
     }
 

@@ -317,9 +317,9 @@ struct Substance: Identifiable {
     /// the canonical `name`. A leading pictograph is stripped.
     ///
     /// `nonisolated` (pure — name resolves + pictograph strip over the struct's
-    /// own stored fields) so off-main callers can read it: the Library's sort
-    /// runs in a `Task.detached` where the project-default `MainActor`
-    /// isolation would otherwise forbid the access (a Release-only warning).
+    /// own stored fields) so off-main callers can read it: the Library sorts by
+    /// it off the main actor, where the project-default `MainActor` isolation
+    /// would otherwise forbid the access (a Release-only warning).
     nonisolated var displayTitle: String {
         // The user's own relabel outranks every default: naming a med the way
         // you say it is a stronger signal than any brand, language, or region.

@@ -265,7 +265,7 @@ final class DataStorageModel {
         // The copies recovery set aside are of the owner's store. The decoy
         // journal lists none, so none can be restored over it from there.
         let showsOwnJournal = ProfileDirectory.shared.lens == .real
-        recoverable = showsOwnJournal ? await Task.detached { StoreRecovery.recoverableStores() }.value : []
+        recoverable = showsOwnJournal ? await offMain { StoreRecovery.recoverableStores() } : []
         loadingRecoverable = false
     }
 

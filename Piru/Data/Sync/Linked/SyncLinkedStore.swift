@@ -340,19 +340,9 @@ nonisolated extension SyncMembershipStore {
 /// The people whose journals this device mirrors, readable from any isolation: their stores are
 /// written by sync alone, so a session they share the old way is linked and never copied in.
 nonisolated enum SyncLinkedSharers {
-    /// The defaults the sharers are kept in. `UserDefaults` is thread-safe; the SDK does not mark
-    /// it `Sendable`.
-    final nonisolated class Storage: @unchecked Sendable {
-        let defaults: UserDefaults
-
-        init(_ defaults: UserDefaults) {
-            self.defaults = defaults
-        }
-    }
-
-    /// Where the running code keeps them: the app's standard defaults. A test binds its own suite,
-    /// so the links it installs stay out of every other test's.
-    @TaskLocal static var storage = Storage(.standard)
+    /// The defaults the running code keeps them in: the app's standard defaults. A test binds its
+    /// own suite, so the links it installs stay out of every other test's.
+    @TaskLocal static var storage = SendableDefaults(.standard)
 
     /// Sharer to the owner's id in the sharer's journal, as strings.
     private static var stored: [String: String] {

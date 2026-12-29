@@ -267,58 +267,77 @@ final class SessionDetailModel {
             return
         }
 
-        let last = doses.map(\.hours).max() ?? 0
-        let tMax = min(48, max(16, last + 16))
-        let mergedDoses = preWindowDoses + doses
-        // Detached, so the caller's cancellation is handed on by hand: a superseded pass stops
-        // between its stages and between the band runs instead of running to its end.
-        let simulation = Task.detached { () -> MechanisticSessionModel.Result? in
-            let tolerance = EffectToleranceEngine.replayTolerance(
-                history: priorHistorical,
-                evalAtHours: 0.0,
-                bodyWeightKg: resolvedWeightKg,
-            ).tolerance
-            guard !Task.isCancelled else { return nil }
-            let personal = canPersonalize
-                ? MechanisticSessionModel.fitPersonalization(
-                    sessions: calibrationSessions,
-                    pharmacology: combinedPharmacology,
-                    bodyWeightKg: resolvedWeightKg,
-                    wakeClockHour: resolvedWake,
-                    habitualBedClockHour: resolvedBed,
-                )
-                : nil
-            let individual = personal?.individual ?? .population
-            let posteriorSD = personal?.posteriorSD
-            guard !Task.isCancelled else { return nil }
-            let carryover = EffectToleranceEngine.reconstructPriorCarryover(
-                history: priorHistorical,
-                individual: individual,
-                bodyWeightKg: resolvedWeightKg,
-            )
-            guard !Task.isCancelled else { return nil }
-            return MechanisticSessionModel.compute(
-                doses: mergedDoses,
-                pharmacology: combinedPharmacology,
-                tMax: tMax,
-                tolerance: tolerance,
-                sleepProfile: sleepProfile,
-                individual: individual,
-                posteriorSD: posteriorSD,
-                bodyWeightKg: resolvedWeightKg,
-                carryover: carryover,
-                personalization: personal,
-            )
-        }
-        let result = await withTaskCancellationHandler {
-            await simulation.value
-        } onCancel: {
-            simulation.cancel()
-        }
+        let result = await Self.simulate(SimulationInputs(
+            doses: preWindowDoses + doses,
+            history: priorHistorical,
+            calibrationSessions: canPersonalize ? calibrationSessions : nil,
+            pharmacology: combinedPharmacology,
+            tMax: min(48, max(16, (doses.map(\.hours).max() ?? 0) + 16)),
+            sleepProfile: sleepProfile,
+            bodyWeightKg: resolvedWeightKg,
+            wakeClockHour: resolvedWake,
+            habitualBedClockHour: resolvedBed,
+        ))
         guard !Task.isCancelled else { return }
         if let result { MechanisticModelCache.shared.insert(cacheKey, result) }
         mechanisticResult = result
         builtMechanisticInputs = passInputs
+    }
+
+    /// What one simulation reads, gathered on the main actor.
+    private nonisolated struct SimulationInputs: Sendable {
+        let doses: [MechanisticSessionModel.DoseInput]
+        let history: [EffectToleranceEngine.HistoricalDose]
+        /// The prior sessions to fit the personal posterior on, or `nil` when the pass is
+        /// not personalized.
+        let calibrationSessions: [MechanisticSessionModel.CalibrationSessionInput]?
+        let pharmacology: [String: PharmacologyParameters]
+        let tMax: Double
+        let sleepProfile: SleepHorizon.Profile
+        let bodyWeightKg: Double?
+        let wakeClockHour: Double
+        let habitualBedClockHour: Double
+    }
+
+    /// The tolerance replay, the personal fit, the carryover and the session model, off the
+    /// main actor. A superseded pass stops between its stages.
+    @concurrent
+    private nonisolated static func simulate(_ inputs: SimulationInputs) async -> MechanisticSessionModel.Result? {
+        let tolerance = EffectToleranceEngine.replayTolerance(
+            history: inputs.history,
+            evalAtHours: 0.0,
+            bodyWeightKg: inputs.bodyWeightKg,
+        ).tolerance
+        guard !Task.isCancelled else { return nil }
+        let personal = inputs.calibrationSessions.flatMap { sessions in
+            MechanisticSessionModel.fitPersonalization(
+                sessions: sessions,
+                pharmacology: inputs.pharmacology,
+                bodyWeightKg: inputs.bodyWeightKg,
+                wakeClockHour: inputs.wakeClockHour,
+                habitualBedClockHour: inputs.habitualBedClockHour,
+            )
+        }
+        let individual = personal?.individual ?? .population
+        guard !Task.isCancelled else { return nil }
+        let carryover = EffectToleranceEngine.reconstructPriorCarryover(
+            history: inputs.history,
+            individual: individual,
+            bodyWeightKg: inputs.bodyWeightKg,
+        )
+        guard !Task.isCancelled else { return nil }
+        return MechanisticSessionModel.compute(
+            doses: inputs.doses,
+            pharmacology: inputs.pharmacology,
+            tMax: inputs.tMax,
+            tolerance: tolerance,
+            sleepProfile: inputs.sleepProfile,
+            individual: individual,
+            posteriorSD: personal?.posteriorSD,
+            bodyWeightKg: inputs.bodyWeightKg,
+            carryover: carryover,
+            personalization: personal,
+        )
     }
 
     /// Everything a live pass reads: the session's doses and start, the profile values the model

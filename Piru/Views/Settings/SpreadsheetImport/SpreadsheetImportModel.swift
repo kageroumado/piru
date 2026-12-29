@@ -24,7 +24,7 @@ final class SpreadsheetImportModel {
     private(set) var isWorking = false
     var errorMessage: String?
 
-    /// Files past this size are refused rather than parsed on the main actor.
+    /// Files past this size are refused rather than read into memory and parsed.
     private static let maxBytes = 20 * 1_024 * 1_024
 
     /// A spreadsheet picked by Devices & Backup's one Import… picker, read by
@@ -50,13 +50,8 @@ final class SpreadsheetImportModel {
                 errorMessage = String(localized: "Couldn't access the selected file.")
                 return
             }
-            let maxBytes = Self.maxBytes
             do {
-                let data = try await Task.detached {
-                    let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-                    guard size <= maxBytes else { throw SpreadsheetFileError.tooLarge }
-                    return try Data(contentsOf: url)
-                }.value
+                let data = try await BoundedFileRead.read(url, atMost: Self.maxBytes, tooLarge: SpreadsheetFileError.tooLarge)
                 await load(data, name: url.lastPathComponent)
             } catch SpreadsheetFileError.tooLarge {
                 errorMessage = String(localized: "This file is too large to import. Split it into smaller files and import each one.")
@@ -72,7 +67,7 @@ final class SpreadsheetImportModel {
         isWorking = true
         defer { isWorking = false }
         await SubstanceStore.shared.ensureAllLoaded()
-        let table = await Task.detached { DelimitedText.read(data) }.value
+        let table = await offMain { DelimitedText.read(data) }
         guard let table else {
             errorMessage = String(localized: "This file isn't text Piru can read. Export the sheet as CSV and try again.")
             return
@@ -81,7 +76,7 @@ final class SpreadsheetImportModel {
             errorMessage = String(localized: "This file has no columns Piru can read. Export the sheet as CSV, with one dose per row.")
             return
         }
-        let analysis = SpreadsheetInference.analyze(table, resolver: SpreadsheetSubstanceMatch.library)
+        let analysis = await SpreadsheetInference.analyzeOffMain(table, resolver: SpreadsheetSubstanceMatch.library)
         self.analysis = analysis
         fileName = name
         mapping = analysis.suggestedMapping

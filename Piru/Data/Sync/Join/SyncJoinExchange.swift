@@ -466,10 +466,11 @@ nonisolated enum SyncJoinExchange {
                 }
             }
         } catch {
-            // Spend in an uncancelled task so a user cancel (which cancels this task) still sends
-            // `DELETE /v1/join/{slot}` instead of aborting with `CancellationError`.
+            // A new unstructured task is never born cancelled, so after a user cancel (which
+            // cancels this task) the spend still sends `DELETE /v1/join/{slot}` instead of aborting
+            // with `CancellationError`.
             if Task.isCancelled {
-                Task.detached(name: "Spend cancelled join slot") { try? await rendezvous.spend(slot) }
+                Task(name: "Spend cancelled join slot") { try? await rendezvous.spend(slot) }
             } else {
                 try? await rendezvous.spend(slot)
             }

@@ -1,17 +1,17 @@
 import Foundation
+import Synchronization
 
 /// The devices each outbox batch still has to reach, by batch sequence: what a relay send left
 /// out because their mailboxes had no room (``SyncRelayError/undelivered(_:)``). Kept across
 /// launches, so a batch goes to those devices only and never twice to the others.
-final nonisolated class SyncUndeliveredStore: @unchecked Sendable {
-    private let lock = NSLock()
-    private var pending: [UInt64: [SyncDeviceID]]
+final nonisolated class SyncUndeliveredStore: Sendable {
+    private let pending: Mutex<[UInt64: [SyncDeviceID]]>
     /// Where the store is kept: in the sync state, which no backup holds, since it names peers.
     private let file: URL?
 
     /// A store kept in memory only.
     init() {
-        pending = [:]
+        pending = Mutex([:])
         file = nil
     }
 
@@ -20,17 +20,17 @@ final nonisolated class SyncUndeliveredStore: @unchecked Sendable {
         self.file = file
         let stored = (try? Data(contentsOf: file))
             .flatMap { try? JSONDecoder().decode([String: [UUID]].self, from: $0) } ?? [:]
-        pending = Dictionary(uniqueKeysWithValues: stored.compactMap { key, devices in
+        pending = Mutex(Dictionary(uniqueKeysWithValues: stored.compactMap { key, devices in
             UInt64(key).map { ($0, devices.map { SyncDeviceID($0) }) }
-        })
+        }))
     }
 
     func devices(for sequence: UInt64) -> [SyncDeviceID]? {
-        lock.withLock { pending[sequence] }
+        pending.withLock { $0[sequence] }
     }
 
     func set(_ devices: [SyncDeviceID]?, for sequence: UInt64) {
-        lock.withLock {
+        pending.withLock { pending in
             pending[sequence] = devices
             guard let file else { return }
             let stored = Dictionary(uniqueKeysWithValues: pending.map { (String($0.key), $0.value.map(\.rawValue)) })

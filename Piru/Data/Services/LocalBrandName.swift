@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// Local flagship brand names shown first when ``LibraryMode/medical`` is active
 /// (e.g. "Tylenol" in the US and "Doliprane" in France for Acetaminophen,
@@ -20,9 +20,9 @@ nonisolated enum LocalBrandName {
         let countries: Set<String>
     }
 
-    private static let activeFlag = OSAllocatedUnfairLock<Bool>(initialState: false)
+    private static let activeFlag = Mutex<Bool>(false)
     /// Flagship (`brand_rank == 0`) brands read from `aliases`, keyed by lowercased canonical name.
-    private static let catalogTable = OSAllocatedUnfairLock<[String: [Entry]]>(initialState: [:])
+    private static let catalogTable = Mutex<[String: [Entry]]>([:])
 
     /// True when ``LibraryMode/medical`` is active. Synced from ``UserProfileStore``.
     static var isActive: Bool {

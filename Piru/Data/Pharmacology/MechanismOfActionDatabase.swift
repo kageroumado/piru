@@ -1,5 +1,5 @@
 import Foundation
-import os
+import Synchronization
 
 /// The **category floor** for the substance detail card's Pharmacology section, and the composer
 /// that decides what that section shows.
@@ -26,7 +26,7 @@ enum MechanismOfActionDatabase {
         let bindings: [ReceptorBinding]
     }
 
-    private static let floor = OSAllocatedUnfairLock<[SubstanceCategory: Floor]>(initialState: [:])
+    private static let floor = Mutex<[SubstanceCategory: Floor]>([:])
 
     /// Install the per-category floor read from `category_mechanisms` + `category_mechanism_bindings`.
     /// Called once per store init.

@@ -242,7 +242,7 @@ enum CustomSubstanceRenameService {
             }
         }
 
-        try? context.save()
+        context.saveOrLog("rename custom substance")
 
         if outcome.inventoryItemsRenamed > 0 {
             InventoryService.recompute(forSubstances: [newTrimmed], in: context, notify: false)
