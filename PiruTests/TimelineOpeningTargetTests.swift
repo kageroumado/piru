@@ -193,10 +193,10 @@ struct TimelineOpeningTargetTests {
         let totalHeight: CGFloat = 2_000
         let splitY: CGFloat = 850
         for y in stride(from: CGFloat(0), through: totalHeight, by: 25) {
-            let ownedByUpper = TimelineStripDayContent.bandOwnsElement(
+            let ownedByUpper = TimelineStripBand.ownsElement(
                 anchorY: y, bandStart: 0, bandEnd: splitY, totalHeight: totalHeight, isSplit: true,
             )
-            let ownedByLower = TimelineStripDayContent.bandOwnsElement(
+            let ownedByLower = TimelineStripBand.ownsElement(
                 anchorY: y, bandStart: splitY, bandEnd: totalHeight, totalHeight: totalHeight, isSplit: true,
             )
             #expect(ownedByUpper != ownedByLower, "y=\(y) must be owned by exactly one half of the split")
@@ -208,7 +208,7 @@ struct TimelineOpeningTargetTests {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
         let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 26)))
-        #expect(TimelineStripDayContent.sessionAccessibilityIdentifier(dayDate: date, index: 0, calendar: calendar) == "timeline.session.2026-12-26")
-        #expect(TimelineStripDayContent.sessionAccessibilityIdentifier(dayDate: date, index: 1, calendar: calendar) == "timeline.session.2026-12-26.2")
+        #expect(TimelineStripBubbleColumn.sessionAccessibilityIdentifier(dayDate: date, index: 0, calendar: calendar) == "timeline.session.2026-12-26")
+        #expect(TimelineStripBubbleColumn.sessionAccessibilityIdentifier(dayDate: date, index: 1, calendar: calendar) == "timeline.session.2026-12-26.2")
     }
 }
