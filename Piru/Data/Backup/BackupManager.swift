@@ -489,16 +489,9 @@ final class BackupManager {
             let cloudCurrent = !wantsICloud || (hash == lastBackupHash && lastBackupDate != nil)
             let folderCurrent = !wantsFolder || (hash == lastFolderHash && lastFolderBackupDate != nil)
             let serverCurrent = !wantsServer || server.holds(hash)
+            let targets = CopyTargets(local: wantsLocal, iCloud: wantsICloud, folder: wantsFolder, server: wantsServer)
             if localCurrent, cloudCurrent, folderCurrent, serverCurrent {
-                // Nothing changed, nothing to write: the copies hold the
-                // journal as it was read, though its files were written to.
-                if wantsLocal {
-                    lastLocalRunSucceeded = true
-                    lastLocalBackupDate = read
-                }
-                if wantsICloud { lastBackupDate = read }
-                if wantsFolder { lastFolderBackupDate = read }
-                if wantsServer { server.confirm(readAt: read) }
+                confirmCurrent(targets, read: read)
                 status = .idle
                 return
             }
@@ -522,39 +515,10 @@ final class BackupManager {
                 status = .idle
                 return
             }
-            if wantsLocal {
-                lastLocalHash = hash
-                lastLocalBackupDate = read
-                lastLocalKeyIdentity = keyIdentity
-                lastLocalRunSucceeded = true
-            }
-            if wantsICloud {
-                lastBackupHash = hash
-                lastBackupDate = read
-            }
-            // Turned off, or moved to another folder, while this copy was sealed.
-            if wantsFolder, folderBookmark == bookmark {
-                switch folderOutcome?.result {
-                case nil:
-                    lastFolderBackupDate = read
-                case let .success(renewed):
-                    if let renewed { folderBookmark = renewed }
-                    lastFolderHash = hash
-                    lastFolderBackupDate = read
-                    failedFolderWrite = nil
-                case let .failure(error):
-                    lastFolderHash = nil
-                    failedFolderWrite = (error.localizedDescription, Date())
-                    Logger.backupManager.error("Folder backup failed: \(error.localizedDescription, privacy: .public)")
-                }
-            }
-            if wantsServer {
-                if serverCurrent {
-                    server.confirm(readAt: read)
-                } else {
-                    server.queue(ServerBackup.Copy(envelope: envelope, revision: hash, read: read))
-                }
-            }
+            recordWrite(
+                targets, hash: hash, read: read, keyIdentity: keyIdentity, folderOutcome: folderOutcome,
+                bookmark: bookmark, serverCurrent: serverCurrent, envelope: envelope,
+            )
             status = .success(Date())
             Logger.backupManager.notice("Automatic backup sealed (\(envelope.count, privacy: .public) bytes).")
         } catch {
@@ -564,12 +528,75 @@ final class BackupManager {
         }
     }
 
+    /// Which copies one automatic run writes.
+    private struct CopyTargets {
+        let local: Bool
+        let iCloud: Bool
+        let folder: Bool
+        let server: Bool
+    }
+
+    /// Nothing changed, nothing to write: the copies hold the journal as it was
+    /// read at `read`, though its files were written to.
+    private func confirmCurrent(_ targets: CopyTargets, read: Date) {
+        let (wantsLocal, wantsICloud, wantsFolder, wantsServer) = (targets.local, targets.iCloud, targets.folder, targets.server)
+        if wantsLocal {
+            lastLocalRunSucceeded = true
+            lastLocalBackupDate = read
+        }
+        if wantsICloud { lastBackupDate = read }
+        if wantsFolder { lastFolderBackupDate = read }
+        if wantsServer { server.confirm(readAt: read) }
+    }
+
+    /// Records what one sealed write left in each copy of `targets`: the
+    /// journal read at `read`, whose revision is `hash`.
+    private func recordWrite(
+        _ targets: CopyTargets, hash: String, read: Date, keyIdentity: String?, folderOutcome: BackupCopyIO.FolderWrite?,
+        bookmark: Data?, serverCurrent: Bool, envelope: Data,
+    ) {
+        let (wantsLocal, wantsICloud, wantsFolder, wantsServer) = (targets.local, targets.iCloud, targets.folder, targets.server)
+        if wantsLocal {
+            lastLocalHash = hash
+            lastLocalBackupDate = read
+            lastLocalKeyIdentity = keyIdentity
+            lastLocalRunSucceeded = true
+        }
+        if wantsICloud {
+            lastBackupHash = hash
+            lastBackupDate = read
+        }
+        // Turned off, or moved to another folder, while this copy was sealed.
+        if wantsFolder, folderBookmark == bookmark {
+            switch folderOutcome?.result {
+            case nil:
+                lastFolderBackupDate = read
+            case let .success(renewed):
+                if let renewed { folderBookmark = renewed }
+                lastFolderHash = hash
+                lastFolderBackupDate = read
+                failedFolderWrite = nil
+            case let .failure(error):
+                lastFolderHash = nil
+                failedFolderWrite = (error.localizedDescription, Date())
+                Logger.backupManager.error("Folder backup failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        if wantsServer {
+            if serverCurrent {
+                server.confirm(readAt: read)
+            } else {
+                server.queue(ServerBackup.Copy(envelope: envelope, revision: hash, read: read))
+            }
+        }
+    }
+
     /// `snapshot` sealed with the automatic key and written to `copies`,
     /// unless a removal moved the files' epoch since `epoch` was read.
     @concurrent
     private nonisolated static func sealAndWrite(
         _ snapshot: BackupSnapshot, sealer: AutomaticSealer, epoch: Int, copies: Files.Copies,
-    ) async throws -> (envelope: Data, keyIdentity: String?, folder: FolderWrite?) {
+    ) async throws -> (envelope: Data, keyIdentity: String?, folder: BackupCopyIO.FolderWrite?) {
         let envelope = try await seal(snapshot, sealer: sealer, checkingICloud: copies.iCloud)
         let keyIdentity = sealer.identity()
         let folder = try await files.write(envelope, epoch: epoch, to: copies)
@@ -660,18 +687,18 @@ final class BackupManager {
             let succeeded = copyTaken != nil
             let sealedWith = lastLocalKeyIdentity
             // Every other file first: the journals' own flags are set after it.
-            await Self.leaveOutOwnFiles(
+            await DeviceBackupExclusionPass.leaveOutOwnFiles(
                 everything: choice == .nothing, keepingSettings: keepsSettingsInDeviceBackups, in: ownFolders,
             )
-            let result = await Self.applyExclusion(
+            let result = await DeviceBackupExclusionPass.applyExclusion(
                 choice: choice, copyTaken: copyTaken, sealedWith: sealedWith, iCloudSignedIn: iCloudAvailable,
-                files: JournalFiles(
+                files: DeviceBackupExclusionPass.JournalFiles(
                     stores: stores, pairedStores: pairedStores, container: container, sealedFile: sealedFile,
                     folderBookmark: folderBookmark,
                 ),
                 sealer: sealer,
             )
-            await Self.excludeDecoyStores(decoyStores, in: container)
+            await DeviceBackupExclusionPass.excludeDecoyStores(decoyStores, in: container)
             // The decoy's backup pages say nothing of how the real one is keyed.
             automaticKey = reachesSealedBackups ? result.key : .deviceKey
             journalExcludedFromDeviceBackups = result.excluded
@@ -687,82 +714,6 @@ final class BackupManager {
     /// Waits for the exclusion passes asked for so far.
     func deviceBackupExclusionSettled() async {
         await exclusionPass?.value
-    }
-
-    /// The files an exclusion pass flags.
-    private struct JournalFiles {
-        /// The user's own journals' stores (``ProfileDirectory/backedUpStoreFileNames``).
-        var stores: [String]
-        var pairedStores: [String]
-        var container: URL
-        /// The sealed backup in Documents.
-        var sealedFile: URL?
-        /// The backup folder, which may lie in Piru's own Documents.
-        var folderBookmark: Data?
-    }
-
-    private struct ExclusionResult {
-        var key: BackupCrypto.AutomaticKey
-        var excluded: Bool
-        /// The key automatic backups are sealed with now, when the pass read it.
-        var keyIdentity: String?
-    }
-
-    /// `copyTaken` is when the sealed file's copy was taken, `nil` when the
-    /// last automatic run failed or none ran.
-    @concurrent
-    private nonisolated static func applyExclusion(
-        choice: DeviceBackupChoice, copyTaken: Date?, sealedWith: String?, iCloudSignedIn: Bool, files: JournalFiles,
-        sealer: AutomaticSealer,
-    ) async -> ExclusionResult {
-        let (stores, pairedStores, container, sealedFile) = (files.stores, files.pairedStores, files.container, files.sealedFile)
-        let optedIn = choice == .encryptedBackup
-        let leavesEverythingOut = choice == .nothing
-        let key = sealer.kind()
-        let keyIdentity = optedIn && copyTaken != nil ? sealer.identity() : nil
-        let copy = DeviceBackupExclusion.RestorableCopy(
-            optedIn: optedIn,
-            lastBackupSucceeded: copyTaken != nil,
-            sealedFileExists: sealedFile.map { FileManager.default.fileExists(atPath: $0.path) } ?? false,
-            holdsEveryChange: copyTaken.map {
-                !DeviceBackupExclusion.changed(after: $0, storeFileNames: stores, container: container)
-            } ?? false,
-            key: key,
-            keyReadable: keyIdentity != nil && keyIdentity == sealedWith,
-            iCloudSignedIn: iCloudSignedIn,
-        )
-        let excluded = leavesEverythingOut || DeviceBackupExclusion.mayExclude(copy)
-        DeviceBackupExclusion.apply(
-            excluded: excluded,
-            storeFileNames: stores,
-            container: container,
-            caches: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
-        )
-        // Piru's own backup carries no paired person, so a device backup is
-        // their only copy, unless the user wants none at all.
-        DeviceBackupExclusion.apply(
-            excluded: leavesEverythingOut, storeFileNames: pairedStores, container: container, caches: nil,
-        )
-        // A backup folder in Piru's own Documents holds a copy device
-        // backups reach, at the sealed backup's own path or in a subfolder:
-        // with nothing in device backups, it stays out of them too.
-        for copy in Set([sealedFile, ownFolderCopy(files.folderBookmark)].compactMap(\.self))
-            where FileManager.default.fileExists(atPath: copy.path) {
-            DeviceBackupExclusion.setExcluded(leavesEverythingOut, on: copy)
-        }
-        return ExclusionResult(key: key, excluded: excluded, keyIdentity: keyIdentity)
-    }
-
-    @concurrent
-    private nonisolated static func leaveOutOwnFiles(everything: Bool, keepingSettings: Bool, in folders: [URL]) async {
-        DeviceBackupExclusion.leaveOut(everything: everything, keepingSettings: keepingSettings, in: folders)
-    }
-
-    /// Whatever device backups are to carry: the decoy's stores
-    /// are never in a device backup (``ProfileDirectory/decoyStoreFileNames``).
-    @concurrent
-    private nonisolated static func excludeDecoyStores(_ names: [String], in container: URL) async {
-        DeviceBackupExclusion.apply(excluded: true, storeFileNames: names, container: container, caches: nil)
     }
 
     /// Keep the settings in device backups while they carry nothing else
@@ -872,12 +823,6 @@ final class BackupManager {
 
     // MARK: - Backup folder
 
-    /// What a folder write left behind: a bookmark renewed because the old one
-    /// went stale, or why the folder could not be written.
-    fileprivate nonisolated struct FolderWrite: Sendable {
-        let result: Result<Data?, any Error>
-    }
-
     /// What a picked folder already holds.
     enum FolderContents: Equatable {
         case empty
@@ -913,7 +858,7 @@ final class BackupManager {
         guard exists else { return .empty }
         var data: Data?
         NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: nil) { url in
-            data = try? boundedContents(of: url)
+            data = try? BackupCopyIO.boundedContents(of: url)
         }
         // A file there that cannot be read is still a backup the next write would replace.
         guard let data else { return .otherBackup }
@@ -945,8 +890,8 @@ final class BackupManager {
         let choices = PrivacySettings.journalChoices(defaults: defaults)
         choices[.backupFolderName] = name
         var stale = false
-        let folder = try? Self.resolveFolder(bookmark, stale: &stale)
-        choices[.backupFolderInApp] = folder.map(Self.isInOwnContainer) ?? false
+        let folder = try? BackupCopyIO.resolveFolder(bookmark, stale: &stale)
+        choices[.backupFolderInApp] = folder.map(BackupCopyIO.isInOwnContainer) ?? false
         folderRevision += 1
         lastFolderHash = nil
         lastFolderBackupDate = nil
@@ -962,15 +907,6 @@ final class BackupManager {
         server.forgetCopy()
         await writeAutomaticBackup(context: context, resealing: false, now: true)
         await server.send()
-    }
-
-    /// Whether `folder` lies in Piru's own Documents, which Files shows as
-    /// On My iPhone ▸ Piru.
-    private nonisolated static func isInOwnContainer(_ folder: URL) -> Bool {
-        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return false }
-        let own = documents.standardizedFileURL.resolvingSymlinksInPath().path
-        let path = folder.standardizedFileURL.resolvingSymlinksInPath().path
-        return path == own || path.hasPrefix(own + "/")
     }
 
     /// The name Files gives `folder`: Piru's own Documents shows as a folder
@@ -998,64 +934,6 @@ final class BackupManager {
         folderRevision += 1
         lastFolderHash = nil
         lastFolderBackupDate = nil
-    }
-
-    /// Writes `envelope` into the folder `bookmark` names, coordinated with
-    /// whichever app provides it. Returns the bookmark made again when the
-    /// old one went stale.
-    private nonisolated static func writeFolder(
-        _ envelope: Data, bookmark: Data, sealed: Bool, leavesEverythingOut: Bool,
-    ) throws -> Data? {
-        var stale = false
-        let folder = try resolveFolder(bookmark, stale: &stale)
-        // Piru's own folder in Files needs no grant, and starting one fails there.
-        let accessing = folder.startAccessingSecurityScopedResource()
-        defer { if accessing { folder.stopAccessingSecurityScopedResource() } }
-        guard FileManager.default.fileExists(atPath: folder.path) else { throw ManagerError.folderUnreachable }
-        let destination = folder.appendingPathComponent(backupFilename)
-        let options = isInOwnContainer(folder) ? StoreSeal.writingOptions(sealed: sealed) : [.atomic]
-        var coordError: NSError?
-        var writeError: any Error?
-        NSFileCoordinator().coordinate(writingItemAt: destination, options: .forReplacing, error: &coordError) { url in
-            do { try envelope.write(to: url, options: options) } catch { writeError = error }
-        }
-        if let coordError { throw coordError }
-        if let writeError { throw writeError }
-        // A device backup carries Piru's own folder in Files. The write
-        // replaced the file and its flag with it.
-        if isInOwnContainer(folder) {
-            DeviceBackupExclusion.setExcluded(leavesEverythingOut, on: destination)
-        }
-        return stale ? try? Self.bookmark(for: folder) : nil
-    }
-
-    /// The folder `bookmark` names, never asking the user or mounting a volume.
-    private nonisolated static func resolveFolder(_ bookmark: Data, stale: inout Bool) throws -> URL {
-        do {
-            #if os(Android)
-                throw ManagerError.folderUnreachable
-            #elseif os(macOS)
-                return try URL(
-                    resolvingBookmarkData: bookmark, options: [.withSecurityScope, .withoutUI, .withoutMounting],
-                    relativeTo: nil, bookmarkDataIsStale: &stale,
-                )
-            #else
-                return try URL(
-                    resolvingBookmarkData: bookmark, options: .withoutUI, relativeTo: nil, bookmarkDataIsStale: &stale,
-                )
-            #endif
-        } catch {
-            throw ManagerError.folderUnreachable
-        }
-    }
-
-    /// The backup file in the folder `bookmark` names when that folder lies in
-    /// Piru's own Documents, where device backups reach it.
-    private nonisolated static func ownFolderCopy(_ bookmark: Data?) -> URL? {
-        var stale = false
-        guard let bookmark, let folder = try? resolveFolder(bookmark, stale: &stale), isInOwnContainer(folder)
-        else { return nil }
-        return folder.appendingPathComponent(backupFilename)
     }
 
     // MARK: - For a shortcut
@@ -1116,7 +994,7 @@ final class BackupManager {
     @concurrent
     private nonisolated static func installDeviceKey(_ text: String, key: Data, mustOpen: Bool, sealedFile: URL?) async throws {
         if mustOpen {
-            guard let sealedFile, let envelope = try? boundedContents(of: sealedFile), BackupCrypto.deviceKey(key, opens: envelope)
+            guard let sealedFile, let envelope = try? BackupCopyIO.boundedContents(of: sealedFile), BackupCrypto.deviceKey(key, opens: envelope)
             else { throw ManagerError.keyDoesNotOpenBackup }
         }
         try BackupCrypto.installDeviceKey(text)
@@ -1145,7 +1023,7 @@ final class BackupManager {
         let ownerStore = directory.containerURL.appendingPathComponent(StoreRecovery.activeStoreName)
         guard pendingRestore != nil || StoreRecovery.launchUserDataCount(at: ownerStore) == 0 else { return }
         do {
-            let envelope = try await Self.readBounded(local)
+            let envelope = try await BackupCopyIO.readBounded(local)
             let plaintext = try await BackupCrypto.decryptOffMain(envelope, passphrase: passphrase)
             try apply(plaintext: plaintext, strategy: .merge, context: container.mainContext, directory: directory)
             pendingRestore = nil
@@ -1190,7 +1068,7 @@ final class BackupManager {
     func restore(
         fromFileAt url: URL, passphrase: String?, strategy: RestoreStrategy, context: ModelContext, turningSyncOff: Bool = false,
     ) async throws -> Bool {
-        let data = try await Self.readBounded(url)
+        let data = try await BackupCopyIO.readBounded(url)
         return try await applyRestore(
             envelope: data, passphrase: passphrase, strategy: strategy, context: context, turningSyncOff: turningSyncOff,
         )
@@ -1221,7 +1099,7 @@ final class BackupManager {
     /// it's not yet local.
     func iCloudBackupEnvelope() async throws -> Data {
         guard reachesSealedBackups else { throw ManagerError.noBackupFound }
-        guard let data = try await offMain({ try Self.readICloud() }) else {
+        guard let data = try await offMain({ try BackupCopyIO.readICloud() }) else {
             throw ManagerError.noBackupFound
         }
         return data
@@ -1381,7 +1259,7 @@ final class BackupManager {
     /// the file checks can block.
     @concurrent
     nonisolated static func iCloudBackupExists() async -> Bool {
-        guard PrivacySettings.lens() == .real, let docs = try? iCloudDocumentsURL() else { return false }
+        guard PrivacySettings.lens() == .real, let docs = try? BackupCopyIO.iCloudDocumentsURL() else { return false }
         let file = docs.appendingPathComponent(backupFilename)
         if FileManager.default.fileExists(atPath: file.path) { return true }
         let placeholder = docs.appendingPathComponent(".\(backupFilename).icloud")
@@ -1425,149 +1303,5 @@ final class BackupManager {
         }
         refreshDeviceBackupExclusion()
         return failures
-    }
-
-    // MARK: - iCloud file IO (off the main actor)
-
-    private nonisolated static func deleteICloudFile() throws {
-        let src = try iCloudDocumentsURL().appendingPathComponent(backupFilename)
-        let coordinator = NSFileCoordinator()
-        var coordError: NSError?
-        var deleteError: any Error?
-        coordinator.coordinate(writingItemAt: src, options: .forDeleting, error: &coordError) { url in
-            guard FileManager.default.fileExists(atPath: url.path) else { return }
-            do { try FileManager.default.removeItem(at: url) } catch { deleteError = error }
-        }
-        if let coordError { throw coordError }
-        if let deleteError { throw deleteError }
-    }
-
-    private nonisolated static func iCloudDocumentsURL() throws -> URL {
-        guard let container = FileManager.default.url(forUbiquityContainerIdentifier: nil) else {
-            throw ManagerError.iCloudUnavailable
-        }
-        return container.appendingPathComponent("Documents", isDirectory: true)
-    }
-
-    private nonisolated static func writeICloud(_ data: Data) throws {
-        let docs = try iCloudDocumentsURL()
-        try FileManager.default.createDirectory(at: docs, withIntermediateDirectories: true)
-        let dst = docs.appendingPathComponent(backupFilename)
-
-        let coordinator = NSFileCoordinator()
-        var coordError: NSError?
-        var writeError: any Error?
-        coordinator.coordinate(writingItemAt: dst, options: .forReplacing, error: &coordError) { url in
-            do { try data.write(to: url, options: .atomic) } catch { writeError = error }
-        }
-        if let coordError { throw coordError }
-        if let writeError { throw writeError }
-    }
-
-    private nonisolated static func readICloud() throws -> Data? {
-        let src = try iCloudDocumentsURL().appendingPathComponent(backupFilename)
-        // Trigger a download if only a placeholder is present locally.
-        try? FileManager.default.startDownloadingUbiquitousItem(at: src)
-
-        let coordinator = NSFileCoordinator()
-        var coordError: NSError?
-        var result: Data?
-        var readError: any Error?
-        coordinator.coordinate(readingItemAt: src, options: [], error: &coordError) { url in
-            guard FileManager.default.fileExists(atPath: url.path) else { return }
-            do { result = try boundedContents(of: url) } catch { readError = error }
-        }
-        if let coordError { throw coordError }
-        if let readError { throw readError }
-        return result
-    }
-
-    // MARK: - Helpers
-
-    /// A file read into memory only if it's within the envelope size ceiling,
-    /// so a hostile or corrupt `.piruenc` can't exhaust memory before parsing.
-    private nonisolated static func boundedContents(of url: URL) throws -> Data {
-        try BoundedFileRead.contents(of: url, atMost: BackupCrypto.maxEnvelopeBytes, tooLarge: ManagerError.fileTooLarge)
-    }
-
-    /// ``boundedContents(of:)`` off the caller's actor.
-    @concurrent
-    private nonisolated static func readBounded(_ url: URL) async throws -> Data {
-        try boundedContents(of: url)
-    }
-}
-
-// MARK: - The sealed copies' files
-
-private extension BackupManager {
-    /// Writes and removes the sealed copies' files, one operation at a time
-    /// and off the main actor. A coordinated iCloud Drive or folder write can
-    /// wait seconds on the app that provides the file; an operation behind it
-    /// waits without holding a thread.
-    ///
-    /// ``epoch`` moves with every removal, and a write started before it moved
-    /// writes nothing: a backup sealed while Delete Everything ran never
-    /// brings back a copy it removed.
-    actor Files {
-        /// The copies one write puts the envelope in.
-        nonisolated struct Copies: Sendable {
-            /// The sealed file in Documents, when it is written.
-            var local: URL?
-            var localOptions: Data.WritingOptions
-            var iCloud: Bool
-            var folder: Folder?
-        }
-
-        /// The backup folder a write goes into, and how.
-        nonisolated struct Folder: Sendable {
-            var bookmark: Data
-            var sealed: Bool
-            var leavesEverythingOut: Bool
-        }
-
-        private(set) var epoch = 0
-
-        /// Writes `envelope` to `copies`, or throws `CancellationError` when a
-        /// removal moved ``epoch`` from `expected`.
-        func write(_ envelope: Data, epoch expected: Int, to copies: Copies) throws -> FolderWrite? {
-            guard epoch == expected else { throw CancellationError() }
-            if let local = copies.local { try envelope.write(to: local, options: copies.localOptions) }
-            if copies.iCloud { try BackupManager.writeICloud(envelope) }
-            // The folder is the user's: one that cannot be reached costs only
-            // its own copy, never the others'.
-            guard let folder = copies.folder else { return nil }
-            return FolderWrite(result: Result {
-                try BackupManager.writeFolder(
-                    envelope, bookmark: folder.bookmark, sealed: folder.sealed, leavesEverythingOut: folder.leavesEverythingOut,
-                )
-            })
-        }
-
-        func removeSealedFile(_ local: URL?) {
-            epoch += 1
-            if let local { try? FileManager.default.removeItem(at: local) }
-        }
-
-        func removeICloudCopy() throws {
-            try BackupManager.deleteICloudFile()
-        }
-
-        /// Removes the iCloud Drive copy, the sealed file in Documents and the
-        /// backup folder's copy when that folder lies in Piru's own Documents.
-        /// Returns why each removal that failed did. iCloud Drive out of reach
-        /// counts as a failure only when this device wrote a copy there
-        /// (`wroteICloud`).
-        func removeAll(local: URL?, folderBookmark: Data?, wroteICloud: Bool) -> [String] {
-            epoch += 1
-            var failures: [String] = []
-            if wroteICloud || (try? BackupManager.iCloudDocumentsURL()) != nil {
-                do { try BackupManager.deleteICloudFile() } catch { failures.append(error.localizedDescription) }
-            }
-            for copy in [local, BackupManager.ownFolderCopy(folderBookmark)].compactMap(\.self)
-                where FileManager.default.fileExists(atPath: copy.path) {
-                do { try FileManager.default.removeItem(at: copy) } catch { failures.append(error.localizedDescription) }
-            }
-            return failures
-        }
     }
 }
