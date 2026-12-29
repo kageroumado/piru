@@ -1,4 +1,5 @@
-"""Seed the skins in Oklch, gate them, and write Oklch into palette-skins.json.
+"""Seed the skins in Oklch, fit them to Display P3, gate them, and write Oklch
+into palette-skins.json.
 
 Text roles are pushed in L until they clear 4.5:1 on that skin's own card
 (darker in light mode, lighter in dark), marks until 3:1; everything else is
@@ -10,18 +11,22 @@ its text roles move, so they also clear the page background.
 """
 
 import json
+import math
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from colorimetry import (  # noqa: E402
     fit_chroma,
-    oklch,
     oklch_to_rgb,
     wcag_ratio,
 )
 
 PALETTE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "palette-skins.json")
+# Gamut fitting and every contrast ratio happen in Display P3, the gamut the
+# colorsets ship in: a seed keeps all the chroma a P3 panel can show, and its
+# luminance is read from its real P3 components.
+SPACE = "p3"
 
 TEXT, MARK = 4.5, 3.0
 # Every seed is Oklch (L, C, h), one per mode: (light, dark).
@@ -846,9 +851,22 @@ MARK_ROLES = {
 }
 
 
+def fitted(lch):
+    """An Oklch (L, C, h) with its chroma fitted to Display P3, and its encoded P3 components."""
+    lch = fit_chroma(tuple(lch), SPACE)
+    return lch, oklch_to_rgb(lch, SPACE)
+
+
 def seed_rgb(seed):
-    """An Oklch (L, C, h) seed as encoded sRGB, its chroma fitted to the gamut."""
-    return oklch_to_rgb(fit_chroma(tuple(seed)))
+    """An Oklch (L, C, h) seed as encoded Display P3, its chroma fitted to the gamut."""
+    return fitted(seed)[1]
+
+
+def _stored(lch):
+    """Five decimals, the chroma rounded down so a color fitted to the gamut's
+    edge stays inside it."""
+    L, C, h = lch
+    return [round(L, 5), math.floor(C * 1e5 + 1e-6) / 1e5, round(h, 5)]
 
 
 def _lch(lch):
@@ -859,13 +877,13 @@ def gate(lch, bg, floor, darken):
     """Move L until wcag(fg, bg) >= floor. darken=True lowers L (light mode)."""
     L, C, h = lch
     for _ in range(200):
-        rgb = oklch_to_rgb(fit_chroma((L, C, h)))
-        if wcag_ratio(rgb, bg) >= floor:
-            return (L, C, h), rgb
+        moved, rgb = fitted((L, C, h))
+        if wcag_ratio(rgb, bg, SPACE) >= floor:
+            return moved, rgb
         L += -0.005 if darken else 0.005
         if not 0 < L < 1:
             break
-    return (L, C, h), oklch_to_rgb(fit_chroma((L, C, h)))
+    return fitted((L, C, h))
 
 
 with open(PALETTE_PATH) as f:
@@ -878,21 +896,20 @@ for skin, tokens in SKINS.items():
         bg = seed_rgb(tokens["surface/background"][mode_i])
         darken = mode == "light"
         for name, pair in tokens.items():
-            rgb = seed_rgb(pair[mode_i])
-            lch = oklch(rgb)
+            lch, rgb = fitted(pair[mode_i])
             if name in TEXT_ROLES:
                 lch, rgb = gate(lch, card, TEXT, darken)
                 lch, rgb = gate(lch, bg, TEXT, darken)
             elif name in MARK_ROLES:
                 lch, rgb = gate(lch, card, MARK, darken)
             elif name == "accent/on":
-                acc = oklch_to_rgb(fit_chroma(oklch(seed_rgb(tokens["accent/text"][mode_i]))))
-                r = wcag_ratio(rgb, acc)
+                acc = seed_rgb(tokens["accent/text"][mode_i])
+                r = wcag_ratio(rgb, acc, SPACE)
                 report.append(f"  {skin} {mode} accent/on on accent/text = {r:.2f}")
-            entry.setdefault(name, {})[mode] = [round(x, 5) for x in lch]
+            entry.setdefault(name, {})[mode] = _stored(lch)
             if name in TEXT_ROLES or name in MARK_ROLES:
                 report.append(
-                    f"  {skin} {mode} {name:26s} {_lch(lch)} card {wcag_ratio(rgb, card):.2f} bg {wcag_ratio(rgb, bg):.2f}"
+                    f"  {skin} {mode} {name:26s} {_lch(lch)} card {wcag_ratio(rgb, card, SPACE):.2f} bg {wcag_ratio(rgb, bg, SPACE):.2f}"
                 )
     out["skins"][skin] = entry
 
@@ -900,15 +917,15 @@ for skin, tokens in SKINS.items():
 # roles' L until they also clear the page background, as the other skins are gated.
 ely = out["skins"]["elypink"]
 for mode in ("light", "dark"):
-    card = oklch_to_rgb(fit_chroma(tuple(ely["surface/card"][mode])))
-    bg = oklch_to_rgb(fit_chroma(tuple(ely["surface/background"][mode])))
+    card = seed_rgb(ely["surface/card"][mode])
+    bg = seed_rgb(ely["surface/background"][mode])
     for name in TEXT_ROLES:
         lch = tuple(ely[name][mode])
         lch, rgb = gate(lch, card, TEXT, mode == "light")
         lch, rgb = gate(lch, bg, TEXT, mode == "light")
-        ely[name][mode] = [round(x, 5) for x in lch]
+        ely[name][mode] = _stored(lch)
         report.append(
-            f"  elypink {mode} {name:26s} {_lch(lch)} card {wcag_ratio(rgb, card):.2f} bg {wcag_ratio(rgb, bg):.2f}"
+            f"  elypink {mode} {name:26s} {_lch(lch)} card {wcag_ratio(rgb, card, SPACE):.2f} bg {wcag_ratio(rgb, bg, SPACE):.2f}"
         )
 with open(PALETTE_PATH, "w") as f:
     json.dump(out, f, indent=1)
