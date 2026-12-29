@@ -26,16 +26,6 @@ import SwiftData
 final class DecoyJournal {
     static let shared = DecoyJournal()
 
-    private static let passcodeKey = "privacy.decoy.usesPasscode"
-    private static let shortcutKey = "privacy.decoy.allowsShortcut"
-    private static let everyLaunchKey = "privacy.decoy.everyLaunch"
-    private static let seedKey = "privacy.decoy.seed"
-    private static let filledThroughKey = "privacy.decoy.filledThrough"
-    private static let returnProfileKey = "privacy.decoy.returnProfile"
-    /// The decoy slot of the passcode item was set back to filler on this
-    /// device while no decoy journal existed (``reconcile()``).
-    private static let slotClearedKey = "privacy.decoy.slotCleared"
-
     /// The decoy journal exists.
     private(set) var isEnabled: Bool
     /// A decoy passcode opens it from the lock screen.
@@ -53,7 +43,7 @@ final class DecoyJournal {
     @ObservationIgnored private let directory: ProfileDirectory
     @ObservationIgnored private let vault: PasscodeVault
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let choices: DeviceOnlyDefaults
+    @ObservationIgnored private var choices: DeviceOnlyDefaults
     @ObservationIgnored private let switchTo: @MainActor (UUID, ProfileDirectory) async -> Void
     /// Ends every Live Activity, the first step of a profile switch. A launch
     /// that opens the decoy takes it here, since it flips the lens with no switch.
@@ -81,18 +71,18 @@ final class DecoyJournal {
         self.forgetJournal = forgetJournal
         self.now = now
         isEnabled = directory.decoyProfile != nil
-        usesPasscode = choices.bool(forKey: Self.passcodeKey)
-        allowsShortcut = choices.bool(forKey: Self.shortcutKey)
-        showsEveryLaunch = choices.bool(forKey: Self.everyLaunchKey)
+        usesPasscode = choices[.decoyUsesPasscode]
+        allowsShortcut = choices[.decoyAllowsShortcut]
+        showsEveryLaunch = choices[.decoyShowsEveryLaunch]
     }
 
     /// Read every choice again: what ``init`` read came from files that
     /// could not be read yet (``PrivacyEffects/reloadAfterLockedLaunch()``).
     func reloadAfterLockedLaunch() {
         isEnabled = directory.decoyProfile != nil
-        usesPasscode = choices.bool(forKey: Self.passcodeKey)
-        allowsShortcut = choices.bool(forKey: Self.shortcutKey)
-        showsEveryLaunch = choices.bool(forKey: Self.everyLaunchKey)
+        usesPasscode = choices[.decoyUsesPasscode]
+        allowsShortcut = choices[.decoyAllowsShortcut]
+        showsEveryLaunch = choices[.decoyShowsEveryLaunch]
     }
 
     /// The decoy journal is the one showing.
@@ -121,9 +111,9 @@ final class DecoyJournal {
         guard !isShowing, !isEnabled else { return }
         let profile = try directory.addDecoyProfile()
         var generator = SystemRandomNumberGenerator()
-        choices.set(String(generator.next()), forKey: Self.seedKey)
-        choices.removeObject(forKey: Self.filledThroughKey)
-        choices.removeObject(forKey: Self.slotClearedKey)
+        choices[.decoySeed] = String(generator.next())
+        choices.remove(.decoyFilledThrough)
+        choices.remove(.decoySlotCleared)
         await SubstanceStore.shared.ensureAllLoaded()
         if let container = directory.decoyContainer() {
             fillRoutine(in: container, profile: profile)
@@ -140,12 +130,13 @@ final class DecoyJournal {
         for id in try directory.removeDecoyJournal() {
             await forgetJournal(id)
         }
-        for key in [
-            Self.passcodeKey, Self.shortcutKey, Self.everyLaunchKey, Self.seedKey, Self.filledThroughKey,
-            Self.returnProfileKey, Self.slotClearedKey,
-        ] {
-            choices.removeObject(forKey: key)
-        }
+        choices.remove(.decoyUsesPasscode)
+        choices.remove(.decoyAllowsShortcut)
+        choices.remove(.decoyShowsEveryLaunch)
+        choices.remove(.decoySeed)
+        choices.remove(.decoyFilledThrough)
+        choices.remove(.decoyReturnProfile)
+        choices.remove(.decoySlotCleared)
         isEnabled = false
         usesPasscode = false
         allowsShortcut = false
@@ -161,13 +152,13 @@ final class DecoyJournal {
         // Only a registry read from disk says there is no decoy journal.
         guard directory.protectedData.isAvailable else { return }
         directory.loadRegistryIfReadable()
-        guard directory.decoyProfile == nil, !choices.bool(forKey: Self.slotClearedKey) else { return }
+        guard directory.decoyProfile == nil, !choices[.decoySlotCleared] else { return }
         do {
             try await vault.setDecoyPasscode(nil)
         } catch {
             guard error == .noPasscode else { return }
         }
-        choices.set(true, forKey: Self.slotClearedKey)
+        choices[.decoySlotCleared] = true
     }
 
     // MARK: - Ways in
@@ -182,17 +173,17 @@ final class DecoyJournal {
     /// Privacy page, or App Lock started over without one.
     func passcodeChanged(isSet: Bool) {
         usesPasscode = isSet
-        choices.set(isSet, forKey: Self.passcodeKey)
+        choices[.decoyUsesPasscode] = isSet
     }
 
     func setAllowsShortcut(_ allows: Bool) {
         allowsShortcut = allows
-        choices.set(allows, forKey: Self.shortcutKey)
+        choices[.decoyAllowsShortcut] = allows
     }
 
     func setShowsEveryLaunch(_ shows: Bool) {
         showsEveryLaunch = shows
-        choices.set(shows, forKey: Self.everyLaunchKey)
+        choices[.decoyShowsEveryLaunch] = shows
     }
 
     // MARK: - Showing
@@ -264,7 +255,7 @@ final class DecoyJournal {
     /// Bring the user's own journal back, on the profile it was left on.
     func showReal() async {
         guard isShowing else { return }
-        let stored = choices.string(forKey: Self.returnProfileKey).flatMap(UUID.init(uuidString:))
+        let stored = choices[.decoyReturnProfile].flatMap(UUID.init(uuidString:))
         directory.setLens(.real)
         let target = stored.flatMap { id in directory.profiles.first { $0.id == id } } ?? directory.owner
         await switchTo(target.id, directory)
@@ -273,7 +264,7 @@ final class DecoyJournal {
     }
 
     private func rememberReturnProfile() {
-        choices.set(directory.activeProfileID.uuidString, forKey: Self.returnProfileKey)
+        choices[.decoyReturnProfile] = directory.activeProfileID.uuidString
     }
 
     /// The choices kept per journal are read again.
@@ -287,14 +278,14 @@ final class DecoyJournal {
     /// Log the routine's doses from where it was last filled up to now, so
     /// the decoy journal never has a gap that dates the switch.
     private func fillRoutine(in container: ModelContainer, profile: PiruProfile) {
-        guard let seed = choices.string(forKey: Self.seedKey).flatMap(UInt64.init) else { return }
-        let through = choices.object(forKey: Self.filledThroughKey) as? Date
+        guard let seed = choices[.decoySeed].flatMap(UInt64.init) else { return }
+        let through = choices[.decoyFilledThrough]
         let moment = now()
         let doses = DecoyRoutine.doses(after: through, upTo: moment, seed: seed)
         ProfileScope.$pinned.withValue(profile.id) {
             DecoyRoutine.log(doses, into: container.mainContext)
         }
-        choices.set(moment, forKey: Self.filledThroughKey)
+        choices[.decoyFilledThrough] = moment
         // The write may have made the store's sidecars again.
         directory.excludeDecoyStores()
     }

@@ -118,24 +118,24 @@ struct SyncServerChoiceTests {
         scratch.save(own)
         #expect(scratch.bind() == own)
         // The settings file is gone; the journal's record stands.
-        scratch.settings.removeObject(forKey: SyncServerChoice.settingKey)
-        scratch.defaults.removeObject(forKey: SyncServerChoice.ownMarkKey)
+        scratch.settings.removeObject(forKey: "sync.server")
+        scratch.defaults.removeObject(forKey: "sync.server.own")
         #expect(scratch.kept == .choice(own))
         #expect(scratch.bind() == own)
         #expect(SyncServerChoice.setting(settings: scratch.settings, defaults: scratch.defaults) == .choice(own))
-        #expect(scratch.defaults.bool(forKey: SyncServerChoice.ownMarkKey))
+        #expect(scratch.defaults.bool(forKey: "sync.server.own"))
     }
 
     @Test
     func `With the address lost and no journal, nothing falls back to Piru's server`() throws {
         let scratch = try Scratch()
         try scratch.save(Self.own("relay.example.org"))
-        scratch.settings.removeObject(forKey: SyncServerChoice.settingKey)
+        scratch.settings.removeObject(forKey: "sync.server")
         #expect(scratch.kept == .lost)
         #expect(scratch.bind() == nil)
         #expect(scratch.members.server == nil)
         // A setting that no longer reads as an address is lost too.
-        scratch.settings.set("Relay.Example.org/", forKey: SyncServerChoice.settingKey)
+        scratch.settings.set("Relay.Example.org/", forKey: "sync.server")
         #expect(scratch.kept == .lost)
         // Choosing Piru's is the person's way out.
         scratch.save(.piru)

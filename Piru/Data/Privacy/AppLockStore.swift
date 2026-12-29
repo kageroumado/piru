@@ -39,16 +39,8 @@ final class AppLockStore {
     /// The delay after the 5th, 6th, 7th and every later wrong code.
     static let delays: [TimeInterval] = [60, 300, 900, 3_600]
 
-    private static let usesBiometricsKey = "privacy.appLock.usesBiometrics"
-    private static let lockDelayKey = "privacy.appLock.lockDelay"
-    private static let failedAttemptsKey = "privacy.appLock.failedAttempts"
-    private static let delayStartKey = "privacy.appLock.delayStart"
-    private static let lastFailureKey = "privacy.appLock.lastFailure"
     /// How long a wrong code counts toward the next delay, in running time.
     static let failureLifetime: TimeInterval = 86_400
-    /// App Lock reads as off while the decoy journal shows. Set from the
-    /// decoy's own Privacy page; the real passcode is untouched by it.
-    private static let suspendedKey = "privacy.appLock.suspended"
 
     /// Seconds since boot, counting sleep. Setting the date in Settings
     /// leaves it alone, so neither a wrong-code delay nor Lock After can be
@@ -360,20 +352,20 @@ final class AppLockStore {
     @discardableResult
     private func registerFailure() -> Attempt {
         forgetStaleFailures()
-        let failures = defaults.integer(forKey: Self.failedAttemptsKey) + 1
-        defaults.set(failures, forKey: Self.failedAttemptsKey)
-        defaults.set(uptime(), forKey: Self.lastFailureKey)
+        let failures = defaults[.appLockFailedAttempts] + 1
+        defaults[.appLockFailedAttempts] = failures
+        defaults[.appLockLastFailure] = uptime()
         guard failures > Self.freeAttempts else { return .wrong }
-        defaults.set(uptime(), forKey: Self.delayStartKey)
+        defaults[.appLockDelayStart] = uptime()
         let until = currentDelayEnd() ?? now()
         retryAfter = until
         return .delayed(until: until)
     }
 
     private func clearFailures() {
-        defaults.removeObject(forKey: Self.failedAttemptsKey)
-        defaults.removeObject(forKey: Self.delayStartKey)
-        defaults.removeObject(forKey: Self.lastFailureKey)
+        defaults.remove(.appLockFailedAttempts)
+        defaults.remove(.appLockDelayStart)
+        defaults.remove(.appLockLastFailure)
         retryAfter = nil
     }
 
@@ -382,8 +374,8 @@ final class AppLockStore {
     /// Face ID or the decoy passcode and seldom types the real one. Measured
     /// on the boot clock: a restart keeps the count.
     private func forgetStaleFailures() {
-        guard defaults.object(forKey: Self.lastFailureKey) != nil, currentDelayEnd() == nil else { return }
-        let since = uptime() - defaults.double(forKey: Self.lastFailureKey)
+        guard let lastFailure = defaults[.appLockLastFailure], currentDelayEnd() == nil else { return }
+        let since = uptime() - lastFailure
         if since >= Self.failureLifetime {
             clearFailures()
         }
@@ -395,13 +387,12 @@ final class AppLockStore {
     /// Settings does not move. After a restart that clock starts over, and
     /// so does the delay.
     private func currentDelayEnd() -> Date? {
-        let failures = defaults.integer(forKey: Self.failedAttemptsKey)
-        guard failures > Self.freeAttempts, defaults.object(forKey: Self.delayStartKey) != nil else { return nil }
+        let failures = defaults[.appLockFailedAttempts]
+        guard failures > Self.freeAttempts, var start = defaults[.appLockDelayStart] else { return nil }
         let length = Self.delays[min(failures - Self.freeAttempts - 1, Self.delays.count - 1)]
-        var start = defaults.double(forKey: Self.delayStartKey)
         if uptime() < start {
             start = uptime()
-            defaults.set(start, forKey: Self.delayStartKey)
+            defaults[.appLockDelayStart] = start
         }
         let remaining = length - (uptime() - start)
         return remaining > 0 ? now().addingTimeInterval(remaining) : nil
@@ -423,7 +414,7 @@ final class AppLockStore {
     func enable(passcode: String) async throws {
         if lens == .decoy {
             try await setDecoyPasscodeFromDecoy(passcode)
-            DeviceOnlyDefaults.beside(defaults).removeObject(forKey: Self.suspendedKey)
+            DeviceOnlyDefaults.beside(defaults).remove(.appLockSuspended)
         } else {
             try await vault.setPasscode(passcode)
             PrivacySettings.setAppLockEnabled(true, defaults: defaults)
@@ -444,7 +435,8 @@ final class AppLockStore {
     func disable() async throws {
         guard lens == .real else {
             try await vault.setDecoyPasscode(nil)
-            DeviceOnlyDefaults.beside(defaults).set(true, forKey: Self.suspendedKey)
+            var device = DeviceOnlyDefaults.beside(defaults)
+            device[.appLockSuspended] = true
             decoyPasscodeChanged(false)
             biometricKey?.unenroll()
             isEnabled = false
@@ -489,12 +481,14 @@ final class AppLockStore {
             biometricKey?.unenroll()
         }
         usesBiometrics = uses
-        PrivacySettings.journalChoices(defaults: defaults).set(uses, forKey: Self.usesBiometricsKey)
+        var choices = PrivacySettings.journalChoices(defaults: defaults)
+        choices[.appLockUsesBiometrics] = uses
     }
 
     func setLockDelay(_ delay: LockDelay) {
         lockDelay = delay
-        PrivacySettings.journalChoices(defaults: defaults).set(delay.rawValue, forKey: Self.lockDelayKey)
+        var choices = PrivacySettings.journalChoices(defaults: defaults)
+        choices[.appLockLockDelay] = delay
     }
 
     /// Read the choices kept per journal again, after the journal changed.
@@ -520,7 +514,7 @@ final class AppLockStore {
 
     private func turnedOff() {
         PrivacySettings.setAppLockEnabled(false, defaults: defaults)
-        DeviceOnlyDefaults.beside(defaults).removeObject(forKey: Self.suspendedKey)
+        DeviceOnlyDefaults.beside(defaults).remove(.appLockSuspended)
         forgetBiometricKeys()
         isEnabled = false
         clearFailures()
@@ -538,14 +532,14 @@ final class AppLockStore {
     /// set, unless it was turned off from the decoy journal while that shows.
     private static func readEnabled(_ defaults: UserDefaults) -> Bool {
         guard PrivacySettings.appLockEnabled(defaults: defaults) else { return false }
-        return !(PrivacySettings.lens(defaults: defaults) == .decoy && DeviceOnlyDefaults.beside(defaults).bool(forKey: suspendedKey))
+        return !(PrivacySettings.lens(defaults: defaults) == .decoy && DeviceOnlyDefaults.beside(defaults)[.appLockSuspended])
     }
 
     private static func readUsesBiometrics(_ defaults: UserDefaults) -> Bool {
-        PrivacySettings.journalChoices(defaults: defaults).bool(forKey: usesBiometricsKey)
+        PrivacySettings.journalChoices(defaults: defaults)[.appLockUsesBiometrics]
     }
 
     private static func readLockDelay(_ defaults: UserDefaults) -> LockDelay {
-        LockDelay(rawValue: PrivacySettings.journalChoices(defaults: defaults).integer(forKey: lockDelayKey)) ?? .immediately
+        PrivacySettings.journalChoices(defaults: defaults)[.appLockLockDelay]
     }
 }

@@ -95,17 +95,13 @@ final class SyncCoordinator {
     /// Safety-net poll interval while relay long-poll is active (catches missed wakes/re-checks
     /// held items and clock-deferred inbox items without scanning SQLite every 30 s).
     private static let relayPollSeconds = 300
-    private nonisolated static let pendingKey = "sync.pendingReplacement"
-    nonisolated static let enabledKey = "sync.enabled"
-    /// The switch was turned off by hand while this journal had other devices, so nothing turns
-    /// it back on without asking; cleared when it is turned on.
-    nonisolated static let offWithDevicesKey = "sync.offWithOtherDevices"
+    nonisolated static let enabledKey = DefaultsKey<Bool>.syncEnabled.name
     /// The name of the device that removed this one from its journal, for Your Devices; set
     /// when the removal lands and cleared when sync is turned on again.
-    nonisolated static let removedFromKey = "sync.removedFrom"
+    nonisolated static let removedFromKey = DefaultsKey<String?>.syncRemovedFrom.name
     /// Set beside ``removedFromKey`` when this device had itself removed the device that removed
     /// it, so both are out.
-    nonisolated static let removedMutuallyKey = "sync.removedMutually"
+    nonisolated static let removedMutuallyKey = DefaultsKey<Bool>.syncRemovedMutually.name
 
     /// Whether this build syncs at all, read without hopping to ``DatabaseActor``. It says
     /// nothing of whether a relay is known right now (``relayURL``).
@@ -163,9 +159,9 @@ final class SyncCoordinator {
     /// in-flight pass stops before the wipe begins.
     nonisolated static func journalWillBeReplaced(_ replacement: Replacement) {
         guard isConfigured else { return }
-        UserDefaults.standard.set(replacement.rawValue, forKey: pendingKey)
+        Defaults[.syncPendingReplacement] = replacement
         if replacement == .deleteEverything {
-            UserDefaults.standard.set(false, forKey: enabledKey)
+            Defaults[.syncEnabled] = false
             Task(name: "Turn sync off for Delete Everything") { await shared.turnedOff() }
         } else {
             Task(name: "Stop sync for a journal replacement") { await shared.stop() }
@@ -176,9 +172,9 @@ final class SyncCoordinator {
     /// stops sync synchronously on `@DatabaseActor` before a destructive restore deletes rows.
     func prepareForReplacement(_ replacement: Replacement) async {
         guard Self.isConfigured else { return }
-        UserDefaults.standard.set(replacement.rawValue, forKey: Self.pendingKey)
+        Defaults[.syncPendingReplacement] = replacement
         if replacement == .deleteEverything {
-            UserDefaults.standard.set(false, forKey: Self.enabledKey)
+            Defaults[.syncEnabled] = false
         }
         stop()
         while passInFlight {
@@ -206,13 +202,13 @@ final class SyncCoordinator {
         SyncLinkedSharers.record([])
         SyncAdoptedPairings.shared.forgetAll()
         SyncMergeUndoStore.clear()
-        UserDefaults.standard.removeObject(forKey: Self.pendingKey)
+        Defaults.remove(.syncPendingReplacement)
         Self.clearRemoval()
         Self.clearRelayDefaults()
     }
 
     nonisolated static var pendingReplacement: Replacement? {
-        UserDefaults.standard.string(forKey: pendingKey).flatMap(Replacement.init(rawValue:))
+        Defaults[.syncPendingReplacement]
     }
 
     /// Whether the owner turned sync on, in onboarding or in Your Devices. Off on a fresh
@@ -223,7 +219,7 @@ final class SyncCoordinator {
 
     /// ``isEnabled`` as `defaults` holds the switch.
     nonisolated static func isEnabled(in defaults: UserDefaults) -> Bool {
-        defaults.bool(forKey: enabledKey)
+        defaults[.syncEnabled]
     }
 
     /// Brings sync in line with the switch the UI just wrote: on starts it over the journal the last
@@ -310,8 +306,8 @@ final class SyncCoordinator {
     /// the owner's real journal yet, or the Keychain is locked), or waits for the person's answer
     /// to ``accountMerge``.
     func turnOn() async -> JoinContext? {
-        UserDefaults.standard.set(true, forKey: Self.enabledKey)
-        UserDefaults.standard.removeObject(forKey: Self.offWithDevicesKey)
+        Defaults[.syncEnabled] = true
+        Defaults.remove(.syncOffWithOtherDevices)
         Self.clearRemoval()
         guard let lastStart, lastStart.eligible, !awaitsRelaunch else { return nil }
         if running?.container != ObjectIdentifier(lastStart.container) {
@@ -402,7 +398,7 @@ final class SyncCoordinator {
             }
         }
         // The journal this device starts over with has no other devices.
-        UserDefaults.standard.removeObject(forKey: Self.offWithDevicesKey)
+        Defaults.remove(.syncOffWithOtherDevices)
         // A merge on record is into the journal being left: undoing it later would leave
         // whichever journal this device is in by then. Its copy stays under Saved Copies.
         if !undoingMerge {
@@ -429,7 +425,7 @@ final class SyncCoordinator {
             stagedKept = true
             // The fresh state holds no ledger from before a replacement, so none is owed a reset.
             if Self.pendingReplacement == .replace {
-                UserDefaults.standard.removeObject(forKey: Self.pendingKey)
+                Defaults.remove(.syncPendingReplacement)
             }
             replacementStuck = false
         } catch {
@@ -489,9 +485,9 @@ final class SyncCoordinator {
     /// Marks this device as removed and turns sync off when a reset fails after a departure went
     /// out, so Your Devices surfaces the removal notice instead of leaving sync silently stranded.
     nonisolated static func recordResetCutoff(defaults: UserDefaults = .standard) {
-        defaults.set("", forKey: removedFromKey)
-        defaults.set(false, forKey: removedMutuallyKey)
-        defaults.set(false, forKey: enabledKey)
+        defaults[.syncRemovedFrom] = ""
+        defaults[.syncRemovedMutually] = false
+        defaults[.syncEnabled] = false
     }
 
     /// Another device removed this one, and the record that says so arrived: sync turns off and
@@ -499,9 +495,9 @@ final class SyncCoordinator {
     /// its next Join is a new device's. Your Devices says who removed it.
     private func removed(_ removal: SyncMembershipGossip.Removal) async {
         log.notice("This device was removed from its journal")
-        UserDefaults.standard.set(removal.remover, forKey: Self.removedFromKey)
-        UserDefaults.standard.set(removal.mutual, forKey: Self.removedMutuallyKey)
-        UserDefaults.standard.set(false, forKey: Self.enabledKey)
+        Defaults[.syncRemovedFrom] = removal.remover
+        Defaults[.syncRemovedMutually] = removal.mutual
+        Defaults[.syncEnabled] = false
         await turnedOff()
         do {
             try await resetSync()
@@ -515,8 +511,8 @@ final class SyncCoordinator {
 
     /// Forgets that another device removed this one: sync is on again, or it joined a journal.
     nonisolated static func clearRemoval() {
-        UserDefaults.standard.removeObject(forKey: removedFromKey)
-        UserDefaults.standard.removeObject(forKey: removedMutuallyKey)
+        Defaults.remove(.syncRemovedFrom)
+        Defaults.remove(.syncRemovedMutually)
     }
 
     /// Starts again from what is saved: after this device joined a journal by code.
@@ -603,7 +599,7 @@ final class SyncCoordinator {
             guard outcome == .done else { return false }
         }
         replacementStuck = false
-        UserDefaults.standard.removeObject(forKey: Self.pendingKey)
+        Defaults.remove(.syncPendingReplacement)
         return true
     }
 

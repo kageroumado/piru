@@ -19,8 +19,6 @@ import SwiftData
 final class AlwaysTogetherStore {
     static let shared = AlwaysTogetherStore()
 
-    nonisolated static let defaultsKey = "alwaysTogether"
-
     /// What this device keeps about one person.
     nonisolated struct Person: Codable, Equatable, Sendable {
         /// Always Together is on for them.
@@ -37,7 +35,7 @@ final class AlwaysTogetherStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        people = defaults.data(forKey: Self.defaultsKey)
+        people = defaults[.alwaysTogether]
             .flatMap { try? JSONDecoder().decode([UUID: Person].self, from: $0) } ?? [:]
     }
 
@@ -103,7 +101,7 @@ final class AlwaysTogetherStore {
 
     private func save() {
         if let data = try? JSONEncoder().encode(people) {
-            defaults.set(data, forKey: Self.defaultsKey)
+            defaults[.alwaysTogether] = data
         }
     }
 }

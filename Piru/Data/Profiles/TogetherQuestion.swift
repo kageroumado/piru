@@ -82,11 +82,11 @@ enum TogetherQuestion {
 
     /// Whether the Journal asks at all: the Ask About Sessions Together switch in Settings › Profiles.
     static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
-        defaults.object(forKey: enabledKey) as? Bool ?? true
+        defaults[.togetherQuestionEnabled]
     }
 
     /// The defaults key of ``isEnabled(_:)``.
-    static let enabledKey = "togetherQuestionEnabled"
+    static let enabledKey = DefaultsKey<Bool>.togetherQuestionEnabled.name
 
     /// Yes: marks the person in the session.
     static func accept(_ ask: Ask, in context: ModelContext, directory: ProfileDirectory = .shared) throws {
@@ -111,9 +111,9 @@ enum TogetherQuestion {
     /// or they were taken out of the session.
     static func decline(session: UUID, person: UUID, defaults: UserDefaults = .standard) {
         let declined = key(session: session, person: person)
-        var keys = (defaults.stringArray(forKey: Keys.declined) ?? []).filter { $0 != declined }
+        var keys = defaults[.togetherQuestionDeclined].filter { $0 != declined }
         keys.append(declined)
-        defaults.set(Array(keys.suffix(Keys.kept)), forKey: Keys.declined)
+        defaults[.togetherQuestionDeclined] = Array(keys.suffix(Keys.kept))
     }
 
     /// Answers of No about `old` hold for `new` too: the later half of a split session, which
@@ -128,7 +128,7 @@ enum TogetherQuestion {
 
     /// The answers of No this device keeps.
     static func declined(defaults: UserDefaults = .standard) -> Set<String> {
-        Set(defaults.stringArray(forKey: Keys.declined) ?? [])
+        Set(defaults[.togetherQuestionDeclined])
     }
 
     /// The question on screen, re-asked with the Journal's shared-session marks after every commit
@@ -151,7 +151,6 @@ enum TogetherQuestion {
     }
 
     private enum Keys {
-        static let declined = "togetherQuestionDeclined"
         /// The newest answers kept; a session is long over before this many go by.
         static let kept = 64
     }

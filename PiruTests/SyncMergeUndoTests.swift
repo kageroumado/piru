@@ -44,7 +44,7 @@ struct SyncMergeUndoTests {
 
         // Past the window it is forgotten, and stays forgotten for an earlier clock.
         #expect(current(after: SyncMergeUndo.window) == nil)
-        #expect(defaults.data(forKey: SyncMergeUndoStore.key) == nil)
+        #expect(defaults.data(forKey: "sync.mergeUndo") == nil)
         #expect(current() == nil)
     }
 
@@ -53,7 +53,7 @@ struct SyncMergeUndoTests {
         let undo = try record()
         try FileManager.default.removeItem(at: folder.appendingPathComponent(undo.copy))
         #expect(current() == nil)
-        #expect(defaults.data(forKey: SyncMergeUndoStore.key) == nil)
+        #expect(defaults.data(forKey: "sync.mergeUndo") == nil)
     }
 
     @Test

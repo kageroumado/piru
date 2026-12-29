@@ -6,7 +6,7 @@ import Foundation
 /// acknowledges from the main actor, so every change is made under one lock.
 nonisolated enum SyncArrivedShares {
     /// The sharers' ids joined by commas, oldest first, so a view can watch it with `@AppStorage`.
-    static let key = "sync.arrivedShares"
+    static let key = DefaultsKey<String>.syncArrivedShares.name
 
     private static let lock = NSLock()
 
@@ -17,7 +17,7 @@ nonisolated enum SyncArrivedShares {
 
     /// Everyone waiting to be named, oldest first.
     static func all(in defaults: UserDefaults = .standard) -> [UUID] {
-        ids(in: defaults.string(forKey: key) ?? "")
+        ids(in: defaults[.syncArrivedShares])
     }
 
     /// A journal `sharer` shares arrived on this device.
@@ -42,9 +42,9 @@ nonisolated enum SyncArrivedShares {
         let next = body(current)
         guard next != current else { return }
         if next.isEmpty {
-            defaults.removeObject(forKey: key)
+            defaults.remove(.syncArrivedShares)
         } else {
-            defaults.set(next.map(\.uuidString).joined(separator: ","), forKey: key)
+            defaults[.syncArrivedShares] = next.map(\.uuidString).joined(separator: ",")
         }
     }
 }

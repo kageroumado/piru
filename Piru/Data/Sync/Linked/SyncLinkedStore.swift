@@ -340,8 +340,6 @@ nonisolated extension SyncMembershipStore {
 /// The people whose journals this device mirrors, readable from any isolation: their stores are
 /// written by sync alone, so a session they share the old way is linked and never copied in.
 nonisolated enum SyncLinkedSharers {
-    private static let key = "sync.linkedSharers"
-
     /// The defaults the sharers are kept in. `UserDefaults` is thread-safe; the SDK does not mark
     /// it `Sendable`.
     final nonisolated class Storage: @unchecked Sendable {
@@ -358,7 +356,7 @@ nonisolated enum SyncLinkedSharers {
 
     /// Sharer to the owner's id in the sharer's journal, as strings.
     private static var stored: [String: String] {
-        storage.defaults.dictionary(forKey: key) as? [String: String] ?? [:]
+        storage.defaults[.syncLinkedSharers]
     }
 
     static var all: Set<UUID> {
@@ -373,7 +371,7 @@ nonisolated enum SyncLinkedSharers {
     static func record(_ links: [SyncLinkedJournal]) {
         let next = Dictionary(links.map { ($0.sharer.uuidString, $0.me.uuidString) }, uniquingKeysWith: { first, _ in first })
         let changed = next != stored
-        storage.defaults.set(next, forKey: key)
+        storage.defaults[.syncLinkedSharers] = next
         SyncArrivedShares.keep(only: Set(links.map(\.sharer)), in: storage.defaults)
         if changed {
             // UserDefaults is not observed: the switcher and the For chip redraw on this.
