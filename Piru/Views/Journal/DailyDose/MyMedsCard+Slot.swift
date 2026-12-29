@@ -1,3 +1,4 @@
+import Foundation
 import SwiftData
 
 // Today's checkable slots, derived by ``MyMedsModel/slots(items:occurrences:entries:)``
