@@ -30,6 +30,8 @@ enum BackupFileImport {
     struct LibraryOverrides {
         let data: Data
         let people: PsyLogPendingImport?
+        /// The file is a Piru export, so a journal with entries asks Merge or Replace.
+        let isPiruNative: Bool
         /// The library substances the file would personalize, by title.
         let substances: [String]
         /// A merge would write the file's source priority over this install's.
@@ -74,48 +76,72 @@ enum BackupFileImport {
             return .failed(String(localized: "Couldn't access the selected file."))
         }
         do {
-            let (data, people, customs, table) = try await read(url)
+            let picked = try await read(url)
+            let data = picked.data
             // A file named as an encrypted backup opens as one or not at all.
             if url.pathExtension.lowercased() == BackupManager.fileExtension { return await locked(data) }
             await SubstanceStore.shared.ensureAllLoaded()
             let overrides = LibraryOverrides(
-                data: data, people: people,
-                substances: DataExportImport.librarySubstances(personalizedBy: customs),
+                data: data, people: picked.people, isPiruNative: picked.isPiruNative,
+                substances: DataExportImport.librarySubstances(personalizedBy: picked.customs),
                 changesSourcePriority: DataExportImport.sourcePriority(
-                    changedBy: table, mayReplace: asksStrategy(for: data, context: context),
+                    changedBy: picked.table, mayReplace: asksStrategy(isPiruNative: picked.isPiruNative, context: context),
                 ),
             )
             guard overrides.substances.isEmpty, !overrides.changesSourcePriority else { return .overridesLibrary(overrides) }
-            return await importPlain(data, people: people, context: context)
+            return await importPlain(overrides, context: context)
         } catch {
             return .failed(DataExportImport.importErrorMessage(for: error))
         }
     }
 
+    /// A picked file and what the import asks about it.
+    private nonisolated struct Picked: Sendable {
+        let data: Data
+        let isPiruNative: Bool
+        var people: PsyLogPendingImport?
+        var customs: [PiruCustomSubstanceData] = []
+        var table: [SubstanceStore.SourcePreference] = []
+    }
+
     /// The picked file, with the people, custom substances and source priority
-    /// it holds, read off the main actor.
+    /// it holds, read off the main actor: the file is classified once and
+    /// decoded once, as the shape it has.
     @concurrent
-    private nonisolated static func read(
-        _ url: URL,
-    ) async throws -> (Data, PsyLogPendingImport?, [PiruCustomSubstanceData], [SubstanceStore.SourcePreference]) {
+    private nonisolated static func read(_ url: URL) async throws -> Picked {
         let data = try BoundedFileRead.contents(
             of: url, atMost: BackupCrypto.maxEnvelopeBytes, tooLarge: BackupManager.ManagerError.fileTooLarge,
         )
-        return (
-            data, PsyLogPendingImport.inspect(data),
-            DataExportImport.customSubstances(in: data), DataExportImport.sourcePreferences(in: data),
-        )
+        switch try? DataExportImport.classify(data) {
+        case .piruNative:
+            var picked = Picked(data: data, isPiruNative: true)
+            if let file = try? JSONDecoder().decode(PiruFile.self, from: data) {
+                picked.customs = DataExportImport.customSubstances(of: file)
+                picked.table = DataExportImport.sourcePreferences(of: file)
+            }
+            return picked
+        case .psyLog:
+            var picked = Picked(data: data, isPiruNative: false)
+            if let file = try? JSONDecoder().decode(PsyLogFile.self, from: data) {
+                picked.people = PsyLogPendingImport.inspect(file, data: data)
+                picked.customs = file.piruCustomSubstances
+            }
+            return picked
+        default:
+            return Picked(data: data, isPiruNative: false)
+        }
     }
 
     /// Imports a file the user agreed to (``Outcome/overridesLibrary(_:)``),
     /// asking about its people or Merge or Replace as any plain file would.
     static func importAgreed(_ overrides: LibraryOverrides, context: ModelContext) async -> Outcome {
-        await importPlain(overrides.data, people: overrides.people, context: context)
+        await importPlain(overrides, context: context)
     }
 
-    private static func importPlain(_ data: Data, people: PsyLogPendingImport?, context: ModelContext) async -> Outcome {
-        if let people { return .needsPeople(people) }
-        if asksStrategy(for: data, context: context) { return .asksStrategy(data) }
+    private static func importPlain(_ overrides: LibraryOverrides, context: ModelContext) async -> Outcome {
+        let data = overrides.data
+        if let people = overrides.people { return .needsPeople(people) }
+        if asksStrategy(isPiruNative: overrides.isPiruNative, context: context) { return .asksStrategy(data) }
         do {
             guard let summary = try await BackupManager.shared.restoreWithSummary(
                 plaintext: data, strategy: .merge, context: context,
@@ -137,7 +163,12 @@ enum BackupFileImport {
     /// replace. A journal that cannot be counted is asked about.
     static func asksStrategy(for data: Data, context: ModelContext) -> Bool {
         guard case .piruNative = try? DataExportImport.classify(data) else { return false }
-        return (try? SyncJoinLocalData.hasRecords(in: context)) ?? true
+        return asksStrategy(isPiruNative: true, context: context)
+    }
+
+    /// ``asksStrategy(for:context:)`` for a file already classified.
+    private static func asksStrategy(isPiruNative: Bool, context: ModelContext) -> Bool {
+        isPiruNative && ((try? SyncJoinLocalData.hasRecords(in: context)) ?? true)
     }
 
     /// Adds a plain JSON file to the journals it holds, skipping entries
