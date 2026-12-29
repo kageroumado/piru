@@ -29,9 +29,10 @@ enum StoreHealth {
     /// (Data Protection, background launch), an interrupted statement, a busy
     /// file — because the recovery this gate feeds replaces the canonical store
     /// with an older candidate, and a transient error must never trigger that.
-    nonisolated static func isReadable(at url: URL) -> Bool {
+    /// `checkedFiles` keeps the signatures of files that passed for the next launch.
+    nonisolated static func isReadable(at url: URL, checkedFiles: some ChoiceStore = DeviceOnlyDefaults.shared) -> Bool {
         guard FileManager.default.fileExists(atPath: url.path) else { return true }
-        switch probe(at: url, allowsReadWriteFallback: true, inspect: { _ in }) {
+        switch probe(at: url, allowsReadWriteFallback: true, checkedFiles: checkedFiles, inspect: { _ in }) {
         case .healthy:
             return true
         case let .corrupt(detail):
@@ -58,9 +59,11 @@ enum StoreHealth {
     /// missing, is not a Core Data store (no `Z_METADATA`), fails `quick_check`,
     /// or cannot be opened read-only — and the caller falls back to counting
     /// through SwiftData.
-    nonisolated static func rowCount(at url: URL, tables: [String]) -> Int? {
+    nonisolated static func rowCount(
+        at url: URL, tables: [String], checkedFiles: some ChoiceStore = DeviceOnlyDefaults.shared,
+    ) -> Int? {
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        let verdict = probe(at: url, allowsReadWriteFallback: false) { db -> Int? in
+        let verdict = probe(at: url, allowsReadWriteFallback: false, checkedFiles: checkedFiles) { db -> Int? in
             guard try db.tableExists("Z_METADATA") else { return nil }
             var total = 0
             for table in tables {
@@ -109,6 +112,7 @@ enum StoreHealth {
     private nonisolated static func probe<Value>(
         at url: URL,
         allowsReadWriteFallback: Bool,
+        checkedFiles: some ChoiceStore,
         inspect: (Database) throws -> Value,
     ) -> Verdict<Value> {
         var config = Configuration()
@@ -135,11 +139,11 @@ enum StoreHealth {
         do {
             return try queue.read { db -> Verdict<Value> in
                 let files = FileSignature(of: url)
-                if !passedCheck(files, at: url) {
+                if !passedCheck(files, at: url, store: checkedFiles) {
                     let result = try String.fetchOne(db, sql: "PRAGMA quick_check")
                     guard result == "ok" else { return .corrupt("quick_check: \(result ?? "nil")") }
                     if FileSignature(of: url) == files {
-                        recordPassedCheck(files, at: url)
+                        recordPassedCheck(files, at: url, store: checkedFiles)
                     }
                 }
                 return try .healthy(inspect(db))
@@ -152,24 +156,40 @@ enum StoreHealth {
     }
 }
 
+extension StoreHealth {
+    /// Forgets what the integrity check found of the store named `storeName`, once its
+    /// files are deleted.
+    nonisolated static func forgetCheck(ofStore storeName: String, checkedFiles: some ChoiceStore = DeviceOnlyDefaults.shared) {
+        checked.withLock { $0 = $0.filter { URL(fileURLWithPath: $0.key).lastPathComponent != storeName } }
+        var stamps = checkedFiles[.storeHealthCheckedFiles]
+        guard stamps.removeValue(forKey: storeName) != nil else { return }
+        checkedFiles[.storeHealthCheckedFiles] = stamps
+    }
+}
+
 private extension StoreHealth {
     /// The store's files as they were when `quick_check` last passed on them, by store path.
     /// A probe of files still the same skips the check: launch probes the store up to three
     /// times before opening it, and each check reads every page of the journal. Kept in
-    /// memory for this process and in ``DefaultsKey/storeHealthCheckedFiles`` for the next
-    /// launch, which finds the files as the last one left them when it wrote nothing.
+    /// memory for this process and in the device-only ``ChoiceKey/storeHealthCheckedFiles``
+    /// for the next launch, which finds the files as the last one left them when it wrote
+    /// nothing.
     nonisolated static let checked = Mutex<[String: FileSignature]>([:])
 
-    nonisolated static func passedCheck(_ files: FileSignature, at url: URL) -> Bool {
+    /// The file signature carries each file's number, so two stores of one name in different
+    /// folders never pass for each other.
+    nonisolated static func passedCheck(_ files: FileSignature, at url: URL, store: some ChoiceStore) -> Bool {
         if checked.withLock({ $0[url.path] }) == files { return true }
-        guard Defaults[.storeHealthCheckedFiles][url.path] == files.stamp else { return false }
+        guard store[.storeHealthCheckedFiles][url.lastPathComponent] == files.stamp else { return false }
         checked.withLock { $0[url.path] = files }
         return true
     }
 
-    nonisolated static func recordPassedCheck(_ files: FileSignature, at url: URL) {
+    nonisolated static func recordPassedCheck(_ files: FileSignature, at url: URL, store: some ChoiceStore) {
         checked.withLock { $0[url.path] = files }
-        Defaults[.storeHealthCheckedFiles][url.path] = files.stamp
+        var stamps = store[.storeHealthCheckedFiles]
+        stamps[url.lastPathComponent] = files.stamp
+        store[.storeHealthCheckedFiles] = stamps
     }
 
     /// The identity, size and modification time of a store and its write-ahead log. The

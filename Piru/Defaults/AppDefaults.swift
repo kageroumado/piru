@@ -892,6 +892,13 @@ nonisolated extension ChoiceKey {
         .init("watchSync.generationOwners", default: [:])
     }
 
+    /// Each journal store's files as they were when SQLite's `quick_check` last passed on
+    /// them, by store file name: a launch that finds them unchanged skips the check
+    /// (`StoreHealth`). Device-only, since it names every store, the decoy's among them.
+    static var storeHealthCheckedFiles: ChoiceKey<[String: String]> {
+        .init("storeHealth.checkedFiles", default: [:])
+    }
+
     /// The generations started by Delete Everything and the journal each emptied, so
     /// messages from the emptied list are refused. Device-only.
     static var watchResetGenerations: ChoiceKey<[String: String]> {
@@ -915,11 +922,6 @@ nonisolated extension DefaultsKey {
         .init("journalArrivals", default: 0)
     }
 
-    /// Each store's files as they were when SQLite's `quick_check` last passed on them, by
-    /// store path: a launch that finds them unchanged skips the check (`StoreHealth`).
-    static var storeHealthCheckedFiles: DefaultsKey<[String: String]> {
-        .init("storeHealth.checkedFiles", default: [:])
-    }
 
     /// Whether a profile's overlong sessions were repaired once. Per profile.
     static var didRepairOverlongSessionsV2: DefaultsKey<Bool> {

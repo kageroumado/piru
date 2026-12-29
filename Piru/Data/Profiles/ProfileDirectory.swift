@@ -663,6 +663,7 @@ final class ProfileDirectory {
         let store = storeURL(for: profile).lastPathComponent
         let support = Self.externalStorageFolder(ofStore: store)
         Self.deleteFiles(in: directory) { $0.hasPrefix(store) || $0 == support }
+        StoreHealth.forgetCheck(ofStore: store, checkedFiles: DeviceOnlyDefaults.beside(defaults))
         for domain in [defaults, UserDefaults.standard] {
             ProfileScope.removeKeys(for: profile.id, from: domain)
         }
