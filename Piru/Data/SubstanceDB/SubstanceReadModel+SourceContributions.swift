@@ -159,7 +159,7 @@ extension SubstanceReadModel {
         let enabledList = enabledSourceListSQL
         let literature = "(SELECT id FROM sources WHERE slug = '\(AppSources.literatureSlug)')"
         let baseSourceLegs = Self.facetTables
-            .map { leg in
+            .map { leg -> String in
                 let attributed = leg.hasCitation
                     ? "(citation_id IS NOT NULL OR source_id IS NOT \(literature))"
                     : "source_id IS NOT \(literature)"
@@ -170,9 +170,9 @@ extension SubstanceReadModel {
             }
             .joined(separator: " UNION ALL ")
         let citationLegs = Self.citationFacetTables
-            .map {
+            .map { leg -> String in
                 """
-                SELECT citation_id AS cid, '\($0.facet.rawValue)' AS facet FROM \($0.table) \
+                SELECT citation_id AS cid, '\(leg.facet.rawValue)' AS facet FROM \(leg.table) \
                 WHERE substance_id = :id AND citation_id IS NOT NULL
                 """
             }
@@ -181,13 +181,15 @@ extension SubstanceReadModel {
         do {
             return try db.read { db in
                 var bySlug: [String: Set<SourceFacet>] = [:]
-                let referenceLeg = try db.tableExists("drug_community_timelines")
+                let referenceLeg: String = try db.tableExists("drug_community_timelines")
                     ? " UNION ALL SELECT source_id AS sid, 'duration' AS facet FROM drug_community_timelines WHERE substance_id = :id"
                     : ""
-                let doseReferenceLeg = try db.tableExists("drug_community_dose_references")
+                let doseReferenceLeg: String = try db.tableExists("drug_community_dose_references")
                     ? " UNION ALL SELECT source_id AS sid, 'dose' AS facet FROM drug_community_dose_references WHERE substance_id = :id"
                     : ""
-                let sourceLegs = baseSourceLegs + referenceLeg + doseReferenceLeg
+                // Typed, with the legs above: Android's compiler otherwise infers GRDB's `SQL` for
+                // these strings, whose description, not their SQL, lands in the query.
+                let sourceLegs: String = baseSourceLegs + referenceLeg + doseReferenceLeg
                 let sourceRows = try Row.fetchAll(db, sql: """
                     SELECT DISTINCT src.slug AS slug, u.facet AS facet
                       FROM (\(sourceLegs)) AS u
