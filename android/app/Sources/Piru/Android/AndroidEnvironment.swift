@@ -6,8 +6,6 @@ import SwiftUI
 extension EnvironmentValues {
     @Entry var androidDisplayScale: CGFloat = 3
 
-    @Entry var androidIsPresented: Bool = false
-
     @Entry var androidDynamicTypeSize: DynamicTypeSize = .large
 
     @Entry var androidDifferentiateWithoutColor: Bool = false

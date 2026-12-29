@@ -47,7 +47,6 @@
 \bBundle\.main\.preferredLocalizations\b	Bundle.androidPreferredLocalizations
 \\\.dynamicTypeSize\b	\\.androidDynamicTypeSize
 \\\.displayScale\b	\\.androidDisplayScale
-\\\.isPresented\b	\\.androidIsPresented
 
 # `@Entry` is a SwiftUI macro Skip does not expand; this is its expansion, written out.
 # (An untyped Bool entry gets its type first, since the expansion names it.)
@@ -65,16 +64,12 @@
 \baccessibilityInputLabels\(	androidAccessibilityInputLabels(
 \ballowsTightening\(	androidAllowsTightening(
 \bkerning\(	androidKerning(
-\blistRowInsets\(	androidListRowInsets(
 \bimageScale\(	androidImageScale(
-\bscrollEdgeEffectStyle\(	androidScrollEdgeEffectStyle(
-\bscrollEdgeEffectHidden\(	androidScrollEdgeEffectHidden(
 \.stringArray\(forKey:	.androidStringArray(forKey:
 \.dictionary\(forKey:	.androidDictionary(forKey:
 \bcontrolSize\(	androidControlSize(
 \.focusable\(\)	.androidFocusable()
 \.focusEffectDisabled\(\)	.androidFocusEffectDisabled()
-\btruncationMode\(	androidTruncationMode(
 \bglassEffect\(	androidGlassEffect(
 \bpresentationCompactAdaptation\(	androidPresentationCompactAdaptation(
 \bpresentationBackground\(	androidPresentationBackground(
@@ -85,10 +80,7 @@
 \baccessibilityAction\(	androidAccessibilityAction(
 \bscrollClipDisabled\(	androidScrollClipDisabled(
 \bscrollIndicatorsFlash\(	androidScrollIndicatorsFlash(
-\.accessibilityAdjustableAction\s*\{	.androidAccessibilityAdjustableAction {
-\.safeAreaInset\(edge:	.androidSafeAreaInset(edge:
 \bsymbolEffect\(	androidSymbolEffect(
-\.transaction\s*\{	.androidTransaction {
 \.transaction\(value:	.androidTransaction(value:
 \.presentationDetents\(([^()\n]+), selection:	.androidPresentationDetents(\1, selection:
 \bpresentationBackgroundInteraction\(	androidPresentationBackgroundInteraction(
@@ -100,12 +92,9 @@
 # Fill shape styles SkipFuseUI lacks (Android/SwiftUI/SwiftUI+Android.swift).
 \.fill\.tertiary\b	.androidFillTertiary
 \.fill\.secondary\b	.androidFillSecondary
-\.fill\.primary\b	.androidFillPrimary
-\.fill\.quaternary\b	.androidFillQuaternary
 
-# SkipFuseUI's Namespace cannot be created (its init is unavailable, its ID has no public
-# init). Matched geometry is a no-op on Android, so any stable ID serves.
-^([ \t]*)@Namespace var (\w+)$	\1let \2 = AndroidNamespaceID()
+# SkipFuseUI's Namespace.ID has no public init. Matched geometry is a no-op on Android, so any
+# stable ID serves.
 \bNamespace\.ID\b	AndroidNamespaceID
 \baccessibilityRepresentation\s*\{	androidAccessibilityRepresentation {
 \.pickerStyle\(\.inline\)	.pickerStyle(.menu)
@@ -133,9 +122,6 @@
 \bText\("([^"\n]*\]\(inflect: true\)[^"\n]*)"\)	Text(verbatim: String(inflecting: "\1"))
 \bLabel\("([^"\n]*\]\(inflect: true\)[^"\n]*)", systemImage:	Label(String(inflecting: "\1"), systemImage:
 \.coordinateSpace\(	.androidCoordinateSpace(
-\.scrollPosition\(id:	.androidScrollPosition(id:
-# Text(Image) sets a symbol in the text line; the Image with the same font does on Android.
-\bText\(Image\(systemName: ("[^"]+")\)\)	Image(systemName: \1)
 # semantic: whether a view that asks to be skipped is skipped. SkipUI's `EquatableView`
 # evaluates its content every time the view around it is evaluated — its own `Evaluate`
 # is the content's — so `.equatable()` skips nothing on Android, and the timeline's strip
@@ -149,11 +135,8 @@ TimelineDayContent\(day: day\)(\n[ \t]*)\.equatable\(\)	TimelineDayContent(day: 
 
 # Styles SkipFuseUI lacks, mapped to the nearest Material one.
 \.datePickerStyle\(\.graphical\)	.datePickerStyle(.compact)
-\.pickerStyle\(\.wheel\)	.pickerStyle(.menu)
 \.buttonStyle\(\.glassProminent\)	.buttonStyle(.borderedProminent)
 \.buttonStyle\(\.glass\)	.buttonStyle(.bordered)
-\.listStyle\(\.insetGrouped\)	.listStyle(.automatic)
-\.menuStyle\(\.button\)	
 
 # Android's main bundle has neither the Info dictionary nor the resources: the Info values are
 # generated from Piru/Info.plist (Generated/InfoPlist.swift), the resources are copied out of

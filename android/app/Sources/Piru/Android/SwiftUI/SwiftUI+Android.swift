@@ -133,10 +133,7 @@ extension View {
     /// Compose shrinks text through `minimumScaleFactor` alone; there is no tracking to tighten.
     func androidAllowsTightening(_: Bool) -> some View { self }
     func androidKerning(_: CGFloat) -> some View { self }
-    func androidListRowInsets(_: EdgeInsets?) -> some View { self }
     func androidImageScale(_: AndroidImageScale) -> some View { self }
-    func androidScrollEdgeEffectStyle(_: ScrollEdgeEffectStyle?, for _: Edge.Set) -> some View { self }
-    func androidScrollEdgeEffectHidden(_: Bool = true, for _: Edge.Set = .all) -> some View { self }
 }
 
 enum AndroidControlSize {
@@ -149,7 +146,6 @@ enum AndroidControlSize {
 
 extension View {
     func androidControlSize(_: AndroidControlSize) -> some View { self }
-    func androidTruncationMode(_: Text.TruncationMode) -> some View { self }
 
     /// Liquid Glass is Apple's; on Android the same surface is a quiet translucent fill.
     func androidGlassEffect(_: Glass = .regular, in shape: some Shape, isEnabled _: Bool = true) -> some View {
@@ -176,8 +172,6 @@ extension ShapeStyle where Self == Color {
     /// The fill levels SkipFuseUI lacks, as the system draws them.
     static var androidFillTertiary: Color { Color.platformTertiarySystemFill }
     static var androidFillSecondary: Color { Color.platformSecondarySystemFill }
-    static var androidFillPrimary: Color { Color.platformSecondarySystemFill.opacity(1.3) }
-    static var androidFillQuaternary: Color { Color.platformTertiarySystemFill.opacity(0.7) }
     static var separator: Color { Color(red: 60 / 255, green: 60 / 255, blue: 67 / 255).opacity(0.29) }
 }
 
@@ -225,8 +219,6 @@ extension View {
     func androidScrollClipDisabled(_: Bool = true) -> some View { self }
     /// Compose's scroll indicators appear while scrolling and have no flash to request.
     func androidScrollIndicatorsFlash(onAppear _: Bool) -> some View { self }
-    /// SkipFuseUI's bridge has no adjustable action; TalkBack keeps the view's own semantics.
-    func androidAccessibilityAdjustableAction(_: @escaping (AccessibilityAdjustmentDirection) -> Void) -> some View { self }
     func androidSymbolEffect(_: AndroidSymbolEffect, options _: Any? = nil, value _: some Equatable) -> some View { self }
     func androidSymbolEffect(_: AndroidSymbolEffect, options _: Any? = nil, isActive _: Bool = true) -> some View { self }
     func androidTransaction(value _: some Equatable, _: @escaping (inout Transaction) -> Void) -> some View { self }
@@ -238,12 +230,10 @@ extension View {
 
     func androidPresentationBackgroundInteraction(_: AndroidPresentationBackgroundInteraction) -> some View { self }
     func androidPresentationContentInteraction(_: AndroidPresentationContentInteraction) -> some View { self }
-    func androidTransaction(_: @escaping (inout Transaction) -> Void) -> some View { self }
     func androidDynamicTypeSize(_: some Any) -> some View { self }
     func androidAccessibilityRepresentation(@ViewBuilder representation _: () -> some View) -> some View { self }
     /// Gesture locations are already in the view's own space on Compose.
     func androidCoordinateSpace(_: NamedCoordinateSpace) -> some View { self }
-    func androidScrollPosition(id _: Binding<(some Hashable)?>, anchor _: UnitPoint? = nil) -> some View { self }
 
     func accessibilityLabel(_ label: some StringProtocol) -> some View {
         accessibilityLabel(Text(String(label)))
@@ -592,9 +582,10 @@ extension View {
 }
 
 extension View {
-    /// SkipFuseUI has no safeAreaInset: the inset content is stacked against the view's edge,
-    /// which shrinks the view by the content's height as the inset would. The flexible frame
-    /// becomes a Compose weight, so a view that fills (a NavigationStack) leaves the inset room.
+    /// The quick log's dock (QuickLogView.swift): the inset content stacked against the view's
+    /// edge, which shrinks the view by the content's height as an inset would. The flexible frame
+    /// becomes a Compose weight, so a view that fills (a NavigationStack) leaves the dock room,
+    /// and with `fillsAvailableHeight` the dock takes the whole height and the view none.
     func androidSafeAreaInset(
         edge: VerticalEdge, spacing: CGFloat? = nil, fillsAvailableHeight: Bool = false,
         @ViewBuilder content: () -> some View,
@@ -623,15 +614,6 @@ extension LocalizedStringKey.StringInterpolation {
     /// (`AndroidLocalizedStringResource(_key: nil, …)`): it interpolates as its localized text.
     mutating func appendInterpolation(_ value: LocalizedStringResource) {
         appendInterpolation(String(localized: value))
-    }
-}
-
-extension AttributedString {
-    /// SkipUI draws an AttributedString's text without its SwiftUI attributes, so a run's
-    /// underline has nowhere to go: setting one is accepted and the text draws plain.
-    var underlineStyle: Text.LineStyle? {
-        get { nil }
-        set {}
     }
 }
 
