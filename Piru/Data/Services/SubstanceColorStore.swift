@@ -17,7 +17,7 @@ enum SubstanceColorStore {
     @MainActor
     static func defaultTint(for name: String) -> P3Color {
         if let substance = SubstanceLibrary.lookup(name) {
-            return SubstanceColorGenerator.color(for: substance).displayP3
+            return generatedTint(for: substance)
         }
         return SubstanceColorGenerator.color(category: .other, seed: name.lowercased()).displayP3
     }
@@ -29,9 +29,30 @@ enum SubstanceColorStore {
     static func installCatalogTints() {
         var tints: [String: P3Color] = [:]
         for substance in SubstanceLibrary.all {
-            tints[substance.name.lowercased()] = SubstanceColorGenerator.color(for: substance).displayP3
+            tints[substance.name.lowercased()] = generatedTint(for: substance)
         }
         CatalogTints.install(tints)
+    }
+
+    /// What ``SubstanceColorGenerator/color(for:)`` reads from a substance.
+    private struct GeneratorInputs: Hashable {
+        let category: SubstanceCategory
+        let substanceUID: String?
+        let name: String
+    }
+
+    /// Generated tints by everything the generator reads. The generator is a pure function of
+    /// those, so a held tint never goes stale; the launch's catalog install and default refresh
+    /// meet the same substances, and the second pays one dictionary read each.
+    @MainActor private static var generatedTints: [GeneratorInputs: P3Color] = [:]
+
+    @MainActor
+    private static func generatedTint(for substance: Substance) -> P3Color {
+        let inputs = GeneratorInputs(category: substance.category, substanceUID: substance.substanceUID, name: substance.name)
+        if let held = generatedTints[inputs] { return held }
+        let tint = SubstanceColorGenerator.color(for: substance).displayP3
+        generatedTints[inputs] = tint
+        return tint
     }
 
     /// Gives `name` a default-colored row when it has none. Returns the new

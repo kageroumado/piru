@@ -643,7 +643,51 @@ enum InteractionChecker {
         policy: InteractionPolicy = .warn,
         at time: Date = .now,
     ) -> [InteractionResult] {
+        check(dose: prospectiveDose, against: ActiveSet(activeEntries, policy: policy), policy: policy, at: time)
+    }
+
+    /// The active entries a check runs against, with what every pairing reads from them built once:
+    /// a batch checks each of its doses against the same set.
+    private struct ActiveSet {
+        let entries: [DoseEntry]
+        /// Each entry's effect track, on warn surfaces only; empty otherwise.
+        let tracks: [EffectTrack?]
+        let lowercasedNames: [String]
+        let substanceIDs: [Int64?]
+        /// Lowercased substance name → the indices of its entries, ascending.
+        let indicesByName: [String: [Int]]
+
+        init(_ entries: [DoseEntry], policy: InteractionPolicy) {
+            let store = SubstanceStore.shared
+            self.entries = entries
+            tracks = policy == .warn ? entries.map { InteractionChecker.track(for: $0) } : []
+            lowercasedNames = entries.map { $0.substance.lowercased() }
+            substanceIDs = entries.map { store.substanceID(forNameOrAlias: $0.substance) }
+            var indices: [String: [Int]] = [:]
+            for (index, name) in lowercasedNames.enumerated() {
+                indices[name, default: []].append(index)
+            }
+            indicesByName = indices
+        }
+
+        /// The entries of one substance and their tracks, in log order, skipping those with no track.
+        func tracked(_ lowercasedName: String) -> [(entry: DoseEntry, track: EffectTrack)] {
+            guard !tracks.isEmpty else { return [] }
+            return (indicesByName[lowercasedName] ?? []).compactMap { index in
+                tracks[index].map { (entries[index], $0) }
+            }
+        }
+    }
+
+    private static func check(
+        dose prospectiveDose: ProspectiveDose,
+        against active: ActiveSet,
+        policy: InteractionPolicy,
+        at time: Date,
+    ) -> [InteractionResult] {
+        let activeEntries = active.entries
         let substanceName = prospectiveDose.substanceName
+        let substanceLower = substanceName.lowercased()
         let store = SubstanceStore.shared
         let newClasses = drugClasses(for: substanceName)
         let subjectID = store.substanceID(forNameOrAlias: substanceName)
@@ -653,7 +697,6 @@ enum InteractionChecker {
         // for temporal/dose gating on warn surfaces; nil when the substance has
         // no curve data, in which case the gate degrades to "unknown".
         let prospective = policy == .warn ? prospectiveTrack(for: prospectiveDose, at: time) : nil
-        let activeTracks = policy == .warn ? activeEntries.map { track(for: $0) } : []
         let v7Tables = store.mechanisticDDITables()
 
         var byPair: [String: InteractionResult] = [:]
@@ -662,15 +705,15 @@ enum InteractionChecker {
         var v7PKPairs: Set<String> = []
 
         for (index, entry) in activeEntries.enumerated() {
-            guard entry.substance.lowercased() != substanceName.lowercased() else { continue }
+            guard active.lowercasedNames[index] != substanceLower else { continue }
             let key = pairKey(substanceName, entry.substance)
-            let activeTrack = policy == .warn ? activeTracks[index] : nil
+            let activeTrack = policy == .warn ? active.tracks[index] : nil
 
             // Layer 0: explicit pair overrides (including clinical `suppress`) and
             // Schema v7 mechanistic PK/PD lookup.
             var layered: MechanisticDDIEvaluator.LayeredOutcome?
             if let sidA = subjectID,
-               let sidB = store.substanceID(forNameOrAlias: entry.substance),
+               let sidB = active.substanceIDs[index],
                sidA != sidB {
                 let outcome = MechanisticDDIEvaluator.evaluateLayered(
                     substanceIDA: sidA,
@@ -722,9 +765,7 @@ enum InteractionChecker {
             if let rule = worstRule(newClasses, drugClasses(for: entry.substance)) {
                 hasClassRule = true
                 let stackedTrack = stackedZeroOrderTrack(
-                    for: entry.substance,
-                    activeEntries: activeEntries,
-                    activeTracks: activeTracks,
+                    active.tracked(active.lowercasedNames[index]),
                     at: time,
                 )
                 let evalActiveTrack = stackedTrack ?? activeTrack
@@ -739,10 +780,8 @@ enum InteractionChecker {
                 }
                 if !gatedOut {
                     let activeStacked = stackedActiveMagnitude(
-                        for: entry.substance,
+                        active.tracked(active.lowercasedNames[index]),
                         fallbackTrack: evalActiveTrack,
-                        activeEntries: activeEntries,
-                        activeTracks: activeTracks,
                         overlapping: prospective,
                     )
                     let resolved: (severity: InteractionSeverity, description: String) = if policy == .warn {
@@ -884,9 +923,10 @@ enum InteractionChecker {
 
         // Each substance (logged at `time`) against the already-active entries.
         if !activeEntries.isEmpty {
+            let active = ActiveSet(activeEntries, policy: policy)
             for dose in doses {
                 let substance = dose.substanceName
-                for result in check(dose: dose, against: activeEntries, policy: policy, at: time) {
+                for result in check(dose: dose, against: active, policy: policy, at: time) {
                     let key = result.ruleKey.hasPrefix("pk:")
                         ? pkSlot(pairKey(result.substanceA, result.substanceB))
                         : result.ruleKey.hasPrefix("enzyme:")
@@ -901,8 +941,8 @@ enum InteractionChecker {
                     }
                 }
                 if let sidA = store.substanceID(forNameOrAlias: substance) {
-                    for entry in activeEntries {
-                        if let sidB = store.substanceID(forNameOrAlias: entry.substance),
+                    for (entry, sidB) in zip(activeEntries, active.substanceIDs) {
+                        if let sidB,
                            sidA != sidB,
                            MechanisticDDIEvaluator.evaluate(
                                substanceIDA: sidA, nameA: substance,
@@ -1446,21 +1486,15 @@ enum InteractionChecker {
         )
     }
 
-    /// For multiple logged doses of a zero-order substance (alcohol), combine
-    /// them along linear ADH clearance into one track of the remaining mass at
+    /// For multiple logged doses of a zero-order substance (alcohol), given as
+    /// `tracked`, combine them along linear ADH clearance into one track of the remaining mass at
     /// `evalTime` so both temporal overlap and escalation reflect the real
     /// stacked clearance window rather than a single drink's solo curve.
     private static func stackedZeroOrderTrack(
-        for substanceName: String,
-        activeEntries: [DoseEntry],
-        activeTracks: [EffectTrack?],
+        _ tracked: [(entry: DoseEntry, track: EffectTrack)],
         at evalTime: Date,
     ) -> EffectTrack? {
-        let lower = substanceName.lowercased()
-        let matching = zip(activeEntries, activeTracks).compactMap { entry, track -> (entry: DoseEntry, track: EffectTrack)? in
-            guard entry.substance.lowercased() == lower, let track, track.amountKnown else { return nil }
-            return (entry, track)
-        }
+        let matching = tracked.filter(\.track.amountKnown)
         guard matching.count > 1,
               let zeroOrder = matching.first?.track.state.zeroOrder,
               zeroOrder.vmaxMgPerMin > 0
@@ -1553,22 +1587,15 @@ enum InteractionChecker {
         return (rule.severity, rule.description)
     }
 
-    /// Peak active magnitude across all logged doses of `substanceName` that
-    /// overlap `prospective`. Zero-order substances (alcohol) accumulate along
+    /// Peak active magnitude across the logged doses of one substance, given as
+    /// `matching`, that overlap `prospective`. Zero-order substances (alcohol) accumulate along
     /// linear ADH clearance so stacked drinks add up accurately instead of each
     /// clearing independently in parallel.
     private static func stackedActiveMagnitude(
-        for substanceName: String,
+        _ matching: [(entry: DoseEntry, track: EffectTrack)],
         fallbackTrack: EffectTrack?,
-        activeEntries: [DoseEntry],
-        activeTracks: [EffectTrack?],
         overlapping prospective: EffectTrack?,
     ) -> (magnitude: Double?, amountKnown: Bool) {
-        let lower = substanceName.lowercased()
-        let matching = zip(activeEntries, activeTracks).compactMap { entry, track -> (entry: DoseEntry, track: EffectTrack)? in
-            guard entry.substance.lowercased() == lower, let track else { return nil }
-            return (entry, track)
-        }
         guard !matching.isEmpty else {
             return (fallbackTrack?.effectiveMagnitude, fallbackTrack?.amountKnown ?? false)
         }
@@ -1671,24 +1698,58 @@ enum InteractionChecker {
     /// after `time` passes too: its effects run alongside the backdated dose's,
     /// and the effect-overlap gate decides whether that matters.
     static func activeEntries(from entries: [DoseEntry], at time: Date = .now) -> [DoseEntry] {
-        entries.filter { entry in
-            if entry.route.isLocalOnly { return false }
-            // The batch projection carries the durations and half-life this
-            // filter reads — several callers pass the whole dose log, so the
-            // full `resolveFull` here would be ~21 SQL per uncached substance.
-            guard let substance = SubstanceLibrary.lookup(entry.substance) else {
-                // Unknown substance — assume active for 24h as safety fallback
-                return entry.timestamp.addingTimeInterval(86_400) > time
+        // Substance name → its catalog row and the longest an entry of it can stay active, looked
+        // up once per name. Most of a long window is older than that and is dropped on its
+        // timestamp alone, before its route is read.
+        var windows: [String: ActiveWindow] = [:]
+        return entries.filter { entry in
+            let window: ActiveWindow
+            if let held = windows[entry.substance] {
+                window = held
+            } else {
+                // The batch projection carries the durations and half-life this
+                // filter reads — several callers pass the whole dose log, so the
+                // full `resolveFull` here would be ~21 SQL per uncached substance.
+                window = ActiveWindow(SubstanceLibrary.lookup(entry.substance))
+                windows[entry.substance] = window
             }
-            if let duration = substance.duration(for: entry.route) {
-                return entry.timestamp.addingTimeInterval(duration.estimatedTotalMinutes * 60) > time
+            if entry.timestamp.addingTimeInterval(window.longestSeconds) <= time { return false }
+            if entry.route.isLocalOnly { return false }
+            return entry.timestamp.addingTimeInterval(window.seconds(for: entry.route)) > time
+        }
+    }
+
+    /// How long an entry of one substance counts as active, by route.
+    private struct ActiveWindow {
+        let substance: Substance?
+        /// The longest of ``seconds(for:)`` over every route.
+        let longestSeconds: TimeInterval
+
+        init(_ substance: Substance?) {
+            self.substance = substance
+            guard let substance else {
+                longestSeconds = Self.fallbackSeconds
+                return
+            }
+            let durations = substance.routes.compactMap { $0.duration.map { $0.estimatedTotalMinutes * 60 } }
+            let unlisted = substance.halfLifeMinutes.map { $0 * 5 * 60 } ?? Self.fallbackSeconds
+            longestSeconds = durations.reduce(unlisted) { Swift.max($0, $1) }
+        }
+
+        func seconds(for route: RouteOfAdministration) -> TimeInterval {
+            // Unknown substance — assume active for 24h as safety fallback
+            guard let substance else { return Self.fallbackSeconds }
+            if let duration = substance.duration(for: route) {
+                return duration.estimatedTotalMinutes * 60
             }
             if let halfLife = substance.halfLifeMinutes {
                 // 5 half-lives ≈ 97% eliminated
-                return entry.timestamp.addingTimeInterval(halfLife * 5 * 60) > time
+                return halfLife * 5 * 60
             }
             // No duration or half-life data — assume active for 24h
-            return entry.timestamp.addingTimeInterval(86_400) > time
+            return Self.fallbackSeconds
         }
+
+        private static let fallbackSeconds: TimeInterval = 86_400
     }
 }

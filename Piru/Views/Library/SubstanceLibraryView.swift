@@ -382,15 +382,21 @@ struct SubstanceCategoryListView: View {
 
     @concurrent
     private nonisolated static func sorted(_ list: [Substance], by mode: SortMode) async -> [Substance] {
+        // Each title once: `displayTitle` reads the language, name and Library Mode settings, which
+        // a comparator would repeat n·log n times.
+        let titled = list.map { (substance: $0, title: $0.displayTitle) }
+        func titleOrder(_ lhs: (substance: Substance, title: String), _ rhs: (substance: Substance, title: String)) -> Bool {
+            lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+        }
         switch mode {
         case .name:
-            list.sorted { $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending }
+            return titled.sorted(by: titleOrder).map(\.substance)
         case .popularity:
-            list.sorted {
-                $0.popularity != $1.popularity
-                    ? $0.popularity > $1.popularity
-                    : $0.displayTitle.localizedCaseInsensitiveCompare($1.displayTitle) == .orderedAscending
-            }
+            return titled.sorted {
+                $0.substance.popularity != $1.substance.popularity
+                    ? $0.substance.popularity > $1.substance.popularity
+                    : titleOrder($0, $1)
+            }.map(\.substance)
         }
     }
 

@@ -626,6 +626,26 @@ final class CustomSubstanceStore {
 
     @ObservationIgnored private var productMedCache: (revision: Int, map: [String: MedSchedule.ProductMed])?
 
+    @ObservationIgnored private var heldSignature: (revision: Int, value: Int)?
+
+    /// ``all`` signed over its encoding, so any edit changes it: what a launch cache folds in for
+    /// the custom-substance overlay (relabels, duration overrides, dose ladders). Keys are sorted
+    /// because a dictionary's encoded order otherwise follows the process's hash seed, and the
+    /// signature would change on every launch. Held until ``revision`` moves, since ``all``
+    /// changes only in ``reload()``.
+    var signature: Int {
+        if let heldSignature, heldSignature.revision == revision { return heldSignature.value }
+        var hasher = StableHasher()
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        if let data = try? encoder.encode(all) {
+            hasher.combine(bytes: data)
+        }
+        let value = hasher.finalize()
+        heldSignature = (revision, value)
+        return value
+    }
+
     /// The combination products as meds, keyed by lowercased name and label,
     /// for the dose↔med join (``MedSchedule/matches(entryKey:entryName:entryCombination:entryRoute:itemKey:itemName:itemRoute:products:)``).
     /// Built once per ``revision`` and mirrored into the app group then

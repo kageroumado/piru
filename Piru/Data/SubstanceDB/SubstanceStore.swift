@@ -94,22 +94,9 @@ final class SubstanceStore {
     /// launch.
     private(set) var enabledSourceOrder: [String] = []
 
-    /// Identity of the data every resolution reads: the substance database
-    /// file in use (path, size, modification date), the enabled source order,
-    /// the language titles and text resolve in, and whether a title is its
-    /// local brand (``LibraryMode/medical``). Anything that keeps resolved
-    /// values keys on this, so a database update, a source reorder, a
-    /// language switch or a Library Mode switch misses instead of serving
-    /// stale rows.
-    var dataSignature: String {
-        let url = Self.resolveSubstancesDBURL()
-        let attributes = (try? FileManager.default.attributesOfItem(atPath: url.path)) ?? [:]
-        let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
-        let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSinceReferenceDate ?? 0
-        let names = LocalizedSubstanceName.usesEnglishNames ? "en-names" : "local-names"
-        let brands = LocalBrandName.isActive ? "brands" : "generics"
-        return "\(url.lastPathComponent)|\(size)|\(modified)|\(enabledSourceOrder.joined(separator: ","))|\(ContentLanguage.current.rawValue)|\(names)|\(brands)"
-    }
+    /// What the store has read from the bundled database or derived from it, held until its inputs
+    /// change. See ``SubstanceStoreMemo``.
+    @ObservationIgnored let memo = SubstanceStoreMemo()
 
     /// Cached resolved substances keyed by canonical name (case-insensitive).
     /// Cleared when the user changes source priority.
@@ -555,8 +542,7 @@ final class SubstanceStore {
                 // check alone would publish a batch resolved with stale order.
                 guard let self, self.allCache == nil, self.enabledSourceOrder == prewarmOrder else { return }
                 self.allCache = resolved
-                self.batchByName = nil
-                self.batchByID = nil
+                self.dropBatchIndexes()
             }
         }
     }
@@ -681,8 +667,7 @@ final class SubstanceStore {
         }
         resolvedCache.removeAll(keepingCapacity: true)
         allCache = nil
-        batchByName = nil
-        batchByID = nil
+        dropBatchIndexes()
         substancesByCategoryCache.removeAll(keepingCapacity: true)
         nonEmptyCategoriesCache = nil
         categorySummaryCache = nil
@@ -692,6 +677,7 @@ final class SubstanceStore {
         zeroOrderKineticsCache = nil
         pkInteractionsByID.removeAll(keepingCapacity: true)
         pharmacologyParamsByName.removeAll(keepingCapacity: true)
+        memo.dropSourceRanked()
         InteractionChecker.invalidateClassCache()
     }
 
@@ -1296,10 +1282,17 @@ final class SubstanceStore {
     /// caller that needs only the slug skips the ~21-query full resolve.
     func dosewikiSlug(forNameOrAlias name: String) -> String? {
         guard let id = substanceID(forNameOrAlias: name) else { return nil }
-        let slug = try? substancesDB.read { db in
-            try String.fetchOne(db, sql: "SELECT dosewiki_slug FROM substances WHERE id = ?", arguments: [id])
+        if let held = memo.dosewikiSlugs[id] { return held }
+        let read: String?
+        do {
+            read = try substancesDB.read { db in
+                try String.fetchOne(db, sql: "SELECT dosewiki_slug FROM substances WHERE id = ?", arguments: [id])
+            }
+        } catch {
+            return nil
         }
-        guard let slug, !slug.isEmpty else { return nil }
+        let slug = read.flatMap { $0.isEmpty ? nil : $0 }
+        memo.dosewikiSlugs[id] = .some(slug)
         return slug
     }
 
@@ -1337,8 +1330,7 @@ final class SubstanceStore {
         }
         let resolved = SubstanceReadModel.loadAllSubstancesBatch(db: substancesDB, order: order)
         allCache = resolved
-        batchByName = nil
-        batchByID = nil
+        dropBatchIndexes()
         // Intentionally NOT writing to resolvedCache: the batch path omits
         // mechanism / subjective effects / tolerance (loaded by lookup() on
         // demand for the detail view). Poisoning the per-substance cache
@@ -1373,8 +1365,14 @@ final class SubstanceStore {
         let resolved = await Self.loadBatch(db: db, order: order)
         guard allCache == nil, enabledSourceOrder == order else { return }
         allCache = resolved
+        dropBatchIndexes()
+    }
+
+    /// Drops every index derived from the batch cache, for a cache that was replaced.
+    private func dropBatchIndexes() {
         batchByName = nil
         batchByID = nil
+        memo.dropBatchDerived()
     }
 
     /// The name/alias-keyed view over the batch cache, built lazily on first
@@ -1557,13 +1555,12 @@ final class SubstanceStore {
     /// ``Substance`` alongside `tags` — nothing renders one.
     func hasFlag(_ flag: String, forSubstanceName name: String) -> Bool {
         guard let id = substanceID(forNameOrAlias: name) else { return false }
-        return SubstanceReadModel.hasFlag(flag, substanceID: id, db: substancesDB)
-    }
-
-    /// The lowercased canonical names carrying one `substance_flags` flag — the whole-table read for a
-    /// gate that asks "which substances are in this set" rather than "does this one qualify".
-    func namesWithFlag(_ flag: String) -> Set<String> {
-        SubstanceReadModel.flaggedNames(flag, db: substancesDB)
+        if let held = memo.flaggedIDs[flag] { return held.contains(id) }
+        guard let ids = SubstanceReadModel.flaggedIDs(flag, db: substancesDB) else {
+            return SubstanceReadModel.hasFlag(flag, substanceID: id, db: substancesDB)
+        }
+        memo.flaggedIDs[flag] = ids
+        return ids.contains(id)
     }
 
     /// Every opioid carrying an MME row, in curated converter order (morphine, the reference
@@ -1790,14 +1787,17 @@ final class SubstanceStore {
     /// their pharmacology must be resolved alongside the logged substances so the missing-PK fallback
     /// has each representative's PK template in hand.
     func classRepresentativeNames() -> [String] {
+        if let held = memo.classRepresentativeNames { return held }
         let ids = Set(classRepresentativeClasses().keys)
         guard !ids.isEmpty else { return [] }
-        return (try? substancesDB.read { db in
+        guard let names = try? substancesDB.read({ db in
             try String.fetchAll(
                 db,
                 sql: "SELECT canonical_name FROM substances WHERE id IN (\(ids.map(String.init).joined(separator: ",")))",
             )
-        }) ?? []
+        }) else { return [] }
+        memo.classRepresentativeNames = names
+        return names
     }
 
     /// Categories that have at least one browsable substance after resolution.

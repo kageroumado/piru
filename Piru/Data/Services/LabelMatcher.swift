@@ -108,8 +108,23 @@ enum LabelMatcher {
         ocrText: String,
         highConfidenceOnly: Bool = false,
     ) -> ResolvedDrug? {
+        resolve(ocrText: ocrText, matching: highConfidenceOnly ? .exact : .exactThenFuzzy)
+    }
+
+    /// Which matches ``resolve(ocrText:matching:)`` tries for each candidate name.
+    enum Matching {
+        /// An exact canonical or alias hit only.
+        case exact
+        /// The ranked fuzzy cascade only, for text already known to hold no exact hit.
+        case fuzzy
+        /// An exact hit, else the fuzzy cascade, candidate by candidate.
+        case exactThenFuzzy
+    }
+
+    /// ``resolve(ocrText:highConfidenceOnly:)`` with the matches to try named.
+    static func resolve(ocrText: String, matching: Matching) -> ResolvedDrug? {
         let strength = parseStrength(ocrText)
-        guard let (substance, brand) = matchSubstance(in: ocrText, highConfidenceOnly: highConfidenceOnly)
+        guard let (substance, brand) = matchSubstance(in: ocrText, matching: matching)
         else { return nil }
         return ResolvedDrug(
             substance: substance,
@@ -148,17 +163,18 @@ enum LabelMatcher {
     /// when the match was the canonical name itself).
     private static func matchSubstance(
         in text: String,
-        highConfidenceOnly: Bool = false,
+        matching: Matching,
     ) -> (Substance, brand: String?)? {
         for candidate in candidateStrings(from: text) {
-            // Exact canonical/alias hit — highest confidence, overlay-aware.
-            if let substance = SubstanceLibrary.resolveFull(candidate) {
+            // Exact canonical/alias hit — highest confidence, overlay-aware. The
+            // batch projection carries everything a staged dose reads.
+            if matching != .fuzzy, let substance = SubstanceLibrary.lookup(candidate) {
                 return (substance, brand(for: candidate, substance: substance))
             }
             // Ranked fuzzy cascade for near-misses (OCR slips, casing). Skipped
             // for the high-confidence path — a fuzzy near-miss is exactly what
             // must wait for a deliberate tap, not auto-surface.
-            if !highConfidenceOnly, let match = SubstanceLibrary.searchMatches(candidate, limit: 1, mode: .full).first {
+            if matching != .exact, let match = SubstanceLibrary.searchMatches(candidate, limit: 1, mode: .full).first {
                 return (match.substance, match.matchedAlias)
             }
         }
@@ -177,11 +193,11 @@ enum LabelMatcher {
     /// with a unit is stripped — a bare number keeps its place (so "5-HTP" stays
     /// intact); word-splitting drops any lone number on its own.
     private static func candidateStrings(from text: String) -> [String] {
-        let stripped = text.replacingOccurrences(
-            of: #"(?<![\w.])\d+(?:\.\d+)?\s*(µg|mcg|ug|mg|g|ml|iu)(?![\w])"#,
-            with: " ",
-            options: [.regularExpression, .caseInsensitive],
-        )
+        let stripped = strengthRegex.map { regex in
+            regex.stringByReplacingMatches(
+                in: text, range: NSRange(text.startIndex..., in: text), withTemplate: " ",
+            )
+        } ?? text
         let cleaned = stripped
             .components(separatedBy: .whitespacesAndNewlines)
             .filter { !$0.isEmpty }

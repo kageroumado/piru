@@ -444,6 +444,15 @@ extension SubstanceReadModel {
         return (hit ?? nil) != nil
     }
 
+    /// Every substance id carrying one `substance_flags` flag: the whole-table form of
+    /// ``hasFlag(_:substanceID:db:)``, for a caller that holds the answer. `nil` when the read fails.
+    nonisolated static func flaggedIDs(_ flag: String, db queue: DatabaseQueue) -> Set<Int64>? {
+        guard let ids = try? queue.read({ db in
+            try Int64.fetchAll(db, sql: "SELECT substance_id FROM substance_flags WHERE flag = ? AND substance_id IS NOT NULL", arguments: [flag])
+        }) else { return nil }
+        return Set(ids)
+    }
+
     /// Diazepam-mg per 1 mg of this substance, from the highest-priority enabled `diazepam_equivalents`
     /// row **that carries a citation**. `nil` when the substance has no row, when its row carries only
     /// the "no validated equivalence" prose with no numbers (the designer benzos), or when its number

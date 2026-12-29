@@ -94,4 +94,38 @@ struct LabelMatcherTests {
         // Only a number *with a unit* is a strength; "5" here belongs to "5-HTP".
         #expect(LabelMatcher.bestCandidate(in: "5-HTP 100 mg") == "5-HTP")
     }
+
+    // MARK: - One compiled strength pattern
+
+    @Test(arguments: [
+        "Concerta 36 mg", "5-HTP 100 mg", "Vitamin D3 1000 IU", "Melatonin 0.5mg tablets", "B12 500 mcg",
+        "Amoxicillin 250mg/5ml", "1.5 g", "Ibuprofen 200MG", "Diazepam 2 mg 10 mg", "x36 mg", "36 mgs",
+        "Ritalin LA 20 µg", "", "   ",
+    ])
+    func `The best candidate matches stripping strengths with a fresh pattern`(text: String) {
+        let stripped = text.replacingOccurrences(
+            of: #"(?<![\w.])\d+(?:\.\d+)?\s*(µg|mcg|ug|mg|g|ml|iu)(?![\w])"#,
+            with: " ",
+            options: [.regularExpression, .caseInsensitive],
+        )
+        let cleaned = stripped.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }
+        let whole = cleaned.joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        let words = cleaned
+            .map { $0.trimmingCharacters(in: CharacterSet.alphanumerics.inverted) }
+            .filter { $0.count >= 4 && $0.rangeOfCharacter(from: .letters) != nil }
+            .sorted { $0.count > $1.count }
+        let expected = whole.count >= 3 ? whole : words.first ?? text.trimmingCharacters(in: .whitespacesAndNewlines)
+        #expect(LabelMatcher.bestCandidate(in: text) == expected)
+    }
+
+    @Test(arguments: ["Methylphenidat 36 mg", "Concertta", "Ibuprofn 200 mg", "Seroquell", "zzzz qqqq"])
+    @MainActor
+    func `The fuzzy pass alone resolves text with no exact hit as the full cascade does`(text: String) async {
+        await SubstanceStore.shared.ensureAllLoaded()
+        #expect(LabelMatcher.resolve(ocrText: text, matching: .exact) == nil)
+        let fuzzy = LabelMatcher.resolve(ocrText: text, matching: .fuzzy)
+        let cascade = LabelMatcher.resolve(ocrText: text, matching: .exactThenFuzzy)
+        #expect(fuzzy?.substance.name == cascade?.substance.name)
+        #expect(fuzzy?.brandName == cascade?.brandName)
+    }
 }
